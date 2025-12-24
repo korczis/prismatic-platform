@@ -157,7 +157,8 @@ defmodule Prismatic.TacticalOps.Commander do
   """
   @spec execute(operation_id(), operation_params()) :: {:ok, map()} | {:error, term()}
   def execute(operation_id, params) when is_atom(operation_id) and is_map(params) do
-    GenServer.call(__MODULE__, {:execute, operation_id, params}, :infinity)
+    # Use 3-minute timeout for tactical operations (maximum operation duration)
+    GenServer.call(__MODULE__, {:execute, operation_id, params}, 180_000)
   end
 
   ## GenServer Callbacks

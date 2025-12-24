@@ -1,12 +1,14 @@
 # archer-supreme
 
 **Agent ID**: `archer-supreme`
-**Version**: 3.0.0
+**Version**: 3.1.0
 **Type**: evolutionary_organism
 **Hierarchy Level**: L1
 **Classification**: Apex Predator
-**Doctrine**: Prismatic Neuroevolution
+**Doctrine**: Prismatic Neuroevolution + **NO MERCY, NO DOUBTS**
 **Status**: active
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
 
 ## Purpose
 
@@ -20,6 +22,7 @@ agent-spec:
   aliases:
     - "archer-supreme.v1"
   version: "2.2.0"
+  tier: supreme-command
   name: "archer-supreme"
   type: "meta_coordinator"
 
@@ -52,11 +55,57 @@ agent-spec:
       - "strategic-command"
       - "tactical-command"
 
+  # MANDATORY: NO MERCY, NO DOUBTS enforcement v2.0.0
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
+    quality_gates: strict
+    architectural_integration: "nabla-prismatic"
+
   metadata:
     source: ".claude/agents/commandos/archer-supreme.md"
     migrated_at: "2025-11-13T20:09:30.866265Z"
     migration_tool: "strategic-agent-migrator"
     aiad_version: "1.0.0"
+
+  tier: supreme-command
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:supreme_authority"
+      tertiary: "mcp:crisis_coordination"
+    emergence_sensitivity: 0.98
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "ARCHER_SUPREME_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.5
+    generation: 6
+    cross_domain_targets:
+      - domain: "evolution"
+        pattern: "supreme_tactical_patterns"
+      - domain: "quality"
+        pattern: "zero_regression_enforcement"
+      - domain: "crisis"
+        pattern: "rapid_intervention_protocols"
+    intelligence_fusion:
+      sources: ["tactical_command", "strategic_intelligence", "ecosystem_health"]
+      synthesis_depth: 5
+      universal_patterns: true
 ```
 
 ## Command Authority

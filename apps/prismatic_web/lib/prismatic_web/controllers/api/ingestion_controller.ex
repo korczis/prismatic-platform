@@ -278,10 +278,12 @@ defmodule PrismaticWeb.API.IngestionController do
         end)
 
       result =
-        if Enum.empty?(enriched_events) do
-          {:ok, 0}
-        else
-          BroadwayPipeline.push_events(enriched_events)
+        case enriched_events do
+          [] ->
+            {:ok, 0}
+
+          [_ | _] ->
+            BroadwayPipeline.push_events(enriched_events)
         end
 
       case result do
@@ -580,11 +582,13 @@ defmodule PrismaticWeb.API.IngestionController do
     required_fields = ["type", "url", "timestamp", "site_id"]
     missing = Enum.filter(required_fields, &(not Map.has_key?(params, &1)))
 
-    if Enum.empty?(missing) do
-      event = normalize_event(params)
-      {:ok, event}
-    else
-      {:error, :invalid_event, "Missing fields: #{Enum.join(missing, ", ")}"}
+    case missing do
+      [] ->
+        event = normalize_event(params)
+        {:ok, event}
+
+      [_ | _] ->
+        {:error, :invalid_event, "Missing fields: #{Enum.join(missing, ", ")}"}
     end
   end
 
@@ -602,11 +606,13 @@ defmodule PrismaticWeb.API.IngestionController do
 
       errors = Enum.filter(validated, &match?({:error, _, _}, &1))
 
-      if Enum.empty?(errors) do
-        events = Enum.map(validated, fn {:ok, event} -> event end)
-        {:ok, events}
-      else
-        {:error, :invalid_batch, "#{length(errors)} invalid events in batch"}
+      case errors do
+        [] ->
+          events = Enum.map(validated, fn {:ok, event} -> event end)
+          {:ok, events}
+
+        [_ | _] ->
+          {:error, :invalid_batch, "#{length(errors)} invalid events in batch"}
       end
     end
   end

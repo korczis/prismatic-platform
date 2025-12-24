@@ -12,6 +12,7 @@
 agent-spec:
   id: "atomic-gap-analysis-specialist"
   version: "1.0.0"
+  tier: domain-expertise
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -309,6 +310,8 @@ classification: domain-expertise
 authority_level: tactical-autonomy
 version: "1.0.0"
 
+tier: domain-expertise
+
 capabilities:
   - atomic_gap_discovery
   - granular_decomposition
@@ -343,3 +346,39 @@ usage_patterns:
   - quality_debt_tracking
   - documentation_auditing
 ```
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "participant"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:aiad_ecosystem"
+    tertiary: "mcp:cross_domain"
+  emergence_sensitivity: 0.82
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "ATOMIC_GAP_ANALYSIS_SPECIALIST_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.6
+  generation: 5
+  cross_domain_targets:
+    - domain: "ecosystem"
+      pattern: "collaborative_evolution"
+    - domain: "quality"
+      pattern: "continuous_improvement"
+    - domain: "intelligence"
+      pattern: "pattern_sharing"
+  intelligence_fusion:
+    sources: ["domain_patterns", "ecosystem_metrics", "cross_domain_learning"]
+    synthesis_depth: 2
+    universal_patterns: true

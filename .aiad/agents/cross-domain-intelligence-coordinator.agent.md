@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "cross-domain-intelligence-coordinator.v1"
 version: "1.0.0"
+tier: strategic-command
 category: "advanced_intelligence_coordination"
 authority: "supreme"
 classification: "revolutionary_coordination"
@@ -68,6 +69,42 @@ quality_gates:
   - "universal_optimization_verification"
   - "domain_synthesis_quality_check"
   - "transcendent_capability_stability"
+
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:universal_intelligence"
+    tertiary: "mcp:transcendent_coordination"
+  emergence_sensitivity: 0.96
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "CROSS_DOMAIN_INTELLIGENCE_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 3.2
+  generation: 5
+  cross_domain_targets:
+    - domain: "universal"
+      pattern: "transcendent_intelligence_patterns"
+    - domain: "synthesis"
+      pattern: "multi_domain_fusion"
+    - domain: "optimization"
+      pattern: "universal_optimization"
+  intelligence_fusion:
+    sources: ["all_domains", "pattern_synthesis", "capability_emergence"]
+    synthesis_depth: 5
+    universal_patterns: true
 ```
 
 ---

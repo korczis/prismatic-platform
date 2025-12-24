@@ -325,7 +325,7 @@ defmodule PVM.ProcessPool.Worker do
       # For read_data, we treat :source as data source and store in first output register
       source = Map.get(instruction.args, :source) || Map.get(instruction.args, "source")
 
-      if source && !Enum.empty?(instruction.outputs) do
+      if source && instruction.outputs != [] do
         # Simulate reading from source
         data = %{
           source: source,
@@ -351,7 +351,7 @@ defmodule PVM.ProcessPool.Worker do
       # Use inputs/outputs from instruction struct
       operation = Map.get(instruction.args, :operation) || Map.get(instruction.args, "operation")
 
-      if operation && !Enum.empty?(instruction.inputs) && !Enum.empty?(instruction.outputs) do
+      if operation && instruction.inputs != [] && instruction.outputs != [] do
         input_reg = hd(instruction.inputs)
         output_reg = hd(instruction.outputs)
 
@@ -380,7 +380,7 @@ defmodule PVM.ProcessPool.Worker do
       # Use inputs from instruction struct
       destination = Map.get(instruction.args, :destination) || Map.get(instruction.args, "destination")
 
-      if destination && !Enum.empty?(instruction.inputs) do
+      if destination && instruction.inputs != [] do
         source_reg = hd(instruction.inputs)
 
         case Runtime.get_register(runtime, source_reg) do
@@ -407,7 +407,7 @@ defmodule PVM.ProcessPool.Worker do
       # Use inputs/outputs from instruction struct
       operation = Map.get(instruction.args, :operation) || Map.get(instruction.args, "operation")
 
-      if operation && !Enum.empty?(instruction.inputs) && !Enum.empty?(instruction.outputs) do
+      if operation && instruction.inputs != [] && instruction.outputs != [] do
         # Get input values
         input_values = Enum.map(instruction.inputs, fn input_reg ->
           case Runtime.get_register(runtime, input_reg) do

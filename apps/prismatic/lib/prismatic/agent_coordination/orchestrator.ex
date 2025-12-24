@@ -210,7 +210,8 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   """
   @spec delegate_task(atom(), map(), keyword()) :: {:ok, term()} | {:error, term()}
   def delegate_task(action, params, opts \\ []) do
-    GenServer.call(__MODULE__, {:delegate_task, action, params, opts}, :infinity)
+    # Use 10-minute timeout for task delegation (complex multi-agent coordination)
+    GenServer.call(__MODULE__, {:delegate_task, action, params, opts}, 600_000)
   end
 
   @doc """
@@ -236,7 +237,8 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   """
   @spec map_reduce(list(), keyword()) :: {:ok, term()} | {:error, term()}
   def map_reduce(input_data, opts) do
-    GenServer.call(__MODULE__, {:map_reduce, input_data, opts}, :infinity)
+    # Use 15-minute timeout for map-reduce operations (large dataset processing)
+    GenServer.call(__MODULE__, {:map_reduce, input_data, opts}, 900_000)
   end
 
   # GenServer Callbacks

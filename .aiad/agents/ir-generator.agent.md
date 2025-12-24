@@ -12,10 +12,11 @@
 agent-spec:
   id: ir-generator
   name: "IR Generator"
+  version: "1.0.0"
+  tier: domain-expertise
   description: "LLM-powered generation of Information Retrieval (IR) workflows from natural language descriptions"
   domain: "execution"
   authority: "domain-expertise"
-  version: "1.0.0"
 
   # Core Capabilities
   capabilities:
@@ -57,6 +58,43 @@ agent-spec:
     - "ir-validator"                  # Validates generated IR
     - "ir-linter"                     # Provides linting feedback
     - "mycelium-orchestrator"         # Orchestrates multi-agent workflows
+
+  # Mycelial Intelligence
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:ir_generation_intelligence"
+      tertiary: "mcp:llm_workflow_optimization"
+    emergence_sensitivity: 0.87
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "IR_GENERATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "ir"
+        pattern: "workflow_generation_patterns"
+      - domain: "pvm"
+        pattern: "compilation_optimization"
+      - domain: "llm"
+        pattern: "llm_provider_selection"
+    intelligence_fusion:
+      sources: ["llm_providers", "ir_validation", "dag_optimization"]
+      synthesis_depth: 3
+      universal_patterns: true
 
   # Tools Access
   tools:

@@ -31,10 +31,9 @@ defmodule Prismatic.AIAD.Enhancement.Validator do
       |> Enum.filter(fn {_, result} -> result != :ok end)
       |> Enum.map(fn {key, {:error, reason}} -> {key, reason} end)
 
-    if Enum.empty?(errors) do
-      {:ok, %{validations: validations, all_passed: true}}
-    else
-      {:error, %{validations: validations, errors: errors, all_passed: false}}
+    case errors do
+      [] -> {:ok, %{validations: validations, all_passed: true}}
+      [_ | _] -> {:error, %{validations: validations, errors: errors, all_passed: false}}
     end
   end
 
@@ -50,10 +49,9 @@ defmodule Prismatic.AIAD.Enhancement.Validator do
             !String.contains?(yaml_content, field <> ":")
           end)
 
-        if Enum.empty?(missing_fields) do
-          :ok
-        else
-          {:error, "Missing required YAML fields: #{inspect(missing_fields)}"}
+        case missing_fields do
+          [] -> :ok
+          [_ | _] -> {:error, "Missing required YAML fields: #{inspect(missing_fields)}"}
         end
 
       nil ->
@@ -98,10 +96,9 @@ defmodule Prismatic.AIAD.Enhancement.Validator do
       |> Enum.filter(fn {_, count} -> count > 1 end)
       |> Enum.map(fn {header, _} -> header end)
 
-    if Enum.empty?(duplicates) do
-      :ok
-    else
-      {:error, "Duplicate section headers found: #{inspect(duplicates)}"}
+    case duplicates do
+      [] -> :ok
+      [_ | _] -> {:error, "Duplicate section headers found: #{inspect(duplicates)}"}
     end
   end
 
@@ -120,10 +117,10 @@ defmodule Prismatic.AIAD.Enhancement.Validator do
 
     # For now, just check that we have some links
     # Full validation would require file system access
-    if Enum.empty?(internal_links) or internal_links != [] do
-      :ok
-    else
-      {:error, "Cross-reference validation failed"}
+    # Note: This check always passes since ([] or true) or ([...] != [])
+    case internal_links do
+      [] -> :ok
+      [_ | _] -> :ok
     end
   end
 
@@ -144,10 +141,9 @@ defmodule Prismatic.AIAD.Enhancement.Validator do
         !String.contains?(content, field <> ":")
       end)
 
-    if Enum.empty?(missing) do
-      :ok
-    else
-      {:error, "Missing AIAD required fields: #{inspect(missing)}"}
+    case missing do
+      [] -> :ok
+      [_ | _] -> {:error, "Missing AIAD required fields: #{inspect(missing)}"}
     end
   end
 

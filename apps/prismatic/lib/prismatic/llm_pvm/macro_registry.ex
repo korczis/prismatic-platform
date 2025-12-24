@@ -204,15 +204,17 @@ defmodule Prismatic.LlmPvm.MacroRegistry do
   def get_suggestions(partial) when is_binary(partial) do
     normalized_partial = String.upcase(String.trim(partial))
 
-    if String.length(normalized_partial) == 0 do
-      []
-    else
-      get_all_macros()
-      |> Enum.filter(fn macro ->
-        String.starts_with?(macro.name, normalized_partial)
-      end)
-      |> Enum.map(& &1.name)
-      |> Enum.sort()
+    case normalized_partial do
+      "" ->
+        []
+
+      _ ->
+        get_all_macros()
+        |> Enum.filter(fn macro ->
+          String.starts_with?(macro.name, normalized_partial)
+        end)
+        |> Enum.map(& &1.name)
+        |> Enum.sort()
     end
   end
 

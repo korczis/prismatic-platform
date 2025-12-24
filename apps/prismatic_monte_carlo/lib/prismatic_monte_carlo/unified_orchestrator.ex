@@ -357,7 +357,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
         data1 = extract_numeric_series(Map.get(data, d1))
         data2 = extract_numeric_series(Map.get(data, d2))
 
-        if length(data1) > 0 and length(data1) == length(data2) do
+        if match?([_ | _], data1) and length(data1) == length(data2) do
           {:ok, corr_result} = AdvancedStatistics.correlation_with_ci(data1, data2)
 
           if abs(corr_result.correlation) >= correlation_threshold do
@@ -373,10 +373,9 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
 
     # Network analysis using mycelial patterns
     network_analysis =
-      if length(correlations) > 0 do
-        build_correlation_network(correlations, domains)
-      else
-        %{nodes: length(domains), edges: 0, clusters: []}
+      case correlations do
+        [_ | _] -> build_correlation_network(correlations, domains)
+        [] -> %{nodes: length(domains), edges: 0, clusters: []}
       end
 
     end_time = System.monotonic_time(:millisecond)
@@ -562,7 +561,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
     %{
       status: :analyzed,
       patterns_detected: length(patterns),
-      propagation_ready: length(patterns) > 0
+      propagation_ready: match?([_ | _], patterns)
     }
   end
 
@@ -573,7 +572,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
 
   defp has_numeric_data?(request) do
     samples = extract_samples(request)
-    length(samples) > 0
+    match?([_ | _], samples)
   end
 
   defp extract_samples(request) do
@@ -593,7 +592,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
         is_nil(r) or Map.get(r, :status) == :skipped
       end)
 
-    if Enum.empty?(active_results) do
+    if active_results == [] do
       {:inconclusive, 0.0}
     else
       statuses = Enum.map(active_results, &Map.get(&1, :status, :inconclusive))
@@ -646,7 +645,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
         recommendations
       end
 
-    if Enum.empty?(recommendations) do
+    if recommendations == [] do
       ["All verifications passed - maintain current quality standards"]
     else
       recommendations
@@ -742,7 +741,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
     -abs(PrismaticMonteCarlo.Statistics.mean(samples))
   end
 
-  defp compute_statistics(samples) when length(samples) == 0 do
+  defp compute_statistics(samples) when samples == [] do
     %{mean: 0.0, std: 0.0, ci_95: {0.0, 0.0}}
   end
 
@@ -773,7 +772,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
     end
   end
 
-  defp analyze_domain(data, _iterations) when map_size(data) == 0, do: %{}
+  defp analyze_domain(data, _iterations) when data == %{}, do: %{}
 
   defp analyze_domain(data, iterations) do
     numeric_values = extract_numeric_series(data)
@@ -824,7 +823,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
     high_corr =
       Enum.filter(correlations, fn {_, _, c} -> abs(c.correlation) > 0.7 end)
 
-    if Enum.empty?(high_corr) do
+    if high_corr == [] do
       Enum.map(domains, &[&1])
     else
       # Group connected domains

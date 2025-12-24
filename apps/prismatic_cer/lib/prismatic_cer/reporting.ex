@@ -784,11 +784,22 @@ defmodule PrismaticCer.Reporting do
   end
 
   defp find_report_file(report_id) do
-    # Look for report files in filesystem
-    reports_pattern = Path.join([File.cwd!(), "priv", "reports", "**", "*#{report_id}*"])
+    # Look for report files in filesystem using GitTrees O(1) lookup
+    reports_base = Path.join([File.cwd!(), "priv", "reports"])
 
-    case Path.wildcard(reports_pattern) do
-      [file_path | _] ->
+    {:ok, files} = PrismaticCore.GitTrees.list_files(reports_base)
+
+    # Filter for files matching report_id
+    matching_file = Enum.find(files, fn file ->
+      String.contains?(file, report_id)
+    end)
+
+    case matching_file do
+      nil ->
+        :not_found
+
+      file ->
+        file_path = Path.join(reports_base, file)
         # Found file, reconstruct report metadata
         report = %{
           id: report_id,
@@ -802,26 +813,30 @@ defmodule PrismaticCer.Reporting do
           metadata: %{}
         }
         {:ok, report}
-
-      [] ->
-        :not_found
     end
   end
 
   defp find_report_file_by_format(report_id, format) do
     extension =
       case format do
-        :html -> "html"
-        :pdf -> "pdf"
-        :json -> "json"
-        _ -> to_string(format)
+        :html -> ".html"
+        :pdf -> ".pdf"
+        :json -> ".json"
+        _ -> ".#{format}"
       end
 
-    pattern = Path.join([File.cwd!(), "priv", "reports", "**", "*#{report_id}*.#{extension}"])
+    reports_base = Path.join([File.cwd!(), "priv", "reports"])
 
-    case Path.wildcard(pattern) do
-      [file_path | _] -> {:ok, file_path}
-      [] -> :not_found
+    {:ok, files} = PrismaticCore.GitTrees.list_files(reports_base, extension: extension)
+
+    # Filter for files matching report_id
+    matching_file = Enum.find(files, fn file ->
+      String.contains?(file, report_id)
+    end)
+
+    case matching_file do
+      nil -> :not_found
+      file -> {:ok, Path.join(reports_base, file)}
     end
   end
 

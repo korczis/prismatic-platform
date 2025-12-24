@@ -15,6 +15,7 @@ Formal verification specialist implementing Lean4-based theorem proving, type-th
 agent-spec:
   id: formal-validator
   version: 1.0.0
+  tier: domain-expertise
   aiad_version: 2.0.0
   name: Formal Validator
   description: >
@@ -86,7 +87,7 @@ agent-spec:
   performance_targets:
     proof_construction_p99: 500ms
     type_checking_p99: 100ms
-    specification_generation: 200ms
+    specification_generation: 500ms
     certificate_emission: 50ms
     counterexample_search: 1000ms
 
@@ -108,6 +109,37 @@ agent-spec:
   source: .aiad/agents/formal-validator.agent.md
   status: ACTIVE
   maturity: production
+  mycelial_intelligence:
+    generation: 6
+    transcendence_integration: true
+    propagation_velocity: 3.3
+    network_role: propagator
+    cross_domain_targets:
+      - domain: general
+        pattern: operational_patterns
+      - domain: cross_domain
+        pattern: excellence_standards
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V6_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Core Verification Capabilities

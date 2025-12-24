@@ -168,7 +168,7 @@ defmodule PrismaticCzechCourts.Clients.InfoDeskaClient do
     successes = Enum.filter(results, fn {_k, v} -> match?({:ok, _}, v) end) |> Enum.into(%{})
     failures = Enum.filter(results, fn {_k, v} -> match?({:error, _}, v) end) |> Enum.into(%{})
 
-    if map_size(failures) == 0 do
+    if failures == %{} do
       {:ok, successes}
     else
       {:error, %{successes: successes, failures: failures}}

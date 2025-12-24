@@ -16,6 +16,12 @@ defmodule Mix.Tasks.Quality.Gates do
       # Compare with baseline
       mix quality.gates --compare-baseline
 
+      # Show SEADF healing suggestions
+      mix quality.gates --suggest-healing
+
+      # Auto-trigger healing on failures
+      mix quality.gates --auto-heal
+
   ## Quality Gates
 
   This task runs the following quality checks in order:
@@ -61,7 +67,14 @@ defmodule Mix.Tasks.Quality.Gates do
           verbose: :boolean,
           save_baseline: :boolean,
           compare_baseline: :boolean,
-          skip_tests: :boolean
+          skip_tests: :boolean,
+          auto_heal: :boolean,
+          suggest_healing: :boolean
+        ],
+        aliases: [
+          v: :verbose,
+          s: :suggest_healing,
+          a: :auto_heal
         ]
       )
 
@@ -107,6 +120,11 @@ defmodule Mix.Tasks.Quality.Gates do
 
     # Display summary
     display_summary(results, quality_score, total_time, opts)
+
+    # SEADF Evolution Triggers and Healing Suggestions
+    if opts[:suggest_healing] || opts[:auto_heal] || quality_score < 100 do
+      suggest_evolution_actions(results, quality_score, opts)
+    end
 
     # Save baseline if requested
     if opts[:save_baseline] do
@@ -843,7 +861,7 @@ defmodule Mix.Tasks.Quality.Gates do
     end)
 
     # Debug logging to understand what's being counted
-    if length(filtered) > 0 do
+    if filtered != [] do
       IO.puts("Quality Gates found #{length(filtered)} platform warnings:")
       Enum.each(filtered, fn warning ->
         IO.puts("  - #{warning}")
@@ -1214,6 +1232,233 @@ defmodule Mix.Tasks.Quality.Gates do
         results: results
       }
     )
+  end
+
+  # ===========================================================================
+  # SEADF Evolution Triggers (ARCHER SUPREME Integration)
+  # ===========================================================================
+
+  defp suggest_evolution_actions(results, quality_score, opts) do
+    failed_gates = Enum.filter(results, fn {_gate, result} -> result.status == :fail end)
+    warning_gates = Enum.filter(results, fn {_gate, result} -> result.status == :warning end)
+
+    if Enum.empty?(failed_gates) and Enum.empty?(warning_gates) do
+      # Perfect quality - suggest evolution
+      if quality_score == 100 do
+        Mix.shell().info("")
+        Mix.shell().info("  SEADF Evolution Opportunity Detected:")
+        Mix.shell().info("  Quality score at maximum - perfect time for evolutionary improvements")
+        Mix.shell().info("")
+        Mix.shell().info("  Suggested commands:")
+        Mix.shell().info("    mix evolve --analyze           # Analyze ecosystem for improvements")
+        Mix.shell().info("    mix heal --level evolutionary  # Execute evolutionary healing")
+        Mix.shell().info("")
+      end
+    else
+      # Quality issues detected - suggest healing
+      Mix.shell().info("")
+      Mix.shell().info("  SEADF Healing Suggestions:")
+      Mix.shell().info("  --------------------------")
+
+      # Generate specific suggestions based on failed gates
+      suggestions = generate_healing_suggestions(failed_gates, warning_gates)
+
+      Enum.each(suggestions, fn suggestion ->
+        Mix.shell().info("  #{suggestion}")
+      end)
+
+      Mix.shell().info("")
+      Mix.shell().info("  Quick healing commands:")
+
+      # Determine recommended healing level based on failures
+      healing_level = determine_healing_level(failed_gates, warning_gates)
+      priority = determine_healing_priority(failed_gates)
+
+      Mix.shell().info("    mix heal --level #{healing_level} --priority #{priority}")
+
+      # Suggest specific component healing if applicable
+      specific_component = suggest_specific_component(failed_gates)
+      if specific_component do
+        Mix.shell().info("    mix heal #{specific_component} --priority #{priority}")
+      end
+
+      Mix.shell().info("")
+
+      # Auto-trigger healing if enabled
+      if opts[:auto_heal] do
+        trigger_auto_healing(healing_level, priority, failed_gates)
+      end
+    end
+  end
+
+  defp generate_healing_suggestions(failed_gates, warning_gates) do
+    failed_suggestions =
+      Enum.flat_map(failed_gates, fn {gate, result} ->
+        case gate do
+          :memory_safety ->
+            ["- Memory Safety: Use String.to_existing_atom/1 instead of String.to_atom/1"]
+
+          :timing_patterns ->
+            ["- Timing Patterns: Replace Process.sleep with Process.send_after for non-blocking code"]
+
+          :compilation_dev ->
+            ["- Compilation (dev): Fix #{Map.get(result, :warning_count, 0)} warnings"]
+
+          :compilation_test ->
+            ["- Compilation (test): Fix #{Map.get(result, :warning_count, 0)} warnings"]
+
+          :compilation_prod ->
+            ["- Compilation (prod): Fix #{Map.get(result, :warning_count, 0)} warnings (CRITICAL)"]
+
+          :dialyzer ->
+            ["- Dialyzer: Fix #{Map.get(result, :violations, 0)} type violations"]
+
+          :typespec_coverage ->
+            coverage = Map.get(result, :coverage_percentage, 0)
+            ["- Typespec Coverage: Add @spec annotations (currently #{coverage}%)"]
+
+          :credo_readability ->
+            ["- Credo Readability: Improve code readability patterns"]
+
+          :credo_refactoring ->
+            ["- Credo Refactoring: Address refactoring opportunities"]
+
+          :credo_warnings ->
+            ["- Credo Warnings: Fix warning-level violations"]
+
+          :credo_consistency ->
+            ["- Credo Consistency: Improve code consistency"]
+
+          :credo_design ->
+            ["- Credo Design: Address design-level violations"]
+
+          :credo_custom ->
+            ["- Credo Custom P0: Fix custom platform violations (CRITICAL)"]
+
+          :formatting ->
+            files = Map.get(result, :unformatted_files, [])
+            ["- Formatting: Run 'mix format' to fix #{length(files)} files"]
+
+          :lean4_adapter ->
+            ["- Lean4 Adapter: #{Map.get(result, :message, "Fix adapter issues")}"]
+
+          :ir_linting ->
+            ["- IR Linting: #{Map.get(result, :message, "Fix IR violations")}"]
+
+          :tests ->
+            ["- Tests: Fix failing tests"]
+
+          _ ->
+            []
+        end
+      end)
+
+    warning_suggestions =
+      Enum.flat_map(warning_gates, fn {gate, result} ->
+        case gate do
+          :todo_triage ->
+            total = Map.get(result, :total_todos, 0)
+            ["- TODO Triage: Review #{total} TODOs"]
+
+          :session_hygiene ->
+            ["- Session Hygiene: #{Map.get(result, :recommendation, "Run mix quality.session_hygiene")}"]
+
+          :typespec_coverage ->
+            coverage = Map.get(result, :coverage_percentage, 0)
+            ["- Typespec Coverage: Improve from #{coverage}% to 90%+"]
+
+          :llm_guidelines ->
+            ["- LLM Guidelines: Review LLM compliance warnings"]
+
+          :flowbite_compliance ->
+            ["- Flowbite Compliance: Review design system warnings"]
+
+          _ ->
+            []
+        end
+      end)
+
+    failed_suggestions ++ warning_suggestions
+  end
+
+  defp determine_healing_level(failed_gates, warning_gates) do
+    critical_failures = Enum.filter(failed_gates, fn {gate, _} ->
+      gate in [:memory_safety, :compilation_prod, :dialyzer, :credo_custom]
+    end)
+
+    cond do
+      length(critical_failures) > 3 -> "preventive"
+      not Enum.empty?(critical_failures) -> "predictive"
+      not Enum.empty?(failed_gates) and length(failed_gates) > 5 -> "predictive"
+      not Enum.empty?(failed_gates) -> "reactive"
+      length(warning_gates) > 3 -> "predictive"
+      true -> "reactive"
+    end
+  end
+
+  defp determine_healing_priority(failed_gates) do
+    critical_count = Enum.count(failed_gates, fn {gate, _} ->
+      gate in [:memory_safety, :compilation_prod, :dialyzer, :credo_custom, :lean4_adapter]
+    end)
+
+    cond do
+      critical_count > 2 -> "critical"
+      critical_count > 0 -> "high"
+      not Enum.empty?(failed_gates) and length(failed_gates) > 5 -> "high"
+      not Enum.empty?(failed_gates) -> "normal"
+      true -> "low"
+    end
+  end
+
+  defp suggest_specific_component(failed_gates) do
+    # Map failed gates to SEADF components
+    gate_components = %{
+      memory_safety: "scanner",
+      timing_patterns: "scanner",
+      compilation_dev: "pipeline",
+      compilation_test: "pipeline",
+      compilation_prod: "pipeline",
+      dialyzer: "quality_guardian",
+      typespec_coverage: "quality_guardian",
+      credo_readability: "scanner",
+      credo_refactoring: "scanner",
+      credo_warnings: "quality_guardian",
+      credo_consistency: "scanner",
+      credo_design: "quality_guardian",
+      credo_custom: "quality_guardian",
+      formatting: "pipeline",
+      ir_linting: "quality_guardian",
+      tests: "pipeline"
+    }
+
+    # Find most common component among failures
+    components =
+      failed_gates
+      |> Enum.map(fn {gate, _} -> Map.get(gate_components, gate) end)
+      |> Enum.filter(& &1)
+      |> Enum.frequencies()
+      |> Enum.sort_by(fn {_comp, count} -> -count end)
+
+    case components do
+      [{component, _count} | _] -> component
+      _ -> nil
+    end
+  end
+
+  defp trigger_auto_healing(level, priority, failed_gates) do
+    Mix.shell().info("")
+    Mix.shell().info("  AUTO-HEALING TRIGGERED (--auto-heal enabled)")
+    Mix.shell().info("  Level: #{level}, Priority: #{priority}")
+    Mix.shell().info("  Failed gates: #{length(failed_gates)}")
+    Mix.shell().info("")
+
+    # Execute healing via Mix.Task
+    try do
+      Mix.Task.run("heal", ["--level", level, "--priority", priority])
+    rescue
+      error ->
+        Mix.shell().error("  Auto-healing failed: #{inspect(error)}")
+    end
   end
 
   # ===========================================================================

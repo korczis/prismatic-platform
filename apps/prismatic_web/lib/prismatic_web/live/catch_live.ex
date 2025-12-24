@@ -1073,7 +1073,7 @@ defmodule PrismaticWeb.CatchLive do
     end
   end
 
-  defp get_default_provider_and_model(providers) when map_size(providers) == 0 do
+  defp get_default_provider_and_model(providers) when providers == %{} do
     {"ollama", nil}
   end
 

@@ -18,6 +18,7 @@ Supreme coordination agent that unifies all AIAD agent capabilities into a singl
 agent-spec:
   id: "unified-orchestrator"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -143,8 +144,50 @@ agent-spec:
       - nabla: "Cognitive optimization"
       - catch: "Evidence processing"
     velocity: 2.5
-    generation: 2
-    pattern_dna: "UNIFIED_ORCHESTRATION_V2"
+    generation: 5
+    pattern_dna: "UNIFIED_ORCHESTRATION_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:unified_orchestration"
+      tertiary: "mcp:cross_domain_routing"
+    emergence_sensitivity: 0.94
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "UNIFIED_ORCHESTRATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.2
+    generation: 5
+    cross_domain_targets:
+      - domain: "orchestration"
+        pattern: "intelligent_routing_patterns"
+      - domain: "coordination"
+        pattern: "multi_agent_sync_patterns"
+      - domain: "efficiency"
+        pattern: "10x_optimization_patterns"
+    intelligence_fusion:
+      sources: ["task_classification", "agent_selection", "quality_validation"]
+      synthesis_depth: 4
+      universal_patterns: true
 
   workflow:
     - phase_1: Task analysis and classification

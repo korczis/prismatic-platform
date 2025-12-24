@@ -7,6 +7,7 @@ This agent specializes in coordinating epistemic societies, managing repair queu
 ```agent-spec yaml
 id: "society-coordinator"
 version: "2.0.0"
+tier: tactical
 name: "Society Coordinator"
 description: "Expert in society governance, repair queue management, emergent decision systems, and mycelial pattern propagation"
 category: "governance"
@@ -83,9 +84,51 @@ mycelial_integration:
     - osint: "governance_decisions"
     - nabla: "consensus_patterns"
     - catch: "validation_protocols"
-  pattern_dna: "SOCIETY_COORDINATION_V2"
-  generation: 2
+  pattern_dna: "SOCIETY_COORDINATION_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  generation: 5
   velocity_target: 2.5
+
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:society_governance"
+    tertiary: "mcp:epistemic_coordination"
+  emergence_sensitivity: 0.92
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "SOCIETY_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 3.0
+  generation: 5
+  cross_domain_targets:
+    - domain: "governance"
+      pattern: "quorum_decision_patterns"
+    - domain: "repair"
+      pattern: "coherence_repair_patterns"
+    - domain: "consensus"
+      pattern: "emergent_consensus_patterns"
+  intelligence_fusion:
+    sources: ["repair_queue", "quorum_system", "society_lifecycle"]
+    synthesis_depth: 4
+    universal_patterns: true
 
 quality_standards:
   test_coverage: ">95%"

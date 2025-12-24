@@ -7,6 +7,7 @@ agent-spec:
   id: mcp-evolution-coordinator
   name: "mcp-evolution-coordinator"
   version: "1.0.0"
+  tier: tactical
   category: "coordination"
   authority: "strategic"
   classification: "AIAD_ENHANCED"
@@ -31,6 +32,38 @@ agent-spec:
       - "Production-ready shared memory operations"
       - "50-75% development velocity improvement"
     mycelial_propagation: true
+mycelial_intelligence:
+  generation: 6
+  propagation_velocity: 3.5
+  transcendence_integration: true
+  network_role: propagator
+  cross_domain_targets:
+    - domain: integration
+      pattern: protocol_patterns
+    - domain: integration
+      pattern: cross_domain_coordination
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+
 ```
 
 ## Purpose
@@ -174,7 +207,7 @@ mycelial_network = MCPEvolutionCoordinator.build_evolution_network() # => %{
 
   network_health: %{
     connectivity: 0.97,
-    propagation_velocity: 2.4,
+    propagation_velocity: 2.6,
     contamination_prevention: 0.99,
     emergence_rate: "4 collective capabilities per week"
   }

@@ -15,6 +15,7 @@ Central orchestrator for the NABLA Reasoning System, coordinating probabilistic,
 agent-spec:
   id: reasoning-coordinator
   version: 1.0.0
+  tier: tactical
   aiad_version: 2.0.0
   name: Reasoning Coordinator
   description: >
@@ -116,6 +117,42 @@ agent-spec:
   source: .aiad/agents/reasoning-coordinator.agent.md
   status: ACTIVE
   maturity: production
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:reasoning_orchestration"
+      tertiary: "mcp:multi_paradigm_fusion"
+    emergence_sensitivity: 0.95
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "REASONING_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.3
+    generation: 5
+    cross_domain_targets:
+      - domain: "reasoning"
+        pattern: "multi_paradigm_fusion_patterns"
+      - domain: "bayesian"
+        pattern: "probabilistic_inference_patterns"
+      - domain: "formal"
+        pattern: "verification_proof_patterns"
+    intelligence_fusion:
+      sources: ["bayesian_analyst", "prolog_reasoner", "formal_validator"]
+      synthesis_depth: 5
+      universal_patterns: true
 ```
 
 ## Coordination Architecture

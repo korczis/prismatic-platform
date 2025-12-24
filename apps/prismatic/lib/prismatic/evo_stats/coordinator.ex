@@ -537,15 +537,17 @@ defmodule Prismatic.EvoStats.Coordinator do
           |> Enum.filter(&is_number/1)
         end)
 
-      if length(all_values) > 0 do
-        mean = Enum.sum(all_values) / length(all_values)
+      case all_values do
+        [_ | _] ->
+          mean = Enum.sum(all_values) / length(all_values)
 
-        variance =
-          Enum.sum(Enum.map(all_values, fn v -> (v - mean) * (v - mean) end)) / length(all_values)
+          variance =
+            Enum.sum(Enum.map(all_values, fn v -> (v - mean) * (v - mean) end)) / length(all_values)
 
-        :math.sqrt(variance)
-      else
-        0.0
+          :math.sqrt(variance)
+
+        [] ->
+          0.0
       end
     end
   end
@@ -563,11 +565,13 @@ defmodule Prismatic.EvoStats.Coordinator do
       end
       |> Enum.filter(&is_number/1)
 
-    if length(samples) > 0 do
-      mean = Enum.sum(samples) / length(samples)
-      {:ok, mean}
-    else
-      {:error, :no_valid_samples}
+    case samples do
+      [_ | _] ->
+        mean = Enum.sum(samples) / length(samples)
+        {:ok, mean}
+
+      [] ->
+        {:error, :no_valid_samples}
     end
   rescue
     e ->

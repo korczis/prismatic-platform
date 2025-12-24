@@ -526,10 +526,9 @@ defmodule PrismaticClaude.SessionContext.Recommendations do
         cap in agent.capabilities
       end)
 
-    if Enum.empty?(matching_caps) do
-      "General-purpose agent"
-    else
-      "Specialized in: #{Enum.join(matching_caps, ", ")}"
+    case matching_caps do
+      [] -> "General-purpose agent"
+      [_ | _] -> "Specialized in: #{Enum.join(matching_caps, ", ")}"
     end
   end
 
@@ -574,7 +573,7 @@ defmodule PrismaticClaude.SessionContext.Recommendations do
 
     # Adjust based on similar sessions
     avg_duration =
-      if Enum.empty?(similar_sessions) do
+      if similar_sessions == [] do
         base_hours
       else
         # Placeholder - extract duration from metadata

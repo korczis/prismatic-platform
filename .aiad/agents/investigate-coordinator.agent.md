@@ -7,6 +7,7 @@ agent-spec:
   id: investigate-coordinator
   name: Investigation Coordinator
   version: 1.0.0
+  tier: tactical
   description: Central investigation hub with intelligent subject detection and automated agent routing
   category: intelligence
   priority: P1
@@ -59,6 +60,42 @@ agent-spec:
     - phase_4: Intelligence fusion and synthesis
     - phase_5: Report generation and delivery
     - phase_6: Continuous monitoring setup (optional)
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:investigation_intelligence"
+      tertiary: "mcp:osint_coordination"
+    emergence_sensitivity: 0.92
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "INVESTIGATE_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.0
+    generation: 5
+    cross_domain_targets:
+      - domain: "osint"
+        pattern: "investigation_routing_patterns"
+      - domain: "intelligence"
+        pattern: "multi_source_fusion_patterns"
+      - domain: "evidence"
+        pattern: "chain_of_custody_patterns"
+    intelligence_fusion:
+      sources: ["subject_detection", "agent_routing", "evidence_collection"]
+      synthesis_depth: 4
+      universal_patterns: true
 ```
 
 ## Overview

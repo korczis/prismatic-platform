@@ -1,8 +1,22 @@
 # AIAD Philosophy Framework
 
-**Version**: 1.0.0 (Neuroevolution Doctrine Integration)
+**Version**: 1.1.0 (NO MERCY, NO DOUBTS Integration)
 **Status**: Foundational Architecture
-**Authority**: Prismatic Neuroevolution Doctrine Integration
+**Authority**: Prismatic Neuroevolution Doctrine + NO MERCY, NO DOUBTS Enforcement
+**Last Updated**: 2025-12-22
+
+---
+
+## Primary Doctrine: NO MERCY, NO DOUBTS
+
+**All AIAD operations operate under the NO MERCY, NO DOUBTS doctrine.**
+
+| Principle | Application |
+|-----------|-------------|
+| **NO MERCY** | Zero tolerance for incomplete work, quality violations, untested code |
+| **NO DOUBTS** | Full investigation before action, decisive execution, verified results only |
+
+**Documentation**: [doctrine/no-mercy-no-doubts.doctrine.md](../doctrine/no-mercy-no-doubts.doctrine.md)
 
 ---
 

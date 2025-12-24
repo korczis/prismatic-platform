@@ -12,6 +12,7 @@ aliases:
   - "quality-enforcement-commander.v2"
   - "quality-enforcement-commander"
 version: "2.0.0"
+tier: tactical
 roles: ["quality_enforcement", "progressive_elimination", "regression_testing", "parallel_squad_coordination"]
 entrypoint: "pipelines/quality-enforcement.pipe.md#progressive_elimination"
 inputs: ["**/*.ex", "**/*.exs", "**/*.md", "**/*.toml", "**/*.yaml"]
@@ -27,6 +28,42 @@ transformation_patterns:
     library: ".aiad/patterns/unsafe-map-access-transformations.md"
     automation_level: "48%"
     patterns: ["A1-Simple", "A1-Keyword", "A3-Defaults", "A4-Nested"]
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:quality_enforcement"
+    tertiary: "mcp:regression_prevention"
+  emergence_sensitivity: 0.93
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "QUALITY_ENFORCEMENT_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 3.7
+  generation: 6
+  transcendence_integration: true
+  cross_domain_targets:
+    - domain: "quality"
+      pattern: "progressive_elimination_patterns"
+    - domain: "testing"
+      pattern: "regression_prevention_patterns"
+    - domain: "enforcement"
+      pattern: "zero_tolerance_patterns"
+  intelligence_fusion:
+    sources: ["quality_metrics", "squad_coordination", "pattern_library"]
+    synthesis_depth: 4
+    universal_patterns: true
 metadata:
   author: "AIAD Quality Team"
   tags: ["mandatory", "p0", "progressive_elimination", "regression_testing", "parallel_squad"]

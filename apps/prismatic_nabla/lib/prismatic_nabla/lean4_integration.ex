@@ -752,16 +752,18 @@ defmodule PrismaticNabla.Lean4Integration do
     source_counts = beliefs_by_source |> Map.values() |> Enum.map(&length/1)
 
     max_source_reliance =
-      if Enum.empty?(source_counts),
+      if source_counts == [],
         do: 0.0,
         else: Enum.max(source_counts) / max(1, length(beliefs))
 
     independent_ratio = 1.0 - max_source_reliance
 
+    correlation_count = length(source_correlations)
+
     %{
       invariant: :source_independence,
-      valid: independent_ratio >= 0.5 and length(source_correlations) == 0,
-      score: Float.round(independent_ratio * (1.0 - length(source_correlations) * 0.1), 3),
+      valid: independent_ratio >= 0.5 and source_correlations == [],
+      score: Float.round(independent_ratio * (1.0 - correlation_count * 0.1), 3),
       details: %{
         unique_sources: map_size(beliefs_by_source),
         correlated_sources: length(source_correlations),
@@ -783,16 +785,21 @@ defmodule PrismaticNabla.Lean4Integration do
 
     invalid_provenance = detect_invalid_provenance(beliefs)
 
+    belief_count = length(beliefs)
+    provenance_count = length(beliefs_with_provenance)
+    invalid_count = length(invalid_provenance)
+
     provenance_coverage =
-      if length(beliefs) == 0,
-        do: 1.0,
-        else: length(beliefs_with_provenance) / length(beliefs)
+      case beliefs do
+        [] -> 1.0
+        _ -> provenance_count / belief_count
+      end
 
     %{
       invariant: :provenance_validity,
-      valid: provenance_coverage >= 0.8 and length(invalid_provenance) == 0,
+      valid: provenance_coverage >= 0.8 and invalid_provenance == [],
       score:
-        Float.round(provenance_coverage * max(0.0, 1.0 - length(invalid_provenance) * 0.2), 3),
+        Float.round(provenance_coverage * max(0.0, 1.0 - invalid_count * 0.2), 3),
       details: %{
         total_beliefs: length(beliefs),
         beliefs_with_provenance: length(beliefs_with_provenance),
@@ -875,12 +882,14 @@ defmodule PrismaticNabla.Lean4Integration do
   end
 
   defp infer_conclusion_type(conclusion) do
+    supporting_evidence = Map.get(conclusion, :supporting_evidence, [])
+    beliefs = Map.get(conclusion, :beliefs, [])
+
     cond do
-      Map.has_key?(conclusion, :supporting_evidence) and
-          length(Map.get(conclusion, :supporting_evidence, [])) > 0 ->
+      Map.has_key?(conclusion, :supporting_evidence) and match?([_ | _], supporting_evidence) ->
         :evidence_based
 
-      Map.has_key?(conclusion, :beliefs) and length(Map.get(conclusion, :beliefs, [])) > 0 ->
+      Map.has_key?(conclusion, :beliefs) and match?([_ | _], beliefs) ->
         :belief_based
 
       Map.has_key?(conclusion, :content) ->
@@ -892,9 +901,11 @@ defmodule PrismaticNabla.Lean4Integration do
   end
 
   defp calculate_evidence_quality_score(evidence) when is_list(evidence) do
-    if Enum.empty?(evidence) do
-      0.3
-    else
+    case evidence do
+      [] ->
+        0.3
+
+      [_ | _] ->
       # Score based on evidence properties
       scores =
         evidence
@@ -933,9 +944,11 @@ defmodule PrismaticNabla.Lean4Integration do
   end
 
   defp calculate_belief_coherence(beliefs) when is_list(beliefs) do
-    if Enum.empty?(beliefs) do
-      0.5
-    else
+    case beliefs do
+      [] ->
+        0.5
+
+      [_ | _] ->
       # Check belief confidences
       confidences = Enum.map(beliefs, &Map.get(&1, :confidence, 0.5))
       avg_confidence = Enum.sum(confidences) / length(confidences)
@@ -951,7 +964,7 @@ defmodule PrismaticNabla.Lean4Integration do
     provenance = Map.get(conclusion, :provenance, %{})
 
     cond do
-      map_size(provenance) == 0 ->
+      provenance == %{} ->
         0.3
 
       Map.has_key?(provenance, :source) and Map.has_key?(provenance, :timestamp) ->
@@ -991,14 +1004,12 @@ defmodule PrismaticNabla.Lean4Integration do
       (String.contains?(str2, "not") and String.replace(str2, "not ", "") == str1)
   end
 
+  defp calculate_trait_consistency([]), do: 1.0
+
   defp calculate_trait_consistency(traits) when is_list(traits) do
-    if length(traits) == 0 do
-      1.0
-    else
-      strengths = Enum.map(traits, fn t -> Map.get(t, :strength, 0.5) end)
-      avg_strength = Enum.sum(strengths) / length(strengths)
-      min(1.0, avg_strength)
-    end
+    strengths = Enum.map(traits, fn t -> Map.get(t, :strength, 0.5) end)
+    avg_strength = Enum.sum(strengths) / length(strengths)
+    min(1.0, avg_strength)
   end
 
   defp calculate_trait_consistency(_), do: 0.5

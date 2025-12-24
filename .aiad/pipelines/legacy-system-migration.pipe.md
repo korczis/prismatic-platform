@@ -1,5 +1,9 @@
 # Legacy System Migration Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Complete legacy system migration with strangler pattern and zero-downtime transition**
 
 ```pipeline-spec yaml

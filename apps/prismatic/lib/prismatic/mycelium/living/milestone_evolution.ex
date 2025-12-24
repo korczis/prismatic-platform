@@ -570,14 +570,16 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
     params = gene.parameters
     keys = Map.keys(params)
 
-    if !Enum.empty?(keys) do
-      key_to_mutate = Enum.random(keys)
-      current_value = Map.get(params, key_to_mutate)
-      mutated_value = mutate_value(current_value)
-      new_params = Map.put(params, key_to_mutate, mutated_value)
-      %{gene | parameters: new_params, fitness: 0.0}
-    else
-      gene
+    case keys do
+      [] ->
+        gene
+
+      [_ | _] ->
+        key_to_mutate = Enum.random(keys)
+        current_value = Map.get(params, key_to_mutate)
+        mutated_value = mutate_value(current_value)
+        new_params = Map.put(params, key_to_mutate, mutated_value)
+        %{gene | parameters: new_params, fitness: 0.0}
     end
   end
 
@@ -684,11 +686,11 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
 
   defp calculate_velocity_score(_milestone, state) do
     # Based on historical evolution fitness
-    if !Enum.empty?(state.fitness_history) do
-      recent = Enum.take(state.fitness_history, 5)
-      Enum.sum(recent) / length(recent)
-    else
-      0.5
+    case state.fitness_history do
+      [] -> 0.5
+      [_ | _] = history ->
+        recent = Enum.take(history, 5)
+        Enum.sum(recent) / length(recent)
     end
   end
 
@@ -815,11 +817,11 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   end
 
   defp analyze_reasoning_consistency(patterns) do
-    if !Enum.empty?(patterns) do
-      strengths = Enum.map(patterns, & &1.pattern_strength)
-      Enum.sum(strengths) / length(strengths)
-    else
-      0.5
+    case patterns do
+      [] -> 0.5
+      [_ | _] ->
+        strengths = Enum.map(patterns, & &1.pattern_strength)
+        Enum.sum(strengths) / length(strengths)
     end
   end
 
@@ -848,12 +850,12 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
       recent = Enum.take(state.fitness_history, 5)
       older = Enum.drop(state.fitness_history, 5) |> Enum.take(5)
 
-      if !Enum.empty?(older) do
-        recent_avg = Enum.sum(recent) / length(recent)
-        older_avg = Enum.sum(older) / length(older)
-        max(0.0, min(1.0, (recent_avg - older_avg + 1) / 2))
-      else
-        0.5
+      case older do
+        [] -> 0.5
+        [_ | _] ->
+          recent_avg = Enum.sum(recent) / length(recent)
+          older_avg = Enum.sum(older) / length(older)
+          max(0.0, min(1.0, (recent_avg - older_avg + 1) / 2))
       end
     else
       0.5

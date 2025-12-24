@@ -362,7 +362,7 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
 
     case do_validate(code, opts_with_level, state) do
       {:ok, result} ->
-        if result.status == :passed and Enum.empty?(result.violations) do
+        if result.status == :passed and result.violations == [] do
           {:reply, {:ok, :deployable}, state}
         else
           {:reply, {:error, result.violations}, state}
@@ -526,23 +526,23 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
     case property do
       :memory_safety ->
         {violations, _} = check_memory_safety(source, [], [], state)
-        if Enum.empty?(violations), do: {:ok, :safe}, else: {:ok, violations}
+        if violations == [], do: {:ok, :safe}, else: {:ok, violations}
 
       :timing_safety ->
         {violations, _} = check_timing_safety(source, [], [], state)
-        if Enum.empty?(violations), do: {:ok, :safe}, else: {:ok, violations}
+        if violations == [], do: {:ok, :safe}, else: {:ok, violations}
 
       :type_safety ->
         {violations, _} = check_type_safety(source, [], [], state)
-        if Enum.empty?(violations), do: {:ok, :safe}, else: {:ok, violations}
+        if violations == [], do: {:ok, :safe}, else: {:ok, violations}
 
       :concurrency_safety ->
         {violations, _} = check_concurrency_safety(source, [], [], state)
-        if Enum.empty?(violations), do: {:ok, :safe}, else: {:ok, violations}
+        if violations == [], do: {:ok, :safe}, else: {:ok, violations}
 
       :resource_safety ->
         {violations, _} = check_resource_safety(source, [], [], state)
-        if Enum.empty?(violations), do: {:ok, :safe}, else: {:ok, violations}
+        if violations == [], do: {:ok, :safe}, else: {:ok, violations}
 
       :platform_compliance ->
         case do_verify_compliance(code, [], state) do
@@ -782,7 +782,7 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
 
     {:ok,
      %{
-       compliant: Enum.empty?(violations) or not strict,
+       compliant: violations == [] or not strict,
        checks: checks,
        passed: passed_count,
        total: total_count,
@@ -911,7 +911,7 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
     cond do
       has_critical -> :failed
       has_high -> :warning
-      Enum.empty?(violations) -> :passed
+      violations == [] -> :passed
       true -> :warning
     end
   end

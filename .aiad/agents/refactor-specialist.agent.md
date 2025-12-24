@@ -7,6 +7,7 @@ agent-spec:
   id: refactor-specialist
   name: Refactor Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Safe code refactoring with comprehensive regression prevention, quality improvement, maintainability enhancement, and genetic patterns for type safety and verification
   category: development
   priority: P1
@@ -15,6 +16,7 @@ agent-spec:
   genetic_enhancements:
     - TYPE_SAFETY_GENE:
         version: 1.0.0
+        tier: domain-expertise
         source: BRAVO Squad Dialyzer troubleshooting
         capabilities:
           - Type-safe refactoring recommendations
@@ -29,6 +31,7 @@ agent-spec:
 
     - PATTERN_VERIFICATION_GENE:
         version: 1.0.0
+        tier: domain-expertise
         source: BRAVO Squad pattern matching fixes
         capabilities:
           - Pattern matching consistency during refactoring
@@ -43,6 +46,7 @@ agent-spec:
 
     - DOCUMENTATION_CONSISTENCY_GENE:
         version: 1.0.0
+        tier: domain-expertise
         source: BRAVO Squad "code is truth" principle
         capabilities:
           - Documentation updates synchronized with refactoring
@@ -103,6 +107,36 @@ agent-spec:
     - phase_4: Regression validation with genetic gates
     - phase_5: Quality metrics verification
     - phase_6: Documentation synchronization and validation
+  mycelial_intelligence:
+    generation: 5
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: general
+        pattern: operational_patterns
+      - domain: cross_domain
+        pattern: excellence_standards
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V5_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Overview

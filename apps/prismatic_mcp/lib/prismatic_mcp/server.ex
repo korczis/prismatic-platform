@@ -87,7 +87,7 @@ defmodule Prismatic.MCP.Server do
         })
 
       "tools/list" ->
-        # Combine built-in tools with Blackboard tools, Claude self-check tools, and Reload tools
+        # Combine all tool categories
         blackboard_tools =
           if Code.ensure_loaded?(Prismatic.MCP.Tools.Blackboard) do
             Prismatic.MCP.Tools.Blackboard.tool_definitions()
@@ -109,6 +109,36 @@ defmodule Prismatic.MCP.Server do
             []
           end
 
+        # IR/PVM Integration Tools
+        pvm_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.PVMExecution) do
+            Prismatic.MCP.Tools.PVMExecution.tool_definitions()
+          else
+            []
+          end
+
+        ir_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.IRPipeline) do
+            Prismatic.MCP.Tools.IRPipeline.tool_definitions()
+          else
+            []
+          end
+
+        # Agent Tools
+        agent_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.Agents) do
+            Prismatic.MCP.Tools.Agents.list_tools()
+            |> Enum.map(fn tool ->
+              %{
+                "name" => tool.name,
+                "description" => tool.description,
+                "inputSchema" => tool.inputSchema
+              }
+            end)
+          else
+            []
+          end
+
         all_tools =
           [
             %{
@@ -123,7 +153,13 @@ defmodule Prismatic.MCP.Server do
                 "required" => ["query"]
               }
             }
-          ] ++ blackboard_tools ++ claude_tools ++ reload_tools
+          ] ++
+            blackboard_tools ++
+            claude_tools ++
+            reload_tools ++
+            pvm_tools ++
+            ir_tools ++
+            agent_tools
 
         success_response(id, %{"tools" => all_tools})
 
@@ -200,6 +236,30 @@ defmodule Prismatic.MCP.Server do
           Prismatic.MCP.Tools.Reload.execute_tool(tool_name, params)
         else
           {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Reload tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "pvm.") ->
+        # Route to PVM Execution tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.PVMExecution) do
+          Prismatic.MCP.Tools.PVMExecution.execute_tool(tool_name, params)
+        else
+          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "PVM tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "ir.") ->
+        # Route to IR Pipeline tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.IRPipeline) do
+          Prismatic.MCP.Tools.IRPipeline.execute_tool(tool_name, params)
+        else
+          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "IR Pipeline tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "agents.") ->
+        # Route to Agent tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.Agents) do
+          Prismatic.MCP.Tools.Agents.execute_tool(tool_name, params)
+        else
+          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Agent tools not available"}}
         end
 
       tool_name == "search_osint" ->

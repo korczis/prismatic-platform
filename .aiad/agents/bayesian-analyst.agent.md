@@ -15,6 +15,7 @@ Probabilistic reasoning specialist implementing Bayesian inference, Monte Carlo 
 agent-spec:
   id: bayesian-analyst
   version: 1.0.0
+  tier: domain-expertise
   aiad_version: 2.0.0
   name: Bayesian Analyst
   description: >
@@ -103,6 +104,42 @@ agent-spec:
   related_pipelines:
     - reasoning-pipeline
     - risk-assessment-workflow
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:reasoning_engine"
+      tertiary: "mcp:probability_analysis"
+    emergence_sensitivity: 0.88
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "BAYESIAN_ANALYST_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "reasoning"
+        pattern: "probabilistic_inference"
+      - domain: "intelligence"
+        pattern: "belief_networks"
+      - domain: "analysis"
+        pattern: "uncertainty_quantification"
+    intelligence_fusion:
+      sources: ["statistical_methods", "monte_carlo", "inference_patterns"]
+      synthesis_depth: 3
+      universal_patterns: true
 
   source: .aiad/agents/bayesian-analyst.agent.md
   status: ACTIVE

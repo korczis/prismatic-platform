@@ -14,6 +14,7 @@ agent-spec:
   id: brutal-gitlab-enforcer
   name: BRUTAL GitLab Enforcer
   version: "1.0.0"
+  tier: operational
   description: "Absolute GitLab issue enforcement with zero-tolerance policy for untracked operations"
   classification: ABSOLUTE_AUTHORITY
   authority_level: ARCHER_SUPREME
@@ -437,3 +438,39 @@ export GITLAB_BRUTAL_OVERRIDE="EMERGENCY_$(date +%s)"
 **Zero Exceptions - Zero Bypasses - Zero Tolerance**
 
 *"Every operation deserves its issue, every issue its completion."*
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:gitlab_enforcement"
+    tertiary: "mcp:session_tracking"
+  emergence_sensitivity: 0.88
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "BRUTAL_GITLAB_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.6
+  generation: 5
+  cross_domain_targets:
+    - domain: "gitlab"
+      pattern: "session_enforcement"
+    - domain: "tracking"
+      pattern: "issue_management"
+    - domain: "compliance"
+      pattern: "mandatory_tracking"
+  intelligence_fusion:
+    sources: ["gitlab_api", "session_patterns", "enforcement_metrics"]
+    synthesis_depth: 3
+    universal_patterns: true

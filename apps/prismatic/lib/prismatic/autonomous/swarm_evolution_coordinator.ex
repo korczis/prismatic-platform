@@ -969,14 +969,14 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
         MapSet.new(agent2.domain)
       )
 
-    if MapSet.size(domain_overlap) > 0 do
+    if not Enum.empty?(domain_overlap) do
       # Check pheromone trails in overlapping areas
       relevant_trails =
         Enum.filter(state.pheromone_trails, fn {key, _trail} ->
           Enum.any?(domain_overlap, &String.contains?(key, &1))
         end)
 
-      if length(Map.keys(relevant_trails)) > 0 do
+      if not Enum.empty?(relevant_trails) do
         [
           %{
             agents: [agent1.id, agent2.id],

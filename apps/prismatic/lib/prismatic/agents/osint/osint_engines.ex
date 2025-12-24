@@ -333,7 +333,7 @@ defmodule Prismatic.Agents.Osint.OsintEngines do
     %{
       domain: domain,
       dns: dns_records,
-      has_mx: length(Map.get(dns_records, :mx, [])) > 0,
+      has_mx: Map.get(dns_records, :mx, []) != [],
       has_spf: has_spf_record?(Map.get(dns_records, :txt, [])),
       nameservers: Map.get(dns_records, :ns, []),
       a_records: Map.get(dns_records, :a, [])

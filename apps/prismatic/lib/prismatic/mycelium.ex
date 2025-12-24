@@ -632,10 +632,9 @@ defmodule Prismatic.Mycelium do
       end
 
     # Default recommendation if all is well
-    if Enum.empty?(recommendations) do
-      ["Network operating optimally - monitor for changes"]
-    else
-      recommendations
+    case recommendations do
+      [] -> ["Network operating optimally - monitor for changes"]
+      [_ | _] -> recommendations
     end
   end
 

@@ -525,11 +525,18 @@ defmodule Prismatic.Mycelium.PatternPropagator do
 
   # ===== Agent Discovery & Propagation =====
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization for agent discovery
   defp discover_aiad_agents do
     base_path = get_project_root()
     agents_dir = Path.join(base_path, @aiad_paths.agents)
 
-    case File.ls(agents_dir) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    files_result = case PrismaticCore.GitTrees.list_dir(agents_dir) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(agents_dir)
+    end
+
+    case files_result do
       {:ok, files} ->
         files
         |> Enum.filter(&String.ends_with?(&1, ".agent.md"))
@@ -677,11 +684,18 @@ defmodule Prismatic.Mycelium.PatternPropagator do
 
   # ===== Command Discovery & Propagation =====
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization for command discovery
   defp discover_aiad_commands do
     base_path = get_project_root()
     commands_dir = Path.join(base_path, @aiad_paths.commands)
 
-    case File.ls(commands_dir) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    files_result = case PrismaticCore.GitTrees.list_dir(commands_dir) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(commands_dir)
+    end
+
+    case files_result do
       {:ok, files} ->
         files
         |> Enum.filter(&String.ends_with?(&1, ".cmd.md"))
@@ -812,11 +826,18 @@ defmodule Prismatic.Mycelium.PatternPropagator do
 
   # ===== Pipeline Discovery & Propagation =====
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization for pipeline discovery
   defp discover_aiad_pipelines do
     base_path = get_project_root()
     pipelines_dir = Path.join(base_path, @aiad_paths.pipelines)
 
-    case File.ls(pipelines_dir) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    files_result = case PrismaticCore.GitTrees.list_dir(pipelines_dir) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(pipelines_dir)
+    end
+
+    case files_result do
       {:ok, files} ->
         files
         |> Enum.filter(&String.ends_with?(&1, ".pipe.md"))

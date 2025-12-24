@@ -327,10 +327,9 @@ defmodule PrismaticBlackboard.HealthCheck do
       required_modules
       |> Enum.reject(&Code.ensure_loaded?/1)
 
-    if Enum.empty?(missing) do
-      :ok
-    else
-      {:error, {:missing_modules, missing}}
+    case missing do
+      [] -> :ok
+      _ -> {:error, {:missing_modules, missing}}
     end
   end
 

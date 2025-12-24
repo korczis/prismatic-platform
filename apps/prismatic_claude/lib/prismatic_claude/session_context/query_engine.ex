@@ -547,9 +547,19 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
 
     if File.exists?(base_dir) do
       files =
-        "#{base_dir}/**/*.pvm"
-        |> Path.wildcard()
-        |> Enum.sort()
+        case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_dir],
+               stderr_to_stdout: true
+             ) do
+          {output, 0} ->
+            output
+            |> String.split("\n", trim: true)
+            |> Enum.filter(&String.ends_with?(&1, ".pvm"))
+            |> Enum.sort()
+
+          _ ->
+            # Fallback for untracked files or git errors
+            []
+        end
 
       {:ok, files}
     else

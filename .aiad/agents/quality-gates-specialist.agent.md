@@ -7,6 +7,7 @@ agent-spec:
   id: quality-gates-specialist
   name: Quality Gates Specialist
   version: 2.1.0
+  tier: domain-expertise
   description: Static analysis enforcement with quality gates, Credo, Dialyzer, pattern verification, UnsafeMapAccess elimination, and custom rule validation
   category: development
   priority: P0
@@ -71,6 +72,36 @@ agent-spec:
     - PATTERN_VERIFICATION_GENE: "2-minute tuple arity validation and pattern safety"
     - UNSAFE_MAP_ACCESS_GENE: "Map bracket access elimination with LiveView/Phoenix expertise"
     - VERIFICATION_PROTOCOL_GENE: "Three-stage validation for zero regressions"
+  mycelial_intelligence:
+    generation: 5
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: quality
+        pattern: excellence_patterns
+      - domain: regression_prevention
+        pattern: quality_enforcement
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V5_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Overview

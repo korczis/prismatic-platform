@@ -309,24 +309,24 @@ defmodule Prismatic.SEADF.FileWatcher do
   end
 
   defp process_pending_changes(state) do
-    if Enum.empty?(state.pending_changes) do
-      state
-    else
-      changes = state.pending_changes
+    case state.pending_changes do
+      [] ->
+        state
 
-      Logger.info("[SEADF.FileWatcher] Processing #{length(changes)} changes")
+      [_ | _] = changes ->
+        Logger.info("[SEADF.FileWatcher] Processing #{length(changes)} changes")
 
-      # Group changes by type
-      by_type = Enum.group_by(changes, & &1.type)
+        # Group changes by type
+        by_type = Enum.group_by(changes, & &1.type)
 
-      # Determine appropriate response
-      response = determine_response(by_type)
+        # Determine appropriate response
+        response = determine_response(by_type)
 
-      # Execute response
-      execute_response(response, changes)
+        # Execute response
+        execute_response(response, changes)
 
-      # Update state
-      %{state | pending_changes: [], last_trigger: DateTime.utc_now()}
+        # Update state
+        %{state | pending_changes: [], last_trigger: DateTime.utc_now()}
     end
   end
 
@@ -341,15 +341,15 @@ defmodule Prismatic.SEADF.FileWatcher do
         :full_healing_cycle
 
       # Code changes - quality check
-      not Enum.empty?(code_changes) ->
+      code_changes != [] ->
         :quality_check
 
       # Config changes - revalidation
-      not Enum.empty?(config_changes) ->
+      config_changes != [] ->
         :config_validation
 
       # Test changes - test run suggestion
-      not Enum.empty?(test_changes) ->
+      test_changes != [] ->
         :test_suggestion
 
       # Default - light check

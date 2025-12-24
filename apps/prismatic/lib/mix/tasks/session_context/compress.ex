@@ -160,13 +160,15 @@ defmodule Mix.Tasks.SessionContext.Compress do
       |> filter_by_age(cutoff_time)
       |> filter_excluded(config)
 
-    if Enum.empty?(old_sessions) do
-      Mix.shell().info(
-        "\n#{IO.ANSI.green()}No sessions older than #{config.days} days found.#{IO.ANSI.reset()}\n"
-      )
+    case old_sessions do
+      [] ->
+        Mix.shell().info(
+          "\n#{IO.ANSI.green()}No sessions older than #{config.days} days found.#{IO.ANSI.reset()}\n"
+        )
 
-      :ok
-    else
+        :ok
+
+      [_ | _] ->
       total_size = calculate_total_size(old_sessions)
 
       Mix.shell().info(
@@ -298,9 +300,11 @@ defmodule Mix.Tasks.SessionContext.Compress do
     else
       archive_files = list_archive_files(archive_dir)
 
-      if Enum.empty?(archive_files) do
-        Mix.shell().info("#{IO.ANSI.yellow()}No archives found.#{IO.ANSI.reset()}\n")
-      else
+      case archive_files do
+        [] ->
+          Mix.shell().info("#{IO.ANSI.yellow()}No archives found.#{IO.ANSI.reset()}\n")
+
+        [_ | _] ->
         {valid, invalid} = validate_archives(archive_files, session_dir, config)
 
         Mix.shell().info("#{IO.ANSI.cyan()}Validation Results:#{IO.ANSI.reset()}")
@@ -310,7 +314,7 @@ defmodule Mix.Tasks.SessionContext.Compress do
           "  #{IO.ANSI.red()}Invalid archives:#{IO.ANSI.reset()} #{length(invalid)}"
         )
 
-        if config.verbose and not Enum.empty?(invalid) do
+        if config.verbose and invalid != [] do
           Mix.shell().info("\n#{IO.ANSI.red()}Invalid archives:#{IO.ANSI.reset()}")
 
           Enum.each(invalid, fn {path, reason} ->
@@ -321,7 +325,7 @@ defmodule Mix.Tasks.SessionContext.Compress do
         total_archive_size = Enum.sum(Enum.map(valid, fn path -> File.stat!(path).size end))
         Mix.shell().info("\n  Total archive size: #{format_size(total_archive_size)}\n")
 
-        if not Enum.empty?(invalid) do
+        if invalid != [] do
           Mix.raise("Archive validation failed: #{length(invalid)} invalid archive(s) found")
         end
       end
@@ -406,7 +410,7 @@ defmodule Mix.Tasks.SessionContext.Compress do
       Mix.shell().info("  Total archives: #{length(archives)}")
       Mix.shell().info("  Total size: #{format_size(archive_size)}")
 
-      if not Enum.empty?(archives) do
+      if archives != [] do
         avg_size = div(archive_size, length(archives))
         Mix.shell().info("  Average size: #{format_size(avg_size)}")
       end
@@ -787,7 +791,7 @@ defmodule Mix.Tasks.SessionContext.Compress do
       "#{IO.ANSI.cyan()}======================================================#{IO.ANSI.reset()}\n"
     )
 
-    if not Enum.empty?(failed) do
+    if failed != [] do
       Mix.raise("Some files failed to compress: #{length(failed)} failure(s)")
     end
   end

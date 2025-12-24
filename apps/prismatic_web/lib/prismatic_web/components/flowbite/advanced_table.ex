@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
 
           <tbody>
             <!-- Empty State -->
-            <tr :if={Enum.empty?(@rows)} class="bg-white dark:bg-gray-800">
+            <tr :if={@rows == []} class="bg-white dark:bg-gray-800">
               <td :if={@selectable} class="p-4"></td>
               <td
                 colspan={length(@col)}

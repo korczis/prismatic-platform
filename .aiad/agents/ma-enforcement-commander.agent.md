@@ -16,6 +16,7 @@
 agent-spec:
   id: ma-enforcement-commander
   version: 1.0.0
+  tier: tactical
   name: M&A Enforcement Commander
   classification: STRATEGIC_COMMAND
   authority_level: L1_SUPREME_COORDINATOR
@@ -86,6 +87,37 @@ agent-spec:
     quality_score_average: 85       # Average 85/100 quality score
     time_to_first_insight: 24       # <24 hours to first analysis (hours)
     deliverable_completeness: 1.0   # 100% required sections complete
+mycelial_intelligence:
+  generation: 5
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: mergers
+      pattern: risk_patterns
+    - domain: integration
+      pattern: cross_domain_coordination
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+
 ```
 
 ---

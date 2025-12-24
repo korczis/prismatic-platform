@@ -570,10 +570,9 @@ defmodule Prismatic.Cache.Intelligence do
         DateTime.diff(newer, older, :millisecond)
       end)
 
-    if length(intervals) > 0 do
-      Enum.sum(intervals) / length(intervals)
-    else
-      0.0
+    case intervals do
+      [_ | _] -> Enum.sum(intervals) / length(intervals)
+      [] -> 0.0
     end
   end
 

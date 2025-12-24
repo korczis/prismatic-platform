@@ -920,7 +920,7 @@ defmodule PrismaticWeb.BlackboardLive do
           <h4 class="text-base font-medium text-gray-900 dark:text-white">Recent Frames</h4>
         </div>
         <div class="p-6">
-          <%= if Enum.empty?(@recent_frames) do %>
+          <%= if @recent_frames == [] do %>
             <div class="text-center py-8">
               <div class="text-gray-500 dark:text-gray-400">
                 <p class="text-lg mb-2">No frames available</p>
@@ -1018,7 +1018,7 @@ defmodule PrismaticWeb.BlackboardLive do
           </h4>
         </div>
         <div class="p-6">
-          <%= if Enum.empty?(@knowledge_sources) do %>
+          <%= if @knowledge_sources == [] do %>
             <div class="text-center py-8">
               <div class="text-gray-500 dark:text-gray-400">
                 <p class="text-lg mb-2">No knowledge sources registered</p>
@@ -1210,7 +1210,7 @@ defmodule PrismaticWeb.BlackboardLive do
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Recent Activations
         </h4>
-        <%= if Enum.empty?(@recent_activations) do %>
+        <%= if @recent_activations == [] do %>
           <div class="text-center py-8">
             <div class="text-gray-500 dark:text-gray-400">
               <p class="text-lg mb-2">No activations yet</p>
@@ -1795,7 +1795,7 @@ defmodule PrismaticWeb.BlackboardLive do
           {@title}
         </h3>
         <div class="space-y-3 max-h-64 overflow-y-auto">
-          <%= if Enum.empty?(@items) do %>
+          <%= if @items == [] do %>
             <div class="text-gray-500 dark:text-gray-400 text-sm italic">
               No recent activity
             </div>

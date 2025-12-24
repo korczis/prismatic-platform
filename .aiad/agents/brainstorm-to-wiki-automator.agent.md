@@ -17,6 +17,7 @@ agent-spec:
   id: "brainstorm-to-wiki-automator"
   name: "Brainstorm-to-Wiki Automator"
   version: "1.0.0"
+  tier: operational
   type: "knowledge-automation-specialist"
 
   capabilities:
@@ -457,3 +458,39 @@ Result:
 ---
 
 *Agent ensures comprehensive capture and organization of brainstorm insights, transforming creative chaos into structured, searchable, and actionable knowledge within the GitLab ecosystem.*
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "participant"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:aiad_ecosystem"
+    tertiary: "mcp:cross_domain"
+  emergence_sensitivity: 0.82
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "BRAINSTORM_TO_WIKI_AUTOMATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.6
+  generation: 5
+  cross_domain_targets:
+    - domain: "ecosystem"
+      pattern: "collaborative_evolution"
+    - domain: "quality"
+      pattern: "continuous_improvement"
+    - domain: "intelligence"
+      pattern: "pattern_sharing"
+  intelligence_fusion:
+    sources: ["domain_patterns", "ecosystem_metrics", "cross_domain_learning"]
+    synthesis_depth: 2
+    universal_patterns: true

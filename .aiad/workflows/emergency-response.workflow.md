@@ -1,5 +1,9 @@
 # Emergency Response Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow Name**: Emergency Response
 **Version**: 1.0.0
 **Classification**: Crisis Response | P0 Operations

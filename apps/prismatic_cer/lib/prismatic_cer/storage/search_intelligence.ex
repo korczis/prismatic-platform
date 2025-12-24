@@ -90,26 +90,24 @@ defmodule PrismaticCer.Storage.SearchIntelligence do
     end
 
     # Add facets if specified
-    search_params = if not Enum.empty?(facets) do
-      Map.put(search_params, :facets, facets)
-    else
-      search_params
+    search_params = case facets do
+      [] -> search_params
+      [_ | _] -> Map.put(search_params, :facets, facets)
     end
 
     # Add filters if specified
-    search_params = if not Enum.empty?(filters) do
-      filter_string = build_advanced_filter(filters)
-      Map.put(search_params, :filter, filter_string)
-    else
-      search_params
+    search_params = case filters do
+      [] -> search_params
+      [_ | _] ->
+        filter_string = build_advanced_filter(filters)
+        Map.put(search_params, :filter, filter_string)
     end
 
     # Add sorting if specified (stored in search_params for future use)
     _search_params =
-      if not Enum.empty?(sort) do
-        Map.put(search_params, :sort, sort)
-      else
-        search_params
+      case sort do
+        [] -> search_params
+        [_ | _] -> Map.put(search_params, :sort, sort)
       end
 
     Logger.info("Executing CER vetting search: '#{query_text}' with #{length(filters)} filters")
@@ -118,7 +116,10 @@ defmodule PrismaticCer.Storage.SearchIntelligence do
     search_opts =
       [limit: limit, offset: offset, filters: filters, facets: facets, highlight: highlight]
       |> then(fn opts ->
-        if Enum.empty?(sort), do: opts, else: Keyword.put(opts, :sort, sort)
+        case sort do
+          [] -> opts
+          [_ | _] -> Keyword.put(opts, :sort, sort)
+        end
       end)
 
     case PrismaticStorageMeilisearch.search(meilisearch_adapter, query_text, search_opts) do
@@ -177,7 +178,7 @@ defmodule PrismaticCer.Storage.SearchIntelligence do
     case search_vetting_data(meilisearch_adapter, ico, filters: [ico: ico], limit: 50) do
       {:ok, %{"hits" => hits}} when is_list(hits) ->
         %{
-          entity_found: not Enum.empty?(hits),
+          entity_found: hits != [],
           vetting_records: hits,
           latest_vetting: get_latest_vetting(hits),
           risk_history: extract_risk_history(hits),
@@ -188,7 +189,7 @@ defmodule PrismaticCer.Storage.SearchIntelligence do
 
       {:ok, hits} when is_list(hits) ->
         %{
-          entity_found: not Enum.empty?(hits),
+          entity_found: hits != [],
           vetting_records: hits,
           latest_vetting: get_latest_vetting(hits),
           risk_history: extract_risk_history(hits),
@@ -634,7 +635,10 @@ defmodule PrismaticCer.Storage.SearchIntelligence do
       String.contains?(company_name, term)
     end)
 
-    if not Enum.empty?(query_terms), do: matches / length(query_terms), else: 0.0
+    case query_terms do
+      [] -> 0.0
+      [_ | _] -> matches / length(query_terms)
+    end
   end
 
   defp calculate_content_relevance(hit, query_terms) do
@@ -650,7 +654,10 @@ defmodule PrismaticCer.Storage.SearchIntelligence do
       String.contains?(content_fields, term)
     end)
 
-    if length(query_terms) > 0, do: matches / length(query_terms) * 0.5, else: 0.0
+    case query_terms do
+      [] -> 0.0
+      [_ | _] -> matches / length(query_terms) * 0.5
+    end
   end
 
   defp calculate_risk_relevance(hit, query_terms) do
@@ -664,10 +671,11 @@ defmodule PrismaticCer.Storage.SearchIntelligence do
   end
 
   defp extract_risk_indicators(hit) do
+    legal_issues = Map.get(hit, "legal_issues", [])
     [
       Map.get(hit, "risk_level"),
       if(Map.get(hit, "compliant") == false, do: "non_compliant", else: nil),
-      if(length(Map.get(hit, "legal_issues", [])) > 0, do: "has_legal_issues", else: nil)
+      if(match?([_ | _], legal_issues), do: "has_legal_issues", else: nil)
     ]
     |> Enum.filter(&(!is_nil(&1)))
   end

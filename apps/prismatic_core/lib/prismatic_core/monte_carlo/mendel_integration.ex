@@ -271,10 +271,9 @@ defmodule PrismaticCore.MonteCarlo.MendelIntegration do
       _ -> false
     end) |> Enum.map(fn {:ok, r} -> r end)
 
-    if length(successful) > 0 do
-      {:ok, successful}
-    else
-      {:error, :all_optimizations_failed}
+    case successful do
+      [] -> {:error, :all_optimizations_failed}
+      results -> {:ok, results}
     end
   end
 
@@ -369,7 +368,7 @@ defmodule PrismaticCore.MonteCarlo.MendelIntegration do
   defp compute_generation_stat(population, gen) do
     fitnesses = Enum.map(population, & &1.fitness) |> Enum.reject(&is_nil/1)
 
-    if Enum.empty?(fitnesses) do
+    if fitnesses == [] do
       %{generation: gen, best_fitness: 0, avg_fitness: 0, std_fitness: 0, diversity: 0}
     else
       avg = Enum.sum(fitnesses) / length(fitnesses)

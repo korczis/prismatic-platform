@@ -12,6 +12,7 @@ agent-spec:
   id: "seadf-ecosystem-commander"
   name: "SEADF Ecosystem Commander"
   version: "1.0.0"
+  tier: tactical
   description: "Strategic command and coordination for Self-Evolving Autonomous Development Framework ecosystem integration"
 
   capabilities:
@@ -89,6 +90,42 @@ agent-spec:
     automation_efficiency: ">90% autonomous operation"
     innovation_velocity: ">10 improvements/week implemented"
     response_accuracy: ">98% correct strategic decisions"
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:seadf_ecosystem"
+      tertiary: "mcp:autonomous_development"
+    emergence_sensitivity: 0.94
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "SEADF_ECOSYSTEM_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.1
+    generation: 5
+    cross_domain_targets:
+      - domain: "quality"
+        pattern: "quality_preservation_patterns"
+      - domain: "automation"
+        pattern: "autonomous_operation_patterns"
+      - domain: "innovation"
+        pattern: "cross_domain_innovation_patterns"
+    intelligence_fusion:
+      sources: ["quality_guardian", "cross_domain_innovator", "knowledge_sync"]
+      synthesis_depth: 4
+      universal_patterns: true
 
   safety_protocols:
     - "Immediate rollback on quality score degradation"

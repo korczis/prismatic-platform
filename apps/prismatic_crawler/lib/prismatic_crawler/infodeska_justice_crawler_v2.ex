@@ -320,11 +320,19 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawlerV2 do
   end
 
   defp calculate_directory_size(path) do
-    path
-    |> Path.join("**/*")
-    |> Path.wildcard()
+    # Use GitTrees O(1) pattern for directory traversal
+    {:ok, files} = PrismaticCore.GitTrees.list_files(path)
+
+    files
     |> Enum.reduce({0, 0}, fn file_path, {total_size, total_files} ->
-      case File.stat(file_path) do
+      full_path =
+        if String.starts_with?(file_path, "/") do
+          file_path
+        else
+          Path.join(File.cwd!(), file_path)
+        end
+
+      case File.stat(full_path) do
         {:ok, %{type: :regular, size: size}} -> {total_size + size, total_files + 1}
         _ -> {total_size, total_files}
       end
@@ -332,10 +340,8 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawlerV2 do
   end
 
   defp count_files_by_extension(path, extension) do
-    path
-    |> Path.join("**/*#{extension}")
-    |> Path.wildcard()
-    |> length()
+    {:ok, files} = PrismaticCore.GitTrees.list_files(path, extension: extension)
+    length(files)
   end
 
   defp get_meilisearch_statistics(meilisearch_url) do

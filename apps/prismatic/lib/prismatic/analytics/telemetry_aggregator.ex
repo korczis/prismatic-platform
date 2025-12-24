@@ -432,10 +432,9 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
       |> Enum.filter(fn {_, data} -> Map.has_key?(data, :duration_ms) end)
       |> Enum.map(fn {_, data} -> data.duration_ms end)
 
-    if Enum.empty?(durations) do
-      0.0
-    else
-      Enum.sum(durations) / length(durations)
+    case durations do
+      [] -> 0.0
+      [_ | _] -> Enum.sum(durations) / length(durations)
     end
   end
 

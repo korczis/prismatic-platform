@@ -259,7 +259,7 @@ defmodule PVM.MemoryAnalyzer do
   """
   @spec detect_leaks(GenServer.server(), keyword()) :: {:ok, [memory_leak()]}
   def detect_leaks(analyzer \\ __MODULE__, opts \\ []) do
-    GenServer.call(analyzer, {:detect_leaks, opts}, :infinity)
+    GenServer.call(analyzer, {:detect_leaks, opts}, 300_000)
   end
 
   @doc """
@@ -541,7 +541,7 @@ defmodule PVM.MemoryAnalyzer do
   end
 
   defp do_generate_report(state) do
-    if Enum.empty?(state.snapshots) do
+    if state.snapshots == [] do
       %{
         snapshots: [],
         leaks: [],
@@ -612,7 +612,7 @@ defmodule PVM.MemoryAnalyzer do
       end)
 
     recommendations =
-      if not Enum.empty?(large_queues) do
+      if large_queues != [] do
         ["Found #{length(large_queues)} processes with large message queues (>1000). Check for processing bottlenecks." | recommendations]
       else
         recommendations
@@ -625,13 +625,13 @@ defmodule PVM.MemoryAnalyzer do
       end)
 
     recommendations =
-      if not Enum.empty?(high_mem_processes) do
+      if high_mem_processes != [] do
         ["Found #{length(high_mem_processes)} processes using >10MB memory. Consider optimizing large data structures." | recommendations]
       else
         recommendations
       end
 
-    if Enum.empty?(recommendations) do
+    if recommendations == [] do
       ["Memory usage appears healthy. No optimization recommendations at this time."]
     else
       recommendations

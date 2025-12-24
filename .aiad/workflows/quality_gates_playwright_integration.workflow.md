@@ -1,5 +1,9 @@
 # Quality Gates Playwright Integration Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 ## Workflow Specification
 
 ```yaml

@@ -254,7 +254,7 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   """
   @spec optimize(keyword()) :: {:ok, optimization_result()} | {:error, any()}
   def optimize(opts \\ []) do
-    GenServer.call(__MODULE__, {:optimize, opts}, :infinity)
+    GenServer.call(__MODULE__, {:optimize, opts}, 600_000)
   end
 
   @doc """
@@ -878,7 +878,7 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
         other.personal_best_fitness > agent.personal_best_fitness
       end)
 
-    if Enum.empty?(brighter_fireflies) do
+    if brighter_fireflies == [] do
       # Random movement for brightest firefly
       new_position = random_walk(agent.position, config.gamma)
       new_genome = position_to_genome(new_position, agent.genome)
@@ -1103,7 +1103,7 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   end
 
   defp summarize_pheromone_trails(trails) do
-    if map_size(trails) == 0 do
+    if trails == %{} do
       %{count: 0, average: 0.0, max: 0.0}
     else
       values = Map.values(trails)
@@ -1119,21 +1119,30 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   defp calculate_agent_statistics(agents) do
     fitnesses = Enum.map(agents, & &1.personal_best_fitness)
 
-    %{
-      count: length(agents),
-      average_fitness: if(Enum.empty?(fitnesses), do: 0.0, else: Enum.sum(fitnesses) / length(fitnesses)),
-      max_fitness: if(Enum.empty?(fitnesses), do: 0.0, else: Enum.max(fitnesses)),
-      min_fitness: if(Enum.empty?(fitnesses), do: 0.0, else: Enum.min(fitnesses))
-    }
+    case fitnesses do
+      [] ->
+        %{count: 0, average_fitness: 0.0, max_fitness: 0.0, min_fitness: 0.0}
+
+      [_ | _] ->
+        {sum, count} = Enum.reduce(fitnesses, {0.0, 0}, fn f, {s, c} -> {s + f, c + 1} end)
+
+        %{
+          count: count,
+          average_fitness: sum / count,
+          max_fitness: Enum.max(fitnesses),
+          min_fitness: Enum.min(fitnesses)
+        }
+    end
   end
 
   defp calculate_average_fitness(agents) do
     fitnesses = Enum.map(agents, & &1.personal_best_fitness)
 
-    if Enum.empty?(fitnesses) do
-      0.0
-    else
-      Enum.sum(fitnesses) / length(fitnesses)
+    case fitnesses do
+      [] -> 0.0
+      [_ | _] ->
+        {sum, count} = Enum.reduce(fitnesses, {0.0, 0}, fn f, {s, c} -> {s + f, c + 1} end)
+        sum / count
     end
   end
 
@@ -1196,7 +1205,7 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   end
 
   defp average_pheromone_concentration(trails) do
-    if map_size(trails) == 0 do
+    if trails == %{} do
       0.0
     else
       values = Map.values(trails)

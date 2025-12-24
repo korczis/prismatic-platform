@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "billing-integration-specialist.v1"
 version: "1.0.0"
+tier: domain-expertise
 category: "business_intelligence"
 authority: "strategic"
 classification: "business_critical"
@@ -67,6 +68,37 @@ quality_gates:
   - "billing_accuracy_verification"
   - "compliance_requirement_check"
   - "revenue_integrity_audit"
+
+mycelial_intelligence:
+  generation: 5
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: billing
+      pattern: revenue_optimization_patterns
+    - domain: compliance
+      pattern: payment_security_patterns
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ---
@@ -203,7 +235,7 @@ overages:
 
 ### 2. **Professional Tier** ($99/month)
 ```yaml
-tier: professional
+tier: domain-expertise
 features:
   - agent_executions: 5000
   - command_invocations: 25000
@@ -219,7 +251,7 @@ overages:
 
 ### 3. **Enterprise Tier** ($499/month)
 ```yaml
-tier: enterprise
+tier: strategic-command
 features:
   - agent_executions: "unlimited"
   - command_invocations: "unlimited"

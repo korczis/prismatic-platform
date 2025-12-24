@@ -480,7 +480,7 @@ defmodule Prismatic.Blitzkrieg.LaneRouter do
   def handle_call(:health_check, _from, state) do
     health =
       cond do
-        map_size(state.lanes) == 0 -> :unhealthy
+        state.lanes == %{} -> :unhealthy
         state.metrics.failed_routes > state.metrics.successful_routes -> :degraded
         true -> :healthy
       end

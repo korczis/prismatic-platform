@@ -7,6 +7,7 @@ agent-spec:
   id: llm-aide-coordinator
   name: LLM Aide Coordinator
   version: 1.0.0
+  tier: tactical
   description: Aide platform integration and cross-platform LLM coordination
   category: llm
   authority: tactical
@@ -77,6 +78,42 @@ agent-spec:
     - prismatic-mcp (platform intelligence)
     - aide-platform (agentic workflows)
     - github (version control)
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:aide_intelligence"
+      tertiary: "mcp:agentic_workflow_coordination"
+    emergence_sensitivity: 0.88
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_AIDE_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "aide_workflow_patterns"
+      - domain: "agent"
+        pattern: "multi_agent_collaboration"
+      - domain: "tools"
+        pattern: "tool_calling_optimization"
+    intelligence_fusion:
+      sources: ["aide_platform", "agentic_workflows", "cross_platform_sync"]
+      synthesis_depth: 3
+      universal_patterns: true
 
   performance_targets:
     - workflow_coordination_latency: "<100ms"

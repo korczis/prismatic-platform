@@ -108,28 +108,32 @@ defmodule PrismaticAgents.Capability.SelfRegistration do
         []
       end
 
-    if Enum.empty?(capabilities) do
-      Logger.debug("[SelfRegistration] No capabilities declared for #{inspect(module)}")
-      :ok
-    else
-      validated_capabilities =
-        capabilities
-        |> Enum.map(&normalize_capability_attrs/1)
-        |> Enum.map(&Capability.new/1)
-        |> Enum.filter(fn
-          {:ok, _} -> true
-          {:error, _} -> false
-        end)
-        |> Enum.map(fn {:ok, cap} -> cap end)
-
-      if Enum.empty?(validated_capabilities) do
-        Logger.warning("[SelfRegistration] All capabilities failed validation for #{inspect(module)}")
-        {:error, :no_valid_capabilities}
-      else
-        Registry.register_agent(agent_id, validated_capabilities)
-        Logger.info("[SelfRegistration] Registered #{length(validated_capabilities)} capabilities for #{inspect(agent_id)}")
+    case capabilities do
+      [] ->
+        Logger.debug("[SelfRegistration] No capabilities declared for #{inspect(module)}")
         :ok
-      end
+
+      _ ->
+        validated_capabilities =
+          capabilities
+          |> Enum.map(&normalize_capability_attrs/1)
+          |> Enum.map(&Capability.new/1)
+          |> Enum.filter(fn
+            {:ok, _} -> true
+            {:error, _} -> false
+          end)
+          |> Enum.map(fn {:ok, cap} -> cap end)
+
+        case validated_capabilities do
+          [] ->
+            Logger.warning("[SelfRegistration] All capabilities failed validation for #{inspect(module)}")
+            {:error, :no_valid_capabilities}
+
+          _ ->
+            Registry.register_agent(agent_id, validated_capabilities)
+            Logger.info("[SelfRegistration] Registered #{length(validated_capabilities)} capabilities for #{inspect(agent_id)}")
+            :ok
+        end
     end
   end
 
@@ -176,10 +180,12 @@ defmodule PrismaticAgents.Capability.SelfRegistration do
         end)
         |> Enum.map(fn {:ok, cap} -> cap end)
 
-      if Enum.empty?(capabilities) do
-        {:error, :no_capabilities}
-      else
-        Registry.register_agent(agent_id, capabilities)
+      case capabilities do
+        [] ->
+          {:error, :no_capabilities}
+
+        _ ->
+          Registry.register_agent(agent_id, capabilities)
       end
     end
   end

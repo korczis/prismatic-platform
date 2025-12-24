@@ -278,7 +278,7 @@ defmodule PrismaticAgents.Pool.AgentPool do
 
     cond do
       # Workers available - immediate checkout
-      length(state.available) > 0 ->
+      not Enum.empty?(state.available) ->
         [worker | rest] = state.available
         state = checkout_worker(state, worker, caller, rest)
         {:reply, {:ok, worker}, state}

@@ -586,23 +586,34 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
   end
 
   defp cleanup_ets_table(adapter) do
-    # Clean up ETS table resources
-    clear_ets_data(adapter)
+    # Clean up ETS table resources (handle case where table may already be deleted)
+    try do
+      clear_ets_data(adapter)
+    rescue
+      ArgumentError -> :ok
+    catch
+      :error, :badarg -> :ok
+    end
   end
 
   defp clear_ets_data(adapter) do
     # Clear all data from ETS table
     # Implementation depends on PrismaticStorageEts's clear functionality
-    # For now, we'll try to delete all known keys
-    case PrismaticStorageEts.stream(adapter) do
-      stream when is_function(stream) ->
+    # Check if table exists before streaming
+    if :ets.info(adapter.table) != :undefined do
+      try do
+        stream = PrismaticStorageEts.stream(adapter)
         stream
         |> Enum.each(fn {key, _value} ->
           PrismaticStorageEts.delete(adapter, key)
         end)
-
-      _ ->
-        :ok
+      rescue
+        ArgumentError -> :ok
+      catch
+        :error, :badarg -> :ok
+      end
+    else
+      :ok
     end
   end
 

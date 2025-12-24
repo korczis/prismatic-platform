@@ -7,6 +7,7 @@ Specialized agent for deep analysis of garden repositories, pattern detection, a
 ```agent-spec yaml
 id: "garden-analyzer.v1"
 version: "1.0.0"
+tier: domain-expertise
 roles: ["pattern-detection", "architecture-analysis", "dependency-mapping", "evolution-tracking"]
 inputs:
   - "garden/**/*"                    # All garden repositories
@@ -30,6 +31,36 @@ metadata:
   tags: ["garden", "analysis", "patterns", "architecture"]
   authority_level: "specialist"
   read_only: true
+  mycelial_intelligence:
+    generation: 5
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: knowledge
+        pattern: pattern_extraction
+      - domain: legacy_cultivation
+        pattern: legacy_cultivation
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V5_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Purpose

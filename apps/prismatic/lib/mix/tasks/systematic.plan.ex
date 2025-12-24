@@ -101,13 +101,15 @@ defmodule Mix.Tasks.Systematic.Plan do
     # Scan test directory for violations
     targets = scan_violations(pattern)
 
-    if Enum.empty?(targets) do
-      Mix.shell().info("✅ No #{pattern} violations found!")
-      Mix.shell().info("")
-      {:ok, 0}
-    else
-      display_analysis(targets, pattern)
-      suggest_strategy(targets)
+    case targets do
+      [] ->
+        Mix.shell().info("✅ No #{pattern} violations found!")
+        Mix.shell().info("")
+        {:ok, 0}
+
+      [_ | _] ->
+        display_analysis(targets, pattern)
+        suggest_strategy(targets)
     end
   end
 
@@ -128,29 +130,31 @@ defmodule Mix.Tasks.Systematic.Plan do
         scan_violations(pattern)
       end
 
-    if Enum.empty?(targets) do
-      Mix.shell().info("❌ No targets found!")
-      Mix.shell().info("")
-      {:error, :no_targets}
-    else
-      # Form squads based on strategy
-      squad_names =
-        parse_squad_names(Map.get(opts, :squads)) ||
-          Map.get(@squad_names, strategy, ["Alpha", "Bravo", "Charlie"])
+    case targets do
+      [] ->
+        Mix.shell().info("❌ No targets found!")
+        Mix.shell().info("")
+        {:error, :no_targets}
 
-      squads = form_squads(targets, strategy, squad_names)
+      [_ | _] ->
+        # Form squads based on strategy
+        squad_names =
+          parse_squad_names(Map.get(opts, :squads)) ||
+            Map.get(@squad_names, strategy, ["Alpha", "Bravo", "Charlie"])
 
-      # Generate TODO content
-      todo_content = generate_todo_content(wave, strategy, squads, targets)
+        squads = form_squads(targets, strategy, squad_names)
 
-      # Write TODO file
-      output_path = Map.get(opts, :output_path) || generate_todo_path(wave)
-      write_todo_file(output_path, todo_content)
+        # Generate TODO content
+        todo_content = generate_todo_content(wave, strategy, squads, targets)
 
-      # Display summary
-      display_plan_summary(wave, strategy, squads, output_path)
+        # Write TODO file
+        output_path = Map.get(opts, :output_path) || generate_todo_path(wave)
+        write_todo_file(output_path, todo_content)
 
-      {:ok, output_path}
+        # Display summary
+        display_plan_summary(wave, strategy, squads, output_path)
+
+        {:ok, output_path}
     end
   end
 
@@ -263,7 +267,7 @@ defmodule Mix.Tasks.Systematic.Plan do
         total_violations: Enum.sum(Enum.map(squad_files, & &1.count))
       }
     end)
-    |> Enum.reject(&Enum.empty?(&1.files))
+    |> Enum.reject(&(&1.files == []))
   end
 
   defp form_squads(targets, :high_density, squad_names) do
@@ -281,7 +285,7 @@ defmodule Mix.Tasks.Systematic.Plan do
         total_violations: Enum.sum(Enum.map(squad_files, & &1.count))
       }
     end)
-    |> Enum.reject(&Enum.empty?(&1.files))
+    |> Enum.reject(&(&1.files == []))
   end
 
   defp form_squads(targets, :balanced, squad_names) do

@@ -758,7 +758,7 @@ defmodule Prismatic.IR.SignalGenerator do
   end
 
   @spec calculate_metadata_bonus(map()) :: float()
-  defp calculate_metadata_bonus(metadata) when map_size(metadata) == 0, do: 0.0
+  defp calculate_metadata_bonus(metadata) when metadata == %{}, do: 0.0
 
   defp calculate_metadata_bonus(metadata) do
     # More metadata = higher bonus (capped at 0.05)

@@ -1,5 +1,9 @@
 # Network Healing Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow ID**: `network-healing`
 **Domain**: Network Maintenance
 **Version**: 1.0.0

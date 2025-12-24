@@ -1,5 +1,9 @@
 # GitLab Issue Sync Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Classification**: Integration Workflow
 **Authority**: Tactical Coordination
 **Status**: Production Ready

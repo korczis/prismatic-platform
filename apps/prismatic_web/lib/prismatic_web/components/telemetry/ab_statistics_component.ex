@@ -37,7 +37,7 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
         A/B Test Statistics
       </h2>
 
-      <%= if map_size(@ab_statistics) == 0 do %>
+      <%= if @ab_statistics == %{} do %>
         <.empty_state message="No A/B test results recorded yet" />
       <% else %>
         <!-- Summary Cards Grid -->

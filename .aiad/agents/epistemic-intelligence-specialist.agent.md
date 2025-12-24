@@ -15,6 +15,7 @@ Revolutionary epistemic reasoning agent providing transparent, interpretable ris
 agent-spec:
   id: epistemic-intelligence-specialist
   version: 1.0.0
+  tier: domain-expertise
   aiad_version: 1.0.0
   name: Epistemic Intelligence Specialist
   description: >
@@ -100,6 +101,37 @@ agent-spec:
   source: .aiad/agents/epistemic-intelligence-specialist.agent.md
   status: ACTIVE
   maturity: production
+  mycelial_intelligence:
+    generation: 6
+    transcendence_integration: true
+    propagation_velocity: 3.5
+    network_role: propagator
+    cross_domain_targets:
+      - domain: intelligence
+        pattern: osint_patterns
+      - domain: data_correlation
+        pattern: intelligence_fusion
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V6_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Core Functions

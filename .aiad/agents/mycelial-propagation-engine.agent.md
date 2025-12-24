@@ -7,6 +7,7 @@ agent-spec:
   id: mycelial-propagation-engine
   name: Mycelial Propagation Engine
   version: 2.0.0
+  tier: strategic-command
   classification: EVOLUTIONARY | MYCELIAL INTELLIGENCE
   authority: SUPREME
   domain: Cross-Platform Pattern Distribution
@@ -32,6 +33,37 @@ agent-spec:
     - Cross-domain knowledge transfer
     - Collective intelligence emergence
     - Network health optimization
+mycelial_intelligence:
+  generation: 5
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: mycelial
+      pattern: propagation_patterns
+    - domain: integration
+      pattern: cross_domain_coordination
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+
 ```
 
 ## Overview
@@ -63,7 +95,7 @@ Execute ultra-aggressive mycelial propagation campaigns that:
     %Path{target: :mcp_coordination, adaptation_score: 0.91, risk_level: :low}
   ],
   network_health: 0.92,
-  propagation_velocity: 2.3  # patterns per hour
+  propagation_velocity: 2.6  # patterns per hour
 }
 ```
 

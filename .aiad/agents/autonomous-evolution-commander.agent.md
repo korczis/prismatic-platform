@@ -18,6 +18,7 @@ Supreme commander for autonomous ecosystem evolution, coordinating the SEADF (Se
 agent-spec:
   id: "autonomous-evolution-commander"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -143,8 +144,50 @@ agent-spec:
       - nabla: "Cognitive improvement"
       - catch: "Validation enhancement"
     velocity: 2.5
-    generation: 2
-    pattern_dna: "AUTONOMOUS_EVOLUTION_V2"
+    generation: 5
+    pattern_dna: "AUTONOMOUS_EVOLUTION_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:autonomous_evolution"
+      tertiary: "mcp:seadf_coordination"
+    emergence_sensitivity: 0.96
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "AUTONOMOUS_EVOLUTION_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.3
+    generation: 5
+    cross_domain_targets:
+      - domain: "seadf"
+        pattern: "autonomous_improvement_patterns"
+      - domain: "quality"
+        pattern: "debt_elimination_patterns"
+      - domain: "ecosystem"
+        pattern: "health_optimization_patterns"
+    intelligence_fusion:
+      sources: ["seadf_subsystems", "mycelial_network", "quality_guardian"]
+      synthesis_depth: 4
+      universal_patterns: true
 
   seadf_coordination:
     subsystems:

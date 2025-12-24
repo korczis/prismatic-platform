@@ -411,10 +411,12 @@ defmodule Prismatic.EvoStats do
   @spec distributed_evolve(function(), map(), [node()], keyword()) ::
           {:ok, evolution_result()} | {:error, term()}
   def distributed_evolve(simulation_fn, initial_params, nodes, opts \\ []) do
-    if Enum.empty?(nodes) do
-      # Fall back to local evolution
-      evolve_and_validate(simulation_fn, initial_params, opts)
-    else
+    case nodes do
+      [] ->
+        # Fall back to local evolution
+        evolve_and_validate(simulation_fn, initial_params, opts)
+
+      [_ | _] ->
       # Distribute population across nodes
       population_size = Keyword.get(opts, :population_size, 50)
       per_node = div(population_size, length(nodes))

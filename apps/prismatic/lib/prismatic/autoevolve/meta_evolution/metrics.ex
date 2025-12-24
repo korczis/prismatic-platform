@@ -136,14 +136,14 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
 
   @spec record_level_metric(GenServer.server(), 1..3, atom(), number(), map()) :: :ok
   def record_level_metric(server \\ __MODULE__, level, metric_name, value, tags \\ %{}) do
-    prefixed_name = String.to_atom("l#{level}_#{metric_name}")
+    prefixed_name = :"l#{level}_#{metric_name}"
     enhanced_tags = Map.put(tags, :level, level)
     record(server, prefixed_name, value, enhanced_tags)
   end
 
   @spec record_orchestrator_metric(GenServer.server(), atom(), number(), map()) :: :ok
   def record_orchestrator_metric(server \\ __MODULE__, metric_name, value, tags \\ %{}) do
-    prefixed_name = String.to_atom("orchestrator_#{metric_name}")
+    prefixed_name = :"orchestrator_#{metric_name}"
     enhanced_tags = Map.put(tags, :component, :orchestrator)
     record(server, prefixed_name, value, enhanced_tags)
   end
@@ -419,9 +419,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
     end
   end
 
-  defp calculate_statistics(metrics) when length(metrics) == 0, do: %{}
-
-  defp calculate_statistics(metrics) do
+  # Note: This is always called with a non-empty list (metric is prepended in update_aggregations)
+  defp calculate_statistics([_ | _] = metrics) do
     values = Enum.map(metrics, & &1.value)
     sorted_values = Enum.sort(values)
     count = length(values)

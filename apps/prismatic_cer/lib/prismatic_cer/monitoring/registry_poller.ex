@@ -177,7 +177,7 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
       {:error, _reason} when retry_count < @max_retries - 1 ->
         backoff = calculate_backoff(retry_count)
         Logger.debug("Retry #{retry_count + 1}/#{@max_retries} for #{source}:#{entity_id} after #{backoff}ms")
-        # Use receive-based timeout instead of Process.sleep for better OTP compliance
+        # Use receive/after pattern for OTP-compliant non-blocking delay
         receive do
         after
           backoff -> poll_with_retry(entity_id, source, opts, retry_count + 1)
@@ -307,12 +307,12 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
     changes
   end
 
-  defp detect_ares_changes(_entity_id, previous, _current) when map_size(previous) == 0 do
+  defp detect_ares_changes(_entity_id, previous, _current) when previous == %{} do
     # First poll - no changes to detect
     []
   end
 
-  defp detect_ares_changes(_entity_id, _previous, current) when map_size(current) == 0 do
+  defp detect_ares_changes(_entity_id, _previous, current) when current == %{} do
     # Current poll failed - no changes
     []
   end
@@ -405,11 +405,11 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
     changes
   end
 
-  defp detect_isir_changes(_entity_id, previous, _current) when map_size(previous) == 0 do
+  defp detect_isir_changes(_entity_id, previous, _current) when previous == %{} do
     []
   end
 
-  defp detect_isir_changes(_entity_id, _previous, current) when map_size(current) == 0 do
+  defp detect_isir_changes(_entity_id, _previous, current) when current == %{} do
     []
   end
 
@@ -423,7 +423,7 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
     new_cases = MapSet.difference(curr_cases, prev_cases)
 
     changes =
-      if MapSet.size(new_cases) > 0 do
+      if not Enum.empty?(new_cases) do
         [
           %{
             source: :isir,
@@ -445,7 +445,7 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
     resolved_cases = MapSet.difference(prev_cases, curr_cases)
 
     changes =
-      if MapSet.size(resolved_cases) > 0 do
+      if not Enum.empty?(resolved_cases) do
         [
           %{
             source: :isir,
@@ -488,11 +488,11 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
     changes
   end
 
-  defp detect_or_changes(_entity_id, previous, _current) when map_size(previous) == 0 do
+  defp detect_or_changes(_entity_id, previous, _current) when previous == %{} do
     []
   end
 
-  defp detect_or_changes(_entity_id, _previous, current) when map_size(current) == 0 do
+  defp detect_or_changes(_entity_id, _previous, current) when current == %{} do
     []
   end
 

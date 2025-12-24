@@ -9,6 +9,9 @@ defmodule PrismaticTooling.Quality.Check do
   @doc """
   Scans files for pattern violations.
 
+  Uses git ls-tree for O(1) indexed lookups instead of O(n) filesystem traversal.
+  Falls back to Path.wildcard if git is unavailable.
+
   ## Parameters
 
   - `pattern` - Regex pattern to search for
@@ -23,8 +26,11 @@ defmodule PrismaticTooling.Quality.Check do
   @spec scan_pattern(Regex.t(), String.t(), [String.t()], map()) ::
           {:ok, PrismaticTooling.Quality.check_result()}
   def scan_pattern(pattern, glob_pattern, exclude_dirs, metadata) do
+    # Use git ls-tree for O(1) performance (PLAT-GitTrees optimization)
+    files = get_files_for_pattern(glob_pattern)
+
     violations =
-      Path.wildcard(glob_pattern)
+      files
       |> Enum.reject(fn file ->
         Enum.any?(exclude_dirs, &String.contains?(file, &1))
       end)
@@ -42,6 +48,57 @@ defmodule PrismaticTooling.Quality.Check do
     }
 
     {:ok, result}
+  end
+
+  # Get files using git ls-tree for O(1) performance
+  # Note: GitTrees.list_files always succeeds (has internal fallback to Path.wildcard)
+  defp get_files_for_pattern(glob_pattern) do
+    # Extract the base path and extension from glob pattern
+    # e.g., "apps/*/lib/**/*.ex" -> path: "apps/", extension: ".ex"
+    {base_path, extension} = parse_glob_pattern(glob_pattern)
+
+    {:ok, files} = PrismaticCore.GitTrees.list_files(base_path, extension: extension)
+
+    # Filter files to match the original glob pattern structure
+    filter_by_glob_structure(files, glob_pattern)
+  end
+
+  # Parse glob pattern to extract base path and extension
+  defp parse_glob_pattern(glob_pattern) do
+    extension =
+      cond do
+        String.ends_with?(glob_pattern, "*.ex") -> ".ex"
+        String.ends_with?(glob_pattern, "*.exs") -> ".exs"
+        String.ends_with?(glob_pattern, "*.{ex,exs}") -> nil
+        String.ends_with?(glob_pattern, ".ex") -> ".ex"
+        String.ends_with?(glob_pattern, ".exs") -> ".exs"
+        true -> nil
+      end
+
+    # Extract base path (everything before the first wildcard)
+    base_path =
+      glob_pattern
+      |> String.split(~r/[\*\{\[]/, parts: 2)
+      |> List.first()
+      |> String.trim_trailing("/")
+      |> then(fn p -> if p == "", do: ".", else: p end)
+
+    {base_path, extension}
+  end
+
+  # Filter files to match the glob pattern structure (e.g., apps/*/lib/**)
+  defp filter_by_glob_structure(files, glob_pattern) do
+    # Check if pattern requires "lib" directory
+    requires_lib = String.contains?(glob_pattern, "/lib/")
+
+    files
+    |> Enum.filter(fn file ->
+      if requires_lib do
+        String.contains?(file, "/lib/")
+      else
+        true
+      end
+    end)
   end
 
   @doc """

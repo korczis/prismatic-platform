@@ -856,7 +856,10 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
     confidences = Enum.map(all_artifacts, &Map.get(&1, :confidence, 0.5))
 
     average_confidence =
-      if Enum.empty?(confidences), do: 0.5, else: Enum.sum(confidences) / length(confidences)
+      case confidences do
+        [] -> 0.5
+        [_ | _] -> Enum.sum(confidences) / length(confidences)
+      end
 
     summary = %{
       total_artifacts: count_total_artifacts(artifacts),
@@ -1182,14 +1185,25 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
   defp calculate_confidence_distribution(artifacts) do
     confidences = Enum.map(artifacts, &Map.get(&1, :confidence, 0.5))
 
-    %{
-      min: if(Enum.empty?(confidences), do: 0.0, else: Enum.min(confidences)),
-      max: if(Enum.empty?(confidences), do: 0.0, else: Enum.max(confidences)),
-      average:
-        if(Enum.empty?(confidences), do: 0.0, else: Enum.sum(confidences) / length(confidences)),
-      median: calculate_median(confidences),
-      distribution: group_confidence_ranges(confidences)
-    }
+    case confidences do
+      [] ->
+        %{
+          min: 0.0,
+          max: 0.0,
+          average: 0.0,
+          median: calculate_median(confidences),
+          distribution: group_confidence_ranges(confidences)
+        }
+
+      [_ | _] ->
+        %{
+          min: Enum.min(confidences),
+          max: Enum.max(confidences),
+          average: Enum.sum(confidences) / length(confidences),
+          median: calculate_median(confidences),
+          distribution: group_confidence_ranges(confidences)
+        }
+    end
   end
 
   defp calculate_source_distribution(artifacts) do
@@ -1209,16 +1223,18 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
   end
 
   defp calculate_completeness_score(artifacts) do
-    if Enum.empty?(artifacts) do
-      0.0
-    else
-      complete_artifacts =
-        Enum.count(artifacts, fn artifact ->
-          required_fields = [:artifact_id, :source, :type, :data, :confidence, :timestamp]
-          Enum.all?(required_fields, &Map.has_key?(artifact, &1))
-        end)
+    case artifacts do
+      [] ->
+        0.0
 
-      complete_artifacts / length(artifacts)
+      [_ | _] ->
+        complete_artifacts =
+          Enum.count(artifacts, fn artifact ->
+            required_fields = [:artifact_id, :source, :type, :data, :confidence, :timestamp]
+            Enum.all?(required_fields, &Map.has_key?(artifact, &1))
+          end)
+
+        complete_artifacts / length(artifacts)
     end
   end
 
@@ -1233,16 +1249,18 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
   end
 
   defp calculate_overall_quality_score(artifacts) do
-    if Enum.empty?(artifacts) do
-      0.0
-    else
-      completeness = calculate_completeness_score(artifacts)
-      consistency = calculate_consistency_score(artifacts)
-      confidence_dist = calculate_confidence_distribution(artifacts)
-      avg_confidence = Map.get(confidence_dist, :average, 0.5)
+    case artifacts do
+      [] ->
+        0.0
 
-      # Weighted average of quality factors
-      completeness * 0.4 + consistency * 0.3 + avg_confidence * 0.3
+      [_ | _] ->
+        completeness = calculate_completeness_score(artifacts)
+        consistency = calculate_consistency_score(artifacts)
+        confidence_dist = calculate_confidence_distribution(artifacts)
+        avg_confidence = Map.get(confidence_dist, :average, 0.5)
+
+        # Weighted average of quality factors
+        completeness * 0.4 + consistency * 0.3 + avg_confidence * 0.3
     end
   end
 
@@ -1703,7 +1721,10 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
         confidences = Enum.map(source_artifacts, &Map.get(&1, :confidence, 0.5))
 
         avg_confidence =
-          if Enum.empty?(confidences), do: 0.5, else: Enum.sum(confidences) / length(confidences)
+          case confidences do
+            [] -> 0.5
+            [_ | _] -> Enum.sum(confidences) / length(confidences)
+          end
 
         {source, avg_confidence}
       end)
@@ -1759,7 +1780,10 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
         not Map.has_key?(collection, field)
       end)
 
-    if Enum.empty?(missing_fields), do: :ok, else: {:error, {:missing_fields, missing_fields}}
+    case missing_fields do
+      [] -> :ok
+      [_ | _] -> {:error, {:missing_fields, missing_fields}}
+    end
   end
 
   defp validate_artifacts_structure(collection) do
@@ -1769,9 +1793,10 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
     present_categories = Map.keys(artifacts) -- [:classification]
     missing_categories = expected_categories -- present_categories
 
-    if Enum.empty?(missing_categories),
-      do: :ok,
-      else: {:error, {:missing_categories, missing_categories}}
+    case missing_categories do
+      [] -> :ok
+      [_ | _] -> {:error, {:missing_categories, missing_categories}}
+    end
   end
 
   defp validate_quality_metrics(collection) do
@@ -1793,9 +1818,10 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
         not Map.has_key?(metadata, field)
       end)
 
-    if Enum.empty?(missing_metadata),
-      do: :ok,
-      else: {:error, {:missing_metadata, missing_metadata}}
+    case missing_metadata do
+      [] -> :ok
+      [_ | _] -> {:error, {:missing_metadata, missing_metadata}}
+    end
   end
 
   defp extract_failed_validations(validation_results) do
@@ -1825,10 +1851,12 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
   defp extract_confidence_range(artifacts) do
     confidences = Enum.map(artifacts, &Map.get(&1, :confidence, 0.5))
 
-    if Enum.empty?(confidences) do
-      %{min: 0.0, max: 0.0}
-    else
-      %{min: Enum.min(confidences), max: Enum.max(confidences)}
+    case confidences do
+      [] ->
+        %{min: 0.0, max: 0.0}
+
+      [_ | _] ->
+        %{min: Enum.min(confidences), max: Enum.max(confidences)}
     end
   end
 
@@ -1842,12 +1870,13 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
   end
 
   defp assess_confidence_quality(source_confidences) do
+    values = Map.values(source_confidences)
+
     avg_confidence =
-      source_confidences
-      |> Map.values()
-      |> then(fn values ->
-        if Enum.empty?(values), do: 0.5, else: Enum.sum(values) / length(values)
-      end)
+      case values do
+        [] -> 0.5
+        [_ | _] -> Enum.sum(values) / length(values)
+      end
 
     cond do
       avg_confidence > 0.8 -> :high
@@ -1865,18 +1894,20 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
         Map.get(artifact, :source) == source
       end)
 
-    if Enum.empty?(source_artifacts) do
-      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-    else
-      source_artifacts
-      |> Enum.map(
-        &Map.get(
-          &1,
-          :timestamp,
-          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    case source_artifacts do
+      [] ->
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+
+      [_ | _] ->
+        source_artifacts
+        |> Enum.map(
+          &Map.get(
+            &1,
+            :timestamp,
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          )
         )
-      )
-      |> Enum.min(DateTime)
+        |> Enum.min(DateTime)
     end
   end
 

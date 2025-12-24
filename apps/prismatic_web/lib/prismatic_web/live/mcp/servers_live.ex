@@ -286,7 +286,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
           <% end %>
         </div>
 
-        <%= if Enum.empty?(filter_servers(@servers, @filter, @search)) do %>
+        <%= if filter_servers(@servers, @filter, @search) == [] do %>
           <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-12 text-center">
             <.icon name="hero-server" class="w-16 h-16 mx-auto text-gray-400 mb-4" />
             <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No servers found</h3>
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
         </div>
         
     <!-- Capabilities -->
-        <%= if not Enum.empty?(@server.capabilities) do %>
+        <%= if @server.capabilities != [] do %>
           <div class="pt-2">
             <span class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-2">
               Capabilities

@@ -172,9 +172,11 @@ defmodule Prismatic3NL.FusionEngine do
       end)
       |> Enum.filter(fn {_, _, weight} -> weight >= min_confidence end)
 
-    if Enum.empty?(weighted_results) do
-      {:error, :no_results_above_threshold}
-    else
+    case weighted_results do
+      [] ->
+        {:error, :no_results_above_threshold}
+
+      [_ | _] ->
       # Normalize weights
       total_weight = Enum.reduce(weighted_results, 0.0, fn {_, _, w}, acc -> acc + w end)
 
@@ -559,10 +561,9 @@ defmodule Prismatic3NL.FusionEngine do
   defp calculate_cascade_confidence(results) do
     confidences = Enum.map(results, &Map.get(&1, :confidence, 0.5))
 
-    if Enum.empty?(confidences) do
-      0.0
-    else
-      Enum.reduce(confidences, 1.0, &(&1 * &2))
+    case confidences do
+      [] -> 0.0
+      [_ | _] -> Enum.reduce(confidences, 1.0, &(&1 * &2))
     end
   end
 

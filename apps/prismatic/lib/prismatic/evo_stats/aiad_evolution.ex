@@ -545,7 +545,7 @@ defmodule Prismatic.EvoStats.AIADEvolution do
       diversity: diversity,
       fitness_trend: fitness_trend,
       population_size: length(population.individuals || []),
-      avg_fitness: if(Enum.empty?(fitness_history), do: 0.0, else: List.first(fitness_history)),
+      avg_fitness: if(fitness_history == [], do: 0.0, else: List.first(fitness_history)),
       # Would be extracted from actual state
       current_mutation_rate: 0.1
     }
@@ -611,18 +611,20 @@ defmodule Prismatic.EvoStats.AIADEvolution do
     recent_invocations = Enum.take(guide.invocation_history, 20)
 
     current_effectiveness =
-      if Enum.empty?(recent_invocations) do
-        0.5
-      else
-        success_rate =
-          Enum.count(recent_invocations, fn inv -> inv.outcome == :success end) /
-            length(recent_invocations)
+      case recent_invocations do
+        [] ->
+          0.5
 
-        avg_improvement =
-          Enum.sum(Enum.map(recent_invocations, & &1.improvement_delta)) /
-            length(recent_invocations)
+        [_ | _] ->
+          success_rate =
+            Enum.count(recent_invocations, fn inv -> inv.outcome == :success end) /
+              length(recent_invocations)
 
-        (success_rate + max(0, avg_improvement) * 10) / 2
+          avg_improvement =
+            Enum.sum(Enum.map(recent_invocations, & &1.improvement_delta)) /
+              length(recent_invocations)
+
+          (success_rate + max(0, avg_improvement) * 10) / 2
       end
 
     should_switch = current_effectiveness < 0.3 and length(recent_invocations) > 5
@@ -740,7 +742,7 @@ defmodule Prismatic.EvoStats.AIADEvolution do
   defp update_evolution_state(state, new_population, _fitness_fn) do
     # Extract fitness values
     fitnesses = Enum.map(new_population.individuals || [], & &1.fitness)
-    best_fitness = if Enum.empty?(fitnesses), do: 0.0, else: Enum.max(fitnesses)
+    best_fitness = if fitnesses == [], do: 0.0, else: Enum.max(fitnesses)
     diversity = calculate_population_diversity(new_population)
 
     %{
@@ -753,7 +755,7 @@ defmodule Prismatic.EvoStats.AIADEvolution do
             generation: state.generation,
             best_fitness: best_fitness,
             avg_fitness:
-              if(Enum.empty?(fitnesses), do: 0.0, else: Enum.sum(fitnesses) / length(fitnesses)),
+              if(fitnesses == [], do: 0.0, else: Enum.sum(fitnesses) / length(fitnesses)),
             diversity: diversity,
             evaluation_count: length(fitnesses),
             timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
@@ -816,7 +818,7 @@ defmodule Prismatic.EvoStats.AIADEvolution do
     else
       recent = Enum.take(fitness_history, 5) |> Enum.reverse()
       deltas = Enum.zip(tl(recent), recent) |> Enum.map(fn {a, b} -> a - b end)
-      if Enum.empty?(deltas), do: 0.0, else: Enum.sum(deltas) / length(deltas)
+      if deltas == [], do: 0.0, else: Enum.sum(deltas) / length(deltas)
     end
   end
 
@@ -827,12 +829,14 @@ defmodule Prismatic.EvoStats.AIADEvolution do
       recent = Enum.take(fitness_history, 10)
       older = Enum.take(fitness_history, -10) |> Enum.drop(10)
 
-      if Enum.empty?(older) do
-        0.0
-      else
-        recent_avg = Enum.sum(recent) / length(recent)
-        older_avg = Enum.sum(older) / length(older)
-        recent_avg - older_avg
+      case older do
+        [] ->
+          0.0
+
+        [_ | _] ->
+          recent_avg = Enum.sum(recent) / length(recent)
+          older_avg = Enum.sum(older) / length(older)
+          recent_avg - older_avg
       end
     end
   end

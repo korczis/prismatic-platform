@@ -251,10 +251,9 @@ defmodule Prismatic.IR.SignalConstructor do
   def construct_from_context(ctx) when is_map(ctx) do
     signals = DetectionBridge.get_signals(ctx)
 
-    if Enum.empty?(signals) do
-      {:error, "No signals found in SessionContext"}
-    else
-      construct_from_signals(signals)
+    case signals do
+      [] -> {:error, "No signals found in SessionContext"}
+      [_ | _] -> construct_from_signals(signals)
     end
   end
 
@@ -286,10 +285,9 @@ defmodule Prismatic.IR.SignalConstructor do
   def construct_from_context(ctx, filters) when is_map(filters) do
     signals = DetectionBridge.filter_signals(ctx, filters)
 
-    if Enum.empty?(signals) do
-      {:error, "No signals matching filters"}
-    else
-      construct_from_signals(signals)
+    case signals do
+      [] -> {:error, "No signals matching filters"}
+      [_ | _] -> construct_from_signals(signals)
     end
   end
 

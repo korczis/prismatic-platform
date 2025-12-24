@@ -12,6 +12,7 @@ agent-spec:
   id: pattern-matching-auditor
   name: Pattern Matching Verification Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Verify pattern match arity (2-tuple vs 3-tuple), detect unreachable clauses, validate function return types, and ensure pattern matching correctness (GENETICALLY ENHANCED)
   category: quality
   priority: P0
@@ -121,6 +122,36 @@ agent-spec:
         - Detect arity mismatches
         - Update patterns to match reality
       principle: Trust code over comments
+  mycelial_intelligence:
+    generation: 5
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: general
+        pattern: operational_patterns
+      - domain: cross_domain
+        pattern: excellence_standards
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V5_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Overview

@@ -559,7 +559,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       _pid ->
         raw_data = PrismaticStorage.Telemetry.SystemCollector.get_metrics()
         # Handle empty metrics gracefully
-        if map_size(raw_data) == 0 do
+        if raw_data == %{} do
           collect_real_system_data()
         else
           raw_data
@@ -1120,7 +1120,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   # Calculates overall health score from adapter health map.
   # Returns a score from 0-100 based on healthy adapter count.
   defp calculate_overall_health_score(health_map) when is_map(health_map) do
-    if map_size(health_map) == 0 do
+    if health_map == %{} do
       85.0
     else
       healthy_count = Enum.count(health_map, fn {_name, h} -> h.status == :healthy end)

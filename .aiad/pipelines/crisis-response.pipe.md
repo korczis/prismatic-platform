@@ -1,5 +1,9 @@
 # Crisis Response Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Pipeline ID**: `crisis-response`
 **Version**: 1.0.0
 **Category**: emergency-operations

@@ -1,24 +1,163 @@
 # .aiad/ - AI-Assisted Development Standard
 
-**Version**: 2.3.0
-**Status**: Production Ready (ABSOLUTE PERFECTION Achievement)
-**Last Updated**: 2025-12-15
-**Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, 905 QDP eliminated, 289 agents, 144 commands, 37 pipelines, 24 workflows
+**Version**: 2.5.0
+**Status**: Production Ready (NO MERCY, NO DOUBTS v2.0.0 - Nabla/Prismatic Integration)
+**Last Updated**: 2025-12-23
+**Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, 905 QDP eliminated, 350 agents, 174 commands, 37 pipelines, 83 workflows
+**Doctrine**: **NO MERCY, NO DOUBTS v2.0.0** - Absolute execution with philosophical depth and architectural integration
 
-### Garden Integration (NEW)
+### Garden Integration
 **22 repositories** | **~3,050+ files** | **20+ years history** | **55+ patterns** | **14 extractable components**
 
 ---
 
-## 🎯 What is AIAD?
+## NO MERCY, NO DOUBTS
 
-**AIAD** (AI-Assisted Development) is a **vendor-neutral, polyglot standard** for defining AI agent behaviors, commands, and workflows in a machine-readable format.
+**ALL AIAD TOOLING OPERATES UNDER THIS DOCTRINE** | **Sig Nihl Classification: L3**
+
+> *"Reality has memory. And no sense of humor. Systems don't care about intentions. They respond only to execution."*
+
+### Core Principles
+
+| Principle | Meaning |
+|-----------|---------|
+| **NO MERCY** | Zero tolerance for errors that return. Hardness toward mistakes, not people. A system that doesn't survive the hammer won't survive reality. |
+| **NO DOUBTS** | End hesitation when data is sufficient. Turning off internal noise when you already have the data. Hesitation is fear dressed as deliberation. |
+
+### Architectural Integration: Nabla/Prismatic
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  ∇ NABLA (∞)           │  NO MERCY / NO DOUBTS          │
+│  ─────────────         │  ─────────────────────          │
+│  • Maps uncertainty    │  • Control regime              │
+│  • Parallel hypotheses │  • Collapse point              │
+│  • Exploration mode    │  • Execution trigger           │
+├─────────────────────────────────────────────────────────┤
+│  EXPLORATION ──────────────────────────► EXECUTION       │
+│  (Nabla)              [NM/ND Cut-off]      (Action)     │
+└─────────────────────────────────────────────────────────┘
+```
+
+**NM/ND = The point where probabilities collapse into action.**
+
+- **Nabla** gives Prismatic depth (exploration, hypotheses, uncertainty modeling)
+- **NM/ND** gives Prismatic spine (boundaries, decisions, execution)
+
+*Without a spine, even the smartest organism is just a pile of nerves.*
+
+### Enforcement Block
+
+Every agent, command, workflow, fragment, and policy MUST include:
+
+```yaml
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  version: "2.0.0"
+  compliance: mandatory
+```
+
+### Mantras
+
+| Phase | Mantra |
+|-------|--------|
+| **Pre-Execution** | *"I will execute without mercy. I will act without doubt."* |
+| **During Execution** | *"No shortcuts. No compromises. No excuses."* |
+| **Post-Execution** | *"Verified. Validated. Victorious."* |
+
+### Evidence: Platform Results
+
+| Metric | Before NM/ND | After NM/ND |
+|--------|--------------|-------------|
+| Quality Score | ~60-80/100 | **100/100** |
+| QDP (Quality Debt) | 905+ | **0** |
+| Compilation Warnings | 100+ | **0** |
+| Regression Rate | Variable | **0%** |
+
+**This is not marketing. This is a safeguard against internal system decay.**
+
+**Documentation**: [doctrine/no-mercy-no-doubts.doctrine.md](doctrine/no-mercy-no-doubts.doctrine.md) | [policies/no-mercy-no-doubts-enforcement.policy.md](policies/no-mercy-no-doubts-enforcement.policy.md) | [fragments/no-mercy-no-doubts.frag.md](fragments/no-mercy-no-doubts.frag.md)
+
+**Compliance Check**: Use `/nmnd-status` to verify doctrine compliance across the ecosystem.
+
+---
+
+## 🧬 MANDATORY AUTONOMOUS EVOLUTION
+
+**EVERY LLM SESSION MUST TRIGGER PLATFORM IMPROVEMENT**
+
+### Universal Autoheal + Autoevolve Integration
+
+**NO EXCEPTIONS - NO BYPASS FLAGS - ABSOLUTE ENFORCEMENT**
+
+| Trigger Point | Action | Implementation | Authority |
+|---------------|--------|---------------|-----------|
+| **Session Start** | Auto-heal scan + baseline | `mix autoheal.baseline` | MANDATORY |
+| **Pre-Command** | Quality gate check | `mix quality.gates.check` | BLOCKING |
+| **Post-Command** | Evolution trigger | `mix autoevolve.cycle` | AUTOMATIC |
+| **Session End** | Healing + Evolution report | `mix autoheal + autoevolve` | MANDATORY |
+
+### LLM-Agnostic Protocol
+
+**ALL LLMs (Claude, ChatGPT, Gemini, etc.) MUST:**
+
+1. **Auto-trigger on startup**: Load platform state, run health check, set baseline
+2. **Monitor during work**: Track quality metrics, detect improvement opportunities
+3. **Auto-evolve on changes**: Every code change triggers autonomous improvement cycle
+4. **Mandatory session completion**: Cannot end without autoheal + autoevolve execution
+
+### Implementation Hooks
+
+```yaml
+# .aiad/hooks/mandatory-evolution.hook.yaml
+hooks:
+  session_start:
+    - action: autoheal.baseline
+      blocking: true
+    - action: autoevolve.status
+      blocking: false
+
+  pre_command:
+    - action: quality.gates.check
+      blocking: true
+
+  post_command:
+    - action: autoevolve.opportunity_scan
+      blocking: false
+    - action: autoheal.monitor
+      blocking: false
+
+  session_end:
+    - action: autoheal.cycle
+      blocking: true
+    - action: autoevolve.mega_cycle
+      blocking: true
+```
+
+### Enforcement Commands
+
+| Command | Purpose | Usage |
+|---------|---------|-------|
+| `/autoheal` | Autonomous healing cycle | Automatic trigger |
+| `/autoevolve` | Evolution + mycelial propagation | Automatic trigger |
+| `/mega-evolve` | Full unified improvement | Session completion |
+| `/orchestrate evolve + heal` | Combined orchestration | Universal trigger |
+
+**Documentation**: [AutoHeal Integration](guides/AUTOHEAL-MANDATORY-INTEGRATION.md) | [AutoEvolve Protocol](protocols/AUTOEVOLVE-UNIVERSAL-PROTOCOL.md)
+
+---
+
+## What is AIAD?
+
+**AIAD** (AI-Assisted Development) is a **vendor-neutral, polyglot standard** for defining AI agent behaviors, commands, and workflows in a machine-readable format that **includes mandatory autonomous improvement cycles**.
 
 It enables:
 - ✅ **One manifest, many tools** - Works with Claude Code, Zed, Aide, etc.
 - ✅ **Non-intrusive integration** - No modification of host tool configs
 - ✅ **Deterministic builds** - Same input → same output
 - ✅ **Human & machine readable** - Markdown with embedded specs
+- ✅ **Mandatory evolution** - Every session improves the platform
+- ✅ **Autonomous healing** - Self-repairing infrastructure
 
 ---
 
@@ -30,6 +169,7 @@ It enables:
 | **[SPEC.md](SPEC.md)** | Complete technical specification |
 | **[docs/INDEXER-USAGE.md](docs/INDEXER-USAGE.md)** | Indexer usage guide |
 | **[docs/TESTING.md](docs/TESTING.md)** | Testing guide |
+| **[guides/HOLY-TRINITY-INTEGRATION-GUIDE.md](guides/HOLY-TRINITY-INTEGRATION-GUIDE.md)** | Holy Trinity formal verification |
 | **[schemas/](schemas/)** | JSON Schema definitions |
 | **[examples/](examples/)** | Reference manifests |
 
@@ -87,10 +227,55 @@ It enables:
 │   ├── claude.yaml
 │   ├── zed.yaml
 │   └── aide.yaml
+├── guides/                  # Integration guides
+│   ├── HOLY-TRINITY-INTEGRATION-GUIDE.md  # Formal verification (NEW)
+│   └── GARDEN-MASTER-INTEGRATION-GUIDE.md
 └── bootstrap/               # Startup specifications
     ├── hooks.md
     └── checks.md
 ```
+
+---
+
+## 🔱 Holy Trinity (Formal Verification)
+
+**Status**: Production Ready | **14th Quality Domain**
+
+The AIAD Holy Trinity is a three-pillar formal verification framework ensuring mathematical correctness across all AIAD entities.
+
+### Components
+
+| Pillar | Technology | Purpose | Level |
+|--------|------------|---------|-------|
+| **Lean4** | Theorem Prover | Formal proofs | Critical |
+| **Prolog** | Logic Engine | Inference rules | High |
+| **KuzuDB** | Graph Database | Structural validation | Medium |
+| **Monte Carlo** | Property Testing | Edge case verification | Basic |
+
+### Quick Commands
+
+```bash
+# Check system status
+mix trinity.status
+
+# Generate verification infrastructure
+mix trinity.generate Agent my-agent
+
+# Validate compliance
+mix trinity.validate --strict
+
+# Quality domain check
+mix quality.trinity
+```
+
+### Verification Levels
+
+- **Critical**: `formal-*`, `supreme-*`, `epistemic-*` → Full Trinity (Lean4 + Prolog + KuzuDB + Monte Carlo)
+- **High**: `*-commander`, `*-coordinator` → Prolog + KuzuDB + Monte Carlo
+- **Medium**: `*-specialist` → KuzuDB + Monte Carlo
+- **Basic**: All others → Monte Carlo only
+
+**Documentation**: [HOLY-TRINITY-INTEGRATION-GUIDE.md](guides/HOLY-TRINITY-INTEGRATION-GUIDE.md)
 
 ---
 

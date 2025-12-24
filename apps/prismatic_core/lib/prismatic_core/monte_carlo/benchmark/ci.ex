@@ -491,7 +491,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
     end)
 
     cond do
-      length(critical) > 0 ->
+      critical != [] ->
         names = Enum.map(critical, & &1.name) |> Enum.join(", ")
         "BLOCK: Critical regressions in #{names}. Investigate before merging."
 
@@ -570,8 +570,8 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
     end)
 
     cond do
-      length(critical) > 0 -> :failed
-      length(warning) > 0 -> :warning
+      critical != [] -> :failed
+      warning != [] -> :warning
       true -> :passed
     end
   end
@@ -673,7 +673,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
     IO.puts("\nStatus: #{format_status(status)}")
     IO.puts("Duration: #{results.total_duration_ms}ms")
 
-    if length(regressions) > 0 do
+    if regressions != [] do
       IO.puts("\nRegressions detected:")
 
       Enum.each(regressions, fn r ->
@@ -763,7 +763,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
     - Total Benchmarks: #{length(flatten_benchmarks(results.benchmarks))}
     - Regressions: #{length(regressions)}
 
-    #{if length(regressions) > 0 do
+    #{if regressions != [] do
       """
       ## Regressions
 

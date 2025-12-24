@@ -1,5 +1,9 @@
 # Documentation Intelligence Workflow Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Pipeline**: `documentation-intelligence-workflow`
 **Version**: 1.0.0
 **Domain**: Documentation Quality & Developer Experience

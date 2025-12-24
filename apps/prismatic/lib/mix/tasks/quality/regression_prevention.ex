@@ -726,7 +726,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
   defp severity_score(:low), do: 2
 
   defp has_historical_incidents?(pattern_def) do
-    length(Map.get(pattern_def, :historical_incidents, [])) > 0
+    not Enum.empty?(Map.get(pattern_def, :historical_incidents, []))
   end
 
   defp group_by_category(regressions) do

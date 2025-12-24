@@ -118,7 +118,10 @@ defmodule Prismatic.Evolution.PatternLibrary do
   Finds files that are candidates for pattern propagation.
   """
   def find_propagation_candidates(%{scope: "elixir"}) do
-    Path.wildcard("**/*.ex") ++ Path.wildcard("**/*.exs")
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    {:ok, ex_files} = PrismaticCore.GitTrees.list_files(".", extension: ".ex")
+    {:ok, exs_files} = PrismaticCore.GitTrees.list_files(".", extension: ".exs")
+    ex_files ++ exs_files
   end
 
   def find_propagation_candidates(_pattern) do

@@ -344,7 +344,7 @@ defmodule Prismatic.Issues.Adapters.GitHub do
       nil ->
         ""
 
-      %{} = meta when map_size(meta) == 0 ->
+      %{} = meta when meta == %{} ->
         ""
 
       meta ->

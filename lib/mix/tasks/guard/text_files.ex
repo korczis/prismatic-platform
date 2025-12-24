@@ -28,7 +28,7 @@ defmodule Mix.Tasks.Guard.TextFiles do
       Path.wildcard("{apps,lib,test,config}/**/*.{ex,exs,heex}")
       |> Enum.filter(&has_nul_byte?/1)
 
-    if length(files_with_nul) > 0 do
+    if not Enum.empty?(files_with_nul) do
       Mix.shell().error("\nBinary bytes detected in source files:")
 
       Enum.each(files_with_nul, fn path ->

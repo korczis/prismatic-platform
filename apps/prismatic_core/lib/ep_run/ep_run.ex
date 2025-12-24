@@ -449,8 +449,8 @@ defmodule EpRun.V1 do
 
         # Calculate confidence drift from claims
         confidences = Enum.map(claims, & &1.confidence)
-        initial_conf = if Enum.empty?(confidences), do: 0.0, else: Enum.max(confidences)
-        final_conf = if Enum.empty?(confidences), do: 0.0, else: Enum.min(confidences)
+        initial_conf = if confidences == [], do: 0.0, else: Enum.max(confidences)
+        final_conf = if confidences == [], do: 0.0, else: Enum.min(confidences)
         drift = Metrics.calculate_drift(initial_conf, final_conf)
 
         Metrics.new(%{

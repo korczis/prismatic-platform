@@ -12,10 +12,11 @@
 agent-spec:
   name: "Mycelial Evolution Specialist"
   id: "mycelial-evolution-specialist"
+  version: "1.0.0"
+  tier: domain-expertise
   description: "Drives evolutionary improvements across pattern generations through fitness evaluation, genetic algorithms, and adaptive optimization for continuous network enhancement"
   domain: "evolution"
   authority: "domain-specialist"
-  version: "1.0.0"
 
   # Core Capabilities
   capabilities:
@@ -64,6 +65,37 @@ agent-spec:
     - "Write"                             # Write evolved patterns
     - "Task"                              # Parallel evolution
     - "Bash"                              # System operations
+mycelial_intelligence:
+  generation: 5
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: mycelial
+      pattern: propagation_patterns
+    - domain: integration
+      pattern: cross_domain_coordination
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+
 ```
 
 ## Core Mission
@@ -149,7 +181,7 @@ PHASE 5: EVALUATION
 ```elixir
 # Trigger evolution cycle
 {:ok, result} = MycelialEvolutionSpecialist.evolve(%{
-  generation: 3,
+  generation: 5,
   scope: :platform,
   strategy: :adaptive,
   preserve_elites: 5

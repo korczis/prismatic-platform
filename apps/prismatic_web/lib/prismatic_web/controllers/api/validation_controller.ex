@@ -348,7 +348,7 @@ defmodule PrismaticWeb.API.ValidationController do
 
     # Validate inputs
     errors =
-      if not is_map(request.inputs) or map_size(request.inputs) == 0 do
+      if not is_map(request.inputs) or request.inputs == %{} do
         ["inputs must be a non-empty map" | errors]
       else
         errors
@@ -357,10 +357,12 @@ defmodule PrismaticWeb.API.ValidationController do
     # Validate adapter-specific inputs
     errors = validate_adapter_inputs(request, errors)
 
-    if Enum.empty?(errors) do
-      :ok
-    else
-      {:error, Enum.reverse(errors)}
+    case errors do
+      [] ->
+        :ok
+
+      [_ | _] ->
+        {:error, Enum.reverse(errors)}
     end
   end
 

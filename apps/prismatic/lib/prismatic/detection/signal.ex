@@ -652,10 +652,10 @@ defmodule Prismatic.Detection.Signal do
 
   # Metadata similarity based on common keys
   @spec metadata_similarity(map(), map()) :: float()
-  defp metadata_similarity(meta1, meta2) when map_size(meta1) == 0 and map_size(meta2) == 0,
+  defp metadata_similarity(meta1, meta2) when meta1 == %{} and meta2 == %{},
     do: 1.0
 
-  defp metadata_similarity(meta1, meta2) when map_size(meta1) == 0 or map_size(meta2) == 0,
+  defp metadata_similarity(meta1, meta2) when meta1 == %{} or meta2 == %{},
     do: 0.0
 
   defp metadata_similarity(meta1, meta2) do

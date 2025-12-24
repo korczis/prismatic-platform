@@ -278,9 +278,10 @@ defmodule Prismatic.MCP.Claude.Commands do
   end
 
   defp scan_command_files do
-    @commands_path
-    |> Path.join("**/*.md")
-    |> Path.wildcard()
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    {:ok, files} = PrismaticCore.GitTrees.list_files(@commands_path, extension: ".md")
+
+    files
     |> Enum.map(&extract_command_metadata/1)
     |> Enum.reject(&is_nil/1)
   end

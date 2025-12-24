@@ -470,7 +470,10 @@ defmodule PrismaticNabla.UnifiedEpistemicStore do
         total_beliefs: total_beliefs,
         total_contradictions: total_contradictions,
         avg_beliefs_per_state:
-          if(length(all_entries) > 0, do: total_beliefs / length(all_entries), else: 0),
+          case all_entries do
+            [] -> 0
+            _ -> total_beliefs / length(all_entries)
+          end,
         subsystem_activity: calculate_subsystem_activity(all_entries)
       })
 

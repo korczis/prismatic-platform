@@ -960,18 +960,15 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
   # ============================================================================
 
   defp load_aiad_agents do
-    aiad_path = Path.join([File.cwd!(), ".aiad", "agents"])
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    # GitTrees.list_files always returns {:ok, files} with fallback to empty list
+    aiad_path = ".aiad/agents"
+    {:ok, files} = PrismaticCore.GitTrees.list_files(aiad_path, extension: ".agent.md")
 
-    if File.exists?(aiad_path) do
-      aiad_path
-      |> File.ls!()
-      |> Enum.filter(&String.ends_with?(&1, ".agent.md"))
-      |> Enum.map(&load_agent_from_file(Path.join(aiad_path, &1)))
-      |> Enum.reject(&is_nil/1)
-      |> Map.new(fn agent -> {agent.id, agent} end)
-    else
-      %{}
-    end
+    files
+    |> Enum.map(&load_agent_from_file/1)
+    |> Enum.reject(&is_nil/1)
+    |> Map.new(fn agent -> {agent.id, agent} end)
   rescue
     _ -> %{}
   end

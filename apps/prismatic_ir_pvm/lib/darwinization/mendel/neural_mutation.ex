@@ -599,7 +599,7 @@ defmodule Darwinization.Mendel.NeuralMutation do
         estimate_node_gradients(ir_case, node, fitness_fn, config)
       end)
 
-    if Enum.empty?(gradients) do
+    if gradients == [] do
       # No gradients, fallback to random mutation
       {:ok, apply_random_mutation(genome), %{type: :random_fallback}}
     else
@@ -689,7 +689,7 @@ defmodule Darwinization.Mendel.NeuralMutation do
         score >= threshold
       end)
 
-    if Enum.empty?(hotspot_nodes) do
+    if hotspot_nodes == [] do
       # No hotspots, apply random mutation
       {:ok, apply_random_mutation(genome)}
     else
@@ -741,7 +741,7 @@ defmodule Darwinization.Mendel.NeuralMutation do
   defp apply_parameter_tweak(ir_case, node) do
     params = get_mutable_params(node)
 
-    if Enum.empty?(params) do
+    if params == [] do
       ir_case
     else
       # Select random parameter to tweak
@@ -758,7 +758,7 @@ defmodule Darwinization.Mendel.NeuralMutation do
   defp apply_operation_substitution(ir_case, node) do
     alternatives = get_alternative_operations(node.operation)
 
-    if Enum.empty?(alternatives) do
+    if alternatives == [] do
       ir_case
     else
       new_operation = Enum.random(alternatives)
@@ -794,7 +794,7 @@ defmodule Darwinization.Mendel.NeuralMutation do
         edge.source == node.id or edge.target == node.id
       end)
 
-    if Enum.empty?(connected_edges) do
+    if connected_edges == [] do
       ir_case
     else
       # Select edge to rewire
@@ -806,7 +806,7 @@ defmodule Darwinization.Mendel.NeuralMutation do
         |> Enum.map(& &1.id)
         |> Enum.reject(&(&1 == edge.source or &1 == edge.target))
 
-      if Enum.empty?(other_nodes) do
+      if other_nodes == [] do
         ir_case
       else
         new_target = Enum.random(other_nodes)
@@ -1020,7 +1020,7 @@ defmodule Darwinization.Mendel.NeuralMutation do
 
   defp has_alternative_operations?(node) do
     alternatives = get_alternative_operations(node.operation)
-    not Enum.empty?(alternatives)
+    alternatives != []
   end
 
   defp get_alternative_operations(operation) do
@@ -1061,7 +1061,7 @@ defmodule Darwinization.Mendel.NeuralMutation do
   end
 
   defp select_mutation_type(candidates) do
-    if Enum.empty?(candidates) do
+    if candidates == [] do
       :parameter_tweak
     else
       total_weight = Enum.sum(Enum.map(candidates, & &1.weight))

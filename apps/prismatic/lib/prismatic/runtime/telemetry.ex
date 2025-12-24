@@ -366,14 +366,14 @@ defmodule Prismatic.Runtime.Telemetry do
     :ok
   end
 
-  defp format_prometheus_labels(metadata) when map_size(metadata) == 0, do: ""
+  defp format_prometheus_labels(metadata) when metadata == %{}, do: ""
 
   defp format_prometheus_labels(metadata) do
     labels = Enum.map(metadata, fn {k, v} -> "#{k}=\"#{v}\"" end)
     "{#{Enum.join(labels, ",")}}"
   end
 
-  defp format_statsd_tags(metadata) when map_size(metadata) == 0, do: ""
+  defp format_statsd_tags(metadata) when metadata == %{}, do: ""
 
   defp format_statsd_tags(metadata) do
     tags = Enum.map(metadata, fn {k, v} -> "#{k}:#{v}" end)

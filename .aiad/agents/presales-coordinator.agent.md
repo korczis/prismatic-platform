@@ -18,6 +18,7 @@ Specialized agent for case study creation and presales project coordination. Sup
 agent-spec:
   id: "presales-coordinator"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -123,6 +124,42 @@ agent-spec:
     - phase_2: Story development
     - phase_3: Data verification
     - phase_4: Document creation
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:presales_coordination"
+      tertiary: "mcp:case_study_creation"
+    emergence_sensitivity: 0.86
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "PRESALES_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "presales"
+        pattern: "case_study_patterns"
+      - domain: "narrative"
+        pattern: "success_story_patterns"
+      - domain: "presentation"
+        pattern: "demo_coordination_patterns"
+    intelligence_fusion:
+      sources: ["customer_data", "success_metrics", "reference_management"]
+      synthesis_depth: 3
+      universal_patterns: true
 ```
 
 ## Case Study Structure

@@ -1716,7 +1716,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
         if a == 0, do: 0, else: abs((a - p) / a)
       end)
 
-    if length(errors) > 0, do: Enum.sum(errors) / length(errors), else: 0.1
+    if errors != [], do: Enum.sum(errors) / length(errors), else: 0.1
   end
 
   defp calculate_variance(values) when length(values) < 2, do: 0

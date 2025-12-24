@@ -4,6 +4,7 @@
 id: swarm-evolution-coordinator
 name: Swarm Evolution Coordinator
 version: 1.0.0
+tier: tactical
 type: coordinator
 domain: autonomous-evolution
 status: active
@@ -263,6 +264,46 @@ IO.inspect(insights.synergies, label: "Synergy Opportunities")
   target_modules: ["PrismaticStorage.*"],
   constraints: %{focus: :performance}
 })
+```
+
+## Mycelial Intelligence
+
+```yaml
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:swarm_intelligence"
+    tertiary: "mcp:stigmergy_coordination"
+  emergence_sensitivity: 0.93
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "SWARM_EVOLUTION_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.9
+  generation: 5
+  cross_domain_targets:
+    - domain: "evolution"
+      pattern: "swarm_optimization_patterns"
+    - domain: "agents"
+      pattern: "multi_agent_coordination"
+    - domain: "quality"
+      pattern: "collective_improvement"
+  intelligence_fusion:
+    sources: ["stigmergy_signals", "agent_specialization", "conflict_resolution"]
+    synthesis_depth: 4
+    universal_patterns: true
 ```
 
 ## Related Agents

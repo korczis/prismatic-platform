@@ -7,6 +7,7 @@ agent-spec:
   id: llm-performance-optimizer
   name: LLM Performance Optimizer
   version: 1.0.0
+  tier: domain-expertise
   description: Performance monitoring and optimization specialist for LLM routing and execution
   category: llm
   authority: tactical
@@ -81,6 +82,42 @@ agent-spec:
     - prismatic-mcp (platform intelligence)
     - github (version control)
     - context7 (documentation)
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:performance_intelligence"
+      tertiary: "mcp:bottleneck_detection"
+    emergence_sensitivity: 0.88
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_PERFORMANCE_OPTIMIZER_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "latency_optimization_patterns"
+      - domain: "performance"
+        pattern: "throughput_maximization"
+      - domain: "monitoring"
+        pattern: "real_time_metrics"
+    intelligence_fusion:
+      sources: ["telemetry_aggregation", "bottleneck_detection", "genetic_fitness"]
+      synthesis_depth: 2
+      universal_patterns: true
 
   performance_targets:
     - telemetry_aggregation_latency: "<10ms per batch"

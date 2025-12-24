@@ -1,5 +1,9 @@
 # Bug Fix Workflow Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Systematic bug resolution from diagnosis to deployment**
 
 ```pipeline-spec yaml

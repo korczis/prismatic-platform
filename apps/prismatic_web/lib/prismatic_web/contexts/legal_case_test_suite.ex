@@ -1333,7 +1333,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
   defp has_element_coverage(element, case_params) do
     case element do
       "právní základ" ->
-        length(Map.get(case_params, :legal_claims, [])) > 0
+        Map.get(case_params, :legal_claims, []) != []
 
       "skutková podstata" ->
         Map.has_key?(case_params, :plaintiff) and Map.has_key?(case_params, :defendant)
@@ -1342,7 +1342,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
         Map.has_key?(case_params, :case_type)
 
       "důkazní prostředky" ->
-        length(Map.get(case_params, :evidence, [])) > 0
+        Map.get(case_params, :evidence, []) != []
 
       _ ->
         false

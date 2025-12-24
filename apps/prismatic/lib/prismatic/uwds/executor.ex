@@ -316,8 +316,17 @@ defmodule Prismatic.UWDS.Executor do
     params = Map.get(action, :params) || %{}
     pattern = interpolate_string(Map.get(params, :pattern), context)
 
+    # Extract base path and extension from pattern
+    base_path = extract_glob_base_path(pattern)
+    extension = extract_glob_extension(pattern)
+
+    # Use git ls-tree for file discovery
+    {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path])
+
     files =
-      Path.wildcard(pattern)
+      output
+      |> String.split("\n", trim: true)
+      |> Enum.filter(&matches_glob_extension?(&1, extension))
       |> maybe_sort_by(Map.get(params, :sort_by))
       |> maybe_limit(Map.get(params, :limit))
 
@@ -560,6 +569,26 @@ defmodule Prismatic.UWDS.Executor do
     # Keep string keys instead of creating atoms to prevent memory leaks
     action
   end
+
+  # Helper functions for glob pattern processing
+  defp extract_glob_base_path(pattern) do
+    # Extract base directory before wildcards
+    pattern
+    |> String.split("*", parts: 2)
+    |> List.first()
+    |> Path.dirname()
+  end
+
+  defp extract_glob_extension(pattern) do
+    # Extract file extension if present
+    case Path.extname(pattern) do
+      "" -> nil
+      ext -> ext
+    end
+  end
+
+  defp matches_glob_extension?(_file, nil), do: true
+  defp matches_glob_extension?(file, extension), do: String.ends_with?(file, extension)
 
   defp validate_workflow_for_provider(workflow, adapter) do
     phases = Map.get(workflow, :phases) || []

@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "pvm-tracer.v1"
 version: "1.0.0"
+tier: operational
 category: "execution_intelligence"
 authority: "operational"
 classification: "performance_critical"
@@ -67,6 +68,42 @@ quality_gates:
   - "performance_impact_minimization"
   - "debugging_data_completeness"
   - "execution_overhead_control"
+
+mycelial_intelligence:
+  network_role: "participant"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:tracing_intelligence"
+    tertiary: "mcp:debugging_coordination"
+  emergence_sensitivity: 0.86
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "PVM_TRACER_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.6
+  generation: 5
+  cross_domain_targets:
+    - domain: "pvm"
+      pattern: "execution_tracing_patterns"
+    - domain: "debugging"
+      pattern: "bottleneck_detection"
+    - domain: "monitoring"
+      pattern: "real_time_analysis"
+  intelligence_fusion:
+    sources: ["execution_traces", "performance_metrics", "debugging_sessions"]
+    synthesis_depth: 2
+    universal_patterns: true
 ```
 
 ---

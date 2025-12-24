@@ -52,7 +52,8 @@ defmodule PrismaticStorageEts do
       PrismaticStorageCore.Traits.Storable,
       PrismaticStorageCore.Traits.Identifiable,
       PrismaticStorageCore.Traits.Queryable,
-      PrismaticStorageCore.Traits.Streamable
+      PrismaticStorageCore.Traits.Streamable,
+      PrismaticStorageCore.Traits.Exportable
     ]
 
   defstruct [
@@ -475,18 +476,27 @@ defmodule PrismaticStorageEts do
         key ->
           case :ets.lookup(table, key) do
             [{^key, value, expires_at}] ->
+              # Get next key BEFORE potentially deleting current key
+              next_key = :ets.next(table, key)
+
               if expired?(expires_at) do
                 :ets.delete(table, key)
-                next_key = :ets.next(table, key)
                 {[], next_key}
               else
-                next_key = :ets.next(table, key)
                 {[{key, value}], next_key}
               end
 
             [] ->
-              next_key = :ets.next(table, key)
-              {[], next_key}
+              # Key was deleted between iteration calls, try to continue
+              # Use first/next safely to handle deleted key scenario
+              try do
+                next_key = :ets.next(table, key)
+                {[], next_key}
+              catch
+                :error, :badarg ->
+                  # Key doesn't exist, restart from first
+                  {[], :ets.first(table)}
+              end
           end
       end,
       fn _ -> :ok end
@@ -585,6 +595,562 @@ defmodule PrismaticStorageEts do
     end
   end
 
+  # ============================================================================
+  # Exportable Trait Implementation
+  # ============================================================================
+
+  @doc """
+  Returns the list of export formats supported by the ETS adapter.
+
+  ## Examples
+
+      iex> PrismaticStorageEts.supported_formats()
+      [:json, :erlang_term, :csv, :jsonl]
+
+  """
+  @spec supported_formats() :: [atom()]
+  def supported_formats do
+    [:json, :erlang_term, :csv, :jsonl]
+  end
+
+  @doc """
+  Exports all data from the ETS table in the specified format.
+
+  ## Supported Formats
+
+  - `:json` - JSON array of key-value objects
+  - `:erlang_term` - Binary Erlang term format (efficient, Elixir-native)
+  - `:csv` - Comma-separated values (key, serialized_value)
+  - `:jsonl` - JSON Lines (one JSON object per line)
+
+  ## Options
+
+  - `:filter` - Function to filter records `(key, value) -> boolean()`
+  - `:pretty` - Pretty-print JSON output (default: false)
+  - `:include_metadata` - Include export metadata (default: true)
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> PrismaticStorageEts.put(adapter, "key1", "value1")
+      iex> {:ok, json} = PrismaticStorageEts.export(adapter, :json)
+      iex> is_binary(json)
+      true
+
+  """
+  @spec export(t(), atom(), keyword()) :: {:ok, binary()} | {:error, term()}
+  def export(%__MODULE__{} = adapter, format, opts \\ []) do
+    if format in supported_formats() do
+      do_export(adapter, format, opts)
+    else
+      {:error, {:unsupported_format, format, supported_formats()}}
+    end
+  end
+
+  @doc """
+  Exports data asynchronously, returning a Task.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> {:ok, task} = PrismaticStorageEts.export_async(adapter, :json)
+      iex> is_struct(task, Task)
+      true
+
+  """
+  @spec export_async(t(), atom(), keyword()) :: {:ok, Task.t()} | {:error, term()}
+  def export_async(%__MODULE__{} = adapter, format, opts \\ []) do
+    if format in supported_formats() do
+      task = Task.async(fn -> do_export(adapter, format, opts) end)
+      {:ok, task}
+    else
+      {:error, {:unsupported_format, format, supported_formats()}}
+    end
+  end
+
+  @doc """
+  Creates a stream for exporting data in chunks.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> stream = PrismaticStorageEts.export_stream(adapter, :jsonl)
+      iex> is_function(stream) or is_struct(stream, Stream)
+      true
+
+  """
+  @spec export_stream(t(), atom(), keyword()) :: Enumerable.t()
+  def export_stream(%__MODULE__{} = adapter, format, opts \\ []) do
+    batch_size = Keyword.get(opts, :batch_size, 1000)
+    filter_fn = Keyword.get(opts, :filter, fn _, _ -> true end)
+
+    adapter
+    |> stream(batch_size: batch_size)
+    |> Stream.filter(fn {key, value} -> filter_fn.(key, value) end)
+    |> Stream.map(fn {key, value} -> format_record(key, value, format, opts) end)
+  end
+
+  @doc """
+  Imports data from the specified format into the ETS table.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> json_data = ~s([{"key": "test1", "value": "hello"}])
+      iex> {:ok, count} = PrismaticStorageEts.import_data(adapter, json_data, :json)
+      iex> count >= 0
+      true
+
+  """
+  @spec import_data(t(), binary(), atom(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def import_data(%__MODULE__{} = adapter, data, format, opts \\ []) do
+    if format in supported_formats() do
+      do_import(adapter, data, format, opts)
+    else
+      {:error, {:unsupported_format, format, supported_formats()}}
+    end
+  end
+
+  @doc """
+  Imports data from a stream in the specified format.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> stream = [~s({"key": "k1", "value": "v1"}), ~s({"key": "k2", "value": "v2"})]
+      iex> {:ok, count} = PrismaticStorageEts.import_stream(stream, adapter, :jsonl)
+      iex> count
+      2
+
+  """
+  @spec import_stream(Enumerable.t(), t(), atom(), keyword()) ::
+          {:ok, non_neg_integer()} | {:error, term()}
+  def import_stream(stream, %__MODULE__{} = adapter, format, opts \\ []) do
+    if format in supported_formats() do
+      do_import_stream(stream, adapter, format, opts)
+    else
+      {:error, {:unsupported_format, format, supported_formats()}}
+    end
+  end
+
+  @doc """
+  Validates that the provided data can be imported in the specified format.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> PrismaticStorageEts.validate_import(adapter, ~s([{"key": "k", "value": "v"}]), :json)
+      :ok
+
+  """
+  @spec validate_import(t(), binary(), atom(), keyword()) ::
+          :ok | {:error, [{non_neg_integer(), term()}]}
+  def validate_import(%__MODULE__{}, data, format, opts \\ []) do
+    sample_size = Keyword.get(opts, :sample_size, 100)
+
+    case parse_export_data(data, format) do
+      {:ok, records} ->
+        errors =
+          records
+          |> Enum.take(sample_size)
+          |> Enum.with_index(1)
+          |> Enum.flat_map(fn {record, idx} ->
+            case validate_record(record, format) do
+              :ok -> []
+              {:error, reason} -> [{idx, reason}]
+            end
+          end)
+
+        if errors == [] do
+          :ok
+        else
+          {:error, errors}
+        end
+
+      {:error, reason} ->
+        {:error, [{0, reason}]}
+    end
+  end
+
+  @doc """
+  Returns export metadata including record count and checksums.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> {:ok, data} = PrismaticStorageEts.export(adapter, :json)
+      iex> {:ok, meta} = PrismaticStorageEts.export_metadata(adapter, data, :json)
+      iex> Map.has_key?(meta, :record_count)
+      true
+
+  """
+  @spec export_metadata(t(), binary(), atom()) :: {:ok, map()} | {:error, term()}
+  def export_metadata(%__MODULE__{table: table}, data, format) do
+    checksum = :crypto.hash(:sha256, data) |> Base.encode16(case: :lower)
+
+    record_count =
+      case format do
+        :json ->
+          case Jason.decode(data) do
+            {:ok, list} when is_list(list) -> length(list)
+            _ -> 0
+          end
+
+        :jsonl ->
+          data |> String.split("\n", trim: true) |> length()
+
+        :erlang_term ->
+          case :erlang.binary_to_term(data, [:safe]) do
+            list when is_list(list) -> length(list)
+            _ -> 0
+          end
+
+        :csv ->
+          max(0, (data |> String.split("\n", trim: true) |> length()) - 1)
+
+        _ ->
+          0
+      end
+
+    metadata = %{
+      record_count: record_count,
+      format: format,
+      byte_size: byte_size(data),
+      checksum: "sha256:#{checksum}",
+      exported_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      adapter: "PrismaticStorageEts",
+      adapter_version: "1.0.0",
+      table_size: :ets.info(table, :size),
+      table_memory: :ets.info(table, :memory) * :erlang.system_info(:wordsize)
+    }
+
+    {:ok, metadata}
+  end
+
+  # Private export implementation functions
+
+  defp do_export(%__MODULE__{} = adapter, format, opts) do
+    filter_fn = Keyword.get(opts, :filter, fn _, _ -> true end)
+    include_metadata = Keyword.get(opts, :include_metadata, true)
+
+    records =
+      adapter
+      |> stream()
+      |> Stream.filter(fn {key, value} -> filter_fn.(key, value) end)
+      |> Enum.to_list()
+
+    case format do
+      :json ->
+        export_to_json(records, opts, include_metadata)
+
+      :jsonl ->
+        export_to_jsonl(records, opts)
+
+      :erlang_term ->
+        export_to_erlang_term(records, opts)
+
+      :csv ->
+        export_to_csv(records, opts)
+    end
+  end
+
+  defp export_to_json(records, opts, include_metadata) do
+    pretty = Keyword.get(opts, :pretty, false)
+
+    json_records =
+      Enum.map(records, fn {key, value} ->
+        %{"key" => key, "value" => value}
+      end)
+
+    data =
+      if include_metadata do
+        %{
+          "metadata" => %{
+            "exported_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+            "adapter" => "PrismaticStorageEts",
+            "record_count" => length(json_records)
+          },
+          "records" => json_records
+        }
+      else
+        json_records
+      end
+
+    case Jason.encode(data, pretty: pretty) do
+      {:ok, json} -> {:ok, json}
+      {:error, reason} -> {:error, {:serialization_error, reason}}
+    end
+  end
+
+  defp export_to_jsonl(records, _opts) do
+    lines =
+      records
+      |> Enum.map(fn {key, value} ->
+        case Jason.encode(%{"key" => key, "value" => value}) do
+          {:ok, line} -> line
+          {:error, _} -> nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.join("\n")
+
+    {:ok, lines}
+  end
+
+  defp export_to_erlang_term(records, opts) do
+    compressed = Keyword.get(opts, :compressed, false)
+
+    term_data =
+      Enum.map(records, fn {key, value} ->
+        %{key: key, value: value}
+      end)
+
+    binary =
+      if compressed do
+        :erlang.term_to_binary(term_data, [:compressed])
+      else
+        :erlang.term_to_binary(term_data)
+      end
+
+    {:ok, binary}
+  end
+
+  defp export_to_csv(records, opts) do
+    delimiter = Keyword.get(opts, :delimiter, ",")
+    include_headers = Keyword.get(opts, :headers, true)
+
+    header = if include_headers, do: ["key#{delimiter}value"], else: []
+
+    rows =
+      Enum.map(records, fn {key, value} ->
+        serialized_value =
+          case Jason.encode(value) do
+            {:ok, json} -> escape_csv_field(json, delimiter)
+            {:error, _} -> escape_csv_field(inspect(value), delimiter)
+          end
+
+        "#{escape_csv_field(to_string(key), delimiter)}#{delimiter}#{serialized_value}"
+      end)
+
+    csv = (header ++ rows) |> Enum.join("\n")
+    {:ok, csv}
+  end
+
+  defp escape_csv_field(field, delimiter) do
+    if String.contains?(field, [delimiter, "\"", "\n"]) do
+      "\"#{String.replace(field, "\"", "\"\"")}\""
+    else
+      field
+    end
+  end
+
+  defp format_record(key, value, :json, opts) do
+    case Jason.encode(%{"key" => key, "value" => value}, pretty: Keyword.get(opts, :pretty, false)) do
+      {:ok, json} -> json
+      {:error, _} -> ""
+    end
+  end
+
+  defp format_record(key, value, :jsonl, _opts) do
+    case Jason.encode(%{"key" => key, "value" => value}) do
+      {:ok, json} -> json
+      {:error, _} -> ""
+    end
+  end
+
+  defp format_record(key, value, :erlang_term, _opts) do
+    :erlang.term_to_binary(%{key: key, value: value})
+  end
+
+  defp format_record(key, value, :csv, opts) do
+    delimiter = Keyword.get(opts, :delimiter, ",")
+
+    serialized_value =
+      case Jason.encode(value) do
+        {:ok, json} -> escape_csv_field(json, delimiter)
+        {:error, _} -> escape_csv_field(inspect(value), delimiter)
+      end
+
+    "#{escape_csv_field(to_string(key), delimiter)}#{delimiter}#{serialized_value}"
+  end
+
+  defp do_import(%__MODULE__{} = adapter, data, format, opts) do
+    case parse_export_data(data, format) do
+      {:ok, records} ->
+        batch_size = Keyword.get(opts, :batch_size, 1000)
+        on_error = Keyword.get(opts, :on_error, :stop)
+
+        import_records(adapter, records, batch_size, on_error)
+
+      {:error, reason} ->
+        {:error, {:parse_error, reason}}
+    end
+  end
+
+  defp do_import_stream(stream, %__MODULE__{} = adapter, format, opts) do
+    batch_size = Keyword.get(opts, :batch_size, 1000)
+
+    try do
+      count =
+        stream
+        |> Stream.chunk_every(batch_size)
+        |> Enum.reduce(0, fn batch, acc ->
+          parsed_batch =
+            Enum.flat_map(batch, fn line ->
+              case parse_single_record(line, format) do
+                {:ok, record} -> [record]
+                {:error, _} -> []
+              end
+            end)
+
+          items =
+            Enum.map(parsed_batch, fn record ->
+              {Map.get(record, "key") || Map.get(record, :key),
+               Map.get(record, "value") || Map.get(record, :value)}
+            end)
+
+          put_batch(adapter, items)
+          acc + length(items)
+        end)
+
+      {:ok, count}
+    rescue
+      error -> {:error, error}
+    end
+  end
+
+  defp parse_export_data(data, :json) do
+    case Jason.decode(data) do
+      {:ok, %{"records" => records}} when is_list(records) -> {:ok, records}
+      {:ok, records} when is_list(records) -> {:ok, records}
+      {:ok, _} -> {:error, :invalid_json_structure}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp parse_export_data(data, :jsonl) do
+    records =
+      data
+      |> String.split("\n", trim: true)
+      |> Enum.map(&Jason.decode/1)
+      |> Enum.filter(fn
+        {:ok, _} -> true
+        _ -> false
+      end)
+      |> Enum.map(fn {:ok, record} -> record end)
+
+    {:ok, records}
+  end
+
+  defp parse_export_data(data, :erlang_term) do
+    try do
+      term = :erlang.binary_to_term(data, [:safe])
+
+      records =
+        case term do
+          list when is_list(list) -> list
+          _ -> [term]
+        end
+
+      {:ok, records}
+    rescue
+      _ -> {:error, :invalid_erlang_term}
+    end
+  end
+
+  defp parse_export_data(data, :csv) do
+    lines = String.split(data, "\n", trim: true)
+
+    # Skip header row
+    data_lines = Enum.drop(lines, 1)
+
+    records =
+      Enum.map(data_lines, fn line ->
+        case String.split(line, ",", parts: 2) do
+          [key, value] ->
+            parsed_value =
+              case Jason.decode(String.trim(value, "\"")) do
+                {:ok, v} -> v
+                {:error, _} -> value
+              end
+
+            %{"key" => String.trim(key, "\""), "value" => parsed_value}
+
+          _ ->
+            nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+
+    {:ok, records}
+  end
+
+  defp parse_single_record(line, :jsonl) do
+    case Jason.decode(line) do
+      {:ok, record} -> {:ok, record}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp parse_single_record(data, :erlang_term) when is_binary(data) do
+    try do
+      {:ok, :erlang.binary_to_term(data, [:safe])}
+    rescue
+      _ -> {:error, :invalid_erlang_term}
+    end
+  end
+
+  defp parse_single_record(line, :csv) do
+    case String.split(line, ",", parts: 2) do
+      [key, value] ->
+        parsed_value =
+          case Jason.decode(String.trim(value, "\"")) do
+            {:ok, v} -> v
+            {:error, _} -> value
+          end
+
+        {:ok, %{"key" => String.trim(key, "\""), "value" => parsed_value}}
+
+      _ ->
+        {:error, :invalid_csv_line}
+    end
+  end
+
+  defp parse_single_record(_, _format), do: {:error, :unsupported_format}
+
+  defp validate_record(record, _format) when is_map(record) do
+    key = Map.get(record, "key") || Map.get(record, :key)
+
+    if key do
+      :ok
+    else
+      {:error, :missing_key}
+    end
+  end
+
+  defp validate_record(_, _format), do: {:error, :invalid_record_format}
+
+  defp import_records(adapter, records, batch_size, _on_error) do
+    count =
+      records
+      |> Enum.chunk_every(batch_size)
+      |> Enum.reduce(0, fn batch, acc ->
+        items =
+          Enum.map(batch, fn record ->
+            key = Map.get(record, "key") || Map.get(record, :key)
+            value = Map.get(record, "value") || Map.get(record, :value)
+            {key, value}
+          end)
+          |> Enum.reject(fn {key, _} -> is_nil(key) end)
+
+        # ETS put_batch always succeeds for in-memory storage
+        :ok = put_batch(adapter, items)
+        acc + length(items)
+      end)
+
+    {:ok, count}
+  end
+
   # Private functions
 
   defp check_table_exists(table) do
@@ -680,7 +1246,7 @@ defmodule PrismaticStorageEts do
   end
 
   defp cleanup_loop(table, interval) do
-    # Non-blocking delay using Process.send_after instead of Process.sleep
+    # Non-blocking delay using receive/after pattern (no blocking sleep)
     receive do
       :cleanup_tick ->
         cleanup_expired_entries(table)

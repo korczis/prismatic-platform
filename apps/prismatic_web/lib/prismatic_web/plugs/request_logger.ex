@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
   end
 
   defp maybe_add_query_params(metadata, _conn, false), do: metadata
-  defp maybe_add_query_params(metadata, conn, true) when map_size(conn.query_params) == 0, do: metadata
+  defp maybe_add_query_params(metadata, %{query_params: params}, true) when params == %{}, do: metadata
 
   defp maybe_add_query_params(metadata, conn, true) do
     # Sanitize query params for logging
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
       %Plug.Conn.Unfetched{} ->
         metadata
 
-      params when map_size(params) == 0 ->
+      params when params == %{} ->
         metadata
 
       params ->

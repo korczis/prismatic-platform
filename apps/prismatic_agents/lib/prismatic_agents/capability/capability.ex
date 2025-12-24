@@ -278,20 +278,18 @@ defmodule PrismaticAgents.Capability do
   defp input_types_match?(%__MODULE__{input_types: input_types}, task) do
     task_input_types = Map.get(task, :input_types, [])
 
-    if Enum.empty?(task_input_types) do
-      true
-    else
-      Enum.any?(task_input_types, &(&1 in input_types))
+    case task_input_types do
+      [] -> true
+      [_ | _] -> Enum.any?(task_input_types, &(&1 in input_types))
     end
   end
 
   defp output_types_match?(%__MODULE__{output_types: output_types}, task) do
     task_output_types = Map.get(task, :output_types, [])
 
-    if Enum.empty?(task_output_types) do
-      true
-    else
-      Enum.any?(task_output_types, &(&1 in output_types))
+    case task_output_types do
+      [] -> true
+      [_ | _] -> Enum.any?(task_output_types, &(&1 in output_types))
     end
   end
 
@@ -343,10 +341,9 @@ defmodule PrismaticAgents.Capability do
     recent_latencies = Enum.take([latency_ms | latencies], 100)
 
     avg_latency =
-      if Enum.empty?(recent_latencies) do
-        0
-      else
-        Enum.sum(recent_latencies) / length(recent_latencies)
+      case recent_latencies do
+        [] -> 0
+        [_ | _] -> Enum.sum(recent_latencies) / length(recent_latencies)
       end
 
     metadata

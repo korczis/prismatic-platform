@@ -365,10 +365,9 @@ defmodule Prismatic3NL.Layers.L2Neural do
     # Filter based on context requirements
     required_types = Map.get(context, :required_pattern_types, [])
 
-    if Enum.empty?(required_types) do
-      patterns
-    else
-      Enum.filter(patterns, fn p -> p.type in required_types end)
+    case required_types do
+      [] -> patterns
+      [_ | _] -> Enum.filter(patterns, fn p -> p.type in required_types end)
     end
   end
 
@@ -389,15 +388,17 @@ defmodule Prismatic3NL.Layers.L2Neural do
     l1_inferences = Map.get(accumulated, :inferences, [])
 
     # Add logical context to patterns
-    if Enum.empty?(l1_facts) and Enum.empty?(l1_inferences) do
-      patterns
-    else
-      Enum.map(patterns, fn pattern ->
-        %{pattern | features: Map.put(pattern.features, :l1_support, %{
-          fact_count: length(l1_facts),
-          inference_count: length(l1_inferences)
-        })}
-      end)
+    case {l1_facts, l1_inferences} do
+      {[], []} ->
+        patterns
+
+      {_, _} ->
+        Enum.map(patterns, fn pattern ->
+          %{pattern | features: Map.put(pattern.features, :l1_support, %{
+            fact_count: length(l1_facts),
+            inference_count: length(l1_inferences)
+          })}
+        end)
     end
   end
 
@@ -512,22 +513,26 @@ defmodule Prismatic3NL.Layers.L2Neural do
 
   defp calculate_confidence(predictions, patterns) do
     pred_conf =
-      if Enum.empty?(predictions) do
-        0.5
-      else
-        predictions
-        |> Enum.map(& &1.probability)
-        |> Enum.max()
+      case predictions do
+        [] ->
+          0.5
+
+        [_ | _] ->
+          predictions
+          |> Enum.map(& &1.probability)
+          |> Enum.max()
       end
 
     pattern_conf =
-      if Enum.empty?(patterns) do
-        0.5
-      else
-        patterns
-        |> Enum.map(& &1.confidence)
-        |> Enum.sum()
-        |> Kernel./(length(patterns))
+      case patterns do
+        [] ->
+          0.5
+
+        [_ | _] ->
+          patterns
+          |> Enum.map(& &1.confidence)
+          |> Enum.sum()
+          |> Kernel./(length(patterns))
       end
 
     (pred_conf + pattern_conf) / 2

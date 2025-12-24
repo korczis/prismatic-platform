@@ -472,11 +472,13 @@ defmodule Prismatic.Mendel do
     # Find tasks that are ready to execute (all dependencies completed)
     ready_tasks = find_ready_tasks(plan)
 
-    if Enum.empty?(ready_tasks) do
-      Logger.debug("🧬 Mendel: No ready tasks to execute")
-      state
-    else
-      Logger.info("🧬 Mendel: Executing #{length(ready_tasks)} ready tasks")
+    case ready_tasks do
+      [] ->
+        Logger.debug("🧬 Mendel: No ready tasks to execute")
+        state
+
+      [_ | _] ->
+        Logger.info("🧬 Mendel: Executing #{length(ready_tasks)} ready tasks")
 
       # Execute up to max_concurrent_tasks at a time
       max_concurrent = Map.get(state.config, :max_concurrent_tasks, 10)

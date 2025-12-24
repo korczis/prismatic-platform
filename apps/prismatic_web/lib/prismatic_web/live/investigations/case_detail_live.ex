@@ -425,11 +425,12 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
             Event Timeline ({length(@timeline_events)} events)
           </h2>
 
-          <%= if Enum.empty?(@timeline_events) do %>
-            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center">
-              <div class="text-gray-500 dark:text-gray-400">No events recorded for this case</div>
-            </div>
-          <% else %>
+          <%= case @timeline_events do %>
+            <% [] -> %>
+              <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center">
+                <div class="text-gray-500 dark:text-gray-400">No events recorded for this case</div>
+              </div>
+            <% [_ | _] -> %>
             <div class="bg-white dark:bg-gray-800 shadow overflow-hidden rounded-md">
               <ul class="divide-y divide-gray-200 dark:divide-gray-700">
                 <%= for event <- @timeline_events do %>
@@ -471,7 +472,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
           <div class="mb-8">
             <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Case Data</h2>
 
-            <%= if Map.get(@case_ir, :entities) && !Enum.empty?(Map.get(@case_ir, :entities, [])) do %>
+            <%= if Map.get(@case_ir, :entities) != [] and Map.get(@case_ir, :entities) != nil do %>
               <div class="mb-6">
                 <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Entities</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -489,7 +490,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
               </div>
             <% end %>
 
-            <%= if Map.get(@case_ir, :relations) && !Enum.empty?(Map.get(@case_ir, :relations, [])) do %>
+            <%= if Map.get(@case_ir, :relations) != [] and Map.get(@case_ir, :relations) != nil do %>
               <div>
                 <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Relations</h3>
                 <div class="space-y-2">

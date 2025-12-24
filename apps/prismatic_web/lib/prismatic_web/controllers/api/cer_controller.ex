@@ -952,10 +952,12 @@ defmodule PrismaticWeb.API.CerController do
         is_nil(params[field]) || params[field] == ""
       end)
 
-    if Enum.empty?(missing_fields) do
-      {:ok, normalize_upload_params(params)}
-    else
-      {:error, "Missing required fields: #{Enum.join(missing_fields, ", ")}"}
+    case missing_fields do
+      [] ->
+        {:ok, normalize_upload_params(params)}
+
+      [_ | _] ->
+        {:error, "Missing required fields: #{Enum.join(missing_fields, ", ")}"}
     end
   end
 

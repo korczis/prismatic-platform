@@ -4,10 +4,13 @@
 **Agent**: `archer-supreme`
 **Category**: crisis-management
 **Priority**: critical
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
 
 ## Description
 
 Ultimate authority intelligence operation for impossible missions
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
 
 ## Command Specification
 
@@ -15,7 +18,7 @@ Ultimate authority intelligence operation for impossible missions
 command-spec:
   id: "archer-supreme"
   name: "/archer-supreme"
-  version: "1.0.0"
+  version: "1.1.0"
   agent: "archer-supreme"
 
   invocation:
@@ -34,6 +37,12 @@ command-spec:
       required: false
       type: "string"
 
+  # MANDATORY: NO MERCY, NO DOUBTS enforcement
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    compliance: mandatory
+    quality_gates: strict
+    incomplete_allowed: false
 
   metadata:
     category: "crisis-management"

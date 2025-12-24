@@ -110,7 +110,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
   """
   @spec discover(String.t(), keyword()) :: {:ok, discovery_result()} | {:error, term()}
   def discover(target, opts \\ []) do
-    GenServer.call(__MODULE__, {:discover, target, opts}, :infinity)
+    GenServer.call(__MODULE__, {:discover, target, opts}, 600_000)
   end
 
   @doc """

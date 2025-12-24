@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
       end)
 
     case errors do
-      empty when map_size(empty) == 0 -> {:ok, validated_values}
+      empty when empty == %{} -> {:ok, validated_values}
       _ -> {:error, errors}
     end
   end

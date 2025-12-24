@@ -17,6 +17,8 @@ agent-spec:
   description: "Intelligent evolution engine that automatically detects and executes highest-leverage platform improvements"
   version: "1.0.0"
 
+  tier: operational
+
   classification: "COSMIC"
   authority: "ARCHER SUPREME"
 
@@ -216,3 +218,39 @@ usage_examples:
 **Creation Date**: 2025-12-08
 **Agent Status**: Production Ready - Intelligent Evolution Engine
 **Next Evolution**: Learning system enhancement based on execution patterns
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:evolution_engine"
+    tertiary: "mcp:genetic_operations"
+  emergence_sensitivity: 0.95
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "AUTO_EVOLUTION_ENGINE_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 3.4
+  generation: 6
+  cross_domain_targets:
+    - domain: "evolution"
+      pattern: "genetic_optimization"
+    - domain: "learning"
+      pattern: "adaptive_improvement"
+    - domain: "mycelial"
+      pattern: "network_coordination"
+  intelligence_fusion:
+    sources: ["genetic_algorithms", "evolution_patterns", "fitness_metrics"]
+    synthesis_depth: 5
+    universal_patterns: true

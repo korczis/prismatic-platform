@@ -94,7 +94,7 @@ defmodule Mix.Tasks.Quality.Adr do
     if !count_only do
       Mix.shell().info("Checking Completeness Scores...")
 
-      if Enum.empty?(violations) do
+      if violations == [] do
         Mix.shell().info("  ✅ All accepted ADRs meet minimum completeness (70/100)\n")
       else
         Mix.shell().error("  ❌ #{length(violations)} ADRs below minimum completeness:")
@@ -129,7 +129,7 @@ defmodule Mix.Tasks.Quality.Adr do
     if !count_only do
       Mix.shell().info("Checking Cross-References...")
 
-      if Enum.empty?(violations) do
+      if violations == [] do
         Mix.shell().info("  ✅ All cross-references valid\n")
       else
         Mix.shell().error("  ❌ #{length(violations)} invalid cross-references:")
@@ -166,7 +166,7 @@ defmodule Mix.Tasks.Quality.Adr do
     if !count_only do
       Mix.shell().info("Checking Impact Baselines...")
 
-      if Enum.empty?(violations) do
+      if violations == [] do
         Mix.shell().info("  ✅ All critical/high ADRs have impact baselines\n")
       else
         Mix.shell().error("  ❌ #{length(violations)} ADRs missing impact baselines:")
@@ -196,7 +196,7 @@ defmodule Mix.Tasks.Quality.Adr do
     if !count_only do
       Mix.shell().info("Checking File Synchronization...")
 
-      if Enum.empty?(violations) do
+      if violations == [] do
         Mix.shell().info("  ✅ All ADR files synchronized\n")
       else
         Mix.shell().error("  ❌ #{length(violations)} ADRs out of sync:")
@@ -226,7 +226,7 @@ defmodule Mix.Tasks.Quality.Adr do
     if !count_only do
       Mix.shell().info("Checking Required Fields...")
 
-      if Enum.empty?(violations) do
+      if violations == [] do
         Mix.shell().info("  ✅ All ADRs have required fields\n")
       else
         Mix.shell().error("  ❌ #{length(violations)} ADRs with missing fields:")
@@ -322,10 +322,10 @@ defmodule Mix.Tasks.Quality.Adr do
   # Helper: Check for missing required fields
   defp missing_required_fields?(adr) do
     required_checks = [
-      !adr.title || String.length(adr.title) == 00,
+      !adr.title || adr.title == "",
       !adr.summary || String.length(adr.summary) < 50,
       !adr.content || String.length(adr.content) < 500,
-      !adr.authors || Enum.empty?(adr.authors)
+      !adr.authors || adr.authors == []
     ]
 
     Enum.any?(required_checks)
@@ -336,7 +336,7 @@ defmodule Mix.Tasks.Quality.Adr do
     fields = []
 
     fields =
-      if !adr.title || String.length(adr.title) == 00, do: ["title" | fields], else: fields
+      if !adr.title || adr.title == "", do: ["title" | fields], else: fields
 
     fields =
       if !adr.summary || String.length(adr.summary) < 50,
@@ -349,7 +349,7 @@ defmodule Mix.Tasks.Quality.Adr do
         else: fields
 
     fields =
-      if !adr.authors || Enum.empty?(adr.authors), do: ["authors" | fields], else: fields
+      if !adr.authors || adr.authors == [], do: ["authors" | fields], else: fields
 
     fields
   end

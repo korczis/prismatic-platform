@@ -16,6 +16,7 @@ entity_exists('mycelialize-formal').
 entity_exists('prolog-constraint-agent').
 entity_exists('supreme-commander').
 entity_exists('epistemic-graph-specialist').
+entity_exists('czech-autocrawler-supreme').
 
 % Prolog planning agent rules
 agent_capability('prolog-planning-agent', 'logical-planning').
@@ -86,3 +87,10 @@ agent_capability('supreme-commander', 'tactical-oversight').
 agent_capability('epistemic-graph-specialist', 'knowledge-graphs').
 agent_capability('epistemic-graph-specialist', 'epistemic-reasoning').
 agent_capability('epistemic-graph-specialist', 'graph-analysis').
+
+% Czech autocrawler supreme rules
+agent_capability('czech-autocrawler-supreme', '3nl-orchestration').
+agent_capability('czech-autocrawler-supreme', 'multi-registry-coordination').
+agent_capability('czech-autocrawler-supreme', 'real-time-indexing').
+agent_capability('czech-autocrawler-supreme', 'quality-enforcement').
+agent_capability('czech-autocrawler-supreme', 'performance-optimization').

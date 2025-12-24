@@ -157,7 +157,7 @@ defmodule PrismaticWeb.Ops.AuditEvent do
       not is_map(metadata) ->
         add_error(changeset, :metadata, "must be a map")
 
-      map_size(metadata) == 0 ->
+      metadata == %{} ->
         add_error(changeset, :metadata, "cannot be empty")
 
       true ->

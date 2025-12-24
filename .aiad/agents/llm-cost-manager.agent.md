@@ -7,6 +7,7 @@ agent-spec:
   id: llm-cost-manager
   name: LLM Cost Manager
   version: 1.0.0
+  tier: operational
   description: Cost optimization and budget management specialist for LLM operations
   category: llm
   authority: tactical
@@ -96,6 +97,42 @@ agent-spec:
     - prismatic-mcp (platform intelligence)
     - github (version control)
     - context7 (documentation)
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:cost_intelligence"
+      tertiary: "mcp:budget_optimization"
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_COST_MANAGER_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "cost_optimization_patterns"
+      - domain: "budget"
+        pattern: "spending_alerts"
+      - domain: "routing"
+        pattern: "cost_aware_routing"
+    intelligence_fusion:
+      sources: ["cost_tracking", "budget_enforcement", "roi_analysis"]
+      synthesis_depth: 2
+      universal_patterns: true
 
   performance_targets:
     - cost_calculation_latency: "<5ms per request"

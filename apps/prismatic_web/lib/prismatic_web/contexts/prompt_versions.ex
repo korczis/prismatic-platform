@@ -371,7 +371,7 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
 
         most_active =
           case contributors do
-            empty when map_size(empty) == 0 -> nil
+            empty when empty == %{} -> nil
             contributors -> contributors |> Enum.max_by(fn {_user, count} -> count end) |> elem(0)
           end
 

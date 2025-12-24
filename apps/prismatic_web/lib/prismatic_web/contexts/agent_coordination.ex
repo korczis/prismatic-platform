@@ -402,7 +402,7 @@ defmodule PrismaticWeb.AgentCoordination do
   end
 
   defp calculate_average_task_duration(active_tasks) do
-    if map_size(active_tasks) == 0 do
+    if active_tasks == %{} do
       0.0
     else
       now = DateTime.truncate(DateTime.utc_now(), :second)

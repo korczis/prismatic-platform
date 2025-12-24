@@ -67,10 +67,9 @@ defmodule PrismaticMcp.Cooperation.Validator do
     required_fields = [:id, :type, :from, :to, :session_id, :timestamp, :payload]
     missing_fields = Enum.filter(required_fields, &is_nil(Map.get(envelope, &1)))
 
-    if Enum.empty?(missing_fields) do
-      :ok
-    else
-      {:error, {:missing_fields, missing_fields}}
+    case missing_fields do
+      [] -> :ok
+      [_ | _] -> {:error, {:missing_fields, missing_fields}}
     end
   end
 
@@ -99,10 +98,10 @@ defmodule PrismaticMcp.Cooperation.Validator do
   @spec validate_participants(Envelope.t()) :: :ok | {:error, term()}
   def validate_participants(envelope) do
     cond do
-      not is_binary(envelope.from) or String.length(envelope.from) == 0 ->
+      not is_binary(envelope.from) or envelope.from == "" ->
         {:error, :invalid_sender}
 
-      not is_binary(envelope.to) or String.length(envelope.to) == 0 ->
+      not is_binary(envelope.to) or envelope.to == "" ->
         {:error, :invalid_recipient}
 
       envelope.from == envelope.to ->
@@ -171,7 +170,7 @@ defmodule PrismaticMcp.Cooperation.Validator do
         not is_list(payload.steps) ->
           {:error, :steps_must_be_list}
 
-        Enum.empty?(payload.steps) ->
+        payload.steps == [] ->
           {:error, :steps_cannot_be_empty}
 
         length(payload.steps) > 100 ->
@@ -235,7 +234,7 @@ defmodule PrismaticMcp.Cooperation.Validator do
 
     with :ok <- validate_required_keys(payload, required_keys) do
       cond do
-        String.length(payload.issue) == 0 ->
+        payload.issue == "" ->
           {:error, :empty_issue}
 
         payload.severity not in valid_severities ->
@@ -254,10 +253,9 @@ defmodule PrismaticMcp.Cooperation.Validator do
   def validate_required_keys(payload, required_keys) do
     missing_keys = required_keys -- Map.keys(payload)
 
-    if Enum.empty?(missing_keys) do
-      :ok
-    else
-      {:error, {:missing_payload_keys, missing_keys}}
+    case missing_keys do
+      [] -> :ok
+      [_ | _] -> {:error, {:missing_payload_keys, missing_keys}}
     end
   end
 

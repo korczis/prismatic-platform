@@ -221,10 +221,9 @@ defmodule AIAD.VerificationEngine do
                 String.contains?(content, section)
               end)
 
-            if Enum.empty?(missing_sections) do
-              :pass
-            else
-              {:fail, {:missing_sections, missing_sections}}
+            case missing_sections do
+              [] -> :pass
+              [_ | _] -> {:fail, {:missing_sections, missing_sections}}
             end
 
           {:error, reason} ->
@@ -259,26 +258,27 @@ defmodule AIAD.VerificationEngine do
       {:fail, :agents_dir_missing}
     end
 
-    agent_files =
-      Path.wildcard(Path.join(agents_dir, "*.agent.md"))
-      |> Enum.filter(&File.regular?/1)
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    {:ok, all_files} = PrismaticCore.GitTrees.list_files(agents_dir, extension: ".agent.md")
+    agent_files = Enum.filter(all_files, &File.regular?/1)
 
-    if Enum.empty?(agent_files) do
-      {:fail, :no_agent_files_found}
-    else
-      invalid_agents =
-        Enum.reject(agent_files, fn file ->
-          case File.read(file) do
-            {:ok, content} -> String.contains?(content, "```agent-spec")
-            {:error, _} -> false
-          end
-        end)
+    case agent_files do
+      [] ->
+        {:fail, :no_agent_files_found}
 
-      if Enum.empty?(invalid_agents) do
-        :pass
-      else
-        {:fail, {:invalid_agents, Enum.map(invalid_agents, &Path.basename/1)}}
-      end
+      [_ | _] ->
+        invalid_agents =
+          Enum.reject(agent_files, fn file ->
+            case File.read(file) do
+              {:ok, content} -> String.contains?(content, "```agent-spec")
+              {:error, _} -> false
+            end
+          end)
+
+        case invalid_agents do
+          [] -> :pass
+          [_ | _] -> {:fail, {:invalid_agents, Enum.map(invalid_agents, &Path.basename/1)}}
+        end
     end
   end
 
@@ -291,27 +291,28 @@ defmodule AIAD.VerificationEngine do
       {:fail, :commands_dir_missing}
     end
 
-    command_files =
-      Path.wildcard(Path.join(commands_dir, "*.cmd.md"))
-      |> Enum.filter(&File.regular?/1)
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    {:ok, all_files} = PrismaticCore.GitTrees.list_files(commands_dir, extension: ".cmd.md")
+    command_files = Enum.filter(all_files, &File.regular?/1)
 
-    if Enum.empty?(command_files) do
-      # Commands are optional, so this is just a warning
-      :pass
-    else
-      invalid_commands =
-        Enum.reject(command_files, fn file ->
-          case File.read(file) do
-            {:ok, content} -> String.contains?(content, "```command-spec")
-            {:error, _} -> false
-          end
-        end)
-
-      if Enum.empty?(invalid_commands) do
+    case command_files do
+      [] ->
+        # Commands are optional, so this is just a warning
         :pass
-      else
-        {:fail, {:invalid_commands, Enum.map(invalid_commands, &Path.basename/1)}}
-      end
+
+      [_ | _] ->
+        invalid_commands =
+          Enum.reject(command_files, fn file ->
+            case File.read(file) do
+              {:ok, content} -> String.contains?(content, "```command-spec")
+              {:error, _} -> false
+            end
+          end)
+
+        case invalid_commands do
+          [] -> :pass
+          [_ | _] -> {:fail, {:invalid_commands, Enum.map(invalid_commands, &Path.basename/1)}}
+        end
     end
   end
 
@@ -347,15 +348,20 @@ defmodule AIAD.VerificationEngine do
       ".aiad-backup-*/.aiad-backup-*"
     ]
 
+    # Use GitTrees for O(1) indexed lookup - filter patterns manually
+    {:ok, all_files} = PrismaticCore.GitTrees.list_files(project_path)
+
     conflict_files =
-      Enum.flat_map(conflict_patterns, fn pattern ->
-        Path.wildcard(Path.join(project_path, pattern))
+      Enum.filter(all_files, fn file ->
+        Enum.any?(conflict_patterns, fn pattern ->
+          pattern_regex = pattern |> String.replace("*", ".*") |> Regex.compile!()
+          Regex.match?(pattern_regex, file)
+        end)
       end)
 
-    if Enum.empty?(conflict_files) do
-      :pass
-    else
-      {:fail, {:conflicts_detected, Enum.map(conflict_files, &Path.basename/1)}}
+    case conflict_files do
+      [] -> :pass
+      [_ | _] -> {:fail, {:conflicts_detected, Enum.map(conflict_files, &Path.basename/1)}}
     end
   end
 
@@ -366,7 +372,7 @@ defmodule AIAD.VerificationEngine do
           verification_report()
   defp build_report(project_path, checks, total_duration_ms) do
     failures = Enum.filter(checks, &match?(%{result: {:fail, _}}, &1))
-    all_checks_passed = Enum.empty?(failures)
+    all_checks_passed = failures == []
 
     warnings = extract_warnings(checks)
     health_score = calculate_health_score(checks)

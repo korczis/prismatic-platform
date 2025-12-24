@@ -1435,7 +1435,11 @@ defmodule Prismatic.Genetics.Commander do
 
       population ->
         fitnesses = Enum.map(population.individuals, & &1.fitness)
-        if Enum.empty?(fitnesses), do: 0.0, else: Enum.sum(fitnesses) / length(fitnesses)
+
+        case fitnesses do
+          [] -> 0.0
+          [_ | _] -> Enum.sum(fitnesses) / length(fitnesses)
+        end
     end
   end
 
@@ -1559,13 +1563,11 @@ defmodule Prismatic.Genetics.Commander do
           [new_individual | rest]
       end
 
-    # Recalculate population stats
-    avg_fitness =
-      if Enum.empty?(new_individuals) do
-        0.0
-      else
-        Enum.sum(Enum.map(new_individuals, & &1.fitness)) / length(new_individuals)
-      end
+    # Recalculate population stats - new_individuals is always non-empty from case above
+    {sum, count} =
+      Enum.reduce(new_individuals, {0.0, 0}, fn ind, {s, c} -> {s + ind.fitness, c + 1} end)
+
+    avg_fitness = sum / count
 
     %{
       population
@@ -1687,10 +1689,9 @@ defmodule Prismatic.Genetics.Commander do
       end)
 
     avg_fitness =
-      if Enum.empty?(evaluated_individuals) do
-        0.0
-      else
-        Enum.sum(Enum.map(evaluated_individuals, & &1.fitness)) / length(evaluated_individuals)
+      case evaluated_individuals do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(Enum.map(evaluated_individuals, & &1.fitness)) / length(evaluated_individuals)
       end
 
     %{
@@ -1711,10 +1712,9 @@ defmodule Prismatic.Genetics.Commander do
   defp get_population_avg_fitness(population) do
     fitnesses = Enum.map(population.individuals, & &1.fitness)
 
-    if Enum.empty?(fitnesses) do
-      0.0
-    else
-      Enum.sum(fitnesses) / length(fitnesses)
+    case fitnesses do
+      [] -> 0.0
+      [_ | _] -> Enum.sum(fitnesses) / length(fitnesses)
     end
   end
 
@@ -1747,7 +1747,7 @@ defmodule Prismatic.Genetics.Commander do
     remaining_slots = max(0, population.size - elitism)
 
     selected =
-      if remaining_slots > 0 and length(rest) > 0 do
+      if remaining_slots > 0 and rest != [] do
         Enum.map(1..remaining_slots, fn _ ->
           # Tournament of 3
           candidates = Enum.take_random(rest, min(3, length(rest)))
@@ -1814,25 +1814,27 @@ defmodule Prismatic.Genetics.Commander do
   @spec mutate_individual(Individual.t()) :: Individual.t()
   defp mutate_individual(individual) do
     # Mutate a random chromosome
-    if Enum.empty?(individual.chromosomes) do
-      individual
-    else
-      idx = :rand.uniform(length(individual.chromosomes)) - 1
-
-      mutated_chromosomes =
-        List.update_at(individual.chromosomes, idx, fn chromo ->
-          %{
-            chromo
-            | mutations: chromo.mutations + 1,
-              fitness: chromo.fitness * (0.9 + :rand.uniform() * 0.2)
-          }
-        end)
-
-      %{
+    case individual.chromosomes do
+      [] ->
         individual
-        | chromosomes: mutated_chromosomes,
-          mutation_count: individual.mutation_count + 1
-      }
+
+      [_ | _] ->
+        idx = :rand.uniform(length(individual.chromosomes)) - 1
+
+        mutated_chromosomes =
+          List.update_at(individual.chromosomes, idx, fn chromo ->
+            %{
+              chromo
+              | mutations: chromo.mutations + 1,
+                fitness: chromo.fitness * (0.9 + :rand.uniform() * 0.2)
+            }
+          end)
+
+        %{
+          individual
+          | chromosomes: mutated_chromosomes,
+            mutation_count: individual.mutation_count + 1
+        }
     end
   end
 end

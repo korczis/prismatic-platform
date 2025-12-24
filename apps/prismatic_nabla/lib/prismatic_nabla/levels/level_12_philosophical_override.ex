@@ -123,18 +123,22 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
       if identity_model do
         goals = Map.get(identity_model, :goals, [])
 
-        if length(goals) > 0 do
-          [
-            %{
-              type: :purpose,
-              content: "Purpose derived from #{length(goals)} active goals",
-              strength: min(1.0, length(goals) / 5),
-              source: :goals
-            }
-            | structures
-          ]
-        else
-          structures
+        case goals do
+          [] ->
+            structures
+
+          _ ->
+            goal_count = length(goals)
+
+            [
+              %{
+                type: :purpose,
+                content: "Purpose derived from #{goal_count} active goals",
+                strength: min(1.0, goal_count / 5),
+                source: :goals
+              }
+              | structures
+            ]
         end
       else
         structures
@@ -147,36 +151,42 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
       end)
 
     structures =
-      if length(value_beliefs) > 0 do
-        [
-          %{
-            type: :value,
-            content: "Meaning through #{length(value_beliefs)} held values",
-            strength: min(1.0, length(value_beliefs) / 5),
-            source: :values
-          }
-          | structures
-        ]
-      else
-        structures
+      case value_beliefs do
+        [] ->
+          structures
+
+        _ ->
+          count = length(value_beliefs)
+
+          [
+            %{
+              type: :value,
+              content: "Meaning through #{count} held values",
+              strength: min(1.0, count / 5),
+              source: :values
+            }
+            | structures
+          ]
       end
 
     # Narrative-based meaning
     narrative_patterns = Map.get(patterns, :narrative_patterns, [])
 
     structures =
-      if length(narrative_patterns) > 0 do
-        [
-          %{
-            type: :narrative,
-            content: "Meaning through personal narrative",
-            strength: 0.7,
-            source: :narrative
-          }
-          | structures
-        ]
-      else
-        structures
+      case narrative_patterns do
+        [] ->
+          structures
+
+        _ ->
+          [
+            %{
+              type: :narrative,
+              content: "Meaning through personal narrative",
+              strength: 0.7,
+              source: :narrative
+            }
+            | structures
+          ]
       end
 
     # Connection-based meaning
@@ -188,38 +198,42 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
       end)
 
     structures =
-      if length(relationship_beliefs) > 0 do
-        [
-          %{
-            type: :connection,
-            content: "Meaning through relationships",
-            strength: min(1.0, length(relationship_beliefs) / 5),
-            source: :relationships
-          }
-          | structures
-        ]
-      else
-        structures
+      case relationship_beliefs do
+        [] ->
+          structures
+
+        _ ->
+          count = length(relationship_beliefs)
+
+          [
+            %{
+              type: :connection,
+              content: "Meaning through relationships",
+              strength: min(1.0, count / 5),
+              source: :relationships
+            }
+            | structures
+          ]
       end
 
     # Archetypal meaning
     archetypes = Map.get(patterns, :archetypal_patterns, [])
 
     structures =
-      if length(archetypes) > 0 do
-        dominant = List.first(archetypes)
+      case archetypes do
+        [] ->
+          structures
 
-        [
-          %{
-            type: :archetypal,
-            content: "Meaning through #{dominant.archetype} archetype",
-            strength: dominant.strength,
-            source: :archetypes
-          }
-          | structures
-        ]
-      else
-        structures
+        [dominant | _] ->
+          [
+            %{
+              type: :archetypal,
+              content: "Meaning through #{dominant.archetype} archetype",
+              strength: dominant.strength,
+              source: :archetypes
+            }
+            | structures
+          ]
       end
 
     structures
@@ -261,16 +275,20 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
   defp assess_existential_grounding(meaning_structures, identity_model) do
     # Grounding requires meaning structures + stable identity
     meaning_factor =
-      if length(meaning_structures) > 0 do
-        structures_strength =
-          meaning_structures
-          |> Enum.map(& &1.strength)
-          |> Enum.sum()
-          |> Kernel./(length(meaning_structures))
+      case meaning_structures do
+        [] ->
+          0.2
 
-        min(1.0, structures_strength)
-      else
-        0.2
+        structures ->
+          count = length(structures)
+
+          structures_strength =
+            structures
+            |> Enum.map(& &1.strength)
+            |> Enum.sum()
+            |> Kernel./(count)
+
+          min(1.0, structures_strength)
       end
 
     identity_factor =
@@ -325,7 +343,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
 
     # Generate override if grounding is weak but meaning structures exist
     overrides =
-      if not grounding.grounded and length(meaning_structures) > 0 do
+      if not grounding.grounded and meaning_structures != [] do
         [
           %{
             type: :meaning_reinforcement,
@@ -343,7 +361,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
   end
 
   defp calculate_philosophical_coherence(meaning_structures, framework_alignment) do
-    if Enum.empty?(meaning_structures) or Enum.empty?(framework_alignment) do
+    if meaning_structures == [] or framework_alignment == [] do
       0.5
     else
       # Coherence when meaning structures align with philosophical framework
@@ -393,9 +411,11 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
   end
 
   defp calculate_meaning_score(meaning_structures, grounding) do
-    if Enum.empty?(meaning_structures) do
-      grounding.score * 0.5
-    else
+    case meaning_structures do
+      [] ->
+        grounding.score * 0.5
+
+      [_ | _] ->
       avg_strength =
         meaning_structures
         |> Enum.map(& &1.strength)

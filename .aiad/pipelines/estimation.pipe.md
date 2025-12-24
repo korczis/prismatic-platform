@@ -1,5 +1,9 @@
 # Estimation Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 This pipeline orchestrates the end-to-end estimation process, from backlog analysis to report generation.
 
 ## Machine-Readable Specification

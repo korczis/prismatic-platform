@@ -282,13 +282,22 @@ defmodule Prismatic.LLM.Supervisor do
       # 2. SemanticCache - L2 semantic caching with embedding similarity (NEW)
       {Prismatic.LLM.SemanticCache, []},
 
-      # 3. Orchestrator - Request coordination and load balancing
+      # 3. CostTracker - Multi-tenant cost metering with ETS + Redis
+      {Prismatic.LLM.CostTracker, []},
+
+      # 4. ConversationMemory - Dual-layer session memory (ETS + PostgreSQL)
+      {Prismatic.LLM.ConversationMemory, []},
+
+      # 5. ConversationArchivalWorker - Background archival for cold storage
+      {Prismatic.LLM.ConversationArchivalWorker, []},
+
+      # 6. Orchestrator - Request coordination and load balancing
       {PrismaticWeb.LLM.Orchestrator, []},
 
-      # 4. MemoryManager - Multi-tier memory management
+      # 7. MemoryManager - Multi-tier memory management
       {PrismaticWeb.LLM.MemoryManager, []},
 
-      # 5. ChatSessionSupervisor - Dynamic supervisor for chat sessions
+      # 8. ChatSessionSupervisor - Dynamic supervisor for chat sessions
       {Prismatic.LLM.ChatSessionSupervisor, []}
     ]
 

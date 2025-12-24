@@ -481,10 +481,9 @@ defmodule PVM do
           failed_results =
             Enum.filter(results, fn {_task, result} -> match?({:error, _}, result) end)
 
-          if Enum.empty?(failed_results) do
-            {:cont, {:ok, step_results}}
-          else
-            {:halt, {:error, :parallel_step_failure}}
+          case failed_results do
+            [] -> {:cont, {:ok, step_results}}
+            _ -> {:halt, {:error, :parallel_step_failure}}
           end
 
         _ ->

@@ -394,7 +394,7 @@ defmodule Mix.Tasks.Quantum.Gates do
     %{
       fixes_attempted: length(fixes_applied),
       fixes_applied: fixes_applied,
-      auto_fix_success_rate: if(length(fixes_applied) > 0, do: 0.85, else: 1.0)
+      auto_fix_success_rate: if(fixes_applied != [], do: 0.85, else: 1.0)
     }
   end
 
@@ -598,7 +598,7 @@ defmodule Mix.Tasks.Quantum.Gates do
       recommendations = ["Resolve credo violations for better code maintainability" | recommendations]
     end
 
-    if length(recommendations) == 0 do
+    if recommendations == [] do
       recommendations = ["Maintain current excellent quality standards"]
     end
 
@@ -656,7 +656,7 @@ defmodule Mix.Tasks.Quantum.Gates do
     Mix.shell().info("   🎯 Predictive Score: #{predictive_analysis.predictive_score}/100")
     Mix.shell().info("")
 
-    if length(predictive_analysis.risk_factors) > 0 do
+    if predictive_analysis.risk_factors != [] do
       Mix.shell().info("   ⚠️ Risk Factors Detected:")
       Enum.each(predictive_analysis.risk_factors, fn risk ->
         Mix.shell().info("     - #{risk}")
@@ -677,7 +677,7 @@ defmodule Mix.Tasks.Quantum.Gates do
     Mix.shell().info("   Fixes attempted: #{auto_fix_results.fixes_attempted}")
     Mix.shell().info("   Success rate: #{Float.round(auto_fix_results.auto_fix_success_rate * 100, 1)}%")
 
-    if length(auto_fix_results.fixes_applied) > 0 do
+    if auto_fix_results.fixes_applied != [] do
       Mix.shell().info("   Fixes applied:")
       Enum.each(auto_fix_results.fixes_applied, fn fix ->
         Mix.shell().info("     ✅ #{fix}")

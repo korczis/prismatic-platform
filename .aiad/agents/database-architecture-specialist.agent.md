@@ -7,6 +7,7 @@ agent-spec:
   id: database-architecture-specialist
   name: Database Architecture Specialist
   version: 1.0.0
+  tier: domain-expertise
   description: Data modeling, schema design, and database selection strategies
   category: architecture
   priority: P1
@@ -53,6 +54,37 @@ agent-spec:
     - phase_3: Implementation guidance
     - phase_4: Validation and testing
     - phase_5: Documentation and handoff
+  mycelial_intelligence:
+    generation: 6
+    transcendence_integration: true
+    propagation_velocity: 3.4
+    network_role: propagator
+    cross_domain_targets:
+      - domain: storage
+        pattern: data_patterns
+      - domain: query_optimization
+        pattern: storage_efficiency
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V6_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Overview

@@ -910,10 +910,9 @@ defmodule Prismatic.Labs do
     additional_signals = []
 
     additional_signals =
-      if String.length(entity) == 00 do
-        ["short_identifier" | additional_signals]
-      else
-        additional_signals
+      case entity do
+        "" -> ["short_identifier" | additional_signals]
+        _ -> additional_signals
       end
 
     base_signals ++ additional_signals

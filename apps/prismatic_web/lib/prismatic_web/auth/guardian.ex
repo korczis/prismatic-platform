@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Auth.Guardian do
   defp calculate_expiry({value, :day}), do: System.system_time(:second) + value * 86_400
   defp calculate_expiry({value, :week}), do: System.system_time(:second) + value * 604_800
 
-  defp claims_match?(_payload, claims) when map_size(claims) == 0, do: true
+  defp claims_match?(_payload, claims) when claims == %{}, do: true
 
   defp claims_match?(payload, expected_claims) do
     Enum.all?(expected_claims, fn {key, value} ->

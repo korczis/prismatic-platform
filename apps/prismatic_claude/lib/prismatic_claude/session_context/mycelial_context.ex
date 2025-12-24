@@ -740,7 +740,7 @@ defmodule PrismaticClaude.SessionContext.MycelialContext do
   defp format_list(items), do: Enum.map_join(items, "\n", &"- #{&1}")
 
   @spec format_metrics(map()) :: String.t()
-  defp format_metrics(metrics) when map_size(metrics) == 0, do: "_No metrics_"
+  defp format_metrics(metrics) when metrics == %{}, do: "_No metrics_"
   defp format_metrics(metrics) do
     Enum.map_join(metrics, "\n", fn {k, v} -> "- **#{k}**: #{inspect(v)}" end)
   end

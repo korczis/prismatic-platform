@@ -149,9 +149,10 @@ defmodule PrismaticBrowser.Evidence do
     metadata_dir = "#{base_dir}/metadata"
 
     # Read all metadata files
+    # Note: Evidence directories are runtime-generated (not git-tracked),
+    # so File.ls! is appropriate here. Git ls-tree not applicable.
     metadata_files =
-      File.ls!(metadata_dir)
-      |> Enum.filter(&String.ends_with?(&1, ".json"))
+      list_json_files(metadata_dir)
       |> Enum.map(fn file ->
         path = Path.join(metadata_dir, file)
         content = File.read!(path)
@@ -189,6 +190,19 @@ defmodule PrismaticBrowser.Evidence do
   end
 
   # Private functions
+
+  # List JSON files in directory using File.ls!
+  # Evidence directories are runtime-generated (not git-tracked),
+  # so git ls-tree is not applicable here.
+  defp list_json_files(dir) do
+    case File.ls(dir) do
+      {:ok, files} ->
+        Enum.filter(files, &String.ends_with?(&1, ".json"))
+
+      {:error, _} ->
+        []
+    end
+  end
 
   defp generate_evidence_summary(metadata_files) do
     by_source =

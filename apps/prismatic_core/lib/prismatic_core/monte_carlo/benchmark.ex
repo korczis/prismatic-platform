@@ -718,7 +718,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
     status =
       cond do
         Enum.any?(regressions, &(&1.regression_pct > 0.50)) -> :critical
-        not Enum.empty?(regressions) -> :warning
+        regressions != [] -> :warning
         true -> :ok
       end
 
@@ -917,7 +917,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
     **Regressions**: #{length(analysis.regressions)}
     **Improvements**: #{length(analysis.improvements)}
 
-    #{if not Enum.empty?(analysis.regressions) do
+    #{if analysis.regressions != [] do
       """
       ### Regressions
 
@@ -931,7 +931,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
       ""
     end}
 
-    #{if not Enum.empty?(analysis.improvements) do
+    #{if analysis.improvements != [] do
       """
       ### Improvements
 
@@ -974,7 +974,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
         recommendations
       end
 
-    if Enum.empty?(recommendations) do
+    if recommendations == [] do
       "- No specific recommendations. Performance is optimal."
     else
       Enum.map_join(recommendations, "\n", &("- " <> &1))

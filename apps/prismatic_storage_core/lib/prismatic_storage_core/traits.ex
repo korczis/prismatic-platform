@@ -42,7 +42,8 @@ defmodule PrismaticStorageCore.Traits do
     Queryable,
     Streamable,
     Transactional,
-    Observable
+    Observable,
+    Exportable
   }
 
   @doc """
@@ -69,7 +70,8 @@ defmodule PrismaticStorageCore.Traits do
       Queryable,
       Streamable,
       Transactional,
-      Observable
+      Observable,
+      Exportable
     ]
   end
 
@@ -106,6 +108,23 @@ defmodule PrismaticStorageCore.Traits do
   """
   @spec advanced() :: [module()]
   def advanced do
-    [Queryable, Streamable, Transactional, Observable]
+    [Queryable, Streamable, Transactional, Observable, Exportable]
+  end
+
+  @doc """
+  Returns data portability traits for export/import operations.
+
+  ## Examples
+
+      iex> PrismaticStorageCore.Traits.portability()
+      [
+        PrismaticStorageCore.Traits.Streamable,
+        PrismaticStorageCore.Traits.Exportable
+      ]
+
+  """
+  @spec portability() :: [module()]
+  def portability do
+    [Streamable, Exportable]
   end
 end

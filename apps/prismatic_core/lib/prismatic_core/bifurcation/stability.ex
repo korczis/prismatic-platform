@@ -55,7 +55,7 @@ defmodule PrismaticCore.Bifurcation.Stability do
       re when is_number(re) -> abs(re) < tolerance
     end)
     cond do
-      Enum.empty?(on_axis) -> {:ok, :none, %{hyperbolic: true}}
+      on_axis == [] -> {:ok, :none, %{hyperbolic: true}}
       has_complex_pair_on_axis?(on_axis, tolerance) ->
         {_re, im} = Enum.find(on_axis, fn
           {_re, im} -> abs(im) > tolerance

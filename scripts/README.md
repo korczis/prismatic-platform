@@ -1,17 +1,38 @@
 # Prismatic Platform Scripts
 
-**Organized**: 2025-11-05 (ARCHER SUPREME Documentation Consolidation Extension)
-**Status**: ✅ All scripts organized and documented
+**Total Scripts**: 128 shell scripts (43,389 LOC)
+**Last Updated**: 2025-12-22 (CHARLIE Squad DX Enhancement)
+**Status**: Comprehensive documentation with categorization
+
+## Quick Reference
+
+### Most Used Scripts
+
+| Script | Purpose | Usage |
+|--------|---------|-------|
+| `quality-quick.sh` | Quick quality check | `./scripts/quality-quick.sh` |
+| `quality-full.sh` | Full quality analysis | `./scripts/quality-full.sh` |
+| `dev-workflow.sh` | Start development environment | `./scripts/dev-workflow.sh` |
+| `deploy-production.sh` | Deploy to production | `./scripts/deploy-production.sh` |
+| `git-trees.sh` | Fast codebase exploration | `./scripts/git-trees.sh find "*.ex"` |
+| `setup-mcp-servers.sh` | Setup MCP infrastructure | `./scripts/setup-mcp-servers.sh` |
+
+---
 
 ## 📁 Directory Structure
 
 ```
 scripts/
+├── archived-*/     # Archived historical scripts
+├── ci/             # CI/CD specific scripts
+├── dev/            # Development workflow scripts
+├── deploy/         # Deployment scripts
+├── enforcement/    # Quality enforcement hooks
+├── monte_carlo/    # Monte Carlo analysis scripts
 ├── test/           # Test and debugging scripts
-├── verify/         # Verification and validation scripts
 ├── utils/          # Utility and maintenance scripts
-├── dev/            # Development workflow scripts (existing)
-├── deploy/         # Deployment scripts (existing)
+├── verify/         # Verification and validation scripts
+├── *.sh            # Root-level shell scripts (128 total)
 └── README.md       # This file
 ```
 

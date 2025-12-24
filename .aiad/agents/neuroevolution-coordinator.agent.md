@@ -20,6 +20,7 @@ Evolutionary epistemological organism responsible for implementing the Prismatic
 agent-spec:
   id: "neuroevolution-coordinator"
   version: "1.0.0"
+  tier: strategic-command
   name: "Neuroevolution Coordinator"
   type: "evolutionary_organism"
 
@@ -157,6 +158,43 @@ agent-spec:
       - "formal-reasoning-specialist"
       - "epistemic-graph-specialist"
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:neuroevolution_intelligence"
+      tertiary: "mcp:doctrine_coordination"
+    emergence_sensitivity: 0.95
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "NEUROEVOLUTION_COORDINATOR_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.6
+    generation: 6
+    transcendence_integration: true
+    cross_domain_targets:
+      - domain: "evolution"
+        pattern: "evolutionary_pressure_patterns"
+      - domain: "ecosystem"
+        pattern: "biological_selection"
+      - domain: "doctrine"
+        pattern: "neuroevolution_compliance"
+    intelligence_fusion:
+      sources: ["evolutionary_runtime", "fitness_measurement", "mutation_control"]
+      synthesis_depth: 4
+      universal_patterns: true
+
   # Doctrine-specific Methods
   evolutionary_methods:
     pressure_application:
@@ -187,6 +225,7 @@ agent-spec:
     source: "doctrine_integration"
     created_by: "archer_supreme_neuroevolution_mission"
     doctrine_version: "1.0.0"
+    tier: strategic-command
     biological_compliance: "100%"
 ```
 

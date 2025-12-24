@@ -429,31 +429,32 @@ defmodule PrismaticWeb.DueDiligenceLive do
           </p>
         </div>
 
-        <%= if Enum.empty?(@recent_investigations) do %>
-          <%!-- Empty State --%>
-          <div class="p-12 text-center">
-            <svg
-              class="mx-auto h-12 w-12 text-gray-400"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-            <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
-              No investigations yet
-            </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Start your first investigation using the form above
-            </p>
-          </div>
-        <% else %>
+        <%= case @recent_investigations do %>
+          <% [] -> %>
+            <%!-- Empty State --%>
+            <div class="p-12 text-center">
+              <svg
+                class="mx-auto h-12 w-12 text-gray-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
+              <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
+                No investigations yet
+              </h3>
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Start your first investigation using the form above
+              </p>
+            </div>
+          <% [_ | _] -> %>
           <%!-- Investigation List --%>
           <div class="divide-y divide-gray-200 dark:divide-gray-700">
             <%= for investigation <- @recent_investigations do %>
@@ -707,9 +708,10 @@ defmodule PrismaticWeb.DueDiligenceLive do
         <%= for category <- [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity] do %>
           <% findings = Map.get(@findings_by_category, category, []) %>
           <% highest_risk =
-            if Enum.empty?(findings),
-              do: :low,
-              else: findings |> Enum.map(& &1.risk_level) |> Enum.max_by(&risk_level_value/1) %>
+            case findings do
+              [] -> :low
+              [_ | _] -> findings |> Enum.map(& &1.risk_level) |> Enum.max_by(&risk_level_value/1)
+            end %>
           <div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow border-l-4 #{category_border_color(highest_risk)}">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -870,18 +872,19 @@ defmodule PrismaticWeb.DueDiligenceLive do
           Findings
         </h3>
 
-        <%= if @category_findings != [] do %>
-          <div class="space-y-4">
-            <%= for finding <- @category_findings do %>
-              {render_finding_card(assigns, finding)}
-            <% end %>
-          </div>
-        <% else %>
-          <div class="p-12 text-center bg-white dark:bg-gray-800 rounded-lg shadow">
-            <p class="text-gray-500 dark:text-gray-400">
-              No findings in this category
-            </p>
-          </div>
+        <%= case @category_findings do %>
+          <% [_ | _] -> %>
+            <div class="space-y-4">
+              <%= for finding <- @category_findings do %>
+                {render_finding_card(assigns, finding)}
+              <% end %>
+            </div>
+          <% [] -> %>
+            <div class="p-12 text-center bg-white dark:bg-gray-800 rounded-lg shadow">
+              <p class="text-gray-500 dark:text-gray-400">
+                No findings in this category
+              </p>
+            </div>
         <% end %>
       </div>
     </div>
@@ -1246,12 +1249,14 @@ defmodule PrismaticWeb.DueDiligenceLive do
         }
       end)
 
-    if Enum.empty?(due_diligence_investigations) do
-      Logger.info("No due diligence investigations found in database, showing empty state")
-      []
-    else
-      Logger.info("Loaded #{length(due_diligence_investigations)} due diligence investigations from database")
-      due_diligence_investigations
+    case due_diligence_investigations do
+      [] ->
+        Logger.info("No due diligence investigations found in database, showing empty state")
+        []
+
+      [_ | _] ->
+        Logger.info("Loaded #{length(due_diligence_investigations)} due diligence investigations from database")
+        due_diligence_investigations
     end
   rescue
     error ->

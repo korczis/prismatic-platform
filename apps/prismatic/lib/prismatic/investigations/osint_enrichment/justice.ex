@@ -482,7 +482,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
       {:exit, _reason} -> %{}
     end)
     # Remove empty maps
-    |> Enum.reject(&(map_size(&1) == 0))
+    |> Enum.reject(&(&1 == %{}))
   end
 
   @spec fetch_detail_from_url(String.t(), integer()) :: {:ok, map()} | {:error, term()}

@@ -103,7 +103,7 @@ defmodule Prismatic.Genetics.FitnessEvaluator do
     min(max(weighted_fitness, 0.0), 1.0)
   end
 
-  defp calculate_trait_fitness(traits) when map_size(traits) == 0, do: 0.5
+  defp calculate_trait_fitness(traits) when traits == %{}, do: 0.5
 
   defp calculate_trait_fitness(traits) do
     values = Map.values(traits)

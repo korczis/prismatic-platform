@@ -253,7 +253,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
     Logger.info("Searching data mailbox by IČO: #{ico}")
 
     case make_request("/p/download/searchDataBox", %{"ic" => ico}) do
-      {:ok, %{"dataBoxes" => mailboxes}} when is_list(mailboxes) and length(mailboxes) > 0 ->
+      {:ok, %{"dataBoxes" => [_ | _] = mailboxes}} ->
         formatted = Enum.map(mailboxes, &format_mailbox/1)
         {:ok, formatted}
 
@@ -284,7 +284,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
     limit = Keyword.get(opts, :limit, 50)
 
     case make_request("/p/download/searchDataBox", %{"name" => name, "count" => limit}) do
-      {:ok, %{"dataBoxes" => mailboxes}} when is_list(mailboxes) and length(mailboxes) > 0 ->
+      {:ok, %{"dataBoxes" => [_ | _] = mailboxes}} ->
         formatted = Enum.map(mailboxes, &format_mailbox/1)
         {:ok, formatted}
 

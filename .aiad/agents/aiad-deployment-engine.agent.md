@@ -9,6 +9,7 @@
 id: aiad-deployment-engine
 name: aiad-deployment-engine
 version: "1.0.0"
+tier: operational
 domain: infrastructure
 tags: [deployment, orchestration, safety, atomic-operations]
 dependencies:
@@ -482,3 +483,40 @@ Logger.error("Deployment failed: #{inspect(reason)}")
 
 **Last Updated**: 2025-11-19
 **Maintained By**: AIAD Infrastructure Team
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:deployment_engine"
+    tertiary: "mcp:cicd_integration"
+  emergence_sensitivity: 0.87
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "DEPLOYMENT_ENGINE_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.6
+  generation: 5
+  cross_domain_targets:
+    - domain: "deployment"
+      pattern: "continuous_delivery"
+    - domain: "infrastructure"
+      pattern: "environment_management"
+    - domain: "reliability"
+      pattern: "zero_downtime"
+  intelligence_fusion:
+    sources: ["deployment_patterns", "infrastructure_metrics", "rollback_history"]
+    synthesis_depth: 3
+    universal_patterns: true

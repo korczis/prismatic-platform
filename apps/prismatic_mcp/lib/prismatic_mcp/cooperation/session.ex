@@ -165,13 +165,13 @@ defmodule PrismaticMcp.Cooperation.Session do
     missing_keys = required_keys -- Map.keys(config)
 
     cond do
-      not Enum.empty?(missing_keys) ->
+      missing_keys != [] ->
         {:error, {:missing_required_keys, missing_keys}}
 
       not is_list(config.specialists) ->
         {:error, :specialists_must_be_list}
 
-      Enum.empty?(config.specialists) ->
+      config.specialists == [] ->
         {:error, :specialists_cannot_be_empty}
 
       config.orchestrator in config.specialists ->

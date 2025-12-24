@@ -1,5 +1,9 @@
 # Mycelial Propagation Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow ID**: `mycelial-propagation`
 **Domain**: Pattern Propagation
 **Version**: 2.0.0

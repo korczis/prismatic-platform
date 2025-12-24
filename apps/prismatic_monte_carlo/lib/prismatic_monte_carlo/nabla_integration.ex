@@ -258,7 +258,7 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
 
     # Compute robustness score
     changes = Enum.map(scenario_results, fn {_, r} -> abs(r.change_from_base) end)
-    avg_change = if Enum.empty?(changes), do: 0, else: Enum.sum(changes) / length(changes)
+    avg_change = if changes == [], do: 0, else: Enum.sum(changes) / length(changes)
     robustness = 1 - min(1, avg_change * 2)
 
     status =
@@ -585,7 +585,7 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
     # Level 5: Belief Revision
     revision_result =
       case Map.get(epistemic_state, :evidence_stream) do
-        stream when is_list(stream) and length(stream) > 0 ->
+        [_ | _] = stream ->
           {:ok, result} =
             belief_revision_convergence(
               %{alpha: 2, beta: 2},
@@ -753,7 +753,7 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
         end
       end)
 
-    if Enum.empty?(diffs), do: 0, else: Enum.sum(diffs) / length(diffs)
+    if diffs == [], do: 0, else: Enum.sum(diffs) / length(diffs)
   end
 
   defp state_difference(state1, state2) when is_number(state1) and is_number(state2) do
@@ -779,7 +779,7 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
       end)
 
     recs =
-      if length(high_uncertainty) > 0 do
+      if high_uncertainty != [] do
         keys = Enum.map(high_uncertainty, fn {k, _} -> k end) |> Enum.take(3)
         ["High uncertainty in beliefs: #{inspect(keys)}" | recs]
       else

@@ -268,8 +268,23 @@ defmodule PrismaticWeb.Intelligence.CrawlerMonitor do
 
   defp get_total_crawler_sessions do
     # Count total sessions from session files or logs
-    session_files = Path.wildcard("./tmp/**/session_*")
+    session_files = list_session_files_via_git()
     length(session_files)
+  end
+
+  defp list_session_files_via_git do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "tmp/"],
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        output
+        |> String.split("\n", trim: true)
+        |> Enum.filter(&String.contains?(&1, "session_"))
+
+      _ ->
+        # Fallback: tmp files are often not in git, so return empty
+        []
+    end
   end
 
   defp calculate_crawler_trend(current_count) do

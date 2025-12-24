@@ -167,17 +167,18 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
   defp extract_contradictions(_), do: []
 
   defp calculate_contradiction_ratio(beliefs, contradictions) do
-    if Enum.empty?(beliefs) do
-      0.0
-    else
-      length(contradictions) / length(beliefs)
+    case beliefs do
+      [] -> 0.0
+      [_ | _] -> length(contradictions) / length(beliefs)
     end
   end
 
   defp detect_confidence_collapse(beliefs) do
-    if Enum.empty?(beliefs) do
-      false
-    else
+    case beliefs do
+      [] ->
+        false
+
+      [_ | _] ->
       # Safe extraction: handle nil confidence values explicitly
       confidences =
         beliefs
@@ -238,7 +239,7 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
         types
       end
 
-    if Enum.empty?(types), do: [:none], else: types
+    if types == [], do: [:none], else: types
   end
 
   defp determine_primary_crisis(crisis_types) do
@@ -302,10 +303,12 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
   end
 
   defp calculate_structural_integrity(core, dependency_map) do
-    if Enum.empty?(core) do
-      # Empty beliefs = no structure to fragment, treat as stable baseline
-      0.8
-    else
+    case core do
+      [] ->
+        # Empty beliefs = no structure to fragment, treat as stable baseline
+        0.8
+
+      [_ | _] ->
       # Core beliefs with high confidence represent structural integrity
       # A well-structured belief system has connected core beliefs
       core_ids = Enum.map(core, &Map.get(&1, :id))
@@ -324,12 +327,16 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
           _ -> 0.5
         end)
         |> then(fn confidences ->
-          if Enum.empty?(confidences), do: 0.5, else: Enum.sum(confidences) / length(confidences)
+          if confidences == [], do: 0.5, else: Enum.sum(confidences) / length(confidences)
         end)
 
       # Integrity = combination of connectivity and core confidence
       # High confidence core beliefs = good integrity even without connections
-      connection_ratio = if length(core_ids) > 0, do: connected_core / length(core_ids), else: 0.0
+      connection_ratio =
+        case core_ids do
+          [] -> 0.0
+          _ -> connected_core / length(core_ids)
+        end
 
       # Weighted: 40% connectivity, 60% core confidence
       connection_ratio * 0.4 + avg_core_confidence * 0.6

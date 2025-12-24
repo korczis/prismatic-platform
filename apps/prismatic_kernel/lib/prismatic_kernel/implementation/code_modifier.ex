@@ -523,19 +523,48 @@ defmodule PrismaticKernel.Implementation.CodeModifier do
 
   defp expand_file_pattern(pattern) do
     cond do
-      String.contains?(pattern, "**") ->
-        # Recursive glob pattern
-        Path.wildcard(pattern)
-      String.contains?(pattern, "*") ->
-        # Simple glob pattern
-        Path.wildcard(pattern)
+      String.contains?(pattern, "**") or String.contains?(pattern, "*") ->
+        # Use GitTrees O(1) pattern for glob patterns
+        # Extract directory and extension from pattern
+        {directory, extension} = parse_pattern(pattern)
+        {:ok, files} = PrismaticCore.GitTrees.list_files(directory, extension: extension)
+
+        # Filter files that match the exact pattern (GitTrees returns all files with extension)
+        files
+        |> Enum.filter(&matches_pattern?(&1, pattern))
+
       File.exists?(pattern) ->
         # Single file
         [pattern]
+
       true ->
         # Pattern doesn't match any files
         []
     end
+  end
+
+  defp parse_pattern(pattern) do
+    # Extract directory and extension from glob pattern
+    # e.g., "lib/**/*.ex" -> {"lib", ".ex"}
+    extension = Path.extname(pattern)
+    directory = pattern
+      |> String.replace("**", "")
+      |> String.replace("*#{extension}", "")
+      |> String.trim_trailing("/")
+
+    directory = if directory == "", do: ".", else: directory
+
+    {directory, extension}
+  end
+
+  defp matches_pattern?(file_path, pattern) do
+    # Convert glob pattern to regex
+    regex_pattern = pattern
+      |> Regex.escape()
+      |> String.replace("\\*\\*", ".*")
+      |> String.replace("\\*", "[^/]*")
+
+    Regex.match?(~r/^#{regex_pattern}$/, file_path)
   end
 
   defp create_operation_backup_dir(operation_id) do

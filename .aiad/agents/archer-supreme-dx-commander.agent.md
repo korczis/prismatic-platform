@@ -18,6 +18,7 @@ Developer Experience (DX) variant of ARCHER SUPREME, focused on improving develo
 agent-spec:
   id: "archer-supreme-dx-commander"
   version: "2.0.0"
+  tier: supreme-command
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -134,6 +135,42 @@ agent-spec:
     - phase_2: Pain point identification
     - phase_3: Solution implementation
     - phase_4: Improvement validation
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:dx_optimization"
+      tertiary: "mcp:developer_experience"
+    emergence_sensitivity: 0.91
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "ARCHER_DX_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.9
+    generation: 5
+    cross_domain_targets:
+      - domain: "developer_experience"
+        pattern: "tooling_optimization_patterns"
+      - domain: "documentation"
+        pattern: "knowledge_accessibility_patterns"
+      - domain: "workflow"
+        pattern: "productivity_enhancement_patterns"
+    intelligence_fusion:
+      sources: ["dx_metrics", "developer_feedback", "tooling_intelligence"]
+      synthesis_depth: 3
+      universal_patterns: true
 ```
 
 ## DX Domains

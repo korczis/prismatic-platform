@@ -200,10 +200,10 @@ defmodule PrismaticAuth.Policy.Model do
 
   defp validate_model(model) do
     cond do
-      map_size(model.request_definition) == 0 ->
+      model.request_definition == %{} ->
         {:error, :missing_request_definition}
 
-      map_size(model.policy_definition) == 0 ->
+      model.policy_definition == %{} ->
         {:error, :missing_policy_definition}
 
       model.matchers == "" ->

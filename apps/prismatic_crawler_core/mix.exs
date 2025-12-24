@@ -27,7 +27,9 @@ defmodule PrismaticCrawlerCore.MixProject do
   def application do
     [
       extra_applications: [:logger],
-      mod: {PrismaticCrawlerCore.Application, []}
+      mod: {PrismaticCrawlerCore.Application, []},
+      # telemetry is a runtime dependency
+      included_applications: []
     ]
   end
 

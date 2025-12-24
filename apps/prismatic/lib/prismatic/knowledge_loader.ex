@@ -745,8 +745,15 @@ defmodule Prismatic.KnowledgeLoader do
     end
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization for session scanning
   defp scan_for_session(storage_dir, session_id) do
-    case File.ls(storage_dir) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    year_dirs_result = case PrismaticCore.GitTrees.list_dir(storage_dir) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(storage_dir)
+    end
+
+    case year_dirs_result do
       {:ok, year_dirs} ->
         scan_year_directories(storage_dir, year_dirs, session_id)
 
@@ -771,8 +778,15 @@ defmodule Prismatic.KnowledgeLoader do
     end)
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp scan_month_directories(year_path, session_id) do
-    case File.ls(year_path) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    month_result = case PrismaticCore.GitTrees.list_dir(year_path) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(year_path)
+    end
+
+    case month_result do
       {:ok, month_dirs} ->
         Enum.reduce_while(month_dirs, :not_found, fn month_dir, acc ->
           month_path = Path.join(year_path, month_dir)
@@ -793,8 +807,15 @@ defmodule Prismatic.KnowledgeLoader do
     end
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp scan_day_directories(month_path, session_id) do
-    case File.ls(month_path) do
+    # Primary: O(1) git-indexed lookup via GitTrees
+    day_result = case PrismaticCore.GitTrees.list_dir(month_path) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, _} -> File.ls(month_path)
+    end
+
+    case day_result do
       {:ok, day_dirs} ->
         Enum.reduce_while(day_dirs, :not_found, fn day_dir, acc ->
           day_path = Path.join(month_path, day_dir)
@@ -892,11 +913,18 @@ defmodule Prismatic.KnowledgeLoader do
     end
   end
 
+  # MENDEL Candidate 2: GitTrees O(1) optimization
   defp load_snapshots(session_dir, format) do
     snapshots_dir = Path.join(session_dir, "snapshots")
 
     if File.exists?(snapshots_dir) do
-      case File.ls(snapshots_dir) do
+      # Primary: O(1) git-indexed lookup via GitTrees
+      snapshots_result = case PrismaticCore.GitTrees.list_dir(snapshots_dir) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(snapshots_dir)
+      end
+
+      case snapshots_result do
         {:ok, snapshot_files} ->
           snapshots =
             snapshot_files

@@ -157,10 +157,10 @@ defmodule PrismaticLean4.TheoremLoader do
 
   defp load_theorems_from_dir(dir, prefix) do
     if File.exists?(dir) do
-      dir
-      |> File.ls!()
-      |> Enum.filter(&String.ends_with?(&1, ".lean"))
-      |> Enum.map(fn file ->
+      # Try git ls-tree first for O(1) indexed lookup on priv directories
+      lean_files = list_lean_files_via_git(dir, prefix) || list_lean_files_via_fs(dir)
+
+      Enum.map(lean_files, fn file ->
         file_path = Path.join(dir, file)
         file_name = "#{prefix}/#{file}"
 
@@ -172,6 +172,76 @@ defmodule PrismaticLean4.TheoremLoader do
     else
       Logger.warning("[TheoremLoader] Directory not found: #{dir}")
       []
+    end
+  end
+
+  # Use git ls-tree for O(1) indexed lookup (priv directories are git-tracked)
+  defp list_lean_files_via_git(_dir, prefix) do
+    # Convert absolute priv path to relative path for git ls-tree
+    relative_path = "apps/prismatic_lean4/priv/#{prefix}"
+
+    # Find project root (where .git is)
+    project_root = find_project_root()
+
+    if project_root do
+      case System.cmd("git", ["ls-tree", "--name-only", "HEAD", relative_path],
+             cd: project_root,
+             stderr_to_stdout: true
+           ) do
+        {output, 0} ->
+          output
+          |> String.split("\n", trim: true)
+          |> Enum.map(&Path.basename/1)
+          |> Enum.filter(&String.ends_with?(&1, ".lean"))
+
+        {_, _} ->
+          nil
+      end
+    else
+      nil
+    end
+  rescue
+    _ -> nil
+  end
+
+  # Fallback to File.ls! for non-git environments
+  defp list_lean_files_via_fs(dir) do
+    dir
+    # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
+    |> File.ls!()
+    |> Enum.filter(&String.ends_with?(&1, ".lean"))
+  end
+
+  # Find project root by looking for .git directory
+  defp find_project_root do
+    priv_dir = :code.priv_dir(:prismatic_lean4) |> to_string()
+
+    # Walk up to find project root (contains .git)
+    priv_dir
+    |> Path.split()
+    |> Enum.reduce_while(nil, fn _segment, _acc ->
+      # Try progressively shorter paths
+      case find_git_root(priv_dir) do
+        nil -> {:cont, nil}
+        root -> {:halt, root}
+      end
+    end)
+    |> case do
+      nil -> find_git_root(priv_dir)
+      root -> root
+    end
+  end
+
+  defp find_git_root(path) do
+    cond do
+      path == "/" or path == "" ->
+        nil
+
+      File.dir?(Path.join(path, ".git")) ->
+        path
+
+      true ->
+        find_git_root(Path.dirname(path))
     end
   end
 

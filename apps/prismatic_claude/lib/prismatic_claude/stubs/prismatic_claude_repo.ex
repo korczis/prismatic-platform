@@ -645,7 +645,7 @@ defmodule PrismaticClaude.Repo do
     if real_repo_available?() do
       Prismatic.Repo.exists?(queryable, opts)
     else
-      length(all_from_ets(queryable)) > 0
+      all_from_ets(queryable) != []
     end
   end
 
@@ -654,7 +654,7 @@ defmodule PrismaticClaude.Repo do
       Prismatic.Repo.exists?(queryable, opts)
     else
       schema = extract_schema(queryable)
-      length(all_from_ets(schema)) > 0
+      all_from_ets(schema) != []
     end
   end
 

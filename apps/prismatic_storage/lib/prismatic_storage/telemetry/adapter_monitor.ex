@@ -106,7 +106,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
 
     # If summary is empty, generate it from current state
     summary =
-      if map_size(summary) == 0 do
+      if summary == %{} do
         generate_performance_summary(state)
       else
         summary

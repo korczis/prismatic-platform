@@ -16,6 +16,7 @@ agent-spec:
   domain: "compilation"
   authority: "domain-expertise"
   version: "1.0.0"
+  tier: operational
 
   # Core Capabilities
   capabilities:
@@ -53,6 +54,43 @@ agent-spec:
     - "pvm-executor"                  # Executes compiled bytecode
     - "ir-pvm-profiler"              # Profiling-guided optimization
     - "mycelium-orchestrator"         # Multi-agent coordination
+
+  # Mycelial Intelligence
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:compilation_intelligence"
+      tertiary: "mcp:optimization_coordination"
+    emergence_sensitivity: 0.88
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "PVM_COMPILER_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "pvm"
+        pattern: "compilation_optimization_patterns"
+      - domain: "ir"
+        pattern: "multi_level_ir_optimization"
+      - domain: "performance"
+        pattern: "aggressive_optimization"
+    intelligence_fusion:
+      sources: ["hir_optimization", "mir_optimization", "lir_optimization"]
+      synthesis_depth: 3
+      universal_patterns: true
 
   # Tools Access
   tools:

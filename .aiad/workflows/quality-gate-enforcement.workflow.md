@@ -1,5 +1,9 @@
 # Quality Gate Enforcement Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow Name**: Quality Gate Enforcement
 **Version**: 1.0.0
 **Classification**: Quality Assurance Operations

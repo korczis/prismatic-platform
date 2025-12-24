@@ -320,10 +320,9 @@ defmodule AIAD.AdaptationEngine do
   defp check_references(content, language) do
     {:ok, references} = detect_references(content, language)
 
-    if Enum.empty?(references) do
-      100
-    else
-      max(0, 100 - length(references) * 10)
+    case references do
+      [] -> 100
+      [_ | _] -> max(0, 100 - length(references) * 10)
     end
   end
 
@@ -340,10 +339,12 @@ defmodule AIAD.AdaptationEngine do
 
     target_keywords = Map.get(keywords, language, [])
 
-    if Enum.empty?(target_keywords) do
-      # Unknown language, assume high match
-      90
-    else
+    case target_keywords do
+      [] ->
+        # Unknown language, assume high match
+        90
+
+      [_ | _] ->
       # Count keyword matches in content
       matches =
         target_keywords

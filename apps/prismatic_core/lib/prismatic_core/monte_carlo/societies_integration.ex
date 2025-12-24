@@ -194,7 +194,7 @@ defmodule PrismaticCore.MonteCarlo.SocietiesIntegration do
 
     end_time = System.monotonic_time(:millisecond)
 
-    if Enum.empty?(agent_votes) do
+    if agent_votes == [] do
       {:error, :no_agents_responded}
     else
       # Compute consensus

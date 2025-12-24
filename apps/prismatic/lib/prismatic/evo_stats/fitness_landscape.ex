@@ -295,7 +295,7 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
       :ets.delete(@cache_table, key)
     end)
 
-    if length(expired_keys) > 0 do
+    if expired_keys != [] do
       Logger.debug(
         "[EvoStats.FitnessLandscape] Cleaned up #{length(expired_keys)} expired entries"
       )

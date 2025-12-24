@@ -322,7 +322,7 @@ defmodule PrismaticCer.Monitoring.Worker do
     end
   end
 
-  defp detect_changes(last_state, _current_state) when map_size(last_state) == 0 do
+  defp detect_changes(last_state, _current_state) when last_state == %{} do
     # First check - no changes to detect
     []
   end

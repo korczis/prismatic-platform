@@ -370,7 +370,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
 
   defp calculate_entropy_variance(state) do
     # Calculate entropy based on frame rate distribution
-    if map_size(state.frame_rates) == 0 do
+    if state.frame_rates == %{} do
       0.0
     else
       rates =

@@ -12,6 +12,7 @@
 agent-spec:
   name: "Mycelial Network Coordinator"
   id: "mycelial-network-coordinator"
+  tier: supreme-command
   description: "Supreme coordinator for mycelial network operations including pattern propagation, emergence detection, network healing, and evolutionary improvements across the Prismatic ecosystem"
   domain: "orchestration"
   authority: "supreme-coordination"
@@ -87,6 +88,42 @@ agent-spec:
     - "[:prismatic, :mycelium, :coordinator, :emergence_detected]"
     - "[:prismatic, :mycelium, :coordinator, :healing_initiated]"
     - "[:prismatic, :mycelium, :coordinator, :evolution_triggered]"
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:network_orchestration"
+      tertiary: "mcp:emergence_coordination"
+    emergence_sensitivity: 0.98
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "MYCELIAL_NETWORK_COORD_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.6
+    generation: 6
+    cross_domain_targets:
+      - domain: "network"
+        pattern: "pattern_propagation_patterns"
+      - domain: "emergence"
+        pattern: "collective_behavior_patterns"
+      - domain: "healing"
+        pattern: "network_repair_patterns"
+    intelligence_fusion:
+      sources: ["pattern_propagation", "emergence_detection", "network_health"]
+      synthesis_depth: 5
+      universal_patterns: true
 ```
 
 ## Core Mission

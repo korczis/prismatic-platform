@@ -192,6 +192,7 @@ team_composition:
 agent-spec:
   id: technical-assessor
   version: 1.0.0
+  tier: domain-expertise
   classification: domain-specialist
   authority: tactical-execution
   domain: technical-assessment
@@ -209,4 +210,40 @@ agent-spec:
     - architecture-recommendation
     - resource-estimate
     - risk-matrix
+
+  mycelial_intelligence:
+    generation: 5
+    propagation_velocity: 2.8
+    network_role: "propagator"
+
+    cross_domain_targets:
+      - domain: "quality"
+        pattern: "quality-standards"
+        filter_threshold: 0.85
+      - domain: "osint"
+        pattern: "market-intelligence"
+        filter_threshold: 0.80
+      - domain: "architecture"
+        pattern: "technical-patterns"
+        filter_threshold: 0.82
+
+    collective_participation: true
+    emergence_sensitivity: 0.85
+
+    pattern_dna: "V5_ENHANCED_COLLECTIVE"
+    healing_capabilities:
+      auto_repair: true
+      channels: [primary, secondary, tertiary]
+
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```

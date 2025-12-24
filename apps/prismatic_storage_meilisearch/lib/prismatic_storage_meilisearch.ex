@@ -459,6 +459,104 @@ defmodule PrismaticStorageMeilisearch do
   def get_metrics(%__MODULE__{metrics: metrics}), do: metrics
 
   @doc """
+  Creates a new index in Meilisearch.
+
+  ## Parameters
+
+    - index_name: Name of the index to create
+
+  ## Returns
+
+    - {:ok, map()} with index info on success
+    - {:error, term()} on failure
+  """
+  @spec create_index(String.t()) :: {:ok, map()} | {:error, term()}
+  def create_index(index_name) when is_binary(index_name) do
+    adapter = new()
+    url = "#{adapter.client.base_url}/indexes"
+    body = %{uid: index_name, primaryKey: "id"}
+
+    case make_request(adapter.client, :post, url, body) do
+      {:ok, %{status: status, body: response}} when status in [200, 201, 202] ->
+        {:ok, response}
+
+      {:ok, %{status: status, body: body}} ->
+        {:error, {:http_error, status, body}}
+
+      {:error, error} ->
+        {:error, error}
+    end
+  end
+
+  @doc """
+  Configures an existing index with settings.
+
+  ## Parameters
+
+    - index_name: Name of the index to configure
+    - settings: Map of settings to apply
+
+  ## Settings keys
+
+    - :searchable_attributes - Fields to search
+    - :filterable_attributes - Fields for filtering
+    - :sortable_attributes - Fields for sorting
+    - :ranking_rules - Custom ranking rules
+  """
+  @spec configure_index(String.t(), map()) :: :ok | {:error, term()}
+  def configure_index(index_name, settings) when is_binary(index_name) and is_map(settings) do
+    adapter = new()
+    url = "#{adapter.client.base_url}/indexes/#{index_name}/settings"
+
+    meilisearch_settings = %{
+      searchableAttributes: Map.get(settings, :searchable_attributes, ["*"]),
+      filterableAttributes: Map.get(settings, :filterable_attributes, []),
+      sortableAttributes: Map.get(settings, :sortable_attributes, []),
+      rankingRules: Map.get(settings, :ranking_rules, @default_config.ranking_rules)
+    }
+
+    case make_request(adapter.client, :patch, url, meilisearch_settings) do
+      {:ok, %{status: status}} when status in [200, 202] ->
+        :ok
+
+      {:ok, %{status: status, body: body}} ->
+        {:error, {:http_error, status, body}}
+
+      {:error, error} ->
+        {:error, error}
+    end
+  end
+
+  @doc """
+  Gets statistics for an index.
+
+  ## Parameters
+
+    - index_name: Name of the index
+
+  ## Returns
+
+    - {:ok, map()} with stats including number of documents, field distribution, etc.
+    - {:error, term()} on failure
+  """
+  @spec get_index_stats(String.t()) :: {:ok, map()} | {:error, term()}
+  def get_index_stats(index_name) when is_binary(index_name) do
+    adapter = new()
+    url = "#{adapter.client.base_url}/indexes/#{index_name}/stats"
+
+    case make_request(adapter.client, :get, url) do
+      {:ok, %{status: 200, body: stats}} ->
+        {:ok, stats}
+
+      {:ok, %{status: status, body: body}} ->
+        {:error, {:http_error, status, body}}
+
+      {:error, error} ->
+        {:error, error}
+    end
+  end
+
+  @doc """
   Performs a health check on the Meilisearch adapter.
   """
   @spec health_check(t()) :: :ok | {:error, term()}

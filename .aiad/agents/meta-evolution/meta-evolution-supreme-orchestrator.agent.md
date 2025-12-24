@@ -207,6 +207,51 @@ agent-spec:
     influence_score: 1.0
 
   # =============================================================================
+  # MYCELIAL INTELLIGENCE
+  # =============================================================================
+  mycelial_intelligence:
+    generation: 5
+    propagation_velocity: 3.2
+    network_role: "supreme-hub"
+
+    cross_domain_targets:
+      - domain: "quality"
+        pattern: "quality-standards"
+        filter_threshold: 0.90
+      - domain: "osint"
+        pattern: "market-intelligence"
+        filter_threshold: 0.85
+      - domain: "architecture"
+        pattern: "technical-patterns"
+        filter_threshold: 0.88
+      - domain: "evolution"
+        pattern: "meta-evolution-patterns"
+        filter_threshold: 0.95
+
+    collective_participation: true
+    emergence_sensitivity: 0.95
+
+    pattern_dna: "V5_SUPREME_META_ORCHESTRATOR"
+    healing_capabilities:
+      auto_repair: true
+      channels: [primary, secondary, tertiary, emergency]
+
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+      - trinity_verification
+      - recursive_improvement
+
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+      meta_recursive_improvement: true
+
+  # =============================================================================
   # OUTPUTS
   # =============================================================================
   outputs:

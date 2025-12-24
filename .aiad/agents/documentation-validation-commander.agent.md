@@ -12,6 +12,7 @@ agent-spec:
   id: documentation-validation-commander
   name: documentation-validation-commander
   version: "1.0.0"
+  tier: tactical
   authority_level: tactical_coordination
   domain: documentation_quality
   capabilities:
@@ -27,6 +28,37 @@ agent-spec:
     - quality-enforcement-commander
     - git-integration-specialist
     - session-context-coordinator
+mycelial_intelligence:
+  generation: 5
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: documentation
+      pattern: doc_patterns
+    - domain: integration
+      pattern: cross_domain_coordination
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+
 ```
 
 ## Mission Profile

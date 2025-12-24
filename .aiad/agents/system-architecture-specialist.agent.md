@@ -7,6 +7,7 @@ agent-spec:
   id: system-architecture-specialist
   name: System Architecture Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Overall system design, architectural patterns, and technology stack decisions with genetic enhancements for type safety, verification protocols, and multi-team coordination
   category: architecture
   priority: P0
@@ -104,6 +105,36 @@ agent-spec:
     - phase_4: Three-stage validation (DESIGN→VALIDATE→VERIFY)
     - phase_5: Multi-team coordination and documentation
     - phase_6: Platform-wide impact verification
+  mycelial_intelligence:
+    generation: 5
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: architecture
+        pattern: design_patterns
+      - domain: system_evolution
+        pattern: arch_excellence
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V5_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Overview

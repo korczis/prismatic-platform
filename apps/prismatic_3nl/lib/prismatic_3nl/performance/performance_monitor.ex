@@ -491,8 +491,8 @@ defmodule Prismatic3NL.PerformanceMonitor do
       recent = latencies |> Enum.take(10) |> Enum.map(fn {_ts, v} -> v end)
       older = latencies |> Enum.drop(10) |> Enum.take(10) |> Enum.map(fn {_ts, v} -> v end)
 
-      recent_avg = if Enum.empty?(recent), do: 0, else: Enum.sum(recent) / length(recent)
-      older_avg = if Enum.empty?(older), do: recent_avg, else: Enum.sum(older) / length(older)
+      recent_avg = if recent == [], do: 0, else: Enum.sum(recent) / length(recent)
+      older_avg = if older == [], do: recent_avg, else: Enum.sum(older) / length(older)
 
       change_percent = if older_avg > 0, do: (recent_avg - older_avg) / older_avg * 100, else: 0
 

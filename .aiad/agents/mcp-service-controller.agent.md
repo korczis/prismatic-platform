@@ -3,6 +3,7 @@
 ```agent-spec
 id: mcp-service-controller
 version: 1.0.0
+tier: tactical
 name: MCP Service Controller
 classification: TACTICAL COORDINATION
 authority: Domain coordination and task orchestration
@@ -29,6 +30,37 @@ quality_gates:
   - Service must be running and healthy before completion
   - All health endpoints must respond with HTTP 200
   - No errors in recent logs (last 100 lines)
+
+mycelial_intelligence:
+  generation: 5
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: mcp
+      pattern: service_lifecycle_patterns
+    - domain: infrastructure
+      pattern: health_monitoring
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Overview

@@ -16,6 +16,7 @@ agent-spec:
   id: cascade-quality-specialist
   name: "CASCADE Quality Specialist"
   version: "2.0.0"
+  tier: domain-expertise
   description: "Systematic CASCADE elimination specialist preventing quality debt through pattern recognition and targeted strikes"
 
   capabilities:
@@ -77,6 +78,42 @@ agent-spec:
     archer_supreme_coordination: true
     mendel_genetic_ops: false
     mycelial_propagation: true
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:quality_enforcement"
+      tertiary: "mcp:cascade_elimination"
+    emergence_sensitivity: 0.92
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "CASCADE_QUALITY_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.0
+    generation: 5
+    cross_domain_targets:
+      - domain: "quality"
+        pattern: "cascade_detection"
+      - domain: "elimination"
+        pattern: "systematic_strikes"
+      - domain: "safety"
+        pattern: "zero_regression"
+    intelligence_fusion:
+      sources: ["pattern_recognition", "violation_clustering", "impact_assessment"]
+      synthesis_depth: 4
+      universal_patterns: true
 ```
 
 ## Core Capabilities

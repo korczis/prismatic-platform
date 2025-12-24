@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
 
   defp assign_defaults(assigns) do
     datasets =
-      if Enum.empty?(assigns.datasets) do
+      if assigns.datasets == [] do
         [
           %{
             label: Map.get(assigns, :title) || "Data",

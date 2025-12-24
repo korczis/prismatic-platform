@@ -241,9 +241,11 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
         if is_number(confidence), do: confidence, else: 0.5
       end)
 
-    if Enum.empty?(confidences) do
-      0.0
-    else
+    case confidences do
+      [] ->
+        0.0
+
+      [_ | _] ->
       avg = Enum.sum(confidences) / length(confidences)
       variance = calculate_variance(confidences)
 
@@ -521,16 +523,18 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
         recommendations
       end
 
-    if Enum.empty?(recommendations) do
-      [
-        %{
-          type: :monitoring,
-          priority: :low,
-          action: "System stable - continue monitoring"
-        }
-      ]
-    else
-      recommendations
+    case recommendations do
+      [] ->
+        [
+          %{
+            type: :monitoring,
+            priority: :low,
+            action: "System stable - continue monitoring"
+          }
+        ]
+
+      [_ | _] ->
+        recommendations
     end
   end
 
@@ -547,7 +551,7 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
         if is_number(conf), do: conf, else: 0.5
       end)
       |> then(fn confs ->
-        if Enum.empty?(confs), do: 0.0, else: Enum.sum(confs) / length(confs)
+        if confs == [], do: 0.0, else: Enum.sum(confs) / length(confs)
       end)
 
     %{

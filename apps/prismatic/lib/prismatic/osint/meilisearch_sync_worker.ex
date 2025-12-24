@@ -125,7 +125,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   """
   @spec full_reindex() :: term()
   def full_reindex do
-    GenServer.call(__MODULE__, :full_reindex, :infinity)
+    GenServer.call(__MODULE__, :full_reindex, 1_800_000)
   end
 
   @doc """

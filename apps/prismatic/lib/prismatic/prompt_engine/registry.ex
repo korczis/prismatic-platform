@@ -195,10 +195,10 @@ defmodule Prismatic.PromptEngine.Registry do
   defp load_prompts do
     case File.exists?(@prompts_dir) do
       true ->
-        # Find all .md files recursively
-        prompt_files =
-          Path.wildcard("#{@prompts_dir}/**/*.md")
-          |> Enum.reject(&String.contains?(&1, "README"))
+        # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+        {:ok, all_files} = PrismaticCore.GitTrees.list_files(@prompts_dir, extension: ".md")
+
+        prompt_files = Enum.reject(all_files, &String.contains?(&1, "README"))
 
         # Clear existing entries
         :ets.delete_all_objects(@registry_table)

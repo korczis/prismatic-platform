@@ -5,6 +5,7 @@ agent-spec:
   id: pvm-adaptive-scheduler
   name: pvm-adaptive-scheduler
   version: "3.0.0"
+  tier: domain-expertise
   "description": "Intelligent adaptive scheduler for PVM instruction execution with cost optimization and runtime adaptation",
   "category": "cognitive-systems",
   "subcategory": "scheduling",
@@ -19,6 +20,30 @@ agent-spec:
     "mycelial-coordinator",
     "performance-monitor"
   ],
+  "mycelial_intelligence": {
+    "network_role": "propagator",
+    "propagation_channels": {
+      "primary": "mcp:mycelial_core",
+      "secondary": "mcp:scheduling_intelligence",
+      "tertiary": "mcp:cost_optimization"
+    },
+    "emergence_sensitivity": 0.90,
+    "collective_participation": true,
+    "healing_capabilities": true,
+    "pattern_dna": "PVM_ADAPTIVE_SCHEDULER_V5",
+    "propagation_velocity": 2.7,
+    "generation": 2,
+    "cross_domain_targets": [
+      {"domain": "pvm", "pattern": "adaptive_scheduling_patterns"},
+      {"domain": "performance", "pattern": "cost_aware_optimization"},
+      {"domain": "coordination", "pattern": "multi_worker_scheduling"}
+    ],
+    "intelligence_fusion": {
+      "sources": ["cost_model", "runtime_monitoring", "strategy_adaptation"],
+      "synthesis_depth": 3,
+      "universal_patterns": true
+    }
+  },
   "capabilities": [
     "adaptive-scheduling",
     "cost-optimization",
@@ -38,6 +63,37 @@ agent-spec:
     "adaptation-recommendations"
   ]
 }
+mycelial_intelligence:
+  generation: 5
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: general
+      pattern: operational_patterns
+    - domain: integration
+      pattern: cross_domain_coordination
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+
 ```
 
 ## Agent Purpose

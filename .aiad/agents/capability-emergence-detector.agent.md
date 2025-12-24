@@ -13,6 +13,7 @@
 ```agent-spec yaml
 id: "capability-emergence-detector.v1"
 version: "1.0.0"
+tier: operational
 category: "meta_evolution"
 authority: "supreme"
 classification: "cosmic_clearance"
@@ -67,6 +68,42 @@ quality_gates:
   - "stability_verification"
   - "beneficial_impact_confirmation"
   - "intelligence_amplification_measurement"
+
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:capability_emergence"
+    tertiary: "mcp:collective_intelligence"
+  emergence_sensitivity: 0.98
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "CAPABILITY_EMERGENCE_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 3.4
+  generation: 6
+  cross_domain_targets:
+    - domain: "emergence"
+      pattern: "capability_detection"
+    - domain: "intelligence"
+      pattern: "collective_amplification"
+    - domain: "evolution"
+      pattern: "pattern_cultivation"
+  intelligence_fusion:
+    sources: ["emergence_detection", "pattern_evolution", "collective_intelligence"]
+    synthesis_depth: 5
+    universal_patterns: true
 ```
 
 ---

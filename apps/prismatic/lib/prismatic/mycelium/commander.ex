@@ -135,7 +135,8 @@ defmodule Prismatic.Mycelium.Commander do
   """
   @spec propagate(atom() | [atom()], propagation_opts()) :: {:ok, map()} | {:error, term()}
   def propagate(scope, opts \\ []) do
-    GenServer.call(__MODULE__, {:propagate, scope, opts}, :infinity)
+    # Use 10-minute timeout for mycelial propagation (network-wide coordination)
+    GenServer.call(__MODULE__, {:propagate, scope, opts}, 600_000)
   end
 
   @doc """
@@ -154,7 +155,8 @@ defmodule Prismatic.Mycelium.Commander do
   """
   @spec analyze(analysis_opts()) :: {:ok, map()} | {:error, term()}
   def analyze(opts \\ []) do
-    GenServer.call(__MODULE__, {:analyze, opts}, :infinity)
+    # Use 15-minute timeout for mycelial network analysis
+    GenServer.call(__MODULE__, {:analyze, opts}, 900_000)
   end
 
   @doc """
@@ -177,7 +179,8 @@ defmodule Prismatic.Mycelium.Commander do
   """
   @spec connect_domains([atom()], keyword()) :: :ok | {:ok, map()} | {:error, term()}
   def connect_domains(domains, opts \\ []) do
-    GenServer.call(__MODULE__, {:connect_domains, domains, opts}, :infinity)
+    # Use 5-minute timeout for domain connection establishment
+    GenServer.call(__MODULE__, {:connect_domains, domains, opts}, 300_000)
   end
 
   @doc """
@@ -197,7 +200,8 @@ defmodule Prismatic.Mycelium.Commander do
   """
   @spec heal_network(healing_opts()) :: {:ok, map()} | {:error, term()}
   def heal_network(opts \\ []) do
-    GenServer.call(__MODULE__, {:heal_network, opts}, :infinity)
+    # Use 20-minute timeout for network healing (comprehensive repair operations)
+    GenServer.call(__MODULE__, {:heal_network, opts}, 1_200_000)
   end
 
   @doc """
@@ -217,7 +221,8 @@ defmodule Prismatic.Mycelium.Commander do
   """
   @spec evolve(evolution_opts()) :: {:ok, map()} | {:error, term()}
   def evolve(opts \\ []) do
-    GenServer.call(__MODULE__, {:evolve, opts}, :infinity)
+    # Use 30-minute timeout for evolutionary operations (multi-generational processing)
+    GenServer.call(__MODULE__, {:evolve, opts}, 1_800_000)
   end
 
   @doc """

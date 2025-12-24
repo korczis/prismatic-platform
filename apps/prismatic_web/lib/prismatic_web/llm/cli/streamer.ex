@@ -113,8 +113,9 @@ defmodule PrismaticWeb.LLM.CLI.Streamer do
         end
       end)
 
-    # Wait for task completion
-    Task.await(task, :infinity)
+    # Wait for task completion with bounded timeout
+    # LLM streaming operations can be long-running but should complete within 5 minutes
+    Task.await(task, 300_000)
   rescue
     e ->
       Logger.error("Streaming error: #{inspect(e)}")

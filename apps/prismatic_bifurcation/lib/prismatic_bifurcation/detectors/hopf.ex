@@ -298,24 +298,20 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   end
 
   @spec analyze_frequency_stability([map()]) :: map()
-  defp analyze_frequency_stability(dominant_frequencies) do
-    if length(dominant_frequencies) > 0 do
-      primary_freq = List.first(dominant_frequencies)
+  defp analyze_frequency_stability([]), do: %{
+    primary_frequency: nil,
+    frequency_count: 0,
+    power_distribution: [],
+    stability_score: 0.0
+  }
 
-      %{
-        primary_frequency: primary_freq.frequency,
-        frequency_count: length(dominant_frequencies),
-        power_distribution: compute_power_distribution(dominant_frequencies),
-        stability_score: compute_frequency_stability_score(dominant_frequencies)
-      }
-    else
-      %{
-        primary_frequency: nil,
-        frequency_count: 0,
-        power_distribution: [],
-        stability_score: 0.0
-      }
-    end
+  defp analyze_frequency_stability([primary_freq | _] = dominant_frequencies) do
+    %{
+      primary_frequency: primary_freq.frequency,
+      frequency_count: length(dominant_frequencies),
+      power_distribution: compute_power_distribution(dominant_frequencies),
+      stability_score: compute_frequency_stability_score(dominant_frequencies)
+    }
   end
 
   @spec compute_power_distribution([map()]) :: [float()]
@@ -330,7 +326,6 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   end
 
   @spec compute_frequency_stability_score([map()]) :: float()
-  defp compute_frequency_stability_score([]), do: 0.0
   defp compute_frequency_stability_score([_single]), do: 1.0
   defp compute_frequency_stability_score(frequencies) do
     # High stability if power is concentrated in few frequencies
@@ -350,23 +345,24 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
 
   @spec analyze_harmonic_content([float()], [map()]) :: map()
   defp analyze_harmonic_content(power_spectrum, dominant_frequencies) do
-    if length(dominant_frequencies) > 0 do
-      fundamental_freq = List.first(dominant_frequencies)
-      harmonics = detect_harmonics(power_spectrum, fundamental_freq)
+    case dominant_frequencies do
+      [] ->
+        %{
+          fundamental_frequency: nil,
+          detected_harmonics: [],
+          harmonic_distortion: 0.0,
+          harmonic_ratio: 0.0
+        }
 
-      %{
-        fundamental_frequency: fundamental_freq.frequency,
-        detected_harmonics: harmonics,
-        harmonic_distortion: compute_harmonic_distortion(fundamental_freq, harmonics),
-        harmonic_ratio: compute_harmonic_ratio(fundamental_freq, harmonics)
-      }
-    else
-      %{
-        fundamental_frequency: nil,
-        detected_harmonics: [],
-        harmonic_distortion: 0.0,
-        harmonic_ratio: 0.0
-      }
+      [fundamental_freq | _] ->
+        harmonics = detect_harmonics(power_spectrum, fundamental_freq)
+
+        %{
+          fundamental_frequency: fundamental_freq.frequency,
+          detected_harmonics: harmonics,
+          harmonic_distortion: compute_harmonic_distortion(fundamental_freq, harmonics),
+          harmonic_ratio: compute_harmonic_ratio(fundamental_freq, harmonics)
+        }
     end
   end
 
@@ -397,25 +393,22 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   end
 
   @spec compute_harmonic_distortion(map(), [map()]) :: float()
-  defp compute_harmonic_distortion(fundamental, harmonics) do
-    if length(harmonics) > 0 do
-      harmonic_power = harmonics |> Enum.map(& &1.power) |> Enum.sum()
-      total_power = fundamental.power + harmonic_power
+  defp compute_harmonic_distortion(_fundamental, []), do: 0.0
 
-      if total_power > 0, do: harmonic_power / total_power, else: 0.0
-    else
-      0.0
-    end
+  defp compute_harmonic_distortion(fundamental, harmonics) do
+    harmonic_power = harmonics |> Enum.map(& &1.power) |> Enum.sum()
+    total_power = fundamental.power + harmonic_power
+
+    if total_power > 0, do: harmonic_power / total_power, else: 0.0
   end
 
   @spec compute_harmonic_ratio(map(), [map()]) :: float()
+  defp compute_harmonic_ratio(_fundamental, []), do: 0.0
+  defp compute_harmonic_ratio(%{power: power}, _harmonics) when power <= 0, do: 0.0
+
   defp compute_harmonic_ratio(fundamental, harmonics) do
-    if length(harmonics) > 0 and fundamental.power > 0 do
-      strongest_harmonic = Enum.max_by(harmonics, & &1.power)
-      strongest_harmonic.power / fundamental.power
-    else
-      0.0
-    end
+    strongest_harmonic = Enum.max_by(harmonics, & &1.power)
+    strongest_harmonic.power / fundamental.power
   end
 
   @spec compute_spectral_centroid([float()]) :: float()
@@ -588,44 +581,44 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   end
 
   @spec compute_modulation_index([float()]) :: float()
-  defp compute_modulation_index(envelope) do
-    if length(envelope) > 0 do
-      max_amp = Enum.max(envelope)
-      min_amp = Enum.min(envelope)
+  defp compute_modulation_index([]), do: 0.0
 
-      if max_amp > 0 do
-        (max_amp - min_amp) / max_amp
-      else
-        0.0
-      end
+  defp compute_modulation_index(envelope) do
+    max_amp = Enum.max(envelope)
+    min_amp = Enum.min(envelope)
+
+    if max_amp > 0 do
+      (max_amp - min_amp) / max_amp
     else
       0.0
     end
   end
 
   @spec compute_amplitude_statistics([float()]) :: map()
+  defp compute_amplitude_statistics([]) do
+    %{mean: 0.0, max: 0.0, min: 0.0, variance: 0.0, std_dev: 0.0, range: 0.0}
+  end
+
   defp compute_amplitude_statistics(envelope) do
-    if length(envelope) > 0 do
-      mean_amp = Enum.sum(envelope) / length(envelope)
-      max_amp = Enum.max(envelope)
-      min_amp = Enum.min(envelope)
+    count = length(envelope)
+    mean_amp = Enum.sum(envelope) / count
+    max_amp = Enum.max(envelope)
+    min_amp = Enum.min(envelope)
 
-      variance = envelope
-                 |> Enum.map(fn amp -> :math.pow(amp - mean_amp, 2) end)
-                 |> Enum.sum()
-                 |> Kernel./(length(envelope))
+    variance =
+      envelope
+      |> Enum.map(fn amp -> :math.pow(amp - mean_amp, 2) end)
+      |> Enum.sum()
+      |> Kernel./(count)
 
-      %{
-        mean: mean_amp,
-        max: max_amp,
-        min: min_amp,
-        variance: variance,
-        std_dev: :math.sqrt(variance),
-        range: max_amp - min_amp
-      }
-    else
-      %{mean: 0.0, max: 0.0, min: 0.0, variance: 0.0, std_dev: 0.0, range: 0.0}
-    end
+    %{
+      mean: mean_amp,
+      max: max_amp,
+      min: min_amp,
+      variance: variance,
+      std_dev: :math.sqrt(variance),
+      range: max_amp - min_amp
+    }
   end
 
   @spec analyze_phase_dynamics([number()], t()) :: {:ok, map()} | {:error, term()}

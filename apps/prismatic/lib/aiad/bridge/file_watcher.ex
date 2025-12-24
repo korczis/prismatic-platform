@@ -110,11 +110,18 @@ defmodule AIAD.Bridge.FileWatcher do
 
   defp get_directory_mtime(path) do
     if File.dir?(path) do
-      # Get max mtime of all files in directory
-      files = Path.wildcard(Path.join(path, "**/*.{md,yaml,toml,json}"))
+      # Get max mtime of all tracked files in directory using GitTrees O(1) lookup
+      {:ok, relative_files} = PrismaticCore.GitTrees.list_files(path)
+      files = Enum.map(relative_files, &Path.join(path, &1))
+
+      # Filter for monitored file types
+      monitored_files = Enum.filter(files, fn file ->
+        ext = Path.extname(file)
+        ext in [".md", ".yaml", ".toml", ".json"]
+      end)
 
       max_mtime =
-        Enum.reduce(files, nil, fn file, acc ->
+        Enum.reduce(monitored_files, nil, fn file, acc ->
           case File.stat(file) do
             {:ok, stat} ->
               if is_nil(acc) || DateTime.compare(stat.mtime, acc) == :gt do

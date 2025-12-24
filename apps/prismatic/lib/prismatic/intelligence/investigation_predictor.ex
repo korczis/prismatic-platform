@@ -547,7 +547,7 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
   end
 
   @spec calculate_pattern_consistency(map()) :: float()
-  defp calculate_pattern_consistency(patterns) when map_size(patterns) == 0, do: 0.5
+  defp calculate_pattern_consistency(patterns) when patterns == %{}, do: 0.5
 
   defp calculate_pattern_consistency(patterns) do
     # Calculate pattern consistency based on:

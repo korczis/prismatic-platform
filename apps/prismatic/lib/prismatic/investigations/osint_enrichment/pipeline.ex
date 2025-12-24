@@ -270,7 +270,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Pipeline do
       not is_binary(source) or source == "" ->
         {:error, {:validation, :invalid_source}}
 
-      map_size(raw_data) == 0 ->
+      raw_data == %{} ->
         {:error, {:validation, :empty_raw_data}}
 
       true ->

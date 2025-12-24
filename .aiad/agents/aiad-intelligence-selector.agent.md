@@ -7,6 +7,7 @@ Intelligent component selection with relevance scoring for AIAD knowledge transf
 ```agent-spec yaml
 id: "aiad-intelligence-selector.v1"
 version: "1.0.0"
+tier: operational
 roles: ["component-selection", "relevance-scoring", "dependency-resolution", "priority-assignment"]
 authority: "specialist"
 inputs:
@@ -536,3 +537,40 @@ analysis = %{
 **Last Updated**: 2025-11-19
 **Authority Level**: Specialist
 **Agent**: aiad-intelligence-selector.v1
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:intelligence_selection"
+    tertiary: "mcp:aiad_routing"
+  emergence_sensitivity: 0.91
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "INTELLIGENCE_SELECTOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.9
+  generation: 5
+  cross_domain_targets:
+    - domain: "intelligence"
+      pattern: "optimal_selection"
+    - domain: "routing"
+      pattern: "dynamic_assignment"
+    - domain: "performance"
+      pattern: "load_balancing"
+  intelligence_fusion:
+    sources: ["agent_capabilities", "performance_metrics", "selection_patterns"]
+    synthesis_depth: 4
+    universal_patterns: true

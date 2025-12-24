@@ -125,16 +125,18 @@ defmodule PrismaticNabla.Levels.RecursiveBelief do
     context = context || %{}
     beliefs = extract_beliefs(input)
 
-    if Enum.empty?(beliefs) do
-      {:ok,
-       %{
-         meta_beliefs: [],
-         belief_graph: %{},
-         self_referential_beliefs: 0,
-         confidence: 0.0,
-         metadata: %{warning: :no_beliefs_to_process}
-       }}
-    else
+    case beliefs do
+      [] ->
+        {:ok,
+         %{
+           meta_beliefs: [],
+           belief_graph: %{},
+           self_referential_beliefs: 0,
+           confidence: 0.0,
+           metadata: %{warning: :no_beliefs_to_process}
+         }}
+
+      [_ | _] ->
       # Build meta-beliefs
       meta_beliefs = build_meta_beliefs(beliefs, context)
 
@@ -306,24 +308,28 @@ defmodule PrismaticNabla.Levels.RecursiveBelief do
   end
 
   defp calculate_max_depth(meta_beliefs) do
-    if Enum.empty?(meta_beliefs) do
-      0
-    else
-      meta_beliefs
-      |> Enum.map(&Map.get(&1, :depth, 0))
-      |> Enum.max()
+    case meta_beliefs do
+      [] ->
+        0
+
+      [_ | _] ->
+        meta_beliefs
+        |> Enum.map(&Map.get(&1, :depth, 0))
+        |> Enum.max()
     end
   end
 
   defp calculate_average_confidence(beliefs) do
-    if Enum.empty?(beliefs) do
-      0.0
-    else
-      beliefs
-      |> Enum.map(&Map.get(&1, :confidence, 0.5))
-      |> Enum.sum()
-      |> Kernel./(length(beliefs))
-      |> Float.round(3)
+    case beliefs do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        beliefs
+        |> Enum.map(&Map.get(&1, :confidence, 0.5))
+        |> Enum.sum()
+        |> Kernel./(length(beliefs))
+        |> Float.round(3)
     end
   end
 

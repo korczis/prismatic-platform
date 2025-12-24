@@ -574,13 +574,13 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
 
   defp parse_flag_parts(["--" <> flag_name, value | rest], acc) do
     parsed_value = parse_flag_value(flag_name, value)
-    flag_atom = String.to_atom(flag_name)
+    flag_atom = String.to_existing_atom(flag_name)
     parse_flag_parts(rest, [{flag_atom, parsed_value} | acc])
   end
 
   defp parse_flag_parts(["--" <> flag_name | rest], acc) do
     # Boolean flag without value
-    flag_atom = String.to_atom(flag_name)
+    flag_atom = String.to_existing_atom(flag_name)
     parse_flag_parts(rest, [{flag_atom, true} | acc])
   end
 
@@ -739,16 +739,14 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     |> Enum.join("\n")
   end
 
-  defp calculate_average_fitness(fitness_scores) when is_list(fitness_scores) do
-    if length(fitness_scores) > 0 do
-      avg =
-        fitness_scores |> Enum.map(& &1.fitness) |> Enum.sum() |> Kernel./(length(fitness_scores))
+  defp calculate_average_fitness([_ | _] = fitness_scores) do
+    avg =
+      fitness_scores |> Enum.map(& &1.fitness) |> Enum.sum() |> Kernel./(length(fitness_scores))
 
-      Float.round(avg, 3)
-    else
-      0.0
-    end
+    Float.round(avg, 3)
   end
+
+  defp calculate_average_fitness([]), do: 0.0
 
   defp calculate_average_fitness(_), do: 0.0
 

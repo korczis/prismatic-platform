@@ -174,7 +174,7 @@ defmodule Mix.Tasks.Test.Coverage.Check do
     # Parse HTML coverage files if available
     html_files = Path.wildcard("cover/*.html")
 
-    if Enum.empty?(html_files) do
+    if html_files == [] do
       {:error, "No coverage HTML files found"}
     else
       # Extract coverage from HTML files (basic parsing)
@@ -184,7 +184,7 @@ defmodule Mix.Tasks.Test.Coverage.Check do
         |> Enum.reject(&is_nil/1)
         |> Map.new()
 
-      if Enum.empty?(coverage_data) do
+      if coverage_data == %{} do
         {:error, "Could not parse coverage from HTML files"}
       else
         {:ok, %{modules: coverage_data, overall: calculate_overall(coverage_data)}}
@@ -281,7 +281,7 @@ defmodule Mix.Tasks.Test.Coverage.Check do
   defp calculate_file_coverage(_), do: 0.0
 
   defp calculate_overall(modules) when is_map(modules) do
-    if map_size(modules) == 0 do
+    if modules == %{} do
       0.0
     else
       total = Enum.reduce(modules, 0.0, fn {_, coverage}, acc -> acc + coverage end)
@@ -342,7 +342,7 @@ defmodule Mix.Tasks.Test.Coverage.Check do
         String.starts_with?(name, app_prefix)
       end)
 
-    if Enum.empty?(app_modules) do
+    if app_modules == [] do
       0.0
     else
       total = Enum.reduce(app_modules, 0.0, fn {_, coverage}, acc -> acc + coverage end)

@@ -25,6 +25,28 @@ Code.require_file(Path.join(lib_path, "extractor.ex"))
 Code.require_file(Path.join(lib_path, "builder.ex"))
 Code.require_file(Path.join(lib_path, "indexer.ex"))
 
+# Load unified indexer (consolidated from 4 separate modules)
+unified_indexer_path = Path.join(lib_path, "indexer_unified.ex")
+if File.exists?(unified_indexer_path) do
+  try do
+    Code.require_file(unified_indexer_path)
+  rescue
+    e ->
+      IO.puts(:stderr, "Warning: Could not load unified indexer: #{inspect(e)}")
+  end
+end
+
+# Load unified healer (consolidated from 2 separate modules)
+unified_healer_path = Path.join(lib_path, "healer_unified.ex")
+if File.exists?(unified_healer_path) do
+  try do
+    Code.require_file(unified_healer_path)
+  rescue
+    e ->
+      IO.puts(:stderr, "Warning: Could not load unified healer: #{inspect(e)}")
+  end
+end
+
 # Load optional modules if they exist (loader and bootstrap before bridge)
 early_modules = ["loader.ex", "bootstrap.ex"]
 for mod <- early_modules do
@@ -126,6 +148,41 @@ defmodule AIAD.CLI do
 
   def main(args) do
     case args do
+      # Unified indexer commands (RECOMMENDED)
+      ["index", "--unified"] ->
+        index_unified(backend: :professional, verbose: true)
+
+      ["index", "--unified", "basic"] ->
+        index_unified(backend: :basic)
+
+      ["index", "--unified", "enhanced"] ->
+        index_unified(backend: :enhanced)
+
+      ["index", "--unified", "professional"] ->
+        index_unified(backend: :professional)
+
+      ["index", "--unified", "trinity-bridge"] ->
+        index_unified(backend: :trinity_bridge)
+
+      # Unified healer commands (RECOMMENDED)
+      ["heal"] ->
+        heal_unified(backend: :enterprise)
+
+      ["heal", "--unified"] ->
+        heal_unified(backend: :enterprise, verbose: true)
+
+      ["heal", "--unified", "basic"] ->
+        heal_unified(backend: :basic)
+
+      ["heal", "--unified", "enterprise"] ->
+        heal_unified(backend: :enterprise)
+
+      ["heal", "--dry-run"] ->
+        heal_unified(backend: :enterprise, dry_run: true)
+
+      ["heal", "--apply"] ->
+        heal_unified(backend: :enterprise, apply: true)
+
       # Trinity Bridge indexing commands (DEFAULT)
       ["index"] ->
         index_trinity_bridge()
@@ -240,6 +297,211 @@ defmodule AIAD.CLI do
         show_help()
         System.halt(1)
     end
+  end
+
+  # ============================================================================
+  # UNIFIED INDEXING COMMANDS (RECOMMENDED)
+  # ============================================================================
+
+  defp index_unified(opts) do
+    backend = Keyword.get(opts, :backend, :professional)
+    verbose = Keyword.get(opts, :verbose, false)
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    IO.puts("AIAD Unified Indexer v#{@version}")
+    IO.puts(String.duplicate("=", 60))
+    IO.puts("")
+    IO.puts("Backend: #{backend} | Consolidated from 4 indexer modules")
+    IO.puts("")
+
+    if dry_run do
+      IO.puts("[DRY RUN] No files will be written")
+      IO.puts("")
+    end
+
+    if Code.ensure_loaded?(AIAD.IndexerUnified) do
+      case AIAD.IndexerUnified.index_all(backend: backend, dry_run: dry_run, verbose: verbose) do
+        {:ok, result} ->
+          display_unified_result(result, backend)
+
+        {:error, reason} ->
+          IO.puts(:stderr, "Unified indexing failed: #{inspect(reason)}")
+          System.halt(1)
+      end
+    else
+      IO.puts(:stderr, "Unified indexer not available, falling back to professional indexer...")
+      index_professional(opts)
+    end
+  end
+
+  defp display_unified_result(result, backend) do
+    counts = result.counts
+
+    IO.puts("Entity Counts:")
+    IO.puts("  Agents:    #{counts.agents}")
+    IO.puts("  Commands:  #{counts.commands}")
+    IO.puts("  Pipelines: #{counts.pipelines}")
+    IO.puts("  Workflows: #{counts.workflows}")
+    IO.puts("  Prompts:   #{counts.prompts}")
+    IO.puts("")
+
+    total = counts.agents + counts.commands + counts.pipelines + counts.workflows + counts.prompts
+    IO.puts("  TOTAL:     #{total}")
+    IO.puts("")
+
+    IO.puts(String.duplicate("-", 60))
+
+    # Backend-specific information
+    case backend do
+      :basic ->
+        IO.puts("Basic indexing complete")
+
+      :enhanced ->
+        IO.puts("Enhanced indexing with timestamp enforcement")
+        if Map.has_key?(result, :timestamp_compliance) do
+          IO.puts("  Timestamp compliance: #{result.timestamp_compliance}%")
+        end
+
+      :professional ->
+        IO.puts("Professional indexing with cross-references")
+        if Map.has_key?(result, :cross_references) do
+          xref = result.cross_references
+          IO.puts("  Cross-references: #{xref.total}")
+          IO.puts("  Orphan commands:  #{xref.orphan_commands}")
+        end
+        if Map.has_key?(result, :quality_score) do
+          IO.puts("  Quality score: #{result.quality_score}/100")
+        end
+
+      :trinity_bridge ->
+        IO.puts("Trinity Bridge indexing with formal verification")
+        if Map.has_key?(result, :trinity_bridge_enforcement) do
+          tb = result.trinity_bridge_enforcement
+          IO.puts("  Status: #{tb.status}")
+          IO.puts("  Violations: #{tb.violations_count}")
+        end
+        if Map.has_key?(result, :formal_verification_score) do
+          IO.puts("  Formal verification score: #{result.formal_verification_score}/100")
+        end
+    end
+
+    IO.puts("")
+    IO.puts("Duration: #{result.duration_ms}ms")
+    IO.puts("")
+    IO.puts("Status: SUCCESS")
+  end
+
+  # ============================================================================
+  # UNIFIED HEALER COMMANDS (RECOMMENDED)
+  # ============================================================================
+
+  defp heal_unified(opts) do
+    backend = Keyword.get(opts, :backend, :enterprise)
+    verbose = Keyword.get(opts, :verbose, false)
+    dry_run = Keyword.get(opts, :dry_run, false)
+    apply_fixes = Keyword.get(opts, :apply, false)
+
+    IO.puts("AIAD Unified Healer v#{@version}")
+    IO.puts(String.duplicate("=", 60))
+    IO.puts("")
+    IO.puts("Backend: #{backend} | Consolidated from 2 healer modules")
+    IO.puts("")
+
+    if Code.ensure_loaded?(AIAD.HealerUnified) do
+      # Phase 1: Diagnosis
+      IO.puts("Phase 1: Diagnosing ecosystem...")
+      diagnosis = AIAD.HealerUnified.diagnose_ecosystem(backend: backend, verbose: verbose)
+      display_diagnosis(diagnosis)
+
+      # Phase 2: Generate healing plan
+      IO.puts("")
+      IO.puts("Phase 2: Generating healing plan...")
+      healer = AIAD.HealerUnified.generate_healing_plan(diagnosis, backend: backend)
+      display_healing_plan(healer)
+
+      # Phase 3: Apply fixes (if requested)
+      if apply_fixes or dry_run do
+        IO.puts("")
+        IO.puts("Phase 3: #{if dry_run, do: "[DRY RUN] ", else: ""}Applying auto-fixes...")
+        updated_healer = AIAD.HealerUnified.apply_auto_fixes(healer, dry_run: dry_run)
+        display_fix_results(updated_healer)
+
+        # Phase 4: Verify (if not dry run)
+        if not dry_run do
+          IO.puts("")
+          IO.puts("Phase 4: Verifying healing...")
+          verification = AIAD.HealerUnified.verify_healing(updated_healer)
+          display_verification(verification)
+        end
+      else
+        IO.puts("")
+        IO.puts("To apply fixes, run: aiad heal --apply")
+        IO.puts("To preview fixes, run: aiad heal --dry-run")
+      end
+    else
+      IO.puts(:stderr, "Unified healer not available")
+      System.halt(1)
+    end
+  end
+
+  defp display_diagnosis(diagnosis) do
+    validation_count = length(diagnosis.validation_issues)
+    formatting_count = length(diagnosis.formatting_issues)
+    broken_links_count = length(diagnosis.broken_links)
+
+    IO.puts("")
+    IO.puts("Diagnosis Results:")
+    IO.puts("  Validation issues:  #{validation_count}")
+    IO.puts("  Formatting issues:  #{formatting_count}")
+    IO.puts("  Broken links:       #{broken_links_count}")
+
+    # Enterprise-only metrics
+    if Map.has_key?(diagnosis, :metadata) do
+      meta = diagnosis.metadata
+      IO.puts("")
+      IO.puts("Metadata:")
+      IO.puts("  Agents:    #{meta.total_agents}")
+      IO.puts("  Commands:  #{meta.total_commands}")
+      IO.puts("  Pipelines: #{meta.total_pipelines}")
+      IO.puts("  Duration:  #{meta.diagnosis_duration_ms}ms")
+    end
+  end
+
+  defp display_healing_plan(healer) do
+    plan = healer.healing_plan
+
+    IO.puts("")
+    IO.puts("Healing Plan:")
+    IO.puts("  Auto-fixable:    #{healer.auto_fixable}")
+    IO.puts("  Manual required: #{healer.manual_required}")
+    IO.puts("  Estimated time:  #{plan.estimated_time}")
+    IO.puts("  Risk level:      #{plan.risk_level}")
+    IO.puts("  Backup required: #{plan.backup_required}")
+
+    if Map.has_key?(plan, :success_probability) do
+      IO.puts("  Success prob:    #{plan.success_probability}%")
+    end
+  end
+
+  defp display_fix_results(healer) do
+    IO.puts("")
+    IO.puts("Fix Results:")
+    IO.puts("  Fixed:     #{length(healer.fixed_issues)}")
+    IO.puts("  Remaining: #{length(healer.remaining_issues)}")
+
+    if healer.backup_path do
+      IO.puts("  Backup:    #{healer.backup_path}")
+    end
+  end
+
+  defp display_verification(verification) do
+    IO.puts("")
+    IO.puts("Verification Results:")
+    IO.puts("  Success:      #{verification.success}")
+    IO.puts("  Improvement:  #{verification.improvement} issues fixed")
+    IO.puts("  Success rate: #{verification.success_rate}%")
+    IO.puts("  Before:       #{verification.issues_before} issues")
+    IO.puts("  After:        #{verification.issues_after} issues")
   end
 
   # ============================================================================
@@ -891,6 +1153,21 @@ defmodule AIAD.CLI do
 
     USAGE:
       aiad <command> [options]
+
+    UNIFIED INDEXER (RECOMMENDED - Consolidated 4→1):
+      index --unified              Professional backend with verbose (RECOMMENDED)
+      index --unified basic        Basic indexing (lightweight)
+      index --unified enhanced     Enhanced with timestamp enforcement
+      index --unified professional Professional with cross-references
+      index --unified trinity-bridge Trinity Bridge with formal verification
+
+    UNIFIED HEALER (RECOMMENDED - Consolidated 2→1):
+      heal                   Enterprise healing with diagnosis only
+      heal --unified         Enterprise healing with verbose output
+      heal --unified basic   Basic healing (lightweight)
+      heal --unified enterprise Enterprise healing with full features
+      heal --dry-run         Preview fixes without applying
+      heal --apply           Diagnose, plan, and apply fixes
 
     TRINITY BRIDGE INDEXING (DEFAULT - MANDATORY FORMAL VERIFICATION):
       index                 Trinity Bridge index with formal verification (DEFAULT)

@@ -2,6 +2,8 @@
 
 Get started with `.aiad/` (AI-Assisted Development) in 5 minutes.
 
+**Doctrine**: All AIAD operations follow **NO MERCY, NO DOUBTS** - execute without compromise, act with absolute confidence.
+
 ---
 
 ## What is .aiad/?

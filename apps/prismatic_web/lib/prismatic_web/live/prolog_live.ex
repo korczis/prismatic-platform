@@ -531,7 +531,7 @@ defmodule PrismaticWeb.PrologLive do
   end
 
   defp format_bindings(substitution) when is_map(substitution) do
-    if map_size(substitution) == 0 do
+    if substitution == %{} do
       "true"
     else
       Enum.map_join(substitution, ", ", fn {var, term} -> "#{var} = #{format_term(term)}" end)

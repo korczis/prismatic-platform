@@ -174,192 +174,214 @@ defmodule PrismaticCompliance.Controls.AssetInventory do
   end
 
   defp evaluate_inventory(asset_evidence) do
-    if Enum.empty?(asset_evidence) do
-      0.0
-    else
-      # Check for inventory data
-      inventory_data =
-        asset_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case asset_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :assets) or
-            Map.has_key?(data, :domains) or
-            Map.has_key?(data, :systems) or
-            Map.has_key?(data, :infrastructure)
-        end)
+      [_ | _] ->
+        # Check for inventory data
+        inventory_data =
+          asset_evidence
+          |> Enum.filter(fn ev ->
+            data = ev.data || %{}
 
-      if Enum.empty?(inventory_data) do
-        0.3
-      else
-        # Score based on inventory completeness
-        asset_count = count_assets(inventory_data)
+            Map.has_key?(data, :assets) or
+              Map.has_key?(data, :domains) or
+              Map.has_key?(data, :systems) or
+              Map.has_key?(data, :infrastructure)
+          end)
 
-        cond do
-          asset_count >= 10 -> 1.0
-          asset_count >= 5 -> 0.8
-          asset_count >= 1 -> 0.6
-          true -> 0.3
+        case inventory_data do
+          [] ->
+            0.3
+
+          [_ | _] ->
+            # Score based on inventory completeness
+            asset_count = count_assets(inventory_data)
+
+            cond do
+              asset_count >= 10 -> 1.0
+              asset_count >= 5 -> 0.8
+              asset_count >= 1 -> 0.6
+              true -> 0.3
+            end
         end
-      end
     end
   end
 
   defp evaluate_classification(asset_evidence) do
-    if Enum.empty?(asset_evidence) do
-      0.0
-    else
-      classification_data =
-        asset_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case asset_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :asset_classification) or
-            Map.has_key?(data, :criticality) or
-            Map.has_key?(data, :asset_types)
-        end)
-
-      if Enum.empty?(classification_data) do
-        # Check if assets have embedded classification
-        has_embedded_classification =
+      [_ | _] ->
+        classification_data =
           asset_evidence
-          |> Enum.any?(fn ev ->
+          |> Enum.filter(fn ev ->
             data = ev.data || %{}
-            assets = Map.get(data, :assets, [])
 
-            is_list(assets) and
-              Enum.any?(assets, fn asset ->
-                is_map(asset) and
-                  (Map.has_key?(asset, :type) or Map.has_key?(asset, :category))
-              end)
+            Map.has_key?(data, :asset_classification) or
+              Map.has_key?(data, :criticality) or
+              Map.has_key?(data, :asset_types)
           end)
 
-        if has_embedded_classification, do: 0.5, else: 0.2
-      else
-        # Has explicit classification data
-        avg_confidence =
-          classification_data
-          |> Enum.map(& &1.confidence)
-          |> then(&(Enum.sum(&1) / max(length(&1), 1)))
+        case classification_data do
+          [] ->
+            # Check if assets have embedded classification
+            has_embedded_classification =
+              asset_evidence
+              |> Enum.any?(fn ev ->
+                data = ev.data || %{}
+                assets = Map.get(data, :assets, [])
 
-        min(0.7 + avg_confidence * 0.3, 1.0)
-      end
+                is_list(assets) and
+                  Enum.any?(assets, fn asset ->
+                    is_map(asset) and
+                      (Map.has_key?(asset, :type) or Map.has_key?(asset, :category))
+                  end)
+              end)
+
+            if has_embedded_classification, do: 0.5, else: 0.2
+
+          [_ | _] ->
+            # Has explicit classification data
+            avg_confidence =
+              classification_data
+              |> Enum.map(& &1.confidence)
+              |> then(&(Enum.sum(&1) / max(length(&1), 1)))
+
+            min(0.7 + avg_confidence * 0.3, 1.0)
+        end
     end
   end
 
   defp evaluate_critical_assets(asset_evidence) do
-    if Enum.empty?(asset_evidence) do
-      0.0
-    else
-      critical_data =
-        asset_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case asset_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :critical_assets) or
-            Map.has_key?(data, :critical_infrastructure) or
-            Map.get(data, :criticality) == :critical
-        end)
-
-      if Enum.empty?(critical_data) do
-        # Check for implicit critical indicators
-        has_implicit_critical =
+      [_ | _] ->
+        critical_data =
           asset_evidence
-          |> Enum.any?(fn ev ->
+          |> Enum.filter(fn ev ->
             data = ev.data || %{}
-            # Domains, certificates, and primary systems are often critical
-            Map.has_key?(data, :domains) or Map.has_key?(data, :certificates)
+
+            Map.has_key?(data, :critical_assets) or
+              Map.has_key?(data, :critical_infrastructure) or
+              Map.get(data, :criticality) == :critical
           end)
 
-        if has_implicit_critical, do: 0.4, else: 0.2
-      else
-        # Has explicit critical asset identification
-        critical_count = count_critical_assets(critical_data)
+        case critical_data do
+          [] ->
+            # Check for implicit critical indicators
+            has_implicit_critical =
+              asset_evidence
+              |> Enum.any?(fn ev ->
+                data = ev.data || %{}
+                # Domains, certificates, and primary systems are often critical
+                Map.has_key?(data, :domains) or Map.has_key?(data, :certificates)
+              end)
 
-        cond do
-          critical_count >= 5 -> 1.0
-          critical_count >= 2 -> 0.8
-          critical_count >= 1 -> 0.6
-          true -> 0.4
+            if has_implicit_critical, do: 0.4, else: 0.2
+
+          [_ | _] ->
+            # Has explicit critical asset identification
+            critical_count = count_critical_assets(critical_data)
+
+            cond do
+              critical_count >= 5 -> 1.0
+              critical_count >= 2 -> 0.8
+              critical_count >= 1 -> 0.6
+              true -> 0.4
+            end
         end
-      end
     end
   end
 
   defp evaluate_ownership(asset_evidence) do
-    if Enum.empty?(asset_evidence) do
-      0.0
-    else
-      ownership_data =
-        asset_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case asset_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :owner) or
-            Map.has_key?(data, :responsible_party) or
-            Map.has_key?(data, :asset_owner) or
-            Map.has_key?(data, :beneficial_owners)
-        end)
-
-      if Enum.empty?(ownership_data) do
-        # Check for embedded ownership in assets
-        has_embedded_ownership =
+      [_ | _] ->
+        ownership_data =
           asset_evidence
-          |> Enum.any?(fn ev ->
+          |> Enum.filter(fn ev ->
             data = ev.data || %{}
-            assets = Map.get(data, :assets, [])
 
-            is_list(assets) and
-              Enum.any?(assets, fn asset ->
-                is_map(asset) and Map.has_key?(asset, :owner)
-              end)
+            Map.has_key?(data, :owner) or
+              Map.has_key?(data, :responsible_party) or
+              Map.has_key?(data, :asset_owner) or
+              Map.has_key?(data, :beneficial_owners)
           end)
 
-        if has_embedded_ownership, do: 0.5, else: 0.2
-      else
-        # Has explicit ownership data
-        1.0
-      end
+        case ownership_data do
+          [] ->
+            # Check for embedded ownership in assets
+            has_embedded_ownership =
+              asset_evidence
+              |> Enum.any?(fn ev ->
+                data = ev.data || %{}
+                assets = Map.get(data, :assets, [])
+
+                is_list(assets) and
+                  Enum.any?(assets, fn asset ->
+                    is_map(asset) and Map.has_key?(asset, :owner)
+                  end)
+              end)
+
+            if has_embedded_ownership, do: 0.5, else: 0.2
+
+          [_ | _] ->
+            # Has explicit ownership data
+            1.0
+        end
     end
   end
 
   defp evaluate_maintenance(asset_evidence) do
-    if Enum.empty?(asset_evidence) do
-      0.0
-    else
-      maintenance_indicators =
-        asset_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case asset_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :last_updated) or
-            Map.has_key?(data, :last_review) or
-            Map.has_key?(data, :inventory_date) or
-            ev.timestamp != nil
-        end)
-
-      if Enum.empty?(maintenance_indicators) do
-        0.3
-      else
-        # Check for recent updates
-        recent_evidence =
-          maintenance_indicators
+      [_ | _] ->
+        maintenance_indicators =
+          asset_evidence
           |> Enum.filter(fn ev ->
-            timestamp = ev.timestamp || get_data_timestamp(ev.data)
+            data = ev.data || %{}
 
-            if timestamp do
-              DateTime.diff(DateTime.utc_now(), timestamp, :day) <= 90
-            else
-              false
-            end
+            Map.has_key?(data, :last_updated) or
+              Map.has_key?(data, :last_review) or
+              Map.has_key?(data, :inventory_date) or
+              ev.timestamp != nil
           end)
 
-        cond do
-          length(recent_evidence) >= length(maintenance_indicators) -> 1.0
-          !Enum.empty?(recent_evidence) -> 0.7
-          true -> 0.4
+        case maintenance_indicators do
+          [] ->
+            0.3
+
+          [_ | _] ->
+            # Check for recent updates
+            recent_evidence =
+              maintenance_indicators
+              |> Enum.filter(fn ev ->
+                timestamp = ev.timestamp || get_data_timestamp(ev.data)
+
+                if timestamp do
+                  DateTime.diff(DateTime.utc_now(), timestamp, :day) <= 90
+                else
+                  false
+                end
+              end)
+
+            case recent_evidence do
+              [] ->
+                0.4
+
+              [_ | _] ->
+                if length(recent_evidence) >= length(maintenance_indicators), do: 1.0, else: 0.7
+            end
         end
-      end
     end
   end
 
@@ -470,17 +492,19 @@ defmodule PrismaticCompliance.Controls.AssetInventory do
   end
 
   defp calculate_confidence(asset_evidence, _all_evidence) do
-    if Enum.empty?(asset_evidence) do
-      0.0
-    else
-      avg_confidence =
-        asset_evidence
-        |> Enum.map(& &1.confidence)
-        |> then(&(Enum.sum(&1) / max(length(&1), 1)))
+    case asset_evidence do
+      [] ->
+        0.0
 
-      coverage_factor = min(length(asset_evidence) / 3, 1.0)
+      [_ | _] ->
+        avg_confidence =
+          asset_evidence
+          |> Enum.map(& &1.confidence)
+          |> then(&(Enum.sum(&1) / max(length(&1), 1)))
 
-      Float.round(avg_confidence * coverage_factor, 3)
+        coverage_factor = min(length(asset_evidence) / 3, 1.0)
+
+        Float.round(avg_confidence * coverage_factor, 3)
     end
   end
 

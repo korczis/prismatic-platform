@@ -14,22 +14,25 @@ defmodule PrismaticStorage.Application do
     topologies = Application.get_env(:libcluster, :topologies, [])
 
     children = [
-      # 1. Cluster topology management (libcluster) - TEMPORARILY DISABLED due to Horde unavailability
-      # {Cluster.Supervisor, [topologies, [name: PrismaticStorage.ClusterSupervisor]]},
+      # 1. Cluster topology management (libcluster) - ENHANCED with 3NL integration
+      {Cluster.Supervisor, [topologies, [name: PrismaticStorage.ClusterSupervisor]]},
 
-      # 2. Distributed registry (Horde.Registry) - TEMPORARILY DISABLED due to Horde unavailability
-      # {PrismaticStorage.DistributedRegistry, []},
+      # 2. Distributed registry (Horde.Registry) - 3NL-ENHANCED distributed coordination
+      {PrismaticStorage.DistributedRegistry, []},
 
-      # 3. Distributed supervisor (Horde.DynamicSupervisor) - TEMPORARILY DISABLED due to Horde unavailability
-      # {PrismaticStorage.DistributedSupervisor, []},
+      # 3. Distributed supervisor (Horde.DynamicSupervisor) - 3NL-ENHANCED supervision
+      {PrismaticStorage.DistributedSupervisor, []},
 
-      # 4. Legacy components (for backwards compatibility)
+      # 4. 3NL Distributed Coordinator - REVOLUTIONARY distributed intelligence
+      {PrismaticStorage.Distributed.ThreeNLCoordinator, []},
+
+      # 5. Legacy components (for backwards compatibility during transition)
       # Built-in Registry for storing adapters (renamed to avoid conflict with our GenServer)
       {Registry, keys: :unique, name: PrismaticStorage.AdapterRegistry},
       # Our custom registry GenServer (will be deprecated in favor of DistributedRegistry)
       PrismaticStorage.Registry,
 
-      # 5. FallbackCoordinator - Manages adapter availability and fallback routing
+      # 6. FallbackCoordinator - Manages adapter availability and fallback routing
       # Must start after Registry but before adapters use it
       PrismaticStorage.FallbackCoordinator
 

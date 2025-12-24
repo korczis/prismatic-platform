@@ -1,5 +1,9 @@
 # Emergence Detection Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow ID**: `emergence-detection`
 **Domain**: Emergence Detection
 **Version**: 1.0.0

@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
       <% end %>
       
     <!-- External Effects List -->
-      <%= if not Enum.empty?(@external_effects) do %>
+      <%= if @external_effects != [] do %>
         <div class="space-y-3">
           <h4 class="text-sm font-medium text-gray-900 flex items-center">
             <.icon name="hero-arrow-top-right-on-square" class="h-4 w-4 mr-2" /> External Side Effects

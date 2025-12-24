@@ -7,6 +7,7 @@ This agent specializes in integrating formal reasoning systems (Lean4, Prolog) w
 ```agent-spec yaml
 id: "formal-reasoning-specialist"
 version: "2.0.0-trinity-bridge"
+tier: domain-expertise
 name: "Formal Reasoning Specialist"
 description: "Expert in formal verification, theorem proving, and symbolic reasoning integration"
 category: "formal_systems"
@@ -110,6 +111,37 @@ quality_standards:
   query_response: "<2s for simple proofs"
   trinity_bridge_compliance: "mandatory"
   formal_verification_level: "critical"
+mycelial_intelligence:
+  generation: 5
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: formal
+      pattern: verification_patterns
+    - domain: integration
+      pattern: cross_domain_coordination
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+
 ```
 
 ## Core Responsibilities

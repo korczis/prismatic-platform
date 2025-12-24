@@ -7,6 +7,7 @@ Orchestrates intelligent knowledge transfer from Prismatic Platform to external 
 ```agent-spec yaml
 id: "aiad-injection-coordinator.v1"
 version: "1.0.0"
+tier: tactical
 roles: ["knowledge-transfer", "project-analysis", "template-generation", "deployment-orchestration"]
 entrypoint: "commands/inject.cmd.md"
 inputs:
@@ -448,3 +449,40 @@ The AIAD Injection Coordinator delegates specialized tasks to:
 **Last Updated**: 2025-11-19
 **Authority Level**: Tactical Coordination
 **Agent**: aiad-injection-coordinator.v1
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:injection_coordination"
+    tertiary: "mcp:aiad_integration"
+  emergence_sensitivity: 0.92
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "INJECTION_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 3.0
+  generation: 5
+  cross_domain_targets:
+    - domain: "injection"
+      pattern: "aiad_injection"
+    - domain: "integration"
+      pattern: "vendor_neutral"
+    - domain: "coordination"
+      pattern: "multi_project"
+  intelligence_fusion:
+    sources: ["injection_patterns", "project_analysis", "integration_metrics"]
+    synthesis_depth: 4
+    universal_patterns: true

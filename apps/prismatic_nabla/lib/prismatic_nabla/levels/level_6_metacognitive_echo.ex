@@ -164,7 +164,7 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
 
     # Recurse: What does target believe about what I believe?
     recursive_models =
-      if depth < max_depth and length(target_beliefs) > 0 do
+      if depth < max_depth and not Enum.empty?(target_beliefs) do
         # Swap perspective
         build_tom_for_agent(target_agent, self_agent, target_beliefs, depth + 1, max_depth)
       else
@@ -243,33 +243,36 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
   end
 
   defp estimate_attribution_accuracy(tom_models, attributed_beliefs) do
-    if Enum.empty?(tom_models) or Enum.empty?(attributed_beliefs) do
-      0.5
-    else
-      # Compare ToM predictions with attributed beliefs
-      tom_count = length(tom_models)
-      attr_count = length(attributed_beliefs)
+    case {tom_models, attributed_beliefs} do
+      {[], _} -> 0.5
+      {_, []} -> 0.5
+      {[_ | _], [_ | _]} ->
+        # Compare ToM predictions with attributed beliefs
+        tom_count = length(tom_models)
+        attr_count = length(attributed_beliefs)
 
-      overlap = min(tom_count, attr_count)
-      total = max(tom_count, attr_count)
+        overlap = min(tom_count, attr_count)
+        total = max(tom_count, attr_count)
 
-      overlap / total
+        overlap / total
     end
   end
 
   defp summarize_perspective(tom_models) do
-    if Enum.empty?(tom_models) do
-      %{summary: "No perspective data", confidence: 0.0}
-    else
-      depths = Enum.map(tom_models, & &1.depth)
-      avg_confidence = Enum.map(tom_models, & &1.confidence) |> average()
+    case tom_models do
+      [] ->
+        %{summary: "No perspective data", confidence: 0.0}
 
-      %{
-        max_depth: Enum.max(depths),
-        model_count: length(tom_models),
-        average_confidence: avg_confidence,
-        summary: "#{length(tom_models)} models at depths #{Enum.min(depths)}-#{Enum.max(depths)}"
-      }
+      [_ | _] ->
+        depths = Enum.map(tom_models, & &1.depth)
+        avg_confidence = Enum.map(tom_models, & &1.confidence) |> average()
+
+        %{
+          max_depth: Enum.max(depths),
+          model_count: length(tom_models),
+          average_confidence: avg_confidence,
+          summary: "#{length(tom_models)} models at depths #{Enum.min(depths)}-#{Enum.max(depths)}"
+        }
     end
   end
 
@@ -296,35 +299,37 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
   end
 
   defp do_estimate_belief_complexity(beliefs) do
-    if Enum.empty?(beliefs) do
-      0.0
-    else
-      # Complexity based on meta-beliefs and interconnections
-      meta_count = Enum.count(beliefs, &(Map.get(&1, :type) == :meta))
-      total = length(beliefs)
+    case beliefs do
+      [] ->
+        0.0
 
-      # Higher ratio of meta-beliefs = higher complexity
-      min(1.0, meta_count / total * 2.0)
+      [_ | _] ->
+        # Complexity based on meta-beliefs and interconnections
+        meta_count = Enum.count(beliefs, &(Map.get(&1, :type) == :meta))
+        total = length(beliefs)
+
+        # Higher ratio of meta-beliefs = higher complexity
+        min(1.0, meta_count / total * 2.0)
     end
   end
 
   defp calculate_max_tom_depth(tom_models) do
-    if Enum.empty?(tom_models) do
-      0
-    else
-      tom_models
-      |> Enum.map(& &1.depth)
-      |> Enum.max()
+    case tom_models do
+      [] -> 0
+      [_ | _] ->
+        tom_models
+        |> Enum.map(& &1.depth)
+        |> Enum.max()
     end
   end
 
   defp estimate_model_accuracy(tom_models) do
-    if Enum.empty?(tom_models) do
-      0.0
-    else
-      tom_models
-      |> Enum.map(& &1.confidence)
-      |> average()
+    case tom_models do
+      [] -> 0.0
+      [_ | _] ->
+        tom_models
+        |> Enum.map(& &1.confidence)
+        |> average()
     end
   end
 
@@ -338,11 +343,11 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
   defp calculate_tom_confidence(inferred_beliefs, depth) do
     # Confidence decreases with depth
     base_confidence =
-      if Enum.empty?(inferred_beliefs) do
-        0.3
-      else
-        avg = Enum.map(inferred_beliefs, & &1.confidence) |> average()
-        avg
+      case inferred_beliefs do
+        [] -> 0.3
+        [_ | _] ->
+          avg = Enum.map(inferred_beliefs, & &1.confidence) |> average()
+          avg
       end
 
     # Decay factor per depth level
@@ -352,21 +357,30 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
   end
 
   defp calculate_sio_confidence(tom_models, attributed_beliefs) do
-    tom_factor = if Enum.empty?(tom_models), do: 0.3, else: 0.6
-    attr_factor = if Enum.empty?(attributed_beliefs), do: 0.3, else: 0.7
+    tom_factor = case tom_models do
+      [] -> 0.3
+      [_ | _] -> 0.6
+    end
+
+    attr_factor = case attributed_beliefs do
+      [] -> 0.3
+      [_ | _] -> 0.7
+    end
 
     Float.round((tom_factor + attr_factor) / 2, 3)
   end
 
   defp calculate_confidence(tom_models, max_depth) do
-    if Enum.empty?(tom_models) do
-      0.5
-    else
-      depth_factor = min(1.0, max_depth / @max_tom_depth)
-      model_factor = min(1.0, length(tom_models) / 10.0)
-      avg_model_confidence = Enum.map(tom_models, & &1.confidence) |> average()
+    case tom_models do
+      [] ->
+        0.5
 
-      Float.round((depth_factor + model_factor + avg_model_confidence) / 3, 3)
+      [_ | _] ->
+        depth_factor = min(1.0, max_depth / @max_tom_depth)
+        model_factor = min(1.0, length(tom_models) / 10.0)
+        avg_model_confidence = Enum.map(tom_models, & &1.confidence) |> average()
+
+        Float.round((depth_factor + model_factor + avg_model_confidence) / 3, 3)
     end
   end
 

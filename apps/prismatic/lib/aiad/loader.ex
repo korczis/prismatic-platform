@@ -423,10 +423,9 @@ defmodule AIAD.Loader do
     # 7. Validate circular dependencies
     errors = if strict, do: validate_circular_dependencies(context, errors), else: errors
 
-    if Enum.empty?(errors) do
-      {:ok, context}
-    else
-      {:error, {:validation_errors, Enum.reverse(errors)}}
+    case errors do
+      [] -> {:ok, context}
+      _ -> {:error, {:validation_errors, Enum.reverse(errors)}}
     end
   end
 
@@ -517,10 +516,9 @@ defmodule AIAD.Loader do
         required
         |> Enum.filter(fn field -> !Map.has_key?(agent, field) end)
 
-      if Enum.empty?(missing) do
-        acc
-      else
-        [{:missing_required_fields, :agent, id, missing} | acc]
+      case missing do
+        [] -> acc
+        _ -> [{:missing_required_fields, :agent, id, missing} | acc]
       end
     end)
   end
@@ -534,10 +532,9 @@ defmodule AIAD.Loader do
         required
         |> Enum.filter(fn field -> !Map.has_key?(command, field) end)
 
-      if Enum.empty?(missing) do
-        acc
-      else
-        [{:missing_required_fields, :command, id, missing} | acc]
+      case missing do
+        [] -> acc
+        _ -> [{:missing_required_fields, :command, id, missing} | acc]
       end
     end)
   end
@@ -551,10 +548,9 @@ defmodule AIAD.Loader do
         required
         |> Enum.filter(fn field -> !Map.has_key?(pipeline, field) end)
 
-      if Enum.empty?(missing) do
-        acc
-      else
-        [{:missing_required_fields, :pipeline, id, missing} | acc]
+      case missing do
+        [] -> acc
+        _ -> [{:missing_required_fields, :pipeline, id, missing} | acc]
       end
     end)
   end
@@ -853,7 +849,7 @@ defmodule AIAD.Loader do
 
   # Context enhancement helper functions
 
-  defp format_map(map) when map_size(map) == 0, do: "none"
+  defp format_map(map) when map == %{}, do: "none"
 
   defp format_map(map) do
     map
@@ -941,7 +937,7 @@ defmodule AIAD.Loader do
     |> Enum.sum()
   end
 
-  defp calculate_avg_steps(pipelines_map) when map_size(pipelines_map) == 0, do: 0.0
+  defp calculate_avg_steps(pipelines_map) when pipelines_map == %{}, do: 0.0
 
   defp calculate_avg_steps(pipelines_map) do
     total_steps = count_total_steps(pipelines_map)

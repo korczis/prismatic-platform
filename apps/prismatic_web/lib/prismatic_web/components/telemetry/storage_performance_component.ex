@@ -39,7 +39,7 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponent do
         Storage Performance
       </h2>
 
-      <%= if map_size(@storage_performance) == 0 do %>
+      <%= if @storage_performance == %{} do %>
         <.empty_state message="No storage operations recorded yet" />
       <% else %>
         <!-- Performance Cards Grid -->
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponent do
             </tr>
           </thead>
           <tbody>
-            <%= if map_size(@operations) == 0 do %>
+            <%= if @operations == %{} do %>
               <tr>
                 <td colspan="4" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
                   No operations recorded

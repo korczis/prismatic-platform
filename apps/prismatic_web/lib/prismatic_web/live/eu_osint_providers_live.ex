@@ -904,7 +904,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     hierarchical_path = if path_segments == "", do: base_path, else: "#{base_path}/#{path_segments}"
 
     case query_params do
-      empty when map_size(empty) == 0 ->
+      empty when empty == %{} ->
         hierarchical_path
 
       params ->

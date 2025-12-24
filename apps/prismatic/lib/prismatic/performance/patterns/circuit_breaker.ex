@@ -181,7 +181,7 @@ defmodule Prismatic.Performance.Patterns.CircuitBreaker do
   """
   @spec call(circuit_name(), operation()) :: {:ok, term()} | {:error, term()}
   def call(name, operation) when is_function(operation, 0) do
-    GenServer.call(via_tuple(name), {:call, operation}, :infinity)
+    GenServer.call(via_tuple(name), {:call, operation}, 10_000)
   end
 
   @doc """

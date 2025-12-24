@@ -218,22 +218,24 @@ defmodule Prismatic.IR do
 
       duration = System.monotonic_time(:millisecond) - start_time
 
-      if Enum.empty?(errors) do
-        :telemetry.execute(
-          [:prismatic, :ir, :validate, :stop],
-          %{duration: duration},
-          %{status: :ok, error_count: 0}
-        )
+      case errors do
+        [] ->
+          :telemetry.execute(
+            [:prismatic, :ir, :validate, :stop],
+            %{duration: duration},
+            %{status: :ok, error_count: 0}
+          )
 
-        {:ok, ir}
-      else
-        :telemetry.execute(
-          [:prismatic, :ir, :validate, :stop],
-          %{duration: duration},
-          %{status: :error, error_count: length(errors)}
-        )
+          {:ok, ir}
 
-        {:error, errors}
+        [_ | _] ->
+          :telemetry.execute(
+            [:prismatic, :ir, :validate, :stop],
+            %{duration: duration},
+            %{status: :error, error_count: length(errors)}
+          )
+
+          {:error, errors}
       end
     rescue
       error ->

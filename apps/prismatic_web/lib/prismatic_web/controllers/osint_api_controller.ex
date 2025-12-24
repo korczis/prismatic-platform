@@ -376,9 +376,11 @@ defmodule PrismaticWeb.OsintApiController do
   defp generate_findings_section(report) do
     findings = Map.get(report, :findings, [])
 
-    if Enum.empty?(findings) do
-      "<h2>Findings</h2><p>No findings available.</p>"
-    else
+    case findings do
+      [] ->
+        "<h2>Findings</h2><p>No findings available.</p>"
+
+      [_ | _] ->
       findings_html =
         findings
         |> Enum.with_index(1)
@@ -406,9 +408,11 @@ defmodule PrismaticWeb.OsintApiController do
   defp generate_sources_section(report) do
     sources = Map.get(report, :sources, [])
 
-    if Enum.empty?(sources) do
-      ""
-    else
+    case sources do
+      [] ->
+        ""
+
+      [_ | _] ->
       rows =
         Enum.map_join(sources, "\n", fn source ->
           """

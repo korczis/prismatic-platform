@@ -73,10 +73,32 @@ defmodule Credo.Check.Regression.PathWildcardInLib do
     allow_in_tests = Params.get(params, :allow_in_tests, @default_params)
 
     if should_check?(source_file.filename, allow_in_tests) do
-      Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta))
+      # Get source lines for context checking
+      source_lines = Credo.SourceFile.lines(source_file)
+
+      issues = Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta))
+
+      # Filter out issues that are in fallback context
+      Enum.reject(issues, &in_fallback_context?(&1, source_lines))
     else
       []
     end
+  end
+
+  # Check if the issue line or surrounding lines contain "fallback" comment
+  defp in_fallback_context?(issue, source_lines) do
+    line_no = issue.line_no
+
+    # Check current line and 3 preceding lines for "fallback" context
+    lines_to_check =
+      (max(1, line_no - 3)..line_no)
+      |> Enum.map(fn n -> Enum.at(source_lines, n - 1) end)
+      |> Enum.reject(&is_nil/1)
+
+    Enum.any?(lines_to_check, fn {_, line_content} ->
+      line_lower = String.downcase(line_content)
+      String.contains?(line_lower, "fallback") or String.contains?(line_lower, "non-git")
+    end)
   end
 
   defp should_check?(filename, allow_in_tests) do

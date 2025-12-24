@@ -16,6 +16,18 @@ defmodule Prismatic.MCP.ClientStub do
   in the prismatic_mcp application.
   """
 
+  @typedoc "Blackboard key identifier"
+  @type key :: String.t()
+
+  @typedoc "Blackboard value (any serializable term)"
+  @type value :: term()
+
+  @typedoc "Options for blackboard operations"
+  @type opts :: keyword()
+
+  @typedoc "Query pattern for blackboard search"
+  @type pattern :: String.t() | Regex.t()
+
   @doc """
   Store data in the blackboard.
 
@@ -23,6 +35,7 @@ defmodule Prismatic.MCP.ClientStub do
 
   Returns `{:ok, key}` for any input. Does not actually persist data.
   """
+  @spec store(key(), value(), opts()) :: {:ok, key()}
   def store(key, value, opts \\ []) do
     _ = {value, opts}
     {:ok, key}
@@ -35,6 +48,7 @@ defmodule Prismatic.MCP.ClientStub do
 
   Returns `{:error, :not_found}` for any key. Does not actually query data.
   """
+  @spec retrieve(key(), opts()) :: {:ok, value()} | {:error, :not_found}
   def retrieve(key, opts \\ []) do
     _ = {key, opts}
     {:error, :not_found}
@@ -47,6 +61,7 @@ defmodule Prismatic.MCP.ClientStub do
 
   Returns `:ok` for any key. Does not actually delete data.
   """
+  @spec delete(key(), opts()) :: :ok | {:error, term()}
   def delete(key, opts \\ []) do
     _ = {key, opts}
     :ok
@@ -59,6 +74,7 @@ defmodule Prismatic.MCP.ClientStub do
 
   Returns `{:ok, []}` for any pattern. Does not actually query data.
   """
+  @spec query(pattern(), opts()) :: {:ok, [value()]} | {:error, term()}
   def query(pattern, opts \\ []) do
     _ = {pattern, opts}
     {:ok, []}
@@ -71,6 +87,7 @@ defmodule Prismatic.MCP.ClientStub do
 
   Returns `{:ok, key}` for any input. Does not actually update data.
   """
+  @spec update(key(), value(), opts()) :: {:ok, key()} | {:error, term()}
   def update(key, value, opts \\ []) do
     _ = {value, opts}
     {:ok, key}

@@ -288,7 +288,7 @@ defmodule PrismaticStorage.MetricsCollector do
     }
   end
 
-  defp emit_derived_metrics_telemetry(derived_metrics) when map_size(derived_metrics) == 0,
+  defp emit_derived_metrics_telemetry(derived_metrics) when derived_metrics == %{},
     do: :ok
 
   defp emit_derived_metrics_telemetry(derived_metrics) do

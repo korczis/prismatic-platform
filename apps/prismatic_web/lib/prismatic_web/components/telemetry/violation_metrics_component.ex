@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
             </tr>
           </thead>
           <tbody>
-            <%= if Enum.empty?(@violations) do %>
+            <%= if @violations == [] do %>
               <tr>
                 <td colspan="3" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
                   No violations recorded

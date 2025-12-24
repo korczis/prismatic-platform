@@ -27,7 +27,8 @@ defmodule PrismaticTooling.MixProject do
     [
       {:jason, "~> 1.4"},
       {:finch, "~> 0.13"},
-      {:ecto_sql, "~> 3.10"}
+      {:ecto_sql, "~> 3.10"},
+      {:prismatic_core, in_umbrella: true}
     ]
   end
 end

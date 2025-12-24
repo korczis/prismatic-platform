@@ -169,10 +169,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
         _ -> false
       end)
 
-    if Enum.empty?(errors) do
-      {:ok, Enum.map(successes, fn {:ok, r} -> r end)}
-    else
-      {:partial, %{successes: Enum.map(successes, fn {:ok, r} -> r end), errors: errors}}
+    case errors do
+      [] ->
+        {:ok, Enum.map(successes, fn {:ok, r} -> r end)}
+
+      _ ->
+        {:partial, %{successes: Enum.map(successes, fn {:ok, r} -> r end), errors: errors}}
     end
   end
 

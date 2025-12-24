@@ -165,9 +165,9 @@ defmodule Prismatic.Events.EnvelopedEvent do
       is_map(event.metadata) and
       is_struct(event.timestamp, DateTime) and
       is_binary(event.correlation_id) and
-      String.length(event.correlation_id) > 0 and
+      event.correlation_id != "" and
       is_binary(event.version) and
-      String.length(event.version) > 0
+      event.version != ""
   end
 
   def valid?(_), do: false

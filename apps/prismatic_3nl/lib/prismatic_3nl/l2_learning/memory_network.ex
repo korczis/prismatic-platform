@@ -529,9 +529,11 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   defp attention_recall(store, query, config) do
     entries = Map.values(store.entries)
 
-    if Enum.empty?(entries) do
-      %{value: nil, attention: %{weights: []}, accessed_keys: []}
-    else
+    case entries do
+      [] ->
+        %{value: nil, attention: %{weights: []}, accessed_keys: []}
+
+      [_ | _] ->
       query_embedding = compute_embedding(query, config.embedding_dim)
 
       # Compute attention scores
@@ -729,22 +731,26 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   defp ensure_tensor(data), do: Nx.tensor([data])
 
   defp oldest_entry(store) do
-    if Enum.empty?(store.entries) do
-      nil
-    else
-      store.entries
-      |> Enum.min_by(fn {_, entry} -> entry.created_at end)
-      |> elem(0)
+    case map_size(store.entries) do
+      0 ->
+        nil
+
+      _ ->
+        store.entries
+        |> Enum.min_by(fn {_, entry} -> entry.created_at end)
+        |> elem(0)
     end
   end
 
   defp most_accessed_entry(store) do
-    if Enum.empty?(store.entries) do
-      nil
-    else
-      store.entries
-      |> Enum.max_by(fn {_, entry} -> entry.access_count end)
-      |> elem(0)
+    case map_size(store.entries) do
+      0 ->
+        nil
+
+      _ ->
+        store.entries
+        |> Enum.max_by(fn {_, entry} -> entry.access_count end)
+        |> elem(0)
     end
   end
 

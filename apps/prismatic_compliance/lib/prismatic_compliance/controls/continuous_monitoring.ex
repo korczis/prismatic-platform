@@ -150,154 +150,170 @@ defmodule PrismaticCompliance.Controls.ContinuousMonitoring do
   end
 
   defp evaluate_coverage(monitoring_evidence) do
-    if Enum.empty?(monitoring_evidence) do
-      0.0
-    else
-      # Check for monitoring coverage data
-      coverage_data =
-        monitoring_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case monitoring_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :monitoring) or
-            Map.has_key?(data, :monitored_services) or
-            Map.has_key?(data, :coverage)
-        end)
-
-      if Enum.empty?(coverage_data) do
-        # Has some monitoring evidence but no explicit coverage data
-        0.4
-      else
-        # Calculate coverage based on evidence
-        avg_confidence =
-          coverage_data
-          |> Enum.map(& &1.confidence)
-          |> then(&(Enum.sum(&1) / max(length(&1), 1)))
-
-        # Check for critical service coverage
-        has_critical_coverage =
-          Enum.any?(coverage_data, fn ev ->
+      [_ | _] ->
+        # Check for monitoring coverage data
+        coverage_data =
+          monitoring_evidence
+          |> Enum.filter(fn ev ->
             data = ev.data || %{}
-            Map.get(data, :critical_services_monitored, false) or
-              Map.has_key?(data, :critical_assets)
+
+            Map.has_key?(data, :monitoring) or
+              Map.has_key?(data, :monitored_services) or
+              Map.has_key?(data, :coverage)
           end)
 
-        base_score = if has_critical_coverage, do: 0.8, else: 0.5
-        min(base_score + avg_confidence * 0.2, 1.0)
-      end
+        case coverage_data do
+          [] ->
+            # Has some monitoring evidence but no explicit coverage data
+            0.4
+
+          [_ | _] ->
+            # Calculate coverage based on evidence
+            avg_confidence =
+              coverage_data
+              |> Enum.map(& &1.confidence)
+              |> then(&(Enum.sum(&1) / max(length(&1), 1)))
+
+            # Check for critical service coverage
+            has_critical_coverage =
+              Enum.any?(coverage_data, fn ev ->
+                data = ev.data || %{}
+                Map.get(data, :critical_services_monitored, false) or
+                  Map.has_key?(data, :critical_assets)
+              end)
+
+            base_score = if has_critical_coverage, do: 0.8, else: 0.5
+            min(base_score + avg_confidence * 0.2, 1.0)
+        end
     end
   end
 
   defp evaluate_alerting(monitoring_evidence) do
-    if Enum.empty?(monitoring_evidence) do
-      0.0
-    else
-      alerting_data =
-        monitoring_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case monitoring_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :alerts) or
-            Map.has_key?(data, :alert_rules) or
-            Map.has_key?(data, :notification_config)
-        end)
-
-      if Enum.empty?(alerting_data) do
-        0.2
-      else
-        # Check for real-time alerting
-        has_realtime =
-          Enum.any?(alerting_data, fn ev ->
+      [_ | _] ->
+        alerting_data =
+          monitoring_evidence
+          |> Enum.filter(fn ev ->
             data = ev.data || %{}
-            Map.get(data, :realtime_alerting, false) or
-              Map.has_key?(data, :alert_channels)
+
+            Map.has_key?(data, :alerts) or
+              Map.has_key?(data, :alert_rules) or
+              Map.has_key?(data, :notification_config)
           end)
 
-        # Check for threshold-based alerts
-        has_thresholds =
-          Enum.any?(alerting_data, fn ev ->
-            data = ev.data || %{}
-            Map.has_key?(data, :thresholds) or Map.has_key?(data, :alert_rules)
-          end)
+        case alerting_data do
+          [] ->
+            0.2
 
-        score = 0.3
-        score = if has_realtime, do: score + 0.4, else: score
-        score = if has_thresholds, do: score + 0.3, else: score
+          [_ | _] ->
+            # Check for real-time alerting
+            has_realtime =
+              Enum.any?(alerting_data, fn ev ->
+                data = ev.data || %{}
+                Map.get(data, :realtime_alerting, false) or
+                  Map.has_key?(data, :alert_channels)
+              end)
 
-        score
-      end
+            # Check for threshold-based alerts
+            has_thresholds =
+              Enum.any?(alerting_data, fn ev ->
+                data = ev.data || %{}
+                Map.has_key?(data, :thresholds) or Map.has_key?(data, :alert_rules)
+              end)
+
+            score = 0.3
+            score = if has_realtime, do: score + 0.4, else: score
+            score = if has_thresholds, do: score + 0.3, else: score
+
+            score
+        end
     end
   end
 
   defp evaluate_frequency(monitoring_evidence) do
-    if Enum.empty?(monitoring_evidence) do
-      0.0
-    else
-      # Check for monitoring frequency data
-      frequency_indicators =
-        monitoring_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case monitoring_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :monitoring_interval) or
-            Map.has_key?(data, :frequency) or
-            Map.has_key?(data, :continuous) or
-            Map.get(data, :monitoring_type) == :continuous
-        end)
-
-      if Enum.empty?(frequency_indicators) do
-        # Has monitoring but no frequency data - assume periodic
-        0.5
-      else
-        # Check for continuous monitoring
-        is_continuous =
-          Enum.any?(frequency_indicators, fn ev ->
+      [_ | _] ->
+        # Check for monitoring frequency data
+        frequency_indicators =
+          monitoring_evidence
+          |> Enum.filter(fn ev ->
             data = ev.data || %{}
-            Map.get(data, :continuous, false) or
-              Map.get(data, :monitoring_type) == :continuous or
-              Map.get(data, :monitoring_interval, 999_999) <= 60
+
+            Map.has_key?(data, :monitoring_interval) or
+              Map.has_key?(data, :frequency) or
+              Map.has_key?(data, :continuous) or
+              Map.get(data, :monitoring_type) == :continuous
           end)
 
-        if is_continuous, do: 1.0, else: 0.6
-      end
+        case frequency_indicators do
+          [] ->
+            # Has monitoring but no frequency data - assume periodic
+            0.5
+
+          [_ | _] ->
+            # Check for continuous monitoring
+            is_continuous =
+              Enum.any?(frequency_indicators, fn ev ->
+                data = ev.data || %{}
+                Map.get(data, :continuous, false) or
+                  Map.get(data, :monitoring_type) == :continuous or
+                  Map.get(data, :monitoring_interval, 999_999) <= 60
+              end)
+
+            if is_continuous, do: 1.0, else: 0.6
+        end
     end
   end
 
   defp evaluate_correlation(monitoring_evidence) do
-    if Enum.empty?(monitoring_evidence) do
-      0.0
-    else
-      correlation_data =
-        monitoring_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case monitoring_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :event_correlation) or
-            Map.has_key?(data, :siem) or
-            Map.has_key?(data, :anomaly_detection) or
-            Map.has_key?(data, :threat_detection)
-        end)
+      [_ | _] ->
+        correlation_data =
+          monitoring_evidence
+          |> Enum.filter(fn ev ->
+            data = ev.data || %{}
 
-      if Enum.empty?(correlation_data) do
-        0.2
-      else
-        # Check for specific correlation capabilities
-        has_siem =
-          Enum.any?(correlation_data, fn ev ->
-            Map.has_key?(ev.data || %{}, :siem)
+            Map.has_key?(data, :event_correlation) or
+              Map.has_key?(data, :siem) or
+              Map.has_key?(data, :anomaly_detection) or
+              Map.has_key?(data, :threat_detection)
           end)
 
-        has_anomaly_detection =
-          Enum.any?(correlation_data, fn ev ->
-            Map.has_key?(ev.data || %{}, :anomaly_detection)
-          end)
+        case correlation_data do
+          [] ->
+            0.2
 
-        score = 0.3
-        score = if has_siem, do: score + 0.4, else: score
-        score = if has_anomaly_detection, do: score + 0.3, else: score
+          [_ | _] ->
+            # Check for specific correlation capabilities
+            has_siem =
+              Enum.any?(correlation_data, fn ev ->
+                Map.has_key?(ev.data || %{}, :siem)
+              end)
 
-        score
-      end
+            has_anomaly_detection =
+              Enum.any?(correlation_data, fn ev ->
+                Map.has_key?(ev.data || %{}, :anomaly_detection)
+              end)
+
+            score = 0.3
+            score = if has_siem, do: score + 0.4, else: score
+            score = if has_anomaly_detection, do: score + 0.3, else: score
+
+            score
+        end
     end
   end
 
@@ -374,17 +390,19 @@ defmodule PrismaticCompliance.Controls.ContinuousMonitoring do
   end
 
   defp calculate_confidence(monitoring_evidence, _all_evidence) do
-    if Enum.empty?(monitoring_evidence) do
-      0.0
-    else
-      avg_confidence =
-        monitoring_evidence
-        |> Enum.map(& &1.confidence)
-        |> then(&(Enum.sum(&1) / max(length(&1), 1)))
+    case monitoring_evidence do
+      [] ->
+        0.0
 
-      coverage_factor = min(length(monitoring_evidence) / 3, 1.0)
+      [_ | _] ->
+        avg_confidence =
+          monitoring_evidence
+          |> Enum.map(& &1.confidence)
+          |> then(&(Enum.sum(&1) / max(length(&1), 1)))
 
-      Float.round(avg_confidence * coverage_factor, 3)
+        coverage_factor = min(length(monitoring_evidence) / 3, 1.0)
+
+        Float.round(avg_confidence * coverage_factor, 3)
     end
   end
 

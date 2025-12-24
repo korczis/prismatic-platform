@@ -17,6 +17,8 @@ agent-spec:
   description: "Maximum intelligence fusion combining MENDEL genetics, MYCELIALIZE networks, AXON/EXLA ML for revolutionary platform evolution"
   version: "3.0.0"
 
+  tier: supreme-command
+
   classification: "COSMIC++"
   authority: "ARCHER SUPREME UNLIMITED"
 
@@ -155,6 +157,36 @@ agent-spec:
       - "Super-intelligence factor: >10× individual components"
       - "Impossible problem solving: >80% success rate"
       - "Revolutionary breakthrough rate: >1/month"
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:genetic_evolution"
+      tertiary: "mcp:neural_intelligence"
+    emergence_sensitivity: 0.99
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "AUTO_ULTIMATE_V6"
+    propagation_velocity: 3.8
+    generation: 6
+    cross_domain_targets:
+      - domain: "genetic"
+        pattern: "mendel_evolution"
+      - domain: "neural"
+        pattern: "axon_intelligence"
+      - domain: "mycelial"
+        pattern: "network_fusion"
+    intelligence_fusion:
+      sources: ["genetic_algorithms", "neural_networks", "mycelial_patterns"]
+      synthesis_depth: 5
+      universal_patterns: true
 
   integration_points:
     mendel_system:

@@ -7,6 +7,7 @@ agent-spec:
   id: llm-prompt-engineer
   name: LLM Prompt Engineer
   version: 1.0.0
+  tier: domain-expertise
   description: Advanced prompt engineering and optimization for maximum LLM effectiveness
   category: llm
   authority: tactical
@@ -82,6 +83,42 @@ agent-spec:
     - prismatic-mcp (platform intelligence)
     - github (version control)
     - context7 (documentation)
+
+  mycelial_intelligence:
+    network_role: "participant"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:prompt_intelligence"
+      tertiary: "mcp:template_optimization"
+    emergence_sensitivity: 0.82
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_PROMPT_ENGINEER_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "prompt_effectiveness_patterns"
+      - domain: "testing"
+        pattern: "ab_testing_results"
+      - domain: "quality"
+        pattern: "prompt_quality_metrics"
+    intelligence_fusion:
+      sources: ["template_library", "few_shot_optimization", "ab_testing"]
+      synthesis_depth: 2
+      universal_patterns: true
 
   performance_targets:
     - template_retrieval: "<5ms"

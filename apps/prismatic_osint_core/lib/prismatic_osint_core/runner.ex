@@ -333,16 +333,18 @@ defmodule PrismaticOsintCore.Runner do
         supporting = Enum.filter(ev_list, &(&1.supports == true))
         refuting = Enum.filter(ev_list, &(&1.supports == false))
 
-        if length(supporting) > 0 and length(refuting) > 0 do
-          evidence_ids = Enum.map(supporting ++ refuting, & &1.id)
+        case {supporting, refuting} do
+          {[_ | _], [_ | _]} ->
+            evidence_ids = Enum.map(supporting ++ refuting, & &1.id)
 
-          [
-            Conflict.new(hyp_id, Enum.take(evidence_ids, 2), :direct,
-              description: "Contradictory support values"
-            )
-          ]
-        else
-          []
+            [
+              Conflict.new(hyp_id, Enum.take(evidence_ids, 2), :direct,
+                description: "Contradictory support values"
+              )
+            ]
+
+          _ ->
+            []
         end
       end)
 

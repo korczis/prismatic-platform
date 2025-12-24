@@ -512,7 +512,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
     status =
       cond do
         Enum.any?(regressions, &(&1.change > 0.50)) -> :critical
-        length(regressions) > 0 -> :warning
+        regressions != [] -> :warning
         true -> :ok
       end
 
@@ -537,7 +537,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
       |> Enum.filter(fn r -> (Map.get(r, :average_us) || 0) > 10_000 end)
 
     recommendations =
-      if length(slow_benchmarks) > 0 do
+      if slow_benchmarks != [] do
         names = Enum.map(slow_benchmarks, & &1.benchmark.name) |> Enum.join(", ")
         ["Optimize slow operations: #{names}" | recommendations]
       else
@@ -546,7 +546,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
 
     # Check for high memory usage
     recommendations =
-      if memory_analysis && length(memory_analysis.high_memory_benchmarks) > 0 do
+      if memory_analysis && memory_analysis.high_memory_benchmarks != [] do
         names = Enum.map(memory_analysis.high_memory_benchmarks, &elem(&1, 0)) |> Enum.join(", ")
         ["Reduce memory usage in: #{names}" | recommendations]
       else
@@ -564,13 +564,13 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
       end)
 
     recommendations =
-      if length(violations) > 0 do
+      if violations != [] do
         ["Performance budget violations detected. Review and optimize affected benchmarks." | recommendations]
       else
         recommendations
       end
 
-    if Enum.empty?(recommendations) do
+    if recommendations == [] do
       ["All benchmarks performing within expected parameters."]
     else
       recommendations

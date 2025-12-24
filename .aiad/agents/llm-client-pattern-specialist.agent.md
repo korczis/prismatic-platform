@@ -11,6 +11,7 @@ agent-spec:
   id: llm-client-pattern-specialist
   name: LLM Client Pattern Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: LLM Client return type verification (3-tuples), pattern matching correctness, usage tracking, integration testing, and contract compliance (GENETICALLY ENHANCED)
   category: quality
   priority: P0
@@ -107,6 +108,36 @@ agent-spec:
         - Usage tracking completeness
         - Error handling compliance
       guarantee: Zero LLM-related FunctionClauseError
+  mycelial_intelligence:
+    generation: 5
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: ai
+        pattern: model_patterns
+      - domain: inference_optimization
+        pattern: ai_excellence
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V5_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## LLM Client Standard Pattern

@@ -572,7 +572,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @spec find_similar_template(Nx.t(), state()) ::
           {:found, String.t(), float()} | {:not_found}
   defp find_similar_template(fingerprint, state) do
-    if map_size(state.templates) == 0 do
+    if state.templates == %{} do
       {:not_found}
     else
       # Compute similarities using EXLA
@@ -598,7 +598,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
           {:found, String.t(), float()} | {:not_found}
         ]
   defp batch_find_similar_templates(batch_fingerprints, state) do
-    if map_size(state.templates) == 0 do
+    if state.templates == %{} do
       batch_size = Nx.shape(batch_fingerprints) |> elem(0)
       List.duplicate({:not_found}, batch_size)
     else
@@ -909,11 +909,11 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   end
 
   @spec calculate_avg_cluster_size(map()) :: float()
-  defp calculate_avg_cluster_size(templates) when map_size(templates) == 0, do: 0.0
+  defp calculate_avg_cluster_size(templates) when templates == %{}, do: 0.0
 
   defp calculate_avg_cluster_size(templates) do
     total_pages = templates |> Map.values() |> Enum.map(& &1.page_count) |> Enum.sum()
-    total_pages / map_size(templates)
+    total_pages / Enum.count(templates)
   end
 
   @spec update_stats_single(map(), non_neg_integer(), boolean()) :: map()

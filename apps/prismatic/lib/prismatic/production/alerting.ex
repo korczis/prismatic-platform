@@ -492,7 +492,7 @@ defmodule Prismatic.Production.Alerting do
     |> Jason.encode!()
   end
 
-  defp build_details_text(details) when map_size(details) == 0, do: ""
+  defp build_details_text(details) when details == %{}, do: ""
 
   defp build_details_text(details) do
     details

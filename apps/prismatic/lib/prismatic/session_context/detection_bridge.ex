@@ -538,7 +538,7 @@ defmodule Prismatic.SessionContext.DetectionBridge do
   end
 
   @spec find_dominant(map()) :: atom() | nil
-  defp find_dominant(distribution) when map_size(distribution) == 0, do: nil
+  defp find_dominant(distribution) when distribution == %{}, do: nil
 
   defp find_dominant(distribution) do
     distribution

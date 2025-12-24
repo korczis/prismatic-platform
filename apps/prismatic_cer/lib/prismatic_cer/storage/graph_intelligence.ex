@@ -301,7 +301,7 @@ defmodule PrismaticCer.Storage.GraphIntelligence do
     case PrismaticStorageKuzudb.query(kuzu_adapter, cypher_query, params: %{"company_key" => company_key}) do
       {:ok, results} ->
         %{
-          entity_found: not Enum.empty?(results),
+          entity_found: results != [],
           relationship_count: length(results),
           connected_entities: process_entity_results(results),
           graph_source: :kuzudb,
@@ -324,10 +324,9 @@ defmodule PrismaticCer.Storage.GraphIntelligence do
   # ============================================================================
 
   defp build_network_query(company_key, depth, relationship_types, max_nodes) do
-    rel_filter = if Enum.empty?(relationship_types) do
-      ""
-    else
-      "|" <> Enum.join(relationship_types, "|")
+    rel_filter = case relationship_types do
+      [] -> ""
+      [_ | _] -> "|" <> Enum.join(relationship_types, "|")
     end
 
     """
@@ -339,10 +338,9 @@ defmodule PrismaticCer.Storage.GraphIntelligence do
   end
 
   defp build_relationship_query(from_key, to_key, max_depth, relationship_types) do
-    rel_filter = if Enum.empty?(relationship_types) do
-      ""
-    else
-      ":" <> Enum.join(relationship_types, "|")
+    rel_filter = case relationship_types do
+      [] -> ""
+      [_ | _] -> ":" <> Enum.join(relationship_types, "|")
     end
 
     """
@@ -598,27 +596,29 @@ defmodule PrismaticCer.Storage.GraphIntelligence do
   end
 
   defp analyze_ubo_obscuration(results, max_depth) do
-    if Enum.empty?(results) do
-      %{
-        obscuration_detected: true,
-        obscuration_level: :critical,
-        ultimate_owners_found: 0,
-        complexity_score: 1.0
-      }
-    else
-      ultimate_owners = Enum.map(results, fn [ultimate, path_count] ->
-        %{owner: ultimate, path_count: path_count}
-      end)
+    case results do
+      [] ->
+        %{
+          obscuration_detected: true,
+          obscuration_level: :critical,
+          ultimate_owners_found: 0,
+          complexity_score: 1.0
+        }
 
-      complexity_score = calculate_ownership_complexity(ultimate_owners, max_depth)
+      [_ | _] ->
+        ultimate_owners = Enum.map(results, fn [ultimate, path_count] ->
+          %{owner: ultimate, path_count: path_count}
+        end)
 
-      %{
-        obscuration_detected: complexity_score > 0.6,
-        obscuration_level: determine_obscuration_level(complexity_score),
-        ultimate_owners_found: length(ultimate_owners),
-        complexity_score: complexity_score,
-        ultimate_owners: ultimate_owners
-      }
+        complexity_score = calculate_ownership_complexity(ultimate_owners, max_depth)
+
+        %{
+          obscuration_detected: complexity_score > 0.6,
+          obscuration_level: determine_obscuration_level(complexity_score),
+          ultimate_owners_found: length(ultimate_owners),
+          complexity_score: complexity_score,
+          ultimate_owners: ultimate_owners
+        }
     end
   end
 
@@ -640,31 +640,35 @@ defmodule PrismaticCer.Storage.GraphIntelligence do
   end
 
   defp calculate_chain_complexity(ownership_paths) do
-    if Enum.empty?(ownership_paths) do
-      0.0
-    else
-      avg_length = ownership_paths
-      |> Enum.map(& &1.chain_length)
-      |> Enum.sum()
-      |> Kernel./(length(ownership_paths))
+    case ownership_paths do
+      [] ->
+        0.0
 
-      # Normalize to 0-1 scale (complexity increases with chain length)
-      min(avg_length / 10, 1.0)
+      [_ | _] ->
+        avg_length = ownership_paths
+        |> Enum.map(& &1.chain_length)
+        |> Enum.sum()
+        |> Kernel./(length(ownership_paths))
+
+        # Normalize to 0-1 scale (complexity increases with chain length)
+        min(avg_length / 10, 1.0)
     end
   end
 
   defp calculate_risk_propagation_score(risk_entities) do
-    if Enum.empty?(risk_entities) do
-      0.0
-    else
-      avg_risk = risk_entities
-      |> Enum.map(& &1.risk_score)
-      |> Enum.sum()
-      |> Kernel./(length(risk_entities))
+    case risk_entities do
+      [] ->
+        0.0
 
-      # Weight by entity count
-      entity_factor = min(length(risk_entities) / 10, 1.0)
-      avg_risk * entity_factor
+      [_ | _] ->
+        avg_risk = risk_entities
+        |> Enum.map(& &1.risk_score)
+        |> Enum.sum()
+        |> Kernel./(length(risk_entities))
+
+        # Weight by entity count
+        entity_factor = min(length(risk_entities) / 10, 1.0)
+        avg_risk * entity_factor
     end
   end
 
@@ -676,7 +680,7 @@ defmodule PrismaticCer.Storage.GraphIntelligence do
     cond do
       high_risk_count >= 3 -> :critical
       high_risk_count >= 1 -> :high
-      not Enum.empty?(risk_entities) -> :medium
+      risk_entities != [] -> :medium
       true -> :low
     end
   end

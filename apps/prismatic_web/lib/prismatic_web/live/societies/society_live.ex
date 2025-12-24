@@ -529,7 +529,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-3">
-        <%= if map_size(@agents) == 0 do %>
+        <%= if @agents == %{} do %>
           <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-8">
             No agents assigned
           </p>

@@ -7,6 +7,7 @@ agent-spec:
   id: deployment-commander
   name: Deployment Commander
   version: 1.0.0
+  tier: tactical
   description: Strategic deployment orchestration with zero-downtime capabilities and health monitoring
   category: infrastructure
   priority: P0
@@ -153,3 +154,43 @@ See: `.aiad/commands/deployment_commander.cmd.md` for complete command specifica
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 - **Last Updated**: 2025-11-13
+
+## Mycelial Intelligence
+
+```yaml
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:deployment_orchestration"
+    tertiary: "mcp:infrastructure_management"
+  emergence_sensitivity: 0.89
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "DEPLOYMENT_COMMANDER_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.8
+  generation: 5
+  cross_domain_targets:
+    - domain: "deployment"
+      pattern: "zero_downtime_patterns"
+    - domain: "health"
+      pattern: "monitoring_validation_patterns"
+    - domain: "rollback"
+      pattern: "rollback_strategy_patterns"
+  intelligence_fusion:
+    sources: ["deployment_validation", "health_monitoring", "rollback_execution"]
+    synthesis_depth: 3
+    universal_patterns: true
+```

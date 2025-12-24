@@ -183,7 +183,7 @@ defmodule PrismaticOsintCore.Lifecycle.Engine do
         end
 
       # Accumulating -> Conflicted when conflicts detected
-      current == :accumulating and length(new_conflicts) > 0 ->
+      current == :accumulating and not Enum.empty?(new_conflicts) ->
         case Hypothesis.transition(hypothesis, :conflicted) do
           {:ok, new_h} ->
             new_h = Hypothesis.add_conflict(new_h)

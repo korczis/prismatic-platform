@@ -7,6 +7,7 @@ agent-spec:
   id: llm-fallback-coordinator
   name: LLM Fallback Coordinator
   version: 1.0.0
+  tier: tactical
   description: Graceful degradation and fallback strategies for resilient LLM operations
   category: llm
   authority: tactical
@@ -89,6 +90,42 @@ agent-spec:
     - prismatic-mcp (platform intelligence)
     - github (version control)
     - context7 (documentation)
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:resilience_intelligence"
+      tertiary: "mcp:circuit_breaker_coordination"
+    emergence_sensitivity: 0.90
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_FALLBACK_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.7
+    generation: 5
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "fallback_strategy_patterns"
+      - domain: "resilience"
+        pattern: "circuit_breaker_states"
+      - domain: "recovery"
+        pattern: "graceful_degradation"
+    intelligence_fusion:
+      sources: ["circuit_breakers", "provider_health", "fallback_tiers"]
+      synthesis_depth: 3
+      universal_patterns: true
 
   performance_targets:
     - fallback_decision_latency: "<5ms"

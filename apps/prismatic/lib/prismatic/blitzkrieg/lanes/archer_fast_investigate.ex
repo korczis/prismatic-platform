@@ -863,10 +863,9 @@ defmodule Prismatic.Blitzkrieg.Lanes.ArcherFastInvestigate do
       end)
       |> Enum.reject(&is_nil/1)
 
-    if length(confidences) > 0 do
-      Enum.sum(confidences) / length(confidences)
-    else
-      0.75
+    case confidences do
+      [_ | _] -> Enum.sum(confidences) / length(confidences)
+      [] -> 0.75
     end
   end
 

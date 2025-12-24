@@ -330,10 +330,9 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
       end)
 
     overall_fitness =
-      if Enum.empty?(agent_fitness) do
-        0.0
-      else
-        Enum.sum(Enum.map(agent_fitness, & &1.fitness)) / length(agent_fitness)
+      case agent_fitness do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(Enum.map(agent_fitness, & &1.fitness)) / length(agent_fitness)
       end
 
     {:ok, %{overall_fitness: overall_fitness, components: agent_fitness}}
@@ -356,10 +355,9 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
       end)
 
     overall_fitness =
-      if Enum.empty?(command_fitness) do
-        0.0
-      else
-        Enum.sum(Enum.map(command_fitness, & &1.fitness)) / length(command_fitness)
+      case command_fitness do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(Enum.map(command_fitness, & &1.fitness)) / length(command_fitness)
       end
 
     {:ok, %{overall_fitness: overall_fitness, components: command_fitness}}
@@ -382,10 +380,9 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
       end)
 
     overall_fitness =
-      if Enum.empty?(workflow_fitness) do
-        0.0
-      else
-        Enum.sum(Enum.map(workflow_fitness, & &1.fitness)) / length(workflow_fitness)
+      case workflow_fitness do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(Enum.map(workflow_fitness, & &1.fitness)) / length(workflow_fitness)
       end
 
     {:ok, %{overall_fitness: overall_fitness, components: workflow_fitness}}
@@ -408,10 +405,9 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
       end)
 
     overall_fitness =
-      if Enum.empty?(pattern_fitness) do
-        0.0
-      else
-        Enum.sum(Enum.map(pattern_fitness, & &1.fitness)) / length(pattern_fitness)
+      case pattern_fitness do
+        [] -> 0.0
+        [_ | _] -> Enum.sum(Enum.map(pattern_fitness, & &1.fitness)) / length(pattern_fitness)
       end
 
     {:ok, %{overall_fitness: overall_fitness, components: pattern_fitness}}
@@ -572,11 +568,13 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   end
 
   defp calculate_improvement_rate(cycle_results) do
-    if Enum.empty?(cycle_results.improvements) do
-      0.0
-    else
-      total_improvement = Enum.sum(Enum.map(cycle_results.improvements, & &1.fitness_change))
-      total_improvement / length(cycle_results.improvements)
+    case cycle_results.improvements do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        total_improvement = Enum.sum(Enum.map(cycle_results.improvements, & &1.fitness_change))
+        total_improvement / length(cycle_results.improvements)
     end
   end
 
@@ -668,7 +666,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     %{
       iteration: state.iteration_count,
       fitness:
-        if(Enum.empty?(state.fitness_history),
+        if(state.fitness_history == [],
           do: 0.0,
           else: hd(state.fitness_history).overall_fitness
         ),

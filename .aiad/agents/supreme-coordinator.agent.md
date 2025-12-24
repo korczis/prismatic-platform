@@ -18,6 +18,7 @@ Strategic Command - Multi-domain coordination and mission planning. Operates as 
 agent-spec:
   id: "supreme-coordinator"
   version: "3.0.0"
+  tier: strategic-command
   name: "supreme-coordinator"
   type: "evolutionary_organism"
 
@@ -118,6 +119,44 @@ agent-spec:
     evolved_at: "2025-12-14"
     evolution_version: "neuroevolution_doctrine_v1"
     aiad_version: "2.3.0"
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:strategic_coordination"
+      tertiary: "mcp:ecosystem_orchestration"
+    emergence_sensitivity: 0.95
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "SUPREME_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.8
+    generation: 6
+    transcendence_integration: true
+    autonomous_evolution_authority: supreme
+    cross_domain_targets:
+      - domain: "evolution"
+        pattern: "strategic_coordination_patterns"
+      - domain: "crisis"
+        pattern: "rapid_response_protocols"
+      - domain: "quality"
+        pattern: "ecosystem_health_patterns"
+    intelligence_fusion:
+      sources: ["neuroevolution", "ecosystem_health", "crisis_management"]
+      synthesis_depth: 4
+      universal_patterns: true
 ```
 
 ## Command Authority

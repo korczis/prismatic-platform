@@ -514,29 +514,33 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
   defp calculate_consonant_ratio(domain) do
     letters = String.replace(domain, ~r/[^a-zA-Z]/, "")
 
-    if String.length(letters) == 0 do
-      0.0
-    else
-      consonants = String.replace(letters, ~r/[aeiouAEIOU]/, "")
-      String.length(consonants) / String.length(letters)
+    case letters do
+      "" ->
+        0.0
+
+      _ ->
+        consonants = String.replace(letters, ~r/[aeiouAEIOU]/, "")
+        String.length(consonants) / String.length(letters)
     end
   end
 
   defp calculate_entropy(string) do
-    if String.length(string) == 0 do
-      0.0
-    else
-      frequencies =
-        string
-        |> String.graphemes()
-        |> Enum.frequencies()
+    case string do
+      "" ->
+        0.0
 
-      total = String.length(string)
+      _ ->
+        frequencies =
+          string
+          |> String.graphemes()
+          |> Enum.frequencies()
 
-      frequencies
-      |> Map.values()
-      |> Enum.map(fn count ->
-        p = count / total
+        total = String.length(string)
+
+        frequencies
+        |> Map.values()
+        |> Enum.map(fn count ->
+          p = count / total
         -p * :math.log2(p)
       end)
       |> Enum.sum()

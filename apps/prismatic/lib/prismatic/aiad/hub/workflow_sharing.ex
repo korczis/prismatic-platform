@@ -854,17 +854,14 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   end
 
   defp load_existing_workflows do
-    # Load workflows from .aiad/workflows/ directory
-    workflow_dir = Path.join([File.cwd!(), ".aiad", "workflows"])
+    # Load workflows from .aiad/workflows/ directory using GitTrees for O(1) performance
+    # GitTrees.list_files always returns {:ok, files} with fallback to empty list
+    workflow_dir = ".aiad/workflows"
+    {:ok, files} = PrismaticCore.GitTrees.list_files(workflow_dir, extension: ".workflow.md")
 
-    if File.dir?(workflow_dir) do
-      workflow_dir
-      |> File.ls!()
-      |> Enum.filter(&String.ends_with?(&1, ".workflow.md"))
-      |> Enum.each(fn file ->
-        Logger.debug("[WorkflowSharing] Found workflow file: #{file}")
-      end)
-    end
+    Enum.each(files, fn file ->
+      Logger.debug("[WorkflowSharing] Found workflow file: #{Path.basename(file)}")
+    end)
   end
 
   # ============================================================================

@@ -676,7 +676,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
 
       {status, score, message} =
         cond do
-          Enum.empty?(issues) ->
+          issues == [] ->
             {:healthy, 100, "Memory allocation patterns normal"}
 
           length(issues) <= 1 ->
@@ -1304,7 +1304,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
 
       {status, score, message} =
         cond do
-          Enum.empty?(large_processes) and top_process_memory_mb < 500 ->
+          large_processes == [] and top_process_memory_mb < 500 ->
             {:healthy, 100, "Process memory usage normal"}
 
           length(large_processes) <= 2 and top_process_memory_mb < 1_000 ->
@@ -1385,7 +1385,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
 
       {status, score, message} =
         cond do
-          Enum.empty?(cpu_bound_processes) ->
+          cpu_bound_processes == [] ->
             {:healthy, 100, "Process CPU usage normal"}
 
           length(cpu_bound_processes) <= 2 ->
@@ -1465,7 +1465,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
 
       {status, score, message} =
         cond do
-          Enum.empty?(large_queue_processes) ->
+          large_queue_processes == [] ->
             {:healthy, 100, "Message queues normal"}
 
           length(large_queue_processes) <= 3 and max_queue_len < 1_000 ->

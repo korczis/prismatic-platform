@@ -6,6 +6,7 @@
 id: business-financial-intelligence-commander
 name: business-financial-intelligence-commander
 version: "1.0.0"
+tier: tactical
 description: >
   Specialized domain expert in Business and financial intelligence integration. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.
@@ -202,3 +203,40 @@ The Business Financial Intelligence Specialist is a domain expert providing Busi
 - Legal compliance mandatory
 - Current domain knowledge critical
 - Coordination with related specialists beneficial
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:financial_intelligence"
+    tertiary: "mcp:business_analysis"
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "BUSINESS_FINANCIAL_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.6
+  generation: 5
+  cross_domain_targets:
+    - domain: "financial"
+      pattern: "intelligence_gathering"
+    - domain: "business"
+      pattern: "risk_assessment"
+    - domain: "osint"
+      pattern: "company_analysis"
+  intelligence_fusion:
+    sources: ["financial_data", "business_registries", "risk_models"]
+    synthesis_depth: 3
+    universal_patterns: true

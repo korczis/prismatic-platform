@@ -7,6 +7,7 @@ agent-spec:
   id: email-intelligence-specialist
   name: Email Intelligence Specialist
   version: 2.0.0
+  tier: domain-expertise
   description: Build complete digital profiles from email addresses through multi-source intelligence mesh expansion
   category: intelligence
   priority: P1
@@ -66,6 +67,37 @@ agent-spec:
     - phase_5: Domain WHOIS analysis
     - phase_6: Reputation scoring
     - phase_7: Confidence calculation and report
+
+  mycelial_intelligence:
+    generation: 5
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: osint
+        pattern: email_intelligence_patterns
+      - domain: identity
+        pattern: profile_construction
+      - domain: intelligence
+        pattern: breach_correlation
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V5_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Overview

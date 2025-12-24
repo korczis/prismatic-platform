@@ -248,11 +248,13 @@ defmodule PrismaticWeb.InvestigationsController do
     missing_fields =
       Enum.filter(required_fields, fn field -> is_nil(params[to_string(field)]) end)
 
-    if Enum.empty?(missing_fields) do
-      validated = Map.take(params, Enum.map(required_fields, &to_string/1))
-      {:ok, validated}
-    else
-      {:error, missing_fields}
+    case missing_fields do
+      [] ->
+        validated = Map.take(params, Enum.map(required_fields, &to_string/1))
+        {:ok, validated}
+
+      [_ | _] ->
+        {:error, missing_fields}
     end
   end
 
@@ -985,15 +987,17 @@ defmodule PrismaticWeb.InvestigationsController do
 
   # Findings analysis helpers
   defp calculate_findings_confidence(findings) do
-    if findings == [] do
-      0.0
-    else
-      total_confidence =
-        findings
-        |> Enum.map(&Map.get(&1, :confidence, 0.5))
-        |> Enum.sum()
+    case findings do
+      [] ->
+        0.0
 
-      Float.round(total_confidence / length(findings), 2)
+      [_ | _] ->
+        total_confidence =
+          findings
+          |> Enum.map(&Map.get(&1, :confidence, 0.5))
+          |> Enum.sum()
+
+        Float.round(total_confidence / length(findings), 2)
     end
   end
 

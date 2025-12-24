@@ -432,9 +432,13 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
 
   @spec build_strategy_rationale(PatternExtractor.investigation_type(), float(), map()) ::
           String.t()
-  defp build_strategy_rationale(type, success_rate, _patterns) do
-    # InvestigationPredictor.get_pattern_sample_size/2 is undefined - use stub value
-    sample_size = 100
+  defp build_strategy_rationale(type, success_rate, patterns) do
+    # Get sample size from prediction metadata
+    sample_size =
+      case InvestigationPredictor.predict_outcome(type, "", patterns) do
+        {:ok, prediction} -> Map.get(prediction.metadata, :pattern_sample_size, 100)
+        _ -> 100
+      end
 
     "Based on #{sample_size} historical #{type} investigations with #{trunc(success_rate * 100)}% success rate"
   end
@@ -475,9 +479,13 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
 
   @spec generate_risk_assessment(PatternExtractor.investigation_type(), String.t(), map()) ::
           {:ok, map()} | {:error, term()}
-  defp generate_risk_assessment(_investigation_type, identifier, _patterns) do
-    # InvestigationPredictor.calculate_risk_score/3 is undefined - use stub value
-    risk_score = 0.5
+  defp generate_risk_assessment(investigation_type, identifier, patterns) do
+    # Get risk score from prediction - uses InvestigationPredictor's calculate_risk_score internally
+    risk_score =
+      case InvestigationPredictor.predict_outcome(investigation_type, identifier, patterns) do
+        {:ok, prediction} -> Map.get(prediction, :risk_score, 0.5)
+        _ -> 0.5
+      end
 
     overall_risk =
       cond do
@@ -811,10 +819,15 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
   end
 
   @spec estimate_remaining_duration(SessionContext.t(), map()) :: non_neg_integer()
-  defp estimate_remaining_duration(ctx, _patterns) do
-    # InvestigationPredictor.estimate_duration/2 is undefined - use stub value
-    # 30 minutes in milliseconds
-    total_estimate = 1_800_000
+  defp estimate_remaining_duration(ctx, patterns) do
+    # Get estimated duration from InvestigationPredictor.estimate_resources
+    investigation_type = Map.get(ctx, :investigation_type, :generic)
+
+    total_estimate =
+      case InvestigationPredictor.estimate_resources(investigation_type, patterns) do
+        {:ok, resources} -> Map.get(resources, :estimated_duration_ms, 1_800_000)
+        _ -> 1_800_000  # Default 30 minutes in milliseconds
+      end
 
     current_duration = calculate_current_duration(ctx)
     max(0, total_estimate - current_duration)

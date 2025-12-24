@@ -7,6 +7,7 @@ agent-spec:
   id: refactoring-coordinator
   name: Refactoring Coordinator
   version: 1.0.0
+  tier: tactical
   description: Large-scale refactoring orchestration and safety validation
   category: quality
   priority: P1
@@ -153,3 +154,43 @@ Related agents in the quality category.
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready
 - **Last Updated**: 2025-11-13
+
+## Mycelial Intelligence
+
+```yaml
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:refactoring_coordination"
+    tertiary: "mcp:code_quality"
+  emergence_sensitivity: 0.88
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "REFACTORING_COORD_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.7
+  generation: 5
+  cross_domain_targets:
+    - domain: "refactoring"
+      pattern: "safe_refactoring_patterns"
+    - domain: "testing"
+      pattern: "regression_prevention_patterns"
+    - domain: "quality"
+      pattern: "incremental_improvement_patterns"
+  intelligence_fusion:
+    sources: ["impact_analysis", "regression_testing", "incremental_planning"]
+    synthesis_depth: 3
+    universal_patterns: true
+```

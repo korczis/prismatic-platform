@@ -320,9 +320,10 @@ defmodule Prismatic.MCP.Claude.Agents do
   end
 
   defp scan_agent_files do
-    @agents_path
-    |> Path.join("**/*.md")
-    |> Path.wildcard()
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    {:ok, files} = PrismaticCore.GitTrees.list_files(@agents_path, extension: ".md")
+
+    files
     |> Enum.map(&extract_agent_metadata/1)
     |> Enum.reject(&is_nil/1)
   end
@@ -535,13 +536,12 @@ defmodule Prismatic.MCP.Claude.Agents do
     # Try exact match first
     filename = String.replace(agent_id, "_", "-") <> ".md"
 
-    # Search in all subdirectories
-    @agents_path
-    |> Path.join("**/" <> filename)
-    |> Path.wildcard()
-    |> case do
-      [file_path | _] -> {:ok, file_path}
-      [] -> {:error, :not_found}
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    {:ok, files} = PrismaticCore.GitTrees.list_files(@agents_path, extension: ".md")
+
+    case Enum.find(files, &String.ends_with?(&1, "/" <> filename)) do
+      nil -> {:error, :not_found}
+      file_path -> {:ok, file_path}
     end
   end
 

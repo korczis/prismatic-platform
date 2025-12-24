@@ -1,5 +1,9 @@
 # System Health Monitoring Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Comprehensive system health validation and alerting workflow**
 
 ```pipeline-spec yaml

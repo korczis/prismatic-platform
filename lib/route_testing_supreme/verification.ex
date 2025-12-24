@@ -88,14 +88,18 @@ defmodule RouteTestingSupreme.Verification do
   defp run_generated_tests do
     Logger.info("🎯 Running generated route tests...")
 
-    # Find generated test files
-    generated_files = Path.wildcard("test/**/*_generated_*test.exs") ++
-                     Path.wildcard("test/integration/api/*_integration_test.exs") ++
-                     Path.wildcard("test/ui/pages/*_ui_test.exs")
+    # Find generated test files using GitTrees O(1) pattern
+    {:ok, all_test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
 
-    if length(generated_files) > 0 do
+    generated_files = all_test_files
+    |> Enum.filter(fn file ->
+      String.contains?(file, "_generated_") or
+      String.contains?(file, "test/integration/api/") and String.ends_with?(file, "_integration_test.exs") or
+      String.contains?(file, "test/ui/pages/") and String.ends_with?(file, "_ui_test.exs")
+    end)
+
+    if generated_files != [] do
       # Run generated tests specifically
-      files_arg = Enum.join(generated_files, " ")
       {output, exit_code} = System.cmd("mix", ["test"] ++ generated_files, stderr_to_stdout: true)
 
       parse_test_output(output, exit_code)
@@ -164,7 +168,7 @@ defmodule RouteTestingSupreme.Verification do
 
     critical_routes = get_critical_routes()
     critical_tested = count_critical_tested_routes(critical_routes)
-    critical_coverage = if length(critical_routes) > 0 do
+    critical_coverage = if critical_routes != [] do
       critical_tested / length(critical_routes) * 100
     else
       100
@@ -182,8 +186,8 @@ defmodule RouteTestingSupreme.Verification do
   end
 
   defp count_tested_routes do
-    # Count routes that have tests
-    test_files = Path.wildcard("test/**/*.exs")
+    # Count routes that have tests using GitTrees O(1) pattern
+    {:ok, test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
     route_test_files = Enum.filter(test_files, fn file ->
       content = File.read!(file)
       String.contains?(content, "live(conn,") or
@@ -200,8 +204,8 @@ defmodule RouteTestingSupreme.Verification do
   end
 
   defp count_critical_tested_routes(critical_routes) do
-    # Check if critical routes have tests
-    test_files = Path.wildcard("test/**/*.exs")
+    # Check if critical routes have tests using GitTrees O(1) pattern
+    {:ok, test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
 
     critical_with_tests = Enum.filter(critical_routes, fn route ->
       Enum.any?(test_files, fn file ->
@@ -216,15 +220,19 @@ defmodule RouteTestingSupreme.Verification do
   defp verify_security do
     Logger.info("🛡️ Verifying security tests...")
 
-    security_tests = Path.wildcard("test/**/*security*.exs")
-    security_results = if length(security_tests) > 0 do
+    # Find security test files using GitTrees O(1) pattern
+    {:ok, all_test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
+    security_tests = Enum.filter(all_test_files, fn file ->
+      String.contains?(file, "security")
+    end)
+
+    security_results = if security_tests != [] do
       run_test_category("test/security")
     else
       %{passed: 0, failed: 0, status: :no_security_tests}
     end
 
     # Check for security test patterns in other test files
-    all_test_files = Path.wildcard("test/**/*.exs")
     files_with_security = Enum.count(all_test_files, fn file ->
       content = File.read!(file)
       String.contains?(content, "@tag :security") or
@@ -244,15 +252,19 @@ defmodule RouteTestingSupreme.Verification do
   defp verify_performance do
     Logger.info("⚡ Verifying performance tests...")
 
-    performance_tests = Path.wildcard("test/**/*performance*.exs")
-    performance_results = if length(performance_tests) > 0 do
+    # Find performance test files using GitTrees O(1) pattern
+    {:ok, all_test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
+    performance_tests = Enum.filter(all_test_files, fn file ->
+      String.contains?(file, "performance")
+    end)
+
+    performance_results = if performance_tests != [] do
       run_test_category("test/performance")
     else
       %{passed: 0, failed: 0, status: :no_performance_tests}
     end
 
     # Check for performance test patterns
-    all_test_files = Path.wildcard("test/**/*.exs")
     files_with_performance = Enum.count(all_test_files, fn file ->
       content = File.read!(file)
       String.contains?(content, "@tag :performance") or

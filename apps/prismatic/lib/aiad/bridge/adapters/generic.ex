@@ -31,6 +31,7 @@ defmodule AIAD.Bridge.Adapters.Generic do
 
   @behaviour AIAD.Bridge.Adapters.Behaviour
 
+  @spec sync(opts :: keyword()) :: {:ok, term()} | {:error, term()}
   @impl true
   def sync(opts \\ []) do
     base_path = Keyword.get(opts, :base_path, ".")
@@ -48,6 +49,7 @@ defmodule AIAD.Bridge.Adapters.Generic do
     )
   end
 
+  @spec watch(opts :: keyword()) :: {:ok, term()} | {:error, term()}
   @impl true
   def watch(opts \\ []) do
     interval = Keyword.get(opts, :interval, :timer.seconds(10))
@@ -61,12 +63,15 @@ defmodule AIAD.Bridge.Adapters.Generic do
     )
   end
 
+  @spec export_dir() :: String.t()
   @impl true
   def export_dir, do: ".aiad"
 
+  @spec export_filename() :: String.t()
   @impl true
   def export_filename, do: "export.json"
 
+  @spec format_version() :: String.t()
   @impl true
   def format_version, do: "1.0.0"
 

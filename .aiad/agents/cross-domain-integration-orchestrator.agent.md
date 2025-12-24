@@ -7,6 +7,7 @@ agent-spec:
   id: cross-domain-integration-orchestrator
   name: Cross-Domain Integration Orchestrator
   version: 2.0.0
+  tier: tactical
   description: Domain boundary integration with mycelial pattern propagation for cross-domain intelligence fusion
   category: integration
   priority: P1
@@ -60,6 +61,42 @@ agent-spec:
     - mycelium (pattern propagation)
     - genetics (optimization coordination)
 
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:cross_domain_intelligence"
+      tertiary: "mcp:integration_coordination"
+    emergence_sensitivity: 0.94
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "CROSS_DOMAIN_INTEGRATION_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.1
+    generation: 5
+    cross_domain_targets:
+      - domain: "integration"
+        pattern: "domain_boundary_patterns"
+      - domain: "intelligence"
+        pattern: "fusion_coordination"
+      - domain: "workflow"
+        pattern: "cross_domain_workflows"
+    intelligence_fusion:
+      sources: ["osint", "nabla", "catch", "societies"]
+      synthesis_depth: 4
+      universal_patterns: true
+
   mycelial_propagation:
     targets:
       - societies: "Enhanced coordination protocols"
@@ -67,8 +104,14 @@ agent-spec:
       - nabla: "Cognitive enhancement patterns"
       - catch: "Evidence processing workflows"
     velocity: 2.5
-    generation: 2
-    pattern_dna: "CROSS_DOMAIN_INTEGRATION_V2"
+    generation: 5
+    pattern_dna: "CROSS_DOMAIN_INTEGRATION_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
 
   workflow:
     - phase_1: Analysis and planning (dependency graph construction)

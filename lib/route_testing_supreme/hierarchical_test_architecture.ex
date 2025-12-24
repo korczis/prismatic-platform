@@ -459,7 +459,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
       dir_atom = Map.get(dir_atom_map, dir_name, :unknown)
 
       if File.exists?(dir) do
-        files = Path.wildcard("#{dir}/**/*.exs")
+        {:ok, files} = PrismaticCore.GitTrees.list_files(dir, extension: ".exs")
         Map.put(acc, dir_atom, files)
       else
         Map.put(acc, dir_atom, [])
@@ -475,7 +475,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
     %{
       validation: :directory_structure,
-      status: if(length(missing_dirs) == 0, do: :passed, else: :failed),
+      status: if(missing_dirs == [], do: :passed, else: :failed),
       missing_directories: missing_dirs,
       recommendations: generate_dir_recommendations(missing_dirs)
     }
@@ -495,7 +495,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
     %{
       validation: :naming_conventions,
-      status: if(length(naming_violations) == 0, do: :passed, else: :failed),
+      status: if(naming_violations == [], do: :passed, else: :failed),
       violations: naming_violations,
       recommendations: generate_naming_recommendations(naming_violations)
     }
@@ -518,7 +518,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
     %{
       validation: :coverage_requirements,
-      status: if(length(coverage_failures) == 0, do: :passed, else: :failed),
+      status: if(coverage_failures == [], do: :passed, else: :failed),
       current_coverage: coverage_analysis,
       required_coverage: requirements,
       failures: coverage_failures
@@ -530,7 +530,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
     %{
       validation: :quality_standards,
-      status: if(length(quality_issues) == 0, do: :passed, else: :failed),
+      status: if(quality_issues == [], do: :passed, else: :failed),
       issues: quality_issues,
       recommendations: generate_quality_recommendations(quality_issues)
     }
@@ -547,7 +547,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
     %{
       validation: :documentation_requirements,
-      status: if(length(files_without_moduledoc) == 0, do: :passed, else: :failed),
+      status: if(files_without_moduledoc == [], do: :passed, else: :failed),
       missing_moduledoc: files_without_moduledoc,
       recommendations: ["Add @moduledoc to all test files"]
     }
@@ -559,7 +559,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
   defp detect_naming_violations do
     # Scan all test files for naming convention violations
-    test_files = Path.wildcard("test/**/*.exs")
+    {:ok, test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
 
     Enum.filter(test_files, fn file ->
       not TestNaming.follows_convention?(file, determine_category_from_path(file))
@@ -591,7 +591,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
   defp detect_quality_issues do
     # Detect test quality issues
-    test_files = Path.wildcard("test/**/*.exs")
+    {:ok, test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
 
     Enum.flat_map(test_files, fn file ->
       QualityEnforcer.analyze_file_quality(file)
@@ -600,7 +600,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
 
   defp detect_documentation_gaps do
     # Detect missing documentation
-    test_files = Path.wildcard("test/**/*.exs")
+    {:ok, test_files} = PrismaticCore.GitTrees.list_files("test", extension: ".exs")
 
     Enum.filter(test_files, &(not has_moduledoc?(&1)))
     |> Enum.map(fn file ->
@@ -998,7 +998,7 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
   defp generate_overall_recommendations(validations) do
     failed_validations = Enum.filter(validations, &(&1.status == :failed))
 
-    if length(failed_validations) == 0 do
+    if failed_validations == [] do
       ["🎉 Test hierarchy is fully compliant with ARCHER SUPREME standards!"]
     else
       [

@@ -437,7 +437,7 @@ defmodule Prismatic.Production.MetricsExporter do
     |> Enum.join("\n\n")
   end
 
-  defp format_prometheus_labels(labels) when map_size(labels) == 0, do: ""
+  defp format_prometheus_labels(labels) when labels == %{}, do: ""
 
   defp format_prometheus_labels(labels) do
     label_str =

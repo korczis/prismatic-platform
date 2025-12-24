@@ -142,10 +142,11 @@ cmd_validate() {
     fi
   fi
 
-  # Check essential files
+  # Check essential files (disable pipefail for grep in subshell)
   local essential_files=("CLAUDE.md" "mix.exs" "config/")
+
   for file in "${essential_files[@]}"; do
-    if unzip -l "$archive" 2>/dev/null | grep -q "   ${file}"; then
+    if ( set +o pipefail; unzip -l "$archive" 2>/dev/null | grep -Fq "$file" ); then
       log_success "Contains: $file"
     else
       log_error "Missing essential file: $file"

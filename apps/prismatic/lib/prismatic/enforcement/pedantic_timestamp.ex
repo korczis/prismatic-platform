@@ -294,18 +294,34 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
   end
 
   defp discover_files_for_enforcement() do
-    # Find all files matching enforcement patterns
+    # Find all files matching enforcement patterns using git ls-tree O(1)
     all_files = []
 
     # Scan enforced directories
     directory_files =
       Enum.flat_map(@enforced_directories, fn dir_pattern ->
         if String.contains?(dir_pattern, "*") do
-          # Handle glob patterns
-          Path.wildcard(dir_pattern)
-          |> Enum.flat_map(&find_files_in_directory/1)
+          # Handle glob patterns - extract base path and use git ls-tree
+          case extract_base_path(dir_pattern) do
+            {:ok, base_path} ->
+              {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path])
+
+              files =
+                output
+                |> String.split("\n", trim: true)
+                |> Enum.filter(&matches_glob_pattern?(&1, dir_pattern))
+
+              files
+
+            {:error, _reason} ->
+              []
+          end
         else
-          find_files_in_directory(dir_pattern)
+          # Non-glob directory - list all files recursively using git ls-tree
+          {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", dir_pattern])
+
+          output
+          |> String.split("\n", trim: true)
         end
       end)
 
@@ -320,27 +336,31 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     |> Enum.filter(&File.exists?/1)
   end
 
-  defp find_files_in_directory(directory) do
-    case File.ls(directory) do
-      {:ok, files} ->
-        Enum.flat_map(files, fn filename ->
-          filepath = Path.join(directory, filename)
+  defp extract_base_path(glob_pattern) do
+    # Extract the base path before the first wildcard
+    parts = String.split(glob_pattern, "*", parts: 2)
 
-          cond do
-            File.dir?(filepath) ->
-              find_files_in_directory(filepath)
+    case parts do
+      [base_path | _] ->
+        # Remove trailing slash if present
+        cleaned_base = String.trim_trailing(base_path, "/")
+        {:ok, cleaned_base}
 
-            File.regular?(filepath) ->
-              [filepath]
-
-            true ->
-              []
-          end
-        end)
-
-      {:error, _reason} ->
-        []
+      _ ->
+        {:error, :invalid_pattern}
     end
+  end
+
+  defp matches_glob_pattern?(file_path, glob_pattern) do
+    # Convert glob pattern to regex for matching
+    # This is a simplified matcher - for production, consider using a proper glob library
+    pattern_regex =
+      glob_pattern
+      |> String.replace("**", ".*")
+      |> String.replace("*", "[^/]*")
+      |> Regex.compile!()
+
+    Regex.match?(pattern_regex, file_path)
   end
 
   defp scan_content_for_violations(content, filepath) do

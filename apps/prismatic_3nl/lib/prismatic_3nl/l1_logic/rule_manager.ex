@@ -444,7 +444,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
       content
       |> String.split("\n")
       |> Enum.map(&String.trim/1)
-      |> Enum.reject(&(String.length(&1) == 0 or String.starts_with?(&1, "%")))
+      |> Enum.reject(&(&1 == "" or String.starts_with?(&1, "%")))
       |> Enum.map(&parse_prolog_clause/1)
       |> Enum.reject(&is_nil/1)
 
@@ -491,7 +491,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
       args_str = String.trim_trailing(args_str, ")")
 
       args =
-        if String.length(args_str) > 0 do
+        if args_str != "" do
           String.split(args_str, ",")
           |> Enum.map(&parse_prolog_arg/1)
         else
@@ -628,7 +628,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   defp predicate_has_facts?(fact_store, predicate) do
     try do
       facts = Prismatic3NL.L1Logic.FactStore.get_all(fact_store, predicate)
-      length(facts) > 0
+      facts != []
     catch
       _, _ -> false
     end

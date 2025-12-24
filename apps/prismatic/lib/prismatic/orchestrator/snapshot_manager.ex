@@ -323,11 +323,12 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
 
   @impl true
   def handle_call({:list_snapshots, session_id}, _from, state) do
-    pattern = get_snapshot_pattern(state.snapshot_dir, session_id)
+    # Use GitTrees O(1) instead of Path.wildcard for efficient file listing
+    {:ok, files} = PrismaticCore.GitTrees.list_files(state.snapshot_dir, extension: ".json")
 
     snapshots =
-      pattern
-      |> Path.wildcard()
+      files
+      |> Enum.filter(&String.contains?(&1, "snapshot-#{session_id}-"))
       |> Enum.map(&extract_snapshot_metadata/1)
       |> Enum.sort_by(& &1.sequence)
 
@@ -458,15 +459,20 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
   end
 
   defp find_latest_snapshot_file(snapshot_dir, session_id) do
-    pattern = get_snapshot_pattern(snapshot_dir, session_id)
+    # Use GitTrees O(1) instead of Path.wildcard for efficient file listing
+    {:ok, files} = PrismaticCore.GitTrees.list_files(snapshot_dir, extension: ".json")
 
-    case Path.wildcard(pattern) do
+    matching_files =
+      files
+      |> Enum.filter(&String.contains?(&1, "snapshot-#{session_id}-"))
+
+    case matching_files do
       [] ->
         {:error, :not_found}
 
-      files ->
+      files_list ->
         latest_file =
-          files
+          files_list
           |> Enum.map(fn file ->
             sequence = extract_sequence_from_filename(file)
             {sequence, file}
@@ -483,9 +489,6 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
     Path.join(snapshot_dir, filename)
   end
 
-  defp get_snapshot_pattern(snapshot_dir, session_id) do
-    Path.join(snapshot_dir, "snapshot-#{session_id}-*.json")
-  end
 
   defp extract_snapshot_metadata(file_path) do
     filename = Path.basename(file_path, ".json")

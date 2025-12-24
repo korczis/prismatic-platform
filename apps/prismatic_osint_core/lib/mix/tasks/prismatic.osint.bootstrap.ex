@@ -119,8 +119,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
 
   defp maybe_add_category(opts) do
     case Keyword.get(opts, :category) do
-      nil -> opts
-      cat -> Keyword.put(opts, :category, String.to_atom(cat))
+      nil ->
+        opts
+      cat when cat in ["osint", "investigation", "monitoring", "analysis", "collection"] ->
+        Keyword.put(opts, :category, String.to_existing_atom(cat))
+      invalid_cat ->
+        raise ArgumentError, "Invalid category: #{invalid_cat}. Allowed: osint, investigation, monitoring, analysis, collection"
     end
   end
 
@@ -251,13 +255,17 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     # Show failed tools
     failed = Enum.filter(summary.results, &(Map.get(&1, :status) == :failed))
 
-    if length(failed) > 0 do
-      Mix.shell().info("")
-      Mix.shell().info("#{IO.ANSI.red()}Failed tools:#{IO.ANSI.reset()}")
+    case failed do
+      [] ->
+        :ok
 
-      Enum.each(failed, fn r ->
-        Mix.shell().info("  - #{r.tool}: #{r.message}")
-      end)
+      _ ->
+        Mix.shell().info("")
+        Mix.shell().info("#{IO.ANSI.red()}Failed tools:#{IO.ANSI.reset()}")
+
+        Enum.each(failed, fn r ->
+          Mix.shell().info("  - #{r.tool}: #{r.message}")
+        end)
     end
   end
 

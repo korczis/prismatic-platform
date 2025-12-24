@@ -1,5 +1,9 @@
 # RC1 Execution Master Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 This pipeline orchestrates the complete RC1 (Release Candidate 1) execution for the Elixir Epistemic Run System, implementing all 9 strategic objectives with ROC-optimized scheduling.
 
 ## Machine-Readable Specification

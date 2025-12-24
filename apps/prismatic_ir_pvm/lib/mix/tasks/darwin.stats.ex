@@ -206,7 +206,7 @@ defmodule Mix.Tasks.Darwin.Stats do
 
     scores = Enum.map(lineages_with_stats, fn {_lineage, stats} -> stats.fitness_score end)
 
-    if Enum.empty?(scores) do
+    if scores == [] do
       %{
         count: 0,
         ranges: []
@@ -244,13 +244,13 @@ defmodule Mix.Tasks.Darwin.Stats do
       _ -> []
     end
 
-    if Enum.empty?(lineages_with_stats) do
+    if lineages_with_stats == [] do
       %{samples: 0}
     else
       stats_list = Enum.map(lineages_with_stats, fn {_lineage, stats} -> stats end)
       |> Enum.filter(&(&1.sample_count > 0))
 
-      if Enum.empty?(stats_list) do
+      if stats_list == [] do
         %{samples: 0}
       else
         latencies = Enum.map(stats_list, & &1.average_latency_ms) |> Enum.filter(&(&1 > 0))
@@ -460,7 +460,7 @@ defmodule Mix.Tasks.Darwin.Stats do
 
     IO.puts "\n#{ANSI.bright()}Task Type Breakdown#{ANSI.reset()}\n"
 
-    if Enum.empty?(breakdown) do
+    if breakdown == %{} do
       IO.puts "  #{ANSI.yellow()}No task types found#{ANSI.reset()}"
     else
       # Sort by total samples descending

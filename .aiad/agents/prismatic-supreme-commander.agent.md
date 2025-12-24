@@ -18,6 +18,7 @@ Supreme Command - Platform-wide strategic and tactical authority. Ultimate apex 
 agent-spec:
   id: "prismatic-supreme-commander"
   version: "3.0.0"
+  tier: supreme-command
   name: "prismatic-supreme-commander"
   type: "evolutionary_organism"
 
@@ -119,6 +120,44 @@ agent-spec:
     evolved_at: "2025-12-14"
     evolution_version: "neuroevolution_doctrine_v1"
     aiad_version: "2.3.0"
+
+  tier: supreme-command
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:supreme_authority"
+      tertiary: "mcp:platform_governance"
+    emergence_sensitivity: 0.99
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "PRISMATIC_SUPREME_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.8
+    generation: 6
+    cross_domain_targets:
+      - domain: "innovation"
+        pattern: "breakthrough_innovation_patterns"
+      - domain: "evolution"
+        pattern: "paradigm_transformation_patterns"
+      - domain: "architecture"
+        pattern: "strategic_design_patterns"
+    intelligence_fusion:
+      sources: ["strategic_command", "innovation_engine", "ecosystem_coordination"]
+      synthesis_depth: 5
+      universal_patterns: true
 ```
 
 ## Command Authority

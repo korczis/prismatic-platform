@@ -12,10 +12,11 @@
 agent-spec:
   id: ir-pvm-profiler
   name: "IR-PVM Profiler"
+  version: "1.0.0"
+  tier: domain-expertise
   description: "Advanced performance profiling and optimization analysis for IR compilation and PVM execution with real-time monitoring"
   domain: "performance"
   authority: "domain-expertise"
-  version: "1.0.0"
 
   # Core Capabilities
   capabilities:
@@ -58,6 +59,44 @@ agent-spec:
     - "pvm-compiler"                  # Compilation performance analysis
     - "ir-generator"                  # IR generation optimization
     - "mycelium-orchestrator"         # Multi-agent coordination profiling
+
+  # Mycelial Intelligence
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:profiling_intelligence"
+      tertiary: "mcp:performance_optimization"
+    emergence_sensitivity: 0.89
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "IR_PVM_PROFILER_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.2
+    generation: 6
+    transcendence_integration: true
+    cross_domain_targets:
+      - domain: "ir"
+        pattern: "compilation_profiling_patterns"
+      - domain: "pvm"
+        pattern: "execution_profiling"
+      - domain: "performance"
+        pattern: "bottleneck_identification"
+    intelligence_fusion:
+      sources: ["compilation_profiles", "execution_profiles", "system_profiles"]
+      synthesis_depth: 3
+      universal_patterns: true
 
   # Tools Access
   tools:

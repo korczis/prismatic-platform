@@ -12,6 +12,7 @@
 agent-spec:
   id: "automated-gap-analysis-controller"
   version: "1.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -319,3 +320,39 @@ end
 **Classification**: Primary Producer
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready - Automatic GitLab Integration Enabled
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:gap_analysis"
+    tertiary: "mcp:quality_assessment"
+  emergence_sensitivity: 0.86
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "GAP_ANALYSIS_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.6
+  generation: 5
+  cross_domain_targets:
+    - domain: "analysis"
+      pattern: "gap_detection"
+    - domain: "quality"
+      pattern: "coverage_assessment"
+    - domain: "improvement"
+      pattern: "prioritization"
+  intelligence_fusion:
+    sources: ["gap_detection", "coverage_metrics", "priority_analysis"]
+    synthesis_depth: 3
+    universal_patterns: true

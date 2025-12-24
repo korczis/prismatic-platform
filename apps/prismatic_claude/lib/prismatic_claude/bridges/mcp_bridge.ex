@@ -1463,7 +1463,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     # Real MCP tool discovery using Flow for concurrent querying
     # Queries each connected MCP tool for its capabilities, version, and status
 
-    if map_size(connections) == 0 do
+    if connections == %{} do
       Logger.warning("MCP Bridge: No MCP connections available for tool discovery")
       []
     else

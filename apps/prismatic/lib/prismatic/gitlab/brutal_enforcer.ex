@@ -346,7 +346,7 @@ defmodule Prismatic.GitLab.BrutalEnforcer do
   end
 
   defp format_metadata(metadata) when is_map(metadata) do
-    if map_size(metadata) == 0 do
+    if Enum.empty?(metadata) do
       "No additional metadata"
     else
       metadata

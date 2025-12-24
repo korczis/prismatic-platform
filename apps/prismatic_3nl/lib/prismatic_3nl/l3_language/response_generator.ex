@@ -537,7 +537,7 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
         action = extract_action(prompt)
         "Here's how to #{action || "accomplish that"}:\n\n1. First, identify your requirements\n2. Prepare the necessary resources\n3. Follow the standard procedure\n4. Verify the results\n\nWould you like more specific guidance?"
 
-      length(history) > 0 ->
+      not Enum.empty?(history) ->
         "Based on our conversation, I understand you're interested in this topic. Let me provide a helpful response that builds on what we've discussed."
 
       true ->

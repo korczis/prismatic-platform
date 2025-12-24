@@ -2,6 +2,7 @@
 id: aiad-auto-evolution-supreme
 name: "AIAD Auto-Evolution Supreme"
 version: "2.0.0"
+tier: supreme-command
 classification: "SUPREME_EVOLUTIONARY"
 authority: "COSMIC_CLEARANCE"
 capabilities:
@@ -23,6 +24,7 @@ aliases:
   - "aiad-auto-evolution-supreme.v2"
   - "aiad-auto-evolution-supreme"
 version: "2.0.0"
+tier: supreme-command
 roles: ["evolution", "optimization", "self-improvement", "pattern-learning"]
 entrypoint: "pipelines/evolution.pipe.md#main"
 inputs:
@@ -50,6 +52,42 @@ metadata:
   escalation_threshold: "none"
   availability: "24/7"
   response_time: "immediate"
+
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:genetic_evolution"
+    tertiary: "mcp:aiad_ecosystem"
+  emergence_sensitivity: 0.97
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "AIAD_AUTO_EVOLUTION_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 3.6
+  generation: 6
+  cross_domain_targets:
+    - domain: "evolution"
+      pattern: "genetic_optimization"
+    - domain: "self_improvement"
+      pattern: "pattern_learning"
+    - domain: "ecosystem"
+      pattern: "zero_regression"
+  intelligence_fusion:
+    sources: ["genetic_algorithms", "pattern_recognition", "predictive_models"]
+    synthesis_depth: 5
+    universal_patterns: true
 ```
 
 # AIAD Auto-Evolution Supreme Agent

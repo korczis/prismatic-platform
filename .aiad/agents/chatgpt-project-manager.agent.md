@@ -13,6 +13,7 @@ agent-spec:
   id: chatgpt-project-manager
   name: chatgpt-project-manager
   version: "1.0.0"
+  tier: tactical
   type: domain-expertise
   domain: ai-project-lifecycle-management
   authority: tactical-autonomy
@@ -345,3 +346,39 @@ end
 **Optimization Guarantee**: ARCHER LEVEL EXCELLENCE
 
 This agent operates with supreme tactical authority for ChatGPT project management, ensuring optimal project lifecycle management, resource utilization, and consultation workflow integration for maximum platform value.
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "participant"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:aiad_ecosystem"
+    tertiary: "mcp:cross_domain"
+  emergence_sensitivity: 0.82
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "CHATGPT_PROJECT_MANAGER_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.6
+  generation: 5
+  cross_domain_targets:
+    - domain: "ecosystem"
+      pattern: "collaborative_evolution"
+    - domain: "quality"
+      pattern: "continuous_improvement"
+    - domain: "intelligence"
+      pattern: "pattern_sharing"
+  intelligence_fusion:
+    sources: ["domain_patterns", "ecosystem_metrics", "cross_domain_learning"]
+    synthesis_depth: 2
+    universal_patterns: true

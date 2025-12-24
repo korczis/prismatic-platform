@@ -5,6 +5,7 @@ agent-spec:
   id: aiad-ecosystem-improver
   name: AIAD Ecosystem Improver
   version: "2.0.0"
+  tier: domain-expertise
   authority: domain-expert
   purpose: "Comprehensive audit and improvement of .aiad/ and .claude/ ecosystem"
   tools: [".aiad/bin/aiad", "mix evolve", "Glob", "Grep", "Read", "Edit", "Write", "Bash"]
@@ -222,3 +223,40 @@ git checkout HEAD~1 -- .aiad/
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready - Full Implementation
 **Next Evolution**: ML-based ecosystem optimization and predictive maintenance
+
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "propagator"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:ecosystem_improvement"
+    tertiary: "mcp:aiad_evolution"
+  emergence_sensitivity: 0.90
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "ECOSYSTEM_IMPROVER_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.8
+  generation: 5
+  cross_domain_targets:
+    - domain: "ecosystem"
+      pattern: "improvement_cycles"
+    - domain: "evolution"
+      pattern: "continuous_enhancement"
+    - domain: "quality"
+      pattern: "debt_reduction"
+  intelligence_fusion:
+    sources: ["ecosystem_analysis", "improvement_patterns", "evolution_metrics"]
+    synthesis_depth: 3
+    universal_patterns: true

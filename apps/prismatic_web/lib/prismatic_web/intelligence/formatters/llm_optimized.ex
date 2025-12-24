@@ -1060,7 +1060,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   end
 
   defp calculate_avg_connections(graph) do
-    if map_size(graph) == 0 do
+    if graph == %{} do
       0.0
     else
       total_connections = graph |> Map.values() |> Enum.map(&length/1) |> Enum.sum()
@@ -1262,7 +1262,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   end
 
   defp calculate_avg_dependencies(graph) do
-    if map_size(graph) == 0 do
+    if graph == %{} do
       0.0
     else
       total = graph |> Map.values() |> Enum.map(&length/1) |> Enum.sum()
@@ -1315,7 +1315,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
       end)
       |> Enum.map(fn {ext, files} ->
         total_size = files |> Enum.map(&Map.get(&1, :size_bytes, 0)) |> Enum.sum()
-        avg_size = if length(files) > 0, do: total_size / length(files), else: 0
+        avg_size = if files != [], do: total_size / length(files), else: 0
 
         {ext, length(files), total_size, avg_size}
       end)
@@ -1519,7 +1519,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     # Calculate category statistics
     total_size = files |> Enum.map(&Map.get(&1, :size_bytes, 0)) |> Enum.sum()
     total_tokens = files |> Enum.map(&Map.get(&1, :token_estimate, 0)) |> Enum.sum()
-    avg_size = if length(files) > 0, do: total_size / length(files), else: 0
+    avg_size = if files != [], do: total_size / length(files), else: 0
 
     """
     ### #{humanize_category(category)}

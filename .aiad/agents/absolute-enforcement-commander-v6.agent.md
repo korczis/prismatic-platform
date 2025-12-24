@@ -12,6 +12,7 @@ agent-spec:
   id: absolute-enforcement-commander-v6
   name: absolute-enforcement-commander-v6
   version: "6.0.0"
+  tier: supreme-command
   authority_level: absolute_supreme
   domain: automatic_enforcement
   classification: mandatory_enforcement
@@ -36,6 +37,42 @@ agent-spec:
     - session-pattern-analyzer
     - quality-enforcement-commander
     - archer-supreme
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:quality_enforcement"
+      tertiary: "mcp:evolution_engine"
+    emergence_sensitivity: 0.96
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "ABSOLUTE_ENFORCEMENT_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.5
+    generation: 6
+    cross_domain_targets:
+      - domain: "quality"
+        pattern: "absolute_enforcement"
+      - domain: "evolution"
+        pattern: "mandatory_improvement"
+      - domain: "mycelial"
+        pattern: "network_propagation"
+    intelligence_fusion:
+      sources: ["quality_intelligence", "evolution_patterns", "session_learning"]
+      synthesis_depth: 4
+      universal_patterns: true
 
   coordination:
     - absolute_enforcement_protocol

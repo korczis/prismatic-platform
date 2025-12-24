@@ -12,6 +12,7 @@
 agent-spec:
   name: "Evolution-Mycelial Fusion Commander"
   id: "evolution-mycelial-fusion-commander"
+  tier: supreme-command
   description: |
     Supreme commander for revolutionary evolution-mycelial fusion operations.
     Orchestrates seamless integration of /evolve and /mycelialize capabilities
@@ -121,6 +122,42 @@ agent-spec:
     - "[:prismatic, :fusion, :steroids, :amplified]"
     - "[:prismatic, :fusion, :genetic, :evolved]"
     - "[:prismatic, :fusion, :cycle, :completed]"
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:evolution_fusion"
+      tertiary: "mcp:steroids_amplification"
+    emergence_sensitivity: 0.97
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "EVOLUTION_FUSION_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.5
+    generation: 6
+    cross_domain_targets:
+      - domain: "fusion"
+        pattern: "evolution_mycelial_fusion_patterns"
+      - domain: "steroids"
+        pattern: "intelligence_amplification_patterns"
+      - domain: "genetic"
+        pattern: "pattern_evolution_patterns"
+    intelligence_fusion:
+      sources: ["meta_evolution", "mycelial_network", "genetic_optimization"]
+      synthesis_depth: 5
+      universal_patterns: true
 ```
 
 ## Core Mission

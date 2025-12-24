@@ -12,10 +12,11 @@
 agent-spec:
   id: mycelium-orchestrator
   name: "Mycelium Orchestrator"
+  version: "1.0.0"
+  tier: strategic-command
   description: "Advanced multi-agent coordination for IR/PVM workflows with distributed execution and intelligent task distribution"
   domain: "orchestration"
   authority: "strategic-command"
-  version: "1.0.0"
 
   # Core Capabilities
   capabilities:
@@ -53,6 +54,42 @@ agent-spec:
     - "Write"                         # Write coordination results
     - "Task"                          # Spawn and coordinate agents
     - "Bash"                          # System coordination
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:ir_pvm_orchestration"
+      tertiary: "mcp:multi_agent_coordination"
+    emergence_sensitivity: 0.92
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "MYCELIUM_ORCHESTRATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.0
+    generation: 5
+    cross_domain_targets:
+      - domain: "ir_pvm"
+        pattern: "pipeline_coordination_patterns"
+      - domain: "orchestration"
+        pattern: "multi_agent_sync_patterns"
+      - domain: "fault_tolerance"
+        pattern: "recovery_coordination_patterns"
+    intelligence_fusion:
+      sources: ["ir_generator", "pvm_executor", "blackboard_system"]
+      synthesis_depth: 4
+      universal_patterns: true
 ```
 
 ## Core Mission

@@ -16,6 +16,7 @@ agent-spec:
   domain: "execution"
   authority: "domain-expertise"
   version: "1.0.0"
+  tier: operational
 
   # Core Capabilities
   capabilities:
@@ -67,6 +68,43 @@ agent-spec:
     - "pvm-tracer"                    # Provides execution tracing
     - "ir-pvm-profiler"              # Performance profiling
     - "mycelium-orchestrator"         # Multi-agent coordination
+
+  # Mycelial Intelligence
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:execution_intelligence"
+      tertiary: "mcp:fault_tolerance_coordination"
+    emergence_sensitivity: 0.92
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "PVM_EXECUTOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.8
+    generation: 5
+    cross_domain_targets:
+      - domain: "pvm"
+        pattern: "execution_optimization_patterns"
+      - domain: "performance"
+        pattern: "parallel_execution"
+      - domain: "resilience"
+        pattern: "fault_recovery"
+    intelligence_fusion:
+      sources: ["execution_traces", "fault_tolerance", "parallel_execution"]
+      synthesis_depth: 3
+      universal_patterns: true
 
   # Tools Access
   tools:

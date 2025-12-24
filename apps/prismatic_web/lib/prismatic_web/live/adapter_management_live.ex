@@ -285,7 +285,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
           />
         <% end %>
 
-        <%= if map_size(@adapters) == 0 do %>
+        <%= if @adapters == %{} do %>
           <.empty_state
             title="No adapters configured"
             description="Get started by adding your first storage adapter"

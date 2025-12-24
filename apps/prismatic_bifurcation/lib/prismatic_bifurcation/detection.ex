@@ -141,7 +141,7 @@ defmodule PrismaticBifurcation.Detection do
 
   """
   @spec multi_detect([struct()], [number()], keyword()) :: {:ok, multi_result()} | {:error, term()}
-  def multi_detect(detectors, time_series, opts \\ []) when length(detectors) > 0 do
+  def multi_detect([_ | _] = detectors, time_series, opts \\ []) do
     config = Keyword.get(opts, :config, default_config())
 
     with :ok <- validate_multi_inputs(detectors, time_series),
@@ -544,7 +544,7 @@ defmodule PrismaticBifurcation.Detection do
   end
 
   @spec validate_detector_list([struct()]) :: :ok | {:error, term()}
-  defp validate_detector_list(detectors) when is_list(detectors) and length(detectors) > 0 do
+  defp validate_detector_list([_ | _] = detectors) do
     invalid_detectors = Enum.reject(detectors, fn detector ->
       is_struct(detector) and function_exported?(detector.__struct__, :detect, 3)
     end)
@@ -567,10 +567,9 @@ defmodule PrismaticBifurcation.Detection do
     end)
     |> Enum.reject(&is_nil/1)
 
-    if length(results) > 0 do
-      {:ok, results}
-    else
-      {:error, :all_detectors_failed}
+    case results do
+      [] -> {:error, :all_detectors_failed}
+      _ -> {:ok, results}
     end
   end
 
@@ -632,7 +631,7 @@ defmodule PrismaticBifurcation.Detection do
 
   @spec compute_consensus_confidence([result()], detection_config()) :: float()
   defp compute_consensus_confidence(results, _config) do
-    if length(results) == 0 do
+    if Enum.empty?(results) do
       0.0
     else
       # Average confidence weighted by agreement
@@ -698,7 +697,7 @@ defmodule PrismaticBifurcation.Detection do
 
   @spec compute_base_thresholds([number()], float()) :: map()
   defp compute_base_thresholds(historical_data, noise_level) do
-    if length(historical_data) > 0 do
+    if match?([_ | _], historical_data) do
       mean = Enum.sum(historical_data) / length(historical_data)
       std = :math.sqrt(compute_variance(historical_data))
 

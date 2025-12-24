@@ -178,7 +178,7 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
       # Find compatible crossover points based on semantics
       crossover_points = find_semantic_crossover_points(semantic_map1, semantic_map2, type_strict)
 
-      if Enum.empty?(crossover_points) do
+      if crossover_points == [] do
         # Fallback to single-point if no semantic match
         single_point_crossover(parent1, parent2, opts)
       else
@@ -238,7 +238,7 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
       subgraphs1 = identify_subgraphs(ir1, max_subgraph, preserve_roots, preserve_sinks)
       subgraphs2 = identify_subgraphs(ir2, max_subgraph, preserve_roots, preserve_sinks)
 
-      if Enum.empty?(subgraphs1) or Enum.empty?(subgraphs2) do
+      if subgraphs1 == [] or subgraphs2 == [] do
         single_point_crossover(parent1, parent2, opts)
       else
         # Select compatible subgraphs
@@ -388,7 +388,7 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
       # Find common operations
       common_ops = find_common_operations(ir1, ir2)
 
-      if Enum.empty?(common_ops) do
+      if common_ops == [] do
         single_point_crossover(parent1, parent2, opts)
       else
         # Select crossover window
@@ -855,7 +855,7 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
         nodes1 = Map.get(nodes_by_op1, op, [])
         nodes2 = Map.get(nodes_by_op2, op, [])
 
-        if :rand.uniform() < prob and not Enum.empty?(nodes1) and not Enum.empty?(nodes2) do
+        if :rand.uniform() < prob and nodes1 != [] and nodes2 != [] do
           # Exchange
           {acc1 ++ nodes2, acc2 ++ nodes1}
         else

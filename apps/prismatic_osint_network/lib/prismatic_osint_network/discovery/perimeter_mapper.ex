@@ -153,7 +153,7 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapper do
   """
   @spec map_perimeter(String.t(), keyword()) :: {:ok, perimeter_map()} | {:error, term()}
   def map_perimeter(organization, opts \\ []) do
-    GenServer.call(__MODULE__, {:map_perimeter, organization, opts}, :infinity)
+    GenServer.call(__MODULE__, {:map_perimeter, organization, opts}, 600_000)
   end
 
   @doc """

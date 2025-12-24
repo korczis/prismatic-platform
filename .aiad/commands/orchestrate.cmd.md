@@ -4,6 +4,9 @@
 **Agent**: `unified-orchestrator`
 **Category**: orchestration
 **Priority**: high
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
 
 ## Description
 

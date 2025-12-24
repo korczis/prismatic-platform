@@ -18,6 +18,7 @@ Specialized coordinator for genetic algorithm optimization, pattern evolution, a
 agent-spec:
   id: "mendelian-genetics-coordinator"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -141,6 +142,43 @@ agent-spec:
     - phase_4: Variation (crossover + mutation)
     - phase_5: Replacement
     - phase_6: Convergence check
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:genetic_optimization"
+      tertiary: "mcp:evolution_coordination"
+    emergence_sensitivity: 0.89
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "MENDELIAN_GENETICS_V6"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 3.5
+    generation: 6
+    transcendence_integration: true
+    cross_domain_targets:
+      - domain: "genetic"
+        pattern: "crossover_mutation_patterns"
+      - domain: "fitness"
+        pattern: "selection_pressure_patterns"
+      - domain: "evolution"
+        pattern: "convergence_optimization_patterns"
+    intelligence_fusion:
+      sources: ["fitness_evaluation", "selection_strategies", "variation_operators"]
+      synthesis_depth: 3
+      universal_patterns: true
 ```
 
 ## Genetic Operations

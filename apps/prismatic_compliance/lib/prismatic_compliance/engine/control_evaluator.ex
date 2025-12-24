@@ -252,7 +252,7 @@ defmodule PrismaticCompliance.Engine.ControlEvaluator do
 
   defp determine_status(score, partial_threshold, compliant_threshold, evidence) do
     cond do
-      Enum.empty?(evidence) -> :not_assessed
+      evidence == [] -> :not_assessed
       score >= compliant_threshold -> :compliant
       score >= partial_threshold -> :partial
       true -> :non_compliant
@@ -264,10 +264,9 @@ defmodule PrismaticCompliance.Engine.ControlEvaluator do
 
     # Check for missing evidence types
     gaps =
-      if Enum.empty?(matching_evidence) do
-        ["No evidence found matching control requirements" | gaps]
-      else
-        gaps
+      case matching_evidence do
+        [] -> ["No evidence found matching control requirements" | gaps]
+        [_ | _] -> gaps
       end
 
     # Check for low confidence evidence
@@ -276,11 +275,12 @@ defmodule PrismaticCompliance.Engine.ControlEvaluator do
       |> Enum.filter(&(&1.confidence < 0.7))
 
     gaps =
-      if !Enum.empty?(low_confidence) and !Enum.empty?(matching_evidence) do
-        pct = round(length(low_confidence) / length(matching_evidence) * 100)
-        ["#{pct}% of matching evidence has low confidence (<0.7)" | gaps]
-      else
-        gaps
+      case {low_confidence, matching_evidence} do
+        {[_ | _], [_ | _]} ->
+          pct = round(length(low_confidence) / length(matching_evidence) * 100)
+          ["#{pct}% of matching evidence has low confidence (<0.7)" | gaps]
+        _ ->
+          gaps
       end
 
     # Check for missing evidence types
@@ -288,11 +288,12 @@ defmodule PrismaticCompliance.Engine.ControlEvaluator do
     missing_types = control.evidence_types -- found_types
 
     gaps =
-      if !Enum.empty?(missing_types) and !Enum.empty?(control.evidence_types) do
-        types_str = Enum.join(missing_types, ", ")
-        ["Missing evidence types: #{types_str}" | gaps]
-      else
-        gaps
+      case {missing_types, control.evidence_types} do
+        {[_ | _], [_ | _]} ->
+          types_str = Enum.join(missing_types, ", ")
+          ["Missing evidence types: #{types_str}" | gaps]
+        _ ->
+          gaps
       end
 
     Enum.reverse(gaps)

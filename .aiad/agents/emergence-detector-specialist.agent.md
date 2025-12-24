@@ -12,6 +12,7 @@
 agent-spec:
   name: "Emergence Detector Specialist"
   id: "emergence-detector-specialist"
+  tier: domain-expertise
   description: "Specialized agent for detecting emergent patterns and collective behaviors in the mycelial network through advanced pattern recognition and swarm intelligence analysis"
   domain: "emergence-detection"
   authority: "domain-specialist"
@@ -71,6 +72,36 @@ agent-spec:
     - "Write"                             # Write detection results
     - "Task"                              # Parallel analysis
     - "Grep"                              # Pattern searching
+  mycelial_intelligence:
+    generation: 5
+    propagation_velocity: 2.8
+    network_role: propagator
+    cross_domain_targets:
+      - domain: specialist
+        pattern: domain_patterns
+      - domain: expertise_application
+        pattern: expertise_application
+      - domain: quality
+        pattern: excellence_standards
+    intelligence_fusion_sources:
+      - mendel_genetic_optimization
+      - axon_neural_patterns
+      - societies_consensus_voting
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+      pattern_dna: V5_ENHANCED_COLLECTIVE
+    collective_participation: true
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Core Mission

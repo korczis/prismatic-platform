@@ -532,7 +532,7 @@ defmodule PrismaticClaude.Blackboard.QueryBuilder do
   defp validate_conditions(conditions) when is_list(conditions) do
     invalid_conditions = Enum.reject(conditions, &valid_condition?/1)
 
-    if Enum.empty?(invalid_conditions) do
+    if invalid_conditions == [] do
       :ok
     else
       {:error, {:invalid_conditions, invalid_conditions}}
@@ -542,7 +542,7 @@ defmodule PrismaticClaude.Blackboard.QueryBuilder do
   defp validate_temporal_filters(filters) when is_list(filters) do
     invalid_filters = Enum.reject(filters, &valid_temporal_filter?/1)
 
-    if Enum.empty?(invalid_filters) do
+    if invalid_filters == [] do
       :ok
     else
       {:error, {:invalid_temporal_filters, invalid_filters}}
@@ -555,7 +555,7 @@ defmodule PrismaticClaude.Blackboard.QueryBuilder do
       _ -> true
     end)
 
-    if Enum.empty?(invalid_orders) do
+    if invalid_orders == [] do
       :ok
     else
       {:error, {:invalid_ordering, invalid_orders}}
@@ -566,7 +566,7 @@ defmodule PrismaticClaude.Blackboard.QueryBuilder do
     valid_agg_types = [:count, :sum, :avg, :min, :max, :distinct]
     invalid_aggs = Enum.reject(aggregations, fn {type, _field} -> type in valid_agg_types end)
 
-    if Enum.empty?(invalid_aggs) do
+    if invalid_aggs == [] do
       :ok
     else
       {:error, {:invalid_aggregations, invalid_aggs}}

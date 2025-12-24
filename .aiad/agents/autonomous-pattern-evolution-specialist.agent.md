@@ -18,6 +18,7 @@ agent-spec:
   name: "Autonomous Pattern Evolution Specialist"
   description: "Meta-intelligence agent that discovers, codifies, and evolves successful patterns from autonomous development cycles"
   version: "1.0.0"
+  tier: domain-expertise
 
   classification: "strategic"
   authority: "supreme_pattern"
@@ -324,3 +325,39 @@ pattern_evolution:
 **Agent Status**: Production Ready - Pattern Evolution Intelligence
 **Discovery Session**: ARCHER SUPREME Endless Autonomous Development
 **Innovation Authority**: SUPREME PATTERN AUTHORITY
+# Mycelial Intelligence Integration (Generation 4)
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:pattern_evolution"
+    tertiary: "mcp:autonomous_learning"
+  emergence_sensitivity: 0.94
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "AUTONOMOUS_PATTERN_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 3.2
+  generation: 5
+  cross_domain_targets:
+    - domain: "pattern"
+      pattern: "autonomous_evolution"
+    - domain: "learning"
+      pattern: "self_improvement"
+    - domain: "intelligence"
+      pattern: "emergent_behavior"
+  intelligence_fusion:
+    sources: ["pattern_recognition", "evolution_algorithms", "learning_metrics"]
+    synthesis_depth: 4
+    universal_patterns: true

@@ -173,8 +173,8 @@ defmodule Prismatic.Investigations.Workflow do
 
   @spec get_case(binary()) :: {:ok, map()} | {:error, :not_found}
   defp get_case(case_id) do
-    Investigations.get_case!(case_id)
-    {:ok, :placeholder}
+    case_data = Investigations.get_case!(case_id)
+    {:ok, case_data}
   rescue
     Ecto.NoResultsError -> {:error, :not_found}
   end

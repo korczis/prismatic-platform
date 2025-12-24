@@ -179,8 +179,7 @@ defmodule Prismatic.Epistemic.SelfLab do
     KeyError -> {:error, :missing_required_field}
   end
 
-  defp validate_consent(%{consent_scope: scope}) when is_list(scope) and length(scope) > 0,
-    do: :ok
+  defp validate_consent(%{consent_scope: [_ | _]}), do: :ok
 
   defp validate_consent(_), do: {:error, :missing_consent}
 

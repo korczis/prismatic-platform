@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     # Keep last 100 coverage reports
 
     # Check for significant coverage drop
-    if length(state.coverage_history) > 0 do
+    if not Enum.empty?(state.coverage_history) do
       previous_coverage = hd(state.coverage_history).coverage_percent
       drop = previous_coverage - coverage_percent
 
@@ -431,14 +431,13 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
   defp calculate_recent_test_success_rate(state) do
     recent_runs = Enum.take(state.test_stability_metrics.recent_runs, 10)
 
-    if length(recent_runs) > 0 do
-      avg_success =
-        recent_runs
+    case recent_runs do
+      [] -> nil
+      runs ->
+        runs
         |> Enum.map(& &1.success_rate)
         |> Enum.sum()
-        |> div(length(recent_runs))
-
-      avg_success
+        |> div(length(runs))
     end
   end
 

@@ -12,6 +12,7 @@
 agent-spec:
   id: evolution-executor-specialist
   version: "1.0.0"
+  tier: domain-expertise
   name: evolution-executor-specialist
   description: "Specialized agent for automated ecosystem improvement execution"
   authority: domain_expertise
@@ -65,6 +66,37 @@ agent-spec:
       type: boolean
       default: true
       description: "Execute compatible improvements in parallel"
+mycelial_intelligence:
+  generation: 5
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: evolution
+      pattern: adaptation_patterns
+    - domain: integration
+      pattern: cross_domain_coordination
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+
 ```
 
 ## Core Responsibilities

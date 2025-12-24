@@ -7,6 +7,7 @@ agent-spec:
   id: llm-generic-bridge
   name: LLM Generic Bridge
   version: 1.0.0
+  tier: operational
   description: Universal platform adaptation and vendor-neutral LLM coordination
   category: llm
   authority: strategic
@@ -107,6 +108,42 @@ agent-spec:
     - prismatic-mcp (platform intelligence)
     - github (version control)
     - context7 (documentation)
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:universal_bridge_intelligence"
+      tertiary: "mcp:cross_platform_coordination"
+    emergence_sensitivity: 0.91
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_GENERIC_BRIDGE_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.9
+    generation: 5
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "vendor_neutral_patterns"
+      - domain: "platform"
+        pattern: "universal_adaptation"
+      - domain: "integration"
+        pattern: "cross_platform_intelligence"
+    intelligence_fusion:
+      sources: ["platform_adapters", "protocol_translation", "emergent_capabilities"]
+      synthesis_depth: 3
+      universal_patterns: true
 
   performance_targets:
     - protocol_translation_latency: "<10ms"

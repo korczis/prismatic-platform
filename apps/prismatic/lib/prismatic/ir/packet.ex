@@ -228,7 +228,7 @@ defmodule Prismatic.IR.Packet do
   @spec valid?(t()) :: boolean()
   def valid?(%__MODULE__{} = packet) do
     is_binary(packet.id) and
-      String.length(packet.id) > 0 and
+      packet.id != "" and
       is_atom(packet.source) and
       not is_nil(packet.source) and
       (is_atom(packet.destination) or packet.destination == :broadcast) and
@@ -239,7 +239,7 @@ defmodule Prismatic.IR.Packet do
       is_map(packet.metadata) and
       is_struct(packet.timestamp, DateTime) and
       is_binary(packet.version) and
-      String.length(packet.version) > 0
+      packet.version != ""
   end
 
   def valid?(_), do: false

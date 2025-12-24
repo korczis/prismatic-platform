@@ -773,9 +773,20 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   defp scan_untested_modules do
-    # Find lib files that don't have corresponding test files
-    lib_files = Path.wildcard("apps/*/lib/**/*.ex")
-    test_files = Path.wildcard("apps/*/test/**/*_test.exs")
+    # Find lib files that don't have corresponding test files using git ls-tree
+    {lib_output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "apps/"])
+
+    lib_files =
+      lib_output
+      |> String.split("\n", trim: true)
+      |> Enum.filter(&String.ends_with?(&1, ".ex"))
+
+    {test_output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "apps/"])
+
+    test_files =
+      test_output
+      |> String.split("\n", trim: true)
+      |> Enum.filter(&String.ends_with?(&1, "_test.exs"))
 
     untested =
       Enum.filter(lib_files, fn lib_file ->

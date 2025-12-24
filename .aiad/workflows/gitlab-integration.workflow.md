@@ -1,5 +1,9 @@
 # GitLab Integration Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Workflow Type**: Integration & Automation
 **Domain**: GitLab, CI/CD, DevOps
 **Version**: 1.0.0

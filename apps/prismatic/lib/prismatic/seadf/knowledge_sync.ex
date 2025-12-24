@@ -530,8 +530,16 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp count_elixir_files do
-    Path.wildcard("apps/**/*.{ex,exs}")
-    |> length()
+    {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "apps/"])
+
+    files =
+      output
+      |> String.split("\n", trim: true)
+      |> Enum.filter(fn file ->
+        String.ends_with?(file, ".ex") or String.ends_with?(file, ".exs")
+      end)
+
+    length(files)
   end
 
   defp estimate_lines_of_code do
@@ -541,39 +549,50 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp count_umbrella_apps do
-    Path.wildcard("apps/*")
-    |> Enum.filter(&File.dir?/1)
-    |> length()
+    {:ok, dirs} = PrismaticCore.GitTrees.list_subdirs("apps/")
+    length(dirs)
   end
 
   defp count_aiad_agents do
-    Path.wildcard(".aiad/agents/*.agent.md")
-    |> length()
+    {:ok, files} = PrismaticCore.GitTrees.list_files(".aiad/agents/", extension: ".agent.md")
+    length(files)
   end
 
   defp count_aiad_commands do
-    Path.wildcard(".aiad/commands/*.cmd.md")
-    |> length()
+    {:ok, files} = PrismaticCore.GitTrees.list_files(".aiad/commands/", extension: ".cmd.md")
+    length(files)
   end
 
   defp count_test_files do
-    Path.wildcard("apps/**/test/**/*_test.exs")
-    |> length()
+    {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "apps/"])
+
+    files =
+      output
+      |> String.split("\n", trim: true)
+      |> Enum.filter(&String.ends_with?(&1, "_test.exs"))
+
+    length(files)
   end
 
   defp count_documentation_files do
-    Path.wildcard("**/*.md")
-    |> length()
+    {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD"])
+
+    files =
+      output
+      |> String.split("\n", trim: true)
+      |> Enum.filter(&String.ends_with?(&1, ".md"))
+
+    length(files)
   end
 
   defp count_workflows do
-    Path.wildcard(".claude/workflows/*.md")
-    |> length()
+    {:ok, files} = PrismaticCore.GitTrees.list_files(".claude/workflows/", extension: ".md")
+    length(files)
   end
 
   defp count_pipelines do
-    Path.wildcard(".aiad/pipelines/*.pipe.md")
-    |> length()
+    {:ok, files} = PrismaticCore.GitTrees.list_files(".aiad/pipelines/", extension: ".pipe.md")
+    length(files)
   end
 
   defp get_current_quality_score do
@@ -917,13 +936,13 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp scan_markdown_files do
-    # Scan for all markdown files in the project
-    Path.wildcard("**/*.md")
+    # Scan for all markdown files in the project using git trees
+    {:ok, files} = PrismaticCore.GitTrees.list_files(".", extension: ".md")
+
+    files
     |> Enum.reject(fn file ->
-      # Exclude certain directories
-      String.contains?(file, "_build/") or
-        String.contains?(file, "deps/") or
-        String.contains?(file, "node_modules/")
+      # Exclude certain directories (git already excludes _build, deps)
+      String.contains?(file, "node_modules/")
     end)
     |> Enum.sort()
   end
@@ -932,7 +951,11 @@ defmodule Prismatic.SEADF.KnowledgeSync do
     # Find session files older than 24 hours for compression
     cutoff = DateTime.add(DateTime.utc_now(), -24, :hour)
 
-    Path.wildcard(".claude/session-context/*.md")
+    # Get session files using GitTrees
+    {:ok, session_files} =
+      PrismaticCore.GitTrees.list_files(".claude/session-context/", extension: ".md")
+
+    session_files
     |> Enum.filter(fn file ->
       case File.stat(file) do
         {:ok, stat} ->

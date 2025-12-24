@@ -130,7 +130,7 @@ defmodule Mix.Tasks.Test.Hopax do
     CommercialRegister.init()
 
     case CommercialRegister.search(@hopax_ico, search_type: :ico) do
-      {:ok, results} when length(results) > 0 ->
+      {:ok, [_ | _] = results} ->
         first = List.first(results)
         if first.source_id != @hopax_ico and first.data.ico == @hopax_ico do
           IO.puts("✓ (subjektId: #{first.source_id})")
@@ -174,7 +174,7 @@ defmodule Mix.Tasks.Test.Hopax do
     alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
 
     case CommercialRegister.get_beneficial_owners(@hopax_ico) do
-      {:ok, owners} when length(owners) > 0 ->
+      {:ok, [_ | _] = owners} ->
         IO.puts("✓ (#{length(owners)} owners)")
         :ok
 
@@ -226,7 +226,7 @@ defmodule Mix.Tasks.Test.Hopax do
 
     case Vetting.vet_supplier(@hopax_ico) do
       {:ok, result} ->
-        if length(result.legal_issues) > 0 do
+        if match?([_ | _], result.legal_issues) do
           court_issue = Enum.any?(result.legal_issues, fn issue ->
             String.contains?(String.downcase(issue.description || ""), "rozsudku") or
             String.contains?(String.downcase(issue.description || ""), "zákaz") or

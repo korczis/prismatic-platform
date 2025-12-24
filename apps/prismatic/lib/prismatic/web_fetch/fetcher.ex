@@ -510,7 +510,7 @@ defmodule Prismatic.WebFetch.Fetcher do
   """
   @spec fetch(String.t(), fetch_options()) :: fetch_result()
   def fetch(url, opts \\ []) do
-    GenServer.call(__MODULE__, {:fetch, url, opts}, :infinity)
+    GenServer.call(__MODULE__, {:fetch, url, opts}, 30_000)
   end
 
   @doc """

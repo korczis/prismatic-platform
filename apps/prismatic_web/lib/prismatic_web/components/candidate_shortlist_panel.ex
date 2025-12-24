@@ -117,7 +117,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
       </div>
 
       <div class="p-4">
-        <%= if Enum.empty?(@sorted_candidates) do %>
+        <%= if @sorted_candidates == [] do %>
           <div class="text-center py-8">
             <svg
               class="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-4"
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
             
     <!-- Match Indicators -->
             <% match_reasons = Map.get(@candidate, :match_reasons, []) %>
-            <%= if match_reasons != [] && not Enum.empty?(match_reasons) do %>
+            <%= if match_reasons != [] do %>
               <div class="mt-3">
                 <p class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                   Match indicators:

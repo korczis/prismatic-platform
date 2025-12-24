@@ -193,7 +193,7 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
   end
 
   defp calculate_average_usage(stats) do
-    if map_size(stats) == 0 do
+    if stats == %{} do
       0.0
     else
       total_usage =
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
         |> Enum.map(fn {_source, data} -> data.usage_pct end)
         |> Enum.sum()
 
-      Float.round(total_usage / map_size(stats), 1)
+      Float.round(total_usage / Enum.count(stats), 1)
     end
   end
 

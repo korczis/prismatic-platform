@@ -28,6 +28,7 @@ defmodule AIAD.Bridge.Adapters.ClaudeCode do
 
   @behaviour AIAD.Bridge.Adapters.Behaviour
 
+  @spec sync(opts :: keyword()) :: {:ok, term()} | {:error, term()}
   @impl true
   def sync(opts \\ []) do
     base_path = Keyword.get(opts, :base_path, ".")
@@ -55,6 +56,7 @@ defmodule AIAD.Bridge.Adapters.ClaudeCode do
     end
   end
 
+  @spec watch(opts :: keyword()) :: {:ok, term()} | {:error, term()}
   @impl true
   def watch(opts \\ []) do
     interval = Keyword.get(opts, :interval, :timer.seconds(5))
@@ -68,12 +70,15 @@ defmodule AIAD.Bridge.Adapters.ClaudeCode do
     )
   end
 
+  @spec export_dir() :: String.t()
   @impl true
   def export_dir, do: ".claude"
 
+  @spec export_filename() :: String.t()
   @impl true
   def export_filename, do: "aiad-index.json"
 
+  @spec format_version() :: String.t()
   @impl true
   def format_version, do: "1.0.0"
 
@@ -82,6 +87,7 @@ defmodule AIAD.Bridge.Adapters.ClaudeCode do
 
   Ensures active session context is not lost during sync operations.
   """
+  @spec preserve_session_context(sync_opts :: map() | keyword()) :: map() | keyword()
   def preserve_session_context(sync_opts) do
     session_context_dir =
       Path.join([Map.get(sync_opts, :base_path) || ".", ".claude", "session-context"])
@@ -106,6 +112,7 @@ defmodule AIAD.Bridge.Adapters.ClaudeCode do
 
   Returns true if sync should be deferred due to active Claude Code session.
   """
+  @spec check_active_session(base_path :: String.t()) :: boolean() | {:error, term()}
   def check_active_session(base_path \\ ".") do
     session_context_dir = Path.join([base_path, ".claude", "session-context"])
 

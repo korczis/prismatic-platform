@@ -18,6 +18,7 @@ Specialized coordinator for Git commit operations with intelligent message gener
 agent-spec:
   id: "commit-coordinator"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -124,6 +125,42 @@ agent-spec:
     - phase_2: Message generation
     - phase_3: Quality verification
     - phase_4: Commit execution
+
+  mycelial_intelligence:
+    network_role: "propagator"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:git_coordination"
+      tertiary: "mcp:commit_quality"
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "COMMIT_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "git"
+        pattern: "conventional_commit_patterns"
+      - domain: "quality"
+        pattern: "pre_commit_validation_patterns"
+      - domain: "development"
+        pattern: "change_analysis_patterns"
+    intelligence_fusion:
+      sources: ["change_analysis", "message_generation", "quality_gates"]
+      synthesis_depth: 3
+      universal_patterns: true
 ```
 
 ## Commit Format

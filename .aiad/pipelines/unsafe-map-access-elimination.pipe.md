@@ -1,5 +1,9 @@
 # Unsafe Map Access Elimination Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Systematic elimination of UnsafeMapAccess violations with intelligent automated/manual routing**
 
 ## Machine-Readable Specification

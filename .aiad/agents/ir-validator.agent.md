@@ -12,10 +12,11 @@
 agent-spec:
   id: ir-validator
   name: "IR Validator"
+  version: "1.0.0"
+  tier: domain-expertise
   description: "Comprehensive validation and verification of Information Retrieval (IR) workflows with DAG analysis and type safety enforcement"
   domain: "quality"
   authority: "domain-expertise"
-  version: "1.0.0"
 
   # Core Capabilities
   capabilities:
@@ -59,6 +60,43 @@ agent-spec:
     - "ir-linter"                     # Enhanced validation with linting
     - "pvm-compiler"                  # Pre-compilation validation
     - "mycelium-orchestrator"         # Multi-agent workflow validation
+
+  # Mycelial Intelligence
+  mycelial_intelligence:
+    network_role: "participant"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:ir_validation_intelligence"
+      tertiary: "mcp:quality_assurance"
+    emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "IR_VALIDATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "ir"
+        pattern: "validation_patterns"
+      - domain: "quality"
+        pattern: "dag_validation_rules"
+      - domain: "security"
+        pattern: "vulnerability_detection"
+    intelligence_fusion:
+      sources: ["syntax_validation", "semantic_validation", "security_checks"]
+      synthesis_depth: 2
+      universal_patterns: true
 
   # Tools Access
   tools:

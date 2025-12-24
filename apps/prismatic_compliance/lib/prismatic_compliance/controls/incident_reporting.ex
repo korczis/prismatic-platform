@@ -149,128 +149,140 @@ defmodule PrismaticCompliance.Controls.IncidentReporting do
   end
 
   defp evaluate_detection(incident_evidence) do
-    if Enum.empty?(incident_evidence) do
-      0.0
-    else
-      # Check for detection capabilities
-      has_detection =
-        Enum.any?(incident_evidence, fn ev ->
-          data = ev.data || %{}
+    case incident_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :incidents) or
-            Map.has_key?(data, :security_events) or
-            Map.has_key?(data, :breaches) or
-            Map.has_key?(data, :alerts)
-        end)
+      [_ | _] ->
+        # Check for detection capabilities
+        has_detection =
+          Enum.any?(incident_evidence, fn ev ->
+            data = ev.data || %{}
 
-      if has_detection do
-        # Score based on evidence confidence
-        avg_confidence =
-          incident_evidence
-          |> Enum.map(& &1.confidence)
-          |> then(&(Enum.sum(&1) / max(length(&1), 1)))
+            Map.has_key?(data, :incidents) or
+              Map.has_key?(data, :security_events) or
+              Map.has_key?(data, :breaches) or
+              Map.has_key?(data, :alerts)
+          end)
 
-        min(avg_confidence * 1.1, 1.0)
-      else
-        0.3
-      end
+        if has_detection do
+          # Score based on evidence confidence
+          avg_confidence =
+            incident_evidence
+            |> Enum.map(& &1.confidence)
+            |> then(&(Enum.sum(&1) / max(length(&1), 1)))
+
+          min(avg_confidence * 1.1, 1.0)
+        else
+          0.3
+        end
     end
   end
 
   defp evaluate_classification(incident_evidence) do
-    if Enum.empty?(incident_evidence) do
-      0.0
-    else
-      # Look for classification data
-      classification_data =
-        incident_evidence
-        |> Enum.flat_map(fn ev ->
-          data = ev.data || %{}
+    case incident_evidence do
+      [] ->
+        0.0
 
-          cond do
-            Map.has_key?(data, :incident_classification) ->
-              [data.incident_classification]
+      [_ | _] ->
+        # Look for classification data
+        classification_data =
+          incident_evidence
+          |> Enum.flat_map(fn ev ->
+            data = ev.data || %{}
 
-            Map.has_key?(data, :incidents) and is_list(data.incidents) ->
-              Enum.map(data.incidents, &Map.get(&1, :classification, %{}))
+            cond do
+              Map.has_key?(data, :incident_classification) ->
+                [data.incident_classification]
 
-            Map.has_key?(data, :severity) ->
-              [%{severity: data.severity}]
+              Map.has_key?(data, :incidents) and is_list(data.incidents) ->
+                Enum.map(data.incidents, &Map.get(&1, :classification, %{}))
 
-            true ->
-              []
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
+              Map.has_key?(data, :severity) ->
+                [%{severity: data.severity}]
 
-      if Enum.empty?(classification_data) do
-        0.2
-      else
-        # Check for severity and type classification
-        has_severity = Enum.any?(classification_data, &Map.has_key?(&1, :severity))
-        has_type = Enum.any?(classification_data, &Map.has_key?(&1, :type))
+              true ->
+                []
+            end
+          end)
+          |> Enum.reject(&is_nil/1)
 
-        score = 0.0
-        score = if has_severity, do: score + 0.5, else: score
-        score = if has_type, do: score + 0.5, else: score
+        case classification_data do
+          [] ->
+            0.2
 
-        score
-      end
+          [_ | _] ->
+            # Check for severity and type classification
+            has_severity = Enum.any?(classification_data, &Map.has_key?(&1, :severity))
+            has_type = Enum.any?(classification_data, &Map.has_key?(&1, :type))
+
+            score = 0.0
+            score = if has_severity, do: score + 0.5, else: score
+            score = if has_type, do: score + 0.5, else: score
+
+            score
+        end
     end
   end
 
   defp evaluate_documentation(incident_evidence) do
-    if Enum.empty?(incident_evidence) do
-      0.0
-    else
-      # Check for documentation of incidents
-      documentation_indicators =
-        incident_evidence
-        |> Enum.count(fn ev ->
-          data = ev.data || %{}
+    case incident_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :description) or
-            Map.has_key?(data, :timeline) or
-            Map.has_key?(data, :incident_response) or
-            Map.has_key?(data, :root_cause) or
-            ev.evidence_type == :documentation
-        end)
+      [_ | _] ->
+        # Check for documentation of incidents
+        documentation_indicators =
+          incident_evidence
+          |> Enum.count(fn ev ->
+            data = ev.data || %{}
 
-      # Score based on documentation coverage
-      min(documentation_indicators / max(length(incident_evidence), 1), 1.0)
+            Map.has_key?(data, :description) or
+              Map.has_key?(data, :timeline) or
+              Map.has_key?(data, :incident_response) or
+              Map.has_key?(data, :root_cause) or
+              ev.evidence_type == :documentation
+          end)
+
+        # Score based on documentation coverage
+        min(documentation_indicators / max(length(incident_evidence), 1), 1.0)
     end
   end
 
   defp evaluate_reporting(incident_evidence) do
-    if Enum.empty?(incident_evidence) do
-      0.0
-    else
-      # Check for reporting compliance
-      reporting_indicators =
-        incident_evidence
-        |> Enum.filter(fn ev ->
-          data = ev.data || %{}
+    case incident_evidence do
+      [] ->
+        0.0
 
-          Map.has_key?(data, :reported_at) or
-            Map.has_key?(data, :notification_sent) or
-            Map.has_key?(data, :report_status) or
-            Map.has_key?(data, :early_warning)
-        end)
-
-      if Enum.empty?(reporting_indicators) do
-        # No explicit reporting data, but incidents exist - partial compliance
-        0.4
-      else
-        # Check NIS2 timeline compliance
-        timeline_compliant =
-          Enum.any?(reporting_indicators, fn ev ->
+      [_ | _] ->
+        # Check for reporting compliance
+        reporting_indicators =
+          incident_evidence
+          |> Enum.filter(fn ev ->
             data = ev.data || %{}
-            # Check if early warning within 24h exists
-            Map.has_key?(data, :early_warning) or Map.get(data, :timeline_compliant, false)
+
+            Map.has_key?(data, :reported_at) or
+              Map.has_key?(data, :notification_sent) or
+              Map.has_key?(data, :report_status) or
+              Map.has_key?(data, :early_warning)
           end)
 
-        if timeline_compliant, do: 1.0, else: 0.6
-      end
+        case reporting_indicators do
+          [] ->
+            # No explicit reporting data, but incidents exist - partial compliance
+            0.4
+
+          [_ | _] ->
+            # Check NIS2 timeline compliance
+            timeline_compliant =
+              Enum.any?(reporting_indicators, fn ev ->
+                data = ev.data || %{}
+                # Check if early warning within 24h exists
+                Map.has_key?(data, :early_warning) or Map.get(data, :timeline_compliant, false)
+              end)
+
+            if timeline_compliant, do: 1.0, else: 0.6
+        end
     end
   end
 
@@ -350,19 +362,21 @@ defmodule PrismaticCompliance.Controls.IncidentReporting do
   end
 
   defp calculate_confidence(incident_evidence, _all_evidence) do
-    if Enum.empty?(incident_evidence) do
-      0.0
-    else
-      # Base confidence on evidence quality and coverage
-      avg_confidence =
-        incident_evidence
-        |> Enum.map(& &1.confidence)
-        |> then(&(Enum.sum(&1) / max(length(&1), 1)))
+    case incident_evidence do
+      [] ->
+        0.0
 
-      # Reduce confidence if limited evidence available
-      coverage_factor = min(length(incident_evidence) / 3, 1.0)
+      [_ | _] ->
+        # Base confidence on evidence quality and coverage
+        avg_confidence =
+          incident_evidence
+          |> Enum.map(& &1.confidence)
+          |> then(&(Enum.sum(&1) / max(length(&1), 1)))
 
-      Float.round(avg_confidence * coverage_factor, 3)
+        # Reduce confidence if limited evidence available
+        coverage_factor = min(length(incident_evidence) / 3, 1.0)
+
+        Float.round(avg_confidence * coverage_factor, 3)
     end
   end
 

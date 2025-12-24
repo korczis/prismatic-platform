@@ -23,6 +23,26 @@ defmodule Prismatic.LLM.Clients.Claude do
 
   @default_model "claude-3-5-sonnet-20241022"
 
+  @typedoc "Usage statistics from Claude API"
+  @type usage :: %{
+          input_tokens: non_neg_integer(),
+          output_tokens: non_neg_integer(),
+          total_tokens: non_neg_integer(),
+          cache_creation_input_tokens: non_neg_integer() | nil,
+          cache_read_input_tokens: non_neg_integer() | nil
+        }
+
+  @typedoc "Execute result containing response and metadata"
+  @type execute_result :: %{
+          response: String.t(),
+          model: String.t(),
+          usage: usage(),
+          metadata: map()
+        }
+
+  @typedoc "Prompt input - can be string, map with prompt key, or map with messages"
+  @type prompt_input :: String.t() | %{prompt: String.t()} | %{messages: list(map())} | map()
+
   # Claude model mappings for backward compatibility
   @model_mappings %{
     "claude-3-5-sonnet-20241022" => "claude-3-5-sonnet-20241022",
@@ -33,6 +53,13 @@ defmodule Prismatic.LLM.Clients.Claude do
     "claude-3-opus" => "claude-3-opus-20240229"
   }
 
+  @doc """
+  Execute a prompt using Claude API.
+
+  Returns a result map containing the response, model used, usage statistics,
+  and metadata. Falls back to Local client if API key is not configured.
+  """
+  @spec execute(prompt_input(), map()) :: {:ok, execute_result()} | {:error, term()}
   @impl Prismatic.LLM.Client
   def execute(prompt, opts \\ %{}) do
     case validate_api_key() do
@@ -91,6 +118,15 @@ defmodule Prismatic.LLM.Clients.Claude do
     end
   end
 
+  @doc """
+  Run a prompt with a specific model using Claude API.
+
+  Supports optional streaming via the `:stream` option which should be a function
+  that receives text chunks. Returns the full response text and usage statistics.
+  Falls back to Local client if API key is not configured.
+  """
+  @spec run(String.t(), String.t(), keyword()) ::
+          {:ok, String.t(), map()} | {:error, term()}
   @impl Prismatic.LLM.Client
   def run(model, prompt, opts \\ []) do
     case validate_api_key() do

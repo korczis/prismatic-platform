@@ -1,5 +1,9 @@
 # System Consolidation Pipeline
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Multi-system consolidation with service deduplication and optimization**
 
 ```pipeline-spec yaml

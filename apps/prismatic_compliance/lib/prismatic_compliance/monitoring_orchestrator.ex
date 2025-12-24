@@ -911,45 +911,51 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   end
 
   defp calculate_availability(health_history) do
-    if Enum.empty?(health_history) do
-      0.0
-    else
-      healthy_count = Enum.count(health_history, &(&1.overall_status == :healthy))
-      healthy_count / length(health_history)
+    case health_history do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        healthy_count = Enum.count(health_history, &(&1.overall_status == :healthy))
+        healthy_count / length(health_history)
     end
   end
 
   defp calculate_adapter_insights(health_history) do
-    if Enum.empty?(health_history) do
-      %{}
-    else
-      # Extract all unique adapter IDs
-      all_adapter_ids = health_history
-                        |> Enum.flat_map(&Map.keys(&1.adapters))
-                        |> Enum.uniq()
+    case health_history do
+      [] ->
+        %{}
 
-      # Calculate insights per adapter
-      Enum.reduce(all_adapter_ids, %{}, fn adapter_id, acc ->
-        adapter_data = Enum.map(health_history, &get_in(&1, [:adapters, adapter_id]))
-                       |> Enum.reject(&is_nil/1)
+      [_ | _] ->
+        # Extract all unique adapter IDs
+        all_adapter_ids = health_history
+                          |> Enum.flat_map(&Map.keys(&1.adapters))
+                          |> Enum.uniq()
 
-        insights = if Enum.empty?(adapter_data) do
-          %{availability: 0.0, avg_response_time: 0, error_count: 0}
-        else
-          availability = Enum.count(adapter_data, &(&1.status == :healthy)) / length(adapter_data)
-          avg_response_time = Enum.sum(Enum.map(adapter_data, &(&1.response_time_ms || 0))) / length(adapter_data)
-          error_count = Enum.count(adapter_data, &Map.has_key?(&1, :error))
+        # Calculate insights per adapter
+        Enum.reduce(all_adapter_ids, %{}, fn adapter_id, acc ->
+          adapter_data = Enum.map(health_history, &get_in(&1, [:adapters, adapter_id]))
+                         |> Enum.reject(&is_nil/1)
 
-          %{
-            availability: availability,
-            avg_response_time: avg_response_time,
-            error_count: error_count,
-            check_count: length(adapter_data)
-          }
-        end
+          insights = case adapter_data do
+            [] ->
+              %{availability: 0.0, avg_response_time: 0, error_count: 0}
 
-        Map.put(acc, adapter_id, insights)
-      end)
+            [_ | _] ->
+              availability = Enum.count(adapter_data, &(&1.status == :healthy)) / length(adapter_data)
+              avg_response_time = Enum.sum(Enum.map(adapter_data, &(&1.response_time_ms || 0))) / length(adapter_data)
+              error_count = Enum.count(adapter_data, &Map.has_key?(&1, :error))
+
+              %{
+                availability: availability,
+                avg_response_time: avg_response_time,
+                error_count: error_count,
+                check_count: length(adapter_data)
+              }
+          end
+
+          Map.put(acc, adapter_id, insights)
+        end)
     end
   end
 

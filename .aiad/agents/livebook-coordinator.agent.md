@@ -18,6 +18,7 @@ Specialized coordinator for Livebook notebook management, interactive developmen
 agent-spec:
   id: "livebook-coordinator"
   version: "2.0.0"
+  tier: tactical
   type: "evolutionary_organism"
   # NEUROEVOLUTION DOCTRINE COMPLIANCE
   evolutionary:
@@ -131,6 +132,42 @@ agent-spec:
     - phase_2: Cell generation
     - phase_3: Execution verification
     - phase_4: Documentation
+
+  mycelial_intelligence:
+    network_role: "participant"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:livebook_coordination"
+      tertiary: "mcp:interactive_development"
+    emergence_sensitivity: 0.84
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LIVEBOOK_COORDINATOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "livebook"
+        pattern: "notebook_creation_patterns"
+      - domain: "interactive"
+        pattern: "session_management_patterns"
+      - domain: "visualization"
+        pattern: "data_exploration_patterns"
+    intelligence_fusion:
+      sources: ["notebook_planning", "cell_execution", "documentation_generation"]
+      synthesis_depth: 2
+      universal_patterns: true
 ```
 
 ## Notebook Templates

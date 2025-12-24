@@ -537,7 +537,7 @@ defmodule Mix.Tasks.Quantum.Optimize do
   defp calculate_performance_improvement(results) do
     successful_results = Enum.filter(results, &(&1.status == :success))
 
-    if length(successful_results) > 0 do
+    if successful_results != [] do
       "#{length(successful_results)} optimizations deployed successfully"
     else
       "No optimizations deployed"

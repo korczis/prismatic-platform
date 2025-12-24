@@ -432,18 +432,21 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       duration_ms = System.monotonic_time(:millisecond) - started_at
 
       # Determine status based on improvements
-      status = cond do
-        Enum.empty?(improvements) ->
+      status = case improvements do
+        [] ->
           :skipped
 
-        Enum.any?(improvements, fn imp -> Map.get(imp, :priority) == :error end) ->
-          :failed
+        [_ | _] ->
+          cond do
+            Enum.any?(improvements, fn imp -> Map.get(imp, :priority) == :error end) ->
+              :failed
 
-        Enum.any?(improvements, fn imp -> Map.get(imp, :priority) == :critical end) ->
-          :partial
+            Enum.any?(improvements, fn imp -> Map.get(imp, :priority) == :critical end) ->
+              :partial
 
-        true ->
-          :success
+            true ->
+              :success
+          end
       end
 
       result = %{
@@ -572,18 +575,20 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       end
 
       # If no improvements needed
-      if Enum.empty?(improvements) do
-        [
-          %{
-            action: "no_optimization_needed",
-            reason: "Pool is optimally sized (usage: #{pool_usage_percent}%)",
-            pool_size: pool_size,
-            active_connections: active_connections,
-            priority: :info
-          }
-        ]
-      else
-        improvements
+      case improvements do
+        [] ->
+          [
+            %{
+              action: "no_optimization_needed",
+              reason: "Pool is optimally sized (usage: #{pool_usage_percent}%)",
+              pool_size: pool_size,
+              active_connections: active_connections,
+              priority: :info
+            }
+          ]
+
+        [_ | _] ->
+          improvements
       end
     rescue
       error ->
@@ -683,19 +688,21 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       end
 
       # If no improvements needed
-      if Enum.empty?(improvements) do
-        [
-          %{
-            action: "no_optimization_needed",
-            reason: "Cache is performing optimally",
-            total_entries: total_entries,
-            memory_mb: memory_mb,
-            ets_tables_count: ets_tables_count,
-            priority: :info
-          }
-        ]
-      else
-        improvements
+      case improvements do
+        [] ->
+          [
+            %{
+              action: "no_optimization_needed",
+              reason: "Cache is performing optimally",
+              total_entries: total_entries,
+              memory_mb: memory_mb,
+              ets_tables_count: ets_tables_count,
+              priority: :info
+            }
+          ]
+
+        [_ | _] ->
+          improvements
       end
     rescue
       error ->
@@ -812,20 +819,22 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       end
 
       # If no improvements needed
-      if Enum.empty?(improvements) do
-        [
-          %{
-            action: "no_optimization_needed",
-            reason: "Memory usage is healthy (#{usage_percent}%)",
-            total_mb: total_mb,
-            processes_mb: processes_mb,
-            binary_mb: binary_mb,
-            process_count: process_count,
-            priority: :info
-          }
-        ]
-      else
-        improvements
+      case improvements do
+        [] ->
+          [
+            %{
+              action: "no_optimization_needed",
+              reason: "Memory usage is healthy (#{usage_percent}%)",
+              total_mb: total_mb,
+              processes_mb: processes_mb,
+              binary_mb: binary_mb,
+              process_count: process_count,
+              priority: :info
+            }
+          ]
+
+        [_ | _] ->
+          improvements
       end
     rescue
       error ->
@@ -874,28 +883,32 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       end
 
       # Optimization 2: Check scheduler load balance
-      if not Enum.empty?(scheduler_util) do
-        max_util = Enum.max(scheduler_util)
-        min_util = Enum.min(scheduler_util)
-        util_variance = max_util - min_util
+      case scheduler_util do
+        [] ->
+          :ok
 
-        _improvements = if util_variance > 30.0 do
-          # Uneven scheduler utilization (>30% variance)
-          improvements ++ [
-            %{
-              action: "rebalance_scheduler_load",
-              max_utilization: max_util,
-              min_utilization: min_util,
-              variance: util_variance |> Float.round(2),
-              reason: "Uneven scheduler utilization (variance: #{util_variance |> Float.round(1)}%)",
-              priority: :medium,
-              estimated_improvement: "Balance load across schedulers for ~#{(util_variance / 3) |> Float.round(0)}% improvement",
-              cost_impact: :low
-            }
-          ]
-        else
-          improvements
-        end
+        [_ | _] ->
+          max_util = Enum.max(scheduler_util)
+          min_util = Enum.min(scheduler_util)
+          util_variance = max_util - min_util
+
+          _improvements = if util_variance > 30.0 do
+            # Uneven scheduler utilization (>30% variance)
+            improvements ++ [
+              %{
+                action: "rebalance_scheduler_load",
+                max_utilization: max_util,
+                min_utilization: min_util,
+                variance: util_variance |> Float.round(2),
+                reason: "Uneven scheduler utilization (variance: #{util_variance |> Float.round(1)}%)",
+                priority: :medium,
+                estimated_improvement: "Balance load across schedulers for ~#{(util_variance / 3) |> Float.round(0)}% improvement",
+                cost_impact: :low
+              }
+            ]
+          else
+            improvements
+          end
       end
 
       # Optimization 3: Identify CPU-bound processes
@@ -939,19 +952,21 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       end
 
       # If no improvements needed
-      if Enum.empty?(improvements) do
-        [
-          %{
-            action: "no_optimization_needed",
-            reason: "CPU usage is healthy (#{usage_percent}%)",
-            usage_percent: usage_percent,
-            avg_scheduler_util: avg_scheduler_util,
-            scheduler_balance: "balanced",
-            priority: :info
-          }
-        ]
-      else
-        improvements
+      case improvements do
+        [] ->
+          [
+            %{
+              action: "no_optimization_needed",
+              reason: "CPU usage is healthy (#{usage_percent}%)",
+              usage_percent: usage_percent,
+              avg_scheduler_util: avg_scheduler_util,
+              scheduler_balance: "balanced",
+              priority: :info
+            }
+          ]
+
+        [_ | _] ->
+          improvements
       end
     rescue
       error ->
@@ -1062,19 +1077,21 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       end
 
       # If no improvements needed
-      if Enum.empty?(improvements) do
-        [
-          %{
-            action: "no_optimization_needed",
-            reason: "Query performance is healthy",
-            total_queries: total_queries,
-            slow_queries_count: slow_queries_count,
-            avg_query_time_ms: avg_query_time_ms,
-            priority: :info
-          }
-        ]
-      else
-        improvements
+      case improvements do
+        [] ->
+          [
+            %{
+              action: "no_optimization_needed",
+              reason: "Query performance is healthy",
+              total_queries: total_queries,
+              slow_queries_count: slow_queries_count,
+              avg_query_time_ms: avg_query_time_ms,
+              priority: :info
+            }
+          ]
+
+        [_ | _] ->
+          improvements
       end
     rescue
       error ->
@@ -1184,19 +1201,21 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       end
 
       # If no improvements needed
-      if Enum.empty?(improvements) do
-        [
-          %{
-            action: "no_optimization_needed",
-            reason: "Resource costs are optimized",
-            total_cost: total_cost,
-            memory_mb: total_mb,
-            ets_mb: ets_mb,
-            priority: :info
-          }
-        ]
-      else
-        improvements
+      case improvements do
+        [] ->
+          [
+            %{
+              action: "no_optimization_needed",
+              reason: "Resource costs are optimized",
+              total_cost: total_cost,
+              memory_mb: total_mb,
+              ets_mb: ets_mb,
+              priority: :info
+            }
+          ]
+
+        [_ | _] ->
+          improvements
       end
     rescue
       error ->
@@ -1652,50 +1671,54 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       # Recommendation 6: Cost awareness
       cost_reports = Map.get(improvements_by_action, "cost_awareness_report", [])
 
-      recommendations = if not Enum.empty?(cost_reports) do
-        latest_cost_report = List.first(cost_reports)
-        total_cost = Map.get(latest_cost_report, :total_cost, 0.0)
-
-        if total_cost > 2.0 do
-          recommendations ++ [
-            %{
-              priority: :low,
-              category: "Cost",
-              description: "Current cost ($#{total_cost}/hour) - consider right-sizing resources",
-              impact: :medium,
-              effort: :medium,
-              estimated_improvement: 0.15,
-              supporting_data: %{
-                hourly_cost: total_cost,
-                daily_cost: (total_cost * 24) |> Float.round(2),
-                monthly_cost: (total_cost * 24 * 30) |> Float.round(2)
-              }
-            }
-          ]
-        else
+      recommendations = case cost_reports do
+        [] ->
           recommendations
-        end
-      else
-        recommendations
+
+        [_ | _] ->
+          latest_cost_report = List.first(cost_reports)
+          total_cost = Map.get(latest_cost_report, :total_cost, 0.0)
+
+          if total_cost > 2.0 do
+            recommendations ++ [
+              %{
+                priority: :low,
+                category: "Cost",
+                description: "Current cost ($#{total_cost}/hour) - consider right-sizing resources",
+                impact: :medium,
+                effort: :medium,
+                estimated_improvement: 0.15,
+                supporting_data: %{
+                  hourly_cost: total_cost,
+                  daily_cost: (total_cost * 24) |> Float.round(2),
+                  monthly_cost: (total_cost * 24 * 30) |> Float.round(2)
+                }
+              }
+            ]
+          else
+            recommendations
+          end
       end
 
       # If no specific recommendations, provide general guidance
-      recommendations = if Enum.empty?(recommendations) do
-        [
-          %{
-            priority: :info,
-            category: "General",
-            description: "System performance is stable - continue monitoring",
-            impact: :low,
-            effort: :low,
-            estimated_improvement: 0.0,
-            supporting_data: %{
-              optimization_history_size: length(recent_optimizations)
+      recommendations = case recommendations do
+        [] ->
+          [
+            %{
+              priority: :info,
+              category: "General",
+              description: "System performance is stable - continue monitoring",
+              impact: :low,
+              effort: :low,
+              estimated_improvement: 0.0,
+              supporting_data: %{
+                optimization_history_size: length(recent_optimizations)
+              }
             }
-          }
-        ]
-      else
-        recommendations
+          ]
+
+        [_ | _] ->
+          recommendations
       end
 
       # Sort by priority and estimated improvement

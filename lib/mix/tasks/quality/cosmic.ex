@@ -211,7 +211,7 @@ defmodule Mix.Tasks.Quality.Cosmic do
   end
 
   defp display_innovation_highlights(innovations) do
-    if length(innovations) > 0 do
+    if innovations != [] do
       IO.puts("💡 INNOVATION HIGHLIGHTS")
       IO.puts("------------------------")
 

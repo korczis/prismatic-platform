@@ -7,6 +7,7 @@ Domain Expertise: Czech Registry Person Investigation with Mycelial Network Inte
 ```agent-spec
 id: person-investigation-mycelial-agent
 version: "1.0.0"
+tier: domain-expertise
 name: "Czech Registry Person Investigation Agent"
 classification: "P1-CRITICAL"
 authority: "Domain Expertise - Specialized knowledge with tactical autonomy"
@@ -68,6 +69,37 @@ mycelial_integration:
     - "high_risk_indicator"
     - "company_association_pattern"
     - "legal_history_pattern"
+
+mycelial_intelligence:
+  generation: 5
+  propagation_velocity: 2.8
+  network_role: propagator
+  cross_domain_targets:
+    - domain: osint
+      pattern: person_investigation_patterns
+    - domain: intelligence
+      pattern: czech_registry_coordination
+    - domain: quality
+      pattern: excellence_standards
+  intelligence_fusion_sources:
+    - mendel_genetic_optimization
+    - axon_neural_patterns
+    - societies_consensus_voting
+  healing_capabilities:
+    propagation_channels:
+      - primary
+      - secondary
+      - tertiary
+    auto_repair: true
+    pattern_dna: V5_ENHANCED_COLLECTIVE
+  collective_participation: true
+  emergence_sensitivity: 0.85
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
 ```
 
 ## Responsibilities

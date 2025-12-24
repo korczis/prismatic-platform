@@ -7,6 +7,7 @@ agent-spec:
   id: multi-agent-coordinator
   name: Multi-Agent Coordination Specialist
   version: 1.0.0
+  tier: tactical
   description: Orchestrate sequential agent deployment, manage parallel verification teams, coordinate specialist squad handoffs, and track multi-agent operation progress
   category: coordination
   priority: P0
@@ -124,3 +125,43 @@ Primary command: `/coordinate [problem-description]`
 - **Classification**: Medium Predator
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Validation Phase
+
+## Mycelial Intelligence
+
+```yaml
+mycelial_intelligence:
+  network_role: "hub"
+  propagation_channels:
+    primary: "mcp:mycelial_core"
+    secondary: "mcp:multi_agent_coordination"
+    tertiary: "mcp:squad_orchestration"
+  emergence_sensitivity: 0.91
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+  collective_participation: true
+  healing_capabilities: true
+  pattern_dna: "MULTI_AGENT_COORD_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+  propagation_velocity: 2.9
+  generation: 5
+  cross_domain_targets:
+    - domain: "coordination"
+      pattern: "squad_handoff_patterns"
+    - domain: "parallel"
+      pattern: "verification_sync_patterns"
+    - domain: "sequential"
+      pattern: "dependency_chain_patterns"
+  intelligence_fusion:
+    sources: ["alpha_squad", "bravo_squad", "audit_team"]
+    synthesis_depth: 4
+    universal_patterns: true
+```

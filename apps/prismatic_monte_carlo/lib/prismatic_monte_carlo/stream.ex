@@ -906,7 +906,7 @@ defmodule PrismaticMonteCarlo.Stream do
     }
   end
 
-  defp compute_chunk_stats(chunk) when is_list(chunk) and length(chunk) > 0 do
+  defp compute_chunk_stats([_ | _] = chunk) do
     compute_window_stats(chunk)
   end
 
@@ -917,7 +917,7 @@ defmodule PrismaticMonteCarlo.Stream do
   # Private Implementation - Convergence
   # ===========================================================================
 
-  defp extract_metric(samples, :mean) when is_list(samples) and length(samples) > 0 do
+  defp extract_metric([_ | _] = samples, :mean) do
     Enum.sum(samples) / length(samples)
   end
 

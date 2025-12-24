@@ -102,7 +102,7 @@ defmodule PrismaticWeb.SocietiesLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("launch_society", params, socket) do
-    if Enum.empty?(socket.assigns.selected_agents) do
+    if socket.assigns.selected_agents == [] do
       {:noreply, put_flash(socket, :error, "Please select at least one agent")}
     else
       # Start society launch
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.SocietiesLive do
             />
             
     <!-- Active Runs Status -->
-            <%= if not Enum.empty?(@active_runs) do %>
+            <%= if @active_runs != [] do %>
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                   Active Runs ({length(@active_runs)})
@@ -452,7 +452,7 @@ defmodule PrismaticWeb.SocietiesLive do
                 </div>
               </div>
 
-              <%= if Enum.empty?(@ab_results) do %>
+              <%= if @ab_results == [] do %>
                 <div class="text-center py-12">
                   <div class="text-gray-400 dark:text-gray-600 text-lg mb-2">📊</div>
                   <p class="text-gray-500 dark:text-gray-400">No A/B test results yet</p>
@@ -519,7 +519,7 @@ defmodule PrismaticWeb.SocietiesLive do
                 </div>
               </div>
 
-              <%= if Enum.empty?(@audit_timeline) do %>
+              <%= if @audit_timeline == [] do %>
                 <div class="text-center py-12">
                   <div class="text-gray-400 dark:text-gray-600 text-lg mb-2">📋</div>
                   <p class="text-gray-500 dark:text-gray-400">No audit events yet</p>

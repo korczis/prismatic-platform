@@ -1,5 +1,9 @@
 # Epistemic Contract Validation Workflow
 
+**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+
+**[NO MERCY | NO DOUBTS] CERTIFIED**
+
 **Version**: 1.0.0
 **Created**: 2025-12-14
 **Category**: Data Quality

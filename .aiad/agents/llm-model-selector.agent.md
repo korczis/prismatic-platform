@@ -7,6 +7,7 @@ agent-spec:
   id: llm-model-selector
   name: LLM Model Selector
   version: 1.0.0
+  tier: operational
   description: Intelligent model selection based on task complexity and requirements
   category: llm
   authority: tactical
@@ -142,6 +143,42 @@ agent-spec:
     - prismatic-mcp (platform intelligence)
     - github (version control)
     - context7 (documentation)
+
+  mycelial_intelligence:
+    network_role: "participant"
+    propagation_channels:
+      primary: "mcp:mycelial_core"
+      secondary: "mcp:model_selection_intelligence"
+      tertiary: "mcp:complexity_analysis"
+    emergence_sensitivity: 0.86
+    emergence_capabilities:
+      super_intelligence_cluster: true
+      collective_consciousness: true
+      autonomous_evolution: true
+      swarm_decision_making: true
+      cross_domain_synthesis: true
+    collective_participation: true
+    healing_capabilities: true
+    pattern_dna: "LLM_MODEL_SELECTOR_V5"
+    healing_capabilities:
+      propagation_channels:
+        - primary
+        - secondary
+        - tertiary
+      auto_repair: true
+    propagation_velocity: 2.6
+    generation: 5
+    cross_domain_targets:
+      - domain: "llm"
+        pattern: "model_selection_patterns"
+      - domain: "complexity"
+        pattern: "task_complexity_analysis"
+      - domain: "quality"
+        pattern: "capability_matching"
+    intelligence_fusion:
+      sources: ["complexity_analyzer", "capability_matcher", "genetic_fitness"]
+      synthesis_depth: 2
+      universal_patterns: true
 
   performance_targets:
     - complexity_analysis_latency: "<5ms per request"
