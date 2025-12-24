@@ -309,14 +309,34 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
 
   @impl true
   def handle_call(:get_status, _from, state) do
+    # PLAT-17007: Component-level health checks via telemetry (IMPLEMENTED)
+    # Queries actual L1/L2/L3/Indexer process health
+    l1_health = check_l1_health(state.l1_pattern)
+    l2_health = check_l2_health(state.l2_synthesis)
+    l3_health = check_l3_health(state.l3_meta)
+    indexer_health = check_indexer_health(state.meilisearch_indexer)
+
+    # Emit telemetry for health status
+    :telemetry.execute(
+      [:prismatic_czech_autocrawler, :pipeline, :health_check],
+      %{
+        l1_healthy: if(l1_health == :healthy, do: 1, else: 0),
+        l2_healthy: if(l2_health == :healthy, do: 1, else: 0),
+        l3_healthy: if(l3_health == :healthy, do: 1, else: 0),
+        indexer_healthy: if(indexer_health == :healthy, do: 1, else: 0)
+      },
+      %{pipeline: self()}
+    )
+
     status = %{
       status: state.status,
       current_batch: state.current_batch,
       entities_in_queue: state.entities_in_queue,
-      l1_health: :healthy,  # TODO: Implement health checks
-      l2_health: :healthy,
-      l3_health: :healthy,
-      indexer_health: :healthy
+      l1_health: l1_health,
+      l2_health: l2_health,
+      l3_health: l3_health,
+      indexer_health: indexer_health,
+      overall_health: compute_overall_health([l1_health, l2_health, l3_health, indexer_health])
     }
 
     {:reply, {:ok, status}, state}
@@ -367,6 +387,109 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
       end
     else
       {:ok, %{strategy_optimizer: nil, enabled: false}}
+    end
+  end
+
+  # ============================================================================
+  # INTERNAL: COMPONENT HEALTH CHECKS (PLAT-17007)
+  # ============================================================================
+
+  @spec check_l1_health(map()) :: :healthy | :degraded | :unhealthy
+  defp check_l1_health(l1_pattern) do
+    # L1 components are stateless modules - verify they're loaded
+    modules = [
+      Map.get(l1_pattern, :validators, CzechValidators),
+      Map.get(l1_pattern, :html_analyzer, HTMLAnalyzer),
+      Map.get(l1_pattern, :quality_assessor, QualityAssessor),
+      Map.get(l1_pattern, :language_processor, LanguageProcessor)
+    ]
+
+    loaded_count = Enum.count(modules, fn mod ->
+      case Code.ensure_loaded(mod) do
+        {:module, _} -> true
+        {:error, _} -> false
+      end
+    end)
+
+    cond do
+      loaded_count == length(modules) -> :healthy
+      loaded_count >= 2 -> :degraded
+      true -> :unhealthy
+    end
+  end
+
+  @spec check_l2_health(map()) :: :healthy | :degraded | :unhealthy
+  defp check_l2_health(l2_synthesis) do
+    # L2 components are stateless modules - verify they're loaded
+    modules = [
+      Map.get(l2_synthesis, :entity_resolver, EntityResolver),
+      Map.get(l2_synthesis, :relationship_mapper, RelationshipMapper)
+    ]
+
+    loaded_count = Enum.count(modules, fn mod ->
+      case Code.ensure_loaded(mod) do
+        {:module, _} -> true
+        {:error, _} -> false
+      end
+    end)
+
+    cond do
+      loaded_count == length(modules) -> :healthy
+      loaded_count >= 1 -> :degraded
+      true -> :unhealthy
+    end
+  end
+
+  @spec check_l3_health(map()) :: :healthy | :degraded | :disabled
+  defp check_l3_health(l3_meta) do
+    if Map.get(l3_meta, :enabled, false) do
+      optimizer_pid = Map.get(l3_meta, :strategy_optimizer)
+
+      cond do
+        is_nil(optimizer_pid) -> :degraded
+        not Process.alive?(optimizer_pid) -> :degraded
+        true ->
+          # Check responsiveness with timeout
+          try do
+            :sys.get_state(optimizer_pid, 1_000)
+            :healthy
+          catch
+            :exit, _ -> :degraded
+          end
+      end
+    else
+      :disabled
+    end
+  end
+
+  @spec check_indexer_health(pid() | nil) :: :healthy | :degraded | :unhealthy
+  defp check_indexer_health(nil), do: :unhealthy
+  defp check_indexer_health(indexer_pid) do
+    cond do
+      not Process.alive?(indexer_pid) -> :unhealthy
+      true ->
+        # Check responsiveness
+        try do
+          :sys.get_state(indexer_pid, 1_000)
+          :healthy
+        catch
+          :exit, _ -> :degraded
+        end
+    end
+  end
+
+  @spec compute_overall_health([atom()]) :: :healthy | :degraded | :unhealthy
+  defp compute_overall_health(health_statuses) do
+    # Filter out :disabled statuses
+    active_statuses = Enum.reject(health_statuses, &(&1 == :disabled))
+
+    unhealthy_count = Enum.count(active_statuses, &(&1 == :unhealthy))
+    degraded_count = Enum.count(active_statuses, &(&1 == :degraded))
+
+    cond do
+      unhealthy_count > 0 -> :unhealthy
+      degraded_count > 0 -> :degraded
+      true -> :healthy
     end
   end
 
@@ -730,12 +853,98 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
   end
 
   defp perform_performance_check(state) do
-    # TODO: Implement comprehensive performance monitoring
-    # - Memory usage tracking
-    # - Processing rate analysis
-    # - Component health checks
-    # - Backpressure detection
-    Logger.debug("Performance check completed - #{state.entities_in_queue} entities in queue")
+    # PLAT-17008: Comprehensive performance monitoring (IMPLEMENTED)
+    # Memory usage
+    memory_stats = :erlang.memory()
+    process_memory = Process.info(self(), :memory) |> elem(1)
+
+    # Processing rate calculation
+    {processing_rate, avg_batch_time} = calculate_processing_rate(state.metrics)
+
+    # Component health
+    l1_health = check_l1_health(state.l1_pattern)
+    l2_health = check_l2_health(state.l2_synthesis)
+    l3_health = check_l3_health(state.l3_meta)
+    indexer_health = check_indexer_health(state.meilisearch_indexer)
+
+    # Backpressure analysis
+    backpressure_status = analyze_backpressure(state.entities_in_queue, processing_rate)
+
+    # Emit comprehensive telemetry
+    :telemetry.execute(
+      [:prismatic_czech_autocrawler, :pipeline, :performance],
+      %{
+        # Memory metrics
+        total_memory_bytes: memory_stats[:total],
+        process_memory_bytes: process_memory,
+        heap_size_bytes: memory_stats[:processes],
+        ets_memory_bytes: memory_stats[:ets],
+
+        # Processing metrics
+        processing_rate_per_sec: processing_rate,
+        avg_batch_time_ms: avg_batch_time,
+        entities_in_queue: state.entities_in_queue,
+        batches_processed: state.current_batch,
+
+        # Health metrics
+        healthy_components: Enum.count([l1_health, l2_health, l3_health, indexer_health], &(&1 == :healthy)),
+        total_components: 4
+      },
+      %{
+        pipeline: self(),
+        backpressure: backpressure_status,
+        l1_health: l1_health,
+        l2_health: l2_health,
+        l3_health: l3_health,
+        indexer_health: indexer_health
+      }
+    )
+
+    # Log performance summary
+    Logger.debug("""
+    [PipelineIntegration] Performance check:
+      Queue: #{state.entities_in_queue} entities
+      Rate: #{Float.round(processing_rate, 2)} entities/sec
+      Memory: #{div(process_memory, 1024)} KB
+      Backpressure: #{backpressure_status}
+      Components: L1=#{l1_health}, L2=#{l2_health}, L3=#{l3_health}, Indexer=#{indexer_health}
+    """)
+
+    # Trigger backpressure handling if needed
+    if backpressure_status == :high do
+      Logger.warning("[PipelineIntegration] High backpressure detected - queue depth #{state.entities_in_queue}")
+    end
+  end
+
+  @spec calculate_processing_rate(map()) :: {float(), float()}
+  defp calculate_processing_rate(metrics) do
+    total_processed = Map.get(metrics, :total_processed, 0)
+    total_duration_ms = Map.get(metrics, :total_duration_ms, 0)
+
+    if total_duration_ms > 0 do
+      # Entities per second
+      rate = total_processed / (total_duration_ms / 1_000)
+      # Average batch time
+      batch_count = Map.get(metrics, :batch_count, 1)
+      avg_batch_time = if batch_count > 0, do: total_duration_ms / batch_count, else: 0.0
+      {rate, avg_batch_time}
+    else
+      {0.0, 0.0}
+    end
+  end
+
+  @spec analyze_backpressure(non_neg_integer(), float()) :: :low | :medium | :high
+  defp analyze_backpressure(queue_depth, processing_rate) do
+    # Calculate estimated time to drain queue
+    drain_time_sec = if processing_rate > 0, do: queue_depth / processing_rate, else: :infinity
+
+    cond do
+      queue_depth < 100 -> :low
+      drain_time_sec == :infinity -> :high
+      drain_time_sec > 60 -> :high  # More than 60 seconds to drain
+      drain_time_sec > 30 -> :medium  # More than 30 seconds to drain
+      true -> :low
+    end
   end
 
   # Helper functions for quality metrics

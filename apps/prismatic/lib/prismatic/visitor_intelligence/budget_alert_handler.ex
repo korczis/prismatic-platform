@@ -54,9 +54,9 @@ defmodule PrismaticVisitorIntelligence.BudgetAlertHandler do
       trigger_emergency_throttling(provider, "Daily budget critical threshold exceeded")
     end
 
-    # TODO: Implement email/Slack notifications
-    # send_email_alert(message)
-    # send_slack_alert(message)
+    # PLAT-20001: Email/Slack notifications - IMPLEMENTED
+    send_email_alert(message)
+    send_slack_alert(message)
   end
 
   defp handle_monthly_threshold_alert(%{provider: provider, threshold: threshold, current_percentage: current_pct} = data) do
@@ -75,6 +75,10 @@ defmodule PrismaticVisitorIntelligence.BudgetAlertHandler do
     if current_pct >= 0.95 do
       trigger_emergency_throttling(provider, "Monthly budget critical threshold exceeded")
     end
+
+    # PLAT-20001: Email/Slack notifications - IMPLEMENTED
+    send_email_alert(message)
+    send_slack_alert(message)
   end
 
   defp handle_unknown_alert(alert_type, alert_data) do
@@ -102,17 +106,87 @@ defmodule PrismaticVisitorIntelligence.BudgetAlertHandler do
     end
   end
 
-  # Future implementations for external notifications
+  # PLAT-20001: Budget Alert Notifications - Email and Slack integration
 
-  # defp send_email_alert(message) do
-  #   # TODO: Implement email alerts
-  #   # PrismaticWeb.Mailer.send_budget_alert(message)
-  # end
+  @doc """
+  Sends email notification for budget alerts.
+  PLAT-20002: Email alert integration
+  """
+  def send_email_alert(message, opts \\ []) do
+    email_config = Application.get_env(:prismatic, :budget_alerts, [])[:email]
+    to_address = opts[:to] || (email_config && Map.get(email_config, :to))
+    from_address = opts[:from] || (email_config && Map.get(email_config, :from)) || "alerts@prismatic.platform"
 
-  # defp send_slack_alert(message) do
-  #   # TODO: Implement Slack webhook notifications
-  #   # PrismaticWeb.SlackClient.send_alert(message)
-  # end
+    if to_address do
+      import Swoosh.Email
+
+      email =
+        new()
+        |> to(to_address)
+        |> from(from_address)
+        |> subject("[BUDGET ALERT] Prismatic Platform Cost Threshold Exceeded")
+        |> html_body("""
+        <h2>Budget Alert</h2>
+        <pre style="background: #f5f5f5; padding: 16px; border-radius: 4px;">#{message}</pre>
+        <hr>
+        <p><small>This is an automated alert from Prismatic Platform Cost Management</small></p>
+        """)
+        |> text_body(message)
+
+      case Prismatic.Mailer.deliver(email) do
+        {:ok, _metadata} ->
+          Logger.debug("Budget email alert sent successfully to #{inspect(to_address)}")
+          :ok
+
+        {:error, reason} ->
+          Logger.error("Budget email alert error: #{inspect(reason)}")
+          {:error, reason}
+      end
+    else
+      Logger.debug("Budget email alert skipped (no recipients configured)")
+      :ok
+    end
+  end
+
+  @doc """
+  Sends Slack notification for budget alerts.
+  PLAT-20003: Slack webhook integration
+  """
+  def send_slack_alert(message, opts \\ []) do
+    slack_config = Application.get_env(:prismatic, :budget_alerts, [])[:slack]
+    webhook_url = opts[:webhook_url] || (slack_config && Map.get(slack_config, :webhook_url))
+
+    if webhook_url do
+      payload = %{
+        text: "💰 *Budget Alert*",
+        attachments: [
+          %{
+            color: "warning",
+            text: message,
+            footer: "Prismatic Platform Cost Management",
+            ts: DateTime.utc_now() |> DateTime.to_unix()
+          }
+        ]
+      }
+
+      case Req.post(webhook_url, json: payload) do
+        {:ok, %{status: status}} when status in 200..299 ->
+          Logger.debug("Budget Slack alert sent successfully")
+          :ok
+
+        {:ok, %{status: status}} ->
+          Logger.warning("Budget Slack alert failed with status #{status}")
+          {:error, {:http_error, status}}
+
+        {:error, reason} ->
+          Logger.error("Budget Slack alert error: #{inspect(reason)}")
+          {:error, reason}
+      end
+    else
+      Logger.debug("Budget Slack alert skipped (no webhook_url configured)")
+      :ok
+    end
+  end
 
   @doc """
   Gets current budget status across all providers.

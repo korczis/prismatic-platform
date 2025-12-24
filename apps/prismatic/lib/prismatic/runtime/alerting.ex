@@ -314,6 +314,7 @@ defmodule Prismatic.Runtime.Alerting do
       severity: Map.get(context, :severity, :warning),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       context: context,
+      component: Map.get(context, :component, "Prismatic.Runtime"),
       message: generate_alert_message(alert_type, context)
     }
   end

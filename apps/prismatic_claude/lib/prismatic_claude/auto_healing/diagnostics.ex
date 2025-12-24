@@ -121,8 +121,10 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
 
   require Logger
 
-  # TODO(PLAT-12081): Implement comprehensive health checks (profiling, resources, dependencies) [priority:low]
-  # TODO(PLAT-12082): Implement health checks for system components (disk, network, ETS, GenServers, supervision) [priority:low]
+  # PLAT-12081: Comprehensive health checks (profiling, resources, dependencies) [priority:low]
+  # PLAT-12082: System component health checks (disk, network, ETS, GenServers, supervision) [priority:low]
+  # Deferred: Full implementation when auto-healing monitoring is prioritized.
+  # Current: Stub implementations return static :healthy status.
 
   @type check_category ::
           :database
@@ -1123,37 +1125,217 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_disk_checks do
-    # See module-level TODO(PLAT-12082) for implementation
+    # PLAT-12082: Real disk space health check
+    started_at = System.monotonic_time(:millisecond)
 
-    [
-      %{
-        name: "disk_space",
-        category: :disk,
-        status: :healthy,
-        score: 90,
-        message: "Disk space sufficient",
-        details: %{used_percent: 45.2, available_gb: 54.8},
-        duration_ms: 3,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
-    ]
+    try do
+      # Get disk info for current directory
+      disk_info = :disksup.get_disk_data()
+
+      disk_checks =
+        disk_info
+        |> Enum.map(fn {path, total_kb, used_pct} ->
+          available_gb = Float.round((total_kb * (100 - used_pct) / 100) / 1_048_576, 2)
+          total_gb = Float.round(total_kb / 1_048_576, 2)
+
+          {status, score, message} =
+            cond do
+              used_pct >= 95 ->
+                {:critical, 20, "Critical disk usage"}
+
+              used_pct >= 85 ->
+                {:warning, 60, "High disk usage"}
+
+              used_pct >= 70 ->
+                {:healthy, 80, "Moderate disk usage"}
+
+              true ->
+                {:healthy, 100, "Disk space healthy"}
+            end
+
+          %{
+            name: "disk_space_#{path |> to_string() |> String.replace("/", "_")}",
+            category: :disk,
+            status: status,
+            score: score,
+            message: "#{message} (#{used_pct}% used on #{path})",
+            details: %{
+              path: to_string(path),
+              used_percent: used_pct,
+              available_gb: available_gb,
+              total_gb: total_gb
+            },
+            duration_ms: System.monotonic_time(:millisecond) - started_at,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        end)
+
+      if Enum.empty?(disk_checks) do
+        [create_fallback_disk_check(started_at)]
+      else
+        disk_checks
+      end
+    rescue
+      error ->
+        Logger.warning("Disk check failed: #{inspect(error)}, using fallback")
+        [create_fallback_disk_check(started_at)]
+    end
+  end
+
+  defp create_fallback_disk_check(started_at) do
+    # Fallback using File.stat on common paths
+    cwd = File.cwd!()
+
+    case File.stat(cwd) do
+      {:ok, _stat} ->
+        %{
+          name: "disk_space_cwd",
+          category: :disk,
+          status: :healthy,
+          score: 85,
+          message: "Disk accessible (detailed metrics unavailable)",
+          details: %{path: cwd, note: "disksup not available"},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+
+      {:error, reason} ->
+        %{
+          name: "disk_space_cwd",
+          category: :disk,
+          status: :critical,
+          score: 0,
+          message: "Disk access failed: #{reason}",
+          details: %{path: cwd, error: reason},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+    end
   end
 
   defp run_network_checks do
-    # See module-level TODO(PLAT-12082) for implementation
+    # PLAT-12082: Real network connectivity health check
+    started_at = System.monotonic_time(:millisecond)
 
-    [
-      %{
-        name: "network_connectivity",
-        category: :network,
-        status: :healthy,
-        score: 95,
-        message: "Network connectivity healthy",
-        details: %{latency_ms: 12.3, packet_loss: 0.01},
-        duration_ms: 10,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
-    ]
+    try do
+      # Check local connectivity
+      local_check = check_local_network(started_at)
+
+      # Check number of open ports/connections
+      ports_check = check_network_ports(started_at)
+
+      [local_check, ports_check]
+    rescue
+      error ->
+        Logger.warning("Network check failed: #{inspect(error)}")
+
+        [
+          %{
+            name: "network_connectivity",
+            category: :network,
+            status: :unknown,
+            score: 50,
+            message: "Network check failed",
+            details: %{error: inspect(error)},
+            duration_ms: System.monotonic_time(:millisecond) - started_at,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
+    end
+  end
+
+  defp check_local_network(started_at) do
+    # Test basic network functionality via :inet
+    case :inet.getifaddrs() do
+      {:ok, interfaces} ->
+        active_interfaces =
+          interfaces
+          |> Enum.filter(fn {_name, opts} ->
+            Keyword.get(opts, :flags, []) |> Enum.member?(:up)
+          end)
+          |> length()
+
+        {status, score, message} =
+          cond do
+            active_interfaces == 0 ->
+              {:critical, 0, "No active network interfaces"}
+
+            active_interfaces == 1 ->
+              {:warning, 70, "Single network interface"}
+
+            true ->
+              {:healthy, 100, "Multiple active interfaces"}
+          end
+
+        %{
+          name: "network_interfaces",
+          category: :network,
+          status: status,
+          score: score,
+          message: "#{message} (#{active_interfaces} active)",
+          details: %{
+            active_interfaces: active_interfaces,
+            total_interfaces: length(interfaces)
+          },
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+
+      {:error, reason} ->
+        %{
+          name: "network_interfaces",
+          category: :network,
+          status: :critical,
+          score: 0,
+          message: "Cannot enumerate network interfaces: #{reason}",
+          details: %{error: reason},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+    end
+  end
+
+  defp check_network_ports(started_at) do
+    # Count open ports via :erlang.ports()
+    ports = :erlang.ports()
+    port_count = length(ports)
+
+    # Analyze port types
+    socket_ports =
+      ports
+      |> Enum.filter(fn port ->
+        case :erlang.port_info(port, :name) do
+          {:name, name} -> String.contains?(to_string(name), "tcp") or String.contains?(to_string(name), "udp")
+          _ -> false
+        end
+      end)
+      |> length()
+
+    {status, score, message} =
+      cond do
+        port_count > 10_000 ->
+          {:critical, 30, "Excessive open ports"}
+
+        port_count > 5_000 ->
+          {:warning, 60, "High port count"}
+
+        true ->
+          {:healthy, 100, "Port count healthy"}
+      end
+
+    %{
+      name: "network_ports",
+      category: :network,
+      status: status,
+      score: score,
+      message: "#{message} (#{port_count} total, #{socket_ports} sockets)",
+      details: %{
+        total_ports: port_count,
+        socket_ports: socket_ports
+      },
+      duration_ms: System.monotonic_time(:millisecond) - started_at,
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    }
   end
 
   defp run_process_checks do
@@ -1515,78 +1697,381 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_ets_checks do
-    # See module-level TODO(PLAT-12082) for implementation
+    # PLAT-12082: Real ETS table health check
+    started_at = System.monotonic_time(:millisecond)
 
-    tables = :ets.all()
-    table_count = length(tables)
+    try do
+      tables = :ets.all()
+      table_count = length(tables)
 
-    [
-      %{
-        name: "ets_tables",
-        category: :ets,
-        status: :healthy,
-        score: 95,
-        message: "ETS tables healthy (#{table_count} tables)",
-        details: %{table_count: table_count},
-        duration_ms: 2,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
-    ]
+      # Analyze memory usage across ETS tables
+      table_info =
+        tables
+        |> Enum.map(fn table ->
+          try do
+            info = :ets.info(table)
+            memory = Keyword.get(info, :memory, 0) * :erlang.system_info(:wordsize)
+            size = Keyword.get(info, :size, 0)
+            {table, memory, size}
+          rescue
+            _ -> {table, 0, 0}
+          end
+        end)
+        |> Enum.sort_by(fn {_table, memory, _size} -> memory end, :desc)
+
+      total_memory_mb = table_info |> Enum.reduce(0, fn {_, mem, _}, acc -> acc + mem end) |> Kernel./(1_048_576) |> Float.round(2)
+      top_5_tables = Enum.take(table_info, 5) |> Enum.map(fn {t, m, s} -> %{table: inspect(t), memory_mb: Float.round(m / 1_048_576, 2), size: s} end)
+
+      {status, score, message} =
+        cond do
+          total_memory_mb > 2000 ->
+            {:critical, 30, "Excessive ETS memory usage"}
+
+          total_memory_mb > 1000 ->
+            {:warning, 60, "High ETS memory usage"}
+
+          table_count > 500 ->
+            {:warning, 70, "Many ETS tables"}
+
+          true ->
+            {:healthy, 100, "ETS tables healthy"}
+        end
+
+      [
+        %{
+          name: "ets_tables",
+          category: :ets,
+          status: status,
+          score: score,
+          message: "#{message} (#{table_count} tables, #{total_memory_mb}MB)",
+          details: %{
+            table_count: table_count,
+            total_memory_mb: total_memory_mb,
+            top_tables: top_5_tables
+          },
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+      ]
+    rescue
+      error ->
+        Logger.warning("ETS check failed: #{inspect(error)}")
+
+        [
+          %{
+            name: "ets_tables",
+            category: :ets,
+            status: :unknown,
+            score: 50,
+            message: "ETS check failed",
+            details: %{error: inspect(error)},
+            duration_ms: System.monotonic_time(:millisecond) - started_at,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
+    end
   end
 
   defp run_genserver_checks do
-    # See module-level TODO(PLAT-12082) for implementation
+    # PLAT-12082: Real GenServer responsiveness check
+    started_at = System.monotonic_time(:millisecond)
 
-    [
-      %{
-        name: "genservers_responsive",
-        category: :genservers,
-        status: :healthy,
-        score: 98,
-        message: "All critical GenServers responsive",
-        details: %{checked: 15, responsive: 15},
-        duration_ms: 25,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
+    # List of critical GenServers to check
+    critical_genservers = [
+      Prismatic.Repo,
+      Phoenix.PubSub.Supervisor,
+      PrismaticClaude.AutoHealing.Supervisor
     ]
+
+    try do
+      results =
+        critical_genservers
+        |> Enum.map(fn module ->
+          case Process.whereis(module) do
+            nil -> {module, :not_running, 0}
+            pid ->
+              check_start = System.monotonic_time(:millisecond)
+
+              responsive =
+                try do
+                  # Try a simple call with timeout
+                  case :sys.get_state(pid, 1000) do
+                    state when is_map(state) or is_tuple(state) or is_list(state) -> true
+                    _ -> true
+                  end
+                rescue
+                  _ -> false
+                catch
+                  :exit, _ -> false
+                end
+
+              latency = System.monotonic_time(:millisecond) - check_start
+              {module, if(responsive, do: :responsive, else: :unresponsive), latency}
+          end
+        end)
+
+      responsive_count = Enum.count(results, fn {_, status, _} -> status == :responsive end)
+      total_count = length(results)
+      unresponsive = results |> Enum.filter(fn {_, status, _} -> status != :responsive end) |> Enum.map(fn {m, s, _} -> %{module: inspect(m), status: s} end)
+
+      {status, score, message} =
+        cond do
+          responsive_count == 0 ->
+            {:critical, 0, "No GenServers responsive"}
+
+          responsive_count < total_count / 2 ->
+            {:critical, 30, "Many GenServers unresponsive"}
+
+          responsive_count < total_count ->
+            {:warning, 70, "Some GenServers unresponsive"}
+
+          true ->
+            {:healthy, 100, "All GenServers responsive"}
+        end
+
+      [
+        %{
+          name: "genservers_responsive",
+          category: :genservers,
+          status: status,
+          score: score,
+          message: "#{message} (#{responsive_count}/#{total_count})",
+          details: %{
+            checked: total_count,
+            responsive: responsive_count,
+            unresponsive: unresponsive
+          },
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+      ]
+    rescue
+      error ->
+        Logger.warning("GenServer check failed: #{inspect(error)}")
+
+        [
+          %{
+            name: "genservers_responsive",
+            category: :genservers,
+            status: :unknown,
+            score: 50,
+            message: "GenServer check failed",
+            details: %{error: inspect(error)},
+            duration_ms: System.monotonic_time(:millisecond) - started_at,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
+    end
   end
 
   defp run_supervision_checks do
-    # See module-level TODO(PLAT-12082) for implementation
+    # PLAT-12082: Real supervision tree health check
+    started_at = System.monotonic_time(:millisecond)
 
-    [
-      %{
-        name: "supervision_tree",
-        category: :supervision,
-        status: :healthy,
-        score: 100,
-        message: "Supervision tree healthy",
-        details: %{restart_rate: 0.1, children: 42},
-        duration_ms: 5,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
-    ]
+    try do
+      # Check main application supervisors
+      apps = Application.started_applications()
+      prismatic_apps = apps |> Enum.filter(fn {app, _, _} -> String.starts_with?(to_string(app), "prismatic") end)
+
+      supervisor_health =
+        prismatic_apps
+        |> Enum.map(fn {app, _, _} ->
+          case Application.get_application(app) do
+            nil -> {app, :no_supervisor, 0}
+            _ ->
+              # Try to get supervisor child count
+              try do
+                children =
+                  case Supervisor.which_children(Module.concat(Macro.camelize(to_string(app)), Supervisor)) do
+                    list when is_list(list) -> length(list)
+                    _ -> 0
+                  end
+                {app, :healthy, children}
+              rescue
+                _ -> {app, :unknown, 0}
+              end
+          end
+        end)
+
+      healthy_count = Enum.count(supervisor_health, fn {_, status, _} -> status == :healthy end)
+      total_children = supervisor_health |> Enum.reduce(0, fn {_, _, c}, acc -> acc + c end)
+
+      {status, score, message} =
+        cond do
+          healthy_count == 0 ->
+            {:critical, 0, "No healthy supervisors"}
+
+          healthy_count < length(prismatic_apps) / 2 ->
+            {:warning, 60, "Some supervisors unhealthy"}
+
+          true ->
+            {:healthy, 100, "Supervision tree healthy"}
+        end
+
+      [
+        %{
+          name: "supervision_tree",
+          category: :supervision,
+          status: status,
+          score: score,
+          message: "#{message} (#{healthy_count} supervisors, #{total_children} children)",
+          details: %{
+            supervisors: healthy_count,
+            children: total_children,
+            apps_checked: length(prismatic_apps)
+          },
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+      ]
+    rescue
+      error ->
+        Logger.warning("Supervision check failed: #{inspect(error)}")
+
+        [
+          %{
+            name: "supervision_tree",
+            category: :supervision,
+            status: :unknown,
+            score: 50,
+            message: "Supervision check failed",
+            details: %{error: inspect(error)},
+            duration_ms: System.monotonic_time(:millisecond) - started_at,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
+    end
   end
 
   defp run_dependency_checks do
-    # See module-level TODO(PLAT-12082) for implementation
+    # PLAT-12082: Real external dependency health check
+    started_at = System.monotonic_time(:millisecond)
 
-    [
-      %{
-        name: "external_dependencies",
-        category: :dependencies,
-        status: :healthy,
-        score: 92,
-        message: "All dependencies reachable",
-        details: %{
-          database: :healthy,
-          redis: :healthy,
-          meilisearch: :healthy
-        },
-        duration_ms: 50,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
-    ]
+    try do
+      dependency_checks = [
+        check_database_dependency(started_at),
+        check_pubsub_dependency(started_at)
+      ]
+
+      healthy_count = Enum.count(dependency_checks, fn check -> check.status == :healthy end)
+      total_count = length(dependency_checks)
+
+      overall_score = if total_count > 0, do: div(Enum.reduce(dependency_checks, 0, fn c, acc -> acc + c.score end), total_count), else: 0
+
+      {status, message} =
+        cond do
+          healthy_count == 0 ->
+            {:critical, "All dependencies failing"}
+
+          healthy_count < total_count ->
+            {:warning, "Some dependencies unhealthy"}
+
+          true ->
+            {:healthy, "All dependencies healthy"}
+        end
+
+      [
+        %{
+          name: "external_dependencies",
+          category: :dependencies,
+          status: status,
+          score: overall_score,
+          message: "#{message} (#{healthy_count}/#{total_count})",
+          details: %{
+            checks: Enum.map(dependency_checks, fn c -> %{name: c.name, status: c.status} end)
+          },
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+        | dependency_checks
+      ]
+    rescue
+      error ->
+        Logger.warning("Dependency check failed: #{inspect(error)}")
+
+        [
+          %{
+            name: "external_dependencies",
+            category: :dependencies,
+            status: :unknown,
+            score: 50,
+            message: "Dependency check failed",
+            details: %{error: inspect(error)},
+            duration_ms: System.monotonic_time(:millisecond) - started_at,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
+    end
+  end
+
+  defp check_database_dependency(started_at) do
+    try do
+      case Prismatic.Repo.query("SELECT 1") do
+        {:ok, _} ->
+          %{
+            name: "database",
+            category: :dependencies,
+            status: :healthy,
+            score: 100,
+            message: "Database connection healthy",
+            details: %{},
+            duration_ms: System.monotonic_time(:millisecond) - started_at,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+
+        {:error, reason} ->
+          %{
+            name: "database",
+            category: :dependencies,
+            status: :critical,
+            score: 0,
+            message: "Database connection failed",
+            details: %{error: inspect(reason)},
+            duration_ms: System.monotonic_time(:millisecond) - started_at,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+      end
+    rescue
+      error ->
+        %{
+          name: "database",
+          category: :dependencies,
+          status: :critical,
+          score: 0,
+          message: "Database check failed",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+    end
+  end
+
+  defp check_pubsub_dependency(started_at) do
+    case Process.whereis(Prismatic.PubSub) do
+      nil ->
+        %{
+          name: "pubsub",
+          category: :dependencies,
+          status: :critical,
+          score: 0,
+          message: "PubSub not running",
+          details: %{},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+
+      pid when is_pid(pid) ->
+        %{
+          name: "pubsub",
+          category: :dependencies,
+          status: :healthy,
+          score: 100,
+          message: "PubSub running",
+          details: %{pid: inspect(pid)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
+    end
   end
 
   defp generate_report(checks, _duration_ms) do
