@@ -33,16 +33,19 @@ defmodule Prismatic.VisitorIntelligence.Broadway.CircuitBreakerSupervisor do
       {Registry, keys: :unique, name: Prismatic.VisitorIntelligence.CircuitBreakerRegistry},
 
       # Circuit breaker for IP-API.com service (production enrichment)
-      {CircuitBreakerServer, service: :ip_api, config: config[:ip_api] || default_config(:ip_api)},
+      Supervisor.child_spec({CircuitBreakerServer, service: :ip_api, config: config[:ip_api] || default_config(:ip_api)}, id: :circuit_breaker_ip_api),
+
+      # Circuit breaker for MaxMind service
+      Supervisor.child_spec({CircuitBreakerServer, service: :maxmind, config: config[:maxmind] || default_config(:maxmind)}, id: :circuit_breaker_maxmind),
 
       # Circuit breaker for Clearbit (future use)
-      {CircuitBreakerServer, service: :clearbit, config: config[:clearbit] || default_config(:clearbit)},
+      Supervisor.child_spec({CircuitBreakerServer, service: :clearbit, config: config[:clearbit] || default_config(:clearbit)}, id: :circuit_breaker_clearbit),
 
       # Circuit breaker for Apollo (future use)
-      {CircuitBreakerServer, service: :apollo, config: config[:apollo] || default_config(:apollo)},
+      Supervisor.child_spec({CircuitBreakerServer, service: :apollo, config: config[:apollo] || default_config(:apollo)}, id: :circuit_breaker_apollo),
 
       # Circuit breaker for RB2B (future use)
-      {CircuitBreakerServer, service: :rb2b, config: config[:rb2b] || default_config(:rb2b)}
+      Supervisor.child_spec({CircuitBreakerServer, service: :rb2b, config: config[:rb2b] || default_config(:rb2b)}, id: :circuit_breaker_rb2b)
     ]
 
     # Restart strategy: :one_for_one - if a circuit breaker crashes, only restart that one
@@ -53,7 +56,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.CircuitBreakerSupervisor do
   Gets the health status of all circuit breakers.
   """
   def health_check do
-    services = [:ip_api, :clearbit, :apollo, :rb2b]
+    services = [:ip_api, :maxmind, :clearbit, :apollo, :rb2b]
 
     health_data = Enum.map(services, fn service ->
       case CircuitBreakerServer.health_check(service) do
@@ -77,7 +80,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.CircuitBreakerSupervisor do
   Resets all circuit breakers to closed state.
   """
   def reset_all do
-    services = [:ip_api, :clearbit, :apollo, :rb2b]
+    services = [:ip_api, :maxmind, :clearbit, :apollo, :rb2b]
 
     results = Enum.map(services, fn service ->
       case CircuitBreakerServer.reset(service) do
@@ -94,7 +97,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.CircuitBreakerSupervisor do
   Gets the status of all circuit breakers.
   """
   def get_all_status do
-    services = [:ip_api, :clearbit, :apollo, :rb2b]
+    services = [:ip_api, :maxmind, :clearbit, :apollo, :rb2b]
 
     Enum.map(services, fn service ->
       case CircuitBreakerServer.get_status(service) do
@@ -120,6 +123,16 @@ defmodule Prismatic.VisitorIntelligence.Broadway.CircuitBreakerSupervisor do
       timeout: 30_000,        # 30 seconds reset timeout
       half_open_requests: 5,  # More test requests in half-open
       success_threshold: 3    # Need 3 successes to close
+    }
+  end
+
+  defp default_config(:maxmind) do
+    %{
+      # MaxMind is local/cached, should be more reliable
+      threshold: 15,          # Higher threshold since local lookups
+      timeout: 15_000,        # 15 seconds reset timeout
+      half_open_requests: 3,  # Fewer test requests needed
+      success_threshold: 2    # Need 2 successes to close
     }
   end
 
