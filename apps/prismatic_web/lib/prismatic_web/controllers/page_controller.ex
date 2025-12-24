@@ -9,4 +9,38 @@ defmodule PrismaticWeb.PageController do
     |> assign(:current_page, :home)
     |> render(:home)
   end
+
+  @doc """
+  Root path handler for HAWKEYE mode.
+  Redirects to login if not authenticated, otherwise to dashboard.
+  """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def index(conn, _params) do
+    case conn.assigns[:current_user] do
+      nil ->
+        # Not logged in - redirect to login
+        redirect(conn, to: "/auth/login")
+
+      _user ->
+        # Logged in - redirect to visitor intelligence dashboard
+        redirect(conn, to: "/dashboard/visitors")
+    end
+  end
+
+  @doc """
+  Redirect /visitors to the actual dashboard location.
+  Convenience route for HAWKEYE mode.
+  """
+  @spec visitors_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def visitors_redirect(conn, _params) do
+    case conn.assigns[:current_user] do
+      nil ->
+        # Not logged in - redirect to login
+        redirect(conn, to: "/auth/login")
+
+      _user ->
+        # Logged in - redirect to visitor intelligence dashboard
+        redirect(conn, to: "/dashboard/visitors")
+    end
+  end
 end

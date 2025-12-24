@@ -58,6 +58,20 @@ defmodule Prismatic.VisitorIntelligence.Broadway.CircuitBreakerServer do
   # ============================================================================
 
   @doc """
+  Builds a child specification with unique ID based on service name.
+  """
+  def child_spec(opts) do
+    service = Keyword.fetch!(opts, :service)
+
+    %{
+      id: {__MODULE__, service},
+      start: {__MODULE__, :start_link, [opts]},
+      type: :worker,
+      restart: :permanent
+    }
+  end
+
+  @doc """
   Starts a circuit breaker for the given service.
   """
   def start_link(opts) do

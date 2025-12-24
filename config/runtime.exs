@@ -383,8 +383,8 @@ if is_prod do
 
   maxmind_license_key = System.get_env("MAXMIND_LICENSE_KEY")
 
-  config :geolix,
-    databases: if maxmind_license_key do
+  geolix_databases =
+    if maxmind_license_key do
       # Auto-download from MaxMind API using license key
       [
         %{
@@ -413,7 +413,22 @@ if is_prod do
         }
       ]
     end
+
+  config :geolix, databases: geolix_databases
 end
+
+# ============================================================================
+# HUNTER.IO ENRICHMENT CONFIGURATION
+# ============================================================================
+# Hunter.io API for domain-to-company enrichment and email intelligence
+# Used in HAWKEYE visitor intelligence pipeline for B2B lead identification
+
+config :prismatic, :hunter_io,
+  api_key: System.get_env("HUNTER_IO_API_KEY"),
+  base_url: "https://api.hunter.io/v2",
+  timeout: 10_000,
+  # Feature flag for gradual rollout
+  enabled: System.get_env("HUNTER_IO_ENABLED") == "true"
 
 if is_prod do
   config :prismatic_dark, PrismaticDarkWeb.Endpoint,

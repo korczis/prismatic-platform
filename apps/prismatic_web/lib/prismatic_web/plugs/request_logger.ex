@@ -336,7 +336,14 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
     }
 
     # Store in ETS table for real-time dashboard (use unique ID as key)
-    :ets.insert(:performance_metrics, {System.unique_integer([:positive]), metric})
+    # Check if table exists first (it might not exist in certain modes like HAWKEYE)
+    case :ets.whereis(:performance_metrics) do
+      :undefined ->
+        # Table doesn't exist - skip metrics storage
+        :ok
+      _table ->
+        :ets.insert(:performance_metrics, {System.unique_integer([:positive]), metric})
+    end
 
     # Update route statistics
     update_route_stats(conn.request_path, conn.status, duration_ms)
@@ -356,12 +363,19 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
   end
 
   defp update_route_stats(path, status, duration_ms) do
-    success = if status in 200..299, do: 1, else: 0
-    error = if status >= 400, do: 1, else: 0
+    # Check if table exists first (might not exist in HAWKEYE mode)
+    case :ets.whereis(:route_statistics) do
+      :undefined ->
+        # Table doesn't exist - skip route statistics
+        :ok
 
-    key = {:route_stats, path}
+      _table ->
+        success = if status in 200..299, do: 1, else: 0
+        error = if status >= 400, do: 1, else: 0
 
-    case :ets.lookup(:route_statistics, key) do
+        key = {:route_stats, path}
+
+        case :ets.lookup(:route_statistics, key) do
       [] ->
         stats = %{
           total_requests: 1,
@@ -390,30 +404,39 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
         }
 
         :ets.insert(:route_statistics, {key, updated_stats})
+        end
     end
   end
 
   defp cleanup_old_metrics do
-    # Only cleanup occasionally to avoid performance impact
-    if :rand.uniform(100) == 1 do
-      current_time = System.system_time(:second)
-      # Keep last hour
-      cutoff_time = current_time - 3600
+    # Check if table exists first (might not exist in HAWKEYE mode)
+    case :ets.whereis(:performance_metrics) do
+      :undefined ->
+        # Table doesn't exist - skip cleanup
+        :ok
 
-      # Delete old metrics
-      :ets.select_delete(:performance_metrics, [
-        {{:"$1", %{timestamp: :"$2"}}, [{:<, :"$2", cutoff_time}], [true]}
-      ])
+      _table ->
+        # Only cleanup occasionally to avoid performance impact
+        if :rand.uniform(100) == 1 do
+          current_time = System.system_time(:second)
+          # Keep last hour
+          cutoff_time = current_time - 3600
 
-      # Keep only the most recent 1000 metrics as fallback
-      all_metrics = :ets.tab2list(:performance_metrics)
+          # Delete old metrics
+          :ets.select_delete(:performance_metrics, [
+            {{:"$1", %{timestamp: :"$2"}}, [{:<, :"$2", cutoff_time}], [true]}
+          ])
 
-      if length(all_metrics) > 1000 do
-        sorted_metrics = Enum.sort_by(all_metrics, fn {_id, metric} -> metric.timestamp end, :desc)
-        to_keep = Enum.take(sorted_metrics, 1000)
-        :ets.delete_all_objects(:performance_metrics)
-        Enum.each(to_keep, &:ets.insert(:performance_metrics, &1))
-      end
+          # Keep only the most recent 1000 metrics as fallback
+          all_metrics = :ets.tab2list(:performance_metrics)
+
+          if length(all_metrics) > 1000 do
+            sorted_metrics = Enum.sort_by(all_metrics, fn {_id, metric} -> metric.timestamp end, :desc)
+            to_keep = Enum.take(sorted_metrics, 1000)
+            :ets.delete_all_objects(:performance_metrics)
+            Enum.each(to_keep, &:ets.insert(:performance_metrics, &1))
+          end
+        end
     end
   end
 

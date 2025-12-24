@@ -292,13 +292,18 @@ defmodule PrismaticWeb.Router do
     live "/users/log_in", Auth.LoginLive, :index
     # Handle form submission from LoginLive
     post "/users/log_in", AuthController, :login
-    # Keep for backward compatibility
+    # Backward compatibility aliases
     live "/login", Auth.LoginLive, :index
+    live "/auth/login", Auth.LoginLive, :index
     delete "/logout", AuthController, :logout
 
     # MFA verification (public - requires pending session)
     live "/auth/mfa/verify", Auth.MfaVerifyLive, :index
     get "/auth/mfa/complete", AuthController, :mfa_complete
+
+    # HAWKEYE mode root routes - redirect to login for unauthenticated users
+    get "/", PageController, :index
+    get "/visitors", PageController, :visitors_redirect
 
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     # Health check endpoint for deployment monitoring (less strict rate limiting)
