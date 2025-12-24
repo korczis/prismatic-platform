@@ -62,34 +62,15 @@ defmodule PrismaticWeb.Components.Navigation do
         <!-- Logo and Brand -->
         <div class="flex lg:flex-1">
           <.link navigate="/" class="flex items-center space-x-3 group">
-            <!-- Professional square logo with Prismatic crystal icon -->
-            <div class="relative h-10 w-10 bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 group-hover:scale-105">
-              <div class="absolute inset-0 bg-white/10 rounded-lg"></div>
-              <div class="relative h-full w-full flex items-center justify-center">
-                <!-- Prismatic Crystal Icon -->
-                <svg
-                  class="h-6 w-6 text-white"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="2"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 3l-1.5 4.5L7 9l3.5 2L12 21l1.5-10L17 9l-3.5-1.5L12 3z"
-                  />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 9L12 13.5L16.5 9" />
-                </svg>
-              </div>
-              <!-- Subtle glow effect -->
-              <div class="absolute -inset-0.5 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg opacity-30 group-hover:opacity-50 transition-opacity duration-200 blur-sm -z-10">
-              </div>
-            </div>
+            <!-- HAWKEYE Logo -->
+            <span class="text-4xl group-hover:scale-110 transition-all duration-200">🦅</span>
             <div class="hidden sm:block">
               <div class="flex flex-col justify-center">
                 <span class="text-xl font-bold text-gray-900 dark:text-white leading-none tracking-tight">
-                  PRISMATIC
+                  HAWKEYE
+                </span>
+                <span class="text-xs text-gray-500 dark:text-gray-400">
+                  Visitor Intelligence
                 </span>
               </div>
             </div>
@@ -188,9 +169,9 @@ defmodule PrismaticWeb.Components.Navigation do
                 badge: "SUPREME"
               },
               %{
-                label: "🔍 Prismatic Catch",
+                label: "🔍 HAWKEYE Intelligence",
                 href: "/catch",
-                description: "Digital Due Diligence & Trust Analysis",
+                description: "Visitor Intelligence & Behavior Analysis",
                 badge: "NEW"
               },
               %{
@@ -255,9 +236,9 @@ defmodule PrismaticWeb.Components.Navigation do
             badge_color="indigo"
             items={[
               %{
-                label: "🌟 PRISMATIC SINGULARITY",
+                label: "🌟 HAWKEYE AI",
                 href: "/singularity",
-                description: "Transcendent consciousness interface"
+                description: "AI-powered visitor analysis"
               },
               %{
                 label: "Agent Registry",
@@ -1145,10 +1126,10 @@ defmodule PrismaticWeb.Components.Navigation do
           </div>
           <div class="flex flex-col">
             <span class="text-lg font-bold text-gray-900 dark:text-white leading-tight tracking-tight">
-              Prismatic
+              HAWKEYE
             </span>
             <span class="text-xs font-medium text-gray-500 dark:text-gray-400 leading-tight uppercase tracking-wide">
-              Storage Platform
+              Visitor Intelligence
             </span>
           </div>
         </div>

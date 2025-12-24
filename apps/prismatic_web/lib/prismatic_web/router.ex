@@ -305,6 +305,9 @@ defmodule PrismaticWeb.Router do
     get "/", PageController, :index
     get "/visitors", PageController, :visitors_redirect
 
+    # HAWKEYE home page
+    live "/hawkeye", Hawkeye.HomeLive, :index
+
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     get "/health", ApiController, :health
@@ -397,6 +400,10 @@ defmodule PrismaticWeb.Router do
     live "/billing/analytics", Billing.AnalyticsLive, :index
     live "/billing/success", Billing.SuccessLive, :index
     live "/pricing", Billing.PricingLive, :index
+
+    # TASK F.2: Checkout flow routes for Dodo payments
+    get "/billing/checkout/success", Billing.CheckoutController, :success
+    get "/billing/checkout/cancel", Billing.CheckoutController, :cancel
 
     # Voice I/O Test Page
     live "/voice-test", VoiceTestLive, :index
@@ -1068,11 +1075,18 @@ defmodule PrismaticWeb.Router do
     get "/", PrismaticWeb.SwaggerUIController, :index
   end
 
-  # Stripe Webhooks (dedicated pipeline for raw body parsing)
+  # Billing Provider Webhooks (dedicated pipeline for raw body parsing)
   scope "/api/billing/webhooks", PrismaticWeb.Billing do
     pipe_through :webhook
 
     post "/stripe", WebhookController, :handle_event
+  end
+
+  # Dodo Payment Webhooks (security-first signature verification)
+  scope "/webhooks", PrismaticWeb.Webhooks do
+    pipe_through :webhook
+
+    post "/dodo", DodoController, :create
   end
 
   # Visitor Intelligence API routes (public - no authentication for tracking)
@@ -1799,6 +1813,7 @@ defmodule PrismaticWeb.Router do
 
     post "/stripe", StripeWebhookController, :handle_webhook
   end
+
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:prismatic_web, :dev_routes) do

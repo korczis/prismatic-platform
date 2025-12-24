@@ -37,7 +37,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
 
     socket =
       assign(socket,
-        page_title: "Přihlášení - Prismatic Catch",
+        page_title: "Login - HAWKEYE Visitor Intelligence",
         email: "",
         password: "",
         error_message: nil,
@@ -89,7 +89,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
         {:noreply,
          socket
          |> assign(email: email, password: password, trigger_submit: true)
-         |> put_flash(:info, "Úspěšně jste se přihlásili!")}
+         |> put_flash(:info, "Successfully logged in!")}
 
       {:error, :invalid_credentials} ->
         duration = System.monotonic_time(:millisecond) - start_time
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
 
         {:noreply,
          socket
-         |> assign(error_message: "Neplatný email nebo heslo")
+         |> assign(error_message: "Invalid email or password")
          |> assign(password: "", trigger_submit: false)}
     end
   end
@@ -145,15 +145,15 @@ defmodule PrismaticWeb.Auth.LoginLive do
             href="/"
             class="flex items-center mb-6 text-2xl font-semibold text-gray-900 dark:text-white"
           >
-            <div class="w-8 h-8 mr-2 bg-blue-600 rounded"></div>
-            Prismatic Catch
+            <span class="text-3xl mr-2">🦅</span>
+            HAWKEYE
           </a>
           
     <!-- Login Card -->
           <div class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
             <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
               <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
-                Přihlášení do účtu
+                Sign in to your account
               </h1>
 
               <form
@@ -198,7 +198,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     for="password"
                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
                   >
-                    Heslo
+                    Password
                   </label>
                   <input
                     type="password"
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     </div>
                     <div class="ml-3 text-sm">
                       <label for="remember" class="text-gray-500 dark:text-gray-300">
-                        Zapamatovat si
+                        Remember me
                       </label>
                     </div>
                   </div>
@@ -232,28 +232,22 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     href="/users/reset_password"
                     class="text-sm font-medium text-blue-600 hover:underline dark:text-blue-500"
                   >
-                    Zapomenuté heslo?
+                    Forgot password?
                   </a>
                 </div>
                 
     <!-- Submit Button -->
                 <button
                   type="submit"
-                  phx-disable-with="Přihlašuji..."
+                  phx-disable-with="Signing in..."
                   class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
                 >
-                  Přihlásit se
+                  Sign in
                 </button>
-                
-    <!-- Registration Link -->
-                <p class="text-sm font-light text-gray-500 dark:text-gray-400">
-                  Nemáte ještě účet?
-                  <a
-                    href="/users/register"
-                    class="font-medium text-blue-600 hover:underline dark:text-blue-500"
-                  >
-                    Registrujte se zde
-                  </a>
+
+    <!-- Demo Account Info -->
+                <p class="text-sm font-light text-gray-500 dark:text-gray-400 text-center">
+                  Demo: <code class="text-blue-600">demo@hawkeye.app</code> / <code class="text-blue-600">demo123456</code>
                 </p>
               </form>
             </div>
