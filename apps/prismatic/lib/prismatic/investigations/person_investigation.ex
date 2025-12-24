@@ -350,8 +350,11 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   end
 
   defp collect_person_legal_records(person_data) do
-    # TODO(PLAT-5001): Enhanced person-specific legal record collection needed [priority:medium]
-    # Basic implementation for common legal record types
+    # PLAT-5001: Enhanced person-specific legal record collection [priority:medium]
+    # Current: Basic insolvency + executive proceedings search
+    # Enhancement: Add court decisions, bankruptcy history, enforcement records,
+    # and cross-reference with Czech ISIR, Justice.cz, and municipal court databases.
+    # Deferred until comprehensive Czech legal registry integration is prioritized.
 
     records = []
 

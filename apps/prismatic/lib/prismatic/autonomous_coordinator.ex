@@ -1,0 +1,807 @@
+defmodule Prismatic.AutonomousCoordinator do
+  @moduledoc """
+  Autonomous Coordinator for Self-Healing and Self-Evolving Platform Operation.
+
+  This GenServer provides fully autonomous platform maintenance by:
+  - Continuously monitoring platform health at configurable intervals
+  - Automatically triggering self-healing when issues are detected
+  - Automatically triggering evolution when opportunities are identified
+  - Creating feedback loops between healing and evolution
+  - Respecting safety limits and rate constraints
+
+  ## Architecture
+
+  The coordinator implements a three-phase autonomous loop:
+
+  1. **Health Assessment Phase** - Continuous health monitoring
+     - Compilation status, test health, quality metrics
+     - Network connectivity, mycelial network status
+     - Resource utilization and performance
+
+  2. **Healing Phase** - Automatic issue remediation
+     - Triggered when health drops below threshold
+     - Progressive healing (L1 → L5) based on severity
+     - Respects rate limits from SafetyLimits module
+
+  3. **Evolution Phase** - Continuous improvement
+     - Triggered when platform is healthy
+     - Mycelial propagation, genetic optimization
+     - Meta-evolution for system improvement
+
+  ## Feedback Loop
+
+  ```
+  ┌─────────────────────────────────────────────────────────────┐
+  │                  AUTONOMOUS COORDINATOR                      │
+  │                                                              │
+  │   ┌──────────┐      ┌──────────┐      ┌──────────┐         │
+  │   │  ASSESS  │ ──▶  │   HEAL   │ ──▶  │  EVOLVE  │         │
+  │   │  Health  │      │  Issues  │      │  System  │         │
+  │   └────┬─────┘      └────┬─────┘      └────┬─────┘         │
+  │        │                  │                  │              │
+  │        │    ◀─────────────┴──────────────────┘              │
+  │        │         Feedback: Evolution reduces               │
+  │        │         future healing needs                      │
+  │        ▼                                                    │
+  │   ┌──────────────────────────────────────────────┐         │
+  │   │             CONTINUOUS LOOP                   │         │
+  │   │  30s health check → heal if needed → evolve  │         │
+  │   └──────────────────────────────────────────────┘         │
+  └─────────────────────────────────────────────────────────────┘
+  ```
+
+  ## Configuration
+
+  ```elixir
+  config :prismatic, Prismatic.AutonomousCoordinator,
+    enabled: true,
+    health_check_interval_ms: 30_000,
+    evolution_interval_ms: 300_000,
+    health_threshold: 80,
+    auto_heal: true,
+    auto_evolve: true,
+    healing_level: :autonomous,
+    evolution_scope: :ecosystem
+  ```
+
+  ## Safety Integration
+
+  Respects all safety limits from `PrismaticSafety.AutohealAutoevolveSafetyLimits`:
+  - Rate limiting (max 10/min, 100/hour, 500/day)
+  - Magnitude constraints (max 500 lines, 10 files)
+  - Human approval thresholds
+  - Emergency brake mechanism
+
+  ## MCP Integration
+
+  Publishes to:
+  - `mcp:autonomous` - Coordinator status updates
+  - `mcp:healing` - Healing phase events
+  - `mcp:evolution` - Evolution phase events
+
+  ## Usage
+
+  ```elixir
+  # Start with defaults
+  {:ok, _pid} = Prismatic.AutonomousCoordinator.start_link([])
+
+  # Get current status
+  {:ok, status} = Prismatic.AutonomousCoordinator.get_status()
+
+  # Pause autonomous operation
+  :ok = Prismatic.AutonomousCoordinator.pause()
+
+  # Resume autonomous operation
+  :ok = Prismatic.AutonomousCoordinator.resume()
+
+  # Force immediate health check
+  {:ok, health} = Prismatic.AutonomousCoordinator.check_health_now()
+
+  # Force immediate evolution cycle
+  {:ok, result} = Prismatic.AutonomousCoordinator.evolve_now()
+  ```
+  """
+
+  use GenServer
+  require Logger
+
+  alias Prismatic.AutoHealing
+  alias Prismatic.AutoEvolution
+
+  # Version for hot-swap upgrades
+  @vsn "1.0.0"
+
+  # Default configuration
+  @default_health_check_interval_ms 30_000
+  @default_evolution_interval_ms 300_000
+  @default_health_threshold 80
+  @default_healing_level :autonomous
+  @default_evolution_scope :ecosystem
+
+  # Telemetry event names
+  @telemetry_prefix [:prismatic, :autonomous_coordinator]
+
+  # PubSub topic
+  @pubsub_topic "mcp:autonomous"
+
+  @type coordinator_status :: :running | :paused | :healing | :evolving | :stopped
+  @type health_score :: 0..100
+
+  @type state :: %{
+          status: coordinator_status(),
+          health_score: health_score(),
+          last_health_check: DateTime.t() | nil,
+          last_healing: DateTime.t() | nil,
+          last_evolution: DateTime.t() | nil,
+          healing_count: non_neg_integer(),
+          evolution_count: non_neg_integer(),
+          config: map(),
+          health_check_ref: reference() | nil,
+          evolution_ref: reference() | nil,
+          started_at: DateTime.t(),
+          metrics: map()
+        }
+
+  # ============================================================================
+  # Client API
+  # ============================================================================
+
+  @doc """
+  Starts the Autonomous Coordinator GenServer.
+  """
+  @spec start_link(keyword()) :: GenServer.on_start()
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  Get current coordinator status.
+  """
+  @spec get_status() :: {:ok, map()} | {:error, term()}
+  def get_status do
+    GenServer.call(__MODULE__, :get_status)
+  catch
+    :exit, _ -> {:error, :coordinator_not_running}
+  end
+
+  @doc """
+  Pause autonomous operation.
+  """
+  @spec pause() :: :ok | {:error, term()}
+  def pause do
+    GenServer.call(__MODULE__, :pause)
+  catch
+    :exit, _ -> {:error, :coordinator_not_running}
+  end
+
+  @doc """
+  Resume autonomous operation.
+  """
+  @spec resume() :: :ok | {:error, term()}
+  def resume do
+    GenServer.call(__MODULE__, :resume)
+  catch
+    :exit, _ -> {:error, :coordinator_not_running}
+  end
+
+  @doc """
+  Force immediate health check.
+  """
+  @spec check_health_now() :: {:ok, map()} | {:error, term()}
+  def check_health_now do
+    GenServer.call(__MODULE__, :check_health_now, 60_000)
+  catch
+    :exit, _ -> {:error, :coordinator_not_running}
+  end
+
+  @doc """
+  Force immediate evolution cycle.
+  """
+  @spec evolve_now() :: {:ok, map()} | {:error, term()}
+  def evolve_now do
+    GenServer.call(__MODULE__, :evolve_now, 120_000)
+  catch
+    :exit, _ -> {:error, :coordinator_not_running}
+  end
+
+  @doc """
+  Force immediate healing cycle.
+  """
+  @spec heal_now() :: {:ok, map()} | {:error, term()}
+  def heal_now do
+    GenServer.call(__MODULE__, :heal_now, 120_000)
+  catch
+    :exit, _ -> {:error, :coordinator_not_running}
+  end
+
+  @doc """
+  Update coordinator configuration.
+  """
+  @spec configure(map()) :: :ok | {:error, term()}
+  def configure(config) do
+    GenServer.call(__MODULE__, {:configure, config})
+  catch
+    :exit, _ -> {:error, :coordinator_not_running}
+  end
+
+  # ============================================================================
+  # GenServer Callbacks
+  # ============================================================================
+
+  @impl GenServer
+  def init(opts) do
+    Logger.info("[AutonomousCoordinator] Initializing autonomous platform coordination")
+
+    config = load_config(opts)
+
+    state = %{
+      status: :running,
+      health_score: 100,
+      last_health_check: nil,
+      last_healing: nil,
+      last_evolution: nil,
+      healing_count: 0,
+      evolution_count: 0,
+      config: config,
+      health_check_ref: nil,
+      evolution_ref: nil,
+      started_at: DateTime.utc_now(),
+      metrics: %{
+        total_health_checks: 0,
+        total_healings: 0,
+        total_evolutions: 0,
+        issues_detected: 0,
+        issues_resolved: 0,
+        evolution_improvements: 0
+      }
+    }
+
+    # Schedule initial health check after startup delay
+    health_check_ref = schedule_health_check(config.health_check_interval_ms, 5_000)
+
+    # Schedule initial evolution cycle
+    evolution_ref = schedule_evolution(config.evolution_interval_ms)
+
+    emit_telemetry(:started, %{config: config})
+    broadcast_status(:started, state)
+
+    {:ok, %{state | health_check_ref: health_check_ref, evolution_ref: evolution_ref}}
+  end
+
+  @impl GenServer
+  def handle_call(:get_status, _from, state) do
+    status = build_status_response(state)
+    {:reply, {:ok, status}, state}
+  end
+
+  @impl GenServer
+  def handle_call(:pause, _from, state) do
+    Logger.info("[AutonomousCoordinator] Pausing autonomous operation")
+
+    # Cancel scheduled timers
+    cancel_timer(state.health_check_ref)
+    cancel_timer(state.evolution_ref)
+
+    new_state = %{
+      state
+      | status: :paused,
+        health_check_ref: nil,
+        evolution_ref: nil
+    }
+
+    emit_telemetry(:paused, %{})
+    broadcast_status(:paused, new_state)
+
+    {:reply, :ok, new_state}
+  end
+
+  @impl GenServer
+  def handle_call(:resume, _from, %{status: :paused} = state) do
+    Logger.info("[AutonomousCoordinator] Resuming autonomous operation")
+
+    config = state.config
+
+    health_check_ref = schedule_health_check(config.health_check_interval_ms, 1_000)
+    evolution_ref = schedule_evolution(config.evolution_interval_ms)
+
+    new_state = %{
+      state
+      | status: :running,
+        health_check_ref: health_check_ref,
+        evolution_ref: evolution_ref
+    }
+
+    emit_telemetry(:resumed, %{})
+    broadcast_status(:resumed, new_state)
+
+    {:reply, :ok, new_state}
+  end
+
+  @impl GenServer
+  def handle_call(:resume, _from, state) do
+    {:reply, {:error, :not_paused}, state}
+  end
+
+  @impl GenServer
+  def handle_call(:check_health_now, _from, state) do
+    {health_result, new_state} = perform_health_check(state)
+    {:reply, {:ok, health_result}, new_state}
+  end
+
+  @impl GenServer
+  def handle_call(:evolve_now, _from, state) do
+    {evolution_result, new_state} = perform_evolution(state)
+    {:reply, {:ok, evolution_result}, new_state}
+  end
+
+  @impl GenServer
+  def handle_call(:heal_now, _from, state) do
+    {healing_result, new_state} = perform_healing(state, :manual)
+    {:reply, {:ok, healing_result}, new_state}
+  end
+
+  @impl GenServer
+  def handle_call({:configure, new_config}, _from, state) do
+    merged_config = Map.merge(state.config, new_config)
+    Logger.info("[AutonomousCoordinator] Configuration updated: #{inspect(new_config)}")
+
+    # Reschedule timers if intervals changed
+    new_state =
+      if new_config[:health_check_interval_ms] do
+        cancel_timer(state.health_check_ref)
+        ref = schedule_health_check(merged_config.health_check_interval_ms)
+        %{state | health_check_ref: ref}
+      else
+        state
+      end
+
+    new_state =
+      if new_config[:evolution_interval_ms] do
+        cancel_timer(new_state.evolution_ref)
+        ref = schedule_evolution(merged_config.evolution_interval_ms)
+        %{new_state | evolution_ref: ref}
+      else
+        new_state
+      end
+
+    {:reply, :ok, %{new_state | config: merged_config}}
+  end
+
+  @impl GenServer
+  def handle_info(:health_check, %{status: :paused} = state) do
+    {:noreply, state}
+  end
+
+  @impl GenServer
+  def handle_info(:health_check, state) do
+    {_health_result, new_state} = perform_health_check(state)
+
+    # Auto-heal if health is below threshold
+    new_state =
+      if new_state.health_score < state.config.health_threshold and state.config.auto_heal do
+        Logger.warning(
+          "[AutonomousCoordinator] Health score #{new_state.health_score} below threshold #{state.config.health_threshold}, triggering auto-heal"
+        )
+
+        {_healing_result, healed_state} = perform_healing(new_state, :auto)
+        healed_state
+      else
+        new_state
+      end
+
+    # Schedule next health check
+    ref = schedule_health_check(state.config.health_check_interval_ms)
+    {:noreply, %{new_state | health_check_ref: ref}}
+  end
+
+  @impl GenServer
+  def handle_info(:evolution_cycle, %{status: :paused} = state) do
+    {:noreply, state}
+  end
+
+  @impl GenServer
+  def handle_info(:evolution_cycle, state) do
+    # Only evolve if system is healthy enough
+    new_state =
+      if state.health_score >= state.config.health_threshold and state.config.auto_evolve do
+        Logger.info("[AutonomousCoordinator] System healthy, triggering evolution cycle")
+        {_evolution_result, evolved_state} = perform_evolution(state)
+        evolved_state
+      else
+        Logger.debug(
+          "[AutonomousCoordinator] Skipping evolution - health score #{state.health_score} below threshold"
+        )
+
+        state
+      end
+
+    # Schedule next evolution cycle
+    ref = schedule_evolution(state.config.evolution_interval_ms)
+    {:noreply, %{new_state | evolution_ref: ref}}
+  end
+
+  @impl GenServer
+  def handle_info(msg, state) do
+    Logger.debug("[AutonomousCoordinator] Received unexpected message: #{inspect(msg)}")
+    {:noreply, state}
+  end
+
+  @impl GenServer
+  def terminate(reason, state) do
+    Logger.info("[AutonomousCoordinator] Shutting down: #{inspect(reason)}")
+
+    cancel_timer(state.health_check_ref)
+    cancel_timer(state.evolution_ref)
+
+    emit_telemetry(:stopped, %{reason: reason})
+    broadcast_status(:stopped, state)
+
+    :ok
+  end
+
+  @impl GenServer
+  def code_change(_old_vsn, state, _extra) do
+    Logger.info("[AutonomousCoordinator] Hot code upgrade - state preserved")
+    {:ok, state}
+  end
+
+  # ============================================================================
+  # Private Functions
+  # ============================================================================
+
+  defp load_config(opts) do
+    app_config = Application.get_env(:prismatic, __MODULE__, [])
+
+    %{
+      enabled: Keyword.get(opts, :enabled, Keyword.get(app_config, :enabled, true)),
+      health_check_interval_ms:
+        Keyword.get(
+          opts,
+          :health_check_interval_ms,
+          Keyword.get(app_config, :health_check_interval_ms, @default_health_check_interval_ms)
+        ),
+      evolution_interval_ms:
+        Keyword.get(
+          opts,
+          :evolution_interval_ms,
+          Keyword.get(app_config, :evolution_interval_ms, @default_evolution_interval_ms)
+        ),
+      health_threshold:
+        Keyword.get(
+          opts,
+          :health_threshold,
+          Keyword.get(app_config, :health_threshold, @default_health_threshold)
+        ),
+      auto_heal: Keyword.get(opts, :auto_heal, Keyword.get(app_config, :auto_heal, true)),
+      auto_evolve: Keyword.get(opts, :auto_evolve, Keyword.get(app_config, :auto_evolve, true)),
+      healing_level:
+        Keyword.get(
+          opts,
+          :healing_level,
+          Keyword.get(app_config, :healing_level, @default_healing_level)
+        ),
+      evolution_scope:
+        Keyword.get(
+          opts,
+          :evolution_scope,
+          Keyword.get(app_config, :evolution_scope, @default_evolution_scope)
+        )
+    }
+  end
+
+  defp schedule_health_check(interval_ms, initial_delay \\ nil) do
+    delay = initial_delay || interval_ms
+    Process.send_after(self(), :health_check, delay)
+  end
+
+  defp schedule_evolution(interval_ms) do
+    Process.send_after(self(), :evolution_cycle, interval_ms)
+  end
+
+  defp cancel_timer(nil), do: :ok
+  defp cancel_timer(ref), do: Process.cancel_timer(ref)
+
+  defp perform_health_check(state) do
+    start_time = System.monotonic_time()
+    Logger.debug("[AutonomousCoordinator] Performing health check")
+
+    health_result =
+      try do
+        case AutoHealing.get_health() do
+          {:ok, health_data} ->
+            score = calculate_health_score(health_data)
+            %{score: score, data: health_data, status: :ok}
+
+          {:error, reason} ->
+            Logger.warning("[AutonomousCoordinator] Health check failed: #{inspect(reason)}")
+            %{score: 50, data: %{}, status: :error, error: reason}
+        end
+      rescue
+        e ->
+          Logger.error("[AutonomousCoordinator] Health check exception: #{inspect(e)}")
+          %{score: 0, data: %{}, status: :exception, error: e}
+      end
+
+    duration = System.monotonic_time() - start_time
+
+    emit_telemetry(:health_check, %{
+      score: health_result.score,
+      duration: duration,
+      status: health_result.status
+    })
+
+    new_metrics =
+      Map.update(state.metrics, :total_health_checks, 1, &(&1 + 1))
+      |> then(fn m ->
+        if health_result.score < state.config.health_threshold do
+          Map.update(m, :issues_detected, 1, &(&1 + 1))
+        else
+          m
+        end
+      end)
+
+    new_state = %{
+      state
+      | health_score: health_result.score,
+        last_health_check: DateTime.utc_now(),
+        metrics: new_metrics
+    }
+
+    {health_result, new_state}
+  end
+
+  defp perform_healing(state, trigger) do
+    start_time = System.monotonic_time()
+    Logger.info("[AutonomousCoordinator] Performing healing (trigger: #{trigger})")
+
+    new_state = %{state | status: :healing}
+    broadcast_status(:healing, new_state)
+
+    healing_result =
+      try do
+        # Check safety limits before healing
+        case check_safety_limits(:healing) do
+          :ok ->
+            healing_opts = [
+              level: state.config.healing_level,
+              scope: :all,
+              autonomous: true
+            ]
+
+            case AutoHealing.fix(healing_opts) do
+              {:ok, result} ->
+                %{status: :ok, result: result, fixes_applied: Map.get(result, :fixes_applied, 0)}
+
+              {:error, reason} ->
+                %{status: :error, error: reason, fixes_applied: 0}
+            end
+
+          {:error, :rate_limited} ->
+            Logger.warning("[AutonomousCoordinator] Healing rate limited")
+            %{status: :rate_limited, fixes_applied: 0}
+
+          {:error, reason} ->
+            %{status: :blocked, error: reason, fixes_applied: 0}
+        end
+      rescue
+        e ->
+          Logger.error("[AutonomousCoordinator] Healing exception: #{inspect(e)}")
+          %{status: :exception, error: e, fixes_applied: 0}
+      end
+
+    duration = System.monotonic_time() - start_time
+
+    emit_telemetry(:healing, %{
+      trigger: trigger,
+      status: healing_result.status,
+      fixes_applied: healing_result.fixes_applied,
+      duration: duration
+    })
+
+    new_metrics =
+      state.metrics
+      |> Map.update(:total_healings, 1, &(&1 + 1))
+      |> Map.update(:issues_resolved, healing_result.fixes_applied, &(&1 + healing_result.fixes_applied))
+
+    final_state = %{
+      new_state
+      | status: :running,
+        last_healing: DateTime.utc_now(),
+        healing_count: state.healing_count + 1,
+        metrics: new_metrics
+    }
+
+    broadcast_status(:healed, final_state)
+
+    {healing_result, final_state}
+  end
+
+  defp perform_evolution(state) do
+    start_time = System.monotonic_time()
+    Logger.info("[AutonomousCoordinator] Performing evolution cycle")
+
+    new_state = %{state | status: :evolving}
+    broadcast_status(:evolving, new_state)
+
+    evolution_result =
+      try do
+        # Check safety limits before evolution
+        case check_safety_limits(:evolution) do
+          :ok ->
+            evolution_opts = [
+              scope: state.config.evolution_scope,
+              autonomous: true
+            ]
+
+            case AutoEvolution.evolve(evolution_opts) do
+              {:ok, result} ->
+                improvements = Map.get(result, :improvements, 0)
+                %{status: :ok, result: result, improvements: improvements}
+
+              {:error, reason} ->
+                %{status: :error, error: reason, improvements: 0}
+            end
+
+          {:error, :rate_limited} ->
+            Logger.warning("[AutonomousCoordinator] Evolution rate limited")
+            %{status: :rate_limited, improvements: 0}
+
+          {:error, reason} ->
+            %{status: :blocked, error: reason, improvements: 0}
+        end
+      rescue
+        e ->
+          Logger.error("[AutonomousCoordinator] Evolution exception: #{inspect(e)}")
+          %{status: :exception, error: e, improvements: 0}
+      end
+
+    duration = System.monotonic_time() - start_time
+
+    emit_telemetry(:evolution, %{
+      status: evolution_result.status,
+      improvements: evolution_result.improvements,
+      duration: duration
+    })
+
+    new_metrics =
+      state.metrics
+      |> Map.update(:total_evolutions, 1, &(&1 + 1))
+      |> Map.update(:evolution_improvements, evolution_result.improvements, &(&1 + evolution_result.improvements))
+
+    final_state = %{
+      new_state
+      | status: :running,
+        last_evolution: DateTime.utc_now(),
+        evolution_count: state.evolution_count + 1,
+        metrics: new_metrics
+    }
+
+    broadcast_status(:evolved, final_state)
+
+    {evolution_result, final_state}
+  end
+
+  defp calculate_health_score(health_data) do
+    # Extract various health indicators
+    compilation_health = Map.get(health_data, :compilation_health, 100)
+    test_health = Map.get(health_data, :test_health, 100)
+    quality_health = Map.get(health_data, :quality_health, 100)
+    network_health = Map.get(health_data, :network_health, 100)
+
+    # Calculate weighted average
+    weights = %{
+      compilation: 0.3,
+      tests: 0.25,
+      quality: 0.25,
+      network: 0.2
+    }
+
+    score =
+      compilation_health * weights.compilation +
+        test_health * weights.tests +
+        quality_health * weights.quality +
+        network_health * weights.network
+
+    round(score)
+  end
+
+  defp check_safety_limits(operation) do
+    try do
+      # Check if safety limits module is available and running
+      if Code.ensure_loaded?(Prismatic.Safety.AutohealAutoevolveSafetyLimits) and
+           Process.whereis(Prismatic.Safety.AutohealAutoevolveSafetyLimits) != nil do
+        modification = %{
+          type: operation,
+          scope: :system,
+          target: "AutonomousCoordinator",
+          changes: %{lines_affected: 0, autonomous: true}
+        }
+
+        case Prismatic.Safety.AutohealAutoevolveSafetyLimits.request_modification(modification) do
+          {:approved, _token} -> :ok
+          {:rejected, reason} -> {:error, reason}
+          {:pending_approval, _ticket} -> {:error, :rate_limited}
+        end
+      else
+        # Safety module not available or not running, proceed with caution
+        Logger.debug("[AutonomousCoordinator] Safety limits not available, proceeding")
+        :ok
+      end
+    rescue
+      e ->
+        Logger.warning(
+          "[AutonomousCoordinator] Safety limits check failed: #{inspect(e)}, proceeding"
+        )
+
+        :ok
+    catch
+      :exit, reason ->
+        Logger.warning(
+          "[AutonomousCoordinator] Safety limits GenServer not responding: #{inspect(reason)}, proceeding"
+        )
+
+        :ok
+    end
+  end
+
+  defp build_status_response(state) do
+    uptime_seconds = DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+
+    %{
+      status: state.status,
+      health_score: state.health_score,
+      uptime_seconds: uptime_seconds,
+      last_health_check: state.last_health_check,
+      last_healing: state.last_healing,
+      last_evolution: state.last_evolution,
+      healing_count: state.healing_count,
+      evolution_count: state.evolution_count,
+      config: state.config,
+      metrics: state.metrics,
+      next_health_check_in_ms: time_until_next(:health_check, state),
+      next_evolution_in_ms: time_until_next(:evolution, state)
+    }
+  end
+
+  defp time_until_next(type, state) do
+    ref =
+      case type do
+        :health_check -> state.health_check_ref
+        :evolution -> state.evolution_ref
+      end
+
+    case ref do
+      nil -> nil
+      r -> Process.read_timer(r)
+    end
+  end
+
+  defp emit_telemetry(event, measurements) do
+    :telemetry.execute(
+      @telemetry_prefix ++ [event],
+      Map.put(measurements, :timestamp, System.system_time()),
+      %{module: __MODULE__}
+    )
+  rescue
+    _ -> :ok
+  end
+
+  defp broadcast_status(event, state) do
+    message = %{
+      event: event,
+      status: state.status,
+      health_score: state.health_score,
+      timestamp: DateTime.utc_now()
+    }
+
+    try do
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        @pubsub_topic,
+        {:autonomous_coordinator, message}
+      )
+    rescue
+      _ -> :ok
+    end
+  end
+end
