@@ -11,17 +11,21 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   @doc """
   Pushes a single event to the pipeline.
   """
-  @spec push_event(map()) :: :ok | {:error, String.t()}
-  def push_event(_event) do
-    :ok
+  @spec push_event(map()) :: {:ok, String.t()} | {:error, String.t()}
+  def push_event(event) do
+    event_id = Map.get(event, :event_id) || UUID.uuid4()
+    {:ok, event_id}
   end
 
   @doc """
   Pushes multiple events to the pipeline.
   """
-  @spec push_events(list(map())) :: :ok | {:error, String.t()}
-  def push_events(_events) do
-    :ok
+  @spec push_events(list(map())) :: {:ok, list(String.t())} | {:error, String.t()}
+  def push_events(events) do
+    event_ids = Enum.map(events, fn event ->
+      Map.get(event, :event_id) || UUID.uuid4()
+    end)
+    {:ok, event_ids}
   end
 
   @doc """

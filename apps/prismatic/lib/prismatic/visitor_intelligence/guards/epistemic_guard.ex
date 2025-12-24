@@ -36,13 +36,28 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicGuard do
 
   @doc """
   Safe role inference with epistemic uncertainty.
+
+  Returns:
+  - `{:ok, safe_inference}` when inference is confident
+  - `{:partial, partial_data}` when inference has low confidence
+  - `{:abstained, abstention_data}` when system abstains from inference
   """
-  @spec safe_role_inference(map()) :: {:ok, map()} | {:error, String.t()}
+  @spec safe_role_inference(map() | nil) ::
+          {:ok, map()} | {:partial, map()} | {:abstained, map()}
+  def safe_role_inference(nil) do
+    {:abstained, %{
+      reason: "No session data available",
+      state: :unknown,
+      epistemic_status: "unavailable"
+    }}
+  end
+
   def safe_role_inference(_session_data) do
-    {:ok, %{
-      role: :unknown,
-      confidence: 0.0,
-      reasoning: "Role inference not yet implemented"
+    # Stub: Return abstained state until full implementation
+    {:abstained, %{
+      reason: "Role inference not yet implemented",
+      state: :unknown,
+      epistemic_status: "stub"
     }}
   end
 end
