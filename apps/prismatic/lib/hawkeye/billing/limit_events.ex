@@ -272,15 +272,4 @@ defmodule Hawkeye.Billing.LimitEvents do
   def unsubscribe_global do
     Phoenix.PubSub.unsubscribe(Prismatic.PubSub, "billing:global")
   end
-
-  # Helper function to ensure consistent metadata structure
-  @spec _normalize_metadata(event_metadata(), workspace_id(), limit_type()) :: event_metadata()
-  defp _normalize_metadata(metadata, workspace_id, limit_type) do
-    Map.merge(metadata, %{
-      workspace_id: workspace_id,
-      limit_type: limit_type,
-      timestamp: DateTime.utc_now(),
-      event_source: "hawkeye.billing.limit_events"
-    })
-  end
 end

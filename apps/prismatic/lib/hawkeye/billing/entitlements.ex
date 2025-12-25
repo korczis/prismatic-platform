@@ -262,14 +262,15 @@ defmodule Hawkeye.Billing.Entitlements do
   """
   @spec approaching_limit?(workspace_id(), float(), year_month() | nil) :: status_result()
   def approaching_limit?(workspace_id, threshold_percentage \\ 80.0, year_month \\ nil) do
-    with {:ok, status, metadata} <- entitlement_status(workspace_id, year_month) do
-      percentage = metadata.percentage_used
+    case entitlement_status(workspace_id, year_month) do
+      {:warn, :limit_exceeded, metadata} ->
+        # Already exceeded - propagate the status
+        {:ok, :limit_exceeded, metadata}
 
-      cond do
-        status == :limit_exceeded ->
-          {:ok, :limit_exceeded, metadata}
+      {:ok, :within_limit, metadata} ->
+        percentage = metadata.percentage_used
 
-        percentage >= threshold_percentage ->
+        if percentage >= threshold_percentage do
           Logger.info("[Entitlements] Workspace approaching visitor limit",
             workspace_id: workspace_id,
             percentage_used: percentage,
@@ -280,10 +281,12 @@ defmodule Hawkeye.Billing.Entitlements do
           LimitEvents.emit_approaching_limit(workspace_id, :visitors, metadata)
 
           {:ok, :approaching_limit, metadata}
-
-        true ->
+        else
           {:ok, :within_safe_range, metadata}
-      end
+        end
+
+      {:error, _reason} = error ->
+        error
     end
   end
 

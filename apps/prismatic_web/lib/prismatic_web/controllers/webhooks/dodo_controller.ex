@@ -131,7 +131,7 @@ defmodule PrismaticWeb.Webhooks.DodoController do
 
     Logger.debug("[DodoController] Verifying webhook signature",
       payload_size: byte_size(payload),
-      secret_configured: webhook_secret != nil
+      secret_configured: true
     )
 
     case Billing.verify_webhook(payload, signature, webhook_secret, :dodo) do
@@ -429,13 +429,6 @@ defmodule PrismaticWeb.Webhooks.DodoController do
     end
   end
   defp parse_timestamp(_), do: nil
-
-  defp generate_event_id do
-    # Generate a deterministic event ID based on timestamp and random component
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
-    random = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
-    "dodo_#{timestamp}_#{random}"
-  end
 
   # Utility functions for logging and debugging
 

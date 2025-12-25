@@ -280,12 +280,6 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
     |> Task.await_many(@default_timeout)
   end
 
-  defp _has_dependencies?(_request) do
-    # Simplified dependency detection
-    # In practice, analyze query/goal dependencies
-    false
-  end
-
   defp calculate_efficiency(request, execution_time) do
     # Estimate serial execution time and calculate parallel efficiency
     estimated_serial = estimate_serial_time(request)

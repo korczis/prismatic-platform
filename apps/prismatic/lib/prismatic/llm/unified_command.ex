@@ -16,10 +16,10 @@ defmodule Prismatic.LLM.UnifiedCommand do
   alias Prismatic.LLM.Clients.{Claude, OpenAI, OpenRouter, Local}
 
   # Optional module references with safety checks
+  # Note: @cost_tracker_module is used by track_cost/2
   @cost_tracker_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.CostTracker")
-  @quality_gate_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.QualityGate")
-  @conversation_memory_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.ConversationMemory")
-  @agent_bridge_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.AgentBridge")
+  # Note: The following are defined in inner modules (ChatAction) - keeping at module level causes unused warning
+  # Inner modules define their own: @quality_gate_module, @conversation_memory_module, @agent_bridge_module
 
   @typedoc "Supported actions"
   @type action :: :chat | :complete | :stream | :models | :compare | :estimate | :health | :config | :benchmark
