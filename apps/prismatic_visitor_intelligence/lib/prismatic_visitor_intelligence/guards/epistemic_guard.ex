@@ -47,6 +47,9 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicGuard do
 
   require Logger
 
+  # Ensure Logger is available (standard library, always present)
+  @logger_available Code.ensure_loaded?(Logger)
+
   @pii_redaction_threshold 0.70
   @high_confidence_threshold 0.85
   @medium_confidence_threshold 0.70

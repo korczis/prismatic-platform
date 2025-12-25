@@ -91,6 +91,10 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
   alias PrismaticVisitorIntelligence.Features.TimingExtractor
   alias PrismaticVisitorIntelligence.Heuristics.AbstentionEngine
 
+  # Ensure required modules are available
+  @timing_extractor_available Code.ensure_loaded?(TimingExtractor)
+  @abstention_engine_available Code.ensure_loaded?(AbstentionEngine)
+
   # Role pattern definitions with behavioral indicators
   @role_patterns %{
     # C-Suite Roles
@@ -445,7 +449,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
   @spec infer_role(map()) :: map()
   def infer_role(visitor_data) when is_map(visitor_data) do
     # Step 1: Check abstention conditions (epistemic honesty)
-    abstention_decision = AbstentionEngine.should_abstain?(visitor_data)
+    abstention_decision = safe_abstention_check(visitor_data)
 
     case abstention_decision.state do
       :proceed ->
@@ -505,7 +509,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
     visitor_data_with_roles = Map.put(visitor_data, :role_hypotheses, role_hypotheses)
 
     # Recheck abstention with role scores (for entropy-based abstention)
-    final_abstention = AbstentionEngine.should_abstain?(visitor_data_with_roles)
+    final_abstention = safe_abstention_check(visitor_data_with_roles)
 
     case final_abstention.state do
       :proceed ->
@@ -659,7 +663,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
     intent_features = extract_intent_from_session(events)
 
     # Extract timing features from session
-    timing_features = TimingExtractor.extract_session_timing(events)
+    timing_features = safe_extract_session_timing(events)
 
     # Combine with session data
     visitor_data = Map.merge(session_data, %{
@@ -736,6 +740,78 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
   end
 
   # Private functions
+
+  # Helper to safely call TimingExtractor with fallback
+  defp safe_extract_session_timing(events) do
+    if @timing_extractor_available do
+      try do
+        TimingExtractor.extract_session_timing(events)
+      rescue
+        _ -> %{
+          session_duration: 0,
+          session_category: "unknown",
+          start_time: DateTime.utc_now(),
+          end_time: DateTime.utc_now(),
+          page_timings: [],
+          transitions: [],
+          activity_distribution: %{},
+          peak_periods: [],
+          engagement_phases: [],
+          avg_page_time: 0,
+          total_pages: length(events),
+          pages_per_minute: 0.0,
+          session_velocity: "unknown",
+          timing_quality_score: 0.0
+        }
+      end
+    else
+      Logger.warning("TimingExtractor module not available, using fallback")
+      %{
+        session_duration: 0,
+        session_category: "unknown",
+        start_time: DateTime.utc_now(),
+        end_time: DateTime.utc_now(),
+        page_timings: [],
+        transitions: [],
+        activity_distribution: %{},
+        peak_periods: [],
+        engagement_phases: [],
+        avg_page_time: 0,
+        total_pages: length(events),
+        pages_per_minute: 0.0,
+        session_velocity: "unknown",
+        timing_quality_score: 0.0
+      }
+    end
+  end
+
+  # Helper to safely call AbstentionEngine with fallback
+  defp safe_abstention_check(visitor_data) do
+    if @abstention_engine_available do
+      try do
+        AbstentionEngine.should_abstain?(visitor_data)
+      rescue
+        _ -> %{
+          state: :unknown,
+          reason: "Abstention engine check failed",
+          signal_density: 0.0,
+          quality_score: 0.0,
+          conflicts: [],
+          entropy: 0.0
+        }
+      end
+    else
+      Logger.warning("AbstentionEngine module not available, using fallback")
+      %{
+        state: :unknown,
+        reason: "Abstention engine not available",
+        signal_density: 0.0,
+        quality_score: 0.0,
+        conflicts: [],
+        entropy: 0.0
+      }
+    end
+  end
 
   defp extract_role_features(visitor_data) do
     %{

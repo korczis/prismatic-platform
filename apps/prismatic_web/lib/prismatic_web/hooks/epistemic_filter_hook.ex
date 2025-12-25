@@ -74,14 +74,18 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
 
   import Phoenix.LiveView
 
+  alias Phoenix.LiveView.Socket
+  alias PrismaticNabla.L3Linguistic.NormativePrevention
+  alias PrismaticNabla.L3Linguistic.StreamFilter
+
   require Logger
 
   # ==========================================================================
   # Module Availability Guards
   # ==========================================================================
 
-  @normative_prevention_available Code.ensure_loaded?(PrismaticNabla.L3Linguistic.NormativePrevention)
-  @stream_filter_available Code.ensure_loaded?(PrismaticNabla.L3Linguistic.StreamFilter)
+  @normative_prevention_available Code.ensure_loaded?(NormativePrevention)
+  @stream_filter_available Code.ensure_loaded?(StreamFilter)
 
   defp normative_prevention_available?, do: @normative_prevention_available
   defp stream_filter_available?, do: @stream_filter_available
@@ -92,7 +96,7 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
 
   defp safe_normative_prevention_analyze(text, opts \\ []) do
     if @normative_prevention_available do
-      PrismaticNabla.L3Linguistic.NormativePrevention.analyze(text, opts)
+      NormativePrevention.analyze(text, opts)
     else
       {:ok, %{is_safe: true, violation_count: 0, violations: [], epistemic_safety_score: 1.0}}
     end
@@ -100,7 +104,7 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
 
   defp safe_normative_prevention_reframe(text) do
     if @normative_prevention_available do
-      PrismaticNabla.L3Linguistic.NormativePrevention.reframe(text)
+      NormativePrevention.reframe(text)
     else
       {:ok, %{reframed: text}}
     end
@@ -108,7 +112,7 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
 
   defp safe_stream_filter_init_state(mode) do
     if @stream_filter_available do
-      PrismaticNabla.L3Linguistic.StreamFilter.init_state(mode)
+      StreamFilter.init_state(mode)
     else
       %{mode: mode, buffer: "", violations: []}
     end
@@ -116,7 +120,7 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
 
   defp safe_stream_filter_process_chunk(chunk, state, callback) do
     if @stream_filter_available do
-      PrismaticNabla.L3Linguistic.StreamFilter.process_chunk(chunk, state, callback)
+      StreamFilter.process_chunk(chunk, state, callback)
     else
       {chunk, state}
     end
@@ -124,7 +128,7 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
 
   defp safe_stream_filter_flush_state(state) do
     if @stream_filter_available do
-      PrismaticNabla.L3Linguistic.StreamFilter.flush_state(state)
+      StreamFilter.flush_state(state)
     else
       {"", state}
     end
@@ -263,7 +267,10 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
 
       socket
       |> assign(:epistemic_violations, Enum.take(current ++ new_violations, 10))
-      |> assign(:epistemic_safety_score, min(socket.assigns[:epistemic_safety_score] || 1.0, analysis.epistemic_safety_score))
+      |> assign(
+        :epistemic_safety_score,
+        min(socket.assigns[:epistemic_safety_score] || 1.0, analysis.epistemic_safety_score)
+      )
     else
       socket
     end
@@ -312,11 +319,11 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
     ~H"""
     <div class={"inline-flex items-center space-x-2 #{@class}"}>
       <span class={"text-sm font-medium #{@color}"}>
-        Epistemic Safety: <%= @percentage %>%
+        Epistemic Safety: {@percentage}%
       </span>
       <%= if @show_details do %>
         <span class="text-xs text-gray-500">
-          (<%= @level %>)
+          ({@level})
         </span>
       <% end %>
     </div>
@@ -341,7 +348,11 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
         <div class="flex">
           <div class="flex-shrink-0">
             <svg class="h-5 w-5 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                clip-rule="evenodd"
+              />
             </svg>
           </div>
           <div class="ml-3">
@@ -349,12 +360,11 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
               Epistemic Notice
             </p>
             <p class="text-sm text-amber-600 mt-1">
-              Some content has been adjusted for epistemic accuracy.
-              <%= length(@violations) %> normative language pattern(s) were detected and reframed.
+              Some content has been adjusted for epistemic accuracy. {length(@violations)} normative language pattern(s) were detected and reframed.
             </p>
             <ul class="mt-2 text-xs text-amber-600 list-disc list-inside">
               <%= for v <- Enum.take(@violations, 3) do %>
-                <li><%= format_violation(v) %></li>
+                <li>{format_violation(v)}</li>
               <% end %>
             </ul>
           </div>
@@ -366,7 +376,11 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
                 phx-click="dismiss_epistemic_warning"
               >
                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
               </button>
             </div>
@@ -406,8 +420,8 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
         # Use safe_text...
       end
   """
-  @spec filter_and_update(String.t(), Phoenix.LiveView.Socket.t()) ::
-          {String.t(), Phoenix.LiveView.Socket.t()}
+  @spec filter_and_update(String.t(), Socket.t()) ::
+          {String.t(), Socket.t()}
   def filter_and_update(text, socket) do
     if normative_prevention_available?() do
       case safe_normative_prevention_analyze(text) do
@@ -425,7 +439,7 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
                 |> assign(:epistemic_safety_score, analysis.epistemic_safety_score)
                 |> push_event("epistemic_violation", %{
                   count: analysis.violation_count,
-                  types: Enum.map(analysis.violations, & &1.type) |> Enum.uniq()
+                  types: analysis.violations |> Enum.map(& &1.type) |> Enum.uniq()
                 })
 
               {result.reframed, socket}
@@ -452,8 +466,8 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
         {:noreply, update(socket, :response, &(&1 <> safe_chunk))}
       end
   """
-  @spec process_stream_chunk(String.t(), Phoenix.LiveView.Socket.t()) ::
-          {String.t(), Phoenix.LiveView.Socket.t()}
+  @spec process_stream_chunk(String.t(), Socket.t()) ::
+          {String.t(), Socket.t()}
   def process_stream_chunk(chunk, socket) do
     if stream_filter_available?() do
       state = socket.assigns[:epistemic_filter_state] || safe_stream_filter_init_state(:reframe)
@@ -474,7 +488,7 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
   @doc """
   Flushes the stream filter buffer at end of stream.
   """
-  @spec flush_stream(Phoenix.LiveView.Socket.t()) :: {String.t(), Phoenix.LiveView.Socket.t()}
+  @spec flush_stream(Socket.t()) :: {String.t(), Socket.t()}
   def flush_stream(socket) do
     if stream_filter_available?() do
       state = socket.assigns[:epistemic_filter_state] || safe_stream_filter_init_state(:reframe)
@@ -489,7 +503,7 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
   @doc """
   Clears violation history (e.g., on navigation or user action).
   """
-  @spec clear_violations(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  @spec clear_violations(Socket.t()) :: Socket.t()
   def clear_violations(socket) do
     socket
     |> assign(:epistemic_violations, [])

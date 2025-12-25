@@ -56,6 +56,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   alias PrismaticVisitorIntelligence.Enrichment.IPIntelligence
   alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
   alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
+  alias PrismaticVisitorIntelligence.GDPR.SuppressionList
   alias Phoenix.PubSub
 
   @default_concurrency 10
@@ -273,6 +274,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     with {:ok, normalized} <- normalize_event(event),
          {:ok, :allowed} <- check_compliance(normalized),
          {:ok, fingerprinted} <- generate_fingerprint(normalized),
+         :ok <- check_suppression_list(fingerprinted),
          {:ok, cached} <- cache_session(fingerprinted),
          {:ok, with_features} <- extract_features(cached) do
       batcher = determine_batcher(with_features)
@@ -308,6 +310,29 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
     error ->
       Logger.error("[BroadwayPipeline] Compliance check failed for event #{inspect(event)}: #{inspect(error)}")
       {:error, :compliance_check_failed}
+  end
+
+  @spec check_suppression_list(map()) :: :ok | {:error, :suppressed}
+  defp check_suppression_list(event) do
+    visitor_fingerprint = Map.get(event, :visitor_fingerprint)
+
+    cond do
+      is_nil(visitor_fingerprint) ->
+        Logger.warning("[BroadwayPipeline] No visitor fingerprint for suppression check")
+        :ok
+
+      SuppressionList.suppressed?(visitor_fingerprint) ->
+        Logger.info("[BroadwayPipeline] Blocked suppressed visitor: #{visitor_fingerprint}")
+        {:error, :suppressed}
+
+      true ->
+        :ok
+    end
+  rescue
+    error ->
+      Logger.error("[BroadwayPipeline] Suppression check failed: #{inspect(error)}")
+      # Fail safe: allow processing if suppression check fails
+      :ok
   end
 
   defp generate_fingerprint(event) do

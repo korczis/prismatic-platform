@@ -22,6 +22,9 @@ defmodule PrismaticVisitorIntelligence.Scoring.EngagementScorer do
   - Limitations: Cannot detect actual user interest or intent
   """
 
+  # Pure Elixir module with no external dependencies
+  # All functions are self-contained and type-safe
+
   @time_weight 0.3
   @pageviews_weight 0.25
   @scroll_weight 0.2

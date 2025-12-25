@@ -28,6 +28,9 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
 
   require Logger
 
+  # Ensure Logger is available (standard library, always present)
+  @logger_available Code.ensure_loaded?(Logger)
+
   # Business hours configuration (configurable per timezone)
   @business_hours %{
     start: ~T[09:00:00],

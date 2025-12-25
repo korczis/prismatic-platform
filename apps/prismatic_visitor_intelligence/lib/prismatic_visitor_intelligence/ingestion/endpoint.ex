@@ -51,7 +51,8 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
 
   alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
   alias PrismaticVisitorIntelligence.Cache
-  alias PrismaticVisitorIntelligence.Compliance.DecisionEngine
+  alias PrismaticVisitorIntelligence.Compliance.{DecisionEngine, ConsentManager}
+  alias PrismaticVisitorIntelligence.GDPR.SuppressionList
 
   @max_batch_size 1000
   @rate_limit_window_ms 60_000
@@ -60,11 +61,15 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
 
   @doc """
   Ingest a single event.
+
+  GDPR COMPLIANCE: Consent is checked BEFORE any data processing to ensure
+  we never accept data from visitors who haven't provided valid consent.
   """
   @spec ingest(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def ingest(conn, params) do
     with :ok <- validate_hmac(conn, params),
          :ok <- check_rate_limit(conn, params),
+         :ok <- check_pre_collection_consent(conn, params),
          {:ok, event} <- validate_event(params),
          {:ok, _} <- check_compliance(event) do
       # Push to Broadway pipeline
@@ -79,6 +84,36 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
 
       {:error, :rate_limited} ->
         conn |> put_status(429) |> json(%{error: "Rate limit exceeded"})
+
+      {:error, :consent_not_granted} ->
+        conn
+        |> put_status(451)
+        |> json(%{
+          error: "gdpr_compliance_required",
+          code: "GDPR_NO_CONSENT",
+          message: "Valid consent required before data collection",
+          consent_endpoint: "/api/v1/gdpr/consent"
+        })
+
+      {:error, :consent_revoked} ->
+        conn
+        |> put_status(451)
+        |> json(%{
+          error: "gdpr_compliance_required",
+          code: "GDPR_REVOKED",
+          message: "Consent has been revoked for this visitor",
+          consent_endpoint: "/api/v1/gdpr/consent"
+        })
+
+      {:error, :suppressed} ->
+        conn
+        |> put_status(451)
+        |> json(%{
+          error: "gdpr_compliance_required",
+          code: "GDPR_SUPPRESSED",
+          message: "Visitor is on suppression list",
+          contact: "/api/v1/gdpr/support"
+        })
 
       {:error, :invalid_event, reason} ->
         conn |> put_status(400) |> json(%{error: "Invalid event", details: reason})
@@ -332,7 +367,78 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
     |> Map.new()
   end
 
-  # Compliance
+  # GDPR Compliance
+
+  @spec check_pre_collection_consent(Plug.Conn.t(), map()) :: :ok | {:error, atom()}
+  defp check_pre_collection_consent(conn, params) do
+    # Extract visitor identification without processing full event
+    ip_address = get_client_ip(conn)
+    user_agent = get_req_header(conn, "user-agent") |> List.first()
+
+    # Generate fingerprint for consent lookup
+    fingerprint = generate_visitor_fingerprint(ip_address, user_agent)
+
+    # Check for tracking consent requirement
+    action = Map.get(params, "action", "track")
+
+    cond do
+      # Non-tracking actions (like consent grant) are always allowed
+      action not in ["track", "pageview", "event", "identify"] ->
+        :ok
+
+      # Check suppression list first (if visitor requested erasure)
+      suppression_list_contains?(fingerprint) ->
+        Logger.info("Blocked suppressed visitor: #{fingerprint}")
+        {:error, :suppressed}
+
+      # Check if consent was explicitly revoked
+      consent_explicitly_revoked?(fingerprint) ->
+        Logger.info("Blocked visitor with revoked consent: #{fingerprint}")
+        {:error, :consent_revoked}
+
+      # Check if valid consent exists
+      not has_valid_consent?(fingerprint) ->
+        Logger.info("Blocked visitor without consent: #{fingerprint}")
+        {:error, :consent_not_granted}
+
+      true ->
+        :ok
+    end
+  end
+
+  @spec get_visitor_id_from_params(map()) :: String.t() | nil
+  defp get_visitor_id_from_params(params) do
+    Map.get(params, "visitor_id") || Map.get(params, "v_id")
+  end
+
+  @spec generate_visitor_fingerprint(String.t() | nil, String.t() | nil) :: String.t()
+  defp generate_visitor_fingerprint(ip, user_agent) do
+    ip = ip || "unknown"
+    ua = user_agent || ""
+
+    :crypto.hash(:sha256, "#{ip}:#{ua}")
+    |> Base.encode16(case: :lower)
+    |> binary_part(0, 16)
+  end
+
+  # GDPR compliance helper functions
+  @spec suppression_list_contains?(String.t()) :: boolean()
+  defp suppression_list_contains?(fingerprint) do
+    SuppressionList.suppressed?(fingerprint)
+  end
+
+  @spec consent_explicitly_revoked?(String.t()) :: boolean()
+  defp consent_explicitly_revoked?(fingerprint) do
+    # Check if visitor is on suppression list (indicates erasure was requested)
+    # For now, suppression list serves as revocation indicator
+    # TODO: Implement separate revocation tracking in ConsentManager
+    SuppressionList.suppressed?(fingerprint)
+  end
+
+  @spec has_valid_consent?(String.t()) :: boolean()
+  defp has_valid_consent?(fingerprint) do
+    ConsentManager.has_consent?(fingerprint)
+  end
 
   defp check_compliance(event) do
     case DecisionEngine.check_consent(event) do

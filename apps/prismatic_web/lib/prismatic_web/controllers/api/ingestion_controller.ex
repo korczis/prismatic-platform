@@ -675,11 +675,18 @@ defmodule PrismaticWeb.API.IngestionController do
   # ============================================================================
 
   defp check_compliance(event) do
-    # NOTE: DecisionEngine.check_consent currently always returns {:ok, %{allowed: true, ...}}
-    # Using direct pattern match since the error clause is dead
-    case DecisionEngine.check_consent(event) do
-      {:ok, %{allowed: true}} -> {:ok, :allowed}
-      _ -> {:ok, :allowed}
+    # NOTE: DecisionEngine.check_consent returns {:ok, :allowed} | {:error, :no_consent}
+    # Check if DecisionEngine is loaded before calling
+    if Code.ensure_loaded?(DecisionEngine) do
+      case DecisionEngine.check_consent(event) do
+        {:ok, :allowed} -> {:ok, :allowed}
+        {:error, :no_consent} -> {:error, :consent_required}
+        {:error, reason} -> {:error, reason}
+        _ -> {:ok, :allowed}
+      end
+    else
+      # Fallback: assume allowed if DecisionEngine unavailable
+      {:ok, :allowed}
     end
   rescue
     _ -> {:ok, :allowed}

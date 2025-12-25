@@ -281,10 +281,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   """
   @spec ml_search(String.t(), keyword()) :: {:ok, list(map())} | {:error, term()}
   def ml_search(query, opts \\ []) do
-    # Get ML-recommended routing
-    # ML routing always succeeds - route_query/2 always returns {:ok, ...}
-    # TODO: Implement MLIntelligence module
-    {:ok, ranked_sources} = ml_route_query_stub(query, opts)
+    # Get ML-recommended routing using MLIntelligence module
+    alias PrismaticOsintSources.Adapters.Czech.MLIntelligence
+    {:ok, ranked_sources} = MLIntelligence.route_query(query, opts)
 
     # Use top recommended sources
     top_sources =
@@ -936,11 +935,4 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
     end
   end
 
-  # Stub for MLIntelligence (to be implemented)
-  defp ml_route_query_stub(_query, _opts) do
-    {:ok, [
-      %{source: :czech_ares, recommended: true, confidence: 0.8},
-      %{source: :czech_justice, recommended: true, confidence: 0.7}
-    ]}
-  end
 end
