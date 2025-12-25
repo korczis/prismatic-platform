@@ -276,7 +276,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
 
     defp maybe_process_agent_commands(response, opts) do
       if Keyword.get(opts, :enable_agent_bridge, false) do
-        case safe_call_module(:agent_bridge, :process_response, [response, opts]) do
+        case safe_call_module(@agent_bridge_module, :process_response, [response, opts]) do
           {:ok, results} -> {:ok, results}
           {:error, _} = error -> error
           :module_not_loaded ->
@@ -293,7 +293,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
       usage = Map.get(response, :usage, %{})
       metadata = Keyword.get(opts, :metadata, %{})
 
-      case safe_call_module(:conversation_memory, :store_turn, [
+      case safe_call_module(@conversation_memory_module, :store_turn, [
         session_id,
         prompt,
         Map.get(response, :content, ""),
@@ -384,6 +384,25 @@ defmodule Prismatic.LLM.UnifiedCommand do
         trace_id: trace_id,
         type: :chat
       }
+    end
+
+    # Helper function for safe module calls
+    defp safe_call_module(module, function, args) do
+      if :code.is_loaded(module) == false do
+        :module_not_loaded
+      else
+        try do
+          apply(module, function, args)
+        rescue
+          e ->
+            Logger.warning("Error calling #{inspect(module)}.#{function}: #{inspect(e)}")
+            {:error, e}
+        catch
+          :error, reason ->
+            Logger.warning("Error calling #{inspect(module)}.#{function}: #{inspect(reason)}")
+            {:error, reason}
+        end
+      end
     end
   end
 
@@ -1040,7 +1059,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
           cost: response.cost || 0.0
         }
 
-        case safe_call_module(:cost_tracker, :increment, [
+        case safe_call_module(@cost_tracker_module, :increment, [
           tenant_id,
           response.provider,
           response.model,
@@ -1082,28 +1101,11 @@ defmodule Prismatic.LLM.UnifiedCommand do
   end
 
   # ============================================================================
-  # Safe Module Call Helpers
+  # Helper Functions for Safe Module Calls
   # ============================================================================
 
-  @doc """
-  Safely call a module function with fallback behavior if module is not loaded.
-
-  Returns:
-  - The result of the function call if module is loaded
-  - :module_not_loaded if the module is not available
-  - {:error, reason} if an error occurs
-  """
-  @spec safe_call_module(atom(), atom(), list()) :: any()
-  defp safe_call_module(module_key, function, args) do
-    module = case module_key do
-      :cost_tracker -> @cost_tracker_module
-      :quality_gate -> @quality_gate_module
-      :conversation_memory -> @conversation_memory_module
-      :agent_bridge -> @agent_bridge_module
-      other -> other
-    end
-
-    # Check if module is loaded
+  # Helper function for safe module calls with error handling
+  defp safe_call_module(module, function, args) do
     if :code.is_loaded(module) == false do
       :module_not_loaded
     else
@@ -1111,11 +1113,11 @@ defmodule Prismatic.LLM.UnifiedCommand do
         apply(module, function, args)
       rescue
         e ->
-          Logger.warning("Error calling #{module}.#{function}: #{inspect(e)}")
+          Logger.warning("Error calling #{inspect(module)}.#{function}: #{inspect(e)}")
           {:error, e}
       catch
         :error, reason ->
-          Logger.warning("Error calling #{module}.#{function}: #{inspect(reason)}")
+          Logger.warning("Error calling #{inspect(module)}.#{function}: #{inspect(reason)}")
           {:error, reason}
       end
     end
