@@ -105,12 +105,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
     secret = get_deletion_secret()
 
-    case Phoenix.Token.sign(PrismaticVisitorIntelligenceWeb.Endpoint, secret, data) do
-      token when is_binary(token) ->
-        {:ok, token}
-      _ ->
-        {:error, :token_generation_failed}
-    end
+    # Phoenix.Token.sign always returns a binary token
+    token = Phoenix.Token.sign(PrismaticVisitorIntelligenceWeb.Endpoint, secret, data)
+    {:ok, token}
   end
 
   # Private Functions
@@ -130,12 +127,10 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
       :visitor_rate_limits
     ]
 
-    count = Enum.reduce(cache_tables, 0, fn table, acc ->
-      case Cache.delete(table, fingerprint) do
-        :ok -> acc + 1
-        {:error, :not_found} -> acc
-        _ -> acc
-      end
+    # Cache.delete always returns :ok (ETS delete is idempotent)
+    count = Enum.reduce(cache_tables, 0, fn table, _acc ->
+      Cache.delete(table, fingerprint)
+      1
     end)
 
     {:ok, count}
@@ -145,11 +140,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
   defp delete_session_data(fingerprint) do
     # For now, session data is only in ETS cache
     # TODO: When database schemas are implemented, delete from DB too
-    case Cache.delete(:visitor_sessions, fingerprint) do
-      :ok -> {:ok, 1}
-      {:error, :not_found} -> {:ok, 0}
-      error -> {:error, error}
-    end
+    # Cache.delete always returns :ok (ETS delete is idempotent)
+    Cache.delete(:visitor_sessions, fingerprint)
+    {:ok, 1}
   end
 
   @spec delete_enrichment_data(String.t()) :: {:ok, non_neg_integer()}
@@ -161,12 +154,10 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
       :visitor_company_profiles
     ]
 
-    count = Enum.reduce(enrichment_tables, 0, fn table, acc ->
-      case Cache.delete(table, fingerprint) do
-        :ok -> acc + 1
-        {:error, :not_found} -> acc
-        _ -> acc
-      end
+    # Cache.delete always returns :ok (ETS delete is idempotent)
+    count = Enum.reduce(enrichment_tables, 0, fn table, _acc ->
+      Cache.delete(table, fingerprint)
+      1
     end)
 
     {:ok, count}
