@@ -28,6 +28,9 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
   @type processing_type :: :essential | :analytics | :enrichment | :marketing
   @type decision :: :allowed | :denied | :limited
 
+  # GDPR regions (EU + EEA + UK + Switzerland)
+  @gdpr_regions ~w(AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH)
+
   @type decision_result :: %{
           decision: decision(),
           allowed_processing: [processing_type()],
@@ -82,8 +85,8 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
     applies_ccpa = is_ccpa_region?(country_code)
 
     # Check privacy signals
-    dnt_enabled = check_dnt(event)
-    gpc_enabled = check_gpc(event)
+    dnt_enabled = check_dnt_internal(event)
+    gpc_enabled = check_gpc_internal(event)
 
     # If privacy signals are enabled, deny non-essential processing
     if dnt_enabled or gpc_enabled do
@@ -142,6 +145,57 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
     end
   end
 
+  @doc """
+  Check Do Not Track header.
+
+  ## Examples
+
+      {:ok, true} = DecisionEngine.check_dnt(%{"dnt" => "1"})
+      {:ok, false} = DecisionEngine.check_dnt(%{"dnt" => "0"})
+
+  """
+  @spec check_dnt(map()) :: {:ok, boolean()}
+  def check_dnt(headers) when is_map(headers) do
+    result = case headers["dnt"] || headers["DNT"] do
+      "1" -> true
+      _ -> false
+    end
+    {:ok, result}
+  end
+
+  @doc """
+  Check Global Privacy Control header.
+
+  ## Examples
+
+      {:ok, true} = DecisionEngine.check_gpc(%{"sec-gpc" => "1"})
+      {:ok, false} = DecisionEngine.check_gpc(%{})
+
+  """
+  @spec check_gpc(map()) :: {:ok, boolean()}
+  def check_gpc(headers) when is_map(headers) do
+    result = case headers["sec-gpc"] || headers["Sec-GPC"] do
+      "1" -> true
+      _ -> false
+    end
+    {:ok, result}
+  end
+
+  @doc """
+  Check if a country code is in a GDPR region.
+
+  ## Examples
+
+      true = DecisionEngine.is_gdpr_region?("DE")
+      false = DecisionEngine.is_gdpr_region?("US")
+
+  """
+  @spec is_gdpr_region?(String.t() | nil) :: boolean()
+  def is_gdpr_region?(nil), do: false
+  def is_gdpr_region?(code) when is_binary(code) do
+    code in @gdpr_regions or String.starts_with?(code, "EU-")
+  end
+
   # Private functions
 
   defp get_country_code(event) do
@@ -155,22 +209,16 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
     "US"
   end
 
-  defp check_dnt(event) do
+  defp check_dnt_internal(event) do
     headers = Map.get(event, :headers, %{})
-
-    case headers["dnt"] || headers["DNT"] do
-      "1" -> true
-      _ -> false
-    end
+    {:ok, result} = check_dnt(headers)
+    result
   end
 
-  defp check_gpc(event) do
+  defp check_gpc_internal(event) do
     headers = Map.get(event, :headers, %{})
-
-    case headers["sec-gpc"] || headers["Sec-GPC"] do
-      "1" -> true
-      _ -> false
-    end
+    {:ok, result} = check_gpc(headers)
+    result
   end
 
   defp evaluate_stored_consent(event, applies_gdpr, applies_ccpa) do
@@ -262,13 +310,6 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
         }
       end
     end
-  end
-
-  @gdpr_regions ~w(AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH)
-
-  defp is_gdpr_region?(nil), do: false
-  defp is_gdpr_region?(code) when is_binary(code) do
-    code in @gdpr_regions or String.starts_with?(code, "EU-")
   end
 
   defp is_ccpa_region?(nil), do: false
