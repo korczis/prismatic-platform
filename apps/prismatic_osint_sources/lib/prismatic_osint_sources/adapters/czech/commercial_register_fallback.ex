@@ -274,6 +274,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
       :healthy -> :ok
       # Can still operate with fallbacks
       :degraded -> :ok
+      # Unknown status means we haven't checked yet, allow operation
+      :unknown -> :ok
       :unavailable -> {:error, :service_unavailable}
     end
   end
@@ -416,28 +418,356 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
     ]
   end
 
-  # Placeholder implementations for parsing functions
-  # These would need to be implemented based on actual HTML structure
-  defp parse_search_results(_html_body, _query) do
-    # Placeholder
-    {:ok, []}
+  ## HTML Parsing Functions
+
+  @spec parse_search_results(String.t(), String.t()) :: {:ok, list(map())} | {:error, term()}
+  defp parse_search_results(html_body, query) when is_binary(html_body) do
+    Logger.debug("Commercial Register parsing search results for: #{query}")
+
+    case Floki.parse_document(html_body) do
+      {:ok, document} ->
+        results =
+          document
+          |> Floki.find("table.search-results tbody tr, .vysledky table tbody tr, table tr[data-ico]")
+          |> Enum.map(&extract_company_from_row/1)
+          |> Enum.reject(&is_nil/1)
+
+        Logger.info("Commercial Register parsed #{length(results)} companies for: #{query}")
+        {:ok, results}
+
+      {:error, reason} ->
+        Logger.error("Commercial Register search parsing failed: #{inspect(reason)}")
+        {:error, {:parse_error, reason}}
+    end
   end
 
-  defp parse_company_details(_html_body, _company_id) do
-    # Placeholder
-    {:ok, %{}}
+  defp parse_search_results(_, _), do: {:ok, []}
+
+  defp extract_company_from_row(row) do
+    cells = Floki.find(row, "td")
+
+    if length(cells) >= 2 do
+      name_link = Floki.find(row, "a") |> List.first()
+
+      %{
+        company_id: extract_company_id_from_link(name_link),
+        company_name: extract_text_from_element(name_link) || extract_text_from_element(Enum.at(cells, 0)),
+        ico: extract_ico_from_cells(cells),
+        legal_form: extract_legal_form_from_cells(cells),
+        registration_court: extract_court_from_cells(cells),
+        address: extract_address_from_cells(cells),
+        status: "active",
+        source_url: @search_endpoint
+      }
+    else
+      nil
+    end
   end
 
-  defp format_search_result(result) do
-    # Placeholder
+  defp extract_company_id_from_link(nil), do: "UNKNOWN_#{:rand.uniform(99999)}"
+
+  defp extract_company_id_from_link(link) do
+    href = Floki.attribute(link, "href") |> List.first()
+
+    case href do
+      nil ->
+        "UNKNOWN_#{:rand.uniform(99999)}"
+
+      url ->
+        case Regex.run(~r/subjekt\/(\w+)|subjektId=(\w+)/, url) do
+          [_, id] when is_binary(id) -> id
+          [_, nil, id] when is_binary(id) -> id
+          _ -> "UNKNOWN_#{:rand.uniform(99999)}"
+        end
+    end
+  end
+
+  defp extract_ico_from_cells(cells) do
+    Enum.find_value(cells, fn cell ->
+      text = extract_text_from_element(cell)
+
+      if text && String.match?(text, ~r/^\d{8}$/) do
+        text
+      else
+        nil
+      end
+    end)
+  end
+
+  defp extract_legal_form_from_cells(cells) do
+    forms = ["s.r.o.", "a.s.", "v.o.s.", "k.s.", "družstvo", "z.s.", "z.ú."]
+
+    Enum.find_value(cells, fn cell ->
+      text = extract_text_from_element(cell) || ""
+      Enum.find(forms, fn form -> String.contains?(String.downcase(text), String.downcase(form)) end)
+    end) || "unknown"
+  end
+
+  defp extract_court_from_cells(cells) do
+    courts = [
+      "Praha",
+      "Brno",
+      "Ostrava",
+      "Plzeň",
+      "České Budějovice",
+      "Hradec Králové",
+      "Ústí nad Labem"
+    ]
+
+    Enum.find_value(cells, fn cell ->
+      text = extract_text_from_element(cell) || ""
+      court = Enum.find(courts, fn c -> String.contains?(text, c) end)
+      if court, do: "Krajský soud v #{court}", else: nil
+    end)
+  end
+
+  defp extract_address_from_cells(cells) do
+    # Address is usually in 3rd or 4th cell
+    case Enum.at(cells, 2) || Enum.at(cells, 3) do
+      nil -> nil
+      cell -> extract_text_from_element(cell)
+    end
+  end
+
+  @spec parse_company_details(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  defp parse_company_details(html_body, company_id) when is_binary(html_body) do
+    Logger.debug("Commercial Register parsing company details for: #{company_id}")
+
+    case Floki.parse_document(html_body) do
+      {:ok, document} ->
+        details = %{
+          company_id: company_id,
+          company_name: extract_text(document, "h1, .nazev-subjektu, .company-name"),
+          ico: extract_detail_field(document, "IČO"),
+          dic: extract_detail_field(document, "DIČ"),
+          legal_form: extract_detail_field(document, "Právní forma") || "unknown",
+          registration_date: extract_detail_field(document, "Datum zápisu") |> parse_czech_date(),
+          registration_court: extract_detail_field(document, "Rejstříkový soud"),
+          registered_office: extract_detail_field(document, "Sídlo"),
+          business_activities: extract_business_activities(document),
+          share_capital: extract_detail_field(document, "Základní kapitál") |> parse_currency_amount(),
+          statutory_body: extract_statutory_body(document),
+          shareholders: extract_shareholders(document),
+          status: extract_company_status(document),
+          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          source_url: "#{@primary_url}/subjekt/#{company_id}"
+        }
+
+        Logger.info("Commercial Register successfully parsed details for: #{company_id}")
+        {:ok, details}
+
+      {:error, reason} ->
+        Logger.error("Commercial Register detail parsing failed for #{company_id}: #{inspect(reason)}")
+        {:error, {:parse_error, reason}}
+    end
+  end
+
+  defp parse_company_details(_, company_id), do: {:ok, %{company_id: company_id, status: :parse_error}}
+
+  defp extract_text(document, selectors) when is_binary(selectors) do
+    selectors
+    |> String.split(",")
+    |> Enum.map(&String.trim/1)
+    |> Enum.find_value(fn selector ->
+      case Floki.find(document, selector) do
+        [] -> nil
+        [element | _] -> extract_text_from_element(element)
+      end
+    end)
+  end
+
+  defp extract_text_from_element(nil), do: nil
+
+  defp extract_text_from_element(element) do
+    element
+    |> Floki.text()
+    |> String.trim()
+    |> String.replace(~r/\s+/, " ")
+    |> case do
+      "" -> nil
+      text -> text
+    end
+  end
+
+  defp extract_detail_field(document, field_name) do
+    # Try multiple selector patterns for Czech commercial register
+    selectors = [
+      "td:contains('#{field_name}') + td",
+      "th:contains('#{field_name}') + td",
+      ".#{String.downcase(field_name) |> String.replace(" ", "-")}",
+      "[data-field='#{field_name}']"
+    ]
+
+    Enum.find_value(selectors, fn selector ->
+      case Floki.find(document, selector) do
+        [] -> nil
+        [element | _] -> extract_text_from_element(element)
+      end
+    end)
+  end
+
+  defp extract_business_activities(document) do
+    document
+    |> Floki.find(".predmet-podnikani li, td:contains('Předmět podnikání') + td, .business-activities li")
+    |> Enum.map(&extract_text_from_element/1)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join("; ")
+  end
+
+  defp extract_statutory_body(document) do
+    executives =
+      document
+      |> Floki.find(".statutarni-organ .osoba, table.statutarni-organ tr, .executives tr")
+      |> Enum.map(&extract_executive_info/1)
+      |> Enum.reject(&is_nil/1)
+
+    %{
+      executives: executives,
+      board_type: extract_text(document, ".typ-organu, .board-type")
+    }
+  end
+
+  defp extract_executive_info(element) do
+    name = extract_text(element, ".jmeno, td:first-child, .name")
+    position = extract_text(element, ".funkce, td:nth-child(2), .position") || "jednatel"
+    appointed = extract_text(element, ".od, td:nth-child(3), .appointed")
+
+    if name do
+      %{
+        name: name,
+        position: position,
+        appointed_date: parse_czech_date(appointed),
+        acting_alone: extract_text(element, ".zpusob-jednani") |> acting_alone?()
+      }
+    else
+      nil
+    end
+  end
+
+  defp acting_alone?(nil), do: false
+  defp acting_alone?(text), do: text =~ ~r/samostatně/i
+
+  defp extract_shareholders(document) do
+    document
+    |> Floki.find(".spolecnici tr, .shareholders tr, .podily tr")
+    |> Enum.map(&extract_shareholder_info/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp extract_shareholder_info(element) do
+    name = extract_text(element, "td:first-child, .name")
+    share = extract_text(element, "td:nth-child(2), .share")
+
+    if name do
+      %{
+        name: name,
+        share: share,
+        share_percentage: parse_percentage(share)
+      }
+    else
+      nil
+    end
+  end
+
+  defp parse_percentage(nil), do: nil
+
+  defp parse_percentage(text) do
+    case Regex.run(~r/(\d+(?:[.,]\d+)?)\s*%/, text) do
+      [_, num] -> String.replace(num, ",", ".") |> Float.parse() |> elem(0)
+      _ -> nil
+    end
+  end
+
+  defp extract_company_status(document) do
+    status_text = extract_text(document, ".stav, .status, td:contains('Stav') + td")
+
+    case status_text do
+      nil -> "active"
+      text when is_binary(text) ->
+        cond do
+          text =~ ~r/likvidace/i -> "in_liquidation"
+          text =~ ~r/vymazán/i -> "deleted"
+          text =~ ~r/konkurz|insolvence/i -> "insolvency"
+          text =~ ~r/pozastaven/i -> "suspended"
+          true -> "active"
+        end
+    end
+  end
+
+  defp parse_czech_date(nil), do: nil
+
+  defp parse_czech_date(text) when is_binary(text) do
+    case Regex.run(~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/, text) do
+      [_, day, month, year] ->
+        case Date.new(
+               String.to_integer(year),
+               String.to_integer(month),
+               String.to_integer(day)
+             ) do
+          {:ok, date} -> date
+          _ -> nil
+        end
+
+      _ ->
+        nil
+    end
+  end
+
+  defp parse_currency_amount(nil), do: nil
+
+  defp parse_currency_amount(text) when is_binary(text) do
+    case Regex.run(~r/([\d\s]+(?:[.,]\d+)?)\s*(Kč|CZK|EUR)?/, text) do
+      [_, amount | currency] ->
+        cleaned_amount =
+          amount
+          |> String.replace(~r/\s/, "")
+          |> String.replace(",", ".")
+
+        case Float.parse(cleaned_amount) do
+          {num, _} ->
+            %{
+              amount: num,
+              currency: List.first(currency) || "CZK"
+            }
+
+          :error ->
+            nil
+        end
+
+      _ ->
+        nil
+    end
+  end
+
+  @spec format_search_result(map()) :: map()
+  defp format_search_result(result) when is_map(result) do
     result
+    |> Map.put(:source, @source_name)
+    |> Map.put(:fetched_at, DateTime.utc_now() |> DateTime.truncate(:second))
+    |> Map.put(:verified, true)
   end
+
+  defp format_search_result(result), do: result
 
   ## Initialization
 
+  @doc """
+  Ensures the cache table exists. Safe to call multiple times.
+  """
+  @spec ensure_cache_table() :: :ok
+  def ensure_cache_table do
+    case :ets.whereis(@cache_table) do
+      :undefined ->
+        :ets.new(@cache_table, [:set, :public, :named_table])
+        :ok
+      _tid ->
+        :ok
+    end
+  end
+
   def start_link(_opts \\ []) do
     # Initialize cache table
-    :ets.new(@cache_table, [:set, :public, :named_table])
+    ensure_cache_table()
 
     # Initialize service status
     update_service_status(:unknown)

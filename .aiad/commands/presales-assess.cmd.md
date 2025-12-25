@@ -2,6 +2,16 @@
 
 Technical assessment - evaluates technical fit, complexity, and resource requirements.
 
+## Command Specification
+
+```command-spec yaml
+id: "presales-assess"
+name: "/presales-assess"
+version: "1.0.0"
+agent: "technical-assessor"
+category: "presales"
+```
+
 ## Usage
 
 ```bash

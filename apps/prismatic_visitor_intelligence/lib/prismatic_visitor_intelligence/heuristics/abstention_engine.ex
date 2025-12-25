@@ -313,7 +313,8 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
   """
   @spec calculate_signal_density(map()) :: float()
   def calculate_signal_density(visitor_data) do
-    ip_available = Map.get(visitor_data, :ip_data, %{}) != nil and visitor_data.ip_data != %{}
+    ip_data = Map.get(visitor_data, :ip_data, %{})
+    ip_available = ip_data != nil and ip_data != %{}
     behavioral_points = count_behavioral_points(visitor_data)
     enrichment_available = has_enrichment_data?(visitor_data)
     email_found = has_email?(visitor_data)

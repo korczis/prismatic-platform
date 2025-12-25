@@ -30,6 +30,17 @@ defmodule PrismaticVisitorIntelligence.Cache do
   @default_ttl :timer.hours(24)
   @cleanup_interval :timer.minutes(5)
 
+  # Child spec for supervision tree
+  def child_spec(opts) do
+    %{
+      id: __MODULE__,
+      start: {__MODULE__, :start_link, [opts]},
+      type: :worker,
+      restart: :permanent,
+      shutdown: 5_000
+    }
+  end
+
   # Client API
 
   def start_link(opts \\ []) do

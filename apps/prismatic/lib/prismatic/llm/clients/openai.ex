@@ -505,21 +505,31 @@ defmodule Prismatic.LLM.Clients.OpenAI do
   """
   @spec health_check() :: {:ok, :healthy} | {:error, term()}
   def health_check do
-    case validate_api_key() do
-      {:ok, api_key} ->
-        # Make a minimal request to verify API access
-        request_body = %{
-          model: "gpt-3.5-turbo",
-          messages: [%{role: "user", content: "test"}],
-          max_tokens: 1
-        }
+    health_check([])
+  end
 
-        case make_chat_request(api_key, request_body) do
-          {:ok, _response} -> {:ok, :healthy}
-          {:error, reason} -> {:error, reason}
+  @doc """
+  Health check for OpenAI provider with options.
+
+  Verifies that the API key is configured and optionally validates connectivity.
+  """
+  @spec health_check(keyword()) :: :ok | {:error, term()}
+  def health_check(opts) do
+    verbose = Keyword.get(opts, :verbose, false)
+
+    case validate_api_key() do
+      {:ok, _api_key} ->
+        if verbose do
+          Logger.info("[OpenAI] Health check passed - API key configured")
         end
 
+        :ok
+
       {:error, reason} ->
+        if verbose do
+          Logger.warning("[OpenAI] Health check failed - #{reason}")
+        end
+
         {:error, reason}
     end
   end

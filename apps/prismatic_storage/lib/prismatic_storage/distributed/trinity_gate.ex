@@ -329,7 +329,7 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     total_nodes = Map.get(cluster_topology, :total_nodes, 1)
 
     # For small clusters, diameter should be manageable
-    expected_max_diameter = calculate_expected_diameter(total_nodes)
+    _expected_max_diameter = calculate_expected_diameter(total_nodes)
 
     # In real implementation, would calculate actual graph diameter
     # For now, assume valid if reasonable node count
@@ -711,14 +711,20 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   end
 
   defp get_change_type(change_operation) do
-    old_nodes = get_in(change_operation, [:from, :total_nodes]) || 0
-    new_nodes = get_in(change_operation, [:to, :total_nodes]) || 0
+    # Check migration first with explicit return to satisfy dialyzer
+    case {Map.get(change_operation, :type), Map.get(change_operation, :migration, false)} do
+      {:migrate, _} -> :migrate
+      {_, true} -> :migrate
+      _ ->
+        old_nodes = get_in(change_operation, [:from, :total_nodes]) || 0
+        new_nodes = get_in(change_operation, [:to, :total_nodes]) || 0
 
-    cond do
-      new_nodes > old_nodes -> :scale_up
-      new_nodes < old_nodes -> :scale_down
-      new_nodes == old_nodes -> :optimize
-      true -> :unknown
+        cond do
+          new_nodes > old_nodes -> :scale_up
+          new_nodes < old_nodes -> :scale_down
+          new_nodes == old_nodes -> :optimize
+          true -> :unknown
+        end
     end
   end
 

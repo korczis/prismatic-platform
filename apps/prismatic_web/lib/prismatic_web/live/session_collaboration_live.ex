@@ -47,8 +47,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
   alias Phoenix.PubSub
   alias PrismaticClaude.SessionContext.CollaborativeDecisions
   alias PrismaticClaude.SessionContext.SyncEngine
-  # NOTE: SessionCollaboration functions are stubbed below until full implementation
-  # alias PrismaticIrPvm.Schemas.SessionCollaboration
+  alias PrismaticIrPvm.Schemas.SessionCollaboration
 
   @impl true
   def mount(%{"session_id" => session_id}, _session, socket) do
@@ -60,35 +59,34 @@ defmodule PrismaticWeb.SessionCollaborationLive do
       PrismaticWeb.Endpoint.subscribe("session_collaboration:#{session_id}")
     end
 
-    # Load or create collaboration state using stub functions
-    # TODO(PLAT-12087): Replace with real SessionCollaboration schema when available [priority:low]
-    collaboration =
-      case stub_get_by_session_id(session_id) do
-        {:ok, collab} ->
-          collab
-
-        {:error, :not_found} ->
-          stub_create_collaboration(%{
-            session_id: session_id,
-            status: :active,
-            participants: [],
-            content: load_session_content(session_id),
-            decisions: [],
-            annotations: [],
-            locks: [],
-            events: []
-          })
-      end
-
+    # Load or create collaboration state using SessionCollaboration schema
     user_id = generate_user_id()
 
-    # Add user to collaboration - using stubbed data structure
-    _updated_collaboration =
-      stub_add_participant(collaboration, %{
-        user_id: user_id,
-        name: "User #{String.slice(user_id, 0, 8)}",
-        joined_at: DateTime.truncate(DateTime.utc_now(), :second)
-      })
+    collaboration =
+      case SessionCollaboration.get_by_session_id(session_id) do
+        nil ->
+          # Create new collaboration for this session
+          {:ok, collab} = SessionCollaboration.create(%{
+            session_id: session_id,
+            status: "active",
+            participants: [user_id],
+            coordinator_id: user_id,
+            merged_content: load_session_content(session_id),
+            started_at: DateTime.truncate(DateTime.utc_now(), :second)
+          })
+          collab
+
+        existing_collab ->
+          # Add user to existing collaboration if not already a participant
+          if user_id not in existing_collab.participants do
+            {:ok, updated} = SessionCollaboration.update(existing_collab, %{
+              participants: existing_collab.participants ++ [user_id]
+            })
+            updated
+          else
+            existing_collab
+          end
+      end
 
     socket =
       socket
@@ -541,29 +539,4 @@ defmodule PrismaticWeb.SessionCollaborationLive do
     %{collaboration | decisions: updated_decisions}
   end
 
-  # Stub functions - TODO(PLAT-12087): Replace with real SessionCollaboration schema
-  defp stub_get_by_session_id(session_id) do
-    if String.starts_with?(session_id, "existing-") do
-      {:ok,
-       %{
-         content: load_session_content(session_id),
-         participants: [],
-         decisions: [],
-         annotations: [],
-         locks: [],
-         version: 1
-       }}
-    else
-      {:error, :not_found}
-    end
-  end
-
-  defp stub_create_collaboration(attrs) do
-    Map.merge(attrs, %{version: 1, id: generate_user_id()})
-  end
-
-  defp stub_add_participant(collaboration, participant) do
-    updated_participants = (Map.get(collaboration, :participants) || []) ++ [participant]
-    Map.put(collaboration, :participants, updated_participants)
-  end
 end

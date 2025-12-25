@@ -4,6 +4,7 @@
 
 ```command-spec yaml
 id: "pattern"
+name: "/pattern"
 version: "1.0.0"
 trigger: "/pattern"
 handler: "ai_pattern_lookup"

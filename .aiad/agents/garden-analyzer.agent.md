@@ -5,7 +5,8 @@ Specialized agent for deep analysis of garden repositories, pattern detection, a
 ## Machine-Readable Specification
 
 ```agent-spec yaml
-id: "garden-analyzer.v1"
+id: "garden-analyzer"
+aliases: ["garden-analyzer.v1"]
 version: "1.0.0"
 tier: domain-expertise
 roles: ["pattern-detection", "architecture-analysis", "dependency-mapping", "evolution-tracking"]

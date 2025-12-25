@@ -109,6 +109,14 @@ defmodule Prismatic.SEADF.Application do
       {Prismatic.SEADF.FileWatcher, config},
       {Prismatic.SEADF.EnhancedHealingCoordinator, config},
 
+      # GitLab Integration for Issue Tracking (ARCHER SUPREME 2025-12-24)
+      # Provides autonomous issue creation and tracking for healing/evolution
+      {Prismatic.Autonomous.GitLabIntegration, Map.to_list(config)},
+
+      # AIAD Orchestrator for Agent Dispatch (ARCHER SUPREME 2025-12-24)
+      # Provides agent selection and task dispatch for autonomous operations
+      {Prismatic.Autonomous.AIADOrchestrator, Map.to_list(config)},
+
       # Autonomous Self-Healing + Self-Evolution Coordinator (ARCHER SUPREME 2025-12-24)
       # Provides fully autonomous platform maintenance with feedback loops
       {Prismatic.AutonomousCoordinator, Map.to_list(config)}
@@ -372,6 +380,9 @@ defmodule Prismatic.SEADF.Application do
         level3_self_healing: get_subsystem_health(:level3_self_healing),
         file_watcher: get_subsystem_health(:file_watcher),
         enhanced_healing_coordinator: get_subsystem_health(:enhanced_healing_coordinator),
+        # Integration Modules
+        gitlab_integration: get_subsystem_health(:gitlab_integration),
+        aiad_orchestrator: get_subsystem_health(:aiad_orchestrator),
         # Autonomous Coordinator
         autonomous_coordinator: get_subsystem_health(:autonomous_coordinator)
       },
@@ -438,6 +449,12 @@ defmodule Prismatic.SEADF.Application do
       # Autonomous Coordinator
       :autonomous_coordinator -> Prismatic.AutonomousCoordinator
       :autonomous -> Prismatic.AutonomousCoordinator
+      # GitLab Integration
+      :gitlab_integration -> Prismatic.Autonomous.GitLabIntegration
+      :gitlab -> Prismatic.Autonomous.GitLabIntegration
+      # AIAD Orchestrator
+      :aiad_orchestrator -> Prismatic.Autonomous.AIADOrchestrator
+      :aiad -> Prismatic.Autonomous.AIADOrchestrator
       _ -> nil
     end
   end
@@ -454,6 +471,9 @@ defmodule Prismatic.SEADF.Application do
       :level3_self_healing,
       :file_watcher,
       :enhanced_healing_coordinator,
+      # Integration Modules
+      :gitlab_integration,
+      :aiad_orchestrator,
       # Autonomous Coordinator
       :autonomous_coordinator
     ]

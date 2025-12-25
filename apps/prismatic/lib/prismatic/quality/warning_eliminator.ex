@@ -302,7 +302,7 @@ defmodule Prismatic.Quality.WarningEliminator do
       Stub module for #{module_name}
 
       This module was auto-generated to resolve undefined module warnings.
-      TODO: Implement actual functionality or remove if not needed.
+      PLAT-20005: Implement actual functionality or remove if not needed [priority:low]
       \"\"\"
 
       @doc \"\"\"

@@ -287,49 +287,82 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
   @spec run_quality_gates() :: %{score: integer(), details: map()}
   defp run_quality_gates do
-    # TODO: Integrate with actual quality.gates mix task
-    # For now, simulate by checking if we can compile cleanly
-
+    # Integrated with mix quality.gates - runs comprehensive quality checks
     try do
-      # Simple quality check - can we compile without warnings?
-      {output, exit_code} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
+      # Run quality gates via mix task
+      {output, exit_code} = System.cmd("mix", ["quality.gates"], stderr_to_stdout: true)
 
-      case exit_code do
-        0 ->
-          warning_count = count_warnings(output)
-          score = max(100 - warning_count, 0)
+      # Parse quality score from output (format: "Quality Score: XX/100")
+      score = parse_quality_score(output) || fallback_quality_check()
 
-          %{
-            score: score,
-            details: %{
-              compilation: :success,
-              warnings: warning_count,
-              output: String.slice(output, -500..-1) || ""  # Last 500 chars
-            }
-          }
+      details = %{
+        quality_gates: if(exit_code == 0, do: :passed, else: :failed),
+        exit_code: exit_code,
+        checks_run: extract_check_summary(output),
+        output: truncate_output(output)
+      }
 
-        _ ->
-          %{
-            score: 0,
-            details: %{
-              compilation: :failed,
-              output: String.slice(output, -500..-1) || ""
-            }
-          }
-      end
-
+      %{score: score, details: details}
     rescue
       e ->
-        Logger.error("Quality check failed: #{inspect(e)}")
-
-        %{
-          score: 0,
-          details: %{
-            compilation: :error,
-            error: inspect(e)
-          }
-        }
+        Logger.warning("Quality gates task failed, using fallback check: #{inspect(e)}")
+        # Fallback to simple compilation check if quality.gates unavailable
+        fallback_quality_result()
     end
+  end
+
+  @spec parse_quality_score(String.t()) :: integer() | nil
+  defp parse_quality_score(output) when is_binary(output) do
+    case Regex.run(~r/Quality Score:\s*(\d+)\/100/, output) do
+      [_, score_str] -> String.to_integer(score_str)
+      _ -> nil
+    end
+  end
+
+  @spec extract_check_summary(String.t()) :: map()
+  defp extract_check_summary(output) when is_binary(output) do
+    checks = ~w(memory_safety timing_patterns compilation credo dialyzer)
+    Enum.reduce(checks, %{}, fn check, acc ->
+      status = cond do
+        String.contains?(output, "✓ #{String.replace(check, "_", " ") |> String.capitalize}") -> :passed
+        String.contains?(output, "✗ #{String.replace(check, "_", " ") |> String.capitalize}") -> :failed
+        true -> :unknown
+      end
+      Map.put(acc, String.to_atom(check), status)
+    end)
+  end
+
+  @spec truncate_output(String.t()) :: String.t()
+  defp truncate_output(output) when is_binary(output) do
+    if String.length(output) > 500 do
+      String.slice(output, -500..-1) || ""
+    else
+      output
+    end
+  end
+
+  @spec fallback_quality_check() :: integer()
+  defp fallback_quality_check do
+    # Simple compilation check as fallback
+    {output, exit_code} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
+    if exit_code == 0 do
+      warning_count = count_warnings(output)
+      max(100 - warning_count, 0)
+    else
+      0
+    end
+  end
+
+  @spec fallback_quality_result() :: %{score: integer(), details: map()}
+  defp fallback_quality_result do
+    score = fallback_quality_check()
+    %{
+      score: score,
+      details: %{
+        quality_gates: :fallback_mode,
+        compilation: if(score > 0, do: :success, else: :failed)
+      }
+    }
   end
 
   @spec count_warnings(String.t()) :: non_neg_integer()
@@ -383,18 +416,42 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   defp trigger_auto_evolution(_state, quality_result) do
     Logger.info("Auto-evolution triggered for quality restoration")
 
-    # TODO: Integrate with actual /autoevolve command
-    # For now, just log the trigger
+    # Integrated with autoevolve system via multiple channels
+    # 1. Direct mix task execution for immediate action
+    spawn(fn ->
+      try do
+        {output, exit_code} = System.cmd("mix", ["autoevolve", "run", "--auto"], stderr_to_stdout: true)
+        Logger.info("Autoevolve completed: exit_code=#{exit_code}, output_size=#{String.length(output)}")
+      rescue
+        e -> Logger.warning("Autoevolve task failed: #{inspect(e)}")
+      end
+    end)
 
+    # 2. PubSub broadcast for real-time UI updates and other listeners
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "quality:auto_evolution",
       {:auto_evolution_triggered, %{
         reason: :quality_critical,
         score: quality_result.score,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }}
     )
+
+    # 3. Notify autoevolve controller if web server is running
+    try do
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "autoevolve:trigger",
+        {:quality_guardian_trigger, %{
+          score: quality_result.score,
+          details: quality_result.details,
+          source: :quality_floor_guardian
+        }}
+      )
+    rescue
+      _ -> :ok  # Web server may not be running
+    end
 
     :ok
   end

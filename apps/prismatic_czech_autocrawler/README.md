@@ -1,6 +1,6 @@
 # PrismaticCzechAutocrawler
 
-**TODO: Add description**
+**Czech Business Intelligence Autocrawler** - An intelligent multi-layer crawling engine for Czech business registries (ARES, Justice.cz, ISIR, RŽP) with automatic entity discovery, relationship mapping, and Meilisearch indexing. Features 3-layer architecture: L1 Pattern Recognition (entity discovery), L2 Knowledge Synthesis (relationship mapping), and L3 Meta-Learning (optimization).
 
 ## Installation
 

@@ -426,15 +426,20 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
         inference = RoleHypothesisEngine.infer_role(behavioral_data)
 
         # P0 FIX: Check abstention before exposing role inference
+        # NOTE: Current RoleHypothesisEngine never produces :role_cluster_only state,
+        # so safe_role_inference returns only {:ok, _} or {:abstained, _}
         case EpistemicGuard.safe_role_inference(inference) do
           {:ok, safe_inference} ->
+            # Handle feature_scores which may not exist in safe_inference
+            behavioral_signals = Map.get(safe_inference, :feature_scores, %{})
+
             response = %{
               data: %{
                 session_id: session_id,
                 primary_role: safe_inference.primary_role,
                 confidence: safe_inference.confidence_level,
-                secondary_roles: safe_inference.secondary_roles,
-                behavioral_signals: safe_inference.feature_scores,
+                secondary_roles: Map.get(safe_inference, :secondary_roles, []),
+                behavioral_signals: behavioral_signals,
                 role_indicators: safe_inference.indicators,
                 recommendations: generate_role_based_recommendations(safe_inference)
               },
@@ -451,22 +456,6 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
             conn
             |> put_status(:ok)
             |> json(response_with_epistemic)
-
-          {:partial, partial_data} ->
-            conn
-            |> put_status(:ok)
-            |> json(%{
-              data: %{
-                session_id: session_id,
-                role_cluster: partial_data.role_cluster,
-                confidence: partial_data.confidence,
-                note: partial_data.note
-              },
-              meta: %{
-                api_version: @api_version,
-                epistemic_status: "partial_abstention"
-              }
-            })
 
           {:abstained, abstention_data} ->
             # STEP B FIX: Return HTTP 204 No Content for hard abstention
@@ -689,12 +678,11 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     behavioral_data = prepare_behavioral_data(session)
     inference = RoleHypothesisEngine.infer_role(behavioral_data)
 
+    # NOTE: Current RoleHypothesisEngine never produces :role_cluster_only state,
+    # so safe_role_inference returns only {:ok, _} or {:abstained, _}
     case EpistemicGuard.safe_role_inference(inference) do
       {:ok, safe_inference} ->
         Map.put(session, :role_inference, safe_inference)
-
-      {:partial, partial_data} ->
-        Map.put(session, :role_inference, partial_data)
 
       {:abstained, _abstention_data} ->
         # Do not expose role inference when abstained

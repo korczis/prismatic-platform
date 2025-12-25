@@ -364,7 +364,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   end
 
   defp connect_redis(config) do
-    # Connect to Redis using Redix
+    # Connect to Redis using Redix (optional dependency)
     # Default configuration with sensible defaults
     redis_opts = [
       host: Map.get(config, :host, "localhost"),
@@ -377,15 +377,43 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     ]
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
 
-    case Redix.start_link(redis_opts) do
-      {:ok, conn} -> {:ok, conn}
-      {:error, reason} -> {:error, reason}
+    redix_start_link(redis_opts)
+  end
+
+  # Redix wrapper functions for optional dependency support
+  @compile {:no_warn_undefined, Redix}
+
+  defp redix_available? do
+    Code.ensure_loaded?(Redix)
+  end
+
+  defp redix_start_link(opts) do
+    if redix_available?() do
+      apply(Redix, :start_link, [opts])
+    else
+      {:error, :redix_not_available}
+    end
+  end
+
+  defp redix_command(conn, command) do
+    if redix_available?() do
+      apply(Redix, :command, [conn, command])
+    else
+      {:error, :redix_not_available}
+    end
+  end
+
+  defp redix_pipeline(conn, commands) do
+    if redix_available?() do
+      apply(Redix, :pipeline, [conn, commands])
+    else
+      {:error, :redix_not_available}
     end
   end
 
   # Redis implementation with proper error handling
   defp get_from_redis(key) do
-    case Redix.command(:multilayer_redis, ["GET", key]) do
+    case redix_command(:multilayer_redis, ["GET", key]) do
       {:ok, nil} ->
         {:error, :not_found}
       {:ok, value} when is_binary(value) ->
@@ -407,7 +435,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     case safe_term_to_binary(value) do
       {:ok, binary} ->
         ttl_seconds = div(ttl, 1000)  # Convert milliseconds to seconds
-        case Redix.command(:multilayer_redis, ["SETEX", key, ttl_seconds, binary]) do
+        case redix_command(:multilayer_redis, ["SETEX", key, ttl_seconds, binary]) do
           {:ok, "OK"} -> :ok
           _ -> {:error, :redis_write_failed}
         end
@@ -421,7 +449,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   end
 
   defp get_many_from_redis(keys) do
-    case Redix.command(:multilayer_redis, ["MGET" | keys]) do
+    case redix_command(:multilayer_redis, ["MGET" | keys]) do
       {:ok, values} ->
         # Build result map from keys and values
         results = Enum.zip(keys, values)
@@ -458,7 +486,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
         :ok
 
       [_ | _] ->
-        case Redix.pipeline(:multilayer_redis, commands) do
+        case redix_pipeline(:multilayer_redis, commands) do
           {:ok, _} -> :ok
           _ -> :ok  # Graceful degradation
         end
@@ -468,7 +496,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   end
 
   defp delete_from_redis(key) do
-    case Redix.command(:multilayer_redis, ["DEL", key]) do
+    case redix_command(:multilayer_redis, ["DEL", key]) do
       {:ok, _} -> :ok
       _ -> :ok
     end
@@ -478,7 +506,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
 
   defp clear_redis do
     # Clear only keys with our prefix to avoid affecting other data
-    case Redix.command(:multilayer_redis, ["FLUSHDB"]) do
+    case redix_command(:multilayer_redis, ["FLUSHDB"]) do
       {:ok, "OK"} -> :ok
       _ -> :ok
     end
@@ -492,7 +520,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   end
 
   defp scan_redis_keys(pattern, cursor, acc) do
-    case Redix.command(:multilayer_redis, ["SCAN", cursor, "MATCH", pattern, "COUNT", "100"]) do
+    case redix_command(:multilayer_redis, ["SCAN", cursor, "MATCH", pattern, "COUNT", "100"]) do
       {:ok, [new_cursor, keys]} ->
         new_acc = acc ++ keys
         if new_cursor == "0" do

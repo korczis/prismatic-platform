@@ -13,6 +13,68 @@ defmodule PrismaticTranscendence.TelemetrySupervisor do
 
   require Logger
 
+  ## Anticipation Engine Telemetry
+
+  @doc """
+  Emit telemetry for anticipation prediction completion.
+
+  ## Parameters
+
+  - `prediction_count` - Number of predictions made
+  - `duration_ms` - Analysis duration in milliseconds
+  - `next_prediction` - Next prediction or nil
+  """
+  @spec emit_anticipation_prediction(non_neg_integer(), non_neg_integer(), map() | nil) :: :ok
+  def emit_anticipation_prediction(prediction_count, duration_ms, next_prediction) do
+    :telemetry.execute(
+      [:prismatic_transcendence, :anticipation, :prediction_complete],
+      %{
+        prediction_count: prediction_count,
+        duration_ms: duration_ms,
+        next_issue_minutes: if(next_prediction, do: next_prediction.estimated_time_to_occurrence_minutes, else: 0)
+      },
+      %{
+        has_urgent_predictions: prediction_count > 0,
+        next_issue_type: if(next_prediction, do: next_prediction.issue_type, else: nil),
+        prediction_confidence: if(next_prediction, do: next_prediction.confidence, else: 0.0),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+    )
+
+    Logger.info("🔮 Telemetry: anticipation_prediction - #{prediction_count} predictions")
+    :ok
+  end
+
+  @doc """
+  Emit telemetry for proactive intervention execution.
+
+  ## Parameters
+
+  - `issue_type` - Type of issue prevented
+  - `prevention_strategy` - Strategy used for prevention
+  - `confidence` - Prediction confidence score
+  - `result_status` - Success or failure
+  """
+  @spec emit_anticipation_intervention(atom(), atom(), float(), atom()) :: :ok
+  def emit_anticipation_intervention(issue_type, prevention_strategy, confidence, result_status) do
+    :telemetry.execute(
+      [:prismatic_transcendence, :anticipation, :intervention_executed],
+      %{
+        confidence_score: confidence,
+        intervention_count: 1
+      },
+      %{
+        issue_type: issue_type,
+        prevention_strategy: prevention_strategy,
+        result_status: result_status,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+    )
+
+    Logger.warning("🛡️ Telemetry: anticipation_intervention - #{prevention_strategy} for #{issue_type}")
+    :ok
+  end
+
   @doc """
   Emit telemetry event for dimension discovery.
 
@@ -23,7 +85,7 @@ defmodule PrismaticTranscendence.TelemetrySupervisor do
   - `weight` - Dimension weight
   - `discovery_method` - Method used to discover
   """
-  @spec emit_dimension_discovered(String.t(), float(), float(), atom()) :: :ok
+  @spec emit_dimension_discovered(String.t(), float(), float(), String.t()) :: :ok
   def emit_dimension_discovered(name, validation_score, weight, discovery_method) do
     :telemetry.execute(
       [:prismatic_transcendence, :dimension, :discovered],

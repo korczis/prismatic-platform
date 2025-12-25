@@ -68,7 +68,8 @@ defmodule PrismaticVisitorIntelligence.Enrichment.IpApiClient do
           endpoint: api_tier,
           cost_usd: cost_usd,
           response_time: response_time,
-          workspace_id: nil,  # TODO: Add workspace context
+          # PLAT-20004: Workspace context integration [priority:low]
+          workspace_id: nil,
           success: true,
           error_type: nil
         })

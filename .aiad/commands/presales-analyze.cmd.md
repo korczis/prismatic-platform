@@ -2,6 +2,16 @@
 
 Initial opportunity analysis - extracts requirements, assesses fit, and generates opportunity score.
 
+## Command Specification
+
+```command-spec yaml
+id: "presales-analyze"
+name: "/presales-analyze"
+version: "1.0.0"
+agent: "opportunity-analyzer"
+category: "presales"
+```
+
 ## Usage
 
 ```bash

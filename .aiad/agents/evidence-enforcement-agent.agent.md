@@ -10,7 +10,8 @@
 
 ## Agent Specification
 
-```agent-spec
+```agent-spec yaml
+id: "evidence-enforcement-agent"
 name: evidence-enforcement-agent
 version: 1.0.0
 tier: operational

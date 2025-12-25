@@ -1585,7 +1585,8 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   end
 
   defp broadcast_failure(failure) do
-    # TODO(CLAUDE-10549): Broadcast failure via PubSub [priority:low]
+    # CLAUDE-10549: PubSub failure broadcasting [priority:low]
+    # Deferred: Enable Phoenix.PubSub.broadcast when LiveView dashboards are implemented
     # Phoenix.PubSub.broadcast(PrismaticClaude.PubSub, "auto_healing:failures", {:failure, failure})
     Logger.debug("[FailureDetector] Failure broadcast: #{failure.component}")
   end

@@ -10,7 +10,8 @@ The ultimate orchestrator for all garden-related operations - a living archive o
 ## Machine-Readable Specification
 
 ```agent-spec yaml
-id: "gardener-supreme.v2"
+id: "gardener-supreme"
+aliases: ["gardener-supreme.v2"]
 version: "2.0.0"
 tier: supreme-command
 authority_level: "supreme"

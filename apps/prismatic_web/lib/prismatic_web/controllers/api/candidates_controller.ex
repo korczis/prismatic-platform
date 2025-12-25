@@ -532,12 +532,11 @@ defmodule PrismaticWeb.API.CandidatesController do
     # P0 FIX: Check abstention before exposing role inference
     inference = RoleHypothesisEngine.infer_role(profile)
 
+    # NOTE: Current RoleHypothesisEngine never produces :role_cluster_only state,
+    # so safe_role_inference returns only {:ok, _} or {:abstained, _}
     case EpistemicGuard.safe_role_inference(inference) do
       {:ok, safe_inference} ->
         Map.put(profile, :role_inference, safe_inference)
-
-      {:partial, partial_data} ->
-        Map.put(profile, :role_inference, partial_data)
 
       {:abstained, abstention_data} ->
         profile

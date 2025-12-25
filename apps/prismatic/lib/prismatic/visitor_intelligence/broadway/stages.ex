@@ -586,10 +586,10 @@ defmodule Prismatic.VisitorIntelligence.Broadway.Stages.Enrichment do
         person_verified: false,
         enrichment_metadata: %{
           inference_signals: %{
-            company_signals: not is_nil(company_name),
-            domain_signals: not is_nil(domain),
-            industry_signals: not is_nil(industry),
-            location_signals: not is_nil(country)
+            company_signals: is_binary(company_name) and company_name != "",
+            domain_signals: is_binary(domain) and domain != "",
+            industry_signals: is_binary(industry) and industry != "",
+            location_signals: is_binary(country) and country != ""
           },
           inference_method: "probabilistic_profile_generation",
           enriched_at: DateTime.utc_now()

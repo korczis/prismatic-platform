@@ -368,6 +368,27 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
   end
 
   @impl true
+  def handle_cast({:pattern_sent, pattern_type}, state) do
+    # Track sent patterns for telemetry
+    Logger.debug("[Mycelial.Bridge] Pattern sent: #{inspect(pattern_type)}")
+
+    # Update metrics based on pattern type
+    new_metrics =
+      case pattern_type do
+        :company_identification ->
+          %{state.metrics | patterns_sent: state.metrics.patterns_sent + 1, company_identifications: state.metrics.company_identifications + 1}
+
+        :high_value_visitor ->
+          %{state.metrics | patterns_sent: state.metrics.patterns_sent + 1, high_value_alerts: state.metrics.high_value_alerts + 1}
+
+        _ ->
+          %{state.metrics | patterns_sent: state.metrics.patterns_sent + 1}
+      end
+
+    {:noreply, %{state | metrics: new_metrics}}
+  end
+
+  @impl true
   def handle_info({:mycelial_pattern, pattern}, state) do
     # Handle patterns from other domains
     handle_cast({:pattern_received, pattern}, state)

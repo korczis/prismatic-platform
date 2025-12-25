@@ -343,20 +343,19 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   end
 
   defp do_send(message, %{webhook_url: webhook_url}) do
-    headers = [{"content-type", "application/json"}]
     body = Jason.encode!(message)
 
-    case HTTPoison.post(webhook_url, body, headers, recv_timeout: 5_000) do
-      {:ok, %HTTPoison.Response{status_code: 200}} ->
+    case Req.post(webhook_url, body: body, headers: [{"content-type", "application/json"}], receive_timeout: 5_000) do
+      {:ok, %Req.Response{status: 200}} ->
         emit_telemetry(:success, message)
         :ok
 
-      {:ok, %HTTPoison.Response{status_code: code, body: body}} ->
-        Logger.error("[SlackClient] Webhook failed with code #{code}: #{body}")
-        emit_telemetry(:failure, %{code: code, body: body})
+      {:ok, %Req.Response{status: code, body: resp_body}} ->
+        Logger.error("[SlackClient] Webhook failed with code #{code}: #{inspect(resp_body)}")
+        emit_telemetry(:failure, %{code: code, body: resp_body})
         {:error, {:http_error, code}}
 
-      {:error, %HTTPoison.Error{reason: reason}} ->
+      {:error, reason} ->
         Logger.error("[SlackClient] Webhook request failed: #{inspect(reason)}")
         emit_telemetry(:failure, %{reason: reason})
         {:error, reason}

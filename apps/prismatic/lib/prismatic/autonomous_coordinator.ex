@@ -107,6 +107,8 @@ defmodule Prismatic.AutonomousCoordinator do
 
   alias Prismatic.AutoHealing
   alias Prismatic.AutoEvolution
+  alias Prismatic.Autonomous.GitLabIntegration
+  alias Prismatic.Autonomous.AIADOrchestrator
 
   # Version for hot-swap upgrades
   @vsn "1.0.0"
@@ -139,7 +141,11 @@ defmodule Prismatic.AutonomousCoordinator do
           health_check_ref: reference() | nil,
           evolution_ref: reference() | nil,
           started_at: DateTime.t(),
-          metrics: map()
+          metrics: map(),
+          # GitLab integration
+          gitlab_issue_ids: %{healing: [integer()], evolution: [integer()]},
+          # AIAD integration
+          aiad_tasks: [map()]
         }
 
   # ============================================================================
@@ -196,21 +202,31 @@ defmodule Prismatic.AutonomousCoordinator do
 
   @doc """
   Force immediate evolution cycle.
+
+  Options:
+  - `:timeout` - GenServer call timeout in milliseconds (default: 120_000)
   """
-  @spec evolve_now() :: {:ok, map()} | {:error, term()}
-  def evolve_now do
-    GenServer.call(__MODULE__, :evolve_now, 120_000)
+  @spec evolve_now(keyword()) :: {:ok, map()} | {:error, term()}
+  def evolve_now(opts \\ []) do
+    timeout = Keyword.get(opts, :timeout, 120_000)
+    GenServer.call(__MODULE__, :evolve_now, timeout)
   catch
+    :exit, {:timeout, _} -> {:error, :timeout}
     :exit, _ -> {:error, :coordinator_not_running}
   end
 
   @doc """
   Force immediate healing cycle.
+
+  Options:
+  - `:timeout` - GenServer call timeout in milliseconds (default: 120_000)
   """
-  @spec heal_now() :: {:ok, map()} | {:error, term()}
-  def heal_now do
-    GenServer.call(__MODULE__, :heal_now, 120_000)
+  @spec heal_now(keyword()) :: {:ok, map()} | {:error, term()}
+  def heal_now(opts \\ []) do
+    timeout = Keyword.get(opts, :timeout, 120_000)
+    GenServer.call(__MODULE__, :heal_now, timeout)
   catch
+    :exit, {:timeout, _} -> {:error, :timeout}
     :exit, _ -> {:error, :coordinator_not_running}
   end
 
@@ -252,12 +268,19 @@ defmodule Prismatic.AutonomousCoordinator do
         total_evolutions: 0,
         issues_detected: 0,
         issues_resolved: 0,
-        evolution_improvements: 0
-      }
+        evolution_improvements: 0,
+        gitlab_issues_created: 0,
+        aiad_tasks_dispatched: 0
+      },
+      # GitLab integration - track created issues
+      gitlab_issue_ids: %{healing: [], evolution: []},
+      # AIAD integration - track active tasks
+      aiad_tasks: []
     }
 
-    # Schedule initial health check after startup delay
-    health_check_ref = schedule_health_check(config.health_check_interval_ms, 5_000)
+    # Schedule initial health check after startup delay (configurable for testing)
+    initial_delay = Keyword.get(opts, :initial_delay_ms, 5_000)
+    health_check_ref = schedule_health_check(config.health_check_interval_ms, initial_delay)
 
     # Schedule initial evolution cycle
     evolution_ref = schedule_evolution(config.evolution_interval_ms)
@@ -507,15 +530,10 @@ defmodule Prismatic.AutonomousCoordinator do
 
     health_result =
       try do
-        case AutoHealing.get_health() do
-          {:ok, health_data} ->
-            score = calculate_health_score(health_data)
-            %{score: score, data: health_data, status: :ok}
-
-          {:error, reason} ->
-            Logger.warning("[AutonomousCoordinator] Health check failed: #{inspect(reason)}")
-            %{score: 50, data: %{}, status: :error, error: reason}
-        end
+        # AutoHealing.get_health() always returns {:ok, _}
+        {:ok, health_data} = AutoHealing.get_health()
+        score = calculate_health_score(health_data)
+        %{score: score, data: health_data, status: :ok}
       rescue
         e ->
           Logger.error("[AutonomousCoordinator] Health check exception: #{inspect(e)}")
@@ -557,6 +575,12 @@ defmodule Prismatic.AutonomousCoordinator do
     new_state = %{state | status: :healing}
     broadcast_status(:healing, new_state)
 
+    # Create GitLab issue for tracking (non-blocking)
+    gitlab_issue = create_gitlab_healing_issue(state, trigger)
+
+    # Dispatch to AIAD agents (non-blocking)
+    aiad_task = dispatch_aiad_healing_task(state, trigger)
+
     healing_result =
       try do
         # Check safety limits before healing
@@ -591,24 +615,39 @@ defmodule Prismatic.AutonomousCoordinator do
 
     duration = System.monotonic_time() - start_time
 
+    # Update GitLab issue with result (non-blocking)
+    update_gitlab_issue_with_result(gitlab_issue, healing_result, :healing)
+
     emit_telemetry(:healing, %{
       trigger: trigger,
       status: healing_result.status,
       fixes_applied: healing_result.fixes_applied,
-      duration: duration
+      duration: duration,
+      gitlab_issue: gitlab_issue,
+      aiad_task: aiad_task
     })
 
     new_metrics =
       state.metrics
       |> Map.update(:total_healings, 1, &(&1 + 1))
       |> Map.update(:issues_resolved, healing_result.fixes_applied, &(&1 + healing_result.fixes_applied))
+      |> maybe_increment_gitlab_issues(gitlab_issue)
+      |> maybe_increment_aiad_tasks(aiad_task)
+
+    # Track GitLab issue IDs
+    new_gitlab_issue_ids = add_gitlab_issue_id(state.gitlab_issue_ids, :healing, gitlab_issue)
+
+    # Track AIAD tasks
+    new_aiad_tasks = add_aiad_task(state.aiad_tasks, aiad_task)
 
     final_state = %{
       new_state
       | status: :running,
         last_healing: DateTime.utc_now(),
         healing_count: state.healing_count + 1,
-        metrics: new_metrics
+        metrics: new_metrics,
+        gitlab_issue_ids: new_gitlab_issue_ids,
+        aiad_tasks: new_aiad_tasks
     }
 
     broadcast_status(:healed, final_state)
@@ -623,6 +662,12 @@ defmodule Prismatic.AutonomousCoordinator do
     new_state = %{state | status: :evolving}
     broadcast_status(:evolving, new_state)
 
+    # Create GitLab issue for tracking (non-blocking)
+    gitlab_issue = create_gitlab_evolution_issue(state)
+
+    # Dispatch to AIAD agents (non-blocking)
+    aiad_task = dispatch_aiad_evolution_task(state)
+
     evolution_result =
       try do
         # Check safety limits before evolution
@@ -633,14 +678,10 @@ defmodule Prismatic.AutonomousCoordinator do
               autonomous: true
             ]
 
-            case AutoEvolution.evolve(evolution_opts) do
-              {:ok, result} ->
-                improvements = Map.get(result, :improvements, 0)
-                %{status: :ok, result: result, improvements: improvements}
-
-              {:error, reason} ->
-                %{status: :error, error: reason, improvements: 0}
-            end
+            # NOTE: AutoEvolution.evolve/1 currently always returns {:ok, _}
+            {:ok, result} = AutoEvolution.evolve(evolution_opts)
+            improvements = Map.get(result, :improvements, 0)
+            %{status: :ok, result: result, improvements: improvements}
 
           {:error, :rate_limited} ->
             Logger.warning("[AutonomousCoordinator] Evolution rate limited")
@@ -657,23 +698,38 @@ defmodule Prismatic.AutonomousCoordinator do
 
     duration = System.monotonic_time() - start_time
 
+    # Update GitLab issue with result (non-blocking)
+    update_gitlab_issue_with_result(gitlab_issue, evolution_result, :evolution)
+
     emit_telemetry(:evolution, %{
       status: evolution_result.status,
       improvements: evolution_result.improvements,
-      duration: duration
+      duration: duration,
+      gitlab_issue: gitlab_issue,
+      aiad_task: aiad_task
     })
 
     new_metrics =
       state.metrics
       |> Map.update(:total_evolutions, 1, &(&1 + 1))
       |> Map.update(:evolution_improvements, evolution_result.improvements, &(&1 + evolution_result.improvements))
+      |> maybe_increment_gitlab_issues(gitlab_issue)
+      |> maybe_increment_aiad_tasks(aiad_task)
+
+    # Track GitLab issue IDs
+    new_gitlab_issue_ids = add_gitlab_issue_id(state.gitlab_issue_ids, :evolution, gitlab_issue)
+
+    # Track AIAD tasks
+    new_aiad_tasks = add_aiad_task(state.aiad_tasks, aiad_task)
 
     final_state = %{
       new_state
       | status: :running,
         last_evolution: DateTime.utc_now(),
         evolution_count: state.evolution_count + 1,
-        metrics: new_metrics
+        metrics: new_metrics,
+        gitlab_issue_ids: new_gitlab_issue_ids,
+        aiad_tasks: new_aiad_tasks
     }
 
     broadcast_status(:evolved, final_state)
@@ -804,4 +860,249 @@ defmodule Prismatic.AutonomousCoordinator do
       _ -> :ok
     end
   end
+
+  # ============================================================================
+  # GitLab Integration Helpers
+  # ============================================================================
+
+  defp create_gitlab_healing_issue(state, trigger) do
+    try do
+      if gitlab_available?() do
+        params = %{
+          title: "AutoHeal: Health score #{state.health_score}/100 - #{trigger}",
+          description: """
+          Autonomous healing triggered by #{trigger}.
+
+          **Health Score**: #{state.health_score}/100
+          **Threshold**: #{state.config.health_threshold}
+          **Healing Level**: #{state.config.healing_level}
+          **Healing Count**: #{state.healing_count + 1}
+          """,
+          severity: determine_severity(state.health_score),
+          health_score: state.health_score
+        }
+
+        case GitLabIntegration.create_healing_issue(params) do
+          {:ok, issue} ->
+            Logger.info("[AutonomousCoordinator] Created GitLab healing issue ##{issue["iid"]}")
+            {:ok, issue}
+
+          {:error, reason} ->
+            Logger.debug("[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}")
+            {:error, reason}
+        end
+      else
+        {:error, :gitlab_not_available}
+      end
+    rescue
+      e ->
+        Logger.debug("[AutonomousCoordinator] GitLab integration error: #{inspect(e)}")
+        {:error, e}
+    catch
+      :exit, reason ->
+        Logger.debug("[AutonomousCoordinator] GitLab integration exit: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp create_gitlab_evolution_issue(state) do
+    try do
+      if gitlab_available?() do
+        params = %{
+          title: "AutoEvolve: Evolution cycle ##{state.evolution_count + 1}",
+          description: """
+          Autonomous evolution cycle triggered.
+
+          **Health Score**: #{state.health_score}/100
+          **Evolution Scope**: #{state.config.evolution_scope}
+          **Evolution Count**: #{state.evolution_count + 1}
+          **Previous Improvements**: #{state.metrics.evolution_improvements}
+          """,
+          severity: :low,
+          health_score: state.health_score
+        }
+
+        case GitLabIntegration.create_evolution_issue(params) do
+          {:ok, issue} ->
+            Logger.info("[AutonomousCoordinator] Created GitLab evolution issue ##{issue["iid"]}")
+            {:ok, issue}
+
+          {:error, reason} ->
+            Logger.debug("[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}")
+            {:error, reason}
+        end
+      else
+        {:error, :gitlab_not_available}
+      end
+    rescue
+      e ->
+        Logger.debug("[AutonomousCoordinator] GitLab integration error: #{inspect(e)}")
+        {:error, e}
+    catch
+      :exit, reason ->
+        Logger.debug("[AutonomousCoordinator] GitLab integration exit: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp update_gitlab_issue_with_result({:ok, issue}, result, type) do
+    try do
+      if gitlab_available?() do
+        issue_iid = issue["iid"]
+
+        progress = %{
+          status: result.status,
+          details: format_result_details(result, type)
+        }
+
+        case result.status do
+          :ok ->
+            resolution = %{
+              resolution: :completed,
+              improvements: format_improvements(result, type)
+            }
+
+            GitLabIntegration.close_issue(issue_iid, resolution)
+
+          _ ->
+            GitLabIntegration.update_issue_progress(issue_iid, progress)
+        end
+      end
+    rescue
+      _ -> :ok
+    catch
+      :exit, _ -> :ok
+    end
+  end
+
+  defp update_gitlab_issue_with_result(_, _, _), do: :ok
+
+  defp gitlab_available? do
+    Code.ensure_loaded?(GitLabIntegration) and
+      Process.whereis(GitLabIntegration) != nil
+  end
+
+  defp determine_severity(health_score) when health_score < 50, do: :critical
+  defp determine_severity(health_score) when health_score < 70, do: :high
+  defp determine_severity(health_score) when health_score < 85, do: :medium
+  defp determine_severity(_), do: :low
+
+  defp format_result_details(result, :healing) do
+    "Fixes applied: #{result[:fixes_applied] || 0}"
+  end
+
+  defp format_result_details(result, :evolution) do
+    "Improvements: #{result[:improvements] || 0}"
+  end
+
+  defp format_improvements(result, :healing) do
+    ["Applied #{result[:fixes_applied] || 0} fixes"]
+  end
+
+  defp format_improvements(result, :evolution) do
+    ["Achieved #{result[:improvements] || 0} improvements"]
+  end
+
+  # ============================================================================
+  # AIAD Integration Helpers
+  # ============================================================================
+
+  defp dispatch_aiad_healing_task(state, trigger) do
+    try do
+      if aiad_available?() do
+        task = %{
+          type: :healing,
+          trigger: trigger,
+          health_score: state.health_score,
+          severity: determine_severity(state.health_score),
+          config: %{
+            healing_level: state.config.healing_level
+          }
+        }
+
+        case AIADOrchestrator.dispatch_healing_task(task) do
+          {:ok, result} ->
+            Logger.info("[AutonomousCoordinator] Dispatched AIAD healing task to #{result.agent}")
+            {:ok, result}
+
+          {:error, reason} ->
+            Logger.debug("[AutonomousCoordinator] AIAD dispatch failed: #{inspect(reason)}")
+            {:error, reason}
+        end
+      else
+        {:error, :aiad_not_available}
+      end
+    rescue
+      e ->
+        Logger.debug("[AutonomousCoordinator] AIAD integration error: #{inspect(e)}")
+        {:error, e}
+    catch
+      :exit, reason ->
+        Logger.debug("[AutonomousCoordinator] AIAD integration exit: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp dispatch_aiad_evolution_task(state) do
+    try do
+      if aiad_available?() do
+        task = %{
+          type: :evolution,
+          health_score: state.health_score,
+          evolution_count: state.evolution_count,
+          config: %{
+            evolution_scope: state.config.evolution_scope
+          }
+        }
+
+        case AIADOrchestrator.dispatch_evolution_task(task) do
+          {:ok, result} ->
+            Logger.info("[AutonomousCoordinator] Dispatched AIAD evolution task to #{result.agent}")
+            {:ok, result}
+
+          {:error, reason} ->
+            Logger.debug("[AutonomousCoordinator] AIAD dispatch failed: #{inspect(reason)}")
+            {:error, reason}
+        end
+      else
+        {:error, :aiad_not_available}
+      end
+    rescue
+      e ->
+        Logger.debug("[AutonomousCoordinator] AIAD integration error: #{inspect(e)}")
+        {:error, e}
+    catch
+      :exit, reason ->
+        Logger.debug("[AutonomousCoordinator] AIAD integration exit: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp aiad_available? do
+    Code.ensure_loaded?(AIADOrchestrator) and
+      Process.whereis(AIADOrchestrator) != nil
+  end
+
+  # ============================================================================
+  # State Management Helpers
+  # ============================================================================
+
+  defp maybe_increment_gitlab_issues(metrics, {:ok, _}), do: Map.update!(metrics, :gitlab_issues_created, &(&1 + 1))
+  defp maybe_increment_gitlab_issues(metrics, _), do: metrics
+
+  defp maybe_increment_aiad_tasks(metrics, {:ok, _}), do: Map.update!(metrics, :aiad_tasks_dispatched, &(&1 + 1))
+  defp maybe_increment_aiad_tasks(metrics, _), do: metrics
+
+  defp add_gitlab_issue_id(issue_ids, type, {:ok, issue}) do
+    iid = issue["iid"]
+    Map.update!(issue_ids, type, fn ids -> [iid | Enum.take(ids, 99)] end)
+  end
+
+  defp add_gitlab_issue_id(issue_ids, _, _), do: issue_ids
+
+  defp add_aiad_task(tasks, {:ok, task}) do
+    [task | Enum.take(tasks, 99)]
+  end
+
+  defp add_aiad_task(tasks, _), do: tasks
 end

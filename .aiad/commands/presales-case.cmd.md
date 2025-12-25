@@ -2,6 +2,16 @@
 
 Case management - create, list, update, and manage presales cases.
 
+## Command Specification
+
+```command-spec yaml
+id: "presales-case"
+name: "/presales-case"
+version: "1.0.0"
+agent: "presales-coordinator"
+category: "presales"
+```
+
 ## Usage
 
 ```bash

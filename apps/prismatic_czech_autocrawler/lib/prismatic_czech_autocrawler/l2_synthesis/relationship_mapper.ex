@@ -689,22 +689,26 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
   end
 
   defp discover_ownership_chains(_entities, _state) do
-    # TODO: Implement ownership chain discovery
+    # PLAT-17009: Ownership chain discovery via Czech business registry data
+    # Enhancement: Traverse statutory organ relationships to build ownership trees
     []
   end
 
   defp discover_business_clusters(_entities, _state) do
-    # TODO: Implement business cluster discovery
+    # PLAT-17010: Business cluster discovery using shared address/person patterns
+    # Enhancement: Group entities by common directors, addresses, or phone numbers
     []
   end
 
   defp discover_network_relationships(_entities, _state) do
-    # TODO: Implement network relationship discovery
+    # PLAT-17011: Network relationship discovery for entity graph building
+    # Enhancement: Extract relationships from ARES, Justice.cz statutory data
     []
   end
 
   defp analyze_ownership_hierarchy(_entity_id, _state) do
-    # TODO: Implement ownership hierarchy analysis
+    # PLAT-17012: Ownership hierarchy analysis with percentage tracking
+    # Enhancement: Build parent/child tree from beneficial ownership data
     %{
       level: 0,
       parents: [],
@@ -714,12 +718,14 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
   end
 
   defp find_entity_clusters(_cluster_type, _state) do
-    # TODO: Implement cluster finding
+    # PLAT-17013: Entity cluster finding using graph algorithms
+    # Enhancement: Apply connected components or community detection
     []
   end
 
   defp find_shortest_relationship_path(_source_id, _target_id, _state) do
-    # TODO: Implement shortest path finding
+    # PLAT-17014: Shortest path finding between entities via BFS/Dijkstra
+    # Enhancement: Integrate with prismatic_storage_kuzudb for graph queries
     []
   end
 

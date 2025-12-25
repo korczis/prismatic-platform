@@ -66,6 +66,68 @@ command-spec:
       default: false
       description: "Verbose output with details"
 
+  automatic_triggers:
+    - name: "compilation_error"
+      condition: "compilation_status == :error"
+      action: "autoheal fix --scope=compilation --level=autonomous"
+      cooldown_ms: 60000  # 1 minute
+
+    - name: "test_failure"
+      condition: "test_failures > 0"
+      action: "autoheal fix --scope=tests --level=predictive"
+      cooldown_ms: 300000  # 5 minutes
+
+    - name: "quality_violation"
+      condition: "quality_violations > 0"
+      action: "autoheal fix --scope=quality --level=autonomous"
+      cooldown_ms: 120000  # 2 minutes
+
+    - name: "network_degradation"
+      condition: "network_coverage < 95"
+      action: "autoheal fix --scope=network --level=preventive"
+      cooldown_ms: 600000  # 10 minutes
+
+    - name: "scheduled_scan"
+      condition: "cron:*/30 * * * *"  # Every 30 minutes
+      action: "autoheal scan"
+      cooldown_ms: 1800000
+
+    - name: "pre_commit_check"
+      condition: "git_hook:pre-commit"
+      action: "autoheal scan --scope=compilation"
+      cooldown_ms: 5000  # 5 seconds
+
+    - name: "ci_pipeline_failure"
+      condition: "ci_event:pipeline_failed"
+      action: "autoheal continuous --cycles=5 --level=autonomous"
+      cooldown_ms: 300000  # 5 minutes
+
+  ci_integration:
+    gitlab:
+      stage: "healing"
+      rules:
+        - if: "$CI_PIPELINE_SOURCE == 'push'"
+          when: "on_failure"
+        - if: "$CI_PIPELINE_SOURCE == 'schedule'"
+      script: "mix autoheal fix --level=autonomous --force"
+    github_actions:
+      on:
+        push:
+        workflow_run:
+          workflows: ["CI"]
+          types: ["completed"]
+      jobs:
+        heal:
+          runs-on: "ubuntu-latest"
+          if: "${{ github.event.workflow_run.conclusion == 'failure' }}"
+          steps:
+            - run: "mix autoheal fix --level=autonomous --force"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
+
   metadata:
     category: "automation"
     priority: "critical"

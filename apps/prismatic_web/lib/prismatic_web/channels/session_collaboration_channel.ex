@@ -224,13 +224,16 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
           timestamp: edit_data.timestamp
         })
 
-        # Record event - TODO(PLAT-12087): Implement SessionCollaboration.record_event
-        # SessionCollaboration.record_event(session_id, %{
-        #   type: "session_edit",
-        #   user_id: user_id,
-        #   data: edit_data,
-        #   timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        # })
+        # Record edit event in collaboration history
+        if collaboration = SessionCollaboration.get_by_session_id(session_id) do
+          SessionCollaboration.add_edit(collaboration, %{
+            user_id: user_id,
+            section: "session_content",
+            content: content,
+            cursor_position: edit_data.cursor_position || 0,
+            operation: :update
+          })
+        end
 
         {:reply, :ok, socket}
 

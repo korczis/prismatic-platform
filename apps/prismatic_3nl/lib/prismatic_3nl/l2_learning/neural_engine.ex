@@ -504,7 +504,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
         model
         |> Axon.Loop.trainer(loss, optimizer)
         |> Axon.Loop.metric(:accuracy)
-        |> maybe_add_validation(val_data, val_labels)
+        |> maybe_add_validation(model, val_data, val_labels, config)
         |> maybe_add_early_stopping(config)
 
       # Run training
@@ -630,14 +630,22 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   defp build_loss(:binary_cross_entropy), do: :binary_cross_entropy
   defp build_loss(loss), do: loss
 
-  defp maybe_add_validation(loop, _val_data, val_labels)
+  defp maybe_add_validation(loop, _model, _val_data, val_labels, _config)
        when val_labels == nil or val_labels == [],
        do: loop
 
-  defp maybe_add_validation(loop, _val_data, _val_labels) do
-    # Skip validation step for now - Axon.Loop API doesn't expose model directly
-    # TODO: Implement proper validation using Axon.Loop.validate with model passed in
+  defp maybe_add_validation(loop, model, val_data, val_labels, config) do
+    # Implement proper validation using Axon.Loop.validate
+    batch_size = Map.get(config, :batch_size, 32)
+    val_batched = batch_data(val_data, val_labels, batch_size)
+
+    # Add validation step that runs after each epoch
     loop
+    |> Axon.Loop.validate(model, val_batched)
+    |> Axon.Loop.metric(:accuracy, "val_accuracy")
+  rescue
+    # Fallback if validation fails (e.g., incompatible data shapes)
+    _e -> loop
   end
 
   defp maybe_add_early_stopping(loop, %{early_stopping: false}), do: loop

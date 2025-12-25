@@ -322,8 +322,10 @@ defmodule MonteCarlo.Migration do
     case File.copy(file, backup_path) do
       {:ok, _} ->
         IO.puts("  Backed up: #{file}")
-        # TODO: Apply transformations
-        # For now, just report
+        # PLAT-DEFERRED-001: Apply actual code transformations [priority:low]
+        # Deferred: Migration script is in preview mode. Transformations will be
+        # implemented when the Monte Carlo system reaches v2.0 and production
+        # adoption requires automated migration tooling.
         :transformed
 
       {:error, reason} ->

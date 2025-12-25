@@ -2,6 +2,16 @@
 
 Pricing strategy - develops pricing options, cost analysis, and ROI modeling.
 
+## Command Specification
+
+```command-spec yaml
+id: "presales-price"
+name: "/presales-price"
+version: "1.0.0"
+agent: "pricing-strategist"
+category: "presales"
+```
+
 ## Usage
 
 ```bash

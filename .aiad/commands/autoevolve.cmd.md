@@ -75,6 +75,60 @@ command-spec:
       default: false
       description: "Verbose output with metrics"
 
+  automatic_triggers:
+    - name: "quality_degradation"
+      condition: "quality_score < 95"
+      action: "autoevolve mega --force"
+      cooldown_ms: 3600000  # 1 hour
+
+    - name: "mycelial_coverage_drop"
+      condition: "network_coverage < 90"
+      action: "autoevolve mycelialize --cycles=20"
+      cooldown_ms: 1800000  # 30 minutes
+
+    - name: "agent_population_stagnation"
+      condition: "avg_fitness_unchanged > 3_cycles"
+      action: "autoevolve mendelize --generations=10 --mutation-rate=0.25"
+      cooldown_ms: 7200000  # 2 hours
+
+    - name: "scheduled_evolution"
+      condition: "cron:0 2 * * *"  # Daily at 2 AM
+      action: "autoevolve mega --force"
+      cooldown_ms: 86400000  # 24 hours
+
+    - name: "post_commit_evolution"
+      condition: "git_hook:post-commit"
+      action: "autoevolve analyze"
+      cooldown_ms: 60000  # 1 minute
+
+    - name: "ci_schedule"
+      condition: "ci_event:schedule"
+      action: "autoevolve mega --force"
+      cooldown_ms: 86400000
+
+  ci_integration:
+    gitlab:
+      stage: "evolution"
+      rules:
+        - if: "$CI_PIPELINE_SOURCE == 'schedule'"
+        - if: "$CI_COMMIT_BRANCH == 'main' && $FORCE_EVOLVE == 'true'"
+      script: "mix autoevolve mega --force"
+    github_actions:
+      on:
+        schedule:
+          - cron: "0 2 * * *"
+        workflow_dispatch:
+      jobs:
+        evolve:
+          runs-on: "ubuntu-latest"
+          steps:
+            - run: "mix autoevolve mega --force"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
+
   metadata:
     category: "automation"
     priority: "critical"

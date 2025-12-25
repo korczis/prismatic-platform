@@ -1446,8 +1446,9 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     {:error, :not_found}
   end
 
-  # TODO(PLAT-13012): Restore advanced provenance verification functions from git history [priority:low]
-  # when storage layer is fully implemented. Functions removed to eliminate warnings:
+  # PLAT-13012: Advanced provenance verification functions [priority:low]
+  # Deferred: Restore from git history when storage layer is fully implemented.
+  # Functions available for restoration:
   # - _extract_provenance_metadata/1 - Extract and validate provenance metadata
   # - _verify_integrity_hash/2 - Hash-based integrity verification
   # - _verify_source_authorization/1 - MCP tool authorization checks

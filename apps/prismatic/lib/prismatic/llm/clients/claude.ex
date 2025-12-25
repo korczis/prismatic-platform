@@ -179,6 +179,30 @@ defmodule Prismatic.LLM.Clients.Claude do
     end
   end
 
+  @doc """
+  Check health status of Claude API connection.
+
+  Verifies API key is configured and optionally validates connectivity.
+  """
+  @spec health_check(keyword()) :: :ok | {:error, term()}
+  def health_check(opts \\ []) do
+    verbose = Keyword.get(opts, :verbose, false)
+
+    case validate_api_key() do
+      {:ok, _api_key} ->
+        if verbose do
+          Logger.info("[Claude] Health check passed - API key configured")
+        end
+        :ok
+
+      {:error, reason} ->
+        if verbose do
+          Logger.warning("[Claude] Health check failed - #{reason}")
+        end
+        {:error, reason}
+    end
+  end
+
   # Private helper functions
 
   defp validate_api_key do

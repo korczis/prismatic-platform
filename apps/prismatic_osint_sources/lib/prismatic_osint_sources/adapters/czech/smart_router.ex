@@ -277,7 +277,39 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   end
 
   @doc """
-  Cross-registry validation for data quality assessment.
+  ML-powered intelligent search with quality scoring and anomaly detection.
+  """
+  @spec ml_search(String.t(), keyword()) :: {:ok, list(map())} | {:error, term()}
+  def ml_search(query, opts \\ []) do
+    # Get ML-recommended routing
+    # ML routing always succeeds - route_query/2 always returns {:ok, ...}
+    {:ok, ranked_sources} = MLIntelligence.route_query(query, opts)
+
+    # Use top recommended sources
+    top_sources =
+      ranked_sources
+      |> Enum.filter(& &1.recommended)
+      |> Enum.map(& &1.source)
+      |> Enum.take(3)
+
+    sources = if Enum.empty?(top_sources), do: [:czech_ares, :czech_justice], else: top_sources
+
+    # Convert ML source names to registry names
+    registry_names =
+      Enum.map(sources, fn
+        :czech_ares -> :ares
+        :czech_justice -> :justice
+        :czech_or -> :or_registry
+        :czech_commercial_fallback -> :rejstrik_firem
+        other -> other
+      end)
+
+    # Execute search with ML scoring
+    comprehensive_search(query, Keyword.put(opts, :registries, registry_names))
+  end
+
+  @doc """
+  Cross-registry validation for data quality assessment with ML-powered analysis.
   """
   def cross_validate(identifier, opts \\ []) do
     registries = Keyword.get(opts, :registries, [:ares, :justice, :or_registry])

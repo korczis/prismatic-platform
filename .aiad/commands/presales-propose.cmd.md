@@ -2,6 +2,16 @@
 
 Proposal generation - creates client-ready proposals and documents.
 
+## Command Specification
+
+```command-spec yaml
+id: "presales-propose"
+name: "/presales-propose"
+version: "1.0.0"
+agent: "proposal-writer"
+category: "presales"
+```
+
 ## Usage
 
 ```bash

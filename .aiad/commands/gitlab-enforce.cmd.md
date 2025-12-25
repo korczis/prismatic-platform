@@ -11,6 +11,8 @@
 
 ```yaml
 command-spec:
+  id: "gitlab-enforce"
+  name: "/gitlab-enforce"
   command: gitlab-enforce
   agent: brutal-gitlab-enforcer
   classification: COSMIC_CLEARANCE

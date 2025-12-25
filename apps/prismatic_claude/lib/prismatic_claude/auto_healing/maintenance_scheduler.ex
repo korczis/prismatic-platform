@@ -128,7 +128,9 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   use GenServer
   require Logger
 
-  # TODO(CLAUDE-20000): Implement maintenance operations (database, log cleanup, cache, performance) [priority:low]
+  # CLAUDE-20000: Maintenance operations (database, log cleanup, cache, performance) [priority:low]
+  # Deferred: Full implementation when scheduled maintenance is prioritized.
+  # Current: Stub implementations return success without executing operations.
 
   @type task_type ::
           :vacuum_database

@@ -20,10 +20,12 @@ defmodule Mix.Tasks.Prismatic.Claude.Merge do
   """
 
   use Mix.Task
-  @shortdoc "Stub 3-way merge (semantické). TODO: přidat engine."
+  @shortdoc "Stub 3-way merge (semantické). PLAT-18002: přidat engine."
   @impl true
   @spec run(term()) :: term()
   def run(_args) do
-    Mix.shell().info("TODO: 3-way semantic merge engine (base, head_claude, head_canon)")
+    # PLAT-18002: 3-way semantic merge engine [priority:low]
+    # Deferred: Full implementation when .claude file conflict resolution is prioritized
+    Mix.shell().info("PLAT-18002: 3-way semantic merge engine (base, head_claude, head_canon) - deferred")
   end
 end

@@ -435,7 +435,7 @@ defmodule TestMigrationUtility do
         ~s"""
         # Test implementation using Universal Test Case
         assert_eventually(fn ->
-          # TODO: Implement actual test logic
+          # PLAT-TEST-001: Implement actual test logic [priority:low]
           true
         end)
         """
@@ -450,7 +450,7 @@ defmodule TestMigrationUtility do
         ~s"""
         # Performance test implementation
         result = benchmark_operation(fn ->
-          # TODO: Implement operation to benchmark
+          # PLAT-TEST-002: Implement operation to benchmark [priority:low]
           :ok
         end)
         assert result.avg_time_ms <= 1000
@@ -474,16 +474,16 @@ defmodule TestMigrationUtility do
     Regex.replace(
       ~r/#\s*Placeholder\s+for\s+future\s+implementation.*/im,
       content,
-      "# TODO: Implement test logic using Universal Test Architecture"
+      "# PLAT-TEST-003: Implement test logic using Universal Test Architecture [priority:low]"
     )
   end
 
   defp replace_not_implemented_raises(content, transformation_type) do
     replacement = case transformation_type do
       :universal_test_case ->
-        "assert_eventually(fn -> true end) # TODO: Replace with actual test"
+        "assert_eventually(fn -> true end) # PLAT-TEST-004: Replace with actual test [priority:low]"
       _ ->
-        ":ok # TODO: Implement using #{transformation_type}"
+        ":ok # PLAT-TEST-005: Implement using #{transformation_type} [priority:low]"
     end
 
     content

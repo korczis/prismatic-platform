@@ -292,7 +292,7 @@ defmodule Prismatic.ReferenceData.Loader do
             |> Stream.filter(&(&1 != ""))
             |> Stream.map(fn line ->
               case String.split(line, ",", parts: 3) do
-                [rank, country, value | _] ->
+                [_rank, country, value | _] ->
                   {String.trim(country, "\""), parse_numeric_value(value)}
                 _ -> nil
               end

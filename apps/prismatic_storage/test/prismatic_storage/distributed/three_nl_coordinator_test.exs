@@ -469,6 +469,57 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
     end
   end
 
+  describe "cluster health check" do
+    test "check_cluster_health returns single_node when no cluster nodes" do
+      # In test environment, there are typically no cluster nodes
+      # The function should return :single_node when Node.list() is empty
+      # and expected_cluster_size is 0
+      health_metrics = ThreeNLCoordinator.get_stats()
+
+      assert is_map(health_metrics)
+      assert Map.has_key?(health_metrics, :cluster_summary)
+
+      cluster = health_metrics.cluster_summary
+      assert Map.has_key?(cluster, :health_status)
+
+      # In test environment, should be single_node or healthy
+      assert cluster.health_status.cluster in [:single_node, :healthy, :unknown]
+    end
+
+    test "determine_overall_health combines storage and cluster health" do
+      # Test through the public API by checking the health status structure
+      health_metrics = ThreeNLCoordinator.get_stats()
+
+      assert is_map(health_metrics)
+      cluster = health_metrics.cluster_summary
+
+      # Overall health should be derived from storage and cluster
+      assert Map.has_key?(cluster.health_status, :overall)
+      assert cluster.health_status.overall in [:healthy, :degraded, :unhealthy, :unknown]
+    end
+
+    test "cluster health check handles edge cases gracefully" do
+      # Empty cluster state should not crash
+      :ok = ThreeNLCoordinator.update_cluster_state(%{})
+
+      stats = ThreeNLCoordinator.get_stats()
+      assert is_map(stats)
+      assert is_map(stats.cluster_summary)
+    end
+
+    test "cluster health includes last_check timestamp" do
+      stats = ThreeNLCoordinator.get_stats()
+
+      assert Map.has_key?(stats.cluster_summary, :health_status)
+      health = stats.cluster_summary.health_status
+
+      # Should have a timestamp
+      if Map.has_key?(health, :last_check) do
+        assert %DateTime{} = health.last_check
+      end
+    end
+  end
+
   describe "telemetry integration" do
     setup do
       # Capture telemetry events

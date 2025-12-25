@@ -156,4 +156,187 @@ defmodule Prismatic3NL.L2Learning.NeuralEngineTest do
       assert is_boolean(result)
     end
   end
+
+  describe "training with validation" do
+    @tag timeout: 120_000
+    test "trains model with validation data split" do
+      # Create synthetic data large enough for train/val split
+      key = Nx.Random.key(42)
+      {data, _} = Nx.Random.normal(key, shape: {200, 10})
+      # Create one-hot labels: [1,0,0,0,0] for all samples (class 0)
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {200, 1}),
+        Nx.broadcast(0.0, {200, 4})
+      ], axis: 1)
+
+      {:ok, model} = NeuralEngine.build(:classifier,
+        input_shape: {nil, 10},
+        output_size: 5,
+        layers: [32]
+      )
+
+      # Train with validation split
+      {:ok, model_id} = NeuralEngine.train(model, data, labels,
+        epochs: 2,
+        batch_size: 32,
+        validation_split: 0.2  # Use 20% for validation
+      )
+
+      assert is_binary(model_id)
+      assert String.starts_with?(model_id, "custom_")
+    end
+
+    @tag timeout: 120_000
+    test "training works without validation data" do
+      key = Nx.Random.key(42)
+      {data, _} = Nx.Random.normal(key, shape: {50, 10})
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {50, 1}),
+        Nx.broadcast(0.0, {50, 2})
+      ], axis: 1)
+
+      {:ok, model} = NeuralEngine.build(:classifier,
+        input_shape: {nil, 10},
+        output_size: 3,
+        layers: [16]
+      )
+
+      # Train without validation split (should use all data for training)
+      {:ok, model_id} = NeuralEngine.train(model, data, labels,
+        epochs: 1,
+        batch_size: 16,
+        validation_split: 0.0
+      )
+
+      assert is_binary(model_id)
+    end
+
+    @tag timeout: 120_000
+    test "training handles small validation split" do
+      key = Nx.Random.key(42)
+      {data, _} = Nx.Random.normal(key, shape: {100, 8})
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {100, 1}),
+        Nx.broadcast(0.0, {100, 3})
+      ], axis: 1)
+
+      {:ok, model} = NeuralEngine.build(:classifier,
+        input_shape: {nil, 8},
+        output_size: 4,
+        layers: [16, 8]
+      )
+
+      # Small validation split
+      {:ok, model_id} = NeuralEngine.train(model, data, labels,
+        epochs: 2,
+        batch_size: 16,
+        validation_split: 0.1  # Only 10% for validation
+      )
+
+      assert is_binary(model_id)
+    end
+  end
+
+  describe "early stopping" do
+    @tag timeout: 120_000
+    test "training with early stopping enabled" do
+      key = Nx.Random.key(42)
+      {data, _} = Nx.Random.normal(key, shape: {100, 10})
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {100, 1}),
+        Nx.broadcast(0.0, {100, 4})
+      ], axis: 1)
+
+      {:ok, model} = NeuralEngine.build(:classifier,
+        input_shape: {nil, 10},
+        output_size: 5,
+        layers: [32]
+      )
+
+      # Train with early stopping
+      {:ok, model_id} = NeuralEngine.train(model, data, labels,
+        epochs: 10,  # More epochs, but should stop early
+        batch_size: 32,
+        early_stopping: true,
+        patience: 2
+      )
+
+      assert is_binary(model_id)
+    end
+
+    @tag timeout: 60_000
+    test "training works with early stopping disabled" do
+      key = Nx.Random.key(42)
+      {data, _} = Nx.Random.normal(key, shape: {50, 5})
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {50, 1}),
+        Nx.broadcast(0.0, {50, 1})
+      ], axis: 1)
+
+      {:ok, model} = NeuralEngine.build(:classifier,
+        input_shape: {nil, 5},
+        output_size: 2,
+        layers: [8]
+      )
+
+      # Train without early stopping
+      {:ok, model_id} = NeuralEngine.train(model, data, labels,
+        epochs: 2,
+        batch_size: 16,
+        early_stopping: false
+      )
+
+      assert is_binary(model_id)
+    end
+  end
+
+  describe "optimizer options" do
+    @tag timeout: 60_000
+    test "trains with adam optimizer" do
+      key = Nx.Random.key(42)
+      {data, _} = Nx.Random.normal(key, shape: {50, 5})
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {50, 1}),
+        Nx.broadcast(0.0, {50, 1})
+      ], axis: 1)
+
+      {:ok, model} = NeuralEngine.build(:classifier,
+        input_shape: {nil, 5},
+        output_size: 2,
+        layers: [8]
+      )
+
+      {:ok, model_id} = NeuralEngine.train(model, data, labels,
+        epochs: 1,
+        optimizer: :adam,
+        learning_rate: 0.001
+      )
+
+      assert is_binary(model_id)
+    end
+
+    @tag timeout: 60_000
+    test "trains with sgd optimizer" do
+      key = Nx.Random.key(42)
+      {data, _} = Nx.Random.normal(key, shape: {50, 5})
+      labels = Nx.concatenate([
+        Nx.broadcast(1.0, {50, 1}),
+        Nx.broadcast(0.0, {50, 1})
+      ], axis: 1)
+
+      {:ok, model} = NeuralEngine.build(:classifier,
+        input_shape: {nil, 5},
+        output_size: 2,
+        layers: [8]
+      )
+
+      {:ok, model_id} = NeuralEngine.train(model, data, labels,
+        epochs: 1,
+        optimizer: :sgd,
+        learning_rate: 0.01
+      )
+
+      assert is_binary(model_id)
+    end
+  end
 end

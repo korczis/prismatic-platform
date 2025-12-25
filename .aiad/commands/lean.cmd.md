@@ -5,7 +5,8 @@ Executes Lean 4 code or proves a theorem. This command uses the `lean-specialist
 
 ## Command Specification
 ```command-spec yaml
-id: "lean.v1"
+id: "lean"
+name: "/lean"
 version: "1.0.0"
 agent: "lean-specialist.v1"
 parameters:

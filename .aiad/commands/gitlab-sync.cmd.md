@@ -8,8 +8,9 @@
 
 ## Command Specification
 
-```command-spec
-id: gitlab-sync
+```command-spec yaml
+id: "gitlab-sync"
+name: "/gitlab-sync"
 version: 1.0.0
 classification: integration-command
 agent: gitlab-issue-sync-specialist

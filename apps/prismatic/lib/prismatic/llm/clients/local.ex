@@ -318,4 +318,20 @@ defmodule Prismatic.LLM.Clients.Local do
 
     Jason.encode!(%{"entities" => final_entities})
   end
+
+  @doc """
+  Check health status of Local LLM client.
+
+  Always returns :ok since the local client doesn't require external services.
+  """
+  @spec health_check(keyword()) :: :ok | {:error, term()}
+  def health_check(opts \\ []) do
+    verbose = Keyword.get(opts, :verbose, false)
+
+    if verbose do
+      Logger.info("[Local] Health check passed - Local client always available")
+    end
+
+    :ok
+  end
 end

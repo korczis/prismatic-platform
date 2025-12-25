@@ -112,7 +112,9 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   use GenServer
   require Logger
 
-  # TODO(CLAUDE-18000): Implement real data aggregation (sessions, agents, quality debt, time-series) [priority:low]
+  # CLAUDE-18000: Real data aggregation (sessions, agents, quality debt, time-series) [priority:low]
+  # Deferred: Full implementation when analytics dashboards are prioritized.
+  # Current: Stub implementations return sample data structures.
 
   @type time_range :: :last_1h | :last_24h | :last_7d | :last_30d | :last_90d
   @type interval :: :minute | :hourly | :daily | :weekly

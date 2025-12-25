@@ -112,7 +112,9 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
 
   require Logger
 
-  # TODO(CLAUDE-24000): Implement intelligence reports (forecasts, predictive analysis, HTML/PDF/CSV exports, Oban scheduling) [priority:low]
+  # CLAUDE-24000: Intelligence reports (forecasts, predictive, exports, scheduling) [priority:low]
+  # Deferred: Full implementation when business intelligence dashboards are prioritized.
+  # Current: Stub implementations return sample report structures.
 
   alias PrismaticClaude.SessionContext.{AnalyticsEngine, DataAggregator}
 

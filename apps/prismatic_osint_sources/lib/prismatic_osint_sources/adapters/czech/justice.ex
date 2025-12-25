@@ -342,64 +342,50 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   end
 
   defp init_all_tables do
-    # Create ETS cache table
-    :ets.new(@cache_table, [
-      :set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    # Create ETS cache table if it doesn't exist
+    ensure_table_exists(@cache_table)
+    ensure_table_exists(@session_table)
+    # Also initialize ML tables
+    init_ml_tables()
+  end
 
-    # Create session table
-    :ets.new(@session_table, [
-      :set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+  defp ensure_table_exists(table_name) do
+    case :ets.whereis(table_name) do
+      :undefined ->
+        :ets.new(table_name, [
+          :set,
+          :named_table,
+          :public,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
+      _tid ->
+        :ok
+    end
+  end
 
-    # Create ML tables
-    :ets.new(@ml_cache_table, [
-      :set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+  defp init_ml_tables do
+    # Create ML tables if they don't exist
+    ensure_table_exists(@ml_cache_table)
+    ensure_table_exists(@pattern_table)
+    ensure_table_exists_ordered(@learning_table)
+    ensure_table_exists(@quality_table)
+    ensure_table_exists(@adaptive_cache_table)
+  end
 
-    :ets.new(@pattern_table, [
-      :set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
-
-    :ets.new(@learning_table, [
-      :ordered_set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
-
-    :ets.new(@quality_table, [
-      :set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
-
-    :ets.new(@adaptive_cache_table, [
-      :set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+  defp ensure_table_exists_ordered(table_name) do
+    case :ets.whereis(table_name) do
+      :undefined ->
+        :ets.new(table_name, [
+          :ordered_set,
+          :named_table,
+          :public,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
+      _tid ->
+        :ok
+    end
   end
 
   ## Private Implementation
@@ -1466,7 +1452,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   end
 
   defp compute_ml_insights(company_id, _state) do
-    # Placeholder for ML computations
+    # Generate ML-enhanced insights for company
     insights = %{
       quality_score: calculate_quality_score(company_id),
       risk_indicators: generate_risk_indicators(company_id),
@@ -1509,12 +1495,81 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   end
 
   defp retrain_models(ml_engine) do
-    # Placeholder for model retraining
-    Logger.info(
-      "Justice.cz retraining ML models with #{:ets.info(@learning_table, :size)} samples"
-    )
+    sample_count = :ets.info(@learning_table, :size)
+    Logger.info("Justice.cz retraining ML models with #{sample_count} samples")
 
-    ml_engine
+    # Collect learning data from ETS
+    learning_data =
+      :ets.tab2list(@learning_table)
+      |> Enum.map(fn {_key, entry} -> entry end)
+      |> Enum.sort_by(& &1.timestamp, :desc)
+      |> Enum.take(1000)
+
+    # Calculate aggregate statistics for pattern learning
+    quality_stats = calculate_quality_stats(learning_data)
+    pattern_stats = calculate_pattern_stats(learning_data)
+
+    # Update ML engine with learned parameters
+    updated_engine =
+      ml_engine
+      |> Map.put(:last_retrain, System.monotonic_time(:millisecond))
+      |> Map.put(:sample_count, sample_count)
+      |> Map.put(:quality_baseline, quality_stats.avg_quality)
+      |> Map.put(:success_rate, quality_stats.success_rate)
+      |> Map.put(:learned_patterns, pattern_stats)
+
+    # Clear old learning entries to prevent unbounded growth
+    if sample_count > 2000 do
+      oldest_to_keep = Enum.at(learning_data, 999)
+
+      if oldest_to_keep do
+        :ets.select_delete(@learning_table, [
+          {{:"$1", %{timestamp: :"$2"}}, [{:<, :"$2", oldest_to_keep.timestamp}], [true]}
+        ])
+      end
+    end
+
+    Logger.info("Justice.cz ML model retrained - quality baseline: #{quality_stats.avg_quality}")
+    updated_engine
+  end
+
+  defp calculate_quality_stats(learning_data) do
+    if Enum.empty?(learning_data) do
+      %{avg_quality: 0.7, success_rate: 0.0, total_results: 0}
+    else
+      qualities = Enum.map(learning_data, & &1.quality_metrics.completeness)
+      total_results = Enum.sum(Enum.map(learning_data, & &1.results_count))
+      successful = Enum.count(learning_data, & &1.results_count > 0)
+
+      %{
+        avg_quality: Float.round(Enum.sum(qualities) / length(qualities), 3),
+        success_rate: Float.round(successful / length(learning_data), 3),
+        total_results: total_results
+      }
+    end
+  end
+
+  defp calculate_pattern_stats(learning_data) do
+    if Enum.empty?(learning_data) do
+      %{common_fields: [], avg_field_count: 0}
+    else
+      all_fields =
+        learning_data
+        |> Enum.flat_map(& Map.get(&1.patterns_found, :common_fields, []))
+        |> Enum.frequencies()
+        |> Enum.sort_by(fn {_k, v} -> -v end)
+        |> Enum.take(20)
+        |> Enum.map(fn {field, count} -> %{field: field, frequency: count} end)
+
+      structures = Enum.flat_map(learning_data, & Map.get(&1.patterns_found, :data_structures, []))
+      avg_fields = if Enum.empty?(structures), do: 0, else:
+        Enum.sum(Enum.map(structures, & &1.field_count)) / length(structures)
+
+      %{
+        common_fields: all_fields,
+        avg_field_count: Float.round(avg_fields, 1)
+      }
+    end
   end
 
   ## ML Enhancement Functions
@@ -1600,7 +1655,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   ## ML Calculation Functions
 
   defp calculate_quality_score(company_id) do
-    # Placeholder ML calculation
+    # Calculate quality score based on data validation and consistency checks
     base_score = 0.7
 
     # Adjust based on data completeness, accuracy, etc.
@@ -1705,9 +1760,38 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     present_fields / length(required_fields)
   end
 
-  defp estimate_accuracy(_data) do
-    # Placeholder accuracy estimation
-    0.85
+  defp estimate_accuracy(data) when is_map(data) do
+    # Calculate accuracy based on data characteristics
+    base_accuracy = 0.7
+
+    # Bonus for validated fields
+    ico_bonus = if valid_ico?(Map.get(data, :ico)), do: 0.1, else: 0.0
+    date_bonus = if valid_dates?(data), do: 0.05, else: 0.0
+    name_bonus = if Map.get(data, :company_name) && String.length(Map.get(data, :company_name, "")) > 3, do: 0.05, else: 0.0
+    legal_form_bonus = if Map.get(data, :legal_form) in ["s.r.o.", "a.s.", "v.o.s.", "k.s."], do: 0.05, else: 0.0
+
+    # Penalty for missing critical fields
+    missing_penalty = if is_nil(Map.get(data, :ico)), do: -0.1, else: 0.0
+
+    Float.round(min(1.0, max(0.0, base_accuracy + ico_bonus + date_bonus + name_bonus + legal_form_bonus + missing_penalty)), 2)
+  end
+
+  defp estimate_accuracy(_data), do: 0.7
+
+  defp valid_ico?(ico) when is_binary(ico), do: String.match?(ico, ~r/^\d{8}$/)
+  defp valid_ico?(_), do: false
+
+  defp valid_dates?(data) do
+    reg_date = Map.get(data, :registration_date)
+    fetched_at = Map.get(data, :fetched_at)
+
+    cond do
+      is_nil(reg_date) -> true
+      is_nil(fetched_at) -> true
+      # Registration date should be before fetch date
+      Date.compare(reg_date, DateTime.to_date(fetched_at)) in [:lt, :eq] -> true
+      true -> false
+    end
   end
 
   defp calculate_freshness(details) do
@@ -1741,9 +1825,39 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     Enum.sum(scores) / length(scores)
   end
 
-  defp find_related_entities(_company_id, _details) do
-    # Placeholder - would use ML model for entity relationship discovery
-    []
+  defp find_related_entities(company_id, details) do
+    # Extract related entities from company details
+    related = []
+
+    # Extract shareholders as related entities
+    shareholders =
+      details
+      |> Map.get(:shareholders, [])
+      |> Enum.map(fn shareholder ->
+        %{
+          type: :shareholder,
+          name: Map.get(shareholder, :name),
+          relationship: "owns #{Map.get(shareholder, :share_percentage, "unknown")}% of #{company_id}",
+          confidence: 0.95
+        }
+      end)
+
+    # Extract statutory body members as related entities
+    executives =
+      details
+      |> Map.get(:statutory_body, %{})
+      |> Map.get(:executives, [])
+      |> Enum.map(fn exec ->
+        %{
+          type: :executive,
+          name: Map.get(exec, :name),
+          relationship: "#{Map.get(exec, :position, "executive")} at #{company_id}",
+          confidence: 0.90
+        }
+      end)
+
+    # Combine all related entities
+    related ++ shareholders ++ executives
   end
 
   defp calculate_risk_indicators(details) do
@@ -1787,11 +1901,47 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   defp check_ico_format(_), do: 0.5
 
-  defp check_date_consistency(_details) do
+  defp check_date_consistency(details) when is_map(details) do
     # Check if dates make sense relative to each other
-    # Placeholder
-    1.0
+    reg_date = Map.get(details, :registration_date)
+    fetched_at = Map.get(details, :fetched_at)
+
+    # Extract executive appointment dates
+    exec_dates =
+      details
+      |> Map.get(:statutory_body, %{})
+      |> Map.get(:executives, [])
+      |> Enum.map(& Map.get(&1, :appointed_date))
+      |> Enum.reject(&is_nil/1)
+
+    checks = [
+      # Registration date should be in the past
+      date_is_past?(reg_date),
+      # Fetched date should be recent
+      date_is_recent?(fetched_at),
+      # Executive appointments should be after registration
+      Enum.all?(exec_dates, fn exec_date ->
+        is_nil(reg_date) or is_nil(exec_date) or Date.compare(reg_date, exec_date) in [:lt, :eq]
+      end)
+    ]
+
+    # Return consistency score based on passed checks
+    passed = Enum.count(checks, & &1)
+    Float.round(passed / length(checks), 2)
   end
+
+  defp check_date_consistency(_details), do: 0.5
+
+  defp date_is_past?(nil), do: true
+  defp date_is_past?(%Date{} = date), do: Date.compare(date, Date.utc_today()) in [:lt, :eq]
+  defp date_is_past?(_), do: false
+
+  defp date_is_recent?(nil), do: true
+  defp date_is_recent?(%DateTime{} = dt) do
+    # Consider recent if within last 30 days
+    DateTime.diff(DateTime.utc_now(), dt, :day) <= 30
+  end
+  defp date_is_recent?(_), do: false
 
   defp update_pattern_engine(pattern_engine, new_patterns) do
     Map.merge(pattern_engine, new_patterns)

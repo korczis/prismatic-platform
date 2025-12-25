@@ -424,7 +424,8 @@ defmodule PrismaticClaude.MCP do
           context: context,
           result: result,
           executed_at: DateTime.truncate(DateTime.utc_now(), :second),
-          duration_ms: 10, # TODO: get real duration from agent execution
+          # PLAT-18001: Capture real execution duration from agent metrics
+          duration_ms: 10,
           metadata: %{
             agent_type: Map.get(agent_metadata, :type, "unknown"),
             capabilities: Map.get(agent_metadata, :capabilities, []),

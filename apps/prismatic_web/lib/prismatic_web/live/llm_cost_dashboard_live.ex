@@ -144,7 +144,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   def handle_info({:quota_warning, data}, socket) do
     alert = %{
       type: :warning,
-      message: "Quota warning: #{data.metric} at #{data.percentage}%",
+      message: "Quota warning: #{Map.get(data, :metric, "unknown")} at #{Map.get(data, :percentage, 0)}%",
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   def handle_info({:quota_exceeded, data}, socket) do
     alert = %{
       type: :error,
-      message: "Quota exceeded: #{data.metric}",
+      message: "Quota exceeded: #{Map.get(data, :metric, "unknown")}",
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
@@ -321,13 +321,13 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
       datasets: [
         %{
           label: "Requests",
-          data: generate_mock_trend_data(usage_data.request_count, period),
+          data: generate_mock_trend_data(Map.get(usage_data, :request_count, 0), period),
           borderColor: "rgb(59, 130, 246)",
           backgroundColor: "rgba(59, 130, 246, 0.5)"
         },
         %{
           label: "Cost (USD)",
-          data: generate_mock_trend_data(usage_data.total_cost, period),
+          data: generate_mock_trend_data(Map.get(usage_data, :total_cost, 0.0), period),
           borderColor: "rgb(34, 197, 94)",
           backgroundColor: "rgba(34, 197, 94, 0.5)"
         }
@@ -386,13 +386,16 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
         all_time = Map.get(tenant_data, :all_time, %{})
 
         [
-          tenant_data.tenant_id,
+          Map.get(tenant_data, :tenant_id, "unknown"),
           all_time[:request_count] || 0,
           all_time[:prompt_tokens] || 0,
           all_time[:completion_tokens] || 0,
           all_time[:total_tokens] || 0,
           all_time[:total_cost] || 0.0,
-          DateTime.to_iso8601(tenant_data.exported_at)
+          case Map.get(tenant_data, :exported_at) do
+            nil -> ""
+            dt -> DateTime.to_iso8601(dt)
+          end
         ]
         |> Enum.join(",")
       end)

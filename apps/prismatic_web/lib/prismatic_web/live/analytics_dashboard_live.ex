@@ -198,9 +198,21 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     end
   end
 
-  defp load_tab_data(socket, "forecasts", _time_range) do
-    # TODO(PLAT-12059): Load forecast data [priority:low]
-    socket
+  defp load_tab_data(socket, "forecasts", time_range) do
+    case AnalyticsEngine.forecast_metrics(period: time_range) do
+      {:ok, forecast_data} ->
+        assign(socket, :forecast_data, forecast_data)
+
+      {:error, _reason} ->
+        # Assign default empty forecast data on error
+        assign(socket, :forecast_data, %{
+          metrics: [],
+          predictions: [],
+          confidence_intervals: [],
+          horizon: 7,
+          generated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        })
+    end
   end
 
   defp load_tab_data(socket, "insights", time_range) do

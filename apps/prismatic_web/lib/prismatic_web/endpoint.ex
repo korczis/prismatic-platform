@@ -2,8 +2,10 @@ defmodule PrismaticWeb.Endpoint do
   use Phoenix.Endpoint, otp_app: :prismatic_web
 
   # Cookie-based session configuration (fallback from Redis due to connection issues)
-  # TODO(PLAT-3001): Re-enable Redis sessions when Upstash connection is fixed
-  # Redis session store caused infinite loading loop when Redis is unavailable
+  # PLAT-3001: Redis sessions disabled - requires Upstash connection verification
+  # Issue: Redis session store caused infinite loading loop when Redis is unavailable
+  # Resolution: Cookie-based sessions work reliably; Redis can be re-enabled when
+  # Upstash connectivity is verified and graceful fallback handling is implemented
   @session_options [
     store: :cookie,
     key: "_prismatic_session",

@@ -80,7 +80,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.BridgeTest do
   describe "propagate_company_identification/1" do
     test "propagates company profile with full data" do
       company = %CompanyProfile{
-        id: Ecto.UUID.generate(),
+        company_id: CompanyProfile.generate_company_id("techcorp.com"),
         name: "TechCorp Inc.",
         domain: "techcorp.com",
         industry: "Technology",
@@ -93,7 +93,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.BridgeTest do
 
     test "propagates company profile with minimal data" do
       company = %CompanyProfile{
-        id: Ecto.UUID.generate(),
+        company_id: CompanyProfile.generate_company_id("unknown.com"),
         name: "Unknown Corp",
         domain: "unknown.com",
         industry: nil,
@@ -323,7 +323,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.BridgeTest do
     test "full visitor intelligence flow" do
       # 1. Identify company
       company = %CompanyProfile{
-        id: Ecto.UUID.generate(),
+        company_id: CompanyProfile.generate_company_id("enterprise.com"),
         name: "Enterprise Corp",
         domain: "enterprise.com",
         industry: "Finance",
@@ -338,7 +338,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.BridgeTest do
         intent_score: 0.88,
         engagement_score: 0.85,
         metadata: %{fingerprint: "fp_e2e_test"},
-        company_profile_id: company.id
+        company_profile_id: company.company_id
       }
       assert :ok = Bridge.propagate_high_value_visitor(session)
 

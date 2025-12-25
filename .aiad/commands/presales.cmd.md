@@ -4,6 +4,16 @@ Full presales analysis pipeline - orchestrates all presales agents for comprehen
 
 **ENFORCED**: All data saved to `data/presales/` folder.
 
+## Command Specification
+
+```command-spec yaml
+id: "presales"
+name: "/presales"
+version: "1.0.0"
+agent: "presales-intelligence-commander"
+category: "presales"
+```
+
 ## Usage
 
 ```bash

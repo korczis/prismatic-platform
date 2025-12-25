@@ -5,7 +5,8 @@ Specialized agent for exploring and analyzing external project repositories in t
 ## Machine-Readable Specification
 
 ```agent-spec yaml
-id: "garden-explorer.v1"
+id: "garden-explorer"
+aliases: ["garden-explorer.v1"]
 version: "1.0.0"
 tier: domain-expertise
 roles: ["project-exploration", "pattern-discovery", "code-search", "architecture-analysis"]

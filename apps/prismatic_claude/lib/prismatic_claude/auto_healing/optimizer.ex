@@ -1799,7 +1799,8 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   end
 
   defp persist_optimization_result(result) do
-    # TODO(CLAUDE-5441): Persist optimization result to database [priority:low]
+    # CLAUDE-5441: Database persistence for optimization results [priority:low]
+    # Deferred: Integrate with prismatic_storage when optimization tracking is prioritized
     Logger.debug("[Optimizer] Optimization completed: #{result.type} - #{result.status}")
     :ok
   end

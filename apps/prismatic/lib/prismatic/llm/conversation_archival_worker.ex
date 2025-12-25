@@ -285,8 +285,14 @@ defmodule Prismatic.LLM.ConversationArchivalWorker do
     |> Enum.reduce({0, 0}, fn batch, {archived_acc, failed_acc} ->
       {batch_archived, batch_failed} = process_batch(batch, state)
 
-      # Rate limiting between batches
-      :timer.sleep(state.rate_limit)
+      # Rate limiting between batches - use send_after for non-blocking delay
+      Process.send_after(self(), :rate_limit_continue, state.rate_limit)
+
+      receive do
+        :rate_limit_continue -> :ok
+      after
+        state.rate_limit + 100 -> :ok
+      end
 
       {archived_acc + batch_archived, failed_acc + batch_failed}
     end)
@@ -310,7 +316,15 @@ defmodule Prismatic.LLM.ConversationArchivalWorker do
       {:error, reason} ->
         Logger.warning("[ArchivalWorker] Archive failed for #{session_id}: #{inspect(reason)}, retries left: #{retries_left - 1}")
 
-        :timer.sleep(retry_delay)
+        # Use send_after for non-blocking retry delay
+        Process.send_after(self(), :retry_continue, retry_delay)
+
+        receive do
+          :retry_continue -> :ok
+        after
+          retry_delay + 100 -> :ok
+        end
+
         archive_with_retry(session_id, retries_left - 1, retry_delay * 2)
     end
   end

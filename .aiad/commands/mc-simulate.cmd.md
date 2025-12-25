@@ -15,6 +15,7 @@ Unified Monte Carlo simulation command with full integration to MENDEL genetic o
 ```command-spec yaml
 command-spec:
   id: "mc-simulate"
+  name: "/mc-simulate"
   version: "1.0.0"
   type: "simulation"
 

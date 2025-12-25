@@ -263,15 +263,14 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
     end
   end
 
-  defp calculate_depth_score(_session, []), do: 0.0
   defp calculate_depth_score(session, events) do
     pageviews =
       events
-      |> Enum.filter(&(&1.event_type == "pageview"))
+      |> Enum.filter(&(Map.get(&1, :event_type) == "pageview"))
 
     case length(pageviews) do
       0 ->
-        # Fallback to pages_visited if no events
+        # Fallback to pages_visited if no pageview events
         case Map.get(session, :pages_visited) do
           [_ | _] = pages ->
             unique_pages = pages |> Enum.uniq() |> length()
@@ -282,7 +281,8 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
       total_pageviews ->
         unique_pages =
           pageviews
-          |> Enum.map(&(&1.page_url))
+          |> Enum.map(&Map.get(&1, :page_url))
+          |> Enum.reject(&is_nil/1)
           |> Enum.uniq()
           |> length()
 

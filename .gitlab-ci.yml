@@ -27,6 +27,7 @@ include:
   - local: '.gitlab-ci/test.yml'
   - local: '.gitlab-ci/deploy.yml'
   - local: '.gitlab-ci/monitoring.yml'
+  - local: '.gitlab-ci/evolution.yml'  # AIAD Evolution & Healing
 
 stages:
   - quality

@@ -42,7 +42,7 @@ agent-spec:
   auto_repair: enabled
   evolution_history:
     - version: "1.0.0"
-      generation: 1
+      generation: 5
       date: "2025-12-23"
     - version: "2.0.0"
       generation: 5

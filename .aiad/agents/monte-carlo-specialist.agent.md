@@ -2,6 +2,7 @@
 
 ```yaml
 agent-spec:
+  id: "monte-carlo-specialist"
   name: monte-carlo-specialist
   version: 1.0.0
   tier: domain-expertise

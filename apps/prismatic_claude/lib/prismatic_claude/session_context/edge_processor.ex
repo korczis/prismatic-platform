@@ -445,8 +445,8 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   defp process_session_at_edge(_session_data, state) do
     Logger.debug("[EdgeProcessor] Processing session at edge: #{state.region}/#{state.zone}")
 
-    # TODO(PLAT-12079): Implement edge-specific session processing [priority:low]
-    # For now, delegate to distributed processor
+    # PLAT-12079: Edge-specific session processing [priority:low]
+    # Deferred: Implement when edge computing infrastructure is deployed
     {:ok, %{
       status: :completed,
       processed_at: :edge,
@@ -461,8 +461,8 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   defp perform_global_sync(sync_queue) do
     Logger.info("[EdgeProcessor] Syncing #{length(sync_queue)} items to global store")
 
-    # TODO(PLAT-12080): Implement global synchronization [priority:low]
-    # Use DistributedData module for actual sync
+    # PLAT-12080: Global synchronization [priority:low]
+    # Deferred: Integrate DistributedData module when multi-region sync is needed
     :ok
   end
 

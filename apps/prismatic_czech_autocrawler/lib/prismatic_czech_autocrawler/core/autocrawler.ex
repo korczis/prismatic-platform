@@ -720,13 +720,4 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
     }
   end
 
-  @spec calculate_quality_score([map()]) :: float()
-  defp calculate_quality_score(entities) when is_list(entities) do
-    if Enum.empty?(entities) do
-      0.0
-    else
-      scores = Enum.map(entities, fn e -> Map.get(e, :quality_score, 0.5) end)
-      Float.round(Enum.sum(scores) / length(scores), 2)
-    end
-  end
 end

@@ -13,11 +13,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
   require Logger
 
   alias Prismatic.LLM.Clients.{Claude, OpenAI, OpenRouter, Local}
-  alias Prismatic.LLM.Router
   alias Prismatic.LLM.CostTracker
-  alias Prismatic.LLM.ConversationMemory
-  alias Prismatic.LLM.QualityGate
-  alias Prismatic.LLM.AgentBridge
 
   @typedoc "Supported actions"
   @type action :: :chat | :complete | :stream | :models | :compare | :estimate | :health | :config | :benchmark
@@ -656,7 +652,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
             usage: response.usage,
             latency_ms: latency_ms,
             cost: estimated_cost,
-            quality_score: response.quality_score || 0.8
+            quality_score: Map.get(response, :quality_score, 0.8)
           }
 
         {:error, reason} ->
@@ -755,7 +751,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
                 success: true,
                 latency_ms: latency_ms,
                 tokens: response.usage.total_tokens || 0,
-                quality_score: response.quality_score || 0.8
+                quality_score: Map.get(response, :quality_score, 0.8)
               }
 
             {:error, _reason} ->
@@ -830,7 +826,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
     end
   end
 
-  defp resolve_provider(:auto, opts, trace_id) do
+  defp resolve_provider(:auto, _opts, trace_id) do
     # Implement intelligent provider selection
     # For now, use simple fallback to claude
     Logger.debug("LLM Unified: Auto-selecting provider (#{trace_id})")
@@ -922,7 +918,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
   # Quality Validation
   # ============================================================================
 
-  def validate_response(response, original_prompt, opts, trace_id) do
+  def validate_response(response, original_prompt, _opts, trace_id) do
     # Basic quality validation
     quality_score = calculate_quality_score(response, original_prompt)
 
@@ -937,7 +933,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
     end
   end
 
-  defp calculate_quality_score(response, original_prompt) do
+  defp calculate_quality_score(response, _original_prompt) do
     # Simple quality scoring based on response characteristics
     content_length_score = min(String.length(response.content) / 1000, 1.0)
     latency_score = max(0.0, 1.0 - (response.latency_ms / 10000))
@@ -1003,7 +999,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
     })
   end
 
-  def store_conversation_if_needed(prompt, response, opts) do
+  def store_conversation_if_needed(_prompt, _response, opts) do
     # Store conversation for persistence if session_id provided
     case opts[:session_id] do
       nil -> :ok

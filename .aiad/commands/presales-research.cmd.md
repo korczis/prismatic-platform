@@ -2,6 +2,16 @@
 
 Competitive intelligence research - analyzes competitive landscape and positioning.
 
+## Command Specification
+
+```command-spec yaml
+id: "presales-research"
+name: "/presales-research"
+version: "1.0.0"
+agent: "competitor-researcher"
+category: "presales"
+```
+
 ## Usage
 
 ```bash

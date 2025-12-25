@@ -117,7 +117,7 @@ defmodule Mix.Tasks.MonteCarlo do
     iterations = Keyword.get(opts, :iterations, @default_iterations)
     parallel = Keyword.get(opts, :parallel, true)
     output = Keyword.get(opts, :output, "summary")
-    distribution = Keyword.get(opts, :distribution, "normal") |> String.to_atom()
+    distribution = Keyword.get(opts, :distribution, "normal") |> safe_to_atom()
 
     dist_opts = build_distribution_opts(distribution, opts)
 
@@ -507,5 +507,16 @@ defmodule Mix.Tasks.MonteCarlo do
   # Use apply/3 to avoid compile-time warning about Jason not being loaded
   defp json_encode!(data) do
     apply(Jason, :encode!, [data, [pretty: true]])
+  end
+
+  # Memory Safety: Use whitelist instead of String.to_atom to prevent atom exhaustion
+  @valid_distributions ~w(uniform normal beta exponential poisson bernoulli gamma weibull triangular log_normal)
+  defp safe_to_atom(distribution) when distribution in @valid_distributions do
+    String.to_existing_atom(distribution)
+  end
+
+  defp safe_to_atom(distribution) do
+    Mix.shell().error("Unknown distribution: #{distribution}. Valid: #{Enum.join(@valid_distributions, ", ")}")
+    :normal
   end
 end

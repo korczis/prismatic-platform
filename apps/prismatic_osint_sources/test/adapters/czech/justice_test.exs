@@ -456,7 +456,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticeTest do
       assert document.type == "Výpis z obchodního rejstříku"
       assert document.date == ~D[2024-03-15]
       assert document.description == "Úplný výpis"
-      assert document.url == "https://justice.cz/dokument/12345"
+      assert document.url == "https://or.justice.cz/dokument/12345"
     end
   end
 

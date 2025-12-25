@@ -533,10 +533,15 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
         _ -> :unknown
       end
 
+      # Actual cluster health check using Erlang distribution
+      cluster_health = check_cluster_health()
+
+      overall = determine_overall_health(storage_health, cluster_health)
+
       %{
-        overall: storage_health,
+        overall: overall,
         storage: storage_health,
-        cluster: :healthy,  # TODO: Implement actual cluster health check
+        cluster: cluster_health,
         last_check: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     rescue
@@ -639,6 +644,67 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
         |> Keyword.values()
         |> List.first()
         |> Keyword.get(:strategy, :unknown)
+    end
+  end
+
+  @spec check_cluster_health() :: :healthy | :degraded | :unhealthy | :single_node
+  defp check_cluster_health do
+    nodes = Node.list()
+    expected_nodes = Application.get_env(:prismatic_storage, :expected_cluster_size, 0)
+
+    cond do
+      # Single node mode - no cluster expected
+      Enum.empty?(nodes) and expected_nodes == 0 ->
+        :single_node
+
+      # No nodes but cluster expected - unhealthy
+      Enum.empty?(nodes) and expected_nodes > 0 ->
+        :unhealthy
+
+      # Check node connectivity
+      true ->
+        connected_count = length(nodes)
+        connectivity_ratio = if expected_nodes > 0, do: connected_count / expected_nodes, else: 1.0
+
+        # Check if all nodes are responsive via ping
+        responsive_nodes = nodes
+        |> Enum.filter(fn node ->
+          case :net_adm.ping(node) do
+            :pong -> true
+            :pang -> false
+          end
+        end)
+
+        responsive_ratio = if connected_count > 0, do: length(responsive_nodes) / connected_count, else: 1.0
+
+        cond do
+          connectivity_ratio >= 0.9 and responsive_ratio >= 0.9 -> :healthy
+          connectivity_ratio >= 0.5 and responsive_ratio >= 0.5 -> :degraded
+          true -> :unhealthy
+        end
+    end
+  rescue
+    _ -> :unknown
+  end
+
+  @spec determine_overall_health(atom(), atom()) :: atom()
+  defp determine_overall_health(storage_health, cluster_health) do
+    health_scores = %{
+      healthy: 3,
+      single_node: 3,
+      degraded: 2,
+      unknown: 1,
+      unhealthy: 0
+    }
+
+    storage_score = Map.get(health_scores, storage_health, 1)
+    cluster_score = Map.get(health_scores, cluster_health, 1)
+    avg_score = (storage_score + cluster_score) / 2
+
+    cond do
+      avg_score >= 2.5 -> :healthy
+      avg_score >= 1.5 -> :degraded
+      true -> :unhealthy
     end
   end
 end
