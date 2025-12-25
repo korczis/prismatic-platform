@@ -60,7 +60,7 @@ mycelial_intelligence:
     secondary: "mcp:intelligence_fusion"
     tertiary: "mcp:aiad_ecosystem"
   emergence_sensitivity: 0.95
-  generation: 1
+  generation: 5
   collective_participation: true
   cross_domain_synthesis:
     - "logic_inference"
