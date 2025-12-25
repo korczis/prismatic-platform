@@ -52,8 +52,23 @@ defmodule PrismaticVisitorIntelligence.Guards.EpistemicGuard do
     }}
   end
 
+  def safe_role_inference(session_data) when is_map(session_data) do
+    # Stub: Return ok with stub inference when session data exists
+    {:ok, %{
+      primary_role: nil,
+      secondary_roles: [],
+      confidence: 0.0,
+      confidence_level: :abstain,
+      is_abstained: false,
+      abstention_reason: "Stub implementation",
+      epistemic_status: "stub",
+      indicators: [],
+      recommendations: []
+    }}
+  end
+
   def safe_role_inference(_session_data) do
-    # Stub: Return abstained state until full implementation
+    # Stub: Return abstained for invalid data
     {:abstained, %{
       reason: "Role inference not yet implemented",
       state: :unknown,

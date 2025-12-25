@@ -91,7 +91,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
     pattern = %{
       namespace: @mycelial_namespace,
       type: :company_identification,
-      company_id: company.id,
+      company_id: company.company_id,
       company_name: company.name,
       domain: company.domain,
       industry: company.industry,

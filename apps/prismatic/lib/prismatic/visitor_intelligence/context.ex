@@ -36,6 +36,21 @@ defmodule PrismaticVisitorIntelligence.Context do
   Gets a session by ID.
   """
   @spec get_session(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_session(id) when is_binary(id) and byte_size(id) > 0 do
+    # Stub: return empty session for valid IDs
+    {:ok, %{
+      session_id: id,
+      fingerprint: nil,
+      ip_address: nil,
+      visitor_id: nil,
+      started_at: nil,
+      last_activity_at: nil,
+      page_views: 0,
+      engagement_score: 0.0,
+      intent_score: 0.0
+    }}
+  end
+
   def get_session(_id) do
     {:error, :not_found}
   end
