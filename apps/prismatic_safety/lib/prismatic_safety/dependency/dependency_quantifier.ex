@@ -124,7 +124,7 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
 
   @confidence_floor 0.70     # Minimum confidence for scoring
   @evidence_threshold 0.60   # Minimum evidence strength
-  @prediction_interval_alpha 0.05  # 95% confidence intervals
+  # @prediction_interval_alpha 0.05  # 95% confidence intervals (reserved for future use)
 
   # Public API
 

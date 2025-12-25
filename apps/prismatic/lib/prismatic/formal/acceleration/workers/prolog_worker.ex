@@ -14,7 +14,6 @@ defmodule Prismatic.Formal.Acceleration.Workers.PrologWorker do
 
   alias PrismaticLogicProlog.QueryEngine, as: PrologEngine
 
-  @timeout 30_000
 
   ## Public API
 
@@ -116,7 +115,7 @@ defmodule Prismatic.Formal.Acceleration.Workers.PrologWorker do
     end
   end
 
-  defp apply_bindings(goal, bindings) do
+  defp apply_bindings(goal, _bindings) do
     # Apply variable bindings to goal
     # This is a simplified implementation
     goal

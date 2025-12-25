@@ -9,7 +9,6 @@ defmodule Hawkeye.Billing.DodoClient do
   - Comprehensive request/response logging
   """
 
-  use GenServer
   require Logger
 
   @type checkout_params :: %{
@@ -121,7 +120,7 @@ defmodule Hawkeye.Billing.DodoClient do
 
   # Private Functions
 
-  defp make_request(method, path, body \\ nil) do
+  defp make_request(method, path, body) do
     url = build_url(path)
     headers = build_headers()
 
@@ -295,7 +294,7 @@ defmodule Hawkeye.Billing.DodoClient do
     end)
   end
 
-  defp sanitize_body(body), do: "[BINARY_DATA]"
+  defp sanitize_body(_body), do: "[BINARY_DATA]"
 
   defp mask_email(email) when is_binary(email) do
     case String.split(email, "@") do

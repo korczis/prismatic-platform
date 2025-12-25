@@ -45,7 +45,42 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
   import Plug.Conn
   require Logger
 
-  alias PrismaticNabla.L3Linguistic.{NormativePrevention, ConfidenceScorer}
+  # Safely require optional modules with fallback implementations
+  @normative_prevention_available? Code.ensure_loaded?(PrismaticNabla.L3Linguistic.NormativePrevention)
+  @confidence_scorer_available? Code.ensure_loaded?(PrismaticNabla.L3Linguistic.ConfidenceScorer)
+
+  # Define fallback functions when modules are not available
+  defp normative_prevention_analyze(body, opts) do
+    if @normative_prevention_available? do
+      PrismaticNabla.L3Linguistic.NormativePrevention.analyze(body, opts)
+    else
+      # Fallback: return safe default analysis
+      {:ok, %{
+        violations: [],
+        violation_count: 0,
+        epistemic_safety_score: 1.0,
+        is_safe: true
+      }}
+    end
+  end
+
+  defp normative_prevention_reframe(body) do
+    if @normative_prevention_available? do
+      PrismaticNabla.L3Linguistic.NormativePrevention.reframe(body)
+    else
+      # Fallback: return body unchanged
+      {:ok, %{reframed: body}}
+    end
+  end
+
+  defp confidence_scorer_should_block?(violations) do
+    if @confidence_scorer_available? do
+      PrismaticNabla.L3Linguistic.ConfidenceScorer.should_block?(violations)
+    else
+      # Fallback: never block
+      {false, "confidence scorer unavailable"}
+    end
+  end
 
   @default_opts [
     mode: :analyze,
@@ -104,7 +139,7 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
   defp analyze_content(body, conn, opts) do
     context = build_context(conn, opts)
 
-    case NormativePrevention.analyze(body, context: context) do
+    case normative_prevention_analyze(body, context: context) do
       {:ok, analysis} ->
         {:ok, analysis}
 
@@ -193,7 +228,7 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
 
       :block ->
         # Block on critical violations
-        {should_block, reason} = ConfidenceScorer.should_block?(analysis.violations)
+        {should_block, reason} = confidence_scorer_should_block?(analysis.violations)
 
         if should_block do
           conn
@@ -215,7 +250,7 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
   end
 
   defp reframe_body(body, _analysis) do
-    case NormativePrevention.reframe(body) do
+    case normative_prevention_reframe(body) do
       {:ok, result} -> {:ok, result.reframed}
       error -> error
     end

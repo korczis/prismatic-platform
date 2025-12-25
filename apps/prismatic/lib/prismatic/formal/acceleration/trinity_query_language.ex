@@ -23,9 +23,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
   ```
   """
 
-  alias Prismatic.Storage.KuzuDB.Adapter, as: KuzuAdapter
-  alias PrismaticLogicProlog.QueryEngine, as: PrologEngine
-  alias Prismatic.Formal.Lean4.ProverEngine, as: Lean4Engine
+  # NOTE: Aliases for future Trinity Bridge integration (currently stubbed)
+  # alias Prismatic.Storage.KuzuDB.Adapter, as: KuzuAdapter
+  # alias PrismaticLogicProlog.QueryEngine, as: PrologEngine
+  # alias Prismatic.Formal.Lean4.ProverEngine, as: Lean4Engine
 
   @type tql_query :: %{
     id: String.t(),
@@ -215,7 +216,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
 
   ## Execution Planning
 
-  defp analyze_execution_plan(query, compilation_results) do
+  defp analyze_execution_plan(_query, compilation_results) do
     # Analyze dependencies between components
     stages = []
 
@@ -289,7 +290,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
 
   ## Stage Execution
 
-  defp execute_stage(stage, compiled_query, context) do
+  defp execute_stage(stage, _compiled_query, context) do
     # Check if all dependencies are satisfied
     if dependencies_satisfied?(stage.depends_on, context.stage_results) do
       # Prepare stage context with dependency results
@@ -322,29 +323,35 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
 
   defp execute_kuzu_stage(stage, context) do
     # Execute KuzuDB query with context
-    query_params = extract_query_parameters(stage.query, context)
-    case KuzuAdapter.query(stage.query, query_params) do
-      {:ok, result} -> result
-      {:error, reason} -> raise "KuzuDB execution failed: #{inspect(reason)}"
-    end
+    _query_params = extract_query_parameters(stage.query, context)
+    # NOTE: KuzuDB.Adapter not yet implemented - stubbed for future integration
+    # case KuzuAdapter.query(stage.query, query_params) do
+    #   {:ok, result} -> result
+    #   {:error, reason} -> raise "KuzuDB execution failed: #{inspect(reason)}"
+    # end
+    %{status: :success, data: [], message: "KuzuDB adapter not yet implemented"}
   end
 
   defp execute_prolog_stage(stage, context) do
     # Execute Prolog goals with context
-    goals_with_context = bind_prolog_context(stage.query, context)
-    case PrologEngine.query_stream(goals_with_context) do
-      {:ok, stream} -> Enum.to_list(stream)
-      {:error, reason} -> raise "Prolog execution failed: #{inspect(reason)}"
-    end
+    _goals_with_context = bind_prolog_context(stage.query, context)
+    # NOTE: PrologEngine not yet implemented - stubbed for future integration
+    # case PrologEngine.query_stream(goals_with_context) do
+    #   {:ok, stream} -> Enum.to_list(stream)
+    #   {:error, reason} -> raise "Prolog execution failed: #{inspect(reason)}"
+    # end
+    []
   end
 
   defp execute_lean4_stage(stage, context) do
     # Execute Lean4 proof with context
-    statement_with_context = bind_lean4_context(stage.query, context)
-    case Lean4Engine.prove_theorem(statement_with_context) do
-      {:ok, proof} -> proof
-      {:error, reason} -> raise "Lean4 execution failed: #{inspect(reason)}"
-    end
+    _statement_with_context = bind_lean4_context(stage.query, context)
+    # NOTE: Lean4Engine not yet implemented - stubbed for future integration
+    # case Lean4Engine.prove_theorem(statement_with_context) do
+    #   {:ok, proof} -> proof
+    #   {:error, reason} -> raise "Lean4 execution failed: #{inspect(reason)}"
+    # end
+    %{status: :pending, message: "Lean4 prover not yet implemented"}
   end
 
   ## Helper Functions

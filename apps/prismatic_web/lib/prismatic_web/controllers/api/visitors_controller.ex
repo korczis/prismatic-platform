@@ -12,12 +12,12 @@ defmodule PrismaticWeb.API.VisitorsController do
 
   use PrismaticWeb, :controller
 
-  import Ecto.Query
+  # import Ecto.Query # TODO(PLAT-19012): Re-enable when Ecto schemas are implemented
 
-  alias Prismatic.Repo
-  alias PrismaticVisitorIntelligence.Schemas.VisitorCandidate
-  alias PrismaticVisitorIntelligence.Schemas.VisitorInference
-  alias PrismaticVisitorIntelligence.Schemas.VisitorSession
+  # alias Prismatic.Repo # TODO(PLAT-19012): Re-enable when Ecto schemas are implemented
+  # alias PrismaticVisitorIntelligence.Schemas.VisitorCandidate # TODO(PLAT-19012): Create Ecto schema
+  # alias PrismaticVisitorIntelligence.Schemas.VisitorInference # TODO(PLAT-19012): Create Ecto schema
+  # alias PrismaticVisitorIntelligence.Schemas.VisitorSession # TODO(PLAT-19012): Convert to Ecto schema
 
   require Logger
 
@@ -126,51 +126,23 @@ defmodule PrismaticWeb.API.VisitorsController do
     end
   end
 
-  defp fetch_customer_visitors(_customer_id, limit, offset) do
+  defp fetch_customer_visitors(_customer_id, _limit, _offset) do
+    # TODO(PLAT-19012): Implement when Ecto schemas are created
     # In production, this would filter by customer_id via domain or API key mapping
-    # For now, return recent visitors with enrichment data
-    query =
-      from(s in VisitorSession,
-        left_join: i in VisitorInference,
-        on: i.session_id == s.session_id,
-        left_join: c in VisitorCandidate,
-        on: c.session_id == s.session_id,
-        # Only show engaged visitors
-        where: s.page_views >= 2,
-        order_by: [desc: s.last_activity_at],
-        limit: ^limit,
-        offset: ^offset,
-        preload: [visitor_inference: i, visitor_candidate: c]
-      )
-
-    Repo.all(query)
+    # For now, return empty list until schemas are implemented
+    []
   end
 
   defp count_customer_visitors(_customer_id) do
+    # TODO(PLAT-19012): Implement when Ecto schemas are created
     # In production, filter by customer_id
-    Repo.aggregate(from(s in VisitorSession, where: s.page_views >= 2), :count, :session_id)
+    0
   end
 
-  defp fetch_visitor_profile(session_id, _customer_id) do
+  defp fetch_visitor_profile(_session_id, _customer_id) do
+    # TODO(PLAT-19012): Implement when Ecto schemas are created
     # In production, verify customer owns this session via domain mapping
-    query =
-      from(s in VisitorSession,
-        where: s.session_id == ^session_id,
-        left_join: i in VisitorInference,
-        on: i.session_id == s.session_id,
-        left_join: c in VisitorCandidate,
-        on: c.session_id == s.session_id,
-        preload: [visitor_inference: i, visitor_candidate: c]
-      )
-
-    case Repo.one(query) do
-      nil ->
-        {:error, :not_found}
-
-      visitor ->
-        # In production, check if customer owns this session
-        {:ok, visitor}
-    end
+    {:error, :not_found}
   end
 
   defp format_visitor_summary(visitor) do

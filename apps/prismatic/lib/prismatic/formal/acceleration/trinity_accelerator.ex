@@ -16,7 +16,6 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
   use GenServer
   require Logger
 
-  alias Prismatic.Formal.TrinityBridge
   alias Prismatic.Formal.Acceleration.TrinityParallelExecutor
   alias Prismatic.Formal.Acceleration.TrinityCache
   alias Prismatic.Formal.Acceleration.TrinityPredictor
@@ -358,7 +357,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
     }
   end
 
-  defp accelerate_tql_execution(payload, options, correlation_id) do
+  defp accelerate_tql_execution(payload, _options, _correlation_id) do
     # TQL Acceleration Pipeline
     tql_query = payload.query
     context = payload.context
@@ -523,7 +522,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
     if has_results, do: :verified, else: :failed
   end
 
-  defp calculate_acceleration_metrics(result, total_time, request) do
+  defp calculate_acceleration_metrics(_result, total_time, request) do
     # Calculate acceleration metrics compared to baseline
     baseline_time = estimate_baseline_execution_time(request)
     acceleration_factor = if total_time > 0, do: baseline_time / total_time, else: 1.0

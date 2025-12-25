@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
 
   # Handle PubSub events for reactive updates (TASK E.4)
   @impl true
-  def handle_info({:billing_limit_exceeded, :visitors, metadata}, socket) do
+  def handle_info({:billing_limit_exceeded, :visitors, _metadata}, socket) do
     Logger.info("[BillingLive] Received limit exceeded event, refreshing data")
 
     # Refresh billing data after limit exceeded
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
     {:noreply, socket}
   end
 
-  def handle_info({:billing_limit_approaching, :visitors, metadata}, socket) do
+  def handle_info({:billing_limit_approaching, :visitors, _metadata}, socket) do
     Logger.info("[BillingLive] Received approaching limit event, refreshing data")
 
     # Refresh billing data after approaching limit
@@ -117,7 +117,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
     {:noreply, socket}
   end
 
-  def handle_info({:billing_limit_restored, :visitors, metadata}, socket) do
+  def handle_info({:billing_limit_restored, :visitors, _metadata}, socket) do
     Logger.info("[BillingLive] Received limit restored event, refreshing data")
 
     # Refresh billing data after limit restored

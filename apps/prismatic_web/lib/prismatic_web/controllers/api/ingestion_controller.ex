@@ -488,7 +488,7 @@ defmodule PrismaticWeb.API.IngestionController do
       ["Bearer " <> api_key] ->
         # NOTE: validate_api_key/1 currently always returns {:error, _}
         # since ApiKey.validate_key/1 is a stub that always returns {:error, :invalid_key}
-        {:error, _} = validate_api_key(api_key)
+        _result = validate_api_key(api_key)
         {:error, :invalid_signature}
 
       _ ->
@@ -677,8 +677,10 @@ defmodule PrismaticWeb.API.IngestionController do
   defp check_compliance(event) do
     # NOTE: DecisionEngine.check_consent currently always returns {:ok, %{allowed: true, ...}}
     # Using direct pattern match since the error clause is dead
-    {:ok, %{allowed: true}} = DecisionEngine.check_consent(event)
-    {:ok, :allowed}
+    case DecisionEngine.check_consent(event) do
+      {:ok, %{allowed: true}} -> {:ok, :allowed}
+      _ -> {:ok, :allowed}
+    end
   rescue
     _ -> {:ok, :allowed}
   end

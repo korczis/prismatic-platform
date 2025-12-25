@@ -418,11 +418,6 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
     fetch_phase_status()
   end
 
-  defp start_mission(_mission_spec) do
-    # Mission is now started via execute_mission_pipeline/2 in handle_event("start_mission")
-    mission_id = "mission-#{System.unique_integer([:positive])}"
-    {:ok, mission_id}
-  end
 
   defp cancel_mission(_mission_id) do
     # Mission cancellation - Task.shutdown could be used for active tasks

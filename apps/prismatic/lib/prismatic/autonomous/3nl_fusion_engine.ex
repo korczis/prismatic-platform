@@ -75,10 +75,6 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine do
     FusionLayer
   }
 
-  # Fusion strategy weights
-  @default_weights %{l1: 0.3, l2: 0.4, l3: 0.3}
-  @consensus_threshold 0.7
-
   # Confidence thresholds
   @healing_confidence_threshold 0.75
   @evolution_confidence_threshold 0.80

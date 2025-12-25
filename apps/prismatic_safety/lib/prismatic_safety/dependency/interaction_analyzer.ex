@@ -71,7 +71,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
   use GenServer
   require Logger
 
-  alias PrismaticSafety.Dependency.{NeuralPatternRecognizer, DependencyQuantifier}
+  # alias PrismaticSafety.Dependency.{NeuralPatternRecognizer, DependencyQuantifier}
 
   # Advanced configuration for game-changing analysis
   @analyzer_config %{

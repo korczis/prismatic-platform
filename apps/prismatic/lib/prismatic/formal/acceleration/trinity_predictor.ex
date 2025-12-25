@@ -45,8 +45,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   # Model configuration
   @model_update_interval_ms 300_000  # 5 minutes
   @feature_dimensions 128
-  @error_pattern_threshold 0.7
-  @prediction_confidence_threshold 0.8
+  # @error_pattern_threshold 0.7  # TODO: Use in future pattern matching logic
+  # @prediction_confidence_threshold 0.8  # TODO: Use in future confidence filtering
 
   ## Public API
 
@@ -80,8 +80,19 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   @impl true
   def init(_opts) do
     # Initialize ML models and pattern database
-    {:ok, feature_extractor} = FeatureExtractor.start_link()
-    {:ok, pattern_store} = PatternStore.start_link()
+    # FeatureExtractor is optional - use fallback if not available
+    if Code.ensure_loaded?(FeatureExtractor) do
+      {:ok, _feature_extractor} = FeatureExtractor.start_link()
+    else
+      Logger.debug("[TrinityPredictor] FeatureExtractor not available, using fallback")
+    end
+
+    # PatternStore is optional - use fallback if not available
+    if Code.ensure_loaded?(PatternStore) do
+      {:ok, _pattern_store} = PatternStore.start_link()
+    else
+      Logger.debug("[TrinityPredictor] PatternStore not available, using fallback")
+    end
 
     # Load or train initial models
     models = initialize_models()
@@ -90,8 +101,6 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
     Process.send_after(self(), :update_models, @model_update_interval_ms)
 
     state = %{
-      feature_extractor: feature_extractor,
-      pattern_store: pattern_store,
       models: models,
       prediction_history: [],
       error_patterns: load_error_patterns(),
@@ -139,9 +148,9 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
       {:reply, {:ok, enhanced_prediction}, new_state}
 
     rescue
-      error ->
-        Logger.error("[TrinityPredictor] Prediction failed: #{inspect(error)}")
-        {:reply, {:error, error}, state}
+      e ->
+        Logger.error("[TrinityPredictor] Prediction failed: #{inspect(e)}")
+        {:reply, {:error, e}, state}
     end
   end
 
@@ -304,21 +313,33 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   end
 
   defp load_or_init_model(type) do
-    case ModelRegistry.load_model(type) do
-      {:ok, model} -> model
-      {:error, _} ->
-        # Initialize with default weights
-        %{
-          type: type,
-          weights: initialize_random_weights(@feature_dimensions),
-          bias: 0.0,
-          accuracy: 0.5,
-          last_trained: System.system_time(:second)
-        }
+    # ModelRegistry is optional - use fallback if not available
+    if Code.ensure_loaded?(ModelRegistry) do
+      case ModelRegistry.load_model(type) do
+        {:ok, model} -> model
+        {:error, _error} ->
+          # Initialize with default weights
+          %{
+            type: type,
+            weights: initialize_random_weights(@feature_dimensions),
+            bias: 0.0,
+            accuracy: 0.5,
+            last_trained: System.system_time(:second)
+          }
+      end
+    else
+      # Fallback when ModelRegistry is not available
+      %{
+        type: type,
+        weights: initialize_random_weights(@feature_dimensions),
+        bias: 0.0,
+        accuracy: 0.5,
+        last_trained: System.system_time(:second)
+      }
     end
   end
 
-  defp apply_model(model, features) when map_size(model) == 0 do
+  defp apply_model(model, _features) when map_size(model) == 0 do
     # Default prediction for uninitialized models
     %{
       success_probability: 0.8,

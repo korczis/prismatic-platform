@@ -274,8 +274,8 @@ defmodule Hawkeye.Billing.LimitEvents do
   end
 
   # Helper function to ensure consistent metadata structure
-  @spec normalize_metadata(event_metadata(), workspace_id(), limit_type()) :: event_metadata()
-  defp normalize_metadata(metadata, workspace_id, limit_type) do
+  @spec _normalize_metadata(event_metadata(), workspace_id(), limit_type()) :: event_metadata()
+  defp _normalize_metadata(metadata, workspace_id, limit_type) do
     Map.merge(metadata, %{
       workspace_id: workspace_id,
       limit_type: limit_type,

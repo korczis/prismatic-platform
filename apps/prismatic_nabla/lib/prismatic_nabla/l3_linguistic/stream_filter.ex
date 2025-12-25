@@ -275,12 +275,12 @@ defmodule PrismaticNabla.L3Linguistic.StreamFilter do
           {:cont, Phoenix.LiveView.Socket.t()}
   def on_mount(:normative_filter, _params, _session, socket) do
     state = init_state(:reframe)
-    {:cont, Phoenix.Component.assign(socket, :filter_state, state)}
+    {:cont, safe_assign(socket, :filter_state, state)}
   end
 
   def on_mount(:normative_warn, _params, _session, socket) do
     state = init_state(:warn)
-    {:cont, Phoenix.Component.assign(socket, :filter_state, state)}
+    {:cont, safe_assign(socket, :filter_state, state)}
   end
 
   # ==========================================================================
@@ -335,6 +335,19 @@ defmodule PrismaticNabla.L3Linguistic.StreamFilter do
   # ==========================================================================
   # Private Functions
   # ==========================================================================
+
+  # Safe assign that works with or without Phoenix.Component
+  defp safe_assign(socket, key, value) do
+    if Code.ensure_loaded?(Phoenix.Component) do
+      # Use apply/3 to avoid compile-time warnings when Phoenix.Component is not available
+      apply(Phoenix.Component, :assign, [socket, key, value])
+    else
+      # Fallback implementation for when Phoenix.Component is not available
+      Map.update(socket, :assigns, %{key => value}, fn assigns ->
+        Map.put(assigns, key, value)
+      end)
+    end
+  end
 
   defp split_at_safe_boundary(text, min_buffer) do
     text_length = String.length(text)

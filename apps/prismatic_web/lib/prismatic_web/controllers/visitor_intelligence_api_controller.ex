@@ -50,7 +50,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
 
   use PrismaticWeb, :controller
 
-  alias Prismatic.VisitorIntelligence
+  alias PrismaticVisitorIntelligence
   alias PrismaticVisitorIntelligence.Cache.SimpleAPI, as: Cache
   alias PrismaticVisitorIntelligence.Enrichment.IPInfoClient
   alias PrismaticVisitorIntelligence.Features.IntentExtractor
@@ -94,7 +94,10 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     page_size = get_page_size(params)
     filters = build_session_filters(params)
 
-    sessions = VisitorIntelligence.list_active_sessions(filters)
+    sessions = safe_call(
+      fn -> PrismaticVisitorIntelligence.list_active_sessions(filters) end,
+      []
+    )
     paginated = paginate_results(sessions, page, page_size)
 
     # Enrich sessions with real-time data
@@ -118,7 +121,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   Get detailed session information including all events and enrichment data.
   """
   def get_session(conn, %{"id" => session_id}) do
-    case VisitorIntelligence.get_session_with_events(session_id) do
+    case safe_call(fn -> PrismaticVisitorIntelligence.get_session_with_events(session_id) end) do
       nil ->
         conn
         |> put_status(:not_found)
@@ -204,7 +207,10 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
 
         {:error, :not_found} ->
           # Get all sessions for this company
-          sessions = VisitorIntelligence.list_sessions_by_company(domain, limit: 100)
+          sessions = safe_call(
+            fn -> PrismaticVisitorIntelligence.list_sessions_by_company(domain, limit: 100) end,
+            []
+          )
 
           # Group by visitor and enrich
           visitors =
@@ -261,7 +267,16 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
           cached
 
         {:error, :not_found} ->
-          analytics = VisitorIntelligence.get_realtime_analytics()
+          analytics = safe_call(
+            fn -> PrismaticVisitorIntelligence.get_realtime_analytics() end,
+            %{
+              active_sessions: 0,
+              page_views_per_minute: 0,
+              avg_session_duration: 0,
+              bounce_rate: 0.0,
+              returning_visitor_rate: 0.0
+            }
+          )
 
           # Enhance with additional metrics
           enhanced =
@@ -302,11 +317,15 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     min_intent = get_float_param(params, "min_intent", 0.7)
     limit = get_int_param(params, "limit", 25)
 
-    visitors =
-      VisitorIntelligence.list_high_intent_visitors(
-        min_intent: min_intent,
-        limit: limit
-      )
+    visitors = safe_call(
+      fn ->
+        PrismaticVisitorIntelligence.list_high_intent_visitors(
+          min_intent: min_intent,
+          limit: limit
+        )
+      end,
+      []
+    )
 
     # Enrich with sales intelligence
     enriched =
@@ -361,9 +380,13 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     page_size = get_int_param(params, "page_size", @default_page_size)
 
     # Perform multi-dimensional search
+    search_results = safe_call(
+      fn -> PrismaticVisitorIntelligence.search_visitors(query, filters) end,
+      []
+    )
+
     results =
-      query
-      |> VisitorIntelligence.search_visitors(filters)
+      search_results
       |> apply_sorting(sort_by, query)
       |> paginate_results(page, page_size)
 
@@ -406,7 +429,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   Only returns role data when abstention.state == :proceed.
   """
   def get_role_inference(conn, %{"session_id" => session_id}) do
-    case VisitorIntelligence.get_session_with_events(session_id) do
+    case safe_call(fn -> PrismaticVisitorIntelligence.get_session_with_events(session_id) end) do
       nil ->
         conn
         |> put_status(:not_found)
@@ -478,7 +501,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   Get detailed intent analysis for a session.
   """
   def get_intent_analysis(conn, %{"session_id" => session_id}) do
-    case VisitorIntelligence.get_session_with_events(session_id) do
+    case safe_call(fn -> PrismaticVisitorIntelligence.get_session_with_events(session_id) end) do
       nil ->
         conn
         |> put_status(:not_found)
@@ -526,7 +549,7 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   Get timing pattern analysis for a session.
   """
   def get_timing_patterns(conn, %{"session_id" => session_id}) do
-    case VisitorIntelligence.get_session_with_events(session_id) do
+    case safe_call(fn -> PrismaticVisitorIntelligence.get_session_with_events(session_id) end) do
       nil ->
         conn
         |> put_status(:not_found)
@@ -610,6 +633,24 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   # ============================================================================
   # Private Helper Functions
   # ============================================================================
+
+  defp safe_call(func, default \\ nil) do
+    try do
+      func.()
+    rescue
+      e in FunctionClauseError ->
+        Logger.warning("Function not implemented: #{inspect(e)}")
+        default
+
+      e in UndefinedFunctionError ->
+        Logger.warning("Undefined function called: #{inspect(e)}")
+        default
+
+      e ->
+        Logger.error("Error calling function: #{inspect(e)}")
+        default
+    end
+  end
 
   defp build_session_filters(params) do
     %{}
@@ -824,7 +865,10 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   end
 
   defp build_visitor_profile(fingerprint) do
-    sessions = VisitorIntelligence.list_sessions_by_fingerprint(fingerprint)
+    sessions = safe_call(
+      fn -> PrismaticVisitorIntelligence.list_sessions_by_fingerprint(fingerprint) end,
+      []
+    )
 
     %{
       fingerprint: fingerprint,

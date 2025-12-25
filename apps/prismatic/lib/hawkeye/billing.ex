@@ -13,7 +13,6 @@ defmodule Hawkeye.Billing do
   alias Hawkeye.Billing.Provider
   alias Hawkeye.Billing.ProviderFactory
   alias Hawkeye.Billing.Entitlements
-  alias Hawkeye.Billing.UsageTracker
 
   require Logger
 
@@ -339,7 +338,7 @@ defmodule Hawkeye.Billing do
 
       {:ok, summary}
     else
-      {:error, reason} = error ->
+      {:error, reason} = _error ->
         Logger.warning("[Hawkeye.Billing] Error generating billing summary",
           error: inspect(reason),
           workspace_id: workspace_id
@@ -496,7 +495,7 @@ defmodule Hawkeye.Billing do
   defp plan_display_name(:unknown), do: "Unknown"
   defp plan_display_name(_), do: "Unknown"
 
-  defp get_fallback_summary(workspace_id) do
+  defp get_fallback_summary(_workspace_id) do
     %{
       plan: :starter,
       usage: %{used: 0, limit: 2000, remaining: 2000, percentage: 0.0},

@@ -67,8 +67,9 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   use GenServer
   require Logger
 
-  alias PrismaticSafety.Dependency.{DependencyQuantifier, AlertSystem, InteractionAnalyzer}
-  alias Prismatic.{Telemetry, Analytics}
+  alias PrismaticSafety.Dependency.InteractionAnalyzer
+  # alias PrismaticSafety.Dependency.{DependencyQuantifier, AlertSystem}
+  # alias Prismatic.{Telemetry, Analytics}
 
   # Type Definitions
   @typedoc "Export configuration for different analytics platforms"
@@ -599,7 +600,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     else
       {:error, reason} ->
         updated_stats = update_performance_stats(state.performance_stats, :failure, 0)
-        new_state = %{state | performance_stats: updated_stats}
+        _new_state = %{state | performance_stats: updated_stats}
         {:error, reason}
     end
   end
@@ -786,27 +787,27 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     end
   end
 
-  defp export_to_statsd(data, _exporter_state) do
+  defp export_to_statsd(_data, _exporter_state) do
     # Export metrics to StatsD
     :ok
   end
 
-  defp export_to_influxdb(data, _exporter_state) do
+  defp export_to_influxdb(_data, _exporter_state) do
     # Export metrics to InfluxDB
     :ok
   end
 
-  defp export_to_parquet(data, _exporter_state) do
+  defp export_to_parquet(_data, _exporter_state) do
     # Export metrics to Parquet file
     :ok
   end
 
-  defp export_to_json_stream(data, _exporter_state) do
+  defp export_to_json_stream(_data, _exporter_state) do
     # Export metrics to JSON stream
     :ok
   end
 
-  defp export_to_research(data, _exporter_state) do
+  defp export_to_research(_data, _exporter_state) do
     # Export metrics for research use
     :ok
   end
@@ -824,7 +825,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     end
   end
 
-  defp calculate_risk_distribution(metrics_data) do
+  defp calculate_risk_distribution(_metrics_data) do
     # Calculate risk score distribution statistics
     %{
       mean: 0.45,
@@ -834,7 +835,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     }
   end
 
-  defp extract_temporal_patterns(metrics_data) do
+  defp extract_temporal_patterns(_metrics_data) do
     # Extract temporal usage patterns
     %{
       peak_hours: [9, 14, 20],
@@ -843,7 +844,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     }
   end
 
-  defp generate_ml_dataset(time_range, privacy_level, feature_selection, sample_limit, state) do
+  defp generate_ml_dataset(time_range, privacy_level, feature_selection, _sample_limit, _state) do
     # Generate ML training dataset from historical data
     # This would integrate with actual data storage
     {:ok, %{
@@ -864,7 +865,13 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
 
   defp generate_feature_names(nil) do
     # Return all 47 feature names
-    InteractionAnalyzer.get_feature_names()
+    # Use apply to avoid compile-time warnings about undefined function
+    if Code.ensure_loaded?(InteractionAnalyzer) && function_exported?(InteractionAnalyzer, :get_feature_names, 0) do
+      apply(InteractionAnalyzer, :get_feature_names, [])
+    else
+      # Fallback: generate default feature names
+      Enum.map(1..47, fn i -> "feature_#{i}" end)
+    end
   end
   defp generate_feature_names(feature_selection) do
     feature_selection
@@ -925,7 +932,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     DateTime.utc_now() |> DateTime.add(365 * 24 * 3600, :second)  # 1 year
   end
 
-  defp generate_analytics_report(time_range, aggregation_level, privacy_level, state) do
+  defp generate_analytics_report(_time_range, _aggregation_level, privacy_level, _state) do
     # Generate comprehensive analytics report
     {:ok, %{
       timestamp: DateTime.utc_now(),
@@ -962,8 +969,10 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     current_config = Map.get(state.active_exporters, exporter_type, %{})
     updated_config = Map.merge(current_config, config_updates)
 
-    if credentials do
-      updated_config = Map.put(updated_config, :credentials, credentials)
+    updated_config = if credentials do
+      Map.put(updated_config, :credentials, credentials)
+    else
+      updated_config
     end
 
     updated_exporters = Map.put(state.active_exporters, exporter_type, updated_config)

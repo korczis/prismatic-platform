@@ -74,9 +74,61 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
 
   import Phoenix.LiveView
 
-  alias PrismaticNabla.L3Linguistic.{NormativePrevention, StreamFilter}
-
   require Logger
+
+  # ==========================================================================
+  # Module Availability Guards
+  # ==========================================================================
+
+  @normative_prevention_available Code.ensure_loaded?(PrismaticNabla.L3Linguistic.NormativePrevention)
+  @stream_filter_available Code.ensure_loaded?(PrismaticNabla.L3Linguistic.StreamFilter)
+
+  defp normative_prevention_available?, do: @normative_prevention_available
+  defp stream_filter_available?, do: @stream_filter_available
+
+  # ==========================================================================
+  # Safe Module Wrappers
+  # ==========================================================================
+
+  defp safe_normative_prevention_analyze(text, opts \\ []) do
+    if @normative_prevention_available do
+      PrismaticNabla.L3Linguistic.NormativePrevention.analyze(text, opts)
+    else
+      {:ok, %{is_safe: true, violation_count: 0, violations: [], epistemic_safety_score: 1.0}}
+    end
+  end
+
+  defp safe_normative_prevention_reframe(text) do
+    if @normative_prevention_available do
+      PrismaticNabla.L3Linguistic.NormativePrevention.reframe(text)
+    else
+      {:ok, %{reframed: text}}
+    end
+  end
+
+  defp safe_stream_filter_init_state(mode) do
+    if @stream_filter_available do
+      PrismaticNabla.L3Linguistic.StreamFilter.init_state(mode)
+    else
+      %{mode: mode, buffer: "", violations: []}
+    end
+  end
+
+  defp safe_stream_filter_process_chunk(chunk, state, callback) do
+    if @stream_filter_available do
+      PrismaticNabla.L3Linguistic.StreamFilter.process_chunk(chunk, state, callback)
+    else
+      {chunk, state}
+    end
+  end
+
+  defp safe_stream_filter_flush_state(state) do
+    if @stream_filter_available do
+      PrismaticNabla.L3Linguistic.StreamFilter.flush_state(state)
+    else
+      {"", state}
+    end
+  end
 
   # ==========================================================================
   # on_mount Callback
@@ -89,33 +141,55 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
   """
   def on_mount(:default, _params, _session, socket) do
     socket =
-      socket
-      |> assign(:epistemic_filter_state, StreamFilter.init_state(:reframe))
-      |> assign(:epistemic_violations, [])
-      |> assign(:epistemic_safety_score, 1.0)
-      |> attach_hook(:epistemic_before_render, :before_render, &before_render/1)
+      if stream_filter_available?() do
+        socket
+        |> assign(:epistemic_filter_state, safe_stream_filter_init_state(:reframe))
+        |> assign(:epistemic_violations, [])
+        |> assign(:epistemic_safety_score, 1.0)
+        |> attach_hook(:epistemic_before_render, :before_render, &before_render/1)
+      else
+        socket
+        |> assign(:epistemic_filter_state, nil)
+        |> assign(:epistemic_violations, [])
+        |> assign(:epistemic_safety_score, 1.0)
+      end
 
     {:cont, socket}
   end
 
   def on_mount(:warn_only, _params, _session, socket) do
     socket =
-      socket
-      |> assign(:epistemic_filter_state, StreamFilter.init_state(:warn))
-      |> assign(:epistemic_violations, [])
-      |> assign(:epistemic_safety_score, 1.0)
+      if stream_filter_available?() do
+        socket
+        |> assign(:epistemic_filter_state, safe_stream_filter_init_state(:warn))
+        |> assign(:epistemic_violations, [])
+        |> assign(:epistemic_safety_score, 1.0)
+      else
+        socket
+        |> assign(:epistemic_filter_state, nil)
+        |> assign(:epistemic_violations, [])
+        |> assign(:epistemic_safety_score, 1.0)
+      end
 
     {:cont, socket}
   end
 
   def on_mount(:strict, _params, _session, socket) do
     socket =
-      socket
-      |> assign(:epistemic_filter_state, StreamFilter.init_state(:reframe))
-      |> assign(:epistemic_violations, [])
-      |> assign(:epistemic_safety_score, 1.0)
-      |> assign(:epistemic_strict_mode, true)
-      |> attach_hook(:epistemic_before_render, :before_render, &before_render/1)
+      if stream_filter_available?() do
+        socket
+        |> assign(:epistemic_filter_state, safe_stream_filter_init_state(:reframe))
+        |> assign(:epistemic_violations, [])
+        |> assign(:epistemic_safety_score, 1.0)
+        |> assign(:epistemic_strict_mode, true)
+        |> attach_hook(:epistemic_before_render, :before_render, &before_render/1)
+      else
+        socket
+        |> assign(:epistemic_filter_state, nil)
+        |> assign(:epistemic_violations, [])
+        |> assign(:epistemic_safety_score, 1.0)
+        |> assign(:epistemic_strict_mode, true)
+      end
 
     {:cont, socket}
   end
@@ -125,41 +199,42 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
   # ==========================================================================
 
   defp before_render(socket) do
-    # Check for any text assigns that need filtering
-    filtered_assigns =
-      socket.assigns
-      |> Enum.filter(fn {key, value} ->
-        is_binary(value) and String.length(value) > 10 and should_filter_key?(key)
-      end)
-      |> Enum.map(fn {key, value} ->
-        case NormativePrevention.analyze(value, include_suggestions: false) do
-          {:ok, %{is_safe: false} = analysis} ->
-            case NormativePrevention.reframe(value) do
-              {:ok, result} ->
-                {key, result.reframed, analysis}
+    if normative_prevention_available?() do
+      # Check for any text assigns that need filtering
+      filtered_assigns =
+        socket.assigns
+        |> Enum.filter(fn {key, value} ->
+          is_binary(value) and String.length(value) > 10 and should_filter_key?(key)
+        end)
+        |> Enum.map(fn {key, value} ->
+          case safe_normative_prevention_analyze(value, include_suggestions: false) do
+            {:ok, %{is_safe: false} = analysis} ->
+              case safe_normative_prevention_reframe(value) do
+                {:ok, result} ->
+                  {key, result.reframed, analysis}
 
-              _ ->
-                {key, value, analysis}
-            end
+                _ ->
+                  {key, value, analysis}
+              end
 
-          {:ok, analysis} ->
-            {key, value, analysis}
+            {:ok, analysis} ->
+              {key, value, analysis}
 
-          _ ->
-            nil
-        end
-      end)
-      |> Enum.reject(&is_nil/1)
+            _ ->
+              nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
 
-    # Apply filtered values
-    socket =
+      # Apply filtered values
       Enum.reduce(filtered_assigns, socket, fn {key, value, analysis}, acc ->
         acc
         |> assign(key, value)
         |> update_violations(analysis)
       end)
-
-    socket
+    else
+      socket
+    end
   end
 
   defp should_filter_key?(key) do
@@ -334,32 +409,36 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
   @spec filter_and_update(String.t(), Phoenix.LiveView.Socket.t()) ::
           {String.t(), Phoenix.LiveView.Socket.t()}
   def filter_and_update(text, socket) do
-    case NormativePrevention.analyze(text) do
-      {:ok, %{is_safe: true}} ->
-        {text, socket}
+    if normative_prevention_available?() do
+      case safe_normative_prevention_analyze(text) do
+        {:ok, %{is_safe: true}} ->
+          {text, socket}
 
-      {:ok, analysis} ->
-        case NormativePrevention.reframe(text) do
-          {:ok, result} ->
-            socket =
-              socket
-              |> update(:epistemic_violations, fn existing ->
-                Enum.take((existing || []) ++ analysis.violations, 10)
-              end)
-              |> assign(:epistemic_safety_score, analysis.epistemic_safety_score)
-              |> push_event("epistemic_violation", %{
-                count: analysis.violation_count,
-                types: Enum.map(analysis.violations, & &1.type) |> Enum.uniq()
-              })
+        {:ok, analysis} ->
+          case safe_normative_prevention_reframe(text) do
+            {:ok, result} ->
+              socket =
+                socket
+                |> update(:epistemic_violations, fn existing ->
+                  Enum.take((existing || []) ++ analysis.violations, 10)
+                end)
+                |> assign(:epistemic_safety_score, analysis.epistemic_safety_score)
+                |> push_event("epistemic_violation", %{
+                  count: analysis.violation_count,
+                  types: Enum.map(analysis.violations, & &1.type) |> Enum.uniq()
+                })
 
-            {result.reframed, socket}
+              {result.reframed, socket}
 
-          _ ->
-            {text, socket}
-        end
+            _ ->
+              {text, socket}
+          end
 
-      _ ->
-        {text, socket}
+        _ ->
+          {text, socket}
+      end
+    else
+      {text, socket}
     end
   end
 
@@ -376,16 +455,20 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
   @spec process_stream_chunk(String.t(), Phoenix.LiveView.Socket.t()) ::
           {String.t(), Phoenix.LiveView.Socket.t()}
   def process_stream_chunk(chunk, socket) do
-    state = socket.assigns[:epistemic_filter_state] || StreamFilter.init_state(:reframe)
+    if stream_filter_available?() do
+      state = socket.assigns[:epistemic_filter_state] || safe_stream_filter_init_state(:reframe)
 
-    {safe_chunk, new_state} =
-      StreamFilter.process_chunk(chunk, state, fn violation ->
-        # Handle violation (e.g., log, notify)
-        Logger.debug("Stream violation: #{violation.type}")
-      end)
+      {safe_chunk, new_state} =
+        safe_stream_filter_process_chunk(chunk, state, fn violation ->
+          # Handle violation (e.g., log, notify)
+          Logger.debug("Stream violation: #{violation.type}")
+        end)
 
-    socket = assign(socket, :epistemic_filter_state, new_state)
-    {safe_chunk, socket}
+      socket = assign(socket, :epistemic_filter_state, new_state)
+      {safe_chunk, socket}
+    else
+      {chunk, socket}
+    end
   end
 
   @doc """
@@ -393,10 +476,14 @@ defmodule PrismaticWeb.Hooks.EpistemicFilterHook do
   """
   @spec flush_stream(Phoenix.LiveView.Socket.t()) :: {String.t(), Phoenix.LiveView.Socket.t()}
   def flush_stream(socket) do
-    state = socket.assigns[:epistemic_filter_state] || StreamFilter.init_state(:reframe)
-    {final_chunk, new_state} = StreamFilter.flush_state(state)
-    socket = assign(socket, :epistemic_filter_state, new_state)
-    {final_chunk, socket}
+    if stream_filter_available?() do
+      state = socket.assigns[:epistemic_filter_state] || safe_stream_filter_init_state(:reframe)
+      {final_chunk, new_state} = safe_stream_filter_flush_state(state)
+      socket = assign(socket, :epistemic_filter_state, new_state)
+      {final_chunk, socket}
+    else
+      {"", socket}
+    end
   end
 
   @doc """

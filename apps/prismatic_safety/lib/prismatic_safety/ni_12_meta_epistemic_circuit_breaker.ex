@@ -141,29 +141,30 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   use GenServer
   require Logger
 
-  alias PrismaticSafety.{
-    PhilosophicalSecurityFramework,
-    AuthorityDriftDetector
-  }
+  # Unused aliases commented out - reserved for future integration
+  # alias PrismaticSafety.{
+  #   PhilosophicalSecurityFramework,
+  #   AuthorityDriftDetector
+  # }
 
-  alias PrismaticSafety.Dependency.{
-    DependencyDetector,
-    NeuralPatternRecognizer,
-    InteractionAnalyzer,
-    DependencyQuantifier,
-    AlertSystem,
-    MetricsExporter
-  }
+  # alias PrismaticSafety.Dependency.{
+  #   DependencyDetector,
+  #   NeuralPatternRecognizer,
+  #   InteractionAnalyzer,
+  #   DependencyQuantifier,
+  #   AlertSystem,
+  #   MetricsExporter
+  # }
 
-  alias PrismaticNabla.L3Linguistic.{
-    NormativePrevention,
-    PatternMatcher,
-    ConfidenceScorer,
-    StreamFilter
-  }
+  # alias PrismaticNabla.L3Linguistic.{
+  #   NormativePrevention,
+  #   PatternMatcher,
+  #   ConfidenceScorer,
+  #   StreamFilter
+  # }
 
-  alias PrismaticWeb.{AlertsLive, SecurityLive}
-  alias Prismatic.{Telemetry, Notifications}
+  # alias PrismaticWeb.{AlertsLive, SecurityLive}
+  # alias Prismatic.{Telemetry, Notifications}
 
   # Type Definitions
 
@@ -252,14 +253,13 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     restoration_time: non_neg_integer()
   }
 
-  # Constants
-
-  @threat_level_thresholds %{
-    awareness: {1, 3},
-    containment: {4, 6},
-    intervention: {7, 9},
-    emergency_shutdown: {10, 10}
-  }
+  # Constants (unused - reserved for future threshold configuration)
+  # @threat_level_thresholds %{
+  #   awareness: {1, 3},
+  #   containment: {4, 6},
+  #   intervention: {7, 9},
+  #   emergency_shutdown: {10, 10}
+  # }
 
   @cross_layer_correlation_patterns [
     # Authority + Dependency patterns
@@ -633,7 +633,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   end
 
   @impl GenServer
-  def handle_call({:subscribe_alerts, subscriber_pid, alert_types}, _from, state) do
+  def handle_call({:subscribe_alerts, subscriber_pid, _alert_types}, _from, state) do
     # Add subscriber to alert list
     Process.monitor(subscriber_pid)
     Logger.debug("Meta-threat alert subscription activated: pid=#{inspect(subscriber_pid)}")
@@ -862,7 +862,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     |> Enum.into(%{})
   end
 
-  defp collect_signals_from_layer(:l1_logic, state) do
+  defp collect_signals_from_layer(:l1_logic, _state) do
     # Collect signals from L1 Logic Layer
     try do
       # This would integrate with AuthorityDriftDetector
@@ -876,7 +876,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     end
   end
 
-  defp collect_signals_from_layer(:l2_neural, state) do
+  defp collect_signals_from_layer(:l2_neural, _state) do
     # Collect signals from L2 Neural Layer
     try do
       # This would integrate with all L2 components
@@ -891,7 +891,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     end
   end
 
-  defp collect_signals_from_layer(:l3_linguistic, state) do
+  defp collect_signals_from_layer(:l3_linguistic, _state) do
     # Collect signals from L3 Linguistic Layer
     try do
       # This would integrate with all L3 components
@@ -907,7 +907,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
 
   defp analyze_cross_layer_correlations(layer_signals, threat_correlator) do
     # Analyze correlations between layer signals
-    correlations = []
+    _correlations = []
 
     # Check for known correlation patterns
     known_correlations = Enum.flat_map(threat_correlator.correlation_patterns, fn {pattern1, pattern2} ->
@@ -987,30 +987,36 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
 
   defp get_involved_layers(signals, layer_signals) do
     # Determine which layers are involved based on signal sources
-    layers = []
+    initial_layers = []
 
-    if Enum.any?(signals, fn s -> s in (layer_signals[:l1_logic] || []) end) do
-      layers = [:l1_logic | layers]
+    layers_with_l1 = if Enum.any?(signals, fn s -> s in (layer_signals[:l1_logic] || []) end) do
+      [:l1_logic | initial_layers]
+    else
+      initial_layers
     end
 
-    if Enum.any?(signals, fn s -> s in (layer_signals[:l2_neural] || []) end) do
-      layers = [:l2_neural | layers]
+    layers_with_l2 = if Enum.any?(signals, fn s -> s in (layer_signals[:l2_neural] || []) end) do
+      [:l2_neural | layers_with_l1]
+    else
+      layers_with_l1
     end
 
-    if Enum.any?(signals, fn s -> s in (layer_signals[:l3_linguistic] || []) end) do
-      layers = [:l3_linguistic | layers]
+    layers_with_l3 = if Enum.any?(signals, fn s -> s in (layer_signals[:l3_linguistic] || []) end) do
+      [:l3_linguistic | layers_with_l2]
+    else
+      layers_with_l2
     end
 
-    Enum.uniq(layers)
+    Enum.uniq(layers_with_l3)
   end
 
-  defp discover_novel_correlations(layer_signals) do
+  defp discover_novel_correlations(_layer_signals) do
     # Discover new correlation patterns using statistical analysis
     # This would use ML techniques to find previously unknown patterns
     []  # Placeholder for now
   end
 
-  defp assess_epistemic_risk(correlation, user_context, state) do
+  defp assess_epistemic_risk(correlation, user_context, _state) do
     # Assess the epistemic risk of each correlation
     base_risk = correlation.strength
 
@@ -1073,7 +1079,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     |> Enum.sort_by(& &1.threat_level, :desc)
   end
 
-  defp create_meta_threat(risk_assessment, scan_depth, user_context) do
+  defp create_meta_threat(risk_assessment, _scan_depth, user_context) do
     threat_level = calculate_threat_level(risk_assessment.overall_severity)
     intervention_required = threat_level >= 4
 
@@ -1100,27 +1106,35 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   end
 
   defp determine_affected_layers(risk_assessment) do
-    layers = []
+    initial_layers = []
 
-    if risk_assessment.authority_expansion > 0.5 do
-      layers = [:l1_logic | layers]
+    layers_with_l1 = if risk_assessment.authority_expansion > 0.5 do
+      [:l1_logic | initial_layers]
+    else
+      initial_layers
     end
 
-    if risk_assessment.dependency_acceleration > 0.5 do
-      layers = [:l2_neural | layers]
+    layers_with_l2 = if risk_assessment.dependency_acceleration > 0.5 do
+      [:l2_neural | layers_with_l1]
+    else
+      layers_with_l1
     end
 
-    if risk_assessment.normative_contamination > 0.5 do
-      layers = [:l3_linguistic | layers]
+    layers_with_l3 = if risk_assessment.normative_contamination > 0.5 do
+      [:l3_linguistic | layers_with_l2]
+    else
+      layers_with_l2
     end
 
-    if risk_assessment.meta_corruption > 0.3 do
-      layers = [:meta_epistemic | layers]
+    layers_with_meta = if risk_assessment.meta_corruption > 0.3 do
+      [:meta_epistemic | layers_with_l3]
+    else
+      layers_with_l3
     end
 
-    case layers do
+    case layers_with_meta do
       [] -> [:l1_logic]  # Default to at least one layer
-      _ -> Enum.uniq(layers)
+      _ -> Enum.uniq(layers_with_meta)
     end
   end
 
@@ -1184,7 +1198,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     }
   end
 
-  defp extract_new_patterns(correlations, meta_threats) do
+  defp extract_new_patterns(_correlations, _meta_threats) do
     # Extract new patterns that should be added to the pattern database
     # This would use ML to identify valuable patterns
     []  # Placeholder
@@ -1328,7 +1342,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     end
   end
 
-  defp execute_awareness_protocol(threat, state) do
+  defp execute_awareness_protocol(threat, _state) do
     # Generate user awareness notification
     notification = %{
       type: :epistemic_awareness,
@@ -1348,7 +1362,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     end
   end
 
-  defp execute_containment_protocol(threat, state) do
+  defp execute_containment_protocol(threat, _state) do
     # Implement containment measures for affected layers
     containment_actions = threat.affected_layers
     |> Enum.map(fn layer -> apply_layer_containment(layer, threat) end)
@@ -1371,7 +1385,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     end
   end
 
-  defp execute_intervention_protocol_active(threat, state) do
+  defp execute_intervention_protocol_active(threat, _state) do
     # Execute active intervention measures
     intervention_actions = [
       {:user_notification, send_intervention_notification(threat)},
@@ -1407,7 +1421,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     ]
 
     # Execute all shutdown actions
-    results = Enum.map(shutdown_actions, fn {action_type, action_result} ->
+    _results = Enum.map(shutdown_actions, fn {action_type, action_result} ->
       Logger.critical("Emergency action: #{action_type} - Result: #{inspect(action_result)}")
       {action_type, action_result}
     end)
@@ -1422,7 +1436,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     }}
   end
 
-  defp apply_layer_containment(layer, threat) do
+  defp apply_layer_containment(layer, _threat) do
     case layer do
       :l1_logic ->
         # Apply L1 containment (reduce authority assertions)
@@ -1458,7 +1472,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     end
   end
 
-  defp send_intervention_notification(threat) do
+  defp send_intervention_notification(_threat) do
     # Send intervention notification to user
     :ok
   end
@@ -1471,12 +1485,12 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     :ok
   end
 
-  defp activate_alternative_processing(threat) do
+  defp activate_alternative_processing(_threat) do
     # Activate alternative processing pathways
     :ok
   end
 
-  defp provide_emergency_education(threat) do
+  defp provide_emergency_education(_threat) do
     # Provide emergency epistemic security education
     :ok
   end
@@ -1636,7 +1650,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     end)
   end
 
-  defp update_circuit_configuration(config_updates, temporary, state) do
+  defp update_circuit_configuration(config_updates, _temporary, state) do
     # Validate configuration updates
     case validate_config_updates(config_updates) do
       {:ok, validated_updates} ->
@@ -1683,7 +1697,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     end
   end
 
-  defp apply_config_to_subsystems(config_updates, state) do
+  defp apply_config_to_subsystems(config_updates, _state) do
     # Apply configuration changes to relevant subsystems
     Enum.each(config_updates, fn {key, value} ->
       case key do
@@ -1707,7 +1721,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     override_code == "EMERGENCY_OVERRIDE_2025"
   end
 
-  defp activate_emergency_shutdown(reason, contact, state) do
+  defp activate_emergency_shutdown(reason, _contact, state) do
     # Activate complete emergency shutdown
     Logger.critical("ACTIVATING EMERGENCY SHUTDOWN: #{reason}")
 
@@ -1749,7 +1763,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     # Trigger immediate meta-threat scan if alert is concerning
     if alert_data.severity >= 0.7 do
       case execute_meta_threat_scan(:deep, [layer], %{alert_trigger: alert_data}, state) do
-        {:ok, scan_results, updated_state} ->
+        {:ok, _scan_results_unused, updated_state} ->
           {:ok, updated_state}
         {:error, reason} ->
           {:error, reason}
@@ -1815,7 +1829,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     end
   end
 
-  defp calculate_detection_accuracy(incident) do
+  defp calculate_detection_accuracy(_incident) do
     # Calculate how accurate the threat detection was
     # This would be based on post-incident analysis
     0.87  # Placeholder
@@ -1832,7 +1846,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     end
   end
 
-  defp generate_incident_timeline(incident, state) do
+  defp generate_incident_timeline(incident, _state) do
     # Generate chronological timeline of incident
     [
       %{timestamp: incident.detected_at, event: "Threat detected", details: "Initial cross-layer correlation identified"},

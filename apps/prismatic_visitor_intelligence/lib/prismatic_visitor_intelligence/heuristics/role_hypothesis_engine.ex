@@ -88,7 +88,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
   """
 
   require Logger
-  alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
+  alias PrismaticVisitorIntelligence.Features.TimingExtractor
   alias PrismaticVisitorIntelligence.Heuristics.AbstentionEngine
 
   # Role pattern definitions with behavioral indicators
@@ -655,8 +655,8 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
     # Aggregate session data
     session_data = aggregate_session_data(events)
 
-    # Extract intent features from session
-    intent_features = IntentExtractor.extract_session_intent(events)
+    # Extract intent features from session (using helper function)
+    intent_features = extract_intent_from_session(events)
 
     # Extract timing features from session
     timing_features = TimingExtractor.extract_session_timing(events)
@@ -1466,6 +1466,42 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       changed: previous_role.role != new_role.role,
       confidence_delta: Float.round(new_role.confidence - previous_role.confidence, 3),
       improvement: new_role.confidence > previous_role.confidence
+    }
+  end
+
+  # Extract intent features from session events
+  # Since IntentExtractor module doesn't exist, we extract basic intent signals
+  defp extract_intent_from_session(events) when is_list(events) do
+    pages = Enum.map(events, &Map.get(&1, :page_url, ""))
+
+    # Basic intent scoring based on page patterns
+    has_pricing = Enum.any?(pages, &Regex.match?(~r/pricing|plans|cost/i, &1))
+    has_demo = Enum.any?(pages, &Regex.match?(~r/demo|trial|signup/i, &1))
+    has_docs = Enum.any?(pages, &Regex.match?(~r/docs|documentation|api/i, &1))
+    has_contact = Enum.any?(pages, &Regex.match?(~r/contact|sales/i, &1))
+
+    # Determine intent category and score
+    {intent_category, intent_score} = cond do
+      has_pricing && has_contact -> {"transactional", 0.9}
+      has_demo -> {"transactional", 0.8}
+      has_pricing -> {"investigational", 0.7}
+      has_docs && length(pages) > 5 -> {"investigational", 0.6}
+      has_docs -> {"informational", 0.5}
+      true -> {"unknown", 0.3}
+    end
+
+    # Determine intent phase
+    intent_phase = cond do
+      has_contact || has_demo -> "decision"
+      has_pricing -> "evaluation"
+      has_docs -> "research"
+      true -> "awareness"
+    end
+
+    %{
+      intent_score: intent_score,
+      intent_category: intent_category,
+      intent_phase: intent_phase
     }
   end
 end

@@ -105,8 +105,6 @@ defmodule Prismatic.AutonomousCoordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.AutoHealing
-  alias Prismatic.AutoEvolution
   alias Prismatic.Autonomous.GitLabIntegration
   alias Prismatic.Autonomous.AIADOrchestrator
 
@@ -531,9 +529,15 @@ defmodule Prismatic.AutonomousCoordinator do
     health_result =
       try do
         # AutoHealing.get_health() always returns {:ok, _}
-        {:ok, health_data} = AutoHealing.get_health()
-        score = calculate_health_score(health_data)
-        %{score: score, data: health_data, status: :ok}
+        case get_auto_healing_health() do
+          {:ok, health_data} ->
+            score = calculate_health_score(health_data)
+            %{score: score, data: health_data, status: :ok}
+
+          :unavailable ->
+            Logger.debug("[AutonomousCoordinator] AutoHealing module not available, using default health")
+            %{score: 100, data: %{}, status: :ok}
+        end
       rescue
         e ->
           Logger.error("[AutonomousCoordinator] Health check exception: #{inspect(e)}")
@@ -592,12 +596,16 @@ defmodule Prismatic.AutonomousCoordinator do
               autonomous: true
             ]
 
-            case AutoHealing.fix(healing_opts) do
+            case perform_auto_healing(healing_opts) do
               {:ok, result} ->
                 %{status: :ok, result: result, fixes_applied: Map.get(result, :fixes_applied, 0)}
 
               {:error, reason} ->
                 %{status: :error, error: reason, fixes_applied: 0}
+
+              :unavailable ->
+                Logger.debug("[AutonomousCoordinator] AutoHealing module not available, skipping healing")
+                %{status: :skipped, fixes_applied: 0}
             end
 
           {:error, :rate_limited} ->
@@ -678,10 +686,15 @@ defmodule Prismatic.AutonomousCoordinator do
               autonomous: true
             ]
 
-            # NOTE: AutoEvolution.evolve/1 currently always returns {:ok, _}
-            {:ok, result} = AutoEvolution.evolve(evolution_opts)
-            improvements = Map.get(result, :improvements, 0)
-            %{status: :ok, result: result, improvements: improvements}
+            case perform_auto_evolution(evolution_opts) do
+              {:ok, result} ->
+                improvements = Map.get(result, :improvements, 0)
+                %{status: :ok, result: result, improvements: improvements}
+
+              :unavailable ->
+                Logger.debug("[AutonomousCoordinator] AutoEvolution module not available, skipping evolution")
+                %{status: :skipped, improvements: 0}
+            end
 
           {:error, :rate_limited} ->
             Logger.warning("[AutonomousCoordinator] Evolution rate limited")
@@ -764,24 +777,17 @@ defmodule Prismatic.AutonomousCoordinator do
   defp check_safety_limits(operation) do
     try do
       # Check if safety limits module is available and running
-      if Code.ensure_loaded?(Prismatic.Safety.AutohealAutoevolveSafetyLimits) and
-           Process.whereis(Prismatic.Safety.AutohealAutoevolveSafetyLimits) != nil do
-        modification = %{
-          type: operation,
-          scope: :system,
-          target: "AutonomousCoordinator",
-          changes: %{lines_affected: 0, autonomous: true}
-        }
+      case request_safety_modification(operation) do
+        :ok ->
+          :ok
 
-        case Prismatic.Safety.AutohealAutoevolveSafetyLimits.request_modification(modification) do
-          {:approved, _token} -> :ok
-          {:rejected, reason} -> {:error, reason}
-          {:pending_approval, _ticket} -> {:error, :rate_limited}
-        end
-      else
-        # Safety module not available or not running, proceed with caution
-        Logger.debug("[AutonomousCoordinator] Safety limits not available, proceeding")
-        :ok
+        {:error, reason} ->
+          {:error, reason}
+
+        :unavailable ->
+          # Safety module not available or not running, proceed with caution
+          Logger.debug("[AutonomousCoordinator] Safety limits not available, proceeding")
+          :ok
       end
     rescue
       e ->
@@ -797,6 +803,34 @@ defmodule Prismatic.AutonomousCoordinator do
         )
 
         :ok
+    end
+  end
+
+  defp request_safety_modification(operation) do
+    module = Prismatic.Safety.AutohealAutoevolveSafetyLimits
+
+    case Code.ensure_loaded(module) do
+      {:module, _mod} ->
+        if function_exported?(module, :request_modification, 1) and
+             Process.whereis(module) != nil do
+          modification = %{
+            type: operation,
+            scope: :system,
+            target: "AutonomousCoordinator",
+            changes: %{lines_affected: 0, autonomous: true}
+          }
+
+          case apply(module, :request_modification, [modification]) do
+            {:approved, _token} -> :ok
+            {:rejected, reason} -> {:error, reason}
+            {:pending_approval, _ticket} -> {:error, :rate_limited}
+          end
+        else
+          :unavailable
+        end
+
+      :error ->
+        :unavailable
     end
   end
 
@@ -833,13 +867,19 @@ defmodule Prismatic.AutonomousCoordinator do
   end
 
   defp emit_telemetry(event, measurements) do
-    :telemetry.execute(
-      @telemetry_prefix ++ [event],
-      Map.put(measurements, :timestamp, System.system_time()),
-      %{module: __MODULE__}
-    )
-  rescue
-    _ -> :ok
+    try do
+      module = :telemetry
+
+      if Code.ensure_loaded(module) do
+        apply(module, :execute, [
+          @telemetry_prefix ++ [event],
+          Map.put(measurements, :timestamp, System.system_time()),
+          %{module: __MODULE__}
+        ])
+      end
+    rescue
+      _ -> :ok
+    end
   end
 
   defp broadcast_status(event, state) do
@@ -851,11 +891,15 @@ defmodule Prismatic.AutonomousCoordinator do
     }
 
     try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        @pubsub_topic,
-        {:autonomous_coordinator, message}
-      )
+      module = Phoenix.PubSub
+
+      if Code.ensure_loaded(module) and function_exported?(module, :broadcast, 3) do
+        apply(module, :broadcast, [
+          Prismatic.PubSub,
+          @pubsub_topic,
+          {:autonomous_coordinator, message}
+        ])
+      end
     rescue
       _ -> :ok
     end
@@ -882,7 +926,7 @@ defmodule Prismatic.AutonomousCoordinator do
           health_score: state.health_score
         }
 
-        case GitLabIntegration.create_healing_issue(params) do
+        case apply(GitLabIntegration, :create_healing_issue, [params]) do
           {:ok, issue} ->
             Logger.info("[AutonomousCoordinator] Created GitLab healing issue ##{issue["iid"]}")
             {:ok, issue}
@@ -922,7 +966,7 @@ defmodule Prismatic.AutonomousCoordinator do
           health_score: state.health_score
         }
 
-        case GitLabIntegration.create_evolution_issue(params) do
+        case apply(GitLabIntegration, :create_evolution_issue, [params]) do
           {:ok, issue} ->
             Logger.info("[AutonomousCoordinator] Created GitLab evolution issue ##{issue["iid"]}")
             {:ok, issue}
@@ -962,10 +1006,10 @@ defmodule Prismatic.AutonomousCoordinator do
               improvements: format_improvements(result, type)
             }
 
-            GitLabIntegration.close_issue(issue_iid, resolution)
+            apply(GitLabIntegration, :close_issue, [issue_iid, resolution])
 
           _ ->
-            GitLabIntegration.update_issue_progress(issue_iid, progress)
+            apply(GitLabIntegration, :update_issue_progress, [issue_iid, progress])
         end
       end
     rescue
@@ -1020,7 +1064,7 @@ defmodule Prismatic.AutonomousCoordinator do
           }
         }
 
-        case AIADOrchestrator.dispatch_healing_task(task) do
+        case apply(AIADOrchestrator, :dispatch_healing_task, [task]) do
           {:ok, result} ->
             Logger.info("[AutonomousCoordinator] Dispatched AIAD healing task to #{result.agent}")
             {:ok, result}
@@ -1055,7 +1099,7 @@ defmodule Prismatic.AutonomousCoordinator do
           }
         }
 
-        case AIADOrchestrator.dispatch_evolution_task(task) do
+        case apply(AIADOrchestrator, :dispatch_evolution_task, [task]) do
           {:ok, result} ->
             Logger.info("[AutonomousCoordinator] Dispatched AIAD evolution task to #{result.agent}")
             {:ok, result}
@@ -1105,4 +1149,56 @@ defmodule Prismatic.AutonomousCoordinator do
   end
 
   defp add_aiad_task(tasks, _), do: tasks
+
+  # ============================================================================
+  # Optional Module Helpers (with dynamic dispatch to avoid compile warnings)
+  # ============================================================================
+
+  defp get_auto_healing_health do
+    module = Prismatic.AutoHealing
+
+    case Code.ensure_loaded(module) do
+      {:module, _mod} ->
+        if function_exported?(module, :get_health, 0) do
+          apply(module, :get_health, [])
+        else
+          :unavailable
+        end
+
+      :error ->
+        :unavailable
+    end
+  end
+
+  defp perform_auto_healing(opts) do
+    module = Prismatic.AutoHealing
+
+    case Code.ensure_loaded(module) do
+      {:module, _mod} ->
+        if function_exported?(module, :fix, 1) do
+          apply(module, :fix, [opts])
+        else
+          :unavailable
+        end
+
+      :error ->
+        :unavailable
+    end
+  end
+
+  defp perform_auto_evolution(opts) do
+    module = Prismatic.AutoEvolution
+
+    case Code.ensure_loaded(module) do
+      {:module, _mod} ->
+        if function_exported?(module, :evolve, 1) do
+          apply(module, :evolve, [opts])
+        else
+          :unavailable
+        end
+
+      :error ->
+        :unavailable
+    end
+  end
 end

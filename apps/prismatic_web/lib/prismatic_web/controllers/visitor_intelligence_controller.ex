@@ -20,8 +20,6 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
 
   use PrismaticWeb, :controller
 
-  alias Phoenix.PubSub
-
   require Logger
 
   @tracker_path "assets/js/visitor-intelligence-tracker.js"
@@ -141,8 +139,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         |> json(%{error: reason, status: "error"})
     end
   rescue
-    e ->
-      Logger.error("Beacon endpoint error: #{inspect(e)}")
+    _e ->
+      Logger.error("Beacon endpoint error occurred")
 
       conn
       |> put_cors_headers()
@@ -196,7 +194,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     |> put_resp_header("expires", "0")
     |> send_resp(200, gif_data)
   rescue
-    _ ->
+    _error ->
       # Even on error, return the pixel
       gif_data = Base.decode64!("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")
 
@@ -266,8 +264,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         |> json(%{error: reason, status: "error"})
     end
   rescue
-    e ->
-      Logger.error("Events endpoint error: #{inspect(e)}")
+    _e ->
+      Logger.error("Events endpoint error occurred")
 
       conn
       |> put_cors_headers()
@@ -314,8 +312,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         |> json(%{error: reason, status: "error"})
     end
   rescue
-    e ->
-      Logger.error("Heartbeat endpoint error: #{inspect(e)}")
+    _e ->
+      Logger.error("Heartbeat endpoint error occurred")
 
       conn
       |> put_cors_headers()
@@ -381,8 +379,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         |> json(%{error: reason, status: "error"})
     end
   rescue
-    e ->
-      Logger.error("Fingerprint endpoint error: #{inspect(e)}")
+    _e ->
+      Logger.error("Fingerprint endpoint error occurred")
 
       conn
       |> put_cors_headers()
@@ -611,8 +609,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   defp safe_store_event(event) do
     store_event(event)
   rescue
-    e ->
-      Logger.warning("Failed to store event: #{inspect(e)}")
+    _e ->
+      Logger.warning("Failed to store event")
       nil
   end
 
@@ -621,7 +619,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
       try do
         broadcast_event(event)
       rescue
-        e -> Logger.warning("Failed to broadcast event: #{inspect(e)}")
+        _e -> Logger.warning("Failed to broadcast event")
       end
     end)
   end
@@ -630,8 +628,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   defp safe_store_fingerprint(fingerprint) do
     store_fingerprint(fingerprint)
   rescue
-    e ->
-      Logger.warning("Failed to store fingerprint: #{inspect(e)}")
+    _e ->
+      Logger.warning("Failed to store fingerprint")
       nil
   end
 
@@ -639,8 +637,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   defp safe_update_session_activity(visitor_id, session_id) do
     update_session_activity(visitor_id, session_id)
   rescue
-    e ->
-      Logger.warning("Failed to update session activity: #{inspect(e)}")
+    _e ->
+      Logger.warning("Failed to update session activity")
       nil
   end
 
@@ -805,7 +803,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
 
   defp persist_event_to_db(event) do
     # Integration with Prismatic.VisitorIntelligence context using TimescaleDB schema
-    if Code.ensure_loaded?(Prismatic.VisitorIntelligence) do
+    if Code.ensure_loaded?(Prismatic.VisitorIntelligence) &&
+       function_exported?(Prismatic.VisitorIntelligence, :create_or_update_session, 1) do
       try do
         # Parse user agent to extract device info
         {os, browser, device_type} = parse_user_agent(Map.get(event, :user_agent, ""))
@@ -826,36 +825,54 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
           {:ok, session} ->
             # Record the event
             event_attrs = build_event_attrs(event, session.session_id)
+            record_visitor_event(event, session.session_id, event_attrs)
 
-            case Map.get(event, :type) do
-              "pageview" ->
-                Prismatic.VisitorIntelligence.record_pageview(session.session_id, event_attrs)
-
-              "click" ->
-                Prismatic.VisitorIntelligence.record_click(session.session_id, event_attrs)
-
-              "conversion" when is_map_key(event_attrs, :conversion_type) ->
-                Prismatic.VisitorIntelligence.record_conversion(session.session_id, event_attrs)
-
-              _ ->
-                Prismatic.VisitorIntelligence.record_event(Map.put(event_attrs, :session_id, session.session_id))
-            end
-
-          error ->
-            Logger.debug("Failed to create/update session: #{inspect(error)}")
+          _error ->
+            Logger.debug("Failed to create/update session")
             :ok
         end
       rescue
-        e ->
-          Logger.debug("Error persisting event to DB: #{inspect(e)}")
+        _e ->
+          Logger.debug("Error persisting event to DB")
           :ok
       end
+    else
+      Logger.debug("Prismatic.VisitorIntelligence not available, skipping DB persistence")
+      :ok
     end
+  end
+
+  defp record_visitor_event(event, session_id, event_attrs) do
+    event_type = Map.get(event, :type)
+
+    cond do
+      event_type == "pageview" && function_exported?(Prismatic.VisitorIntelligence, :record_pageview, 2) ->
+        Prismatic.VisitorIntelligence.record_pageview(session_id, event_attrs)
+
+      event_type == "click" && function_exported?(Prismatic.VisitorIntelligence, :record_click, 2) ->
+        Prismatic.VisitorIntelligence.record_click(session_id, event_attrs)
+
+      event_type == "conversion" && is_map_key(event_attrs, :conversion_type) &&
+          function_exported?(Prismatic.VisitorIntelligence, :record_conversion, 2) ->
+        Prismatic.VisitorIntelligence.record_conversion(session_id, event_attrs)
+
+      function_exported?(Prismatic.VisitorIntelligence, :record_event, 1) ->
+        Prismatic.VisitorIntelligence.record_event(Map.put(event_attrs, :session_id, session_id))
+
+      true ->
+        Logger.debug("No matching record function for event type: #{event_type}")
+        :ok
+    end
+  rescue
+    _e ->
+      Logger.debug("Error recording visitor event")
+      :ok
   end
 
   defp persist_fingerprint_to_db(fingerprint) do
     # Store fingerprint components in session metadata
-    if Code.ensure_loaded?(Prismatic.VisitorIntelligence) do
+    if Code.ensure_loaded?(Prismatic.VisitorIntelligence) &&
+       function_exported?(Prismatic.VisitorIntelligence, :create_or_update_session, 1) do
       try do
         session_attrs = %{
           fingerprint: Map.get(fingerprint, :hash),
@@ -871,10 +888,13 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
 
         Prismatic.VisitorIntelligence.create_or_update_session(session_attrs)
       rescue
-        e ->
-          Logger.debug("Error persisting fingerprint to DB: #{inspect(e)}")
+        _e ->
+          Logger.debug("Error persisting fingerprint to DB")
           :ok
       end
+    else
+      Logger.debug("Prismatic.VisitorIntelligence not available, skipping fingerprint DB persistence")
+      :ok
     end
   end
 

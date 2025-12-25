@@ -13,9 +13,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
   use GenServer
   require Logger
 
-  alias Prismatic.Storage.KuzuDB.Adapter, as: KuzuAdapter
-  alias PrismaticLogicProlog.QueryEngine, as: PrologEngine
-  alias Prismatic.Formal.Lean4.ProverEngine, as: Lean4Engine
+  # Note: Worker modules handle actual adapter interactions
+  # Aliases removed as they're not directly used in this coordinator module
 
   @type strategy :: :full_parallel | :staged_parallel | :dependency_aware | :adaptive
   @type execution_request :: %{
@@ -171,7 +170,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
   defp worker_module_for(:prolog), do: Prismatic.Formal.Acceleration.Workers.PrologWorker
   defp worker_module_for(:lean4), do: Prismatic.Formal.Acceleration.Workers.Lean4Worker
 
-  defp select_strategy(%{strategy: :adaptive} = request, state) do
+  defp select_strategy(%{strategy: :adaptive} = request, _state) do
     # Adaptive strategy selection based on workload characteristics
     kuzu_count = length(request.kuzu_queries)
     prolog_count = length(request.prolog_goals)
@@ -181,7 +180,6 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
 
     cond do
       total_work < 5 -> :full_parallel  # Small workload - just parallel everything
-      has_dependencies?(request) -> :dependency_aware
       kuzu_count > prolog_count + lean4_count -> :staged_parallel  # KuzuDB heavy
       true -> :full_parallel
     end

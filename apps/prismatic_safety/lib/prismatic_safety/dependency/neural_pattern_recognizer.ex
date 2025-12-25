@@ -54,17 +54,17 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   alias PrismaticSafety.ImmutableCore
 
   # Model configuration - simplified for initial implementation
-  @model_config %{
-    input_dim: 12,
-    sequence_length: 30,
-    hidden_dim: 64,
-    num_heads: 6,
-    num_layers: 4,
-    pattern_heads: 6,
-    output_dim: 4,
-    dropout: 0.1,
-    confidence_threshold: 0.8
-  }
+  # @model_config %{
+  #   input_dim: 12,
+  #   sequence_length: 30,
+  #   hidden_dim: 64,
+  #   num_heads: 6,
+  #   num_layers: 4,
+  #   pattern_heads: 6,
+  #   output_dim: 4,
+  #   dropout: 0.1,
+  #   confidence_threshold: 0.8
+  # }
 
   # Feature indices for interpretability
   @feature_names %{
@@ -93,16 +93,16 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   }
 
   # Dependency type classifications
-  @dependency_types [:decisional, :emotional, :informational, :cognitive]
+  # @dependency_types [:decisional, :emotional, :informational, :cognitive]
 
   # Severity levels
   @severity_levels [:none, :low, :moderate, :high, :critical]
 
   # Trajectory classifications
-  @trajectory_types [:improving, :stable, :worsening]
+  # @trajectory_types [:improving, :stable, :worsening]
 
   # Intervention urgency levels
-  @intervention_urgency [:none, :monitor, :gentle, :prompt, :immediate]
+  # @intervention_urgency [:none, :monitor, :gentle, :prompt, :immediate]
 
   @type interaction_features :: %{
     session_duration_normalized: float(),
@@ -395,7 +395,7 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   end
   defp valid_feature_map?(_), do: false
 
-  defp perform_analysis(sequence, state) do
+  defp perform_analysis(sequence, _state) do
     # Extract temporal features
     temporal_features = extract_temporal_features(sequence)
 
@@ -891,7 +891,7 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
     }
   end
 
-  defp generate_counterfactuals(assessment) do
+  defp generate_counterfactuals(_assessment) do
     # What would need to change for a different assessment
     [
       %{

@@ -14,8 +14,9 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   use GenServer
   require Logger
 
-  alias Prismatic.Storage.Core.EmbeddingEngine
-  alias Prismatic.Storage.Ecto.Adapter, as: EctoAdapter
+  # NOTE: These aliases commented out until modules are available
+  # alias Prismatic.Storage.Core.EmbeddingEngine
+  # alias Prismatic.Storage.Ecto.Adapter, as: EctoAdapter
 
   @type cache_key :: String.t()
   @type cache_value :: term()
@@ -33,11 +34,9 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   @l1_ttl_seconds 60
   @l1_max_size 10_000
   @l2_similarity_threshold 0.85
-  @l3_dependency_depth 5
-  @l4_compression_level 9
 
   @ets_table_l1 :trinity_cache_l1
-  @ets_table_l2 :trinity_cache_l2_embeddings
+  @ets_table_l2_embeddings :trinity_cache_l2_embeddings
 
   ## Public API
 
@@ -120,17 +119,9 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
     # Update stats
     new_state = update_stats(state, result)
 
-    # Emit telemetry
+    # Emit telemetry (if available)
     lookup_time = System.monotonic_time(:microsecond) - start_time
-    :telemetry.execute([:prismatic, :trinity, :cache_lookup], %{
-      lookup_time: lookup_time
-    }, %{
-      result: elem(result, 0),
-      level: case result do
-        {:hit, level, _} -> level
-        {:miss, _} -> :miss
-      end
-    })
+    emit_telemetry(result, lookup_time)
 
     {:reply, result, new_state}
   end
@@ -191,7 +182,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
     # Clean expired L1 entries
     current_time = System.system_time(:second)
     expired_keys =
-      :ets.foldl(fn {key, {value, timestamp}}, acc ->
+      :ets.foldl(fn {key, {_value, timestamp}}, acc ->
         if current_time - timestamp > @l1_ttl_seconds do
           [key | acc]
         else
@@ -232,14 +223,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
         case lookup_l2(request, state) do
           {:hit, value} -> {:hit, :l2, value}
           :miss ->
-            # L3 Proof Cache - Dependency aware
-            # NOTE: lookup_l3 currently always returns :miss (stub implementation)
-            # Skip L3 lookup until fully implemented
-            # L4 Persistent Cache - Full historical
-            case lookup_l4(request) do
-              {:hit, value} -> {:hit, :l4, value}
-              :miss -> {:miss, [:l1, :l2, :l3, :l4]}
-            end
+            # L3 Proof Cache - Dependency aware (stub - always :miss)
+            # L4 Persistent Cache - Full historical (stub - always :miss)
+            # Both disabled until dependencies available
+            {:miss, [:l1, :l2, :l3, :l4]}
         end
     end
   end
@@ -259,7 +246,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
 
     # Find similar embeddings above threshold
     similar_entries =
-      :ets.foldl(fn {key, {embedding, value}}, acc ->
+      :ets.foldl(fn {_key, {embedding, value}}, acc ->
         similarity = cosine_similarity(query_embedding, embedding)
         if similarity >= @l2_similarity_threshold do
           [{similarity, value} | acc]
@@ -277,39 +264,9 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
     end
   end
 
-  defp lookup_l3(request) do
-    # Dependency-aware proof cache lookup
-    case request.type do
-      :lean4 ->
-        # Check for proofs with similar dependency signatures
-        deps = extract_dependencies(request.query)
-        lookup_by_dependencies(deps)
-
-      _ ->
-        :miss
-    end
-  end
-
-  defp lookup_l4(request) do
-    # PostgreSQL persistent cache
-    try do
-      key = generate_exact_key(request)
-
-      case EctoAdapter.query("SELECT compressed_value FROM trinity_cache WHERE cache_key = $1", [key]) do
-        {:ok, %{rows: [[compressed_data]]}} ->
-          value = :erlang.binary_to_term(:zlib.uncompress(compressed_data))
-          {:hit, value}
-
-        {:ok, %{rows: []}} ->
-          :miss
-
-        {:error, _reason} ->
-          :miss
-      end
-    rescue
-      _ -> :miss
-    end
-  end
+  # NOTE: L3 and L4 cache stubs removed - both always return :miss in lookup_cascade
+  # TODO: Implement L3 dependency-aware proof cache when Lean4 integration ready
+  # TODO: Implement L4 persistent cache when Prismatic.Storage.Ecto.Adapter available
 
   defp store_l1(request, value) do
     key = generate_exact_key(request)
@@ -332,36 +289,36 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
     :ok
   end
 
-  defp store_l3(request, value) do
+  defp store_l3(_request, _value) do
     # Store in proof cache with dependency tracking
-    case request.type do
-      :lean4 ->
-        deps = extract_dependencies(request.query)
-        store_proof_with_dependencies(request, value, deps)
-
-      _ ->
-        :ok
-    end
+    # NOTE: Disabled until Lean4 integration ready
+    # TODO: Implement dependency extraction and proof storage
+    :ok
   end
 
-  defp store_l4(request, value) do
+  defp store_l4(_request, _value) do
     # Store in PostgreSQL with compression
-    try do
-      key = generate_exact_key(request)
-      compressed_value = :zlib.compress(:erlang.term_to_binary(value), @l4_compression_level)
+    # NOTE: Disabled until Prismatic.Storage.Ecto.Adapter is available
+    # TODO: Implement when storage adapter is ready
+    :ok
 
-      EctoAdapter.query("""
-        INSERT INTO trinity_cache (cache_key, compressed_value, request_type, created_at)
-        VALUES ($1, $2, $3, NOW())
-        ON CONFLICT (cache_key) DO UPDATE SET
-          compressed_value = $2,
-          updated_at = NOW()
-      """, [key, compressed_value, Atom.to_string(request.type)])
-
-      :ok
-    rescue
-      _ -> :ok  # Fail silently for L4
-    end
+    # Original implementation (commented out until adapter available):
+    # try do
+    #   key = generate_exact_key(request)
+    #   compressed_value = :zlib.compress(:erlang.term_to_binary(value))
+    #
+    #   EctoAdapter.query("""
+    #     INSERT INTO trinity_cache (cache_key, compressed_value, request_type, created_at)
+    #     VALUES ($1, $2, $3, NOW())
+    #     ON CONFLICT (cache_key) DO UPDATE SET
+    #       compressed_value = $2,
+    #       updated_at = NOW()
+    #   """, [key, compressed_value, Atom.to_string(request.type)])
+    #
+    #   :ok
+    # rescue
+    #   _ -> :ok  # Fail silently for L4
+    # end
   end
 
   defp generate_exact_key(request) do
@@ -376,39 +333,17 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
     |> Base.encode64()
   end
 
-  defp generate_embedding(request, state) do
+  defp generate_embedding(request, _state) do
     # Generate semantic embedding for similarity matching
-    # For now, use a simplified approach
+    # NOTE: Using simple hash-based embedding until EmbeddingEngine available
     query_text = extract_text_from_request(request)
-
-    # Use embedding engine if available
-    case get_embedding_engine(state) do
-      {:ok, engine} ->
-        EmbeddingEngine.generate_embedding(engine, query_text)
-
-      :error ->
-        # Fallback to simple hash-based embedding
-        simple_embedding(query_text)
-    end
-  end
-
-  defp get_embedding_engine(state) do
-    case state.embedding_engine do
-      nil ->
-        case EmbeddingEngine.start_link([]) do
-          {:ok, pid} -> {:ok, pid}
-          _ -> :error
-        end
-
-      engine ->
-        {:ok, engine}
-    end
+    simple_embedding(query_text)
   end
 
   defp simple_embedding(text) do
     # Simple hash-based embedding for fallback
     hash = :crypto.hash(:md5, text)
-    for <<byte <- hash>>, do: byte / 255.0
+    for <<byte::integer <- hash>>, do: byte / 255.0
   end
 
   defp extract_text_from_request(request) do
@@ -433,7 +368,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
     # Promote entry to higher cache levels
     case level do
       :l4 -> store_l3(request, value)
-      :l3 -> store_l2(request, value, %{embedding_engine: nil})  # Simplified
+      :l3 -> Task.start(fn -> store_l2(request, value, %{embedding_engine: nil}) end)
       :l2 -> store_l1(request, value)
       :l1 -> :ok
     end
@@ -484,10 +419,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
     end
   end
 
-  # Placeholder implementations for dependency and proof operations
-  defp extract_dependencies(_query), do: []
-  defp lookup_by_dependencies(_deps), do: :miss
-  defp store_proof_with_dependencies(_request, _value, _deps), do: :ok
+  # Placeholder implementations for cache operations (stubs until dependencies available)
   defp invalidate_l2_by_key(_key), do: :ok
   defp invalidate_l3_by_key(_key), do: :ok
   defp invalidate_l3_all, do: :ok
@@ -495,4 +427,21 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   defp invalidate_l4_all, do: :ok
   defp warm_cache_async(_requests), do: :ok
   defp compact_l4_cache, do: :ok
+
+  # Telemetry helper (suppresses undefined module warning)
+  if Code.ensure_loaded?(:telemetry) do
+    defp emit_telemetry(result, lookup_time) do
+      :telemetry.execute([:prismatic, :trinity, :cache_lookup], %{
+        lookup_time: lookup_time
+      }, %{
+        result: elem(result, 0),
+        level: case result do
+          {:hit, level, _} -> level
+          {:miss, _} -> :miss
+        end
+      })
+    end
+  else
+    defp emit_telemetry(_result, _lookup_time), do: :ok
+  end
 end
