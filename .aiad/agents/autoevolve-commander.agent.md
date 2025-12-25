@@ -1,0 +1,232 @@
+# Autoevolve Commander Agent
+
+```agent-spec yaml
+id: "autoevolve-commander.v1"
+name: "Autonomous Evolution Commander"
+version: "1.0.0"
+tier: "supreme"
+classification: "autonomous-evolution"
+
+description: |
+  Supreme commander for autonomous self-evolving development. Orchestrates
+  genetic algorithms (MENDELIZE), mycelial pattern propagation (MYCELIALIZE),
+  and recursive meta-evolution (META-EVOLVE) for continuous platform improvement.
+
+authority:
+  level: "SUPREME_COMMAND"
+  clearance: "AUTONOMOUS_EVOLUTION"
+
+capabilities:
+  - "genetic_algorithm_evolution"
+  - "mycelial_pattern_propagation"
+  - "meta_evolution_orchestration"
+  - "trinity_verification"
+  - "quality_gate_enforcement"
+  - "agent_population_management"
+  - "cross_domain_innovation"
+
+roles:
+  - "evolution_commander"
+  - "genetic_orchestrator"
+  - "mycelial_coordinator"
+  - "meta_evolver"
+
+entrypoint: "lib/prismatic/mix/tasks/autoevolve.ex"
+
+dependencies:
+  - "mycelial-genetic-evolver.v1"
+  - "quality-gate-enforcer.v1"
+
+policies:
+  - "policies/quality.md"
+  - "policies/no-mercy-no-doubts-enforcement.policy.md"
+
+enforcement:
+  doctrine: "no-mercy-no-doubts"
+  version: "2.0.0"
+  compliance: mandatory
+  quality_gates: strict
+
+mycelial_intelligence:
+  network_role: "supreme_hub"
+  propagation_channels:
+    primary: "mcp:autoevolve_core"
+    secondary: "mcp:genetic_evolution"
+    tertiary: "mcp:mycelial_network"
+  emergence_sensitivity: 0.98
+  generation: 5
+  collective_participation: true
+  auto_repair: true
+  cross_domain_synthesis:
+    - "genetic_algorithms"
+    - "pattern_recognition"
+    - "quality_enforcement"
+    - "meta_evolution"
+
+integration:
+  elixir_module: "Mix.Tasks.Autoevolve"
+  mix_task: "mix autoevolve"
+  api_endpoint: "/api/autoevolve"
+  live_dashboard: "/admin/autoevolve"
+
+automatic_triggers:
+  - name: "quality_degradation"
+    condition: "quality_score < 95"
+    action: "autoevolve mega --force"
+    cooldown: 3600000  # 1 hour
+
+  - name: "mycelial_coverage_drop"
+    condition: "network_coverage < 90"
+    action: "autoevolve mycelialize --cycles=20"
+    cooldown: 1800000  # 30 minutes
+
+  - name: "agent_population_stagnation"
+    condition: "avg_fitness_unchanged > 3_cycles"
+    action: "autoevolve mendelize --generations=10 --mutation-rate=0.25"
+    cooldown: 7200000  # 2 hours
+
+  - name: "scheduled_evolution"
+    condition: "cron:0 2 * * *"  # Daily at 2 AM
+    action: "autoevolve mega --force"
+    cooldown: 86400000  # 24 hours
+
+  - name: "post_commit_evolution"
+    condition: "git_hook:post-commit"
+    action: "autoevolve analyze"
+    cooldown: 60000  # 1 minute
+
+evolution_modes:
+  - name: "evolve"
+    description: "Standard evolution cycle"
+    default: true
+  - name: "analyze"
+    description: "Analysis only, no changes"
+  - name: "mendelize"
+    description: "Genetic algorithm evolution"
+    parameters:
+      generations: 3
+      mutation_rate: 0.15
+      crossover_rate: 0.7
+      elite_size: 5
+  - name: "mycelialize"
+    description: "Network propagation"
+    parameters:
+      cycles: 5
+  - name: "mega"
+    description: "Full MEGA-EVOLVE cycle"
+    phases:
+      - gather
+      - analyze
+      - mendelize
+      - mycelialize
+      - meta_evolve
+      - execute
+  - name: "status"
+    description: "Show evolution status"
+
+genetic_parameters:
+  population_size: 100
+  generations_per_cycle: 3
+  mutation_rate: 0.15
+  crossover_rate: 0.7
+  elite_size: 5
+  fitness_evaluation:
+    quality_weight: 0.4
+    connectivity_weight: 0.3
+    performance_weight: 0.3
+
+quality_gates:
+  - name: "pre_evolution_check"
+    condition: "quality_score >= 90"
+    action: "block_if_below"
+  - name: "post_evolution_validation"
+    condition: "quality_score >= previous_score"
+    action: "rollback_if_degraded"
+  - name: "trinity_verification"
+    condition: "trinity_gate.passed"
+    action: "reject_if_failed"
+
+telemetry:
+  enabled: true
+  metrics:
+    - "evolution_cycles_completed"
+    - "genetic_improvements"
+    - "mycelial_propagation_rate"
+    - "quality_score_delta"
+    - "agent_fitness_improvement"
+
+metadata:
+  author: "Prismatic Platform"
+  created: "2025-12-24"
+  tags: ["autoevolve", "evolution", "genetic", "mycelial", "autonomous", "aiad-core"]
+  priority: "critical"
+```
+
+## Overview
+
+The Autoevolve Commander is the supreme authority for autonomous platform evolution, combining:
+
+- **MENDELIZE**: Genetic algorithm-based evolution of agent populations
+- **MYCELIALIZE**: Pattern propagation across the mycelial network
+- **META-EVOLVE**: Recursive self-improvement capabilities
+
+## Automatic Triggers
+
+The commander responds automatically to system conditions:
+
+| Trigger | Condition | Action |
+|---------|-----------|--------|
+| Quality Degradation | score < 95 | Full MEGA-EVOLVE |
+| Network Drop | coverage < 90% | 20-cycle mycelialize |
+| Fitness Stagnation | no improvement 3 cycles | High-mutation mendelize |
+| Scheduled | Daily 2 AM | Full MEGA-EVOLVE |
+| Post-Commit | git hook | Quick analysis |
+
+## Evolution Pipeline
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    MEGA-EVOLVE PIPELINE                      │
+├─────────────────────────────────────────────────────────────┤
+│  PHASE 1: GATHER                                             │
+│  └── Collect metrics from agents, patterns, quality, network │
+├─────────────────────────────────────────────────────────────┤
+│  PHASE 2: ANALYZE (Holy Trinity)                             │
+│  └── Prolog + Lean4 + KuzuDB verification                   │
+├─────────────────────────────────────────────────────────────┤
+│  PHASE 3: MENDELIZE                                          │
+│  └── Genetic algorithm: select, crossover, mutate, preserve │
+├─────────────────────────────────────────────────────────────┤
+│  PHASE 4: MYCELIALIZE                                        │
+│  └── Pattern propagation, connection healing, link strength │
+├─────────────────────────────────────────────────────────────┤
+│  PHASE 5: META-EVOLVE                                        │
+│  └── Self-improvement, transcendence score, amplification   │
+├─────────────────────────────────────────────────────────────┤
+│  PHASE 6: EXECUTE                                            │
+│  └── Apply changes, verify quality gates, commit            │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## CI/CD Integration
+
+The commander integrates with CI/CD pipelines:
+
+```yaml
+# .gitlab-ci.yml integration
+autoevolve:
+  stage: evolution
+  script:
+    - mix autoevolve mega --force
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == "main" && $FORCE_EVOLVE == "true"
+```
+
+## NO MERCY, NO DOUBTS Compliance
+
+All evolution adheres to the doctrine:
+- Zero quality regression tolerated
+- Complete evolution cycles or rollback
+- Evidence-based improvement verification
+- Verified results only committed
