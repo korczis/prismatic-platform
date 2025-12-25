@@ -237,15 +237,18 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                 <div class="flex items-start">
                   <div class="flex items-center h-5">
                     <input
-                      id="terms"
+                      id="user_terms_accepted"
+                      name="user[terms_accepted]"
                       aria-describedby="terms"
                       type="checkbox"
+                      value="true"
+                      checked={Phoenix.HTML.Form.input_value(@form, :terms_accepted)}
                       class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 dark:bg-gray-700 dark:border-gray-600 dark:focus:ring-blue-600 dark:ring-offset-gray-800"
                       required
                     />
                   </div>
                   <div class="ml-3 text-sm">
-                    <label for="terms" class="font-light text-gray-500 dark:text-gray-300">
+                    <label for="user_terms_accepted" class="font-light text-gray-500 dark:text-gray-300">
                       Souhlasím s
                       <a
                         class="font-medium text-blue-600 hover:underline dark:text-blue-500"
@@ -263,7 +266,13 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                     </label>
                   </div>
                 </div>
-                
+
+                <!-- Terms Error Display -->
+                <div :if={@check_errors and @changeset.errors[:terms_accepted]}
+                     class="text-sm text-red-600 dark:text-red-400">
+                  <%= elem(@changeset.errors[:terms_accepted], 0) %>
+                </div>
+
     <!-- Submit Button -->
                 <button
                   type="submit"

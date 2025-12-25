@@ -32,6 +32,7 @@ defmodule Prismatic.Accounts.User do
     field :password, :string, virtual: true, redact: true
     field :name, :string
     field :role, :string, default: "user"
+    field :terms_accepted, :boolean, virtual: true
 
     # Email verification
     field :confirmed_at, :utc_datetime
@@ -70,10 +71,11 @@ defmodule Prismatic.Accounts.User do
   @spec registration_changeset(term(), term(), term()) :: term()
   def registration_changeset(user, attrs, opts \\ []) do
     user
-    |> cast(attrs, [:email, :password, :name])
+    |> cast(attrs, [:email, :password, :name, :terms_accepted])
     |> validate_email(opts)
     |> validate_password(opts)
     |> validate_name()
+    |> validate_terms_accepted()
     |> put_role()
   end
 
@@ -272,6 +274,14 @@ defmodule Prismatic.Accounts.User do
       |> unique_constraint(:email)
     else
       changeset
+    end
+  end
+
+  defp validate_terms_accepted(changeset) do
+    if get_change(changeset, :terms_accepted) == true do
+      changeset
+    else
+      add_error(changeset, :terms_accepted, "musíte souhlasit s podmínkami používání")
     end
   end
 
