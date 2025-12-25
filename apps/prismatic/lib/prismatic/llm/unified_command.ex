@@ -16,10 +16,10 @@ defmodule Prismatic.LLM.UnifiedCommand do
   alias Prismatic.LLM.Clients.{Claude, OpenAI, OpenRouter, Local}
 
   # Optional module references with safety checks
-  @cost_tracker_module :erlang.list_to_atom('Elixir.Prismatic.LLM.CostTracker')
-  @quality_gate_module :erlang.list_to_atom('Elixir.Prismatic.LLM.QualityGate')
-  @conversation_memory_module :erlang.list_to_atom('Elixir.Prismatic.LLM.ConversationMemory')
-  @agent_bridge_module :erlang.list_to_atom('Elixir.Prismatic.LLM.AgentBridge')
+  @cost_tracker_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.CostTracker")
+  @quality_gate_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.QualityGate")
+  @conversation_memory_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.ConversationMemory")
+  @agent_bridge_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.AgentBridge")
 
   @typedoc "Supported actions"
   @type action :: :chat | :complete | :stream | :models | :compare | :estimate | :health | :config | :benchmark
@@ -197,9 +197,9 @@ defmodule Prismatic.LLM.UnifiedCommand do
     require Logger
 
     # Safe module references for optional dependencies
-    @conversation_memory_module :erlang.list_to_atom('Elixir.Prismatic.LLM.ConversationMemory')
-    @quality_gate_module :erlang.list_to_atom('Elixir.Prismatic.LLM.QualityGate')
-    @agent_bridge_module :erlang.list_to_atom('Elixir.Prismatic.LLM.AgentBridge')
+    @conversation_memory_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.ConversationMemory")
+    @quality_gate_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.QualityGate")
+    @agent_bridge_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.AgentBridge")
 
     def execute(prompt, opts, trace_id) do
       parent = Prismatic.LLM.UnifiedCommand
