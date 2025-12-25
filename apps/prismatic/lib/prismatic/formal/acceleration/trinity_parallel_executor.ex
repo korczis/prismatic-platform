@@ -280,7 +280,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
     |> Task.await_many(@default_timeout)
   end
 
-  defp has_dependencies?(_request) do
+  defp _has_dependencies?(_request) do
     # Simplified dependency detection
     # In practice, analyze query/goal dependencies
     false
