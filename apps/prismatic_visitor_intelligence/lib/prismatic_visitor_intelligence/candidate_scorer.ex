@@ -27,8 +27,9 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
   require Logger
   alias PrismaticVisitorIntelligence.Schemas.VisitorSession
   alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
-  alias Prismatic.Repo
-  import Ecto.Query
+
+  # Note: Database operations stubbed - VisitorSession is an in-memory struct
+  # TODO(HAWKEYE-DB): Implement Ecto schema when database persistence is added
 
   # Role matching patterns and weights
   @role_patterns %{
@@ -156,15 +157,10 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
   # Private functions
 
   defp get_session_with_candidates(session_id) do
-    query = from(s in VisitorSession,
-      where: s.session_id == ^session_id,
-      preload: [:visitor_candidates]
-    )
-
-    case Repo.one(query) do
-      nil -> {:error, :session_not_found}
-      session -> {:ok, session}
-    end
+    # Stubbed - VisitorSession is an in-memory struct, not an Ecto schema
+    # Return error to indicate session lookup requires in-memory cache or ETS
+    Logger.warning("[CandidateScorer] Database lookup not available for session #{session_id}")
+    {:error, :session_not_found}
   end
 
   defp get_or_infer_roles(%VisitorSession{} = session) do
@@ -411,13 +407,12 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
         "scored_at" => DateTime.utc_now() |> DateTime.to_iso8601()
       })
 
-      # Update the candidate record with match_score
-      candidate
-      |> Ecto.Changeset.change(%{
+      # Note: Database update stubbed - return updated in-memory struct
+      # TODO(HAWKEYE-DB): Implement Ecto persistence when schema is added
+      %{candidate |
         metadata: updated_metadata,
-        match_score: Decimal.from_float(scored.match_score)
-      })
-      |> Repo.update()
+        match_score: scored.match_score
+      }
     end)
 
     {:ok, scored_candidates}
@@ -463,9 +458,9 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
       "role_inference_timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
     })
 
-    session
-    |> Ecto.Changeset.change(%{metadata: updated_metadata})
-    |> Repo.update()
+    # Note: Database update stubbed - return updated in-memory struct
+    # TODO(HAWKEYE-DB): Implement Ecto persistence when schema is added
+    {:ok, %{session | metadata: updated_metadata}}
   end
 
   defp generate_score_reasoning(candidate, score, primary_role) do
