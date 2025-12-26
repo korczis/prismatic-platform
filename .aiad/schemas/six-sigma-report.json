@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://aiad.dev/schemas/six-sigma-report.json",
-  "title": "AIAD SIX SIGMA Report",
-  "description": "Schema for AIAD SIX SIGMA quality enforcement reports",
+  "title": "AIAD SIX SIGMA Report (PSYCHO MODE)",
+  "description": "Schema for AIAD SIX SIGMA quality enforcement reports with two-phase compliance system",
   "type": "object",
   "required": ["version", "timestamp", "mode", "gates", "summary"],
   "properties": {
@@ -20,6 +20,11 @@
       "type": "string",
       "description": "Execution mode",
       "enum": ["precommit", "prepush", "ci", "full", "guard", "deployment:strict", "deployment:essential", "deployment:full"]
+    },
+    "phase": {
+      "type": "string",
+      "description": "Execution phase in PSYCHO MODE",
+      "enum": ["detect", "verify", "full"]
     },
     "duration_ms": {
       "type": "integer",
@@ -156,12 +161,84 @@
         "exit_code": {
           "type": "integer",
           "description": "Exit code",
-          "enum": [0, 1, 2]
+          "enum": [0, 1, 2, 3, 4]
         },
         "verdict": {
           "type": "string",
           "description": "Final verdict",
           "enum": ["PERFECT", "PASS", "FAIL", "CRITICAL", "BLOCKED"]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "description": "Evidence chain for PSYCHO MODE verification",
+      "properties": {
+        "digest": {
+          "type": "string",
+          "description": "SHA-256 digest of evidence (truncated to 16 chars)"
+        },
+        "contract_digest": {
+          "type": "string",
+          "description": "SHA-256 digest of contract summary"
+        },
+        "lockfile_digest": {
+          "type": "string",
+          "description": "SHA-256 digest of mix.lock file"
+        },
+        "gate_digests": {
+          "type": "array",
+          "description": "Individual gate digests",
+          "items": {
+            "type": "object",
+            "properties": {
+              "gate_id": {
+                "type": "string"
+              },
+              "digest": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "description": "VERIFY phase results",
+      "properties": {
+        "chain_integrity": {
+          "type": "string",
+          "enum": ["pass", "fail"],
+          "description": "Evidence chain integrity check"
+        },
+        "contract_digest": {
+          "type": "string",
+          "enum": ["pass", "fail"],
+          "description": "Contract digest verification"
+        },
+        "git_tree_clean": {
+          "type": "string",
+          "enum": ["pass", "fail"],
+          "description": "Git tree clean check"
+        },
+        "lockfile_integrity": {
+          "type": "string",
+          "enum": ["pass", "fail"],
+          "description": "Lockfile unchanged check"
+        },
+        "no_taint": {
+          "type": "string",
+          "enum": ["pass", "fail"],
+          "description": "No taint markers check"
+        },
+        "evidence_recompute": {
+          "type": "string",
+          "enum": ["pass", "fail"],
+          "description": "Evidence recomputation match"
         }
       }
     },

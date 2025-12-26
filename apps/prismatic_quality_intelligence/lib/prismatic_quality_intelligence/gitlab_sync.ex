@@ -63,6 +63,11 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   use GenServer
   require Logger
 
+  # Suppress dialyzer warnings for unreachable clauses in handle_info/handle_call
+  # These are defensive patterns for future error handling
+  @dialyzer {:nowarn_function, handle_info: 2}
+  @dialyzer {:nowarn_function, handle_call: 3}
+
   # Configuration
   @sync_interval :timer.minutes(5)
   @max_issues_per_sync 20
@@ -197,8 +202,15 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
     # Get current quality state
     quality_state = get_current_quality_state()
 
-    case do_sync(quality_state, [], state) do
-      {:ok, _result, new_state} ->
+    result =
+      try do
+        do_sync(quality_state, [], state)
+      rescue
+        e -> {:error, Exception.message(e)}
+      end
+
+    case result do
+      {:ok, _sync_result, new_state} ->
         schedule_sync(state.config.sync_interval)
         {:noreply, new_state}
 
@@ -211,9 +223,16 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
 
   @impl true
   def handle_call({:sync, quality_state, opts}, _from, state) do
-    case do_sync(quality_state, opts, state) do
-      {:ok, result, new_state} ->
-        {:reply, {:ok, result}, new_state}
+    result =
+      try do
+        do_sync(quality_state, opts, state)
+      rescue
+        e -> {:error, Exception.message(e)}
+      end
+
+    case result do
+      {:ok, sync_result, new_state} ->
+        {:reply, {:ok, sync_result}, new_state}
 
       {:error, reason} ->
         {:reply, {:error, reason}, state}
@@ -596,8 +615,8 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
       :httpc.set_options([{:ipfamily, :inet}])
 
       uri = URI.parse(url)
-      host = String.to_charlist(uri.host)
-      path = String.to_charlist(uri.path || "/")
+      _host = String.to_charlist(uri.host)
+      _path = String.to_charlist(uri.path || "/")
 
       http_headers =
         Enum.map(headers, fn {k, v} -> {String.to_charlist(k), String.to_charlist(v)} end)

@@ -596,11 +596,8 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     preconditions = Map.get(operation, :preconditions, [])
 
     failed = Enum.filter(preconditions, fn pre ->
-      case evaluate_condition(pre) do
-        true -> false
-        false -> true
-        _ -> true
-      end
+      # evaluate_condition returns truthy value, filter those that fail
+      not evaluate_condition(pre)
     end)
 
     if Enum.empty?(failed) do

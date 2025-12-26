@@ -1,0 +1,290 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aiad.dev/schemas/six-sigma-incident.json",
+  "title": "AIAD SIX SIGMA Incident",
+  "description": "Schema for AIAD SIX SIGMA PSYCHO MODE incident tracking",
+  "type": "object",
+  "required": ["id", "schema_version", "type", "severity", "timestamp", "mode", "environment", "violation", "remediation"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique incident identifier (format: <timestamp>-<short_sha>)",
+      "pattern": "^[0-9T]+Z?-[a-f0-9]+$"
+    },
+    "schema_version": {
+      "type": "string",
+      "description": "Incident schema version",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "type": {
+      "type": "string",
+      "description": "Incident type",
+      "enum": ["contract_mismatch", "evidence_tamper", "bypass_attempt", "regression", "gate_failure"]
+    },
+    "severity": {
+      "type": "string",
+      "description": "Incident severity level",
+      "enum": ["critical", "high", "medium", "low"]
+    },
+    "timestamp": {
+      "type": "string",
+      "description": "Incident creation timestamp (ISO 8601)",
+      "format": "date-time"
+    },
+    "mode": {
+      "type": "string",
+      "description": "Execution mode when incident occurred",
+      "enum": ["precommit", "prepush", "ci", "full", "guard", "unknown"]
+    },
+    "environment": {
+      "type": "object",
+      "description": "Environment attestation at time of incident",
+      "required": ["user", "hostname", "timestamp"],
+      "properties": {
+        "user": {
+          "type": "string",
+          "description": "User who triggered the incident"
+        },
+        "hostname": {
+          "type": "string",
+          "description": "Machine hostname"
+        },
+        "git_branch": {
+          "type": "string",
+          "description": "Git branch name"
+        },
+        "git_commit": {
+          "type": "string",
+          "description": "Git commit SHA (short)"
+        },
+        "git_author": {
+          "type": "string",
+          "description": "Git commit author"
+        },
+        "elixir_version": {
+          "type": "string",
+          "description": "Elixir version"
+        },
+        "otp_version": {
+          "type": "string",
+          "description": "OTP version"
+        },
+        "ci_job_id": {
+          "type": ["string", "null"],
+          "description": "CI job ID (if in CI environment)"
+        },
+        "ci_pipeline_id": {
+          "type": ["string", "null"],
+          "description": "CI pipeline ID (if in CI environment)"
+        },
+        "ci_project_path": {
+          "type": ["string", "null"],
+          "description": "CI project path"
+        },
+        "ci_commit_ref": {
+          "type": ["string", "null"],
+          "description": "CI commit reference"
+        },
+        "working_directory": {
+          "type": "string",
+          "description": "Working directory path"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Environment capture timestamp",
+          "format": "date-time"
+        }
+      }
+    },
+    "violation": {
+      "type": "object",
+      "description": "Violation details",
+      "required": ["type", "message"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Violation type (matches incident type)"
+        },
+        "message": {
+          "type": "string",
+          "description": "Human-readable violation message"
+        },
+        "violations": {
+          "type": "array",
+          "description": "List of specific violations",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string",
+                "description": "File path"
+              },
+              "line": {
+                "type": "integer",
+                "description": "Line number",
+                "minimum": 1
+              },
+              "message": {
+                "type": "string",
+                "description": "Violation message"
+              },
+              "content": {
+                "type": "string",
+                "description": "Offending code content"
+              }
+            }
+          }
+        },
+        "contract_id": {
+          "type": "string",
+          "description": "Contract identifier (for contract_mismatch)"
+        },
+        "expected": {
+          "description": "Expected value (for contract_mismatch)"
+        },
+        "actual": {
+          "description": "Actual value (for contract_mismatch)"
+        },
+        "evidence_hash": {
+          "type": "string",
+          "description": "Current evidence hash (for evidence_tamper)"
+        },
+        "expected_hash": {
+          "type": "string",
+          "description": "Expected evidence hash (for evidence_tamper)"
+        },
+        "tamper_location": {
+          "type": "string",
+          "description": "Location of tampering (for evidence_tamper)"
+        },
+        "bypassed_gates": {
+          "type": "array",
+          "description": "List of bypassed gates (for bypass_attempt)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bypass_source": {
+          "type": "string",
+          "description": "Source of bypass (for bypass_attempt)"
+        },
+        "gate": {
+          "type": "string",
+          "description": "Gate identifier (for regression/gate_failure)"
+        },
+        "current_state": {
+          "type": "object",
+          "description": "Current state (for regression)"
+        },
+        "previous_state": {
+          "type": "object",
+          "description": "Previous state (for regression)"
+        },
+        "regression_delta": {
+          "type": "object",
+          "description": "Regression delta (for regression)",
+          "properties": {
+            "violation_delta": {
+              "type": "integer"
+            },
+            "current_violations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "previous_violations": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "exit_code": {
+          "type": "integer",
+          "description": "Exit code (for gate_failure)"
+        },
+        "violation_count": {
+          "type": "integer",
+          "description": "Total violation count (for gate_failure)",
+          "minimum": 0
+        }
+      }
+    },
+    "gate_details": {
+      "type": ["object", "null"],
+      "description": "Detailed gate information (for gate_failure/regression)",
+      "properties": {
+        "gate": {
+          "type": "string",
+          "description": "Gate identifier"
+        },
+        "category": {
+          "type": "string",
+          "description": "Gate category",
+          "enum": ["critical", "security", "quality", "integrity", "unknown"]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "description": "Gate execution duration in milliseconds",
+          "minimum": 0
+        },
+        "violations": {
+          "type": "array",
+          "description": "Formatted violation list",
+          "items": {
+            "type": "object"
+          }
+        },
+        "output": {
+          "type": ["string", "null"],
+          "description": "Gate output (may be truncated)"
+        },
+        "current": {
+          "type": "object",
+          "description": "Current state (for regression)"
+        },
+        "previous": {
+          "type": "object",
+          "description": "Previous state (for regression)"
+        }
+      }
+    },
+    "remediation": {
+      "type": "object",
+      "description": "Suggested remediation steps",
+      "required": ["suggested_action", "priority"],
+      "properties": {
+        "suggested_action": {
+          "type": "string",
+          "description": "Suggested remediation action"
+        },
+        "documentation_link": {
+          "type": "string",
+          "description": "Link to relevant documentation"
+        },
+        "auto_fix_available": {
+          "type": "boolean",
+          "description": "Whether auto-fix is available"
+        },
+        "priority": {
+          "type": "string",
+          "description": "Remediation priority",
+          "enum": ["P0 - IMMEDIATE", "P1 - HIGH", "P2 - NORMAL", "P3 - LOW"]
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata",
+      "properties": {
+        "incident_tracker_version": {
+          "type": "string",
+          "description": "Incident tracker version"
+        },
+        "created_by": {
+          "type": "string",
+          "description": "Module that created the incident"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

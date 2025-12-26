@@ -1,30 +1,140 @@
-# CODEOWNERS
-# Define code ownership for automatic review requests
+# =============================================================================
+# CODEOWNERS - Prismatic Platform
+# =============================================================================
+#
+# AIAD SIX SIGMA PSYCHO MODE - Tamper Protection
+# NO MERCY, NO DOUBTS - Protected file enforcement
+#
+# This file defines code ownership for automatic review requests.
+# Changes to protected paths REQUIRE explicit approval from designated owners.
+#
+# ENFORCEMENT LEVELS:
+#   - L1: Standard review (default owner)
+#   - L2: Security-critical (requires 2 approvals)
+#   - L3: PSYCHO MODE (cannot be bypassed, requires owner + audit trail)
+#
+# =============================================================================
 
-# Default owners for everything
+# =============================================================================
+# DEFAULT OWNERS (L1 - Standard Review)
+# =============================================================================
+
+# Default owner for all files
 * @korczis
 
-# GitHub Actions and CI/CD
-/.github/ @korczis
+# =============================================================================
+# GITHUB ACTIONS & CI/CD (L2 - Security Critical)
+# =============================================================================
 
-# Core platform code
+# GitHub Actions and workflows - changes can impact entire CI/CD
+/.github/ @korczis
+/.github/workflows/ @korczis
+/.github/CODEOWNERS @korczis
+
+# GitLab CI/CD configuration
+/.gitlab-ci.yml @korczis
+/.gitlab-ci/ @korczis
+
+# =============================================================================
+# AIAD INFRASTRUCTURE (L3 - PSYCHO MODE PROTECTED)
+# =============================================================================
+# These paths are protected under AIAD SIX SIGMA PSYCHO MODE.
+# Tampering triggers automatic audit logging and requires explicit approval.
+
+# AIAD Core - Agent definitions, commands, policies
+/.aiad/ @korczis
+
+# AIAD Quality Guards - Six Sigma enforcement modules
+/apps/prismatic/lib/prismatic/aiad/ @korczis
+/apps/prismatic/lib/prismatic/aiad/quality_guards.ex @korczis
+/apps/prismatic/lib/prismatic/aiad/six_sigma/ @korczis
+
+# AIAD Mix Tasks - Quality enforcement CLI
+/lib/mix/tasks/aiad.*.ex @korczis
+/apps/prismatic/lib/mix/tasks/aiad.*.ex @korczis
+
+# =============================================================================
+# HOOKS & SCRIPTS (L3 - PSYCHO MODE PROTECTED)
+# =============================================================================
+# Git hooks and automation scripts - tampering can disable quality enforcement
+
+# Git hooks - pre-commit, pre-push enforcement
+/.githooks/ @korczis
+
+# Scripts - automation, hooks, deployment
+/scripts/ @korczis
+/scripts/hooks/ @korczis
+
+# =============================================================================
+# SECURITY & SAFETY INFRASTRUCTURE (L3 - PSYCHO MODE PROTECTED)
+# =============================================================================
+
+# Safety modules - guardrails, circuit breakers, limits
+/apps/prismatic_safety/ @korczis
+
+# Security configurations
+/.env* @korczis
+/config/runtime.exs @korczis
+/config/prod.exs @korczis
+/config/prod.secret.exs @korczis
+
+# =============================================================================
+# CORE PLATFORM CODE (L2 - Security Critical)
+# =============================================================================
+
+# Core prismatic application
 /apps/prismatic/ @korczis
 /apps/prismatic_storage_core/ @korczis
 
 # Web interface
 /apps/prismatic_web/ @korczis
 
-# Documentation
+# =============================================================================
+# CLAUDE & SESSION MANAGEMENT (L2 - Security Critical)
+# =============================================================================
+
+# Claude configuration and session context
 /.claude/ @korczis
+/.claude/CLAUDE.md @korczis
+/CLAUDE.md @korczis
+
+# =============================================================================
+# DOCUMENTATION (L1 - Standard Review)
+# =============================================================================
+
 /docs/ @korczis
 *.md @korczis
 
-# Configuration
-/config/ @korczis
-/.env* @korczis
-/docker-compose*.yml @korczis
+# =============================================================================
+# CONFIGURATION FILES (L2 - Security Critical)
+# =============================================================================
 
-# Quality gates and tooling
-/scripts/ @korczis
-/.githooks/ @korczis
-/.gitlab-ci.yml @korczis
+/config/ @korczis
+/docker-compose*.yml @korczis
+/fly.toml @korczis
+/Dockerfile* @korczis
+
+# =============================================================================
+# TAMPER GUARD VERIFICATION
+# =============================================================================
+#
+# PSYCHO MODE PROTECTED PATHS (requires tamper verification):
+#
+#   1. .aiad/                               - AIAD standard, agents, policies
+#   2. .gitlab-ci.yml                       - CI/CD pipeline configuration
+#   3. scripts/hooks/                       - Git hook enforcement scripts
+#   4. lib/mix/tasks/aiad.*                 - Quality enforcement mix tasks
+#   5. apps/prismatic/lib/prismatic/aiad/   - Quality guards implementation
+#   6. .github/CODEOWNERS                   - This file (self-protected)
+#   7. apps/prismatic_safety/               - Safety and guardrail modules
+#
+# TAMPER DETECTION:
+#   - Contract digest verification on protected files
+#   - Evidence integrity checksums
+#   - Automatic audit logging on modification attempts
+#   - CI/CD pipeline blocks on unauthorized changes
+#
+# VERIFICATION COMMAND:
+#   mix aiad.tamper_guard --verify
+#
+# =============================================================================

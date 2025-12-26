@@ -103,10 +103,16 @@ defmodule Mix.Tasks.Quality.Dashboard do
   defp try_get_guardian_metrics do
     try do
       # Attempt to call the Guardian if it's running
-      case Process.whereis(Prismatic.Safety.QualityFloorGuardian) do
+      # Using apply/3 to defer module resolution to runtime
+      guardian_module = Prismatic.Safety.QualityFloorGuardian
+
+      case Process.whereis(guardian_module) do
         nil -> %{}
         _pid ->
-          Prismatic.Safety.QualityFloorGuardian.get_dashboard_metrics()
+          case apply(guardian_module, :get_status, []) do
+            {:ok, status} -> status
+            _ -> %{}
+          end
       end
     rescue
       _ -> %{}

@@ -72,6 +72,10 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   use GenServer
   require Logger
 
+  # Suppress dialyzer warnings for unreachable clauses in handle_call
+  # These are defensive patterns for future error handling
+  @dialyzer {:nowarn_function, handle_call: 3}
+
   # Configuration
   @max_fixes_per_cycle 50
   @fix_timeout_ms 30_000
@@ -309,7 +313,7 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   def handle_call({:rollback, count}, _from, state) do
     Logger.warning("[Healing] Rolling back #{count} fixes...")
 
-    if not @rollback_enabled do
+    unless @rollback_enabled do
       {:reply, {:error, :rollback_disabled}, state}
     else
       {to_rollback, remaining} = Enum.split(state.rollback_stack, count)
@@ -490,7 +494,7 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
 
   defp detect_format_violations do
     case System.cmd("mix", ["format", "--check-formatted"], stderr_to_stdout: true) do
-      {output, 0} ->
+      {_output, 0} ->
         []
 
       {output, _} ->

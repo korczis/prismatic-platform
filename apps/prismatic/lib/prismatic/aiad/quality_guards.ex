@@ -34,9 +34,16 @@ defmodule Prismatic.AIAD.QualityGuards do
   - 2: Critical gate failures (compilation, tests)
   - 3: Security gate failures
   - 4: Deterministic build failures
+
+  ## Incident Tracking
+
+  Failed gates automatically create incidents via IncidentTracker when
+  `create_incidents: true` is passed in options.
   """
 
   require Logger
+
+  alias Prismatic.AIAD.SixSigma.IncidentTracker
 
   @type gate_name ::
           :compile_warnings
@@ -105,6 +112,7 @@ defmodule Prismatic.AIAD.QualityGuards do
   - `:timeout` - Timeout per gate in ms (default: 300_000)
   - `:bypass` - List of gates to skip (audit logged)
   - `:verbose` - Verbose output (default: false)
+  - `:create_incidents` - Auto-create incidents for failures (default: true)
 
   ## Returns
 
@@ -125,10 +133,18 @@ defmodule Prismatic.AIAD.QualityGuards do
     bypass_gates = Keyword.get(opts, :bypass, [])
     parallel = Keyword.get(opts, :parallel, true)
     timeout = Keyword.get(opts, :timeout, 300_000)
+    create_incidents = Keyword.get(opts, :create_incidents, true)
 
-    # Log bypass if any gates skipped
+    # Log bypass if any gates skipped - also create incident
     if !Enum.empty?(bypass_gates) do
       log_bypass_audit(bypass_gates, mode)
+
+      if create_incidents do
+        IncidentTracker.create_bypass_incident(bypass_gates, mode, %{
+          total_gates: length(gates),
+          bypassed_count: length(bypass_gates)
+        })
+      end
     end
 
     # Filter out bypassed gates
@@ -141,6 +157,11 @@ defmodule Prismatic.AIAD.QualityGuards do
       else
         run_gates_sequential(gates_to_run)
       end
+
+    # Create incidents for failed gates
+    if create_incidents do
+      create_incidents_for_failures(results, mode)
+    end
 
     # Add skipped gates
     skipped_results =
@@ -178,6 +199,21 @@ defmodule Prismatic.AIAD.QualityGuards do
     }
 
     {:ok, %{results: all_results, summary: summary}}
+  end
+
+  defp create_incidents_for_failures(results, mode) do
+    results
+    |> Enum.filter(fn {_gate, result} -> result.status in [:fail, :error] end)
+    |> Enum.each(fn {gate, result} ->
+      IncidentTracker.create_incident(:gate_failure, %{
+        gate: gate,
+        violations: result.violations,
+        mode: mode,
+        message: result.message,
+        duration_ms: result.duration_ms,
+        metadata: result.metadata
+      })
+    end)
   end
 
   @doc """

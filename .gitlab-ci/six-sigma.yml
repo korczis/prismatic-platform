@@ -1,44 +1,136 @@
 # =============================================================================
-# AIAD SIX SIGMA Quality Gate - GitLab CI/CD
+# AIAD SIX SIGMA PSYCHO MODE - CI/CD ENFORCEMENT
 # =============================================================================
-# Mandatory quality enforcement with NO MERCY, NO DOUBTS doctrine
+# PSYCHO MODE quality enforcement with:
+# - Two-phase compliance (DETECT + VERIFY)
+# - Tamper-proof evidence emission
+# - Hash chain verification
+# - Zero bypass tolerance
+# - Incident tracking
+# - Red build lockdown
 #
-# Stages:
-#   - six_sigma:precommit - MR gate (fast)
-#   - six_sigma:prepush   - Pre-merge gate (standard)
-#   - six_sigma:ci        - Full CI check
-#   - six_sigma:release   - Release verification
+# Authority: ARCHER SUPREME ABSOLUTE - PSYCHO MODE ENFORCEMENT
+# Doctrine: NO MERCY, NO DOUBTS
+# Classification: TAMPER_PROOF_COMPLIANCE
 #
 # =============================================================================
 
-# -----------------------------------------------------------------------------
-# Fast Quality Check (MR Gate)
-# -----------------------------------------------------------------------------
-# Runs on every merge request - fast feedback loop
-six_sigma:precommit:
+.six_sigma_base:
+  extends: .elixir_base
+  variables:
+    # PSYCHO MODE ENFORCEMENT - NO BYPASS
+    SKIP_SIX_SIGMA: ""
+    NO_VERIFY: ""
+    CI_SIX_SIGMA_MODE: "true"
+    EVIDENCE_CHAIN_REQUIRED: "true"
+    TAMPER_DETECTION_ENABLED: "true"
+  before_script:
+    - !reference [.elixir_base, before_script]
+    # Verify contract integrity
+    - echo "🔒 PSYCHO MODE: Verifying contract integrity..."
+    - sha256sum -c .aiad/contract.sha256 || (echo "❌ CONTRACT TAMPER DETECTED" && exit 5)
+    - echo "✅ Contract integrity verified"
+    # Check for bypass attempts
+    - |
+      if [ -n "$SKIP_SIX_SIGMA" ] || [ -n "$NO_VERIFY" ] || [ -n "$FORCE_BYPASS" ]; then
+        echo "🚨 BYPASS ATTEMPT DETECTED - PSYCHO MODE VIOLATION"
+        echo "Environment variables that violate PSYCHO MODE:"
+        env | grep -E "(SKIP_SIX_SIGMA|NO_VERIFY|FORCE_BYPASS)" || true
+        exit 6
+      fi
+  after_script:
+    # Create incident if job failed
+    - |
+      if [ "$CI_JOB_STATUS" != "success" ]; then
+        echo "🚨 Creating incident for failed quality gate: $CI_JOB_NAME"
+        mix aiad.incidents.create \
+          --type "ci_gate_failure" \
+          --job "$CI_JOB_NAME" \
+          --commit "$CI_COMMIT_SHA" \
+          --pipeline "$CI_PIPELINE_ID" \
+          --severity "high" \
+          || echo "⚠️ Incident creation failed but continuing"
+      fi
+  artifacts:
+    when: always
+    paths:
+      - .aiad/evidence/
+      - .aiad/incidents/
+      - .aiad/reports/
+    expire_in: 30 days
+
+# =============================================================================
+# RED BUILD LOCKDOWN CHECK (Pre-flight)
+# =============================================================================
+
+lockdown_check:
+  stage: .pre
+  extends: .six_sigma_base
+  script:
+    - echo "🔒 LOCKDOWN STATUS CHECK"
+    - echo "========================\n"
+    - echo "🚨 Checking lockdown status..."
+    - mix aiad.lockdown.status --check-only
+    - |
+      if [ $? -eq 1 ]; then
+        echo "🚨 RED BUILD LOCKDOWN ACTIVE"
+        echo "❌ Pipeline blocked due to main branch lockdown"
+        echo "Contact ARCHER SUPREME for lockdown release"
+        exit 1
+      fi
+    - echo "✅ Lockdown check passed - Pipeline authorized"
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
+    - if: $CI_COMMIT_BRANCH
+  allow_failure: false
+
+# =============================================================================
+# PHASE 1: DETECT - Quality Gate Execution with Evidence Emission
+# =============================================================================
+
+six_sigma:detect:precommit:
   stage: quality
   extends:
-    - .elixir_base
+    - .six_sigma_base
     - .cache_deps
   script:
-    - echo "========================================"
-    - echo "AIAD SIX SIGMA | PRECOMMIT MODE"
-    - echo "========================================"
-    - echo ""
-    - mix deps.get
-    - mkdir -p .aiad/reports
-    - mix aiad.six_sigma --mode precommit --output json --file .aiad/reports/six-sigma-precommit.json --audit
+    - echo "🎯 PSYCHO MODE PHASE 1: DETECT (Precommit)"
+    - echo "==========================================\n"
+    - echo "📋 Environment Attestation..."
+    - mix aiad.environment.attest --mode precommit
+    - echo "🔍 Executing Quality Gates (DETECT Phase)..."
+    - mix aiad.six_sigma --mode precommit --phase detect --emit-evidence
+    - echo "🔗 Verifying Evidence Emission..."
+    - test -f .aiad/evidence/six_sigma_evidence.json || (echo "❌ Evidence emission failed" && exit 5)
+    - echo "✅ DETECT phase completed"
   artifacts:
     reports:
-      junit: .aiad/reports/six-sigma-precommit.json
-    paths:
-      - .aiad/reports/six-sigma-precommit.json
-    expire_in: 7 days
-    when: always
+      junit: .aiad/evidence/six_sigma_evidence.json
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
   timeout: 5 minutes
+
+six_sigma:verify:precommit:
+  stage: quality
+  extends:
+    - .six_sigma_base
+    - .cache_deps
+  needs:
+    - job: six_sigma:detect:precommit
+      artifacts: true
+  script:
+    - echo "🔍 PSYCHO MODE PHASE 2: VERIFY (Precommit)"
+    - echo "==========================================\n"
+    - echo "🔗 Verifying Evidence Chain..."
+    - mix aiad.six_sigma --mode precommit --phase verify --verify-chain
+    - echo "📋 Verifying Contract Integrity..."
+    - sha256sum -c .aiad/contract.sha256
+    - echo "✅ VERIFY phase completed"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  allow_failure: false
+  timeout: 3 minutes
 
 # -----------------------------------------------------------------------------
 # Comprehensive Quality Check (Pre-merge)
@@ -71,18 +163,19 @@ six_sigma:prepush:
   allow_failure: false
   timeout: 10 minutes
 
-# -----------------------------------------------------------------------------
-# Full CI Quality Check
-# -----------------------------------------------------------------------------
-# Runs on main branch - complete verification with database
-six_sigma:ci:
+# =============================================================================
+# PHASE 1: CI DETECT - Complete Quality Gate Execution
+# =============================================================================
+
+six_sigma:detect:ci:
   stage: quality
   extends:
-    - .elixir_base
+    - .six_sigma_base
     - .cache_deps
     - .cache_plt
     - .services_database
   before_script:
+    - !reference [.six_sigma_base, before_script]
     - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
@@ -90,28 +183,75 @@ six_sigma:ci:
     - mix ecto.create || true
     - mix ecto.migrate || true
   script:
-    - echo "========================================"
-    - echo "AIAD SIX SIGMA | CI MODE (Full Verification)"
-    - echo "========================================"
-    - echo ""
-    - mkdir -p .aiad/reports
-    - mix aiad.six_sigma --mode ci --output json --file .aiad/reports/six-sigma-ci.json --audit
-    - mix aiad.six_sigma --mode ci --output markdown --file .aiad/reports/six-sigma-ci.md
-    - echo ""
-    - echo "Reports generated:"
-    - ls -la .aiad/reports/
+    - echo "🎯 PSYCHO MODE PHASE 1: DETECT (CI)"
+    - echo "===================================\n"
+    - echo "📋 Environment Attestation..."
+    - mix aiad.environment.attest --mode ci
+    - echo "📊 Baseline Comparison..."
+    - mix aiad.baseline.compare --mode ci --tolerance strict
+    - echo "🔍 Executing Quality Gates (DETECT Phase)..."
+    - mix aiad.six_sigma --mode ci --phase detect --emit-evidence
+    - echo "🔗 Verifying Evidence Emission..."
+    - test -f .aiad/evidence/six_sigma_evidence.json || (echo "❌ Evidence emission failed" && exit 5)
+    - test -f .aiad/evidence/digest.sha256 || (echo "❌ Digest emission failed" && exit 5)
+    - echo "🔒 Checking Lockdown Status..."
+    - mix aiad.lockdown.status || (echo "🚨 LOCKDOWN TRIGGERED" && exit 6)
+    - echo "✅ DETECT phase completed"
   artifacts:
     reports:
-      junit: .aiad/reports/six-sigma-ci.json
-    paths:
-      - .aiad/reports/six-sigma-ci.json
-      - .aiad/reports/six-sigma-ci.md
-    expire_in: 30 days
-    when: always
+      junit: .aiad/evidence/six_sigma_evidence.json
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_MERGE_REQUEST_IID'
   allow_failure: false
-  timeout: 15 minutes
+  timeout: 12 minutes
+
+# =============================================================================
+# PHASE 2: CI VERIFY - Evidence Chain and Compliance Stamp
+# =============================================================================
+
+six_sigma:verify:ci:
+  stage: quality
+  extends:
+    - .six_sigma_base
+    - .cache_deps
+    - .cache_plt
+    - .services_database
+  needs:
+    - job: six_sigma:detect:ci
+      artifacts: true
+  before_script:
+    - !reference [.six_sigma_base, before_script]
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+  script:
+    - echo "🔍 PSYCHO MODE PHASE 2: VERIFY (CI)"
+    - echo "===================================\n"
+    - echo "🔗 Verifying Evidence Chain..."
+    - mix aiad.six_sigma --mode ci --phase verify --verify-chain
+    - echo "📋 Verifying Contract Integrity..."
+    - sha256sum -c .aiad/contract.sha256
+    - echo "🏢 Verifying Environment Consistency..."
+    - mix aiad.environment.verify --baseline .aiad/evidence/env.json
+    - echo "🕵️ Checking for Evidence Tampering..."
+    - mix aiad.evidence.verify --chain .aiad/evidence/chain.json
+    - echo "✅ Generating Compliance Stamp..."
+    - mix aiad.compliance.stamp --expiration-hours 24
+    - echo "📋 Generating Compliance Report..."
+    - mix aiad.compliance.report --format markdown --output .aiad/reports/compliance-ci.md
+    - echo "🎯 VERIFICATION COMPLETE"
+  artifacts:
+    paths:
+      - .aiad/compliance_stamp.json
+      - .aiad/reports/compliance-ci.md
+    expire_in: 30 days
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_MERGE_REQUEST_IID'
+  allow_failure: false
+  timeout: 8 minutes
 
 # -----------------------------------------------------------------------------
 # Release Quality Gate
@@ -139,18 +279,23 @@ six_sigma:release:
     - echo "Release: $CI_COMMIT_TAG"
     - echo ""
     - mkdir -p .aiad/reports
+    - mkdir -p .aiad/incidents
     - mix aiad.six_sigma --mode full --output json --file .aiad/reports/six-sigma-release.json --audit
     - mix aiad.six_sigma --mode full --output markdown --file .aiad/reports/six-sigma-release.md
     - echo ""
     - echo "========================================"
     - echo "Release Quality Gate: ALL GATES MUST PASS"
     - echo "========================================"
+    - echo ""
+    - echo "Incidents recorded:"
+    - ls -la .aiad/incidents/ 2>/dev/null || echo "No incidents recorded."
   artifacts:
     reports:
       junit: .aiad/reports/six-sigma-release.json
     paths:
       - .aiad/reports/six-sigma-release.json
       - .aiad/reports/six-sigma-release.md
+      - .aiad/incidents/*.json
     expire_in: 90 days
     when: always
   rules:

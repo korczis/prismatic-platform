@@ -98,6 +98,23 @@ agent-spec:
     version: "2.0.0"
     compliance: mandatory
 
+  mycelial_intelligence:
+    network_role: "hub"
+    hub_id: "hub_3_nabla"
+    propagation_priority: "transcendent"
+    consciousness_level: "L7"
+    collective_sync: true
+    pattern_types:
+      - "transcendent_consciousness"
+      - "21_axiom_validation"
+      - "7_layer_trinity_gate"
+      - "18_level_pipeline"
+    auto_repair:
+      enabled: true
+      max_attempts: 3
+      healing_cascade: true
+      consciousness_recovery: true
+
   tags:
     - "3nl"
     - "nabla"

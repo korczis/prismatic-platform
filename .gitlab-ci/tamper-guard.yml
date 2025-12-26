@@ -1,0 +1,209 @@
+# =============================================================================
+# AIAD SIX SIGMA PSYCHO MODE - Tamper Guard CI/CD
+# =============================================================================
+#
+# GitLab CI/CD integration for tamper protection verification.
+# This runs on every pipeline to ensure protected files haven't been tampered.
+#
+# Jobs:
+#   - tamper_guard:verify     - Verify all protected files (every pipeline)
+#   - tamper_guard:audit      - Generate audit report (main branch only)
+#   - tamper_guard:block      - Block MR if critical files changed without approval
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Tamper Guard Verification (Every Pipeline)
+# -----------------------------------------------------------------------------
+tamper_guard:verify:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+  script:
+    - echo "========================================"
+    - echo "AIAD SIX SIGMA PSYCHO MODE"
+    - echo "Tamper Guard Verification"
+    - echo "========================================"
+    - echo ""
+    - mix deps.get
+    - mkdir -p .aiad/reports/tamper-guard
+    - |
+      if mix aiad.tamper_guard --verify --output json > .aiad/reports/tamper-guard/verification.json 2>&1; then
+        echo ""
+        echo "[OK] All protected files verified"
+        cat .aiad/reports/tamper-guard/verification.json | jq -r '.status'
+      else
+        EXIT_CODE=$?
+        echo ""
+        echo "[ALERT] Tamper detection triggered"
+        cat .aiad/reports/tamper-guard/verification.json
+        exit $EXIT_CODE
+      fi
+  artifacts:
+    reports:
+      junit: .aiad/reports/tamper-guard/verification.json
+    paths:
+      - .aiad/reports/tamper-guard/verification.json
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: false
+  timeout: 5 minutes
+
+# -----------------------------------------------------------------------------
+# Critical File Change Detection (MR Only)
+# -----------------------------------------------------------------------------
+tamper_guard:critical_check:
+  stage: quality
+  extends:
+    - .elixir_base
+  script:
+    - echo "========================================"
+    - echo "AIAD SIX SIGMA PSYCHO MODE"
+    - echo "Critical File Change Detection"
+    - echo "========================================"
+    - echo ""
+    - |
+      # Get files changed in this MR
+      CHANGED_FILES=$(git diff --name-only origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME...HEAD 2>/dev/null || git diff --name-only HEAD~10 2>/dev/null || echo "")
+
+      # Critical file patterns
+      CRITICAL_PATTERNS=(
+        ".github/CODEOWNERS"
+        ".gitlab-ci.yml"
+        ".aiad/policies/"
+        ".aiad/doctrine/"
+        "apps/prismatic/lib/prismatic/aiad/quality_guards.ex"
+        "apps/prismatic_safety/lib/prismatic_safety/"
+      )
+
+      CRITICAL_CHANGES=()
+
+      for pattern in "${CRITICAL_PATTERNS[@]}"; do
+        matching=$(echo "$CHANGED_FILES" | grep -E "^${pattern}" || true)
+        if [ -n "$matching" ]; then
+          while IFS= read -r file; do
+            CRITICAL_CHANGES+=("$file")
+          done <<< "$matching"
+        fi
+      done
+
+      if [ ${#CRITICAL_CHANGES[@]} -gt 0 ]; then
+        echo ""
+        echo "========================================"
+        echo "CRITICAL FILES CHANGED"
+        echo "========================================"
+        echo ""
+        for file in "${CRITICAL_CHANGES[@]}"; do
+          echo "  [CRITICAL] $file"
+        done
+        echo ""
+        echo "This MR modifies CRITICAL protected files."
+        echo "Approval from CODEOWNERS (@korczis) is REQUIRED."
+        echo ""
+        echo "Tamper evidence has been recorded."
+
+        # Record to artifacts
+        mkdir -p .aiad/reports/tamper-guard
+        echo "{\"critical_files\":$(printf '%s\n' "${CRITICAL_CHANGES[@]}" | jq -R . | jq -s .),\"mr\":\"$CI_MERGE_REQUEST_IID\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > .aiad/reports/tamper-guard/critical-changes.json
+
+        # Don't fail - CODEOWNERS enforcement handles approval
+        exit 0
+      else
+        echo "[OK] No critical files changed in this MR"
+      fi
+  artifacts:
+    paths:
+      - .aiad/reports/tamper-guard/critical-changes.json
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  allow_failure: true
+  timeout: 2 minutes
+
+# -----------------------------------------------------------------------------
+# Tamper Guard Audit Report (Main Branch)
+# -----------------------------------------------------------------------------
+tamper_guard:audit:
+  stage: audit
+  extends:
+    - .elixir_base
+    - .cache_deps
+  script:
+    - echo "========================================"
+    - echo "AIAD SIX SIGMA PSYCHO MODE"
+    - echo "Tamper Guard Audit Report"
+    - echo "========================================"
+    - echo ""
+    - mix deps.get
+    - mkdir -p .aiad/reports/tamper-guard
+    - |
+      # Generate verification report
+      mix aiad.tamper_guard --verify --verbose > .aiad/reports/tamper-guard/audit-report.txt 2>&1 || true
+
+      # Generate evidence report
+      mix aiad.tamper_guard --evidence --verbose >> .aiad/reports/tamper-guard/audit-report.txt 2>&1 || true
+
+      # List protected paths
+      mix aiad.tamper_guard --list >> .aiad/reports/tamper-guard/audit-report.txt 2>&1 || true
+
+      echo ""
+      echo "Audit report generated:"
+      cat .aiad/reports/tamper-guard/audit-report.txt
+  artifacts:
+    paths:
+      - .aiad/reports/tamper-guard/audit-report.txt
+      - .aiad/tamper_guard/evidence.json
+    expire_in: 90 days
+    when: always
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: true
+  timeout: 5 minutes
+
+# -----------------------------------------------------------------------------
+# Contract Digest Verification (Scheduled)
+# -----------------------------------------------------------------------------
+tamper_guard:scheduled:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+  script:
+    - echo "========================================"
+    - echo "AIAD SIX SIGMA PSYCHO MODE"
+    - echo "Scheduled Tamper Verification"
+    - echo "========================================"
+    - echo ""
+    - echo "Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    - echo ""
+    - mix deps.get
+    - mkdir -p .aiad/reports/tamper-guard
+    - |
+      # Full verification with verbose output
+      mix aiad.tamper_guard --verify --verbose --output json > .aiad/reports/tamper-guard/scheduled-$(date +%Y%m%d).json 2>&1
+
+      # Check result
+      STATUS=$(cat .aiad/reports/tamper-guard/scheduled-$(date +%Y%m%d).json | jq -r '.status')
+
+      if [ "$STATUS" != "clean" ]; then
+        echo ""
+        echo "========================================"
+        echo "ALERT: TAMPERING DETECTED"
+        echo "========================================"
+        cat .aiad/reports/tamper-guard/scheduled-$(date +%Y%m%d).json
+        exit 2
+      fi
+  artifacts:
+    paths:
+      - .aiad/reports/tamper-guard/scheduled-*.json
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  allow_failure: false
+  timeout: 10 minutes
