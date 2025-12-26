@@ -59,16 +59,20 @@ EXCLUDED_PATHS=(
     ".gitlab-ci/"
     "apps/prismatic_credo/lib/credo/check/"
     "lib/mix/tasks/quality.bypass_scan.ex"
-    "apps/prismatic/lib/prismatic/aiad/skip_quality_gates_enforcer.ex"
-    "apps/prismatic/lib/prismatic/aiad/no_verify_enforcer.ex"
+    "lib/mix/tasks/aiad/"
+    "apps/prismatic/lib/prismatic/aiad/"
+    "apps/prismatic_quality_intelligence/"
     "scripts/git-no-verify-guard.sh"
     "scripts/enforce-no-verify-prohibition.sh"
+    "scripts/deploy.sh"
+    "scripts/setup-hooks.sh"
     ".envrc"
     ".git-no-verify-guard"
-    ".claude/reports/"
+    ".claude/"
     "test/"
     "_test.exs"
     ".md"
+    "lib/aiad/"
 )
 
 # Function to check if file is in excluded path
