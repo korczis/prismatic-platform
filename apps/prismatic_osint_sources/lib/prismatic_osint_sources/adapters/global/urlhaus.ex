@@ -356,7 +356,7 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
   end
 
   @spec build_payload_findings(String.t(), map()) :: [Finding.t()]
-  defp build_payload_findings(hash, data) do
+  defp build_payload_findings(_hash, data) do
     urls = Map.get(data, "urls", [])
     file_type = Map.get(data, "file_type", "unknown")
     file_size = Map.get(data, "file_size")

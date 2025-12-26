@@ -48,7 +48,10 @@ defmodule Hawkeye.Billing.Entitlements do
 
   alias Hawkeye.Billing.UsageTracker
   alias Hawkeye.Billing.LimitEvents
-  alias PrismaticWeb.Billing
+
+  # Optional billing dependency - module may not exist
+  # Use string-based module name to avoid compile-time warning
+  @billing_module :"Elixir.PrismaticWeb.Billing"
 
   require Logger
 
@@ -300,7 +303,15 @@ defmodule Hawkeye.Billing.Entitlements do
       workspace_id: workspace_id
     )
 
-    case Billing.get_active_subscription_by_tenant_id(workspace_id) do
+    billing_result =
+      if Code.ensure_loaded?(@billing_module) do
+        apply(@billing_module, :get_active_subscription_by_tenant_id, [workspace_id])
+      else
+        # Fallback when billing module is not available
+        {:ok, %{subscription: :stub, active: true, tier: :free}}
+      end
+
+    case billing_result do
       {:ok, subscription} ->
         tier = Map.get(subscription, :tier, :free)  # Handle stub format safely
 

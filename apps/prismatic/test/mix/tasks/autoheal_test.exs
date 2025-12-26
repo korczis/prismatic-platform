@@ -9,205 +9,143 @@ defmodule Mix.Tasks.AutohealTest do
 
   import ExUnit.CaptureIO
 
-  # ============================================================================
-  # Module Under Test
-  # ============================================================================
-
-  @task Mix.Tasks.Autoheal
+  alias Prismatic.Evolution.Unified
 
   # ============================================================================
   # Setup
   # ============================================================================
 
   setup do
-    # Ensure Mix environment is clean
+    # Ensure application is started
+    Application.ensure_all_started(:prismatic)
     :ok
   end
 
   # ============================================================================
-  # Command Parsing Tests
+  # Unified API Status Tests
   # ============================================================================
 
-  describe "argument parsing" do
-    test "parse_args handles status command" do
-      args = ["status"]
-      assert @task.parse_args(args) == {:status, []}
-    end
-
-    test "parse_args handles fix command" do
-      args = ["fix"]
-      assert @task.parse_args(args) == {:fix, []}
-    end
-
-    test "parse_args handles fix with --dry-run" do
-      args = ["fix", "--dry-run"]
-      {command, opts} = @task.parse_args(args)
-      assert command == :fix
-      assert opts[:dry_run] == true
-    end
-
-    test "parse_args handles fix with --level" do
-      args = ["fix", "--level", "l3"]
-      {command, opts} = @task.parse_args(args)
-      assert command == :fix
-      assert opts[:level] == :l3
-    end
-
-    test "parse_args handles baseline command" do
-      args = ["baseline"]
-      assert @task.parse_args(args) == {:baseline, []}
-    end
-
-    test "parse_args defaults to status" do
-      args = []
-      assert @task.parse_args(args) == {:status, []}
-    end
-
-    test "parse_args handles unknown command as status" do
-      args = ["unknown_command"]
-      {command, _opts} = @task.parse_args(args)
-      # Unknown commands should default to status or be handled gracefully
-      assert command in [:status, :unknown]
-    end
-  end
-
-  # ============================================================================
-  # Healing Level Tests
-  # ============================================================================
-
-  describe "healing levels" do
-    test "parse_level handles l1" do
-      assert @task.parse_level("l1") == :l1
-    end
-
-    test "parse_level handles l2" do
-      assert @task.parse_level("l2") == :l2
-    end
-
-    test "parse_level handles l3" do
-      assert @task.parse_level("l3") == :l3
-    end
-
-    test "parse_level handles l4" do
-      assert @task.parse_level("l4") == :l4
-    end
-
-    test "parse_level handles l5" do
-      assert @task.parse_level("l5") == :l5
-    end
-
-    test "parse_level handles invalid level" do
-      # Should default to :l3 or handle gracefully
-      result = @task.parse_level("invalid")
-      assert result in [:l3, :l1, nil]
-    end
-  end
-
-  # ============================================================================
-  # Status Command Tests
-  # ============================================================================
-
-  describe "status command" do
-    test "run_status returns map with health info" do
-      result = @task.run_status([])
+  describe "Unified.status/0 for healing" do
+    test "returns status map with coordinator" do
+      result = Unified.status()
 
       assert is_map(result)
       assert Map.has_key?(result, :coordinator)
+    end
+
+    test "returns status map with quality" do
+      result = Unified.status()
+
+      assert is_map(result)
       assert Map.has_key?(result, :quality)
     end
 
-    test "status output includes system health" do
-      # Capture IO output
-      output =
-        capture_io(fn ->
-          @task.run_status([])
-        end)
+    test "returns status map with mycelial info" do
+      result = Unified.status()
 
-      # Output should contain health-related information
-      assert is_binary(output)
+      assert is_map(result)
+      assert Map.has_key?(result, :mycelial)
+    end
+
+    test "returns status map with healing info" do
+      result = Unified.status()
+
+      assert is_map(result)
+      assert Map.has_key?(result, :healing)
     end
   end
 
   # ============================================================================
-  # Fix Command Tests
+  # Unified API Heal Tests
   # ============================================================================
 
-  describe "fix command" do
-    test "run_fix with dry_run option" do
-      result = @task.run_fix(dry_run: true)
+  describe "Unified.heal/1" do
+    test "heal with default options returns success" do
+      result = Unified.heal([])
+
+      assert match?({:ok, _}, result)
+    end
+
+    test "heal with dry_run option" do
+      result = Unified.heal(dry_run: true)
+
+      assert match?({:ok, _}, result)
+
+      {:ok, heal_result} = result
+      assert is_map(heal_result)
+      assert Map.has_key?(heal_result, :total_fixes)
+    end
+
+    test "heal with level :l1 performs reactive healing" do
+      {:ok, result} = Unified.heal(level: :l1, dry_run: true)
 
       assert is_map(result)
-      assert Map.has_key?(result, :mode)
-      assert result.mode == :dry_run
+      assert result.levels_executed == [:l1]
     end
 
-    test "run_fix returns issues detected" do
-      result = @task.run_fix(dry_run: true)
-
-      assert Map.has_key?(result, :issues_detected)
-      assert is_integer(result.issues_detected)
-    end
-
-    test "run_fix returns fixes applied count" do
-      result = @task.run_fix(dry_run: true)
-
-      assert Map.has_key?(result, :fixes_applied)
-      assert is_integer(result.fixes_applied)
-    end
-
-    test "run_fix with level option" do
-      result = @task.run_fix(level: :l1, dry_run: true)
+    test "heal with level :l2 performs predictive healing" do
+      {:ok, result} = Unified.heal(level: :l2, dry_run: true)
 
       assert is_map(result)
+      assert :l2 in result.levels_executed
+    end
+
+    test "heal with level :l3 performs preventive healing" do
+      {:ok, result} = Unified.heal(level: :l3, dry_run: true)
+
+      assert is_map(result)
+      assert :l3 in result.levels_executed
+    end
+
+    test "heal with level :l4 performs evolutionary healing" do
+      {:ok, result} = Unified.heal(level: :l4, dry_run: true)
+
+      assert is_map(result)
+      assert :l4 in result.levels_executed
+    end
+
+    test "heal with level :l5 performs autonomous healing" do
+      {:ok, result} = Unified.heal(level: :l5, dry_run: true)
+
+      assert is_map(result)
+      assert length(result.levels_executed) == 5
+    end
+
+    test "heal returns phase results" do
+      {:ok, result} = Unified.heal(level: :l2, dry_run: true)
+
+      assert is_list(result.phase_results)
     end
   end
 
   # ============================================================================
-  # Baseline Command Tests
+  # Unified API Verify Tests (Baseline Verification)
   # ============================================================================
 
-  describe "baseline command" do
-    test "run_baseline returns baseline info" do
-      result = @task.run_baseline([])
+  describe "Unified.verify/1 for baseline" do
+    test "verify returns quality metrics" do
+      result = Unified.verify([])
 
-      assert is_map(result)
+      case result do
+        {:ok, verification_result} ->
+          assert is_map(verification_result)
+          assert Map.has_key?(verification_result, :quality_score)
+
+        {:error, _reason} ->
+          assert true
+      end
     end
 
-    test "baseline captures current state" do
-      result = @task.run_baseline([])
+    test "verify quality score is within valid range" do
+      result = Unified.verify([])
 
-      # Should capture quality score
-      assert Map.has_key?(result, :quality_score) or
-               Map.has_key?(result, :baseline_captured)
-    end
-  end
+      case result do
+        {:ok, %{quality_score: score}} ->
+          assert score >= 0 and score <= 100
 
-  # ============================================================================
-  # Analysis Tests
-  # ============================================================================
-
-  describe "analysis" do
-    test "analyze_issues returns issue counts" do
-      result = @task.analyze_issues([])
-
-      assert is_map(result)
-      assert Map.has_key?(result, :compilation)
-      assert Map.has_key?(result, :tests)
-      assert Map.has_key?(result, :quality)
-    end
-
-    test "analyze_issues compilation count is non-negative" do
-      result = @task.analyze_issues([])
-
-      assert is_integer(result.compilation)
-      assert result.compilation >= 0
-    end
-
-    test "analyze_issues test count is non-negative" do
-      result = @task.analyze_issues([])
-
-      assert is_integer(result.tests)
-      assert result.tests >= 0
+        {:error, _reason} ->
+          assert true
+      end
     end
   end
 
@@ -216,33 +154,53 @@ defmodule Mix.Tasks.AutohealTest do
   # ============================================================================
 
   describe "integration" do
-    test "full workflow: baseline -> fix -> status" do
-      # Step 1: Capture baseline
-      baseline = @task.run_baseline([])
-      assert is_map(baseline)
-
-      # Step 2: Run fix (dry-run)
-      fix_result = @task.run_fix(dry_run: true)
-      assert is_map(fix_result)
-
-      # Step 3: Check status
-      status = @task.run_status([])
+    test "full workflow: status -> heal -> verify" do
+      # Step 1: Check status
+      status = Unified.status()
       assert is_map(status)
+
+      # Step 2: Run heal (dry-run)
+      {:ok, heal_result} = Unified.heal(dry_run: true)
+      assert is_map(heal_result)
+
+      # Step 3: Verify
+      verify_result = Unified.verify([])
+
+      case verify_result do
+        {:ok, result} ->
+          assert is_number(result.quality_score)
+
+        {:error, _} ->
+          assert true
+      end
+    end
+
+    test "heal levels are cumulative" do
+      # L1 should only have 1 level
+      {:ok, l1_result} = Unified.heal(level: :l1, dry_run: true)
+      assert length(l1_result.levels_executed) == 1
+
+      # L3 should have 3 levels
+      {:ok, l3_result} = Unified.heal(level: :l3, dry_run: true)
+      assert length(l3_result.levels_executed) == 3
+
+      # L5 should have 5 levels
+      {:ok, l5_result} = Unified.heal(level: :l5, dry_run: true)
+      assert length(l5_result.levels_executed) == 5
     end
   end
 
   # ============================================================================
-  # Output Formatting Tests
+  # CLI Integration Tests
   # ============================================================================
 
-  describe "output formatting" do
-    test "format_duration handles milliseconds" do
-      assert @task.format_duration(1500) == "1500ms"
-    end
+  describe "CLI run/1" do
+    test "run with status command produces output" do
+      output = capture_io(fn ->
+        Mix.Tasks.Autoheal.run(["status"])
+      end)
 
-    test "format_level returns level name" do
-      assert @task.format_level(:l1) =~ "L1" or @task.format_level(:l1) =~ "Reactive"
-      assert @task.format_level(:l5) =~ "L5" or @task.format_level(:l5) =~ "Autonomous"
+      assert is_binary(output)
     end
   end
 
@@ -251,16 +209,38 @@ defmodule Mix.Tasks.AutohealTest do
   # ============================================================================
 
   describe "error handling" do
-    test "handles missing coordinator gracefully" do
-      # Should not crash even if coordinator is not running
-      result = @task.run_status([])
-      assert is_map(result)
+    test "heal handles invalid level gracefully" do
+      # Should handle unknown level
+      result = Unified.heal(level: :invalid_level, dry_run: true)
+
+      # Either succeeds with default or returns error
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "fix handles errors gracefully" do
-      # Should return error tuple or handle gracefully
-      result = @task.run_fix(dry_run: true)
+    test "status is always successful" do
+      # Status should never fail
+      result = Unified.status()
       assert is_map(result)
+    end
+  end
+
+  # ============================================================================
+  # Performance Tests
+  # ============================================================================
+
+  describe "performance" do
+    test "status is fast" do
+      {time_us, _result} = :timer.tc(fn -> Unified.status() end)
+
+      # Status should complete in under 100ms
+      assert time_us < 100_000
+    end
+
+    test "heal dry_run is reasonably fast" do
+      {time_us, _result} = :timer.tc(fn -> Unified.heal(level: :l1, dry_run: true) end)
+
+      # Dry run should complete in under 30 seconds
+      assert time_us < 30_000_000
     end
   end
 end

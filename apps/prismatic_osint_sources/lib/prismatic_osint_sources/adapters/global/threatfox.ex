@@ -40,15 +40,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
   @default_base_url "https://threatfox-api.abuse.ch/api/v1"
   @default_timeout 30_000
 
-  # IoC types
-  @ioc_types %{
-    "ip:port" => :ip,
-    "domain" => :domain,
-    "url" => :url,
-    "md5_hash" => :hash,
-    "sha256_hash" => :hash
-  }
-
   # ============================================================================
   # Provider Callbacks
   # ============================================================================
@@ -308,8 +299,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
   @spec lower_risk(atom()) :: atom()
   defp lower_risk(:critical), do: :high
   defp lower_risk(:high), do: :medium
-  defp lower_risk(:medium), do: :low
-  defp lower_risk(:low), do: :low
+  defp lower_risk(_other), do: :low
 
   # ============================================================================
   # Telemetry

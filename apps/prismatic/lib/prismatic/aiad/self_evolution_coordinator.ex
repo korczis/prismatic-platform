@@ -929,37 +929,57 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     Enum.uniq_by(below_threshold ++ top_performers, & &1.id)
   end
 
+  defp run_evolution_generations([], _generations, _state) do
+    # Handle empty agent list - return empty result
+    {[], %{
+      improvements: [],
+      generations_run: 0,
+      average_improvement: 0.0,
+      peak_fitness: 0.0
+    }}
+  end
+
   defp run_evolution_generations(agents, generations, _state) do
     {final_agents, stats} = Enum.reduce(1..generations, {agents, %{improvements: []}},
       fn gen, {current_agents, acc_stats} ->
-        # Selection
-        selected = tournament_selection(current_agents, div(length(current_agents), 2) + 1)
+        # Guard against empty list
+        if Enum.empty?(current_agents) do
+          {[], acc_stats}
+        else
+          # Selection
+          selected = tournament_selection(current_agents, div(length(current_agents), 2) + 1)
 
-        # Crossover
-        offspring = apply_crossover(selected)
+          # Crossover
+          offspring = apply_crossover(selected)
 
-        # Mutation
-        mutated = apply_mutation(offspring, gen, generations)
+          # Mutation
+          mutated = apply_mutation(offspring, gen, generations)
 
-        # Elitism - keep best from previous generation
-        elite = current_agents
-        |> Enum.sort_by(& &1.fitness, :desc)
-        |> Enum.take(2)
+          # Elitism - keep best from previous generation
+          elite = current_agents
+          |> Enum.sort_by(& &1.fitness, :desc)
+          |> Enum.take(2)
 
-        # Combine and evaluate
-        new_generation = (elite ++ mutated)
-        |> Enum.take(length(current_agents))
-        |> Enum.map(&evaluate_agent_fitness/1)
+          # Combine and evaluate
+          new_generation = (elite ++ mutated)
+          |> Enum.take(max(length(current_agents), 1))
+          |> Enum.map(&evaluate_agent_fitness/1)
 
-        # Track improvement
-        avg_fitness = Enum.sum(Enum.map(new_generation, & &1.fitness || 0)) / length(new_generation)
-        improvement = %{
-          generation: gen,
-          average_fitness: avg_fitness,
-          best_fitness: Enum.max_by(new_generation, & &1.fitness || 0).fitness
-        }
+          # Track improvement
+          if Enum.empty?(new_generation) do
+            {[], acc_stats}
+          else
+            avg_fitness = Enum.sum(Enum.map(new_generation, & &1.fitness || 0)) / length(new_generation)
+            best_agent = Enum.max_by(new_generation, & &1.fitness || 0, fn -> %{fitness: 0} end)
+            improvement = %{
+              generation: gen,
+              average_fitness: avg_fitness,
+              best_fitness: best_agent.fitness || 0
+            }
 
-        {new_generation, %{acc_stats | improvements: [improvement | acc_stats.improvements]}}
+            {new_generation, %{acc_stats | improvements: [improvement | acc_stats.improvements]}}
+          end
+        end
       end)
 
     avg_improvement = if Enum.empty?(stats.improvements) do
@@ -973,10 +993,13 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     {final_agents, Map.put(stats, :average_improvement, avg_improvement)}
   end
 
+  defp tournament_selection([], _count), do: []
+
   defp tournament_selection(agents, count) do
     Enum.map(1..count, fn _ ->
       tournament = Enum.take_random(agents, min(3, length(agents)))
-      Enum.max_by(tournament, & &1.fitness || 0)
+      # Use default value to handle empty tournament case
+      Enum.max_by(tournament, & &1.fitness || 0, fn -> hd(agents) end)
     end)
   end
 
@@ -1285,7 +1308,7 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     # Update network state
     %{mycelial_state |
       propagations: Map.get(mycelial_state, :propagations, 0) + successful_propagations,
-      total_nodes: Map.get(mycelial_state, :total_nodes, 100) + total_nodes_reached,
+      nodes: Map.get(mycelial_state, :nodes, 100) + total_nodes_reached,
       active_domains: Map.get(mycelial_state, :active_domains, MapSet.new())
         |> MapSet.union(MapSet.new(Enum.flat_map(propagation_results,
           fn {:ok, result} -> result.cross_domain_domains; _ -> [] end))),
@@ -1561,7 +1584,15 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
       auto_evolve: Keyword.get(opts, :auto_evolve, true),
       evolution_interval: Keyword.get(opts, :evolution_interval, @evolution_check_interval_ms),
       quality_threshold: Keyword.get(opts, :quality_threshold, @quality_baseline),
-      current_generation: 0
+      current_generation: 0,
+      # Additional config keys used by auto-evolution triggers
+      min_evolution_interval_ms: Keyword.get(opts, :min_evolution_interval_ms, 300_000),
+      quality_degradation_threshold: Keyword.get(opts, :quality_degradation_threshold, 0.95),
+      enable_time_trigger: Keyword.get(opts, :enable_time_trigger, true),
+      enable_quality_trigger: Keyword.get(opts, :enable_quality_trigger, true),
+      enable_fitness_trigger: Keyword.get(opts, :enable_fitness_trigger, true),
+      enable_pattern_trigger: Keyword.get(opts, :enable_pattern_trigger, true),
+      enable_mycelial_trigger: Keyword.get(opts, :enable_mycelial_trigger, true)
     }
   end
 

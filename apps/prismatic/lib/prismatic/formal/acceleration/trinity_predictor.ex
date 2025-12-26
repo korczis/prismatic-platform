@@ -14,9 +14,11 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   use GenServer
   require Logger
 
-  alias Prismatic.ML.Core.FeatureExtractor
-  alias Prismatic.ML.Core.ModelRegistry
-  alias Prismatic.Storage.Core.PatternStore
+  # Optional ML/Storage dependencies - modules may not exist
+  # Use string-based module names to avoid compile-time warnings
+  @feature_extractor_module :"Elixir.Prismatic.ML.Core.FeatureExtractor"
+  @model_registry_module :"Elixir.Prismatic.ML.Core.ModelRegistry"
+  @pattern_store_module :"Elixir.Prismatic.Storage.Core.PatternStore"
 
   @type prediction_request :: %{
     type: :kuzu | :prolog | :lean4 | :trinity,
@@ -81,15 +83,15 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   def init(_opts) do
     # Initialize ML models and pattern database
     # FeatureExtractor is optional - use fallback if not available
-    if Code.ensure_loaded?(FeatureExtractor) do
-      {:ok, _feature_extractor} = FeatureExtractor.start_link()
+    if Code.ensure_loaded?(@feature_extractor_module) do
+      {:ok, _feature_extractor} = apply(@feature_extractor_module, :start_link, [])
     else
       Logger.debug("[TrinityPredictor] FeatureExtractor not available, using fallback")
     end
 
     # PatternStore is optional - use fallback if not available
-    if Code.ensure_loaded?(PatternStore) do
-      {:ok, _pattern_store} = PatternStore.start_link()
+    if Code.ensure_loaded?(@pattern_store_module) do
+      {:ok, _pattern_store} = apply(@pattern_store_module, :start_link, [])
     else
       Logger.debug("[TrinityPredictor] PatternStore not available, using fallback")
     end
@@ -314,8 +316,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
 
   defp load_or_init_model(type) do
     # ModelRegistry is optional - use fallback if not available
-    if Code.ensure_loaded?(ModelRegistry) do
-      case ModelRegistry.load_model(type) do
+    if Code.ensure_loaded?(@model_registry_module) do
+      case apply(@model_registry_module, :load_model, [type]) do
         {:ok, model} -> model
         # Note: ModelRegistry.load_model/1 always returns {:ok, model} - error clause removed
       end

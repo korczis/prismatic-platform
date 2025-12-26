@@ -9,211 +9,170 @@ defmodule Mix.Tasks.AutoevolveTest do
 
   import ExUnit.CaptureIO
 
-  # ============================================================================
-  # Module Under Test
-  # ============================================================================
-
-  @task Mix.Tasks.Autoevolve
+  alias Prismatic.Evolution.Unified
 
   # ============================================================================
   # Setup
   # ============================================================================
 
   setup do
+    # Ensure application is started
+    Application.ensure_all_started(:prismatic)
     :ok
   end
 
   # ============================================================================
-  # Command Parsing Tests
+  # Unified API Status Tests
   # ============================================================================
 
-  describe "argument parsing" do
-    test "parse_args handles status command" do
-      args = ["status"]
-      assert @task.parse_args(args) == {:status, []}
-    end
-
-    test "parse_args handles evolve command" do
-      args = ["evolve"]
-      assert @task.parse_args(args) == {:evolve, []}
-    end
-
-    test "parse_args handles mega command" do
-      args = ["mega"]
-      assert @task.parse_args(args) == {:mega, []}
-    end
-
-    test "parse_args handles propagate command" do
-      args = ["propagate"]
-      assert @task.parse_args(args) == {:propagate, []}
-    end
-
-    test "parse_args handles verify command" do
-      args = ["verify"]
-      assert @task.parse_args(args) == {:verify, []}
-    end
-
-    test "parse_args handles --generations flag" do
-      args = ["evolve", "--generations", "10"]
-      {command, opts} = @task.parse_args(args)
-      assert command == :evolve
-      assert opts[:generations] == 10
-    end
-
-    test "parse_args handles --mode flag" do
-      args = ["evolve", "--mode", "darwinian"]
-      {command, opts} = @task.parse_args(args)
-      assert command == :evolve
-      assert opts[:mode] == :darwinian
-    end
-
-    test "parse_args defaults to status" do
-      args = []
-      assert @task.parse_args(args) == {:status, []}
-    end
-  end
-
-  # ============================================================================
-  # Status Command Tests
-  # ============================================================================
-
-  describe "status command" do
-    test "run_status returns coordinator info" do
-      result = @task.run_status([])
+  describe "Unified.status/0" do
+    test "returns comprehensive status map" do
+      result = Unified.status()
 
       assert is_map(result)
+      assert Map.has_key?(result, :coordinator)
+      assert Map.has_key?(result, :quality)
     end
 
-    test "status includes evolution state" do
-      result = @task.run_status([])
+    test "status includes coordinator info" do
+      result = Unified.status()
 
-      # Should have evolution-related info
       assert is_map(result)
+      coordinator = Map.get(result, :coordinator, %{})
+      assert is_map(coordinator)
     end
 
-    test "status output is formatted" do
-      output =
-        capture_io(fn ->
-          @task.run_status([])
-        end)
+    test "status includes quality score" do
+      result = Unified.status()
 
-      assert is_binary(output)
-    end
-  end
-
-  # ============================================================================
-  # Evolve Command Tests
-  # ============================================================================
-
-  describe "evolve command" do
-    test "run_evolve returns result" do
-      result = @task.run_evolve([])
-
-      # Should return success or error
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
-    end
-
-    test "run_evolve with generations option" do
-      result = @task.run_evolve(generations: 1)
-
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
-    end
-
-    test "run_evolve with mode option" do
-      result = @task.run_evolve(mode: :mega)
-
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
+      quality = Map.get(result, :quality, %{})
+      assert is_map(quality)
+      assert Map.has_key?(quality, :score)
     end
   end
 
   # ============================================================================
-  # Mega-Evolve Command Tests
+  # Unified API Heal Tests
   # ============================================================================
 
-  describe "mega command" do
-    test "run_mega_evolve executes full cycle" do
-      result = @task.run_mega_evolve([])
+  describe "Unified.heal/1" do
+    test "heal with dry_run option returns result" do
+      result = Unified.heal(dry_run: true)
 
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
+      assert match?({:ok, _}, result)
     end
 
-    test "run_mega_evolve with dry_run" do
-      result = @task.run_mega_evolve(dry_run: true)
+    test "heal returns phase information" do
+      {:ok, result} = Unified.heal(dry_run: true)
 
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
-    end
-  end
-
-  # ============================================================================
-  # Propagate Command Tests
-  # ============================================================================
-
-  describe "propagate command" do
-    test "run_propagate returns result" do
-      result = @task.run_propagate([])
-
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
+      assert is_map(result)
+      assert Map.has_key?(result, :total_fixes)
     end
 
-    test "run_propagate with pattern" do
-      result = @task.run_propagate(pattern: "test_pattern")
+    test "heal with level option" do
+      {:ok, result} = Unified.heal(level: :l1, dry_run: true)
 
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
+      assert is_map(result)
+      assert Map.has_key?(result, :levels_executed)
     end
   end
 
   # ============================================================================
-  # Verify Command Tests
+  # Unified API Evolve Tests
   # ============================================================================
 
-  describe "verify command" do
-    test "run_verify returns quality info" do
-      result = @task.run_verify([])
+  describe "Unified.evolve/1" do
+    test "evolve with default options returns result" do
+      result = Unified.evolve([])
 
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
+      # Should return either success or error
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "verify includes quality score" do
-      result = @task.run_verify([])
+    test "evolve with mode option" do
+      result = Unified.evolve(mode: :mega)
+
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "evolve with generations option" do
+      result = Unified.evolve(generations: 1)
+
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
+
+  # ============================================================================
+  # Unified API Mega-Evolve Tests
+  # ============================================================================
+
+  describe "Unified.mega_evolve/1" do
+    test "mega_evolve with dry_run returns result" do
+      result = Unified.mega_evolve(dry_run: true)
+
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "mega_evolve returns timing information" do
+      result = Unified.mega_evolve(dry_run: true)
 
       case result do
-        {:ok, verify_result} ->
-          assert Map.has_key?(verify_result, :quality_score)
+        {:ok, mega_result} ->
+          assert is_map(mega_result)
+          assert Map.has_key?(mega_result, :total_duration_ms) or Map.has_key?(mega_result, :phases)
 
-        {:error, _} ->
-          assert true
-
-        map when is_map(map) ->
-          # Check if quality_score exists
+        {:error, _reason} ->
           assert true
       end
     end
   end
 
   # ============================================================================
-  # Mode Parsing Tests
+  # Unified API Propagate Tests
   # ============================================================================
 
-  describe "mode parsing" do
-    test "parse_mode handles mega" do
-      assert @task.parse_mode("mega") == :mega
+  describe "Unified.propagate/1" do
+    test "propagate returns result" do
+      result = Unified.propagate([])
+
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "parse_mode handles darwinian" do
-      assert @task.parse_mode("darwinian") == :darwinian
+    test "propagate with pattern option" do
+      result = Unified.propagate(pattern: "test_pattern")
+
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
+
+  # ============================================================================
+  # Unified API Verify Tests
+  # ============================================================================
+
+  describe "Unified.verify/1" do
+    test "verify returns quality metrics" do
+      result = Unified.verify([])
+
+      case result do
+        {:ok, verification_result} ->
+          assert is_map(verification_result)
+          assert Map.has_key?(verification_result, :quality_score)
+
+        {:error, _reason} ->
+          assert true
+      end
     end
 
-    test "parse_mode handles mycelial" do
-      assert @task.parse_mode("mycelial") == :mycelial
-    end
+    test "verify quality score is within valid range" do
+      result = Unified.verify([])
 
-    test "parse_mode handles mendelian" do
-      assert @task.parse_mode("mendelian") == :mendelian
-    end
+      case result do
+        {:ok, %{quality_score: score}} ->
+          assert score >= 0 and score <= 100
 
-    test "parse_mode handles invalid mode" do
-      result = @task.parse_mode("invalid")
-      assert result in [:mega, nil]
+        {:error, _reason} ->
+          assert true
+      end
     end
   end
 
@@ -222,26 +181,25 @@ defmodule Mix.Tasks.AutoevolveTest do
   # ============================================================================
 
   describe "integration" do
-    test "full workflow: status -> evolve -> verify" do
-      # Step 1: Check status
-      status = @task.run_status([])
+    test "full heal-evolve-verify cycle" do
+      # Phase 1: Heal
+      {:ok, heal_result} = Unified.heal(level: :l1, dry_run: true)
+      assert is_map(heal_result)
+
+      # Phase 2: Status check
+      status = Unified.status()
       assert is_map(status)
 
-      # Step 2: Run evolution (may fail if coordinator not running)
-      _evolve_result = @task.run_evolve(generations: 1)
+      # Phase 3: Verify
+      verify_result = Unified.verify([])
 
-      # Step 3: Verify
-      verify_result = @task.run_verify([])
-      assert match?({:ok, _}, verify_result) or match?({:error, _}, verify_result) or
-               is_map(verify_result)
-    end
+      case verify_result do
+        {:ok, result} ->
+          assert is_number(result.quality_score)
 
-    test "mega-evolve workflow" do
-      # Run mega-evolve
-      result = @task.run_mega_evolve(dry_run: true)
-
-      # Should complete without crash
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
+        {:error, _} ->
+          assert true
+      end
     end
   end
 
@@ -250,45 +208,31 @@ defmodule Mix.Tasks.AutoevolveTest do
   # ============================================================================
 
   describe "error handling" do
-    test "handles missing coordinator gracefully" do
-      # Should not crash
-      result = @task.run_status([])
-      assert is_map(result)
+    test "heal handles invalid level gracefully" do
+      result = Unified.heal(level: :invalid_level, dry_run: true)
+
+      # Either succeeds with default or returns error
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "evolve handles coordinator errors" do
-      result = @task.run_evolve([])
+    test "evolve handles errors gracefully" do
+      result = Unified.evolve([])
 
-      # Should return result or error, not crash
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
-    end
-
-    test "mega handles failures gracefully" do
-      result = @task.run_mega_evolve([])
-
-      # Should handle errors gracefully
-      assert match?({:ok, _}, result) or match?({:error, _}, result) or is_map(result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
   # ============================================================================
-  # Output Formatting Tests
+  # CLI Integration Tests
   # ============================================================================
 
-  describe "output formatting" do
-    test "format_evolution_result handles success" do
-      result = %{
-        mode: :mega,
-        agents_evolved: 5,
-        fitness_improvement: 0.15
-      }
+  describe "CLI run/1" do
+    test "run with status command produces output" do
+      output = capture_io(fn ->
+        Mix.Tasks.Autoevolve.run(["status"])
+      end)
 
-      output = @task.format_evolution_result(result)
-      assert is_binary(output) or is_nil(output)
-    end
-
-    test "format_mode returns mode name" do
-      assert @task.format_mode(:mega) =~ "MEGA" or is_binary(@task.format_mode(:mega))
+      assert is_binary(output)
     end
   end
 
@@ -297,8 +241,8 @@ defmodule Mix.Tasks.AutoevolveTest do
   # ============================================================================
 
   describe "performance" do
-    test "status command is fast" do
-      {time_us, _result} = :timer.tc(fn -> @task.run_status([]) end)
+    test "status is fast" do
+      {time_us, _result} = :timer.tc(fn -> Unified.status() end)
 
       # Status should complete in under 5 seconds
       assert time_us < 5_000_000

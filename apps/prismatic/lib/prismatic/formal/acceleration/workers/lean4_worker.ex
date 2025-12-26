@@ -12,7 +12,9 @@ defmodule Prismatic.Formal.Acceleration.Workers.Lean4Worker do
   use GenServer
   require Logger
 
-  alias Prismatic.Formal.Lean4.ProverEngine, as: Lean4Engine
+  # Optional Lean4 dependency - module may not exist
+  # Use string-based module name to avoid compile-time warning
+  @lean4_engine :"Elixir.Prismatic.Formal.Lean4.ProverEngine"
 
   ## Public API
 
@@ -97,8 +99,8 @@ defmodule Prismatic.Formal.Acceleration.Workers.Lean4Worker do
     statement_with_context = inject_context_into_statement(proof_statement, context)
 
     # Check if Lean4.ProverEngine module is available before calling
-    if Code.ensure_loaded?(Lean4Engine) do
-      case Lean4Engine.prove_theorem(statement_with_context) do
+    if Code.ensure_loaded?(@lean4_engine) do
+      case apply(@lean4_engine, :prove_theorem, [statement_with_context]) do
         {:ok, proof} ->
           {:ok, process_lean4_proof(proof)}
 

@@ -12,7 +12,9 @@ defmodule Prismatic.Formal.Acceleration.Workers.KuzuWorker do
   use GenServer
   require Logger
 
-  alias Prismatic.Storage.KuzuDB.Adapter, as: KuzuAdapter
+  # Optional KuzuDB dependency - module may not exist
+  # Use string-based module name to avoid compile-time warning
+  @kuzu_adapter_module :"Elixir.Prismatic.Storage.KuzuDB.Adapter"
 
   ## Public API
 
@@ -97,8 +99,8 @@ defmodule Prismatic.Formal.Acceleration.Workers.KuzuWorker do
     query_params = extract_parameters(context)
 
     # Check if KuzuDB.Adapter module is available before calling
-    if Code.ensure_loaded?(KuzuAdapter) do
-      case KuzuAdapter.query(query, query_params) do
+    if Code.ensure_loaded?(@kuzu_adapter_module) do
+      case apply(@kuzu_adapter_module, :query, [query, query_params]) do
         {:ok, result} ->
           {:ok, process_kuzu_result(result)}
 

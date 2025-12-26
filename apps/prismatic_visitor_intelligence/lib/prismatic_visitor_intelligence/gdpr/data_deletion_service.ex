@@ -12,6 +12,11 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.Cache
 
+  # Optional Phoenix.Token dependency - use fallback if not available
+  # Use string-based module names to avoid compile-time warnings
+  @phoenix_token_module :"Elixir.Phoenix.Token"
+  @endpoint_module :"Elixir.PrismaticVisitorIntelligenceWeb.Endpoint"
+
   @type erasure_result :: {:ok, deletion_summary()} | {:error, term()}
   @type deletion_summary :: %{
     deleted_at: DateTime.t(),
@@ -105,8 +110,15 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
     secret = get_deletion_secret()
 
-    # Phoenix.Token.sign always returns a binary token
-    token = Phoenix.Token.sign(PrismaticVisitorIntelligenceWeb.Endpoint, secret, data)
+    # Use Phoenix.Token if available, fallback to simple encoding
+    token =
+      if Code.ensure_loaded?(@phoenix_token_module) do
+        apply(@phoenix_token_module, :sign, [@endpoint_module, secret, data])
+      else
+        # Fallback using Base64 encoding
+        Base.url_encode64(:erlang.term_to_binary(data))
+      end
+
     {:ok, token}
   end
 
@@ -174,7 +186,15 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
     }
 
     secret = get_audit_secret()
-    token = Phoenix.Token.sign(PrismaticVisitorIntelligenceWeb.Endpoint, secret, data)
+
+    token =
+      if Code.ensure_loaded?(@phoenix_token_module) do
+        apply(@phoenix_token_module, :sign, [@endpoint_module, secret, data])
+      else
+        # Fallback using Base64 encoding
+        Base.url_encode64(:erlang.term_to_binary(data))
+      end
+
     {:ok, token}
   end
 
@@ -182,14 +202,19 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
   defp decode_deletion_token(token) do
     secret = get_deletion_secret()
 
-    case Phoenix.Token.verify(
-      PrismaticVisitorIntelligenceWeb.Endpoint,
-      secret,
-      token,
-      max_age: 86400  # 24 hours
-    ) do
-      {:ok, data} -> {:ok, data}
-      {:error, _} -> {:error, :invalid}
+    if Code.ensure_loaded?(@phoenix_token_module) do
+      case apply(@phoenix_token_module, :verify, [@endpoint_module, secret, token, [max_age: 86400]]) do
+        {:ok, data} -> {:ok, data}
+        {:error, _} -> {:error, :invalid}
+      end
+    else
+      # Fallback: decode Base64
+      try do
+        data = token |> Base.url_decode64!() |> :erlang.binary_to_term()
+        {:ok, data}
+      rescue
+        _ -> {:error, :invalid}
+      end
     end
   end
 

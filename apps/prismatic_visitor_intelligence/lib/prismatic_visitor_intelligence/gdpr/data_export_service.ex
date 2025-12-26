@@ -11,6 +11,11 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.Cache
 
+  # Optional Phoenix.Token dependency - use fallback if not available
+  # Use string-based module names to avoid compile-time warnings
+  @phoenix_token_module :"Elixir.Phoenix.Token"
+  @endpoint_module :"Elixir.PrismaticVisitorIntelligenceWeb.Endpoint"
+
   @type export_format :: :json | :csv | :pdf
   @type export_result :: {:ok, export_package()} | {:error, term()}
   @type export_package :: %{
@@ -364,14 +369,19 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
   defp decode_export_token(token) do
     secret = get_export_secret()
 
-    case Phoenix.Token.verify(
-      PrismaticVisitorIntelligenceWeb.Endpoint,
-      secret,
-      token,
-      max_age: 86400  # 24 hours
-    ) do
-      {:ok, data} -> {:ok, data}
-      {:error, _} -> {:error, :invalid}
+    if Code.ensure_loaded?(@phoenix_token_module) do
+      case apply(@phoenix_token_module, :verify, [@endpoint_module, secret, token, [max_age: 86400]]) do
+        {:ok, data} -> {:ok, data}
+        {:error, _} -> {:error, :invalid}
+      end
+    else
+      # Fallback: decode Base64
+      try do
+        data = token |> Base.url_decode64!() |> :erlang.binary_to_term()
+        {:ok, data}
+      rescue
+        _ -> {:error, :invalid}
+      end
     end
   end
 
