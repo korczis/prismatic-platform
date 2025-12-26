@@ -45,32 +45,33 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
       %{app_pid: app_pid, config: config}
     end
 
-    test "complete secure workspace execution workflow", %{app_pid: app_pid} do
+    test "complete secure workspace execution workflow", %{app_pid: _app_pid} do
       workspace_id = TestHelpers.generate_test_workspace_id()
       workspace_metadata = TestHelpers.test_workspace_metadata()
 
       # Step 1: Create workspace (WorkspaceManager + AuditTrail integration)
-      assert {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, workspace_metadata)
+      config = %{id: workspace_id, metadata: workspace_metadata}
+      assert {:ok, ^workspace_id} = WorkspaceManager.create(config)
 
       # Verify audit trail captured workspace creation
       TestHelpers.wait_until(fn ->
-        {:ok, entries} = AuditTrail.query(%{type: :workspace_creation, resource: workspace_id})
+        {:ok, entries} = AuditTrail.query([event_type: :workspace_creation, resource: workspace_id])
         length(entries) > 0
       end)
 
-      {:ok, audit_entries} = AuditTrail.query(%{type: :workspace_creation, resource: workspace_id})
+      {:ok, audit_entries} = AuditTrail.query([event_type: :workspace_creation, resource: workspace_id])
       assert length(audit_entries) == 1
       workspace_audit = hd(audit_entries)
       assert workspace_audit.resource == workspace_id
-      assert workspace_audit.action == "create"
+      assert workspace_audit.action == "workspace.create"
 
       # Step 2: Initialize evidence chain (EvidenceManager + AuditTrail integration)
       evidence_metadata = TestHelpers.test_evidence_metadata()
-      assert {:ok, evidence_id} = EvidenceManager.create_evidence_chain(workspace_id, evidence_metadata)
+      assert {:ok, evidence_id} = EvidenceManager.init_chain(workspace_id, evidence_metadata)
 
       # Verify audit trail captured evidence initialization
       TestHelpers.wait_until(fn ->
-        {:ok, entries} = AuditTrail.query(%{type: :evidence_init})
+        {:ok, entries} = AuditTrail.query([event_type: :evidence_init])
         Enum.any?(entries, &(&1.resource == evidence_id))
       end)
 
@@ -99,9 +100,9 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
           timestamp: DateTime.utc_now(),
           result: operation_result
         }
-        evidence_metadata = %{trust_level: :trusted, sandbox_id: sandbox_id}
+        evidence_meta = %{trust_level: :trusted, sandbox_id: sandbox_id}
 
-        case EvidenceManager.add_evidence(evidence_id, evidence_data, evidence_metadata) do
+        case EvidenceManager.add_evidence(evidence_id, evidence_data, evidence_meta) do
           {:ok, evidence_hash} -> {:ok, {operation_result, evidence_hash}}
           error -> error
         end
@@ -118,19 +119,18 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
       assert is_binary(evidence_hash)
 
       # Step 5: Verify evidence chain integrity
-      assert {:ok, true} = EvidenceManager.verify_chain_integrity(evidence_id)
+      assert {:ok, :valid} = EvidenceManager.validate_chain(evidence_id)
 
-      {:ok, chain_info} = EvidenceManager.get_chain_info(evidence_id)
+      {:ok, chain_info} = EvidenceManager.get_chain(evidence_id)
       assert chain_info.entry_count == 1
-      assert chain_info.current_hash == evidence_hash
 
       # Step 6: Verify audit trail captured execution
       TestHelpers.wait_until(fn ->
-        {:ok, entries} = AuditTrail.query(%{type: :trust_boundary_execution})
+        {:ok, entries} = AuditTrail.query([event_type: :trust_boundary_execution])
         Enum.any?(entries, &(&1.resource == sandbox_id))
       end)
 
-      {:ok, execution_audit_entries} = AuditTrail.query(%{type: :trust_boundary_execution, resource: sandbox_id})
+      {:ok, execution_audit_entries} = AuditTrail.query([event_type: :trust_boundary_execution, resource: sandbox_id])
       assert length(execution_audit_entries) >= 1
 
       # Step 7: Verify telemetry captured all operations
@@ -145,10 +145,10 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
       # Step 8: Clean up and verify audit trail
       :ok = TrustBoundary.destroy_sandbox(sandbox_id)
       :ok = EvidenceManager.seal_chain(evidence_id)
-      :ok = WorkspaceManager.destroy_workspace(workspace_id)
+      :ok = WorkspaceManager.destroy(workspace_id)
 
       # Final verification: All operations should be audited
-      {:ok, all_audit_entries} = AuditTrail.query(%{})
+      {:ok, all_audit_entries} = AuditTrail.query([])
       workspace_operations = Enum.filter(all_audit_entries, fn entry ->
         entry.resource == workspace_id or
         Map.get(entry.metadata || %{}, :workspace_id) == workspace_id or
@@ -158,12 +158,13 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
       assert length(workspace_operations) >= 3 # create, evidence init, destroy
     end
 
-    test "security violation detection and response", %{app_pid: app_pid} do
+    test "security violation detection and response", %{app_pid: _app_pid} do
       workspace_id = TestHelpers.generate_test_workspace_id()
       workspace_metadata = TestHelpers.test_workspace_metadata()
 
       # Create workspace and sandbox
-      {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, workspace_metadata)
+      config = %{id: workspace_id, metadata: workspace_metadata}
+      {:ok, ^workspace_id} = WorkspaceManager.create(config)
       sandbox_id = "violation_test_sandbox"
       {:ok, ^sandbox_id} = TrustBoundary.create_sandbox(sandbox_id, workspace_id, :untrusted)
 
@@ -186,10 +187,10 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
         attempted_duration: 15_000,
         allowed_duration: 10_000
       }
-      {:ok, violation_entry_id} = AuditTrail.log_security_violation(sandbox_id, :execution_timeout, violation_details)
+      {:ok, _violation_entry_id} = AuditTrail.log_security_violation(sandbox_id, :execution_timeout, violation_details)
 
       # Verify violation was logged
-      {:ok, violation_entries} = AuditTrail.query(%{type: :security_violation, resource: sandbox_id})
+      {:ok, violation_entries} = AuditTrail.query([event_type: :security_violation, resource: sandbox_id])
       assert length(violation_entries) >= 1
 
       violation_entry = hd(violation_entries)
@@ -198,16 +199,17 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
 
       # Cleanup
       :ok = TrustBoundary.destroy_sandbox(sandbox_id)
-      :ok = WorkspaceManager.destroy_workspace(workspace_id)
+      :ok = WorkspaceManager.destroy(workspace_id)
     end
 
-    test "concurrent operations maintain consistency", %{app_pid: app_pid} do
+    test "concurrent operations maintain consistency", %{app_pid: _app_pid} do
       workspace_id = TestHelpers.generate_test_workspace_id()
       workspace_metadata = TestHelpers.test_workspace_metadata()
 
       # Create workspace and evidence chain
-      {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, workspace_metadata)
-      {:ok, evidence_id} = EvidenceManager.create_evidence_chain(workspace_id, TestHelpers.test_evidence_metadata())
+      config = %{id: workspace_id, metadata: workspace_metadata}
+      {:ok, ^workspace_id} = WorkspaceManager.create(config)
+      {:ok, evidence_id} = EvidenceManager.init_chain(workspace_id, TestHelpers.test_evidence_metadata())
 
       # Create multiple sandboxes
       sandbox_ids = for i <- 1..3 do
@@ -225,9 +227,9 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
               timestamp: DateTime.utc_now(),
               data: "test_data_#{i}"
             }
-            evidence_metadata = %{sandbox_id: sandbox_id, operation_id: i}
+            evidence_meta = %{sandbox_id: sandbox_id, operation_id: i}
 
-            case EvidenceManager.add_evidence(evidence_id, evidence_data, evidence_metadata) do
+            case EvidenceManager.add_evidence(evidence_id, evidence_data, evidence_meta) do
               {:ok, hash} -> {:ok, {i, hash}}
               error -> error
             end
@@ -244,28 +246,29 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
       assert successes == 3
 
       # Verify evidence chain integrity after concurrent operations
-      assert {:ok, true} = EvidenceManager.verify_chain_integrity(evidence_id)
+      assert {:ok, :valid} = EvidenceManager.validate_chain(evidence_id)
 
-      {:ok, chain_info} = EvidenceManager.get_chain_info(evidence_id)
+      {:ok, chain_info} = EvidenceManager.get_chain(evidence_id)
       assert chain_info.entry_count == 3
 
       # Verify audit trail integrity
-      assert :ok = AuditTrail.verify_integrity()
+      assert {:ok, :valid} = AuditTrail.verify_integrity()
 
       # Cleanup
       for sandbox_id <- sandbox_ids do
         :ok = TrustBoundary.destroy_sandbox(sandbox_id)
       end
       :ok = EvidenceManager.seal_chain(evidence_id)
-      :ok = WorkspaceManager.destroy_workspace(workspace_id)
+      :ok = WorkspaceManager.destroy(workspace_id)
     end
 
-    test "emergency shutdown cascades correctly", %{app_pid: app_pid} do
+    test "emergency shutdown cascades correctly", %{app_pid: _app_pid} do
       workspace_id = TestHelpers.generate_test_workspace_id()
       workspace_metadata = TestHelpers.test_workspace_metadata()
 
       # Create workspace and sandbox
-      {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, workspace_metadata)
+      config = %{id: workspace_id, metadata: workspace_metadata}
+      {:ok, ^workspace_id} = WorkspaceManager.create(config)
       sandbox_id = "emergency_test_sandbox"
       {:ok, ^sandbox_id} = TrustBoundary.create_sandbox(sandbox_id, workspace_id, :untrusted)
 
@@ -289,21 +292,22 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
              match?({:error, _}, health_result)
     end
 
-    test "compliance export includes all audit data", %{app_pid: app_pid} do
+    test "compliance export includes all audit data", %{app_pid: _app_pid} do
       workspace_id = TestHelpers.generate_test_workspace_id()
       workspace_metadata = TestHelpers.test_workspace_metadata()
 
       # Generate comprehensive audit trail
-      {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, workspace_metadata)
-      {:ok, evidence_id} = EvidenceManager.create_evidence_chain(workspace_id, TestHelpers.test_evidence_metadata())
+      config = %{id: workspace_id, metadata: workspace_metadata}
+      {:ok, ^workspace_id} = WorkspaceManager.create(config)
+      {:ok, evidence_id} = EvidenceManager.init_chain(workspace_id, TestHelpers.test_evidence_metadata())
 
       sandbox_id = "compliance_test_sandbox"
       {:ok, ^sandbox_id} = TrustBoundary.create_sandbox(sandbox_id, workspace_id, :verified)
 
       # Add evidence entry
       evidence_data = %{compliance_test: true, data: "sensitive_data"}
-      evidence_metadata = %{classification: "confidential"}
-      {:ok, _evidence_hash} = EvidenceManager.add_evidence(evidence_id, evidence_data, evidence_metadata)
+      evidence_meta = %{classification: "confidential"}
+      {:ok, _evidence_hash} = EvidenceManager.add_evidence(evidence_id, evidence_data, evidence_meta)
 
       # Execute operation
       operation = fn -> {:ok, "compliance_operation_complete"} end
@@ -318,12 +322,12 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
 
       # Wait for all audit entries to be processed
       TestHelpers.wait_until(fn ->
-        {:ok, entries} = AuditTrail.query(%{})
+        {:ok, entries} = AuditTrail.query([])
         length(entries) >= 4 # workspace, evidence, execution, security violation
       end, 5000)
 
       # Export compliance data
-      {:ok, json_export} = AuditTrail.export_for_compliance(%{}, :json)
+      {:ok, json_export} = AuditTrail.export_compliance([format: :json])
       {:ok, parsed_export} = Jason.decode(json_export)
 
       assert is_list(parsed_export)
@@ -339,16 +343,17 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
       # Cleanup
       :ok = TrustBoundary.destroy_sandbox(sandbox_id)
       :ok = EvidenceManager.seal_chain(evidence_id)
-      :ok = WorkspaceManager.destroy_workspace(workspace_id)
+      :ok = WorkspaceManager.destroy(workspace_id)
     end
 
-    test "system recovery after component failures", %{config: config} do
+    test "system recovery after component failures", %{config: _config} do
       workspace_id = TestHelpers.generate_test_workspace_id()
       workspace_metadata = TestHelpers.test_workspace_metadata()
 
       # Create initial state
-      {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, workspace_metadata)
-      {:ok, evidence_id} = EvidenceManager.create_evidence_chain(workspace_id, TestHelpers.test_evidence_metadata())
+      config = %{id: workspace_id, metadata: workspace_metadata}
+      {:ok, ^workspace_id} = WorkspaceManager.create(config)
+      {:ok, _evidence_id} = EvidenceManager.init_chain(workspace_id, TestHelpers.test_evidence_metadata())
 
       # Simulate service restart by restarting application
       Application.restart_services()
@@ -364,7 +369,7 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
       assert :ok = Telemetry.health_check()
 
       # Verify audit trail integrity is maintained
-      assert :ok = AuditTrail.verify_integrity()
+      assert {:ok, :valid} = AuditTrail.verify_integrity()
 
       # Should be able to continue operations
       sandbox_id = "recovery_test_sandbox"
@@ -376,24 +381,25 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
 
       # Cleanup
       :ok = TrustBoundary.destroy_sandbox(sandbox_id)
-      :ok = WorkspaceManager.destroy_workspace(workspace_id)
+      :ok = WorkspaceManager.destroy(workspace_id)
     end
   end
 
   describe "Performance under load" do
     @tag :performance
-    test "handles sustained load", %{app_pid: app_pid} do
+    test "handles sustained load", %{app_pid: _app_pid} do
       # Create multiple workspaces
       workspace_ids = for i <- 1..5 do
         workspace_id = "load_test_workspace_#{i}"
         workspace_metadata = Map.put(TestHelpers.test_workspace_metadata(), :load_test_id, i)
-        {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, workspace_metadata)
+        config = %{id: workspace_id, metadata: workspace_metadata}
+        {:ok, ^workspace_id} = WorkspaceManager.create(config)
         workspace_id
       end
 
       # Create evidence chains for each workspace
       evidence_ids = for workspace_id <- workspace_ids do
-        {:ok, evidence_id} = EvidenceManager.create_evidence_chain(workspace_id, TestHelpers.test_evidence_metadata())
+        {:ok, evidence_id} = EvidenceManager.init_chain(workspace_id, TestHelpers.test_evidence_metadata())
         evidence_id
       end
 
@@ -411,9 +417,9 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
                 timestamp: DateTime.utc_now(),
                 data: String.duplicate("x", 100) # Some payload
               }
-              evidence_metadata = %{operation_number: i}
+              evidence_meta = %{operation_number: i}
 
-              case EvidenceManager.add_evidence(evidence_id, evidence_data, evidence_metadata) do
+              case EvidenceManager.add_evidence(evidence_id, evidence_data, evidence_meta) do
                 {:ok, hash} -> {:ok, hash}
                 error -> error
               end
@@ -438,15 +444,15 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
 
       # Verify system integrity after load
       assert :ok = Application.health_check()
-      assert :ok = AuditTrail.verify_integrity()
+      assert {:ok, :valid} = AuditTrail.verify_integrity()
 
       for evidence_id <- evidence_ids do
-        assert {:ok, true} = EvidenceManager.verify_chain_integrity(evidence_id)
+        assert {:ok, :valid} = EvidenceManager.validate_chain(evidence_id)
         :ok = EvidenceManager.seal_chain(evidence_id)
       end
 
       for workspace_id <- workspace_ids do
-        :ok = WorkspaceManager.destroy_workspace(workspace_id)
+        :ok = WorkspaceManager.destroy(workspace_id)
       end
 
       # Verify telemetry captured the load

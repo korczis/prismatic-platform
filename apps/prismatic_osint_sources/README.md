@@ -5,10 +5,11 @@
 [![Elixir](https://img.shields.io/badge/Elixir-1.17+-purple.svg)](https://elixir-lang.org/)
 [![License](https://img.shields.io/badge/license-proprietary-blue.svg)]()
 [![Quality](https://img.shields.io/badge/quality-100%2F100-brightgreen.svg)]()
+[![Adapters](https://img.shields.io/badge/adapters-84-blue.svg)]()
 
 ## Overview
 
-`prismatic_osint_sources` provides **55+ production-ready OSINT adapters** implementing the `PrismaticOsintCore.Behaviours.Provider` behaviour. Each adapter delivers real intelligence data with comprehensive telemetry, rate limiting, and structured findings.
+`prismatic_osint_sources` provides **84 production-ready OSINT adapters** implementing the `PrismaticOsintCore.Behaviours.Provider` behaviour. Each adapter delivers real intelligence data with comprehensive telemetry, rate limiting, and structured findings.
 
 **NO STUBS. NO MOCKS. WEAPON-GRADE PRODUCTION CODE.**
 
@@ -19,13 +20,15 @@
 | Category | Count | Description |
 |----------|-------|-------------|
 | **Threat Intelligence** | 12 | Malware, phishing, IOC feeds |
-| **IP/Network Intelligence** | 10 | Geolocation, ASN, threat scoring |
+| **IP/Network Intelligence** | 13 | Geolocation, ASN, threat scoring |
 | **Domain/DNS Intelligence** | 8 | WHOIS, DNS records, certificates |
-| **Email/Social Intelligence** | 6 | Email verification, social profiles |
+| **Email/Social Intelligence** | 8 | Email verification, social profiles |
 | **Code/Vulnerability** | 7 | CVE, exploits, package security |
-| **Crypto/Blockchain** | 3 | Bitcoin, Ethereum, compliance |
-| **Business Intelligence** | 5 | Company data, beneficial ownership |
-| **Search/Discovery** | 4 | Code search, web archives |
+| **Crypto/Blockchain** | 10 | Bitcoin, Ethereum, compliance, dark web |
+| **Business Intelligence** | 9 | Company data, B2B intelligence |
+| **Geo/Certificate/Archive** | 8 | Geolocation, SSL, web archives |
+| **Phone/Image/Search** | 10 | Phone lookup, image intelligence, search |
+| **News/Media** | 3 | News aggregation, global events |
 
 ---
 
@@ -103,23 +106,77 @@
 | **PyPI** | `pypi.ex` | ❌ Free | Python package intelligence |
 | **Snyk** | `snyk.ex` | ✅ Required | Multi-ecosystem vulnerability data |
 
-### Crypto/Blockchain Intelligence (3 adapters)
+### Crypto/Blockchain Intelligence (10 adapters)
 
 | Adapter | Module | API Key | Description |
 |---------|--------|---------|-------------|
+| **Ahmia** | `ahmia.ex` | ❌ Free | Tor hidden services search |
+| **BitcoinAbuse** | `bitcoinabuse.ex` | ❌ Free | Cryptocurrency scam reporting |
 | **Blockchain.com** | `blockchain_com.ex` | ❌ Free | Bitcoin address/TX/block lookup |
 | **Chainalysis** | `chainalysis.ex` | ✅ Required | Blockchain compliance and risk |
+| **CoinGecko** | `coingecko.ex` | ❌ Free | Cryptocurrency market data |
+| **CoinMarketCap** | `coinmarketcap.ex` | ✅ Required | Cryptocurrency market intelligence |
+| **Crystal Blockchain** | `crystal_blockchain.ex` | ✅ Required | Crypto compliance and risk |
+| **Elliptic** | `elliptic.ex` | ✅ Required | Blockchain analytics compliance |
 | **Etherscan** | `etherscan.ex` | ✅ Required | Ethereum blockchain explorer |
+| **WalletExplorer** | `walletexplorer.ex` | ❌ Free | Bitcoin wallet clustering |
 
-### Business Intelligence (5 adapters)
+### Business Intelligence (9 adapters)
 
 | Adapter | Module | API Key | Description |
 |---------|--------|---------|-------------|
 | **Beneficial Ownership** | `beneficial_ownership_registry.ex` | ❌ Free | UK beneficial ownership |
 | **BuiltWith** | `builtwith.ex` | ✅ Required | Technology profiling |
+| **Clearbit** | `clearbit.ex` | ✅ Required | Company/person enrichment |
 | **Court Records** | `court_records.ex` | Varies | Court case lookup |
+| **Crunchbase** | `crunchbase.ex` | ✅ Required | Startup/funding intelligence |
 | **Intelligence X** | `intelligencex.ex` | ✅ Required | Dark web and leak search |
+| **LinkedIn Sales Navigator** | `linkedin_sales_navigator.ex` | ✅ Required | Professional network intelligence |
 | **OpenCorporates** | `open_corporates.ex` | ✅ Required | Global company data |
+| **ZoomInfo** | `zoominfo.ex` | ✅ Required | B2B contact intelligence |
+
+### Geo/Certificate/Archive Intelligence (8 adapters)
+
+| Adapter | Module | API Key | Description |
+|---------|--------|---------|-------------|
+| **Common Crawl** | `common_crawl.ex` | ❌ Free | Web crawl archive search |
+| **Google Safe Browsing** | `google_safebrowsing.ex` | ✅ Required | URL safety checking |
+| **MaxMind** | `maxmind.ex` | ✅ Required | IP geolocation + anonymizer detection |
+| **PassiveTotal** | `passivetotal.ex` | ✅ Required | Passive DNS + threat intel |
+| **PublicWWW** | `publicwww.ex` | ✅ Required | Source code search |
+| **SpyOnWeb** | `spyonweb.ex` | ✅ Required | Website relationship analysis |
+| **SSLMate** | `sslmate.ex` | ✅ Required | Certificate Transparency |
+| **Wayback Machine** | `wayback_machine.ex` | ❌ Free | Internet Archive snapshots |
+
+### Phone/Image/Search Intelligence (10 adapters)
+
+| Adapter | Module | API Key | Description |
+|---------|--------|---------|-------------|
+| **Bing Visual Search** | `bing_visual_search.ex` | ✅ Required | Image recognition + entity search |
+| **DuckDuckGo** | `duckduckgo.ex` | ❌ Free | Privacy-focused search |
+| **ExifTool** | `exif_tool.ex` | ❌ Local | Image metadata extraction |
+| **Google Custom Search** | `google_custom_search.ex` | ✅ Required | Programmable web search |
+| **Google Vision** | `google_vision.ex` | ✅ Required | Image analysis (labels, faces, OCR) |
+| **Numverify** | `numverify.ex` | ✅ Required | Phone number validation |
+| **Phone Reputation** | `phone_reputation.ex` | ❌ Free | Phone risk analysis |
+| **Social Searcher** | `social_searcher.ex` | ✅ Required | Multi-platform social search |
+| **TinEye** | `tineye.ex` | ✅ Required | Reverse image search |
+| **Twilio Lookup** | `twilio_lookup.ex` | ✅ Required | Phone carrier/CNAM lookup |
+
+### News/Media Intelligence (3 adapters)
+
+| Adapter | Module | API Key | Description |
+|---------|--------|---------|-------------|
+| **GDELT** | `gdelt.ex` | ❌ Free | Global event monitoring |
+| **NewsAPI** | `newsapi.ex` | ✅ Required | News article aggregation |
+| **FullContact** | `fullcontact.ex` | ✅ Required | Identity resolution |
+
+### Person Intelligence (2 adapters)
+
+| Adapter | Module | API Key | Description |
+|---------|--------|---------|-------------|
+| **Pipl** | `pipl.ex` | ✅ Required | People search engine |
+| **Social Searcher** | `social_searcher.ex` | ✅ Required | Social media monitoring |
 
 ---
 
@@ -484,19 +541,18 @@ RateLimiter.check_rate_limit("provider_name")
 
 ### Completed ✅
 - [x] Threat Intelligence adapters (12)
-- [x] IP/Network Intelligence adapters (10)
+- [x] IP/Network Intelligence adapters (13)
 - [x] Domain/DNS Intelligence adapters (8)
-- [x] Email/Social Intelligence adapters (6)
+- [x] Email/Social Intelligence adapters (8)
 - [x] Code/Vulnerability adapters (7)
-- [x] Crypto/Blockchain adapters (3)
-- [x] Business Intelligence adapters (5)
+- [x] Crypto/Blockchain adapters (10)
+- [x] Business Intelligence adapters (9)
+- [x] Geo/Certificate/Archive adapters (8)
+- [x] Phone/Image/Search adapters (10)
+- [x] News/Media/Person adapters (5)
 - [x] Property-based tests
 - [x] Benchee benchmarks
-
-### In Progress 🚧
-- [ ] Geo/Certificate adapters (71-80)
-- [ ] Phone/Image/Search adapters (81-90)
-- [ ] Company/News/Person adapters (91-100)
+- [x] **84 TOTAL GLOBAL ADAPTERS**
 
 ### Planned 📋
 - [ ] AI-powered source selection
@@ -523,7 +579,8 @@ Proprietary - Prismatic Platform
 
 ---
 
-**Built for intelligence at scale. 55+ adapters. Zero compromises.**
+**Built for intelligence at scale. 84 adapters. Zero compromises.**
 
 *Last Updated: 2025-12-26*
 *Quality Score: 100/100*
+*Adapters: 84 Global OSINT Sources*

@@ -259,7 +259,7 @@ defmodule PrismaticOsintSources.Adapters.Global.NewsAPI do
     "No articles found matching the query."
   end
 
-  defp build_snippet([first | _] = articles, sources) do
+  defp build_snippet([first | _] = _articles, sources) do
     top_sources =
       sources
       |> Enum.sort_by(fn {_k, v} -> -v end)

@@ -699,18 +699,45 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   @impl GenServer
   def handle_call({:update_config, new_config}, _from, state) do
     merged_config = Map.merge(state.config, new_config)
-    updated_state = %{state | config: merged_config}
 
     Logger.info("[AuditTrail] Configuration updated: #{inspect(new_config)}")
 
-    # Log configuration change
-    GenServer.cast(@name, {:log_event, :config_change, "audit_trail", "config.update", %{
-      old_config: state.config,
-      new_config: merged_config
-    }})
+    # Log configuration change synchronously
+    {:ok, entry_id} = create_audit_entry(
+      :config_change,
+      "audit_trail",
+      "config.update",
+      %{old_config: state.config, new_config: merged_config},
+      %{actor: "system"},
+      state.config.compliance_level,
+      state.crypto_state
+    )
+
+    entry = build_audit_entry(
+      entry_id,
+      :config_change,
+      "audit_trail",
+      "config.update",
+      %{old_config: state.config, new_config: merged_config},
+      %{actor: "system"},
+      state.config.compliance_level,
+      state
+    )
+
+    # Update state
+    updated_entries = Map.put(state.entries, entry_id, entry)
+    updated_chain = state.event_chain ++ [entry_id]
+    updated_stats = update_stats(state.stats, :config_change)
+
+    updated_state = %{state |
+      config: merged_config,
+      entries: updated_entries,
+      event_chain: updated_chain,
+      stats: updated_stats
+    }
 
     # Telemetry
-    Telemetry.emit([:prismatic_perimeter_core, :audit_trail, :config_updated], %{}, %{old_config: state.config, new_config: merged_config})
+    Telemetry.emit([:prismatic_perimeter_core, :audit_trail, :config_updated], %{entry_id: entry_id}, %{old_config: state.config, new_config: merged_config})
 
     {:reply, :ok, updated_state}
   end
