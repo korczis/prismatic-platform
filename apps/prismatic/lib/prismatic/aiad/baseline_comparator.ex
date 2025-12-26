@@ -426,12 +426,12 @@ defmodule Prismatic.AIAD.BaselineComparator do
     passed_kpis = Enum.filter(kpi_results, &(&1.status == :pass))
 
     overall_status = cond do
-      length(failed_kpis) > 0 -> :fail
-      length(warning_kpis) > 0 -> :warning
+      failed_kpis != [] -> :fail
+      warning_kpis != [] -> :warning
       true -> :pass
     end
 
-    regressions_detected = length(failed_kpis) > 0
+    regressions_detected = failed_kpis != []
 
     comparison = %{
       timestamp: DateTime.utc_now(),

@@ -30,6 +30,7 @@ include:
   - local: '.gitlab-ci/evolution.yml'  # AIAD Evolution & Healing
   - local: '.gitlab-ci/six-sigma.yml'  # AIAD SIX SIGMA Quality Enforcement
   - local: '.gitlab-ci/tamper-guard.yml'  # AIAD SIX SIGMA PSYCHO MODE Tamper Protection
+  - local: '.gitlab-ci/no-verify-detector.yml'  # AIAD SIX SIGMA PSYCHO MODE --no-verify Prohibition
 
 stages:
   - quality

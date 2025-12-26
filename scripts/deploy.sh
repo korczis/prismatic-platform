@@ -104,7 +104,9 @@ EXAMPLES:
 
 ENVIRONMENT VARIABLES:
   FLY_ORG               Fly.io organization (default: linhbadass)
-  SKIP_QUALITY_GATES    Set to "1" to bypass quality (not recommended)
+
+NOTE: SKIP_QUALITY_GATES and similar bypass flags are BANNED under
+      the NO MERCY, NO DOUBTS doctrine. Quality gates cannot be bypassed.
 
 EOF
   exit 0

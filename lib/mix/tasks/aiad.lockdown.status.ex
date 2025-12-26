@@ -79,7 +79,7 @@ defmodule Mix.Tasks.Aiad.Lockdown.Status do
     }
 
     lockdown_reasons = determine_lockdown_reasons(checks)
-    lockdown_active = length(lockdown_reasons) > 0
+    lockdown_active = lockdown_reasons != []
 
     status = %{
       timestamp: timestamp,

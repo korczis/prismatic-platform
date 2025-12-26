@@ -268,6 +268,8 @@ defmodule AIAD.SixSigma.Gate do
   end
 
   defp execute_gate(:memory_safety) do
+    # credo:disable-for-next-line Credo.Check.Regression.PathWildcardInLib
+    # Path.wildcard is required here for quality gate file scanning
     violations =
       Path.wildcard("apps/*/lib/**/*.ex")
       |> Enum.reject(&String.contains?(&1, "/test/"))
@@ -281,6 +283,8 @@ defmodule AIAD.SixSigma.Gate do
   end
 
   defp execute_gate(:timing_patterns) do
+    # credo:disable-for-next-line Credo.Check.Regression.PathWildcardInLib
+    # Path.wildcard is required here for quality gate file scanning
     violations =
       Path.wildcard("apps/*/lib/**/*.ex")
       |> Enum.reject(&String.contains?(&1, "/test/"))
@@ -336,6 +340,8 @@ defmodule AIAD.SixSigma.Gate do
   end
 
   defp execute_gate(:ir_linting) do
+    # credo:disable-for-next-line Credo.Check.Regression.PathWildcardInLib
+    # Path.wildcard is required here for quality gate file scanning
     ir_files = Path.wildcard("apps/prismatic_ir_pvm/priv/cases/**/*.json")
 
     if Enum.empty?(ir_files) do
@@ -386,6 +392,8 @@ defmodule AIAD.SixSigma.Gate do
     session_dir = ".claude/session-context"
 
     if File.dir?(session_dir) do
+      # credo:disable-for-next-line Credo.Check.Regression.PathWildcardInLib
+      # Path.wildcard is required here for quality gate file scanning
       sessions =
         Path.wildcard(Path.join(session_dir, "*.md"))
         |> Enum.reject(&String.contains?(&1, "/archive/"))

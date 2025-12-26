@@ -100,12 +100,15 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  # GitLab sync timeout - 60 seconds for API operations
+  @gitlab_sync_call_timeout 60_000
+
   @doc """
   Syncs quality state with GitLab.
   """
   @spec sync(map(), keyword()) :: {:ok, sync_result()} | {:error, term()}
   def sync(quality_state, opts \\ []) do
-    GenServer.call(__MODULE__, {:sync, quality_state, opts}, :infinity)
+    GenServer.call(__MODULE__, {:sync, quality_state, opts}, @gitlab_sync_call_timeout)
   end
 
   @doc """

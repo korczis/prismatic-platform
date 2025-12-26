@@ -36,12 +36,62 @@ BOLD='\033[1m'
 DIM='\033[2m'
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Skip Check
+# SUPREME COMMAND ENFORCEMENT: BYPASS DETECTION AND BLOCKING
 # ─────────────────────────────────────────────────────────────────────────────
 
-if [[ "${SKIP_QUALITY_GATES:-}" == "1" ]] || [[ "${SKIP_PRE_COMMIT:-}" == "1" ]]; then
-  echo -e "${YELLOW}⚠${NC} Pre-commit checks skipped (SKIP_QUALITY_GATES=1)"
-  exit 0
+# BANNED ENVIRONMENT VARIABLES - ALL PROHIBITED
+BANNED_VARS=(
+  "SKIP_QUALITY_GATES"
+  "SKIP_PRE_COMMIT"
+  "SKIP_QUALITY"
+  "SKIP_SIX_SIGMA"
+  "NO_VERIFY"
+  "ALLOW_QUALITY_BYPASS"
+  "BYPASS_QUALITY"
+  "SKIP_HOOKS"
+  "SKIP_ALL_CHECKS"
+)
+
+check_for_bypass_attempts() {
+  local violations=""
+  for var in "${BANNED_VARS[@]}"; do
+    local value="${!var:-}"
+    local value_lower
+    value_lower=$(echo "$value" | tr '[:upper:]' '[:lower:]')
+    if [[ "$value_lower" == "1" ]] || [[ "$value_lower" == "true" ]] || [[ "$value_lower" == "yes" ]]; then
+      violations="$violations $var=$value"
+    fi
+  done
+  echo "$violations"
+}
+
+BYPASS_VIOLATIONS=$(check_for_bypass_attempts)
+
+if [[ -n "$BYPASS_VIOLATIONS" ]]; then
+  echo ""
+  echo -e "${RED}===============================================================================${NC}"
+  echo -e "${RED}   SUPREME COMMAND SECURITY VIOLATION DETECTED${NC}"
+  echo -e "${RED}===============================================================================${NC}"
+  echo ""
+  echo -e "${RED}   SKIP_QUALITY_GATES BYPASS ATTEMPT BLOCKED${NC}"
+  echo ""
+  echo -e "${YELLOW}   Detected banned environment variables:${NC}"
+  echo -e "${YELLOW}  $BYPASS_VIOLATIONS${NC}"
+  echo ""
+  echo -e "${CYAN}   Under the NO MERCY, NO DOUBTS doctrine, quality gate bypasses${NC}"
+  echo -e "${CYAN}   are ABSOLUTELY PROHIBITED. No exceptions.${NC}"
+  echo ""
+  echo "   Unset banned variables and fix quality issues properly."
+  echo ""
+  echo -e "${RED}===============================================================================${NC}"
+  echo ""
+
+  # Log to audit file
+  AUDIT_FILE="$PROJECT_ROOT/.aiad/audit/skip_quality_gates_violations.jsonl"
+  mkdir -p "$(dirname "$AUDIT_FILE")"
+  echo "{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"event\":\"pre_commit_bypass_blocked\",\"violations\":\"$BYPASS_VIOLATIONS\",\"user\":\"${USER:-unknown}\"}" >> "$AUDIT_FILE"
+
+  exit 1
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -123,7 +173,7 @@ else
   echo -e "  ${RED}${BOLD}✗ PRE-COMMIT FAILED${NC}  ${DIM}(${TOTAL_TIME}s)${NC}"
   echo ""
   echo -e "  ${DIM}Fix issues before committing.${NC}"
-  echo -e "  ${DIM}To skip (not recommended): SKIP_QUALITY_GATES=1 git commit ...${NC}"
+  echo -e "  ${RED}${BOLD}NO BYPASS FLAGS AVAILABLE - NO MERCY MODE ACTIVE${NC}"
   echo -e "${BOLD}─────────────────────────────────────────────────────────────────${NC}"
   echo ""
   exit 1

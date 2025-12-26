@@ -1068,10 +1068,17 @@ defmodule Mix.Tasks.Aiad.SixSigma do
   end
 
   defp check_bypass_attempts do
+    # SUPREME COMMAND ENFORCEMENT: Include SKIP_QUALITY_GATES and all banned vars
     bypass_vars = %{
+      "SKIP_QUALITY_GATES" => System.get_env("SKIP_QUALITY_GATES"),
+      "SKIP_PRE_COMMIT" => System.get_env("SKIP_PRE_COMMIT"),
       "SKIP_SIX_SIGMA" => System.get_env("SKIP_SIX_SIGMA"),
       "NO_VERIFY" => System.get_env("NO_VERIFY"),
-      "SKIP_QUALITY" => System.get_env("SKIP_QUALITY")
+      "SKIP_QUALITY" => System.get_env("SKIP_QUALITY"),
+      "ALLOW_QUALITY_BYPASS" => System.get_env("ALLOW_QUALITY_BYPASS"),
+      "BYPASS_QUALITY" => System.get_env("BYPASS_QUALITY"),
+      "SKIP_HOOKS" => System.get_env("SKIP_HOOKS"),
+      "SKIP_ALL_CHECKS" => System.get_env("SKIP_ALL_CHECKS")
     }
 
     active_bypasses =

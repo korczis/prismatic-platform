@@ -99,12 +99,15 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  # Analysis timeout - 30 seconds for comprehensive 3NL analysis
+  @three_nl_analysis_timeout 30_000
+
   @doc """
   Performs comprehensive 3NL analysis on quality context.
   """
   @spec analyze(analysis_context(), keyword()) :: {:ok, map()} | {:error, term()}
   def analyze(context, opts \\ []) do
-    GenServer.call(__MODULE__, {:analyze, context, opts}, :infinity)
+    GenServer.call(__MODULE__, {:analyze, context, opts}, @three_nl_analysis_timeout)
   end
 
   @doc """
@@ -809,24 +812,27 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
           match?({:inference, :quality_below_threshold, _}, v)
       end)
 
+    violations_count = length(violations)
+
     cond do
       critical_count > 0 -> :critical
-      length(violations) > 5 -> :high
-      length(violations) > 0 -> :medium
+      violations_count > 5 -> :high
+      violations_count > 0 -> :medium
       true -> :low
     end
   end
 
   defp generate_fused_recommendations(l1, l2, _l3) do
     recs = []
+    l1_violation_count = length(l1.violations)
 
     # From L1 violations
     recs =
-      if length(l1.violations) > 0 do
+      if l1_violation_count > 0 do
         [
           %{
             priority: :high,
-            action: "Fix #{length(l1.violations)} quality violations",
+            action: "Fix #{l1_violation_count} quality violations",
             source: :l1
           }
           | recs
@@ -837,10 +843,9 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
 
     # From L2 patterns
     recs =
-      if length(l2.degradation_patterns) > 0 do
-        [%{priority: :medium, action: "Address degradation patterns", source: :l2} | recs]
-      else
-        recs
+      case l2.degradation_patterns do
+        [] -> recs
+        _ -> [%{priority: :medium, action: "Address degradation patterns", source: :l2} | recs]
       end
 
     recs

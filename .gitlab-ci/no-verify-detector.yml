@@ -1,0 +1,147 @@
+# =============================================================================
+# AIAD SIX SIGMA PSYCHO MODE - --no-verify Detection Pipeline
+# =============================================================================
+#
+# ABSOLUTE PROHIBITION: --no-verify and all bypass patterns are FORBIDDEN
+#
+# This pipeline job:
+# 1. Scans environment for bypass variables
+# 2. Scans codebase for bypass patterns
+# 3. Checks commit history for --no-verify usage
+# 4. BLOCKS pipeline on any detection
+#
+# Authority: ARCHER SUPREME ABSOLUTE
+# Doctrine: NO MERCY, NO DOUBTS
+# Classification: PSYCHO MODE SECURITY ENFORCEMENT
+#
+# =============================================================================
+
+.no_verify_detection:
+  stage: .pre
+  tags:
+    - docker
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_COMMIT_BRANCH =~ /^feature\/.*/
+    - if: $CI_COMMIT_BRANCH =~ /^fix\/.*/
+    - if: $CI_COMMIT_BRANCH =~ /^hotfix\/.*/
+
+no-verify-environment-check:
+  extends: .no_verify_detection
+  script:
+    - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    - echo "🔒 AIAD SIX SIGMA PSYCHO MODE - Environment Bypass Detection"
+    - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    - echo ""
+    - echo "Authority: ARCHER SUPREME ABSOLUTE"
+    - echo "Doctrine: NO MERCY, NO DOUBTS"
+    - echo ""
+    - |
+      BANNED_VARS="SKIP_QUALITY_GATES SKIP_PRE_COMMIT SKIP_QUALITY SKIP_SIX_SIGMA NO_VERIFY ALLOW_QUALITY_BYPASS BYPASS_QUALITY SKIP_HOOKS SKIP_ALL_CHECKS NO_QUALITY_CHECK DISABLE_QUALITY_GATES SKIP_CREDO SKIP_DIALYZER SKIP_TESTS GIT_SKIP_HOOKS HUSKY_SKIP_HOOKS PRE_COMMIT_ALLOW_NO_CONFIG"
+
+      VIOLATION_FOUND=false
+
+      for var in $BANNED_VARS; do
+        value=$(eval echo \$$var)
+        if [ -n "$value" ]; then
+          echo "🚨 SECURITY VIOLATION: Banned variable detected: $var=$value"
+          VIOLATION_FOUND=true
+        fi
+      done
+
+      if [ "$VIOLATION_FOUND" = true ]; then
+        echo ""
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "❌ PIPELINE BLOCKED: Quality gate bypass variables detected"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo ""
+        echo "Quality gate bypass is ABSOLUTELY PROHIBITED."
+        echo "Remove all bypass variables from your CI/CD configuration."
+        echo ""
+        exit 1
+      fi
+
+      echo "✅ No bypass environment variables detected"
+
+no-verify-codebase-scan:
+  extends: .no_verify_detection
+  script:
+    - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    - echo "🔒 AIAD SIX SIGMA PSYCHO MODE - Codebase Bypass Pattern Scan"
+    - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    - echo ""
+    - |
+      # Scan for --no-verify in shell scripts (excluding this detection script)
+      echo "Scanning for --no-verify in scripts..."
+
+      VIOLATIONS=$(grep -r --include="*.sh" --include="*.bash" -- "--no-verify" . 2>/dev/null | grep -v "no-verify-detector.yml" | grep -v ".git/" || true)
+
+      if [ -n "$VIOLATIONS" ]; then
+        echo "🚨 SECURITY VIOLATION: --no-verify found in scripts:"
+        echo "$VIOLATIONS"
+        echo ""
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "❌ PIPELINE BLOCKED: --no-verify pattern found in codebase"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        exit 1
+      fi
+
+      # Scan for SKIP_QUALITY_GATES in source code
+      echo "Scanning for SKIP_QUALITY_GATES in source..."
+
+      SKIP_VIOLATIONS=$(grep -r "SKIP_QUALITY_GATES" --include="*.ex" --include="*.exs" . 2>/dev/null | grep -v "test/" | grep -v "_test.exs" | grep -v "bypass_scan.ex" | grep -v "skip_quality_gates" | grep -v ".git/" || true)
+
+      if [ -n "$SKIP_VIOLATIONS" ]; then
+        echo "🚨 SECURITY VIOLATION: SKIP_QUALITY_GATES found in source:"
+        echo "$SKIP_VIOLATIONS"
+        echo ""
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "❌ PIPELINE BLOCKED: Bypass pattern found in source code"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        exit 1
+      fi
+
+      echo "✅ No bypass patterns found in codebase"
+
+no-verify-commit-history-check:
+  extends: .no_verify_detection
+  script:
+    - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    - echo "🔒 AIAD SIX SIGMA PSYCHO MODE - Commit History Check"
+    - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    - echo ""
+    - |
+      # Check commit messages for bypass patterns
+      echo "Checking commit messages for bypass patterns..."
+
+      COMMIT_VIOLATIONS=$(git log --oneline --format="%H %s" -50 | grep -i "skip.*quality\|bypass\|no-verify\|SKIP_QUALITY_GATES" || true)
+
+      if [ -n "$COMMIT_VIOLATIONS" ]; then
+        echo "⚠️ WARNING: Suspicious commit messages detected:"
+        echo "$COMMIT_VIOLATIONS"
+        echo ""
+        echo "These commits may contain bypass attempts. Manual review recommended."
+      fi
+
+      echo "✅ Commit history check complete"
+
+no-verify-final-gate:
+  extends: .no_verify_detection
+  stage: .pre
+  needs:
+    - no-verify-environment-check
+    - no-verify-codebase-scan
+    - no-verify-commit-history-check
+  script:
+    - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    - echo "✅ AIAD SIX SIGMA PSYCHO MODE - All Bypass Checks PASSED"
+    - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    - echo ""
+    - echo "Authority: ARCHER SUPREME ABSOLUTE"
+    - echo "Doctrine: NO MERCY, NO DOUBTS"
+    - echo ""
+    - echo "Quality gate bypass prohibition: ENFORCED"
+    - echo "Pipeline authorized to proceed."
+    - echo ""

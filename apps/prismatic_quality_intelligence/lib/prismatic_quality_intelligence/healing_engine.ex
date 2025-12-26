@@ -124,12 +124,15 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  # Heal timeout - 60 seconds for batch healing operations
+  @heal_call_timeout 60_000
+
   @doc """
   Heals violations at specified level.
   """
   @spec heal([violation()], keyword()) :: {:ok, [fix_result()]} | {:error, term()}
   def heal(violations, opts \\ []) do
-    GenServer.call(__MODULE__, {:heal, violations, opts}, :infinity)
+    GenServer.call(__MODULE__, {:heal, violations, opts}, @heal_call_timeout)
   end
 
   @doc """
@@ -140,12 +143,15 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
     GenServer.call(__MODULE__, {:heal_one, violation, opts}, @fix_timeout_ms)
   end
 
+  # Healing cycle timeout - 120 seconds for full healing cycles
+  @healing_cycle_timeout 120_000
+
   @doc """
   Runs full healing cycle at specified level.
   """
   @spec run_cycle(healing_level(), keyword()) :: {:ok, map()} | {:error, term()}
   def run_cycle(level \\ :reactive, opts \\ []) do
-    GenServer.call(__MODULE__, {:run_cycle, level, opts}, :infinity)
+    GenServer.call(__MODULE__, {:run_cycle, level, opts}, @healing_cycle_timeout)
   end
 
   @doc """

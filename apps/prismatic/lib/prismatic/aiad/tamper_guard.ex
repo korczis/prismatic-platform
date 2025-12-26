@@ -88,7 +88,11 @@ defmodule Prismatic.AIAD.TamperGuard do
     ".aiad/policies/",
     ".aiad/doctrine/",
     "apps/prismatic/lib/prismatic/aiad/quality_guards.ex",
-    "apps/prismatic_safety/lib/prismatic_safety/"
+    "apps/prismatic/lib/prismatic/aiad/skip_quality_gates_enforcer.ex",
+    "apps/prismatic_safety/lib/prismatic_safety/",
+    ".githooks/pre-commit-unified",
+    ".githooks/pre-commit-no-bypass",
+    ".gitlab-ci/skip-quality-gates-enforcer.yml"
   ]
 
   # Contract digest file location

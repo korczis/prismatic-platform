@@ -134,12 +134,15 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  # Evolution timeout - 120 seconds for genetic algorithm evolution
+  @evolution_call_timeout 120_000
+
   @doc """
   Runs evolution for specified number of generations.
   """
   @spec evolve(pos_integer(), keyword()) :: {:ok, map()} | {:error, term()}
   def evolve(generations \\ 10, opts \\ []) do
-    GenServer.call(__MODULE__, {:evolve, generations, opts}, :infinity)
+    GenServer.call(__MODULE__, {:evolve, generations, opts}, @evolution_call_timeout)
   end
 
   @doc """

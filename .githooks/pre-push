@@ -26,8 +26,28 @@ BLUE='\033[0;34m'
 CYAN='\033[0;36m'
 NC='\033[0m' # No Color
 
-# Configuration
-ALLOW_BYPASS=${ALLOW_QUALITY_BYPASS:-false}
+# =============================================================================
+# PHASE 0: BYPASS GUARD (MUST RUN FIRST - ABSOLUTE PRIORITY)
+# =============================================================================
+# ABSOLUTE PROHIBITION: ALLOW_QUALITY_BYPASS is BANNED
+# This variable no longer exists. Quality bypass is IMPOSSIBLE.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+echo ""
+echo -e "${CYAN}🔒 PSYCHO MODE: Pre-push bypass guard initializing...${NC}"
+
+# Run bypass guard if it exists
+if [ -x "$SCRIPT_DIR/pre-push-bypass-guard" ]; then
+    if ! "$SCRIPT_DIR/pre-push-bypass-guard"; then
+        echo -e "${RED}🚨 BYPASS ATTEMPT BLOCKED - Push rejected${NC}"
+        exit 1
+    fi
+fi
+
+echo -e "${GREEN}   ✓ No bypass attempts detected${NC}"
+
+# Configuration (BYPASS REMOVED - ABSOLUTE PROHIBITION)
 PROTECTED_BRANCHES="main master develop"
 
 echo ""

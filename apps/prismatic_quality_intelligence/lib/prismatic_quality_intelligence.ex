@@ -173,9 +173,12 @@ defmodule PrismaticQualityIntelligence do
   - L3 (Linguistic): Commit/PR message analysis and issue correlation
   - Fused analysis with confidence score and predictions
   """
+  # Analysis call timeout - 30 seconds for comprehensive analysis
+  @analysis_timeout 30_000
+
   @spec analyze(map(), keyword()) :: {:ok, analysis_result()} | {:error, term()}
   def analyze(context \\ %{}, opts \\ []) do
-    GenServer.call(__MODULE__, {:analyze, context, opts}, :infinity)
+    GenServer.call(__MODULE__, {:analyze, context, opts}, @analysis_timeout)
   end
 
   @doc """
@@ -187,9 +190,12 @@ defmodule PrismaticQualityIntelligence do
   3. Validates evolved rules against quality gates
   4. Propagates successful mutations to mycelial network
   """
+  # Evolution timeout - 60 seconds for genetic algorithm cycles
+  @evolution_timeout 60_000
+
   @spec evolve(keyword()) :: {:ok, map()} | {:error, term()}
   def evolve(opts \\ []) do
-    GenServer.call(__MODULE__, {:evolve, opts}, :infinity)
+    GenServer.call(__MODULE__, {:evolve, opts}, @evolution_timeout)
   end
 
   @doc """
@@ -201,9 +207,12 @@ defmodule PrismaticQualityIntelligence do
   - `:preventive` - System hardening to prevent violation categories
   - `:autonomous` - Full self-management with auto-rollback
   """
+  # Healing timeout - 30 seconds for fix application
+  @healing_timeout 30_000
+
   @spec heal(list(), keyword()) :: {:ok, map()} | {:error, term()}
   def heal(violations \\ [], opts \\ []) do
-    GenServer.call(__MODULE__, {:heal, violations, opts}, :infinity)
+    GenServer.call(__MODULE__, {:heal, violations, opts}, @healing_timeout)
   end
 
   @doc """
@@ -215,9 +224,12 @@ defmodule PrismaticQualityIntelligence do
   - Quality comments on MRs
   - Quality labels and tags
   """
+  # GitLab sync timeout - 30 seconds for API operations
+  @gitlab_sync_timeout 30_000
+
   @spec sync_gitlab(keyword()) :: {:ok, map()} | {:error, term()}
   def sync_gitlab(opts \\ []) do
-    GenServer.call(__MODULE__, {:sync_gitlab, opts}, :infinity)
+    GenServer.call(__MODULE__, {:sync_gitlab, opts}, @gitlab_sync_timeout)
   end
 
   @doc """

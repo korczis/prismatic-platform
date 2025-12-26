@@ -1,0 +1,101 @@
+# ===============================================================================
+# SUPREME COMMAND SECURITY ENFORCEMENT - SKIP_QUALITY_GATES CI/CD PROHIBITION
+# ===============================================================================
+#
+# This configuration enforces ABSOLUTE PROHIBITION of quality gate bypasses
+# in the CI/CD pipeline.
+#
+# Classification: CRITICAL SECURITY
+# Doctrine: NO MERCY, NO DOUBTS
+# Authority: SUPREME COMMAND
+#
+# Version: 1.0.0
+# ===============================================================================
+
+# ------------------------------------------------------------------------------
+# Bypass Detection Stage
+# ------------------------------------------------------------------------------
+skip_quality_gates_enforcer:
+  stage: .pre
+  image: elixir:1.17-alpine
+  variables:
+    # Explicitly unset all bypass variables
+    SKIP_QUALITY_GATES: ""
+    SKIP_PRE_COMMIT: ""
+    SKIP_QUALITY: ""
+    SKIP_SIX_SIGMA: ""
+    NO_VERIFY: ""
+    ALLOW_QUALITY_BYPASS: ""
+    BYPASS_QUALITY: ""
+    SKIP_HOOKS: ""
+    SKIP_ALL_CHECKS: ""
+  script:
+    - |
+      echo "============================================================"
+      echo "SUPREME COMMAND SECURITY ENFORCEMENT"
+      echo "SKIP_QUALITY_GATES BYPASS DETECTION"
+      echo "============================================================"
+      echo ""
+
+      # List of banned variables
+      BANNED_VARS="SKIP_QUALITY_GATES SKIP_PRE_COMMIT SKIP_QUALITY SKIP_SIX_SIGMA NO_VERIFY ALLOW_QUALITY_BYPASS BYPASS_QUALITY SKIP_HOOKS SKIP_ALL_CHECKS"
+
+      VIOLATIONS=""
+
+      for var in $BANNED_VARS; do
+        value=$(printenv "$var" || echo "")
+        if [ -n "$value" ]; then
+          # Check for truthy values
+          case "$(echo "$value" | tr '[:upper:]' '[:lower:]')" in
+            1|true|yes|on|enabled)
+              echo "VIOLATION DETECTED: $var=$value"
+              VIOLATIONS="$VIOLATIONS $var=$value"
+              ;;
+          esac
+        fi
+      done
+
+      if [ -n "$VIOLATIONS" ]; then
+        echo ""
+        echo "============================================================"
+        echo "SECURITY VIOLATION - BYPASS ATTEMPT DETECTED"
+        echo "============================================================"
+        echo ""
+        echo "Detected banned environment variables:"
+        echo "$VIOLATIONS"
+        echo ""
+        echo "Under the NO MERCY, NO DOUBTS doctrine, quality gate"
+        echo "bypasses are ABSOLUTELY PROHIBITED in CI/CD pipelines."
+        echo ""
+        echo "Resolution: Remove all bypass variables from CI configuration"
+        echo ""
+        echo "============================================================"
+        exit 1
+      fi
+
+      echo "No bypass attempts detected."
+      echo "Proceeding with quality enforcement."
+      echo ""
+  rules:
+    - when: always
+  tags:
+    - docker
+
+# ------------------------------------------------------------------------------
+# Enforce in All Stages
+# ------------------------------------------------------------------------------
+.bypass_prevention:
+  before_script:
+    - |
+      # Check for bypass attempts before every job
+      for var in SKIP_QUALITY_GATES SKIP_PRE_COMMIT SKIP_QUALITY SKIP_SIX_SIGMA NO_VERIFY; do
+        value=$(printenv "$var" || echo "")
+        if [ -n "$value" ]; then
+          case "$(echo "$value" | tr '[:upper:]' '[:lower:]')" in
+            1|true|yes|on|enabled)
+              echo "SUPREME COMMAND: Bypass attempt detected ($var=$value). BLOCKED."
+              exit 1
+              ;;
+          esac
+        fi
+      done

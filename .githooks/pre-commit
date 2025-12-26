@@ -1,18 +1,42 @@
 #!/bin/bash
 
+# =============================================================================
 # ARCHER SUPREME NO MERCY MODE: Pre-commit hook enforcement
-# User demanded: "everything must bee 100 % covered by all kind of tests, mo mercy mode, all amust be benchmarked by benchee"
+# =============================================================================
+#
+# ABSOLUTE ENFORCEMENT - NO BYPASS FLAGS, NO MERCY, NO DOUBTS
 #
 # This hook enforces:
+# 0. Quality gate bypass prohibition (FIRST - blocks everything else)
 # 1. 100% test coverage (NO EXCEPTIONS)
 # 2. Performance benchmarking validation
 # 3. All existing quality gates
 # 4. Zero compilation warnings
 # 5. Memory safety checks
 #
-# ABSOLUTE ENFORCEMENT - No bypass flags, no mercy
+# Authority: ARCHER SUPREME ABSOLUTE
+# Doctrine: NO MERCY, NO DOUBTS
+# Classification: PSYCHO MODE SECURITY ENFORCEMENT
+# =============================================================================
 
 set -e
+
+# =============================================================================
+# PHASE 0: BYPASS GUARD (MUST RUN FIRST - ABSOLUTE PRIORITY)
+# =============================================================================
+# This guard blocks ALL bypass attempts before any other checks run
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+echo "🔒 PSYCHO MODE: Pre-commit bypass guard initializing..."
+
+# Run bypass guard if it exists
+if [ -x "$SCRIPT_DIR/pre-commit-bypass-guard" ]; then
+    if ! "$SCRIPT_DIR/pre-commit-bypass-guard"; then
+        echo "🚨 BYPASS ATTEMPT BLOCKED - Commit rejected"
+        exit 1
+    fi
+fi
 
 echo "🔥 ARCHER SUPREME NO MERCY MODE: PRE-COMMIT ENFORCEMENT"
 echo "=" * 80
