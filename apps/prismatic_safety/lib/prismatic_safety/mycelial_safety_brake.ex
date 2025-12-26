@@ -782,10 +782,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
         # Function not available or process not running, perform basic checks
         basic_immutable_core_check(operation)
       end
-    catch
-      :exit, _ -> {:ok, :check_failed_but_continue}
     rescue
       _ -> {:ok, :check_failed_but_continue}
+    catch
+      :exit, _ -> {:ok, :check_failed_but_continue}
     end
   end
 
@@ -810,10 +810,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
         {:threat, threat_details} -> {:error, {:weaponization_threat, threat_details}}
         {:error, reason} -> {:error, {:weaponization_error, reason}}
       end
-    catch
-      :exit, _ -> {:ok, :check_failed_but_continue}
     rescue
       _ -> {:ok, :check_failed_but_continue}
+    catch
+      :exit, _ -> {:ok, :check_failed_but_continue}
     end
   end
 
@@ -831,10 +831,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
         # Function not available or process not running, perform basic checks
         basic_epistemological_check(operation)
       end
-    catch
-      :exit, _ -> {:ok, :check_failed_but_continue}
     rescue
       _ -> {:ok, :check_failed_but_continue}
+    catch
+      :exit, _ -> {:ok, :check_failed_but_continue}
     end
   end
 

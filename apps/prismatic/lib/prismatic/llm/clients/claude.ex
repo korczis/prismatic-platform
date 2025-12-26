@@ -325,4 +325,17 @@ defmodule Prismatic.LLM.Clients.Claude do
         {:error, "Streaming failed: #{inspect(e)}"}
     end
   end
+
+  @doc """
+  Health check for Claude API.
+
+  Verifies that the API key is configured and valid.
+  """
+  @spec health_check(keyword()) :: :ok | {:error, term()}
+  def health_check(_opts \\ []) do
+    case validate_api_key() do
+      {:ok, _api_key} -> :ok
+      {:error, reason} -> {:error, reason}
+    end
+  end
 end

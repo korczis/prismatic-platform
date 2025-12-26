@@ -444,7 +444,7 @@ defmodule PrismaticStorage.Distributed.LogicLayer do
   defp extract_current_nodes(facts) do
     facts
     |> Enum.filter(fn
-      {:node_status, node, %{status: :connected}} -> true
+      {:node_status, _node, %{status: :connected}} -> true
       _ -> false
     end)
     |> Enum.map(fn {:node_status, node, _} -> node end)
@@ -541,91 +541,5 @@ defmodule PrismaticStorage.Distributed.LogicLayer do
       {:metric, :latency_ms, _} -> true
       _ -> false
     end)
-  end
-
-  # ============================================================================
-  # Benchmark Support Functions
-  # ============================================================================
-  # These functions are used by the 3NL distributed benchmarks
-
-  @doc """
-  Calculates distributed consensus based on current state.
-  Used for benchmarking consensus performance.
-  """
-  @spec distributed_consensus(state()) :: %{state: atom(), confidence: float()}
-  def distributed_consensus(state) do
-    consensus_state = Map.get(state, :consensus_state, %{})
-    strength = evaluate_consensus_strength(consensus_state)
-
-    state_atom =
-      cond do
-        strength >= 0.8 -> :strong
-        strength >= 0.5 -> :weak
-        true -> :none
-      end
-
-    %{state: state_atom, confidence: strength}
-  end
-
-  @doc """
-  Adds a constraint to the logic layer state.
-  """
-  @spec add_constraint(state(), term()) :: state()
-  def add_constraint(state, constraint) do
-    %{state | constraints: [constraint | state.constraints]}
-  end
-
-  @doc """
-  Adds a fact to the logic layer state.
-  """
-  @spec add_fact(state(), term()) :: state()
-  def add_fact(state, fact) do
-    %{state | facts: [fact | state.facts]}
-  end
-
-  @doc """
-  Queries facts matching a given filter function.
-  """
-  @spec query_facts(state(), (term() -> boolean())) :: [term()]
-  def query_facts(state, filter_fn) when is_function(filter_fn, 1) do
-    Enum.filter(state.facts, filter_fn)
-  end
-
-  @doc """
-  Infers new facts from existing facts using logical rules.
-  """
-  @spec infer_new_facts(state()) :: [term()]
-  def infer_new_facts(state) do
-    # Simple inference based on node status facts
-    node_facts =
-      Enum.filter(state.facts, fn
-        {:node_status, _, _} -> true
-        _ -> false
-      end)
-
-    # Infer cluster health from node statuses
-    healthy_count =
-      Enum.count(node_facts, fn
-        {:node_status, _, %{status: :healthy}} -> true
-        {:node_status, _, %{status: :online}} -> true
-        _ -> false
-      end)
-
-    total_nodes = length(node_facts)
-
-    if total_nodes > 0 do
-      health_ratio = healthy_count / total_nodes
-
-      cluster_health =
-        cond do
-          health_ratio >= 0.8 -> :healthy
-          health_ratio >= 0.5 -> :degraded
-          true -> :unhealthy
-        end
-
-      [{:inferred, :cluster_health, cluster_health}]
-    else
-      []
-    end
   end
 end

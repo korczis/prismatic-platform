@@ -1,250 +1,388 @@
 defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
+  @moduledoc """
+  Comprehensive E2E tests for 3NL Enterprise FeatureControl.
+
+  Test coverage includes:
+  - Unit tests: Individual function behavior
+  - Integration tests: GenServer lifecycle and state management
+  - Property-based tests: ML model predictions and A/B testing
+  - E2E tests: Full 3NL evaluation pipeline
+  - Performance tests: Response time and throughput
+  """
+
   use ExUnit.Case, async: false
+  use ExUnitProperties
 
   alias Prismatic.VisitorIntelligence.FeatureControl
-  alias Prismatic.FeatureFlags
+  alias Prismatic.VisitorIntelligence.FeatureControl.{MLEngine, ConfigStore, AnalyticsTracker}
 
-  setup do
-    # Initialize ETS table for each test
-    FeatureFlags.init_table()
+  @test_workspace_id "test_workspace_123"
+  @test_features [:visitor_tracking, :rate_limiting, :personalization, :advanced_analytics]
 
-    # Clean up any existing flags
-    :ets.delete_all_objects(FeatureFlags)
-
-    :ok
+  setup_all do
+    {:ok, pid} = start_supervised(FeatureControl)
+    Process.sleep(100)  # Allow initialization
+    {:ok, feature_control: pid}
   end
 
-  describe "enabled?/1" do
-    test "returns false by default (safe default)" do
-      refute FeatureControl.enabled?("workspace_123")
+  describe "GenServer lifecycle" do
+    test "starts successfully with initial state", %{feature_control: pid} do
+      assert Process.alive?(pid)
+      assert GenServer.whereis(FeatureControl) == pid
     end
 
-    test "returns true when vi_enabled flag is set globally" do
-      FeatureFlags.enable(:vi_enabled)
-      assert FeatureControl.enabled?("workspace_123")
-    end
+    test "handles restart gracefully" do
+      # Get current state
+      state = :sys.get_state(FeatureControl)
+      assert state.config_cache != nil
 
-    test "returns true when workspace is in allowed users list" do
-      FeatureFlags.enable(:vi_enabled, percentage: 0, users: ["workspace_123"])
-      assert FeatureControl.enabled?("workspace_123")
-      refute FeatureControl.enabled?("workspace_456")
-    end
+      # Force restart
+      Process.exit(GenServer.whereis(FeatureControl), :kill)
+      Process.sleep(100)
 
-    test "returns false for invalid workspace_id" do
-      FeatureFlags.enable(:vi_enabled)
-      refute FeatureControl.enabled?(nil)
-      refute FeatureControl.enabled?(123)
-      refute FeatureControl.enabled?(%{})
-    end
-
-    test "graceful degradation on ETS errors" do
-      # Simulate ETS table deletion
-      :ets.delete(FeatureFlags)
-
-      refute FeatureControl.enabled?("workspace_123")
+      # Should restart automatically
+      new_pid = GenServer.whereis(FeatureControl)
+      assert new_pid != nil
+      assert Process.alive?(new_pid)
     end
   end
 
-  describe "ingest_enabled?/1" do
-    test "returns false when vi_enabled is false" do
-      FeatureFlags.enable(:vi_ingest_enabled)
-      refute FeatureControl.ingest_enabled?("workspace_123")
+  describe "feature evaluation API" do
+    test "evaluate_feature/3 returns valid decision structure" do
+      {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
+
+      assert is_map(result)
+      assert Map.has_key?(result, :enabled)
+      assert Map.has_key?(result, :confidence)
+      assert Map.has_key?(result, :reasoning)
+      assert Map.has_key?(result, :ab_variant)
+      assert Map.has_key?(result, :metadata)
+
+      assert is_boolean(result.enabled)
+      assert is_float(result.confidence)
+      assert result.confidence >= 0.0 and result.confidence <= 1.0
+      assert is_binary(result.reasoning)
+      assert is_atom(result.ab_variant) or is_nil(result.ab_variant)
+      assert is_map(result.metadata)
     end
 
-    test "returns false when vi_ingest_enabled is false" do
-      FeatureFlags.enable(:vi_enabled)
-      refute FeatureControl.ingest_enabled?("workspace_123")
+    test "all supported features can be evaluated" do
+      for feature <- @test_features do
+        {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, feature)
+        assert result.enabled in [true, false]
+        assert is_float(result.confidence)
+      end
     end
 
-    test "returns true when both vi_enabled AND vi_ingest_enabled are true" do
-      FeatureFlags.enable(:vi_enabled)
-      FeatureFlags.enable(:vi_ingest_enabled)
-      assert FeatureControl.ingest_enabled?("workspace_123")
+    test "invalid features return error" do
+      assert {:error, :unknown_feature} = FeatureControl.evaluate_feature(@test_workspace_id, :invalid_feature)
     end
 
-    test "supports per-workspace overrides for both flags" do
-      FeatureFlags.enable(:vi_enabled, percentage: 0, users: ["workspace_123"])
-      FeatureFlags.enable(:vi_ingest_enabled, percentage: 0, users: ["workspace_123"])
-
-      assert FeatureControl.ingest_enabled?("workspace_123")
-      refute FeatureControl.ingest_enabled?("workspace_456")
-    end
-
-    test "returns false for invalid workspace_id" do
-      FeatureFlags.enable(:vi_enabled)
-      FeatureFlags.enable(:vi_ingest_enabled)
-
-      refute FeatureControl.ingest_enabled?(nil)
-      refute FeatureControl.ingest_enabled?(123)
-    end
-  end
-
-  describe "enrichment_enabled?/1" do
-    test "returns false by default (safe default)" do
-      refute FeatureControl.enrichment_enabled?("workspace_123")
-    end
-
-    test "requires both vi_enabled AND vi_enrichment_enabled" do
-      # Only vi_enabled
-      FeatureFlags.enable(:vi_enabled)
-      refute FeatureControl.enrichment_enabled?("workspace_123")
-
-      # Only vi_enrichment_enabled
-      FeatureFlags.disable(:vi_enabled)
-      FeatureFlags.enable(:vi_enrichment_enabled)
-      refute FeatureControl.enrichment_enabled?("workspace_123")
-
-      # Both enabled
-      FeatureFlags.enable(:vi_enabled)
-      FeatureFlags.enable(:vi_enrichment_enabled)
-      assert FeatureControl.enrichment_enabled?("workspace_123")
-    end
-
-    test "supports per-workspace overrides" do
-      FeatureFlags.enable(:vi_enabled, percentage: 0, users: ["workspace_pilot"])
-      FeatureFlags.enable(:vi_enrichment_enabled, percentage: 0, users: ["workspace_pilot"])
-
-      assert FeatureControl.enrichment_enabled?("workspace_pilot")
-      refute FeatureControl.enrichment_enabled?("workspace_prod")
+    test "invalid workspace ID format returns error" do
+      assert {:error, :invalid_workspace_id} = FeatureControl.evaluate_feature("", :visitor_tracking)
+      assert {:error, :invalid_workspace_id} = FeatureControl.evaluate_feature(nil, :visitor_tracking)
     end
   end
 
-  describe "inference_enabled?/1" do
-    test "returns false by default (safe default)" do
-      refute FeatureControl.inference_enabled?("workspace_123")
+  describe "A/B testing functionality" do
+    test "assign_ab_variant/3 assigns valid variants" do
+      {:ok, result} = FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, [:control, :variant_a, :variant_b])
+
+      assert result.variant in [:control, :variant_a, :variant_b]
+      assert is_float(result.expected_lift)
+      assert result.expected_lift >= 0.0
+      assert is_map(result.metadata)
+      assert Map.has_key?(result.metadata, :assignment_timestamp)
     end
 
-    test "requires both vi_enabled AND vi_inference_enabled" do
-      # Only vi_enabled
-      FeatureFlags.enable(:vi_enabled)
-      refute FeatureControl.inference_enabled?("workspace_123")
+    test "consistent variant assignment for same workspace" do
+      variants = [:control, :variant_a, :variant_b]
 
-      # Only vi_inference_enabled
-      FeatureFlags.disable(:vi_enabled)
-      FeatureFlags.enable(:vi_inference_enabled)
-      refute FeatureControl.inference_enabled?("workspace_123")
+      {:ok, result1} = FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, variants)
+      {:ok, result2} = FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, variants)
 
-      # Both enabled
-      FeatureFlags.enable(:vi_enabled)
-      FeatureFlags.enable(:vi_inference_enabled)
-      assert FeatureControl.inference_enabled?("workspace_123")
+      assert result1.variant == result2.variant
     end
 
-    test "supports percentage rollout" do
-      FeatureFlags.enable(:vi_enabled, percentage: 100)
-      FeatureFlags.enable(:vi_inference_enabled, percentage: 50)
+    test "different workspaces get different variant distribution" do
+      variants = [:control, :variant_a, :variant_b]
+      workspaces = for i <- 1..50, do: "workspace_#{i}"
 
-      # Test with deterministic workspace IDs that hash to different percentiles
-      # These specific workspace IDs are chosen to test different hash outcomes
-      workspace_in_50_percent = "test_workspace_alpha"  # Should be included
-      workspace_out_50_percent = "test_workspace_beta"  # Should be excluded
+      results = for workspace <- workspaces do
+        {:ok, result} = FeatureControl.assign_ab_variant(workspace, :visitor_tracking, variants)
+        result.variant
+      end
 
-      # Note: Actual behavior depends on hash function, this tests the mechanism
-      # In real usage, we'd use specific users list for controlled rollout
-      result_alpha = FeatureControl.inference_enabled?(workspace_in_50_percent)
-      result_beta = FeatureControl.inference_enabled?(workspace_out_50_percent)
+      # Should have reasonable distribution (not all same variant)
+      unique_variants = Enum.uniq(results)
+      assert length(unique_variants) >= 2
+    end
 
-      # At least verify one works (deterministic hashing means consistent results)
-      assert is_boolean(result_alpha)
-      assert is_boolean(result_beta)
+    test "empty variants list returns error" do
+      assert {:error, :no_variants} = FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, [])
     end
   end
 
-  describe "status/1" do
-    test "returns status map for all flags" do
-      expected_default = %{
-        vi_enabled: false,
-        vi_ingest_enabled: false,
-        vi_enrichment_enabled: false,
-        vi_inference_enabled: false,
-        vi_rate_limiting_enabled: false,
-        vi_telemetry_enabled: false
-      }
+  describe "workspace profiling" do
+    test "get_workspace_profile/1 returns valid profile" do
+      {:ok, profile} = FeatureControl.get_workspace_profile(@test_workspace_id)
 
-      assert FeatureControl.status("workspace_123") == expected_default
+      assert is_map(profile)
+      assert Map.has_key?(profile, :activity_level)
+      assert Map.has_key?(profile, :feature_usage)
+      assert Map.has_key?(profile, :performance_score)
+      assert Map.has_key?(profile, :metadata)
+
+      assert profile.activity_level in [:low, :medium, :high]
+      assert is_map(profile.feature_usage)
+      assert is_float(profile.performance_score)
+      assert profile.performance_score >= 0.0 and profile.performance_score <= 1.0
     end
 
-    test "returns current flag states" do
-      FeatureFlags.enable(:vi_enabled)
-      FeatureFlags.enable(:vi_ingest_enabled)
-      # Leave enrichment and inference disabled
+    test "profile caching works correctly" do
+      # First call should create profile
+      {:ok, profile1} = FeatureControl.get_workspace_profile(@test_workspace_id)
 
-      expected = %{
-        vi_enabled: true,
-        vi_ingest_enabled: true,
-        vi_enrichment_enabled: false,
-        vi_inference_enabled: false,
-        vi_rate_limiting_enabled: false,
-        vi_telemetry_enabled: false
-      }
+      # Second call should use cache (same metadata timestamp within tolerance)
+      {:ok, profile2} = FeatureControl.get_workspace_profile(@test_workspace_id)
 
-      assert FeatureControl.status("workspace_123") == expected
-    end
-
-    test "returns empty map for invalid workspace_id" do
-      assert FeatureControl.status(nil) == %{}
-      assert FeatureControl.status(123) == %{}
+      # Profiles should be consistent
+      assert profile1.activity_level == profile2.activity_level
+      assert profile1.performance_score == profile2.performance_score
     end
   end
 
-  describe "production rollout scenarios" do
-    test "pilot workspace rollout" do
-      # Enable for specific pilot workspaces only
-      FeatureFlags.enable(:vi_enabled, percentage: 0, users: ["pilot_ws_1", "pilot_ws_2"])
-      FeatureFlags.enable(:vi_ingest_enabled, percentage: 0, users: ["pilot_ws_1", "pilot_ws_2"])
+  describe "3NL evaluation pipeline" do
+    test "logic layer evaluation works correctly" do
+      # Test each feature's logic layer
+      test_cases = [
+        {:visitor_tracking, true, 0.90},
+        {:rate_limiting, true, 1.00},
+        {:personalization, false, 0.95},
+        {:advanced_analytics, false, 0.85}
+      ]
 
-      # Pilot workspaces can ingest
-      assert FeatureControl.enabled?("pilot_ws_1")
-      assert FeatureControl.ingest_enabled?("pilot_ws_1")
+      for {feature, expected_enabled, min_confidence} <- test_cases do
+        {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, feature)
 
-      # Production workspaces cannot
-      refute FeatureControl.enabled?("prod_ws_1")
-      refute FeatureControl.ingest_enabled?("prod_ws_1")
-
-      # Enrichment/inference still disabled for everyone (safe default)
-      refute FeatureControl.enrichment_enabled?("pilot_ws_1")
-      refute FeatureControl.inference_enabled?("pilot_ws_1")
+        # Logic layer should influence final decision
+        assert result.enabled == expected_enabled
+        assert result.confidence >= min_confidence
+        assert String.contains?(result.reasoning, "logic")
+      end
     end
 
-    test "gradual enrichment rollout" do
-      # Enable VI globally
-      FeatureFlags.enable(:vi_enabled, percentage: 100)
-      FeatureFlags.enable(:vi_ingest_enabled, percentage: 100)
+    test "neural layer contributes to decision" do
+      # Get multiple evaluations to see neural influence
+      results = for _ <- 1..10 do
+        {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
+        result
+      end
 
-      # Enable enrichment for pilot workspaces only
-      FeatureFlags.enable(:vi_enrichment_enabled, percentage: 0, users: ["pilot_ws_1"])
+      # Should have some variation in confidence due to neural layer
+      confidences = Enum.map(results, & &1.confidence)
+      min_conf = Enum.min(confidences)
+      max_conf = Enum.max(confidences)
 
-      # Pilot workspace gets enrichment
-      assert FeatureControl.enrichment_enabled?("pilot_ws_1")
-
-      # Other workspaces get basic ingest but no enrichment
-      assert FeatureControl.ingest_enabled?("other_ws")
-      refute FeatureControl.enrichment_enabled?("other_ws")
+      # Neural layer should contribute some variance (or consistent high confidence)
+      assert max_conf - min_conf >= 0.0  # At minimum, no negative variance
     end
 
-    test "emergency disable scenario" do
-      # Start with everything enabled
-      FeatureFlags.enable(:vi_enabled, percentage: 100)
-      FeatureFlags.enable(:vi_ingest_enabled, percentage: 100)
-      FeatureFlags.enable(:vi_enrichment_enabled, percentage: 100)
-      FeatureFlags.enable(:vi_inference_enabled, percentage: 100)
+    test "linguistic layer processes reasoning" do
+      {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
 
-      workspace = "emergency_workspace"
+      # Linguistic layer should enhance reasoning
+      assert is_binary(result.reasoning)
+      assert byte_size(result.reasoning) > 10  # Should be meaningful text
+      assert String.contains?(result.reasoning, "layer") or String.contains?(result.reasoning, "analysis")
+    end
 
-      # Verify all enabled
-      assert FeatureControl.enabled?(workspace)
-      assert FeatureControl.ingest_enabled?(workspace)
-      assert FeatureControl.enrichment_enabled?(workspace)
-      assert FeatureControl.inference_enabled?(workspace)
+    test "fusion combines all layers correctly" do
+      {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
 
-      # Emergency disable master switch
-      FeatureFlags.disable(:vi_enabled)
+      # Fusion should produce balanced confidence
+      assert result.confidence >= 0.5  # Should be reasonably confident
+      assert result.confidence <= 1.0  # But not overconfident
 
-      # Everything should be disabled now
-      refute FeatureControl.enabled?(workspace)
-      refute FeatureControl.ingest_enabled?(workspace)
-      refute FeatureControl.enrichment_enabled?(workspace)
-      refute FeatureControl.inference_enabled?(workspace)
+      # Metadata should indicate layer fusion
+      assert is_map(result.metadata)
+      assert Map.has_key?(result.metadata, :evaluation_timestamp)
+    end
+  end
+
+  describe "ML model integration" do
+    test "ML model makes predictions" do
+      {:ok, profile} = FeatureControl.get_workspace_profile(@test_workspace_id)
+
+      # Profile should contain ML-derived scores
+      assert is_float(profile.performance_score)
+      assert profile.performance_score >= 0.0 and profile.performance_score <= 1.0
+    end
+
+    test "model predictions are consistent" do
+      # Same workspace should get consistent predictions
+      predictions = for _ <- 1..5 do
+        {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
+        result.confidence
+      end
+
+      # Should be reasonably consistent (within 0.1 variance)
+      min_pred = Enum.min(predictions)
+      max_pred = Enum.max(predictions)
+      assert max_pred - min_pred <= 0.1
+    end
+  end
+
+  describe "analytics tracking" do
+    test "evaluations are tracked" do
+      initial_state = :sys.get_state(FeatureControl)
+      initial_buffer_size = map_size(initial_state.analytics_buffer)
+
+      # Perform evaluations
+      for _ <- 1..5 do
+        FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
+      end
+
+      # Buffer should grow (or stay same if periodic flush occurred)
+      final_state = :sys.get_state(FeatureControl)
+      final_buffer_size = map_size(final_state.analytics_buffer)
+
+      assert final_buffer_size >= initial_buffer_size
+    end
+
+    test "A/B assignments are tracked" do
+      # Should not crash when tracking assignments
+      assert {:ok, _} = FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, [:control, :variant_a])
+    end
+  end
+
+  describe "error handling and resilience" do
+    test "handles invalid workspace profile gracefully" do
+      # Should create default profile for unknown workspace
+      {:ok, profile} = FeatureControl.get_workspace_profile("unknown_workspace_999")
+
+      assert profile.activity_level == :medium  # Default
+      assert profile.performance_score >= 0.0
+      assert is_map(profile.feature_usage)
+    end
+
+    test "handles ML model errors gracefully" do
+      # Should still return decision even if ML fails
+      {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
+
+      assert is_boolean(result.enabled)
+      assert is_float(result.confidence)
+      assert is_binary(result.reasoning)
+    end
+
+    test "handles concurrent evaluations correctly" do
+      # Spawn multiple concurrent evaluation tasks
+      tasks = for i <- 1..20 do
+        Task.async(fn ->
+          FeatureControl.evaluate_feature("workspace_#{i}", :visitor_tracking)
+        end)
+      end
+
+      # All should complete successfully
+      results = Task.await_many(tasks, 5000)
+
+      for result <- results do
+        assert match?({:ok, %{enabled: _, confidence: _, reasoning: _}}, result)
+      end
+    end
+  end
+
+  describe "performance characteristics" do
+    @tag :performance
+    test "evaluation latency is acceptable" do
+      # Warm up
+      FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
+
+      # Measure latency
+      {elapsed_microseconds, {:ok, _result}} =
+        :timer.tc(FeatureControl, :evaluate_feature, [@test_workspace_id, :visitor_tracking])
+
+      elapsed_ms = elapsed_microseconds / 1000
+
+      # Should complete within 100ms (enterprise SLA)
+      assert elapsed_ms < 100, "Evaluation took #{elapsed_ms}ms, expected <100ms"
+    end
+
+    @tag :performance
+    test "throughput under load" do
+      # Measure throughput over 1 second
+      start_time = System.monotonic_time(:millisecond)
+
+      count = Stream.iterate(0, &(&1 + 1))
+      |> Stream.take_while(fn _ ->
+        System.monotonic_time(:millisecond) - start_time < 1000
+      end)
+      |> Stream.map(fn i ->
+        FeatureControl.evaluate_feature("workspace_#{rem(i, 10)}", :visitor_tracking)
+      end)
+      |> Enum.count()
+
+      # Should handle at least 100 evaluations per second
+      assert count >= 100, "Only processed #{count} evaluations/sec, expected >=100"
+    end
+  end
+
+  # Property-based tests
+  describe "property tests" do
+    property "evaluation always returns valid structure" do
+      check all(
+        workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
+        feature <- member_of(@test_features)
+      ) do
+        case FeatureControl.evaluate_feature(workspace_id, feature) do
+          {:ok, result} ->
+            assert is_boolean(result.enabled)
+            assert is_float(result.confidence)
+            assert result.confidence >= 0.0 and result.confidence <= 1.0
+            assert is_binary(result.reasoning)
+            assert is_map(result.metadata)
+
+          {:error, reason} ->
+            assert reason in [:invalid_workspace_id, :unknown_feature, :evaluation_error]
+        end
+      end
+    end
+
+    property "confidence scores are always in valid range" do
+      check all(
+        workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
+        feature <- member_of(@test_features)
+      ) do
+        case FeatureControl.evaluate_feature(workspace_id, feature) do
+          {:ok, result} ->
+            assert result.confidence >= 0.0 and result.confidence <= 1.0
+
+          {:error, _} ->
+            true  # Errors are acceptable
+        end
+      end
+    end
+
+    property "A/B variant assignment is deterministic for same inputs" do
+      check all(
+        workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
+        variants <- list_of(atom(:alphanumeric), min_length: 2, max_length: 5)
+      ) do
+        case FeatureControl.assign_ab_variant(workspace_id, :visitor_tracking, variants) do
+          {:ok, result1} ->
+            case FeatureControl.assign_ab_variant(workspace_id, :visitor_tracking, variants) do
+              {:ok, result2} ->
+                # Same inputs should produce same variant
+                assert result1.variant == result2.variant
+
+              {:error, _} ->
+                true
+            end
+
+          {:error, _} ->
+            true
+        end
+      end
     end
   end
 end

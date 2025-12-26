@@ -329,6 +329,7 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     total_nodes = Map.get(cluster_topology, :total_nodes, 1)
 
     # For small clusters, diameter should be manageable
+    # Note: expected_max_diameter would be used in full implementation
     _expected_max_diameter = calculate_expected_diameter(total_nodes)
 
     # In real implementation, would calculate actual graph diameter
@@ -376,7 +377,6 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     case change_type do
       :scale_up -> {:ok, :valid} # Always safe
       :scale_down -> check_scale_down_safety(change_operation)
-      :migrate -> check_migration_safety(change_operation)
       :optimize -> {:ok, :valid} # Internal optimization
       _ -> {:error, {:unknown_change_type, change_type}}
     end
@@ -626,7 +626,7 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     case change_type do
       :scale_up -> {:ok, :valid} # Adding nodes is always safe
       :scale_down -> prove_scale_down_safety(change_operation)
-      :migrate -> prove_migration_safety(change_operation)
+      :optimize -> {:ok, :valid} # Optimization preserves safety
       _ -> {:error, {:unproven_change_safety, change_type}}
     end
   end
@@ -711,20 +711,14 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   end
 
   defp get_change_type(change_operation) do
-    # Check migration first with explicit return to satisfy dialyzer
-    case {Map.get(change_operation, :type), Map.get(change_operation, :migration, false)} do
-      {:migrate, _} -> :migrate
-      {_, true} -> :migrate
-      _ ->
-        old_nodes = get_in(change_operation, [:from, :total_nodes]) || 0
-        new_nodes = get_in(change_operation, [:to, :total_nodes]) || 0
+    old_nodes = get_in(change_operation, [:from, :total_nodes]) || 0
+    new_nodes = get_in(change_operation, [:to, :total_nodes]) || 0
 
-        cond do
-          new_nodes > old_nodes -> :scale_up
-          new_nodes < old_nodes -> :scale_down
-          new_nodes == old_nodes -> :optimize
-          true -> :unknown
-        end
+    cond do
+      new_nodes > old_nodes -> :scale_up
+      new_nodes < old_nodes -> :scale_down
+      new_nodes == old_nodes -> :optimize
+      true -> :unknown
     end
   end
 
@@ -740,11 +734,6 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     else
       {:error, :quorum_lost_on_scale_down}
     end
-  end
-
-  defp check_migration_safety(_change_operation) do
-    # Migration safety checks
-    {:ok, :valid} # Simplified
   end
 
   defp check_node_addition_resources(_operation) do
@@ -814,10 +803,6 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     {:ok, :valid} # Simplified
   end
 
-  defp prove_migration_safety(_operation) do
-    {:ok, :valid} # Simplified
-  end
-
   defp calculate_availability(topology) do
     connectivity = Map.get(topology, :connectivity, :single_node)
 
@@ -839,6 +824,10 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   end
 
   defp prove_delete_safety(_operation) do
+    {:ok, :valid} # Simplified
+  end
+
+  defp prove_migration_safety(_operation) do
     {:ok, :valid} # Simplified
   end
 end

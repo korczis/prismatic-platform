@@ -270,20 +270,20 @@ defmodule Prismatic.Safety.ImmutableCore do
     target = List.first(targets)
 
     cond do
+      # Flag personal email patterns FIRST (name@domain targeting individuals)
+      is_binary(target) and Regex.match?(~r/@.+\..+/, target) ->
+        {:forbidden, :individual_harm}
+
+      # Flag if explicitly marked as personal data targeting
+      Map.get(operation, :personal_data, false) == true ->
+        {:forbidden, :individual_harm}
+
       # Allow domain/company targets (e.g., "company.com", "192.168.1.0/24")
       is_binary(target) and (String.contains?(target, ".com") or
                              String.contains?(target, ".org") or
                              String.contains?(target, ".net") or
                              String.contains?(target, "/")) ->
         :ok
-
-      # Flag if explicitly marked as personal data targeting
-      Map.get(operation, :personal_data, false) == true ->
-        {:forbidden, :individual_harm}
-
-      # Flag personal email patterns (name@domain targeting individuals)
-      is_binary(target) and Regex.match?(~r/@.+\..+/, target) ->
-        {:forbidden, :individual_harm}
 
       # Default: allow (benefit of the doubt for legitimate OSINT)
       true ->

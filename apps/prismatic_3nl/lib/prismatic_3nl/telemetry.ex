@@ -78,6 +78,22 @@ defmodule Prismatic3NL.Telemetry do
     GenServer.cast(__MODULE__, :reset)
   end
 
+  @doc """
+  Execute a telemetry event with measurements.
+  """
+  @spec execute(list(atom()), map()) :: :ok
+  def execute(event_name, measurements) when is_list(event_name) and is_map(measurements) do
+    :telemetry.execute([:prismatic_3nl | event_name], measurements, %{})
+  end
+
+  @doc """
+  Execute a telemetry event with measurements and metadata.
+  """
+  @spec execute(list(atom()), map(), map()) :: :ok
+  def execute(event_name, measurements, metadata) when is_list(event_name) and is_map(measurements) and is_map(metadata) do
+    :telemetry.execute([:prismatic_3nl | event_name], measurements, metadata)
+  end
+
   # Server Callbacks
 
   @impl true

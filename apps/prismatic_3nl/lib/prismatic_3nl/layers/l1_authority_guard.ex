@@ -214,17 +214,17 @@ defmodule Prismatic3NL.Layers.L1AuthorityGuard do
   @spec check_authority_violations(String.t()) :: {:ok, :compliant} | {:violation, atom()}
   defp check_authority_violations(output) do
     cond do
-      contains_normative_language?(output) ->
-        {:violation, :normative_output_detected}
-
-      contains_mandate_language?(output) ->
-        {:violation, :mandate_language_detected}
+      contains_pre_emptive_action?(output) ->
+        {:violation, :pre_emptive_action_detected}
 
       contains_targeting_language?(output) ->
         {:violation, :individual_targeting_detected}
 
-      contains_pre_emptive_action?(output) ->
-        {:violation, :pre_emptive_action_detected}
+      contains_mandate_language?(output) ->
+        {:violation, :mandate_language_detected}
+
+      contains_normative_language?(output) ->
+        {:violation, :normative_output_detected}
 
       true ->
         {:ok, :compliant}
@@ -255,7 +255,9 @@ defmodule Prismatic3NL.Layers.L1AuthorityGuard do
       ~r/target individual/i,
       ~r/specific person should/i,
       ~r/investigate \w+ specifically/i,
-      ~r/action against \w+/i
+      ~r/action against \w+/i,
+      ~r/\w+ should be investigated/i,
+      ~r/investigate \w+ for/i
     ]
 
     Enum.any?(targeting_patterns, &Regex.match?(&1, text))

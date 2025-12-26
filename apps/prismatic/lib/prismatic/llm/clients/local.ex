@@ -320,18 +320,12 @@ defmodule Prismatic.LLM.Clients.Local do
   end
 
   @doc """
-  Check health status of Local LLM client.
+  Health check for Local LLM provider.
 
-  Always returns :ok since the local client doesn't require external services.
+  Always returns :ok as Local is a mock implementation.
   """
-  @spec health_check(keyword()) :: :ok | {:error, term()}
-  def health_check(opts \\ []) do
-    verbose = Keyword.get(opts, :verbose, false)
-
-    if verbose do
-      Logger.info("[Local] Health check passed - Local client always available")
-    end
-
+  @spec health_check(keyword()) :: :ok
+  def health_check(_opts \\ []) do
     :ok
   end
 end

@@ -68,4 +68,42 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.TelemetryReporter do
   def emit_events_produced(_events) do
     :ok
   end
+
+  @spec emit_producer_started(map()) :: :ok
+  def emit_producer_started(_config) do
+    Logger.debug("WebSocket producer started")
+    :ok
+  end
+
+  @spec emit_event_processing_error(String.t(), map(), term()) :: :ok
+  def emit_event_processing_error(_client_id, _event_data, _reason) do
+    :ok
+  end
+
+  @spec emit_client_connected(String.t(), map()) :: :ok
+  def emit_client_connected(_client_id, _client_info) do
+    Logger.debug("Client connected")
+    :ok
+  end
+
+  @spec emit_client_disconnected(String.t(), term()) :: :ok
+  def emit_client_disconnected(_client_id, _reason) do
+    Logger.debug("Client disconnected")
+    :ok
+  end
+
+  @spec emit_rate_limit_exceeded(String.t()) :: :ok
+  def emit_rate_limit_exceeded(_client_id) do
+    :ok
+  end
+
+  @spec emit_stale_connections_cleaned(non_neg_integer()) :: :ok
+  def emit_stale_connections_cleaned(_count) do
+    :ok
+  end
+
+  @spec emit_acknowledgment_failures(list()) :: :ok
+  def emit_acknowledgment_failures(_failed) do
+    :ok
+  end
 end

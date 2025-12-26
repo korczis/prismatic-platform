@@ -200,6 +200,34 @@ defmodule Prismatic.LLM.CostTracker do
   end
 
   @doc """
+  Track a request for cost tracking purposes.
+
+  Simplified interface that extracts tenant_id, provider, model from request map.
+
+  ## Parameters
+
+  - `request` - Request map with :tenant_id, :provider, :model, :usage keys
+
+  ## Examples
+
+      CostTracker.track_request(%{
+        tenant_id: "tenant_1",
+        provider: :openai,
+        model: "gpt-4",
+        usage: %{prompt_tokens: 100, completion_tokens: 50}
+      })
+  """
+  @spec track_request(map()) :: :ok
+  def track_request(request) when is_map(request) do
+    tenant_id = Map.get(request, :tenant_id) || Map.get(request, :user_id) || "default"
+    provider = Map.get(request, :provider, :unknown)
+    model = Map.get(request, :model, "unknown")
+    usage = Map.get(request, :usage, %{})
+
+    increment(to_string(tenant_id), provider, to_string(model), usage)
+  end
+
+  @doc """
   Gets aggregated usage for a tenant.
 
   ## Parameters

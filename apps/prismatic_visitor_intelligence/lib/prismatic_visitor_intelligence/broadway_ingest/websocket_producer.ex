@@ -268,7 +268,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
 
   defp validate_event_schema(_), do: {:error, :invalid_event_format}
 
-  defp check_rate_limit(client_id, rate_limiter) do
+  defp check_rate_limit(_client_id, _rate_limiter) do
     # Placeholder for rate limiting implementation
     # Would integrate with actual rate limiter (e.g., Hammer, ExRated)
     case :rand.uniform() do
@@ -277,7 +277,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
     end
   end
 
-  defp validate_workspace_access(event_data, client_id) do
+  defp validate_workspace_access(event_data, _client_id) do
     workspace_id = Map.get(event_data, "workspace_id")
 
     # Placeholder for workspace validation
@@ -321,9 +321,9 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
 
   defp start_websocket_listener(state) do
     dispatch = :cowboy_router.compile([
-      {'_', [
-        {'/visitor-events', WebSocketHandler, [producer: self()]},
-        {'/health', HealthHandler, []}
+      {~c"_", [
+        {~c"/visitor-events", WebSocketHandler, [producer: self()]},
+        {~c"/health", HealthHandler, []}
       ]}
     ])
 
