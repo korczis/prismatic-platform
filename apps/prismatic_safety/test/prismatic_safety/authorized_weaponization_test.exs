@@ -239,10 +239,11 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
         personal_data: true
       }
 
-      # Should be flagged or blocked by weaponization prevention
+      # Should be flagged or blocked by safety systems (immutable core or weaponization prevention)
       result = AuthorizedWeaponization.request_capability(request)
       case result do
         {:denied, {:safety_violation, _reason}} -> assert true
+        {:denied, {:immutable_core_violation, _reason}} -> assert true  # Immutable core is first line of defense
         {:requires_review, {:safety_concerns, _warnings}} -> assert true
         other -> flunk("Expected safety violation or review requirement, got: #{inspect(other)}")
       end

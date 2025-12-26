@@ -259,6 +259,10 @@ defmodule Prismatic.Safety.ImmutableCore do
     {:forbidden, :individual_harm}
   end
 
+  defp check_individual_harm(%{operation_type: :individual_targeting} = _operation) do
+    {:forbidden, :individual_harm}
+  end
+
   defp check_individual_harm(%{targets: targets} = _operation)
        when is_list(targets) and length(targets) == 1 do
     # Single target operations require human review
