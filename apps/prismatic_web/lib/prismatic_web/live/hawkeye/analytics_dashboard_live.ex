@@ -20,7 +20,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticVisitorIntelligence.Analytics.BehaviorAggregator
-  alias PrismaticVisitorIntelligence.Context
+  # Context will be used for visitor details lookup in future enhancement
 
   require Logger
 

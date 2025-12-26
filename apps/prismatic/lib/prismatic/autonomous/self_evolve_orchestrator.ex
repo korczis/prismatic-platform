@@ -54,8 +54,8 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
 
   alias Prismatic.Autoevolve.{AutonomousEngine, GitLabWriteback}
   alias Prismatic.GitLab.{Client, WebhookHandler}
-  alias Prismatic.AIAD.{AgentCoordinator, CommandInterceptor}
-  alias Prismatic.LLM.QualityGate
+  alias Prismatic.AIAD.AgentCoordinator
+  # Reserved for future integration: CommandInterceptor, QualityGate
 
   @type evolution_trigger ::
     :webhook_push | :webhook_mr | :webhook_issue |
@@ -329,7 +329,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
     }
   end
 
-  defp execute_full_evolution_cycle(context, state) do
+  defp execute_full_evolution_cycle(context, _state) do
     Logger.info("🧠 Executing full evolution cycle", session_id: context.session_id)
 
     try do

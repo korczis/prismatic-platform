@@ -20,7 +20,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticVisitorIntelligence.Replay.SessionReplay
-  alias PrismaticVisitorIntelligence.Context
+  # Context will be used for visitor details lookup in future enhancement
 
   require Logger
 

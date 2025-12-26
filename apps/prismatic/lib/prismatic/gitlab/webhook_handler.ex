@@ -34,9 +34,11 @@ defmodule Prismatic.GitLab.WebhookHandler do
   """
 
   use GenServer
+  import Bitwise
   require Logger
 
-  alias Prismatic.Autonomous.SelfEvolveOrchestrator
+  # Reserved for future integration
+  # alias Prismatic.Autonomous.SelfEvolveOrchestrator
 
   @gitlab_webhook_ips [
     # GitLab.com webhook IP ranges (updated 2025-12-26)
@@ -354,7 +356,7 @@ defmodule Prismatic.GitLab.WebhookHandler do
     end
   end
 
-  defp validate_ip_address(client_ip, %{ip_validation_enabled: false}), do: :ok
+  defp validate_ip_address(_client_ip, %{ip_validation_enabled: false}), do: :ok
   defp validate_ip_address(client_ip, _state) do
     case parse_ip_address(client_ip) do
       {:ok, parsed_ip} ->
@@ -405,7 +407,7 @@ defmodule Prismatic.GitLab.WebhookHandler do
 
   defp validate_webhook_signature(_payload, _headers, %{signature_validation_enabled: false}), do: :ok
   defp validate_webhook_signature(_payload, _headers, %{webhook_secret: nil}), do: :ok
-  defp validate_webhook_signature(payload, headers, state) do
+  defp validate_webhook_signature(_payload, headers, state) do
     case headers["x-gitlab-token"] do
       nil ->
         {:error, :missing_signature}
@@ -542,7 +544,7 @@ defmodule Prismatic.GitLab.WebhookHandler do
     }
   end
 
-  defp record_rejected_event(reason, state) do
+  defp record_rejected_event(_reason, state) do
     %{state |
       events_processed: state.events_processed + 1,
       events_rejected: state.events_rejected + 1,

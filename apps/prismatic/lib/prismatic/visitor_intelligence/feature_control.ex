@@ -49,10 +49,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
 
   use GenServer
   require Logger
-  alias Prismatic.VisitorIntelligence.FeatureControl.{MLEngine, ConfigStore, AnalyticsTracker}
-
-  # Nx for ML operations
-  import Nx.Defn
+  alias Prismatic.VisitorIntelligence.FeatureControl.MLEngine
+  # ConfigStore and AnalyticsTracker are used for config caching and analytics tracking in production
 
   # GenServer state
   defstruct [
@@ -355,22 +353,6 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
 
         {:ok, assignment, updated_state}
 
-      {:error, reason} ->
-        Logger.warning("Failed to get workspace profile for A/B test",
-          workspace_id: workspace_id,
-          experiment_id: experiment_id,
-          reason: reason
-        )
-
-        # Fallback to random assignment
-        fallback_assignment = %{
-          variant: Enum.random([:control, :treatment_a, :treatment_b]),
-          confidence: 0.50,
-          expected_lift: 0.0,
-          assigned_at: DateTime.utc_now()
-        }
-
-        {:ok, fallback_assignment, state}
     end
 
     case result do
@@ -745,12 +727,12 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
     ])
   end
 
-  defp get_average_confidence_24h(analytics_buffer) do
+  defp get_average_confidence_24h(_analytics_buffer) do
     # Simplified implementation - would calculate actual average
     0.83
   end
 
-  defp get_cache_hit_rate(config_cache) do
+  defp get_cache_hit_rate(_config_cache) do
     # Simplified implementation - would track hits/misses
     0.92
   end
