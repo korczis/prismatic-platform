@@ -172,8 +172,8 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
         {:ok, cached_profile} ->
           cached_profile
 
-        {:error, :not_found} ->
-          # Build comprehensive profile
+        nil ->
+          # Cache miss - build comprehensive profile
           profile = build_visitor_profile(fingerprint)
           Cache.put(cache_key, profile, ttl: @visitor_profile_ttl)
           profile
@@ -205,8 +205,8 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
         {:ok, cached} ->
           cached
 
-        {:error, :not_found} ->
-          # Get all sessions for this company
+        nil ->
+          # Cache miss - get all sessions for this company
           sessions = safe_call(
             fn -> PrismaticVisitorIntelligence.list_sessions_by_company(domain, limit: 100) end,
             []
@@ -266,7 +266,8 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
         {:ok, cached} ->
           cached
 
-        {:error, :not_found} ->
+        nil ->
+          # Cache miss - get real-time analytics
           analytics = safe_call(
             fn -> PrismaticVisitorIntelligence.get_realtime_analytics() end,
             %{

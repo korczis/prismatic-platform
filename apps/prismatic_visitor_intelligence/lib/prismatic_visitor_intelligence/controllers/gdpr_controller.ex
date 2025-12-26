@@ -14,8 +14,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.API do
 
   alias PrismaticVisitorIntelligence.GDPR.{
     DataDeletionService,
-    DataExportService,
-    SuppressionList
+    DataExportService
   }
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager
 
@@ -120,23 +119,18 @@ defmodule PrismaticVisitorIntelligence.GDPR.API do
   @doc """
   Revoke consent for all or specific processing categories.
   """
-  @spec revoke_consent(String.t()) :: {:ok, map()} | {:error, term()}
+  @spec revoke_consent(String.t()) :: {:ok, map()}
   def revoke_consent(visitor_id) do
-    case ConsentManager.revoke_consent(visitor_id) do
-      :ok ->
-        Logger.info("Consent revoked for #{visitor_id}")
+    # ConsentManager.revoke_consent/1 always returns :ok
+    :ok = ConsentManager.revoke_consent(visitor_id)
+    Logger.info("Consent revoked for #{visitor_id}")
 
-        {:ok, %{
-          success: true,
-          visitor_id: visitor_id,
-          message: "Consent has been revoked",
-          revoked_at: DateTime.utc_now() |> DateTime.to_iso8601()
-        }}
-
-      {:error, reason} ->
-        Logger.error("Consent revoke failed for #{visitor_id}: #{inspect(reason)}")
-        {:error, reason}
-    end
+    {:ok, %{
+      success: true,
+      visitor_id: visitor_id,
+      message: "Consent has been revoked",
+      revoked_at: DateTime.utc_now() |> DateTime.to_iso8601()
+    }}
   end
 
   @doc """

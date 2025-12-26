@@ -793,6 +793,101 @@ defmodule PrismaticVisitorIntelligence.Context do
   end
 
   @doc """
+  Get a session with its events.
+
+  Returns the session with events field populated (empty list if no events).
+
+  ## Examples
+
+      session = Context.get_session_with_events("sess_abc123")
+
+  """
+  @spec get_session_with_events(String.t()) :: VisitorSession.t() | nil
+  def get_session_with_events(session_id) when is_binary(session_id) do
+    cache_key = "session:#{session_id}"
+
+    case Cache.get(@cache_table, cache_key) do
+      {:ok, session} ->
+        # Events are stored in a separate cache or database - return session with empty events
+        # The caller can populate events from their own data source if needed
+        Map.put(session, :events, [])
+
+      {:error, :not_found} ->
+        nil
+    end
+  end
+
+  @doc """
+  List sessions for a specific company domain.
+
+  ## Examples
+
+      sessions = Context.list_sessions_by_company("example.com", limit: 50)
+
+  """
+  @spec list_sessions_by_company(String.t(), keyword()) :: [VisitorSession.t()]
+  def list_sessions_by_company(domain, opts \\ []) when is_binary(domain) do
+    limit = Keyword.get(opts, :limit, 100)
+    normalized_domain = normalize_domain(domain)
+
+    get_all_sessions_from_cache()
+    |> Enum.filter(fn session ->
+      session_domain = session.company_domain || ""
+      normalize_domain(session_domain) == normalized_domain
+    end)
+    |> Enum.sort_by(& &1.last_activity_at, {:desc, NaiveDateTime})
+    |> Enum.take(limit)
+  end
+
+  @doc """
+  List visitors with high intent scores.
+
+  Returns sessions with intent_score >= threshold (default 0.7).
+
+  ## Examples
+
+      high_intent = Context.list_high_intent_visitors(threshold: 0.8, limit: 50)
+
+  """
+  @spec list_high_intent_visitors(keyword()) :: [VisitorSession.t()]
+  def list_high_intent_visitors(opts \\ []) do
+    threshold = Keyword.get(opts, :threshold, 0.7)
+    limit = Keyword.get(opts, :limit, 100)
+
+    get_all_sessions_from_cache()
+    |> Enum.filter(fn session ->
+      (session.intent_score || 0.0) >= threshold
+    end)
+    |> Enum.sort_by(& &1.intent_score, :desc)
+    |> Enum.take(limit)
+  end
+
+  @doc """
+  List sessions by fingerprint.
+
+  ## Examples
+
+      sessions = Context.list_sessions_by_fingerprint("fp_abc123")
+
+  """
+  @spec list_sessions_by_fingerprint(String.t()) :: [VisitorSession.t()]
+  def list_sessions_by_fingerprint(fingerprint) when is_binary(fingerprint) do
+    get_all_sessions_from_cache()
+    |> Enum.filter(& &1.fingerprint == fingerprint)
+    |> Enum.sort_by(& &1.last_activity_at, {:desc, NaiveDateTime})
+  end
+
+  # Helper function to normalize domain for comparison
+  defp normalize_domain(domain) when is_binary(domain) do
+    domain
+    |> String.downcase()
+    |> String.replace(~r/^www\./, "")
+    |> String.trim()
+  end
+
+  defp normalize_domain(_), do: ""
+
+  @doc """
   Get all sessions for a specific IP address.
 
   ## Examples

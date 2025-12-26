@@ -12,7 +12,11 @@ defmodule Prismatic.VisitorIntelligence do
 
   import Ecto.Query, warn: false
   alias Prismatic.Repo
-  alias Prismatic.VisitorIntelligence.{VisitorSession, SessionEvent}
+
+  # Use local schemas to avoid cyclic dependencies with prismatic_visitor_intelligence app
+  # The schemas are defined in lib/prismatic/visitor_intelligence/schemas/
+  alias Prismatic.VisitorIntelligence.Schemas.VisitorSession
+  alias Prismatic.VisitorIntelligence.Schemas.SessionEvent
 
   require Logger
 
@@ -319,10 +323,11 @@ defmodule Prismatic.VisitorIntelligence do
     session_id = Map.get(session_attrs, :session_id)
 
     # Try to fetch existing session for atomic update
+    # Note: Using struct/1 instead of %VisitorSession{} to avoid cyclic dependency compile error
     result = case Repo.get(VisitorSession, session_id) do
       nil ->
         # New session - insert with initial values
-        %VisitorSession{}
+        struct(VisitorSession)
         |> VisitorSession.changeset(session_attrs)
         |> Repo.insert()
 
