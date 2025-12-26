@@ -94,3 +94,41 @@ agent_capability('czech-autocrawler-supreme', 'multi-registry-coordination').
 agent_capability('czech-autocrawler-supreme', 'real-time-indexing').
 agent_capability('czech-autocrawler-supreme', 'quality-enforcement').
 agent_capability('czech-autocrawler-supreme', 'performance-optimization').
+
+% ARCHER supreme Extra Mike commander entity
+entity_exists('archer-supreme-extra-mike').
+
+% ARCHER supreme Extra Mike commander rules
+agent_capability('archer-supreme-extra-mike', 'quality-perfection-reinforcement').
+agent_capability('archer-supreme-extra-mike', 'hundred-score-defense-operations').
+agent_capability('archer-supreme-extra-mike', 'regression-prevention-enforcement').
+agent_capability('archer-supreme-extra-mike', 'autonomous-quality-restoration').
+agent_capability('archer-supreme-extra-mike', 'emergency-quality-intervention').
+agent_capability('archer-supreme-extra-mike', 'cascade-pattern-application').
+agent_capability('archer-supreme-extra-mike', 'mycelial-quality-propagation').
+agent_capability('archer-supreme-extra-mike', 'zero-tolerance-enforcement').
+
+% ARCHER supreme Extra Mike hierarchy rules
+agent_reports_to('archer-supreme-extra-mike', 'archer-supreme').
+agent_coordinates_with('archer-supreme-extra-mike', 'quality-enforcement-commander').
+agent_coordinates_with('archer-supreme-extra-mike', 'cascade-quality-specialist').
+agent_coordinates_with('archer-supreme-extra-mike', 'mycelial-safety-brake').
+agent_coordinates_with('archer-supreme-extra-mike', 'nmnd-coordinator').
+
+% ARCHER supreme Extra Mike authority rules
+agent_authority('archer-supreme-extra-mike', 'quality-perfection-defense').
+agent_authority('archer-supreme-extra-mike', 'l1-supreme-command').
+agent_tier('archer-supreme-extra-mike', 'supreme-command').
+
+% ARCHER supreme Extra Mike mycelial intelligence rules
+agent_mycelial_role('archer-supreme-extra-mike', 'guardian').
+agent_pattern_dna('archer-supreme-extra-mike', 'EXTRA_MIKE_V1').
+agent_generation('archer-supreme-extra-mike', 6).
+agent_propagation_velocity('archer-supreme-extra-mike', 4.0).
+agent_emergence_sensitivity('archer-supreme-extra-mike', 0.99).
+
+% ARCHER supreme Extra Mike auto-repair strategies
+agent_auto_repair_strategy('archer-supreme-extra-mike', 'quality-score-restoration').
+agent_auto_repair_strategy('archer-supreme-extra-mike', 'regression-reversal').
+agent_auto_repair_strategy('archer-supreme-extra-mike', 'cascade-pattern-application').
+agent_auto_repair_strategy('archer-supreme-extra-mike', 'emergency-evolution-trigger').

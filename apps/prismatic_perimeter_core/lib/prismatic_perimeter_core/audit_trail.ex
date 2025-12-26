@@ -627,7 +627,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       updated_state = %{state | stats: updated_stats}
 
       # Telemetry
-      Telemetry.emit([:prismatic_perimeter_core, :audit_trail, :compliance_export], %{entry_count: map_size(state.entries)}, opts)
+      Telemetry.emit([:prismatic_perimeter_core, :audit_trail, :compliance_export], %{entry_count: map_size(state.entries)}, Map.new(opts))
 
       {:reply, {:ok, export_data}, updated_state}
     rescue

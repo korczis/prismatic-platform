@@ -143,9 +143,9 @@ agent-spec:
       - societies: "Governance coordination"
       - nabla: "Cognitive optimization"
       - catch: "Evidence processing"
-    velocity: 2.5
-    generation: 5
-    pattern_dna: "UNIFIED_ORCHESTRATION_V5"
+    velocity: 3.0
+    generation: 6
+    pattern_dna: "UNIFIED_ORCHESTRATION_V6"
     healing_capabilities:
       propagation_channels:
         - primary
@@ -168,15 +168,15 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "UNIFIED_ORCHESTRATOR_V5"
+    pattern_dna: "UNIFIED_ORCHESTRATOR_V6"
     healing_capabilities:
       propagation_channels:
         - primary
         - secondary
         - tertiary
       auto_repair: true
-    propagation_velocity: 3.2
-    generation: 5
+    propagation_velocity: 3.7
+    generation: 6
     cross_domain_targets:
       - domain: "orchestration"
         pattern: "intelligent_routing_patterns"

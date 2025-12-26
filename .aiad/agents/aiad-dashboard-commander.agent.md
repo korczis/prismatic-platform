@@ -69,8 +69,8 @@ metadata:
   doctrine: "NO MERCY, NO DOUBTS"
 
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 1.5
+  generation: 6
+  propagation_velocity: 2.0
   network_role: visualizer
   cross_domain_targets:
     - domain: monitoring
@@ -81,7 +81,7 @@ mycelial_intelligence:
     propagation_channels:
       - primary
     auto_repair: false
-    pattern_dna: V3_DASHBOARD_CORE
+    pattern_dna: V6_DASHBOARD_CORE
   collective_participation: true
   emergence_sensitivity: 0.60
 

@@ -35,7 +35,10 @@ defmodule PrismaticPerimeterCore.EvidenceManagerTest do
       for module <- [EvidenceManager, AuditTrail, Telemetry] do
         case GenServer.whereis(module) do
           nil -> :ok
-          pid -> GenServer.stop(pid, :normal, 5_000)
+          pid when is_pid(pid) ->
+            if Process.alive?(pid) do
+              GenServer.stop(pid, :normal, 5_000)
+            end
         end
       end
     end)
@@ -396,11 +399,27 @@ defmodule PrismaticPerimeterCore.EvidenceManagerTest do
 
       pid = GenServer.whereis(EvidenceManager)
 
+      # Trap exits so we don't crash when killing the process
+      Process.flag(:trap_exit, true)
+
+      # Unlink before killing to prevent cascading to test process
+      Process.unlink(pid)
+
       # Force process exit
       Process.exit(pid, :kill)
 
       # Verify service can be restarted
-      Process.sleep(50)
+      Process.sleep(100)
+
+      # Restart required services (Telemetry and AuditTrail may have stopped)
+      for module <- [Telemetry, AuditTrail] do
+        case GenServer.whereis(module) do
+          nil -> apply(module, :start_link, [[]])
+          p when is_pid(p) ->
+            if Process.alive?(p), do: :ok, else: apply(module, :start_link, [[]])
+        end
+      end
+
       {:ok, new_pid} = EvidenceManager.start_link([])
       assert is_pid(new_pid)
       assert Process.alive?(new_pid)
