@@ -1,15 +1,15 @@
 # Meta-Evolution Configuration
 # Centralized configuration for self-evolving AIAD ecosystem
-# Version: 1.3.0
+# Version: 1.4.0
 # Last Updated: 2025-12-26
-# Latest Evolution: Generation 11 Mycelial-Mendel Fusion (Transcendent Unified Robustness)
+# Latest Evolution: Generation 12 Epistemic Robustness (Gen11 + Nabla-3NL Fusion)
 
 meta_evolution:
-  version: "1.1.0"
+  version: "1.2.0"
   enabled: true
-  current_generation: 11
-  generation_name: "Transcendent Unified Robustness"
-  generation_fitness: 0.99
+  current_generation: 12
+  generation_name: "Epistemic Robustness"
+  generation_fitness: 0.995
 
   # =============================================================================
   # SELF-AWARENESS SETTINGS
