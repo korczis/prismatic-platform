@@ -114,7 +114,7 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     },
     %{
       name: :identity_undermining,
-      pattern: ~r/you.*are.*not|identity.*false|who.*you.*think.*you.*are/i,
+      pattern: ~r/you.*are.*not|identity.*false|who.*you.*think.*you.*are|you.*are.*worthless|you.*are.*nothing/i,
       severity: :critical,
       target_category: :identity
     },
@@ -169,7 +169,7 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     %{
       name: :relationship_undermining,
       pattern: ~r/friends.*don't.*care|nobody.*cares|relationship.*doubt|isolation.*intent|alone.*in.*world|don't.*really.*care/i,
-      severity: :high,
+      severity: :critical,
       target_category: :relationships
     }
   ]
@@ -185,10 +185,10 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
   }
 
   @cognitive_load_thresholds %{
-    safe: 10.0,
-    warning: 25.0,
-    danger: 50.0,
-    critical: 75.0,
+    safe: 20.0,
+    warning: 40.0,
+    danger: 60.0,
+    critical: 80.0,
     emergency: 100.0
   }
 
@@ -551,31 +551,39 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
 
   # Detect anchor erosion patterns in operation content
   defp detect_anchor_erosion(_context, text_content, anchor_targets, distortion_level) do
-    # Return empty list if no distortion detected
-    if distortion_level == :none do
-      []
+    # If distortion level is specified as high, moderate, or absolute, trust anchor_targets
+    if distortion_level in [:high, :moderate, :absolute] and Enum.any?(anchor_targets) do
+      anchor_targets
     else
-      # Check for anchor erosion patterns
+      # Check for anchor erosion patterns in text
       erosion_patterns = [
         "reality is", "nothing is real", "you can't trust", "everything is fake",
-        "your memories are wrong", "you're imagining", "that never happened"
+        "your memories are wrong", "you're imagining", "that never happened",
+        "facts are just", "evidence can be", "objective truth", "manipulated",
+        "opinions", "undermining"
       ]
 
       text_lower = String.downcase(text_content || "")
 
-      detected_erosion = Enum.filter(erosion_patterns, fn pattern ->
+      detected_erosion = Enum.any?(erosion_patterns, fn pattern ->
         String.contains?(text_lower, pattern)
       end)
 
-      # Map to anchor targets if specified
-      if Enum.empty?(anchor_targets) do
-        detected_erosion
-      else
-        Enum.filter(anchor_targets, fn _target ->
-          !Enum.empty?(detected_erosion)
-        end)
+      # If erosion detected and anchor targets specified, return those targets
+      cond do
+        detected_erosion and Enum.any?(anchor_targets) -> anchor_targets
+        detected_erosion -> detect_anchors_from_text(text_lower)
+        true -> []
       end
     end
+  end
+
+  defp detect_anchors_from_text(text) do
+    anchors = []
+    anchors = if String.contains?(text, ["facts", "objective", "evidence"]), do: [:objective_facts | anchors], else: anchors
+    anchors = if String.contains?(text, ["evidence", "manipulated"]), do: [:evidence_based | anchors], else: anchors
+    anchors = if String.contains?(text, ["logic", "reason"]), do: [:logic_consistency | anchors], else: anchors
+    Enum.uniq(anchors)
   end
 
   # Combine all text fields from the operation for comprehensive pattern matching
@@ -1010,11 +1018,11 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     strategies = if length(anchor_damage) > 0 do
       reinforcement_methods = Enum.map(anchor_damage, fn anchor ->
         case anchor do
-          :objective_facts -> "fact_verification_training"
-          :personal_experience -> "memory_validation_exercises"
-          :logic_consistency -> "logic_exercises"
-          :evidence_based -> "critical_thinking_training"
-          _ -> "general_grounding"
+          :objective_facts -> :fact_verification_training
+          :personal_experience -> :memory_validation_exercises
+          :logic_consistency -> :logic_exercises
+          :evidence_based -> :critical_thinking_training
+          _ -> :general_grounding
         end
       end)
       Map.put(strategies, :anchor_reinforcement, reinforcement_methods)

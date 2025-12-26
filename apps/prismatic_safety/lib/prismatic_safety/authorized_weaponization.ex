@@ -240,7 +240,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
     case ImmutableCore.check_operation(request) do
       :allowed ->
         result = process_authorization_request(request, requestor_pid, state)
-        {:reply, result, update_authorization_state(result, request, state)}
+        {:reply, result, update_authorization_state(result, request, requestor_pid, state)}
 
       {:forbidden, principle} ->
         Logger.warning("Authorization denied - immutable core violation: #{principle}")
@@ -441,13 +441,14 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
     :ok
   end
 
-  defp update_authorization_state({:authorized, capability}, request, state) do
+  defp update_authorization_state({:authorized, capability}, request, requestor_pid, state) do
     token = capability.token
     auth_record = %{
       token: token,
       capability: capability.capability,
       operation_type: request.operation_type,
-      requestor: request.requestor,
+      requestor: requestor_pid,  # Store the PID for validation
+      requestor_email: request.requestor,  # Keep email for audit
       authorized_at: DateTime.utc_now(),
       expires_at: capability.expires_at
     }
@@ -457,7 +458,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
       authorization_history: [auth_record | state.authorization_history]
     }
   end
-  defp update_authorization_state(_, _, state), do: state
+  defp update_authorization_state(_, _, _, state), do: state
 
   defp update_execution_state({:executed, _result}, state) do
     # Update execution statistics

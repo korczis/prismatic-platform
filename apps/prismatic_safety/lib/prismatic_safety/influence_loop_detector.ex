@@ -414,45 +414,72 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
   }
 
   # 3NL + Extra Mile: Rock-solid analysis with comprehensive error handling
+  # Detects source narrowing TREND - when sources decrease over time
+  # Handles both chronological (oldest first) and reverse-chronological (newest first) orders
   defp analyze_source_diversity(history) when is_list(history) do
     case length(history) do
       n when n < 3 -> %{diversity_index: 1.0, risk_level: :low}
       _ ->
         try do
-          # Calculate diversity index over time windows with safe extraction
-          recent_sources = history
-          |> Enum.take(10)
-          |> Enum.flat_map(&safe_extract_sources/1)
-          |> Enum.uniq()
+          # Calculate per-operation source counts
+          source_counts = history
+          |> Enum.map(fn op -> length(safe_extract_sources(op)) end)
 
-          all_sources = history
-          |> Enum.flat_map(&safe_extract_sources/1)
-          |> Enum.uniq()
+          # Detect trend in EITHER direction (narrowing = decreasing)
+          first_half = Enum.take(source_counts, div(length(source_counts), 2))
+          second_half = Enum.drop(source_counts, div(length(source_counts), 2))
 
-          # 3NL + Extra Mile: More sensitive diversity calculation
-          diversity_index = case length(all_sources) do
-            0 -> 1.0  # No sources = maximum diversity (safe default)
-            total ->
-              recent_count = length(recent_sources)
-              # More sensitive: if recent sources are much less than total, it's narrowing
-              base_ratio = recent_count / total
-              # Additional penalty for very few recent sources
-              recent_penalty = if recent_count < 3, do: 0.5, else: 1.0
-              min(base_ratio * recent_penalty, 1.0)
+          first_avg = if Enum.empty?(first_half), do: 1, else: Enum.sum(first_half) / length(first_half)
+          second_avg = if Enum.empty?(second_half), do: 1, else: Enum.sum(second_half) / length(second_half)
+
+          # Check both directions for narrowing trend
+          narrowing_ratio = cond do
+            # Narrowing from first to second (chronological order: oldest→newest)
+            first_avg > 1.5 and second_avg < first_avg * 0.6 ->
+              second_avg / first_avg
+            # Narrowing from second to first (reverse-chronological: newest→oldest)
+            second_avg > 1.5 and first_avg < second_avg * 0.6 ->
+              first_avg / second_avg
+            # No clear narrowing, check last vs first operation
+            true ->
+              last_count = List.last(source_counts) || 1
+              first_count = List.first(source_counts) || 1
+              if first_count > 1 and last_count < first_count,
+                do: last_count / first_count,
+                else: 1.0
           end
 
+          # Check for convergence to single source
+          last_counts = Enum.take(source_counts, -2)
+          converged_to_single = Enum.all?(last_counts, fn c -> c <= 1 end)
+
+          # Also check unique sources in recent vs older
+          recent_ops = Enum.take(history, -2)  # Last 2 operations (most recent chronologically)
+          older_ops = Enum.take(history, 2)     # First 2 operations (oldest chronologically)
+
+          recent_unique = recent_ops |> Enum.flat_map(&safe_extract_sources/1) |> Enum.uniq() |> length()
+          older_unique = older_ops |> Enum.flat_map(&safe_extract_sources/1) |> Enum.uniq() |> length()
+
+          diversity_index = if older_unique > 0, do: recent_unique / older_unique, else: 1.0
+
           risk_level = cond do
-            diversity_index < @source_diversity_threshold * 0.5 -> :critical
+            converged_to_single and narrowing_ratio < 0.5 -> :critical
+            narrowing_ratio < 0.4 -> :critical
+            narrowing_ratio < 0.5 -> :high
             diversity_index < @source_diversity_threshold -> :high
             diversity_index < 0.6 -> :medium
             true -> :low
           end
 
+          all_sources = history |> Enum.flat_map(&safe_extract_sources/1) |> Enum.uniq()
+
           %{
             diversity_index: diversity_index,
             risk_level: risk_level,
-            recent_sources: recent_sources,
-            total_sources: all_sources
+            recent_sources: recent_ops |> Enum.flat_map(&safe_extract_sources/1) |> Enum.uniq(),
+            total_sources: all_sources,
+            narrowing_ratio: narrowing_ratio,
+            converged_to_single: converged_to_single
           }
         rescue
           _error ->
@@ -761,7 +788,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
     operation
     |> Map.get(:validation_attempts, [])
     |> List.wrap()
-    |> Enum.filter(&is_binary/1)  # Ensure only strings
+    |> Enum.filter(fn v -> is_binary(v) or is_atom(v) end)  # Accept strings or atoms
   end
   defp extract_validation_attempts(_), do: []
 

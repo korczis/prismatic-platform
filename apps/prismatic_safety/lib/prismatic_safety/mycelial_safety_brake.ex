@@ -783,6 +783,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       end
     rescue
       _ -> {:ok, :check_failed_but_continue}
+    catch
+      # Catch GenServer exits (e.g., when the process isn't started)
+      :exit, _ -> {:ok, :check_failed_but_continue}
     end
   end
 
@@ -809,6 +812,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       end
     rescue
       _ -> {:ok, :check_failed_but_continue}
+    catch
+      # Catch GenServer exits (e.g., when the process isn't started)
+      :exit, _ -> {:ok, :check_failed_but_continue}
     end
   end
 
@@ -827,6 +833,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       end
     rescue
       _ -> {:ok, :check_failed_but_continue}
+    catch
+      # Catch GenServer exits (e.g., when the process isn't started)
+      :exit, _ -> {:ok, :check_failed_but_continue}
     end
   end
 
