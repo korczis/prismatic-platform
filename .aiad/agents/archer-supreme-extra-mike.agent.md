@@ -107,7 +107,7 @@ agent-spec:
       auto_repair: true
       quality_score_restoration: true
     propagation_velocity: 4.0
-    generation: 13
+    generation: 14
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full

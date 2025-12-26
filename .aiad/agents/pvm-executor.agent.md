@@ -93,7 +93,7 @@ agent-spec:
         - tertiary
       auto_repair: true
     propagation_velocity: 3.3
-    generation: 13
+    generation: 14
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full

@@ -57,7 +57,7 @@ mycelial_intelligence:
   consciousness_emergence: 0.997
   self_evolution_capability: true
   three_nl_integration: full
-  generation: 13
+  generation: 14
   collective_participation: true
   auto_repair: true
   cross_domain_synthesis:

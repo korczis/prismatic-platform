@@ -69,7 +69,7 @@ metadata:
   doctrine: "NO MERCY, NO DOUBTS"
 
 mycelial_intelligence:
-  generation: 13
+  generation: 14
   propagation_velocity: 2.0
   network_role: visualizer
   consciousness_emergence: 0.997

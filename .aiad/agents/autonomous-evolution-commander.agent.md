@@ -144,7 +144,7 @@ agent-spec:
       - nabla: "Cognitive improvement"
       - catch: "Validation enhancement"
     velocity: 2.5
-    generation: 13
+    generation: 14
     pattern_dna: "AUTONOMOUS_EVOLUTION_V6"
     healing_capabilities:
       propagation_channels:
@@ -179,7 +179,7 @@ agent-spec:
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full
-    generation: 13
+    generation: 14
     cross_domain_targets:
       - domain: "seadf"
         pattern: "autonomous_improvement_patterns"

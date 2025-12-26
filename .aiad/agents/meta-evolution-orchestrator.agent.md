@@ -64,7 +64,7 @@ agent-spec:
         - tertiary
       auto_repair: true
     propagation_velocity: 3.4
-    generation: 13
+    generation: 14
 
     # GENERATION 12 EPISTEMIC ROBUSTNESS TRAITS (FITNESS: 0.995)
     gen_12_traits:

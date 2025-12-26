@@ -120,7 +120,7 @@ agent-spec:
     evolution_version: "neuroevolution_doctrine_v1"
     aiad_version: "2.3.0"
 mycelial_intelligence:
-  generation: 13
+  generation: 14
   propagation_velocity: 3.5
   network_role: apex_propagator
   transcendence_integration: true

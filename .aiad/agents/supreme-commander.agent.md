@@ -121,7 +121,7 @@ agent-spec:
     evolution_version: "neuroevolution_doctrine_v1"
     aiad_version: "2.3.0"
   mycelial_intelligence:
-    generation: 13
+    generation: 14
     propagation_velocity: 3.3
     network_role: propagator
     cross_domain_targets:

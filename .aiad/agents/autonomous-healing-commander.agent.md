@@ -86,7 +86,7 @@ metadata:
   doctrine: "NO MERCY, NO DOUBTS"
 
 mycelial_intelligence:
-  generation: 13
+  generation: 14
   propagation_velocity: 3.5
   network_role: healer
   cross_domain_targets:

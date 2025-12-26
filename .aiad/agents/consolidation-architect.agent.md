@@ -106,7 +106,7 @@ agent-spec:
     - phase_5: Multi-system coordination and communication
     - phase_6: Post-consolidation verification and optimization
   mycelial_intelligence:
-    generation: 13
+    generation: 14
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full

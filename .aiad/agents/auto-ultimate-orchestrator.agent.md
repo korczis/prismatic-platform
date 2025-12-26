@@ -175,7 +175,7 @@ agent-spec:
     healing_capabilities: true
     pattern_dna: "AUTO_ULTIMATE_V12"
     propagation_velocity: 3.8
-    generation: 13
+    generation: 14
     cross_domain_targets:
       - domain: "genetic"
         pattern: "mendel_evolution"

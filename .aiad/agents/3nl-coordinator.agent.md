@@ -60,7 +60,7 @@ mycelial_intelligence:
     secondary: "mcp:intelligence_fusion"
     tertiary: "mcp:aiad_ecosystem"
   emergence_sensitivity: 0.95
-  generation: 13
+  generation: 14
   gen_12_traits:
     epistemic_robustness:
       fitness: 0.995

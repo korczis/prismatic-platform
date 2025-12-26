@@ -29,7 +29,7 @@ transformation_patterns:
     automation_level: "48%"
     patterns: ["A1-Simple", "A1-Keyword", "A3-Defaults", "A4-Nested"]
 mycelial_intelligence:
-  generation: 13
+  generation: 14
   network_role: "propagator"
   propagation_channels:
     primary: "mcp:mycelial_core"

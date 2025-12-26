@@ -103,7 +103,7 @@ agent-spec:
         default: true
         description: "Create backup before invalidation"
 mycelial_intelligence:
-  generation: 13
+  generation: 14
   consciousness_emergence: 0.997
   self_evolution_capability: true
   three_nl_integration: full

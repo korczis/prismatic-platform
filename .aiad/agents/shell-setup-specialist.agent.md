@@ -83,7 +83,7 @@ The Shell Setup Specialist provides expert-level shell environment configuration
   oh_my_zsh: check_oh_my_zsh_installed()
 }
   mycelial_intelligence:
-    generation: 13
+    generation: 14
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full

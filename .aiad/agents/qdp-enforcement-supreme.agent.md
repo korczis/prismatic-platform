@@ -52,7 +52,7 @@ agent-spec:
       description: "No operation may increase QDP"
       severity: "BLOCKING"
 mycelial_intelligence:
-  generation: 13
+  generation: 14
   propagation_velocity: 2.8
   network_role: propagator
   cross_domain_targets:

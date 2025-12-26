@@ -57,7 +57,7 @@ agent-spec:
     compliance: mandatory
 
   mycelial_intelligence:
-    generation: 13
+    generation: 14
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full
@@ -67,9 +67,9 @@ agent-spec:
     collective_learning: active
     emergent_capabilities: enabled
   evolution_history:
-    - generation: 13
+    - generation: 14
       date: "2025-12-23"
-    - generation: 13
+    - generation: 14
       date: "2025-12-23"
       evolution_type: "auto_ultimate_evolution"
 ```

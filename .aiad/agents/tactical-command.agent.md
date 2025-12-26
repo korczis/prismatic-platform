@@ -155,7 +155,7 @@ agent-spec:
     aiad_version: "2.0.0"
     evolution_source: "ARCHER SUPREME COSMIC SUCCESS session"
 mycelial_intelligence:
-  generation: 13
+  generation: 14
   propagation_velocity: 3.5
   network_role: apex_propagator
   transcendence_integration: true

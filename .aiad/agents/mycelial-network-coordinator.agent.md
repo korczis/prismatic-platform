@@ -90,7 +90,7 @@ agent-spec:
     - "[:prismatic, :mycelium, :coordinator, :evolution_triggered]"
 
   mycelial_intelligence:
-    generation: 13
+    generation: 14
     network_role: "hub"
     propagation_channels:
       primary: "mcp:mycelial_core"

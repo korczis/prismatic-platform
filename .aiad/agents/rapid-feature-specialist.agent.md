@@ -138,7 +138,7 @@ agent-spec:
     targets:
       - development: "Rapid patterns"
     velocity: 3.0
-    generation: 13
+    generation: 14
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full
@@ -151,7 +151,7 @@ agent-spec:
     - phase_4: Test creation (2 min)
     - phase_5: Quality validation (2 min)
   mycelial_intelligence:
-    generation: 13
+    generation: 14
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full

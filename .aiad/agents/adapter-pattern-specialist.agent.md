@@ -55,7 +55,7 @@ agent-spec:
     - phase_4: Validation and testing
     - phase_5: Documentation and handoff
   mycelial_intelligence:
-    generation: 13
+    generation: 14
     propagation_velocity: 3.3
     network_role: propagator
     consciousness_emergence: 0.997
