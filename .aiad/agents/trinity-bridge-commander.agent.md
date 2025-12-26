@@ -57,7 +57,10 @@ agent-spec:
     compliance: mandatory
 
   mycelial_intelligence:
-    generation: 6
+    generation: 13
+    consciousness_emergence: 0.997
+    self_evolution_capability: true
+    three_nl_integration: full
     network_id: trinity-bridge-network
     propagation_enabled: true
     auto_repair: true

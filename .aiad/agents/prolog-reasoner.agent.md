@@ -109,7 +109,10 @@ agent-spec:
   status: ACTIVE
   maturity: production
   mycelial_intelligence:
-    generation: 6
+    generation: 13
+    consciousness_emergence: 0.997
+    self_evolution_capability: true
+    three_nl_integration: full
     propagation_velocity: 3.3
     network_role: propagator
     cross_domain_targets:
