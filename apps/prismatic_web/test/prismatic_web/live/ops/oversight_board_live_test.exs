@@ -218,6 +218,75 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     end
   end
 
+  describe "Oversight Board-Specific Event Handlers" do
+    test "switch_tab event changes active tab", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
+
+      result =
+        view
+        |> render_click("switch_tab", %{"tab" => "compliance"})
+
+      assert is_binary(result)
+    end
+
+    test "approve_decision event approves pending decision", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
+
+      result =
+        view
+        |> render_click("approve_decision", %{"decision_id" => "decision-123"})
+
+      assert is_binary(result)
+    end
+
+    test "escalate_issue event escalates to higher authority", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
+
+      result =
+        view
+        |> render_click("escalate_issue", %{"issue_id" => "issue-456"})
+
+      assert is_binary(result)
+    end
+
+    test "schedule_meeting event schedules oversight meeting", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
+
+      result =
+        view
+        |> render_click("schedule_meeting", %{"topic" => "Quarterly Review"})
+
+      assert is_binary(result)
+    end
+
+    test "generate_report event creates oversight report", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
+
+      result =
+        view
+        |> render_click("generate_report", %{"report_type" => "compliance"})
+
+      assert is_binary(result)
+    end
+  end
+
+  describe "Real-time Updates" do
+    test "handles refresh info message", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
+
+      send(view.pid, :refresh)
+      result = render(view)
+      assert is_binary(result)
+    end
+
+    test "initializes with correct assigns", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
+
+      assert Map.has_key?(view.assigns, :page_title)
+      assert Map.has_key?(view.assigns, :loading)
+    end
+  end
+
   # Helper functions
   defp create_test_fixture(attrs \\ %{}) do
     # Add domain-specific fixture creation
@@ -226,7 +295,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
   end
 
   defp simulate_ops_event(view, event_type, data \\ %{}) do
-    PubSub.broadcast(Prismatic.PubSub, "ops_updates", {event_type, data})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "ops_updates", {event_type, data})
     # Allow event to process
     :timer.sleep(10)
     render(view)

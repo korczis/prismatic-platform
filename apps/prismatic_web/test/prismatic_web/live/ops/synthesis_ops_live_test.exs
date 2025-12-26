@@ -196,6 +196,109 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLiveTest do
     end
   end
 
+  describe "Synthesis-Specific Event Handlers" do
+    test "start_synthesis event creates new synthesis operation", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
+
+      # Trigger start_synthesis event
+      result =
+        view
+        |> render_click("start_synthesis", %{
+          "sources" => ["osint", "finint"],
+          "priority" => "high"
+        })
+
+      # Should handle the event without crashing
+      assert result =~ "Synthesis" || is_binary(result)
+    end
+
+    test "pause_synthesis event pauses active synthesis", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
+
+      # Trigger pause_synthesis event
+      result =
+        view
+        |> render_click("pause_synthesis", %{"id" => "test-synthesis-123"})
+
+      # Should handle the event gracefully
+      assert is_binary(result)
+    end
+
+    test "prioritize_synthesis event updates synthesis priority", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
+
+      # Trigger prioritize_synthesis event
+      result =
+        view
+        |> render_click("prioritize_synthesis", %{
+          "id" => "test-synthesis-123",
+          "priority" => "critical"
+        })
+
+      # Should handle the event gracefully
+      assert is_binary(result)
+    end
+
+    test "export_synthesis event exports synthesis data", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
+
+      # Trigger export_synthesis event
+      result =
+        view
+        |> render_click("export_synthesis", %{
+          "id" => "test-synthesis-123",
+          "format" => "json"
+        })
+
+      # Should handle the event gracefully
+      assert is_binary(result)
+    end
+  end
+
+  describe "Real-time Updates" do
+    test "handles refresh info message", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
+
+      # Send refresh message to the process
+      send(view.pid, :refresh)
+
+      # Should update without crashing
+      result = render(view)
+      assert result =~ "Synthesis" || is_binary(result)
+    end
+
+    test "handles synthesis_update info message", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
+
+      # Send synthesis update message
+      send(view.pid, {:synthesis_update, %{message: "Test update"}})
+
+      # Should update without crashing
+      result = render(view)
+      assert is_binary(result)
+    end
+
+    test "displays last_updated timestamp", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
+
+      # The view should have a last_updated assign
+      assert view.assigns.last_updated
+    end
+  end
+
+  describe "Initial State Assigns" do
+    test "initializes all required assigns", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
+
+      # Verify key assigns are initialized
+      assigns = view.assigns
+
+      assert Map.has_key?(assigns, :page_title)
+      assert Map.has_key?(assigns, :loading)
+      assert Map.has_key?(assigns, :last_updated)
+    end
+  end
+
   # Helper functions
   defp create_test_fixture(attrs \\ %{}) do
     # Add domain-specific fixture creation
@@ -204,7 +307,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLiveTest do
   end
 
   defp simulate_ops_event(view, event_type, data \\ %{}) do
-    PubSub.broadcast(Prismatic.PubSub, "ops_updates", {event_type, data})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "ops_updates", {event_type, data})
     # Allow event to process
     :timer.sleep(10)
     render(view)

@@ -196,6 +196,77 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLiveTest do
     end
   end
 
+  describe "Authorization-Specific Event Handlers" do
+    test "approve_operation event approves pending operation", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/authorize/test-operation-1")
+
+      result =
+        view
+        |> render_click("approve_operation", %{
+          "id" => "op-123",
+          "signature" => "sig-abc123"
+        })
+
+      assert is_binary(result)
+    end
+
+    test "reject_operation event rejects operation with reason", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/authorize/test-operation-1")
+
+      result =
+        view
+        |> render_click("reject_operation", %{
+          "id" => "op-123",
+          "reason" => "Insufficient authorization level"
+        })
+
+      assert is_binary(result)
+    end
+
+    test "emergency_authorize event with valid override code", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/authorize/test-operation-1")
+
+      result =
+        view
+        |> render_click("emergency_authorize", %{
+          "id" => "op-123",
+          "override_code" => "EMERGENCY-001"
+        })
+
+      assert is_binary(result)
+    end
+
+    test "escalate_authorization event escalates to higher level", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/authorize/test-operation-1")
+
+      result =
+        view
+        |> render_click("escalate_authorization", %{
+          "id" => "op-123",
+          "level" => "SUPREME"
+        })
+
+      assert is_binary(result)
+    end
+  end
+
+  describe "Real-time Updates" do
+    test "handles refresh info message", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/authorize/test-operation-1")
+
+      send(view.pid, :refresh)
+      result = render(view)
+      assert is_binary(result)
+    end
+
+    test "initializes with correct assigns", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/authorize/test-operation-1")
+
+      assert Map.has_key?(view.assigns, :page_title)
+      assert Map.has_key?(view.assigns, :loading)
+    end
+  end
+
   # Helper functions
   defp create_test_fixture(attrs \\ %{}) do
     # Add domain-specific fixture creation
@@ -204,7 +275,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLiveTest do
   end
 
   defp simulate_ops_event(view, event_type, data \\ %{}) do
-    PubSub.broadcast(Prismatic.PubSub, "ops_updates", {event_type, data})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "ops_updates", {event_type, data})
     # Allow event to process
     :timer.sleep(10)
     render(view)

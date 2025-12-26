@@ -10,9 +10,17 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
 
   ## Rate Limiting
 
+  - Per-tenant: 50,000 events/minute (aggregated across all sites)
   - Per-site: 10,000 events/minute
   - Per-IP: 100 events/minute
   - Burst: Up to 1,000 events in single batch
+
+  ## Brute-Force Protection
+
+  - Max failed signature attempts: 5 per IP/site combination
+  - Block duration: 5 minutes (300 seconds)
+  - Automatic unblock after duration expires
+  - Successful validation clears failure count
 
   ## Event Format
 
@@ -58,6 +66,10 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
   @rate_limit_window_ms 60_000
   @rate_limit_per_site 10_000
   @rate_limit_per_ip 100
+  @rate_limit_per_tenant 50_000
+  # Brute-force protection: max failed signature attempts before temporary block
+  @max_signature_failures 5
+  @signature_block_duration_ms 300_000
 
   @doc """
   Ingest a single event.
@@ -81,6 +93,16 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
     else
       {:error, :invalid_signature} ->
         conn |> put_status(401) |> json(%{error: "Invalid signature"})
+
+      {:error, :temporarily_blocked} ->
+        conn
+        |> put_status(403)
+        |> json(%{
+          error: "Temporarily blocked",
+          code: "SECURITY_BLOCK",
+          message: "Too many failed authentication attempts. Try again later.",
+          retry_after: div(@signature_block_duration_ms, 1000)
+        })
 
       {:error, :rate_limited} ->
         conn |> put_status(429) |> json(%{error: "Rate limit exceeded"})
@@ -154,6 +176,16 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
       {:error, :invalid_signature} ->
         conn |> put_status(401) |> json(%{error: "Invalid signature"})
 
+      {:error, :temporarily_blocked} ->
+        conn
+        |> put_status(403)
+        |> json(%{
+          error: "Temporarily blocked",
+          code: "SECURITY_BLOCK",
+          message: "Too many failed authentication attempts. Try again later.",
+          retry_after: div(@signature_block_duration_ms, 1000)
+        })
+
       {:error, :rate_limited} ->
         conn |> put_status(429) |> json(%{error: "Rate limit exceeded"})
 
@@ -188,28 +220,42 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
   # HMAC Validation
 
   defp validate_hmac(conn, params) do
-    secret = get_site_secret(params["site_id"])
+    site_id = params["site_id"]
+    ip_address = get_client_ip(conn)
+    secret = get_site_secret(site_id)
     signature = get_req_header(conn, "x-signature-256") |> List.first()
     timestamp = get_req_header(conn, "x-timestamp") |> List.first()
 
-    cond do
-      is_nil(secret) ->
-        {:error, :unknown_site}
+    # Check brute-force protection first
+    case check_signature_block(ip_address, site_id) do
+      {:error, :blocked} ->
+        Logger.warning("[Security] Blocked signature attempt from #{ip_address} for site #{site_id}")
+        {:error, :temporarily_blocked}
 
-      is_nil(signature) ->
-        {:error, :missing_signature}
+      :ok ->
+        cond do
+          is_nil(secret) ->
+            {:error, :unknown_site}
 
-      is_nil(timestamp) ->
-        {:error, :missing_timestamp}
+          is_nil(signature) ->
+            {:error, :missing_signature}
 
-      timestamp_expired?(timestamp) ->
-        {:error, :expired_timestamp}
+          is_nil(timestamp) ->
+            {:error, :missing_timestamp}
 
-      not valid_signature?(conn.body_params, timestamp, signature, secret) ->
-        {:error, :invalid_signature}
+          timestamp_expired?(timestamp) ->
+            {:error, :expired_timestamp}
 
-      true ->
-        :ok
+          not valid_signature?(conn.body_params, timestamp, signature, secret) ->
+            # Track failed attempt for brute-force protection
+            track_signature_failure(ip_address, site_id)
+            {:error, :invalid_signature}
+
+          true ->
+            # Clear failure count on successful validation
+            clear_signature_failures(ip_address, site_id)
+            :ok
+        end
     end
   end
 
@@ -238,20 +284,73 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
     Plug.Crypto.secure_compare("sha256=#{expected}", signature)
   end
 
+  # Brute-force Protection
+
+  @spec check_signature_block(String.t(), String.t() | nil) :: :ok | {:error, :blocked}
+  defp check_signature_block(ip_address, site_id) do
+    block_key = "sig_block:#{ip_address}:#{site_id || "unknown"}"
+
+    case Cache.get(:visitor_rate_limits, block_key) do
+      {:ok, :blocked} -> {:error, :blocked}
+      _ -> :ok
+    end
+  end
+
+  @spec track_signature_failure(String.t(), String.t() | nil) :: :ok
+  defp track_signature_failure(ip_address, site_id) do
+    failure_key = "sig_fail:#{ip_address}:#{site_id || "unknown"}"
+    block_key = "sig_block:#{ip_address}:#{site_id || "unknown"}"
+
+    count =
+      case Cache.get(:visitor_rate_limits, failure_key) do
+        {:ok, current} -> current + 1
+        {:error, :not_found} -> 1
+      end
+
+    Cache.put(:visitor_rate_limits, failure_key, count, ttl: @signature_block_duration_ms)
+
+    # Block if exceeded threshold
+    if count >= @max_signature_failures do
+      Cache.put(:visitor_rate_limits, block_key, :blocked, ttl: @signature_block_duration_ms)
+      Logger.warning("[Security] IP #{ip_address} blocked for site #{site_id || "unknown"} after #{count} failed signature attempts")
+    end
+
+    :ok
+  end
+
+  @spec clear_signature_failures(String.t(), String.t() | nil) :: :ok
+  defp clear_signature_failures(ip_address, site_id) do
+    failure_key = "sig_fail:#{ip_address}:#{site_id || "unknown"}"
+    Cache.delete(:visitor_rate_limits, failure_key)
+    :ok
+  end
+
   # Rate Limiting
 
   defp check_rate_limit(conn, params) do
     site_id = params["site_id"]
+    tenant_id = params["tenant_id"] || get_tenant_from_site(site_id)
     ip_address = get_client_ip(conn)
 
     site_key = "rate:site:#{site_id}"
     ip_key = "rate:ip:#{ip_address}"
+    tenant_key = "rate:tenant:#{tenant_id}"
 
-    with :ok <- check_limit(site_key, @rate_limit_per_site),
+    with :ok <- check_limit(tenant_key, @rate_limit_per_tenant),
+         :ok <- check_limit(site_key, @rate_limit_per_site),
          :ok <- check_limit(ip_key, @rate_limit_per_ip) do
-      increment_counters([site_key, ip_key])
+      increment_counters([site_key, ip_key, tenant_key])
       :ok
     end
+  end
+
+  # Get tenant_id from site configuration
+  @spec get_tenant_from_site(String.t() | nil) :: String.t()
+  defp get_tenant_from_site(nil), do: "unknown"
+  defp get_tenant_from_site(site_id) do
+    # In production, look up tenant from site configuration
+    Application.get_env(:prismatic_visitor_intelligence, :site_tenants, %{})
+    |> Map.get(site_id, "default_tenant")
   end
 
   defp check_limit(key, limit) do

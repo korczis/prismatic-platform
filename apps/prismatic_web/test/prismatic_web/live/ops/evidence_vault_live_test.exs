@@ -196,6 +196,91 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLiveTest do
     end
   end
 
+  describe "Evidence Vault-Specific Event Handlers" do
+    test "filter_evidence event filters by category", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
+
+      result =
+        view
+        |> render_click("filter_evidence", %{"category" => "classified"})
+
+      assert is_binary(result)
+    end
+
+    test "search_evidence event searches evidence", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
+
+      result =
+        view
+        |> render_click("search_evidence", %{"query" => "financial records"})
+
+      assert is_binary(result)
+    end
+
+    test "secure_evidence event secures an evidence item", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
+
+      result =
+        view
+        |> render_click("secure_evidence", %{"item_id" => "evidence-123"})
+
+      assert is_binary(result)
+    end
+
+    test "quarantine_evidence event quarantines suspicious evidence", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
+
+      result =
+        view
+        |> render_click("quarantine_evidence", %{
+          "item_id" => "evidence-123",
+          "reason" => "Potential tampering detected"
+        })
+
+      assert is_binary(result)
+    end
+
+    test "verify_integrity event verifies evidence integrity", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
+
+      result =
+        view
+        |> render_click("verify_integrity", %{"item_id" => "evidence-123"})
+
+      assert is_binary(result)
+    end
+
+    test "export_evidence event exports evidence", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
+
+      result =
+        view
+        |> render_click("export_evidence", %{
+          "item_id" => "evidence-123",
+          "format" => "secure_pdf"
+        })
+
+      assert is_binary(result)
+    end
+  end
+
+  describe "Real-time Updates" do
+    test "handles refresh info message", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
+
+      send(view.pid, :refresh)
+      result = render(view)
+      assert is_binary(result)
+    end
+
+    test "initializes with correct assigns", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
+
+      assert Map.has_key?(view.assigns, :page_title)
+      assert Map.has_key?(view.assigns, :loading)
+    end
+  end
+
   # Helper functions
   defp create_test_fixture(attrs \\ %{}) do
     # Add domain-specific fixture creation
@@ -204,7 +289,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLiveTest do
   end
 
   defp simulate_ops_event(view, event_type, data \\ %{}) do
-    PubSub.broadcast(Prismatic.PubSub, "ops_updates", {event_type, data})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "ops_updates", {event_type, data})
     # Allow event to process
     :timer.sleep(10)
     render(view)

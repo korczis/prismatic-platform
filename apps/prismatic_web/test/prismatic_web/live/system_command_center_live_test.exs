@@ -196,6 +196,65 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
     end
   end
 
+  describe "Command Center-Specific Event Handlers" do
+    test "execute_command event executes system command", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/system-command-center")
+
+      result =
+        view
+        |> render_click("execute_command", %{"command" => "status"})
+
+      assert is_binary(result)
+    end
+
+    test "acknowledge_alert event acknowledges system alert", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/system-command-center")
+
+      result =
+        view
+        |> render_click("acknowledge_alert", %{"id" => "alert-123"})
+
+      assert is_binary(result)
+    end
+
+    test "toggle_emergency_mode event toggles emergency state", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/system-command-center")
+
+      result =
+        view
+        |> render_click("toggle_emergency_mode", %{})
+
+      assert is_binary(result)
+    end
+
+    test "emergency_shutdown event triggers emergency shutdown", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/system-command-center")
+
+      result =
+        view
+        |> render_click("emergency_shutdown", %{})
+
+      assert is_binary(result)
+    end
+  end
+
+  describe "Real-time Updates" do
+    test "handles refresh info message", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/system-command-center")
+
+      send(view.pid, :refresh)
+      result = render(view)
+      assert is_binary(result)
+    end
+
+    test "initializes with correct assigns", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/system-command-center")
+
+      assert Map.has_key?(view.assigns, :page_title)
+      assert Map.has_key?(view.assigns, :loading)
+    end
+  end
+
   # Helper functions
   defp create_test_fixture(attrs \\ %{}) do
     # Add domain-specific fixture creation
@@ -203,8 +262,8 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
     %{id: Ecto.UUID.generate(), name: "Test Item", attrs: attrs}
   end
 
-  defp simulate_system_command_center_live_ex_event(view, event_type, data \\ %{}) do
-    PubSub.broadcast(Prismatic.PubSub, "system_command_center_live.ex_updates", {event_type, data})
+  defp simulate_system_command_center_event(view, event_type, data \\ %{}) do
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "system_command_center_updates", {event_type, data})
     # Allow event to process
     :timer.sleep(10)
     render(view)

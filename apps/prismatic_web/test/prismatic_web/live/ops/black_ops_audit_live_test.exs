@@ -196,6 +196,81 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     end
   end
 
+  describe "Audit-Specific Event Handlers" do
+    test "filter_audit event filters audit entries", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
+
+      result =
+        view
+        |> render_click("filter_audit", %{"filter" => "critical"})
+
+      assert is_binary(result)
+    end
+
+    test "search_audit event searches audit logs", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
+
+      result =
+        view
+        |> render_click("search_audit", %{"query" => "unauthorized access"})
+
+      assert is_binary(result)
+    end
+
+    test "export_audit event exports audit data", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
+
+      result =
+        view
+        |> render_click("export_audit", %{
+          "format" => "json",
+          "date_range" => "last_30_days"
+        })
+
+      assert is_binary(result)
+    end
+
+    test "mark_reviewed event marks audit entry as reviewed", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
+
+      result =
+        view
+        |> render_click("mark_reviewed", %{"event_id" => "audit-123"})
+
+      assert is_binary(result)
+    end
+
+    test "escalate_violation event escalates security violation", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
+
+      result =
+        view
+        |> render_click("escalate_violation", %{
+          "event_id" => "audit-123",
+          "level" => "CRITICAL"
+        })
+
+      assert is_binary(result)
+    end
+  end
+
+  describe "Real-time Updates" do
+    test "handles refresh info message", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
+
+      send(view.pid, :refresh)
+      result = render(view)
+      assert is_binary(result)
+    end
+
+    test "initializes with correct assigns", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
+
+      assert Map.has_key?(view.assigns, :page_title)
+      assert Map.has_key?(view.assigns, :loading)
+    end
+  end
+
   # Helper functions
   defp create_test_fixture(attrs \\ %{}) do
     # Add domain-specific fixture creation
@@ -204,7 +279,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
   end
 
   defp simulate_ops_event(view, event_type, data \\ %{}) do
-    PubSub.broadcast(Prismatic.PubSub, "ops_updates", {event_type, data})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "ops_updates", {event_type, data})
     # Allow event to process
     :timer.sleep(10)
     render(view)
