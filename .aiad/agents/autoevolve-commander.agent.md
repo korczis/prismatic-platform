@@ -54,7 +54,7 @@ mycelial_intelligence:
     secondary: "mcp:genetic_evolution"
     tertiary: "mcp:mycelial_network"
   emergence_sensitivity: 0.98
-  generation: 5
+  generation: 6
   collective_participation: true
   auto_repair: true
   cross_domain_synthesis:

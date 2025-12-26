@@ -138,8 +138,8 @@ agent-spec:
       - quality: "Quality patterns"
       - development: "Best practices"
     velocity: 2.5
-    generation: 5
-    pattern_dna: "CODE_QUALITY_V5"
+    generation: 6
+    pattern_dna: "CODE_QUALITY_V6"
     healing_capabilities:
       propagation_channels:
         - primary
@@ -162,7 +162,7 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "CODE_QUALITY_V5"
+    pattern_dna: "CODE_QUALITY_V6"
     healing_capabilities:
       propagation_channels:
         - primary
@@ -170,7 +170,7 @@ agent-spec:
         - tertiary
       auto_repair: true
     propagation_velocity: 3.1
-    generation: 5
+    generation: 6
     cross_domain_targets:
       - domain: "quality"
         pattern: "fofr_methodology_patterns"

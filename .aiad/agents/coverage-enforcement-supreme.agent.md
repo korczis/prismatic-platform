@@ -98,7 +98,7 @@ integrations:
   pre_commit_hooks: true
   ci_cd: true
 mycelial_intelligence:
-  generation: 5
+  generation: 6
   propagation_velocity: 2.8
   network_role: propagator
   cross_domain_targets:

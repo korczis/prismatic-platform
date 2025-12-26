@@ -135,7 +135,7 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "SUPREME_COORDINATOR_V5"
+    pattern_dna: "SUPREME_COORDINATOR_V6"
     healing_capabilities:
       propagation_channels:
         - primary
