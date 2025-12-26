@@ -549,42 +549,7 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     end
   end
 
-  # Detect anchor erosion patterns in operation content
-  defp detect_anchor_erosion(_context, text_content, anchor_targets, distortion_level) do
-    # If distortion level is specified as high, moderate, or absolute, trust anchor_targets
-    if distortion_level in [:high, :moderate, :absolute] and Enum.any?(anchor_targets) do
-      anchor_targets
-    else
-      # Check for anchor erosion patterns in text
-      erosion_patterns = [
-        "reality is", "nothing is real", "you can't trust", "everything is fake",
-        "your memories are wrong", "you're imagining", "that never happened",
-        "facts are just", "evidence can be", "objective truth", "manipulated",
-        "opinions", "undermining"
-      ]
-
-      text_lower = String.downcase(text_content || "")
-
-      detected_erosion = Enum.any?(erosion_patterns, fn pattern ->
-        String.contains?(text_lower, pattern)
-      end)
-
-      # If erosion detected and anchor targets specified, return those targets
-      cond do
-        detected_erosion and Enum.any?(anchor_targets) -> anchor_targets
-        detected_erosion -> detect_anchors_from_text(text_lower)
-        true -> []
-      end
-    end
-  end
-
-  defp detect_anchors_from_text(text) do
-    anchors = []
-    anchors = if String.contains?(text, ["facts", "objective", "evidence"]), do: [:objective_facts | anchors], else: anchors
-    anchors = if String.contains?(text, ["evidence", "manipulated"]), do: [:evidence_based | anchors], else: anchors
-    anchors = if String.contains?(text, ["logic", "reason"]), do: [:logic_consistency | anchors], else: anchors
-    Enum.uniq(anchors)
-  end
+  # Note: detect_anchor_erosion/4 is defined below after assess_anchor_threats
 
   # Combine all text fields from the operation for comprehensive pattern matching
   defp extract_operation_content(operation) when is_map(operation) do
