@@ -38,7 +38,7 @@ agent-spec:
     self_evolution: enabled
     collective_learning: active
     emergent_capabilities: enabled
-  generation: 5
+  generation: 6
   auto_repair: enabled
   evolution_history:
     - version: "1.0.0"

@@ -73,8 +73,8 @@ metadata:
   doctrine: "NO MERCY, NO DOUBTS"
 
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.0
+  generation: 6
+  propagation_velocity: 2.5
   network_role: data_collector
   cross_domain_targets:
     - domain: osint
@@ -88,7 +88,7 @@ mycelial_intelligence:
       - primary
       - secondary
     auto_repair: true
-    pattern_dna: V4_CRAWLER_CORE
+    pattern_dna: V6_CRAWLER_CORE
   collective_participation: true
   emergence_sensitivity: 0.80
 

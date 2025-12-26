@@ -57,7 +57,7 @@ agent-spec:
     compliance: mandatory
 
   mycelial_intelligence:
-    generation: 5
+    generation: 6
     network_id: trinity-bridge-network
     propagation_enabled: true
     auto_repair: true
