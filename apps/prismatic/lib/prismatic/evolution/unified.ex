@@ -62,7 +62,8 @@ defmodule Prismatic.Evolution.Unified do
   require Logger
 
   alias Prismatic.AIAD.SelfEvolutionCoordinator
-  alias Prismatic.Evolution.Engine
+  # Note: Engine alias reserved for future direct engine integration
+  # alias Prismatic.Evolution.Engine
 
   @healing_levels [:l1, :l2, :l3, :l4, :l5]
 
@@ -464,7 +465,7 @@ defmodule Prismatic.Evolution.Unified do
            stderr_to_stdout: true,
            cd: get_project_root()
          ) do
-      {output, 0} ->
+      {_output, 0} ->
         0
 
       {output, _} ->

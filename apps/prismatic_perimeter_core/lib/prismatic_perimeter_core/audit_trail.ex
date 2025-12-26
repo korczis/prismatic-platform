@@ -464,10 +464,37 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       crypto_state
     )
 
-    state = %__MODULE__{
+    # Build initial state with empty entries (we'll add the start entry properly)
+    initial_state = %__MODULE__{
       config: config,
       crypto_state: crypto_state,
-      entries: %{start_entry_id => get_entry_by_id(start_entry_id, %{})},
+      entries: %{},
+      event_chain: [],
+      stats: %{
+        total_entries: 0,
+        entries_by_type: %{},
+        integrity_checks: 0,
+        archive_operations: 0,
+        compliance_exports: 0,
+        last_integrity_check: nil,
+        last_archive_check: nil
+      }
+    }
+
+    # Build the first entry properly with hash
+    start_entry = build_audit_entry(
+      start_entry_id,
+      :system_start,
+      "system",
+      "audit_trail.start",
+      %{config: config},
+      %{},
+      config.compliance_level,
+      initial_state
+    )
+
+    state = %{initial_state |
+      entries: %{start_entry_id => start_entry},
       event_chain: [start_entry_id],
       stats: %{
         total_entries: 1,
@@ -1020,8 +1047,9 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   defp get_previous_entry_hash(_event_chain, _entries, _current_index), do: nil
 
   defp calculate_entry_hash(entry_data, previous_hash, crypto_state) do
-    # Create deterministic hash of entry
-    content = %{entry_data | hash: nil, signature: nil}
+    # Create deterministic hash of entry (exclude hash and signature fields to avoid circularity)
+    content = entry_data
+    |> Map.drop([:hash, :signature])
     |> Jason.encode!()
 
     combined_content = (previous_hash || "") <> content <> Base.encode64(crypto_state.salt)
@@ -1033,11 +1061,6 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   defp generate_signature(_entry_data, _crypto_state) do
     # In production, this would generate cryptographic signature
     "sig_" <> Base.encode16(:crypto.strong_rand_bytes(32), case: :lower)
-  end
-
-  defp get_entry_by_id(_entry_id, _state) do
-    # Helper for building initial entry
-    %{}
   end
 
   defp schedule_integrity_check(interval_ms) do

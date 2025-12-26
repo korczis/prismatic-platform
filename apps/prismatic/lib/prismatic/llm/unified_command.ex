@@ -657,7 +657,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
             usage: response.usage,
             latency_ms: latency_ms,
             cost: estimated_cost,
-            quality_score: response.quality_score || 0.8
+            quality_score: Map.get(response, :quality_score, 0.8)
           }
 
         {:error, reason} ->
@@ -756,7 +756,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
                 success: true,
                 latency_ms: latency_ms,
                 tokens: response.usage.total_tokens || 0,
-                quality_score: response.quality_score || 0.8
+                quality_score: Map.get(response, :quality_score, 0.8)
               }
 
             {:error, _reason} ->

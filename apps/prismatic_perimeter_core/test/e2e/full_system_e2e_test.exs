@@ -93,7 +93,7 @@ defmodule PrismaticPerimeterCore.FullSystemE2ETest do
       # Step 2: Simulate document processing for each tenant
       processing_tasks = for %{tenant: tenant, evidence_id: evidence_id, sandbox_id: sandbox_id} <- tenant_data do
         Task.async(fn ->
-          documents = ["document_#{i}.pdf" || i <- 1..5]
+          documents = for i <- 1..5, do: "document_#{i}.pdf"
 
           document_results = for {document, index} <- Enum.with_index(documents, 1) do
             # Document processing operation
@@ -118,7 +118,7 @@ defmodule PrismaticPerimeterCore.FullSystemE2ETest do
                 status: "processed",
                 classification: tenant.classification,
                 processing_duration_us: duration_us,
-                extracted_entities: ["entity_#{i}" || i <- 1..3],
+                extracted_entities: for(i <- 1..3, do: "entity_#{i}"),
                 security_score: :rand.uniform(100),
                 checksum: :crypto.hash(:sha256, document) |> Base.encode16()
               }

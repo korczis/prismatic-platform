@@ -317,15 +317,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
     if Code.ensure_loaded?(ModelRegistry) do
       case ModelRegistry.load_model(type) do
         {:ok, model} -> model
-        {:error, _error} ->
-          # Initialize with default weights
-          %{
-            type: type,
-            weights: initialize_random_weights(@feature_dimensions),
-            bias: 0.0,
-            accuracy: 0.5,
-            last_trained: System.system_time(:second)
-          }
+        # Note: ModelRegistry.load_model/1 always returns {:ok, model} - error clause removed
       end
     else
       # Fallback when ModelRegistry is not available

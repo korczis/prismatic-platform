@@ -302,7 +302,7 @@ defmodule Hawkeye.Billing.Entitlements do
 
     case Billing.get_active_subscription_by_tenant_id(workspace_id) do
       {:ok, subscription} ->
-        tier = subscription.tier
+        tier = Map.get(subscription, :tier, :free)  # Handle stub format safely
 
         Logger.debug("[Entitlements] Found subscription tier",
           workspace_id: workspace_id,
@@ -311,20 +311,7 @@ defmodule Hawkeye.Billing.Entitlements do
 
         {:ok, tier}
 
-      {:error, :not_found} ->
-        Logger.warning("[Entitlements] No active subscription found, using default tier",
-          workspace_id: workspace_id
-        )
-
-        {:ok, nil}  # Will use default tier limit
-
-      {:error, reason} = error ->
-        Logger.error("[Entitlements] Error retrieving subscription",
-          error: inspect(reason),
-          workspace_id: workspace_id
-        )
-
-        error
+      # Note: Billing.get_active_subscription_by_tenant_id/1 always returns {:ok, subscription} - error clauses removed
     end
   rescue
     error ->

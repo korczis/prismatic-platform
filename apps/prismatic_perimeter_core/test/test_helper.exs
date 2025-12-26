@@ -3,6 +3,9 @@
 # This test helper sets up the testing environment for comprehensive
 # test coverage following the NO MERCY NO DOUBTS doctrine.
 
+# Start required OTP applications for telemetry
+Application.ensure_all_started(:telemetry)
+
 ExUnit.start()
 
 # Test configuration for different test levels
@@ -36,6 +39,8 @@ defmodule PrismaticPerimeterCore.TestHelpers do
   Provides common functionality for setting up test environments,
   creating test data, and asserting on system behavior.
   """
+
+  import ExUnit.Assertions
 
   @doc """
   Generate a unique workspace ID for testing.

@@ -189,7 +189,7 @@ defmodule PrismaticWeb.BeaconApiController do
         |> Map.new()
 
         case Ingest.process_event(workspace_id, ingest_params) do
-          :ok -> Logger.debug("Pixel event processed via ingest")
+          {:ok, _result} -> Logger.debug("Pixel event processed via ingest")
           _ -> :ok  # Ignore errors in fire-and-forget mode
         end
       rescue
@@ -795,7 +795,7 @@ defmodule PrismaticWeb.BeaconApiController do
 
   defp process_via_ingest({workspace_id, ingest_params}) do
     case Ingest.process_event(workspace_id, ingest_params) do
-      :ok -> :ok
+      {:ok, _result} -> :ok
       error -> error
     end
   end
@@ -869,7 +869,7 @@ defmodule PrismaticWeb.BeaconApiController do
     |> Map.new()
 
     case Ingest.process_event(workspace_id, ingest_params) do
-      :ok -> :ok
+      {:ok, _result} -> :ok
       error -> error
     end
   rescue

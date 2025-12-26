@@ -461,11 +461,10 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    current_stats = %{state.stats |
-      buffer_size: length(state.buffer),
-      metrics_count: map_size(state.metrics),
-      handlers_count: map_size(state.handlers)
-    }
+    current_stats = state.stats
+    |> Map.put(:buffer_size, length(state.buffer))
+    |> Map.put(:metrics_count, map_size(state.metrics))
+    |> Map.put(:handlers_count, map_size(state.handlers))
 
     {:reply, {:ok, current_stats}, state}
   end

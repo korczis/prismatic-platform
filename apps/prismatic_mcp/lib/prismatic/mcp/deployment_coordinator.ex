@@ -325,8 +325,15 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
       nil ->
         case Prismatic.MCP.ExternalServerManager.start_link([]) do
           {:ok, _pid} ->
-            # Wait for initial config load
-            Process.sleep(1_000)
+            # Wait for initial config load using non-blocking delay
+            Process.send_after(self(), :config_loaded, 1_000)
+
+            receive do
+              :config_loaded -> :ok
+            after
+              1_100 -> :ok
+            end
+
             servers = Prismatic.MCP.ExternalServerManager.list_servers()
             {:ok, %{discovered: length(servers), servers: servers}}
 

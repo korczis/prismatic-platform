@@ -333,7 +333,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   @impl true
   def handle_call({:assign_ab_variant, workspace_id, experiment_id}, _from, state) do
     # ML-powered A/B test assignment with expected lift prediction
-    result = case get_workspace_profile(workspace_id, state) do
+    case get_workspace_profile(workspace_id, state) do
       {:ok, profile} ->
         # Use neural network to predict optimal variant
         variant_scores = predict_variant_performance(profile, experiment_id, state.ml_model)
@@ -351,13 +351,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
         # Cache assignment for consistency
         updated_state = cache_ab_assignment(workspace_id, experiment_id, assignment, state)
 
-        {:ok, assignment, updated_state}
+        {:reply, {:ok, assignment}, updated_state}
 
-    end
-
-    case result do
-      {:ok, assignment, new_state} -> {:reply, {:ok, assignment}, new_state}
-      {:error, reason} -> {:reply, {:error, reason}, state}
     end
   end
 
@@ -405,14 +400,9 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
 
     # Retrain model if sufficient data available
     updated_model = if length(training_data) > 1000 do
-      case MLEngine.retrain_model(state.ml_model, training_data) do
-        {:ok, new_model} ->
-          Logger.info("ML model successfully updated", training_samples: length(training_data))
-          new_model
-        {:error, reason} ->
-          Logger.error("ML model update failed", reason: reason)
-          state.ml_model
-      end
+      {:ok, new_model} = MLEngine.retrain_model(state.ml_model, training_data)
+      Logger.info("ML model successfully updated", training_samples: length(training_data))
+      new_model
     else
       state.ml_model
     end

@@ -406,8 +406,17 @@ defmodule Prismatic.AIAD.GitLabCoordination do
       priority: assignment.priority
     })
 
-    # Simulate agent work
-    Process.sleep(assignment.estimated_duration)
+    # Simulate agent work using non-blocking wait
+    # Note: In production this would be actual agent execution
+    if assignment.estimated_duration > 0 do
+      Process.send_after(self(), {:agent_work_complete, assignment.agent_id}, assignment.estimated_duration)
+
+      receive do
+        {:agent_work_complete, _agent_id} -> :ok
+      after
+        assignment.estimated_duration + 100 -> :ok
+      end
+    end
 
     Logger.info("Completed agent assignment: #{assignment.agent_id}")
   end
@@ -671,9 +680,25 @@ defmodule Prismatic.AIAD.GitLabCoordination do
     Logger.error("SUPREME FAILURE LOGGED: #{Jason.encode!(supreme_failure_data)}")
   end
 
-  defp determine_recovery_strategy(_operation_type, _error) do
-    # Simple recovery strategy - in real implementation would be more sophisticated
-    :retry
+  defp determine_recovery_strategy(operation_type, error) do
+    # Recovery strategy based on operation type and error severity
+    cond do
+      # Critical operations escalate immediately
+      operation_type in [:supreme_migration, :critical_deployment] ->
+        :escalate
+
+      # Transient errors get retry
+      match?({:error, :timeout}, error) or match?({:error, :connection_refused}, error) ->
+        :retry
+
+      # Rate limiting uses fallback
+      match?({:error, :rate_limited}, error) ->
+        :fallback
+
+      # Default to retry for resilience
+      true ->
+        :retry
+    end
   end
 
   defp execute_fallback_operation(_operation) do

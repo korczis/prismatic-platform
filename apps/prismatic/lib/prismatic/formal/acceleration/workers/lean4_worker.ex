@@ -102,8 +102,7 @@ defmodule Prismatic.Formal.Acceleration.Workers.Lean4Worker do
         {:ok, proof} ->
           {:ok, process_lean4_proof(proof)}
 
-        {:error, reason} ->
-          {:error, {:lean4_error, reason}}
+        # Note: Lean4Engine.prove_theorem/1 always returns {:ok, proof} - error clause removed
       end
     else
       Logger.warning("[Lean4Worker] Lean4 ProverEngine not available, returning mock result")

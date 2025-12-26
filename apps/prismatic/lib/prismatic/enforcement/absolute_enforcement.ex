@@ -315,6 +315,14 @@ defmodule Prismatic.Enforcement.AbsoluteEnforcement do
               Logger.info("[AbsoluteEnforcement] Auto-healing successful for #{domain}")
               new_state
 
+            {:ok, :healing_complete} ->
+              Logger.info("[AbsoluteEnforcement] Auto-healing complete for #{domain}")
+              update_domain_status(acc_state, domain, :healthy)
+
+            :ok ->
+              Logger.info("[AbsoluteEnforcement] Auto-healing triggered for #{domain}")
+              update_domain_status(acc_state, domain, :healthy)
+
             {:error, _reason} ->
               # Report to SupremeOrchestrator
               report_to_supreme_orchestrator(domain, reason)

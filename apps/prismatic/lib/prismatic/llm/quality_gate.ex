@@ -98,8 +98,6 @@ defmodule Prismatic.LLM.QualityGate do
 
   @default_min_length 10
   @default_max_length 100_000
-  # Unused but kept for future use
-  @_default_confidence_threshold 0.7
   @default_max_retries 3
   @default_base_delay 1_000
   @default_max_delay 30_000
@@ -124,54 +122,6 @@ defmodule Prismatic.LLM.QualityGate do
     {~r/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/, :email, :medium},
     {~r/\+?\d{1,3}[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}/, :phone, :low}
   ]
-
-  # Legacy compatibility - flat pattern list (unused but kept for future use)
-  @_legacy_safety_patterns [
-    ~r/\b(password|secret|api.?key|token)\s*[:=]\s*['"]?\w+/i,
-    ~r/\b\d{3}-\d{2}-\d{4}\b/,
-    ~r/\b\d{16}\b/,
-    ~r/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/
-  ]
-
-  # Model escalation tiers (from fastest/cheapest to most capable) - unused but kept for future use
-  @_model_tiers %{
-    claude: ["claude-3-haiku-20240307", "claude-3-5-sonnet-20241022", "claude-3-opus-20240229"],
-    openai: ["gpt-4o-mini", "gpt-4o", "gpt-4-turbo"],
-    openrouter: [
-      "anthropic/claude-3-haiku",
-      "anthropic/claude-3-5-sonnet-20241022",
-      "openai/gpt-4-turbo"
-    ],
-    local: ["llama3.2", "llama3.1:70b", "qwen2.5-coder:32b"]
-  }
-
-  # Per-provider quality thresholds - unused but kept for future use
-  @_provider_thresholds %{
-    claude: %{
-      min_confidence: 0.75,
-      max_latency_ms: 30_000,
-      min_relevance: 0.15,
-      strict_safety: true
-    },
-    openai: %{
-      min_confidence: 0.70,
-      max_latency_ms: 45_000,
-      min_relevance: 0.12,
-      strict_safety: true
-    },
-    openrouter: %{
-      min_confidence: 0.65,
-      max_latency_ms: 60_000,
-      min_relevance: 0.10,
-      strict_safety: true
-    },
-    local: %{
-      min_confidence: 0.50,
-      max_latency_ms: 120_000,
-      min_relevance: 0.08,
-      strict_safety: false
-    }
-  }
 
   @type response :: %{
           required(:content) => String.t(),
@@ -601,7 +551,14 @@ defmodule Prismatic.LLM.QualityGate do
             "QualityGate: Retry #{state.attempt}/#{state.max_retries} after #{delay}ms"
           )
 
-          Process.sleep(delay)
+          # Use send_after for non-blocking retry delay
+          Process.send_after(self(), :quality_gate_retry, delay)
+
+          receive do
+            :quality_gate_retry -> :ok
+          after
+            delay + 100 -> :ok
+          end
 
           # Call retry function to get new response
           case retry_fn.(state.attempt) do

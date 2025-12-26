@@ -441,7 +441,15 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     base_latency_μs = 100  # 100 microseconds base
 
     simulated_latency_μs = trunc(base_latency_μs * complexity_factor * length(input_data))
-    Process.sleep(max(1, div(simulated_latency_μs, 1000)))  # Convert to milliseconds
+    delay_ms = max(1, div(simulated_latency_μs, 1000))
+    # Use send_after for non-blocking simulation delay
+    Process.send_after(self(), :ml_simulation_complete, delay_ms)
+
+    receive do
+      :ml_simulation_complete -> :ok
+    after
+      delay_ms + 10 -> :ok
+    end
 
     # Return mock predictions
     for _input <- input_data do
@@ -574,7 +582,15 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     total_samples = duration_seconds
 
     for i <- 1..total_samples do
-      Process.sleep(sample_interval_ms)
+      # Use send_after for non-blocking sample interval
+      Process.send_after(self(), {:memory_sample, i}, sample_interval_ms)
+
+      receive do
+        {:memory_sample, ^i} -> :ok
+      after
+        sample_interval_ms + 100 -> :ok
+      end
+
       memory_stats = get_process_memory_stats()
       gc_stats = get_gc_statistics()
 

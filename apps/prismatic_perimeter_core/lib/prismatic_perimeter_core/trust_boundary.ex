@@ -682,12 +682,32 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   defp execute_with_resource_limits(fun, resource_limits, opts) do
     timeout = opts[:timeout] || resource_limits.timeout_ms
 
-    # Simple timeout-based execution (production would use more sophisticated sandboxing)
-    task = Task.async(fun)
+    # Use Task.Supervisor.async_nolink equivalent pattern to avoid crashing on errors
+    # Start a task that won't crash the caller if it fails
+    caller = self()
+    ref = make_ref()
 
-    case Task.yield(task, timeout) || Task.shutdown(task) do
-      {:ok, result} -> {:ok, result}
-      nil -> {:error, :timeout}
+    pid = spawn(fn ->
+      try do
+        result = fun.()
+        send(caller, {ref, {:ok, result}})
+      rescue
+        e ->
+          send(caller, {ref, {:error, {:execution_failed, Exception.message(e)}}})
+      catch
+        :exit, reason ->
+          send(caller, {ref, {:error, {:exit, reason}}})
+        kind, reason ->
+          send(caller, {ref, {:error, {kind, reason}}})
+      end
+    end)
+
+    receive do
+      {^ref, result} -> result
+    after
+      timeout ->
+        Process.exit(pid, :kill)
+        {:error, :timeout}
     end
   end
 

@@ -6,334 +6,377 @@ defmodule PrismaticPerimeterCore.WorkspaceManagerTest do
   and error conditions following the NO MERCY NO DOUBTS doctrine.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
-  alias PrismaticPerimeterCore.{WorkspaceManager, TestHelpers}
+  alias PrismaticPerimeterCore.{WorkspaceManager, AuditTrail, Telemetry}
 
   @moduletag :unit
 
+  setup do
+    # Stop any existing services if running
+    for module <- [WorkspaceManager, AuditTrail, Telemetry] do
+      case GenServer.whereis(module) do
+        nil -> :ok
+        pid -> GenServer.stop(pid, :normal, 5_000)
+      end
+    end
+
+    # Give time for cleanup
+    Process.sleep(50)
+
+    # Start required services (WorkspaceManager depends on Telemetry and AuditTrail)
+    {:ok, _telemetry_pid} = Telemetry.start_link([])
+    {:ok, _audit_pid} = AuditTrail.start_link([])
+    {:ok, pid} = WorkspaceManager.start_link([
+      max_workspaces: 10,
+      default_timeout_ms: 5_000,
+      resource_cleanup_interval_ms: 60_000
+    ])
+
+    on_exit(fn ->
+      for module <- [WorkspaceManager, AuditTrail, Telemetry] do
+        case GenServer.whereis(module) do
+          nil -> :ok
+          process_pid when is_pid(process_pid) ->
+            if Process.alive?(process_pid) do
+              GenServer.stop(process_pid, :normal, 5_000)
+            end
+        end
+      end
+    end)
+
+    %{pid: pid}
+  end
+
+  defp valid_workspace_config do
+    %{
+      type: :investigation,
+      security_level: :high,
+      resource_limits: %{memory_mb: 512, cpu_percent: 50},
+      trust_level: :semi_trusted,
+      metadata: %{test: true}
+    }
+  end
+
   describe "WorkspaceManager.start_link/1" do
     test "starts successfully with valid config" do
-      config = TestHelpers.test_config()
-      assert {:ok, pid} = WorkspaceManager.start_link(config)
-      assert is_pid(pid)
-      assert Process.alive?(pid)
-      TestHelpers.stop_test_server(pid)
+      # Manager already started in setup
+      assert is_pid(GenServer.whereis(WorkspaceManager))
     end
 
-    test "fails with invalid config" do
-      assert {:error, _reason} = WorkspaceManager.start_link(invalid: true)
-    end
-
-    test "starts with default config when empty list provided" do
-      assert {:ok, pid} = WorkspaceManager.start_link([])
-      assert is_pid(pid)
-      TestHelpers.stop_test_server(pid)
+    test "initializes with empty workspaces" do
+      {:ok, status} = WorkspaceManager.get_system_status()
+      assert status.total_workspaces == 0
+      assert status.active_workspaces == 0
     end
   end
 
-  describe "WorkspaceManager.create_workspace/2" do
-    setup do
-      pid = TestHelpers.start_test_server(WorkspaceManager)
-      %{pid: pid}
+  describe "WorkspaceManager.create/1" do
+    test "creates workspace successfully with valid config" do
+      config = valid_workspace_config()
+      assert {:ok, workspace_id} = WorkspaceManager.create(config)
+      assert is_binary(workspace_id)
+      assert String.starts_with?(workspace_id, "ws_")
     end
 
-    test "creates workspace successfully", %{pid: pid} do
-      workspace_id = TestHelpers.generate_test_workspace_id()
-      metadata = TestHelpers.test_workspace_metadata()
+    test "prevents creation when max capacity reached", %{pid: pid} do
+      # Stop existing WorkspaceManager and restart with max_workspaces: 2
+      GenServer.stop(pid, :normal, 5_000)
+      Process.sleep(50)
 
-      assert {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, metadata)
+      {:ok, _new_pid} = WorkspaceManager.start_link(max_workspaces: 2)
+      config = valid_workspace_config()
+
+      # Create up to limit
+      assert {:ok, _} = WorkspaceManager.create(config)
+      assert {:ok, _} = WorkspaceManager.create(config)
+
+      # Should fail at capacity
+      assert {:error, :max_workspaces_reached} = WorkspaceManager.create(config)
     end
 
-    test "prevents duplicate workspace creation", %{pid: pid} do
-      workspace_id = TestHelpers.generate_test_workspace_id()
-      metadata = TestHelpers.test_workspace_metadata()
-
-      assert {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, metadata)
-      assert {:error, :workspace_already_exists} = WorkspaceManager.create_workspace(workspace_id, metadata)
+    test "validates workspace config - missing fields" do
+      # Missing required fields
+      assert {:error, {:invalid_config, {:missing_required_fields, _}}} =
+               WorkspaceManager.create(%{})
     end
 
-    test "enforces workspace limits", %{pid: pid} do
-      config = TestHelpers.test_config(max_workspaces: 2)
-      TestHelpers.stop_test_server(pid)
-      pid = TestHelpers.start_test_server(WorkspaceManager, config)
+    test "returns unique IDs for each workspace" do
+      config = valid_workspace_config()
 
-      # Create maximum allowed workspaces
-      for i <- 1..2 do
-        workspace_id = "test_workspace_#{i}"
-        metadata = TestHelpers.test_workspace_metadata()
-        assert {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, metadata)
-      end
+      {:ok, id1} = WorkspaceManager.create(config)
+      {:ok, id2} = WorkspaceManager.create(config)
+      {:ok, id3} = WorkspaceManager.create(config)
 
-      # Attempt to exceed limit
-      workspace_id = "test_workspace_3"
-      metadata = TestHelpers.test_workspace_metadata()
-      assert {:error, :workspace_limit_exceeded} = WorkspaceManager.create_workspace(workspace_id, metadata)
-    end
-
-    test "validates workspace ID format", %{pid: pid} do
-      metadata = TestHelpers.test_workspace_metadata()
-
-      # Valid IDs
-      assert {:ok, "valid_id_123"} = WorkspaceManager.create_workspace("valid_id_123", metadata)
-
-      # Invalid IDs
-      assert {:error, :invalid_workspace_id} = WorkspaceManager.create_workspace("", metadata)
-      assert {:error, :invalid_workspace_id} = WorkspaceManager.create_workspace(nil, metadata)
-      assert {:error, :invalid_workspace_id} = WorkspaceManager.create_workspace(123, metadata)
-    end
-
-    test "validates metadata", %{pid: pid} do
-      workspace_id = TestHelpers.generate_test_workspace_id()
-
-      # Valid metadata
-      assert {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, %{})
-      TestHelpers.stop_test_server(pid)
-      pid = TestHelpers.start_test_server(WorkspaceManager)
-
-      # Invalid metadata
-      assert {:error, :invalid_metadata} = WorkspaceManager.create_workspace(workspace_id, "not_a_map")
-      assert {:error, :invalid_metadata} = WorkspaceManager.create_workspace(workspace_id, nil)
-    end
-
-    teardown %{pid: pid} do
-      TestHelpers.stop_test_server(pid)
+      assert id1 != id2
+      assert id2 != id3
+      assert id1 != id3
     end
   end
 
-  describe "WorkspaceManager.destroy_workspace/1" do
-    setup do
-      pid = TestHelpers.start_test_server(WorkspaceManager)
-      workspace_id = TestHelpers.generate_test_workspace_id()
-      metadata = TestHelpers.test_workspace_metadata()
-      {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, metadata)
-      %{pid: pid, workspace_id: workspace_id}
+  describe "WorkspaceManager.get_status/1" do
+    test "returns workspace status for existing workspace" do
+      config = valid_workspace_config()
+      {:ok, workspace_id} = WorkspaceManager.create(config)
+
+      # Wait for workspace activation
+      Process.sleep(150)
+
+      assert {:ok, status} = WorkspaceManager.get_status(workspace_id)
+      assert status.id == workspace_id
+      assert status.config.type == :investigation
+      assert status.status in [:creating, :active]
+      assert %DateTime{} = status.created_at
     end
 
-    test "destroys existing workspace", %{pid: pid, workspace_id: workspace_id} do
-      assert :ok = WorkspaceManager.destroy_workspace(workspace_id)
-      assert {:error, :workspace_not_found} = WorkspaceManager.get_workspace_info(workspace_id)
+    test "returns error for non-existent workspace" do
+      assert {:error, :not_found} = WorkspaceManager.get_status("non_existent_ws")
     end
 
-    test "returns error for non-existent workspace", %{pid: pid} do
-      assert {:error, :workspace_not_found} = WorkspaceManager.destroy_workspace("non_existent")
+    test "includes resource usage" do
+      config = valid_workspace_config()
+      {:ok, workspace_id} = WorkspaceManager.create(config)
+      Process.sleep(150)
+
+      {:ok, status} = WorkspaceManager.get_status(workspace_id)
+      assert is_map(status.resource_usage)
+      assert Map.has_key?(status.resource_usage, :memory_mb)
+      assert Map.has_key?(status.resource_usage, :cpu_percent)
+    end
+  end
+
+  describe "WorkspaceManager.destroy/1" do
+    test "destroys existing workspace" do
+      config = valid_workspace_config()
+      {:ok, workspace_id} = WorkspaceManager.create(config)
+
+      assert :ok = WorkspaceManager.destroy(workspace_id)
+      assert {:error, :not_found} = WorkspaceManager.get_status(workspace_id)
     end
 
-    test "handles concurrent destruction attempts", %{pid: pid, workspace_id: workspace_id} do
+    test "returns error for non-existent workspace" do
+      assert {:error, :not_found} = WorkspaceManager.destroy("non_existent")
+    end
+
+    test "handles concurrent destruction attempts" do
+      config = valid_workspace_config()
+      {:ok, workspace_id} = WorkspaceManager.create(config)
+
       # Start multiple tasks trying to destroy the same workspace
       tasks = for _ <- 1..5 do
-        Task.async(fn -> WorkspaceManager.destroy_workspace(workspace_id) end)
+        Task.async(fn -> WorkspaceManager.destroy(workspace_id) end)
       end
 
       results = Enum.map(tasks, &Task.await/1)
 
       # One should succeed, others should fail
       successes = Enum.count(results, &(&1 == :ok))
-      failures = Enum.count(results, &(match?({:error, :workspace_not_found}, &1)))
+      failures = Enum.count(results, &(match?({:error, :not_found}, &1)))
 
       assert successes == 1
       assert failures == 4
     end
-
-    teardown %{pid: pid} do
-      TestHelpers.stop_test_server(pid)
-    end
   end
 
-  describe "WorkspaceManager.get_workspace_info/1" do
-    setup do
-      pid = TestHelpers.start_test_server(WorkspaceManager)
-      workspace_id = TestHelpers.generate_test_workspace_id()
-      metadata = TestHelpers.test_workspace_metadata()
-      {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, metadata)
-      %{pid: pid, workspace_id: workspace_id, metadata: metadata}
+  describe "WorkspaceManager.list_active/0" do
+    test "returns empty list when no workspaces exist" do
+      assert {:ok, []} = WorkspaceManager.list_active()
     end
 
-    test "returns workspace info for existing workspace", %{workspace_id: workspace_id, metadata: metadata} do
-      assert {:ok, info} = WorkspaceManager.get_workspace_info(workspace_id)
-      assert info.id == workspace_id
-      assert info.metadata == metadata
-      assert info.status == :active
-      assert %DateTime{} = info.created_at
-      assert %DateTime{} = info.last_accessed
-    end
+    test "returns all active workspaces" do
+      config = valid_workspace_config()
 
-    test "returns error for non-existent workspace" do
-      assert {:error, :workspace_not_found} = WorkspaceManager.get_workspace_info("non_existent")
-    end
-
-    test "updates last_accessed timestamp on access", %{workspace_id: workspace_id} do
-      {:ok, info1} = WorkspaceManager.get_workspace_info(workspace_id)
-      :timer.sleep(10) # Ensure timestamp difference
-      {:ok, info2} = WorkspaceManager.get_workspace_info(workspace_id)
-
-      assert DateTime.compare(info2.last_accessed, info1.last_accessed) == :gt
-    end
-
-    teardown %{pid: pid} do
-      TestHelpers.stop_test_server(pid)
-    end
-  end
-
-  describe "WorkspaceManager.list_workspaces/0" do
-    setup do
-      pid = TestHelpers.start_test_server(WorkspaceManager)
-      %{pid: pid}
-    end
-
-    test "returns empty list when no workspaces exist", %{pid: pid} do
-      assert {:ok, []} = WorkspaceManager.list_workspaces()
-    end
-
-    test "returns all workspaces", %{pid: pid} do
       # Create multiple workspaces
-      workspace_ids = for i <- 1..3 do
-        workspace_id = "test_workspace_#{i}"
-        metadata = TestHelpers.test_workspace_metadata()
-        {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, metadata)
-        workspace_id
-      end
+      {:ok, id1} = WorkspaceManager.create(config)
+      {:ok, id2} = WorkspaceManager.create(config)
+      {:ok, id3} = WorkspaceManager.create(config)
 
-      {:ok, workspaces} = WorkspaceManager.list_workspaces()
+      # Wait for activation
+      Process.sleep(150)
+
+      {:ok, workspaces} = WorkspaceManager.list_active()
       returned_ids = Enum.map(workspaces, & &1.id)
 
       assert length(workspaces) == 3
-      assert Enum.all?(workspace_ids, &(&1 in returned_ids))
+      assert id1 in returned_ids
+      assert id2 in returned_ids
+      assert id3 in returned_ids
     end
 
-    test "excludes destroyed workspaces", %{pid: pid} do
-      workspace_id1 = TestHelpers.generate_test_workspace_id()
-      workspace_id2 = TestHelpers.generate_test_workspace_id()
-      metadata = TestHelpers.test_workspace_metadata()
+    test "excludes destroyed workspaces" do
+      config = valid_workspace_config()
 
-      {:ok, ^workspace_id1} = WorkspaceManager.create_workspace(workspace_id1, metadata)
-      {:ok, ^workspace_id2} = WorkspaceManager.create_workspace(workspace_id2, metadata)
+      {:ok, id1} = WorkspaceManager.create(config)
+      {:ok, id2} = WorkspaceManager.create(config)
+      Process.sleep(150)
 
-      {:ok, workspaces} = WorkspaceManager.list_workspaces()
-      assert length(workspaces) == 2
+      {:ok, workspaces_before} = WorkspaceManager.list_active()
+      assert length(workspaces_before) == 2
 
-      :ok = WorkspaceManager.destroy_workspace(workspace_id1)
+      :ok = WorkspaceManager.destroy(id1)
 
-      {:ok, workspaces} = WorkspaceManager.list_workspaces()
-      assert length(workspaces) == 1
-      assert hd(workspaces).id == workspace_id2
+      {:ok, workspaces_after} = WorkspaceManager.list_active()
+      assert length(workspaces_after) == 1
+      assert hd(workspaces_after).id == id2
+    end
+  end
+
+  describe "WorkspaceManager.suspend/1 and resume/1" do
+    test "suspends active workspace" do
+      config = valid_workspace_config()
+      {:ok, workspace_id} = WorkspaceManager.create(config)
+      Process.sleep(150)
+
+      assert :ok = WorkspaceManager.suspend(workspace_id)
+
+      {:ok, status} = WorkspaceManager.get_status(workspace_id)
+      assert status.status == :suspended
     end
 
-    teardown %{pid: pid} do
-      TestHelpers.stop_test_server(pid)
+    test "resumes suspended workspace" do
+      config = valid_workspace_config()
+      {:ok, workspace_id} = WorkspaceManager.create(config)
+      Process.sleep(150)
+
+      :ok = WorkspaceManager.suspend(workspace_id)
+      assert :ok = WorkspaceManager.resume(workspace_id)
+
+      {:ok, status} = WorkspaceManager.get_status(workspace_id)
+      assert status.status == :active
+    end
+
+    test "returns error when suspending non-existent workspace" do
+      assert {:error, :not_found} = WorkspaceManager.suspend("non_existent")
+    end
+
+    test "returns error when resuming non-suspended workspace" do
+      config = valid_workspace_config()
+      {:ok, workspace_id} = WorkspaceManager.create(config)
+      Process.sleep(150)
+
+      # Try to resume an active workspace
+      assert {:error, :not_suspended} = WorkspaceManager.resume(workspace_id)
     end
   end
 
   describe "WorkspaceManager.get_system_status/0" do
-    setup do
-      pid = TestHelpers.start_test_server(WorkspaceManager)
-      %{pid: pid}
-    end
+    test "returns comprehensive system status" do
+      config = valid_workspace_config()
 
-    test "returns comprehensive system status", %{pid: pid} do
-      # Create some workspaces to have meaningful stats
-      for i <- 1..3 do
-        workspace_id = "test_workspace_#{i}"
-        metadata = TestHelpers.test_workspace_metadata()
-        {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, metadata)
+      # Create some workspaces for meaningful stats
+      for _ <- 1..3 do
+        WorkspaceManager.create(config)
       end
+
+      Process.sleep(150)
 
       assert {:ok, status} = WorkspaceManager.get_system_status()
 
-      # Verify structure
-      assert %{
-        workspace_count: 3,
-        max_workspaces: _,
-        memory_usage: _,
-        uptime_ms: _,
-        last_cleanup: _,
-        performance_metrics: _
-      } = status
-
-      assert is_integer(status.workspace_count)
-      assert is_integer(status.max_workspaces)
-      assert is_integer(status.memory_usage)
-      assert is_integer(status.uptime_ms)
+      assert status.total_workspaces == 3
+      assert status.active_workspaces == 3
+      assert is_map(status.stats)
+      assert is_map(status.resource_usage)
+      assert is_map(status.config)
     end
 
-    test "includes performance metrics", %{pid: pid} do
+    test "includes performance metrics" do
       {:ok, status} = WorkspaceManager.get_system_status()
 
-      assert %{
-        avg_response_time_ms: _,
-        operations_per_second: _,
-        peak_workspace_count: _
-      } = status.performance_metrics
-    end
-
-    teardown %{pid: pid} do
-      TestHelpers.stop_test_server(pid)
+      assert Map.has_key?(status, :stats)
+      assert Map.has_key?(status.stats, :total_created)
+      assert Map.has_key?(status.stats, :total_destroyed)
+      assert Map.has_key?(status.stats, :current_active)
     end
   end
 
   describe "WorkspaceManager.health_check/0" do
-    setup do
-      pid = TestHelpers.start_test_server(WorkspaceManager)
-      %{pid: pid}
-    end
-
-    test "returns :ok for healthy system", %{pid: pid} do
+    test "returns :ok for healthy system" do
       assert :ok = WorkspaceManager.health_check()
     end
 
-    test "detects unhealthy conditions" do
-      # This test would require specific unhealthy conditions
-      # For now, verify the function exists and returns expected types
-      result = WorkspaceManager.health_check()
-      assert result == :ok or match?({:error, _}, result)
-    end
+    test "detects capacity issues", %{pid: pid} do
+      # Restart WorkspaceManager with max_workspaces: 1
+      GenServer.stop(pid, :normal, 5_000)
+      Process.sleep(50)
 
-    teardown %{pid: pid} do
-      TestHelpers.stop_test_server(pid)
+      {:ok, _new_pid} = WorkspaceManager.start_link(max_workspaces: 1)
+      config = valid_workspace_config()
+
+      # Fill to capacity
+      {:ok, _} = WorkspaceManager.create(config)
+
+      # Health check should detect capacity reached
+      result = WorkspaceManager.health_check()
+      assert result == {:error, :max_capacity_reached}
     end
   end
 
-  describe "WorkspaceManager cleanup functionality" do
-    test "performs automatic cleanup of expired workspaces" do
-      config = TestHelpers.test_config(cleanup_interval_ms: 100, default_timeout_ms: 50)
-      pid = TestHelpers.start_test_server(WorkspaceManager, config)
+  describe "WorkspaceManager replay functionality" do
+    test "starts replay recording" do
+      config = valid_workspace_config()
+      {:ok, workspace_id} = WorkspaceManager.create(config)
 
-      workspace_id = TestHelpers.generate_test_workspace_id()
-      metadata = TestHelpers.test_workspace_metadata()
+      assert {:ok, replay_id} = WorkspaceManager.start_replay_recording(workspace_id)
+      assert is_binary(replay_id)
+      assert String.starts_with?(replay_id, "replay_")
+    end
 
-      # Create workspace
-      {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, metadata)
-      {:ok, _info} = WorkspaceManager.get_workspace_info(workspace_id)
+    test "stops replay recording" do
+      config = valid_workspace_config()
+      {:ok, workspace_id} = WorkspaceManager.create(config)
 
-      # Wait for cleanup to occur
-      :timer.sleep(200)
+      {:ok, _replay_id} = WorkspaceManager.start_replay_recording(workspace_id)
+      assert {:ok, replay_log} = WorkspaceManager.stop_replay_recording(workspace_id)
 
-      # Workspace should be cleaned up due to timeout
-      result = WorkspaceManager.get_workspace_info(workspace_id)
-      assert result == {:error, :workspace_not_found} or match?({:ok, %{status: :expired}}, result)
+      assert replay_log.workspace_id == workspace_id
+      assert %DateTime{} = replay_log.stopped_at
+    end
 
-      TestHelpers.stop_test_server(pid)
+    test "returns error for non-existent workspace" do
+      assert {:error, :workspace_not_found} = WorkspaceManager.start_replay_recording("non_existent")
     end
   end
 
   describe "WorkspaceManager error handling" do
     test "handles GenServer crashes gracefully" do
-      pid = TestHelpers.start_test_server(WorkspaceManager)
+      config = valid_workspace_config()
+      {:ok, workspace_id} = WorkspaceManager.create(config)
 
-      # Create workspace
-      workspace_id = TestHelpers.generate_test_workspace_id()
-      metadata = TestHelpers.test_workspace_metadata()
-      {:ok, ^workspace_id} = WorkspaceManager.create_workspace(workspace_id, metadata)
+      # Get current pid
+      pid = GenServer.whereis(WorkspaceManager)
+
+      # Trap exits so we don't crash when killing the process
+      Process.flag(:trap_exit, true)
+
+      # Unlink before killing to prevent cascading to test process
+      Process.unlink(pid)
 
       # Force process exit
       Process.exit(pid, :kill)
 
       # Verify service can be restarted
-      new_pid = TestHelpers.start_test_server(WorkspaceManager)
+      Process.sleep(100)
+
+      # We need Telemetry and AuditTrail for WorkspaceManager
+      # Stop any existing instances first
+      for module <- [AuditTrail, Telemetry] do
+        case GenServer.whereis(module) do
+          nil -> :ok
+          p when is_pid(p) ->
+            if Process.alive?(p), do: GenServer.stop(p, :normal, 1_000)
+        end
+      end
+
+      Process.sleep(50)
+      {:ok, _telemetry} = Telemetry.start_link([])
+      {:ok, _audit} = AuditTrail.start_link([])
+
+      {:ok, new_pid} = WorkspaceManager.start_link([])
       assert is_pid(new_pid)
       assert Process.alive?(new_pid)
 
-      TestHelpers.stop_test_server(new_pid)
+      # Old workspace should be gone (not persisted)
+      assert {:error, :not_found} = WorkspaceManager.get_status(workspace_id)
     end
   end
 end

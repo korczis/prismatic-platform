@@ -136,6 +136,47 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   end
 
   @doc """
+  Executes a single evolution cycle with the given context.
+
+  ## Parameters
+
+    - `context` - Map containing session configuration:
+      - `:session_id` - Unique session identifier
+      - `:trigger` - What triggered this cycle
+      - `:confidence` - Confidence level for this cycle
+      - `:safety_enabled` - Whether safety checks are enabled
+
+  ## Returns
+
+    - `{:ok, result}` - Evolution cycle completed successfully
+    - `{:error, reason}` - Evolution cycle failed
+  """
+  @spec execute_cycle(map()) :: {:ok, map()} | {:error, term()}
+  def execute_cycle(context) when is_map(context) do
+    Logger.info("Executing evolution cycle", session_id: Map.get(context, :session_id))
+
+    # Validate required context fields
+    with :ok <- validate_context(context) do
+      # Start evolution with the given context
+      case start_evolution() do
+        :ok -> {:ok, %{status: :started, context: context}}
+        {:error, reason} -> {:error, reason}
+      end
+    end
+  end
+
+  defp validate_context(context) do
+    required_keys = [:session_id, :trigger, :confidence, :safety_enabled]
+    missing_keys = Enum.filter(required_keys, &(!Map.has_key?(context, &1)))
+
+    if Enum.empty?(missing_keys) do
+      :ok
+    else
+      {:error, {:missing_context_keys, missing_keys}}
+    end
+  end
+
+  @doc """
   Stops autonomous evolution cycles gracefully.
   """
   @spec stop_evolution(pid()) :: :ok

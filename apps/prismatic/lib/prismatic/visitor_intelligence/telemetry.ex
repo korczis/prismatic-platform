@@ -116,9 +116,6 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   @analytics_flush_interval :timer.seconds(30)
   @model_update_interval :timer.minutes(15)
   @retention_hot_days 7
-  # Kept for future use - retention policies
-  @_retention_warm_days 30
-  @_retention_cold_days 365
 
   # GenServer API
   def start_link(opts \\ []) do

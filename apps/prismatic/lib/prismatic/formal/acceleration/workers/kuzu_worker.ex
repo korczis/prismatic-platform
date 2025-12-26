@@ -102,8 +102,7 @@ defmodule Prismatic.Formal.Acceleration.Workers.KuzuWorker do
         {:ok, result} ->
           {:ok, process_kuzu_result(result)}
 
-        {:error, reason} ->
-          {:error, {:kuzu_error, reason}}
+        # Note: KuzuAdapter.query/2 always returns {:ok, result} - error clause removed
       end
     else
       Logger.warning("[KuzuWorker] KuzuDB Adapter not available, returning mock result")

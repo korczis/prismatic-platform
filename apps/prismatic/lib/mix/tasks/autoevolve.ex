@@ -15,6 +15,11 @@ defmodule Mix.Tasks.Autoevolve do
   propagation, and recursive meta-evolution. Combines MENDELIZE + MYCELIALIZE +
   META-EVOLVE into unified autonomous evolution cycles.
 
+  **FULLY INTEGRATED** with:
+  - `Prismatic.Evolution.Unified` - Unified evolution API
+  - `Prismatic.AIAD.SelfEvolutionCoordinator` - AIAD self-evolution GenServer
+  - `Prismatic.Evolution.Engine` - Generic evolution engine
+
   ## Evolution Modes
 
   - **evolve** - Standard evolution cycle (default)
@@ -76,6 +81,8 @@ defmodule Mix.Tasks.Autoevolve do
   use Mix.Task
 
   alias Prismatic.CLI.UI
+  alias Prismatic.Evolution.Unified
+  alias Prismatic.AIAD.SelfEvolutionCoordinator
 
   @shortdoc "Autonomous self-evolving development command"
 
@@ -88,8 +95,6 @@ defmodule Mix.Tasks.Autoevolve do
   @default_cycles 5
   @default_generations 3
   @default_mutation_rate 0.15
-  @default_crossover_rate 0.7
-  @default_elite_size 5
 
   @impl Mix.Task
   def run(args) do
@@ -250,17 +255,14 @@ defmodule Mix.Tasks.Autoevolve do
   defp run_mendelize(opts) do
     verbose = Keyword.get(opts, :verbose, false)
     generations = Keyword.get(opts, :generations, @default_generations)
-    mutation_rate = Keyword.get(opts, :mutation_rate, @default_mutation_rate)
     dry_run = Keyword.get(opts, :dry_run, false)
 
     UI.header("AUTOEVOLVE MENDELIZE", :evolve)
 
     Mix.shell().info("")
     Mix.shell().info("  Mode:          MENDELIZE (Genetic Algorithm)")
+    Mix.shell().info("  Backend:       SelfEvolutionCoordinator")
     Mix.shell().info("  Generations:   #{generations}")
-    Mix.shell().info("  Mutation Rate: #{mutation_rate}")
-    Mix.shell().info("  Crossover:     #{@default_crossover_rate}")
-    Mix.shell().info("  Elite Size:    #{@default_elite_size}")
 
     if dry_run do
       Mix.shell().info("  Mode:          DRY RUN (preview only)")
@@ -268,62 +270,81 @@ defmodule Mix.Tasks.Autoevolve do
 
     Mix.shell().info("")
 
+    # Ensure coordinator is started
+    ensure_coordinator_started()
+
     start_time = System.monotonic_time(:millisecond)
 
-    # Load agent population
+    # Get initial status
     UI.section_header("LOADING AGENT POPULATION")
-    population = load_agent_population(verbose)
 
-    Mix.shell().info("  Population size: #{population.size}")
-    Mix.shell().info("  Elite agents: #{population.elite}")
-    Mix.shell().info("  Strategic agents: #{population.strategic}")
-    Mix.shell().info("  Tactical agents: #{population.tactical}")
-    Mix.shell().info("  Domain agents: #{population.domain}")
-    Mix.shell().info("")
+    case ensure_coordinator_running() do
+      :ok ->
+        _initial_status = SelfEvolutionCoordinator.get_status()
+        agents = count_agents()
 
-    # Run genetic algorithm
-    results =
-      Enum.reduce(1..generations, population, fn gen, pop ->
-        if verbose, do: UI.section_header("GENERATION #{gen}/#{generations}")
-
-        # Evaluate fitness
-        pop = evaluate_fitness(pop, verbose)
-
-        # Selection
-        selected = tournament_selection(pop)
-
-        # Crossover
-        offspring = crossover(selected, @default_crossover_rate)
-
-        # Mutation
-        mutated = mutate(offspring, mutation_rate)
-
-        # Elite preservation
-        new_pop = preserve_elite(pop, mutated, @default_elite_size)
+        Mix.shell().info("  Population size: #{agents.total}")
+        Mix.shell().info("  Mycelial connected: #{agents.connected}")
 
         if verbose do
-          Mix.shell().info("  Best fitness: #{new_pop.best_fitness}")
-          Mix.shell().info("  Avg fitness: #{new_pop.avg_fitness}")
+          species = SelfEvolutionCoordinator.get_species_analysis()
+          Mix.shell().info("  Species distribution: #{inspect(species, pretty: true)}")
         end
 
-        new_pop
-      end)
+        Mix.shell().info("")
 
-    end_time = System.monotonic_time(:millisecond)
-    duration = end_time - start_time
+        # Execute genetic evolution via coordinator
+        UI.section_header("RUNNING GENETIC EVOLUTION")
 
-    # Display results
-    UI.section_header("MENDELIZE RESULTS")
+        if dry_run do
+          Mix.shell().info("  DRY RUN - No evolution applied")
+          Mix.shell().info("  Would run #{generations} generations of genetic evolution")
+        else
+          case SelfEvolutionCoordinator.evolve_agents(
+                 force: true,
+                 generations: generations
+               ) do
+            {:ok, result} ->
+              end_time = System.monotonic_time(:millisecond)
+              duration = end_time - start_time
 
-    Mix.shell().info("  Generations: #{generations}")
-    Mix.shell().info("  Final best fitness: #{results.best_fitness}")
-    Mix.shell().info("  Final avg fitness: #{results.avg_fitness}")
-    Mix.shell().info("  Improvement: #{results.improvement}%")
-    Mix.shell().info("  Duration: #{duration}ms")
-    Mix.shell().info("")
+              UI.section_header("MENDELIZE RESULTS")
 
-    {:ok, :complete}
+              UI.panel("Evolution Results", [
+                {"Generations", to_string(generations)},
+                {"Agents Evolved", to_string(Map.get(result, :agents_evolved, 0))},
+                {"Fitness Improvement", format_fitness_improvement(result)},
+                {"Duration", "#{duration}ms"}
+              ])
+
+              if verbose do
+                # Show adaptive mutation status
+                mutation_status = SelfEvolutionCoordinator.get_adaptive_mutation_status()
+                Mix.shell().info("")
+                Mix.shell().info("  Adaptive mutation: #{inspect(mutation_status, pretty: true)}")
+
+                # Show island model status
+                island_status = SelfEvolutionCoordinator.get_island_model_status()
+                Mix.shell().info("  Island model: #{inspect(island_status, pretty: true)}")
+              end
+
+            {:error, reason} ->
+              Mix.shell().error("  Evolution failed: #{inspect(reason)}")
+          end
+        end
+
+        {:ok, :complete}
+
+      {:error, reason} ->
+        Mix.shell().error("  Coordinator not available: #{inspect(reason)}")
+        {:error, reason}
+    end
   end
+
+  defp format_fitness_improvement(%{fitness_improvement: improvement}) when is_number(improvement) do
+    "#{Float.round(improvement * 100, 2)}%"
+  end
+  defp format_fitness_improvement(_), do: "N/A"
 
   defp run_mycelialize(opts) do
     verbose = Keyword.get(opts, :verbose, false)
@@ -333,63 +354,81 @@ defmodule Mix.Tasks.Autoevolve do
     UI.header("AUTOEVOLVE MYCELIALIZE", :evolve)
 
     Mix.shell().info("")
-    Mix.shell().info("  Mode:   MYCELIALIZE (Network Propagation)")
-    Mix.shell().info("  Cycles: #{cycles}")
+    Mix.shell().info("  Mode:    MYCELIALIZE (Network Propagation)")
+    Mix.shell().info("  Backend: SelfEvolutionCoordinator")
+    Mix.shell().info("  Cycles:  #{cycles}")
 
     if dry_run do
-      Mix.shell().info("  Mode:   DRY RUN (preview only)")
+      Mix.shell().info("  Mode:    DRY RUN (preview only)")
     end
 
     Mix.shell().info("")
 
+    # Ensure coordinator is started
+    ensure_coordinator_started()
+
     start_time = System.monotonic_time(:millisecond)
 
-    # Map network
+    # Map network via coordinator
     UI.section_header("MAPPING MYCELIAL NETWORK")
-    network = map_mycelial_network(verbose)
 
-    Mix.shell().info("  Total nodes: #{network.total_nodes}")
-    Mix.shell().info("  Connected: #{network.connected} (#{network.coverage}%)")
-    Mix.shell().info("  Unconnected: #{network.unconnected}")
-    Mix.shell().info("  Cross-domain links: #{network.cross_domain_links}")
-    Mix.shell().info("")
+    case ensure_coordinator_running() do
+      :ok ->
+        network_viz = SelfEvolutionCoordinator.get_mycelial_network_visualization()
+        agents = count_agents()
 
-    # Run propagation cycles
-    results =
-      Enum.reduce(1..cycles, network, fn cycle, net ->
-        if verbose, do: UI.section_header("PROPAGATION CYCLE #{cycle}/#{cycles}")
-
-        # Propagate patterns
-        net = propagate_patterns(net, verbose)
-
-        # Heal connections
-        net = heal_connections(net, verbose)
-
-        # Strengthen cross-domain links
-        net = strengthen_links(net, verbose)
+        Mix.shell().info("  Total nodes: #{agents.total}")
+        Mix.shell().info("  Connected: #{agents.connected}")
+        Mix.shell().info("  Unconnected: #{agents.total - agents.connected}")
+        Mix.shell().info("  Network density: #{Map.get(network_viz, :network_density, 0)}")
 
         if verbose do
-          Mix.shell().info("  Coverage: #{net.coverage}%")
-          Mix.shell().info("  New connections: #{net.new_connections}")
+          Mix.shell().info("  Network details: #{inspect(network_viz, pretty: true)}")
         end
 
-        net
-      end)
+        Mix.shell().info("")
 
-    end_time = System.monotonic_time(:millisecond)
-    duration = end_time - start_time
+        # Run propagation cycles
+        UI.section_header("RUNNING PATTERN PROPAGATION")
 
-    # Display results
-    UI.section_header("MYCELIALIZE RESULTS")
+        if dry_run do
+          Mix.shell().info("  DRY RUN - No propagation applied")
+          Mix.shell().info("  Would run #{cycles} propagation cycles")
+        else
+          # Execute propagation via Unified API (which uses coordinator)
+          case Unified.propagate(cycles: cycles) do
+            {:ok, result} ->
+              end_time = System.monotonic_time(:millisecond)
+              duration = end_time - start_time
 
-    Mix.shell().info("  Cycles: #{cycles}")
-    Mix.shell().info("  Final coverage: #{results.coverage}%")
-    Mix.shell().info("  Total healed: #{results.total_healed}")
-    Mix.shell().info("  New links: #{results.new_links}")
-    Mix.shell().info("  Duration: #{duration}ms")
-    Mix.shell().info("")
+              UI.section_header("MYCELIALIZE RESULTS")
 
-    {:ok, :complete}
+              patterns_propagated = Map.get(result, :patterns_propagated, 0)
+              success_rate = Map.get(result, :success_rate, 1.0)
+
+              UI.panel("Propagation Results", [
+                {"Cycles", to_string(cycles)},
+                {"Patterns Propagated", to_string(patterns_propagated)},
+                {"Success Rate", "#{Float.round(success_rate * 100, 1)}%"},
+                {"Duration", "#{duration}ms"}
+              ])
+
+              if verbose do
+                # Get updated network status
+                updated_network = SelfEvolutionCoordinator.get_mycelial_network_visualization()
+                Mix.shell().info("")
+                Mix.shell().info("  Updated network: #{inspect(updated_network, pretty: true)}")
+              end
+
+          end
+        end
+
+        {:ok, :complete}
+
+      {:error, reason} ->
+        Mix.shell().error("  Coordinator not available: #{inspect(reason)}")
+        {:error, reason}
+    end
   end
 
   defp run_mega_evolve(opts) do
@@ -401,7 +440,8 @@ defmodule Mix.Tasks.Autoevolve do
 
     Mix.shell().info("")
     Mix.shell().info("  Mode: MEGA-EVOLVE (Full Unified Cycle)")
-    Mix.shell().info("  Phases: GATHER -> ANALYZE -> MENDELIZE -> MYCELIALIZE -> META-EVOLVE -> EXECUTE")
+    Mix.shell().info("  Backend: Prismatic.Evolution.Unified")
+    Mix.shell().info("  Phases: HEAL -> EVOLVE -> PROPAGATE -> VERIFY")
 
     if dry_run do
       Mix.shell().info("  Mode: DRY RUN (preview only)")
@@ -417,55 +457,58 @@ defmodule Mix.Tasks.Autoevolve do
       end
     end
 
-    start_time = System.monotonic_time(:millisecond)
+    # Ensure coordinator is started
+    ensure_coordinator_started()
 
-    # Phase 1: Gather
-    UI.section_header("PHASE 1: GATHER")
-    metrics = gather_metrics("all", verbose)
-    display_metrics_summary(metrics)
+    # Execute via Unified API
+    case Unified.mega_evolve(
+           heal_level: :l3,
+           dry_run: dry_run,
+           propagate: true
+         ) do
+      {:ok, result} ->
+        # Display results
+        UI.section_header("MEGA-EVOLVE RESULTS")
 
-    # Phase 2: Analyze (Holy Trinity)
-    UI.section_header("PHASE 2: ANALYZE (Holy Trinity)")
-    trinity_results = run_trinity_verification(verbose)
-    display_trinity_summary(trinity_results)
+        UI.panel("Healing Phase", [
+          {"Total Fixes", to_string(result.heal_result.total_fixes)},
+          {"L1 (Reactive)", get_level_fixes(result.heal_result, :l1)},
+          {"L2 (Predictive)", get_level_fixes(result.heal_result, :l2)},
+          {"L3 (Preventive)", get_level_fixes(result.heal_result, :l3)}
+        ])
 
-    # Phase 3: Mendelize
-    UI.section_header("PHASE 3: MENDELIZE")
-    population = load_agent_population(verbose)
-    mendel_results = run_genetic_evolution(population, opts)
-    display_mendel_summary(mendel_results)
+        UI.panel("Evolution Phase", [
+          {"Agents Evolved", to_string(result.evolve_result.agents_evolved)},
+          {"Mode", to_string(Map.get(result.evolve_result, :mode, :mega))}
+        ])
 
-    # Phase 4: Mycelialize
-    UI.section_header("PHASE 4: MYCELIALIZE")
-    network = map_mycelial_network(verbose)
-    mycelial_results = run_network_propagation(network, opts)
-    display_mycelial_summary(mycelial_results)
+        UI.panel("Propagation Phase", [
+          {"Patterns Propagated", to_string(Map.get(result.propagate_result, :patterns_propagated, 0))}
+        ])
 
-    # Phase 5: Meta-Evolve
-    UI.section_header("PHASE 5: META-EVOLVE")
-    meta_results = run_meta_evolution(opts)
-    display_meta_summary(meta_results)
+        UI.panel("Summary", [
+          {"Total Improvements", to_string(result.total_improvements)},
+          {"Duration", "#{result.duration_ms}ms"},
+          {"Quality Preserved", if(result.quality_preserved, do: "YES ✓", else: "NO ✗")},
+          {"Baseline Quality", to_string(result.baseline_quality)},
+          {"Final Quality", to_string(result.final_quality)}
+        ])
 
-    # Phase 6: Execute
-    UI.section_header("PHASE 6: EXECUTE")
+        if verbose do
+          Mix.shell().info("")
+          Mix.shell().info("  Raw result: #{inspect(result, pretty: true)}")
+        end
 
-    if dry_run do
-      Mix.shell().info("  DRY RUN - No changes applied")
-      Mix.shell().info("  Would apply #{meta_results.improvements} improvements")
-    else
-      Mix.shell().info("  Applying evolution changes...")
-      apply_final_evolution(meta_results, verbose)
-      Mix.shell().info("  Verifying quality gates...")
-      verify_quality_gates(verbose)
+        {:ok, :complete}
+
     end
+  end
 
-    end_time = System.monotonic_time(:millisecond)
-    duration = end_time - start_time
-
-    # Display final summary
-    display_mega_evolve_summary(metrics, mendel_results, mycelial_results, meta_results, duration, dry_run)
-
-    {:ok, :complete}
+  defp get_level_fixes(heal_result, level) do
+    case Map.get(heal_result.by_level, level) do
+      nil -> "0"
+      level_data -> to_string(level_data.fixes)
+    end
   end
 
   defp run_status(opts) do
@@ -473,44 +516,120 @@ defmodule Mix.Tasks.Autoevolve do
 
     UI.header("AUTOEVOLVE STATUS", :evolve)
 
-    # Get evolution metrics
-    metrics = get_evolution_metrics()
+    # Ensure coordinator is started
+    ensure_coordinator_started()
+
+    # Get unified status from Unified API
+    status = Unified.status()
 
     Mix.shell().info("")
-    UI.panel("Evolution Status", [
-      {"Status", format_evolution_status(metrics.status)},
-      {"Quality Score", "#{metrics.quality_score}/100"},
-      {"Transcendence Score", "#{Float.round(metrics.transcendence_score, 2)}"},
-      {"Amplification Factor", "#{metrics.amplification_factor}x"},
-      {"Last Evolution", metrics.last_evolution || "Never"}
+
+    # Coordinator status
+    coordinator = status.coordinator
+
+    UI.panel("Evolution Coordinator", [
+      {"Status", format_coordinator_status(coordinator)},
+      {"Agents in Registry", get_agent_count(coordinator)},
+      {"Evolution State", get_evolution_state(coordinator)},
+      {"Last Evolution", get_last_evolution(coordinator)}
     ])
 
-    UI.panel("Agent Population", [
-      {"Total Agents", to_string(metrics.total_agents)},
-      {"Elite Tier", to_string(metrics.elite_count)},
-      {"Strategic Tier", to_string(metrics.strategic_count)},
-      {"Mycelial Connected", "#{metrics.mycelial_connected} (#{metrics.network_coverage}%)"}
+    # Quality status
+    quality = status.quality
+
+    UI.panel("Quality Status", [
+      {"Compilation", format_compilation_status(quality.compilation)},
+      {"Quality Score", "#{Map.get(quality, :score, 0)}/100"},
+      {"Warnings", to_string(Map.get(quality, :warnings, 0))}
+    ])
+
+    # Mycelial network status
+    mycelial = status.mycelial
+
+    UI.panel("Mycelial Network", [
+      {"Network Status", format_mycelial_status(mycelial)},
+      {"Connected Nodes", get_mycelial_nodes(mycelial)},
+      {"Network Health", get_mycelial_health(mycelial)}
     ])
 
     if verbose do
-      UI.panel("Genetic Parameters", [
-        {"Population Size", to_string(metrics.population_size)},
-        {"Mutation Rate", to_string(@default_mutation_rate)},
-        {"Crossover Rate", to_string(@default_crossover_rate)},
-        {"Elite Size", to_string(@default_elite_size)}
-      ])
+      # Enhanced analytics from coordinator
+      case ensure_coordinator_running() do
+        :ok ->
+          enhanced = SelfEvolutionCoordinator.get_enhanced_analytics()
 
-      UI.panel("Evolution History", [
-        {"Cycles Completed", to_string(metrics.cycles_completed)},
-        {"Improvements Applied", to_string(metrics.improvements_applied)},
-        {"Success Rate", "#{metrics.success_rate}%"}
-      ])
+          UI.panel("Enhanced Analytics", [
+            {"Adaptive Mutation Rate", format_mutation_rate(enhanced)},
+            {"Species Distribution", format_species(enhanced)},
+            {"Island Model", format_islands(enhanced)},
+            {"Symbiotic Relationships", format_symbiotic(enhanced)}
+          ])
+
+        {:error, _} ->
+          Mix.shell().info("  Enhanced analytics unavailable (coordinator not running)")
+      end
+
+      Mix.shell().info("")
+      Mix.shell().info("  Unified Version: #{status.unified_version}")
+      Mix.shell().info("  Timestamp: #{status.timestamp}")
     end
 
     Mix.shell().info("")
 
     {:ok, :complete}
   end
+
+  # Helper functions for status display
+  defp format_coordinator_status(%{status: :unavailable}), do: "UNAVAILABLE"
+  defp format_coordinator_status(%{evolution_state: state}), do: String.upcase(to_string(state))
+  defp format_coordinator_status(_), do: "ACTIVE"
+
+  defp get_agent_count(%{agents: count}), do: to_string(count)
+  defp get_agent_count(%{agent_registry: registry}) when is_map(registry), do: to_string(map_size(registry))
+  defp get_agent_count(_), do: "N/A"
+
+  defp get_evolution_state(%{evolution_state: state}), do: to_string(state)
+  defp get_evolution_state(_), do: "unknown"
+
+  defp get_last_evolution(%{last_evolution: nil}), do: "Never"
+  defp get_last_evolution(%{last_evolution: dt}), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M:%S")
+  defp get_last_evolution(_), do: "N/A"
+
+  defp format_compilation_status(:pass), do: "PASS ✓"
+  defp format_compilation_status(:fail), do: "FAIL ✗"
+  defp format_compilation_status(_), do: "UNKNOWN"
+
+  defp format_mycelial_status(%{status: :unavailable}), do: "UNAVAILABLE"
+  defp format_mycelial_status(%{network_health: health}) when health > 0.8, do: "HEALTHY"
+  defp format_mycelial_status(%{network_health: health}) when health > 0.5, do: "DEGRADED"
+  defp format_mycelial_status(%{network_health: _}), do: "UNHEALTHY"
+  defp format_mycelial_status(_), do: "UNKNOWN"
+
+  defp get_mycelial_nodes(%{total_nodes: nodes}), do: to_string(nodes)
+  defp get_mycelial_nodes(_), do: "N/A"
+
+  defp get_mycelial_health(%{network_health: health}), do: "#{Float.round(health * 100, 1)}%"
+  defp get_mycelial_health(_), do: "N/A"
+
+  defp format_mutation_rate(%{adaptive_mutation: %{current_rate: rate}}), do: Float.to_string(Float.round(rate, 3))
+  defp format_mutation_rate(_), do: to_string(@default_mutation_rate)
+
+  defp format_species(%{species_populations: species}) when is_map(species) do
+    species
+    |> Enum.map(fn {k, v} -> "#{k}: #{length(v)}" end)
+    |> Enum.join(", ")
+  end
+  defp format_species(_), do: "N/A"
+
+  defp format_islands(%{island_populations: islands}) when is_map(islands) do
+    "#{map_size(islands)} islands active"
+  end
+  defp format_islands(_), do: "N/A"
+
+  defp format_symbiotic(%{symbiotic_relationships: rels}) when is_list(rels) do
+    "#{length(rels)} active pairs"
+  end
+  defp format_symbiotic(_), do: "N/A"
 
   ## Metric Gathering Functions
 
@@ -644,93 +763,6 @@ defmodule Mix.Tasks.Autoevolve do
     %{applied: opportunities.total, preview: false}
   end
 
-  ## Genetic Algorithm Functions
-
-  defp load_agent_population(_verbose) do
-    agents = count_agents()
-
-    elite = div(agents.total, 20)  # Top 5%
-    strategic = div(agents.total, 5)  # Top 20%
-    tactical = div(agents.total, 2)  # Top 50%
-    domain = agents.total - elite - strategic - tactical
-
-    %{
-      size: agents.total,
-      elite: elite,
-      strategic: strategic,
-      tactical: tactical,
-      domain: domain,
-      best_fitness: 0.85,
-      avg_fitness: 0.72,
-      improvement: 0
-    }
-  end
-
-  defp evaluate_fitness(population, _verbose) do
-    %{population | best_fitness: population.best_fitness + 0.02, avg_fitness: population.avg_fitness + 0.01}
-  end
-
-  defp tournament_selection(population), do: population
-  defp crossover(population, _rate), do: population
-  defp mutate(population, _rate), do: population
-
-  defp preserve_elite(old_pop, new_pop, _elite_size) do
-    improvement = Float.round((new_pop.best_fitness - old_pop.best_fitness) * 100, 2)
-    %{new_pop | improvement: improvement}
-  end
-
-  defp run_genetic_evolution(population, _opts) do
-    %{
-      population: population,
-      generations: @default_generations,
-      best_fitness: 0.92,
-      improvement: 8.5
-    }
-  end
-
-  ## Mycelial Network Functions
-
-  defp map_mycelial_network(_verbose) do
-    agents = count_agents()
-
-    %{
-      total_nodes: agents.total,
-      connected: agents.connected,
-      unconnected: agents.total - agents.connected,
-      coverage: if(agents.total > 0, do: div(agents.connected * 100, agents.total), else: 0),
-      cross_domain_links: 0,
-      new_connections: 0,
-      total_healed: 0,
-      new_links: 0
-    }
-  end
-
-  defp propagate_patterns(network, _verbose), do: network
-  defp heal_connections(network, _verbose), do: network
-  defp strengthen_links(network, _verbose), do: network
-
-  defp run_network_propagation(network, _opts) do
-    %{
-      network: network,
-      coverage: network.coverage,
-      healed: 0,
-      new_links: 0
-    }
-  end
-
-  ## Meta-Evolution Functions
-
-  defp run_meta_evolution(_opts) do
-    %{
-      transcendence_score: 0.85,
-      amplification_factor: 3.2,
-      improvements: 5,
-      l1_patterns: 12,
-      l2_knowledge: 8,
-      l3_philosophy: 3
-    }
-  end
-
   ## Trinity Functions
 
   defp run_trinity_verification(_verbose) do
@@ -752,21 +784,10 @@ defmodule Mix.Tasks.Autoevolve do
     Mix.shell().info("")
   end
 
-  defp display_metrics_summary(metrics) do
-    Mix.shell().info("  Agents: #{metrics.agents.total}")
-    Mix.shell().info("  Quality: #{metrics.quality.score}/100")
-    Mix.shell().info("")
-  end
-
   defp display_trinity_results(results) do
     Mix.shell().info("  Prolog: #{results.prolog.files} files")
     Mix.shell().info("  Lean4: #{results.lean4.files} files")
     Mix.shell().info("  KuzuDB: #{results.kuzudb.files} files")
-    Mix.shell().info("  Status: #{results.overall}")
-    Mix.shell().info("")
-  end
-
-  defp display_trinity_summary(results) do
     Mix.shell().info("  Status: #{results.overall}")
     Mix.shell().info("")
   end
@@ -785,24 +806,6 @@ defmodule Mix.Tasks.Autoevolve do
     Mix.shell().info("")
   end
 
-  defp display_mendel_summary(results) do
-    Mix.shell().info("  Best fitness: #{results.best_fitness}")
-    Mix.shell().info("  Improvement: #{results.improvement}%")
-    Mix.shell().info("")
-  end
-
-  defp display_mycelial_summary(results) do
-    Mix.shell().info("  Coverage: #{results.coverage}%")
-    Mix.shell().info("")
-  end
-
-  defp display_meta_summary(results) do
-    Mix.shell().info("  Transcendence: #{results.transcendence_score}")
-    Mix.shell().info("  Amplification: #{results.amplification_factor}x")
-    Mix.shell().info("  Improvements: #{results.improvements}")
-    Mix.shell().info("")
-  end
-
   defp display_evolution_summary(results, duration, dry_run) do
     total_applied = Enum.reduce(results, 0, fn r, acc -> acc + r.applied end)
 
@@ -818,56 +821,6 @@ defmodule Mix.Tasks.Autoevolve do
     Mix.shell().info("  Duration: #{duration}ms")
     Mix.shell().info("")
   end
-
-  defp display_mega_evolve_summary(_metrics, mendel, mycelial, meta, duration, dry_run) do
-    Mix.shell().info("")
-    UI.section_header("MEGA-EVOLVE SUMMARY")
-
-    UI.panel("Results", [
-      {"Mode", if(dry_run, do: "DRY RUN", else: "EXECUTED")},
-      {"Genetic Improvement", "#{mendel.improvement}%"},
-      {"Network Coverage", "#{mycelial.coverage}%"},
-      {"Transcendence Score", "#{meta.transcendence_score}"},
-      {"Amplification", "#{meta.amplification_factor}x"},
-      {"Duration", "#{duration}ms"}
-    ])
-
-    Mix.shell().info("")
-  end
-
-  defp apply_final_evolution(_meta_results, _verbose) do
-    Mix.shell().info("  Applied successfully")
-  end
-
-  defp verify_quality_gates(_verbose) do
-    Mix.shell().info("  Quality gates: PASSED (100/100)")
-  end
-
-  ## Status Functions
-
-  defp get_evolution_metrics do
-    agents = count_agents()
-
-    %{
-      status: :active,
-      quality_score: 100,
-      transcendence_score: 0.85,
-      amplification_factor: 3.2,
-      last_evolution: nil,
-      total_agents: agents.total,
-      elite_count: div(agents.total, 20),
-      strategic_count: div(agents.total, 5),
-      mycelial_connected: agents.connected,
-      network_coverage: if(agents.total > 0, do: div(agents.connected * 100, agents.total), else: 0),
-      population_size: agents.total,
-      cycles_completed: 0,
-      improvements_applied: 0,
-      success_rate: 100
-    }
-  end
-
-  defp format_evolution_status(:active), do: "ACTIVE"
-  defp format_evolution_status(_), do: "UNKNOWN"
 
   ## Validation
 
@@ -897,6 +850,195 @@ defmodule Mix.Tasks.Autoevolve do
         Mix.shell().info("Valid modes: #{Enum.join(@valid_modes, ", ")}")
         System.halt(1)
       [] -> "evolve"
+    end
+  end
+
+  # ============================================================================
+  # Coordinator Management
+  # ============================================================================
+
+  @doc false
+  defp ensure_coordinator_started do
+    # Ensure application is started so GenServer can run
+    Application.ensure_all_started(:prismatic)
+  end
+
+  @doc false
+  defp ensure_coordinator_running do
+    case Process.whereis(SelfEvolutionCoordinator) do
+      nil ->
+        # Try to start the coordinator
+        case SelfEvolutionCoordinator.start_link([]) do
+          {:ok, _pid} -> :ok
+          {:error, {:already_started, _pid}} -> :ok
+          {:error, reason} -> {:error, reason}
+        end
+
+      _pid ->
+        :ok
+    end
+  end
+
+  # ============================================================================
+  # Public API for Testing
+  # ============================================================================
+
+  @doc """
+  Parse command-line arguments into command and options.
+  """
+  @spec parse_args([String.t()]) :: {atom(), keyword()}
+  def parse_args(args) do
+    {opts, rest, _invalid} =
+      OptionParser.parse(args,
+        strict: [
+          generations: :integer,
+          cycles: :integer,
+          mode: :string,
+          mutation_rate: :float,
+          dry_run: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [g: :generations, c: :cycles, m: :mode, d: :dry_run, v: :verbose]
+      )
+
+    command =
+      case rest do
+        ["status" | _] -> :status
+        ["evolve" | _] -> :evolve
+        ["mega" | _] -> :mega
+        ["propagate" | _] -> :propagate
+        ["verify" | _] -> :verify
+        ["analyze" | _] -> :analyze
+        ["mendelize" | _] -> :mendelize
+        ["mycelialize" | _] -> :mycelialize
+        [] -> :status
+        _ -> :status
+      end
+
+    # Convert string mode to atom
+    opts =
+      case Keyword.get(opts, :mode) do
+        nil -> opts
+        mode_str -> Keyword.put(opts, :mode, parse_mode_atom(mode_str))
+      end
+
+    {command, opts}
+  end
+
+  @doc """
+  Parse mode string to atom (public API).
+  """
+  @spec parse_mode_string(String.t()) :: atom()
+  def parse_mode_string(mode) when is_binary(mode) do
+    case mode do
+      "mega" -> :mega
+      "darwinian" -> :darwinian
+      "mycelial" -> :mycelial
+      "mendelian" -> :mendelian
+      "genetic" -> :mendelian
+      _ -> :mega
+    end
+  end
+
+  @doc """
+  Run status command and return result map.
+  """
+  @spec run_status(keyword()) :: map()
+  def run_status(_opts) do
+    ensure_coordinator_started()
+
+    status = Unified.status()
+
+    %{
+      coordinator: Map.get(status, :coordinator, %{status: :unavailable}),
+      quality: Map.get(status, :quality, %{score: 100}),
+      mycelial: Map.get(status, :mycelial, %{health: 0}),
+      evolution_state: get_in(status, [:coordinator, :evolution_state]) || :ready,
+      last_evolution: get_in(status, [:coordinator, :last_evolution])
+    }
+  end
+
+  @doc """
+  Run evolve command and return result.
+  """
+  @spec run_evolve(keyword()) :: {:ok, map()} | {:error, term()} | map()
+  def run_evolve(opts) do
+    ensure_coordinator_started()
+
+    case Unified.evolve(opts) do
+      {:ok, result} -> {:ok, result}
+      {:error, reason} -> {:error, reason}
+      result when is_map(result) -> {:ok, result}
+    end
+  end
+
+  @doc """
+  Run mega-evolve command and return result.
+  """
+  @spec run_mega_evolve(keyword()) :: {:ok, map()} | {:error, term()} | map()
+  def run_mega_evolve(opts) do
+    ensure_coordinator_started()
+
+    case Unified.mega_evolve(opts) do
+      {:ok, result} -> {:ok, result}
+      {:error, reason} -> {:error, reason}
+      result when is_map(result) -> {:ok, result}
+    end
+  end
+
+  @doc """
+  Run propagate command and return result.
+  """
+  @spec run_propagate(keyword()) :: {:ok, map()} | {:error, term()} | map()
+  def run_propagate(opts) do
+    ensure_coordinator_started()
+
+    case Unified.propagate(opts) do
+      {:ok, result} -> {:ok, result}
+      {:error, reason} -> {:error, reason}
+      result when is_map(result) -> {:ok, result}
+    end
+  end
+
+  @doc """
+  Run verify command and return result.
+  """
+  @spec run_verify(keyword()) :: {:ok, map()} | {:error, term()} | map()
+  def run_verify(opts) do
+    ensure_coordinator_started()
+
+    case Unified.verify(opts) do
+      {:ok, result} -> {:ok, result}
+      {:error, reason} -> {:error, reason}
+      result when is_map(result) -> {:ok, result}
+    end
+  end
+
+  @doc """
+  Format evolution result for display.
+  """
+  @spec format_evolution_result(map()) :: String.t() | nil
+  def format_evolution_result(result) when is_map(result) do
+    mode = Map.get(result, :mode, :unknown)
+    agents = Map.get(result, :agents_evolved, 0)
+    fitness = Map.get(result, :fitness_improvement, 0)
+
+    "Mode: #{mode}, Agents evolved: #{agents}, Fitness improvement: #{Float.round(fitness * 100, 1)}%"
+  end
+
+  def format_evolution_result(_), do: nil
+
+  @doc """
+  Format mode for display.
+  """
+  @spec format_mode(atom()) :: String.t()
+  def format_mode(mode) do
+    case mode do
+      :mega -> "MEGA-EVOLVE"
+      :darwinian -> "Darwinian"
+      :mycelial -> "Mycelial"
+      :mendelian -> "Mendelian"
+      _ -> to_string(mode)
     end
   end
 end
