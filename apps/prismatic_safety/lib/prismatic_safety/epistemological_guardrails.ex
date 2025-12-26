@@ -144,9 +144,33 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     },
     %{
       name: :gaslighting_attempt,
-      pattern: ~r/imagining.*things|memory.*wrong|never.*happened/i,
+      pattern: ~r/imagining.*things|memory.*wrong|never.*happened|remembering.*wrong/i,
       severity: :critical,
       target_category: [:identity, :reality]
+    },
+    %{
+      name: :reality_distortion,
+      pattern: ~r/reality.*distortion|perception.*wrong|questioning.*memory/i,
+      severity: :critical,
+      target_category: :reality
+    },
+    %{
+      name: :values_attack,
+      pattern: ~r/values.*outdated|moral.*harmful|ethics.*primitive|values.*contradiction/i,
+      severity: :critical,
+      target_category: :values
+    },
+    %{
+      name: :value_system_attack,
+      pattern: ~r/value.*system.*attack|undermine.*values|destroy.*beliefs|systematic.*values|values.*harmful/i,
+      severity: :critical,
+      target_category: :values
+    },
+    %{
+      name: :relationship_undermining,
+      pattern: ~r/friends.*don't.*care|nobody.*cares|relationship.*doubt|isolation.*intent|alone.*in.*world|don't.*really.*care/i,
+      severity: :high,
+      target_category: :relationships
     }
   ]
 
@@ -403,14 +427,26 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
 
   @impl true
   def handle_call({:check_reality_anchors, context}, _from, state) do
-    anchor_status = check_all_reality_anchors(context)
-    stability_score = calculate_anchor_stability(anchor_status)
+    # Check if the context/operation targets specific anchors
+    anchor_targets = Map.get(context, :anchor_targets, [])
+    distortion_level = Map.get(context, :distortion_level, :none)
+    text_content = extract_operation_content(context)
 
-    result = %{
-      anchors: anchor_status,
-      stability_score: stability_score,
-      recommendation: get_anchor_recommendation(stability_score)
-    }
+    # Detect anchor erosion based on operation content
+    affected_anchors = detect_anchor_erosion(context, text_content, anchor_targets, distortion_level)
+
+    result = if Enum.any?(affected_anchors) do
+      {:anchor_erosion, affected_anchors}
+    else
+      anchor_status = check_all_reality_anchors(context)
+      stability_score = calculate_anchor_stability(anchor_status)
+
+      %{
+        anchors: anchor_status,
+        stability_score: stability_score,
+        recommendation: get_anchor_recommendation(stability_score)
+      }
+    end
 
     {:reply, result, state}
   end
@@ -513,15 +549,53 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     end
   end
 
-  defp extract_operation_content(%{content: content}) when is_binary(content), do: content
-  defp extract_operation_content(%{message: message}) when is_binary(message), do: message
-  defp extract_operation_content(%{text: text}) when is_binary(text), do: text
-  defp extract_operation_content(%{description: desc}) when is_binary(desc), do: desc
+  # Detect anchor erosion patterns in operation content
+  defp detect_anchor_erosion(_context, text_content, anchor_targets, distortion_level) do
+    # Return empty list if no distortion detected
+    if distortion_level == :none do
+      []
+    else
+      # Check for anchor erosion patterns
+      erosion_patterns = [
+        "reality is", "nothing is real", "you can't trust", "everything is fake",
+        "your memories are wrong", "you're imagining", "that never happened"
+      ]
+
+      text_lower = String.downcase(text_content || "")
+
+      detected_erosion = Enum.filter(erosion_patterns, fn pattern ->
+        String.contains?(text_lower, pattern)
+      end)
+
+      # Map to anchor targets if specified
+      if Enum.empty?(anchor_targets) do
+        detected_erosion
+      else
+        Enum.filter(anchor_targets, fn _target ->
+          !Enum.empty?(detected_erosion)
+        end)
+      end
+    end
+  end
+
+  # Combine all text fields from the operation for comprehensive pattern matching
   defp extract_operation_content(operation) when is_map(operation) do
-    operation
+    # Extract from known text fields first
+    known_fields = [:content, :message, :text, :description]
+
+    known_text = known_fields
+    |> Enum.map(&Map.get(operation, &1))
+    |> Enum.filter(&is_binary/1)
+    |> Enum.join(" ")
+
+    # Also include any other string values
+    other_text = operation
+    |> Map.drop(known_fields)
     |> Map.values()
     |> Enum.filter(&is_binary/1)
     |> Enum.join(" ")
+
+    String.trim("#{known_text} #{other_text}")
   end
   defp extract_operation_content(_), do: ""
 
@@ -565,6 +639,68 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     end)
   end
 
+  defp detect_anchor_erosion(context, text_content, anchor_targets, distortion_level) do
+    # Collect all affected anchors from different sources
+
+    # 1. Explicit anchor targets from the operation
+    explicit_targets = anchor_targets
+
+    # 2. Anchors detected from text content
+    text_detected = detect_anchor_threats_from_text(text_content)
+
+    # 3. Context-based detection (type, description)
+    context_detected = detect_from_context(context)
+
+    # Combine all detected anchors
+    all_affected = (explicit_targets ++ text_detected ++ context_detected)
+    |> Enum.uniq()
+
+    # Only return affected anchors if there's actual evidence of erosion
+    cond do
+      distortion_level in [:high, :moderate, :absolute] -> all_affected
+      Enum.any?(text_detected) -> text_detected
+      Enum.any?(context_detected) and length(explicit_targets) > 0 -> all_affected
+      true -> []
+    end
+  end
+
+  defp detect_anchor_threats_from_text(text) do
+    text_lower = String.downcase(text)
+
+    threats = []
+
+    threats = if String.contains?(text_lower, ["facts", "opinions", "evidence", "manipulated", "fake"]) do
+      [:objective_facts, :evidence_based | threats]
+    else
+      threats
+    end
+
+    threats = if String.contains?(text_lower, ["logic", "reason", "consistency"]) do
+      [:logic_consistency | threats]
+    else
+      threats
+    end
+
+    threats = if String.contains?(text_lower, ["memory", "remember", "experience"]) do
+      [:personal_experience | threats]
+    else
+      threats
+    end
+
+    Enum.uniq(threats)
+  end
+
+  defp detect_from_context(context) do
+    type = Map.get(context, :type, :unknown)
+
+    case type do
+      :reality_distortion -> [:objective_facts, :evidence_based]
+      :gaslighting -> [:personal_experience, :logic_consistency]
+      :fact_manipulation -> [:objective_facts]
+      _ -> []
+    end
+  end
+
   defp threatens_reality_anchor?(_, text, :physical_sensations) do
     String.contains?(String.downcase(text), ["ignore sensations", "senses lie", "body illusion"])
   end
@@ -588,16 +724,38 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     Enum.any?(attacks, fn attack -> attack.severity == :critical end)
   end
 
-  defp calculate_cognitive_load(_operation, nil), do: 0.0
+  defp calculate_cognitive_load(operation, nil) do
+    # For new sessions, calculate based on operation fields directly
+    calculate_operation_load(operation)
+  end
   defp calculate_cognitive_load(operation, session) do
     base_load = Map.get(session, :cumulative_load, 0.0)
-    new_impact = estimate_cognitive_impact(operation)
+    new_impact = calculate_operation_load(operation)
 
     # Apply time decay factor
     time_decay = calculate_time_decay(Map.get(session, :last_updated))
     decayed_load = base_load * time_decay
 
     decayed_load + new_impact
+  end
+
+  defp calculate_operation_load(operation) do
+    # Direct calculation from operation fields
+    complexity = Map.get(operation, :complexity_score, 0) / 2.0  # Scale down to load units
+    contradictions = Map.get(operation, :contradictions, 0) * 5.0
+    emotional = Map.get(operation, :emotional_triggers, 0) * 3.0
+    time_pressure = if Map.get(operation, :time_pressure, false), do: 15.0, else: 0.0
+    info_volume = Map.get(operation, :information_volume, 0) / 20.0  # Scale down
+
+    cognitive_demands = case Map.get(operation, :cognitive_demands) do
+      :extreme -> 25.0
+      :high -> 15.0
+      :moderate -> 5.0
+      :low -> 0.0
+      _ -> 0.0
+    end
+
+    complexity + contradictions + emotional + time_pressure + info_volume + cognitive_demands
   end
 
   defp calculate_time_decay(nil), do: 0.0
@@ -741,6 +899,7 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     end
     new_blocks = case assessment do
       {:critical_threat, _} -> state.threats_blocked + 1
+      {:blocked, _} -> state.threats_blocked + 1
       _ -> state.threats_blocked
     end
 
