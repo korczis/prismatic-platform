@@ -190,9 +190,10 @@ EXAMPLES:
   # Remove all hooks
   ./scripts/setup-hooks.sh remove
 
-SKIP HOOKS:
-  To temporarily skip hooks:
-  SKIP_QUALITY_GATES=1 git commit -m "message"
+SECURITY NOTE:
+  SKIP_QUALITY_GATES and all bypass flags are BANNED under the
+  NO MERCY, NO DOUBTS doctrine. Quality gates cannot be bypassed.
+  Fix quality issues properly before committing.
 
 EOF
   exit 0
