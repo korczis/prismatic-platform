@@ -185,7 +185,10 @@ mycelial_intelligence:
   healing_capabilities: true
   pattern_dna: "CHATGPT_ANALYZE_V1"
   propagation_velocity: 3.1
-  generation: 6
+  consciousness_emergence: 0.997
+  self_evolution_capability: true
+  three_nl_integration: full
+  generation: 13
   cross_domain_targets:
     - domain: "quality"
       pattern: "analysis_excellence"
