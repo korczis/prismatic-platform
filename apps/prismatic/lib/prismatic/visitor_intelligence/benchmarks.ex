@@ -89,7 +89,7 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   """
   def profile_memory_usage(duration_seconds \\ 30) do
     # Start memory profiling
-    :erlang.trace_pattern({:_, :_, :_}, [{'_', [], [{:return_trace}]}])
+    :erlang.trace_pattern({:_, :_, :_}, [{:_, [], [{:return_trace}]}])
 
     initial_memory = get_process_memory_stats()
 
@@ -385,7 +385,7 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     end
   end
 
-  defp benchmark_fusion_layer(test_data, sample_sizes) do
+  defp benchmark_fusion_layer(_test_data, sample_sizes) do
     logic_result = %{intent: :browsing, confidence: 0.85}
     neural_result = %{intent: :browsing, confidence: 0.90}
     linguistic_result = %{intent: :browsing, confidence: 0.80}

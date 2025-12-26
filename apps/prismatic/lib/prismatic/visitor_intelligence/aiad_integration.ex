@@ -35,8 +35,9 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
 
   alias Prismatic.VisitorIntelligence.{SafeCandidate, IntentExtractor, FeatureControl, Telemetry}
   alias Prismatic.VisitorIntelligence.AiadIntegration.{
-    MetaCognitiveBridge, PatternRegistry, KnowledgeBase, PerformanceMonitor
+    PatternRegistry, KnowledgeBase, PerformanceMonitor
   }
+  # MetaCognitiveBridge is defined in this module and used via external calls
 
   @aiad_version "1.0.0"
   @meta_cognitive_patterns [
@@ -172,7 +173,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   ## GenServer Callbacks
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     Logger.info("Starting AIAD Integration for Visitor Intelligence v#{@aiad_version}")
 
     # Initialize meta-cognitive components
@@ -222,15 +223,10 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
 
   @impl true
   def handle_call(:register_with_aiad, _from, state) do
-    case register_aiad_capability() do
-      {:ok, registry_id} ->
-        updated_state = %{state | aiad_registry_id: registry_id}
-        Logger.info("Registered with AIAD registry: #{registry_id}")
-        {:reply, {:ok, registry_id}, updated_state}
-      {:error, reason} ->
-        Logger.error("Failed to register with AIAD: #{reason}")
-        {:reply, {:error, reason}, state}
-    end
+    {:ok, registry_id} = register_aiad_capability()
+    updated_state = %{state | aiad_registry_id: registry_id}
+    Logger.info("Registered with AIAD registry: #{registry_id}")
+    {:reply, {:ok, registry_id}, updated_state}
   end
 
   @impl true
@@ -642,7 +638,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
     end)
   end
 
-  defp update_adaptive_behavior(meta_state, adaptation_rules) do
+  defp update_adaptive_behavior(meta_state, _adaptation_rules) do
     Map.update!(meta_state, :adaptive_behavior, fn adaptive ->
       recent_adaptations = get_recent_adaptations()
       %{adaptive |
@@ -693,7 +689,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   defp get_knowledge_updates(_result), do: []
   defp generate_workflow_recommendations(_result), do: []
   defp integrate_processing_learnings(state, _result), do: state
-  defp determine_relevant_feature(intent_analysis), do: :visitor_tracking
+  defp determine_relevant_feature(_intent_analysis), do: :visitor_tracking
   defp generate_execution_id, do: "exec_#{System.unique_integer([:positive])}"
   defp perform_meta_cognitive_assessment(state), do: state
   defp integrate_performance_metrics(state, _metrics), do: state

@@ -240,7 +240,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   defp calculate_company_analytics_direct(domain, opts) do
     try do
       limit = Keyword.get(opts, :limit, 100)
-      sessions = Context.list_sessions_by_company(domain, limit: limit)
+      {:ok, sessions} = Context.list_visitors_by_company(domain, limit: limit)
 
       analytics = %{
         domain: domain,

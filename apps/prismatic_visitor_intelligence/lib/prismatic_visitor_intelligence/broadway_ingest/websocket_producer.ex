@@ -52,6 +52,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
   alias PrismaticVisitorIntelligence.BroadwayIngest.TelemetryReporter
 
   @behaviour Broadway.Producer
+  @behaviour Broadway.Acknowledger
 
   # Producer state structure
   defstruct [

@@ -239,9 +239,6 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
 
         {:reply, {:ok, evidence_id}, updated_state}
 
-      {:error, reason} ->
-        Logger.error("[EvidenceManager] Failed to create evidence chain: #{inspect(reason)}")
-        {:reply, {:error, reason}, state}
     end
   end
 
@@ -536,7 +533,7 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
         validation_result =
           sorted_entries
           |> Enum.with_index()
-          |> Enum.reduce_while({:ok, chain.genesis_hash}, fn {entry, index}, {:ok, previous_hash} ->
+          |> Enum.reduce_while({:ok, chain.genesis_hash}, fn {entry, _index}, {:ok, previous_hash} ->
             # Validate previous hash link
             if entry.previous_hash != previous_hash do
               {:halt, {:error, :invalid}}

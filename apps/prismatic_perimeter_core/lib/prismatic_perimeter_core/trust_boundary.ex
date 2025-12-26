@@ -324,7 +324,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
     schedule_security_scanning(config.security_scan_interval_ms)
 
     # Initialize telemetry
-    Telemetry.emit(:trust_boundary_started, %{}, %{config: config})
+    Telemetry.emit([:prismatic_perimeter_core, :trust_boundary, :started], %{}, %{config: config})
 
     state = %__MODULE__{
       config: config,
@@ -365,7 +365,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
       })
 
       # Telemetry
-      Telemetry.emit(:trust_boundary_execution, %{
+      Telemetry.emit([:prismatic_perimeter_core, :trust_boundary, :execution], %{
         execution_time: execution_time,
         success: elem(result, 0) == :ok
       }, %{workspace_id: workspace_id, trust_level: opts[:trust_level] || :untrusted})
@@ -416,7 +416,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
       AuditTrail.log_sandbox_creation(sandbox_id, workspace_id, trust_level, opts)
 
       # Telemetry
-      Telemetry.emit(:sandbox_created, %{}, %{
+      Telemetry.emit([:prismatic_perimeter_core, :trust_boundary, :sandbox_created], %{}, %{
         sandbox_id: sandbox_id,
         workspace_id: workspace_id,
         trust_level: trust_level
@@ -523,7 +523,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
         })
 
         # Telemetry
-        Telemetry.emit(:sandbox_destroyed, %{}, %{
+        Telemetry.emit([:prismatic_perimeter_core, :trust_boundary, :sandbox_destroyed], %{}, %{
           sandbox_id: sandbox_id,
           execution_count: sandbox.execution_count
         })
@@ -550,7 +550,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
     }
 
     # Telemetry
-    Telemetry.emit(:emergency_shutdown, %{sandbox_count: map_size(state.sandboxes)}, %{reason: reason})
+    Telemetry.emit([:prismatic_perimeter_core, :trust_boundary, :emergency_shutdown], %{sandbox_count: map_size(state.sandboxes)}, %{reason: reason})
 
     Logger.warning("[TrustBoundary] Emergency shutdown completed, #{map_size(state.sandboxes)} sandboxes terminated")
 
@@ -631,7 +631,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
     Logger.info("[TrustBoundary] Configuration updated: #{inspect(new_config)}")
 
     # Telemetry
-    Telemetry.emit(:config_updated, %{}, %{old_config: state.config, new_config: merged_config})
+    Telemetry.emit([:prismatic_perimeter_core, :trust_boundary, :config_updated], %{}, %{old_config: state.config, new_config: merged_config})
 
     {:reply, :ok, updated_state}
   end
@@ -662,7 +662,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
 
   ## Private Functions
 
-  defp execute_with_security(workspace_id, fun, opts, _state) do
+  defp execute_with_security(_workspace_id, fun, opts, _state) do
     trust_level = opts[:trust_level] || :untrusted
     resource_limits = get_resource_limits(trust_level, opts)
 

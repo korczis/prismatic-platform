@@ -31,7 +31,8 @@ defmodule PrismaticVisitorIntelligence.Replay.SessionReplay do
 
   require Logger
 
-  alias PrismaticVisitorIntelligence.{Cache, Context}
+  alias PrismaticVisitorIntelligence.Context
+  # Cache will be used for future optimization
   alias PrismaticVisitorIntelligence.Pipeline.DatabaseStorage
 
   @type replay_data :: %{
@@ -398,7 +399,7 @@ defmodule PrismaticVisitorIntelligence.Replay.SessionReplay do
   defp calculate_score_impact(%{type: "click"}), do: 0.01
   defp calculate_score_impact(_), do: nil
 
-  defp build_navigation(events, session) do
+  defp build_navigation(events, _session) do
     pageviews =
       events
       |> Enum.filter(&(&1.type == "pageview"))
@@ -573,7 +574,7 @@ defmodule PrismaticVisitorIntelligence.Replay.SessionReplay do
     end
   end
 
-  defp build_intent_progression(events, session) do
+  defp build_intent_progression(events, _session) do
     # Build cumulative intent score over time
     pageviews =
       events

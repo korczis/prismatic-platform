@@ -698,7 +698,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
     end
   end
 
-  defp predict_behavior_with_ml(event) do
+  defp predict_behavior_with_ml(_event) do
     # Placeholder for Nx/Axon ML inference
     # In production, this would use trained models for behavioral prediction
     %{
@@ -727,7 +727,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
     }
   end
 
-  defp classify_visitor_with_neural_net(event) do
+  defp classify_visitor_with_neural_net(_event) do
     # Placeholder for visitor classification neural network
     # Would integrate with SafeCandidate in production
     %{
@@ -738,7 +738,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
     }
   end
 
-  defp extract_intent_with_neural_model(event) do
+  defp extract_intent_with_neural_model(_event) do
     # Placeholder for intent extraction neural model
     # Would integrate with IntentExtractor in production
     %{
@@ -772,7 +772,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
     }
   end
 
-  defp detect_language(event) do
+  defp detect_language(_event) do
     # Placeholder for language detection
     # Would use NLP libraries in production
     %{
@@ -812,7 +812,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
   # PRIVATE FUNCTIONS - UTILITY & HELPERS
   # ============================================================================
 
-  defp determine_batcher(enriched_event, config) do
+  defp determine_batcher(enriched_event, _config) do
     cond do
       requires_realtime_processing?(enriched_event) -> :realtime
       high_priority_event?(enriched_event) -> :realtime
@@ -820,7 +820,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
     end
   end
 
-  defp analyze_failure(message, config) do
+  defp analyze_failure(message, _config) do
     case message.status do
       {:failed, {:validation_failed, _}} -> :discard
       {:failed, {:processing_exception, _}} -> :retry
@@ -830,7 +830,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
     end
   end
 
-  defp send_to_dead_letter_queue(message, config) do
+  defp send_to_dead_letter_queue(message, _config) do
     # Placeholder for dead letter queue implementation
     # Would integrate with persistent storage in production
     Logger.warning("Sending message to dead letter queue",

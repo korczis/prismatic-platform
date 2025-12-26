@@ -451,7 +451,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
     crypto_state = initialize_crypto_engine(config)
 
     # Initialize telemetry
-    Telemetry.emit(:audit_trail_started, %{}, %{config: config})
+    Telemetry.emit([:prismatic_perimeter_core, :audit_trail, :started], %{}, %{config: config})
 
     # Log system start
     {:ok, start_entry_id} = create_audit_entry(
@@ -526,7 +526,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       }
 
       # Telemetry
-      Telemetry.emit(:audit_entry_created, %{
+      Telemetry.emit([:prismatic_perimeter_core, :audit_trail, :entry, :created], %{
         entry_count: map_size(updated_entries)
       }, %{
         event_type: event_type,
@@ -580,7 +580,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
     updated_state = %{state | stats: updated_stats}
 
     # Telemetry
-    Telemetry.emit(:integrity_check, %{}, %{result: elem(result, 1)})
+    Telemetry.emit([:prismatic_perimeter_core, :audit_trail, :integrity_check], %{}, %{result: elem(result, 1)})
 
     {:reply, result, updated_state}
   end
@@ -600,7 +600,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       updated_state = %{state | stats: updated_stats}
 
       # Telemetry
-      Telemetry.emit(:compliance_export, %{entry_count: map_size(state.entries)}, opts)
+      Telemetry.emit([:prismatic_perimeter_core, :audit_trail, :compliance_export], %{entry_count: map_size(state.entries)}, opts)
 
       {:reply, {:ok, export_data}, updated_state}
     rescue
@@ -683,7 +683,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
     }})
 
     # Telemetry
-    Telemetry.emit(:config_updated, %{}, %{old_config: state.config, new_config: merged_config})
+    Telemetry.emit([:prismatic_perimeter_core, :audit_trail, :config_updated], %{}, %{old_config: state.config, new_config: merged_config})
 
     {:reply, :ok, updated_state}
   end
@@ -729,9 +729,21 @@ defmodule PrismaticPerimeterCore.AuditTrail do
 
   ## Private Functions
 
-  defp create_audit_entry(event_type, resource, action, metadata, context, compliance_level, crypto_state) do
-    entry_id = generate_entry_id()
-    {:ok, entry_id}
+  @doc false
+  @spec valid_event_type?(atom()) :: boolean()
+  defp valid_event_type?(event_type), do: event_type in @event_types
+
+  @doc false
+  @spec valid_compliance_level?(atom()) :: boolean()
+  defp valid_compliance_level?(level), do: level in @compliance_levels
+
+  defp create_audit_entry(event_type, _resource, _action, _metadata, _context, compliance_level, _crypto_state) do
+    if valid_event_type?(event_type) and valid_compliance_level?(compliance_level) do
+      entry_id = generate_entry_id()
+      {:ok, entry_id}
+    else
+      {:error, :invalid_event_type_or_compliance_level}
+    end
   end
 
   defp build_audit_entry(entry_id, event_type, resource, action, metadata, context, compliance_level, state) do
@@ -759,11 +771,10 @@ defmodule PrismaticPerimeterCore.AuditTrail do
     content_hash = calculate_entry_hash(entry_data, previous_hash, state.crypto_state)
 
     # Create final entry
-    %{entry_data |
-      hash: content_hash,
-      previous_hash: previous_hash,
-      signature: generate_signature(entry_data, state.crypto_state)
-    }
+    entry_data
+    |> Map.put(:hash, content_hash)
+    |> Map.put(:previous_hash, previous_hash)
+    |> Map.put(:signature, generate_signature(entry_data, state.crypto_state))
   end
 
   defp query_entries(entries, filters) do
@@ -919,7 +930,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       Logger.info("[AuditTrail] Archiving #{length(to_archive)} old entries")
 
       # In production, this would archive to external storage
-      archived_count = length(to_archive)
+      _archived_count = length(to_archive)
 
       updated_stats = %{state.stats |
         archive_operations: state.stats.archive_operations + 1,
