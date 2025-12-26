@@ -141,15 +141,15 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "COMMIT_COORDINATOR_V5"
+    pattern_dna: "COMMIT_COORDINATOR_V6"
     healing_capabilities:
       propagation_channels:
         - primary
         - secondary
         - tertiary
       auto_repair: true
-    propagation_velocity: 2.6
-    generation: 5
+    propagation_velocity: 3.1
+    generation: 6
     cross_domain_targets:
       - domain: "git"
         pattern: "conventional_commit_patterns"

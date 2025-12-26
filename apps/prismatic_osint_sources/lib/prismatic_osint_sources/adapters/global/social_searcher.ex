@@ -2,25 +2,26 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
   @moduledoc """
   Social Searcher OSINT adapter for social media monitoring.
 
-  Social Searcher provides real-time social media search and monitoring
-  across multiple platforms including Twitter, Facebook, Instagram, and more.
+  Social Searcher provides real-time social media search across
+  multiple platforms including Twitter, Facebook, Instagram, and more.
 
   ## Features
 
-  - **Multi-Platform Search**: Search across 12+ social networks
-  - **Real-Time Monitoring**: Track mentions and keywords
-  - **Sentiment Analysis**: Analyze social sentiment
-  - **User Analysis**: Get user activity and influence
+  - **Multi-Platform Search**: Twitter, Facebook, Instagram, YouTube, etc.
+  - **Real-Time Monitoring**: Live social media feeds
+  - **Sentiment Analysis**: Post sentiment scoring
+  - **Influencer Detection**: Identify key accounts
+  - **Trend Analysis**: Topic trending data
 
   ## API Documentation
 
-  - https://www.social-searcher.com/api/
-  - Rate Limits: Based on subscription
+  - https://www.social-searcher.com/api-v2/
+  - Rate Limits: Based on subscription tier
 
   ## Usage
 
       {:ok, state} = SocialSearcher.init(api_key: "your-key")
-      {:ok, findings} = SocialSearcher.run("@username", state)
+      {:ok, findings} = SocialSearcher.run("search query", state)
 
   """
 
@@ -38,10 +39,7 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
         }
 
   @default_base_url "https://api.social-searcher.com/v2"
-  @default_timeout 30_000
-
-  # Supported networks
-  @networks ["twitter", "facebook", "instagram", "youtube", "reddit", "tumblr", "flickr", "dailymotion", "vimeo", "web"]
+  @default_timeout 60_000
 
   # ============================================================================
   # Provider Callbacks
@@ -75,8 +73,8 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
 
     result =
       with :ok <- RateLimiter.check_rate_limit("social_searcher"),
-           {:ok, query} <- extract_query(subject),
-           {:ok, data} <- search(query, [], state) do
+           {:ok, query, opts} <- parse_subject(subject),
+           {:ok, data} <- search(query, opts, state) do
         findings = build_findings(query, data)
         {:ok, findings}
       end
@@ -90,34 +88,38 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
   # ============================================================================
 
   @doc """
-  Search social media for a query.
+  Search social media posts.
   """
   @spec search(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  def search(query, opts, state) do
-    networks = Keyword.get(opts, :networks, @networks)
-    limit = Keyword.get(opts, :limit, 100)
+  def search(query, opts \\ [], state) do
+    params =
+      [
+        {"key", state.api_key},
+        {"q", query},
+        {"limit", to_string(Keyword.get(opts, :limit, 100))}
+      ]
+      |> add_optional_params(opts)
 
-    network_param = Enum.join(networks, ",")
-    url = "#{state.base_url}/search?key=#{state.api_key}&q=#{URI.encode(query)}&network=#{network_param}&limit=#{limit}"
+    query_string = URI.encode_query(params)
+    url = "#{state.base_url}/search?#{query_string}"
 
     get_request(url, state)
   end
 
   @doc """
-  Search by username across networks.
+  Get user profile by platform and username.
   """
-  @spec search_user(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  def search_user(username, state) do
-    # Search for @username mentions
-    search("@#{String.replace(username, "@", "")}", [], state)
-  end
+  @spec get_user(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
+  def get_user(platform, username, state) do
+    params = [
+      {"key", state.api_key},
+      {"network", platform},
+      {"user", username}
+    ]
 
-  @doc """
-  Get user statistics.
-  """
-  @spec user_stats(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  def user_stats(query, state) do
-    url = "#{state.base_url}/users?key=#{state.api_key}&q=#{URI.encode(query)}"
+    query_string = URI.encode_query(params)
+    url = "#{state.base_url}/users?#{query_string}"
+
     get_request(url, state)
   end
 
@@ -125,11 +127,29 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
   # Internal Functions
   # ============================================================================
 
+  @spec add_optional_params([{String.t(), String.t()}], keyword()) :: [{String.t(), String.t()}]
+  defp add_optional_params(params, opts) do
+    optional_mappings = [
+      {:network, "network"},
+      {:lang, "lang"},
+      {:type, "type"},
+      {:since, "since"},
+      {:until, "until"}
+    ]
+
+    Enum.reduce(optional_mappings, params, fn {key, param_name}, acc ->
+      case Keyword.get(opts, key) do
+        nil -> acc
+        value -> [{param_name, to_string(value)} | acc]
+      end
+    end)
+  end
+
   @spec get_request(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp get_request(url, state) do
     headers = [
-      {"Accept", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
+      {~c"Accept", ~c"application/json"},
+      {~c"User-Agent", ~c"PrismaticOSINT/1.0"}
     ]
 
     case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
@@ -153,18 +173,24 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
   end
 
   # ============================================================================
-  # Subject Extraction
+  # Subject Parsing
   # ============================================================================
 
-  @spec extract_query(String.t() | map()) :: {:ok, String.t()} | {:error, term()}
-  defp extract_query(subject) when is_binary(subject) do
-    {:ok, subject}
+  @spec parse_subject(String.t() | map()) :: {:ok, String.t(), keyword()} | {:error, term()}
+  defp parse_subject(subject) when is_binary(subject) and byte_size(subject) > 0 do
+    {:ok, subject, []}
   end
 
-  defp extract_query(%{query: query}), do: {:ok, query}
-  defp extract_query(%{username: username}), do: {:ok, "@#{username}"}
-  defp extract_query(%{hashtag: hashtag}), do: {:ok, "##{hashtag}"}
-  defp extract_query(_), do: {:error, :invalid_subject}
+  defp parse_subject(%{query: query} = map) when is_binary(query) do
+    opts =
+      map
+      |> Map.drop([:query])
+      |> Enum.map(fn {k, v} -> {k, v} end)
+
+    {:ok, query, opts}
+  end
+
+  defp parse_subject(_), do: {:error, :invalid_subject}
 
   # ============================================================================
   # Finding Generation
@@ -172,202 +198,121 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
 
   @spec build_findings(String.t(), map()) :: [Finding.t()]
   defp build_findings(query, data) do
-    posts = Map.get(data, "posts", [])
-    meta = Map.get(data, "meta", %{})
+    posts = Map.get(data, "posts") || []
 
-    if Enum.empty?(posts) do
-      []
-    else
-      # Group posts by network
-      by_network = Enum.group_by(posts, &Map.get(&1, "network"))
+    # Analyze platforms
+    platform_counts =
+      posts
+      |> Enum.map(fn p -> Map.get(p, "network") end)
+      |> Enum.filter(& &1)
+      |> Enum.frequencies()
 
-      # Calculate sentiment distribution
-      sentiment_stats = calculate_sentiment(posts)
+    # Analyze sentiment
+    sentiments =
+      posts
+      |> Enum.map(fn p -> Map.get(p, "sentiment") end)
+      |> Enum.filter(& &1)
+      |> Enum.frequencies()
 
-      main_finding = [
-        Finding.new(
-          title: "Social Searcher: \"#{truncate(query, 30)}\" - #{length(posts)} Post(s)",
-          snippet: build_main_snippet(posts, by_network, sentiment_stats),
-          category: :identity,
-          risk_level: :low,
-          confidence: 0.85,
-          source_type: :tech_analysis,
-          source_ref: "https://www.social-searcher.com/",
-          metadata: %{
-            provider: "social_searcher",
-            query: query,
-            post_count: length(posts),
-            networks: Map.keys(by_network),
-            posts_by_network:
-              Enum.map(by_network, fn {network, p} -> {network, length(p)} end)
-              |> Map.new(),
-            sentiment: sentiment_stats,
-            request_time: Map.get(meta, "requestTime"),
-            posts:
-              Enum.take(posts, 20)
-              |> Enum.map(fn p ->
-                %{
-                  network: Map.get(p, "network"),
-                  user: Map.get(p, "user", %{}) |> Map.get("name"),
-                  text: Map.get(p, "text") |> truncate(200),
-                  posted: Map.get(p, "posted"),
-                  sentiment: Map.get(p, "sentiment"),
-                  url: Map.get(p, "url")
-                }
-              end)
-          }
-        )
-      ]
+    # Extract top users
+    top_users =
+      posts
+      |> Enum.map(fn p ->
+        %{
+          user: get_in(p, ["user", "name"]) || Map.get(p, "user"),
+          network: Map.get(p, "network"),
+          followers: get_in(p, ["user", "followers"])
+        }
+      end)
+      |> Enum.filter(& &1.user)
+      |> Enum.uniq_by(& &1.user)
+      |> Enum.sort_by(fn u -> -(u.followers || 0) end)
+      |> Enum.take(10)
 
-      network_findings = build_network_findings(query, by_network)
-      user_findings = build_user_findings(query, posts)
+    # Format posts
+    formatted_posts =
+      posts
+      |> Enum.take(20)
+      |> Enum.map(fn p ->
+        %{
+          text: Map.get(p, "text"),
+          network: Map.get(p, "network"),
+          user: get_in(p, ["user", "name"]) || Map.get(p, "user"),
+          posted: Map.get(p, "posted"),
+          url: Map.get(p, "url"),
+          sentiment: Map.get(p, "sentiment"),
+          lang: Map.get(p, "lang"),
+          likes: Map.get(p, "likes"),
+          shares: Map.get(p, "shares"),
+          comments: Map.get(p, "comments")
+        }
+      end)
 
-      main_finding ++ network_findings ++ user_findings
-    end
-  end
-
-  @spec build_network_findings(String.t(), map()) :: [Finding.t()]
-  defp build_network_findings(query, by_network) do
-    by_network
-    |> Enum.take(3)
-    |> Enum.map(fn {network, posts} ->
+    [
       Finding.new(
-        title: "Social Searcher: #{String.capitalize(network)} - #{length(posts)} Post(s)",
-        snippet: build_network_snippet(posts),
-        category: :identity,
+        title: "Social: \"#{truncate(query, 30)}\" - #{length(posts)} posts",
+        snippet: build_snippet(platform_counts, sentiments, posts),
+        category: :social,
         risk_level: :low,
-        confidence: 0.80,
-        source_type: :tech_analysis,
+        confidence: 0.85,
+        source_type: :social_media,
         source_ref: "https://www.social-searcher.com/",
         metadata: %{
           provider: "social_searcher",
           query: query,
-          network: network,
-          post_count: length(posts),
-          unique_users:
-            posts
-            |> Enum.map(&get_in(&1, ["user", "name"]))
-            |> Enum.uniq()
-            |> length()
+          total_posts: length(posts),
+          platform_distribution: platform_counts,
+          sentiment_distribution: sentiments,
+          top_users: top_users,
+          posts: formatted_posts,
+          request_id: Map.get(data, "requestid")
         }
       )
-    end)
+    ]
   end
 
-  @spec build_user_findings(String.t(), list()) :: [Finding.t()]
-  defp build_user_findings(query, posts) do
-    # Find most active users
-    user_counts =
-      posts
-      |> Enum.map(&get_in(&1, ["user", "name"]))
-      |> Enum.filter(&(&1 != nil))
-      |> Enum.frequencies()
-      |> Enum.sort_by(fn {_user, count} -> -count end)
-      |> Enum.take(5)
+  @spec build_snippet(map(), map(), [map()]) :: String.t()
+  defp build_snippet(platforms, sentiments, posts) do
+    platform_str =
+      platforms
+      |> Enum.sort_by(fn {_k, v} -> -v end)
+      |> Enum.take(3)
+      |> Enum.map(fn {p, c} -> "#{p}: #{c}" end)
+      |> Enum.join(", ")
 
-    if Enum.empty?(user_counts) do
-      []
-    else
-      [
-        Finding.new(
-          title: "Social Searcher: Top Users for \"#{truncate(query, 20)}\"",
-          snippet:
-            user_counts
-            |> Enum.map(fn {user, count} -> "#{user} (#{count})" end)
-            |> Enum.join(", "),
-          category: :identity,
-          risk_level: :low,
-          confidence: 0.75,
-          source_type: :tech_analysis,
-          source_ref: "https://www.social-searcher.com/",
-          metadata: %{
-            provider: "social_searcher",
-            query: query,
-            top_users: Map.new(user_counts)
-          }
-        )
-      ]
-    end
+    sentiment_summary =
+      cond do
+        Map.get(sentiments, "positive", 0) > Map.get(sentiments, "negative", 0) ->
+          "Mostly positive"
+
+        Map.get(sentiments, "negative", 0) > Map.get(sentiments, "positive", 0) ->
+          "Mostly negative"
+
+        true ->
+          "Mixed sentiment"
+      end
+
+    sample_text =
+      case posts do
+        [first | _] -> truncate(Map.get(first, "text") || "", 80)
+        [] -> "No posts found"
+      end
+
+    """
+    Platforms: #{platform_str}
+    Sentiment: #{sentiment_summary}
+    Sample: #{sample_text}
+    """
+    |> String.trim()
   end
 
-  # ============================================================================
-  # Helper Functions
-  # ============================================================================
-
-  @spec calculate_sentiment(list()) :: map()
-  defp calculate_sentiment(posts) do
-    sentiments =
-      posts
-      |> Enum.map(&Map.get(&1, "sentiment"))
-      |> Enum.filter(&(&1 != nil))
-      |> Enum.frequencies()
-
-    total = Enum.sum(Map.values(sentiments))
-
-    if total > 0 do
-      %{
-        positive: Map.get(sentiments, "positive", 0),
-        negative: Map.get(sentiments, "negative", 0),
-        neutral: Map.get(sentiments, "neutral", 0),
-        total: total,
-        positive_ratio: Float.round(Map.get(sentiments, "positive", 0) / total, 2),
-        negative_ratio: Float.round(Map.get(sentiments, "negative", 0) / total, 2)
-      }
-    else
-      %{positive: 0, negative: 0, neutral: 0, total: 0}
-    end
-  end
-
-  @spec truncate(String.t() | nil, integer()) :: String.t()
-  defp truncate(nil, _length), do: ""
-
+  @spec truncate(String.t(), integer()) :: String.t()
   defp truncate(string, length) do
     if String.length(string) > length do
       String.slice(string, 0, length) <> "..."
     else
       string
     end
-  end
-
-  # ============================================================================
-  # Snippet Builders
-  # ============================================================================
-
-  @spec build_main_snippet(list(), map(), map()) :: String.t()
-  defp build_main_snippet(posts, by_network, sentiment_stats) do
-    network_str =
-      by_network
-      |> Enum.take(3)
-      |> Enum.map(fn {network, p} -> "#{network}: #{length(p)}" end)
-      |> Enum.join(", ")
-
-    sentiment_str =
-      if Map.get(sentiment_stats, :total, 0) > 0 do
-        pos = Map.get(sentiment_stats, :positive_ratio, 0)
-        neg = Map.get(sentiment_stats, :negative_ratio, 0)
-        "Sentiment: +#{pos * 100}% / -#{neg * 100}%"
-      else
-        ""
-      end
-
-    """
-    Posts: #{length(posts)} across #{map_size(by_network)} networks
-    #{network_str}
-    #{sentiment_str}
-    """
-    |> String.trim()
-  end
-
-  @spec build_network_snippet(list()) :: String.t()
-  defp build_network_snippet(posts) do
-    posts
-    |> Enum.take(3)
-    |> Enum.map(fn p ->
-      user = get_in(p, ["user", "name"]) || "Unknown"
-      text = Map.get(p, "text", "") |> truncate(50)
-      "#{user}: #{text}"
-    end)
-    |> Enum.join(" | ")
   end
 
   # ============================================================================

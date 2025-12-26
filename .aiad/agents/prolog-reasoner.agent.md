@@ -87,7 +87,7 @@ agent-spec:
   performance_targets:
     query_latency_p99: 30ms
     unification_operations_per_sec: 100000
-    proof_trace_generation: 50ms
+    proof_trace_generation: 60ms
     knowledge_base_load_time: 100ms
     memory_per_query: <50MB
 
@@ -109,8 +109,8 @@ agent-spec:
   status: ACTIVE
   maturity: production
   mycelial_intelligence:
-    generation: 5
-    propagation_velocity: 2.8
+    generation: 6
+    propagation_velocity: 3.3
     network_role: propagator
     cross_domain_targets:
       - domain: reasoning
@@ -129,7 +129,7 @@ agent-spec:
         - secondary
         - tertiary
       auto_repair: true
-      pattern_dna: V5_ENHANCED_COLLECTIVE
+      pattern_dna: V6_ENHANCED_COLLECTIVE
     collective_participation: true
     emergence_sensitivity: 0.85
     emergence_capabilities:

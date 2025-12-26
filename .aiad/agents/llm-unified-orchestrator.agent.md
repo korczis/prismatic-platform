@@ -15,7 +15,7 @@ agent-spec:
   description: "Strategic orchestration of multi-provider LLM operations with 3NL integration"
 
   tier: strategic-command
-  generation: 5
+  generation: 6
 
   model: claude-opus-4.5
 

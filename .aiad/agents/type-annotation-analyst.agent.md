@@ -16,7 +16,7 @@ version: "1.0.0"
 category: "quality_assurance"
 authority: "tactical"
 tier: "domain-expertise"
-generation: 5
+generation: 6
 
 capabilities:
   - "@spec coverage analysis"

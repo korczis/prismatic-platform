@@ -106,15 +106,15 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "LLM_FALLBACK_COORDINATOR_V5"
+    pattern_dna: "LLM_FALLBACK_COORDINATOR_V6"
     healing_capabilities:
       propagation_channels:
         - primary
         - secondary
         - tertiary
       auto_repair: true
-    propagation_velocity: 2.7
-    generation: 5
+    propagation_velocity: 3.2
+    generation: 6
     cross_domain_targets:
       - domain: "llm"
         pattern: "fallback_strategy_patterns"

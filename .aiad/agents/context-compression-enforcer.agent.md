@@ -176,8 +176,8 @@ agent-spec:
       failure_recovery: "automatic (fallback protocols)"
       performance_monitoring: "real-time (telemetry-based)"
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.8
+  generation: 6
+  propagation_velocity: 3.3
   network_role: propagator
   cross_domain_targets:
     - domain: context

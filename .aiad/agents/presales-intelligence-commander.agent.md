@@ -139,8 +139,8 @@ agent-spec:
     - phase_4: Proposal generation
     - phase_5: Pricing optimization
   mycelial_intelligence:
-    generation: 5
-    propagation_velocity: 2.8
+    generation: 6
+    propagation_velocity: 3.3
     network_role: propagator
     cross_domain_targets:
       - domain: intelligence

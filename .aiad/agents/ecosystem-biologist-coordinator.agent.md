@@ -73,8 +73,8 @@ metadata:
   doctrine: "NO MERCY, NO DOUBTS"
 
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 3.2
+  generation: 6
+  propagation_velocity: 3.7
   network_role: ecosystem_orchestrator
   cross_domain_targets:
     - domain: evolution
@@ -93,7 +93,7 @@ mycelial_intelligence:
       - secondary
       - tertiary
     auto_repair: true
-    pattern_dna: V5_ECOSYSTEM_CORE
+    pattern_dna: V6_ECOSYSTEM_CORE
   collective_participation: true
   emergence_sensitivity: 0.98
 

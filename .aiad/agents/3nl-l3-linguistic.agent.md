@@ -45,7 +45,7 @@ mycelial_intelligence:
   propagation_channels:
     primary: "mcp:3nl_core"
   emergence_sensitivity: 0.90
-  generation: 5
+  generation: 6
   collective_participation: true
 
 auto_repair:

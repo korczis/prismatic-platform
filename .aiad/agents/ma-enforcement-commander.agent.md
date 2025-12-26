@@ -88,8 +88,8 @@ agent-spec:
     time_to_first_insight: 24       # <24 hours to first analysis (hours)
     deliverable_completeness: 1.0   # 100% required sections complete
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.8
+  generation: 6
+  propagation_velocity: 3.3
   network_role: propagator
   cross_domain_targets:
     - domain: mergers

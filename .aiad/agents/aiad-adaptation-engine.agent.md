@@ -546,7 +546,7 @@ mycelial_intelligence:
       cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "ADAPTATION_ENGINE_V5"
+  pattern_dna: "ADAPTATION_ENGINE_V6"
     healing_capabilities:
       propagation_channels:
         - primary
@@ -554,7 +554,7 @@ mycelial_intelligence:
         - tertiary
       auto_repair: true
   propagation_velocity: 3.1
-  generation: 5
+  generation: 6
   cross_domain_targets:
     - domain: "adaptation"
       pattern: "dynamic_adjustment"

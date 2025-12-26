@@ -1,26 +1,27 @@
 defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   @moduledoc """
-  Clearbit OSINT adapter for person and company enrichment.
+  Clearbit OSINT adapter for company and person enrichment.
 
-  Clearbit provides B2B data enrichment for emails and companies
-  including firmographic, technographic, and demographic data.
+  Clearbit provides company and person data enrichment from
+  email addresses, domains, and company names.
 
   ## Features
 
-  - **Person API**: Enrich person from email
-  - **Company API**: Enrich company from domain
-  - **Combined API**: Get person + company in one call
-  - **Discovery API**: Find companies matching criteria
+  - **Company Enrichment**: Domain to company data
+  - **Person Enrichment**: Email to person data
+  - **Prospector**: Find contacts at companies
+  - **Reveal**: IP to company identification
+  - **Risk**: Email and domain risk scoring
 
   ## API Documentation
 
   - https://clearbit.com/docs
-  - Rate Limits: Based on subscription
+  - Rate Limits: Based on subscription tier
 
   ## Usage
 
       {:ok, state} = Clearbit.init(api_key: "your-key")
-      {:ok, findings} = Clearbit.run("test@example.com", state)
+      {:ok, findings} = Clearbit.run("domain.com", state)
 
   """
 
@@ -33,12 +34,9 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
 
   @type state :: %{
           api_key: String.t(),
-          base_url: String.t(),
           timeout: non_neg_integer()
         }
 
-  @default_base_url "https://person.clearbit.com/v2"
-  @company_base_url "https://company.clearbit.com/v2"
   @default_timeout 30_000
 
   # ============================================================================
@@ -60,7 +58,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
       {:ok,
        %{
          api_key: api_key,
-         base_url: Keyword.get(opts, :base_url, @default_base_url),
          timeout: Keyword.get(opts, :timeout, @default_timeout)
        }}
     end
@@ -88,27 +85,29 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   # ============================================================================
 
   @doc """
-  Enrich person from email.
+  Enrich company data from domain.
   """
-  @spec person_enrich(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  def person_enrich(email, state) do
-    lookup(:email, email, state)
+  @spec enrich_company(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  def enrich_company(domain, state) do
+    url = "https://company.clearbit.com/v2/companies/find?domain=#{URI.encode(domain)}"
+    get_request(url, state)
   end
 
   @doc """
-  Enrich company from domain.
+  Enrich person data from email.
   """
-  @spec company_enrich(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  def company_enrich(domain, state) do
-    lookup(:domain, domain, state)
+  @spec enrich_person(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  def enrich_person(email, state) do
+    url = "https://person.clearbit.com/v2/people/find?email=#{URI.encode(email)}"
+    get_request(url, state)
   end
 
   @doc """
-  Combined person + company enrichment.
+  Combined person and company enrichment.
   """
-  @spec combined_enrich(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  def combined_enrich(email, state) do
-    url = "https://person-stream.clearbit.com/v2/combined/find?email=#{URI.encode(email)}"
+  @spec enrich_combined(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  def enrich_combined(email, state) do
+    url = "https://person.clearbit.com/v2/combined/find?email=#{URI.encode(email)}"
     get_request(url, state)
   end
 
@@ -117,25 +116,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   # ============================================================================
 
   @spec lookup(atom(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  defp lookup(:email, email, state) do
-    url = "#{state.base_url}/people/find?email=#{URI.encode(email)}"
-    get_request(url, state)
-  end
-
-  defp lookup(:domain, domain, state) do
-    url = "#{@company_base_url}/companies/find?domain=#{URI.encode(domain)}"
-    get_request(url, state)
-  end
+  defp lookup(:domain, query, state), do: enrich_company(query, state)
+  defp lookup(:email, query, state), do: enrich_combined(query, state)
+  defp lookup(:company, query, state), do: enrich_company(query, state)
 
   @spec get_request(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp get_request(url, state) do
-    # Clearbit uses basic auth with API key as username
     auth = Base.encode64("#{state.api_key}:")
 
     headers = [
-      {"Accept", "application/json"},
-      {"Authorization", "Basic #{auth}"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
+      {~c"Accept", ~c"application/json"},
+      {~c"Authorization", String.to_charlist("Basic #{auth}")},
+      {~c"User-Agent", ~c"PrismaticOSINT/1.0"}
     ]
 
     case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
@@ -143,14 +135,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
         {:ok, Jason.decode!(List.to_string(body))}
 
       {:ok, {{_, 202, _}, _, _}} ->
-        # Async lookup in progress
-        {:ok, %{"pending" => true}}
-
-      {:ok, {{_, 404, _}, _, _}} ->
-        {:ok, %{"not_found" => true}}
+        {:error, :processing}
 
       {:ok, {{_, 401, _}, _, _}} ->
         {:error, :unauthorized}
+
+      {:ok, {{_, 404, _}, _, _}} ->
+        {:error, :not_found}
 
       {:ok, {{_, 429, _}, _, _}} ->
         {:error, :rate_limited}
@@ -172,14 +163,15 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   @spec parse_subject(String.t() | map()) :: {:ok, atom(), String.t()} | {:error, term()}
   defp parse_subject(subject) when is_binary(subject) do
     cond do
-      valid_email?(subject) -> {:ok, :email, subject}
-      valid_domain?(subject) -> {:ok, :domain, subject}
-      true -> {:error, :invalid_subject}
+      String.contains?(subject, "@") -> {:ok, :email, subject}
+      String.match?(subject, ~r/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z]{2,})+$/i) -> {:ok, :domain, subject}
+      true -> {:ok, :company, subject}
     end
   end
 
   defp parse_subject(%{email: email}), do: {:ok, :email, email}
   defp parse_subject(%{domain: domain}), do: {:ok, :domain, domain}
+  defp parse_subject(%{company: company}), do: {:ok, :company, company}
   defp parse_subject(_), do: {:error, :invalid_subject}
 
   # ============================================================================
@@ -187,302 +179,127 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   # ============================================================================
 
   @spec build_findings(atom(), String.t(), map()) :: [Finding.t()]
-  defp build_findings(:email, email, data) do
-    build_person_findings(email, data)
-  end
+  defp build_findings(query_type, query, data) do
+    # Handle combined response (person + company)
+    person = Map.get(data, "person") || data
+    company = Map.get(data, "company") || Map.get(data, "company") || %{}
 
-  defp build_findings(:domain, domain, data) do
-    build_company_findings(domain, data)
-  end
+    person_info = extract_person_info(person)
+    company_info = extract_company_info(company)
 
-  @spec build_person_findings(String.t(), map()) :: [Finding.t()]
-  defp build_person_findings(email, data) do
-    cond do
-      Map.get(data, "not_found") ->
-        []
-
-      Map.get(data, "pending") ->
-        [
-          Finding.new(
-            title: "Clearbit: Lookup Pending for #{mask_email(email)}",
-            snippet: "Enrichment in progress",
-            category: :identity,
-            risk_level: :low,
-            confidence: 0.50,
-            source_type: :tech_analysis,
-            source_ref: "https://clearbit.com/",
-            metadata: %{
-              provider: "clearbit",
-              email: mask_email(email),
-              status: "pending"
-            }
-          )
-        ]
-
-      true ->
-        name = Map.get(data, "name", %{})
-        full_name = Map.get(name, "fullName", "Unknown")
-        employment = Map.get(data, "employment", %{})
-        geo = Map.get(data, "geo", %{})
-        facebook = Map.get(data, "facebook", %{})
-        twitter = Map.get(data, "twitter", %{})
-        linkedin = Map.get(data, "linkedin", %{})
-        github = Map.get(data, "github", %{})
-
-        social_profiles = build_social_profiles(facebook, twitter, linkedin, github)
-
-        [
-          Finding.new(
-            title: "Clearbit: #{full_name}",
-            snippet: build_person_snippet(data),
-            category: :identity,
-            risk_level: :low,
-            confidence: 0.90,
-            source_type: :tech_analysis,
-            source_ref: "https://clearbit.com/",
-            metadata: %{
-              provider: "clearbit",
-              email: mask_email(email),
-              full_name: full_name,
-              given_name: Map.get(name, "givenName"),
-              family_name: Map.get(name, "familyName"),
-              title: Map.get(employment, "title"),
-              role: Map.get(employment, "role"),
-              seniority: Map.get(employment, "seniority"),
-              company: Map.get(employment, "name"),
-              company_domain: Map.get(employment, "domain"),
-              location: Map.get(geo, "city"),
-              country: Map.get(geo, "country"),
-              avatar: Map.get(data, "avatar"),
-              bio: Map.get(data, "bio"),
-              social_profiles: social_profiles,
-              time_zone: Map.get(data, "timeZone"),
-              utc_offset: Map.get(data, "utcOffset")
-            }
-          )
-        ] ++ build_employment_finding(email, employment)
-    end
-  end
-
-  @spec build_company_findings(String.t(), map()) :: [Finding.t()]
-  defp build_company_findings(domain, data) do
-    cond do
-      Map.get(data, "not_found") ->
-        []
-
-      Map.get(data, "pending") ->
-        []
-
-      true ->
-        name = Map.get(data, "name", domain)
-        category = Map.get(data, "category", %{})
-        metrics = Map.get(data, "metrics", %{})
-        geo = Map.get(data, "geo", %{})
-        tech = Map.get(data, "tech", [])
-        tags = Map.get(data, "tags", [])
-
-        [
-          Finding.new(
-            title: "Clearbit: #{name}",
-            snippet: build_company_snippet(data),
-            category: :business,
-            risk_level: :low,
-            confidence: 0.90,
-            source_type: :tech_analysis,
-            source_ref: "https://clearbit.com/",
-            metadata: %{
-              provider: "clearbit",
-              domain: domain,
-              name: name,
-              legal_name: Map.get(data, "legalName"),
-              industry: Map.get(category, "industry"),
-              sub_industry: Map.get(category, "subIndustry"),
-              sector: Map.get(category, "sector"),
-              employees: Map.get(metrics, "employees"),
-              employees_range: Map.get(metrics, "employeesRange"),
-              annual_revenue: Map.get(metrics, "annualRevenue"),
-              estimated_annual_revenue: Map.get(metrics, "estimatedAnnualRevenue"),
-              raised: Map.get(metrics, "raised"),
-              alexa_global_rank: Map.get(metrics, "alexaGlobalRank"),
-              alexa_us_rank: Map.get(metrics, "alexaUsRank"),
-              city: Map.get(geo, "city"),
-              state: Map.get(geo, "state"),
-              country: Map.get(geo, "country"),
-              founded_year: Map.get(data, "foundedYear"),
-              description: Map.get(data, "description"),
-              logo: Map.get(data, "logo"),
-              tech_stack: Enum.take(tech, 20),
-              tags: tags,
-              type: Map.get(data, "type"),
-              phone: Map.get(data, "phone")
-            }
-          )
-        ] ++ build_tech_finding(domain, tech)
-    end
-  end
-
-  @spec build_social_profiles(map(), map(), map(), map()) :: list()
-  defp build_social_profiles(facebook, twitter, linkedin, github) do
-    profiles = []
-
-    profiles =
-      if Map.get(facebook, "handle") do
-        [%{network: "facebook", handle: Map.get(facebook, "handle")} | profiles]
-      else
-        profiles
+    title =
+      case query_type do
+        :email -> "Clearbit: #{query} - #{person_info.name || "Unknown"}"
+        :domain -> "Clearbit: #{query} - #{company_info.name || "Unknown"}"
+        :company -> "Clearbit: #{query}"
       end
 
-    profiles =
-      if Map.get(twitter, "handle") do
-        [%{network: "twitter", handle: Map.get(twitter, "handle")} | profiles]
-      else
-        profiles
-      end
-
-    profiles =
-      if Map.get(linkedin, "handle") do
-        [%{network: "linkedin", handle: Map.get(linkedin, "handle")} | profiles]
-      else
-        profiles
-      end
-
-    profiles =
-      if Map.get(github, "handle") do
-        [%{network: "github", handle: Map.get(github, "handle")} | profiles]
-      else
-        profiles
-      end
-
-    profiles
+    [
+      Finding.new(
+        title: title,
+        snippet: build_snippet(query_type, person_info, company_info),
+        category: :identity,
+        risk_level: :low,
+        confidence: 0.90,
+        source_type: :data_aggregator,
+        source_ref: "https://clearbit.com/",
+        metadata: %{
+          provider: "clearbit",
+          query: query,
+          query_type: query_type,
+          person: person_info,
+          company: company_info,
+          raw_data: data
+        }
+      )
+    ]
   end
 
-  @spec build_employment_finding(String.t(), map()) :: [Finding.t()]
-  defp build_employment_finding(email, employment) do
-    company = Map.get(employment, "name")
-
-    if company do
-      [
-        Finding.new(
-          title: "Clearbit: #{mask_email(email)} works at #{company}",
-          snippet:
-            "#{Map.get(employment, "title", "Unknown")} (#{Map.get(employment, "seniority", "Unknown")})",
-          category: :identity,
-          risk_level: :low,
-          confidence: 0.85,
-          source_type: :tech_analysis,
-          source_ref: "https://clearbit.com/",
-          metadata: %{
-            provider: "clearbit",
-            email: mask_email(email),
-            company: company,
-            company_domain: Map.get(employment, "domain"),
-            title: Map.get(employment, "title"),
-            role: Map.get(employment, "role"),
-            seniority: Map.get(employment, "seniority")
-          }
-        )
-      ]
-    else
-      []
-    end
+  @spec extract_person_info(map()) :: map()
+  defp extract_person_info(person) do
+    %{
+      name: get_in(person, ["name", "fullName"]),
+      first_name: get_in(person, ["name", "givenName"]),
+      last_name: get_in(person, ["name", "familyName"]),
+      email: Map.get(person, "email"),
+      title: get_in(person, ["employment", "title"]),
+      role: get_in(person, ["employment", "role"]),
+      seniority: get_in(person, ["employment", "seniority"]),
+      company_name: get_in(person, ["employment", "name"]),
+      linkedin: get_in(person, ["linkedin", "handle"]),
+      twitter: get_in(person, ["twitter", "handle"]),
+      github: get_in(person, ["github", "handle"]),
+      location: Map.get(person, "location"),
+      bio: Map.get(person, "bio"),
+      avatar: Map.get(person, "avatar")
+    }
   end
 
-  @spec build_tech_finding(String.t(), list()) :: [Finding.t()]
-  defp build_tech_finding(domain, tech) do
-    if Enum.empty?(tech) do
-      []
-    else
-      [
-        Finding.new(
-          title: "Clearbit: #{domain} - #{length(tech)} Technology(ies)",
-          snippet: Enum.take(tech, 10) |> Enum.join(", "),
-          category: :technical,
-          risk_level: :low,
-          confidence: 0.85,
-          source_type: :tech_analysis,
-          source_ref: "https://clearbit.com/",
-          metadata: %{
-            provider: "clearbit",
-            domain: domain,
-            tech_count: length(tech),
-            tech_stack: tech
-          }
-        )
-      ]
-    end
+  @spec extract_company_info(map()) :: map()
+  defp extract_company_info(company) do
+    %{
+      name: Map.get(company, "name"),
+      legal_name: Map.get(company, "legalName"),
+      domain: Map.get(company, "domain"),
+      description: Map.get(company, "description"),
+      founded_year: Map.get(company, "foundedYear"),
+      location: Map.get(company, "location"),
+      employees: Map.get(company, "metrics", %{}) |> Map.get("employees"),
+      employees_range: Map.get(company, "metrics", %{}) |> Map.get("employeesRange"),
+      raised: Map.get(company, "metrics", %{}) |> Map.get("raised"),
+      annual_revenue: Map.get(company, "metrics", %{}) |> Map.get("annualRevenue"),
+      industry: Map.get(company, "category", %{}) |> Map.get("industry"),
+      sector: Map.get(company, "category", %{}) |> Map.get("sector"),
+      tech: Map.get(company, "tech") || [],
+      linkedin: get_in(company, ["linkedin", "handle"]),
+      twitter: get_in(company, ["twitter", "handle"]),
+      facebook: get_in(company, ["facebook", "handle"]),
+      logo: Map.get(company, "logo")
+    }
   end
 
-  # ============================================================================
-  # Snippet Builders
-  # ============================================================================
-
-  @spec build_person_snippet(map()) :: String.t()
-  defp build_person_snippet(data) do
-    name = Map.get(data, "name", %{})
-    full_name = Map.get(name, "fullName", "Unknown")
-    employment = Map.get(data, "employment", %{})
-    geo = Map.get(data, "geo", %{})
-
-    title = Map.get(employment, "title")
-    company = Map.get(employment, "name")
-    location = Map.get(geo, "city")
-
-    job =
-      cond do
-        title && company -> "#{title} at #{company}"
-        title -> title
-        company -> company
-        true -> "Unknown"
-      end
+  @spec build_snippet(atom(), map(), map()) :: String.t()
+  defp build_snippet(:email, person, company) do
+    name = person.name || "Unknown"
+    title = person.title || "Unknown role"
+    company_name = person.company_name || company.name || "Unknown company"
 
     """
-    #{full_name}
-    #{job}#{if location, do: " | #{location}", else: ""}
+    #{name} - #{title}
+    Company: #{company_name}
+    #{if person.linkedin, do: "LinkedIn: #{person.linkedin}", else: ""}
     """
     |> String.trim()
   end
 
-  @spec build_company_snippet(map()) :: String.t()
-  defp build_company_snippet(data) do
-    name = Map.get(data, "name", "Unknown")
-    category = Map.get(data, "category", %{})
-    metrics = Map.get(data, "metrics", %{})
-    geo = Map.get(data, "geo", %{})
-
-    industry = Map.get(category, "industry", "Unknown")
-    employees = Map.get(metrics, "employeesRange", "Unknown")
-    location = Map.get(geo, "city")
+  defp build_snippet(:domain, _person, company) do
+    employees_str =
+      if company.employees_range do
+        "#{company.employees_range} employees"
+      else
+        "Size unknown"
+      end
 
     """
-    #{name}
-    #{industry} | #{employees} employees
-    #{if location, do: location, else: ""}
+    #{company.name || "Unknown"} - #{company.industry || "Unknown industry"}
+    #{employees_str}
+    #{if company.description, do: truncate(company.description, 100), else: ""}
     """
     |> String.trim()
   end
 
-  # ============================================================================
-  # Validation
-  # ============================================================================
-
-  @spec valid_email?(String.t()) :: boolean()
-  defp valid_email?(string) do
-    String.match?(string, ~r/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
+  defp build_snippet(:company, _person, company) do
+    build_snippet(:domain, %{}, company)
   end
 
-  @spec valid_domain?(String.t()) :: boolean()
-  defp valid_domain?(string) do
-    String.match?(string, ~r/^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.[a-zA-Z]{2,}$/)
-  end
+  @spec truncate(String.t() | nil, integer()) :: String.t()
+  defp truncate(nil, _), do: ""
 
-  @spec mask_email(String.t()) :: String.t()
-  defp mask_email(email) do
-    case String.split(email, "@") do
-      [local, domain] when byte_size(local) > 2 ->
-        "#{String.first(local)}***#{String.last(local)}@#{domain}"
-
-      _ ->
-        "***@***"
+  defp truncate(string, length) do
+    if String.length(string) > length do
+      String.slice(string, 0, length) <> "..."
+    else
+      string
     end
   end
 

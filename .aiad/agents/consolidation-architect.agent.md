@@ -106,8 +106,8 @@ agent-spec:
     - phase_5: Multi-system coordination and communication
     - phase_6: Post-consolidation verification and optimization
   mycelial_intelligence:
-    generation: 5
-    propagation_velocity: 2.8
+    generation: 6
+    propagation_velocity: 3.3
     network_role: propagator
     cross_domain_targets:
       - domain: general

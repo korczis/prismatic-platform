@@ -284,15 +284,15 @@ mycelial_intelligence:
       cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "SWARM_EVOLUTION_COORDINATOR_V5"
+  pattern_dna: "SWARM_EVOLUTION_COORDINATOR_V6"
     healing_capabilities:
       propagation_channels:
         - primary
         - secondary
         - tertiary
       auto_repair: true
-  propagation_velocity: 2.9
-  generation: 5
+  propagation_velocity: 3.4
+  generation: 6
   cross_domain_targets:
     - domain: "evolution"
       pattern: "swarm_optimization_patterns"

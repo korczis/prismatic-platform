@@ -84,15 +84,15 @@ mycelial_integration:
     - osint: "governance_decisions"
     - nabla: "consensus_patterns"
     - catch: "validation_protocols"
-  pattern_dna: "SOCIETY_COORDINATION_V5"
+  pattern_dna: "SOCIETY_COORDINATION_V6"
     healing_capabilities:
       propagation_channels:
         - primary
         - secondary
         - tertiary
       auto_repair: true
-  generation: 5
-  velocity_target: 2.5
+  generation: 6
+  velocity_target: 3.0
 
 mycelial_intelligence:
   network_role: "hub"
@@ -109,15 +109,15 @@ mycelial_intelligence:
       cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "SOCIETY_COORDINATOR_V5"
+  pattern_dna: "SOCIETY_COORDINATOR_V6"
     healing_capabilities:
       propagation_channels:
         - primary
         - secondary
         - tertiary
       auto_repair: true
-  propagation_velocity: 3.0
-  generation: 5
+  propagation_velocity: 3.5
+  generation: 6
   cross_domain_targets:
     - domain: "governance"
       pattern: "quorum_decision_patterns"

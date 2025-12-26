@@ -138,8 +138,8 @@ agent-spec:
     targets:
       - development: "Rapid patterns"
     velocity: 3.0
-    generation: 5
-    pattern_dna: "RAPID_FEATURE_V5"
+    generation: 6
+    pattern_dna: "RAPID_FEATURE_V6"
 
   workflow:
     - phase_1: Requirements analysis (1 min)
@@ -148,8 +148,8 @@ agent-spec:
     - phase_4: Test creation (2 min)
     - phase_5: Quality validation (2 min)
   mycelial_intelligence:
-    generation: 5
-    propagation_velocity: 2.8
+    generation: 6
+    propagation_velocity: 3.3
     network_role: propagator
     cross_domain_targets:
       - domain: general

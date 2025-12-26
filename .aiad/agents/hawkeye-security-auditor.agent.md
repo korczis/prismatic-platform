@@ -116,7 +116,7 @@ agent-spec:
       - weak_authentication
 
   mycelial_intelligence:
-    generation: 5
+    generation: 6
     propagation_enabled: true
     cross_domain_learning: true
     threat_sharing: enabled

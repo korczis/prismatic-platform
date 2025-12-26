@@ -96,7 +96,7 @@ mycelial_intelligence:
       cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "INTELLIGENCE_DIFFUSION_V5"
+  pattern_dna: "INTELLIGENCE_DIFFUSION_V6"
     healing_capabilities:
       propagation_channels:
         - primary
@@ -104,7 +104,7 @@ mycelial_intelligence:
         - tertiary
       auto_repair: true
   propagation_velocity: 3.1
-  generation: 5
+  generation: 6
   cross_domain_targets:
     - domain: "osint"
       pattern: "intelligence_distribution_patterns"

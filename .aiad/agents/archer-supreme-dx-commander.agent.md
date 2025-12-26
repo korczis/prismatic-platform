@@ -151,7 +151,7 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "ARCHER_DX_V5"
+    pattern_dna: "ARCHER_DX_V6"
     healing_capabilities:
       propagation_channels:
         - primary
@@ -159,7 +159,7 @@ agent-spec:
         - tertiary
       auto_repair: true
     propagation_velocity: 2.9
-    generation: 5
+    generation: 6
     cross_domain_targets:
       - domain: "developer_experience"
         pattern: "tooling_optimization_patterns"
