@@ -170,6 +170,48 @@ defmodule PrismaticStorage.Distributed.LogicLayer do
     end
   end
 
+  # Benchmark stub functions (implementations pending)
+
+  @doc """
+  Stub: Distributed consensus calculation.
+  """
+  @spec distributed_consensus(state()) :: {:ok, term()} | {:error, term()}
+  def distributed_consensus(state) do
+    consensus_decision(state, :benchmark_proposal)
+  end
+
+  @doc """
+  Stub: Add a constraint to the logic layer state.
+  """
+  @spec add_constraint(state(), term()) :: state()
+  def add_constraint(state, constraint) do
+    %{state | constraints: [constraint | state.constraints]}
+  end
+
+  @doc """
+  Stub: Add a fact to the logic layer state.
+  """
+  @spec add_fact(state(), term()) :: state()
+  def add_fact(state, fact) do
+    %{state | facts: [fact | state.facts]}
+  end
+
+  @doc """
+  Stub: Query facts matching a predicate.
+  """
+  @spec query_facts(state(), (term() -> boolean())) :: [term()]
+  def query_facts(state, predicate) do
+    Enum.filter(state.facts, predicate)
+  end
+
+  @doc """
+  Stub: Infer new facts from existing facts and constraints.
+  """
+  @spec infer_new_facts(state()) :: {:ok, state()} | {:error, term()}
+  def infer_new_facts(state) do
+    {:ok, state}
+  end
+
   # Private Functions
 
   defp initialize_base_facts do
@@ -542,70 +584,4 @@ defmodule PrismaticStorage.Distributed.LogicLayer do
       _ -> false
     end)
   end
-
-  # ============================================================================
-  # PUBLIC API STUBS - Required by benchmark and coordinator
-  # ============================================================================
-
-  @doc """
-  Executes distributed consensus across cluster nodes.
-  Stub implementation for 3NL integration.
-  """
-  @spec distributed_consensus(state()) :: {:ok, map()} | {:error, term()}
-  def distributed_consensus(_state) do
-    Logger.debug("🧠 Logic Layer: Executing distributed consensus (stub)")
-    {:ok, %{
-      consensus_reached: true,
-      participating_nodes: 3,
-      consensus_value: :cluster_healthy,
-      round: 1,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    }}
-  end
-
-  @doc """
-  Adds a constraint to the logic layer state.
-  """
-  @spec add_constraint(state(), term()) :: state()
-  def add_constraint(state, constraint) do
-    Logger.debug("🧠 Logic Layer: Adding constraint #{inspect(constraint)}")
-    %{state | constraints: [constraint | state.constraints]}
-  end
-
-  @doc """
-  Adds a fact to the logic layer state.
-  """
-  @spec add_fact(state(), term()) :: state()
-  def add_fact(state, fact) do
-    Logger.debug("🧠 Logic Layer: Adding fact #{inspect(fact)}")
-    %{state | facts: [fact | state.facts]}
-  end
-
-  @doc """
-  Queries facts matching a filter function.
-  """
-  @spec query_facts(state(), (term() -> boolean())) :: {:ok, [term()]}
-  def query_facts(state, filter_fn) when is_function(filter_fn, 1) do
-    Logger.debug("🧠 Logic Layer: Querying facts")
-    matching_facts = Enum.filter(state.facts, filter_fn)
-    {:ok, matching_facts}
-  end
-
-  @doc """
-  Infers new facts from existing facts using logical rules.
-  Stub implementation for 3NL integration.
-  """
-  @spec infer_new_facts(state()) :: {:ok, [term()]}
-  def infer_new_facts(state) do
-    Logger.debug("🧠 Logic Layer: Inferring new facts (stub)")
-    # Stub: Return inference based on existing fact patterns
-    inferred = if has_node_facts?(state.facts) and has_health_facts?(state.facts) do
-      [{:inference, :cluster_operational, %{confidence: 0.9}}]
-    else
-      []
-    end
-    {:ok, inferred}
-  end
-
-  # Note: update_topology_facts/2 is defined above as a public function
 end

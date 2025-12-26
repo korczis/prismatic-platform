@@ -503,34 +503,11 @@ defmodule Prismatic.LLM.Clients.OpenAI do
 
   Verifies that the API key is configured and can make a basic request.
   """
-  @spec health_check() :: {:ok, :healthy} | {:error, term()}
-  def health_check do
-    health_check([])
-  end
-
-  @doc """
-  Health check for OpenAI provider with options.
-
-  Verifies that the API key is configured and optionally validates connectivity.
-  """
   @spec health_check(keyword()) :: :ok | {:error, term()}
-  def health_check(opts) do
-    verbose = Keyword.get(opts, :verbose, false)
-
+  def health_check(_opts \\ []) do
     case validate_api_key() do
-      {:ok, _api_key} ->
-        if verbose do
-          Logger.info("[OpenAI] Health check passed - API key configured")
-        end
-
-        :ok
-
-      {:error, reason} ->
-        if verbose do
-          Logger.warning("[OpenAI] Health check failed - #{reason}")
-        end
-
-        {:error, reason}
+      {:ok, _api_key} -> :ok
+      {:error, reason} -> {:error, reason}
     end
   end
 end

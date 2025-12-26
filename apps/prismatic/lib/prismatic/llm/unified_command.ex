@@ -12,14 +12,13 @@ defmodule Prismatic.LLM.UnifiedCommand do
 
   require Logger
 
-  # Client aliases used by execute_llm_request/5
   alias Prismatic.LLM.Clients.{Claude, OpenAI, OpenRouter, Local}
-
-  # Optional module references with safety checks
-  # Note: @cost_tracker_module is used by track_cost/2
-  @cost_tracker_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.CostTracker")
-  # Note: The following are defined in inner modules (ChatAction) - keeping at module level causes unused warning
-  # Inner modules define their own: @quality_gate_module, @conversation_memory_module, @agent_bridge_module
+  # Unused aliases - kept for reference/future use
+  # alias Prismatic.LLM.Router
+  # alias Prismatic.LLM.ConversationMemory
+  # alias Prismatic.LLM.QualityGate
+  # alias Prismatic.LLM.AgentBridge
+  alias Prismatic.LLM.CostTracker
 
   @typedoc "Supported actions"
   @type action :: :chat | :complete | :stream | :models | :compare | :estimate | :health | :config | :benchmark
@@ -196,11 +195,6 @@ defmodule Prismatic.LLM.UnifiedCommand do
 
     require Logger
 
-    # Safe module references for optional dependencies
-    @conversation_memory_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.ConversationMemory")
-    @quality_gate_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.QualityGate")
-    @agent_bridge_module :erlang.list_to_atom(~c"Elixir.Prismatic.LLM.AgentBridge")
-
     def execute(prompt, opts, trace_id) do
       parent = Prismatic.LLM.UnifiedCommand
       session_id = Keyword.get(opts, :session_id)
@@ -239,34 +233,20 @@ defmodule Prismatic.LLM.UnifiedCommand do
     defp get_conversation_context(session_id, opts) do
       max_tokens = Keyword.get(opts, :context_window, 4000)
 
-      case safe_call_module(@conversation_memory_module, :get_context, [session_id, [max_tokens: max_tokens]]) do
-        {:ok, context} ->
-          # Extract messages if context is a map, otherwise return empty list
-          messages = case context do
-            %{messages: msgs} when is_list(msgs) -> msgs
-            _ -> []
-          end
-          {:ok, messages}
+      case Prismatic.LLM.ConversationMemory.get_context(session_id, max_tokens: max_tokens) do
+        {:ok, context} -> {:ok, context.messages}
         {:error, :session_not_found} -> {:ok, []}
-        {:error, _} = error -> error
-        :module_not_loaded -> {:ok, []}
+        error -> error
       end
     end
 
     defp validate_with_quality_gates(response, prompt, opts, true, trace_id) do
-      case safe_call_module(@quality_gate_module, :validate, [response, prompt, opts]) do
+      case Prismatic.LLM.QualityGate.validate(response, prompt, opts) do
         {:ok, validated} -> {:ok, validated}
         {:error, validation_result} ->
-          issues = case validation_result do
-            %{issues: issue_list} -> inspect(issue_list)
-            _ -> inspect(validation_result)
-          end
-          Logger.warning("QualityGate failed for trace_id=#{trace_id}: #{issues}")
+          Logger.warning("QualityGate failed for trace_id=#{trace_id}: #{inspect(validation_result.issues)}")
           # Return response with quality score 0 on failure but don't block
           {:ok, Map.put(response, :quality_score, 0.0)}
-        :module_not_loaded ->
-          Logger.debug("QualityGate module not loaded for trace_id=#{trace_id}, skipping validation")
-          {:ok, Map.put(response, :quality_score, 0.5)}
       end
     end
 
@@ -276,13 +256,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
 
     defp maybe_process_agent_commands(response, opts) do
       if Keyword.get(opts, :enable_agent_bridge, false) do
-        case safe_call_module(@agent_bridge_module, :process_response, [response, opts]) do
-          {:ok, results} -> {:ok, results}
-          {:error, _} = error -> error
-          :module_not_loaded ->
-            Logger.debug("AgentBridge module not loaded, skipping agent processing")
-            {:ok, nil}
-        end
+        Prismatic.LLM.AgentBridge.process_response(response, opts)
       else
         {:ok, nil}
       end
@@ -293,20 +267,14 @@ defmodule Prismatic.LLM.UnifiedCommand do
       usage = Map.get(response, :usage, %{})
       metadata = Keyword.get(opts, :metadata, %{})
 
-      case safe_call_module(@conversation_memory_module, :store_turn, [
+      Prismatic.LLM.ConversationMemory.store_turn(
         session_id,
         prompt,
-        Map.get(response, :content, ""),
-        [model: model, usage: usage, metadata: metadata]
-      ]) do
-        :ok -> :ok
-        {:error, reason} ->
-          Logger.warning("Failed to store conversation turn: #{inspect(reason)}")
-          :ok
-        :module_not_loaded ->
-          Logger.debug("ConversationMemory module not loaded, skipping conversation storage")
-          :ok
-      end
+        response.content,
+        model: model,
+        usage: usage,
+        metadata: metadata
+      )
     end
 
     defp enhance_prompt(prompt, conversation_context, opts, _trace_id) do
@@ -385,25 +353,6 @@ defmodule Prismatic.LLM.UnifiedCommand do
         type: :chat
       }
     end
-
-    # Helper function for safe module calls
-    defp safe_call_module(module, function, args) do
-      if :code.is_loaded(module) == false do
-        :module_not_loaded
-      else
-        try do
-          apply(module, function, args)
-        rescue
-          e ->
-            Logger.warning("Error calling #{inspect(module)}.#{function}: #{inspect(e)}")
-            {:error, e}
-        catch
-          :error, reason ->
-            Logger.warning("Error calling #{inspect(module)}.#{function}: #{inspect(reason)}")
-            {:error, reason}
-        end
-      end
-    end
   end
 
   defmodule StreamAction do
@@ -411,7 +360,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
 
     require Logger
 
-    # Uses parent module aliases: Claude, OpenAI, OpenRouter, Local
+    alias Prismatic.LLM.Clients.{Claude, OpenAI, OpenRouter, Local}
 
     def execute(prompt, opts, trace_id) do
       with {:ok, provider, model} <- Prismatic.LLM.UnifiedCommand.select_provider_and_model(opts, trace_id),
@@ -708,7 +657,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
             usage: response.usage,
             latency_ms: latency_ms,
             cost: estimated_cost,
-            quality_score: Map.get(response, :quality_score, 0.8)
+            quality_score: response.quality_score || 0.8
           }
 
         {:error, reason} ->
@@ -807,7 +756,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
                 success: true,
                 latency_ms: latency_ms,
                 tokens: response.usage.total_tokens || 0,
-                quality_score: Map.get(response, :quality_score, 0.8)
+                quality_score: response.quality_score || 0.8
               }
 
             {:error, _reason} ->
@@ -1045,40 +994,16 @@ defmodule Prismatic.LLM.UnifiedCommand do
 
   def track_cost(response, opts) do
     # Track cost for budgeting and analytics
-    # Only track if tenant_id/user_id is provided
-    case opts[:user_id] || opts[:tenant_id] do
-      nil ->
-        Logger.debug("LLM Unified: Skipping cost tracking (no tenant_id)")
-        :ok
-
-      tenant_id ->
-        usage_data = %{
-          prompt_tokens: Map.get(response.usage, :prompt_tokens, 0),
-          completion_tokens: Map.get(response.usage, :completion_tokens, 0),
-          total_tokens: Map.get(response.usage, :total_tokens, 0),
-          cost: response.cost || 0.0
-        }
-
-        case safe_call_module(@cost_tracker_module, :increment, [
-          tenant_id,
-          response.provider,
-          response.model,
-          usage_data
-        ]) do
-          :ok -> :ok
-          {:error, reason} ->
-            Logger.warning("Failed to track cost: #{inspect(reason)}")
-            :ok
-          :module_not_loaded ->
-            Logger.debug("CostTracker module not loaded, skipping cost tracking")
-            :ok
-        end
-    end
+    CostTracker.track_request(%{
+      provider: response.provider,
+      model: response.model,
+      usage: response.usage,
+      cost: response.cost || 0.0,
+      user_id: opts[:user_id],
+      trace_id: response.trace_id
+    })
   end
 
-  @doc false
-  # TODO: Integrate with conversation memory system
-  # Currently conversation storage is handled in ChatAction.store_conversation_turn/4
   def store_conversation_if_needed(_prompt, _response, opts) do
     # Store conversation for persistence if session_id provided
     case opts[:session_id] do
@@ -1098,28 +1023,5 @@ defmodule Prismatic.LLM.UnifiedCommand do
   @spec emit_telemetry(atom(), map(), map()) :: :ok
   def emit_telemetry(event, measurements, metadata) do
     :telemetry.execute([:prismatic, :llm, :unified, event], measurements, metadata)
-  end
-
-  # ============================================================================
-  # Helper Functions for Safe Module Calls
-  # ============================================================================
-
-  # Helper function for safe module calls with error handling
-  defp safe_call_module(module, function, args) do
-    if :code.is_loaded(module) == false do
-      :module_not_loaded
-    else
-      try do
-        apply(module, function, args)
-      rescue
-        e ->
-          Logger.warning("Error calling #{inspect(module)}.#{function}: #{inspect(e)}")
-          {:error, e}
-      catch
-        :error, reason ->
-          Logger.warning("Error calling #{inspect(module)}.#{function}: #{inspect(reason)}")
-          {:error, reason}
-      end
-    end
   end
 end

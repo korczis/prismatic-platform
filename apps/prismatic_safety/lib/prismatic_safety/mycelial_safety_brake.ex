@@ -771,20 +771,20 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   defp check_immutable_core_compliance(operation) do
     # Check against immutable ethical principles
     try do
-      if function_exported?(ImmutableCore, :validate_operation, 1) do
+      if function_exported?(ImmutableCore, :validate_operation, 1) and
+         GenServer.whereis(ImmutableCore) != nil do
         case ImmutableCore.validate_operation(operation) do
           {:ok, _} -> {:ok, :compliant}
           {:violation, principle} -> {:error, {:immutable_core_violation, principle}}
           {:error, reason} -> {:error, {:immutable_core_error, reason}}
         end
       else
-        # Function not available, perform basic checks
+        # Function not available or process not running, perform basic checks
         basic_immutable_core_check(operation)
       end
     rescue
       _ -> {:ok, :check_failed_but_continue}
     catch
-      # Catch GenServer exits (e.g., when the process isn't started)
       :exit, _ -> {:ok, :check_failed_but_continue}
     end
   end
@@ -813,14 +813,14 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
     rescue
       _ -> {:ok, :check_failed_but_continue}
     catch
-      # Catch GenServer exits (e.g., when the process isn't started)
       :exit, _ -> {:ok, :check_failed_but_continue}
     end
   end
 
   defp check_epistemological_guardrails(operation) do
     try do
-      if function_exported?(EpistemologicalGuardrails, :evaluate_cognitive_impact, 1) do
+      if function_exported?(EpistemologicalGuardrails, :evaluate_cognitive_impact, 1) and
+         GenServer.whereis(EpistemologicalGuardrails) != nil do
         case EpistemologicalGuardrails.evaluate_cognitive_impact(operation) do
           {:safe, _} -> {:ok, :safe}
           {:warning, warnings} -> {:ok, {:warnings, warnings}}
@@ -828,13 +828,12 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
           {:error, reason} -> {:error, {:epistemological_error, reason}}
         end
       else
-        # Function not available, perform basic checks
+        # Function not available or process not running, perform basic checks
         basic_epistemological_check(operation)
       end
     rescue
       _ -> {:ok, :check_failed_but_continue}
     catch
-      # Catch GenServer exits (e.g., when the process isn't started)
       :exit, _ -> {:ok, :check_failed_but_continue}
     end
   end

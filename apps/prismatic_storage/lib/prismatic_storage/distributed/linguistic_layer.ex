@@ -120,45 +120,9 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
   @doc """
   Generates natural language narrative report for cluster state.
-
-  ## Options
-  - `:language` - Language for the report (default: from state preferences)
-  - `:detail_level` - Level of detail (:brief, :comprehensive) (default: from state preferences)
   """
-  @spec generate_narrative_report(state(), map(), map()) :: map()
-  def generate_narrative_report(state, cluster_metrics, options) when is_map(options) do
-    # Merge options into state preferences for processing
-    language = Map.get(options, :language, Map.get(state.user_preferences, :language, "english"))
-    detail_level = Map.get(options, :detail_level, Map.get(state.user_preferences, :verbosity, :comprehensive))
-
-    # Generate comprehensive report structure for 3-arg version
-    %{
-      summary: generate_executive_summary(cluster_metrics, language),
-      detailed_analysis: generate_health_narrative(cluster_metrics, language) <>
-        "\n\n" <> generate_performance_story(cluster_metrics, language),
-      recommendations: generate_recommendations_narrative(cluster_metrics, language),
-      conclusion: generate_conclusion(cluster_metrics, language, detail_level)
-    }
-  end
-
-  defp generate_conclusion(cluster_metrics, language, _detail_level) do
-    node_count = get_in(cluster_metrics, [:cluster_state, :nodes]) |> length() || 0
-    health = get_in(cluster_metrics, [:cluster_state, :health_status]) || :unknown
-
-    case language do
-      "czech" ->
-        "Závěr: Klastr s #{node_count} uzly je ve stavu #{health}. Doporučujeme pokračovat v monitorování."
-      _ ->
-        "Conclusion: Cluster with #{node_count} nodes is in #{health} state. We recommend continued monitoring."
-    end
-  end
-
   @spec generate_narrative_report(state(), map()) :: {:ok, String.t()} | {:error, term()}
   def generate_narrative_report(state, cluster_metrics) do
-    do_generate_narrative_report(state, cluster_metrics)
-  end
-
-  defp do_generate_narrative_report(state, cluster_metrics) do
     Logger.debug("📝 Linguistic Layer: Generating narrative report")
 
     try do
@@ -845,92 +809,5 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     |> String.replace("High CPU utilization detected", "Detekováno vysoké využití CPU")
     |> String.replace("Cluster is operating optimally", "Cluster funguje optimálně")
     |> String.replace("no immediate actions required", "nejsou nutné okamžité akce")
-  end
-
-  # ============================================================================
-  # PUBLIC API STUBS - Required by benchmark and coordinator
-  # ============================================================================
-
-  @doc """
-  Analyzes communication with custom configuration.
-  2-arity version for benchmark compatibility.
-  """
-  @spec analyze_communication(state(), map()) :: {:ok, map()} | {:error, term()}
-  def analyze_communication(state, _config) do
-    # Delegate to single-arity version
-    analyze_communication(state)
-  end
-
-  @doc """
-  Detects language of input text.
-  """
-  @spec detect_language(String.t(), keyword()) :: {:ok, String.t()}
-  def detect_language(text, _opts \\ []) do
-    Logger.debug("💬 Linguistic Layer: Detecting language")
-    # Simple heuristic: check for Czech characters
-    language = if String.match?(text, ~r/[áčďéěíňóřšťúůýž]/i) do
-      "cs"
-    else
-      "en"
-    end
-    {:ok, language}
-  end
-
-  # Note: evaluate_model_performance/1 is defined above as a private function
-
-  # Note: generate_conversational_response/3 is defined above as a private function
-
-  # Note: generate_error_response/3 is defined above as a private function
-
-  # Note: generate_narrative_report/2 is defined above as a public function
-
-  @doc """
-  Gets relevant context for conversation.
-  """
-  @spec get_relevant_context(state(), String.t()) :: {:ok, map()}
-  def get_relevant_context(state, topic) do
-    Logger.debug("💬 Linguistic Layer: Getting context for #{topic}")
-    context = Map.get(state.context_memory, topic, %{
-      topic: topic,
-      last_mentioned: nil,
-      related_entities: []
-    })
-    {:ok, context}
-  end
-
-  @doc """
-  Renders a report template with data.
-  """
-  @spec render_template(state(), atom(), map(), keyword()) :: {:ok, String.t()}
-  def render_template(_state, template_name, data, opts \\ []) do
-    Logger.debug("💬 Linguistic Layer: Rendering template #{template_name}")
-    language = Keyword.get(opts, :language, "en")
-
-    rendered = case {template_name, language} do
-      {:cluster_status, "cs"} ->
-        "Stav clusteru: #{Map.get(data, :status, "neznámý")}"
-      {:cluster_status, _} ->
-        "Cluster Status: #{Map.get(data, :status, "unknown")}"
-      {:health_report, "cs"} ->
-        "Zdravotní zpráva: #{Map.get(data, :health, "neznámé")}"
-      {:health_report, _} ->
-        "Health Report: #{Map.get(data, :health, "unknown")}"
-      _ ->
-        "Template #{template_name}: #{inspect(data)}"
-    end
-
-    {:ok, rendered}
-  end
-
-  # Note: select_report_template/4 is defined above as a private function
-
-  @doc """
-  Updates context memory with new information.
-  """
-  @spec update_context_memory(state(), map()) :: state()
-  def update_context_memory(state, context_update) do
-    Logger.debug("💬 Linguistic Layer: Updating context memory")
-    updated_memory = Map.merge(state.context_memory, context_update)
-    %{state | context_memory: updated_memory, last_interaction: DateTime.utc_now() |> DateTime.truncate(:second)}
   end
 end

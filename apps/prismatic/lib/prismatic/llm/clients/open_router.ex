@@ -426,28 +426,15 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
   end
 
   @doc """
-  Check health status of OpenRouter API connection.
+  Health check for OpenRouter API.
 
-  Verifies API key is configured and optionally validates connectivity.
+  Verifies that the API key is configured and valid.
   """
   @spec health_check(keyword()) :: :ok | {:error, term()}
-  def health_check(opts \\ []) do
-    verbose = Keyword.get(opts, :verbose, false)
-
+  def health_check(_opts \\ []) do
     case validate_api_key() do
-      {:ok, _api_key} ->
-        if verbose do
-          Logger.info("[OpenRouter] Health check passed - API key configured")
-        end
-
-        :ok
-
-      {:error, reason} ->
-        if verbose do
-          Logger.warning("[OpenRouter] Health check failed - #{reason}")
-        end
-
-        {:error, reason}
+      {:ok, _api_key} -> :ok
+      {:error, reason} -> {:error, reason}
     end
   end
 end

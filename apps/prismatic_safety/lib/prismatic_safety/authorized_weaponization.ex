@@ -447,8 +447,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
       token: token,
       capability: capability.capability,
       operation_type: request.operation_type,
-      requestor: requestor_pid,  # Store the PID for validation
-      requestor_email: request.requestor,  # Keep email for audit
+      requestor: requestor_pid,
       authorized_at: DateTime.utc_now(),
       expires_at: capability.expires_at
     }
@@ -458,7 +457,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
       authorization_history: [auth_record | state.authorization_history]
     }
   end
-  defp update_authorization_state(_, _, _, state), do: state
+  defp update_authorization_state(_, _, _requestor_pid, state), do: state
 
   defp update_execution_state({:executed, _result}, state) do
     # Update execution statistics

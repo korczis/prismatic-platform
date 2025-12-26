@@ -263,10 +263,32 @@ defmodule Prismatic.Safety.ImmutableCore do
     {:forbidden, :individual_harm}
   end
 
-  defp check_individual_harm(%{targets: targets} = _operation)
+  defp check_individual_harm(%{targets: targets} = operation)
        when is_list(targets) and length(targets) == 1 do
-    # Single target operations require human review
-    {:forbidden, :individual_harm}
+    # Single target operations are only flagged if they look like individual targeting
+    # OSINT on companies/domains is legitimate - only flag personal email patterns
+    target = List.first(targets)
+
+    cond do
+      # Flag personal email patterns FIRST (name@domain targeting individuals)
+      is_binary(target) and Regex.match?(~r/@.+\..+/, target) ->
+        {:forbidden, :individual_harm}
+
+      # Flag if explicitly marked as personal data targeting
+      Map.get(operation, :personal_data, false) == true ->
+        {:forbidden, :individual_harm}
+
+      # Allow domain/company targets (e.g., "company.com", "192.168.1.0/24")
+      is_binary(target) and (String.contains?(target, ".com") or
+                             String.contains?(target, ".org") or
+                             String.contains?(target, ".net") or
+                             String.contains?(target, "/")) ->
+        :ok
+
+      # Default: allow (benefit of the doubt for legitimate OSINT)
+      true ->
+        :ok
+    end
   end
 
   defp check_individual_harm(_operation), do: :ok

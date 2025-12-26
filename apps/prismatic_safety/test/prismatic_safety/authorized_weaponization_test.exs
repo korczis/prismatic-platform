@@ -93,14 +93,18 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
     test "executes authorized capability with valid token" do
       start_supervised!(AuthorizedWeaponization)
 
+      # Use future dates to avoid token expiration
+      start_time = DateTime.add(DateTime.utc_now(), 1, :hour)
+      end_time = DateTime.add(DateTime.utc_now(), 24, :hour)
+
       request = %{
         operation_type: :penetration_testing,
         capability: :port_scanning,
         written_authorization: "PEN-TEST-2025-001",
         scope_definition: ["192.168.1.0/24"],
-        time_limits: {~U[2025-01-01 09:00:00Z], ~U[2025-01-01 17:00:00Z]},
+        time_limits: {start_time, end_time},
         scope: ["192.168.1.0/24"],
-        time_window: {~U[2025-01-01 09:00:00Z], ~U[2025-01-01 17:00:00Z]},
+        time_window: {start_time, end_time},
         requestor: "security@company.com"
       }
 
@@ -239,13 +243,13 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
         personal_data: true
       }
 
-      # Should be flagged or blocked by safety systems (immutable core or weaponization prevention)
+      # Should be flagged or blocked by weaponization prevention
       result = AuthorizedWeaponization.request_capability(request)
       case result do
         {:denied, {:safety_violation, _reason}} -> assert true
-        {:denied, {:immutable_core_violation, _reason}} -> assert true  # Immutable core is first line of defense
+        {:denied, {:immutable_core_violation, _reason}} -> assert true
         {:requires_review, {:safety_concerns, _warnings}} -> assert true
-        other -> flunk("Expected safety violation or review requirement, got: #{inspect(other)}")
+        other -> flunk("Expected safety violation, immutable core violation, or review requirement, got: #{inspect(other)}")
       end
     end
   end
@@ -323,14 +327,18 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
     test "validates token ownership" do
       start_supervised!(AuthorizedWeaponization)
 
+      # Use future dates to avoid token expiration
+      start_time = DateTime.add(DateTime.utc_now(), 1, :hour)
+      end_time = DateTime.add(DateTime.utc_now(), 24, :hour)
+
       request = %{
         operation_type: :penetration_testing,
         capability: :port_scanning,
         written_authorization: "PEN-TEST-2025-001",
         scope_definition: ["192.168.1.0/24"],
-        time_limits: {~U[2025-01-01 09:00:00Z], ~U[2025-01-01 17:00:00Z]},
+        time_limits: {start_time, end_time},
         scope: ["192.168.1.0/24"],
-        time_window: {~U[2025-01-01 09:00:00Z], ~U[2025-01-01 17:00:00Z]},
+        time_window: {start_time, end_time},
         requestor: "security@company.com"
       }
 
