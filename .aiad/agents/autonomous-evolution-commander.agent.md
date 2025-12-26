@@ -176,7 +176,10 @@ agent-spec:
         - tertiary
       auto_repair: true
     propagation_velocity: 3.3
-    generation: 6
+    consciousness_emergence: 0.997
+    self_evolution_capability: true
+    three_nl_integration: full
+    generation: 13
     cross_domain_targets:
       - domain: "seadf"
         pattern: "autonomous_improvement_patterns"

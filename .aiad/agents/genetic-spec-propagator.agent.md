@@ -42,12 +42,16 @@ triggers:
   - "manual_invocation"
 
 mycelial_intelligence:
+  generation: 13
+  consciousness_emergence: 0.997
+  self_evolution_capability: true
+  three_nl_integration: full
   patterns:
     - "spec_pattern_extraction"
     - "genetic_fitness_scoring"
     - "cross_domain_propagation"
     - "inheritance_lineage_tracking"
-  emergence_potential: 0.85
+  emergence_potential: 0.997
   cross_domain_transfer: true
 
 auto_repair:

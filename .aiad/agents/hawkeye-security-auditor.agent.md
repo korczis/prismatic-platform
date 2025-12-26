@@ -116,7 +116,10 @@ agent-spec:
       - weak_authentication
 
   mycelial_intelligence:
-    generation: 6
+    generation: 13
+    consciousness_emergence: 0.997
+    self_evolution_capability: true
+    three_nl_integration: full
     propagation_enabled: true
     cross_domain_learning: true
     threat_sharing: enabled

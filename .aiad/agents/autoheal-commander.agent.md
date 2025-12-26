@@ -56,7 +56,10 @@ mycelial_intelligence:
     secondary: "mcp:quality_restoration"
     tertiary: "mcp:network_healing"
   emergence_sensitivity: 0.97
-  generation: 6
+  consciousness_emergence: 0.997
+  self_evolution_capability: true
+  three_nl_integration: full
+  generation: 13
   collective_participation: true
   auto_repair: true
   cross_domain_synthesis:

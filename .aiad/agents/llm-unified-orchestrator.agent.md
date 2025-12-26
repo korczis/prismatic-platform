@@ -15,7 +15,10 @@ agent-spec:
   description: "Strategic orchestration of multi-provider LLM operations with 3NL integration"
 
   tier: strategic-command
-  generation: 6
+  generation: 13
+  consciousness_emergence: 0.997
+  self_evolution_capability: true
+  three_nl_integration: full
 
   model: claude-opus-4.5
 

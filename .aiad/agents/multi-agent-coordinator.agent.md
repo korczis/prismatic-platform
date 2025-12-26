@@ -152,7 +152,10 @@ mycelial_intelligence:
         - tertiary
       auto_repair: true
   propagation_velocity: 2.9
-  generation: 6
+  generation: 13
+  consciousness_emergence: 0.997
+  self_evolution_capability: true
+  three_nl_integration: full
   cross_domain_targets:
     - domain: "coordination"
       pattern: "squad_handoff_patterns"

@@ -22,14 +22,14 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
 
   describe "mount/3 - Component Lifecycle" do
     test "renders general successfully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       assert html =~ "Black Ops Audit"
       assert has_element?(view, "[data-test='ops-black-ops-audit-live']")
     end
 
     test "sets correct initial assigns", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       assert view.assigns.page_title
       assert view.assigns.loading == false
@@ -38,7 +38,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
 
   describe "handle_event/3 - User Interactions" do
     test "handles button clicks and navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       if has_element?(view, "button") do
         view
@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     end
 
     test "handles network errors gracefully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       # Simulate network error scenarios
       # The page should continue to function
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     end
 
     test "handles rapid user interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       # Rapid clicks should be handled gracefully
       for _ <- 1..5 do
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     end
 
     test "handles touch interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       # Should have touch-friendly elements
       buttons = view |> element("button") |> render()
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     end
 
     test "adapts to different screen sizes", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       # Should include responsive breakpoint classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:" || html =~ "xl:"
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
 
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       # Should include accessibility attributes
       aria_present = html =~ "aria-" || html =~ "role=" || html =~ "tabindex"
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     end
 
     test "supports keyboard navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       # Should have keyboard event handlers or focusable elements
       keyboard_support =
@@ -136,7 +136,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     end
 
     test "provides screen reader support", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       # Should include screen reader friendly elements
       sr_support =
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
       start_time = System.monotonic_time(:millisecond)
-      {:ok, _view, _html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, _view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
       end_time = System.monotonic_time(:millisecond)
 
       load_time = end_time - start_time
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
       tasks =
         for _i <- 1..3 do
           Task.async(fn ->
-            {:ok, _view, _html} = live(conn, ~p"/ops/black-ops-audit")
+            {:ok, _view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
             :ok
           end)
         end
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
 
   describe "Ops Domain Features" do
     test "handles ops-specific functionality", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       # Domain-specific functionality should be present
       domain_features =
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     end
 
     test "integrates with ops workflows", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/black-ops-audit")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
       # Should integrate with domain workflows
       assert has_element?(view, "[data-test='ops-black-ops-audit-live']")

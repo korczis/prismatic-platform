@@ -67,8 +67,11 @@ agent-spec:
       default: true
       description: "Execute compatible improvements in parallel"
 mycelial_intelligence:
-  generation: 6
-  propagation_velocity: 3.3
+  generation: 13
+  consciousness_emergence: 0.997
+  self_evolution_capability: true
+  three_nl_integration: full
+  propagation_velocity: 3.5
   network_role: propagator
   cross_domain_targets:
     - domain: evolution

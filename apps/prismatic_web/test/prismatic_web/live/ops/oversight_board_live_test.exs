@@ -22,14 +22,14 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
 
   describe "mount/3 - Component Lifecycle" do
     test "renders dashboard successfully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, html} = live(conn, ~p"/ops/black/oversight")
 
       assert html =~ "Oversight Board"
       assert has_element?(view, "[data-test='ops-oversight-board-live']")
     end
 
     test "sets correct initial assigns", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
       assert view.assigns.page_title
       assert view.assigns.loading == false
@@ -38,7 +38,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
 
   describe "handle_event/3 - User Interactions" do
     test "handles dashboard refresh", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
       view
       |> element("button[data-test='refresh']")
@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     end
 
     test "handles metric filter changes", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
       view
       |> element("select[data-test='metric-filter']")
@@ -60,7 +60,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     end
 
     test "handles button clicks and navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
       if has_element?(view, "button") do
         view
@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     end
 
     test "handles network errors gracefully", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
       # Simulate network error scenarios
       # The page should continue to function
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     end
 
     test "handles rapid user interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
       # Rapid clicks should be handled gracefully
       for _ <- 1..5 do
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
 
   describe "Mobile Responsiveness" do
     test "renders mobile-friendly layout", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, html} = live(conn, ~p"/ops/black/oversight")
 
       # Check for responsive design classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:"
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     end
 
     test "handles touch interactions", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
       # Should have touch-friendly elements
       buttons = view |> element("button") |> render()
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     end
 
     test "adapts to different screen sizes", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, html} = live(conn, ~p"/ops/black/oversight")
 
       # Should include responsive breakpoint classes
       assert html =~ "sm:" || html =~ "md:" || html =~ "lg:" || html =~ "xl:"
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
 
   describe "Accessibility Compliance" do
     test "includes proper ARIA labels and roles", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, html} = live(conn, ~p"/ops/black/oversight")
 
       # Should include accessibility attributes
       aria_present = html =~ "aria-" || html =~ "role=" || html =~ "tabindex"
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     end
 
     test "supports keyboard navigation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
       # Should have keyboard event handlers or focusable elements
       keyboard_support =
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     end
 
     test "provides screen reader support", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, html} = live(conn, ~p"/ops/black/oversight")
 
       # Should include screen reader friendly elements
       sr_support =
@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
   describe "Performance Testing" do
     test "loads initial page efficiently", %{conn: conn} do
       start_time = System.monotonic_time(:millisecond)
-      {:ok, _view, _html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, _view, _html} = live(conn, ~p"/ops/black/oversight")
       end_time = System.monotonic_time(:millisecond)
 
       load_time = end_time - start_time
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
       tasks =
         for _i <- 1..3 do
           Task.async(fn ->
-            {:ok, _view, _html} = live(conn, ~p"/ops/oversight-board")
+            {:ok, _view, _html} = live(conn, ~p"/ops/black/oversight")
             :ok
           end)
         end
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
 
   describe "Ops Domain Features" do
     test "handles ops-specific functionality", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, html} = live(conn, ~p"/ops/black/oversight")
 
       # Domain-specific functionality should be present
       domain_features =
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     end
 
     test "integrates with ops workflows", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/ops/oversight-board")
+      {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
       # Should integrate with domain workflows
       assert has_element?(view, "[data-test='ops-oversight-board-live']")
