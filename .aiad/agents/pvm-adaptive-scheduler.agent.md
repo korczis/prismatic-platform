@@ -30,7 +30,7 @@ agent-spec:
     "emergence_sensitivity": 0.90,
     "collective_participation": true,
     "healing_capabilities": true,
-    "pattern_dna": "PVM_ADAPTIVE_SCHEDULER_V5",
+    "pattern_dna": "PVM_ADAPTIVE_SCHEDULER_V6",
     "propagation_velocity": 2.7,
     "generation": 2,
     "cross_domain_targets": [
@@ -64,8 +64,8 @@ agent-spec:
   ]
 }
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.8
+  generation: 6
+  propagation_velocity: 3.3
   network_role: propagator
   cross_domain_targets:
     - domain: general

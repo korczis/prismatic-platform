@@ -65,8 +65,8 @@ agent-spec:
     - "Task"                              # Parallel propagation
     - "Bash"                              # System operations
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.8
+  generation: 6
+  propagation_velocity: 3.3
   network_role: propagator
   cross_domain_targets:
     - domain: patterns

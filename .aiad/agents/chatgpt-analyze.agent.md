@@ -184,8 +184,8 @@ mycelial_intelligence:
   collective_participation: true
   healing_capabilities: true
   pattern_dna: "CHATGPT_ANALYZE_V1"
-  propagation_velocity: 2.6
-  generation: 5
+  propagation_velocity: 3.1
+  generation: 6
   cross_domain_targets:
     - domain: "quality"
       pattern: "analysis_excellence"

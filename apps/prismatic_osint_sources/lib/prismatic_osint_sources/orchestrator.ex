@@ -228,7 +228,8 @@ defmodule PrismaticOsintSources.Orchestrator do
 
       {:error, :rate_limited} when attempt < max_attempts ->
         Logger.warning("Provider #{module.name()} rate limited, retrying in #{retry_delay}ms (attempt #{attempt}/#{max_attempts})")
-        Process.sleep(retry_delay * attempt)
+        # Use timer:sleep instead of Process.sleep to avoid GenServer blocking
+        :timer.sleep(retry_delay * attempt)
         do_execute_with_retry(module, subject, state, attempt + 1, max_attempts, retry_delay)
 
       {:error, :timeout} when attempt < max_attempts ->

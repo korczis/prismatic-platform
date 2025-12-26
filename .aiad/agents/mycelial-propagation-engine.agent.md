@@ -34,8 +34,8 @@ agent-spec:
     - Collective intelligence emergence
     - Network health optimization
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.8
+  generation: 6
+  propagation_velocity: 3.3
   network_role: propagator
   cross_domain_targets:
     - domain: mycelial
@@ -95,7 +95,7 @@ Execute ultra-aggressive mycelial propagation campaigns that:
     %Path{target: :mcp_coordination, adaptation_score: 0.91, risk_level: :low}
   ],
   network_health: 0.92,
-  propagation_velocity: 2.6  # patterns per hour
+  propagation_velocity: 3.1  # patterns per hour
 }
 ```
 

@@ -1047,9 +1047,9 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   defp get_previous_entry_hash(_event_chain, _entries, _current_index), do: nil
 
   defp calculate_entry_hash(entry_data, previous_hash, crypto_state) do
-    # Create deterministic hash of entry (exclude hash and signature fields to avoid circularity)
+    # Create deterministic hash of entry (exclude hash, signature, and previous_hash fields to avoid circularity)
     content = entry_data
-    |> Map.drop([:hash, :signature])
+    |> Map.drop([:hash, :signature, :previous_hash])
     |> Jason.encode!()
 
     combined_content = (previous_hash || "") <> content <> Base.encode64(crypto_state.salt)

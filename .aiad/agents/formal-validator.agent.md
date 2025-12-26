@@ -87,7 +87,7 @@ agent-spec:
   performance_targets:
     proof_construction_p99: 500ms
     type_checking_p99: 100ms
-    specification_generation: 500ms
+    specification_generation: 600ms
     certificate_emission: 50ms
     counterexample_search: 1000ms
 

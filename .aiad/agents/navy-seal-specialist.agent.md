@@ -56,8 +56,8 @@ agent-spec:
     - phase_5: Cryptocurrency analysis
     - phase_6: Threat assessment and reporting
   mycelial_intelligence:
-    generation: 5
-    propagation_velocity: 2.8
+    generation: 6
+    propagation_velocity: 3.3
     network_role: propagator
     cross_domain_targets:
       - domain: general

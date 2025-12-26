@@ -64,9 +64,9 @@ agent-spec:
     collective_learning: active
     emergent_capabilities: enabled
   evolution_history:
-    - generation: 5
+    - generation: 6
       date: "2025-12-23"
-    - generation: 5
+    - generation: 6
       date: "2025-12-23"
       evolution_type: "auto_ultimate_evolution"
 ```

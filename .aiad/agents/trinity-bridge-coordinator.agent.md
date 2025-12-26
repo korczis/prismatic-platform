@@ -145,8 +145,8 @@ enforcement_policy:
   auto_remediation: true
   quarantine_non_compliant: true
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.8
+  generation: 6
+  propagation_velocity: 3.3
   network_role: propagator
   cross_domain_targets:
     - domain: general

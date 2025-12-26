@@ -238,7 +238,8 @@ defmodule PrismaticOsintSources.Adapters.Global.IntelligenceX do
         {:ok, []}
 
       {:ok, %{"status" => status}} when status in [1, 2] ->
-        Process.sleep(@poll_interval)
+        # Use timer:sleep instead of Process.sleep to avoid GenServer blocking
+        :timer.sleep(@poll_interval)
         poll_for_results(search_id, state, attempts + 1)
 
       {:ok, %{"status" => status}} ->

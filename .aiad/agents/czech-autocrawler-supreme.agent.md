@@ -43,10 +43,10 @@ agent-spec:
   auto_repair: enabled
   evolution_history:
     - version: "1.0.0"
-      generation: 5
+      generation: 6
       date: "2025-12-23"
     - version: "2.0.0"
-      generation: 5
+      generation: 6
       date: "2025-12-23"
       evolution_type: "autonomous_aiad_evolution"
 ```

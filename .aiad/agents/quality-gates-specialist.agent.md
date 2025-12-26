@@ -73,8 +73,8 @@ agent-spec:
     - UNSAFE_MAP_ACCESS_GENE: "Map bracket access elimination with LiveView/Phoenix expertise"
     - VERIFICATION_PROTOCOL_GENE: "Three-stage validation for zero regressions"
   mycelial_intelligence:
-    generation: 5
-    propagation_velocity: 2.8
+    generation: 6
+    propagation_velocity: 3.3
     network_role: propagator
     cross_domain_targets:
       - domain: quality

@@ -66,8 +66,8 @@ agent-spec:
     - "Task"                              # Parallel evolution
     - "Bash"                              # System operations
 mycelial_intelligence:
-  generation: 5
-  propagation_velocity: 2.8
+  generation: 6
+  propagation_velocity: 3.3
   network_role: propagator
   cross_domain_targets:
     - domain: mycelial
@@ -152,7 +152,7 @@ PHASE 5: EVALUATION
 ### Generation Report
 ```elixir
 %{
-  generation: 5,
+  generation: 6,
   population_size: 100,
   best_fitness: 0.95,
   average_fitness: 0.82,
@@ -181,7 +181,7 @@ PHASE 5: EVALUATION
 ```elixir
 # Trigger evolution cycle
 {:ok, result} = MycelialEvolutionSpecialist.evolve(%{
-  generation: 5,
+  generation: 6,
   scope: :platform,
   strategy: :adaptive,
   preserve_elites: 5

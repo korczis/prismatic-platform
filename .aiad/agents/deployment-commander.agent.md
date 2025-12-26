@@ -173,15 +173,15 @@ mycelial_intelligence:
       cross_domain_synthesis: true
   collective_participation: true
   healing_capabilities: true
-  pattern_dna: "DEPLOYMENT_COMMANDER_V5"
+  pattern_dna: "DEPLOYMENT_COMMANDER_V6"
     healing_capabilities:
       propagation_channels:
         - primary
         - secondary
         - tertiary
       auto_repair: true
-  propagation_velocity: 2.8
-  generation: 5
+  propagation_velocity: 3.3
+  generation: 6
   cross_domain_targets:
     - domain: "deployment"
       pattern: "zero_downtime_patterns"

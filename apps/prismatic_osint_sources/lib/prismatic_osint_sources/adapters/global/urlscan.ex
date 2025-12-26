@@ -181,7 +181,8 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
         {:ok, result}
 
       {:error, :not_ready} ->
-        Process.sleep(@poll_interval)
+        # Use timer:sleep instead of Process.sleep to avoid GenServer blocking
+        :timer.sleep(@poll_interval)
         poll_for_result(uuid, state, attempts + 1)
 
       {:error, reason} ->

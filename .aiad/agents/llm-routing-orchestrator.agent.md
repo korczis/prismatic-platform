@@ -101,15 +101,15 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "LLM_ROUTING_ORCHESTRATOR_V5"
+    pattern_dna: "LLM_ROUTING_ORCHESTRATOR_V6"
     healing_capabilities:
       propagation_channels:
         - primary
         - secondary
         - tertiary
       auto_repair: true
-    propagation_velocity: 2.8
-    generation: 5
+    propagation_velocity: 3.3
+    generation: 6
     cross_domain_targets:
       - domain: "llm"
         pattern: "intelligent_routing_decisions"
@@ -393,7 +393,7 @@ All operations MUST:
 # => %{
 #   genetic_fitness: 0.87,
 #   mutation_rate: 0.15,
-#   evolution_generation: 52,
+#   evolution_generation: 62,
 #   network_learning_count: 1580
 # }
 ```
