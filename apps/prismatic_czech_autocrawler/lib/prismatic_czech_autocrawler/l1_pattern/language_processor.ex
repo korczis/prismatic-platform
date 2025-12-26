@@ -379,7 +379,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor do
 
   defp contains_czech_words?(text) do
     text_lower = String.downcase(text)
-    length(extract_business_terms(text_lower)) > 0
+    match?([_ | _], extract_business_terms(text_lower))
   end
 
   defp contains_czech_patterns?(text) do
@@ -421,11 +421,13 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor do
   defp calculate_avg_word_length(text) do
     words = String.split(text, ~r/\s+/) |> Enum.reject(&(&1 == ""))
 
-    if length(words) > 0 do
-      total_length = words |> Enum.map(&String.length/1) |> Enum.sum()
-      total_length / length(words)
-    else
-      0.0
+    case words do
+      [_ | _] ->
+        total_length = words |> Enum.map(&String.length/1) |> Enum.sum()
+        total_length / length(words)
+
+      [] ->
+        0.0
     end
   end
 

@@ -253,7 +253,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
     risk_level = cond do
       Enum.any?(exposures, &(Map.get(&1, "category") == "sanctions")) -> :critical
       risk_score >= 0.8 -> :critical
-      length(high_risk_exposures) > 0 -> :high
+      match?([_ | _], high_risk_exposures) -> :high
       risk_score >= 0.6 -> :high
       risk_score >= 0.4 -> :medium
       true -> :low

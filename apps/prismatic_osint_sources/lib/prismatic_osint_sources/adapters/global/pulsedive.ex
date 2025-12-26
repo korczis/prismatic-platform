@@ -277,9 +277,10 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
   defp build_threat_findings(indicator, data) do
     threats = Map.get(data, "threats", [])
 
-    if length(threats) > 0 do
-      Enum.take(threats, 5)
-      |> Enum.map(fn threat ->
+    case threats do
+      [_ | _] ->
+        Enum.take(threats, 5)
+        |> Enum.map(fn threat ->
         threat_name = Map.get(threat, "name", "Unknown Threat")
         threat_risk = Map.get(threat, "risk", "unknown")
         threat_risk_level = Map.get(@risk_levels, threat_risk, :medium)
@@ -301,10 +302,11 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
             threat_risk: threat_risk,
             stamp_linked: Map.get(threat, "stamp_linked")
           }
-        )
-      end)
-    else
-      []
+          )
+        end)
+
+      [] ->
+        []
     end
   end
 
@@ -350,10 +352,11 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
         end
 
       tech_finding =
-        if length(technology) > 0 do
-          [
-            Finding.new(
-              title: "Pulsedive: #{length(technology)} Technologies Detected",
+        case technology do
+          [_ | _] ->
+            [
+              Finding.new(
+                title: "Pulsedive: #{length(technology)} Technologies Detected",
               snippet: "Technologies: #{Enum.join(technology, ", ")}",
               category: :technical,
               risk_level: :low,
@@ -367,10 +370,11 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
                 protocols: protocols,
                 dns: dns
               }
-            )
-          ]
-        else
-          []
+              )
+            ]
+
+          [] ->
+            []
         end
 
       geo_finding ++ tech_finding
@@ -383,9 +387,10 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
   defp build_link_findings(indicator, data) do
     linked = Map.get(data, "linked", [])
 
-    if length(linked) > 0 do
-      link_count = length(linked)
-      sample_links = Enum.take(linked, 5)
+    case linked do
+      [_ | _] = links ->
+        link_count = length(links)
+        sample_links = Enum.take(links, 5)
 
       [
         Finding.new(
@@ -410,9 +415,10 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
               end)
           }
         )
-      ]
-    else
-      []
+        ]
+
+      [] ->
+        []
     end
   end
 
@@ -430,7 +436,11 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
     properties = Map.get(summary, "properties", %{})
     attributes = Map.get(properties, "attribute", [])
 
-    attr_str = if length(attributes) > 0, do: Enum.take(attributes, 3) |> Enum.join(", "), else: "None"
+    attr_str =
+      case attributes do
+        [_ | _] -> Enum.take(attributes, 3) |> Enum.join(", ")
+        [] -> "None"
+      end
 
     """
     Type: #{indicator_type} | Risk: #{String.upcase(risk)}

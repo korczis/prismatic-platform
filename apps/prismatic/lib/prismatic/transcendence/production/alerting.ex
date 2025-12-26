@@ -834,7 +834,7 @@ defmodule Prismatic.Transcendence.Production.Alerting do
     DateTime.to_iso8601(datetime)
   end
 
-  defp format_context(context) when map_size(context) == 0, do: "None"
+  defp format_context(context) when context == %{}, do: "None"
   defp format_context(context) do
     context
     |> Enum.map(fn {key, value} -> "#{key}: #{inspect(value)}" end)

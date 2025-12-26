@@ -110,6 +110,24 @@ defmodule Prismatic.Application do
             # Czech Crawler Infrastructure - Oban-based periodic crawling
             Prismatic.CzechCrawler.RateLimiter,
 
+            # AUTOCRAWLER INFRASTRUCTURE: Evidence-ledger AutoCrawler with dynamic worker management
+            # Priority queue planning, fetch supervisor with auto-scaling workers, and evidence tracking
+            # Evidence ledger provides cryptographic integrity verification and audit compliance
+            {Prismatic.AutoCrawler.Planner, [name: Prismatic.AutoCrawler.Planner]},
+            {Prismatic.AutoCrawler.EvidenceLedger, [name: Prismatic.AutoCrawler.EvidenceLedger]},
+            {Prismatic.AutoCrawler.FetchSupervisor,
+             [
+               name: Prismatic.AutoCrawler.FetchSupervisor,
+               planner: Prismatic.AutoCrawler.Planner,
+               config: %{
+                 initial_workers: 5,
+                 max_workers: 20,
+                 min_workers: 1,
+                 scale_threshold: 0.8,
+                 scale_interval: 30_000
+               }
+             ]},
+
             # Data Sources Registry - connector registry for investigations
             Prismatic.DataSources.Registry,
 

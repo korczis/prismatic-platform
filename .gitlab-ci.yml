@@ -28,6 +28,7 @@ include:
   - local: '.gitlab-ci/deploy.yml'
   - local: '.gitlab-ci/monitoring.yml'
   - local: '.gitlab-ci/evolution.yml'  # AIAD Evolution & Healing
+  - local: '.gitlab-ci/six-sigma.yml'  # AIAD SIX SIGMA Quality Enforcement
 
 stages:
   - quality

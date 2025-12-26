@@ -956,7 +956,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       indicators: detected_patterns,
       score: score,
       language_detected: detect_language(combined_text),
-      concerning_patterns: length(detected_patterns) > 0
+      concerning_patterns: match?([_ | _], detected_patterns)
     }
   end
 
@@ -1398,7 +1398,10 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       trend: trend,
       recommendation: recommendation,
       history_length: length(history),
-      last_assessment: if(length(history) > 0, do: hd(history).timestamp, else: nil)
+      last_assessment: case history do
+        [h | _] -> h.timestamp
+        [] -> nil
+      end
     }
   end
 

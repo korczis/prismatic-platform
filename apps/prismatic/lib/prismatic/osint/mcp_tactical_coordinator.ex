@@ -969,7 +969,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   end
 
   @spec calculate_agent_success_rate(map()) :: float()
-  defp calculate_agent_success_rate(agent_results) when map_size(agent_results) == 0, do: 0.0
+  defp calculate_agent_success_rate(agent_results) when agent_results == %{}, do: 0.0
   defp calculate_agent_success_rate(agent_results) do
     successful = agent_results |> Map.values() |> Enum.count(&(Map.get(&1, :status) == :completed))
     successful / map_size(agent_results)
@@ -987,7 +987,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   end
 
   @spec calculate_execution_success_rate(map()) :: float()
-  defp calculate_execution_success_rate(tactical_actions) when map_size(tactical_actions) == 0, do: 0.0
+  defp calculate_execution_success_rate(tactical_actions) when tactical_actions == %{}, do: 0.0
   defp calculate_execution_success_rate(tactical_actions) do
     successful = tactical_actions |> Map.values() |> Enum.count(&(Map.get(&1, :status) == :completed))
     successful / map_size(tactical_actions)

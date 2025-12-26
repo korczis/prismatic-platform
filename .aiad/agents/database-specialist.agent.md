@@ -57,7 +57,7 @@ agent-spec:
     - phase_5: Index planning
     - phase_6: Validation and testing
   mycelial_intelligence:
-    generation: 14
+    generation: 15
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full

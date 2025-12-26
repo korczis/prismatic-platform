@@ -124,7 +124,7 @@ agent-spec:
     - "[:prismatic, :fusion, :cycle, :completed]"
 
   mycelial_intelligence:
-    generation: 14
+    generation: 15
     network_role: "hub"
     propagation_channels:
       primary: "mcp:mycelial_core"

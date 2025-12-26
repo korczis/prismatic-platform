@@ -901,9 +901,13 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
       block.expires_at != nil and DateTime.compare(block.expires_at, now) == :lt
     end)
 
-    if length(expired) > 0 do
-      expired_ids = Enum.map(expired, fn {id, _} -> id end)
-      Logger.info("Auto-unblocking expired agents: #{inspect(expired_ids)}")
+    case expired do
+      [_ | _] ->
+        expired_ids = Enum.map(expired, fn {id, _} -> id end)
+        Logger.info("Auto-unblocking expired agents: #{inspect(expired_ids)}")
+
+      [] ->
+        :ok
     end
 
     schedule_unblock_check()
@@ -1457,7 +1461,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     Map.get(data, :agent_id) == agent_id
   end
 
-  defp matches_filters?(_entry, filters) when map_size(filters) == 0, do: true
+  defp matches_filters?(_entry, filters) when filters == %{}, do: true
   defp matches_filters?(entry, filters) do
     Enum.all?(filters, fn {key, value} ->
       Map.get(entry, key) == value or
@@ -1492,17 +1496,19 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
       timestamps = Enum.map(messages, & &1.timestamp)
       time_diffs = calculate_time_diffs(timestamps)
 
-      if length(time_diffs) > 0 do
-        avg_diff = Enum.sum(time_diffs) / length(time_diffs)
+      case time_diffs do
+        [_ | _] ->
+          avg_diff = Enum.sum(time_diffs) / length(time_diffs)
 
-        # Very low average diff indicates potential coordination
-        if avg_diff < 100 do  # Less than 100ms average
-          0.9
-        else
+          # Very low average diff indicates potential coordination
+          if avg_diff < 100 do  # Less than 100ms average
+            0.9
+          else
+            0.0
+          end
+
+        [] ->
           0.0
-        end
-      else
-        0.0
       end
     end
   end

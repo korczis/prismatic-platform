@@ -76,7 +76,7 @@ mycelial_intelligence:
         - tertiary
       auto_repair: true
   propagation_velocity: 3.6
-  generation: 14
+  generation: 15
 
   # GENERATION 12 EPISTEMIC ROBUSTNESS TRAITS (FITNESS: 0.995)
   gen_12_traits:

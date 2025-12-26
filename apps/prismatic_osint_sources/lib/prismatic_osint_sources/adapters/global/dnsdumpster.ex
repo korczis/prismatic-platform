@@ -280,26 +280,28 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
       end
 
     subdomain_finding =
-      if length(subdomains) > 0 do
-        [
-          Finding.new(
-            title: "DNSDumpster: #{length(subdomains)} Subdomain(s) for #{domain}",
-            snippet: build_subdomain_snippet(subdomains),
-            category: :technical,
-            risk_level: :low,
-            confidence: 0.85,
-            source_type: :tech_analysis,
-            source_ref: "https://dnsdumpster.com/",
-            metadata: %{
-              provider: "dnsdumpster",
-              domain: domain,
-              subdomains: subdomains,
-              unique_ips: subdomains |> Enum.map(& &1.ip) |> Enum.uniq()
-            }
-          )
-        ]
-      else
-        []
+      case subdomains do
+        [_ | _] ->
+          [
+            Finding.new(
+              title: "DNSDumpster: #{length(subdomains)} Subdomain(s) for #{domain}",
+              snippet: build_subdomain_snippet(subdomains),
+              category: :technical,
+              risk_level: :low,
+              confidence: 0.85,
+              source_type: :tech_analysis,
+              source_ref: "https://dnsdumpster.com/",
+              metadata: %{
+                provider: "dnsdumpster",
+                domain: domain,
+                subdomains: subdomains,
+                unique_ips: subdomains |> Enum.map(& &1.ip) |> Enum.uniq()
+              }
+            )
+          ]
+
+        [] ->
+          []
       end
 
     main_finding ++ subdomain_finding

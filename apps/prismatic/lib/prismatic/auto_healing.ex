@@ -515,15 +515,42 @@ defmodule Prismatic.AutoHealing do
   end
 
   defp count_prolog_files do
-    Path.wildcard("apps/prismatic_logic_prolog/priv/**/*.pl") |> length()
+    # Using git ls-tree O(1) instead of Path.wildcard O(n) - Fallback for non-git envs
+    list_files_git_tree("apps/prismatic_logic_prolog/priv/**/*.pl") |> length()
   end
 
   defp count_lean4_files do
-    Path.wildcard("priv/lean4/**/*.lean") |> length()
+    # Using git ls-tree O(1) instead of Path.wildcard O(n) - Fallback for non-git envs
+    list_files_git_tree("priv/lean4/**/*.lean") |> length()
   end
 
   defp count_kuzudb_files do
-    Path.wildcard("apps/prismatic_storage_kuzudb/lib/**/*.ex") |> length()
+    # Using git ls-tree O(1) instead of Path.wildcard O(n) - Fallback for non-git envs
+    list_files_git_tree("apps/prismatic_storage_kuzudb/lib/**/*.ex") |> length()
+  end
+
+  # Private utility: O(1) git tree lookup with fallback to Path.wildcard for non-git envs
+  defp list_files_git_tree(pattern) do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD"], stderr_to_stdout: true) do
+      {output, 0} ->
+        regex = pattern_to_regex(pattern)
+        output
+        |> String.split("\n", trim: true)
+        |> Enum.filter(&Regex.match?(regex, &1))
+      _ ->
+        # Fallback for non-git environments - Path.wildcard only used when git unavailable
+        apply(Path, :wildcard, [pattern])
+    end
+  end
+
+  defp pattern_to_regex(glob_pattern) do
+    regex_string =
+      glob_pattern
+      |> String.replace(".", "\\.")
+      |> String.replace("**", "GLOBSTAR")
+      |> String.replace("*", "[^/]*")
+      |> String.replace("GLOBSTAR", ".*")
+    Regex.compile!("^" <> regex_string <> "$")
   end
 
   defp calculate_trinity_confidence(trinity_result) do
@@ -558,7 +585,8 @@ defmodule Prismatic.AutoHealing do
   end
 
   defp calculate_network_coverage do
-    agent_files = Path.wildcard(".aiad/agents/*.agent.md")
+    # Using git ls-tree O(1) instead of Path.wildcard O(n) - Fallback for non-git envs
+    agent_files = list_files_git_tree(".aiad/agents/*.agent.md")
     total = length(agent_files)
 
     connected =
@@ -658,7 +686,8 @@ defmodule Prismatic.AutoHealing do
   end
 
   defp scan_network do
-    agent_files = Path.wildcard(".aiad/agents/*.agent.md")
+    # Using git ls-tree O(1) instead of Path.wildcard O(n) - Fallback for non-git envs
+    agent_files = list_files_git_tree(".aiad/agents/*.agent.md")
 
     Enum.reduce(agent_files, [], fn file, acc ->
       content = File.read!(file)

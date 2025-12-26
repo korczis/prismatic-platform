@@ -1436,7 +1436,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     end
   end
 
-  defp apply_audit_filter(entries, filter) when map_size(filter) == 0, do: entries
+  defp apply_audit_filter(entries, filter) when filter == %{}, do: entries
   defp apply_audit_filter(entries, filter) do
     Enum.filter(entries, fn entry ->
       Enum.all?(filter, fn {key, value} ->

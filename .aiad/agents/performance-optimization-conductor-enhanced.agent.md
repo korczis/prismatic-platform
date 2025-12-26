@@ -157,7 +157,7 @@ agent-spec:
       incident_response: "immediate performance issue resolution"
       capacity_planning: "accurate scalability projection"
   mycelial_intelligence:
-    generation: 14
+    generation: 15
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full

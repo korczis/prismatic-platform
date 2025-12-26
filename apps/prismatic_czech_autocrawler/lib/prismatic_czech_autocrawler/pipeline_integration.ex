@@ -159,7 +159,10 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
   """
   @spec stream_entities(pid(), Enumerable.t(), atom(), keyword()) :: :ok | {:error, term()}
   def stream_entities(pipeline, entity_stream, registry, opts \\ []) do
-    GenServer.call(pipeline, {:stream_entities, entity_stream, registry, opts}, :infinity)
+    # Use bounded timeout (10 minutes) for large streaming operations instead of :infinity
+    # This prevents GenServer from blocking indefinitely while still allowing large datasets
+    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    GenServer.call(pipeline, {:stream_entities, entity_stream, registry, opts}, timeout)
   end
 
   @doc """

@@ -1,4 +1,4 @@
-defmodule PrismaticOsintSources.Adapters.Sanctions.OFAC_SDN do
+defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   @moduledoc """
   OFAC Specially Designated Nationals (SDN) List adapter.
 
@@ -36,19 +36,19 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OFAC_SDN do
   ## Usage
 
       # Screen an individual
-      {:ok, result} = OFAC_SDN.screen_individual("John Doe",
+      {:ok, result} = OfacSdn.screen_individual("John Doe",
         nationality: "RU",
         dob: ~D[1970-01-15]
       )
 
       # Screen a company
-      {:ok, result} = OFAC_SDN.screen_entity("ACME Holdings LLC",
+      {:ok, result} = OfacSdn.screen_entity("ACME Holdings LLC",
         country: "IR",
         address: "123 Main St, Tehran"
       )
 
       # Get full SDN list
-      {:ok, list} = OFAC_SDN.get_full_list()
+      {:ok, list} = OfacSdn.get_full_list()
 
   ## SUPREME COORDINATOR Integration
 

@@ -368,11 +368,14 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
       backoff_delay = state.recovery_backoff_base * :math.pow(2, server_state.consecutive_failures - 1)
       backoff_delay = min(trunc(backoff_delay), 30_000)
 
-      # Schedule async recovery
+      # Schedule async recovery using receive/after pattern for non-blocking delay
       spawn(fn ->
-        Process.sleep(backoff_delay)
-        result = perform_recovery(server_state)
-        send(Prismatic.MCP.ServerHealthMonitor, {:recovery_result, server_state.id, result})
+        receive do
+        after
+          backoff_delay ->
+            result = perform_recovery(server_state)
+            send(Prismatic.MCP.ServerHealthMonitor, {:recovery_result, server_state.id, result})
+        end
       end)
 
       %{server_state | recovery_in_progress: true}

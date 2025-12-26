@@ -1,0 +1,116 @@
+#!/bin/bash
+# ============================================================================
+# AIAD SIX SIGMA Pre-Commit Enforcement
+# ============================================================================
+#
+# NO MERCY, NO DOUBTS - No bypass flags, fail fast, audit everything
+#
+# This hook runs before every commit to ensure quality gates pass.
+# Gates: compilation, credo_strict, memory_safety, timing_patterns, format
+#
+# ============================================================================
+
+set -e
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+echo ""
+echo -e "${BLUE}============================================================================${NC}"
+echo -e "${BLUE}AIAD SIX SIGMA | PRE-COMMIT ENFORCEMENT${NC}"
+echo -e "${BLUE}============================================================================${NC}"
+echo ""
+
+# Check if we're in the right directory
+if [ ! -f "mix.exs" ]; then
+    echo -e "${RED}Error: Not in project root directory${NC}"
+    exit 1
+fi
+
+# ============================================================================
+# Bypass Attempt Detection
+# ============================================================================
+# We detect and log bypass attempts, but do NOT allow them
+
+BYPASS_DETECTED=false
+BYPASS_VARS=""
+
+if [[ "$SKIP_SIX_SIGMA" == "true" ]] || [[ "$SKIP_SIX_SIGMA" == "1" ]]; then
+    BYPASS_DETECTED=true
+    BYPASS_VARS="SKIP_SIX_SIGMA=$SKIP_SIX_SIGMA"
+fi
+
+if [[ "$NO_VERIFY" == "true" ]] || [[ "$NO_VERIFY" == "1" ]]; then
+    BYPASS_DETECTED=true
+    BYPASS_VARS="$BYPASS_VARS NO_VERIFY=$NO_VERIFY"
+fi
+
+if [[ "$SKIP_QUALITY" == "true" ]] || [[ "$SKIP_QUALITY" == "1" ]]; then
+    BYPASS_DETECTED=true
+    BYPASS_VARS="$BYPASS_VARS SKIP_QUALITY=$SKIP_QUALITY"
+fi
+
+if [ "$BYPASS_DETECTED" = true ]; then
+    echo ""
+    echo -e "${RED}============================================================================${NC}"
+    echo -e "${RED}BYPASS ATTEMPT DETECTED${NC}"
+    echo -e "${RED}============================================================================${NC}"
+    echo ""
+    echo -e "${YELLOW}  Attempted bypass via environment variable${NC}"
+    echo -e "${YELLOW}  User: $(whoami)${NC}"
+    echo -e "${YELLOW}  Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)${NC}"
+    echo -e "${YELLOW}  Git branch: $(git branch --show-current 2>/dev/null || echo 'unknown')${NC}"
+    echo -e "${YELLOW}  Variables: $BYPASS_VARS${NC}"
+    echo ""
+    echo -e "${YELLOW}  This bypass attempt has been logged to audit trail.${NC}"
+    echo ""
+
+    # Log bypass attempt to audit file
+    mkdir -p .aiad/audit
+    echo "{\"type\":\"bypass_attempt\",\"hook\":\"pre-commit\",\"user\":\"$(whoami)\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"branch\":\"$(git branch --show-current 2>/dev/null || echo 'unknown')\",\"env\":\"$BYPASS_VARS\"}" >> .aiad/audit/bypass-attempts.jsonl
+
+    echo -e "${RED}  NO MERCY, NO DOUBTS doctrine prohibits bypasses.${NC}"
+    echo -e "${RED}  Fix the violations instead.${NC}"
+    echo ""
+    echo -e "${RED}============================================================================${NC}"
+    echo ""
+    exit 1
+fi
+
+# ============================================================================
+# Run SIX SIGMA Quality Gates
+# ============================================================================
+
+echo -e "${BLUE}Running quality gates in precommit mode...${NC}"
+echo ""
+
+# Run SIX SIGMA
+if mix aiad.six_sigma --mode precommit --audit 2>&1; then
+    echo ""
+    echo -e "${GREEN}============================================================================${NC}"
+    echo -e "${GREEN}PRE-COMMIT GATES PASSED${NC}"
+    echo -e "${GREEN}============================================================================${NC}"
+    echo ""
+    echo -e "${GREEN}Commit authorized with quality verification.${NC}"
+    echo ""
+    exit 0
+else
+    EXIT_CODE=$?
+    echo ""
+    echo -e "${RED}============================================================================${NC}"
+    echo -e "${RED}COMMIT BLOCKED - Quality Gates Failed${NC}"
+    echo -e "${RED}============================================================================${NC}"
+    echo ""
+    echo -e "${YELLOW}Run 'mix aiad.six_sigma --mode precommit --verbose' for details${NC}"
+    echo -e "${YELLOW}Fix all violations before committing${NC}"
+    echo ""
+    echo -e "${RED}NO MERCY, NO DOUBTS - Fix it or don't commit${NC}"
+    echo ""
+    echo -e "${RED}============================================================================${NC}"
+    echo ""
+    exit $EXIT_CODE
+fi

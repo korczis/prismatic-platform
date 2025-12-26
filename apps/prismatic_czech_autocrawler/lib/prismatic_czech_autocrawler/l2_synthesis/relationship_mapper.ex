@@ -315,21 +315,25 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
     shared_reps = find_shared_representatives(reps1, reps2)
 
     {evidence, confidence} =
-      if length(shared_reps) > 0 do
-        {[%{type: :shared_representatives, details: shared_reps} | evidence],
-         confidence + length(shared_reps) * 0.2}
-      else
-        {evidence, confidence}
+      case shared_reps do
+        [_ | _] ->
+          {[%{type: :shared_representatives, details: shared_reps} | evidence],
+           confidence + length(shared_reps) * 0.2}
+
+        [] ->
+          {evidence, confidence}
       end
 
     # Check for ownership records in raw data
     ownership_data = extract_ownership_data(entity1, entity2)
 
     {evidence, confidence} =
-      if length(ownership_data) > 0 do
-        {[%{type: :registry_ownership, details: ownership_data} | evidence], confidence + 0.5}
-      else
-        {evidence, confidence}
+      case ownership_data do
+        [_ | _] ->
+          {[%{type: :registry_ownership, details: ownership_data} | evidence], confidence + 0.5}
+
+        [] ->
+          {evidence, confidence}
       end
 
     if confidence > 0 do
@@ -360,23 +364,25 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
 
     shared_people = MapSet.intersection(MapSet.new(reps1), MapSet.new(reps2)) |> MapSet.to_list()
 
-    if length(shared_people) > 0 do
-      entity_id1 = generate_entity_id(entity1)
-      entity_id2 = generate_entity_id(entity2)
+    case shared_people do
+      [_ | _] ->
+        entity_id1 = generate_entity_id(entity1)
+        entity_id2 = generate_entity_id(entity2)
 
-      [%{
-        source_entity: entity_id1,
-        target_entity: entity_id2,
-        relationship_type: :management,
-        confidence: min(length(shared_people) * 0.3, 1.0),
-        evidence: [%{type: :shared_management, details: shared_people}],
-        discovered_at: DateTime.utc_now(),
-        valid_from: nil,
-        valid_to: nil,
-        metadata: %{detection_method: :management_overlap}
-      }]
-    else
-      []
+        [%{
+          source_entity: entity_id1,
+          target_entity: entity_id2,
+          relationship_type: :management,
+          confidence: min(length(shared_people) * 0.3, 1.0),
+          evidence: [%{type: :shared_management, details: shared_people}],
+          discovered_at: DateTime.utc_now(),
+          valid_from: nil,
+          valid_to: nil,
+          metadata: %{detection_method: :management_overlap}
+        }]
+
+      [] ->
+        []
     end
   end
 
@@ -403,11 +409,13 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
     shared_activities = MapSet.intersection(MapSet.new(activities1), MapSet.new(activities2)) |> MapSet.to_list()
 
     {evidence, confidence} =
-      if length(shared_activities) > 0 do
-        {[%{type: :shared_activities, details: shared_activities} | evidence],
-         confidence + length(shared_activities) * 0.1}
-      else
-        {evidence, confidence}
+      case shared_activities do
+        [_ | _] ->
+          {[%{type: :shared_activities, details: shared_activities} | evidence],
+           confidence + length(shared_activities) * 0.1}
+
+        [] ->
+          {evidence, confidence}
       end
 
     # Check for temporal patterns (registered around same time)
@@ -478,7 +486,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
     activities1 = Map.get(entity1, :activities, [])
     activities2 = Map.get(entity2, :activities, [])
 
-    if length(activities1) > 0 and length(activities2) > 0 do
+    if match?([_ | _], activities1) and match?([_ | _], activities2) do
       industry_similarity = calculate_industry_similarity(activities1, activities2)
 
       if industry_similarity > 0.3 do

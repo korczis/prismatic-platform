@@ -590,9 +590,11 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
   defp measure_inter_node_latency do
     nodes = Node.list()
 
-    if length(nodes) == 0 do
-      %{type: :single_node, latency_ms: 0}
-    else
+    case nodes do
+      [] ->
+        %{type: :single_node, latency_ms: 0}
+
+      [_ | _] ->
       # Measure latency to first few nodes
       latencies = nodes
       |> Enum.take(3) # Sample first 3 nodes

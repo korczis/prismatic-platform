@@ -443,8 +443,8 @@ defmodule PrismaticOsintSources.Adapters.Global.GreyNoise do
         "Class: #{classification}",
         if(actor != "unknown", do: "Actor: #{actor}", else: nil),
         "Country: #{country}",
-        if(length(tags) > 0, do: "Tags: #{length(tags)}", else: nil),
-        if(length(cve) > 0, do: "CVEs: #{length(cve)}", else: nil)
+        if(match?([_ | _], tags), do: "Tags: #{length(tags)}", else: nil),
+        if(match?([_ | _], cve), do: "CVEs: #{length(cve)}", else: nil)
       ]
       |> Enum.reject(&is_nil/1)
 
@@ -498,10 +498,10 @@ defmodule PrismaticOsintSources.Adapters.Global.GreyNoise do
       end)
 
     cond do
-      classification == "malicious" and length(cve) > 0 -> :critical
+      classification == "malicious" and match?([_ | _], cve) -> :critical
       classification == "malicious" -> :high
       has_exploit_tags -> :high
-      length(cve) > 0 -> :high
+      match?([_ | _], cve) -> :high
       length(tags) > 5 -> :medium
       classification == "unknown" -> :medium
       true -> :low

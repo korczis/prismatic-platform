@@ -217,11 +217,13 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
   defp build_findings(domain, data) do
     results = Map.get(data, "Results", [])
 
-    if length(results) > 0 do
-      result = List.first(results)
-      paths = Map.get(result, "Result", %{}) |> Map.get("Paths", [])
+    case results do
+      [_ | _] ->
+        result = List.first(results)
+        paths = Map.get(result, "Result", %{}) |> Map.get("Paths", [])
 
-      if length(paths) > 0 do
+        case paths do
+          [_ | _] ->
         technologies = extract_technologies(paths)
         categories = categorize_technologies(technologies)
 
@@ -278,12 +280,14 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
             ]
           end)
 
-        main_finding ++ category_findings
-      else
+            main_finding ++ category_findings
+
+          [] ->
+            []
+        end
+
+      [] ->
         []
-      end
-    else
-      []
     end
   end
 
@@ -302,10 +306,9 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
     |> Enum.group_by(fn t ->
       categories = Map.get(t, "Categories", [])
 
-      if length(categories) > 0 do
-        List.first(categories) |> String.downcase() |> String.replace(" ", "_")
-      else
-        "other"
+      case categories do
+        [first | _] -> first |> String.downcase() |> String.replace(" ", "_")
+        [] -> "other"
       end
     end)
   end

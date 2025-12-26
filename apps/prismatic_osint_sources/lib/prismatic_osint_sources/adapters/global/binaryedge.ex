@@ -427,10 +427,12 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
 
   @spec assess_risk([String.t()]) :: atom()
   defp assess_risk(cves) do
+    cve_count = length(cves)
+
     cond do
-      length(cves) > 20 -> :critical
-      length(cves) > 10 -> :high
-      length(cves) > 0 -> :medium
+      cve_count > 20 -> :critical
+      cve_count > 10 -> :high
+      cve_count > 0 -> :medium
       true -> :low
     end
   end

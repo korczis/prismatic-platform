@@ -1628,7 +1628,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
     assess_system_health(state)
   end
 
-  defp apply_history_filters(history, filters) when map_size(filters) == 0, do: history
+  defp apply_history_filters(history, filters) when filters == %{}, do: history
   defp apply_history_filters(history, filters) do
     Enum.filter(history, fn incident ->
       Enum.all?(filters, fn

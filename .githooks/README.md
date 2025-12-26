@@ -1,15 +1,16 @@
 # Git Hooks - Prismatic Platform
 
 **Location**: `.githooks/`
-**Version**: 7.0 (Bulletproof Quality Enforcement)
-**Last Updated**: 2025-12-06
+**Version**: 8.0 (AIAD SIX SIGMA Enforcement)
+**Last Updated**: 2025-12-27
 
 ## Overview
 
-Git hooks enforce **BULLETPROOF QUALITY** through a two-tier enforcement system:
+Git hooks enforce **AIAD SIX SIGMA QUALITY** through a three-tier enforcement system:
 
 1. **Pre-commit**: Fast checks that catch obvious issues
 2. **Pre-push**: Full quality gates that ensure nothing broken reaches remote
+3. **SIX SIGMA**: Comprehensive quality enforcement with audit logging
 
 ## Quick Start
 
@@ -212,8 +213,74 @@ Pre-push hook provides extra warnings when pushing to:
 - `master`
 - `develop`
 
+## AIAD SIX SIGMA Enforcement
+
+### SIX SIGMA Hooks
+
+In addition to the standard hooks, SIX SIGMA provides enhanced enforcement:
+
+| Hook | Purpose | Features |
+|------|---------|----------|
+| `pre-commit-six-sigma` | Comprehensive pre-commit | Audit logging, security scan |
+| `pre-push-six-sigma` | Full SIX SIGMA gates | JSON reports, bypass detection |
+
+### Using SIX SIGMA Hooks
+
+```bash
+# Install SIX SIGMA hooks
+./scripts/hooks/install.sh
+
+# Verify installation
+./scripts/hooks/install.sh --verify
+```
+
+### Bypass Policy (EMERGENCY ONLY)
+
+SIX SIGMA provides a controlled bypass mechanism with audit logging:
+
+```bash
+# Bypass pre-commit (audit logged)
+AIAD_SIX_SIGMA_BYPASS=1 git commit -m "Emergency fix"
+
+# Bypass pre-push (audit logged)
+AIAD_SIX_SIGMA_BYPASS=1 git push
+```
+
+**Consequences of bypass:**
+- All bypasses are logged to `.aiad/audit/bypass.log`
+- CI pipeline will FAIL unless user is whitelisted
+- Audit trail created for compliance review
+
+### CI Integration
+
+SIX SIGMA hooks integrate with GitLab CI:
+
+```yaml
+# .gitlab-ci.yml includes:
+include:
+  - local: '.gitlab-ci/six-sigma.yml'
+```
+
+CI jobs:
+- `six-sigma:bypass-check` - Detects bypass markers, blocks if unauthorized
+- `six-sigma:quality-gates` - Runs full SIX SIGMA quality checks
+- `six-sigma:publish-report` - Publishes JSON/Markdown artifacts
+- `six-sigma:audit-archive` - Archives audit logs (90-day retention)
+
+### Whitelist Configuration
+
+To allow specific users to bypass without CI failure:
+
+```yaml
+# In GitLab CI/CD Variables
+AIAD_BYPASS_WHITELIST: "admin@company.com,emergency@company.com"
+```
+
 ## See Also
 
+- [SIX SIGMA Audit System](../.aiad/audit/README.md) - Audit logging documentation
+- [SIX SIGMA CI](../.gitlab-ci/six-sigma.yml) - GitLab CI integration
+- [Hook Installation](../scripts/hooks/install.sh) - Installation script
 - [Quality Enforcement Setup](../scripts/setup-quality-enforcement.sh) - Setup script
 - [Quality Gates](../apps/prismatic/lib/mix/tasks/quality/gates.ex) - Quality gates implementation
 - [CLAUDE.md](../CLAUDE.md) - Platform documentation

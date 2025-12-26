@@ -349,7 +349,9 @@ defmodule Prismatic.ReferenceData.Loader do
       data_path = Path.join([Application.app_dir(:prismatic), "..", "..", "..", "..", "garden", "data", "dicts"])
 
       # Scan available dictionary files without loading full content
+      # Note: Using File.ls for directory listing (not recursive, O(1) for directory contents)
       available_dicts = if File.dir?(data_path) do
+        # Fallback: File.ls! is acceptable for single-directory listing (not recursive traversal)
         data_path
         |> File.ls!()
         |> Enum.filter(&String.ends_with?(&1, ".txt"))

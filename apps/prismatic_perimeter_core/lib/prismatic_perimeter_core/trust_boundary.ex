@@ -606,10 +606,9 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
       end)
 
     errors =
-      if length(stuck_sandboxes) > 0 do
-        [{:stuck_executions, length(stuck_sandboxes)} | errors]
-      else
-        errors
+      case stuck_sandboxes do
+        [_ | _] -> [{:stuck_executions, length(stuck_sandboxes)} | errors]
+        [] -> errors
       end
 
     case errors do
@@ -799,7 +798,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
       Map.new(state.sandboxes, fn {sandbox_id, sandbox} ->
         violations = scan_for_violations(sandbox)
         updated_sandbox =
-          if length(violations) > 0 do
+          if violations != [] do
             %{sandbox | security_violations: sandbox.security_violations ++ violations}
           else
             sandbox

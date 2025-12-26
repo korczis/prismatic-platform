@@ -469,7 +469,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreaker do
   end
 
   @spec calculate_variance([number()]) :: float()
-  defp calculate_variance(values) when is_list(values) and length(values) > 0 do
+  defp calculate_variance([_ | _] = values) do
     mean = Enum.sum(values) / length(values)
     variance_sum = Enum.reduce(values, 0.0, fn value, acc ->
       acc + :math.pow(value - mean, 2)

@@ -130,9 +130,13 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
     new_state = %{state | demand: state.demand + demand}
     {events_to_send, updated_state} = take_events_for_demand(new_state)
 
-    if length(events_to_send) > 0 do
-      Logger.debug("Sending events to pipeline", count: length(events_to_send))
-      TelemetryReporter.emit_events_produced(events_to_send)
+    case events_to_send do
+      [_ | _] ->
+        Logger.debug("Sending events to pipeline", count: length(events_to_send))
+        TelemetryReporter.emit_events_produced(events_to_send)
+
+      [] ->
+        :ok
     end
 
     {:noreply, events_to_send, updated_state}
@@ -155,8 +159,9 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
         # Try to send events if there's demand
         {events_to_send, final_state} = take_events_for_demand(new_state)
 
-        if length(events_to_send) > 0 do
-          TelemetryReporter.emit_events_produced(events_to_send)
+        case events_to_send do
+          [_ | _] -> TelemetryReporter.emit_events_produced(events_to_send)
+          [] -> :ok
         end
 
         {:noreply, events_to_send, final_state}
@@ -464,9 +469,13 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
       failed: length(failed)
     )
 
-    if length(failed) > 0 do
-      Logger.warning("Some messages failed processing", count: length(failed))
-      TelemetryReporter.emit_acknowledgment_failures(failed)
+    case failed do
+      [_ | _] ->
+        Logger.warning("Some messages failed processing", count: length(failed))
+        TelemetryReporter.emit_acknowledgment_failures(failed)
+
+      [] ->
+        :ok
     end
 
     :ok

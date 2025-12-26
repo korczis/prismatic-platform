@@ -271,10 +271,11 @@ defmodule PrismaticOsintSources.Adapters.Global.Pipl do
   @spec calculate_confidence(map()) :: float()
   defp calculate_confidence(data) do
     person = Map.get(data, "person") || %{}
+    possible_persons = Map.get(data, "possible_persons") || []
 
     cond do
-      map_size(person) > 0 -> 0.95
-      length(Map.get(data, "possible_persons") || []) > 0 -> 0.70
+      person != %{} -> 0.95
+      match?([_ | _], possible_persons) -> 0.70
       true -> 0.30
     end
   end

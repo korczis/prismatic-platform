@@ -175,7 +175,7 @@ defmodule PrismaticNabla.L3Linguistic.Rewriter do
 
     # Add overall epistemic framing if requested
     reframed =
-      if add_confidence_marker and length(violations) > 0 do
+      if add_confidence_marker and match?([_ | _], violations) do
         add_epistemic_prefix(reframed, violations)
       else
         reframed

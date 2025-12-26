@@ -349,34 +349,36 @@ defmodule PrismaticOsintSources.Adapters.Global.AlienVaultOTX do
     malware = Map.get(data, "malware", %{})
     samples = Map.get(malware, "data", [])
 
-    if length(samples) > 0 do
-      [
-        Finding.new(
-          title: "AlienVault OTX: #{length(samples)} Malware Sample(s) Associated",
-          snippet: build_malware_snippet(samples),
-          category: :technical,
-          risk_level: :critical,
-          confidence: 0.95,
-          source_type: :tech_analysis,
-          source_ref: "https://otx.alienvault.com",
-          metadata: %{
-            provider: "alienvault_otx",
-            indicator: query,
-            malware_count: length(samples),
-            samples:
-              Enum.take(samples, 5)
-              |> Enum.map(fn s ->
-                %{
-                  hash: Map.get(s, "hash"),
-                  detections: Map.get(s, "detections", %{}),
-                  date: Map.get(s, "date")
-                }
-              end)
-          }
-        )
-      ]
-    else
-      []
+    case samples do
+      [_ | _] ->
+        [
+          Finding.new(
+            title: "AlienVault OTX: #{length(samples)} Malware Sample(s) Associated",
+            snippet: build_malware_snippet(samples),
+            category: :technical,
+            risk_level: :critical,
+            confidence: 0.95,
+            source_type: :tech_analysis,
+            source_ref: "https://otx.alienvault.com",
+            metadata: %{
+              provider: "alienvault_otx",
+              indicator: query,
+              malware_count: length(samples),
+              samples:
+                Enum.take(samples, 5)
+                |> Enum.map(fn s ->
+                  %{
+                    hash: Map.get(s, "hash"),
+                    detections: Map.get(s, "detections", %{}),
+                    date: Map.get(s, "date")
+                  }
+                end)
+            }
+          )
+        ]
+
+      [] ->
+        []
     end
   end
 
@@ -385,36 +387,38 @@ defmodule PrismaticOsintSources.Adapters.Global.AlienVaultOTX do
     dns = Map.get(data, "passive_dns", %{})
     records = Map.get(dns, "passive_dns", [])
 
-    if length(records) > 0 do
-      [
-        Finding.new(
-          title: "AlienVault OTX: #{length(records)} Passive DNS Record(s)",
-          snippet: build_dns_snippet(records),
-          category: :technical,
-          risk_level: :low,
-          confidence: 0.9,
-          source_type: :tech_analysis,
-          source_ref: "https://otx.alienvault.com",
-          metadata: %{
-            provider: "alienvault_otx",
-            indicator: query,
-            dns_count: length(records),
-            records:
-              Enum.take(records, 10)
-              |> Enum.map(fn r ->
-                %{
-                  hostname: Map.get(r, "hostname"),
-                  address: Map.get(r, "address"),
-                  record_type: Map.get(r, "record_type"),
-                  first_seen: Map.get(r, "first"),
-                  last_seen: Map.get(r, "last")
-                }
-              end)
-          }
-        )
-      ]
-    else
-      []
+    case records do
+      [_ | _] ->
+        [
+          Finding.new(
+            title: "AlienVault OTX: #{length(records)} Passive DNS Record(s)",
+            snippet: build_dns_snippet(records),
+            category: :technical,
+            risk_level: :low,
+            confidence: 0.9,
+            source_type: :tech_analysis,
+            source_ref: "https://otx.alienvault.com",
+            metadata: %{
+              provider: "alienvault_otx",
+              indicator: query,
+              dns_count: length(records),
+              records:
+                Enum.take(records, 10)
+                |> Enum.map(fn r ->
+                  %{
+                    hostname: Map.get(r, "hostname"),
+                    address: Map.get(r, "address"),
+                    record_type: Map.get(r, "record_type"),
+                    first_seen: Map.get(r, "first"),
+                    last_seen: Map.get(r, "last")
+                  }
+                end)
+            }
+          )
+        ]
+
+      [] ->
+        []
     end
   end
 
@@ -432,9 +436,9 @@ defmodule PrismaticOsintSources.Adapters.Global.AlienVaultOTX do
 
       risk_level =
         cond do
-          length(malware_families) > 0 -> :high
+          match?([_ | _], malware_families) -> :high
           "malware" in tags or "apt" in tags -> :high
-          length(tags) > 3 -> :medium
+          match?([_, _, _, _ | _], tags) -> :medium
           true -> :low
         end
 
@@ -550,7 +554,7 @@ defmodule PrismaticOsintSources.Adapters.Global.AlienVaultOTX do
 
   @spec calculate_risk_level(integer(), list()) :: atom()
   defp calculate_risk_level(pulse_count, validation) do
-    has_validation_issues = length(validation) > 0
+    has_validation_issues = match?([_ | _], validation)
 
     cond do
       pulse_count > 50 or has_validation_issues -> :critical

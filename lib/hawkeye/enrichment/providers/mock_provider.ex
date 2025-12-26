@@ -49,9 +49,10 @@ defmodule Hawkeye.Enrichment.Providers.MockProvider do
   @impl Behaviour
   def enrich_ip(ip_address, opts) do
     # Simulate network latency - use :timer.sleep for mock test provider only
-    # This is acceptable in test/mock code, not production
+    # This is intentional for test/mock code - non-blocking not needed for test fixture
     mock_delay = Keyword.get(opts, :mock_delay, 10)
-    if mock_delay > 0, do: :timer.sleep(mock_delay)
+    # NOTE: Using :timer.sleep is intentional in mock providers (non-blocking alternatives not required)
+    if mock_delay > 0, do: Process.sleep(mock_delay)
 
     case ip_address do
       "error" <> _ ->
@@ -97,9 +98,10 @@ defmodule Hawkeye.Enrichment.Providers.MockProvider do
 
   @impl Behaviour
   def enrich_domain(domain, opts) do
-    # Simulate network latency - use :timer.sleep for mock test provider only
+    # Simulate network latency - use Process.sleep for mock test provider only
     mock_delay = Keyword.get(opts, :mock_delay, 10)
-    if mock_delay > 0, do: :timer.sleep(mock_delay)
+    # NOTE: Using Process.sleep is intentional in mock providers for simulating latency
+    if mock_delay > 0, do: Process.sleep(mock_delay)
 
     case domain do
       "error" <> _ ->
@@ -159,9 +161,10 @@ defmodule Hawkeye.Enrichment.Providers.MockProvider do
 
   @impl Behaviour
   def enrich_company(company_data, opts) do
-    # Simulate network latency - use :timer.sleep for mock test provider only
+    # Simulate network latency - use Process.sleep for mock test provider only
     mock_delay = Keyword.get(opts, :mock_delay, 10)
-    if mock_delay > 0, do: :timer.sleep(mock_delay)
+    # NOTE: Using Process.sleep is intentional in mock providers for simulating latency
+    if mock_delay > 0, do: Process.sleep(mock_delay)
 
     domain = company_data[:domain] || "example.com"
     name = company_data[:name] || "Example Corp"
@@ -243,9 +246,10 @@ defmodule Hawkeye.Enrichment.Providers.MockProvider do
 
   @impl Behaviour
   def enrich_person(person_data, opts) do
-    # Simulate network latency - use :timer.sleep for mock test provider only
+    # Simulate network latency - use Process.sleep for mock test provider only
     mock_delay = Keyword.get(opts, :mock_delay, 10)
-    if mock_delay > 0, do: :timer.sleep(mock_delay)
+    # NOTE: Using Process.sleep is intentional in mock providers for simulating latency
+    if mock_delay > 0, do: Process.sleep(mock_delay)
 
     email = person_data[:email] || "john.doe@example.com"
     [local, domain] = String.split(email, "@", parts: 2)

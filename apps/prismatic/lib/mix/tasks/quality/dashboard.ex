@@ -275,34 +275,43 @@ defmodule Mix.Tasks.Quality.Dashboard do
     IO.puts("")
 
     # Alerts Section
-    if length(alerts) > 0 do
-      IO.puts("------------------------------------------------------------")
-      IO.puts("PREDICTIVE ALERTS")
+    case alerts do
+      [_ | _] ->
+        IO.puts("------------------------------------------------------------")
+        IO.puts("PREDICTIVE ALERTS")
 
-      Enum.each(Enum.take(alerts, 5), fn alert ->
-        severity = alert[:severity] || alert["severity"] || "unknown"
-        message = alert[:message] || alert["message"] || "No message"
-        severity_icon = case severity do
-          "critical" -> "[!!!]"
-          :critical -> "[!!!]"
-          "high" -> "[!!]"
-          :high -> "[!!]"
-          "medium" -> "[!]"
-          :medium -> "[!]"
-          _ -> "[i]"
-        end
-        IO.puts("  #{severity_icon} #{message}")
-      end)
-      IO.puts("")
+        Enum.each(Enum.take(alerts, 5), fn alert ->
+          severity = alert[:severity] || alert["severity"] || "unknown"
+          message = alert[:message] || alert["message"] || "No message"
+          severity_icon = case severity do
+            "critical" -> "[!!!]"
+            :critical -> "[!!!]"
+            "high" -> "[!!]"
+            :high -> "[!!]"
+            "medium" -> "[!]"
+            :medium -> "[!]"
+            _ -> "[i]"
+          end
+          IO.puts("  #{severity_icon} #{message}")
+        end)
+        IO.puts("")
+
+      [] ->
+        :ok
     end
 
     # Trend Visualization (ASCII chart)
     violation_trend = metrics[:violation_trend] || []
-    if length(violation_trend) > 0 do
-      IO.puts("------------------------------------------------------------")
-      IO.puts("VIOLATION TREND (last 20 checks)")
-      output_trend_chart(Enum.take(violation_trend, 20), ceiling)
-      IO.puts("")
+
+    case violation_trend do
+      [_ | _] ->
+        IO.puts("------------------------------------------------------------")
+        IO.puts("VIOLATION TREND (last 20 checks)")
+        output_trend_chart(Enum.take(violation_trend, 20), ceiling)
+        IO.puts("")
+
+      [] ->
+        :ok
     end
 
     # Recommendation

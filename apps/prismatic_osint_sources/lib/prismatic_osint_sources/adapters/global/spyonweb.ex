@@ -280,8 +280,8 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
 
     ids_str =
       cond do
-        length(analytics) > 0 -> "Analytics: #{length(analytics)} IDs"
-        length(adsense) > 0 -> "AdSense: #{length(adsense)} IDs"
+        match?([_ | _], analytics) -> "Analytics: #{length(analytics)} IDs"
+        match?([_ | _], adsense) -> "AdSense: #{length(adsense)} IDs"
         true -> ""
       end
 

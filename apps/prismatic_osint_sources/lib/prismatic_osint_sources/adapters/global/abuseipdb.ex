@@ -309,7 +309,8 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
   defp build_report_findings(ip, data) do
     reports = Map.get(data, "reports", [])
 
-    if length(reports) > 0 do
+    case reports do
+      [_ | _] ->
       # Group reports by category
       category_counts =
         reports
@@ -352,10 +353,11 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
                 }
               end)
           }
-        )
-      ]
-    else
-      []
+          )
+        ]
+
+      [] ->
+        []
     end
   end
 

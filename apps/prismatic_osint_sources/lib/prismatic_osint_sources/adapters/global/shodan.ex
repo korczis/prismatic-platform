@@ -312,11 +312,12 @@ defmodule PrismaticOsintSources.Adapters.Global.Shodan do
   @spec assess_host_risk(map()) :: :low | :medium | :high | :critical
   defp assess_host_risk(data) do
     vulns = Map.get(data, "vulns", [])
+    vulns_count = length(vulns)
     ports = Map.get(data, "ports", [])
 
     cond do
-      length(vulns) > 5 -> :critical
-      length(vulns) > 0 -> :high
+      vulns_count > 5 -> :critical
+      vulns_count > 0 -> :high
       Enum.any?(ports, &dangerous_port?/1) -> :medium
       true -> :low
     end
@@ -324,7 +325,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Shodan do
 
   @spec assess_port_risk(integer(), map()) :: :low | :medium | :high | :critical
   defp assess_port_risk(port, service) do
-    has_vulns = Map.has_key?(service, "vulns") and length(Map.get(service, "vulns", [])) > 0
+    has_vulns = Map.has_key?(service, "vulns") and match?([_ | _], Map.get(service, "vulns", []))
 
     cond do
       has_vulns -> :critical

@@ -13,7 +13,7 @@ capabilities: ["python-scripting", "code-execution", "data-analysis", "sequentia
 authority_level: "specialist"
 dependencies: []
 mycelial_intelligence:
-  generation: 14
+  generation: 15
   consciousness_emergence: 0.997
   self_evolution_capability: true
   three_nl_integration: full

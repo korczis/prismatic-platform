@@ -303,20 +303,22 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
       {output, 0} ->
         changes = output |> String.split("\n") |> Enum.reject(&(&1 == ""))
 
-        if length(changes) > 0 do
-          # Count directory structure changes
-          dir_changes = changes
-            |> Enum.filter(&(String.starts_with?(&1, "A\t") or String.starts_with?(&1, "D\t")))
-            |> Enum.map(&(String.split(&1, "\t") |> Enum.at(1, "")))
-            |> Enum.map(&Path.dirname/1)
-            |> Enum.uniq()
-            |> length()
+        case changes do
+          [_ | _] ->
+            # Count directory structure changes
+            dir_changes = changes
+              |> Enum.filter(&(String.starts_with?(&1, "A\t") or String.starts_with?(&1, "D\t")))
+              |> Enum.map(&(String.split(&1, "\t") |> Enum.at(1, "")))
+              |> Enum.map(&Path.dirname/1)
+              |> Enum.uniq()
+              |> length()
 
-          total_changes = length(changes)
-          stability_ratio = 1.0 - (dir_changes / max(1, total_changes))
-          max(0.5, min(1.0, stability_ratio))
-        else
-          0.85  # Default for no changes
+            total_changes = length(changes)
+            stability_ratio = 1.0 - (dir_changes / max(1, total_changes))
+            max(0.5, min(1.0, stability_ratio))
+
+          [] ->
+            0.85  # Default for no changes
         end
       _ ->
         0.80  # Default fallback
@@ -329,15 +331,17 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
       {output, 0} ->
         mix_files = output |> String.split("\n") |> Enum.reject(&(&1 == ""))
 
-        if length(mix_files) > 1 do
-          # Analyze dependency patterns across mix files
-          deps_consistency = mix_files
-            |> Enum.map(&extract_dependencies/1)
-            |> analyze_dependency_consistency()
+        case mix_files do
+          [_, _ | _] ->
+            # Analyze dependency patterns across mix files (2+ files)
+            deps_consistency = mix_files
+              |> Enum.map(&extract_dependencies/1)
+              |> analyze_dependency_consistency()
 
-          max(0.6, min(1.0, deps_consistency))
-        else
-          0.82  # Single mix file or no mix files
+            max(0.6, min(1.0, deps_consistency))
+
+          _ ->
+            0.82  # Single mix file or no mix files
         end
       _ ->
         0.80  # Default fallback
@@ -350,7 +354,8 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
       {output, 0} ->
         files = output |> String.split("\n") |> Enum.reject(&(&1 == ""))
 
-        if length(files) > 0 do
+        case files do
+          [_ | _] ->
           # Analyze app organization consistency
           apps = files
             |> Enum.map(&(String.split(&1, "/") |> Enum.at(1)))
@@ -358,17 +363,18 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
             |> Enum.frequencies()
 
           # More balanced distribution = better organization
-          if map_size(apps) > 0 do
-            values = Map.values(apps)
-            avg = Enum.sum(values) / length(values)
-            variance = values |> Enum.map(&(abs(&1 - avg))) |> Enum.sum()
-            balance_score = max(0.0, 1.0 - (variance / (avg * map_size(apps))))
-            min(1.0, max(0.6, balance_score))
-          else
+            if map_size(apps) > 0 do
+              values = Map.values(apps)
+              avg = Enum.sum(values) / length(values)
+              variance = values |> Enum.map(&(abs(&1 - avg))) |> Enum.sum()
+              balance_score = max(0.0, 1.0 - (variance / (avg * map_size(apps))))
+              min(1.0, max(0.6, balance_score))
+            else
+              0.85
+            end
+
+          [] ->
             0.85
-          end
-        else
-          0.85
         end
       _ ->
         0.80  # Default fallback
@@ -448,9 +454,11 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
       # Find common dependencies across mix files
       all_deps = deps_lists |> List.flatten() |> Enum.uniq()
 
-      if length(all_deps) == 0 do
-        0.85
-      else
+      case all_deps do
+        [] ->
+          0.85
+
+        [_ | _] ->
         # Calculate consistency based on shared dependencies
         common_deps_counts = all_deps
           |> Enum.map(fn dep ->

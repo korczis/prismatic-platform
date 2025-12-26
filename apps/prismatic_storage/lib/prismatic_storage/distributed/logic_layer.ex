@@ -78,8 +78,7 @@ defmodule PrismaticStorage.Distributed.LogicLayer do
       |> Enum.into(%{})
 
       violations = constraint_results
-      |> Enum.filter(fn {_name, result} -> result.status == :violated end)
-      |> Enum.count()
+      |> Enum.count(fn {_name, result} -> result.status == :violated end)
 
       confidence = calculate_logic_confidence(constraint_results)
 
@@ -536,7 +535,10 @@ defmodule PrismaticStorage.Distributed.LogicLayer do
     contradictions = node_states
     |> Enum.filter(fn {_node, states} -> length(states) > 1 end)
 
-    if length(contradictions) == 0, do: :consistent, else: :inconsistent
+    case contradictions do
+      [] -> :consistent
+      [_ | _] -> :inconsistent
+    end
   end
 
   defp check_state_consistency(facts) do

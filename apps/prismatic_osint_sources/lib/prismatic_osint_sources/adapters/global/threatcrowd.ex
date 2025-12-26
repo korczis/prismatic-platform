@@ -232,25 +232,27 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatCrowd do
 
     # Add subdomain finding if significant
     subdomain_finding =
-      if length(subdomains) > 0 do
-        [
-          Finding.new(
-            title: "ThreatCrowd: #{length(subdomains)} Subdomain(s) for #{domain}",
+      case subdomains do
+        [_ | _] ->
+          [
+            Finding.new(
+              title: "ThreatCrowd: #{length(subdomains)} Subdomain(s) for #{domain}",
             snippet: Enum.take(subdomains, 10) |> Enum.join(", "),
             category: :technical,
             risk_level: :low,
             confidence: 0.90,
             source_type: :tech_analysis,
             source_ref: Map.get(data, "permalink"),
-            metadata: %{
-              provider: "threatcrowd",
-              domain: domain,
-              subdomains: subdomains
-            }
-          )
-        ]
-      else
-        []
+              metadata: %{
+                provider: "threatcrowd",
+                domain: domain,
+                subdomains: subdomains
+              }
+            )
+          ]
+
+        [] ->
+          []
       end
 
     main_finding ++ subdomain_finding
@@ -433,7 +435,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatCrowd do
   defp calculate_risk_level(votes, hashes) do
     cond do
       votes < -5 or length(hashes) > 5 -> :critical
-      votes < 0 or length(hashes) > 0 -> :high
+      votes < 0 or match?([_ | _], hashes) -> :high
       votes == 0 -> :medium
       true -> :low
     end

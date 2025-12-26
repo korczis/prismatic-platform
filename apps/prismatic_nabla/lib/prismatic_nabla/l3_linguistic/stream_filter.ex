@@ -202,8 +202,9 @@ defmodule PrismaticNabla.L3Linguistic.StreamFilter do
     if String.length(state.buffer) > 0 do
       {output, violations} = analyze_and_transform(state.buffer, state)
 
-      if length(violations) > 0 do
-        Enum.each(violations, on_violation)
+      case violations do
+        [_ | _] -> Enum.each(violations, on_violation)
+        [] -> :ok
       end
 
       new_state = %{

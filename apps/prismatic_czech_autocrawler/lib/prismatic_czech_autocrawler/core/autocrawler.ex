@@ -359,7 +359,12 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
 
       # PLAT-17001: Calculate actual processing time from crawl metrics
       elapsed_ms = System.monotonic_time(:millisecond) - start_time
-      avg_time_per_entity = if length(processed_entities) > 0, do: elapsed_ms / length(processed_entities), else: 0.0
+
+      avg_time_per_entity =
+        case processed_entities do
+          [_ | _] -> elapsed_ms / length(processed_entities)
+          [] -> 0.0
+        end
 
       final_stats = %{
         entities_discovered: length(discovered_entities),

@@ -1,0 +1,196 @@
+# =============================================================================
+# AIAD SIX SIGMA Quality Gate - GitLab CI/CD
+# =============================================================================
+# Mandatory quality enforcement with NO MERCY, NO DOUBTS doctrine
+#
+# Stages:
+#   - six_sigma:precommit - MR gate (fast)
+#   - six_sigma:prepush   - Pre-merge gate (standard)
+#   - six_sigma:ci        - Full CI check
+#   - six_sigma:release   - Release verification
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Fast Quality Check (MR Gate)
+# -----------------------------------------------------------------------------
+# Runs on every merge request - fast feedback loop
+six_sigma:precommit:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+  script:
+    - echo "========================================"
+    - echo "AIAD SIX SIGMA | PRECOMMIT MODE"
+    - echo "========================================"
+    - echo ""
+    - mix deps.get
+    - mkdir -p .aiad/reports
+    - mix aiad.six_sigma --mode precommit --output json --file .aiad/reports/six-sigma-precommit.json --audit
+  artifacts:
+    reports:
+      junit: .aiad/reports/six-sigma-precommit.json
+    paths:
+      - .aiad/reports/six-sigma-precommit.json
+    expire_in: 7 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  allow_failure: false
+  timeout: 5 minutes
+
+# -----------------------------------------------------------------------------
+# Comprehensive Quality Check (Pre-merge)
+# -----------------------------------------------------------------------------
+# Runs on MRs and main branch pushes
+six_sigma:prepush:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+    - .cache_plt
+  script:
+    - echo "========================================"
+    - echo "AIAD SIX SIGMA | PREPUSH MODE"
+    - echo "========================================"
+    - echo ""
+    - mix deps.get
+    - mkdir -p .aiad/reports
+    - mix aiad.six_sigma --mode prepush --output json --file .aiad/reports/six-sigma-prepush.json --audit
+  artifacts:
+    reports:
+      junit: .aiad/reports/six-sigma-prepush.json
+    paths:
+      - .aiad/reports/six-sigma-prepush.json
+    expire_in: 7 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: false
+  timeout: 10 minutes
+
+# -----------------------------------------------------------------------------
+# Full CI Quality Check
+# -----------------------------------------------------------------------------
+# Runs on main branch - complete verification with database
+six_sigma:ci:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+    - .cache_plt
+    - .services_database
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+    - mix ecto.create || true
+    - mix ecto.migrate || true
+  script:
+    - echo "========================================"
+    - echo "AIAD SIX SIGMA | CI MODE (Full Verification)"
+    - echo "========================================"
+    - echo ""
+    - mkdir -p .aiad/reports
+    - mix aiad.six_sigma --mode ci --output json --file .aiad/reports/six-sigma-ci.json --audit
+    - mix aiad.six_sigma --mode ci --output markdown --file .aiad/reports/six-sigma-ci.md
+    - echo ""
+    - echo "Reports generated:"
+    - ls -la .aiad/reports/
+  artifacts:
+    reports:
+      junit: .aiad/reports/six-sigma-ci.json
+    paths:
+      - .aiad/reports/six-sigma-ci.json
+      - .aiad/reports/six-sigma-ci.md
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: false
+  timeout: 15 minutes
+
+# -----------------------------------------------------------------------------
+# Release Quality Gate
+# -----------------------------------------------------------------------------
+# Runs on tags - full verification for releases
+six_sigma:release:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+    - .cache_plt
+    - .services_database
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+    - mix ecto.create || true
+    - mix ecto.migrate || true
+  script:
+    - echo "========================================"
+    - echo "AIAD SIX SIGMA | RELEASE MODE"
+    - echo "========================================"
+    - echo ""
+    - echo "Release: $CI_COMMIT_TAG"
+    - echo ""
+    - mkdir -p .aiad/reports
+    - mix aiad.six_sigma --mode full --output json --file .aiad/reports/six-sigma-release.json --audit
+    - mix aiad.six_sigma --mode full --output markdown --file .aiad/reports/six-sigma-release.md
+    - echo ""
+    - echo "========================================"
+    - echo "Release Quality Gate: ALL GATES MUST PASS"
+    - echo "========================================"
+  artifacts:
+    reports:
+      junit: .aiad/reports/six-sigma-release.json
+    paths:
+      - .aiad/reports/six-sigma-release.json
+      - .aiad/reports/six-sigma-release.md
+    expire_in: 90 days
+    when: always
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  allow_failure: false
+  timeout: 20 minutes
+
+# -----------------------------------------------------------------------------
+# Scheduled Full Verification
+# -----------------------------------------------------------------------------
+# Runs daily on schedule - comprehensive check
+six_sigma:scheduled:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+    - .cache_plt
+    - .services_database
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+    - mix ecto.create || true
+    - mix ecto.migrate || true
+  script:
+    - echo "========================================"
+    - echo "AIAD SIX SIGMA | SCHEDULED VERIFICATION"
+    - echo "========================================"
+    - echo ""
+    - echo "Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    - echo ""
+    - mkdir -p .aiad/reports
+    - mix aiad.six_sigma --mode full --output json --file .aiad/reports/six-sigma-scheduled-$(date +%Y%m%d).json --audit --verbose
+  artifacts:
+    paths:
+      - .aiad/reports/six-sigma-scheduled-*.json
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  allow_failure: true
+  timeout: 30 minutes

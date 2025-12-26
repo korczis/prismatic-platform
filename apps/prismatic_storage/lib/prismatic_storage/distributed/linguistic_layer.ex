@@ -386,17 +386,19 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
   end
 
   defp calculate_communication_clarity(conversation_history) do
-    if length(conversation_history) == 0 do
-      1.0 # No interactions yet, assume perfect clarity
-    else
-      # Analyze recent interactions for clarity metrics
-      recent_interactions = Enum.take(conversation_history, 10)
+    case conversation_history do
+      [] ->
+        1.0 # No interactions yet, assume perfect clarity
 
-      successful_interactions = Enum.count(recent_interactions, fn interaction ->
-        Map.get(interaction, :success, false)
-      end)
+      [_ | _] ->
+        # Analyze recent interactions for clarity metrics
+        recent_interactions = Enum.take(conversation_history, 10)
 
-      successful_interactions / length(recent_interactions)
+        successful_interactions = Enum.count(recent_interactions, fn interaction ->
+          Map.get(interaction, :success, false)
+        end)
+
+        successful_interactions / length(recent_interactions)
     end
   end
 

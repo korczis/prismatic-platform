@@ -729,49 +729,130 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   # will be added when AutoCrawler.Orchestrator and EvidenceLedger are complete
 
   defp get_active_workers_count do
-    # AutoCrawler components require a process reference - return placeholder when not running
-    # In production, this would lookup the registered process name from the supervision tree
-    0
+    try do
+      case GenServer.whereis(Prismatic.AutoCrawler.FetchSupervisor) do
+        nil -> 0
+        supervisor ->
+          stats = Prismatic.AutoCrawler.FetchSupervisor.get_stats(supervisor)
+          stats.active_workers
+      end
+    rescue
+      _ -> 0
+    catch
+      :exit, _ -> 0
+    end
   end
 
   defp get_queue_size do
-    # AutoCrawler Planner requires a process reference - return placeholder when not running
-    0
+    try do
+      case GenServer.whereis(Prismatic.AutoCrawler.Planner) do
+        nil -> 0
+        planner ->
+          stats = Prismatic.AutoCrawler.Planner.get_stats(planner)
+          stats.queue_stats.queue_size
+      end
+    rescue
+      _ -> 0
+    catch
+      :exit, _ -> 0
+    end
   end
 
   defp get_system_success_rate do
-    # AutoCrawler FetchSupervisor requires a process reference - return placeholder when not running
-    0.0
+    try do
+      case GenServer.whereis(Prismatic.AutoCrawler.FetchSupervisor) do
+        nil -> 0.0
+        supervisor ->
+          stats = Prismatic.AutoCrawler.FetchSupervisor.get_stats(supervisor)
+          if stats.total_requests > 0 do
+            stats.successful_requests / stats.total_requests
+          else
+            0.0
+          end
+      end
+    rescue
+      _ -> 0.0
+    catch
+      :exit, _ -> 0.0
+    end
   end
 
   defp get_avg_response_time do
-    # AutoCrawler FetchSupervisor requires a process reference - return placeholder when not running
-    0
+    try do
+      case GenServer.whereis(Prismatic.AutoCrawler.FetchSupervisor) do
+        nil -> 0
+        supervisor ->
+          stats = Prismatic.AutoCrawler.FetchSupervisor.get_stats(supervisor)
+          round(stats.avg_response_time_ms)
+      end
+    rescue
+      _ -> 0
+    catch
+      :exit, _ -> 0
+    end
   end
 
   defp get_page_classifier_stats do
-    # AutoCrawler PageClassifier requires a process reference - return placeholder when not running
+    # NOTE: PageClassifier not yet implemented in AutoCrawler modules
+    # Return default stats for now - this would be implemented later
     %{accuracy: 0, inferences_made: 0, avg_inference_time: 0}
   end
 
   defp get_relevance_scorer_stats do
-    # AutoCrawler RelevanceScorer requires a process reference - return placeholder when not running
+    # NOTE: RelevanceScorer not yet implemented in AutoCrawler modules
+    # Return default stats for now - this would be implemented later
     %{avg_confidence: 0.0, scores_computed: 0, cache_hits: 0}
   end
 
   defp get_template_clustering_stats do
-    # AutoCrawler TemplateClustering requires a process reference - return placeholder when not running
+    # NOTE: TemplateClustering not yet implemented in AutoCrawler modules
+    # Return default stats for now - this would be implemented later
     %{active_templates: 0, duplicate_rate: 0.0, avg_cluster_size: 0.0}
   end
 
   defp get_evidence_ledger_stats do
-    # AutoCrawler EvidenceLedger requires a process reference - return placeholder when not running
-    %{
-      total_evidence_objects: 0,
-      evidence_by_type: %{},
-      avg_confidence_score: 0.0,
-      integrity_success_rate: 100.0,
-      verified_chains: 0
-    }
+    try do
+      case GenServer.whereis(Prismatic.AutoCrawler.EvidenceLedger) do
+        nil ->
+          %{
+            total_evidence_objects: 0,
+            evidence_by_type: %{},
+            avg_confidence_score: 0.0,
+            integrity_success_rate: 100.0,
+            verified_chains: 0
+          }
+        ledger ->
+          stats = Prismatic.AutoCrawler.EvidenceLedger.get_stats(ledger)
+          %{
+            total_evidence_objects: stats.total_evidence_objects,
+            evidence_by_type: stats.evidence_by_type,
+            avg_confidence_score: stats.avg_confidence_score,
+            integrity_success_rate: if stats.verification_requests > 0 do
+              (1.0 - (stats.integrity_failures / stats.verification_requests)) * 100.0
+            else
+              100.0
+            end,
+            verified_chains: stats.verification_requests
+          }
+      end
+    rescue
+      _ ->
+        %{
+          total_evidence_objects: 0,
+          evidence_by_type: %{},
+          avg_confidence_score: 0.0,
+          integrity_success_rate: 100.0,
+          verified_chains: 0
+        }
+    catch
+      :exit, _ ->
+        %{
+          total_evidence_objects: 0,
+          evidence_by_type: %{},
+          avg_confidence_score: 0.0,
+          integrity_success_rate: 100.0,
+          verified_chains: 0
+        }
+    end
   end
 end

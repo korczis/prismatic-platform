@@ -864,11 +864,11 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
     # Determine status
     status = cond do
-      length(contradicting) > 0 and length(contradicting) >= length(supporting) ->
+      match?([_ | _], contradicting) and length(contradicting) >= length(supporting) ->
         :contradicted
-      confidence >= minimum_confidence and length(supporting) > 0 ->
+      confidence >= minimum_confidence and match?([_ | _], supporting) ->
         :verified
-      length(relevant_anchors) == 0 ->
+      relevant_anchors == [] ->
         :uncertain
       true ->
         :unverified
@@ -1074,7 +1074,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     %{
       indicator_count: length(indicators),
       indicator_types: indicators,
-      recommendation: if(length(indicators) > 0, do: :manual_review, else: :proceed)
+      recommendation: if(match?([_ | _], indicators), do: :manual_review, else: :proceed)
     }
   end
 
@@ -1393,11 +1393,13 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   end
 
   defp calculate_overall_confidence(verifications) do
-    if length(verifications) > 0 do
-      total = Enum.reduce(verifications, 0.0, fn v, acc -> acc + v.confidence end)
-      total / length(verifications)
-    else
-      0.0
+    case verifications do
+      [_ | _] ->
+        total = Enum.reduce(verifications, 0.0, fn v, acc -> acc + v.confidence end)
+        total / length(verifications)
+
+      [] ->
+        0.0
     end
   end
 

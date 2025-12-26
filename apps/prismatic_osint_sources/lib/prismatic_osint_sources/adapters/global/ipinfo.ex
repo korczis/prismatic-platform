@@ -345,10 +345,9 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
     privacy_flags = if Map.get(privacy, "hosting"), do: ["Hosting" | privacy_flags], else: privacy_flags
 
     privacy_str =
-      if length(privacy_flags) > 0 do
-        " [#{Enum.join(privacy_flags, ", ")}]"
-      else
-        ""
+      case privacy_flags do
+        [_ | _] -> " [#{Enum.join(privacy_flags, ", ")}]"
+        [] -> ""
       end
 
     """

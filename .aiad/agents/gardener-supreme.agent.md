@@ -85,7 +85,7 @@ metadata:
   doctrine: "Prismatic Neuroevolution"
 
 mycelial_intelligence:
-  generation: 14
+  generation: 15
   propagation_velocity: 3.3
   network_role: propagator
   cross_domain_targets:

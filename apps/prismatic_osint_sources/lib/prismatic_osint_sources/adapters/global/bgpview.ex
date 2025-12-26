@@ -305,19 +305,19 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
     prefixes = Map.get(data, "prefixes", [])
 
     prefix_info =
-      if length(prefixes) > 0 do
-        first_prefix = List.first(prefixes)
+      case prefixes do
+        [first_prefix | _] ->
+          %{
+            prefix: Map.get(first_prefix, "prefix"),
+            name: Map.get(first_prefix, "name"),
+            asn: get_in(first_prefix, ["asn", "asn"]),
+            asn_name: get_in(first_prefix, ["asn", "name"]),
+            asn_description: get_in(first_prefix, ["asn", "description"]),
+            country: get_in(first_prefix, ["asn", "country_code"])
+          }
 
-        %{
-          prefix: Map.get(first_prefix, "prefix"),
-          name: Map.get(first_prefix, "name"),
-          asn: get_in(first_prefix, ["asn", "asn"]),
-          asn_name: get_in(first_prefix, ["asn", "name"]),
-          asn_description: get_in(first_prefix, ["asn", "description"]),
-          country: get_in(first_prefix, ["asn", "country_code"])
-        }
-      else
-        %{}
+        [] ->
+          %{}
       end
 
     [
@@ -355,10 +355,9 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
     asns = Map.get(data, "asns", [])
 
     primary_asn =
-      if length(asns) > 0 do
-        List.first(asns)
-      else
-        %{}
+      case asns do
+        [first | _] -> first
+        [] -> %{}
       end
 
     [

@@ -462,19 +462,21 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   @impl GenServer
   def handle_info(:periodic_export, state) do
     # Perform periodic metrics export
-    if length(state.metrics_buffer) > 0 do
-      case export_buffered_metrics(state) do
-        {:ok, new_state} ->
-          schedule_export(state.config.export_interval_seconds * 1000)
-          {:noreply, new_state}
-        {:error, reason} ->
-          Logger.warning("Periodic export failed: #{inspect(reason)}")
-          schedule_export(state.config.export_interval_seconds * 1000)
-          {:noreply, state}
-      end
-    else
-      schedule_export(state.config.export_interval_seconds * 1000)
-      {:noreply, state}
+    case state.metrics_buffer do
+      [_ | _] ->
+        case export_buffered_metrics(state) do
+          {:ok, new_state} ->
+            schedule_export(state.config.export_interval_seconds * 1000)
+            {:noreply, new_state}
+          {:error, reason} ->
+            Logger.warning("Periodic export failed: #{inspect(reason)}")
+            schedule_export(state.config.export_interval_seconds * 1000)
+            {:noreply, state}
+        end
+
+      [] ->
+        schedule_export(state.config.export_interval_seconds * 1000)
+        {:noreply, state}
     end
   end
 
@@ -745,10 +747,12 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     failed_exports = export_results
     |> Enum.filter(fn {_target, result} -> match?({:error, _}, result) end)
 
-    if length(failed_exports) == 0 do
-      {:ok, %{successful_exports: export_targets, failed_exports: []}}
-    else
-      {:ok, %{successful_exports: get_successful_exports(export_results), failed_exports: failed_exports}}
+    case failed_exports do
+      [] ->
+        {:ok, %{successful_exports: export_targets, failed_exports: []}}
+
+      [_ | _] ->
+        {:ok, %{successful_exports: get_successful_exports(export_results), failed_exports: failed_exports}}
     end
   end
 
@@ -1007,17 +1011,19 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   end
 
   defp export_buffered_metrics(state) do
-    if length(state.metrics_buffer) > 0 do
-      # Export all buffered metrics
-      case process_and_export(%{buffered_metrics: state.metrics_buffer}, state.config.privacy_level, state.config.enabled_exporters, state) do
-        {:ok, _export_summary, new_state} ->
-          cleared_state = %{new_state | metrics_buffer: []}
-          {:ok, cleared_state}
-        {:error, reason} ->
-          {:error, reason}
-      end
-    else
-      {:ok, state}
+    case state.metrics_buffer do
+      [_ | _] ->
+        # Export all buffered metrics
+        case process_and_export(%{buffered_metrics: state.metrics_buffer}, state.config.privacy_level, state.config.enabled_exporters, state) do
+          {:ok, _export_summary, new_state} ->
+            cleared_state = %{new_state | metrics_buffer: []}
+            {:ok, cleared_state}
+          {:error, reason} ->
+            {:error, reason}
+        end
+
+      [] ->
+        {:ok, state}
     end
   end
 

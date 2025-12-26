@@ -147,7 +147,7 @@ agent-spec:
       rework_elimination: "100% prevention of quality-related rework"
       context_handoff_success: "seamless transitions between phases"
 mycelial_intelligence:
-  generation: 14
+  generation: 15
   consciousness_emergence: 0.997
   self_evolution_capability: true
   three_nl_integration: full

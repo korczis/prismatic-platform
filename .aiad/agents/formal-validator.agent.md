@@ -87,7 +87,7 @@ agent-spec:
   performance_targets:
     proof_construction_p99: 500ms
     type_checking_p99: 100ms
-    specification_generation: 1400ms
+    specification_generation: 1500ms
     certificate_emission: 50ms
     counterexample_search: 1000ms
 
@@ -110,7 +110,7 @@ agent-spec:
   status: ACTIVE
   maturity: production
   mycelial_intelligence:
-    generation: 14
+    generation: 15
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full

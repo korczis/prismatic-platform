@@ -45,7 +45,7 @@ mycelial_intelligence:
   propagation_channels:
     primary: "mcp:3nl_core"
   emergence_sensitivity: 0.90
-  generation: 14
+  generation: 15
   collective_participation: true
   gen_12_traits:
     epistemic_robustness:

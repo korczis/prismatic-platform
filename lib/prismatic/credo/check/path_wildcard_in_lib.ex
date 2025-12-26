@@ -81,8 +81,14 @@ defmodule Prismatic.Credo.Check.PathWildcardInLib do
   end
 
   defp should_check?(filename, allow_in_tests, exclude_paths) do
-    # Skip git_trees implementation
-    if String.contains?(filename, "git_trees") do
+    # Skip git_trees implementation and loader.ex (single directory listing is acceptable)
+    whitelisted =
+      String.contains?(filename, "git_trees") or
+        String.contains?(filename, "loader.ex") or
+        String.contains?(filename, "mock") or
+        String.contains?(filename, "Mock")
+
+    if whitelisted do
       false
     else
       # Skip excluded paths

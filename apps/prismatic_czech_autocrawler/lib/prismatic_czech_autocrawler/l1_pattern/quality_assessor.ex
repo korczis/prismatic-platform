@@ -208,10 +208,9 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessor do
     valid_scores = [ico_score, dic_score, phone_score, legal_form_score]
                    |> Enum.filter(&(!is_nil(&1)))
 
-    if length(valid_scores) > 0 do
-      Enum.sum(valid_scores) / length(valid_scores)
-    else
-      1.0  # No fields to validate = perfect accuracy
+    case valid_scores do
+      [_ | _] = scores -> Enum.sum(scores) / length(scores)
+      [] -> 1.0  # No fields to validate = perfect accuracy
     end
   end
 
@@ -239,10 +238,10 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessor do
 
     # Calculate average consistency
     valid_checks = Enum.filter(consistency_checks, &(!is_nil(&1)))
-    if length(valid_checks) > 0 do
-      Enum.sum(valid_checks) / length(valid_checks)
-    else
-      1.0
+
+    case valid_checks do
+      [_ | _] = checks -> Enum.sum(checks) / length(checks)
+      [] -> 1.0
     end
   end
 
@@ -259,9 +258,10 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessor do
 
     valid_timestamps = Enum.filter(freshness_indicators, &(!is_nil(&1)))
 
-    if length(valid_timestamps) > 0 do
-      # Calculate average age and convert to freshness score
-      ages = Enum.map(valid_timestamps, fn timestamp ->
+    case valid_timestamps do
+      [_ | _] ->
+        # Calculate average age and convert to freshness score
+        ages = Enum.map(valid_timestamps, fn timestamp ->
         case DateTime.from_iso8601(to_string(timestamp)) do
           {:ok, dt, _offset} ->
             DateTime.diff(current_time, dt, :day)
@@ -270,14 +270,15 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessor do
         end
       end)
 
-      avg_age_days = Enum.sum(ages) / length(ages)
+        avg_age_days = Enum.sum(ages) / length(ages)
 
-      # Convert age to freshness score (exponential decay)
-      # Fresh within 7 days = 1.0, degrades to 0.1 over 365 days
-      :math.exp(-avg_age_days / 100)
-    else
-      # No timestamp information - assume moderately fresh
-      0.5
+        # Convert age to freshness score (exponential decay)
+        # Fresh within 7 days = 1.0, degrades to 0.1 over 365 days
+        :math.exp(-avg_age_days / 100)
+
+      [] ->
+        # No timestamp information - assume moderately fresh
+        0.5
     end
   end
 
@@ -412,15 +413,17 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessor do
         is_nil(value) or value == ""
       end)
 
-      if length(missing_required) > 0 do
-        [%{
-          type: :completeness,
-          severity: :high,
-          description: "Missing required fields: #{Enum.join(missing_required, ", ")}",
-          fields: missing_required
-        } | issues]
-      else
-        issues
+      case missing_required do
+        [_ | _] ->
+          [%{
+            type: :completeness,
+            severity: :high,
+            description: "Missing required fields: #{Enum.join(missing_required, ", ")}",
+            fields: missing_required
+          } | issues]
+
+        [] ->
+          issues
       end
     else
       issues

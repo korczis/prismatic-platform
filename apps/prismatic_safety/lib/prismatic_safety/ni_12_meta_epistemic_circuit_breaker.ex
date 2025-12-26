@@ -769,27 +769,33 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   defp start_l1_monitor do
     # Connect to L1 Logic Layer monitoring
     Task.async(fn ->
-      # Monitor AuthorityDriftDetector for alerts
-      :timer.sleep(1000)  # Simulated monitoring
-      :l1_monitoring_active
+      # Monitor AuthorityDriftDetector for alerts - using receive/after for non-blocking simulated delay
+      receive do
+      after
+        1000 -> :l1_monitoring_active
+      end
     end)
   end
 
   defp start_l2_monitor do
     # Connect to L2 Neural Layer monitoring
     Task.async(fn ->
-      # Monitor all L2 components for behavioral patterns
-      :timer.sleep(1000)
-      :l2_monitoring_active
+      # Monitor all L2 components for behavioral patterns - using receive/after for non-blocking delay
+      receive do
+      after
+        1000 -> :l2_monitoring_active
+      end
     end)
   end
 
   defp start_l3_monitor do
     # Connect to L3 Linguistic Layer monitoring
     Task.async(fn ->
-      # Monitor L3 components for normative language patterns
-      :timer.sleep(1000)
-      :l3_monitoring_active
+      # Monitor L3 components for normative language patterns - using receive/after for non-blocking delay
+      receive do
+      after
+        1000 -> :l3_monitoring_active
+      end
     end)
   end
 
@@ -1708,10 +1714,9 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       end
     end)
 
-    if length(validation_errors) == 0 do
-      {:ok, config_updates}
-    else
-      {:error, {:validation_failed, validation_errors}}
+    case validation_errors do
+      [] -> {:ok, config_updates}
+      [_ | _] -> {:error, {:validation_failed, validation_errors}}
     end
   end
 

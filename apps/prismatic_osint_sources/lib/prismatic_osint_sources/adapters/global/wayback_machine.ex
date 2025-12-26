@@ -257,7 +257,10 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
   defp build_snippet(_url, count, first, last, years) do
     first_str = format_timestamp(first) || "Unknown"
     last_str = format_timestamp(last) || "Unknown"
-    year_range = if length(years) > 0, do: "#{List.first(years)}-#{List.last(years)}", else: "Unknown"
+    year_range = case years do
+      [_ | _] -> "#{List.first(years)}-#{List.last(years)}"
+      [] -> "Unknown"
+    end
 
     """
     Snapshots: #{count} (#{year_range})

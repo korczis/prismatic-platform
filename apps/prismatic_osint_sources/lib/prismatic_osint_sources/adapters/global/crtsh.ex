@@ -216,58 +216,62 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
 
     # Add subdomain finding if significant
     subdomain_finding =
-      if length(subdomains) > 0 do
-        [
-          Finding.new(
-            title: "crt.sh: #{length(subdomains)} Subdomain(s) for #{domain}",
-            snippet: build_subdomain_snippet(subdomains),
-            category: :technical,
-            risk_level: :low,
-            confidence: 0.95,
-            source_type: :tech_analysis,
-            source_ref: "https://crt.sh/?q=#{URI.encode(domain)}",
-            metadata: %{
-              provider: "crtsh",
-              domain: domain,
-              subdomains: subdomains
-            }
-          )
-        ]
-      else
-        []
+      case subdomains do
+        [_ | _] ->
+          [
+            Finding.new(
+              title: "crt.sh: #{length(subdomains)} Subdomain(s) for #{domain}",
+              snippet: build_subdomain_snippet(subdomains),
+              category: :technical,
+              risk_level: :low,
+              confidence: 0.95,
+              source_type: :tech_analysis,
+              source_ref: "https://crt.sh/?q=#{URI.encode(domain)}",
+              metadata: %{
+                provider: "crtsh",
+                domain: domain,
+                subdomains: subdomains
+              }
+            )
+          ]
+
+        [] ->
+          []
       end
 
     # Add recent certificate finding if any
     recent_finding =
-      if length(recent_certs) > 0 do
-        [
-          Finding.new(
-            title: "crt.sh: #{length(recent_certs)} Recent Certificate(s) (Last 30 Days)",
-            snippet: build_recent_snippet(recent_certs),
-            category: :technical,
-            risk_level: :low,
-            confidence: 0.90,
-            source_type: :tech_analysis,
-            source_ref: "https://crt.sh/?q=#{URI.encode(domain)}",
-            metadata: %{
-              provider: "crtsh",
-              domain: domain,
-              recent_certificates:
-                Enum.take(recent_certs, 10)
-                |> Enum.map(fn c ->
-                  %{
-                    id: Map.get(c, "id"),
-                    issuer_name: Map.get(c, "issuer_name"),
-                    common_name: Map.get(c, "common_name"),
-                    not_before: Map.get(c, "not_before"),
-                    not_after: Map.get(c, "not_after")
-                  }
-                end)
-            }
-          )
-        ]
-      else
-        []
+      case recent_certs do
+        [_ | _] ->
+          [
+            Finding.new(
+              title: "crt.sh: #{length(recent_certs)} Recent Certificate(s) (Last 30 Days)",
+              snippet: build_recent_snippet(recent_certs),
+              category: :technical,
+              risk_level: :low,
+              confidence: 0.90,
+              source_type: :tech_analysis,
+              source_ref: "https://crt.sh/?q=#{URI.encode(domain)}",
+              metadata: %{
+                provider: "crtsh",
+                domain: domain,
+                recent_certificates:
+                  Enum.take(recent_certs, 10)
+                  |> Enum.map(fn c ->
+                    %{
+                      id: Map.get(c, "id"),
+                      issuer_name: Map.get(c, "issuer_name"),
+                      common_name: Map.get(c, "common_name"),
+                      not_before: Map.get(c, "not_before"),
+                      not_after: Map.get(c, "not_after")
+                    }
+                  end)
+              }
+            )
+          ]
+
+        [] ->
+          []
       end
 
     main_finding ++ subdomain_finding ++ recent_finding

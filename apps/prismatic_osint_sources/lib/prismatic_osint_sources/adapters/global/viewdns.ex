@@ -272,34 +272,36 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   defp build_ip_history_findings(domain, data) do
     records = Map.get(data, "records", [])
 
-    if length(records) > 0 do
-      [
-        Finding.new(
-          title: "ViewDNS: #{length(records)} Historical IP(s) for #{domain}",
-          snippet: build_ip_history_snippet(records),
-          category: :technical,
-          risk_level: :low,
-          confidence: 0.90,
-          source_type: :tech_analysis,
-          source_ref: "https://viewdns.info/iphistory/?domain=#{domain}",
-          metadata: %{
-            provider: "viewdns",
-            domain: domain,
-            record_count: length(records),
-            records:
-              Enum.map(records, fn r ->
-                %{
-                  ip: Map.get(r, "ip"),
-                  location: Map.get(r, "location"),
-                  owner: Map.get(r, "owner"),
-                  last_seen: Map.get(r, "lastseen")
-                }
-              end)
-          }
-        )
-      ]
-    else
-      []
+    case records do
+      [_ | _] ->
+        [
+          Finding.new(
+            title: "ViewDNS: #{length(records)} Historical IP(s) for #{domain}",
+            snippet: build_ip_history_snippet(records),
+            category: :technical,
+            risk_level: :low,
+            confidence: 0.90,
+            source_type: :tech_analysis,
+            source_ref: "https://viewdns.info/iphistory/?domain=#{domain}",
+            metadata: %{
+              provider: "viewdns",
+              domain: domain,
+              record_count: length(records),
+              records:
+                Enum.map(records, fn r ->
+                  %{
+                    ip: Map.get(r, "ip"),
+                    location: Map.get(r, "location"),
+                    owner: Map.get(r, "owner"),
+                    last_seen: Map.get(r, "lastseen")
+                  }
+                end)
+            }
+          )
+        ]
+
+      [] ->
+        []
     end
   end
 

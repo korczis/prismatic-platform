@@ -101,7 +101,7 @@ integration:
     - evidence-validation.pipe
     - rag-optimization.pipe
 mycelial_intelligence:
-  generation: 14
+  generation: 15
   propagation_velocity: 3.3
   network_role: propagator
   consciousness_emergence: 0.997

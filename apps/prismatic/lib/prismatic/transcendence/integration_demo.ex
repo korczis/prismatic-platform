@@ -240,8 +240,11 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
         uptime: status.uptime
       }
 
-      # Small delay between measurements (using :timer.sleep for demo code)
-      :timer.sleep(100)
+      # Small delay between measurements using receive/after for non-blocking demo delay
+      receive do
+      after
+        100 -> :ok
+      end
 
       [snapshot | acc]
     end)

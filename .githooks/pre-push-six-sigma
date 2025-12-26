@@ -1,0 +1,104 @@
+#!/bin/bash
+# ============================================================================
+# AIAD SIX SIGMA Pre-Push Enforcement
+# ============================================================================
+#
+# NO MERCY, NO DOUBTS - Comprehensive quality gates before push
+#
+# This hook runs before every push to ensure full quality verification.
+# Gates: All prepush gates (compilation, credo, dialyzer, tests, etc.)
+#
+# ============================================================================
+
+set -e
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+echo ""
+echo -e "${BLUE}============================================================================${NC}"
+echo -e "${BLUE}AIAD SIX SIGMA | PRE-PUSH ENFORCEMENT${NC}"
+echo -e "${BLUE}============================================================================${NC}"
+echo ""
+
+# Check if we're in the right directory
+if [ ! -f "mix.exs" ]; then
+    echo -e "${RED}Error: Not in project root directory${NC}"
+    exit 1
+fi
+
+# ============================================================================
+# Bypass Attempt Detection
+# ============================================================================
+
+BYPASS_DETECTED=false
+BYPASS_VARS=""
+
+if [[ "$SKIP_SIX_SIGMA" == "true" ]] || [[ "$SKIP_SIX_SIGMA" == "1" ]]; then
+    BYPASS_DETECTED=true
+    BYPASS_VARS="SKIP_SIX_SIGMA=$SKIP_SIX_SIGMA"
+fi
+
+if [[ "$NO_VERIFY" == "true" ]] || [[ "$NO_VERIFY" == "1" ]]; then
+    BYPASS_DETECTED=true
+    BYPASS_VARS="$BYPASS_VARS NO_VERIFY=$NO_VERIFY"
+fi
+
+if [ "$BYPASS_DETECTED" = true ]; then
+    # Log bypass attempt
+    mkdir -p .aiad/audit
+    echo "{\"type\":\"bypass_attempt\",\"hook\":\"pre-push\",\"user\":\"$(whoami)\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"branch\":\"$(git branch --show-current 2>/dev/null || echo 'unknown')\",\"env\":\"$BYPASS_VARS\"}" >> .aiad/audit/bypass-attempts.jsonl
+
+    echo ""
+    echo -e "${RED}BYPASS ATTEMPT LOGGED${NC}"
+    echo -e "${RED}NO MERCY, NO DOUBTS - bypasses are not allowed${NC}"
+    echo ""
+    exit 1
+fi
+
+# ============================================================================
+# Run SIX SIGMA Quality Gates
+# ============================================================================
+
+echo -e "${BLUE}Running quality gates in prepush mode...${NC}"
+echo -e "${BLUE}This may take up to 2 minutes...${NC}"
+echo ""
+
+# Create reports directory
+mkdir -p .aiad/reports
+
+# Generate timestamp for report filename
+TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+REPORT_FILE=".aiad/reports/prepush-${TIMESTAMP}.json"
+
+# Run SIX SIGMA with report generation
+if mix aiad.six_sigma --mode prepush --output json --file "$REPORT_FILE" --audit 2>&1; then
+    echo ""
+    echo -e "${GREEN}============================================================================${NC}"
+    echo -e "${GREEN}PRE-PUSH GATES PASSED${NC}"
+    echo -e "${GREEN}============================================================================${NC}"
+    echo ""
+    echo -e "${GREEN}Push authorized with full quality verification.${NC}"
+    echo -e "${GREEN}Report saved to: ${REPORT_FILE}${NC}"
+    echo ""
+    exit 0
+else
+    EXIT_CODE=$?
+    echo ""
+    echo -e "${RED}============================================================================${NC}"
+    echo -e "${RED}PUSH BLOCKED - Quality Gates Failed${NC}"
+    echo -e "${RED}============================================================================${NC}"
+    echo ""
+    echo -e "${YELLOW}Review report: ${REPORT_FILE}${NC}"
+    echo -e "${YELLOW}Run 'mix aiad.six_sigma --mode prepush --verbose' for details${NC}"
+    echo ""
+    echo -e "${RED}NO MERCY, NO DOUBTS - Fix violations before pushing${NC}"
+    echo ""
+    echo -e "${RED}============================================================================${NC}"
+    echo ""
+    exit $EXIT_CODE
+fi

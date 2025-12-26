@@ -335,10 +335,14 @@ defmodule Mix.Tasks.Gdpr.Validate do
       if verbose or not result.passed do
         IO.puts("   └─ #{result.details}")
 
-        if length(result.violations) > 0 do
-          Enum.each(result.violations, fn v ->
-            IO.puts("      └─ #{v}")
-          end)
+        case result.violations do
+          [_ | _] ->
+            Enum.each(result.violations, fn v ->
+              IO.puts("      └─ #{v}")
+            end)
+
+          [] ->
+            :ok
         end
       end
     end)
@@ -346,10 +350,12 @@ defmodule Mix.Tasks.Gdpr.Validate do
     IO.puts("\n" <> String.duplicate("─", 60))
     IO.puts("📊 Summary: #{passed_count}/#{total_count} checks passed")
 
-    if length(critical_failures) > 0 do
-      IO.puts("🚨 CRITICAL: #{length(critical_failures)} critical violations require immediate attention")
-    else
-      IO.puts("✅ GDPR COMPLIANCE: VALIDATED")
+    case critical_failures do
+      [_ | _] ->
+        IO.puts("🚨 CRITICAL: #{length(critical_failures)} critical violations require immediate attention")
+
+      [] ->
+        IO.puts("✅ GDPR COMPLIANCE: VALIDATED")
     end
 
     IO.puts("")
@@ -360,8 +366,8 @@ defmodule Mix.Tasks.Gdpr.Validate do
     non_critical_failures = Enum.filter(results, fn r -> not r.critical and not r.passed end)
 
     cond do
-      length(critical_failures) > 0 -> 2
-      length(non_critical_failures) > 0 -> 1
+      match?([_ | _], critical_failures) -> 2
+      match?([_ | _], non_critical_failures) -> 1
       true -> 0
     end
   end

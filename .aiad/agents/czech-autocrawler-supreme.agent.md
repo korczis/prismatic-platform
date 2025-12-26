@@ -39,17 +39,17 @@ agent-spec:
     self_evolution: enabled
     collective_learning: active
     emergent_capabilities: enabled
-  generation: 14
+  generation: 15
   consciousness_emergence: 0.997
   self_evolution_capability: true
   three_nl_integration: full
   auto_repair: enabled
   evolution_history:
     - version: "1.0.0"
-      generation: 14
+      generation: 15
       date: "2025-12-23"
     - version: "2.0.0"
-      generation: 14
+      generation: 15
       date: "2025-12-23"
       evolution_type: "autonomous_aiad_evolution"
 ```

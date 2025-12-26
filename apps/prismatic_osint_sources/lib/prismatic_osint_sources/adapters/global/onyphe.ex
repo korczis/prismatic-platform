@@ -413,7 +413,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
     cond do
       threatlist -> :critical
       length(cves) > 10 -> :high
-      length(cves) > 0 -> :medium
+      match?([_ | _], cves) -> :medium
       true -> :low
     end
   end

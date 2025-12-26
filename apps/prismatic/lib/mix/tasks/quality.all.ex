@@ -82,6 +82,9 @@ defmodule Mix.Tasks.Quality.All do
 
     start_time = System.monotonic_time(:millisecond)
 
+    # Convert keyword list to map for consistent access
+    opts = Map.new(opts)
+
     # Run auto-fix first if requested
     if Map.get(opts, :fix) do
       run_auto_fixes(opts)

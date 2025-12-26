@@ -312,10 +312,9 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
         not (is_pid(pid) and Process.alive?(pid))
       end)
 
-      if length(dead_children) > 0 do
-        [{:dead_children, dead_children} | errors]
-      else
-        errors
+      case dead_children do
+        [_ | _] -> [{:dead_children, dead_children} | errors]
+        [] -> errors
       end
     rescue
       e ->

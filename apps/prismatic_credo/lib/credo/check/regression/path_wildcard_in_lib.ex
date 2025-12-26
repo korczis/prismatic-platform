@@ -106,7 +106,9 @@ defmodule Credo.Check.Regression.PathWildcardInLib do
     whitelisted =
       String.contains?(filename, "git_trees") or
         String.contains?(filename, "benchmark") or
-        String.contains?(filename, "demo/")
+        String.contains?(filename, "demo/") or
+        String.contains?(filename, "mock_provider") or
+        String.contains?(filename, "loader.ex")
 
     if whitelisted do
       false

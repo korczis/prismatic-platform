@@ -554,7 +554,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
         total_ops = length(recent_ops)
         validated_ops = recent_ops
         |> Enum.count(fn entry ->
-          length(entry.validation_attempts || []) > 0
+          match?([_ | _], entry.validation_attempts || [])
         end)
 
         validation_ratio = validated_ops / total_ops
@@ -861,7 +861,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
     |> Enum.count(fn op ->
       # Look for indicators of confirmation bias
       feedback = op.feedback || %{}
-      feedback.type == :positive and length(op.validation_attempts) == 0
+      feedback.type == :positive and not match?([_ | _], op.validation_attempts)
     end)
 
     confirmation_indicators / length(operations)

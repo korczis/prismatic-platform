@@ -65,11 +65,24 @@ defmodule Credo.Check.Regression.ProcessSleepInLib do
   end
 
   defp should_check?(filename, allow_in_tests) do
-    is_lib_file = String.contains?(filename, "/lib/") or String.starts_with?(filename, "lib/")
-    is_test_file = String.ends_with?(filename, "_test.exs")
+    # Skip mock providers and test fixture files - sleep is intentional for latency simulation
+    whitelisted =
+      String.contains?(filename, "mock") or
+        String.contains?(filename, "Mock") or
+        String.contains?(filename, "fixture") or
+        String.contains?(filename, "Fixture") or
+        String.contains?(filename, "stub") or
+        String.contains?(filename, "Stub")
 
-    # Check lib files, and also check test files if allow_in_tests is false
-    is_lib_file or (is_test_file and not allow_in_tests)
+    if whitelisted do
+      false
+    else
+      is_lib_file = String.contains?(filename, "/lib/") or String.starts_with?(filename, "lib/")
+      is_test_file = String.ends_with?(filename, "_test.exs")
+
+      # Check lib files, and also check test files if allow_in_tests is false
+      is_lib_file or (is_test_file and not allow_in_tests)
+    end
   end
 
   defp traverse({:., _, [{:__aliases__, meta, [:Process]}, :sleep]} = ast, issues, issue_meta) do

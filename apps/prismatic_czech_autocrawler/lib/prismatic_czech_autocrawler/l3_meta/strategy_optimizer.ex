@@ -282,18 +282,20 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
       current_value = Map.get(current_stats, metric, 0.0)
       historical_values = get_historical_values(metric, state)
 
-      score = if length(historical_values) > 0 do
-        mean = Enum.sum(historical_values) / length(historical_values)
-        std_dev = calculate_standard_deviation(historical_values, mean)
+      score = case historical_values do
+        [_ | _] ->
+          mean = Enum.sum(historical_values) / length(historical_values)
+          std_dev = calculate_standard_deviation(historical_values, mean)
 
-        # Z-score normalization
-        if std_dev > 0 do
-          (current_value - mean) / std_dev
-        else
+          # Z-score normalization
+          if std_dev > 0 do
+            (current_value - mean) / std_dev
+          else
+            0.0
+          end
+
+        [] ->
           0.0
-        end
-      else
-        0.0
       end
 
       {metric, %{current: current_value, score: score, trend: calculate_trend(historical_values)}}
@@ -521,7 +523,7 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   defp should_perform_optimization?(state) do
     # Check if we have enough data points and time has passed since last optimization
     recent_strategies = Enum.take(state.strategy_history, 10)
-    length(recent_strategies) > 0 and
+    match?([_ | _], recent_strategies) and
     has_sufficient_data?(state) and
     time_since_last_optimization(state) > 600_000  # 10 minutes
   end
@@ -604,10 +606,9 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
                       |> Enum.filter(fn {_metric, data} -> data.score < 0 end)
                       |> Enum.map(fn {_metric, data} -> abs(data.score) end)
 
-    if length(negative_scores) > 0 do
-      Enum.sum(negative_scores) / length(negative_scores) * 0.1
-    else
-      0.05  # Small improvement if already performing well
+    case negative_scores do
+      [_ | _] -> Enum.sum(negative_scores) / length(negative_scores) * 0.1
+      [] -> 0.05  # Small improvement if already performing well
     end
   end
 

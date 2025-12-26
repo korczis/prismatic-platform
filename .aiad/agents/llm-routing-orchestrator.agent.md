@@ -109,7 +109,7 @@ agent-spec:
         - tertiary
       auto_repair: true
     propagation_velocity: 3.3
-    generation: 14
+    generation: 15
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full
@@ -396,7 +396,7 @@ All operations MUST:
 # => %{
 #   genetic_fitness: 0.87,
 #   mutation_rate: 0.15,
-#   evolution_generation: 142,
+#   evolution_generation: 152,
 #   network_learning_count: 1580
 # }
 ```

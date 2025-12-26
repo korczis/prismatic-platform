@@ -281,9 +281,9 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
       String.contains?(query_lower, ["api_key", "password", "secret", "credential", "token"])
 
     cond do
-      sensitive_query and length(results) > 10 -> :critical
-      sensitive_query and length(results) > 0 -> :high
-      length(results) > 0 -> :low
+      sensitive_query and match?([_, _, _, _, _, _, _, _, _, _, _ | _], results) -> :critical
+      sensitive_query and match?([_ | _], results) -> :high
+      match?([_ | _], results) -> :low
       true -> :low
     end
   end

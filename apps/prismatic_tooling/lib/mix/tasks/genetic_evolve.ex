@@ -161,7 +161,10 @@ defmodule Mix.Tasks.GeneticEvolve do
 
     # Calculate population fitness
     total_fitness = Enum.sum(Enum.map(analyses, & &1.fitness))
-    avg_fitness = if length(analyses) > 0, do: total_fitness / length(analyses), else: 0
+    avg_fitness = case analyses do
+      [_ | _] -> total_fitness / length(analyses)
+      [] -> 0
+    end
 
     Mix.shell().info("   Average Fitness: #{Float.round(avg_fitness, 1)}/100")
     Mix.shell().info("")

@@ -858,20 +858,22 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
       DateTime.compare(alert.metadata.generated_at, cutoff_time) == :gt
     end)
 
-    if length(recent_alerts) > 0 do
-      metrics = %{
-        total_alerts: length(recent_alerts),
-        time_window_hours: time_window_hours,
-        category_distribution: calculate_category_distribution(recent_alerts),
-        average_risk_score: calculate_average_risk_score(recent_alerts),
-        delivery_success_rate: calculate_delivery_success_rate(recent_alerts),
-        user_response_rate: calculate_user_response_rate(recent_alerts, state.effectiveness_metrics),
-        intervention_effectiveness: calculate_intervention_effectiveness(recent_alerts, state.effectiveness_metrics)
-      }
+    case recent_alerts do
+      [_ | _] ->
+        metrics = %{
+          total_alerts: length(recent_alerts),
+          time_window_hours: time_window_hours,
+          category_distribution: calculate_category_distribution(recent_alerts),
+          average_risk_score: calculate_average_risk_score(recent_alerts),
+          delivery_success_rate: calculate_delivery_success_rate(recent_alerts),
+          user_response_rate: calculate_user_response_rate(recent_alerts, state.effectiveness_metrics),
+          intervention_effectiveness: calculate_intervention_effectiveness(recent_alerts, state.effectiveness_metrics)
+        }
 
-      {:ok, metrics}
-    else
-      {:ok, %{message: "No alerts in specified time window"}}
+        {:ok, metrics}
+
+      [] ->
+        {:ok, %{message: "No alerts in specified time window"}}
     end
   end
 
@@ -886,10 +888,10 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
 
   defp calculate_average_risk_score(alerts) do
     risk_scores = Enum.map(alerts, & &1.risk_score)
-    if length(risk_scores) > 0 do
-      Enum.sum(risk_scores) / length(risk_scores)
-    else
-      0.0
+
+    case risk_scores do
+      [_ | _] -> Enum.sum(risk_scores) / length(risk_scores)
+      [] -> 0.0
     end
   end
 

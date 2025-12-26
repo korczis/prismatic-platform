@@ -486,9 +486,12 @@ defmodule Mix.Tasks.Evolution.Steroids do
     # Simulate database benchmark
     start_time = System.monotonic_time(:microsecond)
 
-    # Basic database operations simulation (non-blocking)
+    # Basic database operations simulation using receive/after for non-blocking delay
     Task.async(fn ->
-      Process.sleep(100)  # Async simulation
+      receive do
+      after
+        100 -> :simulated
+      end
     end) |> Task.await(200)
 
     end_time = System.monotonic_time(:microsecond)

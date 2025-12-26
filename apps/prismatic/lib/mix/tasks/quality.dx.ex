@@ -121,6 +121,9 @@ defmodule Mix.Tasks.Quality.Dx do
         ]
       )
 
+    # Convert keyword list to map for consistent access
+    opts = Map.new(opts)
+
     level = parse_level(Map.get(opts, :level))
     category = parse_category(Map.get(opts, :category))
     thresholds = Map.get(@thresholds, level)

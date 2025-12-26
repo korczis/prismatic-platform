@@ -308,6 +308,29 @@ Following Comtesse methodology, all documentation claims must be:
 - ✅ **Version Consistency:** Synchronized across all documents
 - ✅ **Evidence Verification:** All claims cite valid sources
 
+### **AIAD Six Sigma Quality Enforcement**
+
+> _Comprehensive quality gate system achieving 100/100 quality score through NO MERCY, NO DOUBTS doctrine_
+
+- [**AIAD SIX SIGMA Documentation**](./AIAD_SIX_SIGMA.md) — Complete doctrine, gate descriptions, and technical guide
+  - _Evidence:_ `lib/mix/tasks/quality.gates.ex`, `100/100 quality score`
+  - _Status:_ ✅ Production-ready with 13/13 perfect domains
+
+- [**Six Sigma Quick Reference**](./SIX_SIGMA_QUICK_REFERENCE.md) — Developer-friendly cheat sheet
+  - _Evidence:_ Derived from AIAD_SIX_SIGMA.md
+  - _Status:_ ✅ Ready for developer use
+
+- [**Six Sigma Troubleshooting**](./SIX_SIGMA_TROUBLESHOOTING.md) — Solutions for common gate failures
+  - _Evidence:_ Compiled from production experience
+  - _Status:_ ✅ Covers all major failure scenarios
+
+**Quick Commands:**
+```bash
+mix quality.gates                    # Run all gates
+mix quality.gates --verbose          # Verbose output
+mix quality.gates --suggest-healing  # Auto-healing suggestions
+```
+
 ---
 
 ## 🔍 **Search & Discovery**
@@ -373,6 +396,33 @@ mix adr.ci.validate
 
 # Pre-release validation
 mix precommit --strict
+```
+
+### **Six Sigma Quality Gates**
+
+```bash
+# Full quality gate validation
+mix quality.gates                      # Run all 13 domains
+mix quality.gates --verbose            # Detailed output
+mix quality.gates --save-baseline      # Save as baseline
+mix quality.gates --compare-baseline   # Compare with baseline
+mix quality.gates --suggest-healing    # Get fix suggestions
+mix quality.gates --auto-heal          # Auto-trigger healing
+
+# Individual gates
+mix quality.memory_safety              # String.to_atom violations
+mix quality.timing_patterns            # Process.sleep in lib/
+mix quality.todo_triage                # TODO format validation
+mix quality.typespec_coverage          # @spec coverage
+
+# Compilation checks
+mix compile --warnings-as-errors --force
+MIX_ENV=test mix compile --warnings-as-errors
+MIX_ENV=prod mix compile --warnings-as-errors
+
+# Static analysis
+mix credo --strict
+mix dialyzer
 ```
 
 ### **Changelog & Versioning**

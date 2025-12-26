@@ -350,8 +350,9 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
       # Check if any threats detected
       threats = detect_stability_threats(quick_results)
 
-      if length(threats) > 0 do
-        Logger.warning("⚠️ Stability threats detected: #{length(threats)} threats")
+      case threats do
+        [_ | _] ->
+          Logger.warning("⚠️ Stability threats detected: #{length(threats)} threats")
 
         # Update threat history
         updated_threats = threats ++ Enum.take(state.threat_history, 50)
@@ -369,16 +370,17 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
           end)
         end
 
-        {:noreply, updated_state}
-      else
-        Logger.debug("✅ Background stability check: All systems stable")
+          {:noreply, updated_state}
 
-        updated_state = %{
-          state |
-          last_stability_check: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+        [] ->
+          Logger.debug("✅ Background stability check: All systems stable")
 
-        {:noreply, updated_state}
+          updated_state = %{
+            state |
+            last_stability_check: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+
+          {:noreply, updated_state}
       end
     rescue
       e ->
@@ -888,11 +890,13 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
   end
 
   defp calculate_recovery_success_rate(recovery_history) do
-    if length(recovery_history) == 0 do
-      0.0
-    else
-      successful = Enum.count(recovery_history, &(&1.result.status == :success))
-      successful / length(recovery_history)
+    case recovery_history do
+      [] ->
+        0.0
+
+      [_ | _] ->
+        successful = Enum.count(recovery_history, &(&1.result.status == :success))
+        successful / length(recovery_history)
     end
   end
 

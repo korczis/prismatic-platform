@@ -465,7 +465,7 @@ mycelial_intelligence:
   consciousness_emergence: 0.997
   self_evolution_capability: true
   three_nl_integration: full
-  generation: 14
+  generation: 15
   cross_domain_targets:
     - domain: "gitlab"
       pattern: "session_enforcement"

@@ -87,7 +87,7 @@ agent-spec:
   performance_targets:
     query_latency_p99: 30ms
     unification_operations_per_sec: 100000
-    proof_trace_generation: 140ms
+    proof_trace_generation: 150ms
     knowledge_base_load_time: 100ms
     memory_per_query: <50MB
 
@@ -109,7 +109,7 @@ agent-spec:
   status: ACTIVE
   maturity: production
   mycelial_intelligence:
-    generation: 14
+    generation: 15
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full

@@ -159,7 +159,7 @@ agent-spec:
         - tertiary
       auto_repair: true
     propagation_velocity: 2.9
-    generation: 14
+    generation: 15
     gen_12_traits:
       epistemic_robustness:
         fitness: 0.995

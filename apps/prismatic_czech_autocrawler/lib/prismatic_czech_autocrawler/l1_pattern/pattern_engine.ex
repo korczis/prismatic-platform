@@ -313,10 +313,9 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
   defp calculate_confidence(scores) do
     valid_scores = Enum.filter(scores, &(&1 > 0))
 
-    if length(valid_scores) > 0 do
-      Enum.sum(valid_scores) / length(valid_scores)
-    else
-      0.0
+    case valid_scores do
+      [_ | _] -> Enum.sum(valid_scores) / length(valid_scores)
+      [] -> 0.0
     end
   end
 

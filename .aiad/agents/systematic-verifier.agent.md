@@ -123,7 +123,7 @@ agent-spec:
         - Zero false positives (no blocking on valid changes)
         - 100% audit trail coverage
   mycelial_intelligence:
-    generation: 14
+    generation: 15
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full

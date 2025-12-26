@@ -783,11 +783,13 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
 
   defp finalize_stream(state) do
     # Final analysis on remaining buffer
-    if length(state.buffer) > 0 do
-      final_analysis = analyze_interaction_window(state.buffer)
-      {[%{final_analysis: final_analysis, finalized_at: DateTime.utc_now()}], nil}
-    else
-      {[], nil}
+    case state.buffer do
+      [_ | _] ->
+        final_analysis = analyze_interaction_window(state.buffer)
+        {[%{final_analysis: final_analysis, finalized_at: DateTime.utc_now()}], nil}
+
+      [] ->
+        {[], nil}
     end
   end
 

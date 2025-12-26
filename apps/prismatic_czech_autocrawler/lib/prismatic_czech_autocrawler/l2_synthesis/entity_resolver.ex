@@ -510,10 +510,9 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
           Map.get(similarity_matrix, {i, j}, 0.0)
         end
 
-      if length(similarities) > 0 do
-        Enum.sum(similarities) / length(similarities)
-      else
-        0.0
+      case similarities do
+        [_ | _] -> Enum.sum(similarities) / length(similarities)
+        [] -> 0.0
       end
     end
   end

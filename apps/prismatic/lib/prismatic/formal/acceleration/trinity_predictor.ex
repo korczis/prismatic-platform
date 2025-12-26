@@ -333,7 +333,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
     end
   end
 
-  defp apply_model(model, _features) when map_size(model) == 0 do
+  defp apply_model(model, _features) when model == %{} do
     # Default prediction for uninitialized models
     %{
       success_probability: 0.8,

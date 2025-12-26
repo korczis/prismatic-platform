@@ -1311,7 +1311,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     end
   end
 
-  defp apply_history_filters(history, filters) when map_size(filters) == 0, do: history
+  defp apply_history_filters(history, filters) when filters == %{}, do: history
   defp apply_history_filters(history, filters) do
     Enum.filter(history, fn record ->
       Enum.all?(filters, fn {key, value} ->

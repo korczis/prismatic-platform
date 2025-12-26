@@ -688,8 +688,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     end)
 
     # Calculate detection accuracy
-    normal_anomaly_count = Enum.count(normal_results, fn r -> length(Map.get(r, :anomalies, [])) > 0 end)
-    anomaly_detection_count = Enum.count(anomaly_results, fn r -> length(Map.get(r, :anomalies, [])) > 0 end)
+    normal_anomaly_count = Enum.count(normal_results, fn r -> match?([_ | _], Map.get(r, :anomalies, [])) end)
+    anomaly_detection_count = Enum.count(anomaly_results, fn r -> match?([_ | _], Map.get(r, :anomalies, [])) end)
 
     %{
       normal_pattern_analysis_latency_us: normal_time / iterations,
@@ -1453,11 +1453,13 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   end
 
   defp calculate_avg_validation_score(results) do
-    if length(results) > 0 do
-      total_score = Enum.sum(Enum.map(results, &Map.get(&1, :overall_score, 0.0)))
-      total_score / length(results)
-    else
-      0.0
+    case results do
+      [_ | _] ->
+        total_score = Enum.sum(Enum.map(results, &Map.get(&1, :overall_score, 0.0)))
+        total_score / length(results)
+
+      [] ->
+        0.0
     end
   end
 
@@ -1584,10 +1586,9 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     bottlenecks = Enum.reduce(results, bottlenecks, fn {component, component_results}, acc ->
       high_latency_ops = find_high_latency_operations(component_results, high_latency_threshold)
 
-      if length(high_latency_ops) > 0 do
-        ["#{component}: High latency in #{inspect(high_latency_ops)}" | acc]
-      else
-        acc
+      case high_latency_ops do
+        [_ | _] -> ["#{component}: High latency in #{inspect(high_latency_ops)}" | acc]
+        [] -> acc
       end
     end)
 
@@ -1607,10 +1608,9 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
           String.ends_with?(to_string(key), "_latency_us") and is_number(value) and value > threshold
         end)
 
-        if length(high_latency_metrics) > 0 do
-          [scenario]
-        else
-          []
+        case high_latency_metrics do
+          [_ | _] -> [scenario]
+          [] -> []
         end
       end)
     end)
@@ -1637,16 +1637,18 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
         small_latencies = extract_latency_metrics(small_metrics)
         large_latencies = extract_latency_metrics(large_metrics)
 
-        if length(small_latencies) > 0 and length(large_latencies) > 0 do
-          small_avg = Enum.sum(small_latencies) / length(small_latencies)
-          large_avg = Enum.sum(large_latencies) / length(large_latencies)
+        case {small_latencies, large_latencies} do
+          {[_ | _], [_ | _]} ->
+            small_avg = Enum.sum(small_latencies) / length(small_latencies)
+            large_avg = Enum.sum(large_latencies) / length(large_latencies)
 
-          size_factor = large_size / small_size
-          latency_factor = large_avg / small_avg
+            size_factor = large_size / small_size
+            latency_factor = large_avg / small_avg
 
-          latency_factor / size_factor  # Should be close to 1 for linear scaling
-        else
-          1.0
+            latency_factor / size_factor  # Should be close to 1 for linear scaling
+
+          _ ->
+            1.0
         end
 
       _ -> 1.0
@@ -2052,7 +2054,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       physical_layout: Enum.random([:single_rack, :multi_rack, :multi_datacenter]),
       network_segments: for(i <- 1..div(node_count, 3) + 1, do: %{
         segment_id: "segment_#{i}",
-        nodes: min(3, node_count - (i-1)*3),
+        nodes: min(3, node_count - (i - 1) * 3),
         bandwidth_gbps: 1 + :rand.uniform(9),
         latency_ms: 1 + :rand.uniform(5)
       }),
@@ -2227,19 +2229,20 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       Map.get(result, :confidence, Map.get(result, :overall_score, 0.5))
     end)
 
-    if length(confidence_scores) > 0 do
-      Enum.sum(confidence_scores) / length(confidence_scores)
-    else
-      0.0
+    case confidence_scores do
+      [_ | _] -> Enum.sum(confidence_scores) / length(confidence_scores)
+      [] -> 0.0
     end
   end
 
   defp calculate_overall_byzantine_accuracy(scenario_results) do
-    if length(scenario_results) > 0 do
-      total_detection_rate = Enum.sum(Enum.map(scenario_results, &Map.get(&1, :fault_detection_rate, 0.0)))
-      total_detection_rate / length(scenario_results)
-    else
-      0.0
+    case scenario_results do
+      [_ | _] ->
+        total_detection_rate = Enum.sum(Enum.map(scenario_results, &Map.get(&1, :fault_detection_rate, 0.0)))
+        total_detection_rate / length(scenario_results)
+
+      [] ->
+        0.0
     end
   end
 
@@ -2247,16 +2250,18 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     # Robustness based on consistency across different Byzantine scenarios
     detection_rates = Enum.map(scenario_results, &Map.get(&1, :fault_detection_rate, 0.0))
 
-    if length(detection_rates) > 0 do
-      mean_rate = Enum.sum(detection_rates) / length(detection_rates)
-      variance = detection_rates
-      |> Enum.map(fn rate -> :math.pow(rate - mean_rate, 2) end)
-      |> Enum.sum()
-      |> Kernel./(length(detection_rates))
+    case detection_rates do
+      [_ | _] ->
+        mean_rate = Enum.sum(detection_rates) / length(detection_rates)
+        variance = detection_rates
+        |> Enum.map(fn rate -> :math.pow(rate - mean_rate, 2) end)
+        |> Enum.sum()
+        |> Kernel./(length(detection_rates))
 
-      # Lower variance indicates higher robustness
-      max(0.0, 1.0 - :math.sqrt(variance))
-    else
+        # Lower variance indicates higher robustness
+        max(0.0, 1.0 - :math.sqrt(variance))
+
+      [] ->
       0.0
     end
   end

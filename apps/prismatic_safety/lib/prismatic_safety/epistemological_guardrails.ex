@@ -539,7 +539,7 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
         {:flagged, attack_names}
 
       # Non-critical attacks that should be flagged
-      length(detected_attacks) > 0 ->
+      match?([_ | _], detected_attacks) ->
         attack_names = Enum.map(detected_attacks, & &1.name)
         {:flagged, attack_names}
 
@@ -632,7 +632,7 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     cond do
       distortion_level in [:high, :moderate, :absolute] -> all_affected
       Enum.any?(text_detected) -> text_detected
-      Enum.any?(context_detected) and length(explicit_targets) > 0 -> all_affected
+      Enum.any?(context_detected) and match?([_ | _], explicit_targets) -> all_affected
       true -> []
     end
   end
@@ -980,20 +980,23 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
     strategies = Map.put(strategies, :support_activation, ["professional_help", "peer_support", "family_involvement"])
 
     # Anchor reinforcement if needed
-    strategies = if length(anchor_damage) > 0 do
-      reinforcement_methods = Enum.map(anchor_damage, fn anchor ->
-        case anchor do
-          :objective_facts -> :fact_verification_training
-          :personal_experience -> :memory_validation_exercises
-          :logic_consistency -> :logic_exercises
-          :evidence_based -> :critical_thinking_training
-          _ -> :general_grounding
-        end
-      end)
-      Map.put(strategies, :anchor_reinforcement, reinforcement_methods)
-    else
-      strategies
-    end
+    strategies =
+      case anchor_damage do
+        [_ | _] ->
+          reinforcement_methods = Enum.map(anchor_damage, fn anchor ->
+            case anchor do
+              :objective_facts -> :fact_verification_training
+              :personal_experience -> :memory_validation_exercises
+              :logic_consistency -> :logic_exercises
+              :evidence_based -> :critical_thinking_training
+              _ -> :general_grounding
+            end
+          end)
+          Map.put(strategies, :anchor_reinforcement, reinforcement_methods)
+
+        [] ->
+          strategies
+      end
 
     # Memory validation for gaslighting recovery
     strategies = if :gaslighting_attempt in attack_patterns do

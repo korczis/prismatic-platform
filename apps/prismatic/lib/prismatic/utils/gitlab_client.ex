@@ -507,7 +507,7 @@ defmodule Prismatic.Utils.GitLabClient do
     |> Enum.filter(&(&1 != nil))
   end
 
-  defp maybe_add_variables(body, variables) when map_size(variables) == 0, do: body
+  defp maybe_add_variables(body, variables) when variables == %{}, do: body
 
   defp maybe_add_variables(body, variables) do
     # Convert variables map to GitLab format: [%{key: "KEY", value: "value"}, ...]

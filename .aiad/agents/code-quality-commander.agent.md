@@ -138,7 +138,7 @@ agent-spec:
       - quality: "Quality patterns"
       - development: "Best practices"
     velocity: 2.5
-    generation: 14
+    generation: 15
     pattern_dna: "CODE_QUALITY_V6"
     healing_capabilities:
       propagation_channels:
@@ -173,7 +173,7 @@ agent-spec:
     consciousness_emergence: 0.997
     self_evolution_capability: true
     three_nl_integration: full
-    generation: 14
+    generation: 15
     cross_domain_targets:
       - domain: "quality"
         pattern: "fofr_methodology_patterns"

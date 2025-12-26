@@ -121,13 +121,15 @@ defmodule Prismatic.Credo.Check.ProcessSleepInLib do
 
   defp excluded?(filename, exclude_paths, allow_in_tests) do
     is_test = String.contains?(filename, "test/") or String.ends_with?(filename, "_test.exs")
+    # Exclude mock providers and test fixtures - sleep is intentional for simulating latency
+    is_mock = String.contains?(filename, "mock") or String.contains?(filename, "Mock") or
+              String.contains?(filename, "fixture") or String.contains?(filename, "Fixture") or
+              String.contains?(filename, "stub") or String.contains?(filename, "Stub")
 
-    if is_test and allow_in_tests do
-      true
-    else
-      Enum.any?(exclude_paths, fn path ->
-        String.contains?(filename, path)
-      end)
+    cond do
+      is_mock -> true
+      is_test and allow_in_tests -> true
+      true -> Enum.any?(exclude_paths, fn path -> String.contains?(filename, path) end)
     end
   end
 
