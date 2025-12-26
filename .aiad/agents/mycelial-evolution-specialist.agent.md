@@ -155,7 +155,7 @@ PHASE 5: EVALUATION
 ### Generation Report
 ```elixir
 %{
-  generation: 6,
+  generation: 13,
   population_size: 100,
   best_fitness: 0.95,
   average_fitness: 0.82,
@@ -184,7 +184,7 @@ PHASE 5: EVALUATION
 ```elixir
 # Trigger evolution cycle
 {:ok, result} = MycelialEvolutionSpecialist.evolve(%{
-  generation: 6,
+  generation: 13,
   scope: :platform,
   strategy: :adaptive,
   preserve_elites: 5

@@ -91,7 +91,7 @@ mycelial_integration:
         - secondary
         - tertiary
       auto_repair: true
-  generation: 6
+  generation: 13
   velocity_target: 3.0
 
 mycelial_intelligence:

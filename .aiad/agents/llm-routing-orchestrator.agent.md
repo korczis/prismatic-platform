@@ -396,7 +396,7 @@ All operations MUST:
 # => %{
 #   genetic_fitness: 0.87,
 #   mutation_rate: 0.15,
-#   evolution_generation: 62,
+#   evolution_generation: 132,
 #   network_learning_count: 1580
 # }
 ```

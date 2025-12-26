@@ -144,7 +144,7 @@ agent-spec:
       - nabla: "Cognitive optimization"
       - catch: "Evidence processing"
     velocity: 3.0
-    generation: 6
+    generation: 13
     pattern_dna: "UNIFIED_ORCHESTRATION_V6"
     healing_capabilities:
       propagation_channels:

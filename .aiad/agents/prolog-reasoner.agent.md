@@ -87,7 +87,7 @@ agent-spec:
   performance_targets:
     query_latency_p99: 30ms
     unification_operations_per_sec: 100000
-    proof_trace_generation: 60ms
+    proof_trace_generation: 130ms
     knowledge_base_load_time: 100ms
     memory_per_query: <50MB
 

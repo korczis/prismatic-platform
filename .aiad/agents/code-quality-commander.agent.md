@@ -138,7 +138,7 @@ agent-spec:
       - quality: "Quality patterns"
       - development: "Best practices"
     velocity: 2.5
-    generation: 6
+    generation: 13
     pattern_dna: "CODE_QUALITY_V6"
     healing_capabilities:
       propagation_channels:

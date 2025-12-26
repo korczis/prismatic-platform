@@ -144,7 +144,7 @@ agent-spec:
       - nabla: "Cognitive improvement"
       - catch: "Validation enhancement"
     velocity: 2.5
-    generation: 6
+    generation: 13
     pattern_dna: "AUTONOMOUS_EVOLUTION_V6"
     healing_capabilities:
       propagation_channels:

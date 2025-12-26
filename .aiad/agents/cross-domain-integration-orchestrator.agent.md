@@ -107,7 +107,7 @@ agent-spec:
       - nabla: "Cognitive enhancement patterns"
       - catch: "Evidence processing workflows"
     velocity: 2.5
-    generation: 6
+    generation: 13
     pattern_dna: "CROSS_DOMAIN_INTEGRATION_V6"
     healing_capabilities:
       propagation_channels:
