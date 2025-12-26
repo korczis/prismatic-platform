@@ -45,13 +45,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
     test "run/2 with valid state returns tuple" do
       {:ok, state} = Shodan.init(api_key: "test-key")
       result = Shodan.run("8.8.8.8", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "run/2 with map subject" do
       {:ok, state} = Shodan.init(api_key: "test-key")
       result = Shodan.run(%{query: "port:22"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "emits telemetry on run" do
@@ -106,10 +106,10 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
       {:ok, state} = Censys.init(api_id: "id", api_secret: "secret")
 
       string_result = Censys.run("8.8.8.8", state)
-      assert match?({:ok, _} when is_list(_), string_result) or match?({:error, _}, string_result)
+      assert match?({:ok, findings} when is_list(findings), string_result) or match?({:error, _}, string_result)
 
       map_result = Censys.run(%{query: "services.port:443"}, state)
-      assert match?({:ok, _} when is_list(_), map_result) or match?({:error, _}, map_result)
+      assert match?({:ok, findings} when is_list(findings), map_result) or match?({:error, _}, map_result)
     end
   end
 
@@ -137,19 +137,19 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
       {:ok, state} = VirusTotal.init(api_key: "test-key")
       # SHA256 hash
       result = VirusTotal.run("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles domain subjects" do
       {:ok, state} = VirusTotal.init(api_key: "test-key")
       result = VirusTotal.run(%{domain: "example.com"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles URL subjects" do
       {:ok, state} = VirusTotal.init(api_key: "test-key")
       result = VirusTotal.run(%{url: "https://example.com"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -172,13 +172,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
     test "handles IP address subjects" do
       {:ok, state} = GreyNoise.init(api_key: "test-key")
       result = GreyNoise.run("8.8.8.8", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles GNQL query subjects" do
       {:ok, state} = GreyNoise.init(api_key: "test-key")
       result = GreyNoise.run(%{query: "classification:malicious"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -201,13 +201,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
     test "handles URL subjects" do
       {:ok, state} = URLScan.init(api_key: "test-key")
       result = URLScan.run("https://example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles domain search subjects" do
       {:ok, state} = URLScan.init(api_key: "test-key")
       result = URLScan.run(%{domain: "example.com"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -230,13 +230,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
     test "handles email subjects" do
       {:ok, state} = IntelligenceX.init(api_key: "test-key")
       result = IntelligenceX.run("test@example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles domain subjects" do
       {:ok, state} = IntelligenceX.init(api_key: "test-key")
       result = IntelligenceX.run(%{domain: "example.com"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -259,19 +259,19 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
     test "handles IP address subjects" do
       {:ok, state} = AlienVaultOTX.init(api_key: "test-key")
       result = AlienVaultOTX.run("8.8.8.8", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles domain subjects" do
       {:ok, state} = AlienVaultOTX.init(api_key: "test-key")
       result = AlienVaultOTX.run(%{domain: "example.com"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles file hash subjects" do
       {:ok, state} = AlienVaultOTX.init(api_key: "test-key")
       result = AlienVaultOTX.run(%{file_hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -294,7 +294,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
     test "handles indicator subjects" do
       {:ok, state} = Pulsedive.init(api_key: "test-key")
       result = Pulsedive.run("8.8.8.8", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -317,19 +317,19 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
     test "handles domain subjects" do
       {:ok, state} = ThreatCrowd.init([])
       result = ThreatCrowd.run("example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles IP address subjects" do
       {:ok, state} = ThreatCrowd.init([])
       result = ThreatCrowd.run(%{ip: "8.8.8.8"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles email subjects" do
       {:ok, state} = ThreatCrowd.init([])
       result = ThreatCrowd.run(%{email: "test@example.com"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -352,13 +352,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
     test "handles IOC hash subjects" do
       {:ok, state} = ThreatFox.init([])
       result = ThreatFox.run("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles malware search subjects" do
       {:ok, state} = ThreatFox.init([])
       result = ThreatFox.run(%{malware: "Cobalt Strike"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 

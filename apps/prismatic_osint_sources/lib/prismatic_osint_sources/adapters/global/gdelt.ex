@@ -213,7 +213,7 @@ defmodule PrismaticOsintSources.Adapters.Global.GDELT do
       |> Enum.map(fn a -> Map.get(a, "tone") end)
       |> Enum.filter(& &1)
 
-    avg_tone = if Enum.empty?(tones), do: 0, else: Enum.sum(tones) / length(tones)
+    avg_tone = if Enum.empty?(tones), do: 0.0, else: Enum.sum(tones) / length(tones)
 
     formatted_articles =
       articles

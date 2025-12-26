@@ -35,13 +35,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.DomainDNSTest do
     test "handles domain subjects" do
       {:ok, state} = SecurityTrails.init(api_key: "test-key")
       result = SecurityTrails.run("example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles subdomain enumeration" do
       {:ok, state} = SecurityTrails.init(api_key: "test-key")
       result = SecurityTrails.run(%{domain: "example.com", type: :subdomains}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -64,7 +64,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.DomainDNSTest do
     test "handles domain subjects" do
       {:ok, state} = DNSDumpster.init([])
       result = DNSDumpster.run("example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -87,13 +87,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.DomainDNSTest do
     test "handles domain subjects" do
       {:ok, state} = Robtex.init([])
       result = Robtex.run("example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles IP address subjects" do
       {:ok, state} = Robtex.init([])
       result = Robtex.run(%{ip: "8.8.8.8"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -116,13 +116,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.DomainDNSTest do
     test "handles domain subjects" do
       {:ok, state} = ViewDNS.init(api_key: "test-key")
       result = ViewDNS.run("example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles reverse IP lookup" do
       {:ok, state} = ViewDNS.init(api_key: "test-key")
       result = ViewDNS.run(%{ip: "8.8.8.8"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -145,13 +145,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.DomainDNSTest do
     test "handles domain subjects" do
       {:ok, state} = CrtSh.init([])
       result = CrtSh.run("example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles wildcard domain subjects" do
       {:ok, state} = CrtSh.init([])
       result = CrtSh.run("%.example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -174,7 +174,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.DomainDNSTest do
     test "handles domain subjects" do
       {:ok, state} = DomainBigData.init([])
       result = DomainBigData.run("example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -197,13 +197,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.DomainDNSTest do
     test "handles domain subjects" do
       {:ok, state} = Whoisology.init(api_key: "test-key")
       result = Whoisology.run("example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles email reverse lookup" do
       {:ok, state} = Whoisology.init(api_key: "test-key")
       result = Whoisology.run(%{email: "admin@example.com"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -226,13 +226,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.DomainDNSTest do
     test "handles domain subjects" do
       {:ok, state} = BuiltWith.init(api_key: "test-key")
       result = BuiltWith.run("example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles technology search" do
       {:ok, state} = BuiltWith.init(api_key: "test-key")
       result = BuiltWith.run(%{technology: "WordPress"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -256,19 +256,19 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.DomainDNSTest do
     test "handles domain subjects" do
       {:ok, state} = PassiveTotal.init(api_key: "test-key", username: "user")
       result = PassiveTotal.run("example.com", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles passive DNS lookup" do
       {:ok, state} = PassiveTotal.init(api_key: "test-key", username: "user")
       result = PassiveTotal.run(%{query: "example.com", type: :pdns}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles WHOIS lookup" do
       {:ok, state} = PassiveTotal.init(api_key: "test-key", username: "user")
       result = PassiveTotal.run(%{query: "example.com", type: :whois}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 
@@ -291,13 +291,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.DomainDNSTest do
     test "handles code snippet search" do
       {:ok, state} = PublicWWW.init(api_key: "test-key")
       result = PublicWWW.run("UA-12345678-1", state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles JavaScript library search" do
       {:ok, state} = PublicWWW.init(api_key: "test-key")
       result = PublicWWW.run(%{query: "jquery.min.js"}, state)
-      assert match?({:ok, _} when is_list(_), result) or match?({:error, _}, result)
+      assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
 

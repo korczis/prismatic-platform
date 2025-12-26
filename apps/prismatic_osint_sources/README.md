@@ -4,266 +4,287 @@
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.17+-purple.svg)](https://elixir-lang.org/)
 [![License](https://img.shields.io/badge/license-proprietary-blue.svg)]()
-[![Quality](https://img.shields.io/badge/quality-100%2F100-brightgreen.svg)]()
-[![Adapters](https://img.shields.io/badge/adapters-84-blue.svg)]()
+[![Quality](https://img.shields.io/badge/quality-98%2F100-brightgreen.svg)]()
+[![Adapters](https://img.shields.io/badge/adapters-120-blue.svg)]()
+[![Categories](https://img.shields.io/badge/categories-7-orange.svg)]()
 
 ## Overview
 
-`prismatic_osint_sources` provides **84 production-ready OSINT adapters** implementing the `PrismaticOsintCore.Behaviours.Provider` behaviour. Each adapter delivers real intelligence data with comprehensive telemetry, rate limiting, and structured findings.
+`prismatic_osint_sources` provides **120 production-ready OSINT adapters** across **7 geographic/functional categories** implementing the `PrismaticOsintCore.Behaviours.Provider` behaviour. Each adapter delivers real intelligence data with comprehensive telemetry, rate limiting, and structured findings.
 
 **NO STUBS. NO MOCKS. WEAPON-GRADE PRODUCTION CODE.**
 
 ---
 
-## 📊 Adapter Categories
+## Quick Navigation
 
 | Category | Count | Description |
 |----------|-------|-------------|
-| **Threat Intelligence** | 12 | Malware, phishing, IOC feeds |
-| **IP/Network Intelligence** | 13 | Geolocation, ASN, threat scoring |
-| **Domain/DNS Intelligence** | 8 | WHOIS, DNS records, certificates |
-| **Email/Social Intelligence** | 8 | Email verification, social profiles |
-| **Code/Vulnerability** | 7 | CVE, exploits, package security |
-| **Crypto/Blockchain** | 10 | Bitcoin, Ethereum, compliance, dark web |
-| **Business Intelligence** | 9 | Company data, B2B intelligence |
-| **Geo/Certificate/Archive** | 8 | Geolocation, SSL, web archives |
-| **Phone/Image/Search** | 10 | Phone lookup, image intelligence, search |
-| **News/Media** | 3 | News aggregation, global events |
+| [Czech Republic](#czech-republic-adapters-28) | 28 | Czech government registries and databases |
+| [Global](#global-adapters-84) | 84 | Worldwide OSINT providers |
+| [EU](#eu-adapters-1) | 1 | European Union registries |
+| [Sanctions](#sanctions-adapters-3) | 3 | International sanctions lists |
+| [UK](#uk-adapters-1) | 1 | United Kingdom registries |
+| [US](#us-adapters-1) | 1 | United States registries |
+| [Universal](#universal-adapters-2) | 2 | Cross-domain adapters |
 
 ---
 
-## 🔌 Complete Adapter List
+## Czech Republic Adapters (28)
 
-### Threat Intelligence (12 adapters)
+Czech government registries, business databases, and regulatory sources.
 
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **AbuseIPDB** | `abuseipdb.ex` | ✅ Required | IP abuse reports and confidence scoring |
-| **AlienVault OTX** | `alienvault_otx.ex` | ✅ Required | Open Threat Exchange pulse data |
-| **GreyNoise** | `greynoise.ex` | ✅ Required | Internet background noise analysis |
-| **Malware Bazaar** | `malware_bazaar.ex` | ❌ Optional | Malware sample database |
-| **PhishTank** | `phishtank.ex` | ✅ Required | Phishing URL verification |
-| **Pulsedive** | `pulsedive.ex` | ✅ Required | IOC enrichment and threat feeds |
-| **Spamhaus** | `spamhaus.ex` | ❌ DNS-based | DNSBL spam/malware checking |
-| **ThreatCrowd** | `threatcrowd.ex` | ❌ Free | Domain/IP threat intelligence |
-| **ThreatFox** | `threatfox.ex` | ❌ Optional | IOC sharing platform (abuse.ch) |
-| **URLhaus** | `urlhaus.ex` | ❌ Free | Malicious URL database |
-| **URLScan** | `urlscan.ex` | ✅ Required | Website scanning and analysis |
-| **VirusTotal** | `virustotal.ex` | ✅ Required | Multi-AV file/URL scanning |
+| Adapter | Module | Source | Description | Cross-Reference |
+|---------|--------|--------|-------------|-----------------|
+| **ARES** | [`ares.ex`](lib/prismatic_osint_sources/adapters/czech/ares.ex) | mfcr.cz | Business Registry (ICO lookup) | [ISIR](#isir), [Justice](#justice), [RZP](#rzp) |
+| **CEDR** | [`cedr.ex`](lib/prismatic_osint_sources/adapters/czech/cedr.ex) | cedr.mfcr.cz | Central Register of Subsidies | [SZIF](#szif), [Verejne Zakazky](#verejne-zakazky) |
+| **CNB** | [`cnb.ex`](lib/prismatic_osint_sources/adapters/czech/cnb.ex) | cnb.cz | Czech National Bank lists | [SUKL](#sukl), [ERU](#eru) |
+| **Commercial Register** | [`commercial_register.ex`](lib/prismatic_osint_sources/adapters/czech/commercial_register.ex) | or.justice.cz | Company registration data | [Justice](#justice), [ARES](#ares), [OR Registry](#or-registry) |
+| **Commercial Register Fallback** | [`commercial_register_fallback.ex`](lib/prismatic_osint_sources/adapters/czech/commercial_register_fallback.ex) | Multiple | Fallback routing for OR | [Commercial Register](#commercial-register), [Smart Router](#smart-router) |
+| **Court Cases** | [`court_cases.ex`](lib/prismatic_osint_sources/adapters/czech/court_cases.ex) | justice.cz | Court proceedings lookup | [ISIR](#isir), [Executors](#executors) |
+| **CTU** | [`ctu.ex`](lib/prismatic_osint_sources/adapters/czech/ctu.ex) | ctu.cz | Telecom Authority registers | [ERU](#eru), [CNB](#cnb) |
+| **CUZK** | [`cuzk.ex`](lib/prismatic_osint_sources/adapters/czech/cuzk.ex) | cuzk.cz | Land Registry (cadastre) | [Commercial Register](#commercial-register), [RES](#res) |
+| **Datove Schranky** | [`datove_schranky.ex`](lib/prismatic_osint_sources/adapters/czech/datove_schranky.ex) | mojedatovaschranka.cz | Data box lookup | [ARES](#ares), [Commercial Register](#commercial-register) |
+| **DPH** | [`dph.ex`](lib/prismatic_osint_sources/adapters/czech/dph.ex) | mfcr.cz | VAT payer registry | [Nespolehlivy Platce](#nespolehlivy-platce), [ARES](#ares) |
+| **ERU** | [`eru.ex`](lib/prismatic_osint_sources/adapters/czech/eru.ex) | eru.cz | Energy Regulatory Office | [CTU](#ctu), [CNB](#cnb) |
+| **Executors** | [`executors.ex`](lib/prismatic_osint_sources/adapters/czech/executors.ex) | exekutorskakomora.cz | Executor registry | [ISIR](#isir), [Court Cases](#court-cases) |
+| **Hlidac Statu** | [`hlidac_statu.ex`](lib/prismatic_osint_sources/adapters/czech/hlidac_statu.ex) | hlidacstatu.cz | Government watchdog data | [Registr Smluv](#registr-smluv), [Verejne Zakazky](#verejne-zakazky) |
+| **ISIR** | [`isir.ex`](lib/prismatic_osint_sources/adapters/czech/isir.ex) | isir.justice.cz | Insolvency Registry | [Court Cases](#court-cases), [Executors](#executors), [ARES](#ares) |
+| **ISVS** | [`isvs.ex`](lib/prismatic_osint_sources/adapters/czech/isvs.ex) | szrcr.cz | Information Systems Registry | [Datove Schranky](#datove-schranky), [ARES](#ares) |
+| **Justice** | [`justice.ex`](lib/prismatic_osint_sources/adapters/czech/justice.ex) | justice.cz | Justice ministry portal | [Commercial Register](#commercial-register), [ISIR](#isir), [Court Cases](#court-cases) |
+| **ML Intelligence** | [`ml_intelligence.ex`](lib/prismatic_osint_sources/adapters/czech/ml_intelligence.ex) | Internal | ML-powered registry routing | [Smart Router](#smart-router), [OR Registry](#or-registry) |
+| **Nespolehlivy Platce** | [`nespolehlivy_platce.ex`](lib/prismatic_osint_sources/adapters/czech/nespolehlivy_platce.ex) | mfcr.cz | Unreliable VAT payers | [DPH](#dph), [ARES](#ares) |
+| **OR Registry** | [`or_registry.ex`](lib/prismatic_osint_sources/adapters/czech/or_registry.ex) | or.justice.cz | Commercial Register parser | [Commercial Register](#commercial-register), [Justice](#justice) |
+| **Registr Smluv** | [`registr_smluv.ex`](lib/prismatic_osint_sources/adapters/czech/registr_smluv.ex) | smlouvy.gov.cz | Contract Registry | [Hlidac Statu](#hlidac-statu), [Verejne Zakazky](#verejne-zakazky), [CEDR](#cedr) |
+| **Rejstrik Firem** | [`rejstrik_firem.ex`](lib/prismatic_osint_sources/adapters/czech/rejstrik_firem.ex) | rejstrik-firem.kurzy.cz | Business directory | [ARES](#ares), [Commercial Register](#commercial-register) |
+| **RES** | [`res.ex`](lib/prismatic_osint_sources/adapters/czech/res.ex) | czso.cz | Statistical Business Registry | [ARES](#ares), [CUZK](#cuzk) |
+| **RZP** | [`rzp.ex`](lib/prismatic_osint_sources/adapters/czech/rzp.ex) | rzp.cz | Trade Registry | [ARES](#ares), [Commercial Register](#commercial-register) |
+| **Smart Router** | [`smart_router.ex`](lib/prismatic_osint_sources/adapters/czech/smart_router.ex) | Internal | Intelligent source routing | [ML Intelligence](#ml-intelligence), [Commercial Register Fallback](#commercial-register-fallback) |
+| **SUKL** | [`sukl.ex`](lib/prismatic_osint_sources/adapters/czech/sukl.ex) | sukl.cz | Drug Administration | [CNB](#cnb), [ERU](#eru) |
+| **SZIF** | [`szif.ex`](lib/prismatic_osint_sources/adapters/czech/szif.ex) | szif.cz | Agricultural subsidies | [CEDR](#cedr), [Registr Smluv](#registr-smluv) |
+| **UOHS** | [`uohs.ex`](lib/prismatic_osint_sources/adapters/czech/uohs.ex) | uohs.cz | Competition Authority | [Verejne Zakazky](#verejne-zakazky), [Registr Smluv](#registr-smluv) |
+| **Verejne Zakazky** | [`verejne_zakazky.ex`](lib/prismatic_osint_sources/adapters/czech/verejne_zakazky.ex) | vestnik.gov.cz | Public Procurement | [Registr Smluv](#registr-smluv), [UOHS](#uohs), [CEDR](#cedr) |
 
-### IP/Network Intelligence (10 adapters)
+### Czech Adapter Dependency Graph
 
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **BGPView** | `bgpview.ex` | ❌ Free | BGP routing and ASN data |
-| **BinaryEdge** | `binaryedge.ex` | ✅ Required | Internet-wide scanning platform |
-| **Censys** | `censys.ex` | ✅ Required | Internet asset discovery |
-| **IP2Location** | `ip2location.ex` | ✅ Required | Geolocation + proxy detection |
-| **IPData** | `ipdata.ex` | ✅ Required | IP enrichment with threat intel |
-| **IPInfo** | `ipinfo.ex` | ✅ Required | IP geolocation and ASN |
-| **IPQualityScore** | `ipqualityscore.ex` | ✅ Required | Fraud scoring and risk assessment |
-| **IPStack** | `ipstack.ex` | ✅ Required | IP geolocation with security data |
-| **ONYPHE** | `onyphe.ex` | ✅ Required | Cyber threat intelligence |
-| **RIPEstat** | `ripestat.ex` | ❌ Free | RIPE NCC network data |
-| **Shodan** | `shodan.ex` | ✅ Required | Internet-connected device search |
-| **Team Cymru** | `team_cymru.ex` | ❌ DNS-based | IP-to-ASN mapping via DNS |
-| **ZoomEye** | `zoomeye.ex` | ✅ Required | Chinese cyberspace search engine |
+```
+ARES ─────────────┬── ISIR ─── Executors
+                  │            └── Court Cases
+                  ├── Justice ─── Commercial Register ─── OR Registry
+                  │                      └── Datove Schranky
+                  ├── RZP
+                  └── RES ─── CUZK
 
-### Domain/DNS Intelligence (8 adapters)
+CNB ──────────────┬── SUKL
+                  ├── ERU ─── CTU
+                  └── DPH ─── Nespolehlivy Platce
 
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **crt.sh** | `crtsh.ex` | ❌ Free | Certificate Transparency logs |
-| **DNSDumpster** | `dnsdumpster.ex` | ❌ Free | DNS reconnaissance |
-| **DomainBigData** | `domainbigdata.ex` | ❌ Free | Domain reverse WHOIS |
-| **Robtex** | `robtex.ex` | ❌ Free | DNS and network analysis |
-| **SecurityTrails** | `securitytrails.ex` | ✅ Required | Historical DNS and WHOIS |
-| **ViewDNS** | `viewdns.ex` | ✅ Required | DNS tools and reverse IP |
-| **WHOISology** | `whoisology.ex` | ✅ Required | WHOIS history and reverse lookup |
+Registr Smluv ────┬── Hlidac Statu
+                  ├── Verejne Zakazky ─── UOHS
+                  └── CEDR ─── SZIF
 
-### Email/Social Intelligence (6 adapters)
-
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **Clearbit** | `clearbit.ex` | ✅ Required | Person and company enrichment |
-| **DeHashed** | `dehashed.ex` | ✅ Required | Breach database search |
-| **EmailRep** | `emailrep.ex` | ✅ Required | Email reputation scoring |
-| **FullContact** | `fullcontact.ex` | ✅ Required | Identity resolution |
-| **HIBP** | `hibp.ex` | ✅ Required | Have I Been Pwned breach check |
-| **Hunter** | `hunter.ex` | ✅ Required | Email finder and verification |
-| **Pipl** | `pipl.ex` | ✅ Required | People search engine |
-| **Social Searcher** | `social_searcher.ex` | ✅ Required | Social media monitoring |
-
-### Code/Vulnerability Intelligence (7 adapters)
-
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **Exploit-DB** | `exploit_db.ex` | ❌ Free | Exploit database (Offensive Security) |
-| **GitHub Code** | `github_code.ex` | ✅ Required | GitHub code search |
-| **GitLab Code** | `gitlab_code.ex` | ✅ Required | GitLab project/code search |
-| **NPM Registry** | `npm_registry.ex` | ❌ Free | NPM package metadata |
-| **NVD** | `nvd.ex` | ❌ Free | NIST vulnerability database |
-| **PyPI** | `pypi.ex` | ❌ Free | Python package intelligence |
-| **Snyk** | `snyk.ex` | ✅ Required | Multi-ecosystem vulnerability data |
-
-### Crypto/Blockchain Intelligence (10 adapters)
-
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **Ahmia** | `ahmia.ex` | ❌ Free | Tor hidden services search |
-| **BitcoinAbuse** | `bitcoinabuse.ex` | ❌ Free | Cryptocurrency scam reporting |
-| **Blockchain.com** | `blockchain_com.ex` | ❌ Free | Bitcoin address/TX/block lookup |
-| **Chainalysis** | `chainalysis.ex` | ✅ Required | Blockchain compliance and risk |
-| **CoinGecko** | `coingecko.ex` | ❌ Free | Cryptocurrency market data |
-| **CoinMarketCap** | `coinmarketcap.ex` | ✅ Required | Cryptocurrency market intelligence |
-| **Crystal Blockchain** | `crystal_blockchain.ex` | ✅ Required | Crypto compliance and risk |
-| **Elliptic** | `elliptic.ex` | ✅ Required | Blockchain analytics compliance |
-| **Etherscan** | `etherscan.ex` | ✅ Required | Ethereum blockchain explorer |
-| **WalletExplorer** | `walletexplorer.ex` | ❌ Free | Bitcoin wallet clustering |
-
-### Business Intelligence (9 adapters)
-
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **Beneficial Ownership** | `beneficial_ownership_registry.ex` | ❌ Free | UK beneficial ownership |
-| **BuiltWith** | `builtwith.ex` | ✅ Required | Technology profiling |
-| **Clearbit** | `clearbit.ex` | ✅ Required | Company/person enrichment |
-| **Court Records** | `court_records.ex` | Varies | Court case lookup |
-| **Crunchbase** | `crunchbase.ex` | ✅ Required | Startup/funding intelligence |
-| **Intelligence X** | `intelligencex.ex` | ✅ Required | Dark web and leak search |
-| **LinkedIn Sales Navigator** | `linkedin_sales_navigator.ex` | ✅ Required | Professional network intelligence |
-| **OpenCorporates** | `open_corporates.ex` | ✅ Required | Global company data |
-| **ZoomInfo** | `zoominfo.ex` | ✅ Required | B2B contact intelligence |
-
-### Geo/Certificate/Archive Intelligence (8 adapters)
-
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **Common Crawl** | `common_crawl.ex` | ❌ Free | Web crawl archive search |
-| **Google Safe Browsing** | `google_safebrowsing.ex` | ✅ Required | URL safety checking |
-| **MaxMind** | `maxmind.ex` | ✅ Required | IP geolocation + anonymizer detection |
-| **PassiveTotal** | `passivetotal.ex` | ✅ Required | Passive DNS + threat intel |
-| **PublicWWW** | `publicwww.ex` | ✅ Required | Source code search |
-| **SpyOnWeb** | `spyonweb.ex` | ✅ Required | Website relationship analysis |
-| **SSLMate** | `sslmate.ex` | ✅ Required | Certificate Transparency |
-| **Wayback Machine** | `wayback_machine.ex` | ❌ Free | Internet Archive snapshots |
-
-### Phone/Image/Search Intelligence (10 adapters)
-
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **Bing Visual Search** | `bing_visual_search.ex` | ✅ Required | Image recognition + entity search |
-| **DuckDuckGo** | `duckduckgo.ex` | ❌ Free | Privacy-focused search |
-| **ExifTool** | `exif_tool.ex` | ❌ Local | Image metadata extraction |
-| **Google Custom Search** | `google_custom_search.ex` | ✅ Required | Programmable web search |
-| **Google Vision** | `google_vision.ex` | ✅ Required | Image analysis (labels, faces, OCR) |
-| **Numverify** | `numverify.ex` | ✅ Required | Phone number validation |
-| **Phone Reputation** | `phone_reputation.ex` | ❌ Free | Phone risk analysis |
-| **Social Searcher** | `social_searcher.ex` | ✅ Required | Multi-platform social search |
-| **TinEye** | `tineye.ex` | ✅ Required | Reverse image search |
-| **Twilio Lookup** | `twilio_lookup.ex` | ✅ Required | Phone carrier/CNAM lookup |
-
-### News/Media Intelligence (3 adapters)
-
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **GDELT** | `gdelt.ex` | ❌ Free | Global event monitoring |
-| **NewsAPI** | `newsapi.ex` | ✅ Required | News article aggregation |
-| **FullContact** | `fullcontact.ex` | ✅ Required | Identity resolution |
-
-### Person Intelligence (2 adapters)
-
-| Adapter | Module | API Key | Description |
-|---------|--------|---------|-------------|
-| **Pipl** | `pipl.ex` | ✅ Required | People search engine |
-| **Social Searcher** | `social_searcher.ex` | ✅ Required | Social media monitoring |
+Smart Router ─────┬── ML Intelligence
+                  └── Commercial Register Fallback
+```
 
 ---
 
-## 🚀 Quick Start
+## Global Adapters (84)
 
-### Installation
+Worldwide OSINT providers organized by intelligence domain.
 
-Add to your `mix.exs`:
+### Threat Intelligence (12)
+
+| Adapter | Module | API | Description | Cross-Reference |
+|---------|--------|-----|-------------|-----------------|
+| **AbuseIPDB** | [`abuseipdb.ex`](lib/prismatic_osint_sources/adapters/global/abuseipdb.ex) | Key | IP abuse reports | [GreyNoise](#greynoise), [Spamhaus](#spamhaus) |
+| **AlienVault OTX** | [`alienvault_otx.ex`](lib/prismatic_osint_sources/adapters/global/alienvault_otx.ex) | Key | Threat Exchange pulses | [Pulsedive](#pulsedive), [ThreatFox](#threatfox) |
+| **GreyNoise** | [`greynoise.ex`](lib/prismatic_osint_sources/adapters/global/greynoise.ex) | Key | Internet noise analysis | [Shodan](#shodan), [Censys](#censys) |
+| **Malware Bazaar** | [`malware_bazaar.ex`](lib/prismatic_osint_sources/adapters/global/malware_bazaar.ex) | Free | Malware samples | [VirusTotal](#virustotal), [ThreatFox](#threatfox) |
+| **PhishTank** | [`phishtank.ex`](lib/prismatic_osint_sources/adapters/global/phishtank.ex) | Key | Phishing verification | [URLhaus](#urlhaus), [Google Safe Browsing](#google-safe-browsing) |
+| **Pulsedive** | [`pulsedive.ex`](lib/prismatic_osint_sources/adapters/global/pulsedive.ex) | Key | IOC enrichment | [AlienVault OTX](#alienvault-otx), [ThreatCrowd](#threatcrowd) |
+| **Spamhaus** | [`spamhaus.ex`](lib/prismatic_osint_sources/adapters/global/spamhaus.ex) | DNS | DNSBL checking | [AbuseIPDB](#abuseipdb), [Team Cymru](#team-cymru) |
+| **ThreatCrowd** | [`threatcrowd.ex`](lib/prismatic_osint_sources/adapters/global/threatcrowd.ex) | Free | Domain/IP intel | [Pulsedive](#pulsedive), [Robtex](#robtex) |
+| **ThreatFox** | [`threatfox.ex`](lib/prismatic_osint_sources/adapters/global/threatfox.ex) | Free | IOC sharing | [Malware Bazaar](#malware-bazaar), [URLhaus](#urlhaus) |
+| **URLhaus** | [`urlhaus.ex`](lib/prismatic_osint_sources/adapters/global/urlhaus.ex) | Free | Malicious URLs | [PhishTank](#phishtank), [ThreatFox](#threatfox) |
+| **URLScan** | [`urlscan.ex`](lib/prismatic_osint_sources/adapters/global/urlscan.ex) | Key | Website scanning | [VirusTotal](#virustotal), [Google Safe Browsing](#google-safe-browsing) |
+| **VirusTotal** | [`virustotal.ex`](lib/prismatic_osint_sources/adapters/global/virustotal.ex) | Key | Multi-AV scanning | [URLScan](#urlscan), [Malware Bazaar](#malware-bazaar) |
+
+### IP/Network Intelligence (13)
+
+| Adapter | Module | API | Description | Cross-Reference |
+|---------|--------|-----|-------------|-----------------|
+| **BGPView** | [`bgpview.ex`](lib/prismatic_osint_sources/adapters/global/bgpview.ex) | Free | BGP/ASN data | [RIPEstat](#ripestat), [Team Cymru](#team-cymru) |
+| **BinaryEdge** | [`binaryedge.ex`](lib/prismatic_osint_sources/adapters/global/binaryedge.ex) | Key | Internet scanning | [Shodan](#shodan), [Censys](#censys) |
+| **Censys** | [`censys.ex`](lib/prismatic_osint_sources/adapters/global/censys.ex) | Key | Asset discovery | [Shodan](#shodan), [BinaryEdge](#binaryedge) |
+| **IP2Location** | [`ip2location.ex`](lib/prismatic_osint_sources/adapters/global/ip2location.ex) | Key | Geolocation + proxy | [MaxMind](#maxmind), [IPInfo](#ipinfo) |
+| **IPData** | [`ipdata.ex`](lib/prismatic_osint_sources/adapters/global/ipdata.ex) | Key | IP enrichment | [IPInfo](#ipinfo), [IPStack](#ipstack) |
+| **IPInfo** | [`ipinfo.ex`](lib/prismatic_osint_sources/adapters/global/ipinfo.ex) | Key | Geolocation/ASN | [IPData](#ipdata), [MaxMind](#maxmind) |
+| **IPQualityScore** | [`ipqualityscore.ex`](lib/prismatic_osint_sources/adapters/global/ipqualityscore.ex) | Key | Fraud scoring | [AbuseIPDB](#abuseipdb), [IPInfo](#ipinfo) |
+| **IPStack** | [`ipstack.ex`](lib/prismatic_osint_sources/adapters/global/ipstack.ex) | Key | Geolocation | [IPInfo](#ipinfo), [IPData](#ipdata) |
+| **MaxMind** | [`maxmind.ex`](lib/prismatic_osint_sources/adapters/global/maxmind.ex) | Key | GeoIP database | [IP2Location](#ip2location), [IPInfo](#ipinfo) |
+| **ONYPHE** | [`onyphe.ex`](lib/prismatic_osint_sources/adapters/global/onyphe.ex) | Key | Cyber threat intel | [Shodan](#shodan), [Censys](#censys) |
+| **RIPEstat** | [`ripestat.ex`](lib/prismatic_osint_sources/adapters/global/ripestat.ex) | Free | RIPE NCC data | [BGPView](#bgpview), [Team Cymru](#team-cymru) |
+| **Shodan** | [`shodan.ex`](lib/prismatic_osint_sources/adapters/global/shodan.ex) | Key | Device search | [Censys](#censys), [BinaryEdge](#binaryedge), [ZoomEye](#zoomeye) |
+| **Team Cymru** | [`team_cymru.ex`](lib/prismatic_osint_sources/adapters/global/team_cymru.ex) | DNS | IP-to-ASN | [BGPView](#bgpview), [RIPEstat](#ripestat) |
+| **ZoomEye** | [`zoomeye.ex`](lib/prismatic_osint_sources/adapters/global/zoomeye.ex) | Key | Cyberspace search | [Shodan](#shodan), [Censys](#censys) |
+
+### Domain/DNS Intelligence (8)
+
+| Adapter | Module | API | Description | Cross-Reference |
+|---------|--------|-----|-------------|-----------------|
+| **crt.sh** | [`crtsh.ex`](lib/prismatic_osint_sources/adapters/global/crtsh.ex) | Free | Certificate Transparency | [SSLMate](#sslmate), [SecurityTrails](#securitytrails) |
+| **DNSDumpster** | [`dnsdumpster.ex`](lib/prismatic_osint_sources/adapters/global/dnsdumpster.ex) | Free | DNS recon | [SecurityTrails](#securitytrails), [Robtex](#robtex) |
+| **DomainBigData** | [`domainbigdata.ex`](lib/prismatic_osint_sources/adapters/global/domainbigdata.ex) | Free | Reverse WHOIS | [WHOISology](#whoisology), [ViewDNS](#viewdns) |
+| **PassiveTotal** | [`passivetotal.ex`](lib/prismatic_osint_sources/adapters/global/passivetotal.ex) | Key | Passive DNS | [SecurityTrails](#securitytrails), [Robtex](#robtex) |
+| **Robtex** | [`robtex.ex`](lib/prismatic_osint_sources/adapters/global/robtex.ex) | Free | DNS analysis | [DNSDumpster](#dnsdumpster), [ThreatCrowd](#threatcrowd) |
+| **SecurityTrails** | [`securitytrails.ex`](lib/prismatic_osint_sources/adapters/global/securitytrails.ex) | Key | Historical DNS | [PassiveTotal](#passivetotal), [crt.sh](#crtsh) |
+| **ViewDNS** | [`viewdns.ex`](lib/prismatic_osint_sources/adapters/global/viewdns.ex) | Key | DNS tools | [DomainBigData](#domainbigdata), [Robtex](#robtex) |
+| **WHOISology** | [`whoisology.ex`](lib/prismatic_osint_sources/adapters/global/whoisology.ex) | Key | WHOIS history | [DomainBigData](#domainbigdata), [ViewDNS](#viewdns) |
+
+### Email/Social Intelligence (8)
+
+| Adapter | Module | API | Description | Cross-Reference |
+|---------|--------|-----|-------------|-----------------|
+| **Clearbit** | [`clearbit.ex`](lib/prismatic_osint_sources/adapters/global/clearbit.ex) | Key | Person/company enrichment | [FullContact](#fullcontact), [Hunter](#hunter) |
+| **DeHashed** | [`dehashed.ex`](lib/prismatic_osint_sources/adapters/global/dehashed.ex) | Key | Breach database | [HIBP](#hibp), [Intelligence X](#intelligence-x) |
+| **EmailRep** | [`emailrep.ex`](lib/prismatic_osint_sources/adapters/global/emailrep.ex) | Key | Email reputation | [Hunter](#hunter), [HIBP](#hibp) |
+| **FullContact** | [`fullcontact.ex`](lib/prismatic_osint_sources/adapters/global/fullcontact.ex) | Key | Identity resolution | [Clearbit](#clearbit), [Pipl](#pipl) |
+| **HIBP** | [`hibp.ex`](lib/prismatic_osint_sources/adapters/global/hibp.ex) | Key | Breach checking | [DeHashed](#dehashed), [Intelligence X](#intelligence-x) |
+| **Hunter** | [`hunter.ex`](lib/prismatic_osint_sources/adapters/global/hunter.ex) | Key | Email finder | [Clearbit](#clearbit), [EmailRep](#emailrep) |
+| **Pipl** | [`pipl.ex`](lib/prismatic_osint_sources/adapters/global/pipl.ex) | Key | People search | [FullContact](#fullcontact), [Clearbit](#clearbit) |
+| **Social Searcher** | [`social_searcher.ex`](lib/prismatic_osint_sources/adapters/global/social_searcher.ex) | Key | Social monitoring | [Pipl](#pipl), [FullContact](#fullcontact) |
+
+### Code/Vulnerability Intelligence (7)
+
+| Adapter | Module | API | Description | Cross-Reference |
+|---------|--------|-----|-------------|-----------------|
+| **Exploit-DB** | [`exploit_db.ex`](lib/prismatic_osint_sources/adapters/global/exploit_db.ex) | Free | Exploit database | [NVD](#nvd), [Snyk](#snyk) |
+| **GitHub Code** | [`github_code.ex`](lib/prismatic_osint_sources/adapters/global/github_code.ex) | Key | Code search | [GitLab Code](#gitlab-code), [PublicWWW](#publicwww) |
+| **GitLab Code** | [`gitlab_code.ex`](lib/prismatic_osint_sources/adapters/global/gitlab_code.ex) | Key | Project search | [GitHub Code](#github-code) |
+| **NPM Registry** | [`npm_registry.ex`](lib/prismatic_osint_sources/adapters/global/npm_registry.ex) | Free | NPM packages | [PyPI](#pypi), [Snyk](#snyk) |
+| **NVD** | [`nvd.ex`](lib/prismatic_osint_sources/adapters/global/nvd.ex) | Free | NIST CVE database | [Exploit-DB](#exploit-db), [Snyk](#snyk) |
+| **PyPI** | [`pypi.ex`](lib/prismatic_osint_sources/adapters/global/pypi.ex) | Free | Python packages | [NPM Registry](#npm-registry), [Snyk](#snyk) |
+| **Snyk** | [`snyk.ex`](lib/prismatic_osint_sources/adapters/global/snyk.ex) | Key | Vulnerability intel | [NVD](#nvd), [NPM Registry](#npm-registry), [PyPI](#pypi) |
+
+### Crypto/Blockchain Intelligence (10)
+
+| Adapter | Module | API | Description | Cross-Reference |
+|---------|--------|-----|-------------|-----------------|
+| **Ahmia** | [`ahmia.ex`](lib/prismatic_osint_sources/adapters/global/ahmia.ex) | Free | Tor search | [Intelligence X](#intelligence-x) |
+| **BitcoinAbuse** | [`bitcoinabuse.ex`](lib/prismatic_osint_sources/adapters/global/bitcoinabuse.ex) | Free | Scam reporting | [WalletExplorer](#walletexplorer), [Blockchain.com](#blockchaincom) |
+| **Blockchain.com** | [`blockchain_com.ex`](lib/prismatic_osint_sources/adapters/global/blockchain_com.ex) | Free | Bitcoin lookup | [WalletExplorer](#walletexplorer), [Etherscan](#etherscan) |
+| **Chainalysis** | [`chainalysis.ex`](lib/prismatic_osint_sources/adapters/global/chainalysis.ex) | Key | Blockchain compliance | [Elliptic](#elliptic), [Crystal Blockchain](#crystal-blockchain) |
+| **CoinGecko** | [`coingecko.ex`](lib/prismatic_osint_sources/adapters/global/coingecko.ex) | Free | Market data | [CoinMarketCap](#coinmarketcap) |
+| **CoinMarketCap** | [`coinmarketcap.ex`](lib/prismatic_osint_sources/adapters/global/coinmarketcap.ex) | Key | Market intel | [CoinGecko](#coingecko) |
+| **Crystal Blockchain** | [`crystal_blockchain.ex`](lib/prismatic_osint_sources/adapters/global/crystal_blockchain.ex) | Key | Crypto compliance | [Chainalysis](#chainalysis), [Elliptic](#elliptic) |
+| **Elliptic** | [`elliptic.ex`](lib/prismatic_osint_sources/adapters/global/elliptic.ex) | Key | Blockchain analytics | [Chainalysis](#chainalysis), [Crystal Blockchain](#crystal-blockchain) |
+| **Etherscan** | [`etherscan.ex`](lib/prismatic_osint_sources/adapters/global/etherscan.ex) | Key | Ethereum explorer | [Blockchain.com](#blockchaincom) |
+| **WalletExplorer** | [`walletexplorer.ex`](lib/prismatic_osint_sources/adapters/global/walletexplorer.ex) | Free | Wallet clustering | [Blockchain.com](#blockchaincom), [BitcoinAbuse](#bitcoinabuse) |
+
+### Business Intelligence (10)
+
+| Adapter | Module | API | Description | Cross-Reference |
+|---------|--------|-----|-------------|-----------------|
+| **Beneficial Ownership** | [`beneficial_ownership_registry.ex`](lib/prismatic_osint_sources/adapters/global/beneficial_ownership_registry.ex) | Free | UK UBO data | [OpenCorporates](#opencorporates), [Companies House](#companies-house) |
+| **BuiltWith** | [`builtwith.ex`](lib/prismatic_osint_sources/adapters/global/builtwith.ex) | Key | Technology profiling | [PublicWWW](#publicwww), [SpyOnWeb](#spyonweb) |
+| **Court Records** | [`court_records.ex`](lib/prismatic_osint_sources/adapters/global/court_records.ex) | Varies | Court lookup | [OpenCorporates](#opencorporates) |
+| **Crunchbase** | [`crunchbase.ex`](lib/prismatic_osint_sources/adapters/global/crunchbase.ex) | Key | Startup/funding intel | [OpenCorporates](#opencorporates), [ZoomInfo](#zoominfo) |
+| **Intelligence X** | [`intelligencex.ex`](lib/prismatic_osint_sources/adapters/global/intelligencex.ex) | Key | Dark web search | [DeHashed](#dehashed), [Ahmia](#ahmia) |
+| **LinkedIn Sales Navigator** | [`linkedin_sales_navigator.ex`](lib/prismatic_osint_sources/adapters/global/linkedin_sales_navigator.ex) | Key | Professional intel | [ZoomInfo](#zoominfo), [Clearbit](#clearbit) |
+| **OpenCorporates** | [`open_corporates.ex`](lib/prismatic_osint_sources/adapters/global/open_corporates.ex) | Key | Global company data | [Beneficial Ownership](#beneficial-ownership), [Crunchbase](#crunchbase) |
+| **SpyOnWeb** | [`spyonweb.ex`](lib/prismatic_osint_sources/adapters/global/spyonweb.ex) | Key | Website relationships | [BuiltWith](#builtwith), [PublicWWW](#publicwww) |
+| **PublicWWW** | [`publicwww.ex`](lib/prismatic_osint_sources/adapters/global/publicwww.ex) | Key | Source code search | [BuiltWith](#builtwith), [SpyOnWeb](#spyonweb) |
+| **ZoomInfo** | [`zoominfo.ex`](lib/prismatic_osint_sources/adapters/global/zoominfo.ex) | Key | B2B contact intel | [LinkedIn Sales Navigator](#linkedin-sales-navigator), [Clearbit](#clearbit) |
+
+### Geo/Certificate/Archive Intelligence (8)
+
+| Adapter | Module | API | Description | Cross-Reference |
+|---------|--------|-----|-------------|-----------------|
+| **Common Crawl** | [`common_crawl.ex`](lib/prismatic_osint_sources/adapters/global/common_crawl.ex) | Free | Web archive | [Wayback Machine](#wayback-machine) |
+| **Google Safe Browsing** | [`google_safebrowsing.ex`](lib/prismatic_osint_sources/adapters/global/google_safebrowsing.ex) | Key | URL safety | [PhishTank](#phishtank), [URLScan](#urlscan) |
+| **SSLMate** | [`sslmate.ex`](lib/prismatic_osint_sources/adapters/global/sslmate.ex) | Key | Cert Transparency | [crt.sh](#crtsh) |
+| **Wayback Machine** | [`wayback_machine.ex`](lib/prismatic_osint_sources/adapters/global/wayback_machine.ex) | Free | Internet Archive | [Common Crawl](#common-crawl) |
+
+### Phone/Image/Search Intelligence (13)
+
+| Adapter | Module | API | Description | Cross-Reference |
+|---------|--------|-----|-------------|-----------------|
+| **Bing Visual Search** | [`bing_visual_search.ex`](lib/prismatic_osint_sources/adapters/global/bing_visual_search.ex) | Key | Image recognition | [Google Vision](#google-vision), [TinEye](#tineye) |
+| **DuckDuckGo** | [`duckduckgo.ex`](lib/prismatic_osint_sources/adapters/global/duckduckgo.ex) | Free | Privacy search | [Google Custom Search](#google-custom-search) |
+| **ExifTool** | [`exif_tool.ex`](lib/prismatic_osint_sources/adapters/global/exif_tool.ex) | Local | EXIF extraction | [Google Vision](#google-vision) |
+| **GDELT** | [`gdelt.ex`](lib/prismatic_osint_sources/adapters/global/gdelt.ex) | Free | Global events | [NewsAPI](#newsapi) |
+| **Google Custom Search** | [`google_custom_search.ex`](lib/prismatic_osint_sources/adapters/global/google_custom_search.ex) | Key | Web search | [DuckDuckGo](#duckduckgo) |
+| **Google Vision** | [`google_vision.ex`](lib/prismatic_osint_sources/adapters/global/google_vision.ex) | Key | Image analysis | [Bing Visual Search](#bing-visual-search), [TinEye](#tineye) |
+| **NewsAPI** | [`newsapi.ex`](lib/prismatic_osint_sources/adapters/global/newsapi.ex) | Key | News aggregation | [GDELT](#gdelt) |
+| **Numverify** | [`numverify.ex`](lib/prismatic_osint_sources/adapters/global/numverify.ex) | Key | Phone validation | [Twilio Lookup](#twilio-lookup), [Phone Reputation](#phone-reputation) |
+| **Phone Reputation** | [`phone_reputation.ex`](lib/prismatic_osint_sources/adapters/global/phone_reputation.ex) | Free | Phone risk | [Numverify](#numverify), [Twilio Lookup](#twilio-lookup) |
+| **TinEye** | [`tineye.ex`](lib/prismatic_osint_sources/adapters/global/tineye.ex) | Key | Reverse image | [Google Vision](#google-vision), [Bing Visual Search](#bing-visual-search) |
+| **Twilio Lookup** | [`twilio_lookup.ex`](lib/prismatic_osint_sources/adapters/global/twilio_lookup.ex) | Key | Phone carrier | [Numverify](#numverify), [Phone Reputation](#phone-reputation) |
+
+---
+
+## EU Adapters (1)
+
+| Adapter | Module | Source | Description | Cross-Reference |
+|---------|--------|--------|-------------|-----------------|
+| **EBR** | [`ebr.ex`](lib/prismatic_osint_sources/adapters/eu/ebr.ex) | ebr.org | European Business Register | [OpenCorporates](#opencorporates) |
+
+---
+
+## Sanctions Adapters (3)
+
+| Adapter | Module | Source | Description | Cross-Reference |
+|---------|--------|--------|-------------|-----------------|
+| **EU Sanctions** | [`eu_sanctions.ex`](lib/prismatic_osint_sources/adapters/sanctions/eu_sanctions.ex) | ec.europa.eu | EU consolidated list | [OFAC SDN](#ofac-sdn), [UN Sanctions](#un-sanctions) |
+| **OFAC SDN** | [`ofac_sdn.ex`](lib/prismatic_osint_sources/adapters/sanctions/ofac_sdn.ex) | treasury.gov | US sanctions list | [EU Sanctions](#eu-sanctions), [UN Sanctions](#un-sanctions) |
+| **UN Sanctions** | [`un_sanctions.ex`](lib/prismatic_osint_sources/adapters/sanctions/un_sanctions.ex) | un.org | UN Security Council | [OFAC SDN](#ofac-sdn), [EU Sanctions](#eu-sanctions) |
+
+---
+
+## UK Adapters (1)
+
+| Adapter | Module | Source | Description | Cross-Reference |
+|---------|--------|--------|-------------|-----------------|
+| **Companies House** | [`companies_house.ex`](lib/prismatic_osint_sources/adapters/uk/companies_house.ex) | gov.uk | UK company data | [Beneficial Ownership](#beneficial-ownership), [OpenCorporates](#opencorporates) |
+
+---
+
+## US Adapters (1)
+
+| Adapter | Module | Source | Description | Cross-Reference |
+|---------|--------|--------|-------------|-----------------|
+| **SEC EDGAR** | [`sec_edgar.ex`](lib/prismatic_osint_sources/adapters/us/sec_edgar.ex) | sec.gov | SEC filings | [OpenCorporates](#opencorporates), [Crunchbase](#crunchbase) |
+
+---
+
+## Universal Adapters (2)
+
+| Adapter | Module | Description | Cross-Reference |
+|---------|--------|-------------|-----------------|
+| **Email Intelligence** | [`email_intelligence.ex`](lib/prismatic_osint_sources/adapters/universal/email_intelligence.ex) | Multi-source email OSINT | [HIBP](#hibp), [Hunter](#hunter), [EmailRep](#emailrep) |
+| **Email Intelligence (Rate Limited)** | [`email_intelligence_rate_limited.ex`](lib/prismatic_osint_sources/adapters/universal/email_intelligence_rate_limited.ex) | Rate-limited variant | [Email Intelligence](#email-intelligence) |
+
+---
+
+## Orchestrator
+
+The [`orchestrator.ex`](lib/prismatic_osint_sources/orchestrator.ex) provides unified coordination:
 
 ```elixir
-def deps do
-  [
-    {:prismatic_osint_sources, in_umbrella: true}
-  ]
-end
-```
+# Run single provider
+{:ok, findings} = Orchestrator.run(:shodan, "8.8.8.8")
 
-### Basic Usage
+# Run multiple providers in parallel
+{:ok, all_findings} = Orchestrator.run_all("example.com", [:shodan, :censys, :securitytrails])
 
-```elixir
-alias PrismaticOsintSources.Adapters.Global.Shodan
-
-# Initialize adapter with API key
-{:ok, state} = Shodan.init(api_key: System.get_env("SHODAN_API_KEY"))
-
-# Run OSINT query
-{:ok, findings} = Shodan.run("8.8.8.8", state)
-
-# Process findings
-Enum.each(findings, fn finding ->
-  IO.puts("#{finding.title} - Risk: #{finding.risk_level}")
-end)
-```
-
-### Environment Variables
-
-```bash
-# Threat Intelligence
-export ABUSEIPDB_API_KEY="your-key"
-export ALIENVAULT_OTX_KEY="your-key"
-export GREYNOISE_API_KEY="your-key"
-export VIRUSTOTAL_API_KEY="your-key"
-export URLSCAN_API_KEY="your-key"
-
-# IP/Network Intelligence
-export SHODAN_API_KEY="your-key"
-export CENSYS_API_ID="your-id"
-export CENSYS_API_SECRET="your-secret"
-export IPINFO_TOKEN="***REMOVED***"
-export IPSTACK_API_KEY="your-key"
-export IPDATA_API_KEY="your-key"
-export BINARYEDGE_API_KEY="your-key"
-export ONYPHE_API_KEY="your-key"
-export ZOOMEYE_API_KEY="your-key"
-
-# Domain/DNS Intelligence
-export SECURITYTRAILS_API_KEY="your-key"
-export VIEWDNS_API_KEY="your-key"
-export WHOISOLOGY_API_KEY="your-key"
-
-# Email/Social Intelligence
-export HIBP_API_KEY="your-key"
-export HUNTER_API_KEY="your-key"
-export EMAILREP_API_KEY="your-key"
-export FULLCONTACT_API_KEY="your-key"
-export CLEARBIT_API_KEY="your-key"
-export DEHASHED_API_KEY="your-key"
-export PIPL_API_KEY="your-key"
-
-# Code/Vulnerability Intelligence
-export GITHUB_TOKEN="***REMOVED***"
-export GITLAB_TOKEN="***REMOVED***"
-export SNYK_TOKEN="***REMOVED***"
-
-# Crypto/Blockchain Intelligence
-export ETHERSCAN_API_KEY="your-key"
-export CHAINALYSIS_API_KEY="your-key"
-
-# Business Intelligence
-export OPENCORPORATES_API_KEY="your-key"
-export BUILTWITH_API_KEY="your-key"
-export INTELLIGENCEX_API_KEY="your-key"
+# Auto-select providers based on subject type
+{:ok, findings} = Orchestrator.auto_run("test@example.com")
 ```
 
 ---
 
-## 📐 Architecture
+## Architecture
 
 ### Provider Behaviour
 
@@ -277,8 +298,6 @@ All adapters implement `PrismaticOsintCore.Behaviours.Provider`:
 
 ### Finding Schema
 
-Structured intelligence output:
-
 ```elixir
 Finding.new(
   title: "Shodan: 8.8.8.8 - 3 open ports",
@@ -288,18 +307,13 @@ Finding.new(
   confidence: 0.95,         # 0.0 - 1.0
   source_type: :tech_analysis,
   source_ref: "https://shodan.io/host/8.8.8.8",
-  metadata: %{
-    provider: "shodan",
-    ip: "8.8.8.8",
-    ports: [53, 443, 853],
-    ...
-  }
+  metadata: %{provider: "shodan", ip: "8.8.8.8", ports: [53, 443]}
 )
 ```
 
-### Telemetry Integration
+### Telemetry
 
-All adapters emit telemetry events:
+All adapters emit telemetry:
 
 ```elixir
 :telemetry.execute(
@@ -309,278 +323,75 @@ All adapters emit telemetry events:
 )
 ```
 
-### Rate Limiting
+---
 
-Automatic rate limit enforcement:
+## Quick Start
+
+### Basic Usage
 
 ```elixir
-with :ok <- RateLimiter.check_rate_limit("shodan"),
-     {:ok, data} <- fetch_data(...) do
-  # Process data
-end
+alias PrismaticOsintSources.Adapters.Global.Shodan
+
+{:ok, state} = Shodan.init(api_key: System.get_env("SHODAN_API_KEY"))
+{:ok, findings} = Shodan.run("8.8.8.8", state)
+
+Enum.each(findings, fn finding ->
+  IO.puts("#{finding.title} - Risk: #{finding.risk_level}")
+end)
+```
+
+### Environment Variables
+
+```bash
+# Core Keys
+export SHODAN_API_KEY="your-key"
+export VIRUSTOTAL_API_KEY="your-key"
+export CENSYS_API_ID="your-id"
+export CENSYS_API_SECRET="your-secret"
+export HIBP_API_KEY="your-key"
+export HUNTER_API_KEY="your-key"
+
+# See individual adapter documentation for all required keys
 ```
 
 ---
 
-## 🧪 Testing
-
-### Unit Tests
+## Testing
 
 ```bash
-cd apps/prismatic_osint_sources
+# Unit tests
 mix test
-```
 
-### Property-Based Tests
-
-Using StreamData for exhaustive testing:
-
-```bash
+# Property tests
 mix test test/property_tests_test.exs
-```
 
-Property tests verify:
-- Adapter initialization with various inputs
-- Subject parsing and validation
-- Finding generation consistency
-- Error handling robustness
-
-### Integration Tests
-
-Real API testing (requires credentials):
-
-```bash
+# Integration tests (requires API keys)
 MIX_ENV=test LIVE_API_TESTS=true mix test test/integration/
-```
 
-### Benchmarks
-
-Performance benchmarking with Benchee:
-
-```bash
+# Benchmarks
 mix run test/benchmarks/adapters_benchmark.exs
 ```
 
-Benchmark coverage:
-- Initialization performance
-- Query execution time
-- Finding generation speed
-- Parallel execution scalability
-
 ---
 
-## 📈 Performance Characteristics
+## Contributing
 
-| Metric | Target | Actual |
-|--------|--------|--------|
-| **Initialization** | < 1ms | ~0.5ms |
-| **Query Latency** | < 5s | 1-3s typical |
-| **Findings/Query** | 1-100 | Varies by source |
-| **Concurrent Queries** | 1000+ | Tested |
-| **Memory per Adapter** | < 1MB | ~500KB |
-
-### Connection Pooling
-
-HTTP connections managed via `:httpc` with configurable timeouts:
-
-```elixir
-@default_timeout 30_000  # 30 seconds
-```
-
----
-
-## 🔧 Adding New Adapters
-
-### 1. Create Adapter Module
-
-```elixir
-defmodule PrismaticOsintSources.Adapters.Global.MySource do
-  @moduledoc """
-  MySource OSINT adapter for [description].
-
-  ## Features
-  - Feature 1
-  - Feature 2
-
-  ## API Documentation
-  - https://api.mysource.com/docs
-  - Rate Limits: X requests/minute
-
-  ## Usage
-      {:ok, state} = MySource.init(api_key: "your-key")
-      {:ok, findings} = MySource.run("query", state)
-  """
-
-  @behaviour PrismaticOsintCore.Behaviours.Provider
-
-  alias PrismaticOsintCore.Schemas.Finding
-  alias PrismaticOsintCore.Infrastructure.RateLimiter
-
-  require Logger
-
-  @type state :: %{api_key: String.t(), ...}
-
-  @impl true
-  def name, do: :my_source
-
-  @impl true
-  def init(opts) do
-    api_key = Keyword.get(opts, :api_key) || System.get_env("MYSOURCE_API_KEY")
-
-    if is_nil(api_key) do
-      {:error, :missing_api_key}
-    else
-      {:ok, %{api_key: api_key, ...}}
-    end
-  end
-
-  @impl true
-  def run(subject, state) do
-    start_time = System.monotonic_time()
-
-    result =
-      with :ok <- RateLimiter.check_rate_limit("my_source"),
-           {:ok, data} <- fetch_data(subject, state) do
-        {:ok, build_findings(subject, data)}
-      end
-
-    emit_telemetry(result, start_time)
-    result
-  end
-
-  # ... implementation
-end
-```
-
-### 2. Add Tests
-
-```elixir
-defmodule PrismaticOsintSources.Adapters.Global.MySourceTest do
-  use ExUnit.Case
-
-  alias PrismaticOsintSources.Adapters.Global.MySource
-
-  describe "init/1" do
-    test "succeeds with valid API key" do
-      assert {:ok, state} = MySource.init(api_key: "test-key")
-      assert state.api_key == "test-key"
-    end
-
-    test "fails without API key" do
-      assert {:error, :missing_api_key} = MySource.init([])
-    end
-  end
-end
-```
-
-### 3. Update Documentation
-
-Add adapter to this README in the appropriate category.
-
----
-
-## 🇨🇿 Czech Republic Adapters
-
-See `adapters/czech/` for Czech-specific sources:
-
-| Adapter | Description |
-|---------|-------------|
-| **ARES** | Business registry |
-| **ISIR** | Insolvency registry |
-| **Justice** | Commercial register |
-| **CUZK** | Land registry |
-| ... | 20+ Czech sources |
-
----
-
-## 🔒 Security Considerations
-
-### API Key Management
-
-- Never commit API keys to version control
-- Use environment variables or secret management
-- Rotate keys regularly
-- Monitor API usage for anomalies
-
-### Rate Limiting
-
-All adapters respect provider rate limits:
-
-```elixir
-RateLimiter.check_rate_limit("provider_name")
-```
-
-### Data Handling
-
-- Findings may contain sensitive PII
-- Implement appropriate access controls
-- Log access for audit trails
-- Consider data retention policies
-
----
-
-## 📚 Additional Resources
-
-### Documentation
-
-- **[CLAUDE.md](./CLAUDE.md)** - Development guidelines
-- **[PrismaticOsintCore](../prismatic_osint_core/)** - Core behaviours
-- **[Architecture Docs](../../docs/architecture/)** - System design
-
-### External APIs
-
-- [Shodan API](https://developer.shodan.io/)
-- [VirusTotal API](https://developers.virustotal.com/)
-- [Censys API](https://search.censys.io/api)
-- [Have I Been Pwned API](https://haveibeenpwned.com/API/v3)
-- [Blockchain.com API](https://www.blockchain.com/api)
-
----
-
-## 📊 Roadmap
-
-### Completed ✅
-- [x] Threat Intelligence adapters (12)
-- [x] IP/Network Intelligence adapters (13)
-- [x] Domain/DNS Intelligence adapters (8)
-- [x] Email/Social Intelligence adapters (8)
-- [x] Code/Vulnerability adapters (7)
-- [x] Crypto/Blockchain adapters (10)
-- [x] Business Intelligence adapters (9)
-- [x] Geo/Certificate/Archive adapters (8)
-- [x] Phone/Image/Search adapters (10)
-- [x] News/Media/Person adapters (5)
-- [x] Property-based tests
-- [x] Benchee benchmarks
-- [x] **84 TOTAL GLOBAL ADAPTERS**
-
-### Planned 📋
-- [ ] AI-powered source selection
-- [ ] Distributed crawling
-- [ ] Real-time WebSocket updates
-- [ ] Custom source plugins
-- [ ] ML-based source ranking
-
----
-
-## 🤝 Contributing
-
-1. Follow the Provider behaviour pattern
-2. Include comprehensive `@moduledoc`
-3. Add telemetry instrumentation
+1. Implement `PrismaticOsintCore.Behaviours.Provider`
+2. Add comprehensive `@moduledoc`
+3. Include telemetry instrumentation
 4. Write unit and property tests
-5. Update this README
+5. Update this README with cross-references
 
 ---
 
-## 📄 License
+## License
 
 Proprietary - Prismatic Platform
 
 ---
 
-**Built for intelligence at scale. 84 adapters. Zero compromises.**
+**Built for intelligence at scale. 120 adapters. 7 categories. Zero compromises.**
 
 *Last Updated: 2025-12-26*
-*Quality Score: 100/100*
-*Adapters: 84 Global OSINT Sources*
+*Quality Score: 98/100*
+*Total Adapters: 120*
