@@ -67,6 +67,15 @@ mycelial_intelligence:
     - "pattern_recognition"
     - "language_understanding"
 
+auto_repair:
+  enabled: true
+  strategies:
+    - "layer_restart"
+    - "circuit_breaker_reset"
+    - "fusion_fallback"
+  max_attempts: 3
+  escalation: "archer-supreme"
+
 integration:
   elixir_module: "Prismatic3NL.Coordinator"
   mix_task: "mix 3nl.process"

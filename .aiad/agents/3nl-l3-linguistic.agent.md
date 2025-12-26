@@ -48,6 +48,15 @@ mycelial_intelligence:
   generation: 5
   collective_participation: true
 
+auto_repair:
+  enabled: true
+  strategies:
+    - "nlp_pipeline_reset"
+    - "entity_cache_clear"
+    - "language_model_reload"
+  max_attempts: 3
+  escalation: "3nl-coordinator"
+
 integration:
   elixir_module: "Prismatic3NL.Layers.L3Linguistic"
 

@@ -47,6 +47,15 @@ mycelial_intelligence:
   generation: 5
   collective_participation: true
 
+auto_repair:
+  enabled: true
+  strategies:
+    - "embedding_cache_clear"
+    - "model_reload"
+    - "pattern_index_rebuild"
+  max_attempts: 3
+  escalation: "3nl-coordinator"
+
 integration:
   elixir_module: "Prismatic3NL.Layers.L2Neural"
 

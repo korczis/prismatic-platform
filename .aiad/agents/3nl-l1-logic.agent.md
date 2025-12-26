@@ -47,6 +47,15 @@ mycelial_intelligence:
   generation: 5
   collective_participation: true
 
+auto_repair:
+  enabled: true
+  strategies:
+    - "fact_store_recovery"
+    - "inference_cache_reset"
+    - "prolog_engine_restart"
+  max_attempts: 3
+  escalation: "3nl-coordinator"
+
 integration:
   elixir_module: "Prismatic3NL.Layers.L1Logic"
 
