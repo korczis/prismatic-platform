@@ -13,7 +13,6 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticVisitorIntelligence.GDPR.{AuditLogger, SuppressionList}
-  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
 
   @refresh_interval 30_000  # 30 seconds
 

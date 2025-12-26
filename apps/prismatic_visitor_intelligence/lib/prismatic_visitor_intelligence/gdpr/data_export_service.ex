@@ -160,10 +160,17 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
       {:ok, consent} ->
         # For now, just current consent record
         # TODO: Implement full consent history tracking
+        # Extract categories from boolean fields
+        categories = []
+        categories = if consent.essential, do: ["essential" | categories], else: categories
+        categories = if consent.analytics, do: ["analytics" | categories], else: categories
+        categories = if consent.enrichment, do: ["enrichment" | categories], else: categories
+        categories = if consent.marketing, do: ["marketing" | categories], else: categories
+
         history = [%{
-          granted_at: consent.created_at,
-          categories: consent.categories,
-          version: consent.version,
+          granted_at: consent.consent_timestamp,
+          categories: Enum.reverse(categories),
+          version: consent.consent_version,
           status: "active"
         }]
         {:ok, history}

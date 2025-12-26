@@ -95,4 +95,44 @@ defmodule PrismaticVisitorIntelligence do
   def search_visitors(query, opts \\ []) do
     Context.search_visitors(query, opts)
   end
+
+  @doc """
+  Get session with events.
+  """
+  @spec get_session_with_events(String.t()) :: map() | nil
+  def get_session_with_events(session_id) do
+    Context.get_session_with_events(session_id)
+  end
+
+  @doc """
+  List sessions by company domain.
+  """
+  @spec list_sessions_by_company(String.t(), keyword()) :: [map()]
+  def list_sessions_by_company(domain, opts \\ []) do
+    Context.list_sessions_by_company(domain, opts)
+  end
+
+  @doc """
+  Get real-time analytics.
+  """
+  @spec get_realtime_analytics() :: map()
+  def get_realtime_analytics do
+    Context.get_realtime_analytics()
+  end
+
+  @doc """
+  List high-intent visitors.
+  """
+  @spec list_high_intent_visitors(keyword()) :: [map()]
+  def list_high_intent_visitors(opts \\ []) do
+    Context.list_high_intent_visitors(opts)
+  end
+
+  @doc """
+  List sessions by fingerprint.
+  """
+  @spec list_sessions_by_fingerprint(String.t()) :: [map()]
+  def list_sessions_by_fingerprint(fingerprint) do
+    Context.list_sessions_by_fingerprint(fingerprint)
+  end
 end

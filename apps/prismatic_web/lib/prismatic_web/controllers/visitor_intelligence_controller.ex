@@ -772,7 +772,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   end
 
   defp broadcast_event(event) do
-    PubSub.broadcast(
+    Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       @pubsub_topic,
       {:visitor_event, event}
@@ -821,7 +821,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
           referrer: get_in(event, [:data, :referrer])
         }
 
-        case Prismatic.VisitorIntelligence.create_or_update_session(session_attrs) do
+        case apply(Prismatic.VisitorIntelligence, :create_or_update_session, [session_attrs]) do
           {:ok, session} ->
             # Record the event
             event_attrs = build_event_attrs(event, session.session_id)
@@ -847,17 +847,17 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
 
     cond do
       event_type == "pageview" && function_exported?(Prismatic.VisitorIntelligence, :record_pageview, 2) ->
-        Prismatic.VisitorIntelligence.record_pageview(session_id, event_attrs)
+        apply(Prismatic.VisitorIntelligence, :record_pageview, [session_id, event_attrs])
 
       event_type == "click" && function_exported?(Prismatic.VisitorIntelligence, :record_click, 2) ->
-        Prismatic.VisitorIntelligence.record_click(session_id, event_attrs)
+        apply(Prismatic.VisitorIntelligence, :record_click, [session_id, event_attrs])
 
       event_type == "conversion" && is_map_key(event_attrs, :conversion_type) &&
           function_exported?(Prismatic.VisitorIntelligence, :record_conversion, 2) ->
-        Prismatic.VisitorIntelligence.record_conversion(session_id, event_attrs)
+        apply(Prismatic.VisitorIntelligence, :record_conversion, [session_id, event_attrs])
 
       function_exported?(Prismatic.VisitorIntelligence, :record_event, 1) ->
-        Prismatic.VisitorIntelligence.record_event(Map.put(event_attrs, :session_id, session_id))
+        apply(Prismatic.VisitorIntelligence, :record_event, [Map.put(event_attrs, :session_id, session_id)])
 
       true ->
         Logger.debug("No matching record function for event type: #{event_type}")
@@ -886,7 +886,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
           }
         }
 
-        Prismatic.VisitorIntelligence.create_or_update_session(session_attrs)
+        apply(Prismatic.VisitorIntelligence, :create_or_update_session, [session_attrs])
       rescue
         _e ->
           Logger.debug("Error persisting fingerprint to DB")

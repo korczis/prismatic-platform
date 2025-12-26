@@ -406,11 +406,6 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
     end
   end
 
-  @spec get_visitor_id_from_params(map()) :: String.t() | nil
-  defp get_visitor_id_from_params(params) do
-    Map.get(params, "visitor_id") || Map.get(params, "v_id")
-  end
-
   @spec generate_visitor_fingerprint(String.t() | nil, String.t() | nil) :: String.t()
   defp generate_visitor_fingerprint(ip, user_agent) do
     ip = ip || "unknown"

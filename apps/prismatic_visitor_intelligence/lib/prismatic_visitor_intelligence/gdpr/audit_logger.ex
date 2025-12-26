@@ -23,8 +23,6 @@ defmodule PrismaticVisitorIntelligence.GDPR.AuditLogger do
   use GenServer
   require Logger
 
-  alias PrismaticVisitorIntelligence.Cache
-
   @audit_table :gdpr_audit_log
   @retention_years 7
 

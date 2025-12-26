@@ -81,7 +81,7 @@ defmodule Prismatic.Prompts.QueueRun do
   @foreign_key_type :binary_id
 
   schema "prompt_queue_runs" do
-    field :queue_item_uuid, Ecto.UUID
+    field :queue_item_uuid, :binary_id
     field :status, :string
     field :started_at, :utc_datetime_usec
     field :finished_at, :utc_datetime_usec
