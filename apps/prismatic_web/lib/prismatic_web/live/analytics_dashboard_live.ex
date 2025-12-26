@@ -730,7 +730,57 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Session Analytics</h2>
         
-    <!-- TODO(PLAT-STEROID5-022): Add Chart.js session charts [priority:high] -->
+    <!-- Session Charts Implementation (PLAT-STEROID5-022) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Session Completion Trend</h3>
+        <div class="relative h-64">
+          <canvas
+            id="session-completion-chart"
+            phx-hook="ChartJS"
+            data-chart-type="line"
+            data-chart-data={Jason.encode!(@session_completion_data)}
+            data-chart-options={Jason.encode!(%{
+              title: %{text: "Session Completion Rate"},
+              scales: %{
+                y: %{
+                  beginAtZero: true,
+                  max: 100,
+                  ticks: %{
+                    callback: "function(value) { return value + '%'; }"
+                  }
+                }
+              }
+            })}
+          >
+          </canvas>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Session Duration Distribution</h3>
+        <div class="relative h-64">
+          <canvas
+            id="session-duration-chart"
+            phx-hook="ChartJS"
+            data-chart-type="bar"
+            data-chart-data={Jason.encode!(@session_duration_data)}
+            data-chart-options={Jason.encode!(%{
+              title: %{text: "Average Session Duration"},
+              scales: %{
+                y: %{
+                  beginAtZero: true,
+                  ticks: %{
+                    callback: "function(value) { return value + 'm'; }"
+                  }
+                }
+              }
+            })}
+          >
+          </canvas>
+        </div>
+      </div>
+    </div>
         <div class="text-center text-gray-500 dark:text-gray-400 py-12">
           Session charts will be rendered here
         </div>
@@ -810,7 +860,74 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Quality Debt Tracking</h2>
         
-    <!-- TODO(PLAT-STEROID5-023): Add quality debt charts [priority:high] -->
+    <!-- Quality Debt Charts Implementation (PLAT-STEROID5-023) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quality Score Trend</h3>
+        <div class="relative h-64">
+          <canvas
+            id="quality-score-trend-chart"
+            phx-hook="ChartJS"
+            data-chart-type="line"
+            data-chart-data={Jason.encode!(@quality_trend_data)}
+            data-chart-options={Jason.encode!(%{
+              title: %{text: "Quality Score Over Time"},
+              scales: %{
+                y: %{
+                  beginAtZero: false,
+                  min: 90,
+                  max: 100,
+                  ticks: %{
+                    callback: "function(value) { return value + '/100'; }"
+                  }
+                }
+              }
+            })}
+          >
+          </canvas>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Violation Types</h3>
+        <div class="relative h-64">
+          <canvas
+            id="violation-types-chart"
+            phx-hook="ChartJS"
+            data-chart-type="doughnut"
+            data-chart-data={Jason.encode!(@violation_types_data)}
+            data-chart-options={Jason.encode!(%{
+              title: %{text: "Quality Violations by Type"},
+              plugins: %{
+                legend: %{position: "bottom"}
+              }
+            })}
+          >
+          </canvas>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Debt Velocity</h3>
+        <div class="relative h-64">
+          <canvas
+            id="debt-velocity-chart"
+            phx-hook="ChartJS"
+            data-chart-type="bar"
+            data-chart-data={Jason.encode!(@debt_velocity_data)}
+            data-chart-options={Jason.encode!(%{
+              title: %{text: "Quality Debt Points Created vs Resolved"},
+              scales: %{
+                y: %{
+                  beginAtZero: true
+                }
+              }
+            })}
+          >
+          </canvas>
+        </div>
+      </div>
+    </div>
         <div class="text-center text-gray-500 dark:text-gray-400 py-12">
           Quality debt charts will be rendered here
         </div>
@@ -827,7 +944,66 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           Predictive Forecasts
         </h2>
         
-    <!-- TODO(PLAT-STEROID5-024): Add forecast charts [priority:medium] -->
+    <!-- Forecast Charts Implementation (PLAT-STEROID5-024) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Performance Forecast</h3>
+        <div class="relative h-80">
+          <canvas
+            id="performance-forecast-chart"
+            phx-hook="ChartJS"
+            data-chart-type="line"
+            data-chart-data={Jason.encode!(@performance_forecast_data)}
+            data-chart-options={Jason.encode!(%{
+              title: %{text: "30-Day Performance Forecast"},
+              scales: %{
+                y: %{
+                  beginAtZero: true,
+                  ticks: %{
+                    callback: "function(value) { return value + ' ops/s'; }"
+                  }
+                }
+              },
+              elements: %{
+                point: %{radius: 3},
+                line: %{borderWidth: 2, tension: 0.2}
+              }
+            })}
+          >
+          </canvas>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quality Score Prediction</h3>
+        <div class="relative h-80">
+          <canvas
+            id="quality-forecast-chart"
+            phx-hook="ChartJS"
+            data-chart-type="line"
+            data-chart-data={Jason.encode!(@quality_forecast_data)}
+            data-chart-options={Jason.encode!(%{
+              title: %{text: "Quality Score Prediction (ML-Based)"},
+              scales: %{
+                y: %{
+                  beginAtZero: false,
+                  min: 85,
+                  max: 100,
+                  ticks: %{
+                    callback: "function(value) { return value + '/100'; }"
+                  }
+                }
+              },
+              elements: %{
+                point: %{radius: 3},
+                line: %{borderWidth: 2, tension: 0.1}
+              }
+            })}
+          >
+          </canvas>
+        </div>
+      </div>
+    </div>
         <div class="text-center text-gray-500 dark:text-gray-400 py-12">
           Forecast charts will be rendered here
         </div>
@@ -844,7 +1020,76 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           Intelligence Insights
         </h2>
         
-    <!-- TODO(PLAT-STEROID5-025): Add insights visualization [priority:medium] -->
+    <!-- Insights Visualization Implementation (PLAT-STEROID5-025) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Agent Performance Ranking</h3>
+        <div class="relative h-64">
+          <canvas
+            id="agent-ranking-chart"
+            phx-hook="ChartJS"
+            data-chart-type="horizontalBar"
+            data-chart-data={Jason.encode!(@agent_ranking_data)}
+            data-chart-options={Jason.encode!(%{
+              indexAxis: "y",
+              title: %{text: "Top Performing Agents"},
+              scales: %{
+                x: %{
+                  beginAtZero: true,
+                  ticks: %{
+                    callback: "function(value) { return value + '%'; }"
+                  }
+                }
+              }
+            })}
+          >
+          </canvas>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Anomaly Detection</h3>
+        <div class="relative h-64">
+          <canvas
+            id="anomaly-detection-chart"
+            phx-hook="ChartJS"
+            data-chart-type="scatter"
+            data-chart-data={Jason.encode!(@anomaly_data)}
+            data-chart-options={Jason.encode!(%{
+              title: %{text: "Real-Time Anomaly Detection"},
+              scales: %{
+                x: %{
+                  title: %{display: true, text: "Time"}
+                },
+                y: %{
+                  title: %{display: true, text: "Metric Value"}
+                }
+              }
+            })}
+          >
+          </canvas>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Success Rate Distribution</h3>
+        <div class="relative h-64">
+          <canvas
+            id="success-distribution-chart"
+            phx-hook="ChartJS"
+            data-chart-type="polarArea"
+            data-chart-data={Jason.encode!(@success_distribution_data)}
+            data-chart-options={Jason.encode!(%{
+              title: %{text: "Success Rates by Domain"},
+              plugins: %{
+                legend: %{position: "bottom", labels: %{boxWidth: 15}}
+              }
+            })}
+          >
+          </canvas>
+        </div>
+      </div>
+    </div>
         <div class="text-center text-gray-500 dark:text-gray-400 py-12">
           Intelligence insights will be rendered here
         </div>

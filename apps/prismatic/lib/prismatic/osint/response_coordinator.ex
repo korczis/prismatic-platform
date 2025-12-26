@@ -557,7 +557,7 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     %{
       agencies_coordinated: relevant_agencies,
       coordination_protocols: "official",
-      notification_sent: length(relevant_agencies) > 0,
+      notification_sent: relevant_agencies != [],
       coordination_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end

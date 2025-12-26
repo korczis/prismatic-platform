@@ -286,7 +286,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
       end
 
       # Inject conversation history if available
-      enhanced_prompt = if is_list(conversation_context) and length(conversation_context) > 0 do
+      enhanced_prompt = if is_list(conversation_context) and conversation_context != [] do
         history = format_conversation_history(conversation_context)
         "#{history}\n\nUser: #{base_prompt}"
       else

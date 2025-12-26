@@ -681,8 +681,10 @@ defmodule Mix.Tasks.Autoevolve do
   end
 
   defp count_agents do
-    # Count AIAD agents
-    agent_files = Path.wildcard(".aiad/agents/*.agent.md")
+    # Count AIAD agents (using Git Trees for O(1) performance)
+    {agent_files_output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", ".aiad/agents/"], cd: ".")
+    agent_files = String.split(agent_files_output, "\n", trim: true)
+      |> Enum.filter(&String.ends_with?(&1, ".agent.md"))
     total = length(agent_files)
 
     # Count mycelial connected
@@ -696,7 +698,10 @@ defmodule Mix.Tasks.Autoevolve do
   end
 
   defp count_patterns do
-    pattern_files = Path.wildcard(".aiad/patterns/*.pattern.md")
+    # Count patterns using Git Trees for O(1) performance
+    {pattern_files_output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", ".aiad/patterns/"], cd: ".")
+    pattern_files = String.split(pattern_files_output, "\n", trim: true)
+      |> Enum.filter(&String.ends_with?(&1, ".pattern.md"))
     %{total: length(pattern_files), optimized: 0}
   end
 

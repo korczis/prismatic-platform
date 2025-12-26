@@ -611,9 +611,9 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
     end)
 
     cond do
-      length(violations) > 0 ->
+      violations != [] ->
         {:error, violations}
-      length(warnings) > 0 ->
+      warnings != [] ->
         {:warning, warnings}
       true ->
         {:ok, :safe}

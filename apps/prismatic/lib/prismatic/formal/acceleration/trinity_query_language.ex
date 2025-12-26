@@ -416,7 +416,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
       %{success: true} -> true
       %{verified: true} -> true
       %{proof_complete: true} -> true
-      results when is_list(results) -> length(results) > 0
+      results when is_list(results) -> results != []
       _ -> false
     end
   end

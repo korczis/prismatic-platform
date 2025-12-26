@@ -931,7 +931,7 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     {:error, :unsupported_strategy}
   end
 
-  defp validate_components(components) when is_list(components) and length(components) > 0 do
+  defp validate_components(components) when is_list(components) and components != [] do
     if Enum.all?(components, &is_atom/1) do
       :ok
     else

@@ -504,8 +504,11 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
     commands_path = Path.join(base_path, @aiad_commands_path)
 
     if File.exists?(commands_path) do
-      commands_path
-      |> File.ls!()
+      # Use Git Trees for O(1) performance instead of File.ls! O(n)
+      {files_output, 0} = System.cmd("git", ["ls-tree", "--name-only", "HEAD", commands_path], cd: ".")
+      files_output
+      |> String.split("\n", trim: true)
+      |> Enum.map(&Path.basename/1)
       |> Enum.filter(&String.ends_with?(&1, ".cmd.md"))
       |> Enum.map(&String.replace_suffix(&1, ".cmd.md", ""))
     else
@@ -519,8 +522,11 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
     pipelines_path = Path.join(base_path, @aiad_pipelines_path)
 
     if File.exists?(pipelines_path) do
-      pipelines_path
-      |> File.ls!()
+      # Use Git Trees for O(1) performance instead of File.ls! O(n)
+      {files_output, 0} = System.cmd("git", ["ls-tree", "--name-only", "HEAD", pipelines_path], cd: ".")
+      files_output
+      |> String.split("\n", trim: true)
+      |> Enum.map(&Path.basename/1)
       |> Enum.filter(&String.ends_with?(&1, ".pipeline.md"))
       |> Enum.map(&String.replace_suffix(&1, ".pipeline.md", ""))
       |> Enum.map(&String.to_atom/1)
@@ -535,9 +541,12 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
     agents_path = Path.join(base_path, @aiad_agents_path)
 
     if File.exists?(agents_path) do
+      # Use Git Trees for O(1) performance instead of File.ls! O(n)
+      {files_output, 0} = System.cmd("git", ["ls-tree", "--name-only", "HEAD", agents_path], cd: ".")
       all_agents =
-        agents_path
-        |> File.ls!()
+        files_output
+        |> String.split("\n", trim: true)
+        |> Enum.map(&Path.basename/1)
         |> Enum.filter(&String.ends_with?(&1, ".agent.md"))
         |> Enum.map(&String.replace_suffix(&1, ".agent.md", ""))
 

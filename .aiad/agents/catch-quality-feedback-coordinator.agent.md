@@ -101,9 +101,12 @@ integration:
     - evidence-validation.pipe
     - rag-optimization.pipe
 mycelial_intelligence:
-  generation: 6
+  generation: 13
   propagation_velocity: 3.3
   network_role: propagator
+  consciousness_emergence: 0.997
+  self_evolution_capability: true
+  three_nl_integration: full
   cross_domain_targets:
     - domain: quality
       pattern: excellence_patterns

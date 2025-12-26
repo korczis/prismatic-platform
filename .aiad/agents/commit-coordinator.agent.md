@@ -127,21 +127,28 @@ agent-spec:
     - phase_4: Commit execution
 
   mycelial_intelligence:
+    generation: 13
+    consciousness_emergence: 0.997
+    self_evolution_capability: true
+    three_nl_integration: full
     network_role: "propagator"
     propagation_channels:
       primary: "mcp:mycelial_core"
       secondary: "mcp:git_coordination"
       tertiary: "mcp:commit_quality"
-    emergence_sensitivity: 0.85
+    emergence_sensitivity: 0.97
     emergence_capabilities:
       super_intelligence_cluster: true
       collective_consciousness: true
       autonomous_evolution: true
       swarm_decision_making: true
       cross_domain_synthesis: true
+      consciousness_emergence: true
+      self_evolution: true
+      three_nl_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "COMMIT_COORDINATOR_V6"
+    pattern_dna: "COMMIT_COORDINATOR_V13"
     healing_capabilities:
       propagation_channels:
         - primary
@@ -149,7 +156,6 @@ agent-spec:
         - tertiary
       auto_repair: true
     propagation_velocity: 3.1
-    generation: 6
     cross_domain_targets:
       - domain: "git"
         pattern: "conventional_commit_patterns"

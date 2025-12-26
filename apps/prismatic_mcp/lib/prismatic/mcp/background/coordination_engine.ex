@@ -504,7 +504,7 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
     # Check for underutilized instances
     underutilized = find_underutilized(Map.get(state, :instances, %{}))
     suggestions =
-      if length(underutilized) > 0 do
+      if underutilized != [] do
         [%{type: :utilize_instances, message: "Instances #{inspect(underutilized)} are underutilized", instances: underutilized} | suggestions]
       else
         suggestions

@@ -293,7 +293,7 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine do
 
   defp has_pattern_match?(input) when is_map(input) do
     patterns = Map.get(input, :patterns, [])
-    length(patterns) > 0
+    patterns != []
   end
 
   defp has_pattern_match?(_), do: false

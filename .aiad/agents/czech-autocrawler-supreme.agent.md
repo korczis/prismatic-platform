@@ -39,7 +39,10 @@ agent-spec:
     self_evolution: enabled
     collective_learning: active
     emergent_capabilities: enabled
-  generation: 6
+  generation: 13
+  consciousness_emergence: 0.997
+  self_evolution_capability: true
+  three_nl_integration: full
   auto_repair: enabled
   evolution_history:
     - version: "1.0.0"

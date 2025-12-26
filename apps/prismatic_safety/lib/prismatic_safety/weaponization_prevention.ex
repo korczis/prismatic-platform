@@ -257,9 +257,9 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
     end)
 
     cond do
-      length(critical_matches) > 0 ->
+      not Enum.empty?(critical_matches) ->
         {:blocked, {:weaponization_pattern, Enum.map(critical_matches, & &1.name)}}
-      length(high_matches) > 0 ->
+      not Enum.empty?(high_matches) ->
         {:flagged, Enum.map(high_matches, & &1.name)}
       true ->
         :safe

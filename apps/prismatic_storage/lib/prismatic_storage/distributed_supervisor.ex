@@ -438,7 +438,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
         Logger.warning("⚠️ Optimal placement determination failed, using random: #{inspect(error)}")
         # Fallback to random placement
         cluster_members = members()
-        if length(cluster_members) > 0 do
+        if cluster_members != [] do
           random_node = Enum.random(cluster_members)
           {:ok, %{node: elem(random_node, 0), strategy: :random_fallback}}
         else

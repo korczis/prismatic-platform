@@ -639,7 +639,7 @@ defmodule Mix.Tasks.Trinity.Generate do
       defp requires_prolog?(_), do: false
 
       defp trinity_bridge_valid?(%{id: id, verification_level: level, authority_level: auth}) do
-        String.length(id) > 0 and
+        id != "" and
           level in @valid_levels and
           auth >= 0 and
           auth <= 10

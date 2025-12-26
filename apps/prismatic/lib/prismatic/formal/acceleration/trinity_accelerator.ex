@@ -236,7 +236,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
       Map.get(state.subsystem_health, subsystem) != health
     end)
 
-    if length(health_changes) > 0 do
+    if health_changes != [] do
       Logger.info("[TrinityAccelerator] Health changes: #{inspect(health_changes)}")
     end
 

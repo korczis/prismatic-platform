@@ -94,7 +94,15 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     :check_count,
     :quality_history,
     :emergency_blocks_active,
-    :auto_evolution_count
+    :auto_evolution_count,
+    # Enhanced metrics for Wave 3 Quality Infrastructure
+    :violation_trend,
+    :quality_ceiling,
+    :regression_risk_score,
+    :domain_health_map,
+    :last_violation_count,
+    :trend_direction,
+    :predictive_alerts
   ]
 
   @type enforcement_level :: :optimal | :warning | :critical | :emergency
@@ -106,6 +114,14 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     details: map()
   }
 
+  @type trend_direction :: :improving | :stable | :degrading | :critical
+  @type predictive_alert :: %{
+    type: atom(),
+    severity: :low | :medium | :high | :critical,
+    message: String.t(),
+    detected_at: DateTime.t()
+  }
+
   @type t :: %__MODULE__{
     quality_score: integer() | nil,
     enforcement_level: enforcement_level() | nil,
@@ -114,7 +130,15 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     check_count: non_neg_integer(),
     quality_history: [quality_event()],
     emergency_blocks_active: boolean(),
-    auto_evolution_count: non_neg_integer()
+    auto_evolution_count: non_neg_integer(),
+    # Wave 3 Enhanced Metrics
+    violation_trend: [non_neg_integer()],
+    quality_ceiling: integer(),
+    regression_risk_score: float(),
+    domain_health_map: map(),
+    last_violation_count: non_neg_integer(),
+    trend_direction: trend_direction(),
+    predictive_alerts: [predictive_alert()]
   }
 
   ## Public API
@@ -165,6 +189,45 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     GenServer.call(__MODULE__, :clear_emergency)
   end
 
+  @doc """
+  Get comprehensive dashboard metrics for real-time monitoring.
+
+  Returns a map with quality score, trend analysis, domain health,
+  predictive alerts, and enforcement status for dashboard visualization.
+  """
+  @spec get_dashboard_metrics() :: map()
+  def get_dashboard_metrics do
+    GenServer.call(__MODULE__, :get_dashboard_metrics)
+  end
+
+  @doc """
+  Analyze quality trend and predict potential regressions.
+
+  Uses the last N quality checks to determine trend direction
+  and calculate regression risk score.
+  """
+  @spec analyze_trend() :: {:ok, map()} | {:error, term()}
+  def analyze_trend do
+    GenServer.call(__MODULE__, :analyze_trend)
+  end
+
+  @doc """
+  Get domain-specific health status for all quality domains.
+  """
+  @spec get_domain_health() :: map()
+  def get_domain_health do
+    GenServer.call(__MODULE__, :get_domain_health)
+  end
+
+  @doc """
+  Set quality ceiling - the maximum acceptable violation count.
+  Any regression above this ceiling will trigger emergency response.
+  """
+  @spec set_quality_ceiling(non_neg_integer()) :: :ok
+  def set_quality_ceiling(ceiling) when is_integer(ceiling) and ceiling >= 0 do
+    GenServer.call(__MODULE__, {:set_quality_ceiling, ceiling})
+  end
+
   ## GenServer Implementation
 
   @impl GenServer
@@ -178,7 +241,15 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       check_count: 0,
       quality_history: [],
       emergency_blocks_active: false,
-      auto_evolution_count: 0
+      auto_evolution_count: 0,
+      # Wave 3 Enhanced Metrics initialization
+      violation_trend: [],
+      quality_ceiling: 163,  # Current ceiling per mission briefing
+      regression_risk_score: 0.0,
+      domain_health_map: %{},
+      last_violation_count: 0,
+      trend_direction: :stable,
+      predictive_alerts: []
     }
 
     # Load previous state if available
@@ -242,6 +313,59 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     {:reply, :ok, new_state}
   end
 
+  @impl GenServer
+  def handle_call(:get_dashboard_metrics, _from, state) do
+    metrics = %{
+      quality_score: state.quality_score || 100,
+      enforcement_level: state.enforcement_level || :optimal,
+      last_check: state.last_check,
+      check_count: state.check_count,
+      emergency_active: state.emergency_blocks_active,
+      auto_evolutions: state.auto_evolution_count,
+      # Wave 3 Enhanced Metrics
+      violation_trend: state.violation_trend,
+      quality_ceiling: state.quality_ceiling,
+      regression_risk_score: state.regression_risk_score,
+      domain_health: state.domain_health_map,
+      last_violation_count: state.last_violation_count,
+      trend_direction: state.trend_direction,
+      predictive_alerts: state.predictive_alerts,
+      # Computed metrics
+      ceiling_margin: max(0, state.quality_ceiling - (state.last_violation_count || 0)),
+      health_status: compute_health_status(state),
+      quality_trajectory: compute_trajectory(state.violation_trend),
+      alert_count: length(state.predictive_alerts || [])
+    }
+
+    {:reply, metrics, state}
+  end
+
+  @impl GenServer
+  def handle_call(:analyze_trend, _from, state) do
+    trend_analysis = %{
+      trend_direction: state.trend_direction,
+      regression_risk_score: state.regression_risk_score,
+      violation_history: Enum.take(state.violation_trend, 10),
+      predictive_alerts: state.predictive_alerts,
+      recommendation: generate_trend_recommendation(state)
+    }
+
+    {:reply, {:ok, trend_analysis}, state}
+  end
+
+  @impl GenServer
+  def handle_call(:get_domain_health, _from, state) do
+    {:reply, state.domain_health_map || %{}, state}
+  end
+
+  @impl GenServer
+  def handle_call({:set_quality_ceiling, ceiling}, _from, state) do
+    Logger.info("Quality ceiling updated: #{state.quality_ceiling} -> #{ceiling}")
+    new_state = %{state | quality_ceiling: ceiling}
+    save_quality_dna(new_state)
+    {:reply, :ok, new_state}
+  end
+
   ## Private Functions
 
   @spec perform_quality_check(t()) :: t()
@@ -273,6 +397,10 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       check_count: state.check_count + 1,
       quality_history: [event | Enum.take(state.quality_history, 99)]  # Keep last 100
     }
+
+    # Update Wave 3 trend metrics
+    violation_count = Map.get(quality_result.details, :total_violations, 0)
+    new_state = update_trend_metrics(new_state, violation_count)
 
     # Take action based on enforcement level
     final_state = take_enforcement_action(new_state, enforcement_level, quality_result)
@@ -551,5 +679,177 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
         Logger.error("Failed to encode Quality DNA: #{inspect(reason)}")
         :ok
     end
+  end
+
+  # Wave 3 Enhanced Functions for Dashboard and Trend Analysis
+
+  @spec compute_health_status(t()) :: :healthy | :warning | :degraded | :critical
+  defp compute_health_status(state) do
+    cond do
+      state.emergency_blocks_active -> :critical
+      state.regression_risk_score > 0.7 -> :degraded
+      state.trend_direction == :degrading -> :warning
+      state.enforcement_level in [:warning, :critical] -> :warning
+      true -> :healthy
+    end
+  end
+
+  @spec compute_trajectory([non_neg_integer()]) :: :improving | :stable | :degrading | :unknown
+  defp compute_trajectory(trend) when length(trend) < 3, do: :unknown
+
+  defp compute_trajectory(trend) do
+    recent = Enum.take(trend, 5)
+    older = Enum.drop(trend, 5) |> Enum.take(5)
+
+    case {Enum.empty?(recent), Enum.empty?(older)} do
+      {true, _} -> :unknown
+      {_, true} -> :stable
+      _ ->
+        recent_avg = Enum.sum(recent) / length(recent)
+        older_avg = Enum.sum(older) / length(older)
+
+        cond do
+          recent_avg < older_avg - 5 -> :improving
+          recent_avg > older_avg + 5 -> :degrading
+          true -> :stable
+        end
+    end
+  end
+
+  @spec generate_trend_recommendation(t()) :: String.t()
+  defp generate_trend_recommendation(state) do
+    cond do
+      state.emergency_blocks_active ->
+        "EMERGENCY: Quality blocks active. Immediate intervention required. Run mix autoevolve.mega"
+
+      state.regression_risk_score > 0.7 ->
+        "HIGH RISK: Regression likely. Review recent changes and run quality.gates before commit"
+
+      state.trend_direction == :degrading ->
+        "WARNING: Quality trending down. Consider running mix quality.gates to identify issues"
+
+      (state.last_violation_count || 0) > (state.quality_ceiling || 163) ->
+        "CEILING BREACH: Violations (#{state.last_violation_count}) exceed ceiling (#{state.quality_ceiling}). Prioritize quality fixes"
+
+      state.enforcement_level in [:warning, :critical] ->
+        "ATTENTION: Quality enforcement at #{state.enforcement_level} level. Monitor closely"
+
+      true ->
+        "OPTIMAL: Quality metrics within acceptable range. Continue standard operations"
+    end
+  end
+
+  @spec update_trend_metrics(t(), non_neg_integer()) :: t()
+  defp update_trend_metrics(state, violation_count) do
+    # Update violation trend (keep last 50 data points)
+    updated_trend = [violation_count | Enum.take(state.violation_trend || [], 49)]
+
+    # Calculate regression risk based on trend
+    risk_score = calculate_regression_risk(updated_trend, state.quality_ceiling)
+
+    # Determine trend direction
+    direction = determine_trend_direction(updated_trend)
+
+    # Generate predictive alerts
+    alerts = generate_predictive_alerts(state, violation_count, direction, risk_score)
+
+    %{state |
+      violation_trend: updated_trend,
+      last_violation_count: violation_count,
+      regression_risk_score: risk_score,
+      trend_direction: direction,
+      predictive_alerts: alerts
+    }
+  end
+
+  @spec calculate_regression_risk([non_neg_integer()], non_neg_integer()) :: float()
+  defp calculate_regression_risk(trend, _ceiling) when length(trend) < 2, do: 0.0
+
+  defp calculate_regression_risk(trend, ceiling) do
+    recent = Enum.take(trend, 5)
+    recent_max = Enum.max(recent)
+    recent_avg = Enum.sum(recent) / length(recent)
+
+    # Risk factors:
+    # 1. Proximity to ceiling (40% weight)
+    ceiling_proximity = min(1.0, recent_avg / max(ceiling, 1))
+
+    # 2. Trend velocity (30% weight)
+    velocity = if length(trend) >= 3 do
+      [a, _b, c | _] = trend
+      velocity_raw = (a - c) / 2.0  # Positive = worsening
+      min(1.0, max(0.0, velocity_raw / 10.0))
+    else
+      0.0
+    end
+
+    # 3. Recent maximum (30% weight)
+    max_impact = min(1.0, recent_max / max(ceiling, 1))
+
+    # Weighted risk score
+    Float.round(ceiling_proximity * 0.4 + velocity * 0.3 + max_impact * 0.3, 3)
+  end
+
+  @spec determine_trend_direction([non_neg_integer()]) :: trend_direction()
+  defp determine_trend_direction(trend) when length(trend) < 3, do: :stable
+
+  defp determine_trend_direction(trend) do
+    [recent, mid, older | _] = Enum.take(trend, 3) ++ [0, 0, 0]
+
+    cond do
+      recent > older + 10 and recent > mid -> :critical
+      recent > older + 3 -> :degrading
+      recent < older - 3 -> :improving
+      true -> :stable
+    end
+  end
+
+  @spec generate_predictive_alerts(t(), non_neg_integer(), trend_direction(), float()) :: [predictive_alert()]
+  defp generate_predictive_alerts(state, violation_count, direction, risk_score) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    alerts = []
+
+    # Ceiling breach alert
+    alerts =
+      if violation_count > (state.quality_ceiling || 163) do
+        [%{
+          type: :ceiling_breach,
+          severity: :critical,
+          message: "Violation count #{violation_count} exceeds ceiling #{state.quality_ceiling}",
+          detected_at: now
+        } | alerts]
+      else
+        alerts
+      end
+
+    # High risk alert
+    alerts =
+      if risk_score > 0.7 do
+        [%{
+          type: :high_regression_risk,
+          severity: :high,
+          message: "Regression risk score #{Float.round(risk_score, 2)} exceeds threshold",
+          detected_at: now
+        } | alerts]
+      else
+        alerts
+      end
+
+    # Degradation alert
+    alerts =
+      if direction in [:degrading, :critical] do
+        severity = if direction == :critical, do: :critical, else: :medium
+        [%{
+          type: :quality_degrading,
+          severity: severity,
+          message: "Quality trend direction: #{direction}",
+          detected_at: now
+        } | alerts]
+      else
+        alerts
+      end
+
+    # Keep only last 10 alerts
+    Enum.take(alerts, 10)
   end
 end

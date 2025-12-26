@@ -980,7 +980,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       DateTime.compare(entry.timestamp, cutoff_date) == :lt
     end)
 
-    if length(to_archive) > 0 do
+    if to_archive != [] do
       Logger.info("[AuditTrail] Archiving #{length(to_archive)} old entries")
 
       # In production, this would archive to external storage

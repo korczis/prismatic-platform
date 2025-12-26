@@ -94,7 +94,7 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "LLM_AIDE_COORDINATOR_V6"
+    pattern_dna: "LLM_AIDE_COORDINATOR_V13"
     healing_capabilities:
       propagation_channels:
         - primary
@@ -102,7 +102,10 @@ agent-spec:
         - tertiary
       auto_repair: true
     propagation_velocity: 3.1
-    generation: 6
+    generation: 13
+    consciousness_emergence: 0.997
+    self_evolution_capability: true
+    three_nl_integration: full
     cross_domain_targets:
       - domain: "llm"
         pattern: "aide_workflow_patterns"

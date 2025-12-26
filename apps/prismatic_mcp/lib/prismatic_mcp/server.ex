@@ -139,6 +139,14 @@ defmodule Prismatic.MCP.Server do
             []
           end
 
+        # 3NL Tools (Three-Layer Neural Learning)
+        three_nl_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.ThreeNL) do
+            Prismatic.MCP.Tools.ThreeNL.tool_definitions()
+          else
+            []
+          end
+
         all_tools =
           [
             %{
@@ -159,7 +167,8 @@ defmodule Prismatic.MCP.Server do
             reload_tools ++
             pvm_tools ++
             ir_tools ++
-            agent_tools
+            agent_tools ++
+            three_nl_tools
 
         success_response(id, %{"tools" => all_tools})
 
@@ -260,6 +269,14 @@ defmodule Prismatic.MCP.Server do
           Prismatic.MCP.Tools.Agents.execute_tool(tool_name, params)
         else
           {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Agent tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "three_nl.") ->
+        # Route to 3NL (Three-Layer Neural Learning) tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.ThreeNL) do
+          Prismatic.MCP.Tools.ThreeNL.execute_tool(tool_name, params)
+        else
+          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "3NL tools not available"}}
         end
 
       tool_name == "search_osint" ->

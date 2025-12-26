@@ -820,7 +820,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       # Generate scan results
       scan_results = %{
         threats_detected: length(meta_threats),
-        max_threat_level: if(length(meta_threats) > 0, do: Map.get(Enum.max_by(meta_threats, &Map.get(&1, :threat_level, 0)), :threat_level, 0), else: 0),
+        max_threat_level: if(meta_threats != [], do: Map.get(Enum.max_by(meta_threats, &Map.get(&1, :threat_level, 0)), :threat_level, 0), else: 0),
         cross_layer_correlations: length(correlations),
         intervention_required: Enum.any?(meta_threats, &Map.get(&1, :intervention_required, false)),
         threats: meta_threats,
@@ -923,7 +923,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       all_matches_1 = l1_matches ++ l2_matches ++ l3_matches
       all_matches_2 = l1_matches_2 ++ l2_matches_2 ++ l3_matches_2
 
-      if length(all_matches_1) > 0 and length(all_matches_2) > 0 do
+      if all_matches_1 != [] and all_matches_2 != [] do
         correlation_strength = min(
           Map.get(Enum.max_by(all_matches_1, &Map.get(&1, :strength, 0)), :strength, 0),
           Map.get(Enum.max_by(all_matches_2, &Map.get(&1, :strength, 0)), :strength, 0)

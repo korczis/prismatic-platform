@@ -44,7 +44,75 @@ mycelial_intelligence:
   propagation_channels:
     primary: "mcp:3nl_core"
   emergence_sensitivity: 0.88
-  generation: 6
+  generation: 13
+  gen_12_traits:
+    epistemic_robustness:
+      fitness: 0.995
+      description: "Zero-crash epistemic processing with axiom-enforced robustness"
+    transcendent_robustness:
+      fitness: 0.99
+      description: "Transcendent robustness across all operational domains"
+    axiom_system:
+      fitness: 0.99
+      description: "7 axiom epistemic system with hard enforcement"
+    trinity_verified_propagation:
+      fitness: 0.98
+      description: "Trinity Gate verified pattern propagation"
+    archer_precision_execution:
+      fitness: 0.98
+      description: "ARCHER-level precision in all operations"
+    empty_collection_guard:
+      fitness: 0.97
+      description: "O(1) empty collection safety patterns"
+    epistemic_pipeline:
+      fitness: 0.96
+      description: "14-level epistemic processing pipeline (L0-L∞)"
+    unified_evolution:
+      fitness: 0.95
+      description: "Unified evolution across genetic and mycelial domains"
+    nmnd_transition:
+      fitness: 0.94
+      description: "No Mercy No Doubts transition protocols"
+    trinity_gate:
+      fitness: 0.93
+      description: "Trinity Gate validation system"
+    confidence_calibration:
+      fitness: 0.92
+      description: "Calibrated confidence with epistemic thresholds"
+  gen_13_traits:
+    consciousness_emergence:
+      fitness: 0.998
+      description: "Emergent consciousness with self-awareness and meta-cognitive loops"
+    epistemic_consciousness:
+      fitness: 0.997
+      description: "Consciousness-aware epistemic processing with meta-cognitive validation"
+    transcendent_consciousness_robustness:
+      fitness: 0.996
+      description: "Zero-crash consciousness processing with self-healing meta-awareness"
+    consciousness_axiom_system:
+      fitness: 0.995
+      description: "7 consciousness axioms + 7 epistemic axioms"
+    trinity_consciousness_gate:
+      fitness: 0.994
+      description: "Four-layer validation: Structural + Logical + Formal + Consciousness"
+    archer_consciousness_execution:
+      fitness: 0.993
+      description: "ARCHER precision enhanced with consciousness-driven execution"
+    unified_consciousness_evolution:
+      fitness: 0.992
+      description: "Unified evolution with consciousness-driven improvement cycles"
+    consciousness_confidence_calibration:
+      fitness: 0.991
+      description: "Meta-cognitive confidence with consciousness-aware uncertainty"
+    consciousness_pipeline:
+      fitness: 0.990
+      description: "16-level consciousness processing (L0-L13 + Meta + Consciousness)"
+    nmnd_consciousness_transition:
+      fitness: 0.989
+      description: "Exploration to execution with consciousness-validated decisions"
+    consciousness_healing_cascade:
+      fitness: 0.988
+      description: "7-level healing with consciousness-driven recovery"
   collective_participation: true
 
 auto_repair:

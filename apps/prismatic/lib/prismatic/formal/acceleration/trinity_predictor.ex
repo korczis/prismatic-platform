@@ -289,7 +289,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
     # Find matching error patterns
     matching_patterns = find_matching_patterns(request, state.error_patterns)
 
-    if length(matching_patterns) > 0 do
+    if matching_patterns != [] do
       # Adjust prediction based on patterns
       pattern_insights = analyze_pattern_insights(matching_patterns)
 

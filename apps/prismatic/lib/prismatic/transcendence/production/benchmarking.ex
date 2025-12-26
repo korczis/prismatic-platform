@@ -1242,7 +1242,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     end)
 
     # Determine overall regression status and severity
-    regression_detected = length(significant_changes) > 0
+    regression_detected = not Enum.empty?(significant_changes)
     severity = if regression_detected do
       max_severity = Enum.max_by(significant_changes, fn change ->
         severity_to_number(change.severity)
@@ -1470,7 +1470,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       end
     end)
 
-    bottlenecks = if length(slow_components) > 0 do
+    bottlenecks = if not Enum.empty?(slow_components) do
       slow_component_names = Enum.map(slow_components, & &1.component)
       [%{type: :slow_components, components: slow_component_names} | bottlenecks]
     else
@@ -1483,7 +1483,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       memory_usage > 100.0  # > 100MB considered high
     end)
 
-    bottlenecks = if length(memory_issues) > 0 do
+    bottlenecks = if not Enum.empty?(memory_issues) do
       [%{type: :memory_usage, affected_components: Enum.map(memory_issues, & &1.component)} | bottlenecks]
     else
       bottlenecks
@@ -1501,7 +1501,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       p95_latency > 1000  # > 1 second P95 latency
     end)
 
-    recommendations = if length(high_latency_components) > 0 do
+    recommendations = if not Enum.empty?(high_latency_components) do
       latency_rec = "Consider optimizing high-latency components: #{Enum.map(high_latency_components, & &1.component) |> Enum.join(", ")}"
       [latency_rec | recommendations]
     else
@@ -1514,7 +1514,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       throughput < 10.0  # < 10 ops/sec considered low
     end)
 
-    recommendations = if length(low_throughput_components) > 0 do
+    recommendations = if not Enum.empty?(low_throughput_components) do
       throughput_rec = "Consider improving throughput for: #{Enum.map(low_throughput_components, & &1.component) |> Enum.join(", ")}"
       [throughput_rec | recommendations]
     else
@@ -1611,7 +1611,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     end
   end
 
-  defp percentile(values, percentile) when is_list(values) and length(values) > 0 do
+  defp percentile(values, percentile) when is_list(values) and values != [] do
     sorted_values = Enum.sort(values)
     count = length(sorted_values)
     index = round((count - 1) * percentile)

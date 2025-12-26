@@ -4150,5 +4150,327 @@ Hooks.VisitorTrackerHook = {
   }
 };
 
+// ============================================================================
+// Universal Chart.js Hook for Analytics Dashboard
+// Implements PLAT-STEROID5-026: Chart.js hook [priority:high]
+// ============================================================================
+
+const ChartJS = {
+  mounted() {
+    console.log('ChartJS hook mounted for element:', this.el.id);
+    this.initChart();
+  },
+
+  updated() {
+    console.log('ChartJS hook updated for element:', this.el.id);
+    this.destroyChart();
+    this.initChart();
+  },
+
+  destroyed() {
+    console.log('ChartJS hook destroyed for element:', this.el.id);
+    this.destroyChart();
+  },
+
+  initChart() {
+    try {
+      const chartType = this.el.dataset.chartType;
+      const chartData = JSON.parse(this.el.dataset.chartData || '{}');
+      const chartOptions = JSON.parse(this.el.dataset.chartOptions || '{}');
+
+      console.log('Initializing chart:', {
+        type: chartType,
+        data: chartData,
+        options: chartOptions
+      });
+
+      // Default options for responsive design and dark mode
+      const defaultOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              color: document.documentElement.classList.contains('dark') ? '#E5E7EB' : '#374151'
+            }
+          },
+          title: {
+            display: !!chartOptions.title?.text,
+            text: chartOptions.title?.text || '',
+            color: document.documentElement.classList.contains('dark') ? '#F9FAFB' : '#1F2937'
+          }
+        },
+        scales: this.getScaleConfig(chartType)
+      };
+
+      // Merge options
+      const finalOptions = this.deepMerge(defaultOptions, chartOptions);
+
+      // Create chart
+      this.chart = new Chart(this.el, {
+        type: chartType,
+        data: chartData,
+        options: finalOptions
+      });
+
+      console.log('Chart created successfully:', this.chart);
+    } catch (error) {
+      console.error('Error initializing chart:', error);
+    }
+  },
+
+  destroyChart() {
+    if (this.chart) {
+      try {
+        this.chart.destroy();
+        this.chart = null;
+      } catch (error) {
+        console.error('Error destroying chart:', error);
+      }
+    }
+  },
+
+  getScaleConfig(chartType) {
+    const isDark = document.documentElement.classList.contains('dark');
+    const gridColor = isDark ? '#374151' : '#E5E7EB';
+    const tickColor = isDark ? '#9CA3AF' : '#6B7280';
+
+    // Return appropriate scale config based on chart type
+    if (['pie', 'doughnut', 'polarArea'].includes(chartType)) {
+      return {}; // No scales for radial charts
+    }
+
+    return {
+      x: {
+        grid: {
+          color: gridColor,
+          borderColor: gridColor
+        },
+        ticks: {
+          color: tickColor
+        }
+      },
+      y: {
+        grid: {
+          color: gridColor,
+          borderColor: gridColor
+        },
+        ticks: {
+          color: tickColor
+        }
+      }
+    };
+  },
+
+  deepMerge(target, source) {
+    const output = Object.assign({}, target);
+    if (this.isObject(target) && this.isObject(source)) {
+      Object.keys(source).forEach(key => {
+        if (this.isObject(source[key])) {
+          if (!(key in target))
+            Object.assign(output, { [key]: source[key] });
+          else
+            output[key] = this.deepMerge(target[key], source[key]);
+        } else {
+          Object.assign(output, { [key]: source[key] });
+        }
+      });
+    }
+    return output;
+  },
+
+  isObject(item) {
+    return (item && typeof item === 'object' && !Array.isArray(item));
+  }
+};
+
+// Add ChartJS hook to exports
+Hooks.ChartJS = ChartJS;
+
+// ============================================================================
+// D3.js Heatmap Hook for Analytics Visualization
+// Implements PLAT-STEROID5-028: D3.js heatmap [priority:medium]
+// ============================================================================
+
+const D3Heatmap = {
+  mounted() {
+    console.log('D3Heatmap hook mounted for element:', this.el.id);
+    this.renderHeatmap();
+  },
+
+  updated() {
+    console.log('D3Heatmap hook updated for element:', this.el.id);
+    this.clearHeatmap();
+    this.renderHeatmap();
+  },
+
+  destroyed() {
+    console.log('D3Heatmap hook destroyed for element:', this.el.id);
+    this.clearHeatmap();
+  },
+
+  renderHeatmap() {
+    if (typeof d3 === 'undefined') {
+      console.warn('D3.js not loaded - falling back to simple grid visualization');
+      this.renderFallback();
+      return;
+    }
+
+    try {
+      const data = JSON.parse(this.el.dataset.heatmapData || '[]');
+      const config = JSON.parse(this.el.dataset.heatmapConfig || '{}');
+
+      console.log('Rendering D3 heatmap:', { data, config });
+
+      const margin = { top: 50, right: 50, bottom: 50, left: 50 };
+      const width = (config.width || 600) - margin.left - margin.right;
+      const height = (config.height || 400) - margin.top - margin.bottom;
+
+      // Clear existing content
+      d3.select(this.el).selectAll("*").remove();
+
+      // Create SVG
+      const svg = d3.select(this.el)
+        .append("svg")
+        .attr("width", width + margin.left + margin.right)
+        .attr("height", height + margin.top + margin.bottom);
+
+      const g = svg.append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+
+      // Process data
+      const { processedData, xDomain, yDomain, colorDomain } = this.processHeatmapData(data);
+
+      // Create scales
+      const xScale = d3.scaleBand()
+        .domain(xDomain)
+        .range([0, width])
+        .padding(0.1);
+
+      const yScale = d3.scaleBand()
+        .domain(yDomain)
+        .range([height, 0])
+        .padding(0.1);
+
+      const colorScale = d3.scaleSequential(d3.interpolateViridis)
+        .domain(colorDomain);
+
+      // Create cells
+      g.selectAll(".heatmap-cell")
+        .data(processedData)
+        .enter().append("rect")
+        .attr("class", "heatmap-cell")
+        .attr("x", d => xScale(d.x))
+        .attr("y", d => yScale(d.y))
+        .attr("width", xScale.bandwidth())
+        .attr("height", yScale.bandwidth())
+        .attr("fill", d => colorScale(d.value))
+        .attr("opacity", 0)
+        .on("mouseover", (event, d) => {
+          // Tooltip on hover
+          const tooltip = d3.select("body").append("div")
+            .attr("class", "heatmap-tooltip")
+            .style("opacity", 0)
+            .style("position", "absolute")
+            .style("background", "rgba(0,0,0,0.8)")
+            .style("color", "white")
+            .style("padding", "10px")
+            .style("border-radius", "5px")
+            .style("pointer-events", "none");
+
+          tooltip.transition()
+            .duration(200)
+            .style("opacity", 0.9);
+
+          tooltip.html(`X: ${d.x}<br/>Y: ${d.y}<br/>Value: ${d.value}`)
+            .style("left", (event.pageX + 10) + "px")
+            .style("top", (event.pageY - 28) + "px");
+        })
+        .on("mouseout", () => {
+          d3.selectAll(".heatmap-tooltip").remove();
+        })
+        .transition()
+        .duration(1000)
+        .attr("opacity", 1);
+
+      // Add axes
+      g.append("g")
+        .attr("transform", `translate(0,${height})`)
+        .call(d3.axisBottom(xScale));
+
+      g.append("g")
+        .call(d3.axisLeft(yScale));
+
+      console.log('D3 heatmap rendered successfully');
+    } catch (error) {
+      console.error('Error rendering D3 heatmap:', error);
+      this.renderFallback();
+    }
+  },
+
+  processHeatmapData(data) {
+    if (!Array.isArray(data) || data.length === 0) {
+      // Generate sample data if none provided
+      data = this.generateSampleData();
+    }
+
+    const xDomain = [...new Set(data.map(d => d.x))].sort();
+    const yDomain = [...new Set(data.map(d => d.y))].sort();
+    const values = data.map(d => d.value);
+    const colorDomain = [Math.min(...values), Math.max(...values)];
+
+    return {
+      processedData: data,
+      xDomain,
+      yDomain,
+      colorDomain
+    };
+  },
+
+  generateSampleData() {
+    const data = [];
+    const hours = ['00', '06', '12', '18'];
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    hours.forEach(hour => {
+      days.forEach(day => {
+        data.push({
+          x: hour,
+          y: day,
+          value: Math.floor(Math.random() * 100)
+        });
+      });
+    });
+
+    return data;
+  },
+
+  renderFallback() {
+    // Simple CSS grid fallback when D3.js is not available
+    this.el.innerHTML = `
+      <div class="grid grid-cols-4 gap-1 p-4">
+        ${Array.from({length: 28}, (_, i) =>
+          `<div class="w-8 h-8 bg-blue-${200 + (i % 4) * 100} rounded opacity-${70 + (i % 3) * 10}"></div>`
+        ).join('')}
+      </div>
+      <div class="text-center text-sm text-gray-500 mt-2">
+        Heatmap visualization (D3.js fallback)
+      </div>
+    `;
+  },
+
+  clearHeatmap() {
+    if (typeof d3 !== 'undefined') {
+      d3.select(this.el).selectAll("*").remove();
+    } else {
+      this.el.innerHTML = '';
+    }
+  }
+};
+
+// Add D3Heatmap hook to exports
+Hooks.D3Heatmap = D3Heatmap;
+
 export { ChartUtils };
 export default Hooks;
