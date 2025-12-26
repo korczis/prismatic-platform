@@ -16,6 +16,7 @@ name: "Genetic Spec Propagator"
 version: "1.0.0"
 category: "quality_evolution"
 authority: "tactical"
+generation: 5
 
 capabilities:
   - "@spec pattern discovery and extraction"
