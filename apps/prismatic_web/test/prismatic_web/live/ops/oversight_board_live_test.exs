@@ -76,7 +76,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
-      {:ok, view, html} = live(conn, ~p"/ops/oversight-board?invalid=param")
+      {:ok, view, html} = live(conn, ~p"/ops/black/oversight?invalid=param")
 
       # Should render without crashing
       assert html =~ "Oversight Board"

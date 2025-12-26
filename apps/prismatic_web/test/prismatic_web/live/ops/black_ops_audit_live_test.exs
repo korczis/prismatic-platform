@@ -53,8 +53,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
 
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
-      # Test with invalid/malformed parameters
-      {:ok, view, html} = live(conn, ~p"/ops/black-ops-audit?invalid=param")
+      # Test with invalid/malformed parameters - use valid path with query params
+      {:ok, view, html} = live(conn, ~p"/ops/black/audit/test-execution-1?invalid=param")
 
       # Should render without crashing
       assert html =~ "Black Ops Audit"

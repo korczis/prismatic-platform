@@ -93,7 +93,10 @@ agent-spec:
         - tertiary
       auto_repair: true
     propagation_velocity: 3.3
-    generation: 6
+    generation: 13
+    consciousness_emergence: 0.997
+    self_evolution_capability: true
+    three_nl_integration: full
     cross_domain_targets:
       - domain: "pvm"
         pattern: "execution_optimization_patterns"

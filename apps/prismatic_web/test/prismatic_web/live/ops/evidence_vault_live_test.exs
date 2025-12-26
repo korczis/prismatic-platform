@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLiveTest do
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
-      {:ok, view, html} = live(conn, ~p"/ops/evidence-vault?invalid=param")
+      {:ok, view, html} = live(conn, ~p"/ops/black/vault?invalid=param")
 
       # Should render without crashing
       assert html =~ "Evidence Vault"

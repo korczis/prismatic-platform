@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLiveTest do
   describe "Error Handling & Edge Cases" do
     test "handles malformed parameters gracefully", %{conn: conn} do
       # Test with invalid/malformed parameters
-      {:ok, view, html} = live(conn, ~p"/ops/synthesis-ops?invalid=param")
+      {:ok, view, html} = live(conn, ~p"/ops/synthesis?invalid=param")
 
       # Should render without crashing
       assert html =~ "Synthesis Ops"
