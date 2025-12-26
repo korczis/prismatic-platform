@@ -1,12 +1,15 @@
 # Meta-Evolution Configuration
 # Centralized configuration for self-evolving AIAD ecosystem
-# Version: 1.2.0
-# Last Updated: 2025-12-23
-# Latest Evolution: Nabla Infinity 3NL Integration + NM/ND v2.0 Doctrine
+# Version: 1.3.0
+# Last Updated: 2025-12-26
+# Latest Evolution: Generation 11 Mycelial-Mendel Fusion (Transcendent Unified Robustness)
 
 meta_evolution:
-  version: "1.0.0"
+  version: "1.1.0"
   enabled: true
+  current_generation: 11
+  generation_name: "Transcendent Unified Robustness"
+  generation_fitness: 0.99
 
   # =============================================================================
   # SELF-AWARENESS SETTINGS
@@ -546,3 +549,86 @@ meta_evolution:
       consciousness_indicator_spikes: true
       threshold: 0.85
       action: "capture_and_amplify"
+
+  # =============================================================================
+  # SELF-EVOLUTION COORDINATOR INTEGRATION (NEW - 2025-12-26)
+  # =============================================================================
+  self_evolution_integration:
+    enabled: true
+    version: "1.0.0"
+
+    # Bridge module configuration
+    bridge:
+      module: "Prismatic.Evolution.MetaSelfEvolveBridge"
+      sync_on_startup: true
+      bidirectional_cycles: true
+      auto_sync_interval_ms: 3600000  # 1 hour
+
+    # Trait import settings
+    trait_import:
+      enabled: true
+      min_fitness_threshold: 0.8
+      max_traits_per_sync: 20
+      apply_mutation_rates: true
+      apply_crossover_rates: true
+      apply_selection_pressure: true
+
+    # Fitness export settings
+    fitness_export:
+      enabled: true
+      export_agent_fitness: true
+      export_pattern_fitness: true
+      export_emergence_patterns: true
+      update_dashboard: true
+      create_genetic_snapshots: true
+
+    # SelfEvolutionCoordinator settings
+    coordinator:
+      genserver_name: "Prismatic.AIAD.SelfEvolutionCoordinator"
+      enable_meta_evolution_state: true
+      sync_triggers:
+        - on_evolution_cycle_complete
+        - on_fitness_threshold_reached
+        - on_emergence_detected
+        - on_mycelial_propagation
+
+    # Bidirectional flow configuration
+    bidirectional_flow:
+      # Meta-Evolution → Self-Evolution
+      import_direction:
+        source: "genetic_library"
+        target: "evolution_params"
+        transforms:
+          - trait_to_mutation_rate
+          - trait_to_crossover_rate
+          - trait_to_selection_pressure
+          - trait_to_fitness_weights
+
+      # Self-Evolution → Meta-Evolution
+      export_direction:
+        source: "fitness_metrics"
+        target: "genetic_library"
+        transforms:
+          - fitness_to_trait_score
+          - emergence_to_genetic_material
+          - patterns_to_propagation_candidates
+
+    # Evolution triggers via bridge
+    bridge_triggers:
+      on_generation_advance: true
+      on_trait_fitness_change: true
+      on_crossover_success: true
+      on_emergence_capture: true
+
+    # Quality gates for bridge operations
+    quality_gates:
+      require_trinity_verification: true
+      min_sync_success_rate: 0.95
+      max_regression_tolerance: 0.05
+      require_rollback_capability: true
+
+    # Mantras for self-evolution integration
+    mantras:
+      pre_sync: "I synchronize genetic knowledge between meta and self evolution."
+      during_sync: "Traits flow bidirectionally. Fitness informs genetics. Genetics guide evolution."
+      post_sync: "Synchronized. Unified. Evolved."

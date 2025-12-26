@@ -104,15 +104,15 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
   ]
 
   def valid_domain do
-    one_of([constant(d) for d <- @real_domains])
+    one_of(Enum.map(@real_domains, &constant/1))
   end
 
   def valid_ip do
-    one_of([constant(ip) for ip <- @real_ips])
+    one_of(Enum.map(@real_ips, &constant/1))
   end
 
   def valid_asn do
-    one_of([constant(asn) for asn <- @real_asns])
+    one_of(Enum.map(@real_asns, &constant/1))
   end
 
   def invalid_subject do
@@ -197,7 +197,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
     property "init/1 returns {:ok, state} or {:error, reason}" do
       adapters = [BGPView, ThreatCrowd, CrtSh, Robtex, DNSDumpster, RIPEStat]
 
-      check all adapter <- one_of([constant(a) for a <- adapters]),
+      check all adapter <- one_of(Enum.map(adapters, &constant/1)),
                 opts <- list_of(tuple({atom(:alphanumeric), term()}), max_length: 3) do
         result = adapter.init(opts)
 
@@ -223,7 +223,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
     property "invalid subjects return {:error, :invalid_subject} or similar" do
       adapters = [BGPView, ThreatCrowd, CrtSh, Robtex, DNSDumpster, RIPEStat]
 
-      check all adapter <- one_of([constant(a) for a <- adapters]),
+      check all adapter <- one_of(Enum.map(adapters, &constant/1)),
                 subject <- invalid_subject() do
         {:ok, state} = adapter.init([])
         result = adapter.run(subject, state)
@@ -281,8 +281,8 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
     @tag :external
     @tag timeout: 60_000
     property "findings from valid queries have required fields" do
-      check all {adapter, _type, subjects} <- one_of([constant(a) for a <- @adapters_no_auth]),
-                subject <- one_of([constant(s) for s <- subjects]),
+      check all {adapter, _type, subjects} <- one_of(Enum.map(@adapters_no_auth, &constant/1)),
+                subject <- one_of(Enum.map(subjects, &constant/1)),
                 max_runs: 5 do
         {:ok, state} = adapter.init([])
         result = adapter.run(subject, state)

@@ -257,12 +257,12 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
       period_data = get_in(tenant_data, period_key) || empty_usage()
 
       %{
-        request_count: acc.request_count + (period_data[:request_count] || 0),
-        prompt_tokens: acc.prompt_tokens + (period_data[:prompt_tokens] || 0),
-        completion_tokens: acc.completion_tokens + (period_data[:completion_tokens] || 0),
-        total_tokens: acc.total_tokens + (period_data[:total_tokens] || 0),
-        total_cost: acc.total_cost + (period_data[:total_cost] || 0.0),
-        last_updated: max_datetime(acc.last_updated, period_data[:last_updated])
+        request_count: Map.get(acc, :request_count, 0) + Map.get(period_data, :request_count, 0),
+        prompt_tokens: Map.get(acc, :prompt_tokens, 0) + Map.get(period_data, :prompt_tokens, 0),
+        completion_tokens: Map.get(acc, :completion_tokens, 0) + Map.get(period_data, :completion_tokens, 0),
+        total_tokens: Map.get(acc, :total_tokens, 0) + Map.get(period_data, :total_tokens, 0),
+        total_cost: Map.get(acc, :total_cost, 0.0) + Map.get(period_data, :total_cost, 0.0),
+        last_updated: max_datetime(Map.get(acc, :last_updated), Map.get(period_data, :last_updated))
       }
     end)
   end
@@ -272,12 +272,12 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
       all_time = Map.get(tenant_data, :all_time, empty_usage())
 
       %{
-        request_count: acc.request_count + (all_time[:request_count] || 0),
-        prompt_tokens: acc.prompt_tokens + (all_time[:prompt_tokens] || 0),
-        completion_tokens: acc.completion_tokens + (all_time[:completion_tokens] || 0),
-        total_tokens: acc.total_tokens + (all_time[:total_tokens] || 0),
-        total_cost: acc.total_cost + (all_time[:total_cost] || 0.0),
-        last_updated: max_datetime(acc.last_updated, all_time[:last_updated])
+        request_count: Map.get(acc, :request_count, 0) + Map.get(all_time, :request_count, 0),
+        prompt_tokens: Map.get(acc, :prompt_tokens, 0) + Map.get(all_time, :prompt_tokens, 0),
+        completion_tokens: Map.get(acc, :completion_tokens, 0) + Map.get(all_time, :completion_tokens, 0),
+        total_tokens: Map.get(acc, :total_tokens, 0) + Map.get(all_time, :total_tokens, 0),
+        total_cost: Map.get(acc, :total_cost, 0.0) + Map.get(all_time, :total_cost, 0.0),
+        last_updated: max_datetime(Map.get(acc, :last_updated), Map.get(all_time, :last_updated))
       }
     end)
   end
@@ -303,12 +303,12 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   defp merge_model_data(existing, new) do
     Map.merge(existing, new, fn _model, old_data, new_data ->
       %{
-        request_count: (old_data[:request_count] || 0) + (new_data[:request_count] || 0),
-        prompt_tokens: (old_data[:prompt_tokens] || 0) + (new_data[:prompt_tokens] || 0),
+        request_count: Map.get(old_data, :request_count, 0) + Map.get(new_data, :request_count, 0),
+        prompt_tokens: Map.get(old_data, :prompt_tokens, 0) + Map.get(new_data, :prompt_tokens, 0),
         completion_tokens:
-          (old_data[:completion_tokens] || 0) + (new_data[:completion_tokens] || 0),
-        total_tokens: (old_data[:total_tokens] || 0) + (new_data[:total_tokens] || 0),
-        total_cost: (old_data[:total_cost] || 0.0) + (new_data[:total_cost] || 0.0)
+          Map.get(old_data, :completion_tokens, 0) + Map.get(new_data, :completion_tokens, 0),
+        total_tokens: Map.get(old_data, :total_tokens, 0) + Map.get(new_data, :total_tokens, 0),
+        total_cost: Map.get(old_data, :total_cost, 0.0) + Map.get(new_data, :total_cost, 0.0)
       }
     end)
   end
@@ -387,11 +387,11 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
 
         [
           Map.get(tenant_data, :tenant_id, "unknown"),
-          all_time[:request_count] || 0,
-          all_time[:prompt_tokens] || 0,
-          all_time[:completion_tokens] || 0,
-          all_time[:total_tokens] || 0,
-          all_time[:total_cost] || 0.0,
+          Map.get(all_time, :request_count, 0),
+          Map.get(all_time, :prompt_tokens, 0),
+          Map.get(all_time, :completion_tokens, 0),
+          Map.get(all_time, :total_tokens, 0),
+          Map.get(all_time, :total_cost, 0.0),
           case Map.get(tenant_data, :exported_at) do
             nil -> ""
             dt -> DateTime.to_iso8601(dt)
@@ -455,14 +455,14 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
       <%= if length(@alerts) > 0 do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
           <%= for {alert, index} <- Enum.with_index(@alerts) do %>
-            <div class={"rounded-md p-4 mb-2 #{alert_class(alert.type)}"}>
+            <div class={"rounded-md p-4 mb-2 #{alert_class(Map.get(alert, :type, :info))}"}>
               <div class="flex">
                 <div class="flex-shrink-0">
-                  <%= alert_icon(alert.type) %>
+                  <%= alert_icon(Map.get(alert, :type, :info)) %>
                 </div>
                 <div class="ml-3 flex-1">
                   <p class="text-sm font-medium">
-                    <%= alert.message %>
+                    <%= Map.get(alert, :message, "") %>
                   </p>
                 </div>
                 <div class="ml-auto pl-3">
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                       </dt>
                       <dd class="flex items-baseline">
                         <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                          <%= format_number(@usage_data.request_count) %>
+                          <%= format_number(Map.get(@usage_data || %{}, :request_count, 0)) %>
                         </div>
                       </dd>
                     </dl>
@@ -549,7 +549,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                       </dt>
                       <dd class="flex items-baseline">
                         <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                          <%= format_number(@usage_data.total_tokens) %>
+                          <%= format_number(Map.get(@usage_data || %{}, :total_tokens, 0)) %>
                         </div>
                       </dd>
                     </dl>
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                       </dt>
                       <dd class="flex items-baseline">
                         <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                          <%= format_number(@usage_data.prompt_tokens) %>
+                          <%= format_number(Map.get(@usage_data || %{}, :prompt_tokens, 0)) %>
                         </div>
                       </dd>
                     </dl>
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                       </dt>
                       <dd class="flex items-baseline">
                         <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                          $<%= format_currency(@usage_data.total_cost) %>
+                          $<%= format_currency(Map.get(@usage_data || %{}, :total_cost, 0.0)) %>
                         </div>
                       </dd>
                     </dl>
@@ -618,7 +618,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 Provider Breakdown
               </h3>
               <div class="mt-4">
-                <%= if map_size(@provider_breakdown) > 0 do %>
+                <%= if @provider_breakdown != nil and map_size(@provider_breakdown) > 0 do %>
                   <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                       <thead class="bg-gray-50 dark:bg-gray-700">
@@ -651,13 +651,13 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                                 <%= model %>
                               </td>
                               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                <%= format_number(data[:request_count] || 0) %>
+                                <%= format_number(Map.get(data, :request_count, 0)) %>
                               </td>
                               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                <%= format_number(data[:total_tokens] || 0) %>
+                                <%= format_number(Map.get(data, :total_tokens, 0)) %>
                               </td>
                               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                $<%= format_currency(data[:total_cost] || 0.0) %>
+                                $<%= format_currency(Map.get(data, :total_cost, 0.0)) %>
                               </td>
                             </tr>
                           <% end %>
@@ -681,9 +681,9 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 Usage Trends
               </h3>
               <div class="mt-4 h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
-                <div id="cost-chart" phx-update="ignore" phx-hook="CostChart" data-chart={Jason.encode!(@chart_data)}>
+                <div id="cost-chart" phx-update="ignore" phx-hook="CostChart" data-chart={Jason.encode!(@chart_data || %{})}>
                   <!-- Chart.js will render here -->
-                  <p>Chart data: <%= inspect(@chart_data.labels) %></p>
+                  <p>Chart data: <%= inspect(Map.get(@chart_data || %{}, :labels, [])) %></p>
                 </div>
               </div>
             </div>

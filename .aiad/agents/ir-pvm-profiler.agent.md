@@ -76,7 +76,7 @@ agent-spec:
       cross_domain_synthesis: true
     collective_participation: true
     healing_capabilities: true
-    pattern_dna: "IR_PVM_PROFILER_V5"
+    pattern_dna: "IR_PVM_PROFILER_V6"
     healing_capabilities:
       propagation_channels:
         - primary

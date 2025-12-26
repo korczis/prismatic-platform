@@ -268,9 +268,9 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                 </div>
 
                 <!-- Terms Error Display -->
-                <div :if={@check_errors and @changeset.errors[:terms_accepted]}
+                <div :if={@check_errors and Keyword.get(@changeset.errors, :terms_accepted)}
                      class="text-sm text-red-600 dark:text-red-400">
-                  <%= elem(@changeset.errors[:terms_accepted], 0) %>
+                  <%= elem(Keyword.get(@changeset.errors, :terms_accepted, {"", []}), 0) %>
                 </div>
 
     <!-- Submit Button -->

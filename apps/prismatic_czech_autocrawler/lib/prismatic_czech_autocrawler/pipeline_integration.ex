@@ -556,9 +556,9 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
           case execute_pipeline_batch(batch, registry, opts, state) do
             batch_result ->
               {:ok, %{
-                total_processed: cumulative.total_processed + batch_result.processed,
-                total_indexed: cumulative.total_indexed + batch_result.indexed,
-                errors: cumulative.errors ++ batch_result.errors
+                total_processed: Map.get(cumulative, :total_processed, 0) + Map.get(batch_result, :processed, 0),
+                total_indexed: Map.get(cumulative, :total_indexed, 0) + Map.get(batch_result, :indexed, 0),
+                errors: Map.get(cumulative, :errors, []) ++ Map.get(batch_result, :errors, [])
               }}
           end
 
@@ -573,26 +573,31 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
   # ============================================================================
 
   defp process_l1_batch(raw_entities, registry, l1_components) do
+    validators = Map.get(l1_components, :validators, CzechValidators)
+    html_analyzer = Map.get(l1_components, :html_analyzer, HTMLAnalyzer)
+    language_processor = Map.get(l1_components, :language_processor, LanguageProcessor)
+    quality_assessor = Map.get(l1_components, :quality_assessor, QualityAssessor)
+
     Enum.reduce(raw_entities, {[], []}, fn raw_entity, {results, errors} ->
       try do
         # Step 1.1: Czech validation
-        validation_result = l1_components.validators.validate_entity(raw_entity, registry)
+        validation_result = validators.validate_entity(raw_entity, registry)
 
         # Step 1.2: HTML analysis (if applicable)
         html_result = if raw_entity["html_content"] do
-          l1_components.html_analyzer.analyze_structure(raw_entity["html_content"])
+          html_analyzer.analyze_structure(raw_entity["html_content"])
         else
           %{complexity: :simple, forms: [], tables: []}
         end
 
         # Step 1.3: Language processing
-        language_result = l1_components.language_processor.process_text(
+        language_result = language_processor.process_text(
           raw_entity["name"] || "",
           raw_entity
         )
 
         # Step 1.4: Quality assessment
-        quality_result = l1_components.quality_assessor.assess_quality(raw_entity, %{
+        quality_result = quality_assessor.assess_quality(raw_entity, %{
           validation: validation_result,
           html: html_result,
           language: language_result
@@ -621,17 +626,20 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
   # ============================================================================
 
   defp process_l2_batch(l1_entities, include_relationships, l2_components) do
+    entity_resolver = Map.get(l2_components, :entity_resolver, EntityResolver)
+    relationship_mapper = Map.get(l2_components, :relationship_mapper, RelationshipMapper)
+
     Enum.reduce(l1_entities, {[], []}, fn l1_entity, {results, errors} ->
       try do
         # Step 2.1: Entity resolution
-        resolution_result = l2_components.entity_resolver.resolve_entities([l1_entity], %{
+        resolution_result = entity_resolver.resolve_entities([l1_entity], %{
           similarity_threshold: 0.85,
           merge_strategy: :intelligent
         })
 
         # Step 2.2: Relationship mapping (optional)
         relationship_result = if include_relationships do
-          l2_components.relationship_mapper.map_relationships(l1_entity, %{
+          relationship_mapper.map_relationships(l1_entity, %{
             depth: 1,
             types: [:ownership, :management, :geographic]
           })
@@ -659,14 +667,15 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
   # ============================================================================
 
   defp process_l3_batch(l2_entities, l3_components) do
-    if l3_components.enabled and l3_components.strategy_optimizer do
+    if Map.get(l3_components, :enabled, false) and Map.get(l3_components, :strategy_optimizer) do
       try do
         # Extract performance metrics from L2 processing
         performance_data = extract_performance_metrics(l2_entities)
 
         # Run strategy optimization
+        optimizer = Map.get(l3_components, :strategy_optimizer)
         optimization_result = StrategyOptimizer.optimize_strategy(
-          l3_components.strategy_optimizer,
+          optimizer,
           performance_data
         )
 
@@ -805,14 +814,14 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
       indexed: batch_result.indexed,
       success_rate: safe_divide(batch_result.indexed, batch_result.processed)
     }, fn existing ->
-      new_entities = existing.entities + batch_result.processed
-      new_indexed = existing.indexed + batch_result.indexed
+      new_entities = Map.get(existing, :entities, 0) + batch_result.processed
+      new_indexed = Map.get(existing, :indexed, 0) + batch_result.indexed
 
-      %{existing |
+      Map.merge(existing, %{
         entities: new_entities,
         indexed: new_indexed,
         success_rate: safe_divide(new_indexed, new_entities)
-      }
+      })
     end)
 
     %{metrics | registry_stats: updated_stats}
@@ -875,10 +884,10 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
       [:prismatic_czech_autocrawler, :pipeline, :performance],
       %{
         # Memory metrics
-        total_memory_bytes: memory_stats[:total],
+        total_memory_bytes: Keyword.get(memory_stats, :total, 0),
         process_memory_bytes: process_memory,
-        heap_size_bytes: memory_stats[:processes],
-        ets_memory_bytes: memory_stats[:ets],
+        heap_size_bytes: Keyword.get(memory_stats, :processes, 0),
+        ets_memory_bytes: Keyword.get(memory_stats, :ets, 0),
 
         # Processing metrics
         processing_rate_per_sec: processing_rate,

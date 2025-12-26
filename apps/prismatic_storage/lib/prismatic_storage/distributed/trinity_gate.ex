@@ -121,7 +121,8 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   """
   @spec validate_operation(operation()) :: validation_result()
   def validate_operation(operation) do
-    Logger.debug("⚙️ Trinity Gate: Validating operation #{inspect(operation[:type])}")
+    operation_type = Map.get(operation, :type)
+    Logger.debug("⚙️ Trinity Gate: Validating operation #{inspect(operation_type)}")
 
     with {:ok, :valid} <- validate_structural_layer(operation, :operation),
          {:ok, :valid} <- validate_logical_layer(operation, :operation),
@@ -188,8 +189,8 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   end
 
   defp validate_topology_change_structure(change_operation) do
-    old_topology = change_operation[:from]
-    new_topology = change_operation[:to]
+    old_topology = Map.get(change_operation, :from)
+    new_topology = Map.get(change_operation, :to)
 
     with {:ok, :valid} <- validate_cluster_structure(new_topology),
          {:ok, :valid} <- check_continuity_preservation(old_topology, new_topology),
@@ -472,8 +473,8 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   end
 
   defp validate_state_transition_validity(change_operation) do
-    from_state = extract_cluster_state(change_operation[:from])
-    to_state = extract_cluster_state(change_operation[:to])
+    from_state = extract_cluster_state(Map.get(change_operation, :from))
+    to_state = extract_cluster_state(Map.get(change_operation, :to))
 
     valid_transitions = [:initializing, :active, :scaling, :optimizing, :degraded]
 
@@ -497,7 +498,9 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   end
 
   defp check_preconditions(operation) do
-    case operation[:type] do
+    operation_type = Map.get(operation, :type)
+
+    case operation_type do
       :add_node ->
         # Precondition: cluster must be stable
         if Map.get(operation, :cluster_stable, true) do
@@ -542,7 +545,9 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
 
   defp verify_postconditions(operation) do
     # Check that operation will achieve desired state
-    case operation[:type] do
+    operation_type = Map.get(operation, :type)
+
+    case operation_type do
       :add_node ->
         expected_nodes = Map.get(operation, :expected_nodes)
         if is_integer(expected_nodes) and expected_nodes > 0 do
@@ -633,8 +638,8 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
 
   defp verify_availability_preservation(change_operation) do
     # Verify that availability is maintained during change
-    old_availability = calculate_availability(change_operation[:from])
-    new_availability = calculate_availability(change_operation[:to])
+    old_availability = calculate_availability(Map.get(change_operation, :from))
+    new_availability = calculate_availability(Map.get(change_operation, :to))
 
     if new_availability >= old_availability * 0.9 do # Allow up to 10% degradation
       {:ok, :valid}
@@ -657,12 +662,14 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
 
   defp prove_operation_safety(operation) do
     # Prove that operation is safe to execute
-    case operation[:type] do
+    operation_type = Map.get(operation, :type)
+
+    case operation_type do
       :read -> {:ok, :valid} # Reads are always safe
       :write -> prove_write_safety(operation)
       :delete -> prove_delete_safety(operation)
       :migrate -> prove_migration_safety(operation)
-      _ -> {:error, {:unproven_operation_safety, operation[:type]}}
+      _ -> {:error, {:unproven_operation_safety, operation_type}}
     end
   end
 

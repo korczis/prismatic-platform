@@ -434,8 +434,8 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
 
     result = %{
       prediction: prediction,
-      confidence: prediction.confidence,
-      time_horizon: load_data[:time_horizon] || :next_15_minutes,
+      confidence: Map.get(prediction, :confidence, 0.0),
+      time_horizon: Map.get(load_data, :time_horizon, :next_15_minutes),
       recommendations: generate_capacity_recommendations(prediction)
     }
 

@@ -359,7 +359,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
   end
 
   defp detect_anomalies(cluster_data, pattern_models) do
-    anomaly_model = pattern_models[:anomaly_detector]
+    anomaly_model = Map.get(pattern_models, :anomaly_detector)
 
     case anomaly_model do
       %{type: :isolation_forest, baseline_metrics: baseline} when baseline != %{} ->
@@ -373,7 +373,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
   end
 
   defp analyze_load_patterns(cluster_data, pattern_models) do
-    load_model = pattern_models[:load_analyzer]
+    load_model = Map.get(pattern_models, :load_analyzer)
 
     %{
       current_load: Map.get(cluster_data, :cpu_usage, 0),
@@ -384,8 +384,8 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
   end
 
   defp classify_health_patterns(cluster_data, pattern_models) do
-    health_model = pattern_models[:health_classifier]
-    patterns = health_model[:health_patterns]
+    health_model = Map.get(pattern_models, :health_classifier)
+    patterns = Map.get(health_model, :health_patterns, %{})
 
     # Classify current health based on metrics
     cpu = Map.get(cluster_data, :cpu_usage, 0)
@@ -393,14 +393,14 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     latency = Map.get(cluster_data, :network_latency, 0)
 
     classification = cond do
-      in_range?(cpu, patterns[:healthy][:cpu]) and
-      in_range?(memory, patterns[:healthy][:memory]) and
-      in_range?(latency, patterns[:healthy][:latency]) ->
+      in_range?(cpu, get_in(patterns, [:healthy, :cpu])) and
+      in_range?(memory, get_in(patterns, [:healthy, :memory])) and
+      in_range?(latency, get_in(patterns, [:healthy, :latency])) ->
         :healthy
 
-      in_range?(cpu, patterns[:degraded][:cpu]) or
-      in_range?(memory, patterns[:degraded][:memory]) or
-      in_range?(latency, patterns[:degraded][:latency]) ->
+      in_range?(cpu, get_in(patterns, [:degraded, :cpu])) or
+      in_range?(memory, get_in(patterns, [:degraded, :memory])) or
+      in_range?(latency, get_in(patterns, [:degraded, :latency])) ->
         :degraded
 
       true ->
@@ -441,7 +441,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
   end
 
   defp predict_with_model(model, features, model_name) do
-    case model[:type] do
+    case Map.get(model, :type) do
       :genetic_algorithm ->
         predict_topology_ga(model, features, model_name)
 

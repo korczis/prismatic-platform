@@ -54,54 +54,54 @@ defmodule PrismaticOsintSources.Adapters.Global.VirusTotalTest do
     test "detects MD5 hash", %{state: state} do
       md5 = "d41d8cd98f00b204e9800998ecf8427e"
       result = VirusTotal.run(md5, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "detects SHA1 hash", %{state: state} do
       sha1 = "da39a3ee5e6b4b0d3255bfef95601890afd80709"
       result = VirusTotal.run(sha1, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "detects SHA256 hash", %{state: state} do
       sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       result = VirusTotal.run(sha256, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "detects URL", %{state: state} do
       result = VirusTotal.run("https://example.com", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "detects domain", %{state: state} do
       result = VirusTotal.run("example.com", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "detects IP address", %{state: state} do
       result = VirusTotal.run("8.8.8.8", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with hash key", %{state: state} do
       result = VirusTotal.run(%{hash: "d41d8cd98f00b204e9800998ecf8427e"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with url key", %{state: state} do
       result = VirusTotal.run(%{url: "https://test.com"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with domain key", %{state: state} do
       result = VirusTotal.run(%{domain: "test.com"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with ip key", %{state: state} do
       result = VirusTotal.run(%{ip: "1.2.3.4"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "returns error for invalid subject", %{state: state} do

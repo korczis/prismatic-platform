@@ -301,7 +301,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
   intelligent monitoring.
   """
   def start_child_with_3nl(child_spec) do
-    Logger.info("🧬 Starting child with 3NL intelligence: #{inspect(child_spec[:id])}")
+    Logger.info("🧬 Starting child with 3NL intelligence: #{inspect(Map.get(child_spec, :id))}")
 
     with {:ok, placement} <- determine_optimal_placement(child_spec),
          {:ok, :valid} <- validate_placement_through_trinity_gate(placement),
@@ -410,7 +410,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
   # Private 3NL Helper Functions
 
   defp determine_optimal_placement(child_spec) do
-    Logger.debug("🎯 Determining optimal placement for #{inspect(child_spec[:id])}")
+    Logger.debug("🎯 Determining optimal placement for #{inspect(Map.get(child_spec, :id))}")
 
     try do
       # Get current cluster state
@@ -452,8 +452,8 @@ defmodule PrismaticStorage.DistributedSupervisor do
 
     placement_operation = %{
       type: :process_placement,
-      target_node: placement[:node],
-      strategy: placement[:strategy],
+      target_node: Map.get(placement, :node),
+      strategy: Map.get(placement, :strategy),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
@@ -489,17 +489,20 @@ defmodule PrismaticStorage.DistributedSupervisor do
   end
 
   defp generate_supervision_section(metrics, language, verbosity) do
-    child_count = metrics[:child_count]
-    node_distribution = metrics[:node_distribution]
+    child_count = Map.get(metrics, :child_count, %{})
+    node_distribution = Map.get(metrics, :node_distribution, %{})
+    workers = Map.get(child_count, :workers, 0)
+    supervisors = Map.get(child_count, :supervisors, 0)
+    total = workers + supervisors
 
     case {language, verbosity} do
       {"cs", :detailed} ->
         """
         ## Správa Distribuovaných Procesů
 
-        **Celkový počet procesů**: #{child_count[:workers] + child_count[:supervisors]}
-        **Pracovní procesy**: #{child_count[:workers]}
-        **Supervizory**: #{child_count[:supervisors]}
+        **Celkový počet procesů**: #{total}
+        **Pracovní procesy**: #{workers}
+        **Supervizory**: #{supervisors}
 
         **Distribuce podle uzlů**:
         #{format_node_distribution_czech(node_distribution)}
@@ -509,7 +512,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
         """
         ## Správa Procesů
 
-        Cluster spravuje celkem #{child_count[:workers] + child_count[:supervisors]} procesů
+        Cluster spravuje celkem #{total} procesů
         distribuovaných napříč #{map_size(node_distribution)} uzly.
         """
 
@@ -517,9 +520,9 @@ defmodule PrismaticStorage.DistributedSupervisor do
         """
         ## Distributed Process Supervision
 
-        **Total Processes**: #{child_count[:workers] + child_count[:supervisors]}
-        **Worker Processes**: #{child_count[:workers]}
-        **Supervisor Processes**: #{child_count[:supervisors]}
+        **Total Processes**: #{total}
+        **Worker Processes**: #{workers}
+        **Supervisor Processes**: #{supervisors}
 
         **Node Distribution**:
         #{format_node_distribution_english(node_distribution)}
@@ -529,32 +532,35 @@ defmodule PrismaticStorage.DistributedSupervisor do
         """
         ## Process Supervision
 
-        The cluster is managing #{child_count[:workers] + child_count[:supervisors]} total processes
+        The cluster is managing #{total} total processes
         distributed across #{map_size(node_distribution)} nodes.
         """
     end
   end
 
   defp generate_fallback_report(supervision_metrics, language) do
+    timestamp = Map.get(supervision_metrics, :timestamp, "unknown")
+    total_count = get_total_process_count(supervision_metrics)
+
     case language do
       "cs" ->
         """
         # Zpráva o Správě Distribuovaných Procesů
 
-        **Čas**: #{supervision_metrics[:timestamp]}
+        **Čas**: #{timestamp}
 
         ## Souhrn
-        Cluster spravuje celkem #{get_total_process_count(supervision_metrics)} procesů.
+        Cluster spravuje celkem #{total_count} procesů.
         """
 
       _ ->
         """
         # Distributed Supervision Report
 
-        **Generated**: #{supervision_metrics[:timestamp]}
+        **Generated**: #{timestamp}
 
         ## Summary
-        The cluster is managing #{get_total_process_count(supervision_metrics)} total processes.
+        The cluster is managing #{total_count} total processes.
         """
     end
   end
@@ -575,7 +581,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
 
   defp extract_placement_from_topology(topology) do
     # Extract node placement recommendation from 3NL topology optimization
-    case topology[:recommended_action] do
+    case Map.get(topology, :recommended_action) do
       :scale_up -> %{node: node(), strategy: :local_scale}
       :maintain -> %{node: select_balanced_node(), strategy: :balanced}
       _ -> %{node: node(), strategy: :default}
@@ -626,7 +632,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
   end
 
   defp get_total_process_count(metrics) do
-    child_count = metrics[:child_count]
-    (child_count[:workers] || 0) + (child_count[:supervisors] || 0)
+    child_count = Map.get(metrics, :child_count, %{})
+    Map.get(child_count, :workers, 0) + Map.get(child_count, :supervisors, 0)
   end
 end

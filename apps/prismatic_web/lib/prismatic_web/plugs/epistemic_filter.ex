@@ -202,11 +202,11 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
 
       :warn ->
         # Add warnings but don't modify body
-        if analysis.violation_count > 0 do
+        if Map.get(analysis, :violation_count, 0) > 0 do
           conn
           |> put_resp_header(
             "x-epistemic-warning",
-            "#{analysis.violation_count} normative language patterns detected"
+            "#{Map.get(analysis, :violation_count, 0)} normative language patterns detected"
           )
         else
           conn
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
 
       :reframe ->
         # Rewrite the body
-        if analysis.is_safe do
+        if Map.get(analysis, :is_safe, true) do
           conn
         else
           case reframe_body(body, analysis) do
@@ -228,7 +228,8 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
 
       :block ->
         # Block on critical violations
-        {should_block, reason} = confidence_scorer_should_block?(analysis.violations)
+        violations = Map.get(analysis, :violations, [])
+        {should_block, reason} = confidence_scorer_should_block?(violations)
 
         if should_block do
           conn
@@ -240,7 +241,7 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
               error: "epistemic_violation",
               message: "Response blocked due to normative language violations",
               reason: reason,
-              violations: length(analysis.violations)
+              violations: length(violations)
             })
           )
         else
@@ -251,7 +252,7 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
 
   defp reframe_body(body, _analysis) do
     case normative_prevention_reframe(body) do
-      {:ok, result} -> {:ok, result.reframed}
+      {:ok, result} -> {:ok, Map.get(result, :reframed, body)}
       error -> error
     end
   end
@@ -262,21 +263,23 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
 
   defp maybe_add_headers(conn, analysis, true) do
     conn
-    |> put_resp_header("x-epistemic-safety-score", Float.to_string(analysis.epistemic_safety_score))
-    |> put_resp_header("x-epistemic-violations", Integer.to_string(analysis.violation_count))
-    |> put_resp_header("x-epistemic-is-safe", to_string(analysis.is_safe))
+    |> put_resp_header("x-epistemic-safety-score", Float.to_string(Map.get(analysis, :epistemic_safety_score, 1.0)))
+    |> put_resp_header("x-epistemic-violations", Integer.to_string(Map.get(analysis, :violation_count, 0)))
+    |> put_resp_header("x-epistemic-is-safe", to_string(Map.get(analysis, :is_safe, true)))
   end
 
   defp maybe_add_headers(conn, _analysis, false), do: conn
 
   defp maybe_log_violations(conn, analysis, true) do
-    if analysis.violation_count > 0 do
+    violation_count = Map.get(analysis, :violation_count, 0)
+    if violation_count > 0 do
+      violations = Map.get(analysis, :violations, [])
       Logger.info(
-        "Epistemic filter: #{analysis.violation_count} violations in #{conn.request_path}",
+        "Epistemic filter: #{violation_count} violations in #{conn.request_path}",
         path: conn.request_path,
-        violations: analysis.violation_count,
-        safety_score: analysis.epistemic_safety_score,
-        types: Enum.map(analysis.violations, & &1.type) |> Enum.uniq()
+        violations: violation_count,
+        safety_score: Map.get(analysis, :epistemic_safety_score, 1.0),
+        types: Enum.map(violations, &Map.get(&1, :type)) |> Enum.uniq()
       )
     end
 
@@ -291,7 +294,7 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
 
   defp should_filter?(conn, opts) do
     except_paths = Keyword.get(opts, :except, [])
-    skip_flag = conn.private[:skip_epistemic_filter]
+    skip_flag = Map.get(conn.private, :skip_epistemic_filter)
 
     cond do
       skip_flag == true ->

@@ -539,7 +539,7 @@ defmodule Prismatic.LLM.ConversationMemory do
     # Emit telemetry
     emit_telemetry(:message_stored, %{message_count: length(updated_messages), tokens: total_tokens}, %{
       session_id: session_id,
-      role: normalized_message.role
+      role: Map.get(normalized_message, :role, "user")
     })
 
     {:reply, :ok, %{state | dirty_sessions: dirty_sessions}}
@@ -790,15 +790,15 @@ defmodule Prismatic.LLM.ConversationMemory do
 
       # Group by thread_id (session)
       sessions =
-        Enum.group_by(turns, & &1.thread_id)
+        Enum.group_by(turns, &Map.get(&1, :thread_id))
         |> Enum.map(fn {thread_id, turns} ->
           messages =
             Enum.map(turns, fn turn ->
               %{
-                role: turn.role,
-                content: turn.content,
-                timestamp: turn.timestamp,
-                metadata: turn.metadata || %{},
+                role: Map.get(turn, :role),
+                content: Map.get(turn, :content),
+                timestamp: Map.get(turn, :timestamp),
+                metadata: Map.get(turn, :metadata) || %{},
                 relevance: 1.0
               }
             end)
@@ -854,10 +854,10 @@ defmodule Prismatic.LLM.ConversationMemory do
         turn_data = %{
           id: Ecto.UUID.generate(),
           thread_id: session_id,
-          role: message.role,
-          content: message.content,
+          role: Map.get(message, :role, "user"),
+          content: Map.get(message, :content, ""),
           token_count: estimate_message_tokens(message),
-          metadata: message.metadata,
+          metadata: Map.get(message, :metadata, %{}),
           inserted_at: now,
           updated_at: now
         }
@@ -906,7 +906,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   defp maybe_filter_system(messages, true), do: messages
 
   defp maybe_filter_system(messages, false) do
-    Enum.reject(messages, fn m -> m.role == "system" end)
+    Enum.reject(messages, fn m -> Map.get(m, :role) == "system" end)
   end
 
   defp optimize_for_tokens(messages, max_tokens) do
@@ -930,7 +930,7 @@ defmodule Prismatic.LLM.ConversationMemory do
 
   defp estimate_message_tokens(message) do
     # Simple heuristic: ~4 characters per token + overhead
-    content_length = String.length(message.content || "")
+    content_length = String.length(Map.get(message, :content) || "")
     role_overhead = 4
     div(content_length, 4) + role_overhead
   end
@@ -991,10 +991,10 @@ defmodule Prismatic.LLM.ConversationMemory do
           messages =
             Enum.map(turns, fn turn ->
               %{
-                role: turn.role || "user",
-                content: turn.content || "",
-                timestamp: turn.timestamp,
-                metadata: turn.metadata || %{},
+                role: Map.get(turn, :role) || "user",
+                content: Map.get(turn, :content) || "",
+                timestamp: Map.get(turn, :timestamp),
+                metadata: Map.get(turn, :metadata) || %{},
                 relevance: 1.0
               }
             end)
@@ -1040,7 +1040,7 @@ defmodule Prismatic.LLM.ConversationMemory do
 
         archive ->
           # Decompress data
-          messages = decompress_messages(archive.compressed_data, archive.compression_type)
+          messages = decompress_messages(Map.get(archive, :compressed_data), Map.get(archive, :compression_type))
 
           # Cache in ETS
           :ets.insert(state.ets_table, {session_id, Enum.reverse(messages)})
@@ -1124,8 +1124,8 @@ defmodule Prismatic.LLM.ConversationMemory do
         compression_type: compression_type,
         message_count: length(messages),
         total_tokens: total_tokens,
-        first_message_at: first_msg[:timestamp],
-        last_message_at: last_msg[:timestamp],
+        first_message_at: Map.get(first_msg, :timestamp),
+        last_message_at: Map.get(last_msg, :timestamp),
         archived_at: now,
         metadata: %{},
         inserted_at: now,
@@ -1158,11 +1158,11 @@ defmodule Prismatic.LLM.ConversationMemory do
 
     Enum.map(messages, fn msg ->
       %{
-        role: msg[:role] || "user",
-        content: msg[:content] || "",
-        timestamp: parse_timestamp(msg[:timestamp]),
-        metadata: msg[:metadata] || %{},
-        relevance: msg[:relevance] || 1.0
+        role: Map.get(msg, :role, "user"),
+        content: Map.get(msg, :content, ""),
+        timestamp: parse_timestamp(Map.get(msg, :timestamp)),
+        metadata: Map.get(msg, :metadata, %{}),
+        relevance: Map.get(msg, :relevance, 1.0)
       }
     end)
   end
@@ -1173,11 +1173,11 @@ defmodule Prismatic.LLM.ConversationMemory do
 
     Enum.map(messages, fn msg ->
       %{
-        role: msg[:role] || "user",
-        content: msg[:content] || "",
-        timestamp: parse_timestamp(msg[:timestamp]),
-        metadata: msg[:metadata] || %{},
-        relevance: msg[:relevance] || 1.0
+        role: Map.get(msg, :role, "user"),
+        content: Map.get(msg, :content, ""),
+        timestamp: parse_timestamp(Map.get(msg, :timestamp)),
+        metadata: Map.get(msg, :metadata, %{}),
+        relevance: Map.get(msg, :relevance, 1.0)
       }
     end)
   end
@@ -1217,8 +1217,8 @@ defmodule Prismatic.LLM.ConversationMemory do
     # Merge, deduplicate, sort, and paginate
     all_sessions =
       (ets_sessions ++ db_sessions)
-      |> Enum.uniq_by(& &1.session_id)
-      |> Enum.sort_by(& &1.last_accessed_at, {:desc, DateTime})
+      |> Enum.uniq_by(&Map.get(&1, :session_id))
+      |> Enum.sort_by(&Map.get(&1, :last_accessed_at), {:desc, DateTime})
       |> Enum.drop(offset)
       |> Enum.take(limit)
 
@@ -1234,17 +1234,17 @@ defmodule Prismatic.LLM.ConversationMemory do
 
   defp maybe_filter_by_user(sessions, nil), do: sessions
   defp maybe_filter_by_user(sessions, user_id) do
-    Enum.filter(sessions, fn s -> s[:user_id] == user_id end)
+    Enum.filter(sessions, fn s -> Map.get(s, :user_id) == user_id end)
   end
 
   defp maybe_filter_by_storage(sessions, nil), do: sessions
   defp maybe_filter_by_storage(sessions, storage_type) do
-    Enum.filter(sessions, fn s -> s[:storage_type] == storage_type end)
+    Enum.filter(sessions, fn s -> Map.get(s, :storage_type) == storage_type end)
   end
 
   defp maybe_filter_by_active(sessions, nil), do: sessions
   defp maybe_filter_by_active(sessions, is_active) do
-    Enum.filter(sessions, fn s -> s[:is_active] == is_active end)
+    Enum.filter(sessions, fn s -> Map.get(s, :is_active) == is_active end)
   end
 
   defp get_sessions_from_database(user_id, storage_type, is_active) do
@@ -1269,13 +1269,13 @@ defmodule Prismatic.LLM.ConversationMemory do
       Repo.all(query)
       |> Enum.map(fn s ->
         %{
-          session_id: s.session_id,
-          storage_type: String.to_existing_atom(s.storage_type || "database"),
-          is_active: s.is_active,
-          message_count: s.message_count || 0,
-          total_tokens: s.total_tokens || 0,
-          last_accessed_at: s.last_accessed_at,
-          user_id: s.user_id
+          session_id: Map.get(s, :session_id),
+          storage_type: String.to_existing_atom(Map.get(s, :storage_type) || "database"),
+          is_active: Map.get(s, :is_active),
+          message_count: Map.get(s, :message_count) || 0,
+          total_tokens: Map.get(s, :total_tokens) || 0,
+          last_accessed_at: Map.get(s, :last_accessed_at),
+          user_id: Map.get(s, :user_id)
         }
       end)
     rescue
@@ -1319,13 +1319,13 @@ defmodule Prismatic.LLM.ConversationMemory do
         nil -> {:error, :not_found}
         info ->
           {:ok, %{
-            session_id: info.session_id,
-            storage_type: String.to_existing_atom(info.storage_type || "database"),
-            is_active: info.is_active,
-            message_count: info.message_count || 0,
-            total_tokens: info.total_tokens || 0,
-            last_accessed_at: info.last_accessed_at,
-            user_id: info.user_id
+            session_id: Map.get(info, :session_id),
+            storage_type: String.to_existing_atom(Map.get(info, :storage_type) || "database"),
+            is_active: Map.get(info, :is_active),
+            message_count: Map.get(info, :message_count) || 0,
+            total_tokens: Map.get(info, :total_tokens) || 0,
+            last_accessed_at: Map.get(info, :last_accessed_at),
+            user_id: Map.get(info, :user_id)
           }}
       end
     rescue
@@ -1343,7 +1343,7 @@ defmodule Prismatic.LLM.ConversationMemory do
 
     :ets.tab2list(state.ets_session_index)
     |> Enum.filter(fn {_id, info} ->
-      last_accessed = info[:last_accessed_at]
+      last_accessed = Map.get(info, :last_accessed_at)
       last_accessed && DateTime.compare(last_accessed, threshold) == :lt
     end)
     |> Enum.map(fn {session_id, _info} -> session_id end)

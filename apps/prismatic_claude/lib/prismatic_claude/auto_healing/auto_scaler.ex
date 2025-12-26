@@ -312,7 +312,8 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     case execute_scaling(resource, direction, amount, :manual, state) do
       {:ok, event} ->
         scaling_history = [event | Enum.take(state.scaling_history, 999)]
-        current_state = update_current_state(state.current_state, resource, event.to_value)
+        event_to_value = Map.get(event, :to_value, 0)
+        current_state = update_current_state(state.current_state, resource, event_to_value)
 
         {:reply, {:ok, event},
          %{state | scaling_history: scaling_history, current_state: current_state, last_scaling_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}}
@@ -427,7 +428,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     # Get actual system memory usage
     try do
       memory = :erlang.memory()
-      total_bytes = memory[:total] || 0
+      total_bytes = Keyword.get(memory, :total, 0)
       div(total_bytes, 1_024 * 1_024)
     rescue
       _ -> 512
@@ -449,7 +450,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     # Get ETS memory as cache proxy
     try do
       memory = :erlang.memory()
-      ets_bytes = memory[:ets] || 0
+      ets_bytes = Keyword.get(memory, :ets, 0)
       div(ets_bytes, 1_024 * 1_024)
     rescue
       _ -> 128
@@ -503,7 +504,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
       end)
 
       # Sub-item 1.3: Prioritize decisions by severity (confidence score)
-      prioritized_decisions = Enum.sort_by(valid_decisions, & &1.confidence, :desc)
+      prioritized_decisions = Enum.sort_by(valid_decisions, &Map.get(&1, :confidence, 0.0), :desc)
 
       # Sub-item 1.4: Apply resource dependency constraints
       constrained_decisions = apply_dependency_constraints(prioritized_decisions, state)
@@ -554,23 +555,28 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   # Validate scaling decision against policies
   defp validate_scaling_decision(decision, state) do
     # Check if target value is within min/max thresholds
-    min_threshold = Map.get(state.min_thresholds, decision.resource, 0)
-    max_threshold = Map.get(state.max_thresholds, decision.resource, 999_999)
+    resource = Map.get(decision, :resource)
+    target_value = Map.get(decision, :target_value, 0)
+    current_value = Map.get(decision, :current_value, 0)
+    confidence = Map.get(decision, :confidence, 0.0)
 
-    within_thresholds = decision.target_value >= min_threshold and
-                        decision.target_value <= max_threshold
+    min_threshold = Map.get(state.min_thresholds, resource, 0)
+    max_threshold = Map.get(state.max_thresholds, resource, 999_999)
+
+    within_thresholds = target_value >= min_threshold and
+                        target_value <= max_threshold
 
     # Check confidence threshold (minimum 0.70)
-    sufficient_confidence = decision.confidence >= 0.70
+    sufficient_confidence = confidence >= 0.70
 
     # Check that scaling actually changes the value
-    meaningful_change = decision.target_value != decision.current_value
+    meaningful_change = target_value != current_value
 
     result = within_thresholds and sufficient_confidence and meaningful_change
 
     unless result do
-      Logger.debug("[AutoScaler] Filtered out decision: resource=#{decision.resource}, " <>
-        "within_thresholds=#{within_thresholds}, confidence=#{decision.confidence}, " <>
+      Logger.debug("[AutoScaler] Filtered out decision: resource=#{resource}, " <>
+        "within_thresholds=#{within_thresholds}, confidence=#{confidence}, " <>
         "meaningful_change=#{meaningful_change}")
     end
 
@@ -590,9 +596,12 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     # Sort by cost impact (prefer cost savings, minimize cost increases)
     # For scale-down decisions (negative cost impact), prioritize those first
     Enum.sort_by(decisions, fn decision ->
-      case decision.direction do
-        :down -> -abs(decision.estimated_cost_impact)  # Prioritize cost savings
-        :up -> decision.estimated_cost_impact          # Minimize cost increases
+      direction = Map.get(decision, :direction)
+      cost_impact = Map.get(decision, :estimated_cost_impact, 0.0)
+
+      case direction do
+        :down -> -abs(cost_impact)  # Prioritize cost savings
+        :up -> cost_impact          # Minimize cost increases
         _ -> 0
       end
     end)
@@ -613,12 +622,12 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
       # Query DBConnection pool statistics
       pool_stats = get_db_pool_stats(pool_size)
 
-      current_pool_size = state.current_state.database_pool
-      utilization = pool_stats.utilization
+      current_pool_size = Map.get(state.current_state, :database_pool, 10)
+      utilization = Map.get(pool_stats, :utilization, 0.0)
 
       # Log pool metrics for observability
       Logger.debug("[AutoScaler] Database pool metrics: size=#{pool_size}, " <>
-        "available=#{pool_stats.available}, checked_out=#{pool_stats.checked_out}, " <>
+        "available=#{Map.get(pool_stats, :available, 0)}, checked_out=#{Map.get(pool_stats, :checked_out, 0)}, " <>
         "utilization=#{Float.round(utilization * 100, 1)}%")
 
       # Emit telemetry for monitoring
@@ -626,8 +635,8 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
         [:prismatic_claude, :auto_scaler, :database_pool, :metrics],
         %{
           pool_size: pool_size,
-          available: pool_stats.available,
-          checked_out: pool_stats.checked_out,
+          available: Map.get(pool_stats, :available, 0),
+          checked_out: Map.get(pool_stats, :checked_out, 0),
           utilization: utilization
         },
         %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
@@ -776,12 +785,12 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
       # Check Oban queue statistics for all configured queues
       oban_stats = get_oban_queue_stats()
 
-      current_worker_pool = state.current_state.worker_pool
-      _total_jobs = oban_stats.total_jobs
-      executing_jobs = oban_stats.executing
-      pending_jobs = oban_stats.pending
-      _available_workers = oban_stats.available_workers
-      total_workers = oban_stats.total_workers
+      current_worker_pool = Map.get(state.current_state, :worker_pool, 50)
+      _total_jobs = Map.get(oban_stats, :total_jobs, 0)
+      executing_jobs = Map.get(oban_stats, :executing, 0)
+      pending_jobs = Map.get(oban_stats, :pending, 0)
+      _available_workers = Map.get(oban_stats, :available_workers, 0)
+      total_workers = Map.get(oban_stats, :total_workers, 10)
 
       # Calculate utilization
       utilization = if total_workers > 0 do
@@ -901,14 +910,14 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
         case check_oban_instance(oban_name) do
           {:ok, instance_stats} ->
             %{
-              total_jobs: acc.total_jobs + instance_stats.total_jobs,
-              executing: acc.executing + instance_stats.executing,
-              pending: acc.pending + instance_stats.pending,
-              scheduled: acc.scheduled + instance_stats.scheduled,
-              available: acc.available + instance_stats.available,
-              failed: acc.failed + instance_stats.failed,
-              total_workers: acc.total_workers + instance_stats.total_workers,
-              available_workers: acc.available_workers + instance_stats.available_workers
+              total_jobs: Map.get(acc, :total_jobs, 0) + Map.get(instance_stats, :total_jobs, 0),
+              executing: Map.get(acc, :executing, 0) + Map.get(instance_stats, :executing, 0),
+              pending: Map.get(acc, :pending, 0) + Map.get(instance_stats, :pending, 0),
+              scheduled: Map.get(acc, :scheduled, 0) + Map.get(instance_stats, :scheduled, 0),
+              available: Map.get(acc, :available, 0) + Map.get(instance_stats, :available, 0),
+              failed: Map.get(acc, :failed, 0) + Map.get(instance_stats, :failed, 0),
+              total_workers: Map.get(acc, :total_workers, 0) + Map.get(instance_stats, :total_workers, 0),
+              available_workers: Map.get(acc, :available_workers, 0) + Map.get(instance_stats, :available_workers, 0)
             }
           {:error, _} ->
             acc
@@ -964,11 +973,11 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
                 # Note: Oban.check_queue returns limited info
                 # For detailed stats, would need Oban.Engine.queue_status
                 %{
-                  executing: acc.executing + length(running),
-                  pending: acc.pending,  # Would need additional query
-                  scheduled: acc.scheduled,
-                  available: acc.available + (limit - length(running)),
-                  failed: acc.failed
+                  executing: Map.get(acc, :executing, 0) + length(running),
+                  pending: Map.get(acc, :pending, 0),  # Would need additional query
+                  scheduled: Map.get(acc, :scheduled, 0),
+                  available: Map.get(acc, :available, 0) + (limit - length(running)),
+                  failed: Map.get(acc, :failed, 0)
                 }
 
               _ ->
@@ -977,9 +986,9 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
           end)
 
           {:ok, Map.merge(queue_stats, %{
-            total_jobs: queue_stats.executing + queue_stats.pending,
+            total_jobs: Map.get(queue_stats, :executing, 0) + Map.get(queue_stats, :pending, 0),
             total_workers: total_workers,
-            available_workers: queue_stats.available
+            available_workers: Map.get(queue_stats, :available, 0)
           })}
       end
     rescue
@@ -1035,7 +1044,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
         0.0
       end
 
-      current_memory_mb = state.current_state.memory_mb
+      current_memory_mb = Map.get(state.current_state, :memory_mb, 512)
       total_memory_mb = div(total_memory, 1_024 * 1_024)
 
       # Log metrics for observability
@@ -1264,8 +1273,8 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
 
     # Check recent scaling history for trend
     recent_events = Map.get(state, :scaling_events, [])
-    recent_scale_ups = Enum.count(recent_events, fn e -> e.direction == :up end)
-    recent_scale_downs = Enum.count(recent_events, fn e -> e.direction == :down end)
+    recent_scale_ups = Enum.count(recent_events, fn e -> Map.get(e, :direction) == :up end)
+    recent_scale_downs = Enum.count(recent_events, fn e -> Map.get(e, :direction) == :down end)
 
     # Adjust based on trend
     trend_adjustment = (recent_scale_ups - recent_scale_downs) * 0.05
@@ -1283,7 +1292,9 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     else
       # Execute each decision
       Enum.each(decisions, fn decision ->
-        amount = decision.target_value - decision.current_value
+        target_value = Map.get(decision, :target_value, 0)
+        current_value = Map.get(decision, :current_value, 0)
+        amount = target_value - current_value
 
         direction =
           if amount > 0 do
@@ -1292,7 +1303,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
             :down
           end
 
-        execute_scaling(decision.resource, direction, abs(amount), :reactive, state)
+        execute_scaling(Map.get(decision, :resource), direction, abs(amount), :reactive, state)
       end)
     end
   end
@@ -1591,13 +1602,16 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
 
     # Sort by priority and confidence
     sorted = Enum.sort_by(recommendations, fn r ->
-      priority_weight = case r.priority do
+      priority = Map.get(r, :priority, :low)
+      confidence = Map.get(r, :confidence, 0.0)
+
+      priority_weight = case priority do
         :critical -> 4
         :high -> 3
         :medium -> 2
         :low -> 1
       end
-      {-priority_weight, -r.confidence}
+      {-priority_weight, -confidence}
     end)
 
     {:ok, sorted}
@@ -1635,7 +1649,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   defp get_memory_usage_percentage do
     try do
       memory = :erlang.memory()
-      used = memory[:total] || 0
+      used = Keyword.get(memory, :total, 0)
       # Estimate total available (use system info if available)
       total = :erlang.system_info(:wordsize) * 8 * 1024 * 1024 * 1024  # Conservative 8GB estimate
       (used / total) * 100
@@ -1664,27 +1678,37 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   defp persist_scaling_event(event) do
     # PLAT-12057: Database persistence for scaling events (IMPLEMENTED)
     # Persists to ETS for immediate access and schedules async database write
-    Logger.info("[AutoScaler] Persisting scaling event: #{event.resource} #{event.direction} (#{event.from_value} -> #{event.to_value})")
+    event_resource = Map.get(event, :resource)
+    event_direction = Map.get(event, :direction)
+    event_from_value = Map.get(event, :from_value)
+    event_to_value = Map.get(event, :to_value)
+    event_id = Map.get(event, :id)
+    event_triggered_by = Map.get(event, :triggered_by)
+    event_status = Map.get(event, :status)
+    event_error = Map.get(event, :error)
+    event_timestamp = Map.get(event, :timestamp)
+
+    Logger.info("[AutoScaler] Persisting scaling event: #{event_resource} #{event_direction} (#{event_from_value} -> #{event_to_value})")
 
     # Store in ETS for fast access (create table if not exists)
     ets_table = ensure_scaling_events_ets()
 
     # Create persistence record
     record = %{
-      id: event.id,
-      resource: event.resource,
-      direction: event.direction,
-      from_value: event.from_value,
-      to_value: event.to_value,
-      triggered_by: event.triggered_by,
-      status: event.status,
-      error: event.error,
-      timestamp: event.timestamp,
+      id: event_id,
+      resource: event_resource,
+      direction: event_direction,
+      from_value: event_from_value,
+      to_value: event_to_value,
+      triggered_by: event_triggered_by,
+      status: event_status,
+      error: event_error,
+      timestamp: event_timestamp,
       persisted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Insert into ETS
-    :ets.insert(ets_table, {event.id, record})
+    :ets.insert(ets_table, {event_id, record})
 
     # Prune old events (keep last 1000)
     prune_old_scaling_events(ets_table)
@@ -1728,7 +1752,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     if count > 1000 do
       # Get all events sorted by timestamp
       events = :ets.tab2list(table)
-      |> Enum.sort_by(fn {_id, record} -> record.timestamp end, {:desc, DateTime})
+      |> Enum.sort_by(fn {_id, record} -> Map.get(record, :timestamp) end, {:desc, DateTime})
       |> Enum.drop(1000)
 
       # Delete old events
@@ -1743,6 +1767,16 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   @spec persist_event_to_database(map()) :: :ok | {:error, term()}
   defp persist_event_to_database(record) do
     # Attempt to persist to the database
+    record_id = Map.get(record, :id)
+    record_resource = Map.get(record, :resource)
+    record_direction = Map.get(record, :direction)
+    record_from_value = Map.get(record, :from_value)
+    record_to_value = Map.get(record, :to_value)
+    record_triggered_by = Map.get(record, :triggered_by)
+    record_status = Map.get(record, :status)
+    record_error = Map.get(record, :error)
+    record_timestamp = Map.get(record, :timestamp)
+
     try do
       # Use Ecto if available
       case Application.get_env(:prismatic_claude, :scaling_events_repo) do
@@ -1753,18 +1787,18 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
         repo_module ->
           # This would insert into a scaling_events table if configured
           case apply(repo_module, :insert, [%{
-            event_id: record.id,
-            resource: to_string(record.resource),
-            direction: to_string(record.direction),
-            from_value: record.from_value,
-            to_value: record.to_value,
-            triggered_by: to_string(record.triggered_by),
-            status: to_string(record.status),
-            error: record.error,
-            occurred_at: record.timestamp
+            event_id: record_id,
+            resource: to_string(record_resource),
+            direction: to_string(record_direction),
+            from_value: record_from_value,
+            to_value: record_to_value,
+            triggered_by: to_string(record_triggered_by),
+            status: to_string(record_status),
+            error: record_error,
+            occurred_at: record_timestamp
           }]) do
             {:ok, _} ->
-              Logger.debug("[AutoScaler] Event persisted to database: #{record.id}")
+              Logger.debug("[AutoScaler] Event persisted to database: #{record_id}")
               :ok
 
             {:error, reason} ->
@@ -1781,18 +1815,27 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
 
   defp broadcast_scaling_event(event) do
     # PLAT-12058: PubSub scaling event broadcasting (IMPLEMENTED)
-    Logger.info("[AutoScaler] Broadcasting scaling event: #{event.resource}")
+    event_resource = Map.get(event, :resource)
+    event_id = Map.get(event, :id)
+    event_direction = Map.get(event, :direction)
+    event_from_value = Map.get(event, :from_value)
+    event_to_value = Map.get(event, :to_value)
+    event_triggered_by = Map.get(event, :triggered_by)
+    event_status = Map.get(event, :status)
+    event_timestamp = Map.get(event, :timestamp)
+
+    Logger.info("[AutoScaler] Broadcasting scaling event: #{event_resource}")
 
     # Build broadcast payload
     payload = %{
-      event_id: event.id,
-      resource: event.resource,
-      direction: event.direction,
-      from_value: event.from_value,
-      to_value: event.to_value,
-      triggered_by: event.triggered_by,
-      status: event.status,
-      timestamp: event.timestamp
+      event_id: event_id,
+      resource: event_resource,
+      direction: event_direction,
+      from_value: event_from_value,
+      to_value: event_to_value,
+      triggered_by: event_triggered_by,
+      status: event_status,
+      timestamp: event_timestamp
     }
 
     # Broadcast via Phoenix.PubSub if available
@@ -1811,11 +1854,11 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
           # Also broadcast to resource-specific topic
           Phoenix.PubSub.broadcast(
             pubsub,
-            "auto_healing:scaling:#{event.resource}",
+            "auto_healing:scaling:#{event_resource}",
             {:scaling_event, payload}
           )
 
-          Logger.debug("[AutoScaler] Event broadcast complete: #{event.id}")
+          Logger.debug("[AutoScaler] Event broadcast complete: #{event_id}")
 
         {:error, _} ->
           Logger.debug("[AutoScaler] Phoenix.PubSub not available, skipping broadcast")
@@ -1828,7 +1871,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     # Emit telemetry event for external integrations
     :telemetry.execute(
       [:prismatic_claude, :auto_scaler, :event, :broadcast],
-      %{event_id: event.id, resource: event.resource},
+      %{event_id: event_id, resource: event_resource},
       payload
     )
 

@@ -368,7 +368,7 @@ defmodule Prismatic.AutonomousCoordinator do
 
     # Reschedule timers if intervals changed
     new_state =
-      if new_config[:health_check_interval_ms] do
+      if Map.has_key?(new_config, :health_check_interval_ms) do
         cancel_timer(state.health_check_ref)
         ref = schedule_health_check(merged_config.health_check_interval_ms)
         %{state | health_check_ref: ref}
@@ -377,7 +377,7 @@ defmodule Prismatic.AutonomousCoordinator do
       end
 
     new_state =
-      if new_config[:evolution_interval_ms] do
+      if Map.has_key?(new_config, :evolution_interval_ms) do
         cancel_timer(new_state.evolution_ref)
         ref = schedule_evolution(merged_config.evolution_interval_ms)
         %{new_state | evolution_ref: ref}

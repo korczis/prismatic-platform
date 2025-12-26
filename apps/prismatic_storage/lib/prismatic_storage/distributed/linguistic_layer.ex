@@ -201,8 +201,10 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     updated_preferences = Map.merge(state.user_preferences, new_preferences)
 
     # Adapt language models if language changed
-    updated_models = if Map.get(new_preferences, :language) != state.user_preferences[:language] do
-      adapt_models_for_language(state.language_models, updated_preferences[:language])
+    current_language = Map.get(state.user_preferences, :language)
+    new_language = Map.get(new_preferences, :language)
+    updated_models = if new_language != current_language do
+      adapt_models_for_language(state.language_models, Map.get(updated_preferences, :language))
     else
       state.language_models
     end
@@ -409,19 +411,25 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
   defp assess_vocabulary_coverage(vocabulary) do
     # Assess how well current vocabulary covers technical terms
-    en_coverage = length(vocabulary["en"][:cluster_terms]) / 20 # Target 20 cluster terms
-    cs_coverage = length(vocabulary["cs"][:cluster_terms]) / 20
+    en_vocab = Map.get(vocabulary, "en", %{})
+    cs_vocab = Map.get(vocabulary, "cs", %{})
+    en_cluster_terms = Map.get(en_vocab, :cluster_terms, [])
+    cs_cluster_terms = Map.get(cs_vocab, :cluster_terms, [])
+
+    en_coverage = length(en_cluster_terms) / 20 # Target 20 cluster terms
+    cs_coverage = length(cs_cluster_terms) / 20
 
     %{
       english_coverage: min(1.0, en_coverage),
       czech_coverage: min(1.0, cs_coverage),
-      total_terms: length(vocabulary["en"][:cluster_terms]) + length(vocabulary["cs"][:cluster_terms])
+      total_terms: length(en_cluster_terms) + length(cs_cluster_terms)
     }
   end
 
   defp calculate_linguistic_confidence(communication_clarity, model_performance) do
     # Weight communication clarity more heavily
-    (communication_clarity * 0.6) + (model_performance[:overall_performance] * 0.4)
+    overall_perf = Map.get(model_performance, :overall_performance, 0.0)
+    (communication_clarity * 0.6) + (overall_perf * 0.4)
   end
 
   defp get_active_languages(user_preferences) do
@@ -569,19 +577,20 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
     %{state |
       conversation_history: updated_history,
-      last_interaction: interaction_record[:timestamp]
+      last_interaction: Map.get(interaction_record, :timestamp)
     }
   end
 
   defp parse_user_intent(user_input, language_models) do
-    intent_classifier = language_models[:intent_classifier]
+    intent_classifier = Map.get(language_models, :intent_classifier, %{})
 
     # Simple rule-based intent classification
     user_input_lower = String.downcase(user_input)
 
-    detected_intent = intent_classifier[:intents]
+    intents_map = Map.get(intent_classifier, :intents, %{})
+    detected_intent = intents_map
     |> Enum.find_value(fn {intent, config} ->
-      patterns = config[:patterns]
+      patterns = Map.get(config, :patterns, [])
       if Enum.any?(patterns, &String.contains?(user_input_lower, &1)) do
         intent
       end
@@ -607,7 +616,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
   end
 
   defp plan_cluster_action(intent) do
-    case intent[:intent] do
+    case Map.get(intent, :intent) do
       "cluster_status" ->
         %{action: :get_status, parameters: %{}}
 
@@ -628,7 +637,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
   defp generate_conversational_response(_intent, action_plan, state) do
     language = get_preferred_language(state.user_preferences)
 
-    case action_plan[:action] do
+    case Map.get(action_plan, :action) do
       :get_status ->
         case language do
           "cs" -> "Zjišťuji aktuální stav clusteru..."
@@ -694,7 +703,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
     %{state |
       conversation_history: updated_history,
-      last_interaction: conversation_entry[:timestamp]
+      last_interaction: Map.get(conversation_entry, :timestamp)
     }
   end
 

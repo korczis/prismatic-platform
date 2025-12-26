@@ -341,8 +341,8 @@ defmodule PrismaticPerimeterCore.Telemetry do
     }
 
     # Schedule periodic operations
-    schedule_flush(config.flush_interval_ms)
-    schedule_stats_calculation(config.stats_calculation_interval_ms)
+    schedule_flush(Map.get(config, :flush_interval_ms, @default_flush_interval_ms))
+    schedule_stats_calculation(Map.get(config, :stats_calculation_interval_ms, @stats_calculation_interval_ms))
 
     # Register default metrics
     default_metrics = create_default_metrics()
@@ -397,8 +397,9 @@ defmodule PrismaticPerimeterCore.Telemetry do
       updated_stats = update_event_stats(state.stats, event_name)
 
       # Check if buffer should be flushed
+      config_buffer_size = Map.get(state.config, :buffer_size, @default_buffer_size)
       {final_buffer, final_stats} =
-        if length(updated_buffer) >= state.config.buffer_size do
+        if length(updated_buffer) >= config_buffer_size do
           Logger.debug("[Telemetry] Buffer size reached, flushing")
           flush_buffer(updated_buffer, updated_stats)
         else
@@ -416,7 +417,8 @@ defmodule PrismaticPerimeterCore.Telemetry do
       e ->
         Logger.error("[Telemetry] Failed to emit event #{inspect(event_name)}: #{Exception.message(e)}")
 
-        error_stats = %{state.stats | error_count: state.stats.error_count + 1}
+        current_error_count = Map.get(state.stats, :error_count, 0)
+        error_stats = %{state.stats | error_count: current_error_count + 1}
         error_state = %{state | stats: error_stats}
 
         {:noreply, error_state}
@@ -537,24 +539,27 @@ defmodule PrismaticPerimeterCore.Telemetry do
     errors = []
 
     # Check buffer size
+    config_buffer_size = Map.get(state.config, :buffer_size, @default_buffer_size)
     errors =
-      if length(state.buffer) > state.config.buffer_size * 0.9 do
+      if length(state.buffer) > config_buffer_size * 0.9 do
         [{:high_buffer_usage, length(state.buffer)} | errors]
       else
         errors
       end
 
     # Check error rate
+    stats_error_count = Map.get(state.stats, :error_count, 0)
     errors =
-      if state.stats.error_count > 100 do
-        [{:high_error_rate, state.stats.error_count} | errors]
+      if stats_error_count > 100 do
+        [{:high_error_rate, stats_error_count} | errors]
       else
         errors
       end
 
     # Check last flush time
+    stats_last_flush = Map.get(state.stats, :last_flush)
     errors =
-      case state.stats.last_flush do
+      case stats_last_flush do
         nil ->
           [{:no_recent_flush, :never} | errors]
         last_flush ->
@@ -583,7 +588,8 @@ defmodule PrismaticPerimeterCore.Telemetry do
     }
 
     # Schedule next flush
-    schedule_flush(state.config.flush_interval_ms)
+    flush_interval = Map.get(state.config, :flush_interval_ms, @default_flush_interval_ms)
+    schedule_flush(flush_interval)
 
     {:noreply, updated_state}
   end
@@ -604,7 +610,8 @@ defmodule PrismaticPerimeterCore.Telemetry do
     }
 
     # Schedule next calculation
-    schedule_stats_calculation(state.config.stats_calculation_interval_ms)
+    stats_interval = Map.get(state.config, :stats_calculation_interval_ms, @stats_calculation_interval_ms)
+    schedule_stats_calculation(stats_interval)
 
     {:noreply, updated_state}
   end
@@ -680,9 +687,12 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   defp execute_handlers(handlers, event_name, measurements, metadata) do
     Enum.each(handlers, fn {_handler_id, handler} ->
-      if event_matches_pattern?(event_name, handler.pattern) do
+      pattern = Map.get(handler, :pattern)
+      handler_function = Map.get(handler, :function)
+
+      if event_matches_pattern?(event_name, pattern) do
         try do
-          handler.function.(event_name, measurements, metadata)
+          handler_function.(event_name, measurements, metadata)
         rescue
           e ->
             Logger.warning("[Telemetry] Handler failed for event #{inspect(event_name)}: #{Exception.message(e)}")
@@ -736,26 +746,39 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   defp increment_metric_counter(metrics, metric_name, tags) do
     case Map.get(metrics, metric_name) do
-      nil -> metrics
-      metric when metric.type == :counter ->
-        tag_key = serialize_tags(tags)
-        current_value = Map.get(metric.values, tag_key, 0)
-        updated_values = Map.put(metric.values, tag_key, current_value + 1)
-        updated_metric = %{metric | value: metric.value + 1, values: updated_values}
-        Map.put(metrics, metric_name, updated_metric)
-      _ -> metrics
+      nil ->
+        metrics
+
+      metric ->
+        if Map.get(metric, :type) == :counter do
+          tag_key = serialize_tags(tags)
+          metric_values = Map.get(metric, :values, %{})
+          current_value = Map.get(metric_values, tag_key, 0)
+          updated_values = Map.put(metric_values, tag_key, current_value + 1)
+          metric_value = Map.get(metric, :value, 0)
+          updated_metric = %{metric | value: metric_value + 1, values: updated_values}
+          Map.put(metrics, metric_name, updated_metric)
+        else
+          metrics
+        end
     end
   end
 
   defp set_metric_gauge(metrics, metric_name, value, tags) do
     case Map.get(metrics, metric_name) do
-      nil -> metrics
-      metric when metric.type == :gauge ->
-        tag_key = serialize_tags(tags)
-        updated_values = Map.put(metric.values, tag_key, value)
-        updated_metric = %{metric | value: value, values: updated_values}
-        Map.put(metrics, metric_name, updated_metric)
-      _ -> metrics
+      nil ->
+        metrics
+
+      metric ->
+        if Map.get(metric, :type) == :gauge do
+          tag_key = serialize_tags(tags)
+          metric_values = Map.get(metric, :values, %{})
+          updated_values = Map.put(metric_values, tag_key, value)
+          updated_metric = %{metric | value: value, values: updated_values}
+          Map.put(metrics, metric_name, updated_metric)
+        else
+          metrics
+        end
     end
   end
 
@@ -765,50 +788,61 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   defp record_metric_histogram(metrics, metric_name, value, tags) do
     case Map.get(metrics, metric_name) do
-      nil -> metrics
-      metric when metric.type == :histogram ->
-        tag_key = serialize_tags(tags)
-        current_samples = Map.get(metric.values, tag_key, [])
-        updated_samples = [value | current_samples] |> Enum.take(1000)  # Keep last 1000 samples
-        updated_values = Map.put(metric.values, tag_key, updated_samples)
-        updated_metric = %{metric | values: updated_values}
-        Map.put(metrics, metric_name, updated_metric)
-      _ -> metrics
+      nil ->
+        metrics
+
+      metric ->
+        if Map.get(metric, :type) == :histogram do
+          tag_key = serialize_tags(tags)
+          metric_values = Map.get(metric, :values, %{})
+          current_samples = Map.get(metric_values, tag_key, [])
+          updated_samples = [value | current_samples] |> Enum.take(1000)  # Keep last 1000 samples
+          updated_values = Map.put(metric_values, tag_key, updated_samples)
+          updated_metric = %{metric | values: updated_values}
+          Map.put(metrics, metric_name, updated_metric)
+        else
+          metrics
+        end
     end
   end
 
   defp register_new_metric(metrics, metric_config) do
+    metric_type = Map.get(metric_config, :type)
+    metric_name = Map.get(metric_config, :name)
+
     default_metric = %{
-      type: metric_config.type,
-      name: metric_config.name,
-      description: metric_config[:description] || "",
-      unit: metric_config[:unit],
-      tags: metric_config[:tags] || [],
+      type: metric_type,
+      name: metric_name,
+      description: Map.get(metric_config, :description, ""),
+      unit: Map.get(metric_config, :unit),
+      tags: Map.get(metric_config, :tags, []),
       value: 0,
       values: %{}
     }
 
     # Add histogram-specific fields
     final_metric =
-      if metric_config.type == :histogram do
+      if metric_type == :histogram do
         Map.merge(default_metric, %{
-          buckets: metric_config[:buckets] || [0.001, 0.01, 0.1, 1.0, 10.0],
+          buckets: Map.get(metric_config, :buckets, [0.001, 0.01, 0.1, 1.0, 10.0]),
           samples: []
         })
       else
         default_metric
       end
 
-    Map.put(metrics, metric_config.name, final_metric)
+    Map.put(metrics, metric_name, final_metric)
   end
 
   defp update_event_stats(stats, event_name) do
     event_key = Enum.join(event_name, ".")
-    current_count = Map.get(stats.events_by_type, event_key, 0)
-    updated_by_type = Map.put(stats.events_by_type, event_key, current_count + 1)
+    events_by_type = Map.get(stats, :events_by_type, %{})
+    current_count = Map.get(events_by_type, event_key, 0)
+    updated_by_type = Map.put(events_by_type, event_key, current_count + 1)
+    total_events = Map.get(stats, :total_events, 0)
 
     %{stats |
-      total_events: stats.total_events + 1,
+      total_events: total_events + 1,
       events_by_type: updated_by_type
     }
   end
@@ -841,10 +875,14 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   defp calculate_metric_summaries(metrics) do
     Map.new(metrics, fn {name, metric} ->
-      summary = case metric.type do
-        :counter -> %{total: metric.value, rate_per_second: 0.0}
-        :gauge -> %{current: metric.value, average: 0.0}
-        :histogram -> %{samples: length(metric.samples || []), percentiles: %{}}
+      metric_type = Map.get(metric, :type)
+      metric_value = Map.get(metric, :value, 0)
+      metric_samples = Map.get(metric, :samples, [])
+
+      summary = case metric_type do
+        :counter -> %{total: metric_value, rate_per_second: 0.0}
+        :gauge -> %{current: metric_value, average: 0.0}
+        :histogram -> %{samples: length(metric_samples), percentiles: %{}}
         _ -> %{}
       end
       {name, summary}
@@ -867,13 +905,17 @@ defmodule PrismaticPerimeterCore.Telemetry do
   defp export_metrics_prometheus(metrics) do
     # Simple Prometheus format export
     Enum.map_join(metrics, "\n", fn {name, metric} ->
-      case metric.type do
+      metric_type = Map.get(metric, :type)
+      metric_value = Map.get(metric, :value, 0)
+      metric_samples = Map.get(metric, :samples, [])
+
+      case metric_type do
         :counter ->
-          "# TYPE #{name} counter\n#{name} #{metric.value}"
+          "# TYPE #{name} counter\n#{name} #{metric_value}"
         :gauge ->
-          "# TYPE #{name} gauge\n#{name} #{metric.value}"
+          "# TYPE #{name} gauge\n#{name} #{metric_value}"
         :histogram ->
-          sample_count = length(metric.samples || [])
+          sample_count = length(metric_samples)
           "# TYPE #{name} histogram\n#{name}_count #{sample_count}"
         _ ->
           "# TYPE #{name} untyped\n#{name} 0"

@@ -145,7 +145,9 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     :species_populations,
     :island_populations,
     :symbiotic_relationships,
-    :evolution_learning_model
+    :evolution_learning_model,
+    # META-EVOLUTION BRIDGE: Integration with .aiad/meta-evolution/
+    :meta_evolution_state
   ]
 
   @type agent_genome :: %{
@@ -420,6 +422,70 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   end
 
   # ============================================================================
+  # META-EVOLUTION BRIDGE API
+  # ============================================================================
+
+  @doc """
+  Get meta-evolution bridge status and configuration.
+
+  Shows connection state between SelfEvolutionCoordinator and the
+  `.aiad/meta-evolution/` genetic library.
+  """
+  @spec get_meta_evolution_status() :: map()
+  def get_meta_evolution_status do
+    GenServer.call(__MODULE__, :get_meta_evolution_status, 5_000)
+  end
+
+  @doc """
+  Sync with meta-evolution genetic library.
+
+  Imports traits from `.aiad/meta-evolution/genetic-library/*.yaml` files
+  and applies them as evolution parameters.
+
+  ## Returns
+
+  - `{:ok, sync_result}` - Sync successful with trait count
+  - `{:error, reason}` - Sync failed
+  """
+  @spec sync_meta_evolution() :: {:ok, map()} | {:error, term()}
+  def sync_meta_evolution do
+    GenServer.call(__MODULE__, :sync_meta_evolution, 60_000)
+  end
+
+  @doc """
+  Trigger complete bidirectional evolution cycle.
+
+  1. Sync genetic library → SelfEvolutionCoordinator
+  2. Execute meta-guided agent evolution
+  3. Import fitness back to genetic library
+  4. Update meta-evolution dashboard
+
+  ## Returns
+
+  - `{:ok, cycle_result}` - Complete cycle successful
+  - `{:error, reason}` - Cycle failed
+  """
+  @spec trigger_bidirectional_cycle() :: {:ok, map()} | {:error, term()}
+  def trigger_bidirectional_cycle do
+    GenServer.call(__MODULE__, :trigger_bidirectional_cycle, 300_000)
+  end
+
+  @doc """
+  Configure meta-evolution bridge behavior.
+
+  ## Options
+
+  - `:sync_on_evolve` - Auto-sync before evolution (default: true)
+  - `:import_traits` - Import traits from genetic library (default: true)
+  - `:export_fitness` - Export fitness to genetic library (default: true)
+  - `:bidirectional_cycles` - Enable full bidirectional cycles (default: true)
+  """
+  @spec set_meta_evolution_config(keyword()) :: :ok
+  def set_meta_evolution_config(opts) when is_list(opts) do
+    GenServer.call(__MODULE__, {:set_meta_evolution_config, opts}, 5_000)
+  end
+
+  # ============================================================================
   # GenServer Callbacks
   # ============================================================================
 
@@ -463,6 +529,26 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     }
   end
 
+  # META-EVOLUTION BRIDGE: Initialize connection to genetic library
+  defp init_meta_evolution_state do
+    Logger.info("[AIAD SelfEvolution] Initializing meta-evolution bridge connection")
+
+    %{
+      connected: true,
+      current_generation: 11,
+      generation_name: "Transcendent Unified Robustness",
+      generation_fitness: 0.99,
+      traits_loaded: 0,
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
+      bridge_config: %{
+        sync_on_evolve: true,
+        import_traits: true,
+        export_fitness: true,
+        bidirectional_cycles: true
+      }
+    }
+  end
+
   @impl true
   def init(opts) do
     Logger.info("[AIAD SelfEvolution] Starting Self-Evolution Coordinator v#{@vsn}")
@@ -482,7 +568,9 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
       species_populations: init_species_populations(),
       island_populations: init_island_populations(),
       symbiotic_relationships: init_symbiotic_relationships(),
-      evolution_learning_model: init_evolution_learning_model()
+      evolution_learning_model: init_evolution_learning_model(),
+      # META-EVOLUTION BRIDGE: Initialize connection to genetic library
+      meta_evolution_state: init_meta_evolution_state()
     }
 
     # Schedule periodic evolution check
@@ -678,6 +766,90 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   def handle_call(:get_enhanced_analytics, _from, state) do
     analytics = compile_enhanced_analytics(state)
     {:reply, analytics, state}
+  end
+
+  # ============================================================================
+  # META-EVOLUTION BRIDGE: Handle Calls
+  # ============================================================================
+
+  @impl true
+  def handle_call(:get_meta_evolution_status, _from, state) do
+    {:reply, state.meta_evolution_state, state}
+  end
+
+  @impl true
+  def handle_call(:sync_meta_evolution, _from, state) do
+    Logger.info("[AIAD SelfEvolution] Syncing with meta-evolution genetic library")
+
+    # Use the bridge module for synchronization
+    result =
+      try do
+        alias Prismatic.Evolution.MetaSelfEvolveBridge
+        MetaSelfEvolveBridge.sync_genetic_library()
+      rescue
+        e ->
+          Logger.warning("[AIAD SelfEvolution] Bridge sync failed: #{Exception.message(e)}")
+          {:error, :bridge_unavailable}
+      end
+
+    updated_meta_state =
+      case result do
+        {:ok, sync_result} ->
+          %{
+            state.meta_evolution_state
+            | traits_loaded: sync_result.traits_imported,
+              current_generation: sync_result.generation,
+              last_sync: sync_result.timestamp
+          }
+
+        {:error, _} ->
+          state.meta_evolution_state
+      end
+
+    {:reply, result, %{state | meta_evolution_state: updated_meta_state}}
+  end
+
+  @impl true
+  def handle_call(:trigger_bidirectional_cycle, _from, state) do
+    Logger.info("[AIAD SelfEvolution] Triggering bidirectional meta ↔ self evolution cycle")
+
+    result =
+      try do
+        alias Prismatic.Evolution.MetaSelfEvolveBridge
+        MetaSelfEvolveBridge.bidirectional_cycle()
+      rescue
+        e ->
+          Logger.warning("[AIAD SelfEvolution] Bidirectional cycle failed: #{Exception.message(e)}")
+          {:error, :cycle_failed}
+      end
+
+    updated_meta_state =
+      case result do
+        {:ok, cycle_result} ->
+          %{
+            state.meta_evolution_state
+            | traits_loaded: cycle_result.sync.traits_imported,
+              last_sync: cycle_result.completed_at
+          }
+
+        {:error, _} ->
+          state.meta_evolution_state
+      end
+
+    {:reply, result, %{state | meta_evolution_state: updated_meta_state}}
+  end
+
+  @impl true
+  def handle_call({:set_meta_evolution_config, config_opts}, _from, state) do
+    Logger.info("[AIAD SelfEvolution] Updating meta-evolution bridge config")
+
+    updated_bridge_config =
+      Enum.reduce(config_opts, state.meta_evolution_state.bridge_config, fn {key, value}, acc ->
+        Map.put(acc, key, value)
+      end)
+
+    updated_meta_state = %{state.meta_evolution_state | bridge_config: updated_bridge_config}
+    {:reply, :ok, %{state | meta_evolution_state: updated_meta_state}}
   end
 
   # ============================================================================

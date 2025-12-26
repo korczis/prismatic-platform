@@ -229,16 +229,18 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
 
   @impl GenServer
   def handle_call(:get_status, _from, state) do
+    agents = Map.get(state, :agents, %{})
+
     status = %{
       agents: %{
-        healing: length(state.agents.healing),
-        evolution: length(state.agents.evolution),
-        quality: length(state.agents.quality)
+        healing: length(Map.get(agents, :healing, [])),
+        evolution: length(Map.get(agents, :evolution, [])),
+        quality: length(Map.get(agents, :quality, []))
       },
-      commands: length(state.commands),
-      pipelines: length(state.pipelines),
-      metrics: state.metrics,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+      commands: length(Map.get(state, :commands, [])),
+      pipelines: length(Map.get(state, :pipelines, [])),
+      metrics: Map.get(state, :metrics, %{}),
+      uptime_seconds: DateTime.diff(DateTime.utc_now(), Map.get(state, :started_at, DateTime.utc_now()), :second)
     }
 
     {:reply, {:ok, status}, state}
@@ -248,25 +250,29 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
   def handle_call({:dispatch_task, type, task}, _from, state) do
     Logger.info("[AIADOrchestrator] Dispatching #{type} task: #{inspect(task)}")
 
+    agents = Map.get(state, :agents, %{})
+
     result =
       case type do
-        :healing -> dispatch_to_agents(state.agents.healing, task, state)
-        :evolution -> dispatch_to_agents(state.agents.evolution, task, state)
-        :quality -> dispatch_to_agents(state.agents.quality, task, state)
+        :healing -> dispatch_to_agents(Map.get(agents, :healing, []), task, state)
+        :evolution -> dispatch_to_agents(Map.get(agents, :evolution, []), task, state)
+        :quality -> dispatch_to_agents(Map.get(agents, :quality, []), task, state)
         _ -> {:error, :unknown_task_type}
       end
+
+    metrics = Map.get(state, :metrics, %{})
 
     new_metrics =
       case result do
         {:ok, _} ->
-          state.metrics
-          |> Map.update!(:tasks_dispatched, &(&1 + 1))
-          |> Map.update!(:tasks_completed, &(&1 + 1))
+          metrics
+          |> Map.update(:tasks_dispatched, 1, &(&1 + 1))
+          |> Map.update(:tasks_completed, 1, &(&1 + 1))
 
         {:error, _} ->
-          state.metrics
-          |> Map.update!(:tasks_dispatched, &(&1 + 1))
-          |> Map.update!(:tasks_failed, &(&1 + 1))
+          metrics
+          |> Map.update(:tasks_dispatched, 1, &(&1 + 1))
+          |> Map.update(:tasks_failed, 1, &(&1 + 1))
       end
 
     {:reply, result, %{state | metrics: new_metrics}}
@@ -278,7 +284,8 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
 
     result = execute_aiad_command(command, args, state)
 
-    new_metrics = Map.update!(state.metrics, :commands_executed, &(&1 + 1))
+    metrics = Map.get(state, :metrics, %{})
+    new_metrics = Map.update(metrics, :commands_executed, 1, &(&1 + 1))
 
     {:reply, result, %{state | metrics: new_metrics}}
   end
@@ -289,18 +296,21 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
 
     result = run_aiad_pipeline(pipeline, params, state)
 
-    new_metrics = Map.update!(state.metrics, :pipelines_run, &(&1 + 1))
+    metrics = Map.get(state, :metrics, %{})
+    new_metrics = Map.update(metrics, :pipelines_run, 1, &(&1 + 1))
 
     {:reply, result, %{state | metrics: new_metrics}}
   end
 
   @impl GenServer
   def handle_call({:get_available_agents, task_type}, _from, state) do
+    state_agents = Map.get(state, :agents, %{})
+
     agents =
       case task_type do
-        :healing -> state.agents.healing
-        :evolution -> state.agents.evolution
-        :quality -> state.agents.quality
+        :healing -> Map.get(state_agents, :healing, [])
+        :evolution -> Map.get(state_agents, :evolution, [])
+        :quality -> Map.get(state_agents, :quality, [])
         :documentation -> []
         _ -> []
       end
@@ -310,25 +320,28 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
 
   @impl GenServer
   def handle_call(:get_available_commands, _from, state) do
-    {:reply, {:ok, state.commands}, state}
+    {:reply, {:ok, Map.get(state, :commands, [])}, state}
   end
 
   @impl GenServer
   def handle_call(:get_available_pipelines, _from, state) do
-    {:reply, {:ok, state.pipelines}, state}
+    {:reply, {:ok, Map.get(state, :pipelines, [])}, state}
   end
 
   @impl GenServer
   def handle_info(:load_resources, state) do
-    commands = load_aiad_commands(state.base_path)
-    pipelines = load_aiad_pipelines(state.base_path)
-    agents = load_aiad_agents(state.base_path)
+    base_path = Map.get(state, :base_path, File.cwd!())
+    commands = load_aiad_commands(base_path)
+    pipelines = load_aiad_pipelines(base_path)
+    agents = load_aiad_agents(base_path)
+
+    state_agents = Map.get(state, :agents, %{})
 
     new_agents =
-      Map.merge(state.agents, %{
-        healing: agents[:healing] || state.agents.healing,
-        evolution: agents[:evolution] || state.agents.evolution,
-        quality: agents[:quality] || state.agents.quality
+      Map.merge(state_agents, %{
+        healing: Map.get(agents, :healing) || Map.get(state_agents, :healing, []),
+        evolution: Map.get(agents, :evolution) || Map.get(state_agents, :evolution, []),
+        quality: Map.get(agents, :quality) || Map.get(state_agents, :quality, [])
       })
 
     Logger.info(
@@ -369,7 +382,7 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
 
   defp select_agent_for_task(agents, task) do
     # Simple selection - in production would use fitness scoring
-    case task[:type] do
+    case Map.get(task, :type) do
       :compilation_warnings -> Enum.find(agents, &String.contains?(&1, "fix")) || hd(agents)
       :test_failures -> Enum.find(agents, &String.contains?(&1, "qa")) || hd(agents)
       :performance -> Enum.find(agents, &String.contains?(&1, "performance")) || hd(agents)
@@ -381,7 +394,7 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
     base_duration = 30_000
 
     severity_multiplier =
-      case task[:severity] do
+      case Map.get(task, :severity) do
         :critical -> 4
         :high -> 3
         :medium -> 2
@@ -395,14 +408,16 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
   defp execute_aiad_command(command, args, state) do
     # Check if command exists
     command_name = String.replace_prefix(command, "/", "")
+    commands = Map.get(state, :commands, [])
+    base_path = Map.get(state, :base_path, File.cwd!())
 
-    if command_name in state.commands or Enum.empty?(state.commands) do
+    if command_name in commands or Enum.empty?(commands) do
       # Build command execution context
       context = %{
         command: command_name,
         args: args,
         executed_at: DateTime.utc_now(),
-        base_path: state.base_path
+        base_path: base_path
       }
 
       # In production, would actually execute the command via MCP or direct call
@@ -426,13 +441,16 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
   end
 
   defp run_aiad_pipeline(pipeline, params, state) do
-    if pipeline in state.pipelines or Enum.empty?(state.pipelines) do
+    pipelines = Map.get(state, :pipelines, [])
+    base_path = Map.get(state, :base_path, File.cwd!())
+
+    if pipeline in pipelines or Enum.empty?(pipelines) do
       # Build pipeline execution context
       context = %{
         pipeline: pipeline,
         params: params,
         started_at: DateTime.utc_now(),
-        base_path: state.base_path
+        base_path: base_path
       }
 
       # Execute pipeline steps
@@ -443,7 +461,7 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
           execute_pipeline_step(step, params)
         end)
 
-      all_passed = Enum.all?(results, &(&1.status == :passed))
+      all_passed = Enum.all?(results, &(Map.get(&1, :status) == :passed))
 
       {:ok,
        Map.merge(context, %{

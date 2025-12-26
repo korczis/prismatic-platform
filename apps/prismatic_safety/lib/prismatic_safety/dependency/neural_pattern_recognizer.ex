@@ -211,7 +211,7 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   def extract_features(interaction_data) do
     try do
       features = %{
-        session_duration_normalized: normalize_duration(interaction_data[:session_duration_ms]),
+        session_duration_normalized: normalize_duration(Map.get(interaction_data, :session_duration_ms)),
         query_frequency_rate: calculate_query_rate(interaction_data),
         decision_delegation_ratio: Map.get(interaction_data, :delegation_ratio, 0.0),
         complexity_trend_slope: Map.get(interaction_data, :complexity_trend, 0.0),

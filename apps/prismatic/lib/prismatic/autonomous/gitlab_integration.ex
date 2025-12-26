@@ -214,20 +214,24 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   @impl GenServer
   def handle_call(:check_availability, _from, state) do
-    available = check_gitlab_availability(state.config)
+    config = Map.get(state, :config, %{})
+    available = check_gitlab_availability(config)
     {:reply, {:ok, available}, %{state | available: available, last_check: DateTime.utc_now()}}
   end
 
   @impl GenServer
   def handle_call({:create_healing_issue, params}, _from, state) do
-    if state.available and state.config.enabled do
-      case do_create_issue(state.config, :healing, params) do
+    config = Map.get(state, :config, %{})
+    metrics = Map.get(state, :metrics, %{})
+
+    if Map.get(state, :available, false) and Map.get(config, :enabled, false) do
+      case do_create_issue(config, :healing, params) do
         {:ok, issue} ->
-          new_metrics = Map.update!(state.metrics, :issues_created, &(&1 + 1))
+          new_metrics = Map.update!(metrics, :issues_created, &(&1 + 1))
           {:reply, {:ok, issue}, %{state | metrics: new_metrics}}
 
         {:error, reason} = error ->
-          new_metrics = Map.update!(state.metrics, :api_errors, &(&1 + 1))
+          new_metrics = Map.update!(metrics, :api_errors, &(&1 + 1))
           Logger.warning("[GitLabIntegration] Failed to create healing issue: #{inspect(reason)}")
           {:reply, error, %{state | metrics: new_metrics}}
       end
@@ -238,14 +242,17 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   @impl GenServer
   def handle_call({:create_evolution_issue, params}, _from, state) do
-    if state.available and state.config.enabled do
-      case do_create_issue(state.config, :evolution, params) do
+    config = Map.get(state, :config, %{})
+    metrics = Map.get(state, :metrics, %{})
+
+    if Map.get(state, :available, false) and Map.get(config, :enabled, false) do
+      case do_create_issue(config, :evolution, params) do
         {:ok, issue} ->
-          new_metrics = Map.update!(state.metrics, :issues_created, &(&1 + 1))
+          new_metrics = Map.update!(metrics, :issues_created, &(&1 + 1))
           {:reply, {:ok, issue}, %{state | metrics: new_metrics}}
 
         {:error, reason} = error ->
-          new_metrics = Map.update!(state.metrics, :api_errors, &(&1 + 1))
+          new_metrics = Map.update!(metrics, :api_errors, &(&1 + 1))
           Logger.warning("[GitLabIntegration] Failed to create evolution issue: #{inspect(reason)}")
           {:reply, error, %{state | metrics: new_metrics}}
       end
@@ -256,14 +263,17 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   @impl GenServer
   def handle_call({:update_issue_progress, issue_iid, progress}, _from, state) do
-    if state.available and state.config.enabled do
-      case do_update_issue(state.config, issue_iid, progress) do
+    config = Map.get(state, :config, %{})
+    metrics = Map.get(state, :metrics, %{})
+
+    if Map.get(state, :available, false) and Map.get(config, :enabled, false) do
+      case do_update_issue(config, issue_iid, progress) do
         :ok ->
-          new_metrics = Map.update!(state.metrics, :issues_updated, &(&1 + 1))
+          new_metrics = Map.update!(metrics, :issues_updated, &(&1 + 1))
           {:reply, :ok, %{state | metrics: new_metrics}}
 
         {:error, reason} = error ->
-          new_metrics = Map.update!(state.metrics, :api_errors, &(&1 + 1))
+          new_metrics = Map.update!(metrics, :api_errors, &(&1 + 1))
           Logger.warning("[GitLabIntegration] Failed to update issue: #{inspect(reason)}")
           {:reply, error, %{state | metrics: new_metrics}}
       end
@@ -274,18 +284,21 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   @impl GenServer
   def handle_call({:close_issue, issue_iid, resolution}, _from, state) do
-    if state.available and state.config.enabled do
-      case do_close_issue(state.config, issue_iid, resolution) do
+    config = Map.get(state, :config, %{})
+    metrics = Map.get(state, :metrics, %{})
+
+    if Map.get(state, :available, false) and Map.get(config, :enabled, false) do
+      case do_close_issue(config, issue_iid, resolution) do
         :ok ->
           new_metrics =
-            state.metrics
+            metrics
             |> Map.update!(:issues_closed, &(&1 + 1))
             |> Map.update!(:issues_updated, &(&1 + 1))
 
           {:reply, :ok, %{state | metrics: new_metrics}}
 
         {:error, reason} = error ->
-          new_metrics = Map.update!(state.metrics, :api_errors, &(&1 + 1))
+          new_metrics = Map.update!(metrics, :api_errors, &(&1 + 1))
           Logger.warning("[GitLabIntegration] Failed to close issue: #{inspect(reason)}")
           {:reply, error, %{state | metrics: new_metrics}}
       end
@@ -296,15 +309,19 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   @impl GenServer
   def handle_call({:get_autonomous_issues, opts}, _from, state) do
-    if state.available and state.config.enabled do
-      case do_get_issues(state.config, opts) do
+    config = Map.get(state, :config, %{})
+    metrics = Map.get(state, :metrics, %{})
+    cache = Map.get(state, :cache, %{})
+
+    if Map.get(state, :available, false) and Map.get(config, :enabled, false) do
+      case do_get_issues(config, opts) do
         {:ok, issues} ->
-          new_metrics = Map.update!(state.metrics, :api_calls, &(&1 + 1))
-          new_cache = %{state.cache | issues: issues, last_refresh: DateTime.utc_now()}
+          new_metrics = Map.update!(metrics, :api_calls, &(&1 + 1))
+          new_cache = Map.merge(cache, %{issues: issues, last_refresh: DateTime.utc_now()})
           {:reply, {:ok, issues}, %{state | metrics: new_metrics, cache: new_cache}}
 
         {:error, reason} = error ->
-          new_metrics = Map.update!(state.metrics, :api_errors, &(&1 + 1))
+          new_metrics = Map.update!(metrics, :api_errors, &(&1 + 1))
           Logger.warning("[GitLabIntegration] Failed to get issues: #{inspect(reason)}")
           {:reply, error, %{state | metrics: new_metrics}}
       end
@@ -315,14 +332,17 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   @impl GenServer
   def handle_call({:create_session_issue, session_info}, _from, state) do
-    if state.available and state.config.enabled do
-      case do_create_session_issue(state.config, session_info) do
+    config = Map.get(state, :config, %{})
+    metrics = Map.get(state, :metrics, %{})
+
+    if Map.get(state, :available, false) and Map.get(config, :enabled, false) do
+      case do_create_session_issue(config, session_info) do
         {:ok, issue} ->
-          new_metrics = Map.update!(state.metrics, :issues_created, &(&1 + 1))
+          new_metrics = Map.update!(metrics, :issues_created, &(&1 + 1))
           {:reply, {:ok, issue}, %{state | metrics: new_metrics}}
 
         {:error, reason} = error ->
-          new_metrics = Map.update!(state.metrics, :api_errors, &(&1 + 1))
+          new_metrics = Map.update!(metrics, :api_errors, &(&1 + 1))
           Logger.warning("[GitLabIntegration] Failed to create session issue: #{inspect(reason)}")
           {:reply, error, %{state | metrics: new_metrics}}
       end
@@ -333,18 +353,20 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   @impl GenServer
   def handle_call(:get_status, _from, state) do
+    config = Map.get(state, :config, %{})
+    cache = Map.get(state, :cache, %{})
+
     status = %{
-      available: state.available,
-      enabled: state.config.enabled,
-      project_id: state.config.project_id,
-      last_check: state.last_check,
-      metrics: state.metrics,
-      cache_size: length(state.cache.issues),
+      available: Map.get(state, :available, false),
+      enabled: Map.get(config, :enabled, false),
+      project_id: Map.get(config, :project_id, ""),
+      last_check: Map.get(state, :last_check, nil),
+      metrics: Map.get(state, :metrics, %{}),
+      cache_size: length(Map.get(cache, :issues, [])),
       cache_age:
-        if state.cache.last_refresh do
-          DateTime.diff(DateTime.utc_now(), state.cache.last_refresh, :second)
-        else
-          nil
+        case Map.get(cache, :last_refresh) do
+          nil -> nil
+          last_refresh -> DateTime.diff(DateTime.utc_now(), last_refresh, :second)
         end
     }
 
@@ -353,7 +375,8 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   @impl GenServer
   def handle_info(:check_availability, state) do
-    available = check_gitlab_availability(state.config)
+    config = Map.get(state, :config, %{})
+    available = check_gitlab_availability(config)
     {:noreply, %{state | available: available, last_check: DateTime.utc_now()}}
   end
 
@@ -388,9 +411,9 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
   end
 
   defp check_gitlab_availability(config) do
-    if config.enabled and config.token do
+    if Map.get(config, :enabled) and Map.get(config, :token) do
       # Check if we can reach GitLab API
-      case http_get(config, "/projects/#{URI.encode_www_form(config.project_id)}") do
+      case http_get(config, "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}") do
         {:ok, %{status: 200}} -> true
         _ -> false
       end
@@ -401,7 +424,7 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   defp do_create_issue(config, type, params) do
     labels =
-      config.labels ++
+      Map.get(config, :labels, []) ++
         [
           "autonomous-#{type}",
           "severity-#{Map.get(params, :severity, "unknown")}",
@@ -415,13 +438,13 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
     }
 
     body =
-      if config.assignee do
-        Map.put(body, :assignee_ids, [config.assignee])
+      if Map.get(config, :assignee) do
+        Map.put(body, :assignee_ids, [Map.get(config, :assignee)])
       else
         body
       end
 
-    case http_post(config, "/projects/#{URI.encode_www_form(config.project_id)}/issues", body) do
+    case http_post(config, "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}/issues", body) do
       {:ok, %{status: 201, body: issue}} ->
         {:ok, issue}
 
@@ -438,7 +461,7 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
     case http_post(
            config,
-           "/projects/#{URI.encode_www_form(config.project_id)}/issues/#{issue_iid}/notes",
+           "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}/issues/#{issue_iid}/notes",
            %{body: note}
          ) do
       {:ok, %{status: 201}} -> :ok
@@ -453,14 +476,14 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
     # Add closing note
     http_post(
       config,
-      "/projects/#{URI.encode_www_form(config.project_id)}/issues/#{issue_iid}/notes",
+      "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}/issues/#{issue_iid}/notes",
       %{body: note}
     )
 
     # Close the issue
     case http_put(
            config,
-           "/projects/#{URI.encode_www_form(config.project_id)}/issues/#{issue_iid}",
+           "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}/issues/#{issue_iid}",
            %{state_event: "close"}
          ) do
       {:ok, %{status: 200}} -> :ok
@@ -485,7 +508,7 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
     case http_get(
            config,
-           "/projects/#{URI.encode_www_form(config.project_id)}/issues?#{query}"
+           "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}/issues?#{query}"
          ) do
       {:ok, %{status: 200, body: issues}} -> {:ok, issues}
       {:ok, %{status: status, body: body}} -> {:error, {:api_error, status, body}}
@@ -494,15 +517,15 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
   end
 
   defp do_create_session_issue(config, session_info) do
-    labels = config.labels ++ ["session-tracking", "claude-code"]
+    labels = Map.get(config, :labels, []) ++ ["session-tracking", "claude-code"]
 
     body = %{
-      title: "[Session] #{session_info[:title] || "Claude Code Session"} - #{Date.utc_today()}",
+      title: "[Session] #{Map.get(session_info, :title, "Claude Code Session")} - #{Date.utc_today()}",
       description: format_session_description(session_info),
       labels: Enum.join(labels, ",")
     }
 
-    case http_post(config, "/projects/#{URI.encode_www_form(config.project_id)}/issues", body) do
+    case http_post(config, "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}/issues", body) do
       {:ok, %{status: 201, body: issue}} -> {:ok, issue}
       {:ok, %{status: status, body: body}} -> {:error, {:api_error, status, body}}
       {:error, reason} -> {:error, reason}
@@ -511,18 +534,19 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   defp format_issue_title(:healing, params) do
     severity_emoji =
-      case params.severity do
+      case Map.get(params, :severity) do
         :critical -> "🔴"
         :high -> "🟠"
         :medium -> "🟡"
         :low -> "🟢"
+        _ -> "⚪"
       end
 
-    "#{severity_emoji} [AutoHeal] #{params.title}"
+    "#{severity_emoji} [AutoHeal] #{Map.get(params, :title, "Unknown Issue")}"
   end
 
   defp format_issue_title(:evolution, params) do
-    "🧬 [AutoEvolve] #{params.title}"
+    "🧬 [AutoEvolve] #{Map.get(params, :title, "Evolution Event")}"
   end
 
   defp format_issue_description(type, params) do
@@ -530,12 +554,12 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
     ## Autonomous #{String.capitalize(to_string(type))} Event
 
     **Detected**: #{DateTime.utc_now()}
-    **Health Score**: #{params.health_score}/100
-    **Severity**: #{params.severity}
+    **Health Score**: #{Map.get(params, :health_score, 0)}/100
+    **Severity**: #{Map.get(params, :severity, "unknown")}
 
     ### Description
 
-    #{params.description}
+    #{Map.get(params, :description, "No description provided")}
 
     ### Autonomous Coordinator Status
 
@@ -552,12 +576,12 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
     """
     ## Progress Update
 
-    **Status**: #{progress[:status] || "in_progress"}
-    **Fixes Applied**: #{progress[:fixes_applied] || 0}
-    **Remaining**: #{progress[:remaining] || "unknown"}
+    **Status**: #{Map.get(progress, :status, "in_progress")}
+    **Fixes Applied**: #{Map.get(progress, :fixes_applied, 0)}
+    **Remaining**: #{Map.get(progress, :remaining, "unknown")}
     **Timestamp**: #{DateTime.utc_now()}
 
-    #{if progress[:details], do: "### Details\n#{progress[:details]}", else: ""}
+    #{if Map.get(progress, :details), do: "### Details\n#{Map.get(progress, :details, "")}", else: ""}
     """
   end
 
@@ -565,12 +589,12 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
     """
     ## Resolution
 
-    **Status**: #{resolution[:resolution] || "resolved"}
-    **Duration**: #{resolution[:duration_ms] || 0}ms
+    **Status**: #{Map.get(resolution, :resolution, "resolved")}
+    **Duration**: #{Map.get(resolution, :duration_ms, 0)}ms
     **Timestamp**: #{DateTime.utc_now()}
 
     ### Improvements
-    #{Enum.map_join(resolution[:improvements] || [], "\n", &"- #{&1}")}
+    #{Enum.map_join(Map.get(resolution, :improvements, []), "\n", &"- #{&1}")}
 
     ---
     *Automatically resolved by Prismatic Autonomous Coordinator.*
@@ -581,13 +605,13 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
     """
     ## Claude Code Session Tracking
 
-    **Started**: #{session_info[:started_at] || DateTime.utc_now()}
-    **Type**: #{session_info[:type] || "development"}
-    **Authority**: #{session_info[:authority] || "standard"}
+    **Started**: #{Map.get(session_info, :started_at, DateTime.utc_now())}
+    **Type**: #{Map.get(session_info, :type, "development")}
+    **Authority**: #{Map.get(session_info, :authority, "standard")}
 
     ### Objectives
 
-    #{session_info[:objectives] || "Session objectives will be updated as work progresses."}
+    #{Map.get(session_info, :objectives, "Session objectives will be updated as work progresses.")}
 
     ### Progress
 
@@ -602,8 +626,8 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
   # HTTP helpers using Finch or fallback
   defp http_get(config, path) do
-    url = "#{config.base_url}#{path}"
-    headers = [{"PRIVATE-TOKEN", config.token}, {"Content-Type", "application/json"}]
+    url = "#{Map.get(config, :base_url)}#{path}"
+    headers = [{"PRIVATE-TOKEN", Map.get(config, :token)}, {"Content-Type", "application/json"}]
 
     try do
       case Finch.build(:get, url, headers) |> Finch.request(Prismatic.Finch) do
@@ -619,8 +643,8 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
   end
 
   defp http_post(config, path, body) do
-    url = "#{config.base_url}#{path}"
-    headers = [{"PRIVATE-TOKEN", config.token}, {"Content-Type", "application/json"}]
+    url = "#{Map.get(config, :base_url)}#{path}"
+    headers = [{"PRIVATE-TOKEN", Map.get(config, :token)}, {"Content-Type", "application/json"}]
     encoded_body = Jason.encode!(body)
 
     try do
@@ -637,8 +661,8 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
   end
 
   defp http_put(config, path, body) do
-    url = "#{config.base_url}#{path}"
-    headers = [{"PRIVATE-TOKEN", config.token}, {"Content-Type", "application/json"}]
+    url = "#{Map.get(config, :base_url)}#{path}"
+    headers = [{"PRIVATE-TOKEN", Map.get(config, :token)}, {"Content-Type", "application/json"}]
     encoded_body = Jason.encode!(body)
 
     try do

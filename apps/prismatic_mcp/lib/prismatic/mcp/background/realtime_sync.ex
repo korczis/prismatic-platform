@@ -185,7 +185,8 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
     # Schedule periodic cleanup
     schedule_cleanup()
 
-    Logger.info("[MCP.RealtimeSync] Started with instance_id: #{state.instance_id}")
+    instance_id = Map.get(state, :instance_id, "unknown")
+    Logger.info("[MCP.RealtimeSync] Started with instance_id: #{instance_id}")
 
     {:ok, state}
   end
@@ -210,6 +211,7 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
 
   @impl true
   def handle_call(:status, _from, state) do
+    event_history = state.event_history
     status = %{
       instance_id: state.instance_id,
       started_at: state.started_at,
@@ -217,10 +219,10 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
       stats: state.stats,
       dedup_cache_size: map_size(state.dedup_cache),
       history_sizes: %{
-        state: :queue.len(state.event_history.state),
-        coordination: :queue.len(state.event_history.coordination),
-        health: :queue.len(state.event_history.health),
-        artifacts: :queue.len(state.event_history.artifacts)
+        state: :queue.len(Map.get(event_history, :state, :queue.new())),
+        coordination: :queue.len(Map.get(event_history, :coordination, :queue.new())),
+        health: :queue.len(Map.get(event_history, :health, :queue.new())),
+        artifacts: :queue.len(Map.get(event_history, :artifacts, :queue.new()))
       }
     }
 
@@ -235,8 +237,10 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
 
   @impl true
   def handle_call({:get_history, event_type, limit}, _from, state) do
+    event_history = Map.get(state, :event_history, %{})
     history =
-      state.event_history[event_type]
+      event_history
+      |> Map.get(event_type, :queue.new())
       |> :queue.to_list()
       |> Enum.take(-limit)
 
@@ -257,7 +261,7 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
     :telemetry.execute(
       [:mcp, :realtime_sync, :event_received],
       %{},
-      %{event_type: event_type, from: event[:from_instance] || "unknown"}
+      %{event_type: event_type, from: Map.get(event, :from_instance, "unknown")}
     )
 
     {:noreply, %{state | stats: updated_stats, event_history: updated_history}}
@@ -329,10 +333,10 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
     :telemetry.execute(
       [:mcp, :realtime_sync, :event_broadcast],
       %{},
-      %{event_type: event_type, event_id: enriched_event.event_id}
+      %{event_type: event_type, event_id: Map.get(enriched_event, :event_id)}
     )
 
-    Logger.debug("[MCP.RealtimeSync] Broadcast #{event_type}: #{inspect(event[:type])}")
+    Logger.debug("[MCP.RealtimeSync] Broadcast #{event_type}: #{inspect(Map.get(event, :type))}")
 
     {:reply, :ok, %{state | dedup_cache: updated_cache, stats: updated_stats}}
   end

@@ -106,7 +106,7 @@ defmodule PrismaticPerimeterCore.Application do
     # Define supervision tree with proper startup order
     children = [
       # Telemetry must start first to capture startup events
-      {Telemetry, config[:telemetry] || []},
+      {Telemetry, Keyword.get(config, :telemetry, [])},
 
       # Core services supervisor - manages the main business logic components
       {PrismaticPerimeterCore.CoreServicesSupervisor, config}
@@ -364,12 +364,12 @@ defmodule PrismaticPerimeterCore.Application do
   defp get_memory_usage do
     memory_info = :erlang.memory()
     %{
-      total: memory_info[:total],
-      processes: memory_info[:processes],
-      system: memory_info[:system],
-      atom: memory_info[:atom],
-      binary: memory_info[:binary],
-      ets: memory_info[:ets]
+      total: Keyword.get(memory_info, :total, 0),
+      processes: Keyword.get(memory_info, :processes, 0),
+      system: Keyword.get(memory_info, :system, 0),
+      atom: Keyword.get(memory_info, :atom, 0),
+      binary: Keyword.get(memory_info, :binary, 0),
+      ets: Keyword.get(memory_info, :ets, 0)
     }
   end
 

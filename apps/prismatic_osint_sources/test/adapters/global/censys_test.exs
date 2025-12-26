@@ -60,37 +60,37 @@ defmodule PrismaticOsintSources.Adapters.Global.CensysTest do
 
     test "detects IP address", %{state: state} do
       result = Censys.run("8.8.8.8", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "detects domain", %{state: state} do
       result = Censys.run("example.com", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "detects certificate fingerprint", %{state: state} do
       result = Censys.run("SHA256:abc123def456", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with ip key", %{state: state} do
       result = Censys.run(%{ip: "1.2.3.4"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with domain key", %{state: state} do
       result = Censys.run(%{domain: "test.com"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with certificate key", %{state: state} do
       result = Censys.run(%{certificate: "SHA256:fingerprint"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with query key", %{state: state} do
       result = Censys.run(%{query: "services.port: 443"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "returns error for invalid subject", %{state: state} do

@@ -398,7 +398,7 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
             []
         end
       end)
-      |> Enum.uniq_by(fn entity -> entity[:ico] end)
+      |> Enum.uniq_by(fn entity -> Map.get(entity, :ico) end)
 
     Logger.info("[CzechAutocrawler] Discovered #{length(discovered)} unique entities")
     {:ok, discovered}
@@ -531,8 +531,8 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
       base_score = 0.5
 
       # Score for having required fields
-      ico_score = if Map.has_key?(entity, :ico) and is_binary(entity.ico), do: 0.15, else: 0.0
-      name_score = if Map.has_key?(entity, :name) and is_binary(entity.name), do: 0.15, else: 0.0
+      ico_score = if Map.has_key?(entity, :ico) and is_binary(Map.get(entity, :ico)), do: 0.15, else: 0.0
+      name_score = if Map.has_key?(entity, :name) and is_binary(Map.get(entity, :name)), do: 0.15, else: 0.0
 
       # Score for validated IČO
       validated_ico_score = if Map.get(entity, :ico) && validate_ico(Map.get(entity, :ico, "")), do: 0.1, else: 0.0
