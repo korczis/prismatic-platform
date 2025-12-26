@@ -60,32 +60,32 @@ defmodule PrismaticOsintSources.Adapters.Global.ShodanTest do
     test "detects IPv4 address", %{state: state} do
       # Rate limiter will block, but we can verify the flow
       result = Shodan.run("192.168.1.1", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "detects IPv6 address", %{state: state} do
       result = Shodan.run("2001:0db8:85a3:0000:0000:8a2e:0370:7334", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "detects domain", %{state: state} do
       result = Shodan.run("example.com", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with ip key", %{state: state} do
       result = Shodan.run(%{ip: "8.8.8.8"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with domain key", %{state: state} do
       result = Shodan.run(%{domain: "google.com"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with query key", %{state: state} do
       result = Shodan.run(%{query: "apache"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "returns error for invalid subject", %{state: state} do
@@ -183,7 +183,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ShodanTest do
         # These should not be detected as valid IPs
         result = Shodan.run(invalid_ip, state)
         # Either query search or error, not IP search
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end
@@ -201,7 +201,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ShodanTest do
 
       for domain <- valid_domains do
         result = Shodan.run(domain, state)
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end
@@ -298,13 +298,13 @@ defmodule PrismaticOsintSources.Adapters.Global.ShodanTest do
     test "run callback accepts string subject" do
       {:ok, state} = Shodan.init(api_key: "test")
       result = Shodan.run("test", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "run callback accepts map subject" do
       {:ok, state} = Shodan.init(api_key: "test")
       result = Shodan.run(%{ip: "8.8.8.8"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 end

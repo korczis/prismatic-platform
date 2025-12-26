@@ -48,23 +48,23 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.CompanyNewsPersonTest
   describe "OpenCorporates adapter" do
     alias PrismaticOsintSources.Adapters.Global.OpenCorporates
 
-    test "name/0 returns :opencorporates" do
-      assert OpenCorporates.name() == :opencorporates
+    test "name/0 returns :open_corporates" do
+      assert OpenCorporates.name() == :open_corporates
     end
 
-    test "init/1 with valid api_key" do
-      assert {:ok, state} = OpenCorporates.init(api_key: "test-key")
-      assert state.api_key == "test-key"
+    test "init/1 with valid api_token" do
+      assert {:ok, state} = OpenCorporates.init(api_token: "test-token")
+      assert state.api_token == "test-token"
     end
 
     test "handles company search" do
-      {:ok, state} = OpenCorporates.init(api_key: "test-key")
+      {:ok, state} = OpenCorporates.init(api_token: "test-token")
       result = OpenCorporates.run("Google LLC", state)
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles officer search" do
-      {:ok, state} = OpenCorporates.init(api_key: "test-key")
+      {:ok, state} = OpenCorporates.init(api_token: "test-token")
       result = OpenCorporates.run(%{officer: "John Smith"}, state)
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
@@ -238,19 +238,19 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.CompanyNewsPersonTest
       assert LinkedInSalesNavigator.name() == :linkedin_sales_navigator
     end
 
-    test "init/1 with valid api_key" do
-      assert {:ok, state} = LinkedInSalesNavigator.init(api_key: "test-key")
-      assert state.api_key == "test-key"
+    test "init/1 with valid access_token" do
+      assert {:ok, state} = LinkedInSalesNavigator.init(access_token: "test-token")
+      assert state.access_token == "test-token"
     end
 
     test "handles person search" do
-      {:ok, state} = LinkedInSalesNavigator.init(api_key: "test-key")
+      {:ok, state} = LinkedInSalesNavigator.init(access_token: "test-token")
       result = LinkedInSalesNavigator.run("John Smith", state)
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles company search" do
-      {:ok, state} = LinkedInSalesNavigator.init(api_key: "test-key")
+      {:ok, state} = LinkedInSalesNavigator.init(access_token: "test-token")
       result = LinkedInSalesNavigator.run(%{company: "Google"}, state)
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
@@ -267,20 +267,19 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.CompanyNewsPersonTest
       assert ZoomInfo.name() == :zoominfo
     end
 
-    test "init/1 with valid credentials" do
-      assert {:ok, state} = ZoomInfo.init(client_id: "id", client_secret: "secret")
-      assert state.client_id == "id"
-      assert state.client_secret == "secret"
+    test "init/1 with valid api_key" do
+      assert {:ok, state} = ZoomInfo.init(api_key: "test-key")
+      assert state.api_key == "test-key"
     end
 
     test "handles company search" do
-      {:ok, state} = ZoomInfo.init(client_id: "id", client_secret: "secret")
+      {:ok, state} = ZoomInfo.init(api_key: "test-key")
       result = ZoomInfo.run("Anthropic", state)
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles contact search" do
-      {:ok, state} = ZoomInfo.init(client_id: "id", client_secret: "secret")
+      {:ok, state} = ZoomInfo.init(api_key: "test-key")
       result = ZoomInfo.run(%{contact: "CEO", company: "Anthropic"}, state)
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end

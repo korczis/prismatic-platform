@@ -49,33 +49,33 @@ defmodule PrismaticOsintSources.Adapters.Global.HIBPTest do
 
     test "detects email address", %{state: state} do
       result = HIBP.run("test@example.com", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "detects domain", %{state: state} do
       result = HIBP.run("example.com", state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with email key", %{state: state} do
       result = HIBP.run(%{email: "test@example.com"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with password key", %{state: state} do
       # Password check doesn't require API key
       result = HIBP.run(%{password: "test123"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with breach key", %{state: state} do
       result = HIBP.run(%{breach: "LinkedIn"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles map with domain key", %{state: state} do
       result = HIBP.run(%{domain: "example.com"}, state)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "returns error for invalid subject", %{state: state} do

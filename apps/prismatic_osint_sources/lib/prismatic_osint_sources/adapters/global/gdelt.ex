@@ -235,7 +235,7 @@ defmodule PrismaticOsintSources.Adapters.Global.GDELT do
       Finding.new(
         title: "GDELT: \"#{truncate(query, 30)}\" - #{length(articles)} articles",
         snippet: build_snippet(formatted_articles, country_counts, avg_tone),
-        category: :information,
+        category: :activity,
         risk_level: assess_risk(avg_tone),
         confidence: 0.85,
         source_type: :news,

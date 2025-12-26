@@ -23,19 +23,19 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.IPNetworkTest do
       assert IPinfo.name() == :ipinfo
     end
 
-    test "init/1 with valid api_key" do
-      assert {:ok, state} = IPinfo.init(api_key: "test-key")
-      assert state.api_key == "test-key"
+    test "init/1 with valid token" do
+      assert {:ok, state} = IPinfo.init(token: "test-token")
+      assert state.token == "test-token"
     end
 
     test "handles IP address subjects" do
-      {:ok, state} = IPinfo.init(api_key: "test-key")
+      {:ok, state} = IPinfo.init(token: "test-token")
       result = IPinfo.run("8.8.8.8", state)
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
     test "handles ASN lookup" do
-      {:ok, state} = IPinfo.init(api_key: "test-key")
+      {:ok, state} = IPinfo.init(token: "test-token")
       result = IPinfo.run(%{asn: "AS15169"}, state)
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end

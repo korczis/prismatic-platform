@@ -1,9 +1,15 @@
 # Prismatic Perimeter Core Benchmarks
-# Run with: mix run apps/prismatic_perimeter_core/bench/perimeter_core_bench.exs
+# Run with: mix run --no-start apps/prismatic_perimeter_core/bench/perimeter_core_bench.exs
 #
 # NMND Doctrine: Comprehensive performance validation
 # NO MERCY - Every operation measured precisely
 # NO DOUBTS - Data-driven performance insights
+
+# Start minimal dependencies manually
+Application.ensure_all_started(:logger)
+Application.ensure_all_started(:telemetry)
+Application.ensure_all_started(:jason)
+Application.ensure_all_started(:uuid)
 
 alias PrismaticPerimeterCore.{AuditTrail, EvidenceManager, WorkspaceManager, TrustBoundary, Telemetry}
 
@@ -16,20 +22,12 @@ IO.puts("  PRISMATIC PERIMETER CORE - BENCHEE PERFORMANCE SUITE")
 IO.puts("  NMND Doctrine: Measure without mercy, report without doubt")
 IO.puts(String.duplicate("=", 70) <> "\n")
 
-# Ensure services are started
-for module <- [Telemetry, AuditTrail, EvidenceManager, WorkspaceManager, TrustBoundary] do
-  case GenServer.whereis(module) do
-    nil ->
-      case module do
-        Telemetry -> Telemetry.start_link([])
-        AuditTrail -> AuditTrail.start_link([])
-        EvidenceManager -> EvidenceManager.start_link([])
-        WorkspaceManager -> WorkspaceManager.start_link([])
-        TrustBoundary -> TrustBoundary.start_link([])
-      end
-    _pid -> :ok
-  end
-end
+# Start only required services (isolated mode)
+{:ok, _} = Telemetry.start_link([])
+{:ok, _} = AuditTrail.start_link([])
+{:ok, _} = EvidenceManager.start_link([])
+{:ok, _} = WorkspaceManager.start_link([])
+{:ok, _} = TrustBoundary.start_link([])
 
 # Small delay to ensure all services are ready
 Process.sleep(100)
@@ -98,27 +96,21 @@ Benchee.run(
 )
 
 # =============================================================================
-# BENCHMARK: TRUST BOUNDARY
+# BENCHMARK: TRUST BOUNDARY (Read operations only)
 # =============================================================================
 
 IO.puts("\n### TRUST BOUNDARY BENCHMARKS ###\n")
 
 Benchee.run(
   %{
-    "TrustBoundary.execute/3 (trusted)" => fn ->
-      TrustBoundary.execute(:trusted, fn -> {:ok, :benchmark_result} end, %{source: "benchmark"})
-    end,
-    "TrustBoundary.execute/3 (semi_trusted)" => fn ->
-      TrustBoundary.execute(:semi_trusted, fn -> {:ok, :benchmark_result} end, %{source: "benchmark"})
-    end,
-    "TrustBoundary.execute/3 (untrusted)" => fn ->
-      TrustBoundary.execute(:untrusted, fn -> {:ok, :benchmark_result} end, %{source: "benchmark"})
-    end,
-    "TrustBoundary.get_stats/0" => fn ->
-      TrustBoundary.get_stats()
+    "TrustBoundary.get_system_status/0" => fn ->
+      TrustBoundary.get_system_status()
     end,
     "TrustBoundary.health_check/0" => fn ->
       TrustBoundary.health_check()
+    end,
+    "TrustBoundary.list_sandboxes/0" => fn ->
+      TrustBoundary.list_sandboxes()
     end
   },
   bench_opts
@@ -135,8 +127,8 @@ Benchee.run(
     "Telemetry.emit/3" => fn ->
       Telemetry.emit([:benchmark, :test, :event], %{value: :rand.uniform(1000)}, %{source: "benchmark"})
     end,
-    "Telemetry.get_metrics/0" => fn ->
-      Telemetry.get_metrics()
+    "Telemetry.get_stats/0" => fn ->
+      Telemetry.get_stats()
     end,
     "Telemetry.health_check/0" => fn ->
       Telemetry.health_check()

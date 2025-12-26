@@ -53,7 +53,7 @@ mycelial_intelligence:
       - secondary
       - tertiary
     auto_repair: true
-    pattern_dna: V5_ENHANCED_COLLECTIVE
+    pattern_dna: V6_ENHANCED_COLLECTIVE
   collective_participation: true
   emergence_sensitivity: 0.85
   emergence_capabilities:
@@ -62,7 +62,7 @@ mycelial_intelligence:
     autonomous_evolution: true
     swarm_decision_making: true
     cross_domain_synthesis: true
-    pattern_dna: V5_ENHANCED_COLLECTIVE
+    pattern_dna: V6_ENHANCED_COLLECTIVE
   collective_participation: true
   emergence_sensitivity: 0.85
 

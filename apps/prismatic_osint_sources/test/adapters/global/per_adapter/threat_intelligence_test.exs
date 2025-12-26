@@ -63,7 +63,10 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
         "shodan-test-#{inspect(ref)}",
         [:prismatic, :osint, :provider, :run],
         fn _event, measurements, metadata, _ ->
-          send(parent, {:telemetry, measurements, metadata})
+          # Only send telemetry for Shodan to avoid async test interference
+          if metadata.provider == :shodan do
+            send(parent, {:telemetry, measurements, metadata})
+          end
         end,
         nil
       )
