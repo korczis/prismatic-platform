@@ -70,7 +70,6 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   @default_scenarios [:basic, :performance_stress, :fault_tolerance, :scaling]
   @default_iterations 100
 
-  @impl Mix.Task
   def run(args) do
     {options, _, _} = OptionParser.parse(args,
       switches: [
@@ -1312,7 +1311,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
   defp calculate_satisfaction_rate(state) do
     analysis = LogicLayer.analyze_constraints(state)
-    Map.get(analysis, :satisfaction_rate, 0.0)
+    analysis.satisfaction_rate
   end
 
   defp calculate_memory_usage(state) do
@@ -1911,47 +1910,58 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
     case scenario_type do
       :split_brain ->
-        Map.put(base_cluster, :consensus, %{
-          leader_1: :node1@localhost,
-          leader_2: :node2@localhost,
-          partition_detected: true
-        })
+        %{base_cluster |
+          consensus: %{
+            leader_1: :node1@localhost,
+            leader_2: :node2@localhost,  # Two leaders!
+            partition_detected: true
+          }
+        }
 
       :conflicting_leaders ->
-        Map.put(base_cluster, :consensus, %{
-          leader: :node1@localhost,
-          conflicting_reports: [
-            {[:node2@localhost, :node3@localhost], :node2@localhost}
-          ]
-        })
+        %{base_cluster |
+          consensus: %{
+            leader: :node1@localhost,
+            conflicting_reports: [
+              {[:node2@localhost, :node3@localhost], :node2@localhost}  # Different leader reported
+            ]
+          }
+        }
 
       :message_tampering ->
-        Map.put(base_cluster, :security_violations, [
-          %{type: :message_integrity, affected_nodes: [:node2@localhost]},
-          %{type: :checksum_mismatch, severity: :high}
-        ])
+        %{base_cluster |
+          security_violations: [
+            %{type: :message_integrity, affected_nodes: [:node2@localhost]},
+            %{type: :checksum_mismatch, severity: :high}
+          ]
+        }
 
       :node_impersonation ->
-        Map.put(base_cluster, :authentication_issues, [
-          %{type: :identity_spoofing, impersonator: :fake_node@localhost, target: :node1@localhost}
-        ])
+        %{base_cluster |
+          authentication_issues: [
+            %{type: :identity_spoofing, impersonator: :fake_node@localhost, target: :node1@localhost}
+          ]
+        }
 
       :consensus_disruption ->
-        Map.put(base_cluster, :consensus_attacks, [
-          %{type: :denial_of_service, target: :consensus_protocol},
-          %{type: :vote_manipulation, affected_rounds: [5, 6, 7]}
-        ])
+        %{base_cluster |
+          consensus_attacks: [
+            %{type: :denial_of_service, target: :consensus_protocol},
+            %{type: :vote_manipulation, affected_rounds: [5, 6, 7]}
+          ]
+        }
     end
   end
 
   defp generate_complex_cluster_state(node_count) do
     base_cluster = generate_test_cluster_state(node_count)
 
-    base_cluster
-    |> Map.put(:advanced_metrics, generate_advanced_metrics(node_count))
-    |> Map.put(:network_topology, generate_network_topology(node_count))
-    |> Map.put(:resource_utilization, generate_resource_utilization(node_count))
-    |> Map.put(:service_mesh, generate_service_mesh_data(node_count))
+    %{base_cluster |
+      advanced_metrics: generate_advanced_metrics(node_count),
+      network_topology: generate_network_topology(node_count),
+      resource_utilization: generate_resource_utilization(node_count),
+      service_mesh: generate_service_mesh_data(node_count)
+    }
   end
 
   defp generate_advanced_metrics(_node_count) do
@@ -2209,7 +2219,6 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     if length(size_results) < 2 do
       :insufficient_data
     else
-      # Extract coefficients for trend analysis
       _coefficients = Enum.map(size_results, & &1.scalability_coefficient)
 
       # Check if coefficients are increasing (bad) or stable (good)

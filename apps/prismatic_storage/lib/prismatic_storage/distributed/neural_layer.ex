@@ -709,95 +709,102 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
   end
 
   # ============================================================================
-  # PUBLIC API STUBS - Required by benchmark and coordinator
+  # Benchmark Support Functions
   # ============================================================================
+  # These functions are used by the 3NL distributed benchmarks
 
   @doc """
-  Analyzes patterns with custom configuration.
-  2-arity version for benchmark compatibility.
+  Analyzes patterns with explicit cluster data for benchmarking.
   """
   @spec analyze_patterns(state(), map()) :: {:ok, map()} | {:error, term()}
-  def analyze_patterns(state, _config) do
-    # Delegate to single-arity version
-    analyze_patterns(state)
-  end
+  def analyze_patterns(state, cluster_data) when is_map(cluster_data) do
+    Logger.debug("🔍 Neural Layer: Analyzing patterns with explicit data")
 
-  @doc """
-  Executes background learning with specified data and options.
-  Stub implementation for 3NL integration.
-  """
-  @spec background_learning(state(), term(), keyword()) :: {:ok, state()}
-  def background_learning(state, training_data, _opts \\ []) do
-    Logger.debug("🧠 Neural Layer: Background learning (stub)")
-    updated_history = [
-      %{
+    try do
+      # Run pattern recognition models with provided data
+      anomaly_score = detect_anomalies(cluster_data, state.pattern_models)
+      load_patterns = analyze_load_patterns(cluster_data, state.pattern_models)
+      health_classification = classify_health_patterns(cluster_data, state.pattern_models)
+
+      # Calculate overall confidence based on model performance
+      confidence = calculate_neural_confidence(state.performance_metrics)
+
+      analysis = %{
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        data_points: if(is_list(training_data), do: length(training_data), else: 1),
-        learning_rate: 0.01
+        anomaly_score: anomaly_score,
+        load_patterns: load_patterns,
+        health_classification: health_classification,
+        confidence: confidence,
+        model_version: state.model_version,
+        features_analyzed: map_size(cluster_data)
       }
-      | state.learning_history
-    ] |> Enum.take(100)
 
-    {:ok, %{state | learning_history: updated_history}}
-  end
-
-  @doc """
-  Extracts features from input data for neural processing.
-  """
-  @spec extract_features(term()) :: {:ok, [float()]}
-  def extract_features(input) do
-    Logger.debug("🧠 Neural Layer: Extracting features")
-    features = case input do
-      data when is_map(data) ->
-        # Extract numeric values from map
-        data
-        |> Map.values()
-        |> Enum.filter(&is_number/1)
-        |> Enum.map(&(&1 / 1.0))  # Ensure floats
-        |> Enum.take(10)
-
-      data when is_list(data) ->
-        data
-        |> Enum.filter(&is_number/1)
-        |> Enum.map(&(&1 / 1.0))
-        |> Enum.take(10)
-
-      _ ->
-        [0.5, 0.5, 0.5, 0.5, 0.5]
+      {:ok, analysis}
+    rescue
+      error ->
+        Logger.error("❌ Neural pattern analysis failed: #{inspect(error)}")
+        {:error, {:neural_analysis_failed, error}}
     end
-    {:ok, features}
   end
 
   @doc """
-  Gets a prediction from the neural layer models.
+  Predicts optimal topology with performance data for benchmarking.
   """
-  @spec get_prediction(state(), atom(), term()) :: {:ok, map()} | {:error, term()}
-  def get_prediction(_state, prediction_type, input) do
-    Logger.debug("🧠 Neural Layer: Getting prediction for #{prediction_type}")
-    {:ok, %{
-      prediction_type: prediction_type,
-      input_features: if(is_list(input), do: length(input), else: 1),
-      predicted_value: :rand.uniform() * 0.5 + 0.5,
-      confidence: 0.75,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    }}
+  @spec predict_optimal_topology(state(), map(), map()) :: {:ok, map()} | {:error, term()}
+  def predict_optimal_topology(state, current_state, _performance_data) do
+    # Delegate to the 2-arity version
+    predict_optimal_topology(state, current_state)
   end
 
   @doc """
-  Predicts optimal cluster topology using neural network models.
-  Stub implementation for 3NL integration.
+  Performs background learning with explicit training data and config.
   """
-  @spec predict_optimal_topology(state(), map(), keyword()) :: {:ok, map()}
-  def predict_optimal_topology(_state, cluster_state, _opts \\ []) do
-    Logger.debug("🧠 Neural Layer: Predicting optimal topology (stub)")
-    node_count = Map.get(cluster_state, :node_count, 3)
-    {:ok, %{
-      recommended_topology: :balanced,
-      optimal_node_count: max(3, node_count),
-      predicted_performance: 0.85,
-      confidence: 0.78,
-      reasoning: "Based on current load patterns, balanced topology is recommended",
+  @spec background_learning(state(), map(), map()) :: state()
+  def background_learning(state, training_data, _learning_config) when is_map(training_data) do
+    # Extract metrics from training data for learning
+    cluster_metrics = Map.get(training_data, :metrics, %{})
+    {:ok, updated_state} = background_learning(state, cluster_metrics)
+    updated_state
+  end
+
+  @doc """
+  Gets a prediction for a specific model type with features.
+  """
+  @spec get_prediction(state(), atom(), map()) :: {:ok, map()} | {:error, term()}
+  def get_prediction(state, model_type, features) when is_atom(model_type) and is_map(features) do
+    case Map.get(state.optimization_models, model_type) do
+      nil ->
+        {:error, {:model_not_found, model_type}}
+
+      model ->
+        prediction = predict_with_model(model, features, model_type)
+        {:ok, prediction}
+    end
+  end
+
+  @doc """
+  Extracts features from a dataset for benchmarking.
+  """
+  @spec extract_features(map()) :: map()
+  def extract_features(dataset) when is_map(dataset) do
+    %{
+      size: map_size(dataset),
+      keys: Map.keys(dataset),
+      numeric_features: extract_numeric_features(dataset),
+      categorical_features: extract_categorical_features(dataset),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    }}
+    }
+  end
+
+  defp extract_numeric_features(dataset) do
+    dataset
+    |> Enum.filter(fn {_k, v} -> is_number(v) end)
+    |> Enum.into(%{})
+  end
+
+  defp extract_categorical_features(dataset) do
+    dataset
+    |> Enum.filter(fn {_k, v} -> is_atom(v) or is_binary(v) end)
+    |> Enum.into(%{})
   end
 end
