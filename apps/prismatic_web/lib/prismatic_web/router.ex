@@ -209,7 +209,6 @@ defmodule PrismaticWeb.Router do
       live "/labs/visitor-intelligence/demo", Labs.VisitorIntelligenceDemoLive, :index
       live "/labs/visitor-intelligence/detail/:visitor_id", Labs.VisitorIntelligenceDetailLive, :show
 
-
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
       # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
@@ -287,15 +286,19 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :secure_browser
 
-    # Authentication routes (public access)
-    live "/users/register", Auth.RegisterLive, :index
-    live "/users/log_in", Auth.LoginLive, :index
-    # Handle form submission from LoginLive
+    # Authentication routes (public access) - Controller-based for deterministic auth
+    get "/users/register", AuthController, :new_register
+    get "/users/log_in", AuthController, :new_session
+    # Handle form submissions
+    post "/users/register", AuthController, :register_user
     post "/users/log_in", AuthController, :login
     # Backward compatibility aliases
     live "/login", Auth.LoginLive, :index
     live "/auth/login", Auth.LoginLive, :index
     delete "/logout", AuthController, :logout
+
+    # Email confirmation (public)
+    get "/users/confirm/:token", AuthController, :confirm_user
 
     # MFA verification (public - requires pending session)
     live "/auth/mfa/verify", Auth.MfaVerifyLive, :index
@@ -305,8 +308,8 @@ defmodule PrismaticWeb.Router do
     get "/", PageController, :index
     get "/visitors", PageController, :visitors_redirect
 
-    # HAWKEYE home page
-    live "/hawkeye", Hawkeye.HomeLive, :index
+    # HAWKEYE registration page - Controller-based
+    get "/hawkeye/register", AuthController, :new_register
 
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     # Health check endpoint for deployment monitoring (less strict rate limiting)
@@ -315,6 +318,9 @@ defmodule PrismaticWeb.Router do
 
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
+
+    # HAWKEYE Public Landing Page - Marketing/CTA page (no authentication)
+    get "/hawkeye", HawkeyeLandingController, :index
   end
 
   # Monitoring routes
@@ -387,7 +393,6 @@ defmodule PrismaticWeb.Router do
     # B2B Visitor Intelligence Dashboard - Real-time visitor identification and analytics
     live "/visitor-intelligence", VisitorIntelligenceLive, :index
     live "/visitor-intelligence/:session_id", VisitorIntelligenceLive, :show
-
 
     # CER Compliance Dashboard - Critical Entity Resilience (Law 266/2025, Law 264/2025)
     live "/cer/dashboard", CerDashboardLive, :index
@@ -1140,7 +1145,6 @@ defmodule PrismaticWeb.Router do
   end
 
   scope "/api/v1/ingestion", PrismaticWeb.API do
-
     get "/health", IngestionController, :health
   end
 
@@ -1813,7 +1817,6 @@ defmodule PrismaticWeb.Router do
 
     post "/stripe", StripeWebhookController, :handle_webhook
   end
-
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:prismatic_web, :dev_routes) do
