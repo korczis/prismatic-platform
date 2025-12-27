@@ -237,7 +237,13 @@ defmodule Prismatic.Application do
             # MYCELIUM MCP COORDINATOR: Gap 5 MCP-Mycelium Integration
             # Bidirectional coordination engine for MCP ↔ Mycelium communication
             # Provides adaptive responses and cross-domain intelligence flow
-            Prismatic.Mycelium.MCPCoordinator
+            Prismatic.Mycelium.MCPCoordinator,
+
+            # FORMAL VERIFICATION ENGINE: Lean4 + Prolog Self-Verification
+            # Auto-loading proofs and rules for AIAD platform validation
+            # Provides mathematical guarantees for platform invariants
+            # Part of NO MERCY, NO DOUBTS enforcement pipeline
+            Prismatic.FormalVerification.Supervisor
           ] ++
           if Application.get_env(:prismatic, :env, :prod) != :test do
             [
@@ -452,7 +458,17 @@ defmodule Prismatic.Application do
             # 4. Quality regressions are detected and auto-healed
             # Components: MigrationGuard, MCPProtector, TelemetryGuardian, HotReloadCoordinator
             Prismatic.Enforcement.Supervisor
-          ]
+          ] ++
+          # TRINITY INTEGRATION SYSTEM: GitLab + AIAD + Self-* 10/10 Rigidity (ARCHER SUPREME 2025-12-27)
+          # Provides unified coordination across GitLab issues, AIAD agents/commands, and Self-Healing/Evolution
+          # Components: TrinityOrchestrator, GitLabSupremeCoordinator, AIADSupremeCoordinator,
+          #             SelfSupremeCoordinator, TrinityTelemetry
+          # Conditional: Only start if trinity_enabled config is true (default: true in prod/dev, false in test)
+          if Application.get_env(:prismatic, :trinity_enabled, Application.get_env(:prismatic, :env) != :test) do
+            [Prismatic.Integration.TrinitySupervisor]
+          else
+            []
+          end
       end
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)
