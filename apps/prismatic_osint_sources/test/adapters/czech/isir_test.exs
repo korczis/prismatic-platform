@@ -1,11 +1,17 @@
 defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   alias PrismaticOsintSources.Adapters.Czech.ISIR
 
-  # Mock rate limiter for testing
+  # Initialize ETS table once for all tests
+  setup_all do
+    # Create ETS table if not exists
+    if :ets.whereis(:isir_cache) == :undefined do
+      ISIR.init()
+    end
+    :ok
+  end
+
   setup do
-    # Start ETS table for caching
-    ISIR.init()
     :ok
   end
 

@@ -306,9 +306,10 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
             end
 
           {:error, reason} ->
-            assert reason in [:rate_limited, :not_found, {:api_error, _}] or
-                     match?({:http_error, _}, reason),
-                   "Unexpected error: #{inspect(reason)}"
+            valid_error = reason in [:rate_limited, :not_found] or
+                          match?({:api_error, _}, reason) or
+                          match?({:http_error, _}, reason)
+            assert valid_error, "Unexpected error: #{inspect(reason)}"
         end
 
         # Rate limit compliance
