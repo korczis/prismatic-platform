@@ -530,7 +530,7 @@ defmodule Mix.Tasks.Gitlab.OsintAdapters do
 
       Mix.shell().info("#{flag} #{String.upcase(Atom.to_string(category))} (#{count})")
 
-      Enum.each(adapters, fn {file, name, desc} ->
+      Enum.each(adapters, fn {_file, name, desc} ->
         Mix.shell().info("   - #{name}: #{desc}")
       end)
 
