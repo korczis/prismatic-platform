@@ -208,7 +208,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
 
       result = Lean4Adapter.prove_theorem(pid, theorem_name, context)
       # Should either succeed or fail gracefully
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "prove_theorem/3 with empty context", %{pid: pid} do
@@ -222,7 +222,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       }
 
       result = Lean4Adapter.prove_theorem(pid, theorem_name, empty_context)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "prove_theorem/3 with malformed context", %{pid: pid} do
@@ -406,7 +406,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
 
       # Should either complete or timeout gracefully
       result = Lean4Adapter.prove_theorem(pid, "complex_theorem", very_complex_context)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles file system errors", %{pid: pid} do
@@ -420,7 +420,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
       # In real implementation, this would test with actual malformed files
       # For now, test the error path
       result = Lean4Adapter.load_library(pid, "malformed.lean")
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles ETS table errors gracefully", %{pid: pid} do
@@ -455,7 +455,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
 
       # All should complete successfully or fail gracefully
       assert Enum.all?(results, fn result ->
-               match?({:ok, _} | {:error, _}, result)
+               match?({:ok, _}, result) or match?({:error, _}, result)
              end)
     end
   end
@@ -534,7 +534,7 @@ defmodule Prismatic.Formal.Lean4AdapterTest do
         }
 
         result = Lean4Adapter.validate_theorem(pid, proof)
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end)
     end
   end

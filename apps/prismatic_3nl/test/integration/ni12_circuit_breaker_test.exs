@@ -336,7 +336,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
 
       # All monitoring requests should succeed
       for result <- results do
-        assert match?({:ok, _} | {:warning, _} | {:critical, _}, result)
+        assert match?({:ok, _}, result) or match?({:warning, _}, result) or match?({:critical, _}, result)
       end
     end
   end

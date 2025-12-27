@@ -972,7 +972,7 @@ defmodule Prismatic.Agents.Validation.NablaEngineTest do
       result = NablaEngine.score_confidence(engine, large_findings, method: :bayesian)
 
       # Should either succeed or return memory error
-      assert match?({:ok, _} | {:error, :memory_limit_exceeded}, result)
+      assert match?({:ok, _}, result) or match?({:error, :memory_limit_exceeded}, result)
     end
 
     test "enforces max network size limit", %{engine: engine} do
@@ -985,7 +985,7 @@ defmodule Prismatic.Agents.Validation.NablaEngineTest do
       result = NablaEngine.score_confidence(engine, excessive_findings, method: :bayesian)
 
       # Should handle gracefully (truncate or error)
-      assert match?({:ok, _} | {:error, :network_size_exceeded}, result)
+      assert match?({:ok, _}, result) or match?({:error, :network_size_exceeded}, result)
     end
 
     test "uses calibration_samples configuration", %{engine: engine} do
@@ -1043,7 +1043,7 @@ defmodule Prismatic.Agents.Validation.NablaEngineTest do
       result = NablaEngine.score_confidence(engine, findings, method: :bayesian)
 
       # Should handle gracefully (ignore invalid dependencies or error)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles concurrent operation overload", %{engine: engine} do
@@ -1059,7 +1059,7 @@ defmodule Prismatic.Agents.Validation.NablaEngineTest do
 
       # All should complete (some might timeout or error, but system should remain stable)
       assert length(results) == 50
-      assert Enum.all?(results, &match?({:ok, _} | {:error, _}, &1))
+      assert Enum.all?(results, &match?({:ok, _}, &1) or match?({:error, _}, &1))
     end
   end
 

@@ -343,7 +343,7 @@ defmodule Prismatic.IR.SignalConstructorTest do
 
       # Should either succeed with sanitized values or return error
       result = SignalConstructor.construct_from_signal(invalid_signal)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 end

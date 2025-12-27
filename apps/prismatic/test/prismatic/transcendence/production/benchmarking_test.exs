@@ -656,7 +656,7 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
       # Should handle zero iterations without crashing
       result = Benchmarking.run_component_benchmark(:quality_floor, config)
       # May succeed with empty results or fail gracefully
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles very large iteration counts" do

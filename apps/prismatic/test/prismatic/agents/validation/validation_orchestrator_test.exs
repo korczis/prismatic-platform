@@ -1004,7 +1004,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       result = GenServer.call(orchestrator, {:execute_task, task}, 30_000)
 
       # Should return error gracefully
-      assert match?({:error, _} | {:ok, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "applies fallback strategies on error", %{orchestrator: orchestrator} do

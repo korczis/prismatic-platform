@@ -264,7 +264,7 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
     test "handles system metric collection failures gracefully" do
       # We can't easily simulate system failures in tests, but we can verify
       # that the functions return proper error tuples when they should
-      assert match?({:ok, _} | {:error, _}, Monitoring.collect_system_metrics())
+      assert match?({:ok, _}, Monitoring.collect_system_metrics() or match?({:error, _}, Monitoring.collect_system_metrics())
     end
 
     test "handles configuration validation" do

@@ -265,7 +265,7 @@ defmodule Prismatic.FormalVerification.IntegrationTest do
     test "check/0 returns valid result structure" do
       result = QualityGateIntegration.check()
 
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
 
       case result do
         {:ok, data} ->
@@ -517,11 +517,11 @@ defmodule Prismatic.FormalVerification.IntegrationTest do
 
       # Step 3: Check quality gate integration
       gate_result = QualityGateIntegration.quality_gate_check()
-      assert match?({:ok, _} | {:error, _}, gate_result)
+      assert match?({:ok, _}, gate_result) or match?({:error, _}, gate_result)
 
       # Step 4: Verify NMND compliance check works
       nmnd_result = QualityGateIntegration.nmnd_compliance_check()
-      assert match?({:ok, _} | {:error, _}, nmnd_result)
+      assert match?({:ok, _}, nmnd_result) or match?({:error, _}, nmnd_result)
 
       # Step 5: Score should be valid
       score = QualityGateIntegration.score()
@@ -563,7 +563,7 @@ defmodule Prismatic.FormalVerification.IntegrationTest do
     test "handles missing proof files gracefully" do
       # Even if directories don't exist, verification should return valid result
       result = QualityGateIntegration.check()
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles malformed Lean4 files gracefully" do
@@ -576,7 +576,7 @@ defmodule Prismatic.FormalVerification.IntegrationTest do
 
         # Verification should still complete (might skip malformed file)
         result = QualityGateIntegration.check()
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       after
         File.rm(test_file)
       end
@@ -592,7 +592,7 @@ defmodule Prismatic.FormalVerification.IntegrationTest do
 
         # Verification should still complete
         result = QualityGateIntegration.check()
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       after
         File.rm(test_file)
       end
@@ -617,7 +617,7 @@ defmodule Prismatic.FormalVerification.IntegrationTest do
       results = Task.await_many(tasks, 30_000)
 
       for result <- results do
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
 
@@ -637,7 +637,7 @@ defmodule Prismatic.FormalVerification.IntegrationTest do
       results = Task.await_many(tasks, 30_000)
 
       for result <- results do
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end

@@ -580,7 +580,7 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
       # Should handle gracefully, possibly with default behavior
       result = Alerting.process_alert(alert.id)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles notification channel failures" do
@@ -599,7 +599,7 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
       # Should handle notification failure gracefully
       result = Alerting.send_notification(alert, broken_channel)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
