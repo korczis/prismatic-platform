@@ -1,0 +1,334 @@
+#!/bin/bash
+# =============================================================================
+# AIAD QUALITY GATES Pre-Commit Hook
+# =============================================================================
+#
+# Part of the Mycelial Quality Organism (MQO) - Phase 5 Integration
+#
+# This hook executes `mix aiad.quality.run --mode precommit` with 30s timeout.
+# It enforces the NO MERCY, NO DOUBTS doctrine by:
+# - Detecting all 17+ banned bypass environment variables
+# - Validating evidence bundles from previous runs
+# - Logging all bypass attempts to the audit trail
+# - Blocking commits that fail quality gates
+#
+# Authority: AIAD Six Sigma PSYCHO MODE
+# Doctrine: NO MERCY, NO DOUBTS
+# Timeout: 30 seconds
+#
+# =============================================================================
+
+set -e
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+MAGENTA='\033[0;35m'
+NC='\033[0m' # No Color
+
+# Configuration
+HOOK_NAME="pre-commit-quality-gates"
+MODE="precommit"
+TIMEOUT_SECONDS=30
+AUDIT_DIR=".aiad/audit"
+EVIDENCE_DIR=".aiad/evidence"
+
+# =============================================================================
+# Banner
+# =============================================================================
+
+echo ""
+echo -e "${BLUE}============================================================================${NC}"
+echo -e "${BLUE}AIAD QUALITY GATES | PRE-COMMIT ENFORCEMENT${NC}"
+echo -e "${BLUE}============================================================================${NC}"
+echo -e "${CYAN}Mode: ${MODE} | Timeout: ${TIMEOUT_SECONDS}s | Doctrine: NO MERCY, NO DOUBTS${NC}"
+echo ""
+
+# =============================================================================
+# Verify we're in the project root
+# =============================================================================
+
+if [ ! -f "mix.exs" ]; then
+    echo -e "${RED}ERROR: Not in project root directory (mix.exs not found)${NC}"
+    exit 1
+fi
+
+# =============================================================================
+# BANNED BYPASS ENVIRONMENT VARIABLES (17 total)
+# =============================================================================
+
+BANNED_VARS=(
+    "SKIP_QUALITY_GATES"
+    "NO_VERIFY"
+    "BYPASS_QUALITY"
+    "SKIP_PRE_COMMIT"
+    "SKIP_QUALITY"
+    "ALLOW_QUALITY_BYPASS"
+    "SKIP_HOOKS"
+    "SKIP_ALL_CHECKS"
+    "DISABLE_QUALITY"
+    "QUALITY_BYPASS"
+    "NO_QUALITY_GATES"
+    "BYPASS_GATES"
+    "SKIP_GATES"
+    "DISABLE_GATES"
+    "NO_GATES"
+    "QUALITY_SKIP"
+    "GATES_SKIP"
+)
+
+# =============================================================================
+# Bypass Detection
+# =============================================================================
+
+detect_bypass_attempts() {
+    local BYPASS_DETECTED=false
+    local BYPASS_VARS=""
+
+    for VAR in "${BANNED_VARS[@]}"; do
+        VALUE="${!VAR}"
+        if [[ -n "$VALUE" ]] && [[ "$VALUE" != "0" ]] && [[ "$VALUE" != "false" ]]; then
+            BYPASS_DETECTED=true
+            BYPASS_VARS="$BYPASS_VARS $VAR=$VALUE"
+        fi
+    done
+
+    # Additional common bypass attempts
+    if [[ "$SKIP_SIX_SIGMA" == "true" ]] || [[ "$SKIP_SIX_SIGMA" == "1" ]]; then
+        BYPASS_DETECTED=true
+        BYPASS_VARS="$BYPASS_VARS SKIP_SIX_SIGMA=$SKIP_SIX_SIGMA"
+    fi
+
+    if [[ "$EMERGENCY_BYPASS" == "true" ]] || [[ "$EMERGENCY_BYPASS" == "1" ]]; then
+        BYPASS_DETECTED=true
+        BYPASS_VARS="$BYPASS_VARS EMERGENCY_BYPASS=$EMERGENCY_BYPASS"
+    fi
+
+    if [[ "$FORCE_COMMIT" == "true" ]] || [[ "$FORCE_COMMIT" == "1" ]]; then
+        BYPASS_DETECTED=true
+        BYPASS_VARS="$BYPASS_VARS FORCE_COMMIT=$FORCE_COMMIT"
+    fi
+
+    if [ "$BYPASS_DETECTED" = true ]; then
+        echo ""
+        echo -e "${RED}============================================================================${NC}"
+        echo -e "${RED}BYPASS ATTEMPT DETECTED - BLOCKED${NC}"
+        echo -e "${RED}============================================================================${NC}"
+        echo ""
+        echo -e "${YELLOW}Detected banned environment variables:${NC}"
+        echo -e "${YELLOW}  ${BYPASS_VARS}${NC}"
+        echo ""
+
+        # Log to audit trail
+        log_bypass_attempt "$BYPASS_VARS"
+
+        echo -e "${RED}NO MERCY, NO DOUBTS doctrine prohibits all bypass attempts.${NC}"
+        echo -e "${RED}Fix the quality violations instead.${NC}"
+        echo ""
+        echo -e "${RED}============================================================================${NC}"
+        exit 1
+    fi
+}
+
+# =============================================================================
+# Audit Logging
+# =============================================================================
+
+log_bypass_attempt() {
+    local BYPASS_VARS="$1"
+
+    mkdir -p "$AUDIT_DIR"
+
+    local TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    local USER=$(whoami)
+    local BRANCH=$(git branch --show-current 2>/dev/null || echo 'unknown')
+    local COMMIT_SHA=$(git rev-parse HEAD 2>/dev/null || echo 'unknown')
+
+    # Create JSON log entry
+    local LOG_ENTRY=$(cat <<EOF
+{"type":"bypass_attempt","hook":"${HOOK_NAME}","user":"${USER}","timestamp":"${TIMESTAMP}","branch":"${BRANCH}","commit":"${COMMIT_SHA}","env":"${BYPASS_VARS}","mode":"${MODE}"}
+EOF
+)
+
+    echo "$LOG_ENTRY" >> "$AUDIT_DIR/bypass-attempts.jsonl"
+
+    echo -e "${YELLOW}Bypass attempt logged to audit trail: ${AUDIT_DIR}/bypass-attempts.jsonl${NC}"
+}
+
+log_gate_execution() {
+    local STATUS="$1"
+    local EXIT_CODE="$2"
+    local DURATION_MS="$3"
+
+    mkdir -p "$AUDIT_DIR"
+
+    local TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    local USER=$(whoami)
+    local BRANCH=$(git branch --show-current 2>/dev/null || echo 'unknown')
+    local COMMIT_SHA=$(git rev-parse HEAD 2>/dev/null || echo 'unknown')
+
+    local LOG_ENTRY=$(cat <<EOF
+{"type":"gate_execution","hook":"${HOOK_NAME}","status":"${STATUS}","exit_code":${EXIT_CODE},"duration_ms":${DURATION_MS},"user":"${USER}","timestamp":"${TIMESTAMP}","branch":"${BRANCH}","commit":"${COMMIT_SHA}","mode":"${MODE}"}
+EOF
+)
+
+    echo "$LOG_ENTRY" >> "$AUDIT_DIR/gate-executions.jsonl"
+}
+
+# =============================================================================
+# Evidence Validation
+# =============================================================================
+
+validate_previous_evidence() {
+    local EVIDENCE_FILE="$EVIDENCE_DIR/quality_evidence.json"
+
+    if [ -f "$EVIDENCE_FILE" ]; then
+        echo -e "${CYAN}Validating previous evidence bundle...${NC}"
+
+        # Check evidence age (invalidate if older than 10 minutes for precommit)
+        local MAX_AGE=600  # 10 minutes in seconds
+
+        if [ "$(uname)" = "Darwin" ]; then
+            EVIDENCE_AGE=$(( $(date +%s) - $(stat -f %m "$EVIDENCE_FILE") ))
+        else
+            EVIDENCE_AGE=$(( $(date +%s) - $(stat -c %Y "$EVIDENCE_FILE") ))
+        fi
+
+        if [ $EVIDENCE_AGE -gt $MAX_AGE ]; then
+            echo -e "${YELLOW}Evidence is stale (${EVIDENCE_AGE}s old). Running fresh scan.${NC}"
+            return 1
+        fi
+
+        # Check evidence digest if available
+        local DIGEST_FILE="$EVIDENCE_DIR/evidence.sha256"
+        if [ -f "$DIGEST_FILE" ]; then
+            if ! sha256sum -c "$DIGEST_FILE" > /dev/null 2>&1; then
+                echo -e "${RED}Evidence tampering detected! Digest mismatch.${NC}"
+                log_bypass_attempt "EVIDENCE_TAMPERING"
+                return 1
+            fi
+            echo -e "${GREEN}Evidence integrity verified.${NC}"
+        fi
+
+        return 0
+    fi
+
+    return 1
+}
+
+# =============================================================================
+# Quality Gate Execution
+# =============================================================================
+
+run_quality_gates() {
+    echo -e "${BLUE}Running quality gates in ${MODE} mode...${NC}"
+    echo ""
+
+    local START_TIME=$(date +%s%N)
+
+    # Run with timeout
+    if command -v timeout &> /dev/null; then
+        # GNU timeout
+        timeout ${TIMEOUT_SECONDS}s mix aiad.six_sigma --mode ${MODE} --audit 2>&1
+        local EXIT_CODE=$?
+    elif command -v gtimeout &> /dev/null; then
+        # macOS with GNU coreutils
+        gtimeout ${TIMEOUT_SECONDS}s mix aiad.six_sigma --mode ${MODE} --audit 2>&1
+        local EXIT_CODE=$?
+    else
+        # Fallback: run without timeout
+        mix aiad.six_sigma --mode ${MODE} --audit 2>&1
+        local EXIT_CODE=$?
+    fi
+
+    local END_TIME=$(date +%s%N)
+    local DURATION_MS=$(( (END_TIME - START_TIME) / 1000000 ))
+
+    # Handle timeout exit code (124 for GNU timeout)
+    if [ $EXIT_CODE -eq 124 ]; then
+        echo ""
+        echo -e "${RED}============================================================================${NC}"
+        echo -e "${RED}QUALITY GATE TIMEOUT${NC}"
+        echo -e "${RED}============================================================================${NC}"
+        echo ""
+        echo -e "${YELLOW}Quality gates exceeded ${TIMEOUT_SECONDS}s timeout.${NC}"
+        echo -e "${YELLOW}This may indicate performance issues or a large changeset.${NC}"
+        echo ""
+        echo -e "${CYAN}Options:${NC}"
+        echo -e "  1. Run 'mix aiad.six_sigma --mode ${MODE}' manually"
+        echo -e "  2. Break your commit into smaller changesets"
+        echo -e "  3. Investigate slow quality checks"
+        echo ""
+        log_gate_execution "timeout" $EXIT_CODE $DURATION_MS
+        exit 1
+    fi
+
+    return $EXIT_CODE
+}
+
+# =============================================================================
+# Main Execution
+# =============================================================================
+
+main() {
+    local START_TIME=$(date +%s%N)
+
+    # Step 1: Detect bypass attempts
+    detect_bypass_attempts
+
+    # Step 2: Check for valid recent evidence (optional optimization)
+    # If we have recent valid evidence, we could potentially skip some checks
+    # For now, we always run the full scan in precommit mode
+    validate_previous_evidence || true
+
+    # Step 3: Run quality gates
+    if run_quality_gates; then
+        local END_TIME=$(date +%s%N)
+        local DURATION_MS=$(( (END_TIME - START_TIME) / 1000000 ))
+
+        echo ""
+        echo -e "${GREEN}============================================================================${NC}"
+        echo -e "${GREEN}PRE-COMMIT QUALITY GATES PASSED${NC}"
+        echo -e "${GREEN}============================================================================${NC}"
+        echo ""
+        echo -e "${GREEN}Commit authorized with quality verification.${NC}"
+        echo -e "${CYAN}Duration: ${DURATION_MS}ms${NC}"
+        echo ""
+
+        log_gate_execution "passed" 0 $DURATION_MS
+
+        exit 0
+    else
+        local EXIT_CODE=$?
+        local END_TIME=$(date +%s%N)
+        local DURATION_MS=$(( (END_TIME - START_TIME) / 1000000 ))
+
+        echo ""
+        echo -e "${RED}============================================================================${NC}"
+        echo -e "${RED}COMMIT BLOCKED - Quality Gates Failed${NC}"
+        echo -e "${RED}============================================================================${NC}"
+        echo ""
+        echo -e "${YELLOW}Exit Code: ${EXIT_CODE}${NC}"
+        echo -e "${YELLOW}Duration: ${DURATION_MS}ms${NC}"
+        echo ""
+        echo -e "${CYAN}To fix:${NC}"
+        echo -e "  1. Run 'mix aiad.six_sigma --mode ${MODE} --verbose' for details"
+        echo -e "  2. Run 'mix aiad.gates.explain' for remediation guidance"
+        echo -e "  3. Fix all violations before committing"
+        echo ""
+        echo -e "${RED}NO MERCY, NO DOUBTS - Fix violations or don't commit${NC}"
+        echo ""
+        echo -e "${RED}============================================================================${NC}"
+        echo ""
+
+        log_gate_execution "failed" $EXIT_CODE $DURATION_MS
+
+        exit $EXIT_CODE
+    fi
+}
+
+# Run main
+main
