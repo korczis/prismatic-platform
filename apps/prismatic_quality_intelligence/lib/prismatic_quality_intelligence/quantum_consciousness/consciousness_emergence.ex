@@ -960,7 +960,7 @@ defmodule PrismaticQualityIntelligence.QuantumConsciousness.ConsciousnessEmergen
     improvement = evolution.improvement
 
     cond do
-      state.level == :dormant and improvement > 5 and state.awareness_depth > 0.3 ->
+      state.level == :dormant and improvement > 5 and state.awareness_depth > @emergence_threshold ->
         :emerging
 
       state.level == :emerging and improvement > 10 and state.awareness_depth > 0.5 ->

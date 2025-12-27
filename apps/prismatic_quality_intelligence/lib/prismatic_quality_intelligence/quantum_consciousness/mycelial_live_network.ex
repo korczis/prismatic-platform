@@ -242,12 +242,16 @@ defmodule PrismaticQualityIntelligence.QuantumConsciousness.MycelialLiveNetwork 
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
+    # Check for timeout violations
+    timeout_exceeded = duration_ms > @propagation_timeout_ms
+
     result = %{
       packet_id: packet.id,
       nodes_reached: success_count,
       nodes_failed: failure_count,
       success_rate: if(length(target_nodes) > 0, do: success_count / length(target_nodes), else: 1.0),
       duration_ms: duration_ms,
+      timeout_exceeded: timeout_exceeded,
       emergent_patterns: emergent_patterns,
       failures: extract_failures(propagation_results),
       paths_used: length(paths),
@@ -723,7 +727,7 @@ defmodule PrismaticQualityIntelligence.QuantumConsciousness.MycelialLiveNetwork 
   end
 
   defp calculate_path_redundancy(connections, source, target) do
-    # Count alternative paths
+    # Count alternative paths using configured redundancy factor
     primary_path = find_shortest_path(connections, source, target)
 
     if primary_path == nil do
@@ -734,7 +738,7 @@ defmodule PrismaticQualityIntelligence.QuantumConsciousness.MycelialLiveNetwork 
       filtered_connections = remove_nodes_from_connections(connections, intermediate)
       alternate = find_shortest_path(filtered_connections, source, target)
 
-      if alternate != nil, do: 2, else: 1
+      if alternate != nil, do: @redundancy_factor, else: 1
     end
   end
 
@@ -751,10 +755,14 @@ defmodule PrismaticQualityIntelligence.QuantumConsciousness.MycelialLiveNetwork 
   end
 
   defp execute_parallel_propagation(state, packet, paths) do
-    # Group paths by target for parallel execution
-    Enum.map(paths, fn path_info ->
-      result = simulate_propagation(state, packet, path_info)
-      {path_info.target, result}
+    # Group paths by target for parallel execution with configured parallelism
+    paths
+    |> Enum.chunk_every(@parallel_propagation_factor)
+    |> Enum.flat_map(fn chunk ->
+      Enum.map(chunk, fn path_info ->
+        result = simulate_propagation(state, packet, path_info)
+        {path_info.target, result}
+      end)
     end)
   end
 
@@ -961,7 +969,14 @@ defmodule PrismaticQualityIntelligence.QuantumConsciousness.MycelialLiveNetwork 
     avg_health = Enum.sum(Enum.map(node_insights, & &1.health)) / max(1, length(node_insights))
     pattern_stability = if pattern_analysis.pattern_evolution in [:stable, :growing], do: 1.0, else: 0.7
 
-    avg_health * pattern_stability
+    base_confidence = avg_health * pattern_stability
+
+    # Apply collective intelligence threshold
+    if base_confidence >= @collective_intelligence_threshold do
+      base_confidence
+    else
+      base_confidence * 0.8  # Reduce confidence if below threshold
+    end
   end
 
   defp update_node_health(nodes, propagation_result) do
@@ -969,9 +984,16 @@ defmodule PrismaticQualityIntelligence.QuantumConsciousness.MycelialLiveNetwork 
       |> Enum.map(& &1.target)
       |> MapSet.new()
 
+    current_time = DateTime.utc_now() |> DateTime.truncate(:second)
+
     Map.new(nodes, fn {id, node} ->
+      # Check if node needs health check based on interval
+      time_since_last_seen = DateTime.diff(current_time, node.last_seen, :millisecond)
+      needs_health_check = time_since_last_seen > @health_check_interval_ms
+
       health_adjustment = cond do
         MapSet.member?(failure_targets, id) -> -0.1
+        needs_health_check -> -0.05  # Penalize nodes that haven't been seen
         propagation_result.success_rate > 0.9 -> 0.01
         true -> 0.0
       end
@@ -980,7 +1002,7 @@ defmodule PrismaticQualityIntelligence.QuantumConsciousness.MycelialLiveNetwork 
 
       {id, %{node |
         health: new_health,
-        last_seen: DateTime.utc_now() |> DateTime.truncate(:second)
+        last_seen: current_time
       }}
     end)
   end
