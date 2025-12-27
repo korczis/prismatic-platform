@@ -357,12 +357,9 @@ defmodule Prismatic.Formal.TrinityBridge do
   # ============================================================================
 
   defp execute_trinity_verification(request, state) do
-    %{
-      data: data,
-      logic_rules: logic_rules,
-      theorem_requirements: theorem_requirements,
-      options: options
-    } = request
+    # Normalize request format - support both legacy and new formats
+    {data, logic_rules, theorem_requirements, options} = normalize_request(request)
+
 
     _timeout = Keyword.get(options, :timeout, 30_000)
     confidence_threshold = Keyword.get(options, :confidence_threshold, 0.8)
@@ -401,10 +398,12 @@ defmodule Prismatic.Formal.TrinityBridge do
 
         %{
           status: :failure,
-          kuzu_validation: %{},
-          prolog_inference: %{},
+          kuzu_validation: %{validation_confidence: 0.0},
+          prolog_inference: %{inference_confidence: 0.0},
+          lean4_proof: %{proof_confidence: 0.0},
           lean4_proofs: %{},
           confidence_score: 0.0,
+          overall_confidence: 0.0,
           execution_time: 0,
           error_details: ["Trinity verification exception: #{Exception.message(error)}"]
         }
@@ -414,14 +413,73 @@ defmodule Prismatic.Formal.TrinityBridge do
 
         %{
           status: :failure,
-          kuzu_validation: %{},
-          prolog_inference: %{},
+          kuzu_validation: %{validation_confidence: 0.0},
+          prolog_inference: %{inference_confidence: 0.0},
+          lean4_proof: %{proof_confidence: 0.0},
           lean4_proofs: %{},
           confidence_score: 0.0,
+          overall_confidence: 0.0,
           execution_time: 0,
           error_details: ["Trinity verification timeout: #{inspect(reason)}"]
         }
     end
+  end
+
+  # Normalize request format to support different input structures
+  defp normalize_request(%{data: data, logic_rules: logic_rules, theorem_requirements: theorem_requirements} = request) do
+    # Full format with all fields
+    options = Map.get(request, :options, [])
+    {data, logic_rules, theorem_requirements, options}
+  end
+
+  defp normalize_request(%{type: type, identifier: identifier, context: context} = _request) do
+    # Legacy format from tests - convert to expected format
+    data = %{
+      nodes: Map.get(context, :entities, []) |> Enum.map(fn entity ->
+        %{
+          id: Map.get(entity, :id, "node_#{:rand.uniform(1000)}"),
+          label: to_string(type) |> String.capitalize(),
+          properties: entity
+        }
+      end),
+      edges: Map.get(context, :relationships, []) |> Enum.map(fn rel ->
+        %{
+          from: Map.get(rel, :from, ""),
+          to: Map.get(rel, :to, ""),
+          type: Map.get(rel, :type, "related"),
+          properties: rel
+        }
+      end),
+      constraints: Map.get(context, :constraints, []),
+      identifier: identifier,
+      type: type
+    }
+
+    logic_rules = [
+      # Default verification rules
+      "valid(X) :- entity(X), has_property(X, id).",
+      "consistent(X, Y) :- entity(X), entity(Y), related(X, Y).",
+      "verified(X) :- valid(X), confidence(X, C), C > 0.7."
+    ]
+
+    theorem_requirements = [
+      # Default theorem requirements
+      "∀ e ∈ entities : valid(e) → verified(e)",
+      "∀ c ∈ constraints : satisfied(c)"
+    ]
+
+    options = [timeout: 30_000, confidence_threshold: 0.7]
+
+    {data, logic_rules, theorem_requirements, options}
+  end
+
+  defp normalize_request(request) when is_map(request) do
+    # Fallback for partial format - provide defaults
+    data = Map.get(request, :data, request)
+    logic_rules = Map.get(request, :logic_rules, [])
+    theorem_requirements = Map.get(request, :theorem_requirements, [])
+    options = Map.get(request, :options, [])
+    {data, logic_rules, theorem_requirements, options}
   end
 
   defp execute_kuzu_validation(data, state) do
@@ -557,10 +615,12 @@ defmodule Prismatic.Formal.TrinityBridge do
 
         %{
           status: status,
-          kuzu_validation: kuzu_data,
-          prolog_inference: prolog_data,
+          kuzu_validation: Map.put(kuzu_data, :validation_confidence, kuzu_confidence),
+          prolog_inference: Map.put(prolog_data, :inference_confidence, prolog_confidence),
+          lean4_proof: %{proof_confidence: lean4_confidence},
           lean4_proofs: lean4_data,
           confidence_score: total_confidence,
+          overall_confidence: total_confidence,
           # Will be set by caller
           execution_time: 0,
           error_details: []
@@ -588,12 +648,19 @@ defmodule Prismatic.Formal.TrinityBridge do
             _ -> errors
           end
 
+        # Extract partial data with default confidences
+        kuzu_data = extract_ok_data(kuzu_result, %{validation_confidence: 0.0})
+        prolog_data = extract_ok_data(prolog_result, %{inference_confidence: 0.0})
+        lean4_data = extract_ok_data(lean4_result, %{})
+
         %{
           status: :failure,
-          kuzu_validation: extract_ok_data(kuzu_result, %{}),
-          prolog_inference: extract_ok_data(prolog_result, %{}),
-          lean4_proofs: extract_ok_data(lean4_result, %{}),
+          kuzu_validation: Map.put_new(kuzu_data, :validation_confidence, 0.0),
+          prolog_inference: Map.put_new(prolog_data, :inference_confidence, 0.0),
+          lean4_proof: %{proof_confidence: 0.0},
+          lean4_proofs: lean4_data,
           confidence_score: 0.0,
+          overall_confidence: 0.0,
           execution_time: 0,
           error_details: errors
         }

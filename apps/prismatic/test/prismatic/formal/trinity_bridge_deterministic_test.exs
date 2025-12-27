@@ -418,7 +418,7 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
       }
 
       {:ok, bridge} = TrinityBridge.start_link()
-      {:ok, result} = TrinityBridge.verify_trinity(bridge, request)
+      {:ok, result} = TrinityBridge.verify_trinity(bridge, simple_request)
 
       # Convert to IR and verify verdict structure
       {:ok, ir_nodes} = EpistemicIR.from_trinity_result(result)
