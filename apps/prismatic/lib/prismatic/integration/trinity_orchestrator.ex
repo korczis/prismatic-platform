@@ -358,7 +358,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
 
   defp initialize_coordinator(:gitlab, _config) do
     # Initialize GitLab coordinator
-    case Code.ensure_loaded?(PrismaticQualityIntelligence.GitLabSync) do
+    case Code.ensure_loaded(PrismaticQualityIntelligence.GitLabSync) do
       {:module, _} -> {:ok, :initialized}
       {:error, _} -> {:error, :module_not_available}
     end
@@ -366,7 +366,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
 
   defp initialize_coordinator(:aiad, _config) do
     # Initialize AIAD coordinator
-    case Code.ensure_loaded?(Prismatic.AIAD.Hub.AgentRegistry) do
+    case Code.ensure_loaded(Prismatic.AIAD.Hub.AgentRegistry) do
       {:module, _} -> {:ok, :initialized}
       {:error, _} -> {:error, :module_not_available}
     end
@@ -374,7 +374,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
 
   defp initialize_coordinator(:self_healing, _config) do
     # Initialize Self-* coordinator
-    case Code.ensure_loaded?(Prismatic.AutoEvolution.AutonomousEngine) do
+    case Code.ensure_loaded(Prismatic.AutoEvolution.AutonomousEngine) do
       {:module, _} -> {:ok, :initialized}
       {:error, _} -> {:error, :module_not_available}
     end

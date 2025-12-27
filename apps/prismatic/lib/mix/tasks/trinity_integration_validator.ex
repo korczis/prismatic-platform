@@ -53,7 +53,6 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
   require Logger
 
   @target_rigidity_score 10
-  @validation_timeout 30_000
 
   @impl Mix.Task
   def run(args) do
@@ -837,7 +836,7 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
   # Repair Implementation
   # ===========================================================================
 
-  defp repair_integration_issues(validation_results, opts) do
+  defp repair_integration_issues(validation_results, _opts) do
     Mix.shell().info("")
     Mix.shell().info("🔧 REPAIR MODE ACTIVATED")
     Mix.shell().info("================================================================")

@@ -21,7 +21,8 @@ defmodule Prismatic.FormalVerification.Engine do
 
   require Logger
 
-  alias Prismatic.FormalVerification.{Lean4Runner, PrologRunner, RuleGenerator}
+  # Aliases available for future use
+  # alias Prismatic.FormalVerification.{Lean4Runner, PrologRunner, RuleGenerator}
 
   @type verification_result :: {:ok, map()} | {:error, String.t()}
   @type verification_type :: :lean4 | :prolog | :combined
@@ -424,7 +425,7 @@ defmodule Prismatic.FormalVerification.Engine do
 
     # Check for period at end of clauses
     clause_count = length(Regex.scan(~r/\.\s*$/m, content))
-    declaration_count = length(Regex.scan(~r/:-|-->/, content))
+    _declaration_count = length(Regex.scan(~r/:-|-->/, content))
 
     # Basic structure validation
     errors =

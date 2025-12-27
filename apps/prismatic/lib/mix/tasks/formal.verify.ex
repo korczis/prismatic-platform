@@ -255,7 +255,7 @@ defmodule Mix.Tasks.Formal.Verify do
   # Verification Runners
   # ═══════════════════════════════════════════════════════════════════════════
 
-  defp run_full_verification(verbose, json_output, pre_commit) do
+  defp run_full_verification(verbose, json_output, _pre_commit) do
     Mix.shell().info("\n🔬 Running full formal verification suite...\n")
 
     # Get engine status first

@@ -169,7 +169,7 @@ defmodule Prismatic.FormalVerification.Benchmark do
   """
   @spec benchmark_throughput(keyword()) :: map()
   def benchmark_throughput(opts \\ []) do
-    iterations = Keyword.get(opts, :iterations, @default_iterations)
+    _iterations = Keyword.get(opts, :iterations, @default_iterations)
     duration_ms = Keyword.get(opts, :duration_ms, 5000)
 
     # Time-based throughput measurement
