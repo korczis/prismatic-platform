@@ -667,7 +667,7 @@ defmodule Prismatic.ApplicationRegistryTest do
       # All tasks should complete without crash
       Enum.each(tasks, fn task ->
         result = Task.await(task)
-        assert match?({:ok, _} | {:error, :not_found}, result)
+        assert match?({:ok, _}, result) or match?({:error, :not_found}, result)
       end)
 
       # GenServer should still be alive

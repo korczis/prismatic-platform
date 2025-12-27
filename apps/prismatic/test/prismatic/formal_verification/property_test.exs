@@ -71,7 +71,7 @@ defmodule Prismatic.FormalVerification.PropertyTest do
       check all _iterations <- StreamData.constant(nil), max_runs: 5 do
         result = QualityGateIntegration.check()
 
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
 
         case result do
           {:ok, data} ->

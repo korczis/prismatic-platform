@@ -429,7 +429,7 @@ defmodule Prismatic.LLM.SocietyBridgeTest do
       result = SocietyBridge.analyze_and_delegate(llm_response, context)
 
       # Should not crash
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles society submission failures gracefully" do
@@ -443,7 +443,7 @@ defmodule Prismatic.LLM.SocietyBridgeTest do
       result = SocietyBridge.analyze_and_delegate(llm_response, context)
 
       # Should return error or empty list, not crash
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 end

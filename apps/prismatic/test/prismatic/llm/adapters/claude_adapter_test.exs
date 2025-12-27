@@ -45,7 +45,7 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapterTest do
         result = ClaudeAdapter.chat(prompt, context, [])
 
         # Should either succeed or fail gracefully
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
 
@@ -76,7 +76,7 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapterTest do
       options = []
 
       result = ClaudeAdapter.chat(prompt, context, options)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -210,7 +210,7 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapterTest do
       result = ClaudeAdapter.chat("", context, [])
 
       # Should either work or return meaningful error
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles invalid model in context" do
@@ -227,7 +227,7 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapterTest do
       result = ClaudeAdapter.chat(prompt, context, [])
 
       # Should use default model or return error
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles invalid options gracefully" do
@@ -237,7 +237,7 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapterTest do
 
       result = ClaudeAdapter.chat(prompt, context, options)
       # Should handle invalid options gracefully
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles network timeouts in streaming" do
@@ -301,7 +301,7 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapterTest do
       assert length(results) == 5
 
       for result <- results do
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
 
@@ -313,8 +313,8 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapterTest do
       stream_result = ClaudeAdapter.stream(prompt, context, [])
 
       # Both should work independently
-      assert match?({:ok, _} | {:error, _}, chat_result)
-      assert match?({:ok, _} | {:error, _}, stream_result)
+      assert match?({:ok, _}, chat_result) or match?({:error, _}, chat_result)
+      assert match?({:ok, _}, stream_result) or match?({:error, _}, stream_result)
     end
   end
 end

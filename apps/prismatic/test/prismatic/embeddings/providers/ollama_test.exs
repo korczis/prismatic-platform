@@ -113,7 +113,7 @@ defmodule Prismatic.Embeddings.Providers.OllamaTest do
 
       result = Ollama.embed(text, timeout: 100)
       # Should return error tuple, not crash
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     @tag :skip

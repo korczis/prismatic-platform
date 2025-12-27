@@ -291,7 +291,7 @@ defmodule Prismatic.Societies.OrchestratorTest do
       # The task might fail due to TechTeam not being fully implemented
       # This tests error handling
       result = Orchestrator.execute_next_task()
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
 
       # Verify task status was updated appropriately
       task = Repo.get!(SocietyTask, task_id)
@@ -596,7 +596,7 @@ defmodule Prismatic.Societies.OrchestratorTest do
       result = Orchestrator.submit_task("invalid_type", %{title: "Test", priority: :normal})
 
       # Should handle gracefully (depends on implementation)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles malformed task parameters" do
