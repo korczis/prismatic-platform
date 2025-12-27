@@ -53,18 +53,56 @@ defmodule Prismatic.Application do
       end
 
     # Build children list for supervision tree
+    # Check for HAWKEYE-only mode
+    prismatic_mode = System.get_env("PRISMATIC_MODE", "full")
+    hawkeye_mode? = prismatic_mode == "hawkeye"
+
     children =
-      if Application.get_env(:prismatic, :dashboard_mode, false) do
-        # DASHBOARD MODE: Minimal components for dashboard-only operation
-        [
-          # Core Infrastructure (required for dashboard)
-          Prismatic.Repo,
-          {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore}
-        ] ++
-          req_finch_spec ++
-          pubsub_spec
-      else
-        # FULL APPLICATION MODE: Start all services
+      cond do
+        Application.get_env(:prismatic, :dashboard_mode, false) ->
+          # DASHBOARD MODE: Minimal components for dashboard-only operation
+          [
+            # Core Infrastructure (required for dashboard)
+            Prismatic.Repo,
+            {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore}
+          ] ++
+            req_finch_spec ++
+            pubsub_spec
+
+        hawkeye_mode? ->
+          # HAWKEYE-ONLY MODE: Visitor Intelligence subsystem isolation
+          Logger.info(
+            "🦅 ARCHER SUPREME HAWKEYE MODE: Starting lightweight Visitor Intelligence runtime"
+          )
+
+          [
+            # Core Infrastructure (required)
+            Prismatic.Repo,
+            {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
+
+            # HTTP Client (required for API calls)
+          ] ++
+            req_finch_spec ++
+            # PubSub (required for real-time updates)
+            pubsub_spec ++
+            [
+              # Feature Flags (required by HAWKEYE)
+              Prismatic.FeatureFlagsServer,
+
+              # HAWKEYE: Visitor Intelligence Broadway Pipeline
+              # Real-time visitor event processing with 4-stage pipeline
+              # Validation → Enrichment → Scoring → Inference
+              {Prismatic.VisitorIntelligence.Supervisor,
+               [
+                 workspace_id: System.get_env("HAWKEYE_WORKSPACE_ID", "default"),
+                 max_queue_size: String.to_integer(System.get_env("HAWKEYE_MAX_QUEUE_SIZE", "10000")),
+                 enrichment_enabled: System.get_env("HAWKEYE_ENRICHMENT_ENABLED", "true") == "true",
+                 inference_enabled: System.get_env("HAWKEYE_INFERENCE_ENABLED", "true") == "true"
+               ]}
+            ]
+
+        true ->
+          # FULL APPLICATION MODE: Start all services
         [
           # Core Infrastructure
           Prismatic.Repo,
