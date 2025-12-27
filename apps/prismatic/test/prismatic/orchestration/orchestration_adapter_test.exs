@@ -139,7 +139,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
       result = OrchestrationAdapter.execute_ir_job(job, %{})
 
       # Should either succeed with error handling or return error
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "validates job kind for IR execution" do
@@ -151,7 +151,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
 
       # Should handle non-IR job appropriately
       result = OrchestrationAdapter.execute_ir_job(job, %{})
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -353,7 +353,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
         }
 
         result = OrchestrationAdapter.start_investigation_workflow(spec)
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end
@@ -465,7 +465,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
 
       # Should handle gracefully (exact behavior depends on implementation)
       result = OrchestrationAdapter.case_to_session(invalid_case)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles IR job with missing IR bridge gracefully" do
@@ -476,7 +476,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
 
       # Should handle missing IR state gracefully
       result = OrchestrationAdapter.execute_ir_job(job, %{})
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles concurrent access to orchestration adapter" do
@@ -502,7 +502,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
 
       # All should succeed or fail consistently
       assert length(results) == 5
-      assert Enum.all?(results, &match?({:ok, _} | {:error, _}, &1))
+      assert Enum.all?(results, &match?({:ok, _}, &1) or match?({:error, _}, &1))
     end
   end
 

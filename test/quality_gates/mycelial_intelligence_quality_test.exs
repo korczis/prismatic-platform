@@ -119,7 +119,7 @@ defmodule MycelialIntelligenceQualityTest do
         result = IRPipeline.BlackboardAdapter.store_graph(invalid_input, %{})
 
         # Should return {:error, _} or {:ok, _} but not crash
-        assert match?({:ok, _} | {:error, _}, result),
+        assert match?({:ok, _}, result) or match?({:error, _}, result),
           "BlackboardAdapter.store_graph/2 crashed with input: #{inspect(invalid_input)}"
       end
     end
@@ -362,7 +362,7 @@ defmodule MycelialIntelligenceQualityTest do
         result = IRPipeline.BlackboardAdapter.store_graph(graph, %{})
 
         # Should handle gracefully (either success or informative error)
-        assert match?({:ok, _} | {:error, _}, result),
+        assert match?({:ok, _}, result) or match?({:error, _}, result),
           "Failed to handle edge case: #{inspect(graph)}"
       end
     end
@@ -431,7 +431,7 @@ defmodule MycelialIntelligenceQualityTest do
       end
 
       # Should have mix of successes and errors, but no crashes
-      assert Enum.all?(results, &match?({:ok, _} | {:error, _}, &1))
+      assert Enum.all?(results, &match?({:ok, _}, &1) or match?({:error, _}, &1))
 
       # Should have some successes
       success_count = Enum.count(results, &match?({:ok, _}, &1))

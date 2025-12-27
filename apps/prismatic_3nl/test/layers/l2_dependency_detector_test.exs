@@ -331,7 +331,7 @@ defmodule Prismatic3NL.Layers.L2DependencyDetectorTest do
 
       # All should succeed (some may return error if insufficient data, but none should crash)
       for result <- results do
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
 

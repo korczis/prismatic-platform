@@ -336,7 +336,7 @@ defmodule Prismatic.Formal.TrinityBridgeTest do
 
       # Should complete within reasonable time or handle timeout
       result = TrinityBridge.verify_trinity(pid, large_request)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 

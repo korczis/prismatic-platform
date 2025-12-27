@@ -359,7 +359,7 @@ defmodule PropertyTest.MemorySafetyPropertyTest do
         result = SafeAtomConverter.safe_to_atom(special)
 
         # Should handle gracefully
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
 
@@ -368,7 +368,7 @@ defmodule PropertyTest.MemorySafetyPropertyTest do
         result = SafeAtomConverter.safe_to_atom(unicode)
 
         # Should handle gracefully without crash
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end

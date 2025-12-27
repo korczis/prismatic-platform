@@ -388,7 +388,7 @@ defmodule MycelialIntelligenceIntegrationTest do
       result = BlackboardAdapter.store_graph(invalid_graph, %{})
 
       # Should handle gracefully (implementation will determine exact behavior)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 

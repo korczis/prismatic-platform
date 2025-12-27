@@ -393,7 +393,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
       # Should handle error gracefully
       result = GenServer.call(orchestrator, {:execute_task, task}, 30_000)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "passes results between sequential tasks", %{orchestrator: orchestrator} do
@@ -670,7 +670,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
       # Should handle gracefully even if agents fail to start
       result = GenServer.call(orchestrator, {:execute_task, task}, 30_000)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "checks agent health before routing tasks", %{orchestrator: orchestrator} do
@@ -901,7 +901,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       result = GenServer.call(orchestrator, {:execute_task, task}, 30_000)
 
       # May return error if session not found (expected for test)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "tracks active sessions", %{orchestrator: orchestrator} do
@@ -928,7 +928,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
       # Should handle gracefully even if agents fail
       result = GenServer.call(orchestrator, {:execute_task, task}, 30_000)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "retries failed validations with backoff", %{orchestrator: orchestrator} do
@@ -941,7 +941,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       result = GenServer.call(orchestrator, {:execute_task, task}, 30_000)
 
       # May fail if session not found (expected for test)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "increments error recovery count on failure", %{orchestrator: orchestrator} do
@@ -988,7 +988,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
       # Should handle timeout gracefully
       result = GenServer.call(orchestrator, {:execute_task, task}, 30_000)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "recovers from session creation failure", %{orchestrator: orchestrator} do
@@ -1249,7 +1249,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       result = GenServer.call(orchestrator, {:execute_task, task}, 30_000)
 
       # May fail validation (expected)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "uses default workflow when custom not found", %{orchestrator: orchestrator} do
@@ -1526,7 +1526,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       status_result = GenServer.call(orchestrator, {:execute_task, status_task}, 30_000)
 
       # Status retrieval may fail if session completed (expected)
-      assert match?({:ok, _} | {:error, _}, status_result)
+      assert match?({:ok, _}, status_result) or match?({:error, _}, status_result)
     end
 
     test "complete adaptive workflow with early termination", %{orchestrator: _orchestrator} do
