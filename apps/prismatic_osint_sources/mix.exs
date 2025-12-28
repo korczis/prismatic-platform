@@ -56,6 +56,11 @@ defmodule PrismaticOsintSources.MixProject do
       {:exvcr, "~> 0.13.0"},
       {:httpoison, "~> 2.2"},
 
+      # Benchmarking (3NL Refined Performance Analysis)
+      {:benchee, "~> 1.3", only: [:dev, :test]},
+      {:benchee_html, "~> 1.0", only: [:dev, :test]},
+      {:benchee_json, "~> 1.0", only: [:dev, :test]},
+
       # Documentation generation
       {:ex_doc, "~> 0.31", only: :dev, runtime: false}
     ]

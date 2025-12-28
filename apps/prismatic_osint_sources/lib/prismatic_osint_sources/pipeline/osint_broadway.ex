@@ -37,10 +37,13 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
   @batch_timeout 1000
 
   def start_link(opts) do
+    name = Keyword.get(opts, :name, __MODULE__)
+    producer_opts = Keyword.get(opts, :producer_opts, [])
+
     Broadway.start_link(__MODULE__,
-      name: opts[:name] || __MODULE__,
+      name: name,
       producer: [
-        module: {Broadway.DummyProducer, opts[:producer_opts] || []},
+        module: {Broadway.DummyProducer, producer_opts},
         concurrency: @producer_concurrency,
         rate_limiting: [
           allowed_messages: 10_000,
@@ -67,8 +70,8 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
         ]
       ],
       context: %{
-        enrichment_client: opts[:enrichment_client],
-        storage_adapter: opts[:storage_adapter]
+        enrichment_client: Keyword.get(opts, :enrichment_client),
+        storage_adapter: Keyword.get(opts, :storage_adapter)
       }
     )
   end
