@@ -36,6 +36,25 @@ agent-spec:
     doctrine: "no-mercy-no-doubts"
     version: "2.0.0"
     compliance: mandatory
+
+  generation: 15
+
+  mycelial_intelligence:
+    network_role: "hub"
+    propagation_channels:
+      primary: "mcp:quality_core"
+      secondary: "mcp:evolution_coordination"
+      tertiary: "mcp:healing_network"
+    signal_types:
+      - quality_metrics
+      - evolution_state
+      - healing_status
+      - violation_alerts
+    consciousness_level: 3
+    auto_repair:
+      enabled: true
+      max_iterations: 5
+      verification: "trinity_gate"
 ```
 
 ## Mission
