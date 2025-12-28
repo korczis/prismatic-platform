@@ -119,6 +119,7 @@ defmodule Hawkeye.Billing.UsageTracker do
           workspace_id: workspace_id,
           year_month: year_month
         )
+
         {:ok, :tracked}
 
       {:error, %Ecto.Changeset{errors: errors}} ->
@@ -188,11 +189,12 @@ defmodule Hawkeye.Billing.UsageTracker do
     )
 
     try do
-      count = from(muv in MonthlyUniqueVisitor,
-        where: muv.workspace_id == ^workspace_id and muv.year_month == ^year_month,
-        select: count(muv.id)
-      )
-      |> Repo.one()
+      count =
+        from(muv in MonthlyUniqueVisitor,
+          where: muv.workspace_id == ^workspace_id and muv.year_month == ^year_month,
+          select: count(muv.id)
+        )
+        |> Repo.one()
 
       Logger.debug("[UsageTracker] Monthly usage retrieved",
         workspace_id: workspace_id,
@@ -242,7 +244,6 @@ defmodule Hawkeye.Billing.UsageTracker do
 
     with {:ok, used} <- monthly_usage(workspace_id, year_month),
          {:ok, limit} <- get_workspace_visitor_limit(workspace_id) do
-
       remaining = max(0, limit - used)
 
       result = %{
@@ -269,8 +270,10 @@ defmodule Hawkeye.Billing.UsageTracker do
 
   defp has_uniqueness_violation?(errors) do
     Enum.any?(errors, fn
-      {_field, {_message, [constraint: :unique, constraint_name: "unique_visitor_per_workspace_month"]}} ->
+      {_field,
+       {_message, [constraint: :unique, constraint_name: "unique_visitor_per_workspace_month"]}} ->
         true
+
       _ ->
         false
     end)
@@ -278,9 +281,10 @@ defmodule Hawkeye.Billing.UsageTracker do
 
   defp update_last_seen(workspace_id, year_month, visitor_hash, datetime) do
     from(muv in MonthlyUniqueVisitor,
-      where: muv.workspace_id == ^workspace_id and
-             muv.year_month == ^year_month and
-             muv.visitor_hash == ^visitor_hash
+      where:
+        muv.workspace_id == ^workspace_id and
+          muv.year_month == ^year_month and
+          muv.visitor_hash == ^visitor_hash
     )
     |> Repo.update_all(set: [last_seen_at: datetime, updated_at: DateTime.utc_now()])
   end
@@ -292,7 +296,8 @@ defmodule Hawkeye.Billing.UsageTracker do
 
     Logger.debug("[UsageTracker] Using default visitor limit (TODO: integrate entitlements)")
 
-    {:ok, 2000}  # Default starter plan limit
+    # Default starter plan limit
+    {:ok, 2000}
   end
 
   defp hash_for_logging(visitor_id) do

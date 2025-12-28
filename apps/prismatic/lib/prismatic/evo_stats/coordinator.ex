@@ -542,7 +542,8 @@ defmodule Prismatic.EvoStats.Coordinator do
           mean = Enum.sum(all_values) / length(all_values)
 
           variance =
-            Enum.sum(Enum.map(all_values, fn v -> (v - mean) * (v - mean) end)) / length(all_values)
+            Enum.sum(Enum.map(all_values, fn v -> (v - mean) * (v - mean) end)) /
+              length(all_values)
 
           :math.sqrt(variance)
 

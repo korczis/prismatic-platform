@@ -79,10 +79,13 @@ defmodule Prismatic.Transcendence.Application do
 
   # Supervision configuration
   @supervisor_name __MODULE__
-  @shutdown_timeout 30_000  # 30 seconds for graceful shutdown
+  # 30 seconds for graceful shutdown
+  @shutdown_timeout 30_000
   @restart_strategy :one_for_one
-  @restart_intensity 3      # Allow 3 restarts
-  @restart_period 5         # Within 5 seconds
+  # Allow 3 restarts
+  @restart_intensity 3
+  # Within 5 seconds
+  @restart_period 5
 
   # Component startup order (safety-first)
   @startup_components [
@@ -168,7 +171,6 @@ defmodule Prismatic.Transcendence.Application do
 
       Logger.info("[Transcendence.Application] Graceful shutdown completed")
       :ok
-
     rescue
       e ->
         Logger.error("[Transcendence.Application] Graceful shutdown failed: #{inspect(e)}")
@@ -184,8 +186,10 @@ defmodule Prismatic.Transcendence.Application do
     case get_component_pid(component_name) do
       {:ok, pid} when is_pid(pid) ->
         if Process.alive?(pid), do: :running, else: :failed
+
       {:error, :not_found} ->
         :stopped
+
       _ ->
         :failed
     end
@@ -210,17 +214,26 @@ defmodule Prismatic.Transcendence.Application do
                 {:ok, new_pid}
 
               {:error, reason} ->
-                Logger.error("[Transcendence.Application] Failed to restart #{component_name}: #{inspect(reason)}")
+                Logger.error(
+                  "[Transcendence.Application] Failed to restart #{component_name}: #{inspect(reason)}"
+                )
+
                 {:error, {:restart_failed, reason}}
             end
 
           {:error, reason} ->
-            Logger.error("[Transcendence.Application] Failed to terminate #{component_name}: #{inspect(reason)}")
+            Logger.error(
+              "[Transcendence.Application] Failed to terminate #{component_name}: #{inspect(reason)}"
+            )
+
             {:error, {:terminate_failed, reason}}
         end
 
       {:error, :not_found} ->
-        Logger.warning("[Transcendence.Application] Component not found for restart: #{component_name}")
+        Logger.warning(
+          "[Transcendence.Application] Component not found for restart: #{component_name}"
+        )
+
         {:error, :component_not_found}
     end
   end
@@ -246,7 +259,9 @@ defmodule Prismatic.Transcendence.Application do
       max_seconds: @restart_period
     ]
 
-    Logger.info("[Transcendence.Application] Supervision tree configured with #{length(children)} components")
+    Logger.info(
+      "[Transcendence.Application] Supervision tree configured with #{length(children)} components"
+    )
 
     Supervisor.init(children, supervision_opts)
   end
@@ -267,7 +282,9 @@ defmodule Prismatic.Transcendence.Application do
     ]
 
     case Enum.all?(prerequisites, &(&1 == :ok)) do
-      true -> :ok
+      true ->
+        :ok
+
       false ->
         failed = Enum.filter(prerequisites, &(&1 != :ok))
         {:error, {:prerequisites_failed, failed}}
@@ -280,19 +297,21 @@ defmodule Prismatic.Transcendence.Application do
     [
       # 1. Safety Coordinator - SUPREME AUTHORITY (started first)
       {Prismatic.Transcendence.SafetyCoordinator,
-       [name: Prismatic.Transcendence.SafetyCoordinator] ++ Map.get(base_config, :safety_coordinator, [])},
+       [name: Prismatic.Transcendence.SafetyCoordinator] ++
+         Map.get(base_config, :safety_coordinator, [])},
 
       # 2. Meta Evolution Engine - EVOLUTION CORE
       {Prismatic.Evolution.MetaEvolutionEngine,
-       [name: Prismatic.Evolution.MetaEvolutionEngine] ++ Map.get(base_config, :meta_evolution, [])},
+       [name: Prismatic.Evolution.MetaEvolutionEngine] ++
+         Map.get(base_config, :meta_evolution, [])},
 
       # 2.5. Meta Evolution Safety Bridge - EVOLUTION-SAFETY INTEGRATION
       {Prismatic.Transcendence.MetaEvolutionSafetyBridge,
-       [name: Prismatic.Transcendence.MetaEvolutionSafetyBridge] ++ Map.get(base_config, :safety_bridge, [])},
+       [name: Prismatic.Transcendence.MetaEvolutionSafetyBridge] ++
+         Map.get(base_config, :safety_bridge, [])},
 
       # 3. Metrics Supervisor - MEASUREMENT SYSTEMS
-      {Prismatic.Transcendence.Supervisor,
-       Map.get(base_config, :metrics, [])},
+      {Prismatic.Transcendence.Supervisor, Map.get(base_config, :metrics, [])},
 
       # 4. Orchestrator - INTEGRATION COMMAND (started last)
       {Prismatic.Transcendence.Orchestrator,
@@ -313,7 +332,12 @@ defmodule Prismatic.Transcendence.Application do
       ],
       safety_bridge: [
         integration_mode: :active_coordination,
-        safety_requirements: [:quality_floor, :emergence_containment, :emergency_rollback, :integrity_preservation],
+        safety_requirements: [
+          :quality_floor,
+          :emergence_containment,
+          :emergency_rollback,
+          :integrity_preservation
+        ],
         emergency_protocols: [:immediate_rollback, :safety_override]
       ],
       metrics: [
@@ -364,7 +388,10 @@ defmodule Prismatic.Transcendence.Application do
 
   defp component_module_name(:safety_coordinator), do: Prismatic.Transcendence.SafetyCoordinator
   defp component_module_name(:meta_evolution_engine), do: Prismatic.Evolution.MetaEvolutionEngine
-  defp component_module_name(:safety_bridge), do: Prismatic.Transcendence.MetaEvolutionSafetyBridge
+
+  defp component_module_name(:safety_bridge),
+    do: Prismatic.Transcendence.MetaEvolutionSafetyBridge
+
   defp component_module_name(:metrics_supervisor), do: Prismatic.Transcendence.Supervisor
   defp component_module_name(:orchestrator), do: Prismatic.Transcendence.Orchestrator
   defp component_module_name(_), do: nil
@@ -377,13 +404,15 @@ defmodule Prismatic.Transcendence.Application do
         uptime: get_component_uptime(component),
         restart_count: get_component_restart_count(component)
       }
+
       Map.put(acc, component, status)
     end)
   end
 
   defp determine_overall_health(components) do
-    component_statuses = Map.values(components)
-    |> Enum.map(&Map.get(&1, :status))
+    component_statuses =
+      Map.values(components)
+      |> Enum.map(&Map.get(&1, :status))
 
     cond do
       :failed in component_statuses -> :critical

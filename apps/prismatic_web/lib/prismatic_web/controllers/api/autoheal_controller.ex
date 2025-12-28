@@ -47,19 +47,20 @@ defmodule PrismaticWeb.API.AutohealController do
     """,
     parameters: [],
     responses: [
-      ok: {"Health status", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "healthy"},
-            quality_score: %Schema{type: :integer, example: 100},
-            compilation: %Schema{type: :string, example: "passing"},
-            tests: %Schema{type: :string, example: "passing"},
-            quality_gates: %Schema{type: :string, example: "passing"},
-            network_coverage: %Schema{type: :integer, example: 97},
-            success_rate: %Schema{type: :integer, example: 100}
-          }
-        }}
+      ok:
+        {"Health status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "healthy"},
+             quality_score: %Schema{type: :integer, example: 100},
+             compilation: %Schema{type: :string, example: "passing"},
+             tests: %Schema{type: :string, example: "passing"},
+             quality_gates: %Schema{type: :string, example: "passing"},
+             network_coverage: %Schema{type: :integer, example: 97},
+             success_rate: %Schema{type: :integer, example: 100}
+           }
+         }}
     ]
   )
 
@@ -96,28 +97,34 @@ defmodule PrismaticWeb.API.AutohealController do
     Scans compilation, tests, quality gates, and mycelial network for problems.
     """,
     parameters: [],
-    request_body: {"Scan request", "application/json",
-      %Schema{
-        type: :object,
-        properties: %{
-          scope: %Schema{type: :string, example: "all", description: "Scan scope: all, compilation, tests, quality, network"},
-          verbose: %Schema{type: :boolean, example: false, description: "Enable verbose output"}
-        }
-      }},
+    request_body:
+      {"Scan request", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           scope: %Schema{
+             type: :string,
+             example: "all",
+             description: "Scan scope: all, compilation, tests, quality, network"
+           },
+           verbose: %Schema{type: :boolean, example: false, description: "Enable verbose output"}
+         }
+       }},
     responses: [
-      ok: {"Scan result", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "healthy"},
-            total: %Schema{type: :integer, example: 0},
-            compilation: %Schema{type: :integer, example: 0},
-            tests: %Schema{type: :integer, example: 0},
-            quality: %Schema{type: :integer, example: 0},
-            network: %Schema{type: :integer, example: 0},
-            duration_ms: %Schema{type: :integer, example: 150}
-          }
-        }}
+      ok:
+        {"Scan result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "healthy"},
+             total: %Schema{type: :integer, example: 0},
+             compilation: %Schema{type: :integer, example: 0},
+             tests: %Schema{type: :integer, example: 0},
+             quality: %Schema{type: :integer, example: 0},
+             network: %Schema{type: :integer, example: 0},
+             duration_ms: %Schema{type: :integer, example: 150}
+           }
+         }}
     ]
   )
 
@@ -163,37 +170,48 @@ defmodule PrismaticWeb.API.AutohealController do
     - L5: Autonomous - Complete self-management without intervention
     """,
     parameters: [],
-    request_body: {"Fix request", "application/json",
-      %Schema{
-        type: :object,
-        properties: %{
-          level: %Schema{type: :string, example: "autonomous", description: "Healing level: reactive, predictive, preventive, evolutionary, autonomous"},
-          scope: %Schema{type: :string, example: "all", description: "Fix scope: all, compilation, tests, quality, network"},
-          dry_run: %Schema{type: :boolean, example: false, description: "Preview only without applying fixes"},
-          verbose: %Schema{type: :boolean, example: false, description: "Enable verbose output"}
-        }
-      }},
+    request_body:
+      {"Fix request", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           level: %Schema{
+             type: :string,
+             example: "autonomous",
+             description: "Healing level: reactive, predictive, preventive, evolutionary, autonomous"
+           },
+           scope: %Schema{
+             type: :string,
+             example: "all",
+             description: "Fix scope: all, compilation, tests, quality, network"
+           },
+           dry_run: %Schema{type: :boolean, example: false, description: "Preview only without applying fixes"},
+           verbose: %Schema{type: :boolean, example: false, description: "Enable verbose output"}
+         }
+       }},
     responses: [
-      ok: {"Fix result", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "complete"},
-            fixed_count: %Schema{type: :integer, example: 5},
-            remaining: %Schema{type: :integer, example: 0},
-            level: %Schema{type: :string, example: "autonomous"},
-            scope: %Schema{type: :string, example: "all"},
-            dry_run: %Schema{type: :boolean, example: false},
-            duration_ms: %Schema{type: :integer, example: 2500}
-          }
-        }},
-      unprocessable_entity: {"Fix failed", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            error: %Schema{type: :string, example: "Invalid healing level"}
-          }
-        }}
+      ok:
+        {"Fix result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "complete"},
+             fixed_count: %Schema{type: :integer, example: 5},
+             remaining: %Schema{type: :integer, example: 0},
+             level: %Schema{type: :string, example: "autonomous"},
+             scope: %Schema{type: :string, example: "all"},
+             dry_run: %Schema{type: :boolean, example: false},
+             duration_ms: %Schema{type: :integer, example: 2500}
+           }
+         }},
+      unprocessable_entity:
+        {"Fix failed", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             error: %Schema{type: :string, example: "Invalid healing level"}
+           }
+         }}
     ]
   )
 
@@ -240,29 +258,31 @@ defmodule PrismaticWeb.API.AutohealController do
     Executes specified number of healing cycles at the given level.
     """,
     parameters: [],
-    request_body: {"Continuous request", "application/json",
-      %Schema{
-        type: :object,
-        properties: %{
-          cycles: %Schema{type: :integer, example: 5, description: "Number of healing cycles"},
-          level: %Schema{type: :string, example: "autonomous", description: "Healing level"},
-          scope: %Schema{type: :string, example: "all", description: "Healing scope"},
-          verbose: %Schema{type: :boolean, example: false, description: "Enable verbose output"}
-        }
-      }},
+    request_body:
+      {"Continuous request", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           cycles: %Schema{type: :integer, example: 5, description: "Number of healing cycles"},
+           level: %Schema{type: :string, example: "autonomous", description: "Healing level"},
+           scope: %Schema{type: :string, example: "all", description: "Healing scope"},
+           verbose: %Schema{type: :boolean, example: false, description: "Enable verbose output"}
+         }
+       }},
     responses: [
-      ok: {"Continuous result", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "complete"},
-            cycles_completed: %Schema{type: :integer, example: 5},
-            total_fixed: %Schema{type: :integer, example: 12},
-            level: %Schema{type: :string, example: "autonomous"},
-            scope: %Schema{type: :string, example: "all"},
-            duration_ms: %Schema{type: :integer, example: 15000}
-          }
-        }}
+      ok:
+        {"Continuous result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "complete"},
+             cycles_completed: %Schema{type: :integer, example: 5},
+             total_fixed: %Schema{type: :integer, example: 12},
+             level: %Schema{type: :string, example: "autonomous"},
+             scope: %Schema{type: :string, example: "all"},
+             duration_ms: %Schema{type: :integer, example: 15_000}
+           }
+         }}
     ]
   )
 
@@ -311,27 +331,28 @@ defmodule PrismaticWeb.API.AutohealController do
       ]
     ],
     responses: [
-      ok: {"Healing report", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            generated_at: %Schema{type: :string, format: "date-time"},
-            total_detected: %Schema{type: :integer, example: 0},
-            total_fixed: %Schema{type: :integer, example: 0},
-            success_rate: %Schema{type: :integer, example: 100},
-            quality_score: %Schema{type: :integer, example: 100},
-            by_category: %Schema{
-              type: :object,
-              properties: %{
-                compilation: %Schema{type: :object},
-                tests: %Schema{type: :object},
-                quality: %Schema{type: :object},
-                network: %Schema{type: :object}
-              }
-            },
-            path: %Schema{type: :string, example: ".claude/reports/healing/2025-12-23-autoheal-report.json"}
-          }
-        }}
+      ok:
+        {"Healing report", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             generated_at: %Schema{type: :string, format: "date-time"},
+             total_detected: %Schema{type: :integer, example: 0},
+             total_fixed: %Schema{type: :integer, example: 0},
+             success_rate: %Schema{type: :integer, example: 100},
+             quality_score: %Schema{type: :integer, example: 100},
+             by_category: %Schema{
+               type: :object,
+               properties: %{
+                 compilation: %Schema{type: :object},
+                 tests: %Schema{type: :object},
+                 quality: %Schema{type: :object},
+                 network: %Schema{type: :object}
+               }
+             },
+             path: %Schema{type: :string, example: ".claude/reports/healing/2025-12-23-autoheal-report.json"}
+           }
+         }}
     ]
   )
 
@@ -371,22 +392,23 @@ defmodule PrismaticWeb.API.AutohealController do
     """,
     parameters: [],
     responses: [
-      ok: {"Healing levels", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            levels: %Schema{
-              type: :array,
-              items: %Schema{
-                type: :object,
-                properties: %{
-                  level: %Schema{type: :string, example: "autonomous"},
-                  description: %Schema{type: :string, example: "L5: Complete self-management without intervention"}
-                }
-              }
-            }
-          }
-        }}
+      ok:
+        {"Healing levels", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             levels: %Schema{
+               type: :array,
+               items: %Schema{
+                 type: :object,
+                 properties: %{
+                   level: %Schema{type: :string, example: "autonomous"},
+                   description: %Schema{type: :string, example: "L5: Complete self-management without intervention"}
+                 }
+               }
+             }
+           }
+         }}
     ]
   )
 
@@ -423,16 +445,17 @@ defmodule PrismaticWeb.API.AutohealController do
     """,
     parameters: [],
     responses: [
-      ok: {"SEADF status", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            coordinator_running: %Schema{type: :boolean, example: true},
-            level: %Schema{type: :string, example: "autonomous"},
-            auto_rollback: %Schema{type: :boolean, example: true},
-            quality_preservation: %Schema{type: :string, example: "100/100"}
-          }
-        }}
+      ok:
+        {"SEADF status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             coordinator_running: %Schema{type: :boolean, example: true},
+             level: %Schema{type: :string, example: "autonomous"},
+             auto_rollback: %Schema{type: :boolean, example: true},
+             quality_preservation: %Schema{type: :string, example: "100/100"}
+           }
+         }}
     ]
   )
 
@@ -473,14 +496,15 @@ defmodule PrismaticWeb.API.AutohealController do
       ]
     ],
     responses: [
-      ok: {"Healing history", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            history: %Schema{type: :array, items: %Schema{type: :object}},
-            count: %Schema{type: :integer, example: 10}
-          }
-        }}
+      ok:
+        {"Healing history", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             history: %Schema{type: :array, items: %Schema{type: :object}},
+             count: %Schema{type: :integer, example: 10}
+           }
+         }}
     ]
   )
 
@@ -520,41 +544,42 @@ defmodule PrismaticWeb.API.AutohealController do
     """,
     parameters: [],
     responses: [
-      ok: {"Trinity status", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "operational"},
-            prolog: %Schema{
-              type: :object,
-              properties: %{
-                files: %Schema{type: :integer, example: 29},
-                valid: %Schema{type: :boolean, example: true},
-                status: %Schema{type: :string, example: "connected"}
-              }
-            },
-            lean4: %Schema{
-              type: :object,
-              properties: %{
-                files: %Schema{type: :integer, example: 70444},
-                valid: %Schema{type: :boolean, example: true},
-                status: %Schema{type: :string, example: "connected"}
-              }
-            },
-            kuzudb: %Schema{
-              type: :object,
-              properties: %{
-                files: %Schema{type: :integer, example: 18},
-                valid: %Schema{type: :boolean, example: true},
-                status: %Schema{type: :string, example: "connected"}
-              }
-            },
-            confidence_score: %Schema{type: :number, example: 0.95},
-            healing_rules_verified: %Schema{type: :boolean, example: true},
-            correctness_proven: %Schema{type: :boolean, example: true},
-            network_validated: %Schema{type: :boolean, example: true}
-          }
-        }}
+      ok:
+        {"Trinity status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "operational"},
+             prolog: %Schema{
+               type: :object,
+               properties: %{
+                 files: %Schema{type: :integer, example: 29},
+                 valid: %Schema{type: :boolean, example: true},
+                 status: %Schema{type: :string, example: "connected"}
+               }
+             },
+             lean4: %Schema{
+               type: :object,
+               properties: %{
+                 files: %Schema{type: :integer, example: 70_444},
+                 valid: %Schema{type: :boolean, example: true},
+                 status: %Schema{type: :string, example: "connected"}
+               }
+             },
+             kuzudb: %Schema{
+               type: :object,
+               properties: %{
+                 files: %Schema{type: :integer, example: 18},
+                 valid: %Schema{type: :boolean, example: true},
+                 status: %Schema{type: :string, example: "connected"}
+               }
+             },
+             confidence_score: %Schema{type: :number, example: 0.95},
+             healing_rules_verified: %Schema{type: :boolean, example: true},
+             correctness_proven: %Schema{type: :boolean, example: true},
+             network_validated: %Schema{type: :boolean, example: true}
+           }
+         }}
     ]
   )
 

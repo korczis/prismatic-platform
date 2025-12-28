@@ -200,9 +200,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     test "filter_audit event filters audit entries", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
-      result =
-        view
-        |> render_click("filter_audit", %{"filter" => "critical"})
+      result = render_click(view, "filter_audit", %{"filter" => "critical"})
 
       assert is_binary(result)
     end
@@ -210,9 +208,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     test "search_audit event searches audit logs", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
-      result =
-        view
-        |> render_click("search_audit", %{"query" => "unauthorized access"})
+      result = render_click(view, "search_audit", %{"query" => "unauthorized access"})
 
       assert is_binary(result)
     end
@@ -220,12 +216,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     test "export_audit event exports audit data", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
-      result =
-        view
-        |> render_click("export_audit", %{
-          "format" => "json",
-          "date_range" => "last_30_days"
-        })
+      result = render_click(view, "export_audit", %{"format" => "json", "date_range" => "last_30_days"})
 
       assert is_binary(result)
     end
@@ -233,9 +224,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     test "mark_reviewed event marks audit entry as reviewed", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
-      result =
-        view
-        |> render_click("mark_reviewed", %{"event_id" => "audit-123"})
+      result = render_click(view, "mark_reviewed", %{"event_id" => "audit-123"})
 
       assert is_binary(result)
     end
@@ -243,12 +232,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLiveTest do
     test "escalate_violation event escalates security violation", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/audit/test-execution-1")
 
-      result =
-        view
-        |> render_click("escalate_violation", %{
-          "event_id" => "audit-123",
-          "level" => "CRITICAL"
-        })
+      result = render_click(view, "escalate_violation", %{"event_id" => "audit-123", "level" => "CRITICAL"})
 
       assert is_binary(result)
     end

@@ -500,9 +500,8 @@ defmodule PrismaticWeb.API.IngestionController do
     # Try to validate against the existing API key system
     # NOTE: ApiKey.validate_key/1 currently always returns {:error, :invalid_key}
     # This means all API key validations fail until a proper implementation is added
-    case Prismatic.Auth.ApiKey.validate_key(api_key) do
-      {:error, _reason} -> {:error, :invalid_api_key}
-    end
+    {:error, _reason} = Prismatic.Auth.ApiKey.validate_key(api_key)
+    {:error, :invalid_api_key}
   rescue
     _ -> {:error, :api_key_validation_failed}
   end

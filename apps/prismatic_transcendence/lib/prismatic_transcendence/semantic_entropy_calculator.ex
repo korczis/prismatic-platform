@@ -48,9 +48,9 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
       # Calculate weighted overall entropy
       overall_entropy =
         naming_entropy * 0.30 +
-        abstraction_entropy * 0.25 +
-        responsibility_entropy * 0.25 +
-        organization_entropy * 0.20
+          abstraction_entropy * 0.25 +
+          responsibility_entropy * 0.25 +
+          organization_entropy * 0.20
 
       # Convert entropy to clarity score (inverted)
       clarity_score = 1.0 - overall_entropy
@@ -109,9 +109,9 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
 
       overall_entropy =
         naming_entropy * 0.30 +
-        abstraction_entropy * 0.25 +
-        responsibility_entropy * 0.25 +
-        organization_entropy * 0.20
+          abstraction_entropy * 0.25 +
+          responsibility_entropy * 0.25 +
+          organization_entropy * 0.20
 
       clarity_score = 1.0 - overall_entropy
 
@@ -128,12 +128,13 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
           responsibility: responsibility_analysis,
           organization: organization_analysis
         },
-        recommendations: generate_entropy_recommendations(overall_entropy, %{
-          naming: naming_entropy,
-          abstraction: abstraction_entropy,
-          responsibility: responsibility_entropy,
-          organization: organization_entropy
-        }),
+        recommendations:
+          generate_entropy_recommendations(overall_entropy, %{
+            naming: naming_entropy,
+            abstraction: abstraction_entropy,
+            responsibility: responsibility_entropy,
+            organization: organization_entropy
+          }),
         entropy_hotspots: identify_entropy_hotspots(),
         improvement_opportunities: identify_improvement_opportunities(),
         duration_ms: duration
@@ -166,9 +167,9 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
     # Higher variance and abbreviations = higher entropy
     entropy =
       name_length_variance * 0.3 +
-      abbreviation_frequency * 0.3 +
-      (1.0 - context_clarity) * 0.25 +
-      (1.0 - consistency_score) * 0.15
+        abbreviation_frequency * 0.3 +
+        (1.0 - context_clarity) * 0.25 +
+        (1.0 - consistency_score) * 0.15
 
     max(0.0, min(1.0, entropy))
   end
@@ -182,9 +183,9 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
 
     entropy =
       over_abstraction * 0.35 +
-      under_abstraction * 0.35 +
-      (1.0 - abstraction_consistency) * 0.2 +
-      (1.0 - interface_clarity) * 0.1
+        under_abstraction * 0.35 +
+        (1.0 - abstraction_consistency) * 0.2 +
+        (1.0 - interface_clarity) * 0.1
 
     max(0.0, min(1.0, entropy))
   end
@@ -198,9 +199,9 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
 
     entropy =
       single_responsibility_violations * 0.4 +
-      coupling_density * 0.3 +
-      (1.0 - cohesion_score) * 0.2 +
-      (1.0 - boundary_clarity) * 0.1
+        coupling_density * 0.3 +
+        (1.0 - cohesion_score) * 0.2 +
+        (1.0 - boundary_clarity) * 0.1
 
     max(0.0, min(1.0, entropy))
   end
@@ -214,9 +215,9 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
 
     entropy =
       (1.0 - directory_structure_clarity) * 0.3 +
-      (1.0 - file_organization_logic) * 0.3 +
-      (1.0 - dependency_organization) * 0.2 +
-      (1.0 - module_grouping_logic) * 0.2
+        (1.0 - file_organization_logic) * 0.3 +
+        (1.0 - dependency_organization) * 0.2 +
+        (1.0 - module_grouping_logic) * 0.2
 
     max(0.0, min(1.0, entropy))
   end
@@ -239,7 +240,8 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
         clear_names: ["process_payment", "validate_user_input", "generate_report"],
         unclear_names: ["proc_pmt", "val_usr_inp", "gen_rpt"]
       },
-      improvement_potential: entropy * 100  # Percentage improvement possible
+      # Percentage improvement possible
+      improvement_potential: entropy * 100
     }
   end
 
@@ -399,35 +401,40 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
   defp generate_entropy_recommendations(overall_entropy, dimension_entropies) do
     recommendations = []
 
-    recommendations = if overall_entropy > 0.6 do
-      ["Overall semantic entropy is high - focus on clarity improvements" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if overall_entropy > 0.6 do
+        ["Overall semantic entropy is high - focus on clarity improvements" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if dimension_entropies.naming > 0.4 do
-      ["Improve naming clarity and consistency" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if dimension_entropies.naming > 0.4 do
+        ["Improve naming clarity and consistency" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if dimension_entropies.abstraction > 0.4 do
-      ["Review abstraction levels for appropriateness" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if dimension_entropies.abstraction > 0.4 do
+        ["Review abstraction levels for appropriateness" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if dimension_entropies.responsibility > 0.4 do
-      ["Improve separation of concerns and reduce coupling" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if dimension_entropies.responsibility > 0.4 do
+        ["Improve separation of concerns and reduce coupling" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if dimension_entropies.organization > 0.4 do
-      ["Restructure code organization for better clarity" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if dimension_entropies.organization > 0.4 do
+        ["Restructure code organization for better clarity" | recommendations]
+      else
+        recommendations
+      end
 
     if Enum.empty?(recommendations) do
       ["Semantic entropy is low - excellent clarity maintained"]

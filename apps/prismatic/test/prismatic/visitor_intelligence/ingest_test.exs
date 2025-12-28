@@ -43,9 +43,11 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
         :ok ->
           # Broadway was available and working
           assert true
+
         {:error, :enqueue_failed, _reason} ->
           # Broadway not available in test, which is expected
           assert true
+
         other ->
           flunk("Expected :ok or {:error, :enqueue_failed, _}, got: #{inspect(other)}")
       end
@@ -54,6 +56,7 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
     test "enforces session namespacing correctly" do
       workspace_id = "ws_test_456"
       enable_vi_for_workspace(workspace_id)
+
       params = %{
         "session_id" => "sess_xyz",
         "event_type" => "page_view",
@@ -77,6 +80,7 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
     test "namespacing is idempotent - doesn't double namespace" do
       workspace_id = "ws_test_789"
       enable_vi_for_workspace(workspace_id)
+
       already_namespaced_params = %{
         "session_id" => "ws_test_789:sess_already",
         "event_type" => "page_view",
@@ -93,6 +97,7 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
     test "returns error for missing required keys" do
       workspace_id = "ws_test"
       enable_vi_for_workspace(workspace_id)
+
       invalid_params = %{
         "session_id" => "sess_abc"
         # missing event_type and timestamp
@@ -132,9 +137,10 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
       enable_vi_for_workspace(workspace_id)
       invalid_params = %{"session_id" => "sess_abc"}
 
-      log = capture_log(fn ->
-        Ingest.process_event(workspace_id, invalid_params)
-      end)
+      log =
+        capture_log(fn ->
+          Ingest.process_event(workspace_id, invalid_params)
+        end)
 
       assert log =~ "VI ingest failed"
       # The workspace_id is logged as metadata, not in the message text
@@ -145,12 +151,18 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
       # Set up telemetry event capture
       test_pid = self()
 
-      :telemetry.attach("test-vi-ingest", [:prismatic, :vi, :ingest, :received], fn name, measurements, metadata, _config ->
-        send(test_pid, {:telemetry, name, measurements, metadata})
-      end, nil)
+      :telemetry.attach(
+        "test-vi-ingest",
+        [:prismatic, :vi, :ingest, :received],
+        fn name, measurements, metadata, _config ->
+          send(test_pid, {:telemetry, name, measurements, metadata})
+        end,
+        nil
+      )
 
       workspace_id = "ws_test"
       enable_vi_for_workspace(workspace_id)
+
       params = %{
         "session_id" => "sess_abc",
         "event_type" => "page_view",
@@ -160,7 +172,9 @@ defmodule Prismatic.VisitorIntelligence.IngestTest do
       Ingest.process_event(workspace_id, params)
 
       # Should receive telemetry event for received
-      assert_receive {:telemetry, [:prismatic, :vi, :ingest, :received], %{count: 1}, metadata}, 1000
+      assert_receive {:telemetry, [:prismatic, :vi, :ingest, :received], %{count: 1}, metadata},
+                     1000
+
       assert metadata.workspace_id == workspace_id
       assert metadata.event_type == "page_view"
 

@@ -126,8 +126,12 @@ defmodule PrismaticTranscendence.MixProject do
 
       # L4 Transcendence specific
       "transcendence.start": ["run -e PrismaticTranscendence.QualityParadigmEvolver.start_link()"],
-      "transcendence.status": ["run -e PrismaticTranscendence.QualityParadigmEvolver.get_transcendence_status() |> IO.inspect()"],
-      "transcendence.evolve": ["run -e PrismaticTranscendence.QualityParadigmEvolver.discover_dimensions() |> IO.inspect()"]
+      "transcendence.status": [
+        "run -e PrismaticTranscendence.QualityParadigmEvolver.get_transcendence_status() |> IO.inspect()"
+      ],
+      "transcendence.evolve": [
+        "run -e PrismaticTranscendence.QualityParadigmEvolver.discover_dimensions() |> IO.inspect()"
+      ]
     ]
   end
 

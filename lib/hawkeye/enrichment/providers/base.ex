@@ -82,16 +82,20 @@ defmodule Hawkeye.Enrichment.Providers.Base do
       # Default implementations - override in specific providers
 
       @impl Hawkeye.Enrichment.Providers.Behaviour
-      def enrich_ip(_ip, _opts), do: {:error, :not_implemented}
+      def enrich_ip(_ip, _opts), do: {:error, {:feature_disabled, :provider_enrich_ip,
+        "Override enrich_ip/2 in your provider implementation."}}
 
       @impl Hawkeye.Enrichment.Providers.Behaviour
-      def enrich_domain(_domain, _opts), do: {:error, :not_implemented}
+      def enrich_domain(_domain, _opts), do: {:error, {:feature_disabled, :provider_enrich_domain,
+        "Override enrich_domain/2 in your provider implementation."}}
 
       @impl Hawkeye.Enrichment.Providers.Behaviour
-      def enrich_company(_company_data, _opts), do: {:error, :not_implemented}
+      def enrich_company(_company_data, _opts), do: {:error, {:feature_disabled, :provider_enrich_company,
+        "Override enrich_company/2 in your provider implementation."}}
 
       @impl Hawkeye.Enrichment.Providers.Behaviour
-      def enrich_person(_person_data, _opts), do: {:error, :not_implemented}
+      def enrich_person(_person_data, _opts), do: {:error, {:feature_disabled, :provider_enrich_person,
+        "Override enrich_person/2 in your provider implementation."}}
 
       @impl Hawkeye.Enrichment.Providers.Behaviour
       def batch_enrich(type, entities, opts) do

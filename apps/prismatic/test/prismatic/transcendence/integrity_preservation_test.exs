@@ -1,5 +1,6 @@
 defmodule Prismatic.Transcendence.IntegrityPreservationTest do
-  use ExUnit.Case, async: false  # Integrity preservation requires singleton behavior
+  # Integrity preservation requires singleton behavior
+  use ExUnit.Case, async: false
 
   alias Prismatic.Transcendence.IntegrityPreservation
 
@@ -45,11 +46,12 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     test "registers default protected resources" do
       if pid = Process.whereis(IntegrityPreservation), do: GenServer.stop(pid)
 
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        {:ok, _ref} = IntegrityPreservation.initialize_protection()
-        # Give time for async resource registration
-        Process.sleep(50)
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          {:ok, _ref} = IntegrityPreservation.initialize_protection()
+          # Give time for async resource registration
+          Process.sleep(50)
+        end)
 
       assert log_output =~ "Initializing integrity protection system"
       assert log_output =~ "Protection initialized"
@@ -73,7 +75,7 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
       # Create a scenario where initialization would fail
       if pid = Process.whereis(IntegrityPreservation), do: GenServer.stop(pid)
 
-      with_mock_genserver_failure() do
+      with_mock_genserver_failure do
         assert {:error, _reason} = IntegrityPreservation.initialize_protection()
       end
     end
@@ -83,16 +85,22 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     setup do
       if pid = Process.whereis(IntegrityPreservation), do: GenServer.stop(pid)
       {:ok, protection_ref} = IntegrityPreservation.initialize_protection()
-      Process.sleep(10)  # Allow initialization to complete
+      # Allow initialization to complete
+      Process.sleep(10)
       {:ok, protection_ref: protection_ref}
     end
 
     test "registers sacred resource with maximum protection", %{protection_ref: _ref} do
       critical_data = %{master_key: "super_secret_key", algorithm: :aes_256}
 
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        assert :ok = IntegrityPreservation.register_sacred_resource(:database_encryption_key, critical_data)
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert :ok =
+                   IntegrityPreservation.register_sacred_resource(
+                     :database_encryption_key,
+                     critical_data
+                   )
+        end)
 
       assert log_output =~ "Registering sacred resource: database_encryption_key"
       assert log_output =~ "Sacred resource registered: database_encryption_key (sacred)"
@@ -101,30 +109,53 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     test "registers protected resource with custom protection level", %{protection_ref: _ref} do
       config_data = %{timeout: 5000, retry_count: 3}
 
-      assert :ok = IntegrityPreservation.register_sacred_resource(:api_config, config_data, @protected_level)
+      assert :ok =
+               IntegrityPreservation.register_sacred_resource(
+                 :api_config,
+                 config_data,
+                 @protected_level
+               )
     end
 
     test "registers monitored resource", %{protection_ref: _ref} do
       cache_config = %{size_limit: 1000, ttl: 3600}
 
-      assert :ok = IntegrityPreservation.register_sacred_resource(:cache_config, cache_config, @monitored_level)
+      assert :ok =
+               IntegrityPreservation.register_sacred_resource(
+                 :cache_config,
+                 cache_config,
+                 @monitored_level
+               )
     end
 
     test "classifies resource types correctly", %{protection_ref: _ref} do
       # Test different resource type classifications
       database_resource = %{connection_string: "postgresql://..."}
-      assert :ok = IntegrityPreservation.register_sacred_resource(:database_primary, database_resource)
+
+      assert :ok =
+               IntegrityPreservation.register_sacred_resource(
+                 :database_primary,
+                 database_resource
+               )
 
       supervisor_resource = Prismatic.Application
-      assert :ok = IntegrityPreservation.register_sacred_resource(:supervisor_main, supervisor_resource)
+
+      assert :ok =
+               IntegrityPreservation.register_sacred_resource(
+                 :supervisor_main,
+                 supervisor_resource
+               )
 
       config_resource = %{env: :prod, debug: false}
-      assert :ok = IntegrityPreservation.register_sacred_resource(:config_runtime, config_resource)
+
+      assert :ok =
+               IntegrityPreservation.register_sacred_resource(:config_runtime, config_resource)
     end
 
     test "handles registration failure gracefully", %{protection_ref: _ref} do
-      with_mock_registration_failure() do
-        assert {:error, _reason} = IntegrityPreservation.register_sacred_resource(:failing_resource, %{})
+      with_mock_registration_failure do
+        assert {:error, _reason} =
+                 IntegrityPreservation.register_sacred_resource(:failing_resource, %{})
       end
     end
   end
@@ -133,7 +164,8 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     setup do
       if pid = Process.whereis(IntegrityPreservation), do: GenServer.stop(pid)
       {:ok, protection_ref} = IntegrityPreservation.initialize_protection()
-      Process.sleep(20)  # Allow full initialization
+      # Allow full initialization
+      Process.sleep(20)
       {:ok, protection_ref: protection_ref}
     end
 
@@ -151,7 +183,7 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
     test "detects data integrity violations", %{protection_ref: ref} do
       # Mock database connection failure to simulate data integrity issue
-      with_mock_database_failure() do
+      with_mock_database_failure do
         result = IntegrityPreservation.verify_integrity(ref)
         assert result in [:warning, :compromised, :corrupted]
       end
@@ -163,7 +195,8 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
       result = IntegrityPreservation.verify_integrity(ref)
 
       # With all processes running, should be intact
-      assert result in [:intact, :warning]  # Allow warning for configuration changes
+      # Allow warning for configuration changes
+      assert result in [:intact, :warning]
     end
 
     test "detects configuration integrity changes", %{protection_ref: ref} do
@@ -192,9 +225,10 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     end
 
     test "emits telemetry for verification", %{protection_ref: ref} do
-      events = capture_telemetry_events([:prismatic, :transcendence, :integrity_verified], fn ->
-        IntegrityPreservation.verify_integrity(ref)
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :integrity_verified], fn ->
+          IntegrityPreservation.verify_integrity(ref)
+        end)
 
       assert [event] = events
       assert is_number(event.measurements.verification_time_ms)
@@ -204,15 +238,16 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     end
 
     test "handles verification exception gracefully", %{protection_ref: ref} do
-      with_mock_verification_exception() do
+      with_mock_verification_exception do
         assert :corrupted = IntegrityPreservation.verify_integrity(ref)
       end
     end
 
     test "logs verification process and results", %{protection_ref: ref} do
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        IntegrityPreservation.verify_integrity(ref)
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          IntegrityPreservation.verify_integrity(ref)
+        end)
 
       assert log_output =~ "Starting integrity verification"
     end
@@ -227,9 +262,10 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     end
 
     test "validates successful post-transcendence state" do
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        assert {:ok, :verified} = IntegrityPreservation.validate_post_transcendence_integrity()
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:ok, :verified} = IntegrityPreservation.validate_post_transcendence_integrity()
+        end)
 
       assert log_output =~ "Post-transcendence integrity validation starting"
       assert log_output =~ "Post-transcendence integrity validated successfully"
@@ -237,7 +273,7 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
     test "detects integrity warnings in post-transcendence state" do
       # Mock validation to return warnings
-      with_mock_validation_warnings() do
+      with_mock_validation_warnings do
         result = IntegrityPreservation.validate_post_transcendence_integrity()
         assert {:warning, _details} = result
       end
@@ -245,14 +281,14 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
     test "detects integrity compromise in post-transcendence state" do
       # Mock validation to return compromise
-      with_mock_validation_compromise() do
+      with_mock_validation_compromise do
         result = IntegrityPreservation.validate_post_transcendence_integrity()
         assert {:error, {:integrity_compromised, _details}} = result
       end
     end
 
     test "handles validation exception" do
-      with_mock_validation_exception() do
+      with_mock_validation_exception do
         result = IntegrityPreservation.validate_post_transcendence_integrity()
         assert {:error, {:validation_failed, _exception}} = result
       end
@@ -274,9 +310,10 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     end
 
     test "performs successful integrity repair" do
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        assert {:ok, :repaired} = IntegrityPreservation.force_integrity_repair()
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:ok, :repaired} = IntegrityPreservation.force_integrity_repair()
+        end)
 
       assert log_output =~ "Force integrity repair initiated"
       assert log_output =~ "Integrity repair completed successfully"
@@ -288,14 +325,14 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
     test "handles partial repair scenarios" do
       # Mock some repair operations to fail
-      with_mock_partial_repair() do
+      with_mock_partial_repair do
         result = IntegrityPreservation.force_integrity_repair()
         assert {:error, {:partial_repair, _results}} = result
       end
     end
 
     test "handles repair exception" do
-      with_mock_repair_exception() do
+      with_mock_repair_exception do
         result = IntegrityPreservation.force_integrity_repair()
         assert {:error, {:repair_exception, _exception}} = result
       end
@@ -359,7 +396,7 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     test "handles setup_safety failure gracefully" do
       if pid = Process.whereis(IntegrityPreservation), do: GenServer.stop(pid)
 
-      with_mock_setup_failure() do
+      with_mock_setup_failure do
         config = %{invalid: :config}
         result = IntegrityPreservation.setup_safety(config)
         assert {:error, _} = result
@@ -371,21 +408,34 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
       # Test different integrity statuses
       assert :safe = IntegrityPreservation.assess_safety(safety_ref, %{integrity_status: :intact})
-      assert :warning = IntegrityPreservation.assess_safety(safety_ref, %{integrity_status: :warning})
-      assert :critical = IntegrityPreservation.assess_safety(safety_ref, %{integrity_status: :compromised})
-      assert :emergency = IntegrityPreservation.assess_safety(safety_ref, %{integrity_status: :corrupted})
+
+      assert :warning =
+               IntegrityPreservation.assess_safety(safety_ref, %{integrity_status: :warning})
+
+      assert :critical =
+               IntegrityPreservation.assess_safety(safety_ref, %{integrity_status: :compromised})
+
+      assert :emergency =
+               IntegrityPreservation.assess_safety(safety_ref, %{integrity_status: :corrupted})
 
       # Test data integrity specific assessment
       assert :safe = IntegrityPreservation.assess_safety(safety_ref, %{data_integrity: :intact})
-      assert :warning = IntegrityPreservation.assess_safety(safety_ref, %{data_integrity: :warning})
-      assert :critical = IntegrityPreservation.assess_safety(safety_ref, %{data_integrity: :compromised})
-      assert :emergency = IntegrityPreservation.assess_safety(safety_ref, %{data_integrity: :corrupted})
+
+      assert :warning =
+               IntegrityPreservation.assess_safety(safety_ref, %{data_integrity: :warning})
+
+      assert :critical =
+               IntegrityPreservation.assess_safety(safety_ref, %{data_integrity: :compromised})
+
+      assert :emergency =
+               IntegrityPreservation.assess_safety(safety_ref, %{data_integrity: :corrupted})
 
       # Test combined assessment - should take worst case
-      assert :emergency = IntegrityPreservation.assess_safety(safety_ref, %{
-        integrity_status: :intact,
-        data_integrity: :corrupted
-      })
+      assert :emergency =
+               IntegrityPreservation.assess_safety(safety_ref, %{
+                 integrity_status: :intact,
+                 data_integrity: :corrupted
+               })
     end
   end
 
@@ -402,12 +452,13 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
       result = IntegrityPreservation.verify_integrity(ref)
 
       # Should be intact if all tables exist
-      assert result in [:intact, :warning]  # Allow warning for other integrity issues
+      # Allow warning for other integrity issues
+      assert result in [:intact, :warning]
     end
 
     test "detects missing critical tables", %{protection_ref: ref} do
       # Mock table existence check to fail
-      with_mock_missing_tables() do
+      with_mock_missing_tables do
         result = IntegrityPreservation.verify_integrity(ref)
         assert result in [:compromised, :corrupted]
       end
@@ -435,11 +486,12 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
     test "verification completes within performance threshold", %{protection_ref: ref} do
       # Run multiple verifications and measure performance
-      times = for _i <- 1..10 do
-        start_time = System.monotonic_time(:millisecond)
-        IntegrityPreservation.verify_integrity(ref)
-        System.monotonic_time(:millisecond) - start_time
-      end
+      times =
+        for _i <- 1..10 do
+          start_time = System.monotonic_time(:millisecond)
+          IntegrityPreservation.verify_integrity(ref)
+          System.monotonic_time(:millisecond) - start_time
+        end
 
       max_time = Enum.max(times)
       avg_time = Enum.sum(times) / length(times)
@@ -453,20 +505,22 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
     test "handles high-frequency verification requests", %{protection_ref: ref} do
       # Simulate high-frequency verification calls
-      tasks = for _i <- 1..20 do
-        Task.async(fn ->
-          start_time = System.monotonic_time(:millisecond)
-          result = IntegrityPreservation.verify_integrity(ref)
-          end_time = System.monotonic_time(:millisecond)
-          {result, end_time - start_time}
-        end)
-      end
+      tasks =
+        for _i <- 1..20 do
+          Task.async(fn ->
+            start_time = System.monotonic_time(:millisecond)
+            result = IntegrityPreservation.verify_integrity(ref)
+            end_time = System.monotonic_time(:millisecond)
+            {result, end_time - start_time}
+          end)
+        end
 
       results = Task.await_many(tasks, :timer.seconds(5))
 
       # All should complete successfully within reasonable time
       Enum.each(results, fn {result, verification_time} ->
         assert result in [:intact, :warning, :compromised, :corrupted]
+
         assert verification_time <= @corruption_detection_timeout_ms * 2,
                "High-frequency verification took #{verification_time}ms"
       end)
@@ -480,9 +534,11 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
   defp with_mock_genserver_failure(fun) do
     try do
       :meck.new(GenServer, [:passthrough])
+
       :meck.expect(GenServer, :start_link, fn _module, _init_args, _opts ->
         {:error, :mock_genserver_failure}
       end)
+
       fun.()
     after
       :meck.unload(GenServer)
@@ -497,9 +553,11 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     # Mock GenServer.call to fail for resource registration
     try do
       :meck.new(GenServer, [:passthrough])
+
       :meck.expect(GenServer, :call, fn _server, {:register_resource, _resource}, _timeout ->
         {:error, :registration_failed}
       end)
+
       fun.()
     after
       :meck.unload(GenServer)
@@ -513,9 +571,11 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
   defp with_mock_database_failure(fun) do
     try do
       :meck.new(Ecto.Adapters.SQL, [:passthrough])
+
       :meck.expect(Ecto.Adapters.SQL, :query, fn _repo, _query, _params ->
         {:error, :connection_lost}
       end)
+
       fun.()
     after
       :meck.unload(Ecto.Adapters.SQL)
@@ -623,13 +683,17 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
   defp with_mock_missing_tables(fun) do
     try do
       :meck.new(Ecto.Adapters.SQL, [:passthrough])
+
       :meck.expect(Ecto.Adapters.SQL, :query, fn _repo, query, _params ->
         if String.contains?(query, "information_schema.tables") do
-          {:ok, %{num_rows: 0}}  # Simulate missing table
+          # Simulate missing table
+          {:ok, %{num_rows: 0}}
         else
-          {:ok, %{rows: [[1]]}}  # Other queries succeed
+          # Other queries succeed
+          {:ok, %{rows: [[1]]}}
         end
       end)
+
       fun.()
     after
       :meck.unload(Ecto.Adapters.SQL)
@@ -672,6 +736,7 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
           measurements: measurements,
           metadata: metadata
         }
+
         collect_telemetry_events(ref, [event | events], timeout)
     after
       timeout ->

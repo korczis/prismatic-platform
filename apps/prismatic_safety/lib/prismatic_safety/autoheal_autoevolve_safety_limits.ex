@@ -103,39 +103,59 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   @max_modifications_per_minute 10
   @max_modifications_per_hour 100
   @max_modifications_per_day 500
-  @modification_cooldown_ms 1000  # Minimum time between modifications
-  @burst_threshold 5  # Modifications in rapid succession triggers concern
-  @burst_window_ms 10_000  # 10 seconds
+  # Minimum time between modifications
+  @modification_cooldown_ms 1000
+  # Modifications in rapid succession triggers concern
+  @burst_threshold 5
+  # 10 seconds
+  @burst_window_ms 10_000
 
   # Magnitude constraints (omezeni rozsahu)
   @max_lines_per_modification 500
   @max_files_per_modification 10
-  @max_impact_score 0.7  # 0.0-1.0 scale
+  # 0.0-1.0 scale
+  @max_impact_score 0.7
   @critical_impact_threshold 0.5
 
   # Human approval thresholds
   @human_approval_lines_threshold 200
   @human_approval_files_threshold 5
   @human_approval_impact_threshold 0.4
-  @approval_timeout_ms 3600_000  # 1 hour
+  # 1 hour
+  @approval_timeout_ms 3600_000
 
   # Rollback configuration
   @max_checkpoints 50
-  @checkpoint_retention_hours 168  # 1 week
+  # 1 week
+  @checkpoint_retention_hours 168
   @auto_rollback_on_failure true
 
   # Audit configuration
   @audit_retention_days 90
-  @audit_flush_interval_ms 60_000  # 1 minute
+  # 1 minute
+  @audit_flush_interval_ms 60_000
 
   # Modification types
-  @modification_types [:autoheal, :autoevolve, :self_repair, :self_optimize,
-                       :samo_uzdraveni, :auto_evoluce]
+  @modification_types [
+    :autoheal,
+    :autoevolve,
+    :self_repair,
+    :self_optimize,
+    :samo_uzdraveni,
+    :auto_evoluce
+  ]
 
   # Critical modification categories (require human approval)
-  @critical_categories [:core_safety, :authentication, :authorization,
-                        :data_persistence, :network_communication,
-                        :cryptographic, :financial, :compliance]
+  @critical_categories [
+    :core_safety,
+    :authentication,
+    :authorization,
+    :data_persistence,
+    :network_communication,
+    :cryptographic,
+    :financial,
+    :compliance
+  ]
 
   # Configuration accessors for introspection and documentation
   @doc "Returns the default maximum modifications per minute."
@@ -225,45 +245,44 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     Configuration for Autoheal/Autoevolve Safety Limits.
     """
 
-    defstruct [
-      frequency_limits: %{
-        per_minute: 10,
-        per_hour: 100,
-        per_day: 500,
-        cooldown_ms: 1000,
-        burst_threshold: 5,
-        burst_window_ms: 10_000
-      },
-      magnitude_limits: %{
-        max_lines: 500,
-        max_files: 10,
-        max_impact_score: 0.7,
-        critical_threshold: 0.5
-      },
-      human_approval: %{
-        enabled: true,
-        lines_threshold: 200,
-        files_threshold: 5,
-        impact_threshold: 0.4,
-        timeout_ms: 3_600_000
-      },
-      rollback: %{
-        enabled: true,
-        max_checkpoints: 50,
-        retention_hours: 168,
-        auto_rollback_on_failure: true
-      },
-      audit: %{
-        enabled: true,
-        retention_days: 90,
-        detailed: true
-      },
-      emergency_brake: %{
-        enabled: true,
-        trigger_threshold: 20,  # Modifications in 1 minute
-        cooldown_minutes: 30
-      }
-    ]
+    defstruct frequency_limits: %{
+                per_minute: 10,
+                per_hour: 100,
+                per_day: 500,
+                cooldown_ms: 1000,
+                burst_threshold: 5,
+                burst_window_ms: 10_000
+              },
+              magnitude_limits: %{
+                max_lines: 500,
+                max_files: 10,
+                max_impact_score: 0.7,
+                critical_threshold: 0.5
+              },
+              human_approval: %{
+                enabled: true,
+                lines_threshold: 200,
+                files_threshold: 5,
+                impact_threshold: 0.4,
+                timeout_ms: 3_600_000
+              },
+              rollback: %{
+                enabled: true,
+                max_checkpoints: 50,
+                retention_hours: 168,
+                auto_rollback_on_failure: true
+              },
+              audit: %{
+                enabled: true,
+                retention_days: 90,
+                detailed: true
+              },
+              emergency_brake: %{
+                enabled: true,
+                # Modifications in 1 minute
+                trigger_threshold: 20,
+                cooldown_minutes: 30
+              }
   end
 
   ## Approval Token Structure
@@ -343,9 +362,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       end
   """
   @spec request_modification(map()) ::
-    {:approved, ApprovalToken.t()} |
-    {:rejected, atom() | {atom(), term()}} |
-    {:pending_approval, binary()}
+          {:approved, ApprovalToken.t()}
+          | {:rejected, atom() | {atom(), term()}}
+          | {:pending_approval, binary()}
   def request_modification(modification) when is_map(modification) do
     GenServer.call(__MODULE__, {:request_modification, modification})
   end
@@ -405,7 +424,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   Process human approval decision.
   """
   @spec process_human_approval(binary(), :approved | :rejected, map()) ::
-    {:ok, ApprovalToken.t()} | {:rejected, atom()} | {:error, atom()}
+          {:ok, ApprovalToken.t()} | {:rejected, atom()} | {:error, atom()}
   def process_human_approval(ticket_id, decision, details \\ %{}) do
     GenServer.call(__MODULE__, {:process_human_approval, ticket_id, decision, details})
   end
@@ -486,7 +505,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     try do
       # Layer 1: Check emergency brake
       if state.emergency_brake_active do
-        audit_entry = create_audit_entry(:request_blocked, modification, %{reason: :emergency_brake_active})
+        audit_entry =
+          create_audit_entry(:request_blocked, modification, %{reason: :emergency_brake_active})
+
         {:reply, {:rejected, :emergency_brake_active}, add_audit_entry(state, audit_entry)}
       else
         # Process modification request through 3NL safety evaluation
@@ -518,11 +539,13 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
         updated_stats = update_success_statistics(state.statistics)
         audit_entry = create_audit_entry(:modification_completed, completion_record, result)
 
-        new_state = %{state |
-          modification_history: Enum.take(updated_history, 10_000),
-          statistics: updated_stats
-        }
-        |> add_audit_entry(audit_entry)
+        new_state =
+          %{
+            state
+            | modification_history: Enum.take(updated_history, 10_000),
+              statistics: updated_stats
+          }
+          |> add_audit_entry(audit_entry)
 
         {:reply, :ok, new_state}
 
@@ -554,13 +577,17 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
         updated_history = [failure_record | rollback_state.modification_history]
         updated_stats = update_failure_statistics(rollback_state.statistics)
-        audit_entry = create_audit_entry(:modification_failed, failure_record, %{rollback: rollback_result})
 
-        new_state = %{rollback_state |
-          modification_history: Enum.take(updated_history, 10_000),
-          statistics: updated_stats
-        }
-        |> add_audit_entry(audit_entry)
+        audit_entry =
+          create_audit_entry(:modification_failed, failure_record, %{rollback: rollback_result})
+
+        new_state =
+          %{
+            rollback_state
+            | modification_history: Enum.take(updated_history, 10_000),
+              statistics: updated_stats
+          }
+          |> add_audit_entry(audit_entry)
 
         {:reply, {:ok, rollback_result}, new_state}
 
@@ -582,17 +609,20 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       system_state: capture_system_state()
     }
 
-    updated_checkpoints = [checkpoint | state.checkpoints]
-    |> Enum.take(state.configuration.rollback.max_checkpoints)
+    updated_checkpoints =
+      [checkpoint | state.checkpoints]
+      |> Enum.take(state.configuration.rollback.max_checkpoints)
 
-    updated_stats = %{state.statistics | checkpoints_created: state.statistics.checkpoints_created + 1}
+    updated_stats = %{
+      state.statistics
+      | checkpoints_created: state.statistics.checkpoints_created + 1
+    }
+
     audit_entry = create_audit_entry(:checkpoint_created, checkpoint, %{})
 
-    new_state = %{state |
-      checkpoints: updated_checkpoints,
-      statistics: updated_stats
-    }
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{state | checkpoints: updated_checkpoints, statistics: updated_stats}
+      |> add_audit_entry(audit_entry)
 
     {:reply, {:ok, checkpoint_id}, new_state}
   end
@@ -603,11 +633,16 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       {:ok, checkpoint} ->
         rollback_details = execute_rollback(checkpoint, state)
 
-        updated_stats = %{state.statistics | rollbacks_performed: state.statistics.rollbacks_performed + 1}
+        updated_stats = %{
+          state.statistics
+          | rollbacks_performed: state.statistics.rollbacks_performed + 1
+        }
+
         audit_entry = create_audit_entry(:rollback_executed, checkpoint, rollback_details)
 
-        new_state = %{state | statistics: updated_stats}
-        |> add_audit_entry(audit_entry)
+        new_state =
+          %{state | statistics: updated_stats}
+          |> add_audit_entry(audit_entry)
 
         {:reply, {:ok, rollback_details}, new_state}
 
@@ -640,10 +675,11 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
   @impl true
   def handle_call(:get_pending_approvals, _from, state) do
-    pending = state.pending_approvals
-    |> Map.values()
-    |> Enum.filter(&approval_not_expired?/1)
-    |> Enum.sort_by(& &1.requested_at, {:desc, DateTime})
+    pending =
+      state.pending_approvals
+      |> Map.values()
+      |> Enum.filter(&approval_not_expired?/1)
+      |> Enum.sort_by(& &1.requested_at, {:desc, DateTime})
 
     {:reply, pending, state}
   end
@@ -667,8 +703,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
     audit_entry = create_audit_entry(:emergency_brake_activated, %{reason: reason}, %{})
 
-    new_state = %{state | emergency_brake_active: true}
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{state | emergency_brake_active: true}
+      |> add_audit_entry(audit_entry)
 
     # Notify safety systems
     notify_safety_systems(:emergency_brake_activated, reason)
@@ -682,10 +719,12 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       :ok ->
         Logger.info("Emergency brake deactivated with authorization: #{authorization}")
 
-        audit_entry = create_audit_entry(:emergency_brake_deactivated, %{authorization: authorization}, %{})
+        audit_entry =
+          create_audit_entry(:emergency_brake_deactivated, %{authorization: authorization}, %{})
 
-        new_state = %{state | emergency_brake_active: false}
-        |> add_audit_entry(audit_entry)
+        new_state =
+          %{state | emergency_brake_active: false}
+          |> add_audit_entry(audit_entry)
 
         {:reply, :ok, new_state}
 
@@ -702,9 +741,18 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       uptime_seconds: uptime,
       emergency_brake_active: state.emergency_brake_active,
       rate_limits: %{
-        minute: %{used: count_modifications_in_window(state, 60), limit: state.configuration.frequency_limits.per_minute},
-        hour: %{used: count_modifications_in_window(state, 3600), limit: state.configuration.frequency_limits.per_hour},
-        day: %{used: count_modifications_in_window(state, 86400), limit: state.configuration.frequency_limits.per_day}
+        minute: %{
+          used: count_modifications_in_window(state, 60),
+          limit: state.configuration.frequency_limits.per_minute
+        },
+        hour: %{
+          used: count_modifications_in_window(state, 3600),
+          limit: state.configuration.frequency_limits.per_hour
+        },
+        day: %{
+          used: count_modifications_in_window(state, 86400),
+          limit: state.configuration.frequency_limits.per_day
+        }
       },
       statistics: state.statistics,
       pending_approvals: map_size(state.pending_approvals),
@@ -729,8 +777,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
         updated_config = deep_merge(state.configuration, new_config)
         audit_entry = create_audit_entry(:configuration_changed, new_config, %{})
 
-        new_state = %{state | configuration: updated_config}
-        |> add_audit_entry(audit_entry)
+        new_state =
+          %{state | configuration: updated_config}
+          |> add_audit_entry(audit_entry)
 
         {:reply, :ok, new_state}
 
@@ -749,7 +798,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   @impl true
   def handle_info(:audit_flush, state) do
     # Flush audit trail to persistent storage (placeholder)
-    updated_audit_trail = trim_audit_trail(state.audit_trail, state.configuration.audit.retention_days)
+    updated_audit_trail =
+      trim_audit_trail(state.audit_trail, state.configuration.audit.retention_days)
+
     schedule_audit_flush()
     {:noreply, %{state | audit_trail: updated_audit_trail}}
   end
@@ -757,11 +808,17 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   @impl true
   def handle_info(:checkpoint_cleanup, state) do
     # Clean up old checkpoints
-    cutoff_time = DateTime.add(DateTime.utc_now(), -state.configuration.rollback.retention_hours * 3600, :second)
+    cutoff_time =
+      DateTime.add(
+        DateTime.utc_now(),
+        -state.configuration.rollback.retention_hours * 3600,
+        :second
+      )
 
-    updated_checkpoints = Enum.filter(state.checkpoints, fn checkpoint ->
-      DateTime.compare(checkpoint.created_at, cutoff_time) != :lt
-    end)
+    updated_checkpoints =
+      Enum.filter(state.checkpoints, fn checkpoint ->
+        DateTime.compare(checkpoint.created_at, cutoff_time) != :lt
+      end)
 
     schedule_checkpoint_cleanup()
     {:noreply, %{state | checkpoints: updated_checkpoints}}
@@ -770,10 +827,17 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   @impl true
   def handle_info(:check_burst_status, state) do
     # Check for modification burst and activate emergency brake if needed
-    burst_count = count_modifications_in_window(state, div(state.configuration.frequency_limits.burst_window_ms, 1000))
+    burst_count =
+      count_modifications_in_window(
+        state,
+        div(state.configuration.frequency_limits.burst_window_ms, 1000)
+      )
 
     if burst_count >= state.configuration.emergency_brake.trigger_threshold do
-      Logger.critical("Modification burst detected (#{burst_count} modifications) - Activating emergency brake")
+      Logger.critical(
+        "Modification burst detected (#{burst_count} modifications) - Activating emergency brake"
+      )
+
       {:noreply, %{state | emergency_brake_active: true}}
     else
       {:noreply, state}
@@ -956,13 +1020,16 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     updated_stats = update_approval_statistics(state.statistics, :automatic)
 
     # Create audit entry
-    audit_entry = create_audit_entry(:modification_approved, request, %{approval_type: :automatic})
+    audit_entry =
+      create_audit_entry(:modification_approved, request, %{approval_type: :automatic})
 
-    new_state = %{state |
-      modification_history: Enum.take(updated_history, 10_000),
-      statistics: updated_stats
-    }
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{
+        state
+        | modification_history: Enum.take(updated_history, 10_000),
+          statistics: updated_stats
+      }
+      |> add_audit_entry(audit_entry)
 
     {{:approved, token}, new_state}
   end
@@ -975,7 +1042,12 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       ticket_id: ticket_id,
       request: request,
       requested_at: DateTime.utc_now(),
-      expires_at: DateTime.add(DateTime.utc_now(), div(state.configuration.human_approval.timeout_ms, 1000), :second),
+      expires_at:
+        DateTime.add(
+          DateTime.utc_now(),
+          div(state.configuration.human_approval.timeout_ms, 1000),
+          :second
+        ),
       status: :pending
     }
 
@@ -984,11 +1056,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
     audit_entry = create_audit_entry(:approval_required, request, %{ticket_id: ticket_id})
 
-    new_state = %{state |
-      pending_approvals: updated_pending,
-      statistics: updated_stats
-    }
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{state | pending_approvals: updated_pending, statistics: updated_stats}
+      |> add_audit_entry(audit_entry)
 
     {{:pending_approval, ticket_id}, new_state}
   end
@@ -997,8 +1067,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     audit_entry = create_audit_entry(:modification_rejected, modification, %{reason: reason})
     updated_stats = update_rejection_statistics(state.statistics, reason)
 
-    new_state = %{state | statistics: updated_stats}
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{state | statistics: updated_stats}
+      |> add_audit_entry(audit_entry)
 
     {{:rejected, reason}, new_state}
   end
@@ -1016,11 +1087,13 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
     audit_entry = create_audit_entry(:human_approval_granted, request, details)
 
-    new_state = %{state |
-      modification_history: Enum.take(updated_history, 10_000),
-      statistics: updated_stats
-    }
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{
+        state
+        | modification_history: Enum.take(updated_history, 10_000),
+          statistics: updated_stats
+      }
+      |> add_audit_entry(audit_entry)
 
     {{:ok, token}, new_state}
   end
@@ -1031,8 +1104,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     updated_stats = update_rejection_statistics(state.statistics, :human_rejected)
     audit_entry = create_audit_entry(:human_approval_denied, request, details)
 
-    new_state = %{state | statistics: updated_stats}
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{state | statistics: updated_stats}
+      |> add_audit_entry(audit_entry)
 
     {{:rejected, :human_rejected}, new_state}
   end
@@ -1117,7 +1191,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       token_id: token_id,
       modification_id: request.request_id,
       approved_at: now,
-      expires_at: DateTime.add(now, 3600, :second),  # 1 hour expiry
+      # 1 hour expiry
+      expires_at: DateTime.add(now, 3600, :second),
       approval_type: approval_type,
       constraints: %{
         max_lines: @max_lines_per_modification,
@@ -1159,15 +1234,16 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     # In production, tokens would be stored and validated
     # For now, we just generate a mock token validation
     if String.starts_with?(token_id, "token_") do
-      {:ok, %ApprovalToken{
-        token_id: token_id,
-        modification_id: "mod_" <> token_id,
-        approved_at: DateTime.utc_now(),
-        expires_at: DateTime.add(DateTime.utc_now(), 3600, :second),
-        approval_type: :automatic,
-        constraints: %{},
-        issuer: __MODULE__
-      }}
+      {:ok,
+       %ApprovalToken{
+         token_id: token_id,
+         modification_id: "mod_" <> token_id,
+         approved_at: DateTime.utc_now(),
+         expires_at: DateTime.add(DateTime.utc_now(), 3600, :second),
+         approval_type: :automatic,
+         constraints: %{},
+         issuer: __MODULE__
+       }}
     else
       {:error, :invalid_token}
     end
@@ -1185,7 +1261,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       checkpoint_id: checkpoint.checkpoint_id,
       rolled_back_at: DateTime.utc_now(),
       restored_state: checkpoint.state_snapshot,
-      modifications_reverted: 0  # Would be calculated in production
+      # Would be calculated in production
+      modifications_reverted: 0
     }
   end
 
@@ -1210,7 +1287,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
   defp cooldown_elapsed?(state, cooldown_ms) do
     case get_last_modification_time(state) do
-      nil -> true
+      nil ->
+        true
+
       last_time ->
         elapsed_ms = DateTime.diff(DateTime.utc_now(), last_time, :millisecond)
         elapsed_ms >= cooldown_ms
@@ -1226,7 +1305,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
   defp calculate_cooldown_remaining(state, now) do
     case get_last_modification_time(state) do
-      nil -> 0
+      nil ->
+        0
+
       last_time ->
         elapsed_ms = DateTime.diff(now, last_time, :millisecond)
         remaining = state.configuration.frequency_limits.cooldown_ms - elapsed_ms
@@ -1272,13 +1353,17 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   end
 
   defp verify_safety_integration do
-    required_modules = [ImmutableCore]  # Add more as needed
+    # Add more as needed
+    required_modules = [ImmutableCore]
 
     case Enum.find(required_modules, fn module -> not Code.ensure_loaded?(module) end) do
-      nil -> :ok
+      nil ->
+        :ok
+
       missing_module ->
         Logger.warning("Safety module not available: #{missing_module}")
-        :ok  # Continue anyway for resilience
+        # Continue anyway for resilience
+        :ok
     end
   end
 
@@ -1296,12 +1381,15 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   end
 
   defp assess_system_health(state) do
-    hour_usage = count_modifications_in_window(state, 3600) / state.configuration.frequency_limits.per_hour
-    rejection_rate = if state.statistics.total_requests > 0 do
-      state.statistics.total_rejections / state.statistics.total_requests
-    else
-      0.0
-    end
+    hour_usage =
+      count_modifications_in_window(state, 3600) / state.configuration.frequency_limits.per_hour
+
+    rejection_rate =
+      if state.statistics.total_requests > 0 do
+        state.statistics.total_rejections / state.statistics.total_requests
+      else
+        0.0
+      end
 
     cond do
       state.emergency_brake_active -> :critical
@@ -1312,6 +1400,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   end
 
   defp apply_history_filters(history, filters) when filters == %{}, do: history
+
   defp apply_history_filters(history, filters) do
     Enum.filter(history, fn record ->
       Enum.all?(filters, fn {key, value} ->
@@ -1321,7 +1410,15 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   end
 
   defp validate_configuration(config) when is_map(config) do
-    valid_keys = [:frequency_limits, :magnitude_limits, :human_approval, :rollback, :audit, :emergency_brake]
+    valid_keys = [
+      :frequency_limits,
+      :magnitude_limits,
+      :human_approval,
+      :rollback,
+      :audit,
+      :emergency_brake
+    ]
+
     invalid_keys = Map.keys(config) -- valid_keys
 
     case invalid_keys do
@@ -1329,6 +1426,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       keys -> {:error, {:invalid_configuration_keys, keys}}
     end
   end
+
   defp validate_configuration(_), do: {:error, :invalid_configuration_format}
 
   defp deep_merge(original, override) when is_map(original) and is_map(override) do
@@ -1337,6 +1435,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
       _key, _v1, v2 -> v2
     end)
   end
+
   defp deep_merge(_original, override), do: override
 
   defp trim_audit_trail(audit_trail, retention_days) do
@@ -1384,9 +1483,10 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   end
 
   defp update_approval_statistics(stats, approval_type) do
-    base = %{stats |
-      total_requests: stats.total_requests + 1,
-      total_approvals: stats.total_approvals + 1
+    base = %{
+      stats
+      | total_requests: stats.total_requests + 1,
+        total_approvals: stats.total_approvals + 1
     }
 
     case approval_type do
@@ -1397,16 +1497,18 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   end
 
   defp update_pending_statistics(stats) do
-    %{stats |
-      total_requests: stats.total_requests + 1,
-      pending_approvals: stats.pending_approvals + 1
+    %{
+      stats
+      | total_requests: stats.total_requests + 1,
+        pending_approvals: stats.pending_approvals + 1
     }
   end
 
   defp update_rejection_statistics(stats, _reason) do
-    %{stats |
-      total_requests: stats.total_requests + 1,
-      total_rejections: stats.total_rejections + 1
+    %{
+      stats
+      | total_requests: stats.total_requests + 1,
+        total_rejections: stats.total_rejections + 1
     }
   end
 
@@ -1420,7 +1522,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
   # Scheduling functions
   defp schedule_rate_limit_reset do
-    Process.send_after(self(), :rate_limit_reset, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :rate_limit_reset, 60_000)
   end
 
   defp schedule_audit_flush do
@@ -1428,6 +1531,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   end
 
   defp schedule_checkpoint_cleanup do
-    Process.send_after(self(), :checkpoint_cleanup, 3600_000)  # Every hour
+    # Every hour
+    Process.send_after(self(), :checkpoint_cleanup, 3600_000)
   end
 end

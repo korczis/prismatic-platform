@@ -200,12 +200,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLiveTest do
     test "approve_operation event approves pending operation", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/authorize/test-operation-1")
 
-      result =
-        view
-        |> render_click("approve_operation", %{
-          "id" => "op-123",
-          "signature" => "sig-abc123"
-        })
+      result = render_click(view, "approve_operation", %{"id" => "op-123", "signature" => "sig-abc123"})
 
       assert is_binary(result)
     end
@@ -214,11 +209,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLiveTest do
       {:ok, view, _html} = live(conn, ~p"/ops/black/authorize/test-operation-1")
 
       result =
-        view
-        |> render_click("reject_operation", %{
-          "id" => "op-123",
-          "reason" => "Insufficient authorization level"
-        })
+        render_click(view, "reject_operation", %{"id" => "op-123", "reason" => "Insufficient authorization level"})
 
       assert is_binary(result)
     end
@@ -226,12 +217,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLiveTest do
     test "emergency_authorize event with valid override code", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/authorize/test-operation-1")
 
-      result =
-        view
-        |> render_click("emergency_authorize", %{
-          "id" => "op-123",
-          "override_code" => "EMERGENCY-001"
-        })
+      result = render_click(view, "emergency_authorize", %{"id" => "op-123", "override_code" => "EMERGENCY-001"})
 
       assert is_binary(result)
     end
@@ -239,12 +225,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLiveTest do
     test "escalate_authorization event escalates to higher level", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/authorize/test-operation-1")
 
-      result =
-        view
-        |> render_click("escalate_authorization", %{
-          "id" => "op-123",
-          "level" => "SUPREME"
-        })
+      result = render_click(view, "escalate_authorization", %{"id" => "op-123", "level" => "SUPREME"})
 
       assert is_binary(result)
     end

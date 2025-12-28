@@ -218,7 +218,11 @@ defmodule Mix.Tasks.Heal do
     display_impact_estimate(impact, verbose)
 
     Mix.shell().info("")
-    Mix.shell().info("  To execute: mix heal #{component} --level #{level} --priority #{priority}")
+
+    Mix.shell().info(
+      "  To execute: mix heal #{component} --level #{level} --priority #{priority}"
+    )
+
     Mix.shell().info("")
   end
 
@@ -254,7 +258,8 @@ defmodule Mix.Tasks.Heal do
 
     healing_params = %{
       component: safe_string_to_atom(component, [:seadf, :quality_guardian, :system]),
-      level: safe_string_to_atom(level, [:reactive, :predictive, :proactive, :adaptive, :autonomous]),
+      level:
+        safe_string_to_atom(level, [:reactive, :predictive, :proactive, :adaptive, :autonomous]),
       priority: safe_string_to_atom(priority, [:low, :normal, :high, :urgent]),
       verbose: verbose
     }
@@ -716,6 +721,7 @@ defmodule Mix.Tasks.Heal do
   defp safe_string_to_atom(string, allowed_atoms) when is_binary(string) do
     try do
       atom = String.to_atom(string)
+
       if atom in allowed_atoms do
         atom
       else

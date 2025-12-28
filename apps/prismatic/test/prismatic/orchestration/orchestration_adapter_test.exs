@@ -502,7 +502,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
 
       # All should succeed or fail consistently
       assert length(results) == 5
-      assert Enum.all?(results, &match?({:ok, _}, &1) or match?({:error, _}, &1))
+      assert Enum.all?(results, &(match?({:ok, _}, &1) or match?({:error, _}, &1)))
     end
   end
 

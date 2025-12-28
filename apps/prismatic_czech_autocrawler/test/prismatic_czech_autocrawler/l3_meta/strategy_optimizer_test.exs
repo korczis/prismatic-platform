@@ -6,7 +6,9 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
   and strategic decision making for Czech registry crawling operations.
   """
 
-  use ExUnit.Case, async: false  # GenServer tests need sequential execution
+  # GenServer tests need sequential execution
+  use ExUnit.Case, async: false
+  use ExUnitProperties
   alias PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer
 
   describe "start_link/1 and basic GenServer functionality" do
@@ -42,8 +44,10 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
     test "handles invalid configuration gracefully" do
       invalid_opts = [
-        learning_rate: -1.0,  # Invalid negative rate
-        adaptation_threshold: 1.5  # Invalid threshold > 1.0
+        # Invalid negative rate
+        learning_rate: -1.0,
+        # Invalid threshold > 1.0
+        adaptation_threshold: 1.5
       ]
 
       assert {:error, reason} = StrategyOptimizer.start_link(invalid_opts)
@@ -59,10 +63,14 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
     test "optimizes strategy based on current performance", %{optimizer: pid} do
       performance_data = %{
-        throughput: 450,          # entities/hour
-        error_rate: 0.05,         # 5% errors
-        quality_score: 0.82,      # 82% quality
-        response_time: 2500,      # 2.5s average
+        # entities/hour
+        throughput: 450,
+        # 5% errors
+        error_rate: 0.05,
+        # 82% quality
+        quality_score: 0.82,
+        # 2.5s average
+        response_time: 2500,
         registry_distribution: %{
           ares: 0.6,
           justice: 0.3,
@@ -71,8 +79,12 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
         time_patterns: %{
           peak_hours: [9, 10, 11, 14, 15],
           success_by_hour: %{
-            9 => 0.95, 10 => 0.92, 11 => 0.88,
-            14 => 0.90, 15 => 0.85, 16 => 0.75
+            9 => 0.95,
+            10 => 0.92,
+            11 => 0.88,
+            14 => 0.90,
+            15 => 0.85,
+            16 => 0.75
           }
         }
       }
@@ -81,11 +93,11 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
       # Strategy should contain optimization recommendations
       assert %{
-        recommendations: recommendations,
-        predicted_improvement: improvement,
-        confidence: confidence,
-        strategy_changes: changes
-      } = strategy
+               recommendations: recommendations,
+               predicted_improvement: improvement,
+               confidence: confidence,
+               strategy_changes: changes
+             } = strategy
 
       assert is_list(recommendations) and length(recommendations) > 0
       assert improvement.throughput >= 0.0
@@ -94,18 +106,28 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
       # Should recommend improvements based on current performance
       assert Enum.any?(recommendations, fn rec ->
-        rec.type in [:rate_limiting, :registry_balancing, :error_reduction, :timing_optimization]
-      end)
+               rec.type in [
+                 :rate_limiting,
+                 :registry_balancing,
+                 :error_reduction,
+                 :timing_optimization
+               ]
+             end)
     end
 
     test "adapts recommendations to poor performance", %{optimizer: pid} do
       poor_performance = %{
-        throughput: 120,      # Low throughput
-        error_rate: 0.25,     # High error rate
-        quality_score: 0.45,  # Poor quality
-        response_time: 8000,  # Slow responses
+        # Low throughput
+        throughput: 120,
+        # High error rate
+        error_rate: 0.25,
+        # Poor quality
+        quality_score: 0.45,
+        # Slow responses
+        response_time: 8000,
         registry_distribution: %{
-          ares: 0.9,    # Over-reliance on one source
+          # Over-reliance on one source
+          ares: 0.9,
           justice: 0.1,
           cuzk: 0.0
         }
@@ -114,16 +136,18 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
       assert {:ok, strategy} = StrategyOptimizer.optimize_strategy(pid, poor_performance)
 
       # Should prioritize critical fixes
-      critical_recommendations = Enum.filter(strategy.recommendations, & &1.priority == :critical)
+      critical_recommendations =
+        Enum.filter(strategy.recommendations, &(&1.priority == :critical))
+
       assert length(critical_recommendations) >= 2
 
       # Should recommend load balancing
-      load_balance_rec = Enum.find(strategy.recommendations, & &1.type == :registry_balancing)
+      load_balance_rec = Enum.find(strategy.recommendations, &(&1.type == :registry_balancing))
       assert load_balance_rec != nil
       assert load_balance_rec.target_distribution != poor_performance.registry_distribution
 
       # Should recommend error reduction
-      error_reduction_rec = Enum.find(strategy.recommendations, & &1.type == :error_reduction)
+      error_reduction_rec = Enum.find(strategy.recommendations, &(&1.type == :error_reduction))
       assert error_reduction_rec != nil
       assert error_reduction_rec.target_error_rate < poor_performance.error_rate
     end
@@ -168,9 +192,10 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
       assert {:ok, strategy} = StrategyOptimizer.optimize_strategy(pid, current_performance)
 
       # Should learn that "rate_limited" strategy performed best
-      rate_limit_rec = Enum.find(strategy.recommendations, & &1.type == :rate_limiting)
+      rate_limit_rec = Enum.find(strategy.recommendations, &(&1.type == :rate_limiting))
       assert rate_limit_rec != nil
-      assert rate_limit_rec.confidence >= 0.7  # High confidence due to historical success
+      # High confidence due to historical success
+      assert rate_limit_rec.confidence >= 0.7
     end
 
     test "predicts performance improvements accurately", %{optimizer: pid} do
@@ -185,13 +210,16 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
       # Predictions should be realistic and bounded
       assert strategy.predicted_improvement.throughput >= 0.0
-      assert strategy.predicted_improvement.throughput <= 2.0  # Max 100% improvement
+      # Max 100% improvement
+      assert strategy.predicted_improvement.throughput <= 2.0
 
       assert strategy.predicted_improvement.error_rate <= 0.0
-      assert strategy.predicted_improvement.error_rate >= -0.09  # Can't reduce errors by more than current rate
+      # Can't reduce errors by more than current rate
+      assert strategy.predicted_improvement.error_rate >= -0.09
 
       assert strategy.predicted_improvement.quality_score >= 0.0
-      assert strategy.predicted_improvement.quality_score <= 0.25  # Max 25% quality improvement
+      # Max 25% quality improvement
+      assert strategy.predicted_improvement.quality_score <= 0.25
 
       # Overall improvement score should be reasonable
       assert strategy.predicted_improvement.overall_score >= 0.0
@@ -247,10 +275,14 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
       # Should keep the most recent ones
       throughputs = Enum.map(state.performance_history, & &1.throughput)
-      assert 450 in throughputs  # Record 5
-      assert 440 in throughputs  # Record 4
-      assert 430 in throughputs  # Record 3
-      refute 410 in throughputs  # Record 1 should be dropped
+      # Record 5
+      assert 450 in throughputs
+      # Record 4
+      assert 440 in throughputs
+      # Record 3
+      assert 430 in throughputs
+      # Record 1 should be dropped
+      refute 410 in throughputs
     end
 
     test "calculates performance trends", %{optimizer: pid} do
@@ -273,7 +305,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
       assert trends.throughput.rate > 0.0
 
       assert trends.error_rate.direction == :improving
-      assert trends.error_rate.rate < 0.0  # Negative rate = decreasing errors = good
+      # Negative rate = decreasing errors = good
+      assert trends.error_rate.rate < 0.0
 
       assert trends.overall_trend == :improving
     end
@@ -288,16 +321,20 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
     test "adapts to time-based patterns", %{optimizer: pid} do
       time_patterns = %{
         hourly_success_rates: %{
-          8 => 0.95,  # Morning peak
+          # Morning peak
+          8 => 0.95,
           9 => 0.92,
           10 => 0.88,
           11 => 0.85,
-          12 => 0.70,  # Lunch dip
+          # Lunch dip
+          12 => 0.70,
           13 => 0.75,
-          14 => 0.90,  # Afternoon peak
+          # Afternoon peak
+          14 => 0.90,
           15 => 0.87,
           16 => 0.80,
-          17 => 0.60   # Evening decline
+          # Evening decline
+          17 => 0.60
         },
         registry_availability: %{
           ares: %{peak_hours: [8, 9, 14, 15], low_hours: [12, 17]},
@@ -306,22 +343,25 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
         }
       }
 
-      current_hour = 12  # Lunch time - low performance period
+      # Lunch time - low performance period
+      current_hour = 12
 
-      adaptation = StrategyOptimizer.adapt_to_patterns(pid, time_patterns, %{current_hour: current_hour})
+      adaptation =
+        StrategyOptimizer.adapt_to_patterns(pid, time_patterns, %{current_hour: current_hour})
 
       assert %{
-        timing_adjustments: timing,
-        registry_routing: routing,
-        rate_adjustments: rates
-      } = adaptation
+               timing_adjustments: timing,
+               registry_routing: routing,
+               rate_adjustments: rates
+             } = adaptation
 
       # Should recommend avoiding lunch time or reducing rates
       assert timing.avoid_hours == [12]
       assert timing.preferred_hours == [14, 15]
 
       # Should route more traffic to registries that perform well at lunch
-      assert routing.justice > routing.ares  # Justice performs better at lunch
+      # Justice performs better at lunch
+      assert routing.justice > routing.ares
 
       # Should reduce rate during low-performance period
       assert rates.current_multiplier < 1.0
@@ -361,10 +401,30 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
       # Populate with historical data
       historical_data = [
-        %{timestamp: ~N[2024-01-01 09:00:00], throughput: 300, error_rate: 0.10, strategy: "default"},
-        %{timestamp: ~N[2024-01-01 10:00:00], throughput: 450, error_rate: 0.05, strategy: "rate_limited"},
-        %{timestamp: ~N[2024-01-01 11:00:00], throughput: 400, error_rate: 0.07, strategy: "balanced"},
-        %{timestamp: ~N[2024-01-01 12:00:00], throughput: 520, error_rate: 0.03, strategy: "rate_limited"}
+        %{
+          timestamp: ~N[2024-01-01 09:00:00],
+          throughput: 300,
+          error_rate: 0.10,
+          strategy: "default"
+        },
+        %{
+          timestamp: ~N[2024-01-01 10:00:00],
+          throughput: 450,
+          error_rate: 0.05,
+          strategy: "rate_limited"
+        },
+        %{
+          timestamp: ~N[2024-01-01 11:00:00],
+          throughput: 400,
+          error_rate: 0.07,
+          strategy: "balanced"
+        },
+        %{
+          timestamp: ~N[2024-01-01 12:00:00],
+          throughput: 520,
+          error_rate: 0.03,
+          strategy: "rate_limited"
+        }
       ]
 
       for data <- historical_data do
@@ -378,11 +438,11 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
       insights = StrategyOptimizer.get_optimization_insights(pid)
 
       assert %{
-        performance_analysis: analysis,
-        strategy_effectiveness: effectiveness,
-        recommendations: recommendations,
-        learning_status: learning
-      } = insights
+               performance_analysis: analysis,
+               strategy_effectiveness: effectiveness,
+               recommendations: recommendations,
+               learning_status: learning
+             } = insights
 
       # Performance analysis should identify patterns
       assert analysis.best_performing_strategy != nil
@@ -402,9 +462,12 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
       # Add data showing specific bottlenecks
       bottleneck_data = %{
         timestamp: ~N[2024-01-01 13:00:00],
-        throughput: 150,  # Very low
-        error_rate: 0.25, # Very high
-        quality_score: 0.4, # Poor quality
+        # Very low
+        throughput: 150,
+        # Very high
+        error_rate: 0.25,
+        # Poor quality
+        quality_score: 0.4,
         bottlenecks: %{
           network_latency: 0.8,
           registry_errors: 0.6,
@@ -422,9 +485,11 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
       assert "registry_errors" in bottlenecks
 
       # Should recommend specific improvements
-      network_rec = Enum.find(insights.recommendations, fn rec ->
-        rec.target == :network_optimization
-      end)
+      network_rec =
+        Enum.find(insights.recommendations, fn rec ->
+          rec.target == :network_optimization
+        end)
+
       assert network_rec != nil
       assert network_rec.priority in [:high, :critical]
     end
@@ -438,25 +503,29 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
     test "trains predictive models from historical data", %{optimizer: pid} do
       # Add substantial training data
-      training_data = for hour <- 8..17, day <- 1..7 do
-        # Simulate realistic patterns: better performance in morning, worse at lunch
-        base_throughput = case hour do
-          h when h in [8, 9] -> 500
-          h when h in [10, 11] -> 450
-          12 -> 250  # Lunch dip
-          h when h in [13, 14, 15] -> 400
-          _ -> 350
-        end
+      training_data =
+        for hour <- 8..17, day <- 1..7 do
+          # Simulate realistic patterns: better performance in morning, worse at lunch
+          base_throughput =
+            case hour do
+              h when h in [8, 9] -> 500
+              h when h in [10, 11] -> 450
+              # Lunch dip
+              12 -> 250
+              h when h in [13, 14, 15] -> 400
+              _ -> 350
+            end
 
-        %{
-          timestamp: ~N[2024-01-01 00:00:00] |> NaiveDateTime.add((day - 1) * 24 * 3600 + hour * 3600),
-          throughput: base_throughput + :rand.uniform(100) - 50,
-          error_rate: 0.05 + :rand.uniform(10) / 100,
-          quality_score: 0.75 + :rand.uniform(20) / 100,
-          hour: hour,
-          day_of_week: day
-        }
-      end
+          %{
+            timestamp:
+              ~N[2024-01-01 00:00:00] |> NaiveDateTime.add((day - 1) * 24 * 3600 + hour * 3600),
+            throughput: base_throughput + :rand.uniform(100) - 50,
+            error_rate: 0.05 + :rand.uniform(10) / 100,
+            quality_score: 0.75 + :rand.uniform(20) / 100,
+            hour: hour,
+            day_of_week: day
+          }
+        end
 
       for data <- training_data do
         StrategyOptimizer.record_performance(pid, data)
@@ -471,7 +540,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
       prediction_input = %{hour: 9, day_of_week: 2, current_strategy: "default"}
       prediction = StrategyOptimizer.predict_performance(pid, prediction_input)
 
-      assert prediction.predicted_throughput > 400  # Should predict good morning performance
+      # Should predict good morning performance
+      assert prediction.predicted_throughput > 400
       assert prediction.confidence >= 0.6
       assert prediction.prediction_interval != nil
     end
@@ -523,12 +593,14 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
       throughput: 400,
       error_rate: 0.05,
       quality_score: 0.8,
-      detailed_metrics: Enum.into(1..1000, %{}, fn i ->
-        {"metric_#{i}", :rand.uniform()}
-      end),
-      time_series_data: Enum.map(1..1000, fn i ->
-        %{timestamp: i, value: :rand.uniform(1000)}
-      end)
+      detailed_metrics:
+        Enum.into(1..1000, %{}, fn i ->
+          {"metric_#{i}", :rand.uniform()}
+        end),
+      time_series_data:
+        Enum.map(1..1000, fn i ->
+          %{timestamp: i, value: :rand.uniform(1000)}
+        end)
     }
 
     start_time = System.monotonic_time()
@@ -545,17 +617,16 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
   # Property-based tests
   @tag :property
-  test "strategy optimization properties" do
-    import StreamData
+  property "strategy optimization properties" do
+    performance_generator =
+      StreamData.fixed_map(%{
+        throughput: StreamData.integer(100..1000),
+        error_rate: StreamData.float(min: 0.0, max: 0.5),
+        quality_score: StreamData.float(min: 0.1, max: 1.0),
+        response_time: StreamData.integer(500..10000)
+      })
 
-    performance_generator = fixed_map(%{
-      throughput: integer(100..1000),
-      error_rate: float(min: 0.0, max: 0.5),
-      quality_score: float(min: 0.1, max: 1.0),
-      response_time: integer(500..10000)
-    })
-
-    check all performance <- performance_generator, max_runs: 20 do
+    check all(performance <- performance_generator, max_runs: 20) do
       {:ok, pid} = StrategyOptimizer.start_link([])
 
       {:ok, strategy} = StrategyOptimizer.optimize_strategy(pid, performance)
@@ -581,6 +652,7 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
       # Predicted improvements should be bounded
       improvements = strategy.predicted_improvement
+
       if Map.has_key?(improvements, :throughput) do
         assert improvements.throughput >= -1.0 and improvements.throughput <= 5.0
       end
@@ -596,12 +668,18 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
 
       # Test various types of corrupted data
       corrupted_data = [
-        %{throughput: -100},  # Negative throughput
-        %{error_rate: 1.5},   # Error rate > 1.0
-        %{quality_score: -0.5}, # Negative quality
-        %{},  # Empty data
-        nil,  # Nil data
-        "invalid"  # String instead of map
+        # Negative throughput
+        %{throughput: -100},
+        # Error rate > 1.0
+        %{error_rate: 1.5},
+        # Negative quality
+        %{quality_score: -0.5},
+        # Empty data
+        %{},
+        # Nil data
+        nil,
+        # String instead of map
+        "invalid"
       ]
 
       for data <- corrupted_data do
@@ -612,7 +690,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
           {:ok, strategy} ->
             # If it succeeds, strategy should be valid
             assert is_map(strategy)
-            assert strategy.confidence <= 0.5  # Low confidence for bad data
+            # Low confidence for bad data
+            assert strategy.confidence <= 0.5
 
           {:error, reason} ->
             # Error should be descriptive
@@ -632,7 +711,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
         large_data = %{
           timestamp: ~N[2024-01-01 12:00:00] |> NaiveDateTime.add(i * 3600),
           throughput: 400,
-          large_metadata: String.duplicate("x", 10_000),  # 10KB per record
+          # 10KB per record
+          large_metadata: String.duplicate("x", 10_000),
           detailed_logs: Enum.map(1..1000, &"log_entry_#{&1}")
         }
 
@@ -656,7 +736,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
       # Add insufficient data for training
       insufficient_data = [
         %{throughput: 400, error_rate: 0.05},
-        %{throughput: 450, error_rate: 0.04}  # Only 2 data points
+        # Only 2 data points
+        %{throughput: 450, error_rate: 0.04}
       ]
 
       for data <- insufficient_data do
@@ -669,8 +750,11 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
       assert result.required_minimum >= 10
 
       # But optimization should still work with rule-based fallback
-      assert {:ok, strategy} = StrategyOptimizer.optimize_strategy(pid, %{throughput: 400, error_rate: 0.05})
-      assert strategy.confidence < 0.7  # Lower confidence without ML model
+      assert {:ok, strategy} =
+               StrategyOptimizer.optimize_strategy(pid, %{throughput: 400, error_rate: 0.05})
+
+      # Lower confidence without ML model
+      assert strategy.confidence < 0.7
 
       GenServer.stop(pid)
     end

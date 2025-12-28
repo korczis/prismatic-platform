@@ -59,7 +59,8 @@ defmodule Prismatic.VisitorIntelligencePersonsTest do
         first_seen_at: DateTime.add(now, -1800, :second),
         last_activity_at: DateTime.add(now, -150, :second),
         person_name: "Low Confidence Person",
-        person_confidence: 0.25,  # Below default threshold
+        # Below default threshold
+        person_confidence: 0.25,
         person_source: "inferred",
         metadata: %{workspace_id: workspace_id}
       }
@@ -103,7 +104,8 @@ defmodule Prismatic.VisitorIntelligencePersonsTest do
     test "returns recent identified persons for workspace", %{workspace_id: workspace_id} do
       persons = VisitorIntelligence.list_recent_identified_persons(workspace_id)
 
-      assert length(persons) == 2  # Only high-confidence persons
+      # Only high-confidence persons
+      assert length(persons) == 2
 
       # Should be ordered by most recent activity first
       [newest, second | _] = persons
@@ -141,7 +143,8 @@ defmodule Prismatic.VisitorIntelligencePersonsTest do
       refute Enum.any?(persons, &(&1.person_name == "Low Confidence Person"))
 
       # Lower threshold to include low confidence
-      persons_all = VisitorIntelligence.list_recent_identified_persons(workspace_id, min_confidence: 0.2)
+      persons_all =
+        VisitorIntelligence.list_recent_identified_persons(workspace_id, min_confidence: 0.2)
 
       assert length(persons_all) == 3
       assert Enum.any?(persons_all, &(&1.person_name == "Low Confidence Person"))
@@ -155,10 +158,14 @@ defmodule Prismatic.VisitorIntelligencePersonsTest do
     end
 
     test "excludes sessions without person data", %{workspace_id: workspace_id} do
-      persons = VisitorIntelligence.list_recent_identified_persons(workspace_id, min_confidence: 0)
+      persons =
+        VisitorIntelligence.list_recent_identified_persons(workspace_id, min_confidence: 0)
 
       # Should not include company-only session
-      refute Enum.any?(persons, &(&1.company_name == "Company Only Inc" && is_nil(&1.person_name)))
+      refute Enum.any?(
+               persons,
+               &(&1.company_name == "Company Only Inc" && is_nil(&1.person_name))
+             )
     end
 
     test "formats time_ago correctly", %{workspace_id: workspace_id} do
@@ -170,8 +177,8 @@ defmodule Prismatic.VisitorIntelligencePersonsTest do
     test "includes session_id for navigation", %{workspace_id: workspace_id} do
       persons = VisitorIntelligence.list_recent_identified_persons(workspace_id)
 
-      assert Enum.all?(persons, &(is_binary(&1.session_id)))
-      assert Enum.all?(persons, &(String.match?(&1.session_id, ~r/^[0-9a-f-]+$/)))
+      assert Enum.all?(persons, &is_binary(&1.session_id))
+      assert Enum.all?(persons, &String.match?(&1.session_id, ~r/^[0-9a-f-]+$/))
     end
 
     test "handles empty results gracefully", %{} do
@@ -190,34 +197,36 @@ defmodule Prismatic.VisitorIntelligencePersonsTest do
       now = DateTime.utc_now() |> DateTime.truncate(:second)
 
       # User 1's person
-      {:ok, _} = VisitorIntelligence.upsert_session(%{
-        session_id: Ecto.UUID.generate(),
-        fingerprint: "fp-user1",
-        ip_address: "192.168.1.10",
-        first_seen_at: now,
-        last_activity_at: now,
-        person_name: "User1 Person",
-        person_email: "user1@company1.com",
-        person_confidence: 0.8,
-        person_source: "rb2b",
-        company_name: "Company1",
-        metadata: %{workspace_id: workspace1}
-      })
+      {:ok, _} =
+        VisitorIntelligence.upsert_session(%{
+          session_id: Ecto.UUID.generate(),
+          fingerprint: "fp-user1",
+          ip_address: "192.168.1.10",
+          first_seen_at: now,
+          last_activity_at: now,
+          person_name: "User1 Person",
+          person_email: "user1@company1.com",
+          person_confidence: 0.8,
+          person_source: "rb2b",
+          company_name: "Company1",
+          metadata: %{workspace_id: workspace1}
+        })
 
       # User 2's person
-      {:ok, _} = VisitorIntelligence.upsert_session(%{
-        session_id: Ecto.UUID.generate(),
-        fingerprint: "fp-user2",
-        ip_address: "192.168.1.20",
-        first_seen_at: now,
-        last_activity_at: now,
-        person_name: "User2 Person",
-        person_email: "user2@company2.com",
-        person_confidence: 0.75,
-        person_source: "clearbit",
-        company_name: "Company2",
-        metadata: %{workspace_id: workspace2}
-      })
+      {:ok, _} =
+        VisitorIntelligence.upsert_session(%{
+          session_id: Ecto.UUID.generate(),
+          fingerprint: "fp-user2",
+          ip_address: "192.168.1.20",
+          first_seen_at: now,
+          last_activity_at: now,
+          person_name: "User2 Person",
+          person_email: "user2@company2.com",
+          person_confidence: 0.75,
+          person_source: "clearbit",
+          company_name: "Company2",
+          metadata: %{workspace_id: workspace2}
+        })
 
       # Check workspace 1
       persons1 = VisitorIntelligence.list_recent_identified_persons(workspace1)

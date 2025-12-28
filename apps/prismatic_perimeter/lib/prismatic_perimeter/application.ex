@@ -1,0 +1,119 @@
+defmodule PrismaticPerimeter.Application do
+  @moduledoc """
+  OTP Application for Prismatic Perimeter.
+
+  Manages supervision tree for attack surface monitoring, threat intelligence,
+  and compliance assessment services.
+
+  ## Supervision Strategy
+
+  Uses `:rest_for_one` strategy to ensure proper dependency ordering:
+  1. Telemetry handlers
+  2. Tenant context registry
+  3. Attack surface monitor supervisor
+  4. Threat intelligence aggregator
+  5. Compliance assessor
+
+  ## Configuration
+
+      config :prismatic_perimeter,
+        # Monitoring defaults
+        default_check_interval: 60,
+        default_alert_threshold: :medium,
+
+        # Discovery settings
+        discovery_timeout: 60_000,
+        max_concurrent_discoveries: 10,
+
+        # Threat intelligence
+        ti_feed_refresh_interval: 3600,
+        ti_ioc_cache_ttl: 1800,
+
+        # Compliance
+        default_frameworks: [:nis2, :zkb]
+  """
+
+  use Application
+  require Logger
+
+  @impl true
+  def start(_type, _args) do
+    children = [
+      # Telemetry
+      PrismaticPerimeter.Telemetry,
+
+      # Registry for tenant contexts
+      {Registry, keys: :unique, name: PrismaticPerimeter.TenantRegistry},
+
+      # Attack Surface Monitoring
+      {DynamicSupervisor,
+       strategy: :one_for_one, name: PrismaticPerimeter.AttackSurface.MonitorSupervisor},
+
+      # Threat Intelligence
+      PrismaticPerimeter.ThreatIntelligence.Aggregator,
+
+      # Compliance Assessment
+      PrismaticPerimeter.Compliance.Assessor,
+
+      # Risk Scoring
+      PrismaticPerimeter.Risk.UnifiedScorer
+    ]
+
+    opts = [strategy: :rest_for_one, name: PrismaticPerimeter.Supervisor]
+
+    Logger.info("[PrismaticPerimeter] Starting application...")
+
+    case Supervisor.start_link(children, opts) do
+      {:ok, pid} ->
+        Logger.info("[PrismaticPerimeter] Application started successfully")
+        {:ok, pid}
+
+      {:error, reason} = error ->
+        Logger.error("[PrismaticPerimeter] Failed to start: #{inspect(reason)}")
+        error
+    end
+  end
+
+  @impl true
+  def stop(_state) do
+    Logger.info("[PrismaticPerimeter] Stopping application...")
+    :ok
+  end
+
+  @doc """
+  Returns health status of all services.
+  """
+  @spec health_check() :: {:ok, map()} | {:error, term()}
+  def health_check do
+    checks = %{
+      monitor_supervisor: check_supervisor(PrismaticPerimeter.AttackSurface.MonitorSupervisor),
+      threat_intelligence: check_genserver(PrismaticPerimeter.ThreatIntelligence.Aggregator),
+      compliance: check_genserver(PrismaticPerimeter.Compliance.Assessor),
+      risk_scorer: check_genserver(PrismaticPerimeter.Risk.UnifiedScorer)
+    }
+
+    all_healthy = Enum.all?(checks, fn {_k, v} -> v == :healthy end)
+
+    status = %{
+      healthy: all_healthy,
+      services: checks,
+      timestamp: DateTime.utc_now()
+    }
+
+    {:ok, status}
+  end
+
+  defp check_supervisor(name) do
+    case Process.whereis(name) do
+      nil -> :down
+      pid when is_pid(pid) -> :healthy
+    end
+  end
+
+  defp check_genserver(name) do
+    case Process.whereis(name) do
+      nil -> :down
+      pid when is_pid(pid) -> :healthy
+    end
+  end
+end

@@ -170,7 +170,8 @@ defmodule PrismaticMonteCarlo.EpistemicCalibrationIntegrationTest do
 
           # Dependent belief should have adjusted confidence
           entity_active_conf = propagation.propagated_confidences["entity_active"]
-          assert entity_active_conf <= 0.80  # Should be reduced due to dependency
+          # Should be reduced due to dependency
+          assert entity_active_conf <= 0.80
 
         {:error, _} ->
           :ok
@@ -418,7 +419,8 @@ defmodule PrismaticMonteCarlo.EpistemicCalibrationIntegrationTest do
   end
 
   describe "streaming calibration" do
-    @tag :skip  # Skip streaming tests in CI - require ETS tables
+    # Skip streaming tests in CI - require ETS tables
+    @tag :skip
     test "starts confidence stream" do
       stream_config = %{
         belief_id: "stream_test_#{:rand.uniform(10000)}",

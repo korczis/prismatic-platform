@@ -15,7 +15,13 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
   use ExUnitProperties
 
   alias Prismatic.VisitorIntelligence.{SafeCandidate, IntentExtractor, FeatureControl, Telemetry}
-  alias Prismatic.VisitorIntelligence.Broadway.{Ingest, EventProcessor, WebSocketProducer, TelemetryReporter}
+
+  alias Prismatic.VisitorIntelligence.Broadway.{
+    Ingest,
+    EventProcessor,
+    WebSocketProducer,
+    TelemetryReporter
+  }
 
   @integration_timeout 10_000
   @test_workspace_id "broadway_test_workspace"
@@ -33,18 +39,20 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
     {:ok, websocket_producer} = start_supervised(WebSocketProducer)
     {:ok, telemetry_reporter} = start_supervised(TelemetryReporter)
 
-    Process.sleep(200)  # Allow full initialization
+    # Allow full initialization
+    Process.sleep(200)
 
-    {:ok, %{
-      safe_candidate: safe_candidate,
-      intent_extractor: intent_extractor,
-      feature_control: feature_control,
-      telemetry: telemetry,
-      ingest: ingest,
-      event_processor: event_processor,
-      websocket_producer: websocket_producer,
-      telemetry_reporter: telemetry_reporter
-    }}
+    {:ok,
+     %{
+       safe_candidate: safe_candidate,
+       intent_extractor: intent_extractor,
+       feature_control: feature_control,
+       telemetry: telemetry,
+       ingest: ingest,
+       event_processor: event_processor,
+       websocket_producer: websocket_producer,
+       telemetry_reporter: telemetry_reporter
+     }}
   end
 
   describe "end-to-end pipeline" do
@@ -59,7 +67,12 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
         events: [
           %{type: "page_view", url: "/dashboard", timestamp: DateTime.utc_now()},
           %{type: "click", element: "signup_button", timestamp: DateTime.utc_now()},
-          %{type: "form_submit", form_id: "registration", success: true, timestamp: DateTime.utc_now()}
+          %{
+            type: "form_submit",
+            form_id: "registration",
+            success: true,
+            timestamp: DateTime.utc_now()
+          }
         ]
       }
 
@@ -89,21 +102,24 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
       assert intent_analysis.confidence_score >= 0.0 and intent_analysis.confidence_score <= 1.0
 
       # Step 4: FeatureControl makes decisions
-      {:ok, feature_decisions} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
+      {:ok, feature_decisions} =
+        FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
 
       assert is_boolean(feature_decisions.enabled)
       assert is_float(feature_decisions.confidence)
       assert is_binary(feature_decisions.reasoning)
 
       # Step 5: Telemetry records everything
-      :ok = Telemetry.emit_event(:visitor_analysis_complete, %{
-        visitor_id: "visitor_123",
-        intent: intent_analysis.primary_intent,
-        features_enabled: feature_decisions.enabled,
-        processing_time: 150
-      })
+      :ok =
+        Telemetry.emit_event(:visitor_analysis_complete, %{
+          visitor_id: "visitor_123",
+          intent: intent_analysis.primary_intent,
+          features_enabled: feature_decisions.enabled,
+          processing_time: 150
+        })
 
-      Process.sleep(100)  # Allow telemetry processing
+      # Allow telemetry processing
+      Process.sleep(100)
 
       {:ok, analytics} = Telemetry.get_real_time_analytics()
       assert analytics.event_counts[:visitor_analysis_complete] >= 1
@@ -111,39 +127,41 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
 
     test "handles batch processing efficiently", context do
       # Create batch of visitor data
-      batch_data = for i <- 1..20 do
-        %{
-          workspace_id: @test_workspace_id,
-          visitor_id: "batch_visitor_#{i}",
-          session_id: "batch_session_#{i}",
-          ip_address: "10.0.0.#{i}",
-          user_agent: "Test Agent #{i}",
-          timestamp: DateTime.utc_now(),
-          events: [
-            %{type: "page_view", url: "/page#{i}", timestamp: DateTime.utc_now()},
-            %{type: "click", element: "button#{i}", timestamp: DateTime.utc_now()}
-          ]
-        }
-      end
+      batch_data =
+        for i <- 1..20 do
+          %{
+            workspace_id: @test_workspace_id,
+            visitor_id: "batch_visitor_#{i}",
+            session_id: "batch_session_#{i}",
+            ip_address: "10.0.0.#{i}",
+            user_agent: "Test Agent #{i}",
+            timestamp: DateTime.utc_now(),
+            events: [
+              %{type: "page_view", url: "/page#{i}", timestamp: DateTime.utc_now()},
+              %{type: "click", element: "button#{i}", timestamp: DateTime.utc_now()}
+            ]
+          }
+        end
 
       # Process batch concurrently
-      tasks = for data <- batch_data do
-        Task.async(fn ->
-          with {:ok, processed} <- Ingest.process_visitor_data(data),
-               {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
-               {:ok, intent} <- IntentExtractor.analyze_intent(safe_data),
-               {:ok, features} <- FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking) do
+      tasks =
+        for data <- batch_data do
+          Task.async(fn ->
+            with {:ok, processed} <- Ingest.process_visitor_data(data),
+                 {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
+                 {:ok, intent} <- IntentExtractor.analyze_intent(safe_data),
+                 {:ok, features} <-
+                   FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking) do
+              Telemetry.emit_event(:batch_visitor_processed, %{
+                visitor_id: data.visitor_id,
+                intent: intent.primary_intent,
+                features_enabled: features.enabled
+              })
 
-            Telemetry.emit_event(:batch_visitor_processed, %{
-              visitor_id: data.visitor_id,
-              intent: intent.primary_intent,
-              features_enabled: features.enabled
-            })
-
-            {:ok, %{visitor_id: data.visitor_id, intent: intent, features: features}}
-          end
-        end)
-      end
+              {:ok, %{visitor_id: data.visitor_id, intent: intent, features: features}}
+            end
+          end)
+        end
 
       # All should complete successfully
       results = Task.await_many(tasks, @integration_timeout)
@@ -161,35 +179,39 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
   describe "Broadway pipeline coordination" do
     test "EventProcessor handles events with proper backpressure", context do
       # Generate high-volume event stream
-      events = for i <- 1..100 do
-        %{
-          type: "high_volume_event",
-          data: %{
-            visitor_id: "volume_visitor_#{rem(i, 10)}",
-            timestamp: DateTime.utc_now(),
-            sequence: i
+      events =
+        for i <- 1..100 do
+          %{
+            type: "high_volume_event",
+            data: %{
+              visitor_id: "volume_visitor_#{rem(i, 10)}",
+              timestamp: DateTime.utc_now(),
+              sequence: i
+            }
           }
-        }
-      end
+        end
 
       # Process through EventProcessor
       start_time = System.monotonic_time(:millisecond)
 
-      processed_count = Enum.reduce(events, 0, fn event, acc ->
-        case EventProcessor.process_event(event) do
-          {:ok, _result} -> acc + 1
-          {:error, _reason} -> acc
-        end
-      end)
+      processed_count =
+        Enum.reduce(events, 0, fn event, acc ->
+          case EventProcessor.process_event(event) do
+            {:ok, _result} -> acc + 1
+            {:error, _reason} -> acc
+          end
+        end)
 
       end_time = System.monotonic_time(:millisecond)
       processing_time = end_time - start_time
 
       # Should process most events successfully
-      assert processed_count >= 95  # Allow for some failures under load
+      # Allow for some failures under load
+      assert processed_count >= 95
 
       # Should handle backpressure efficiently
-      assert processing_time < 5000  # Should complete within 5 seconds
+      # Should complete within 5 seconds
+      assert processing_time < 5000
     end
 
     test "WebSocketProducer streams data correctly", context do
@@ -223,22 +245,24 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
 
     test "TelemetryReporter aggregates and reports correctly", context do
       # Generate telemetry events
-      telemetry_events = for i <- 1..15 do
-        %{
-          event_type: "performance_metric",
-          metric_name: "response_time",
-          value: 100 + i * 10,
-          tags: %{service: "visitor_intelligence", method: "analyze"},
-          timestamp: DateTime.utc_now()
-        }
-      end
+      telemetry_events =
+        for i <- 1..15 do
+          %{
+            event_type: "performance_metric",
+            metric_name: "response_time",
+            value: 100 + i * 10,
+            tags: %{service: "visitor_intelligence", method: "analyze"},
+            timestamp: DateTime.utc_now()
+          }
+        end
 
       # Send to telemetry reporter
       for event <- telemetry_events do
         :ok = TelemetryReporter.report_metric(event)
       end
 
-      Process.sleep(200)  # Allow aggregation
+      # Allow aggregation
+      Process.sleep(200)
 
       # Get aggregated report
       {:ok, report} = TelemetryReporter.get_aggregated_report()
@@ -274,7 +298,9 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
       {:ok, processed} = Ingest.process_visitor_data(test_data)
       {:ok, safe_data} = SafeCandidate.validate_and_enrich(processed)
       {:ok, intent_analysis} = IntentExtractor.analyze_intent(safe_data)
-      {:ok, feature_decision} = FeatureControl.evaluate_feature(@test_workspace_id, :advanced_analytics)
+
+      {:ok, feature_decision} =
+        FeatureControl.evaluate_feature(@test_workspace_id, :advanced_analytics)
 
       # Each component should provide 3NL insights
 
@@ -286,16 +312,17 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
 
       # FeatureControl 3NL reasoning
       assert String.contains?(feature_decision.reasoning, "layer") or
-             String.contains?(feature_decision.reasoning, "analysis")
+               String.contains?(feature_decision.reasoning, "analysis")
 
       # Record 3NL pipeline completion
-      :ok = Telemetry.emit_event(:three_nl_pipeline_complete, %{
-        visitor_id: test_data.visitor_id,
-        logic_confidence: intent_analysis.layer_analysis.logic_layer.confidence,
-        neural_confidence: intent_analysis.layer_analysis.neural_layer.confidence,
-        linguistic_confidence: intent_analysis.layer_analysis.linguistic_layer.confidence,
-        feature_confidence: feature_decision.confidence
-      })
+      :ok =
+        Telemetry.emit_event(:three_nl_pipeline_complete, %{
+          visitor_id: test_data.visitor_id,
+          logic_confidence: intent_analysis.layer_analysis.logic_layer.confidence,
+          neural_confidence: intent_analysis.layer_analysis.neural_layer.confidence,
+          linguistic_confidence: intent_analysis.layer_analysis.linguistic_layer.confidence,
+          feature_confidence: feature_decision.confidence
+        })
 
       Process.sleep(100)
 
@@ -313,9 +340,19 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
         user_agent: "ML Test Browser/1.0",
         timestamp: DateTime.utc_now(),
         events: [
-          %{type: "api_call", endpoint: "/ml/predict", method: "POST", timestamp: DateTime.utc_now()},
+          %{
+            type: "api_call",
+            endpoint: "/ml/predict",
+            method: "POST",
+            timestamp: DateTime.utc_now()
+          },
           %{type: "data_upload", size_mb: 15.5, format: "csv", timestamp: DateTime.utc_now()},
-          %{type: "model_training", algorithm: "random_forest", duration: 240, timestamp: DateTime.utc_now()}
+          %{
+            type: "model_training",
+            algorithm: "random_forest",
+            duration: 240,
+            timestamp: DateTime.utc_now()
+          }
         ]
       }
 
@@ -323,10 +360,13 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
       {:ok, processed} = Ingest.process_visitor_data(ml_test_data)
       {:ok, safe_data} = SafeCandidate.validate_and_enrich(processed)
       {:ok, intent_analysis} = IntentExtractor.analyze_intent(safe_data)
-      {:ok, feature_decision} = FeatureControl.evaluate_feature(@test_workspace_id, :personalization)
+
+      {:ok, feature_decision} =
+        FeatureControl.evaluate_feature(@test_workspace_id, :personalization)
 
       # ML models should coordinate their predictions
-      assert intent_analysis.confidence_score > 0.7  # Should be confident about ML user
+      # Should be confident about ML user
+      assert intent_analysis.confidence_score > 0.7
       assert intent_analysis.primary_intent in [:data_analysis, :model_training, :advanced_user]
 
       # FeatureControl should consider ML usage pattern
@@ -334,12 +374,13 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
       assert feature_decision.confidence > 0.6
 
       # Telemetry should capture ML coordination
-      :ok = Telemetry.emit_event(:ml_coordination_complete, %{
-        visitor_id: ml_test_data.visitor_id,
-        intent_confidence: intent_analysis.confidence_score,
-        feature_confidence: feature_decision.confidence,
-        coordination_successful: true
-      })
+      :ok =
+        Telemetry.emit_event(:ml_coordination_complete, %{
+          visitor_id: ml_test_data.visitor_id,
+          intent_confidence: intent_analysis.confidence_score,
+          feature_confidence: feature_decision.confidence,
+          coordination_successful: true
+        })
 
       Process.sleep(100)
       {:ok, analytics} = Telemetry.get_real_time_analytics()
@@ -351,10 +392,13 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
     test "pipeline handles component failures gracefully", context do
       # Create data that might cause errors
       problematic_data = %{
-        workspace_id: nil,  # Invalid workspace
-        visitor_id: "",     # Empty visitor ID
+        # Invalid workspace
+        workspace_id: nil,
+        # Empty visitor ID
+        visitor_id: "",
         session_id: "error_test_session",
-        ip_address: "999.999.999.999",  # Invalid IP
+        # Invalid IP
+        ip_address: "999.999.999.999",
         user_agent: nil,
         timestamp: "invalid_timestamp",
         events: [
@@ -371,12 +415,18 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
             {:ok, safe_data} ->
               case IntentExtractor.analyze_intent(safe_data) do
                 {:ok, _intent} -> :ok
-                {:error, _reason} -> :ok  # Acceptable
+                # Acceptable
+                {:error, _reason} -> :ok
               end
-            {:error, _reason} -> :ok  # Acceptable
+
+            # Acceptable
+            {:error, _reason} ->
+              :ok
           end
+
         {:error, _reason} ->
-          :ok  # Acceptable - malformed data should be rejected
+          # Acceptable - malformed data should be rejected
+          :ok
       end
 
       # System should remain functional
@@ -396,51 +446,56 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
 
     test "handles high-error-rate scenarios", context do
       # Mix of good and bad data
-      mixed_data = for i <- 1..30 do
-        if rem(i, 3) == 0 do
-          # Bad data (every 3rd item)
-          %{
-            workspace_id: if(rem(i, 6) == 0, do: nil, else: "bad_workspace"),
-            visitor_id: "error_visitor_#{i}",
-            session_id: "error_session_#{i}",
-            ip_address: "invalid_ip_#{i}",
-            user_agent: "Error Agent",
-            timestamp: "bad_timestamp",
-            events: []
-          }
-        else
-          # Good data
-          %{
-            workspace_id: @test_workspace_id,
-            visitor_id: "good_visitor_#{i}",
-            session_id: "good_session_#{i}",
-            ip_address: "10.0.1.#{rem(i, 254) + 1}",
-            user_agent: "Good Agent #{i}",
-            timestamp: DateTime.utc_now(),
-            events: [%{type: "page_view", url: "/test#{i}", timestamp: DateTime.utc_now()}]
-          }
+      mixed_data =
+        for i <- 1..30 do
+          if rem(i, 3) == 0 do
+            # Bad data (every 3rd item)
+            %{
+              workspace_id: if(rem(i, 6) == 0, do: nil, else: "bad_workspace"),
+              visitor_id: "error_visitor_#{i}",
+              session_id: "error_session_#{i}",
+              ip_address: "invalid_ip_#{i}",
+              user_agent: "Error Agent",
+              timestamp: "bad_timestamp",
+              events: []
+            }
+          else
+            # Good data
+            %{
+              workspace_id: @test_workspace_id,
+              visitor_id: "good_visitor_#{i}",
+              session_id: "good_session_#{i}",
+              ip_address: "10.0.1.#{rem(i, 254) + 1}",
+              user_agent: "Good Agent #{i}",
+              timestamp: DateTime.utc_now(),
+              events: [%{type: "page_view", url: "/test#{i}", timestamp: DateTime.utc_now()}]
+            }
+          end
         end
-      end
 
       # Process all data
-      results = Enum.map(mixed_data, fn data ->
-        with {:ok, processed} <- Ingest.process_visitor_data(data),
-             {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
-             {:ok, intent} <- IntentExtractor.analyze_intent(safe_data) do
-          {:ok, intent}
-        else
-          {:error, reason} -> {:error, reason}
-        end
-      end)
+      results =
+        Enum.map(mixed_data, fn data ->
+          with {:ok, processed} <- Ingest.process_visitor_data(data),
+               {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
+               {:ok, intent} <- IntentExtractor.analyze_intent(safe_data) do
+            {:ok, intent}
+          else
+            {:error, reason} -> {:error, reason}
+          end
+        end)
 
       # Should have mix of successes and errors
       successes = Enum.count(results, &match?({:ok, _}, &1))
       errors = Enum.count(results, &match?({:error, _}, &1))
 
       # Good data should succeed, bad data should fail gracefully
-      assert successes >= 15  # At least 20 good items should succeed
-      assert errors >= 5      # At least 10 bad items should fail
-      assert successes + errors == 30  # All should be accounted for
+      # At least 20 good items should succeed
+      assert successes >= 15
+      # At least 10 bad items should fail
+      assert errors >= 5
+      # All should be accounted for
+      assert successes + errors == 30
     end
   end
 
@@ -448,45 +503,51 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
     @tag :performance
     test "pipeline handles sustained throughput", context do
       # Generate sustained load
-      load_duration_ms = 2000  # 2 seconds
+      # 2 seconds
+      load_duration_ms = 2000
       start_time = System.monotonic_time(:millisecond)
 
-      processed_count = Stream.iterate(0, &(&1 + 1))
-      |> Stream.take_while(fn _ ->
-        System.monotonic_time(:millisecond) - start_time < load_duration_ms
-      end)
-      |> Stream.map(fn i ->
-        data = %{
-          workspace_id: @test_workspace_id,
-          visitor_id: "perf_visitor_#{i}",
-          session_id: "perf_session_#{i}",
-          ip_address: "172.16.0.#{rem(i, 254) + 1}",
-          user_agent: "Perf Test Agent",
-          timestamp: DateTime.utc_now(),
-          events: [%{type: "page_view", url: "/perf#{i}", timestamp: DateTime.utc_now()}]
-        }
+      processed_count =
+        Stream.iterate(0, &(&1 + 1))
+        |> Stream.take_while(fn _ ->
+          System.monotonic_time(:millisecond) - start_time < load_duration_ms
+        end)
+        |> Stream.map(fn i ->
+          data = %{
+            workspace_id: @test_workspace_id,
+            visitor_id: "perf_visitor_#{i}",
+            session_id: "perf_session_#{i}",
+            ip_address: "172.16.0.#{rem(i, 254) + 1}",
+            user_agent: "Perf Test Agent",
+            timestamp: DateTime.utc_now(),
+            events: [%{type: "page_view", url: "/perf#{i}", timestamp: DateTime.utc_now()}]
+          }
 
-        case Ingest.process_visitor_data(data) do
-          {:ok, processed} ->
-            case SafeCandidate.validate_and_enrich(processed) do
-              {:ok, safe_data} ->
-                case IntentExtractor.analyze_intent(safe_data) do
-                  {:ok, _intent} -> 1
-                  {:error, _} -> 0
-                end
-              {:error, _} -> 0
-            end
-          {:error, _} -> 0
-        end
-      end)
-      |> Enum.sum()
+          case Ingest.process_visitor_data(data) do
+            {:ok, processed} ->
+              case SafeCandidate.validate_and_enrich(processed) do
+                {:ok, safe_data} ->
+                  case IntentExtractor.analyze_intent(safe_data) do
+                    {:ok, _intent} -> 1
+                    {:error, _} -> 0
+                  end
+
+                {:error, _} ->
+                  0
+              end
+
+            {:error, _} ->
+              0
+          end
+        end)
+        |> Enum.sum()
 
       # Should handle reasonable throughput
       throughput_per_second = processed_count / (load_duration_ms / 1000)
 
       # Expect at least 50 complete pipeline processes per second
       assert throughput_per_second >= 50,
-        "Pipeline throughput was #{throughput_per_second}/sec, expected >=50/sec"
+             "Pipeline throughput was #{throughput_per_second}/sec, expected >=50/sec"
     end
 
     @tag :performance
@@ -499,13 +560,14 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
         GenServer.whereis(Telemetry)
       ]
 
-      initial_memory = Enum.reduce(processes, 0, fn pid, acc ->
-        if pid && Process.alive?(pid) do
-          acc + :erlang.process_info(pid, :memory)[:memory]
-        else
-          acc
-        end
-      end)
+      initial_memory =
+        Enum.reduce(processes, 0, fn pid, acc ->
+          if pid && Process.alive?(pid) do
+            acc + :erlang.process_info(pid, :memory)[:memory]
+          else
+            acc
+          end
+        end)
 
       # Generate memory pressure
       for i <- 1..200 do
@@ -535,22 +597,25 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
         end
       end
 
-      Process.sleep(500)  # Allow garbage collection
+      # Allow garbage collection
+      Process.sleep(500)
 
       # Check final memory
-      final_memory = Enum.reduce(processes, 0, fn pid, acc ->
-        if pid && Process.alive?(pid) do
-          acc + :erlang.process_info(pid, :memory)[:memory]
-        else
-          acc
-        end
-      end)
+      final_memory =
+        Enum.reduce(processes, 0, fn pid, acc ->
+          if pid && Process.alive?(pid) do
+            acc + :erlang.process_info(pid, :memory)[:memory]
+          else
+            acc
+          end
+        end)
 
       memory_growth = final_memory - initial_memory
-      max_allowed_growth = 50 * 1024 * 1024  # 50MB
+      # 50MB
+      max_allowed_growth = 50 * 1024 * 1024
 
       assert memory_growth < max_allowed_growth,
-        "Memory grew by #{div(memory_growth, 1024 * 1024)}MB, expected <#{div(max_allowed_growth, 1024 * 1024)}MB"
+             "Memory grew by #{div(memory_growth, 1024 * 1024)}MB, expected <#{div(max_allowed_growth, 1024 * 1024)}MB"
     end
 
     @tag :performance
@@ -558,33 +623,41 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
       # Measure end-to-end latency under concurrent load
       concurrent_tasks = 50
 
-      latencies = 1..concurrent_tasks
-      |> Task.async_stream(fn i ->
-        data = %{
-          workspace_id: @test_workspace_id,
-          visitor_id: "latency_visitor_#{i}",
-          session_id: "latency_session_#{i}",
-          ip_address: "192.168.100.#{rem(i, 254) + 1}",
-          user_agent: "Latency Test Agent #{i}",
-          timestamp: DateTime.utc_now(),
-          events: [%{type: "latency_test", url: "/latency#{i}", timestamp: DateTime.utc_now()}]
-        }
+      latencies =
+        1..concurrent_tasks
+        |> Task.async_stream(
+          fn i ->
+            data = %{
+              workspace_id: @test_workspace_id,
+              visitor_id: "latency_visitor_#{i}",
+              session_id: "latency_session_#{i}",
+              ip_address: "192.168.100.#{rem(i, 254) + 1}",
+              user_agent: "Latency Test Agent #{i}",
+              timestamp: DateTime.utc_now(),
+              events: [
+                %{type: "latency_test", url: "/latency#{i}", timestamp: DateTime.utc_now()}
+              ]
+            }
 
-        start_time = System.monotonic_time(:microsecond)
+            start_time = System.monotonic_time(:microsecond)
 
-        result = with {:ok, processed} <- Ingest.process_visitor_data(data),
-                      {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
-                      {:ok, intent} <- IntentExtractor.analyze_intent(safe_data),
-                      {:ok, features} <- FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking) do
-          {:ok, %{intent: intent, features: features}}
-        end
+            result =
+              with {:ok, processed} <- Ingest.process_visitor_data(data),
+                   {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
+                   {:ok, intent} <- IntentExtractor.analyze_intent(safe_data),
+                   {:ok, features} <-
+                     FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking) do
+                {:ok, %{intent: intent, features: features}}
+              end
 
-        end_time = System.monotonic_time(:microsecond)
-        latency_ms = (end_time - start_time) / 1000
+            end_time = System.monotonic_time(:microsecond)
+            latency_ms = (end_time - start_time) / 1000
 
-        {result, latency_ms}
-      end, timeout: @integration_timeout)
-      |> Enum.map(fn {:ok, {_result, latency}} -> latency end)
+            {result, latency_ms}
+          end,
+          timeout: @integration_timeout
+        )
+        |> Enum.map(fn {:ok, {_result, latency}} -> latency end)
 
       # Analyze latencies
       avg_latency = Enum.sum(latencies) / length(latencies)
@@ -602,11 +675,11 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
   describe "property tests" do
     property "pipeline preserves data integrity" do
       check all(
-        visitor_id <- string(:alphanumeric, min_length: 5, max_length: 50),
-        session_id <- string(:alphanumeric, min_length: 5, max_length: 50),
-        workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
-        ip_octet <- integer(1..254)
-      ) do
+              visitor_id <- string(:alphanumeric, min_length: 5, max_length: 50),
+              session_id <- string(:alphanumeric, min_length: 5, max_length: 50),
+              workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
+              ip_octet <- integer(1..254)
+            ) do
         data = %{
           workspace_id: workspace_id,
           visitor_id: visitor_id,
@@ -630,41 +703,48 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
                 assert safe_data.visitor_id == visitor_id
                 assert is_boolean(safe_data.is_safe)
 
-              {:error, _} -> true  # Validation failures are acceptable
+              # Validation failures are acceptable
+              {:error, _} ->
+                true
             end
 
-          {:error, _} -> true  # Some data may be rejected, which is fine
+          # Some data may be rejected, which is fine
+          {:error, _} ->
+            true
         end
       end
     end
 
     property "all components handle concurrent access safely" do
       check all(
-        num_concurrent <- integer(5..20),
-        workspace_id <- string(:alphanumeric, min_length: 5, max_length: 30)
-      ) do
+              num_concurrent <- integer(5..20),
+              workspace_id <- string(:alphanumeric, min_length: 5, max_length: 30)
+            ) do
         # Generate concurrent requests
-        tasks = for i <- 1..num_concurrent do
-          Task.async(fn ->
-            data = %{
-              workspace_id: workspace_id,
-              visitor_id: "concurrent_#{i}",
-              session_id: "session_#{i}",
-              ip_address: "10.1.1.#{rem(i, 254) + 1}",
-              user_agent: "Concurrent Agent #{i}",
-              timestamp: DateTime.utc_now(),
-              events: [%{type: "page_view", url: "/concurrent#{i}", timestamp: DateTime.utc_now()}]
-            }
+        tasks =
+          for i <- 1..num_concurrent do
+            Task.async(fn ->
+              data = %{
+                workspace_id: workspace_id,
+                visitor_id: "concurrent_#{i}",
+                session_id: "session_#{i}",
+                ip_address: "10.1.1.#{rem(i, 254) + 1}",
+                user_agent: "Concurrent Agent #{i}",
+                timestamp: DateTime.utc_now(),
+                events: [
+                  %{type: "page_view", url: "/concurrent#{i}", timestamp: DateTime.utc_now()}
+                ]
+              }
 
-            with {:ok, processed} <- Ingest.process_visitor_data(data),
-                 {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
-                 {:ok, intent} <- IntentExtractor.analyze_intent(safe_data) do
-              {:ok, intent.visitor_id}
-            else
-              {:error, reason} -> {:error, reason}
-            end
-          end)
-        end
+              with {:ok, processed} <- Ingest.process_visitor_data(data),
+                   {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
+                   {:ok, intent} <- IntentExtractor.analyze_intent(safe_data) do
+                {:ok, intent.visitor_id}
+              else
+                {:error, reason} -> {:error, reason}
+              end
+            end)
+          end
 
         # All tasks should complete without deadlock
         results = Task.await_many(tasks, 5000)

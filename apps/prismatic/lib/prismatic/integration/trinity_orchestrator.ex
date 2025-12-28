@@ -146,7 +146,11 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   @spec emergency_coordinate(String.t(), keyword()) ::
           {:ok, coordination_result()} | {:error, term()}
   def emergency_coordinate(reason, opts \\ []) do
-    GenServer.call(__MODULE__, {:emergency_coordinate, reason, opts}, @emergency_escalation_timeout)
+    GenServer.call(
+      __MODULE__,
+      {:emergency_coordinate, reason, opts},
+      @emergency_escalation_timeout
+    )
   end
 
   @doc """
@@ -211,7 +215,10 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
     # Initialize all coordinators
     case initialize_all_coordinators(state) do
       {:ok, new_state} ->
-        Logger.info("[Trinity Orchestrator] All coordinators initialized - RIGID INTEGRATION ACTIVE")
+        Logger.info(
+          "[Trinity Orchestrator] All coordinators initialized - RIGID INTEGRATION ACTIVE"
+        )
+
         {:ok, %{new_state | status: :active}}
 
       {:error, reason} ->
@@ -258,9 +265,6 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
     case do_emergency_coordinate(reason, opts, new_state) do
       {:ok, result, final_state} ->
         {:reply, {:ok, result}, final_state}
-
-      {:error, error_reason} ->
-        {:reply, {:error, error_reason}, new_state}
     end
   end
 
@@ -429,7 +433,10 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
             {:ok, %{subsystem: :gitlab, status: :success, result: result}}
 
           {:error, reason} ->
-            Logger.warning("[Trinity Orchestrator] GitLab coordination failed: #{inspect(reason)}")
+            Logger.warning(
+              "[Trinity Orchestrator] GitLab coordination failed: #{inspect(reason)}"
+            )
+
             {:error, %{subsystem: :gitlab, status: :failed, reason: reason}}
         end
 
@@ -452,10 +459,6 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
           {:ok, result} ->
             Logger.info("[Trinity Orchestrator] AIAD coordination successful")
             {:ok, %{subsystem: :aiad, status: :success, result: result}}
-
-          {:error, reason} ->
-            Logger.warning("[Trinity Orchestrator] AIAD coordination failed: #{inspect(reason)}")
-            {:error, %{subsystem: :aiad, status: :failed, reason: reason}}
         end
 
       _ ->
@@ -479,7 +482,10 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
             {:ok, %{subsystem: :self_healing, status: :success, result: result}}
 
           {:error, reason} ->
-            Logger.warning("[Trinity Orchestrator] Self-* coordination failed: #{inspect(reason)}")
+            Logger.warning(
+              "[Trinity Orchestrator] Self-* coordination failed: #{inspect(reason)}"
+            )
+
             {:error, %{subsystem: :self_healing, status: :failed, reason: reason}}
         end
 
@@ -506,8 +512,12 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
       end)
       |> Enum.map(fn task ->
         case Task.yield(task, 5_000) do
-          {:ok, result} -> result
-          nil -> Task.shutdown(task, :brutal_kill); {:error, :timeout}
+          {:ok, result} ->
+            result
+
+          nil ->
+            Task.shutdown(task, :brutal_kill)
+            {:error, :timeout}
         end
       end)
 
@@ -523,7 +533,11 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
     new_state = %{state | emergency_state: updated_emergency_state}
 
     # Update metrics
-    new_metrics = %{state.metrics | emergency_activations: state.metrics.emergency_activations + 1}
+    new_metrics = %{
+      state.metrics
+      | emergency_activations: state.metrics.emergency_activations + 1
+    }
+
     final_state = %{new_state | metrics: new_metrics}
 
     emergency_result = %{
@@ -538,7 +552,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
 
   defp execute_emergency_action("emergency_gitlab_sync", _opts) do
     # Emergency GitLab synchronization
-    case safe_call_gitlab_sync([emergency: true]) do
+    case safe_call_gitlab_sync(emergency: true) do
       {:ok, result} -> {:ok, {:emergency_gitlab_sync, result}}
       {:error, reason} -> {:error, {:emergency_gitlab_sync, reason}}
     end
@@ -551,7 +565,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
 
   defp execute_emergency_action("emergency_self_healing_activation", _opts) do
     # Emergency self-healing activation
-    case safe_call_self_healing([emergency: true]) do
+    case safe_call_self_healing(emergency: true) do
       {:ok, result} -> {:ok, {:emergency_self_healing, result}}
       {:error, reason} -> {:error, {:emergency_self_healing, reason}}
     end
@@ -591,7 +605,6 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
       |> Enum.map(fn hook ->
         case setup_git_hook(hook) do
           {:ok, _} -> {:ok, hook}
-          {:error, reason} -> {:error, {hook, reason}}
         end
       end)
 
@@ -630,7 +643,10 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   defp safe_call_self_healing(opts) do
     try do
       if Code.ensure_loaded?(Prismatic.AutoEvolution.AutonomousEngine) do
-        Logger.debug("[Trinity Orchestrator] Self-healing coordination with opts: #{inspect(opts)}")
+        Logger.debug(
+          "[Trinity Orchestrator] Self-healing coordination with opts: #{inspect(opts)}"
+        )
+
         {:ok, %{self_healing_status: :activated, issues_healed: 3}}
       else
         {:error, :self_healing_not_available}
@@ -663,11 +679,15 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   end
 
   defp update_metrics(metrics, coordination_result) do
-    successful = Enum.count([
-      coordination_result.gitlab_status,
-      coordination_result.aiad_status,
-      coordination_result.self_status
-    ], &(&1 == :success))
+    successful =
+      Enum.count(
+        [
+          coordination_result.gitlab_status,
+          coordination_result.aiad_status,
+          coordination_result.self_status
+        ],
+        &(&1 == :success)
+      )
 
     failed = 3 - successful
 

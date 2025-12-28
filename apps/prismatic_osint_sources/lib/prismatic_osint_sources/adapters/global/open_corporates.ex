@@ -111,7 +111,9 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
   """
   @spec get_company(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
   def get_company(jurisdiction_code, company_number, state) do
-    url = "#{state.base_url}/companies/#{jurisdiction_code}/#{company_number}?api_token=#{state.api_token}"
+    url =
+      "#{state.base_url}/companies/#{jurisdiction_code}/#{company_number}?api_token=#{state.api_token}"
+
     get_request(url, state)
   end
 

@@ -531,10 +531,11 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     agents_dir = Path.join(base_path, @aiad_paths.agents)
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    files_result = case PrismaticCore.GitTrees.list_dir(agents_dir) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(agents_dir)
-    end
+    files_result =
+      case PrismaticCore.GitTrees.list_dir(agents_dir) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(agents_dir)
+      end
 
     case files_result do
       {:ok, files} ->
@@ -690,10 +691,11 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     commands_dir = Path.join(base_path, @aiad_paths.commands)
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    files_result = case PrismaticCore.GitTrees.list_dir(commands_dir) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(commands_dir)
-    end
+    files_result =
+      case PrismaticCore.GitTrees.list_dir(commands_dir) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(commands_dir)
+      end
 
     case files_result do
       {:ok, files} ->
@@ -832,10 +834,11 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     pipelines_dir = Path.join(base_path, @aiad_paths.pipelines)
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    files_result = case PrismaticCore.GitTrees.list_dir(pipelines_dir) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(pipelines_dir)
-    end
+    files_result =
+      case PrismaticCore.GitTrees.list_dir(pipelines_dir) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(pipelines_dir)
+      end
 
     case files_result do
       {:ok, files} ->

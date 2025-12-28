@@ -64,11 +64,13 @@ defmodule Prismatic.AutonomousCoordinatorIntegrationTest do
       for i <- 1..5 do
         assert :ok = AutonomousCoordinator.pause(),
                "Pause failed on cycle #{i}"
+
         {:ok, status1} = AutonomousCoordinator.get_status()
         assert status1.status == :paused, "Not paused on cycle #{i}"
 
         assert :ok = AutonomousCoordinator.resume(),
                "Resume failed on cycle #{i}"
+
         {:ok, status2} = AutonomousCoordinator.get_status()
         assert status2.status == :running, "Not running on cycle #{i}"
       end
@@ -110,11 +112,12 @@ defmodule Prismatic.AutonomousCoordinatorIntegrationTest do
       assert initial_status.config.health_threshold == 80
 
       # Change multiple config values
-      :ok = AutonomousCoordinator.configure(%{
-        health_threshold: 95,
-        auto_heal: true,
-        auto_evolve: true
-      })
+      :ok =
+        AutonomousCoordinator.configure(%{
+          health_threshold: 95,
+          auto_heal: true,
+          auto_evolve: true
+        })
 
       {:ok, updated_status} = AutonomousCoordinator.get_status()
       assert updated_status.config.health_threshold == 95
@@ -559,8 +562,10 @@ defmodule Prismatic.AutonomousCoordinatorIntegrationTest do
       catch
         :exit, _ -> :ok
       end
+
       Process.sleep(100)
     end
+
     :ok
   end
 end

@@ -480,27 +480,27 @@ defmodule Prismatic.Mendel do
       [_ | _] ->
         Logger.info("🧬 Mendel: Executing #{length(ready_tasks)} ready tasks")
 
-      # Execute up to max_concurrent_tasks at a time
-      max_concurrent = Map.get(state.config, :max_concurrent_tasks, 10)
-      tasks_to_execute = Enum.take(ready_tasks, max_concurrent)
+        # Execute up to max_concurrent_tasks at a time
+        max_concurrent = Map.get(state.config, :max_concurrent_tasks, 10)
+        tasks_to_execute = Enum.take(ready_tasks, max_concurrent)
 
-      # Spawn task execution asynchronously
-      Enum.each(tasks_to_execute, fn task_id ->
-        task = plan.tasks[task_id]
+        # Spawn task execution asynchronously
+        Enum.each(tasks_to_execute, fn task_id ->
+          task = plan.tasks[task_id]
 
-        Task.start(fn ->
-          execute_single_task(task, plan, state)
+          Task.start(fn ->
+            execute_single_task(task, plan, state)
+          end)
         end)
-      end)
 
-      # Emit telemetry
-      :telemetry.execute(
-        [:mendel, :tasks, :executed],
-        %{count: length(tasks_to_execute)},
-        %{plan_id: plan.id}
-      )
+        # Emit telemetry
+        :telemetry.execute(
+          [:mendel, :tasks, :executed],
+          %{count: length(tasks_to_execute)},
+          %{plan_id: plan.id}
+        )
 
-      state
+        state
     end
   end
 

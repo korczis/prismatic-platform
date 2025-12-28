@@ -313,6 +313,7 @@ defmodule Mix.Tasks.Autoheal do
     health = get_system_health()
 
     Mix.shell().info("")
+
     UI.panel("System Health", [
       {"Status", format_health_status(health.status)},
       {"Quality Score", "#{unified_status.quality.score}/100"},
@@ -337,8 +338,12 @@ defmodule Mix.Tasks.Autoheal do
       Mix.shell().info("  Agents registered: #{Map.get(coordinator, :agents_registered, 0)}")
       Mix.shell().info("  Quality score: #{Map.get(coordinator, :quality_score, 0)}/100")
       Mix.shell().info("  Auto-evolve: #{get_in(coordinator, [:config, :auto_evolve]) || false}")
-      Mix.shell().info("  Mycelial health: #{Float.round((Map.get(coordinator, :mycelial_health, 0) || 0) * 100, 1)}%")
+
+      Mix.shell().info(
+        "  Mycelial health: #{Float.round((Map.get(coordinator, :mycelial_health, 0) || 0) * 100, 1)}%"
+      )
     end
+
     Mix.shell().info("")
 
     if verbose do
@@ -377,6 +382,7 @@ defmodule Mix.Tasks.Autoheal do
   defp format_quality_status(_), do: "UNKNOWN"
 
   defp format_mycelial_status(%{status: :unavailable}), do: "UNAVAILABLE"
+
   defp format_mycelial_status(status) do
     node_count = Map.get(status, :node_count, 0)
     "#{node_count} nodes connected"
@@ -513,7 +519,9 @@ defmodule Mix.Tasks.Autoheal do
   defp scan_quality do
     # Run quality gates check
     case System.cmd("mix", ["quality.gates", "--quick"], stderr_to_stdout: true) do
-      {_output, 0} -> []
+      {_output, 0} ->
+        []
+
       {output, _exit_code} ->
         output
         |> String.split("\n")
@@ -576,15 +584,19 @@ defmodule Mix.Tasks.Autoheal do
 
         "preventive" ->
           if verbose, do: Mix.shell().info("  Applying preventive healing...")
-          apply_reactive_fixes(analysis) + apply_predictive_fixes(analysis) + apply_preventive_fixes(analysis)
+
+          apply_reactive_fixes(analysis) + apply_predictive_fixes(analysis) +
+            apply_preventive_fixes(analysis)
 
         "evolutionary" ->
           if verbose, do: Mix.shell().info("  Applying evolutionary healing...")
+
           apply_reactive_fixes(analysis) + apply_predictive_fixes(analysis) +
             apply_preventive_fixes(analysis) + apply_evolutionary_fixes(analysis)
 
         "autonomous" ->
           if verbose, do: Mix.shell().info("  Applying autonomous healing...")
+
           apply_reactive_fixes(analysis) + apply_predictive_fixes(analysis) +
             apply_preventive_fixes(analysis) + apply_evolutionary_fixes(analysis) +
             apply_autonomous_fixes(analysis)
@@ -600,12 +612,13 @@ defmodule Mix.Tasks.Autoheal do
     case Unified.heal(level: :l1, dry_run: false) do
       {:ok, result} ->
         fixes = result.total_fixes
+
         if fixes > 0 do
           Mix.shell().info("  L1 Reactive: Fixed #{fixes} compilation/test issues")
         end
+
         # Also count issues from analysis that would be fixed
         fixes + length(analysis.critical)
-
     end
   end
 
@@ -614,11 +627,12 @@ defmodule Mix.Tasks.Autoheal do
     case Unified.heal(level: :l2, dry_run: false) do
       {:ok, result} ->
         fixes = result.total_fixes - Map.get(result.by_level, :l1, %{fixes: 0}).fixes
+
         if fixes > 0 do
           Mix.shell().info("  L2 Predictive: Fixed #{fixes} potential issues")
         end
-        fixes + length(analysis.warnings)
 
+        fixes + length(analysis.warnings)
     end
   end
 
@@ -629,11 +643,12 @@ defmodule Mix.Tasks.Autoheal do
         l1_fixes = Map.get(result.by_level, :l1, %{fixes: 0}).fixes
         l2_fixes = Map.get(result.by_level, :l2, %{fixes: 0}).fixes
         fixes = result.total_fixes - l1_fixes - l2_fixes
+
         if fixes > 0 do
           Mix.shell().info("  L3 Preventive: Fixed #{fixes} quality issues")
         end
-        fixes + length(analysis.quality_violations)
 
+        fixes + length(analysis.quality_violations)
     end
   end
 
@@ -643,11 +658,12 @@ defmodule Mix.Tasks.Autoheal do
       {:ok, result} ->
         l4_result = Map.get(result.by_level, :l4, %{fixes: 0})
         fixes = l4_result.fixes
+
         if fixes > 0 do
           Mix.shell().info("  L4 Evolutionary: Applied #{fixes} pattern improvements")
         end
-        fixes
 
+        fixes
     end
   end
 
@@ -659,11 +675,12 @@ defmodule Mix.Tasks.Autoheal do
           {:ok, result} ->
             l5_result = Map.get(result.by_level, :l5, %{fixes: 0})
             fixes = l5_result.fixes
+
             if fixes > 0 do
               Mix.shell().info("  L5 Autonomous: Self-evolved #{fixes} improvements")
             end
-            fixes
 
+            fixes
         end
 
       {:error, reason} ->
@@ -725,6 +742,7 @@ defmodule Mix.Tasks.Autoheal do
 
       if issues.compilation != [] do
         Mix.shell().info("  Compilation Issues:")
+
         Enum.take(issues.compilation, 5)
         |> Enum.each(fn issue ->
           Mix.shell().info("    - #{issue.message}")
@@ -857,13 +875,16 @@ defmodule Mix.Tasks.Autoheal do
 
   defp parse_mode(args) do
     case args do
-      [mode | _] when mode in @valid_modes -> mode
+      [mode | _] when mode in @valid_modes ->
+        mode
+
       [invalid | _] ->
         Mix.shell().error("Invalid mode: #{invalid}")
         Mix.shell().info("Valid modes: #{Enum.join(@valid_modes, ", ")}")
         System.halt(1)
-      [] -> "fix"
+
+      [] ->
+        "fix"
     end
   end
-
 end

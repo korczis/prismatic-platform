@@ -254,9 +254,9 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
         new_stats = update_stat(state.translation_stats, :inferences_translated)
         {:reply, {:ok, hints}, %{state | translation_stats: new_stats}}
 
-      # {:error, reason} ->  # Unreachable: do_translate_inference always returns {:ok, term()}
-      #   new_stats = update_stat(state.translation_stats, :errors)
-      #   {:reply, {:error, reason}, %{state | translation_stats: new_stats}}
+        # {:error, reason} ->  # Unreachable: do_translate_inference always returns {:ok, term()}
+        #   new_stats = update_stat(state.translation_stats, :errors)
+        #   {:reply, {:error, reason}, %{state | translation_stats: new_stats}}
     end
   end
 
@@ -286,11 +286,12 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.translation_stats, %{
-      theorem_cache_size: map_size(state.theorem_cache),
-      rule_cache_size: map_size(state.rule_cache),
-      recent_consistency_checks: length(state.consistency_checks)
-    })
+    stats =
+      Map.merge(state.translation_stats, %{
+        theorem_cache_size: map_size(state.theorem_cache),
+        rule_cache_size: map_size(state.rule_cache),
+        recent_consistency_checks: length(state.consistency_checks)
+      })
 
     {:reply, stats, state}
   end
@@ -351,12 +352,13 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
     # Extract theorem name and proposition
     case Regex.run(~r/theorem\s+(\w+)\s*:\s*(.+?)(?:\s*:=|$)/s, theorem_str) do
       [_, name, prop] ->
-        {:ok, %{
-          type: :theorem,
-          name: name,
-          proposition: String.trim(prop),
-          original: theorem_str
-        }}
+        {:ok,
+         %{
+           type: :theorem,
+           name: name,
+           proposition: String.trim(prop),
+           original: theorem_str
+         }}
 
       nil ->
         {:error, {:parse_error, "Could not parse theorem declaration"}}
@@ -366,12 +368,13 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
   defp parse_lemma_declaration(lemma_str) do
     case Regex.run(~r/lemma\s+(\w+)\s*:\s*(.+?)(?:\s*:=|$)/s, lemma_str) do
       [_, name, prop] ->
-        {:ok, %{
-          type: :lemma,
-          name: name,
-          proposition: String.trim(prop),
-          original: lemma_str
-        }}
+        {:ok,
+         %{
+           type: :lemma,
+           name: name,
+           proposition: String.trim(prop),
+           original: lemma_str
+         }}
 
       nil ->
         {:error, {:parse_error, "Could not parse lemma declaration"}}
@@ -381,12 +384,13 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
   defp parse_definition(def_str) do
     case Regex.run(~r/def\s+(\w+)\s*(?:\([^)]*\))?\s*:\s*(.+?)(?:\s*:=|$)/s, def_str) do
       [_, name, type] ->
-        {:ok, %{
-          type: :definition,
-          name: name,
-          return_type: String.trim(type),
-          original: def_str
-        }}
+        {:ok,
+         %{
+           type: :definition,
+           name: name,
+           return_type: String.trim(type),
+           original: def_str
+         }}
 
       nil ->
         {:error, {:parse_error, "Could not parse definition"}}
@@ -403,10 +407,13 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
     rules = rules ++ translate_proposition_to_rules(parsed.proposition)
 
     # Add theorem fact
-    theorem_fact = {:compound, :theorem, [
-      {:atom, String.to_atom(parsed.name)},
-      {:atom, parsed.type}
-    ]}
+    theorem_fact =
+      {:compound, :theorem,
+       [
+         {:atom, String.to_atom(parsed.name)},
+         {:atom, parsed.type}
+       ]}
+
     rules = [theorem_fact | rules]
 
     # Add axioms if requested
@@ -454,8 +461,7 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
         var_atom = String.upcase(var)
 
         [
-          {:rule,
-           {:compound, :holds, [{:var, var_atom}]},
+          {:rule, {:compound, :holds, [{:var, var_atom}]},
            translate_body_to_goals(body, var_atom)}
         ]
 
@@ -474,9 +480,7 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
         con_pred = extract_predicate_name(String.trim(consequent))
 
         [
-          {:rule,
-           {:compound, con_pred, []},
-           [{:compound, ant_pred, []}]}
+          {:rule, {:compound, con_pred, []}, [{:compound, ant_pred, []}]}
         ]
 
       _ ->
@@ -496,8 +500,7 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
     combined_name = Enum.join(predicates, "_and_") |> String.to_atom()
 
     [
-      {:rule,
-       {:compound, combined_name, []},
+      {:rule, {:compound, combined_name, []},
        Enum.map(predicates, fn p -> {:compound, p, []} end)}
     ]
   end
@@ -514,9 +517,7 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
     combined_name = Enum.join(predicates, "_or_") |> String.to_atom()
 
     Enum.map(predicates, fn p ->
-      {:rule,
-       {:compound, combined_name, []},
-       [{:compound, p, []}]}
+      {:rule, {:compound, combined_name, []}, [{:compound, p, []}]}
     end)
   end
 
@@ -527,8 +528,7 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
         pred_name = extract_predicate_name(body)
 
         [
-          {:rule,
-           {:compound, String.to_atom("exists_#{pred_name}"), []},
+          {:rule, {:compound, String.to_atom("exists_#{pred_name}"), []},
            [{:compound, pred_name, [{:atom, :witness}]}]}
         ]
 
@@ -591,7 +591,10 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
 
   defp normalize_term({:var, name}) when is_binary(name), do: {:var, String.upcase(name)}
   defp normalize_term({:atom, name}), do: {:atom, name}
-  defp normalize_term({:compound, name, args}), do: {:compound, name, Enum.map(args, &normalize_term/1)}
+
+  defp normalize_term({:compound, name, args}),
+    do: {:compound, name, Enum.map(args, &normalize_term/1)}
+
   defp normalize_term(other), do: other
 
   # ============================================================================
@@ -645,10 +648,12 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
 
   defp term_to_lean4({:atom, atom}), do: Atom.to_string(atom)
   defp term_to_lean4({:var, var}), do: var
+
   defp term_to_lean4({:compound, name, args}) do
     args_str = Enum.map(args, &term_to_lean4/1) |> Enum.join(" ")
     "(#{name} #{args_str})"
   end
+
   defp term_to_lean4(other) when is_atom(other), do: Atom.to_string(other)
   defp term_to_lean4(other) when is_integer(other), do: Integer.to_string(other)
   defp term_to_lean4(other), do: inspect(other)
@@ -665,12 +670,13 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
     base_tactics = ["intro", "apply", "exact", "simp"]
 
     # Add specific tactics based on goal structure
-    specific_tactics = case goal do
-      {:compound, :holds, _} -> ["apply holds_intro"]
-      {:compound, :exists, _} -> ["use #{inspect(Map.values(solution))}"]
-      {:compound, :forall, _} -> ["intro x", "apply forall_elim"]
-      _ -> []
-    end
+    specific_tactics =
+      case goal do
+        {:compound, :holds, _} -> ["apply holds_intro"]
+        {:compound, :exists, _} -> ["use #{inspect(Map.values(solution))}"]
+        {:compound, :forall, _} -> ["intro x", "apply forall_elim"]
+        _ -> []
+      end
 
     base_tactics ++ specific_tactics
   end
@@ -696,11 +702,12 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
         if equivalent do
           {:ok, :consistent}
         else
-          {:error, :inconsistent, %{
-            translated: translated_rules,
-            provided: prolog_rule,
-            reason: :structural_mismatch
-          }}
+          {:error, :inconsistent,
+           %{
+             translated: translated_rules,
+             provided: prolog_rule,
+             reason: :structural_mismatch
+           }}
         end
 
       {:error, reason} ->
@@ -765,8 +772,8 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
             if kb, do: KnowledgeBase.assert_fact(kb, rule)
             acc + 1
 
-          # {:error, _} ->  # Unreachable: translate_axiom_to_prolog always returns {:ok, term()}
-          #   acc
+            # {:error, _} ->  # Unreachable: translate_axiom_to_prolog always returns {:ok, term()}
+            #   acc
         end
       end)
 
@@ -793,10 +800,12 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
   end
 
   defp translate_axiom_to_prolog(axiom) do
-    {:ok, {:compound, :axiom, [
-      {:atom, axiom.name},
-      {:atom, axiom.type}
-    ]}}
+    {:ok,
+     {:compound, :axiom,
+      [
+        {:atom, axiom.name},
+        {:atom, axiom.type}
+      ]}}
   end
 
   # ============================================================================

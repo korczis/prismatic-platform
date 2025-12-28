@@ -44,10 +44,10 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
 
   @impl true
   def handle_params(%{"session_id" => session_id}, _uri, socket) do
-    if session_id != socket.assigns.session_id do
-      {:noreply, load_replay_data(socket, session_id)}
-    else
+    if session_id == socket.assigns.session_id do
       {:noreply, socket}
+    else
+      {:noreply, load_replay_data(socket, session_id)}
     end
   end
 
@@ -86,8 +86,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
     case SessionReplay.export_replay(socket.assigns.session_id, String.to_existing_atom(format)) do
       {:ok, data} ->
         {:noreply,
-         socket
-         |> push_event("download", %{
+         push_event(socket, "download", %{
            filename: "session_replay_#{socket.assigns.session_id}.#{format}",
            content: data,
            type: if(format == "json", do: "application/json", else: "text/csv")
@@ -246,7 +245,10 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
               />
             </svg>
             <h3 class="text-lg font-semibold text-red-800 dark:text-red-200">{@error}</h3>
-            <.link navigate={~p"/visitor-intelligence"} class="mt-4 inline-block text-red-600 dark:text-red-400 hover:underline">
+            <.link
+              navigate={~p"/visitor-intelligence"}
+              class="mt-4 inline-block text-red-600 dark:text-red-400 hover:underline"
+            >
               Back to Visitor Intelligence
             </.link>
           </div>
@@ -271,7 +273,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
                 icon="fire"
               />
             </div>
-
+            
     <!-- Visitor Info -->
             <%= if @replay.visitor do %>
               <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 mb-6">
@@ -302,7 +304,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Tab Navigation -->
             <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
               <nav class="-mb-px flex space-x-8">
@@ -311,7 +313,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
                 <.tab_button label="Intent Progression" tab={:intent} selected={@selected_tab} />
               </nav>
             </div>
-
+            
     <!-- Tab Content -->
             <%= case @selected_tab do %>
               <% :timeline -> %>
@@ -488,7 +490,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
             Event {@playback_position + 1} of {length(@timeline)}
           </div>
         </div>
-
+        
     <!-- Progress Bar -->
         <div class="mt-4">
           <input
@@ -502,7 +504,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
           />
         </div>
       </div>
-
+      
     <!-- Timeline Events -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="p-4 border-b border-gray-200 dark:border-gray-700">
@@ -572,7 +574,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
           <p class="text-sm text-gray-500 dark:text-gray-400">Entry Page</p>
         </div>
       </div>
-
+      
     <!-- Navigation Path -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="p-4 border-b border-gray-200 dark:border-gray-700">
@@ -594,7 +596,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
                     <div class="w-0.5 h-12 bg-gray-300 dark:bg-gray-600 my-1"></div>
                   <% end %>
                 </div>
-
+                
     <!-- Page Info -->
                 <div class="flex-1 bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3">
                   <p class="text-sm font-medium text-gray-900 dark:text-white font-mono truncate">
@@ -679,7 +681,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Intent Signals -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="p-4 border-b border-gray-200 dark:border-gray-700">
@@ -761,14 +763,12 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
   defp event_type_color("scroll"), do: "bg-indigo-500 text-white"
   defp event_type_color(_), do: "bg-gray-500 text-white"
 
-  defp intent_score_color(score) when score >= 0.7,
-    do: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+  defp intent_score_color(score) when score >= 0.7, do: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
 
   defp intent_score_color(score) when score >= 0.4,
     do: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300"
 
-  defp intent_score_color(_),
-    do: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+  defp intent_score_color(_), do: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
 
   defp engagement_score_color(score) when score >= 0.7,
     do: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
@@ -776,8 +776,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
   defp engagement_score_color(score) when score >= 0.4,
     do: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
 
-  defp engagement_score_color(_),
-    do: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+  defp engagement_score_color(_), do: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
 
   defp intent_label(score) when score >= 0.8, do: "Hot Lead"
   defp intent_label(score) when score >= 0.6, do: "Warm Lead"

@@ -322,7 +322,9 @@ defmodule Prismatic.MCP.Resources do
   defp read_db_resource(_table, _id) do
     # Placeholder for database resource reading
     # In production, this would query the actual database
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :mcp_db_resource,
+      "Database resource reading requires Ecto integration. See apps/prismatic/lib/prismatic/mcp/resources.ex"}}
   end
 
   # MIME type detection based on file extension

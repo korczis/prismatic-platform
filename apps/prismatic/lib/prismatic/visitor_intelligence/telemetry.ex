@@ -60,6 +60,7 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
 
   use GenServer
   require Logger
+
   alias Prismatic.VisitorIntelligence.Telemetry.{
     AnalyticsEngine,
     AnomalyDetector,
@@ -85,30 +86,37 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   ]
 
   # Event types and structures
-  @type event_type :: :rate_limit | :api_request | :visitor_behavior | :system_health |
-                     :security_threat | :performance | :ml_prediction
+  @type event_type ::
+          :rate_limit
+          | :api_request
+          | :visitor_behavior
+          | :system_health
+          | :security_threat
+          | :performance
+          | :ml_prediction
 
   @type event_severity :: :low | :medium | :high | :critical
-  @type confidence_level :: float() # 0.0 - 1.0
+  # 0.0 - 1.0
+  @type confidence_level :: float()
 
   @type telemetry_event :: %{
-    id: String.t(),
-    type: event_type(),
-    severity: event_severity(),
-    timestamp: DateTime.t(),
-    workspace_id: String.t() | nil,
-    data: map(),
-    ml_insights: map(),
-    confidence: confidence_level()
-  }
+          id: String.t(),
+          type: event_type(),
+          severity: event_severity(),
+          timestamp: DateTime.t(),
+          workspace_id: String.t() | nil,
+          data: map(),
+          ml_insights: map(),
+          confidence: confidence_level()
+        }
 
   @type analytics_result :: %{
-    event: telemetry_event(),
-    anomaly_score: float(),
-    predictions: map(),
-    recommendations: list(String.t()),
-    business_impact: map()
-  }
+          event: telemetry_event(),
+          anomaly_score: float(),
+          predictions: map(),
+          recommendations: list(String.t()),
+          business_impact: map()
+        }
 
   # Configuration constants
   @prefix [:prismatic, :visitor_intelligence]
@@ -173,25 +181,34 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   Emit enhanced rate limit event with ML-powered analysis.
   """
   @spec emit_rate_limit_event(String.t(), String.t() | nil, atom(), map()) ::
-    {:ok, analytics_result()} | {:error, term()}
+          {:ok, analytics_result()} | {:error, term()}
   def emit_rate_limit_event(client_ip, workspace_id, limit_type, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:emit_event, :rate_limit, %{
-      client_ip: client_ip,
-      workspace_id: workspace_id,
-      limit_type: limit_type,
-      metadata: metadata
-    }})
+    GenServer.call(
+      __MODULE__,
+      {:emit_event, :rate_limit,
+       %{
+         client_ip: client_ip,
+         workspace_id: workspace_id,
+         limit_type: limit_type,
+         metadata: metadata
+       }}
+    )
   end
 
   @doc """
   Analyze visitor behavior with 3NL intelligence.
   """
-  @spec analyze_visitor_behavior(String.t(), map()) :: {:ok, analytics_result()} | {:error, term()}
+  @spec analyze_visitor_behavior(String.t(), map()) ::
+          {:ok, analytics_result()} | {:error, term()}
   def analyze_visitor_behavior(workspace_id, behavior_data) do
-    GenServer.call(__MODULE__, {:emit_event, :visitor_behavior, %{
-      workspace_id: workspace_id,
-      behavior_data: behavior_data
-    }})
+    GenServer.call(
+      __MODULE__,
+      {:emit_event, :visitor_behavior,
+       %{
+         workspace_id: workspace_id,
+         behavior_data: behavior_data
+       }}
+    )
   end
 
   @doc """
@@ -206,14 +223,18 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   Emit API request event with enhanced tracking.
   """
   @spec emit_api_request_advanced(String.t(), atom(), non_neg_integer(), map()) ::
-    {:ok, analytics_result()} | {:error, term()}
+          {:ok, analytics_result()} | {:error, term()}
   def emit_api_request_advanced(path, method, status_code, request_metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:emit_event, :api_request, %{
-      path: path,
-      method: method,
-      status_code: status_code,
-      metadata: request_metadata
-    }})
+    GenServer.call(
+      __MODULE__,
+      {:emit_event, :api_request,
+       %{
+         path: path,
+         method: method,
+         status_code: status_code,
+         metadata: request_metadata
+       }}
+    )
   end
 
   @doc """
@@ -235,7 +256,13 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   @doc """
   Legacy compatibility - emit simple rate limit blocked event.
   """
-  @spec emit_rate_limit_blocked(String.t(), String.t() | nil, String.t(), atom(), non_neg_integer()) :: :ok
+  @spec emit_rate_limit_blocked(
+          String.t(),
+          String.t() | nil,
+          String.t(),
+          atom(),
+          non_neg_integer()
+        ) :: :ok
   def emit_rate_limit_blocked(client_ip, workspace_id, path, _limit_type, retry_after) do
     emit_rate_limit_event(client_ip, workspace_id, :blocked, %{
       path: path,
@@ -291,13 +318,14 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   """
   @spec get_real_time_analytics() :: {:ok, map()}
   def get_real_time_analytics do
-    {:ok, %{
-      active_sessions: 0,
-      events_per_second: 0.0,
-      avg_latency_ms: 0.0,
-      error_rate: 0.0,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       active_sessions: 0,
+       events_per_second: 0.0,
+       avg_latency_ms: 0.0,
+       error_rate: 0.0,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   @doc """
@@ -305,13 +333,14 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   """
   @spec get_behavioral_insights(String.t()) :: {:ok, map()}
   def get_behavioral_insights(workspace_id) when is_binary(workspace_id) do
-    {:ok, %{
-      workspace_id: workspace_id,
-      engagement_trend: :stable,
-      activity_level: :moderate,
-      behavioral_signals: [],
-      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    }}
+    {:ok,
+     %{
+       workspace_id: workspace_id,
+       engagement_trend: :stable,
+       activity_level: :moderate,
+       behavioral_signals: [],
+       analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
   end
 
   @doc """
@@ -319,22 +348,24 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   """
   @spec get_performance_profile(String.t()) :: {:ok, map()}
   def get_performance_profile(workspace_id) when is_binary(workspace_id) do
-    {:ok, %{
-      workspace_id: workspace_id,
-      latency_p50: 15.0,
-      latency_p95: 45.0,
-      latency_p99: 120.0,
-      throughput_rps: 1500.0,
-      error_rate: 0.001,
-      health_status: :healthy,
-      profiled_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    }}
+    {:ok,
+     %{
+       workspace_id: workspace_id,
+       latency_p50: 15.0,
+       latency_p95: 45.0,
+       latency_p99: 120.0,
+       throughput_rps: 1500.0,
+       error_rate: 0.001,
+       health_status: :healthy,
+       profiled_at: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
   end
 
   @doc """
   Enhanced measurement with ML-powered analysis.
   """
-  @spec measure_with_analytics(atom(), (-> result)) :: {result, analytics_result()} when result: term()
+  @spec measure_with_analytics(atom(), (-> result)) :: {result, analytics_result()}
+        when result: term()
   def measure_with_analytics(operation, fun) when is_atom(operation) and is_function(fun, 0) do
     start_time = System.monotonic_time(:microsecond)
     start_memory = get_memory_usage()
@@ -346,13 +377,18 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
     duration_us = end_time - start_time
 
     # Create comprehensive performance event
-    {:ok, analytics} = GenServer.call(__MODULE__, {:emit_event, :performance, %{
-      operation: operation,
-      duration_us: duration_us,
-      memory_delta: end_memory - start_memory,
-      start_memory: start_memory,
-      end_memory: end_memory
-    }})
+    {:ok, analytics} =
+      GenServer.call(
+        __MODULE__,
+        {:emit_event, :performance,
+         %{
+           operation: operation,
+           duration_us: duration_us,
+           memory_delta: end_memory - start_memory,
+           start_memory: start_memory,
+           end_memory: end_memory
+         }}
+      )
 
     {result, analytics}
   end
@@ -372,56 +408,60 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   def handle_call({:emit_event, event_type, event_data}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
-    result = try do
-      # Create comprehensive telemetry event
-      event = create_telemetry_event(event_type, event_data)
+    result =
+      try do
+        # Create comprehensive telemetry event
+        event = create_telemetry_event(event_type, event_data)
 
-      # 3NL Analytics Pipeline
-      with {:ok, logic_analysis} <- analyze_with_logic_layer(event, state),
-           {:ok, neural_analysis} <- analyze_with_neural_layer(event, state),
-           {:ok, linguistic_analysis} <- analyze_with_linguistic_layer(event, state),
-           {:ok, fused_analytics} <- fuse_3nl_analytics(logic_analysis, neural_analysis, linguistic_analysis, state) do
+        # 3NL Analytics Pipeline
+        with {:ok, logic_analysis} <- analyze_with_logic_layer(event, state),
+             {:ok, neural_analysis} <- analyze_with_neural_layer(event, state),
+             {:ok, linguistic_analysis} <- analyze_with_linguistic_layer(event, state),
+             {:ok, fused_analytics} <-
+               fuse_3nl_analytics(logic_analysis, neural_analysis, linguistic_analysis, state) do
+          # Store event and analytics
+          store_event_with_analytics(event, fused_analytics, state)
 
-        # Store event and analytics
-        store_event_with_analytics(event, fused_analytics, state)
+          # Emit traditional telemetry
+          emit_traditional_telemetry(event)
 
-        # Emit traditional telemetry
-        emit_traditional_telemetry(event)
+          # Update behavioral profiles
+          updated_state = update_behavioral_profiles(event, fused_analytics, state)
 
-        # Update behavioral profiles
-        updated_state = update_behavioral_profiles(event, fused_analytics, state)
+          analytics_result = %{
+            event: event,
+            anomaly_score: fused_analytics.anomaly_score,
+            predictions: fused_analytics.predictions,
+            recommendations: fused_analytics.recommendations,
+            business_impact: fused_analytics.business_impact
+          }
 
-        analytics_result = %{
-          event: event,
-          anomaly_score: fused_analytics.anomaly_score,
-          predictions: fused_analytics.predictions,
-          recommendations: fused_analytics.recommendations,
-          business_impact: fused_analytics.business_impact
-        }
+          {:ok, analytics_result, updated_state}
+        else
+          {:error, reason} ->
+            Logger.warning("3NL Analytics pipeline failed",
+              event_type: event_type,
+              reason: reason
+            )
 
-        {:ok, analytics_result, updated_state}
-      else
-        {:error, reason} ->
-          Logger.warning("3NL Analytics pipeline failed",
+            {:error, reason, state}
+        end
+      rescue
+        e ->
+          Logger.error("Telemetry event processing exception",
             event_type: event_type,
-            reason: reason
+            error: Exception.format(:error, e, __STACKTRACE__)
           )
-          {:error, reason, state}
+
+          {:error, :processing_failed, state}
       end
-    rescue
-      e ->
-        Logger.error("Telemetry event processing exception",
-          event_type: event_type,
-          error: Exception.format(:error, e, __STACKTRACE__)
-        )
-        {:error, :processing_failed, state}
-    end
 
     case result do
       {:ok, analytics_result, new_state} ->
         processing_time = System.monotonic_time(:millisecond) - start_time
         track_processing_performance(processing_time)
         {:reply, {:ok, analytics_result}, new_state}
+
       {:error, reason, new_state} ->
         {:reply, {:error, reason}, new_state}
     end
@@ -445,7 +485,8 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   @impl true
   def handle_call({:detect_anomalies, workspace_id, metrics}, _from, state) do
     # Real-time anomaly detection using ML
-    anomaly_result = detect_anomalies_with_ml(workspace_id, metrics, state.ml_models.anomaly_detection)
+    anomaly_result =
+      detect_anomalies_with_ml(workspace_id, metrics, state.ml_models.anomaly_detection)
 
     # If anomaly detected, create alert
     if anomaly_result.anomaly_score > 0.8 do
@@ -521,31 +562,32 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   # 3NL Layer 1: Logic-based analysis
   defp analyze_with_logic_layer(event, _state) do
     # Rule-based analysis and validation
-    analysis = case event.type do
-      :rate_limit ->
-        %{
-          rules_triggered: analyze_rate_limit_rules(event),
-          threshold_violations: check_rate_thresholds(event),
-          security_risk: assess_security_risk(event)
-        }
+    analysis =
+      case event.type do
+        :rate_limit ->
+          %{
+            rules_triggered: analyze_rate_limit_rules(event),
+            threshold_violations: check_rate_thresholds(event),
+            security_risk: assess_security_risk(event)
+          }
 
-      :visitor_behavior ->
-        %{
-          behavior_patterns: analyze_behavior_patterns(event),
-          conversion_funnel: analyze_conversion_funnel(event),
-          engagement_score: calculate_engagement_score(event)
-        }
+        :visitor_behavior ->
+          %{
+            behavior_patterns: analyze_behavior_patterns(event),
+            conversion_funnel: analyze_conversion_funnel(event),
+            engagement_score: calculate_engagement_score(event)
+          }
 
-      :api_request ->
-        %{
-          endpoint_performance: analyze_endpoint_performance(event),
-          error_patterns: detect_error_patterns(event),
-          load_characteristics: analyze_load_patterns(event)
-        }
+        :api_request ->
+          %{
+            endpoint_performance: analyze_endpoint_performance(event),
+            error_patterns: detect_error_patterns(event),
+            load_characteristics: analyze_load_patterns(event)
+          }
 
-      _ ->
-        %{basic_analysis: true}
-    end
+        _ ->
+          %{basic_analysis: true}
+      end
 
     {:ok, %{layer: :logic, analysis: analysis, confidence: 0.95}}
   end
@@ -556,7 +598,9 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
     case event.type do
       :rate_limit ->
         anomaly_score = predict_anomaly_score(event, state.ml_models.anomaly_detection)
-        attack_classification = classify_security_threat(event, state.ml_models.security_classification)
+
+        attack_classification =
+          classify_security_threat(event, state.ml_models.security_classification)
 
         analysis = %{
           anomaly_score: anomaly_score,
@@ -602,11 +646,10 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
     weights = %{logic: 0.4, neural: 0.4, linguistic: 0.2}
 
     # Combine confidence scores
-    combined_confidence = (
+    combined_confidence =
       logic_result.confidence * weights.logic +
-      neural_result.confidence * weights.neural +
-      linguistic_result.confidence * weights.linguistic
-    )
+        neural_result.confidence * weights.neural +
+        linguistic_result.confidence * weights.linguistic
 
     # Fuse analysis results
     fused_analysis = %{
@@ -621,18 +664,19 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
       }
     }
 
-    {:ok, %{
-      fused_analysis: fused_analysis,
-      confidence: combined_confidence,
-      fusion_metadata: %{
-        weights: weights,
-        layer_confidences: %{
-          logic: logic_result.confidence,
-          neural: neural_result.confidence,
-          linguistic: linguistic_result.confidence
-        }
-      }
-    }}
+    {:ok,
+     %{
+       fused_analysis: fused_analysis,
+       confidence: combined_confidence,
+       fusion_metadata: %{
+         weights: weights,
+         layer_confidences: %{
+           logic: logic_result.confidence,
+           neural: neural_result.confidence,
+           linguistic: linguistic_result.confidence
+         }
+       }
+     }}
   end
 
   # Helper functions for analysis
@@ -648,7 +692,9 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   defp check_rate_thresholds(_event), do: %{requests_per_minute: false, requests_per_hour: false}
   defp assess_security_risk(_event), do: 0.3
 
-  defp analyze_behavior_patterns(_event), do: %{session_patterns: :normal, click_patterns: :normal}
+  defp analyze_behavior_patterns(_event),
+    do: %{session_patterns: :normal, click_patterns: :normal}
+
   defp analyze_conversion_funnel(_event), do: %{stage: :engagement, conversion_probability: 0.12}
   defp calculate_engagement_score(_event), do: 7.2
 
@@ -658,15 +704,26 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
 
   defp predict_anomaly_score(_event, _model), do: 0.15
   defp classify_security_threat(_event, _model), do: %{threat_type: :none, confidence: 0.95}
-  defp detect_behavioral_anomaly(_event, _profiles), do: %{anomaly_detected: false, deviation_score: 0.05}
 
-  defp predict_visitor_behavior(_event, _model), do: %{next_action: :continue_browsing, confidence: 0.82}
-  defp calculate_churn_risk(_event, _model), do: %{churn_probability: 0.08, time_horizon: "30 days"}
+  defp detect_behavioral_anomaly(_event, _profiles),
+    do: %{anomaly_detected: false, deviation_score: 0.05}
+
+  defp predict_visitor_behavior(_event, _model),
+    do: %{next_action: :continue_browsing, confidence: 0.82}
+
+  defp calculate_churn_risk(_event, _model),
+    do: %{churn_probability: 0.08, time_horizon: "30 days"}
+
   defp predict_lifetime_value(_event), do: %{predicted_ltv: 245.0, confidence: 0.73}
 
-  defp classify_event_semantically(_event), do: %{semantic_category: :user_interaction, intent: :information_seeking}
-  defp analyze_event_context(_event), do: %{context_relevance: :high, contextual_factors: [:time_of_day, :user_agent]}
-  defp generate_natural_language_insights(_event), do: "Normal user behavior pattern detected with high engagement indicators"
+  defp classify_event_semantically(_event),
+    do: %{semantic_category: :user_interaction, intent: :information_seeking}
+
+  defp analyze_event_context(_event),
+    do: %{context_relevance: :high, contextual_factors: [:time_of_day, :user_agent]}
+
+  defp generate_natural_language_insights(_event),
+    do: "Normal user behavior pattern detected with high engagement indicators"
 
   defp extract_anomaly_score(logic_result, neural_result, _linguistic_result) do
     # Combine anomaly indicators from different layers
@@ -729,11 +786,15 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
 
   defp update_behavioral_profiles(event, analytics, state) do
     case event.workspace_id do
-      nil -> state
+      nil ->
+        state
+
       workspace_id ->
-        updated_profiles = Map.update(state.behavioral_profiles, workspace_id, %{}, fn profile ->
-          BehaviorAnalyzer.update_profile(profile, event, analytics)
-        end)
+        updated_profiles =
+          Map.update(state.behavioral_profiles, workspace_id, %{}, fn profile ->
+            BehaviorAnalyzer.update_profile(profile, event, analytics)
+          end)
+
         %{state | behavioral_profiles: updated_profiles}
     end
   end
@@ -751,11 +812,12 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
     current_rps = Map.get(load_data, :current_rps, 1000)
     trend = Map.get(load_data, :trend_analysis, :stable)
 
-    predicted_rps = case trend do
-      :increasing -> current_rps * 1.2
-      :decreasing -> current_rps * 0.8
-      _ -> current_rps
-    end
+    predicted_rps =
+      case trend do
+        :increasing -> current_rps * 1.2
+        :decreasing -> current_rps * 0.8
+        _ -> current_rps
+      end
 
     %{
       predicted_load: predicted_rps,
@@ -818,9 +880,10 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
     # Move events from hot storage to warm storage
     cutoff_time = DateTime.add(DateTime.utc_now(), -(@retention_hot_days * 24 * 3600), :second)
 
-    events_to_archive = :ets.select(state.event_buffer, [
-      {{:"$1", :"$2", :"$3"}, [{:<, :"$1", cutoff_time}], [{{:"$1", :"$2", :"$3"}}]}
-    ])
+    events_to_archive =
+      :ets.select(state.event_buffer, [
+        {{:"$1", :"$2", :"$3"}, [{:<, :"$1", cutoff_time}], [{{:"$1", :"$2", :"$3"}}]}
+      ])
 
     # Archive to persistent storage
     MetricsStore.archive_events(state.metrics_store, events_to_archive)
@@ -841,10 +904,11 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
       Logger.info("Retraining ML models", training_samples: length(training_data))
 
       # Retrain each model with new data
-      updated_models = Map.new(current_models, fn {model_type, current_model} ->
-        {:ok, new_model} = retrain_model(model_type, current_model, training_data)
-        {model_type, new_model}
-      end)
+      updated_models =
+        Map.new(current_models, fn {model_type, current_model} ->
+          {:ok, new_model} = retrain_model(model_type, current_model, training_data)
+          {model_type, new_model}
+        end)
 
       updated_models
     else
@@ -920,10 +984,15 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   defp classify_anomaly_type(deviation) when deviation > 0.5, do: :warning
   defp classify_anomaly_type(_), do: :minor
   defp identify_affected_metrics(_metrics, _baseline), do: [:response_time, :error_rate]
-  defp recommend_anomaly_actions(deviation) when deviation > 0.8, do: ["Scale immediately", "Alert ops team"]
+
+  defp recommend_anomaly_actions(deviation) when deviation > 0.8,
+    do: ["Scale immediately", "Alert ops team"]
+
   defp recommend_anomaly_actions(_), do: ["Monitor closely"]
 
-  defp get_dashboard_summary(_workspace_id, _time_range, _state), do: %{status: :healthy, score: 8.7}
+  defp get_dashboard_summary(_workspace_id, _time_range, _state),
+    do: %{status: :healthy, score: 8.7}
+
   defp get_key_metrics(_workspace_id, _time_range, _state), do: %{requests: 12500, errors: 23}
   defp get_recent_anomalies(_workspace_id, _time_range, _state), do: []
   defp get_ml_predictions(_workspace_id, _state), do: %{next_hour_load: 1350}

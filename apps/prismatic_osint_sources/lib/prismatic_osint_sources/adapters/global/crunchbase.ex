@@ -94,12 +94,25 @@ defmodule PrismaticOsintSources.Adapters.Global.Crunchbase do
   def search_organizations(query, state) do
     body = %{
       "field_ids" => [
-        "identifier", "short_description", "founded_on", "num_employees_enum",
-        "funding_total", "last_funding_type", "categories", "location_identifiers",
-        "website_url", "linkedin", "twitter"
+        "identifier",
+        "short_description",
+        "founded_on",
+        "num_employees_enum",
+        "funding_total",
+        "last_funding_type",
+        "categories",
+        "location_identifiers",
+        "website_url",
+        "linkedin",
+        "twitter"
       ],
       "query" => [
-        %{"type" => "predicate", "field_id" => "identifier", "operator_id" => "contains", "values" => [query]}
+        %{
+          "type" => "predicate",
+          "field_id" => "identifier",
+          "operator_id" => "contains",
+          "values" => [query]
+        }
       ],
       "limit" => 10
     }
@@ -112,7 +125,9 @@ defmodule PrismaticOsintSources.Adapters.Global.Crunchbase do
   """
   @spec get_organization(String.t(), state()) :: {:ok, map()} | {:error, term()}
   def get_organization(permalink, state) do
-    url = "#{state.base_url}/entities/organizations/#{permalink}?card_ids=fields,funding_rounds,founders,investors"
+    url =
+      "#{state.base_url}/entities/organizations/#{permalink}?card_ids=fields,funding_rounds,founders,investors"
+
     get_request(url, state)
   end
 

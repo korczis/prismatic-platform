@@ -40,11 +40,13 @@ defmodule Prismatic.VisitorIntelligence.Broadway.UnitTest do
         session_id: "sess_123",
         page_url: "https://example.com",
         timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-        event_type: "click"  # String type
+        # String type
+        event_type: "click"
       }
 
       assert {:ok, validated} = Stages.Validation.process(event)
-      assert validated.event_type == :click  # Converted to atom
+      # Converted to atom
+      assert validated.event_type == :click
     end
   end
 
@@ -72,7 +74,8 @@ defmodule Prismatic.VisitorIntelligence.Broadway.UnitTest do
       }
 
       assert {:ok, scored} = Stages.Scoring.process(event)
-      assert scored.intent_score >= 0.4  # Pricing page gives 0.4 base
+      # Pricing page gives 0.4 base
+      assert scored.intent_score >= 0.4
       assert scored.intent_classification in [:hot, :warm, :cool, :cold]
     end
 

@@ -216,8 +216,7 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   defp tool_analyze_l1 do
     %{
       "name" => "three_nl.analyze_l1",
-      "description" =>
-        "Execute L1 Logic layer analysis using Prolog-based symbolic reasoning",
+      "description" => "Execute L1 Logic layer analysis using Prolog-based symbolic reasoning",
       "inputSchema" => %{
         "type" => "object",
         "properties" => %{
@@ -248,8 +247,7 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   defp tool_analyze_l2 do
     %{
       "name" => "three_nl.analyze_l2",
-      "description" =>
-        "Execute L2 Neural layer analysis for pattern recognition and embeddings",
+      "description" => "Execute L2 Neural layer analysis for pattern recognition and embeddings",
       "inputSchema" => %{
         "type" => "object",
         "properties" => %{
@@ -338,7 +336,8 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
               "l2" => %{"type" => "number", "minimum" => 0, "maximum" => 1},
               "l3" => %{"type" => "number", "minimum" => 0, "maximum" => 1}
             },
-            "description" => "Custom weights for weighted strategy (default: l1=0.3, l2=0.4, l3=0.3)"
+            "description" =>
+              "Custom weights for weighted strategy (default: l1=0.3, l2=0.4, l3=0.3)"
           },
           "context" => %{
             "type" => "object",
@@ -370,8 +369,7 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   defp tool_healing_decision do
     %{
       "name" => "three_nl.healing_decision",
-      "description" =>
-        "Get 3NL-powered healing recommendation for a detected issue",
+      "description" => "Get 3NL-powered healing recommendation for a detected issue",
       "inputSchema" => %{
         "type" => "object",
         "properties" => %{
@@ -403,8 +401,7 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   defp tool_evolution_decision do
     %{
       "name" => "three_nl.evolution_decision",
-      "description" =>
-        "Get 3NL-powered evolution recommendation for improvement opportunity",
+      "description" => "Get 3NL-powered evolution recommendation for improvement opportunity",
       "inputSchema" => %{
         "type" => "object",
         "properties" => %{
@@ -863,8 +860,7 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
 
       "summary" ->
         Map.merge(base_result, %{
-          "summary" =>
-            input |> String.slice(0, 100) |> Kernel.<>("..."),
+          "summary" => input |> String.slice(0, 100) |> Kernel.<>("..."),
           "summary_ratio" => 0.3
         })
 
@@ -873,8 +869,7 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
           "entities" => extract_basic_entities(input),
           "sentiment" => "neutral",
           "sentiment_score" => 0.0,
-          "summary" =>
-            input |> String.slice(0, 100) |> Kernel.<>("..."),
+          "summary" => input |> String.slice(0, 100) |> Kernel.<>("..."),
           "word_count" => input |> String.split() |> length()
         })
 
@@ -905,8 +900,7 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
     %{
       "emails" => Enum.map(emails, &%{"value" => &1, "type" => "email"}),
       "urls" => Enum.map(urls, &%{"value" => &1, "type" => "url"}),
-      "potential_names" =>
-        Enum.map(capitalized, &%{"value" => &1, "type" => "potential_entity"})
+      "potential_names" => Enum.map(capitalized, &%{"value" => &1, "type" => "potential_entity"})
     }
   end
 
@@ -1091,7 +1085,12 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   defp generate_evolution_approach(opportunity_type) do
     case opportunity_type do
       "optimization" ->
-        ["Profile current performance", "Identify bottlenecks", "Apply optimizations", "Benchmark"]
+        [
+          "Profile current performance",
+          "Identify bottlenecks",
+          "Apply optimizations",
+          "Benchmark"
+        ]
 
       "refactor" ->
         [
@@ -1167,15 +1166,30 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
     layers = %{
       "l1_logic" => %{
         "status" => check_layer_status(:l1_logic),
-        "capabilities" => ["fact_extraction", "rule_inference", "prolog_reasoning", "logical_validation"]
+        "capabilities" => [
+          "fact_extraction",
+          "rule_inference",
+          "prolog_reasoning",
+          "logical_validation"
+        ]
       },
       "l2_neural" => %{
         "status" => check_layer_status(:l2_neural),
-        "capabilities" => ["embedding_generation", "pattern_recognition", "classification", "anomaly_detection"]
+        "capabilities" => [
+          "embedding_generation",
+          "pattern_recognition",
+          "classification",
+          "anomaly_detection"
+        ]
       },
       "l3_linguistic" => %{
         "status" => check_layer_status(:l3_linguistic),
-        "capabilities" => ["entity_extraction", "language_detection", "sentiment_analysis", "response_generation"]
+        "capabilities" => [
+          "entity_extraction",
+          "language_detection",
+          "sentiment_analysis",
+          "response_generation"
+        ]
       },
       "coordinator" => %{
         "status" => check_layer_status(:coordinator),
@@ -1185,10 +1199,22 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
 
     if verbose do
       layers
-      |> Map.update!("l1_logic", &Map.put(&1, "description", "Symbolic reasoning, knowledge base, Prolog inference"))
-      |> Map.update!("l2_neural", &Map.put(&1, "description", "Pattern recognition, embeddings, ML predictions"))
-      |> Map.update!("l3_linguistic", &Map.put(&1, "description", "NLP, entity extraction, language understanding"))
-      |> Map.update!("coordinator", &Map.put(&1, "description", "Strategic coordination of all layers"))
+      |> Map.update!(
+        "l1_logic",
+        &Map.put(&1, "description", "Symbolic reasoning, knowledge base, Prolog inference")
+      )
+      |> Map.update!(
+        "l2_neural",
+        &Map.put(&1, "description", "Pattern recognition, embeddings, ML predictions")
+      )
+      |> Map.update!(
+        "l3_linguistic",
+        &Map.put(&1, "description", "NLP, entity extraction, language understanding")
+      )
+      |> Map.update!(
+        "coordinator",
+        &Map.put(&1, "description", "Strategic coordination of all layers")
+      )
     else
       layers
     end

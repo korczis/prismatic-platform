@@ -147,9 +147,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
   end
 
   defp list_test_files_via_git(base_path) do
-    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path <> "/"],
-           stderr_to_stdout: true
-         ) do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path <> "/"], stderr_to_stdout: true) do
       {output, 0} ->
         output
         |> String.split("\n", trim: true)

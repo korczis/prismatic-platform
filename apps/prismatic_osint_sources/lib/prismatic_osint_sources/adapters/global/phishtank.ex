@@ -200,7 +200,8 @@ defmodule PrismaticOsintSources.Adapters.Global.PhishTank do
       [
         Finding.new(
           title: "PhishTank: No Phishing Record - #{truncate_url(url)}",
-          snippet: "URL not found in PhishTank database. This does not guarantee the URL is safe.",
+          snippet:
+            "URL not found in PhishTank database. This does not guarantee the URL is safe.",
           category: :technical,
           risk_level: :low,
           confidence: 0.70,

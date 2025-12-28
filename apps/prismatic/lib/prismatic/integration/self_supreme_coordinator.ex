@@ -221,11 +221,6 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
       {:ok, _result} ->
         schedule_healing_check()
         {:noreply, state}
-
-      {:error, reason} ->
-        Logger.warning("[Self-* Supreme] Healing check failed: #{inspect(reason)}")
-        schedule_healing_check()
-        {:noreply, state}
     end
   end
 
@@ -237,11 +232,6 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
       {:ok, _result} ->
         schedule_evolution_check()
         {:noreply, state}
-
-      {:error, reason} ->
-        Logger.warning("[Self-* Supreme] Evolution check failed: #{inspect(reason)}")
-        schedule_evolution_check()
-        {:noreply, state}
     end
   end
 
@@ -250,9 +240,6 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
     case do_coordinate_all(opts, state) do
       {:ok, result, new_state} ->
         {:reply, {:ok, result}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
     end
   end
 
@@ -297,9 +284,6 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
     case do_validate_and_repair_rigidity(state) do
       {:ok, result, new_state} ->
         {:reply, {:ok, result}, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
     end
   end
 
@@ -423,8 +407,12 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
       coordination_tasks
       |> Enum.map(fn task ->
         case Task.yield(task, 15_000) do
-          {:ok, result} -> result
-          nil -> Task.shutdown(task, :brutal_kill); {:error, :timeout}
+          {:ok, result} ->
+            result
+
+          nil ->
+            Task.shutdown(task, :brutal_kill)
+            {:error, :timeout}
         end
       end)
 
@@ -481,7 +469,8 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
     case state.gitlab_integration.status do
       :ready ->
         # Update GitLab with Self-* status
-        gitlab_updates = 3  # Simulated
+        # Simulated
+        gitlab_updates = 3
         {:ok, %{gitlab_updates: gitlab_updates}}
 
       _ ->
@@ -495,7 +484,8 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
     case state.aiad_integration.status do
       :ready ->
         # Coordinate AIAD agents for Self-* processes
-        aiad_coordinations = 5  # Simulated
+        # Simulated
+        aiad_coordinations = 5
         {:ok, %{aiad_coordinations: aiad_coordinations}}
 
       _ ->
@@ -509,7 +499,8 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
     case state.trinity_orchestrator.status do
       :ready ->
         # Sync state with Trinity Orchestrator
-        trinity_syncs = 2  # Simulated
+        # Simulated
+        trinity_syncs = 2
         {:ok, %{trinity_syncs: trinity_syncs}}
 
       _ ->
@@ -523,7 +514,8 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
     case state.coordination_engine.status do
       :ready ->
         # Resolve any conflicts
-        conflicts_resolved = 1  # Simulated
+        # Simulated
+        conflicts_resolved = 1
         {:ok, %{conflicts_resolved: conflicts_resolved}}
 
       _ ->
@@ -580,7 +572,9 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
   end
 
   defp do_coordinate_dependencies(process_ids, state) do
-    Logger.info("[Self-* Supreme] Coordinating dependencies for processes: #{inspect(process_ids)}")
+    Logger.info(
+      "[Self-* Supreme] Coordinating dependencies for processes: #{inspect(process_ids)}"
+    )
 
     if state.coordination_engine.status == :ready do
       # Build dependency graph
@@ -719,11 +713,13 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
   end
 
   defp calculate_execution_order(process_ids) do
-    process_ids  # Simplified - actual implementation would use topological sort
+    # Simplified - actual implementation would use topological sort
+    process_ids
   end
 
   defp determine_resolution_strategy(_conflict_context) do
-    :prioritize  # Simplified strategy
+    # Simplified strategy
+    :prioritize
   end
 
   defp apply_conflict_resolution(_conflict_context) do
@@ -743,11 +739,13 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
   end
 
   defp detect_healing_opportunities do
-    []  # Simulated
+    # Simulated
+    []
   end
 
   defp detect_evolution_opportunities do
-    []  # Simulated
+    # Simulated
+    []
   end
 
   defp validate_component(component) do
@@ -793,7 +791,8 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
       metrics
       | total_coordinations: metrics.total_coordinations + 1,
         healing_processes: metrics.healing_processes + coordination_result.healing_processes,
-        evolution_processes: metrics.evolution_processes + coordination_result.evolution_processes,
+        evolution_processes:
+          metrics.evolution_processes + coordination_result.evolution_processes,
         gitlab_updates: metrics.gitlab_updates + coordination_result.gitlab_updates,
         aiad_coordinations: metrics.aiad_coordinations + coordination_result.aiad_coordinations,
         trinity_syncs: metrics.trinity_syncs + coordination_result.trinity_syncs,

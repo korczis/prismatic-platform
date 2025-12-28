@@ -7,6 +7,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
   """
 
   use ExUnit.Case, async: true
+  use ExUnitProperties
   alias PrismaticCzechAutocrawler.L2Synthesis.EntityResolver
 
   describe "resolve_entities/2" do
@@ -53,13 +54,15 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
         },
         %{
           "ico" => "12345678",
-          "name" => "Test Company, s.r.o.",  # Minor formatting difference
+          # Minor formatting difference
+          "name" => "Test Company, s.r.o.",
           "source" => "justice",
           "address" => "Test Address 1"
         },
         %{
           "ico" => "12345678",
-          "name" => "TEST COMPANY S.R.O.",  # Case difference
+          # Case difference
+          "name" => "TEST COMPANY S.R.O.",
           "source" => "cuzk"
         }
       ]
@@ -205,8 +208,10 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
 
       entity2 = %{
         "ico" => "12345678",
-        "name" => "Test Company, s.r.o.",  # Minor formatting difference
-        "address" => "New Address"  # Different address
+        # Minor formatting difference
+        "name" => "Test Company, s.r.o.",
+        # Different address
+        "address" => "New Address"
       }
 
       similarity = EntityResolver.calculate_similarity(entity1, entity2)
@@ -242,7 +247,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
       }
 
       similarity = EntityResolver.calculate_similarity(entity1, entity2)
-      assert similarity >= 0.5  # Should match on IČO despite missing fields
+      # Should match on IČO despite missing fields
+      assert similarity >= 0.5
     end
   end
 
@@ -321,7 +327,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
       assert result["name"] == "Correct Name s.r.o."
       assert result["legal_form"] == "s.r.o."
       assert result["founded"] == "1990"
-      assert result["conflicts"] |> length() >= 3  # Three conflicting fields
+      # Three conflicting fields
+      assert result["conflicts"] |> length() >= 3
     end
   end
 
@@ -330,27 +337,34 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
       entities = [
         %{"ico" => "11111111", "name" => "Company One"},
         %{"ico" => "22222222", "name" => "Company Two"},
-        %{"ico" => "11111111", "name" => "Company One"},  # Duplicate
+        # Duplicate
+        %{"ico" => "11111111", "name" => "Company One"},
         %{"ico" => "33333333", "name" => "Company Three"},
-        %{"ico" => "22222222", "name" => "Company Two Ltd"}  # Similar
+        # Similar
+        %{"ico" => "22222222", "name" => "Company Two Ltd"}
       ]
 
       opts = %{similarity_threshold: 0.8}
 
       duplicates = EntityResolver.detect_duplicates(entities, opts)
 
-      assert length(duplicates) == 2  # Two duplicate groups
+      # Two duplicate groups
+      assert length(duplicates) == 2
 
       # Find group with ico "11111111"
-      group1 = Enum.find(duplicates, fn group ->
-        Enum.any?(group, & &1["ico"] == "11111111")
-      end)
+      group1 =
+        Enum.find(duplicates, fn group ->
+          Enum.any?(group, &(&1["ico"] == "11111111"))
+        end)
+
       assert length(group1) == 2
 
       # Find group with ico "22222222"
-      group2 = Enum.find(duplicates, fn group ->
-        Enum.any?(group, & &1["ico"] == "22222222")
-      end)
+      group2 =
+        Enum.find(duplicates, fn group ->
+          Enum.any?(group, &(&1["ico"] == "22222222"))
+        end)
+
       assert length(group2) == 2
     end
 
@@ -445,14 +459,16 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
   @tag :benchmark
   test "entity resolution performance with large dataset" do
     # Generate 1000 entities with some duplicates
-    entities = Enum.map(1..1000, fn i ->
-      ico = rem(i, 100) |> to_string() |> String.pad_leading(8, "0")
-      %{
-        "ico" => ico,
-        "name" => "Company #{i} s.r.o.",
-        "source" => Enum.random(["ares", "justice", "cuzk"])
-      }
-    end)
+    entities =
+      Enum.map(1..1000, fn i ->
+        ico = rem(i, 100) |> to_string() |> String.pad_leading(8, "0")
+
+        %{
+          "ico" => ico,
+          "name" => "Company #{i} s.r.o.",
+          "source" => Enum.random(["ares", "justice", "cuzk"])
+        }
+      end)
 
     opts = %{similarity_threshold: 0.85}
 
@@ -468,18 +484,17 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
 
   # Property-based tests
   @tag :property
-  test "entity resolution properties" do
-    import StreamData
+  property "entity resolution properties" do
+    entity_generator =
+      StreamData.fixed_map(%{
+        "ico" => StreamData.string(:alphanumeric, length: 8),
+        "name" => StreamData.string(:printable, min_length: 5, max_length: 50),
+        "source" => StreamData.member_of(["ares", "justice", "cuzk"])
+      })
 
-    entity_generator = fixed_map(%{
-      "ico" => string(:alphanumeric, length: 8),
-      "name" => string(:printable, min_length: 5, max_length: 50),
-      "source" => member_of(["ares", "justice", "cuzk"])
-    })
+    entities_generator = StreamData.list_of(entity_generator, min_length: 1, max_length: 20)
 
-    entities_generator = list_of(entity_generator, min_length: 1, max_length: 20)
-
-    check all entities <- entities_generator, max_runs: 20 do
+    check all(entities <- entities_generator, max_runs: 20) do
       opts = %{similarity_threshold: 0.85}
       {:ok, result} = EntityResolver.resolve_entities(entities, opts)
 
@@ -512,26 +527,35 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
     test "handles invalid similarity threshold" do
       entities = [%{"ico" => "12345678", "name" => "Test"}]
 
-      assert {:error, reason} = EntityResolver.resolve_entities(entities, %{similarity_threshold: 1.5})
+      assert {:error, reason} =
+               EntityResolver.resolve_entities(entities, %{similarity_threshold: 1.5})
+
       assert reason =~ "Invalid similarity threshold"
 
-      assert {:error, reason} = EntityResolver.resolve_entities(entities, %{similarity_threshold: -0.1})
+      assert {:error, reason} =
+               EntityResolver.resolve_entities(entities, %{similarity_threshold: -0.1})
+
       assert reason =~ "Invalid similarity threshold"
     end
 
     test "handles invalid merge strategy" do
       entities = [%{"ico" => "12345678", "name" => "Test"}]
 
-      assert {:error, reason} = EntityResolver.resolve_entities(entities, %{merge_strategy: :invalid})
+      assert {:error, reason} =
+               EntityResolver.resolve_entities(entities, %{merge_strategy: :invalid})
+
       assert reason =~ "Invalid merge strategy"
     end
 
     test "handles malformed entities gracefully" do
       malformed_entities = [
         %{"ico" => "12345678", "name" => "Good Entity"},
-        %{},  # Empty entity
-        %{"random_field" => "random_value"},  # No standard fields
-        nil   # Nil entity
+        # Empty entity
+        %{},
+        # No standard fields
+        %{"random_field" => "random_value"},
+        # Nil entity
+        nil
       ]
 
       opts = %{
@@ -540,7 +564,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
       }
 
       assert {:ok, result} = EntityResolver.resolve_entities(malformed_entities, opts)
-      assert length(result.resolved_entities) >= 1  # At least the good entity
+      # At least the good entity
+      assert length(result.resolved_entities) >= 1
       assert result.statistics.malformed_count >= 2
     end
   end

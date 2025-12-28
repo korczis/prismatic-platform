@@ -371,13 +371,19 @@ defmodule Prismatic.Investigations.MCPContextManager do
     # Future: Integrate with actual MCP Blackboard server
 
     Logger.debug("Blackboard context initialization skipped (MVP mode)")
-    {:error, :not_implemented}
+
+    {:error,
+     {:feature_disabled, :mcp_blackboard,
+      "MCP Blackboard integration requires full MCP server. Using ETS fallback."}}
   end
 
   @spec delete_blackboard_context(String.t()) :: :ok | {:error, term()}
   defp delete_blackboard_context(_blackboard_key) do
     Logger.debug("Blackboard context deletion skipped (MVP mode)")
-    {:error, :not_implemented}
+
+    {:error,
+     {:feature_disabled, :mcp_blackboard,
+      "MCP Blackboard integration requires full MCP server. Using ETS fallback."}}
   end
 
   @spec init_ets_fallback(run_id(), mcp_context()) :: :ok

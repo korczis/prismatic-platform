@@ -67,7 +67,8 @@ defmodule Prismatic.Evolution.AutonomousPatternApplicator do
          {:ok, original_content} <- File.read(file_path),
          :ok <- verify_initial_compilation(file_path),
          {:ok, patterns} <- get_applicable_patterns(opts),
-         {new_content, optimizations} <- apply_patterns_safely(original_content, patterns, file_path),
+         {new_content, optimizations} <-
+           apply_patterns_safely(original_content, patterns, file_path),
          :ok <- write_and_verify(file_path, original_content, new_content) do
       elapsed = System.monotonic_time(:millisecond) - start_time
 
@@ -86,7 +87,10 @@ defmodule Prismatic.Evolution.AutonomousPatternApplicator do
       {:ok, result}
     else
       {:error, reason} = error ->
-        Logger.warning("[PatternApplicator] Failed to apply patterns to #{file_path}: #{inspect(reason)}")
+        Logger.warning(
+          "[PatternApplicator] Failed to apply patterns to #{file_path}: #{inspect(reason)}"
+        )
+
         error
     end
   end
@@ -141,7 +145,9 @@ defmodule Prismatic.Evolution.AutonomousPatternApplicator do
     limit = Keyword.get(opts, :limit, 50)
     apps_path = Keyword.get(opts, :apps_path, "apps")
 
-    Logger.info("[PatternApplicator] Starting codebase-wide pattern application (limit: #{limit})")
+    Logger.info(
+      "[PatternApplicator] Starting codebase-wide pattern application (limit: #{limit})"
+    )
 
     # Get all app directories
     app_dirs =
@@ -179,7 +185,8 @@ defmodule Prismatic.Evolution.AutonomousPatternApplicator do
 
     summary = %{
       files_processed: length(all_results),
-      total_patterns_applied: Enum.reduce(all_results, 0, fn r, acc -> acc + r.patterns_applied end),
+      total_patterns_applied:
+        Enum.reduce(all_results, 0, fn r, acc -> acc + r.patterns_applied end),
       apps_covered: length(app_dirs),
       quality_status: quality_status,
       results: all_results
@@ -410,7 +417,10 @@ defmodule Prismatic.Evolution.AutonomousPatternApplicator do
         :ok
 
       {output, code} when code != 0 ->
-        Logger.warning("[PatternApplicator] Quality check detected issues: #{String.slice(output, 0, 200)}")
+        Logger.warning(
+          "[PatternApplicator] Quality check detected issues: #{String.slice(output, 0, 200)}"
+        )
+
         :warning
     end
   end

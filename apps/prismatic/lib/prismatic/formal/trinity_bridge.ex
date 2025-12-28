@@ -360,7 +360,6 @@ defmodule Prismatic.Formal.TrinityBridge do
     # Normalize request format - support both legacy and new formats
     {data, logic_rules, theorem_requirements, options} = normalize_request(request)
 
-
     _timeout = Keyword.get(options, :timeout, 30_000)
     confidence_threshold = Keyword.get(options, :confidence_threshold, 0.8)
 
@@ -426,7 +425,10 @@ defmodule Prismatic.Formal.TrinityBridge do
   end
 
   # Normalize request format to support different input structures
-  defp normalize_request(%{data: data, logic_rules: logic_rules, theorem_requirements: theorem_requirements} = request) do
+  defp normalize_request(
+         %{data: data, logic_rules: logic_rules, theorem_requirements: theorem_requirements} =
+           request
+       ) do
     # Full format with all fields
     options = Map.get(request, :options, [])
     {data, logic_rules, theorem_requirements, options}
@@ -435,21 +437,25 @@ defmodule Prismatic.Formal.TrinityBridge do
   defp normalize_request(%{type: type, identifier: identifier, context: context} = _request) do
     # Legacy format from tests - convert to expected format
     data = %{
-      nodes: Map.get(context, :entities, []) |> Enum.map(fn entity ->
-        %{
-          id: Map.get(entity, :id, "node_#{:rand.uniform(1000)}"),
-          label: to_string(type) |> String.capitalize(),
-          properties: entity
-        }
-      end),
-      edges: Map.get(context, :relationships, []) |> Enum.map(fn rel ->
-        %{
-          from: Map.get(rel, :from, ""),
-          to: Map.get(rel, :to, ""),
-          type: Map.get(rel, :type, "related"),
-          properties: rel
-        }
-      end),
+      nodes:
+        Map.get(context, :entities, [])
+        |> Enum.map(fn entity ->
+          %{
+            id: Map.get(entity, :id, "node_#{:rand.uniform(1000)}"),
+            label: to_string(type) |> String.capitalize(),
+            properties: entity
+          }
+        end),
+      edges:
+        Map.get(context, :relationships, [])
+        |> Enum.map(fn rel ->
+          %{
+            from: Map.get(rel, :from, ""),
+            to: Map.get(rel, :to, ""),
+            type: Map.get(rel, :type, "related"),
+            properties: rel
+          }
+        end),
       constraints: Map.get(context, :constraints, []),
       identifier: identifier,
       type: type

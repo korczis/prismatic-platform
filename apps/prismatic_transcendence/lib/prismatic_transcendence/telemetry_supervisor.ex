@@ -31,7 +31,8 @@ defmodule PrismaticTranscendence.TelemetrySupervisor do
       %{
         prediction_count: prediction_count,
         duration_ms: duration_ms,
-        next_issue_minutes: if(next_prediction, do: next_prediction.estimated_time_to_occurrence_minutes, else: 0)
+        next_issue_minutes:
+          if(next_prediction, do: next_prediction.estimated_time_to_occurrence_minutes, else: 0)
       },
       %{
         has_urgent_predictions: prediction_count > 0,
@@ -71,7 +72,10 @@ defmodule PrismaticTranscendence.TelemetrySupervisor do
       }
     )
 
-    Logger.warning("🛡️ Telemetry: anticipation_intervention - #{prevention_strategy} for #{issue_type}")
+    Logger.warning(
+      "🛡️ Telemetry: anticipation_intervention - #{prevention_strategy} for #{issue_type}"
+    )
+
     :ok
   end
 

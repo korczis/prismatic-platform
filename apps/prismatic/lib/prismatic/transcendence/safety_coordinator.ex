@@ -58,13 +58,18 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
   @behaviour Prismatic.Transcendence.SafetyModule
 
   # Safety response times (milliseconds)
-  @immediate_response_time 10   # Circuit breaker activation
-  @tactical_response_time 100   # Emergency rollback coordination
-  @strategic_response_time 1000 # System-wide safety adjustment
-  @recovery_response_time 5000  # Complete safety restoration
+  # Circuit breaker activation
+  @immediate_response_time 10
+  # Emergency rollback coordination
+  @tactical_response_time 100
+  # System-wide safety adjustment
+  @strategic_response_time 1000
+  # Complete safety restoration
+  @recovery_response_time 5000
 
   # Safety authority levels
-  @supreme_authority :supreme    # Absolute safety control
+  # Absolute safety control
+  @supreme_authority :supreme
 
   @type safety_authority :: :supreme | :emergency | :tactical | :monitoring
   @type threat_level :: :critical | :high | :medium | :low
@@ -72,20 +77,20 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
   @type safety_status :: :secure | :alert | :warning | :emergency | :critical
 
   @type safety_threat :: %{
-    level: threat_level(),
-    source_module: atom(),
-    threat_type: atom(),
-    timestamp: DateTime.t(),
-    data: map()
-  }
+          level: threat_level(),
+          source_module: atom(),
+          threat_type: atom(),
+          timestamp: DateTime.t(),
+          data: map()
+        }
 
   @type safety_response :: %{
-    type: response_type(),
-    authority: safety_authority(),
-    actions: list(),
-    coordination: map(),
-    timestamp: DateTime.t()
-  }
+          type: response_type(),
+          authority: safety_authority(),
+          actions: list(),
+          coordination: map(),
+          timestamp: DateTime.t()
+        }
 
   defstruct [
     :coordinator_ref,
@@ -126,7 +131,10 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
         {:ok, pid}
 
       {:error, reason} ->
-        Logger.error("[SafetyCoordinator] Failed to establish safety authority: #{inspect(reason)}")
+        Logger.error(
+          "[SafetyCoordinator] Failed to establish safety authority: #{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end
@@ -160,7 +168,10 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
               complete_coordinated_operation(result, safety_context, start_time)
 
             {:error, reason} ->
-              Logger.error("[SafetyCoordinator] Post-transcendence safety failed: #{inspect(reason)}")
+              Logger.error(
+                "[SafetyCoordinator] Post-transcendence safety failed: #{inspect(reason)}"
+              )
+
               emergency_safety_response(:tactical, %{reason: reason, result: result})
               {:error, {:post_verification_failed, reason}}
           end
@@ -169,10 +180,12 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
           Logger.error("[SafetyCoordinator] Pre-transcendence safety failed: #{inspect(reason)}")
           {:error, {:pre_validation_failed, reason}}
       end
-
     rescue
       e ->
-        Logger.error("[SafetyCoordinator] CRITICAL: Transcendence coordination failed: #{inspect(e)}")
+        Logger.error(
+          "[SafetyCoordinator] CRITICAL: Transcendence coordination failed: #{inspect(e)}"
+        )
+
         emergency_safety_response(:immediate, %{exception: e, operation: operation})
         {:error, {:coordination_failed, e}}
     end
@@ -189,19 +202,20 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
     response_start = System.monotonic_time(:millisecond)
 
     try do
-      response = case response_type do
-        :immediate ->
-          execute_immediate_response(threat_data)
+      response =
+        case response_type do
+          :immediate ->
+            execute_immediate_response(threat_data)
 
-        :tactical ->
-          execute_tactical_response(threat_data)
+          :tactical ->
+            execute_tactical_response(threat_data)
 
-        :strategic ->
-          execute_strategic_response(threat_data)
+          :strategic ->
+            execute_strategic_response(threat_data)
 
-        :recovery ->
-          execute_recovery_response(threat_data)
-      end
+          :recovery ->
+            execute_recovery_response(threat_data)
+        end
 
       response_time = System.monotonic_time(:millisecond) - response_start
       Logger.info("[SafetyCoordinator] Emergency response completed in #{response_time}ms")
@@ -214,11 +228,14 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
       )
 
       response
-
     rescue
       e ->
         response_time = System.monotonic_time(:millisecond) - response_start
-        Logger.error("[SafetyCoordinator] Emergency response failed in #{response_time}ms: #{inspect(e)}")
+
+        Logger.error(
+          "[SafetyCoordinator] Emergency response failed in #{response_time}ms: #{inspect(e)}"
+        )
+
         {:error, {:emergency_response_failed, e}}
     end
   end
@@ -292,7 +309,9 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
     ]
 
     case Enum.all?(validations, fn {status, _} -> status == :ok end) do
-      true -> {:ok, :safe}
+      true ->
+        {:ok, :safe}
+
       false ->
         failed_validations = Enum.filter(validations, fn {status, _} -> status != :ok end)
         {:error, {:safety_validations_failed, failed_validations}}
@@ -341,7 +360,9 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
     ]
 
     case Enum.all?(verifications, fn {status, _} -> status == :ok end) do
-      true -> {:ok, :verified}
+      true ->
+        {:ok, :verified}
+
       false ->
         failed_verifications = Enum.filter(verifications, fn {status, _} -> status != :ok end)
         {:error, {:safety_verifications_failed, failed_verifications}}
@@ -544,7 +565,10 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
       authority_level: Map.get(config, :authority_level, @supreme_authority)
     }
 
-    Logger.info("[SafetyCoordinator] Safety coordinator ready with #{state.authority_level} authority")
+    Logger.info(
+      "[SafetyCoordinator] Safety coordinator ready with #{state.authority_level} authority"
+    )
+
     {:ok, state}
   end
 
@@ -571,7 +595,10 @@ defmodule Prismatic.Transcendence.SafetyCoordinator do
 
   @impl Prismatic.Transcendence.SafetyModule
   def setup_safety(config) do
-    Logger.info("[SafetyCoordinator] Setting up safety coordinator with config: #{inspect(config)}")
+    Logger.info(
+      "[SafetyCoordinator] Setting up safety coordinator with config: #{inspect(config)}"
+    )
+
     {:ok, %{status: :initialized, config: config, authority: @supreme_authority}}
   end
 

@@ -186,6 +186,7 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
         after
           @poll_interval -> :ok
         end
+
         poll_for_result(uuid, state, attempts + 1)
 
       {:error, reason} ->
@@ -414,7 +415,8 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
       [
         Finding.new(
           title: "IP Addresses Contacted",
-          snippet: "#{length(ips)} unique IPs contacted: #{Enum.take(ips, 3) |> Enum.join(", ")}...",
+          snippet:
+            "#{length(ips)} unique IPs contacted: #{Enum.take(ips, 3) |> Enum.join(", ")}...",
           category: :technical,
           risk_level: :low,
           confidence: 0.95,
@@ -544,7 +546,8 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
     score = Map.get(overall, "score", 0)
     categories = Map.get(overall, "categories", [])
 
-    category_text = if Enum.empty?(categories), do: "", else: " | Categories: #{Enum.join(categories, ", ")}"
+    category_text =
+      if Enum.empty?(categories), do: "", else: " | Categories: #{Enum.join(categories, ", ")}"
 
     "Score: #{score}#{category_text}"
   end

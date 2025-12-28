@@ -184,11 +184,14 @@ defmodule PrismaticOsintSources.Adapters.Global.TinEye do
           total_results: total_results,
           domain_count: map_size(domains),
           domains: domains,
-          oldest_match: if(oldest, do: %{
-            domain: Map.get(oldest, "domain"),
-            crawl_date: Map.get(oldest, "crawl_date"),
-            backlink: get_in(oldest, ["backlinks", Access.at(0), "url"])
-          }),
+          oldest_match:
+            if(oldest,
+              do: %{
+                domain: Map.get(oldest, "domain"),
+                crawl_date: Map.get(oldest, "crawl_date"),
+                backlink: get_in(oldest, ["backlinks", Access.at(0), "url"])
+              }
+            ),
           matches:
             matches
             |> Enum.take(20)
@@ -220,7 +223,8 @@ defmodule PrismaticOsintSources.Adapters.Global.TinEye do
       |> Enum.map(fn {d, c} -> "#{d}: #{c}" end)
       |> Enum.join(", ")
 
-    oldest_str = if oldest, do: "Oldest: #{Map.get(oldest, "crawl_date")}", else: "Oldest: Unknown"
+    oldest_str =
+      if oldest, do: "Oldest: #{Map.get(oldest, "crawl_date")}", else: "Oldest: Unknown"
 
     """
     Matches: #{total} across #{map_size(domains)} domains

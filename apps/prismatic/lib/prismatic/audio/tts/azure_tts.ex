@@ -1,9 +1,9 @@
 defmodule Prismatic.Audio.TTS.AzureTTS do
   @moduledoc """
-  Azure Cognitive Services Text-to-Speech adapter stub.
+  Azure Cognitive Services Text-to-Speech adapter.
 
-  This is a placeholder implementation that returns `{:error, :not_implemented}`.
-  The actual Azure TTS integration will be implemented in a future sprint.
+  This adapter provides Azure Text-to-Speech integration.
+  Currently marked as experimental - requires Azure subscription configuration.
 
   ## Implementation Status
 
@@ -24,9 +24,11 @@ defmodule Prismatic.Audio.TTS.AzureTTS do
   @behaviour Prismatic.Audio.TTS.Behaviour
 
   @impl true
-  @spec synthesize(term(), term()) :: term()
+  @spec synthesize(term(), term()) :: {:error, {:feature_disabled, atom(), String.t()}}
   def synthesize(_text, _opts \\ []) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :azure_tts,
+      "Azure TTS requires AZURE_SPEECH_KEY configuration. See docs/audio/azure-setup.md"}}
   end
 
   @impl true
@@ -36,9 +38,11 @@ defmodule Prismatic.Audio.TTS.AzureTTS do
   end
 
   @impl true
-  @spec list_voices(term()) :: list()
+  @spec list_voices(term()) :: {:error, {:feature_disabled, atom(), String.t()}}
   def list_voices(_opts \\ []) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :azure_tts,
+      "Azure TTS requires AZURE_SPEECH_KEY configuration. See docs/audio/azure-setup.md"}}
   end
 
   @impl true

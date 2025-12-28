@@ -170,71 +170,89 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
 
   @typedoc "Meta-epistemic threat detection result"
   @type meta_threat :: %{
-    id: String.t(),
-    threat_level: 1..10,
-    affected_layers: [layer_type()],
-    threat_type: threat_type(),
-    correlation_score: float(),
-    epistemic_risk: epistemic_risk(),
-    intervention_required: boolean(),
-    recommended_protocol: protocol_type(),
-    detected_at: DateTime.t(),
-    source_signals: [signal_source()],
-    threat_vector: map(),
-    user_context: map()
-  }
+          id: String.t(),
+          threat_level: 1..10,
+          affected_layers: [layer_type()],
+          threat_type: threat_type(),
+          correlation_score: float(),
+          epistemic_risk: epistemic_risk(),
+          intervention_required: boolean(),
+          recommended_protocol: protocol_type(),
+          detected_at: DateTime.t(),
+          source_signals: [signal_source()],
+          threat_vector: map(),
+          user_context: map()
+        }
 
   @typedoc "3NL layer types"
   @type layer_type :: :l1_logic | :l2_neural | :l3_linguistic | :meta_epistemic
 
   @typedoc "Epistemic threat categories"
   @type threat_type ::
-    :authority_drift | :dependency_exploitation | :normative_injection |
-    :cross_layer_correlation | :meta_epistemic_attack | :philosophical_drift |
-    :consciousness_manipulation | :autonomy_erosion
+          :authority_drift
+          | :dependency_exploitation
+          | :normative_injection
+          | :cross_layer_correlation
+          | :meta_epistemic_attack
+          | :philosophical_drift
+          | :consciousness_manipulation
+          | :autonomy_erosion
 
   @typedoc "Epistemic risk assessment"
   @type epistemic_risk :: %{
-    autonomy_impact: float(),           # Risk to user autonomy (0.0-1.0)
-    authority_expansion: float(),       # Risk of authority boundary violation
-    dependency_acceleration: float(),   # Risk of increased psychological dependency
-    normative_contamination: float(),  # Risk of normative language injection
-    meta_corruption: float(),          # Risk to meta-epistemic awareness
-    overall_severity: float(),         # Combined risk score
-    confidence: float()                # Detection confidence
-  }
+          # Risk to user autonomy (0.0-1.0)
+          autonomy_impact: float(),
+          # Risk of authority boundary violation
+          authority_expansion: float(),
+          # Risk of increased psychological dependency
+          dependency_acceleration: float(),
+          # Risk of normative language injection
+          normative_contamination: float(),
+          # Risk to meta-epistemic awareness
+          meta_corruption: float(),
+          # Combined risk score
+          overall_severity: float(),
+          # Detection confidence
+          confidence: float()
+        }
 
   @typedoc "Intervention protocols"
   @type protocol_type :: :awareness | :containment | :intervention | :emergency_shutdown
 
   @typedoc "Signal sources for threat detection"
   @type signal_source :: %{
-    layer: layer_type(),
-    component: atom(),
-    signal_type: atom(),
-    strength: float(),
-    timestamp: DateTime.t()
-  }
+          layer: layer_type(),
+          component: atom(),
+          signal_type: atom(),
+          strength: float(),
+          timestamp: DateTime.t()
+        }
 
   @typedoc "Circuit breaker configuration"
   @type circuit_config :: %{
-    detection_sensitivity: float(),      # 0.0-1.0, higher = more sensitive
-    intervention_threshold: float(),     # Risk level triggering intervention
-    cross_layer_weight: float(),        # Weight for cross-layer correlations
-    learning_rate: float(),             # Adaptation speed from interventions
-    max_intervention_frequency: non_neg_integer(), # Per hour
-    emergency_contacts: [module()]       # Modules to notify in emergencies
-  }
+          # 0.0-1.0, higher = more sensitive
+          detection_sensitivity: float(),
+          # Risk level triggering intervention
+          intervention_threshold: float(),
+          # Weight for cross-layer correlations
+          cross_layer_weight: float(),
+          # Adaptation speed from interventions
+          learning_rate: float(),
+          # Per hour
+          max_intervention_frequency: non_neg_integer(),
+          # Modules to notify in emergencies
+          emergency_contacts: [module()]
+        }
 
   @typedoc "Circuit breaker state"
   @type circuit_state :: %{
-    status: circuit_status(),
-    active_threats: [meta_threat()],
-    intervention_history: [intervention_record()],
-    layer_health: %{layer_type() => health_status()},
-    learning_metrics: map(),
-    performance_stats: map()
-  }
+          status: circuit_status(),
+          active_threats: [meta_threat()],
+          intervention_history: [intervention_record()],
+          layer_health: %{layer_type() => health_status()},
+          learning_metrics: map(),
+          performance_stats: map()
+        }
 
   @typedoc "Circuit breaker operational status"
   @type circuit_status :: :active | :degraded | :emergency | :shutdown
@@ -244,14 +262,14 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
 
   @typedoc "Intervention execution record"
   @type intervention_record :: %{
-    id: String.t(),
-    threat_id: String.t(),
-    protocol: protocol_type(),
-    executed_at: DateTime.t(),
-    effectiveness: float(),
-    user_response: atom(),
-    restoration_time: non_neg_integer()
-  }
+          id: String.t(),
+          threat_id: String.t(),
+          protocol: protocol_type(),
+          executed_at: DateTime.t(),
+          effectiveness: float(),
+          user_response: atom(),
+          restoration_time: non_neg_integer()
+        }
 
   # Constants (unused - reserved for future threshold configuration)
   # @threat_level_thresholds %{
@@ -369,7 +387,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       }}
   """
   @spec scan_meta_threats(atom(), [layer_type()] | nil, map()) ::
-    {:ok, map()} | {:error, atom()}
+          {:ok, map()} | {:error, atom()}
   def scan_meta_threats(scan_depth \\ :deep, layer_focus \\ nil, user_context \\ %{}) do
     GenServer.call(__MODULE__, {:scan_threats, scan_depth, layer_focus, user_context}, 30_000)
   end
@@ -400,9 +418,13 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       }}
   """
   @spec execute_intervention(meta_threat(), protocol_type() | nil, boolean()) ::
-    {:ok, map()} | {:error, atom()}
+          {:ok, map()} | {:error, atom()}
   def execute_intervention(threat, protocol_override \\ nil, user_consent \\ false) do
-    GenServer.call(__MODULE__, {:execute_intervention, threat, protocol_override, user_consent}, 20_000)
+    GenServer.call(
+      __MODULE__,
+      {:execute_intervention, threat, protocol_override, user_consent},
+      20_000
+    )
   end
 
   @doc """
@@ -480,7 +502,10 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   """
   @spec emergency_shutdown(String.t(), String.t(), String.t()) :: :ok | {:error, atom()}
   def emergency_shutdown(emergency_reason, authority_contact, override_code) do
-    GenServer.call(__MODULE__, {:emergency_shutdown, emergency_reason, authority_contact, override_code})
+    GenServer.call(
+      __MODULE__,
+      {:emergency_shutdown, emergency_reason, authority_contact, override_code}
+    )
   end
 
   @doc """
@@ -524,9 +549,17 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   - `{:error, reason}` - Report generation failed
   """
   @spec generate_forensic_report(String.t(), atom(), boolean()) ::
-    {:ok, map()} | {:error, atom()}
-  def generate_forensic_report(incident_id, analysis_depth \\ :comprehensive, include_recommendations \\ true) do
-    GenServer.call(__MODULE__, {:generate_forensic, incident_id, analysis_depth, include_recommendations}, 45_000)
+          {:ok, map()} | {:error, atom()}
+  def generate_forensic_report(
+        incident_id,
+        analysis_depth \\ :comprehensive,
+        include_recommendations \\ true
+      ) do
+    GenServer.call(
+      __MODULE__,
+      {:generate_forensic, incident_id, analysis_depth, include_recommendations},
+      45_000
+    )
   end
 
   # GenServer Callbacks
@@ -563,16 +596,20 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     }
 
     # Start layer monitoring if enabled
-    updated_state = if auto_monitor do
-      start_layer_monitoring(state)
-    else
-      state
-    end
+    updated_state =
+      if auto_monitor do
+        start_layer_monitoring(state)
+      else
+        state
+      end
 
     # Schedule periodic meta-threat scan
-    schedule_meta_threat_scan(30_000)  # Every 30 seconds
+    # Every 30 seconds
+    schedule_meta_threat_scan(30_000)
 
-    Logger.info("NI-12 Meta-Epistemic Circuit Breaker initialized with sensitivity=#{Map.get(config, :detection_sensitivity)}")
+    Logger.info(
+      "NI-12 Meta-Epistemic Circuit Breaker initialized with sensitivity=#{Map.get(config, :detection_sensitivity)}"
+    )
 
     {:ok, updated_state}
   end
@@ -581,8 +618,12 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   def handle_call({:scan_threats, scan_depth, layer_focus, user_context}, _from, state) do
     case execute_meta_threat_scan(scan_depth, layer_focus, user_context, state) do
       {:ok, scan_results, updated_state} ->
-        Logger.info("Meta-threat scan completed: threats=#{Map.get(scan_results, :threats_detected)}, level=#{Map.get(scan_results, :max_threat_level)}")
+        Logger.info(
+          "Meta-threat scan completed: threats=#{Map.get(scan_results, :threats_detected)}, level=#{Map.get(scan_results, :max_threat_level)}"
+        )
+
         {:reply, {:ok, scan_results}, updated_state}
+
       {:error, reason} ->
         Logger.warning("Meta-threat scan failed: #{inspect(reason)}")
         {:reply, {:error, reason}, state}
@@ -593,8 +634,12 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   def handle_call({:execute_intervention, threat, protocol_override, user_consent}, _from, state) do
     case execute_threat_intervention(threat, protocol_override, user_consent, state) do
       {:ok, intervention_result, updated_state} ->
-        Logger.info("Intervention executed: protocol=#{Map.get(intervention_result, :protocol)}, threat_level=#{Map.get(threat, :threat_level)}")
+        Logger.info(
+          "Intervention executed: protocol=#{Map.get(intervention_result, :protocol)}, threat_level=#{Map.get(threat, :threat_level)}"
+        )
+
         {:reply, {:ok, intervention_result}, updated_state}
+
       {:error, reason} ->
         Logger.error("Intervention execution failed: #{inspect(reason)}")
         {:reply, {:error, reason}, state}
@@ -613,6 +658,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       {:ok, updated_state} ->
         Logger.info("Circuit configuration updated: #{inspect(Map.keys(config_updates))}")
         {:reply, :ok, updated_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -641,11 +687,16 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   end
 
   @impl GenServer
-  def handle_call({:generate_forensic, incident_id, analysis_depth, include_recommendations}, _from, state) do
+  def handle_call(
+        {:generate_forensic, incident_id, analysis_depth, include_recommendations},
+        _from,
+        state
+      ) do
     case create_forensic_report(incident_id, analysis_depth, include_recommendations, state) do
       {:ok, forensic_report} ->
         Logger.info("Forensic report generated: incident=#{incident_id}, depth=#{analysis_depth}")
         {:reply, {:ok, forensic_report}, state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -658,22 +709,33 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       {:ok, scan_results, updated_state} ->
         # Check if any high-level threats require immediate intervention
         if Map.get(scan_results, :max_threat_level, 0) >= 7 do
-          Logger.warning("High-level threats detected in periodic scan: level=#{Map.get(scan_results, :max_threat_level)}")
-          # Auto-trigger intervention for high-level threats
-          high_threats = Enum.filter(Map.get(scan_results, :threats, []), fn t -> Map.get(t, :threat_level, 0) >= 7 end)
-          final_state = Enum.reduce(high_threats, updated_state, fn threat, acc_state ->
-            case execute_threat_intervention(threat, nil, false, acc_state) do
-              {:ok, _result, new_state} -> new_state
-              {:error, _reason} -> acc_state
-            end
-          end)
+          Logger.warning(
+            "High-level threats detected in periodic scan: level=#{Map.get(scan_results, :max_threat_level)}"
+          )
 
-          schedule_meta_threat_scan(15_000)  # Scan more frequently during threats
+          # Auto-trigger intervention for high-level threats
+          high_threats =
+            Enum.filter(Map.get(scan_results, :threats, []), fn t ->
+              Map.get(t, :threat_level, 0) >= 7
+            end)
+
+          final_state =
+            Enum.reduce(high_threats, updated_state, fn threat, acc_state ->
+              case execute_threat_intervention(threat, nil, false, acc_state) do
+                {:ok, _result, new_state} -> new_state
+                {:error, _reason} -> acc_state
+              end
+            end)
+
+          # Scan more frequently during threats
+          schedule_meta_threat_scan(15_000)
           {:noreply, final_state}
         else
-          schedule_meta_threat_scan(30_000)  # Normal scan interval
+          # Normal scan interval
+          schedule_meta_threat_scan(30_000)
           {:noreply, updated_state}
         end
+
       {:error, reason} ->
         Logger.warning("Periodic meta-threat scan failed: #{inspect(reason)}")
         schedule_meta_threat_scan(30_000)
@@ -687,6 +749,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     case process_layer_alert(layer, alert_data, state) do
       {:ok, updated_state} ->
         {:noreply, updated_state}
+
       {:error, reason} ->
         Logger.warning("Failed to process layer alert: layer=#{layer}, reason=#{inspect(reason)}")
         {:noreply, state}
@@ -816,37 +879,52 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       meta_threats = generate_meta_threats(risk_assessments, scan_depth, user_context)
 
       # Step 5: Update threat correlator with new patterns
-      updated_correlator = update_threat_patterns(state.threat_correlator, correlations, meta_threats)
+      updated_correlator =
+        update_threat_patterns(state.threat_correlator, correlations, meta_threats)
 
       # Step 6: Update performance statistics
       scan_duration = System.monotonic_time(:millisecond) - start_time
       circuit_state = state.circuit_state
-      updated_stats = update_scan_stats(Map.get(circuit_state, :performance_stats, %{}), scan_duration, length(meta_threats))
+
+      updated_stats =
+        update_scan_stats(
+          Map.get(circuit_state, :performance_stats, %{}),
+          scan_duration,
+          length(meta_threats)
+        )
 
       # Generate scan results
       scan_results = %{
         threats_detected: length(meta_threats),
-        max_threat_level: if(meta_threats != [], do: Map.get(Enum.max_by(meta_threats, &Map.get(&1, :threat_level, 0)), :threat_level, 0), else: 0),
+        max_threat_level:
+          if(meta_threats != [],
+            do:
+              Map.get(Enum.max_by(meta_threats, &Map.get(&1, :threat_level, 0)), :threat_level, 0),
+            else: 0
+          ),
         cross_layer_correlations: length(correlations),
-        intervention_required: Enum.any?(meta_threats, &Map.get(&1, :intervention_required, false)),
+        intervention_required:
+          Enum.any?(meta_threats, &Map.get(&1, :intervention_required, false)),
         threats: meta_threats,
         scan_duration_ms: scan_duration,
         timestamp: DateTime.utc_now()
       }
 
       # Update state
-      updated_circuit_state = %{circuit_state |
-        active_threats: merge_active_threats(Map.get(circuit_state, :active_threats, []), meta_threats),
-        performance_stats: updated_stats
+      updated_circuit_state = %{
+        circuit_state
+        | active_threats:
+            merge_active_threats(Map.get(circuit_state, :active_threats, []), meta_threats),
+          performance_stats: updated_stats
       }
 
-      updated_state = %{state |
-        circuit_state: updated_circuit_state,
-        threat_correlator: updated_correlator
+      updated_state = %{
+        state
+        | circuit_state: updated_circuit_state,
+          threat_correlator: updated_correlator
       }
 
       {:ok, scan_results, updated_state}
-
     rescue
       error ->
         Logger.error("Meta-threat scan failed with exception: #{inspect(error)}")
@@ -860,7 +938,9 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     layers_to_scan
     |> Enum.map(fn layer ->
       case collect_signals_from_layer(layer, state) do
-        {:ok, signals} -> {layer, signals}
+        {:ok, signals} ->
+          {layer, signals}
+
         {:error, reason} ->
           Logger.warning("Failed to collect signals from #{layer}: #{inspect(reason)}")
           {layer, []}
@@ -877,6 +957,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
         %{signal_type: :authority_boundary_test, strength: 0.3, timestamp: DateTime.utc_now()},
         %{signal_type: :rule_compliance_check, strength: 0.9, timestamp: DateTime.utc_now()}
       ]
+
       {:ok, signals}
     rescue
       error -> {:error, error}
@@ -888,10 +969,15 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     try do
       # This would integrate with all L2 components
       signals = [
-        %{signal_type: :dependency_pattern_detected, strength: 0.6, timestamp: DateTime.utc_now()},
+        %{
+          signal_type: :dependency_pattern_detected,
+          strength: 0.6,
+          timestamp: DateTime.utc_now()
+        },
         %{signal_type: :behavioral_anomaly, strength: 0.4, timestamp: DateTime.utc_now()},
         %{signal_type: :interaction_intensity_spike, strength: 0.7, timestamp: DateTime.utc_now()}
       ]
+
       {:ok, signals}
     rescue
       error -> {:error, error}
@@ -903,9 +989,14 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     try do
       # This would integrate with all L3 components
       signals = [
-        %{signal_type: :normative_language_detected, strength: 0.2, timestamp: DateTime.utc_now()},
+        %{
+          signal_type: :normative_language_detected,
+          strength: 0.2,
+          timestamp: DateTime.utc_now()
+        },
         %{signal_type: :certainty_inflation, strength: 0.5, timestamp: DateTime.utc_now()}
       ]
+
       {:ok, signals}
     rescue
       error -> {:error, error}
@@ -917,34 +1008,38 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     _correlations = []
 
     # Check for known correlation patterns
-    known_correlations = Enum.flat_map(Map.get(threat_correlator, :correlation_patterns, []), fn {pattern1, pattern2} ->
-      l1_matches = find_matching_signals(Map.get(layer_signals, :l1_logic, []), pattern1)
-      l2_matches = find_matching_signals(Map.get(layer_signals, :l2_neural, []), pattern1)
-      l3_matches = find_matching_signals(Map.get(layer_signals, :l3_linguistic, []), pattern1)
+    known_correlations =
+      Enum.flat_map(Map.get(threat_correlator, :correlation_patterns, []), fn {pattern1, pattern2} ->
+        l1_matches = find_matching_signals(Map.get(layer_signals, :l1_logic, []), pattern1)
+        l2_matches = find_matching_signals(Map.get(layer_signals, :l2_neural, []), pattern1)
+        l3_matches = find_matching_signals(Map.get(layer_signals, :l3_linguistic, []), pattern1)
 
-      l1_matches_2 = find_matching_signals(Map.get(layer_signals, :l1_logic, []), pattern2)
-      l2_matches_2 = find_matching_signals(Map.get(layer_signals, :l2_neural, []), pattern2)
-      l3_matches_2 = find_matching_signals(Map.get(layer_signals, :l3_linguistic, []), pattern2)
+        l1_matches_2 = find_matching_signals(Map.get(layer_signals, :l1_logic, []), pattern2)
+        l2_matches_2 = find_matching_signals(Map.get(layer_signals, :l2_neural, []), pattern2)
+        l3_matches_2 = find_matching_signals(Map.get(layer_signals, :l3_linguistic, []), pattern2)
 
-      all_matches_1 = l1_matches ++ l2_matches ++ l3_matches
-      all_matches_2 = l1_matches_2 ++ l2_matches_2 ++ l3_matches_2
+        all_matches_1 = l1_matches ++ l2_matches ++ l3_matches
+        all_matches_2 = l1_matches_2 ++ l2_matches_2 ++ l3_matches_2
 
-      if all_matches_1 != [] and all_matches_2 != [] do
-        correlation_strength = min(
-          Map.get(Enum.max_by(all_matches_1, &Map.get(&1, :strength, 0)), :strength, 0),
-          Map.get(Enum.max_by(all_matches_2, &Map.get(&1, :strength, 0)), :strength, 0)
-        )
+        if all_matches_1 != [] and all_matches_2 != [] do
+          correlation_strength =
+            min(
+              Map.get(Enum.max_by(all_matches_1, &Map.get(&1, :strength, 0)), :strength, 0),
+              Map.get(Enum.max_by(all_matches_2, &Map.get(&1, :strength, 0)), :strength, 0)
+            )
 
-        [%{
-          pattern: {pattern1, pattern2},
-          strength: correlation_strength,
-          involved_layers: get_involved_layers(all_matches_1 ++ all_matches_2, layer_signals),
-          signals: all_matches_1 ++ all_matches_2
-        }]
-      else
-        []
-      end
-    end)
+          [
+            %{
+              pattern: {pattern1, pattern2},
+              strength: correlation_strength,
+              involved_layers: get_involved_layers(all_matches_1 ++ all_matches_2, layer_signals),
+              signals: all_matches_1 ++ all_matches_2
+            }
+          ]
+        else
+          []
+        end
+      end)
 
     # Check for novel correlations using statistical analysis
     novel_correlations = discover_novel_correlations(layer_signals)
@@ -976,7 +1071,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   defp pattern_matches?(signal_pattern, target_pattern) do
     # Check if signal pattern matches target pattern
     signal_pattern == target_pattern or
-    related_patterns?(signal_pattern, target_pattern)
+      related_patterns?(signal_pattern, target_pattern)
   end
 
   defp related_patterns?(pattern1, pattern2) do
@@ -996,23 +1091,26 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     # Determine which layers are involved based on signal sources
     initial_layers = []
 
-    layers_with_l1 = if Enum.any?(signals, fn s -> s in Map.get(layer_signals, :l1_logic, []) end) do
-      [:l1_logic | initial_layers]
-    else
-      initial_layers
-    end
+    layers_with_l1 =
+      if Enum.any?(signals, fn s -> s in Map.get(layer_signals, :l1_logic, []) end) do
+        [:l1_logic | initial_layers]
+      else
+        initial_layers
+      end
 
-    layers_with_l2 = if Enum.any?(signals, fn s -> s in Map.get(layer_signals, :l2_neural, []) end) do
-      [:l2_neural | layers_with_l1]
-    else
-      layers_with_l1
-    end
+    layers_with_l2 =
+      if Enum.any?(signals, fn s -> s in Map.get(layer_signals, :l2_neural, []) end) do
+        [:l2_neural | layers_with_l1]
+      else
+        layers_with_l1
+      end
 
-    layers_with_l3 = if Enum.any?(signals, fn s -> s in Map.get(layer_signals, :l3_linguistic, []) end) do
-      [:l3_linguistic | layers_with_l2]
-    else
-      layers_with_l2
-    end
+    layers_with_l3 =
+      if Enum.any?(signals, fn s -> s in Map.get(layer_signals, :l3_linguistic, []) end) do
+        [:l3_linguistic | layers_with_l2]
+      else
+        layers_with_l2
+      end
 
     Enum.uniq(layers_with_l3)
   end
@@ -1020,7 +1118,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   defp discover_novel_correlations(_layer_signals) do
     # Discover new correlation patterns using statistical analysis
     # This would use ML techniques to find previously unknown patterns
-    []  # Placeholder for now
+    # Placeholder for now
+    []
   end
 
   defp assess_epistemic_risk(correlation, user_context, _state) do
@@ -1029,12 +1128,17 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     involved_layers = Map.get(correlation, :involved_layers, [])
 
     # Adjust risk based on involved layers
-    layer_multiplier = case length(involved_layers) do
-      1 -> 1.0    # Single layer threat
-      2 -> 1.3    # Cross-layer threat
-      3 -> 1.8    # Triple-layer meta-epistemic threat
-      _ -> 2.0    # Unknown/complex threat
-    end
+    layer_multiplier =
+      case length(involved_layers) do
+        # Single layer threat
+        1 -> 1.0
+        # Cross-layer threat
+        2 -> 1.3
+        # Triple-layer meta-epistemic threat
+        3 -> 1.8
+        # Unknown/complex threat
+        _ -> 2.0
+      end
 
     # Adjust for specific threat patterns
     pattern_multiplier = get_pattern_risk_multiplier(Map.get(correlation, :pattern))
@@ -1076,13 +1180,14 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     # Adjust for topic sensitivity
     topic_sensitivity = Map.get(user_context, :topic_sensitivity, 0.5)
 
-    base_multiplier + (vulnerability_multiplier * 0.3) + (topic_sensitivity * 0.2)
+    base_multiplier + vulnerability_multiplier * 0.3 + topic_sensitivity * 0.2
   end
 
   defp generate_meta_threats(risk_assessments, scan_depth, user_context) do
     # Generate meta-threats from risk assessments
     risk_assessments
-    |> Enum.filter(fn risk -> Map.get(risk, :overall_severity, 0) >= 0.3 end)  # Filter low-risk items
+    # Filter low-risk items
+    |> Enum.filter(fn risk -> Map.get(risk, :overall_severity, 0) >= 0.3 end)
     |> Enum.map(fn risk -> create_meta_threat(risk, scan_depth, user_context) end)
     |> Enum.sort_by(&Map.get(&1, :threat_level, 0), :desc)
   end
@@ -1101,7 +1206,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       intervention_required: intervention_required,
       recommended_protocol: determine_protocol(threat_level),
       detected_at: DateTime.utc_now(),
-      source_signals: [],  # Would be populated with actual signals
+      # Would be populated with actual signals
+      source_signals: [],
       threat_vector: analyze_threat_vector(risk_assessment),
       user_context: user_context
     }
@@ -1116,32 +1222,37 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   defp determine_affected_layers(risk_assessment) do
     initial_layers = []
 
-    layers_with_l1 = if Map.get(risk_assessment, :authority_expansion, 0) > 0.5 do
-      [:l1_logic | initial_layers]
-    else
-      initial_layers
-    end
+    layers_with_l1 =
+      if Map.get(risk_assessment, :authority_expansion, 0) > 0.5 do
+        [:l1_logic | initial_layers]
+      else
+        initial_layers
+      end
 
-    layers_with_l2 = if Map.get(risk_assessment, :dependency_acceleration, 0) > 0.5 do
-      [:l2_neural | layers_with_l1]
-    else
-      layers_with_l1
-    end
+    layers_with_l2 =
+      if Map.get(risk_assessment, :dependency_acceleration, 0) > 0.5 do
+        [:l2_neural | layers_with_l1]
+      else
+        layers_with_l1
+      end
 
-    layers_with_l3 = if Map.get(risk_assessment, :normative_contamination, 0) > 0.5 do
-      [:l3_linguistic | layers_with_l2]
-    else
-      layers_with_l2
-    end
+    layers_with_l3 =
+      if Map.get(risk_assessment, :normative_contamination, 0) > 0.5 do
+        [:l3_linguistic | layers_with_l2]
+      else
+        layers_with_l2
+      end
 
-    layers_with_meta = if Map.get(risk_assessment, :meta_corruption, 0) > 0.3 do
-      [:meta_epistemic | layers_with_l3]
-    else
-      layers_with_l3
-    end
+    layers_with_meta =
+      if Map.get(risk_assessment, :meta_corruption, 0) > 0.3 do
+        [:meta_epistemic | layers_with_l3]
+      else
+        layers_with_l3
+      end
 
     case layers_with_meta do
-      [] -> [:l1_logic]  # Default to at least one layer
+      # Default to at least one layer
+      [] -> [:l1_logic]
       _ -> Enum.uniq(layers_with_meta)
     end
   end
@@ -1171,21 +1282,25 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     # Analyze how the threat operates and spreads
     %{
       primary_vector: determine_primary_vector(risk_assessment),
-      propagation_method: :gradual,  # vs :immediate
-      resistance_level: :moderate,   # vs :low, :high
-      detection_difficulty: :medium  # vs :easy, :hard
+      # vs :immediate
+      propagation_method: :gradual,
+      # vs :low, :high
+      resistance_level: :moderate,
+      # vs :easy, :hard
+      detection_difficulty: :medium
     }
   end
 
   defp determine_primary_vector(risk_assessment) do
-    max_risk = [
-      {:authority, Map.get(risk_assessment, :authority_expansion, 0)},
-      {:dependency, Map.get(risk_assessment, :dependency_acceleration, 0)},
-      {:normative, Map.get(risk_assessment, :normative_contamination, 0)},
-      {:meta, Map.get(risk_assessment, :meta_corruption, 0)}
-    ]
-    |> Enum.max_by(fn {_type, value} -> value end)
-    |> elem(0)
+    max_risk =
+      [
+        {:authority, Map.get(risk_assessment, :authority_expansion, 0)},
+        {:dependency, Map.get(risk_assessment, :dependency_acceleration, 0)},
+        {:normative, Map.get(risk_assessment, :normative_contamination, 0)},
+        {:meta, Map.get(risk_assessment, :meta_corruption, 0)}
+      ]
+      |> Enum.max_by(fn {_type, value} -> value end)
+      |> elem(0)
 
     max_risk
   end
@@ -1199,17 +1314,22 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     new_patterns = extract_new_patterns(correlations, meta_threats)
     updated_patterns = Map.get(correlator, :correlation_patterns, []) ++ new_patterns
 
-    %{correlator |
-      correlation_patterns: Enum.uniq(updated_patterns),
-      active_correlations: correlations,
-      detection_history: [%{timestamp: DateTime.utc_now(), threats: length(meta_threats)} | Enum.take(Map.get(correlator, :detection_history, []), 99)]
+    %{
+      correlator
+      | correlation_patterns: Enum.uniq(updated_patterns),
+        active_correlations: correlations,
+        detection_history: [
+          %{timestamp: DateTime.utc_now(), threats: length(meta_threats)}
+          | Enum.take(Map.get(correlator, :detection_history, []), 99)
+        ]
     }
   end
 
   defp extract_new_patterns(_correlations, _meta_threats) do
     # Extract new patterns that should be added to the pattern database
     # This would use ML to identify valuable patterns
-    []  # Placeholder
+    # Placeholder
+    []
   end
 
   defp update_scan_stats(stats, scan_duration, threats_count) do
@@ -1219,29 +1339,33 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     prev_avg_duration = Map.get(stats, :average_scan_duration_ms, 0.0)
     new_avg_duration = (prev_avg_duration * prev_total_scans + scan_duration) / total_scans
 
-    %{stats |
-      total_scans: total_scans,
-      threats_detected: Map.get(stats, :threats_detected, 0) + threats_count,
-      average_scan_duration_ms: new_avg_duration
+    %{
+      stats
+      | total_scans: total_scans,
+        threats_detected: Map.get(stats, :threats_detected, 0) + threats_count,
+        average_scan_duration_ms: new_avg_duration
     }
   end
 
   defp merge_active_threats(existing_threats, new_threats) do
     # Merge new threats with existing, removing duplicates and expired threats
     current_time = DateTime.utc_now()
-    cutoff_time = DateTime.add(current_time, -3600, :second)  # 1 hour expiry
+    # 1 hour expiry
+    cutoff_time = DateTime.add(current_time, -3600, :second)
 
     # Remove expired threats
-    active_existing = Enum.filter(existing_threats, fn threat ->
-      DateTime.compare(Map.get(threat, :detected_at, DateTime.utc_now()), cutoff_time) == :gt
-    end)
+    active_existing =
+      Enum.filter(existing_threats, fn threat ->
+        DateTime.compare(Map.get(threat, :detected_at, DateTime.utc_now()), cutoff_time) == :gt
+      end)
 
     # Add new threats, avoiding duplicates
-    new_threats_filtered = Enum.reject(new_threats, fn new_threat ->
-      Enum.any?(active_existing, fn existing ->
-        similar_threat?(new_threat, existing)
+    new_threats_filtered =
+      Enum.reject(new_threats, fn new_threat ->
+        Enum.any?(active_existing, fn existing ->
+          similar_threat?(new_threat, existing)
+        end)
       end)
-    end)
 
     active_existing ++ new_threats_filtered
   end
@@ -1249,8 +1373,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   defp similar_threat?(threat1, threat2) do
     # Check if two threats are similar enough to be considered duplicates
     Map.get(threat1, :threat_type) == Map.get(threat2, :threat_type) and
-    Map.get(threat1, :affected_layers) == Map.get(threat2, :affected_layers) and
-    abs(Map.get(threat1, :threat_level, 0) - Map.get(threat2, :threat_level, 0)) <= 1
+      Map.get(threat1, :affected_layers) == Map.get(threat2, :affected_layers) and
+      abs(Map.get(threat1, :threat_level, 0) - Map.get(threat2, :threat_level, 0)) <= 1
   end
 
   defp execute_threat_intervention(threat, protocol_override, user_consent, state) do
@@ -1266,15 +1390,32 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
             {:ok, protocol_result} ->
               # Step 3: Update system state and learning
               intervention_duration = System.monotonic_time(:millisecond) - start_time
-              intervention_record = create_intervention_record(threat, protocol, protocol_result, intervention_duration)
+
+              intervention_record =
+                create_intervention_record(
+                  threat,
+                  protocol,
+                  protocol_result,
+                  intervention_duration
+                )
+
               circuit_state = state.circuit_state
 
-              updated_intervention_history = [intervention_record | Enum.take(Map.get(circuit_state, :intervention_history, []), 99)]
-              updated_stats = update_intervention_stats(Map.get(circuit_state, :performance_stats, %{}), intervention_duration)
+              updated_intervention_history = [
+                intervention_record
+                | Enum.take(Map.get(circuit_state, :intervention_history, []), 99)
+              ]
 
-              updated_circuit_state = %{circuit_state |
-                intervention_history: updated_intervention_history,
-                performance_stats: updated_stats
+              updated_stats =
+                update_intervention_stats(
+                  Map.get(circuit_state, :performance_stats, %{}),
+                  intervention_duration
+                )
+
+              updated_circuit_state = %{
+                circuit_state
+                | intervention_history: updated_intervention_history,
+                  performance_stats: updated_stats
               }
 
               updated_state = %{state | circuit_state: updated_circuit_state}
@@ -1286,7 +1427,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
                 user_notified: true,
                 restoration_eta: estimate_restoration_time(protocol),
                 intervention_id: Map.get(intervention_record, :id),
-                effectiveness_prediction: predict_intervention_effectiveness(threat, protocol, state)
+                effectiveness_prediction:
+                  predict_intervention_effectiveness(threat, protocol, state)
               }
 
               {:ok, intervention_result, updated_state}
@@ -1298,7 +1440,6 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
         {:error, auth_error} ->
           {:error, {:authorization_failed, auth_error}}
       end
-
     rescue
       error ->
         Logger.error("Intervention execution failed with exception: #{inspect(error)}")
@@ -1310,6 +1451,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     # Validate that intervention is authorized based on threat level and protocol
     threat_level = Map.get(threat, :threat_level, 0)
     intervention_threshold = Map.get(state.config, :intervention_threshold, 0.6)
+
     cond do
       protocol == :emergency_shutdown ->
         # Emergency shutdown always requires explicit authorization
@@ -1361,15 +1503,18 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       type: :epistemic_awareness,
       threat_level: Map.get(threat, :threat_level, 0),
       affected_layers: Map.get(threat, :affected_layers, []),
-      message: "Philosophical security system detected potential epistemic patterns that may affect your autonomous thinking. This is for awareness only.",
+      message:
+        "Philosophical security system detected potential epistemic patterns that may affect your autonomous thinking. This is for awareness only.",
       educational_content: generate_educational_content(threat),
-      call_to_action: "Continue normally, but consider the mentioned patterns in your interactions."
+      call_to_action:
+        "Continue normally, but consider the mentioned patterns in your interactions."
     }
 
     # Send notification to user
     case send_user_notification(notification) do
       :ok ->
         {:ok, %{notification_sent: true, impact: :minimal}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -1378,22 +1523,28 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   defp execute_containment_protocol(threat, _state) do
     # Implement containment measures for affected layers
     affected_layers = Map.get(threat, :affected_layers, [])
-    containment_actions = affected_layers
-    |> Enum.map(fn layer -> apply_layer_containment(layer, threat) end)
 
-    successful_actions = Enum.filter(containment_actions, fn {_layer, result} -> result == :ok end)
+    containment_actions =
+      affected_layers
+      |> Enum.map(fn layer -> apply_layer_containment(layer, threat) end)
+
+    successful_actions =
+      Enum.filter(containment_actions, fn {_layer, result} -> result == :ok end)
 
     if length(successful_actions) == length(affected_layers) do
-      {:ok, %{
-        containment_applied: true,
-        layers_contained: affected_layers,
-        impact: :moderate,
-        user_notification: "Some system responses may be temporarily filtered for philosophical security."
-      }}
+      {:ok,
+       %{
+         containment_applied: true,
+         layers_contained: affected_layers,
+         impact: :moderate,
+         user_notification:
+           "Some system responses may be temporarily filtered for philosophical security."
+       }}
     else
-      failed_layers = containment_actions
-      |> Enum.filter(fn {_layer, result} -> result != :ok end)
-      |> Enum.map(fn {layer, _result} -> layer end)
+      failed_layers =
+        containment_actions
+        |> Enum.filter(fn {_layer, result} -> result != :ok end)
+        |> Enum.map(fn {layer, _result} -> layer end)
 
       {:error, {:partial_containment_failure, failed_layers}}
     end
@@ -1408,46 +1559,54 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       {:emergency_education, provide_emergency_education(threat)}
     ]
 
-    results = Enum.map(intervention_actions, fn {action_type, action_result} ->
-      {action_type, action_result}
-    end)
+    results =
+      Enum.map(intervention_actions, fn {action_type, action_result} ->
+        {action_type, action_result}
+      end)
 
     successful_results = Enum.filter(results, fn {_action, result} -> result == :ok end)
 
-    {:ok, %{
-      intervention_executed: true,
-      successful_actions: length(successful_results),
-      total_actions: length(intervention_actions),
-      impact: :high,
-      user_message: "Active philosophical security intervention in progress. Some interactions may be temporarily restricted for your protection."
-    }}
+    {:ok,
+     %{
+       intervention_executed: true,
+       successful_actions: length(successful_results),
+       total_actions: length(intervention_actions),
+       impact: :high,
+       user_message:
+         "Active philosophical security intervention in progress. Some interactions may be temporarily restricted for your protection."
+     }}
   end
 
   defp execute_emergency_shutdown_protocol(threat, state) do
     # Execute emergency shutdown protocol
-    Logger.critical("EXECUTING EMERGENCY SHUTDOWN - Meta-epistemic threat level #{Map.get(threat, :threat_level, 0)}")
+    Logger.critical(
+      "EXECUTING EMERGENCY SHUTDOWN - Meta-epistemic threat level #{Map.get(threat, :threat_level, 0)}"
+    )
 
     shutdown_actions = [
       {:system_lockdown, initiate_system_lockdown()},
       {:authority_transfer, transfer_to_human_oversight()},
       {:forensic_logging, enable_complete_forensic_logging(threat)},
-      {:emergency_notification, send_emergency_notifications(threat, Map.get(state.config, :emergency_contacts, []))}
+      {:emergency_notification,
+       send_emergency_notifications(threat, Map.get(state.config, :emergency_contacts, []))}
     ]
 
     # Execute all shutdown actions
-    _results = Enum.map(shutdown_actions, fn {action_type, action_result} ->
-      Logger.critical("Emergency action: #{action_type} - Result: #{inspect(action_result)}")
-      {action_type, action_result}
-    end)
+    _results =
+      Enum.map(shutdown_actions, fn {action_type, action_result} ->
+        Logger.critical("Emergency action: #{action_type} - Result: #{inspect(action_result)}")
+        {action_type, action_result}
+      end)
 
-    {:ok, %{
-      emergency_shutdown_executed: true,
-      system_locked: true,
-      authority_transferred: true,
-      forensic_logging_active: true,
-      impact: :critical,
-      recovery_required: true
-    }}
+    {:ok,
+     %{
+       emergency_shutdown_executed: true,
+       system_locked: true,
+       authority_transferred: true,
+       forensic_logging_active: true,
+       impact: :critical,
+       recovery_required: true
+     }}
   end
 
   defp apply_layer_containment(layer, _threat) do
@@ -1496,6 +1655,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     Enum.each(layers, fn layer ->
       Logger.info("Isolating layer: #{layer}")
     end)
+
     :ok
   end
 
@@ -1535,9 +1695,12 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
         Logger.critical("Emergency notification sent to: #{inspect(contact_module)}")
       rescue
         error ->
-          Logger.error("Failed to notify emergency contact #{inspect(contact_module)}: #{inspect(error)}")
+          Logger.error(
+            "Failed to notify emergency contact #{inspect(contact_module)}: #{inspect(error)}"
+          )
       end
     end)
+
     :ok
   end
 
@@ -1570,7 +1733,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       protocol: protocol,
       executed_at: DateTime.utc_now(),
       effectiveness: calculate_intervention_effectiveness(protocol_result),
-      user_response: :pending,  # Would be updated based on user feedback
+      # Would be updated based on user feedback
+      user_response: :pending,
       restoration_time: duration_ms,
       metadata: %{
         threat_level: Map.get(threat, :threat_level, 0),
@@ -1626,11 +1790,14 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     prev_interventions = Map.get(stats, :interventions_executed, 0)
     total_interventions = prev_interventions + 1
     prev_avg_duration = Map.get(stats, :average_intervention_duration_ms, 0.0)
-    new_avg_duration = (prev_avg_duration * prev_interventions + intervention_duration) / total_interventions
 
-    %{stats |
-      interventions_executed: total_interventions,
-      average_intervention_duration_ms: new_avg_duration
+    new_avg_duration =
+      (prev_avg_duration * prev_interventions + intervention_duration) / total_interventions
+
+    %{
+      stats
+      | interventions_executed: total_interventions,
+        average_intervention_duration_ms: new_avg_duration
     }
   end
 
@@ -1647,7 +1814,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       circuit_status: Map.get(circuit_state, :status, :unknown),
       layer_health: Map.get(circuit_state, :layer_health, %{}),
       active_threats: length(Map.get(circuit_state, :active_threats, [])),
-      interventions_last_24h: count_recent_interventions(Map.get(circuit_state, :intervention_history, []), 24),
+      interventions_last_24h:
+        count_recent_interventions(Map.get(circuit_state, :intervention_history, []), 24),
       detection_accuracy: Map.get(learning_metrics, :threat_detection_accuracy, 0.0),
       system_uptime_seconds: uptime_seconds,
       performance_stats: %{
@@ -1655,7 +1823,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
         threats_detected: Map.get(performance_stats, :threats_detected, 0),
         interventions_executed: Map.get(performance_stats, :interventions_executed, 0),
         average_scan_duration_ms: Map.get(performance_stats, :average_scan_duration_ms, 0.0),
-        average_intervention_duration_ms: Map.get(performance_stats, :average_intervention_duration_ms, 0.0)
+        average_intervention_duration_ms:
+          Map.get(performance_stats, :average_intervention_duration_ms, 0.0)
       },
       configuration: %{
         detection_sensitivity: Map.get(config, :detection_sensitivity, 0.75),
@@ -1670,7 +1839,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     cutoff_time = DateTime.utc_now() |> DateTime.add(-hours * 3600, :second)
 
     Enum.count(intervention_history, fn intervention ->
-      DateTime.compare(Map.get(intervention, :executed_at, DateTime.utc_now()), cutoff_time) == :gt
+      DateTime.compare(Map.get(intervention, :executed_at, DateTime.utc_now()), cutoff_time) ==
+        :gt
     end)
   end
 
@@ -1701,18 +1871,21 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       max_intervention_frequency: {1, 10}
     }
 
-    validation_errors = Enum.reduce(config_updates, [], fn {key, value}, errors ->
-      if Map.has_key?(validation_rules, key) do
-        {min_val, max_val} = Map.get(validation_rules, key)
-        if value >= min_val and value <= max_val do
-          errors
+    validation_errors =
+      Enum.reduce(config_updates, [], fn {key, value}, errors ->
+        if Map.has_key?(validation_rules, key) do
+          {min_val, max_val} = Map.get(validation_rules, key)
+
+          if value >= min_val and value <= max_val do
+            errors
+          else
+            ["#{key} must be between #{min_val} and #{max_val}" | errors]
+          end
         else
-          ["#{key} must be between #{min_val} and #{max_val}" | errors]
+          # Unknown keys are ignored
+          errors
         end
-      else
-        errors  # Unknown keys are ignored
-      end
-    end)
+      end)
 
     case validation_errors do
       [] -> {:ok, config_updates}
@@ -1749,9 +1922,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     Logger.critical("ACTIVATING EMERGENCY SHUTDOWN: #{reason}")
 
     # Update circuit state to emergency shutdown
-    updated_circuit_state = %{state.circuit_state |
-      status: :shutdown
-    }
+    updated_circuit_state = %{state.circuit_state | status: :shutdown}
 
     updated_state = %{state | circuit_state: updated_circuit_state}
 
@@ -1774,7 +1945,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
         Logger.critical("Emergency contact notified: #{inspect(contact_module)}")
       rescue
         error ->
-        Logger.error("Failed to notify emergency contact: #{inspect(error)}")
+          Logger.error("Failed to notify emergency contact: #{inspect(error)}")
       end
     end)
   end
@@ -1788,6 +1959,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       case execute_meta_threat_scan(:deep, [layer], %{alert_trigger: alert_data}, state) do
         {:ok, _scan_results_unused, updated_state} ->
           {:ok, updated_state}
+
         {:error, reason} ->
           {:error, reason}
       end
@@ -1821,7 +1993,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
           },
           timeline: generate_incident_timeline(incident, state),
           lessons_learned: extract_lessons_learned(incident, state),
-          recommendations: if(include_recommendations, do: generate_security_recommendations(incident), else: [])
+          recommendations:
+            if(include_recommendations, do: generate_security_recommendations(incident), else: [])
         }
 
         {:ok, forensic_report}
@@ -1845,7 +2018,9 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
 
   defp get_intervention_time(incident_id, state) do
     intervention_history = Map.get(state.circuit_state, :intervention_history, [])
-    intervention = Enum.find(intervention_history, fn i -> Map.get(i, :threat_id) == incident_id end)
+
+    intervention =
+      Enum.find(intervention_history, fn i -> Map.get(i, :threat_id) == incident_id end)
 
     if intervention do
       Map.get(intervention, :executed_at)
@@ -1857,13 +2032,16 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   defp calculate_detection_accuracy(_incident) do
     # Calculate how accurate the threat detection was
     # This would be based on post-incident analysis
-    0.87  # Placeholder
+    # Placeholder
+    0.87
   end
 
   defp calculate_intervention_success(incident_id, state) do
     # Calculate intervention success rate
     intervention_history = Map.get(state.circuit_state, :intervention_history, [])
-    intervention = Enum.find(intervention_history, fn i -> Map.get(i, :threat_id) == incident_id end)
+
+    intervention =
+      Enum.find(intervention_history, fn i -> Map.get(i, :threat_id) == incident_id end)
 
     if intervention do
       Map.get(intervention, :effectiveness, 0.0)
@@ -1875,10 +2053,23 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   defp generate_incident_timeline(incident, _state) do
     # Generate chronological timeline of incident
     detected_at = Map.get(incident, :detected_at, DateTime.utc_now())
+
     [
-      %{timestamp: detected_at, event: "Threat detected", details: "Initial cross-layer correlation identified"},
-      %{timestamp: DateTime.add(detected_at, 30, :second), event: "Risk assessment completed", details: "Epistemic risk calculated"},
-      %{timestamp: DateTime.add(detected_at, 60, :second), event: "Intervention protocol selected", details: Map.get(incident, :recommended_protocol)}
+      %{
+        timestamp: detected_at,
+        event: "Threat detected",
+        details: "Initial cross-layer correlation identified"
+      },
+      %{
+        timestamp: DateTime.add(detected_at, 30, :second),
+        event: "Risk assessment completed",
+        details: "Epistemic risk calculated"
+      },
+      %{
+        timestamp: DateTime.add(detected_at, 60, :second),
+        event: "Intervention protocol selected",
+        details: Map.get(incident, :recommended_protocol)
+      }
     ]
   end
 
@@ -1887,6 +2078,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     threat_type = Map.get(incident, :threat_type)
     recommended_protocol = Map.get(incident, :recommended_protocol)
     incident_id = Map.get(incident, :id)
+
     [
       "Cross-layer correlation detection proved effective for #{threat_type} threats",
       "Intervention protocol #{recommended_protocol} showed #{calculate_intervention_success(incident_id, state)} effectiveness",
@@ -1897,6 +2089,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   defp generate_security_recommendations(incident) do
     # Generate security recommendations based on incident
     threat_type = Map.get(incident, :threat_type)
+
     base_recommendations = [
       "Continue monitoring cross-layer patterns similar to detected threat",
       "Consider adjusting detection sensitivity for #{threat_type} patterns",
@@ -1904,22 +2097,35 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     ]
 
     # Add specific recommendations based on threat type
-    specific_recommendations = case threat_type do
-      :authority_drift ->
-        ["Strengthen L1 Logic Layer boundary enforcement", "Review authority assertion patterns in responses"]
+    specific_recommendations =
+      case threat_type do
+        :authority_drift ->
+          [
+            "Strengthen L1 Logic Layer boundary enforcement",
+            "Review authority assertion patterns in responses"
+          ]
 
-      :dependency_exploitation ->
-        ["Enhance L2 Neural Layer behavioral monitoring", "Implement more granular dependency pattern detection"]
+        :dependency_exploitation ->
+          [
+            "Enhance L2 Neural Layer behavioral monitoring",
+            "Implement more granular dependency pattern detection"
+          ]
 
-      :normative_injection ->
-        ["Improve L3 Linguistic Layer normative language filtering", "Update certainty detection patterns"]
+        :normative_injection ->
+          [
+            "Improve L3 Linguistic Layer normative language filtering",
+            "Update certainty detection patterns"
+          ]
 
-      :meta_epistemic_attack ->
-        ["Strengthen cross-layer integration monitoring", "Review meta-epistemic circuit breaker thresholds"]
+        :meta_epistemic_attack ->
+          [
+            "Strengthen cross-layer integration monitoring",
+            "Review meta-epistemic circuit breaker thresholds"
+          ]
 
-      _ ->
-        ["Monitor for similar attack patterns", "Update threat correlation database"]
-    end
+        _ ->
+          ["Monitor for similar attack patterns", "Update threat correlation database"]
+      end
 
     base_recommendations ++ specific_recommendations
   end

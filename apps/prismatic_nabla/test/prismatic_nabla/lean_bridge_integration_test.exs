@@ -22,29 +22,30 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
     test "verifies valid epistemic state" do
       now = DateTime.utc_now()
 
-      epistemic_state = EpistemicState.new(
-        id: "state_test_1",
-        created_at: now,
-        beliefs: %{
-          "belief_1" => %{
-            id: "belief_1",
-            content: "entity_exists(company_abc)",
-            confidence: 0.95,
-            level: 1,
-            timestamp: now,
-            metadata: %{source: "commercial_register"}
+      epistemic_state =
+        EpistemicState.new(
+          id: "state_test_1",
+          created_at: now,
+          beliefs: %{
+            "belief_1" => %{
+              id: "belief_1",
+              content: "entity_exists(company_abc)",
+              confidence: 0.95,
+              level: 1,
+              timestamp: now,
+              metadata: %{source: "commercial_register"}
+            },
+            "belief_2" => %{
+              id: "belief_2",
+              content: "not_dissolved(company_abc)",
+              confidence: 0.88,
+              level: 1,
+              timestamp: now,
+              metadata: %{source: "status_check"}
+            }
           },
-          "belief_2" => %{
-            id: "belief_2",
-            content: "not_dissolved(company_abc)",
-            confidence: 0.88,
-            level: 1,
-            timestamp: now,
-            metadata: %{source: "status_check"}
-          }
-        },
-        contradictions: []
-      )
+          contradictions: []
+        )
 
       result = LeanBridge.verify_epistemic_state(epistemic_state)
 
@@ -87,21 +88,22 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
     test "verification includes lean propositions" do
       now = DateTime.utc_now()
 
-      state = EpistemicState.new(
-        id: "props_test",
-        created_at: now,
-        beliefs: %{
-          "b1" => %{
-            id: "b1",
-            content: "A implies B",
-            confidence: 0.9,
-            level: 1,
-            timestamp: now,
-            metadata: %{}
-          }
-        },
-        contradictions: []
-      )
+      state =
+        EpistemicState.new(
+          id: "props_test",
+          created_at: now,
+          beliefs: %{
+            "b1" => %{
+              id: "b1",
+              content: "A implies B",
+              confidence: 0.9,
+              level: 1,
+              timestamp: now,
+              metadata: %{}
+            }
+          },
+          contradictions: []
+        )
 
       case LeanBridge.verify_epistemic_state(state) do
         {:ok, result} ->
@@ -227,21 +229,22 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
     test "verifies all five invariants" do
       now = DateTime.utc_now()
 
-      state = EpistemicState.new(
-        id: "invariants_test",
-        created_at: now,
-        beliefs: %{
-          "inv_b1" => %{
-            id: "inv_b1",
-            content: "test_invariant",
-            confidence: 0.85,
-            level: 1,
-            timestamp: now,
-            metadata: %{source: "test"}
-          }
-        },
-        contradictions: []
-      )
+      state =
+        EpistemicState.new(
+          id: "invariants_test",
+          created_at: now,
+          beliefs: %{
+            "inv_b1" => %{
+              id: "inv_b1",
+              content: "test_invariant",
+              confidence: 0.85,
+              level: 1,
+              timestamp: now,
+              metadata: %{source: "test"}
+            }
+          },
+          contradictions: []
+        )
 
       result = LeanBridge.verify_epistemic_invariants(state)
 
@@ -269,21 +272,22 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
     test "each invariant has verification status" do
       now = DateTime.utc_now()
 
-      state = EpistemicState.new(
-        id: "status_test",
-        created_at: now,
-        beliefs: %{
-          "status_test" => %{
-            id: "status_test",
-            content: "status_check",
-            confidence: 0.9,
-            level: 1,
-            timestamp: now,
-            metadata: %{}
-          }
-        },
-        contradictions: []
-      )
+      state =
+        EpistemicState.new(
+          id: "status_test",
+          created_at: now,
+          beliefs: %{
+            "status_test" => %{
+              id: "status_test",
+              content: "status_check",
+              confidence: 0.9,
+              level: 1,
+              timestamp: now,
+              metadata: %{}
+            }
+          },
+          contradictions: []
+        )
 
       case LeanBridge.verify_epistemic_invariants(state) do
         {:ok, results} ->
@@ -320,9 +324,10 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
     end
 
     test "includes all beliefs as propositions" do
-      beliefs = Enum.map(1..3, fn i ->
-        %{content: "belief_#{i}", confidence: 0.8 + i * 0.03}
-      end)
+      beliefs =
+        Enum.map(1..3, fn i ->
+          %{content: "belief_#{i}", confidence: 0.8 + i * 0.03}
+        end)
 
       session = %{
         agent_id: "multi_belief",
@@ -357,21 +362,22 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
     test "translates logical operators" do
       now = DateTime.utc_now()
 
-      state = EpistemicState.new(
-        id: "translation_test",
-        created_at: now,
-        beliefs: %{
-          "logic_test" => %{
-            id: "logic_test",
-            content: "A and B implies C or not D",
-            confidence: 0.8,
-            level: 1,
-            timestamp: now,
-            metadata: %{}
-          }
-        },
-        contradictions: []
-      )
+      state =
+        EpistemicState.new(
+          id: "translation_test",
+          created_at: now,
+          beliefs: %{
+            "logic_test" => %{
+              id: "logic_test",
+              content: "A and B implies C or not D",
+              confidence: 0.8,
+              level: 1,
+              timestamp: now,
+              metadata: %{}
+            }
+          },
+          contradictions: []
+        )
 
       case LeanBridge.verify_epistemic_state(state) do
         {:ok, result} ->
@@ -391,21 +397,22 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
     test "handles quantifiers" do
       now = DateTime.utc_now()
 
-      state = EpistemicState.new(
-        id: "quantifier_test",
-        created_at: now,
-        beliefs: %{
-          "quant_test" => %{
-            id: "quant_test",
-            content: "exists x all y implies relation(x,y)",
-            confidence: 0.85,
-            level: 1,
-            timestamp: now,
-            metadata: %{}
-          }
-        },
-        contradictions: []
-      )
+      state =
+        EpistemicState.new(
+          id: "quantifier_test",
+          created_at: now,
+          beliefs: %{
+            "quant_test" => %{
+              id: "quant_test",
+              content: "exists x all y implies relation(x,y)",
+              confidence: 0.85,
+              level: 1,
+              timestamp: now,
+              metadata: %{}
+            }
+          },
+          contradictions: []
+        )
 
       result = LeanBridge.verify_epistemic_state(state)
 
@@ -421,12 +428,13 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
     test "handles empty beliefs" do
       now = DateTime.utc_now()
 
-      state = EpistemicState.new(
-        id: "empty_test",
-        created_at: now,
-        beliefs: %{},
-        contradictions: []
-      )
+      state =
+        EpistemicState.new(
+          id: "empty_test",
+          created_at: now,
+          beliefs: %{},
+          contradictions: []
+        )
 
       result = LeanBridge.verify_epistemic_state(state)
 
@@ -443,21 +451,22 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
     test "handles minimal state" do
       now = DateTime.utc_now()
 
-      state = EpistemicState.new(
-        id: "minimal_test",
-        created_at: now,
-        beliefs: %{
-          "test" => %{
-            id: "test",
-            content: "test",
-            confidence: 0.8,
-            level: 1,
-            timestamp: now,
-            metadata: %{}
-          }
-        },
-        contradictions: []
-      )
+      state =
+        EpistemicState.new(
+          id: "minimal_test",
+          created_at: now,
+          beliefs: %{
+            "test" => %{
+              id: "test",
+              content: "test",
+              confidence: 0.8,
+              level: 1,
+              timestamp: now,
+              metadata: %{}
+            }
+          },
+          contradictions: []
+        )
 
       result = LeanBridge.verify_epistemic_state(state)
 

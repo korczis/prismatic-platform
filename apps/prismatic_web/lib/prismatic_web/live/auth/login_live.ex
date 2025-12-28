@@ -145,8 +145,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
             href="/"
             class="flex items-center mb-6 text-2xl font-semibold text-gray-900 dark:text-white"
           >
-            <span class="text-3xl mr-2">🦅</span>
-            HAWKEYE
+            <span class="text-3xl mr-2">🦅</span> HAWKEYE
           </a>
           
     <!-- Login Card -->
@@ -244,7 +243,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 >
                   Sign in
                 </button>
-
+                
     <!-- Demo Account Info -->
                 <p class="text-sm font-light text-gray-500 dark:text-gray-400 text-center">
                   Demo: <code class="text-blue-600">demo@hawkeye.app</code> / <code class="text-blue-600">demo123456</code>

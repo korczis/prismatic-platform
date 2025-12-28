@@ -535,7 +535,10 @@ defmodule Prismatic.AutonomousCoordinator do
             %{score: score, data: health_data, status: :ok}
 
           :unavailable ->
-            Logger.debug("[AutonomousCoordinator] AutoHealing module not available, using default health")
+            Logger.debug(
+              "[AutonomousCoordinator] AutoHealing module not available, using default health"
+            )
+
             %{score: 100, data: %{}, status: :ok}
         end
       rescue
@@ -604,7 +607,10 @@ defmodule Prismatic.AutonomousCoordinator do
                 %{status: :error, error: reason, fixes_applied: 0}
 
               :unavailable ->
-                Logger.debug("[AutonomousCoordinator] AutoHealing module not available, skipping healing")
+                Logger.debug(
+                  "[AutonomousCoordinator] AutoHealing module not available, skipping healing"
+                )
+
                 %{status: :skipped, fixes_applied: 0}
             end
 
@@ -638,7 +644,11 @@ defmodule Prismatic.AutonomousCoordinator do
     new_metrics =
       state.metrics
       |> Map.update(:total_healings, 1, &(&1 + 1))
-      |> Map.update(:issues_resolved, healing_result.fixes_applied, &(&1 + healing_result.fixes_applied))
+      |> Map.update(
+        :issues_resolved,
+        healing_result.fixes_applied,
+        &(&1 + healing_result.fixes_applied)
+      )
       |> maybe_increment_gitlab_issues(gitlab_issue)
       |> maybe_increment_aiad_tasks(aiad_task)
 
@@ -692,7 +702,10 @@ defmodule Prismatic.AutonomousCoordinator do
                 %{status: :ok, result: result, improvements: improvements}
 
               :unavailable ->
-                Logger.debug("[AutonomousCoordinator] AutoEvolution module not available, skipping evolution")
+                Logger.debug(
+                  "[AutonomousCoordinator] AutoEvolution module not available, skipping evolution"
+                )
+
                 %{status: :skipped, improvements: 0}
             end
 
@@ -725,7 +738,11 @@ defmodule Prismatic.AutonomousCoordinator do
     new_metrics =
       state.metrics
       |> Map.update(:total_evolutions, 1, &(&1 + 1))
-      |> Map.update(:evolution_improvements, evolution_result.improvements, &(&1 + evolution_result.improvements))
+      |> Map.update(
+        :evolution_improvements,
+        evolution_result.improvements,
+        &(&1 + evolution_result.improvements)
+      )
       |> maybe_increment_gitlab_issues(gitlab_issue)
       |> maybe_increment_aiad_tasks(aiad_task)
 
@@ -932,7 +949,10 @@ defmodule Prismatic.AutonomousCoordinator do
             {:ok, issue}
 
           {:error, reason} ->
-            Logger.debug("[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}")
+            Logger.debug(
+              "[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}"
+            )
+
             {:error, reason}
         end
       else
@@ -972,7 +992,10 @@ defmodule Prismatic.AutonomousCoordinator do
             {:ok, issue}
 
           {:error, reason} ->
-            Logger.debug("[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}")
+            Logger.debug(
+              "[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}"
+            )
+
             {:error, reason}
         end
       else
@@ -1101,7 +1124,10 @@ defmodule Prismatic.AutonomousCoordinator do
 
         case apply(AIADOrchestrator, :dispatch_evolution_task, [task]) do
           {:ok, result} ->
-            Logger.info("[AutonomousCoordinator] Dispatched AIAD evolution task to #{result.agent}")
+            Logger.info(
+              "[AutonomousCoordinator] Dispatched AIAD evolution task to #{result.agent}"
+            )
+
             {:ok, result}
 
           {:error, reason} ->
@@ -1131,10 +1157,14 @@ defmodule Prismatic.AutonomousCoordinator do
   # State Management Helpers
   # ============================================================================
 
-  defp maybe_increment_gitlab_issues(metrics, {:ok, _}), do: Map.update!(metrics, :gitlab_issues_created, &(&1 + 1))
+  defp maybe_increment_gitlab_issues(metrics, {:ok, _}),
+    do: Map.update!(metrics, :gitlab_issues_created, &(&1 + 1))
+
   defp maybe_increment_gitlab_issues(metrics, _), do: metrics
 
-  defp maybe_increment_aiad_tasks(metrics, {:ok, _}), do: Map.update!(metrics, :aiad_tasks_dispatched, &(&1 + 1))
+  defp maybe_increment_aiad_tasks(metrics, {:ok, _}),
+    do: Map.update!(metrics, :aiad_tasks_dispatched, &(&1 + 1))
+
   defp maybe_increment_aiad_tasks(metrics, _), do: metrics
 
   defp add_gitlab_issue_id(issue_ids, type, {:ok, issue}) do

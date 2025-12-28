@@ -66,7 +66,13 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
           metadata: map()
         }
 
-  @incident_types [:contract_mismatch, :evidence_tamper, :bypass_attempt, :regression, :gate_failure]
+  @incident_types [
+    :contract_mismatch,
+    :evidence_tamper,
+    :bypass_attempt,
+    :regression,
+    :gate_failure
+  ]
 
   @severity_map %{
     contract_mismatch: :high,
@@ -130,7 +136,8 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
   @doc """
   Create incident for bypass attempt.
   """
-  @spec create_bypass_incident(list(atom()), atom(), map()) :: {:ok, incident()} | {:error, term()}
+  @spec create_bypass_incident(list(atom()), atom(), map()) ::
+          {:ok, incident()} | {:error, term()}
   def create_bypass_incident(bypassed_gates, mode, context \\ %{}) do
     create_incident(:bypass_attempt, %{
       bypassed_gates: bypassed_gates,

@@ -55,7 +55,8 @@ defmodule Prismatic.Repo.Migrations.CreateLlmConversationArchivalTables do
       add :session_id, :string, null: false
 
       # Storage location
-      add :storage_type, :string, null: false  # "ets", "database", "archived"
+      # "ets", "database", "archived"
+      add :storage_type, :string, null: false
       add :is_active, :boolean, default: true
 
       # TTL management
@@ -86,7 +87,8 @@ defmodule Prismatic.Repo.Migrations.CreateLlmConversationArchivalTables do
       add :session_id, :string, null: false
 
       # Job status
-      add :status, :string, null: false, default: "pending"  # pending, processing, completed, failed
+      # pending, processing, completed, failed
+      add :status, :string, null: false, default: "pending"
       add :error_message, :text
 
       # Processing info

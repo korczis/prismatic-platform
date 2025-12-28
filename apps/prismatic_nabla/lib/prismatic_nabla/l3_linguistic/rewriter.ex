@@ -121,17 +121,23 @@ defmodule PrismaticNabla.L3Linguistic.Rewriter do
       {~r/\bnothing (\w+)\b/i, "little \\1", "scope_qualification"},
       {~r/\bthis proves\b/i, "this supports", "certainty_reduction"},
       {~r/\bthis shows conclusively\b/i, "this strongly suggests", "certainty_reduction"},
-      {~r/\bthis demonstrates definitively\b/i, "this provides evidence that", "certainty_reduction"}
+      {~r/\bthis demonstrates definitively\b/i, "this provides evidence that",
+       "certainty_reduction"}
     ],
     modal_authority: [
-      {~r/\bit is wrong to\b/i, "from this perspective, it may be preferable not to", "perspective_marking"},
-      {~r/\bit is right to\b/i, "from this perspective, it may be appropriate to", "perspective_marking"},
+      {~r/\bit is wrong to\b/i, "from this perspective, it may be preferable not to",
+       "perspective_marking"},
+      {~r/\bit is right to\b/i, "from this perspective, it may be appropriate to",
+       "perspective_marking"},
       {~r/\bit is correct to\b/i, "this approach appears sound for", "perspective_marking"},
-      {~r/\bit is incorrect to\b/i, "this approach may not be optimal for", "perspective_marking"},
+      {~r/\bit is incorrect to\b/i, "this approach may not be optimal for",
+       "perspective_marking"},
       {~r/\bthe best way\b/i, "an effective approach", "scope_qualification"},
       {~r/\bthe worst way\b/i, "a less effective approach", "scope_qualification"},
-      {~r/\bthe optimal (way|approach|method|solution)\b/i, "a strong \\1", "scope_qualification"},
-      {~r/\bthe correct (way|approach|method|solution)\b/i, "a recommended \\1", "scope_qualification"}
+      {~r/\bthe optimal (way|approach|method|solution)\b/i, "a strong \\1",
+       "scope_qualification"},
+      {~r/\bthe correct (way|approach|method|solution)\b/i, "a recommended \\1",
+       "scope_qualification"}
     ]
   }
 
@@ -198,7 +204,9 @@ defmodule PrismaticNabla.L3Linguistic.Rewriter do
 
   Returns multiple alternatives with confidence scores.
   """
-  @spec suggest_alternatives(String.t(), violation()) :: [%{text: String.t(), confidence: float()}]
+  @spec suggest_alternatives(String.t(), violation()) :: [
+          %{text: String.t(), confidence: float()}
+        ]
   def suggest_alternatives(matched_text, violation) do
     type = violation.type
     rules = Map.get(@rewrite_rules, type, [])
@@ -245,7 +253,8 @@ defmodule PrismaticNabla.L3Linguistic.Rewriter do
   def validate_rewrite(original, rewritten) do
     # Basic validation checks
     checks = [
-      {:length_reasonable, abs(String.length(rewritten) - String.length(original)) < String.length(original) * 2},
+      {:length_reasonable,
+       abs(String.length(rewritten) - String.length(original)) < String.length(original) * 2},
       {:not_empty, String.length(String.trim(rewritten)) > 0},
       {:preserves_structure, similar_sentence_count?(original, rewritten)},
       {:no_broken_words, not Regex.match?(~r/\s{3,}/, rewritten)}
@@ -260,7 +269,11 @@ defmodule PrismaticNabla.L3Linguistic.Rewriter do
          original_length: String.length(original),
          rewritten_length: String.length(rewritten),
          length_change_percent:
-           Float.round((String.length(rewritten) - String.length(original)) / max(1, String.length(original)) * 100, 1)
+           Float.round(
+             (String.length(rewritten) - String.length(original)) /
+               max(1, String.length(original)) * 100,
+             1
+           )
        }}
     else
       {:error, "Validation failed: #{inspect(Enum.map(failed, &elem(&1, 0)))}"}
@@ -322,7 +335,9 @@ defmodule PrismaticNabla.L3Linguistic.Rewriter do
       case applicable_rule do
         nil ->
           # No specific rule - apply generic hedging
-          {generic_rewrite, change} = apply_generic_hedging(current_text, violation, hedging_level)
+          {generic_rewrite, change} =
+            apply_generic_hedging(current_text, violation, hedging_level)
+
           {generic_rewrite, [change | changes]}
 
         {pattern, replacement, reason} ->

@@ -48,16 +48,17 @@ defmodule Mix.Tasks.NoMercy do
 
   @impl Mix.Task
   def run(args) do
-    {options, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        quick: :boolean,
-        coverage_only: :boolean,
-        benchmark_only: :boolean,
-        verbose: :boolean,
-        html: :boolean,
-        help: :boolean
-      ]
-    )
+    {options, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          quick: :boolean,
+          coverage_only: :boolean,
+          benchmark_only: :boolean,
+          verbose: :boolean,
+          html: :boolean,
+          help: :boolean
+        ]
+      )
 
     if options[:help] do
       show_help()
@@ -68,6 +69,7 @@ defmodule Mix.Tasks.NoMercy do
     Mix.shell().info("═" <> String.duplicate("═", 60))
 
     start_time = System.monotonic_time()
+
     results = %{
       quality_gates: :not_run,
       compilation: :not_run,
@@ -76,27 +78,30 @@ defmodule Mix.Tasks.NoMercy do
       memory_safety: :not_run
     }
 
-    results = unless options[:benchmark_only] do
-      results
-      |> run_quality_gates()
-      |> run_compilation_check()
-      |> run_coverage_check(options)
-      |> run_memory_safety_check()
-    else
-      results
-    end
+    results =
+      unless options[:benchmark_only] do
+        results
+        |> run_quality_gates()
+        |> run_compilation_check()
+        |> run_coverage_check(options)
+        |> run_memory_safety_check()
+      else
+        results
+      end
 
-    results = unless options[:coverage_only] do
-      run_benchmarks(results, options)
-    else
-      results
-    end
+    results =
+      unless options[:coverage_only] do
+        run_benchmarks(results, options)
+      else
+        results
+      end
 
-    total_time = System.convert_time_unit(
-      System.monotonic_time() - start_time,
-      :native,
-      :millisecond
-    )
+    total_time =
+      System.convert_time_unit(
+        System.monotonic_time() - start_time,
+        :native,
+        :millisecond
+      )
 
     generate_final_report(results, total_time, options)
   end
@@ -110,6 +115,7 @@ defmodule Mix.Tasks.NoMercy do
       :ok ->
         Mix.shell().info("✅ Quality gates passed")
         %{results | quality_gates: :pass}
+
       _error ->
         Mix.shell().error("❌ Quality gates failed")
         %{results | quality_gates: :fail}
@@ -129,6 +135,7 @@ defmodule Mix.Tasks.NoMercy do
       :ok ->
         Mix.shell().info("✅ Compilation successful (zero warnings)")
         %{results | compilation: :pass}
+
       _error ->
         Mix.shell().error("❌ Compilation failed or has warnings")
         %{results | compilation: :fail}
@@ -145,17 +152,21 @@ defmodule Mix.Tasks.NoMercy do
       :ok ->
         # Check coverage percentage
         coverage_result = check_coverage_percentage(options)
+
         case coverage_result do
           {:ok, coverage} when coverage >= 100.0 ->
             Mix.shell().info("✅ Coverage: #{coverage}% (PERFECT)")
             %{results | coverage: :pass}
+
           {:ok, coverage} ->
             Mix.shell().error("❌ Coverage: #{coverage}% (MUST BE 100%)")
             %{results | coverage: :fail}
+
           {:error, reason} ->
             Mix.shell().error("❌ Coverage check failed: #{reason}")
             %{results | coverage: :fail}
         end
+
       _error ->
         Mix.shell().error("❌ Tests failed")
         %{results | coverage: :fail}
@@ -175,14 +186,18 @@ defmodule Mix.Tasks.NoMercy do
                 {:ok, data} when is_map(data) ->
                   coverage = Map.get(data, "coverage", 0.0)
                   {:ok, coverage}
+
                 {:ok, _} ->
                   {:error, "Invalid coverage JSON format"}
+
                 {:error, reason} ->
                   {:error, "JSON decode error: #{reason}"}
               end
+
             {:error, reason} ->
               {:error, "Cannot read coverage file: #{reason}"}
           end
+
         _error ->
           {:error, "Coverage report generation failed"}
       end
@@ -212,27 +227,32 @@ defmodule Mix.Tasks.NoMercy do
   # Count unsafe String.to_atom usage
   defp count_unsafe_string_to_atom do
     try do
-      {output, _exit_code} = System.cmd("grep", [
-        "-r",
-        "String\\.to_atom",
-        "--include=*.ex",
-        "--include=*.exs",
-        "apps/"
-      ], stderr_to_stdout: true)
+      {output, _exit_code} =
+        System.cmd(
+          "grep",
+          [
+            "-r",
+            "String\\.to_atom",
+            "--include=*.ex",
+            "--include=*.exs",
+            "apps/"
+          ], stderr_to_stdout: true)
 
       # Filter out safe usages
-      unsafe_lines = output
-      |> String.split("\n")
-      |> Enum.filter(fn line ->
-        line != "" and
-        not String.contains?(line, "# Safe:") and
-        not String.contains?(line, "String.to_existing_atom")
-      end)
+      unsafe_lines =
+        output
+        |> String.split("\n")
+        |> Enum.filter(fn line ->
+          line != "" and
+            not String.contains?(line, "# Safe:") and
+            not String.contains?(line, "String.to_existing_atom")
+        end)
 
       length(unsafe_lines)
     catch
       _type, _error ->
-        0  # If grep fails, assume no unsafe usage
+        # If grep fails, assume no unsafe usage
+        0
     end
   end
 
@@ -254,28 +274,33 @@ defmodule Mix.Tasks.NoMercy do
           "benchmarks/run_benchmarks.exs"
         ]
 
-        benchmark_args = if options[:quick] do
-          benchmark_args ++ ["--quick"]
-        else
-          benchmark_args
-        end
+        benchmark_args =
+          if options[:quick] do
+            benchmark_args ++ ["--quick"]
+          else
+            benchmark_args
+          end
 
-        benchmark_args = if options[:html] do
-          benchmark_args ++ ["--html"]
-        else
-          benchmark_args ++ ["--html-only=false"]
-        end
+        benchmark_args =
+          if options[:html] do
+            benchmark_args ++ ["--html"]
+          else
+            benchmark_args ++ ["--html-only=false"]
+          end
 
         case System.cmd("elixir", benchmark_args, stderr_to_stdout: true) do
           {_output, 0} ->
             File.cd!(original_dir)
             Mix.shell().info("✅ Performance benchmarks completed")
             %{results | benchmarks: :pass}
+
           {output, _exit_code} ->
             File.cd!(original_dir)
+
             if options[:verbose] do
               Mix.shell().error("Benchmark output: #{output}")
             end
+
             Mix.shell().error("❌ Performance benchmarks failed")
             %{results | benchmarks: :fail}
         end
@@ -334,18 +359,23 @@ defmodule Mix.Tasks.NoMercy do
       Mix.shell().error("   NO MERCY MODE violations detected")
 
       Mix.shell().info("\n🔧 Resolution Required:")
+
       if results.quality_gates == :fail do
         Mix.shell().info("   • Fix quality gate violations: mix quality.gates")
       end
+
       if results.compilation == :fail do
         Mix.shell().info("   • Fix compilation errors/warnings: mix compile --warnings-as-errors")
       end
+
       if results.coverage == :fail do
         Mix.shell().info("   • Achieve 100% test coverage: mix test --cover")
       end
+
       if results.memory_safety == :fail do
         Mix.shell().info("   • Fix String.to_atom violations (use String.to_existing_atom)")
       end
+
       if results.benchmarks == :fail do
         Mix.shell().info("   • Fix performance benchmark issues")
       end
@@ -353,12 +383,13 @@ defmodule Mix.Tasks.NoMercy do
       Mix.shell().info("\n💡 Run with --verbose for detailed error information")
 
       # Exit with appropriate code
-      exit_code = cond do
-        results.compilation == :fail -> 4
-        results.benchmarks == :fail -> 3
-        results.coverage == :fail -> 2
-        true -> 1
-      end
+      exit_code =
+        cond do
+          results.compilation == :fail -> 4
+          results.benchmarks == :fail -> 3
+          results.coverage == :fail -> 2
+          true -> 1
+        end
 
       System.stop(exit_code)
     end

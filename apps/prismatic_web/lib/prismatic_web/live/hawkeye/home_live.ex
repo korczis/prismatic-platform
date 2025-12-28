@@ -9,9 +9,7 @@ defmodule PrismaticWeb.Hawkeye.HomeLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    socket =
-      socket
-      |> assign(:page_title, "HAWKEYE - Visitor Intelligence Platform")
+    socket = assign(socket, :page_title, "HAWKEYE - Visitor Intelligence Platform")
 
     {:ok, socket}
   end
@@ -33,8 +31,8 @@ defmodule PrismaticWeb.Hawkeye.HomeLive do
             Identify high-intent visitors, understand their behavior, and convert anonymous traffic into qualified leads.
           </p>
         </div>
-
-        <!-- Features Grid -->
+        
+    <!-- Features Grid -->
         <div class="grid md:grid-cols-3 gap-8 mb-16">
           <div class="bg-gray-800/50 backdrop-blur-sm rounded-lg p-6 border border-gray-700">
             <div class="text-4xl mb-4">🎯</div>
@@ -60,8 +58,8 @@ defmodule PrismaticWeb.Hawkeye.HomeLive do
             </p>
           </div>
         </div>
-
-        <!-- CTA Section -->
+        
+    <!-- CTA Section -->
         <div class="text-center">
           <.link
             navigate="/auth/login"
@@ -71,11 +69,12 @@ defmodule PrismaticWeb.Hawkeye.HomeLive do
           </.link>
 
           <p class="mt-4 text-gray-400">
-            Demo Account: <code class="text-blue-400">demo@hawkeye.app</code> / <code class="text-blue-400">demo123456</code>
+            Demo Account: <code class="text-blue-400">demo@hawkeye.app</code>
+            / <code class="text-blue-400">demo123456</code>
           </p>
         </div>
-
-        <!-- Stats Section -->
+        
+    <!-- Stats Section -->
         <div class="mt-16 grid md:grid-cols-4 gap-6 text-center">
           <div>
             <div class="text-3xl font-bold text-blue-400">1,000+</div>

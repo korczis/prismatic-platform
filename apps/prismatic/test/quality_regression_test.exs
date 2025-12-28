@@ -14,7 +14,8 @@ defmodule QualityRegressionTest do
   require Logger
 
   @moduletag :quality_regression
-  @moduletag timeout: 60_000  # 1 minute for each test
+  # 1 minute for each test
+  @moduletag timeout: 60_000
 
   # Quality score thresholds
   @minimum_quality_score 85
@@ -25,14 +26,15 @@ defmodule QualityRegressionTest do
       Logger.info("🔍 Testing quality score regression protection...")
 
       # Run quality gates in the umbrella root
-      {quality_output, exit_code} = System.cmd("mix", ["quality.gates"],
-        stderr_to_stdout: true, cd: "../..")
+      {quality_output, exit_code} =
+        System.cmd("mix", ["quality.gates"], stderr_to_stdout: true, cd: "../..")
 
       # Extract quality score
-      quality_score = case Regex.run(~r/QUALITY SCORE: (\d+)\/100/, quality_output) do
-        [_, score_str] -> String.to_integer(score_str)
-        nil -> 0
-      end
+      quality_score =
+        case Regex.run(~r/QUALITY SCORE: (\d+)\/100/, quality_output) do
+          [_, score_str] -> String.to_integer(score_str)
+          nil -> 0
+        end
 
       Logger.info("Current Quality Score: #{quality_score}/100")
       Logger.info("Minimum Required: #{@minimum_quality_score}/100")
@@ -49,7 +51,9 @@ defmodule QualityRegressionTest do
 
       # Warn if below target
       if quality_score < @target_quality_score do
-        Logger.warning("⚠️ Quality below target: #{quality_score}/100 (target: #{@target_quality_score}/100)")
+        Logger.warning(
+          "⚠️ Quality below target: #{quality_score}/100 (target: #{@target_quality_score}/100)"
+        )
       end
     end
 
@@ -57,21 +61,24 @@ defmodule QualityRegressionTest do
       Logger.info("🔒 Testing String.to_atom violation protection...")
 
       # Check for String.to_atom violations in umbrella root
-      {output, exit_code} = System.cmd("mix", ["quality.memory_safety"],
-        stderr_to_stdout: true, cd: "../..")
+      {output, exit_code} =
+        System.cmd("mix", ["quality.memory_safety"], stderr_to_stdout: true, cd: "../..")
 
       # Extract violation count
-      violation_count = case Regex.run(~r/Total violations: (\d+)/, output) do
-        [_, count_str] -> String.to_integer(count_str)
-        nil ->
-          # If no violations found, check if it's a clean state
-          if String.contains?(output, "No String.to_atom violations found") do
-            0
-          else
-            # If command failed, that's still acceptable for this test
-            0
-          end
-      end
+      violation_count =
+        case Regex.run(~r/Total violations: (\d+)/, output) do
+          [_, count_str] ->
+            String.to_integer(count_str)
+
+          nil ->
+            # If no violations found, check if it's a clean state
+            if String.contains?(output, "No String.to_atom violations found") do
+              0
+            else
+              # If command failed, that's still acceptable for this test
+              0
+            end
+        end
 
       Logger.info("Memory Safety Violations: #{violation_count}")
 
@@ -88,8 +95,11 @@ defmodule QualityRegressionTest do
       Logger.info("🛠️ Testing compilation warning protection...")
 
       # Clean compile with warnings as errors in umbrella root
-      {output, exit_code} = System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
-        stderr_to_stdout: true, cd: "../..")
+      {output, exit_code} =
+        System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
+          stderr_to_stdout: true,
+          cd: "../.."
+        )
 
       assert exit_code == 0, """
       🚨 COMPILATION REGRESSION DETECTED!
@@ -109,8 +119,11 @@ defmodule QualityRegressionTest do
       Logger.info("🔍 Testing critical pattern protection...")
 
       # Test 1: No String.to_atom in codebase
-      {output, exit_code} = System.cmd("grep", ["-r", "String\\.to_atom", "../../apps/", "--include=*.ex"],
-        stderr_to_stdout: true, cd: ".")
+      {output, exit_code} =
+        System.cmd("grep", ["-r", "String\\.to_atom", "../../apps/", "--include=*.ex"],
+          stderr_to_stdout: true,
+          cd: "."
+        )
 
       # Exit code 1 means no matches found (good)
       # Exit code 0 means matches found (bad)
@@ -158,8 +171,8 @@ defmodule QualityRegressionTest do
       Logger.info("🔐 Testing quality protection enforcement...")
 
       # Test pre-commit hook can execute
-      {output, exit_code} = System.cmd("../../.git/hooks/pre-commit", [],
-        stderr_to_stdout: true, cd: ".")
+      {output, exit_code} =
+        System.cmd("../../.git/hooks/pre-commit", [], stderr_to_stdout: true, cd: ".")
 
       # Exit code 0 means quality is good and commit allowed
       # Exit code 1 means quality issues detected and commit blocked

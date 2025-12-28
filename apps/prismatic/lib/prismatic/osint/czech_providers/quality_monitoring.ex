@@ -1154,7 +1154,14 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
     # Quality-based recommendations
     recommendations =
       if calculate_overall_quality_score(quality_metrics) < @quality_thresholds.warning do
-        [%{priority: :high, category: :quality, action: "Review and improve data quality pipeline"} | recommendations]
+        [
+          %{
+            priority: :high,
+            category: :quality,
+            action: "Review and improve data quality pipeline"
+          }
+          | recommendations
+        ]
       else
         recommendations
       end
@@ -1162,16 +1169,34 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
     # Storage-based recommendations
     recommendations =
       case identify_storage_bottlenecks(storage_metrics) do
-        [] -> recommendations
-        bottlenecks -> [%{priority: :medium, category: :storage, action: "Address storage bottlenecks: #{inspect(bottlenecks)}"} | recommendations]
+        [] ->
+          recommendations
+
+        bottlenecks ->
+          [
+            %{
+              priority: :medium,
+              category: :storage,
+              action: "Address storage bottlenecks: #{inspect(bottlenecks)}"
+            }
+            | recommendations
+          ]
       end
 
     # Alert-based recommendations
     critical_alerts = filter_alerts_by_severity(active_alerts, :critical)
     critical_count = length(critical_alerts)
+
     recommendations =
       if critical_count > 0 do
-        [%{priority: :critical, category: :alerts, action: "Resolve #{critical_count} critical alerts immediately"} | recommendations]
+        [
+          %{
+            priority: :critical,
+            category: :alerts,
+            action: "Resolve #{critical_count} critical alerts immediately"
+          }
+          | recommendations
+        ]
       else
         recommendations
       end
@@ -1207,8 +1232,10 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
 
   # Helper functions for report generation
   defp calculate_overall_quality_score(quality_metrics) when quality_metrics == %{}, do: 0.0
+
   defp calculate_overall_quality_score(quality_metrics) do
-    scores = Map.values(quality_metrics)
+    scores =
+      Map.values(quality_metrics)
       |> Enum.filter(&is_map/1)
       |> Enum.map(&Map.get(&1, :score, 0.0))
 
@@ -1221,6 +1248,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   defp determine_system_status(_, _), do: :healthy
 
   defp calculate_average_score([]), do: 0.0
+
   defp calculate_average_score(rankings) do
     scores = Enum.map(rankings, &Map.get(&1, :score, 0.0))
     Enum.sum(scores) / length(scores)

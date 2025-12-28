@@ -42,7 +42,9 @@ defmodule Prismatic.Safety.QualityFloorGuardianTest do
     end
 
     test "starts the guardian with custom options" do
-      assert {:ok, pid} = QualityFloorGuardian.start_link(quality_floor: 90, warning_threshold: 95)
+      assert {:ok, pid} =
+               QualityFloorGuardian.start_link(quality_floor: 90, warning_threshold: 95)
+
       assert Process.alive?(pid)
       GenServer.stop(pid)
     end
@@ -209,12 +211,16 @@ defmodule Prismatic.Safety.QualityFloorGuardianTest do
 
       # Create a quality DNA file
       File.mkdir_p!(Path.dirname(quality_dna_path))
-      File.write!(quality_dna_path, Jason.encode!(%{
-        "quality_score" => 95,
-        "enforcement_level" => "warning",
-        "auto_evolution_count" => 5,
-        "emergency_blocks_active" => false
-      }))
+
+      File.write!(
+        quality_dna_path,
+        Jason.encode!(%{
+          "quality_score" => 95,
+          "enforcement_level" => "warning",
+          "auto_evolution_count" => 5,
+          "emergency_blocks_active" => false
+        })
+      )
 
       {:ok, pid} = QualityFloorGuardian.start_link([])
       status = QualityFloorGuardian.get_status()

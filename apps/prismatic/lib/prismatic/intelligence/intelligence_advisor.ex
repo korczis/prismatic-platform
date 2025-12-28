@@ -826,7 +826,8 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
     total_estimate =
       case InvestigationPredictor.estimate_resources(investigation_type, patterns) do
         {:ok, resources} -> Map.get(resources, :estimated_duration_ms, 1_800_000)
-        _ -> 1_800_000  # Default 30 minutes in milliseconds
+        # Default 30 minutes in milliseconds
+        _ -> 1_800_000
       end
 
     current_duration = calculate_current_duration(ctx)

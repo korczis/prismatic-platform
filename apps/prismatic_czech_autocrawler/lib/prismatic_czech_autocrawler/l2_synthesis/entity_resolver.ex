@@ -33,25 +33,25 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
   @type entity_id :: String.t()
   @type similarity_score :: float()
   @type resolution_result :: %{
-    canonical_entity: entity(),
-    merged_entities: [entity()],
-    confidence_score: float(),
-    resolution_reason: String.t(),
-    relationships: [map()]
-  }
+          canonical_entity: entity(),
+          merged_entities: [entity()],
+          confidence_score: float(),
+          resolution_reason: String.t(),
+          relationships: [map()]
+        }
 
   @type state :: %{
-    entity_index: %{entity_id() => entity()},
-    similarity_cache: %{String.t() => similarity_score()},
-    resolution_history: [map()],
-    graph_relationships: %{entity_id() => [entity_id()]},
-    stats: %{
-      entities_processed: non_neg_integer(),
-      entities_merged: non_neg_integer(),
-      duplicates_found: non_neg_integer(),
-      resolution_time_ms: float()
-    }
-  }
+          entity_index: %{entity_id() => entity()},
+          similarity_cache: %{String.t() => similarity_score()},
+          resolution_history: [map()],
+          graph_relationships: %{entity_id() => [entity_id()]},
+          stats: %{
+            entities_processed: non_neg_integer(),
+            entities_merged: non_neg_integer(),
+            duplicates_found: non_neg_integer(),
+            resolution_time_ms: float()
+          }
+        }
 
   # Similarity thresholds for different matching strategies
   @similarity_thresholds %{
@@ -190,13 +190,15 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
   @impl true
   def handle_call({:get_relationships, entity_id}, _from, state) do
     relationships = Map.get(state.graph_relationships, entity_id, [])
-    relationship_details = Enum.map(relationships, fn related_id ->
-      %{
-        entity_id: related_id,
-        entity: Map.get(state.entity_index, related_id),
-        relationship_type: determine_relationship_type(entity_id, related_id, state)
-      }
-    end)
+
+    relationship_details =
+      Enum.map(relationships, fn related_id ->
+        %{
+          entity_id: related_id,
+          entity: Map.get(state.entity_index, related_id),
+          relationship_type: determine_relationship_type(entity_id, related_id, state)
+        }
+      end)
 
     {:reply, {:ok, relationship_details}, state}
   end
@@ -215,12 +217,14 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
 
     # Resolve within groups and across groups
     {resolved_groups, updated_state} =
-      Enum.reduce(grouped_entities, {[], state}, fn {_group_id, group_entities}, {acc_resolved, acc_state} ->
+      Enum.reduce(grouped_entities, {[], state}, fn {_group_id, group_entities},
+                                                    {acc_resolved, acc_state} ->
         # Resolve duplicates within the group
         {group_resolved, group_state} = resolve_entity_group(group_entities, acc_state)
 
         # Find cross-group matches
-        {cross_resolved, final_state} = find_cross_group_matches(group_resolved, acc_resolved, group_state)
+        {cross_resolved, final_state} =
+          find_cross_group_matches(group_resolved, acc_resolved, group_state)
 
         {cross_resolved ++ acc_resolved, final_state}
       end)
@@ -234,10 +238,13 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
       cond do
         ico = Map.get(entity, :ico) ->
           "ico:#{ico}"
+
         dic = Map.get(entity, :dic) ->
           "dic:#{dic}"
+
         name = Map.get(entity, :name) ->
           "name:#{normalize_name_for_grouping(name)}"
+
         true ->
           "unknown:#{:crypto.strong_rand_bytes(8) |> Base.encode16()}"
       end
@@ -248,6 +255,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
   defp resolve_entity_group(entities, state) when length(entities) == 1 do
     # Single entity - no resolution needed
     entity = List.first(entities)
+
     result = %{
       canonical_entity: entity,
       merged_entities: [entity],
@@ -255,6 +263,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
       resolution_reason: "single_entity",
       relationships: []
     }
+
     {[result], state}
   end
 
@@ -267,6 +276,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
       Enum.reduce(clusters, {[], state}, fn cluster, {acc_results, acc_state} ->
         if length(cluster) > 1 do
           merged_entity = perform_entity_merge(cluster)
+
           result = %{
             canonical_entity: merged_entity,
             merged_entities: cluster,
@@ -277,13 +287,17 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
 
           # Update graph relationships
           cluster_ids = Enum.map(cluster, &generate_entity_id/1)
-          updated_relationships = update_graph_relationships(cluster_ids, acc_state.graph_relationships)
+
+          updated_relationships =
+            update_graph_relationships(cluster_ids, acc_state.graph_relationships)
+
           updated_state = %{acc_state | graph_relationships: updated_relationships}
 
           {[result | acc_results], updated_state}
         else
           # Single entity in cluster
           entity = List.first(cluster)
+
           result = %{
             canonical_entity: entity,
             merged_entities: [entity],
@@ -291,6 +305,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
             resolution_reason: "unique_entity",
             relationships: []
           }
+
           {[result | acc_results], acc_state}
         end
       end)
@@ -298,13 +313,16 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
     {resolved_clusters, updated_state}
   end
 
-  @spec find_cross_group_matches([resolution_result()], [resolution_result()], state()) :: {[resolution_result()], state()}
+  @spec find_cross_group_matches([resolution_result()], [resolution_result()], state()) ::
+          {[resolution_result()], state()}
   defp find_cross_group_matches(new_results, _existing_results, state) do
     # For now, return new results - cross-group matching can be enhanced later
     {new_results, state}
   end
 
-  @spec build_similarity_matrix([entity()]) :: %{{non_neg_integer(), non_neg_integer()} => similarity_score()}
+  @spec build_similarity_matrix([entity()]) :: %{
+          {non_neg_integer(), non_neg_integer()} => similarity_score()
+        }
   defp build_similarity_matrix(entities) do
     indexed_entities = Enum.with_index(entities)
 
@@ -320,42 +338,48 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
   @spec calculate_entity_similarity(entity(), entity()) :: similarity_score()
   defp calculate_entity_similarity(entity1, entity2) do
     # IČO exact match
-    ico_score = if Map.get(entity1, :ico) == Map.get(entity2, :ico) and not is_nil(Map.get(entity1, :ico)) do
-      1.0
-    else
-      0.0
-    end
+    ico_score =
+      if Map.get(entity1, :ico) == Map.get(entity2, :ico) and not is_nil(Map.get(entity1, :ico)) do
+        1.0
+      else
+        0.0
+      end
 
     # Name similarity
     name_score = calculate_name_similarity(Map.get(entity1, :name), Map.get(entity2, :name))
 
     # Address similarity
-    address_score = calculate_address_similarity(Map.get(entity1, :address), Map.get(entity2, :address))
+    address_score =
+      calculate_address_similarity(Map.get(entity1, :address), Map.get(entity2, :address))
 
     # Legal form match
-    legal_form_score = if Map.get(entity1, :legal_form) == Map.get(entity2, :legal_form) and not is_nil(Map.get(entity1, :legal_form)) do
-      1.0
-    else
-      0.0
-    end
+    legal_form_score =
+      if Map.get(entity1, :legal_form) == Map.get(entity2, :legal_form) and
+           not is_nil(Map.get(entity1, :legal_form)) do
+        1.0
+      else
+        0.0
+      end
 
     # Weighted composite score
     @scoring_weights.ico_match * ico_score +
-    @scoring_weights.name_similarity * name_score +
-    @scoring_weights.address_similarity * address_score +
-    @scoring_weights.legal_form_match * legal_form_score
+      @scoring_weights.name_similarity * name_score +
+      @scoring_weights.address_similarity * address_score +
+      @scoring_weights.legal_form_match * legal_form_score
   end
 
   @spec calculate_name_similarity(String.t() | nil, String.t() | nil) :: similarity_score()
   defp calculate_name_similarity(nil, _), do: 0.0
   defp calculate_name_similarity(_, nil), do: 0.0
+
   defp calculate_name_similarity(name1, name2) do
     # Normalize names using Czech language processing
     norm1 = LanguageProcessor.normalize_diacritics(String.downcase(name1))
     norm2 = LanguageProcessor.normalize_diacritics(String.downcase(name2))
 
     # Calculate Levenshtein distance ratio
-    levenshtein_similarity = 1.0 - (string_distance(norm1, norm2) / max(String.length(norm1), String.length(norm2)))
+    levenshtein_similarity =
+      1.0 - string_distance(norm1, norm2) / max(String.length(norm1), String.length(norm2))
 
     # Calculate token-based similarity (Jaccard)
     tokens1 = String.split(norm1) |> MapSet.new()
@@ -373,6 +397,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
   @spec calculate_address_similarity(String.t() | nil, String.t() | nil) :: similarity_score()
   defp calculate_address_similarity(nil, _), do: 0.0
   defp calculate_address_similarity(_, nil), do: 0.0
+
   defp calculate_address_similarity(addr1, addr2) do
     # Standardize addresses
     std1 = LanguageProcessor.standardize_address(addr1)
@@ -388,7 +413,9 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
     if union_size > 0, do: intersection_size / union_size, else: 0.0
   end
 
-  @spec cluster_similar_entities([entity()], %{{non_neg_integer(), non_neg_integer()} => similarity_score()}) :: [[entity()]]
+  @spec cluster_similar_entities([entity()], %{
+          {non_neg_integer(), non_neg_integer()} => similarity_score()
+        }) :: [[entity()]]
   defp cluster_similar_entities(entities, similarity_matrix) do
     # Simple clustering based on similarity threshold
     indexed_entities = Enum.with_index(entities)
@@ -409,7 +436,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
     visited = MapSet.new()
 
     {clusters, _final_visited} =
-      Enum.reduce(indexed_entities, {[], visited}, fn {_entity, index}, {acc_clusters, acc_visited} ->
+      Enum.reduce(indexed_entities, {[], visited}, fn {_entity, index},
+                                                      {acc_clusters, acc_visited} ->
         if MapSet.member?(acc_visited, index) do
           {acc_clusters, acc_visited}
         else
@@ -430,7 +458,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
       new_visited = MapSet.put(visited, start_index)
       neighbors = Map.get(adjacency, start_index, [])
 
-      Enum.reduce(neighbors, {[start_index], new_visited}, fn neighbor, {acc_cluster, acc_visited} ->
+      Enum.reduce(neighbors, {[start_index], new_visited}, fn neighbor,
+                                                              {acc_cluster, acc_visited} ->
         {neighbor_cluster, final_visited} = dfs_cluster(neighbor, adjacency, acc_visited)
         {neighbor_cluster ++ acc_cluster, final_visited}
       end)
@@ -439,6 +468,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
 
   @spec perform_entity_merge([entity()]) :: entity()
   defp perform_entity_merge([entity]), do: entity
+
   defp perform_entity_merge(entities) do
     # Merge strategy: prefer non-nil values, combine arrays, choose highest confidence
     base_entity = List.first(entities)
@@ -448,12 +478,18 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
         ico: choose_best_value(Map.get(acc, :ico), Map.get(entity, :ico), :ico),
         dic: choose_best_value(Map.get(acc, :dic), Map.get(entity, :dic), :dic),
         name: choose_best_value(Map.get(acc, :name), Map.get(entity, :name), :name),
-        legal_form: choose_best_value(Map.get(acc, :legal_form), Map.get(entity, :legal_form), :legal_form),
+        legal_form:
+          choose_best_value(Map.get(acc, :legal_form), Map.get(entity, :legal_form), :legal_form),
         address: choose_best_value(Map.get(acc, :address), Map.get(entity, :address), :address),
         phone: choose_best_value(Map.get(acc, :phone), Map.get(entity, :phone), :phone),
         email: choose_best_value(Map.get(acc, :email), Map.get(entity, :email), :email),
         website: choose_best_value(Map.get(acc, :website), Map.get(entity, :website), :website),
-        registration_date: choose_best_value(Map.get(acc, :registration_date), Map.get(entity, :registration_date), :date),
+        registration_date:
+          choose_best_value(
+            Map.get(acc, :registration_date),
+            Map.get(entity, :registration_date),
+            :date
+          ),
         activities: merge_lists(Map.get(acc, :activities, []), Map.get(entity, :activities, [])),
         sources: merge_lists(Map.get(acc, :sources, []), Map.get(entity, :sources, [])),
         merged_at: DateTime.utc_now(),
@@ -465,20 +501,28 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
   @spec choose_best_value(any(), any(), atom()) :: any()
   defp choose_best_value(nil, value2, _field_type), do: value2
   defp choose_best_value(value1, nil, _field_type), do: value1
+
   defp choose_best_value(value1, value2, field_type) do
     case field_type do
       :ico ->
         # Prefer validated IČO
-        case {CzechValidators.validate_ico(to_string(value1)), CzechValidators.validate_ico(to_string(value2))} do
+        case {CzechValidators.validate_ico(to_string(value1)),
+              CzechValidators.validate_ico(to_string(value2))} do
           {{:ok, true}, {:ok, false}} -> value1
           {{:ok, false}, {:ok, true}} -> value2
-          _ -> value1  # Prefer first if both valid or both invalid
+          # Prefer first if both valid or both invalid
+          _ -> value1
         end
+
       :name ->
         # Prefer longer, more complete names
-        if String.length(to_string(value1)) >= String.length(to_string(value2)), do: value1, else: value2
+        if String.length(to_string(value1)) >= String.length(to_string(value2)),
+          do: value1,
+          else: value2
+
       _ ->
-        value1  # Default to first value
+        # Default to first value
+        value1
     end
   end
 
@@ -521,6 +565,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
     # Extract business relationships from entity data
     Enum.flat_map(entities, fn entity ->
       relationships = Map.get(entity, :relationships, [])
+
       Enum.map(relationships, fn rel ->
         %{
           type: Map.get(rel, :type, :unknown),
@@ -535,6 +580,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
     # Create bidirectional relationships between all entities in the cluster
     Enum.reduce(entity_ids, current_graph, fn entity_id, acc_graph ->
       related_ids = List.delete(entity_ids, entity_id)
+
       Map.update(acc_graph, entity_id, related_ids, fn existing ->
         (existing ++ related_ids) |> Enum.uniq()
       end)
@@ -548,11 +594,14 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
 
   defp generate_entity_id(entity) do
     # Generate unique entity ID based on key fields
-    key_data = [
-      Map.get(entity, :ico),
-      Map.get(entity, :name),
-      Map.get(entity, :source)
-    ] |> Enum.filter(&(!is_nil(&1))) |> Enum.join(":")
+    key_data =
+      [
+        Map.get(entity, :ico),
+        Map.get(entity, :name),
+        Map.get(entity, :source)
+      ]
+      |> Enum.filter(&(!is_nil(&1)))
+      |> Enum.join(":")
 
     :crypto.hash(:sha256, key_data) |> Base.encode16(case: :lower)
   end
@@ -572,9 +621,12 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
 
     updated_stats = %{
       entities_processed: current_stats.entities_processed + entities_count,
-      entities_merged: current_stats.entities_merged,  # Will be updated by merge operations
-      duplicates_found: current_stats.duplicates_found,  # Will be updated by duplicate detection
-      resolution_time_ms: (current_stats.resolution_time_ms + resolution_time) / 2  # Running average
+      # Will be updated by merge operations
+      entities_merged: current_stats.entities_merged,
+      # Will be updated by duplicate detection
+      duplicates_found: current_stats.duplicates_found,
+      # Running average
+      resolution_time_ms: (current_stats.resolution_time_ms + resolution_time) / 2
     }
 
     %{state | stats: updated_stats}
@@ -600,13 +652,17 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
 
         cost = if char1 == char2, do: 0, else: 1
 
-        distance = min(
-          inner_matrix[i - 1][j] + 1,      # deletion
+        distance =
           min(
-            inner_matrix[i][j - 1] + 1,    # insertion
-            inner_matrix[i - 1][j - 1] + cost  # substitution
+            # deletion
+            inner_matrix[i - 1][j] + 1,
+            min(
+              # insertion
+              inner_matrix[i][j - 1] + 1,
+              # substitution
+              inner_matrix[i - 1][j - 1] + cost
+            )
           )
-        )
 
         put_in(inner_matrix, [i, j], distance)
       end)

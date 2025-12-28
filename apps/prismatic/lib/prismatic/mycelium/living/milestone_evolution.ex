@@ -687,7 +687,9 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   defp calculate_velocity_score(_milestone, state) do
     # Based on historical evolution fitness
     case state.fitness_history do
-      [] -> 0.5
+      [] ->
+        0.5
+
       [_ | _] = history ->
         recent = Enum.take(history, 5)
         Enum.sum(recent) / length(recent)
@@ -818,7 +820,9 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
 
   defp analyze_reasoning_consistency(patterns) do
     case patterns do
-      [] -> 0.5
+      [] ->
+        0.5
+
       [_ | _] ->
         strengths = Enum.map(patterns, & &1.pattern_strength)
         Enum.sum(strengths) / length(strengths)
@@ -851,7 +855,9 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
       older = Enum.drop(state.fitness_history, 5) |> Enum.take(5)
 
       case older do
-        [] -> 0.5
+        [] ->
+          0.5
+
         [_ | _] ->
           recent_avg = Enum.sum(recent) / length(recent)
           older_avg = Enum.sum(older) / length(older)

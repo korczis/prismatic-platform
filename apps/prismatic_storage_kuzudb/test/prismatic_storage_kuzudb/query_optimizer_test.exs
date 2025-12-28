@@ -3,9 +3,15 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerTest do
   Tests for query optimization engine.
 
   Tests query analysis, caching, and batch optimization.
+
+  Requires a running KuzuDB instance. Excluded by default.
+  Run with: mix test --include external_db
   """
 
   use ExUnit.Case, async: false
+
+  # These tests require a running KuzuDB instance
+  @moduletag :external_db
 
   alias PrismaticStorageKuzudb.QueryOptimizer
 

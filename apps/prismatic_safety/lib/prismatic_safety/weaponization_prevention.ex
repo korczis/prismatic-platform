@@ -177,7 +177,6 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
          :safe <- check_channel_restrictions(operation),
          {:ok, risk_score} <- calculate_risk_score(operation),
          :safe <- check_weaponization_patterns(operation) do
-
       cond do
         risk_score >= 50 -> {:blocked, :high_risk_score}
         risk_score >= 20 -> {:flagged, [:elevated_risk]}
@@ -195,9 +194,10 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   """
   def check_channel_restrictions(%{channels: channels} = _operation)
       when is_list(channels) do
-    blocked = Enum.filter(channels, fn channel ->
-      channel_blocked?(channel)
-    end)
+    blocked =
+      Enum.filter(channels, fn channel ->
+        channel_blocked?(channel)
+      end)
 
     case blocked do
       [] -> :safe
@@ -214,9 +214,10 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   end
 
   def check_channel_restrictions(%{urls: urls} = _operation) when is_list(urls) do
-    blocked_urls = Enum.filter(urls, fn url ->
-      url_blocked?(url)
-    end)
+    blocked_urls =
+      Enum.filter(urls, fn url ->
+        url_blocked?(url)
+      end)
 
     case blocked_urls do
       [] -> :safe
@@ -230,14 +231,17 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   Calculates risk score for an operation based on multiple factors.
   """
   def calculate_risk_score(operation) when is_map(operation) do
-    score = Enum.reduce(get_risk_factors(), 0, fn {_name, calculator}, acc ->
-      factor_score = try do
-        calculator.(operation)
-      rescue
-        _ -> 0
-      end
-      acc + factor_score
-    end)
+    score =
+      Enum.reduce(get_risk_factors(), 0, fn {_name, calculator}, acc ->
+        factor_score =
+          try do
+            calculator.(operation)
+          rescue
+            _ -> 0
+          end
+
+        acc + factor_score
+      end)
 
     {:ok, min(score, 100)}
   end
@@ -248,19 +252,23 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   def check_weaponization_patterns(operation) when is_map(operation) do
     text_content = extract_text_content(operation)
 
-    critical_matches = Enum.filter(@weaponization_patterns, fn pattern ->
-      pattern.severity == :critical and Regex.match?(pattern.pattern, text_content)
-    end)
+    critical_matches =
+      Enum.filter(@weaponization_patterns, fn pattern ->
+        pattern.severity == :critical and Regex.match?(pattern.pattern, text_content)
+      end)
 
-    high_matches = Enum.filter(@weaponization_patterns, fn pattern ->
-      pattern.severity == :high and Regex.match?(pattern.pattern, text_content)
-    end)
+    high_matches =
+      Enum.filter(@weaponization_patterns, fn pattern ->
+        pattern.severity == :high and Regex.match?(pattern.pattern, text_content)
+      end)
 
     cond do
       not Enum.empty?(critical_matches) ->
         {:blocked, {:weaponization_pattern, Enum.map(critical_matches, & &1.name)}}
+
       not Enum.empty?(high_matches) ->
         {:flagged, Enum.map(high_matches, & &1.name)}
+
       true ->
         :safe
     end
@@ -291,14 +299,15 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   def init(opts) do
     Logger.info("Weaponization Prevention system started")
 
-    {:ok, %{
-      startup_time: DateTime.utc_now(),
-      operations_analyzed: 0,
-      operations_blocked: 0,
-      operations_flagged: 0,
-      blocked_channels: @blocked_channels,
-      opts: opts
-    }}
+    {:ok,
+     %{
+       startup_time: DateTime.utc_now(),
+       operations_analyzed: 0,
+       operations_blocked: 0,
+       operations_flagged: 0,
+       blocked_channels: @blocked_channels,
+       opts: opts
+     }}
   end
 
   @impl true
@@ -320,10 +329,11 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   def handle_call({:analyze_operation, operation}, _from, state) do
     result = analyze_operation(operation)
 
-    new_state = %{state |
-      operations_analyzed: state.operations_analyzed + 1,
-      operations_blocked: state.operations_blocked + (if blocked?(result), do: 1, else: 0),
-      operations_flagged: state.operations_flagged + (if flagged?(result), do: 1, else: 0)
+    new_state = %{
+      state
+      | operations_analyzed: state.operations_analyzed + 1,
+        operations_blocked: state.operations_blocked + if(blocked?(result), do: 1, else: 0),
+        operations_flagged: state.operations_flagged + if(flagged?(result), do: 1, else: 0)
     }
 
     {:reply, result, new_state}
@@ -360,12 +370,14 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   defp extract_text_content(%{message: msg}) when is_binary(msg), do: msg
   defp extract_text_content(%{text: text}) when is_binary(text), do: text
   defp extract_text_content(%{type: type}) when is_atom(type), do: Atom.to_string(type)
+
   defp extract_text_content(operation) when is_map(operation) do
     operation
     |> Map.values()
     |> Enum.filter(&is_binary/1)
     |> Enum.join(" ")
   end
+
   defp extract_text_content(_), do: ""
 
   defp remove_manipulation_triggers(content) do
@@ -410,7 +422,9 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   defp calculate_target_count(%{targets: targets}) when is_list(targets), do: length(targets)
   defp calculate_target_count(_), do: 0
 
-  defp calculate_automated_reach(%{automated: true, reach: reach}) when is_integer(reach), do: reach / 100
+  defp calculate_automated_reach(%{automated: true, reach: reach}) when is_integer(reach),
+    do: reach / 100
+
   defp calculate_automated_reach(_), do: 0
 
   defp calculate_frequency(%{frequency: freq}) when is_integer(freq), do: freq
@@ -428,5 +442,6 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   defp calculate_social_media_access(%{channels: channels}) when is_list(channels) do
     Enum.count(channels, fn c -> c in [:facebook, :twitter, :instagram] end) * 5
   end
+
   defp calculate_social_media_access(_), do: 0
 end

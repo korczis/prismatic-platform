@@ -455,63 +455,63 @@ defmodule PrismaticWeb.DueDiligenceLive do
               </p>
             </div>
           <% [_ | _] -> %>
-          <%!-- Investigation List --%>
-          <div class="divide-y divide-gray-200 dark:divide-gray-700">
-            <%= for investigation <- @recent_investigations do %>
-              <.link
-                navigate={~p"/dd/#{investigation.investigation_id}"}
-                class="block hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-              >
-                <div class="p-6">
-                  <div class="flex items-center justify-between">
-                    <div class="flex-1">
-                      <div class="flex items-center gap-3">
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                          {display_investigation_subject(investigation)}
-                        </h3>
-                        <span class={"px-3 py-1 rounded-full text-xs font-medium #{recommendation_badge_class(safe_string_to_atom(Map.get(investigation.summary, "recommendation")))}"}>
-                          {String.upcase(Map.get(investigation.summary, "recommendation") || "UNKNOWN")}
-                        </span>
-                        <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(safe_string_to_atom(Map.get(investigation.summary, "overall_risk")))}"}>
-                          {String.upcase(Map.get(investigation.summary, "overall_risk") || "UNKNOWN")} RISK
-                        </span>
+            <%!-- Investigation List --%>
+            <div class="divide-y divide-gray-200 dark:divide-gray-700">
+              <%= for investigation <- @recent_investigations do %>
+                <.link
+                  navigate={~p"/dd/#{investigation.investigation_id}"}
+                  class="block hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                >
+                  <div class="p-6">
+                    <div class="flex items-center justify-between">
+                      <div class="flex-1">
+                        <div class="flex items-center gap-3">
+                          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                            {display_investigation_subject(investigation)}
+                          </h3>
+                          <span class={"px-3 py-1 rounded-full text-xs font-medium #{recommendation_badge_class(safe_string_to_atom(Map.get(investigation.summary, "recommendation")))}"}>
+                            {String.upcase(Map.get(investigation.summary, "recommendation") || "UNKNOWN")}
+                          </span>
+                          <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(safe_string_to_atom(Map.get(investigation.summary, "overall_risk")))}"}>
+                            {String.upcase(Map.get(investigation.summary, "overall_risk") || "UNKNOWN")} RISK
+                          </span>
+                        </div>
+
+                        <div class="mt-2 flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+                          <span>
+                            {Map.get(investigation.summary, "findings_count", 0)} findings
+                          </span>
+                          <span>•</span>
+                          <span>
+                            {format_datetime(investigation.completed_at)}
+                          </span>
+                          <span>•</span>
+                          <span>
+                            {investigation.duration_seconds}s duration
+                          </span>
+                        </div>
                       </div>
 
-                      <div class="mt-2 flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
-                        <span>
-                          {Map.get(investigation.summary, "findings_count", 0)} findings
-                        </span>
-                        <span>•</span>
-                        <span>
-                          {format_datetime(investigation.completed_at)}
-                        </span>
-                        <span>•</span>
-                        <span>
-                          {investigation.duration_seconds}s duration
-                        </span>
+                      <div class="ml-4">
+                        <svg
+                          class="h-5 w-5 text-gray-400"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M9 5l7 7-7 7"
+                          />
+                        </svg>
                       </div>
-                    </div>
-
-                    <div class="ml-4">
-                      <svg
-                        class="h-5 w-5 text-gray-400"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M9 5l7 7-7 7"
-                        />
-                      </svg>
                     </div>
                   </div>
-                </div>
-              </.link>
-            <% end %>
-          </div>
+                </.link>
+              <% end %>
+            </div>
         <% end %>
       </div>
     </div>

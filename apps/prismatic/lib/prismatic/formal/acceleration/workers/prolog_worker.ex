@@ -14,7 +14,6 @@ defmodule Prismatic.Formal.Acceleration.Workers.PrologWorker do
 
   alias PrismaticLogicProlog.QueryEngine, as: PrologEngine
 
-
   ## Public API
 
   @spec start_link(keyword()) :: GenServer.on_start()
@@ -53,19 +52,23 @@ defmodule Prismatic.Formal.Acceleration.Workers.PrologWorker do
       execution_time = System.monotonic_time(:microsecond) - start_time
 
       # Update worker stats
-      new_state = %{state |
-        queries_executed: state.queries_executed + 1,
-        last_activity: System.monotonic_time(:second)
+      new_state = %{
+        state
+        | queries_executed: state.queries_executed + 1,
+          last_activity: System.monotonic_time(:second)
       }
 
       # Emit telemetry
-      :telemetry.execute([:prismatic, :trinity, :worker, :prolog], %{
-        execution_time: execution_time,
-        goal_size: :erlang.external_size(goal)
-      }, %{worker_pid: self()})
+      :telemetry.execute(
+        [:prismatic, :trinity, :worker, :prolog],
+        %{
+          execution_time: execution_time,
+          goal_size: :erlang.external_size(goal)
+        },
+        %{worker_pid: self()}
+      )
 
       {:reply, result, new_state}
-
     rescue
       error ->
         Logger.error("[PrologWorker] Goal execution failed: #{inspect(error)}")

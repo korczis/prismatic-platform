@@ -417,17 +417,17 @@ defmodule Prismatic.EvoStats do
         evolve_and_validate(simulation_fn, initial_params, opts)
 
       [_ | _] ->
-      # Distribute population across nodes
-      population_size = Keyword.get(opts, :population_size, 50)
-      per_node = div(population_size, length(nodes))
+        # Distribute population across nodes
+        population_size = Keyword.get(opts, :population_size, 50)
+        per_node = div(population_size, length(nodes))
 
-      # This would integrate with Mycelial network
-      # For now, just run locally
-      evolve_and_validate(
-        simulation_fn,
-        initial_params,
-        Keyword.put(opts, :population_size, per_node * length(nodes))
-      )
+        # This would integrate with Mycelial network
+        # For now, just run locally
+        evolve_and_validate(
+          simulation_fn,
+          initial_params,
+          Keyword.put(opts, :population_size, per_node * length(nodes))
+        )
     end
   end
 

@@ -82,14 +82,14 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   @type rollback_trigger :: atom()
   @type restoration_result :: {:ok, :restored} | {:error, term()}
   @type checkpoint_data :: %{
-    id: checkpoint_id(),
-    timestamp: DateTime.t(),
-    system_state: map(),
-    process_states: map(),
-    database_transaction_id: String.t(),
-    configuration_snapshot: map(),
-    performance_baseline: map()
-  }
+          id: checkpoint_id(),
+          timestamp: DateTime.t(),
+          system_state: map(),
+          process_states: map(),
+          database_transaction_id: String.t(),
+          configuration_snapshot: map(),
+          performance_baseline: map()
+        }
 
   defstruct [
     :checkpoints,
@@ -120,7 +120,9 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
     case start_emergency_monitor(rollback_ref, config) do
       {:ok, _pid} ->
-        Logger.info("[EmergencyRollback] Emergency system initialized - ref: #{inspect(rollback_ref)}")
+        Logger.info(
+          "[EmergencyRollback] Emergency system initialized - ref: #{inspect(rollback_ref)}"
+        )
 
         # Pre-optimize system for rollback performance
         optimize_rollback_performance()
@@ -133,7 +135,10 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
         {:ok, rollback_ref}
 
       {:error, reason} ->
-        Logger.error("[EmergencyRollback] Failed to initialize emergency system: #{inspect(reason)}")
+        Logger.error(
+          "[EmergencyRollback] Failed to initialize emergency system: #{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end
@@ -163,7 +168,10 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
       store_checkpoint(checkpoint)
 
       creation_time = System.monotonic_time(:millisecond) - start_time
-      Logger.info("[EmergencyRollback] Checkpoint created in #{creation_time}ms - #{checkpoint_id}")
+
+      Logger.info(
+        "[EmergencyRollback] Checkpoint created in #{creation_time}ms - #{checkpoint_id}"
+      )
 
       # Emit telemetry
       :telemetry.execute(
@@ -173,7 +181,6 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
       )
 
       {:ok, checkpoint}
-
     rescue
       e ->
         Logger.error("[EmergencyRollback] Checkpoint creation failed: #{inspect(e)}")
@@ -193,10 +200,11 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
     try do
       # Load checkpoint data (optimized lookup)
-      checkpoint = case checkpoint_or_id do
-        %{id: _id} = cp -> cp
-        checkpoint_id when is_binary(checkpoint_id) -> load_checkpoint(checkpoint_id)
-      end
+      checkpoint =
+        case checkpoint_or_id do
+          %{id: _id} = cp -> cp
+          checkpoint_id when is_binary(checkpoint_id) -> load_checkpoint(checkpoint_id)
+        end
 
       # Execute ultra-fast restoration
       restoration_result = execute_emergency_restoration(checkpoint, start_time)
@@ -209,7 +217,9 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
           # Verify performance guarantee
           if total_time > @total_rollback_time_guarantee do
-            Logger.warning("[EmergencyRollback] Performance guarantee exceeded: #{total_time}ms > #{@total_rollback_time_guarantee}ms")
+            Logger.warning(
+              "[EmergencyRollback] Performance guarantee exceeded: #{total_time}ms > #{@total_rollback_time_guarantee}ms"
+            )
           end
 
           # Emit success telemetry
@@ -222,7 +232,9 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
           {:ok, :restored}
 
         {:error, reason} ->
-          Logger.error("[EmergencyRollback] Emergency restore failed in #{total_time}ms: #{inspect(reason)}")
+          Logger.error(
+            "[EmergencyRollback] Emergency restore failed in #{total_time}ms: #{inspect(reason)}"
+          )
 
           # Emit failure telemetry
           :telemetry.execute(
@@ -233,11 +245,14 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
           {:error, reason}
       end
-
     rescue
       e ->
         total_time = System.monotonic_time(:millisecond) - start_time
-        Logger.error("[EmergencyRollback] CRITICAL: Emergency restore exception in #{total_time}ms: #{inspect(e)}")
+
+        Logger.error(
+          "[EmergencyRollback] CRITICAL: Emergency restore exception in #{total_time}ms: #{inspect(e)}"
+        )
+
         {:error, {:restoration_exception, e}}
     end
   end
@@ -282,7 +297,6 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
       Logger.info("[EmergencyRollback] Auto-rollback armed successfully")
       :ok
-
     rescue
       e ->
         Logger.error("[EmergencyRollback] Failed to arm auto-rollback: #{inspect(e)}")
@@ -313,7 +327,9 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   """
   @spec emergency_shutdown() :: :ok
   def emergency_shutdown do
-    Logger.error("[EmergencyRollback] EMERGENCY SHUTDOWN - All transcendence operations terminating")
+    Logger.error(
+      "[EmergencyRollback] EMERGENCY SHUTDOWN - All transcendence operations terminating"
+    )
 
     # Stop all transcendence processes immediately
     terminate_all_transcendence_processes()
@@ -356,6 +372,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
       last_checkpoint: nil,
       restoration_cache: initialize_restoration_cache()
     }
+
     {:ok, state}
   end
 
@@ -407,14 +424,18 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
     # Initialize ETS table for fast checkpoint lookup
     :ets.new(:emergency_checkpoints, [
-      :set, :named_table, :public,
+      :set,
+      :named_table,
+      :public,
       read_concurrency: true,
       write_concurrency: false
     ])
 
     # Pre-allocate restoration cache
     :ets.new(:restoration_cache, [
-      :set, :named_table, :public,
+      :set,
+      :named_table,
+      :public,
       read_concurrency: true,
       write_concurrency: true
     ])
@@ -449,13 +470,17 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
     Enum.reduce(critical_processes, %{}, fn process_name, acc ->
       case Process.whereis(process_name) do
-        nil -> acc
+        nil ->
+          acc
+
         pid ->
-          state = try do
-            :sys.get_state(pid)
-          rescue
-            _ -> :unavailable
-          end
+          state =
+            try do
+              :sys.get_state(pid)
+            rescue
+              _ -> :unavailable
+            end
+
           Map.put(acc, process_name, %{pid: pid, state: state})
       end
     end)
@@ -518,7 +543,8 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
       restore_process_states(checkpoint.process_states)
 
       # Phase 2: Database transaction rollback (<30ms)
-      if System.monotonic_time(:millisecond) - start_time > @detection_time_limit + @decision_time_limit do
+      if System.monotonic_time(:millisecond) - start_time >
+           @detection_time_limit + @decision_time_limit do
         throw(:decision_timeout)
       end
 
@@ -539,14 +565,16 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
       end
 
       {:ok, :restored}
-
     catch
       :detection_timeout ->
         {:error, :detection_timeout}
+
       :decision_timeout ->
         {:error, :decision_timeout}
+
       :restoration_timeout ->
         {:error, :restoration_timeout}
+
       error ->
         {:error, error}
     end
@@ -563,7 +591,9 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
             :sys.replace_state(current_pid, fn _ -> state end)
           rescue
             e ->
-              Logger.warning("[EmergencyRollback] Failed to restore state for #{process_name}: #{inspect(e)}")
+              Logger.warning(
+                "[EmergencyRollback] Failed to restore state for #{process_name}: #{inspect(e)}"
+              )
           end
 
         _ ->
@@ -574,7 +604,9 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
   defp restore_database_state(savepoint_id) when is_binary(savepoint_id) do
     case Ecto.Adapters.SQL.query(Prismatic.Repo, "ROLLBACK TO SAVEPOINT #{savepoint_id}", []) do
-      {:ok, _} -> :ok
+      {:ok, _} ->
+        :ok
+
       {:error, reason} ->
         Logger.error("[EmergencyRollback] Database rollback failed: #{inspect(reason)}")
         :error
@@ -614,9 +646,9 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
       {:emergency, ^trigger, checkpoint_id} ->
         Logger.warning("[EmergencyRollback] Auto-rollback triggered by #{trigger}")
         emergency_restore(checkpoint_id)
-      after
-        5000 ->
-          monitor_trigger(rollback_ref, trigger)
+    after
+      5000 ->
+        monitor_trigger(rollback_ref, trigger)
     end
   end
 
@@ -663,6 +695,7 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
 
   defp terminate_all_transcendence_processes do
     transcendence_supervisor = Process.whereis(Prismatic.Transcendence.Supervisor)
+
     if transcendence_supervisor do
       Supervisor.stop(transcendence_supervisor, :shutdown)
     end
@@ -679,18 +712,23 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
     :ok
   end
 
-  defp initialize_performance_monitor, do: %{started: DateTime.utc_now() |> DateTime.truncate(:second)}
+  defp initialize_performance_monitor,
+    do: %{started: DateTime.utc_now() |> DateTime.truncate(:second)}
+
   defp initialize_restoration_cache, do: %{initialized: true}
 
   defp count_active_checkpoints do
     :ets.info(:emergency_checkpoints, :size) || 0
   end
 
-  defp auto_rollback_armed?, do: true  # Placeholder
+  # Placeholder
+  defp auto_rollback_armed?, do: true
 
   defp get_last_checkpoint_info do
     case :ets.tab2list(:emergency_checkpoints) do
-      [] -> nil
+      [] ->
+        nil
+
       checkpoints ->
         {_id, latest} = Enum.max_by(checkpoints, fn {_id, cp} -> cp.timestamp end)
         %{id: latest.id, timestamp: latest.timestamp}
@@ -701,5 +739,6 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
     :ets.info(:restoration_cache, :memory) || 0
   end
 
-  defp rollback_performance_optimized?, do: true  # Placeholder
+  # Placeholder
+  defp rollback_performance_optimized?, do: true
 end

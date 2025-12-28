@@ -11,6 +11,10 @@ import Config
 # Authority: ARCHER SUPREME - COSMIC CLEARANCE
 # ============================================================================
 
+alias Prismatic.Transcendence.Production.Alerting
+alias Prismatic.Transcendence.Production.Deployment
+alias Prismatic.Transcendence.Production.Monitoring
+
 # Environment validation
 is_prod =
   try do
@@ -23,84 +27,24 @@ if is_prod do
   # ============================================================================
   # CORE TRANSCENDENCE CONFIGURATION
   # ============================================================================
+  config :logger, :transcendence,
+    level: String.to_atom(System.get_env("TRANSCENDENCE_LOG_LEVEL", "info")),
+    format: "$time $metadata[$level] $message\n",
+    metadata: [:request_id, :component, :deployment_id, :run_id],
 
-  config :prismatic, Prismatic.Transcendence,
-    # Enable transcendence system in production
-    enabled: String.to_atom(System.get_env("TRANSCENDENCE_ENABLED", "true")),
+    # Production logging backends
+    backends: [
+      :console,
+      {LoggerFileBackend, :transcendence_file}
+    ]
 
-    # Quality floor enforcement (100/100 requirement)
-    quality_floor: %{
-      enabled: true,
-      minimum_score: String.to_integer(System.get_env("QUALITY_FLOOR_MINIMUM", "100")),
-      enforcement_mode: String.to_atom(System.get_env("QUALITY_FLOOR_MODE", "strict")),
-      grace_period_ms: String.to_integer(System.get_env("QUALITY_GRACE_PERIOD_MS", "0"))
-    },
+  config :logger, :transcendence_file,
+    path: System.get_env("TRANSCENDENCE_LOG_PATH", "/var/log/prismatic/transcendence.log"),
+    level: String.to_atom(System.get_env("TRANSCENDENCE_FILE_LOG_LEVEL", "info")),
+    format: "$time $metadata[$level] $message\n",
+    metadata: [:request_id, :component, :deployment_id, :run_id]
 
-    # Emergency response configuration
-    emergency_response: %{
-      enabled: true,
-      max_response_time_ms: String.to_integer(System.get_env("EMERGENCY_RESPONSE_TIME_MS", "100")),
-      rollback_strategy: String.to_atom(System.get_env("EMERGENCY_ROLLBACK_STRATEGY", "immediate")),
-      notification_channels: String.split(System.get_env("EMERGENCY_NOTIFICATION_CHANNELS", "slack,pagerduty,dashboard"), ",")
-    },
-
-    # Safety coordinator configuration
-    safety_coordinator: %{
-      enabled: true,
-      authority_level: String.to_atom(System.get_env("SAFETY_AUTHORITY_LEVEL", "supreme")),
-      auto_intervention: String.to_atom(System.get_env("SAFETY_AUTO_INTERVENTION", "true")),
-      validation_interval_ms: String.to_integer(System.get_env("SAFETY_VALIDATION_INTERVAL_MS", "30000"))
-    },
-
-    # Emergence containment configuration
-    emergence_containment: %{
-      enabled: true,
-      containment_strategy: String.to_atom(System.get_env("EMERGENCE_CONTAINMENT_STRATEGY", "aggressive")),
-      boundary_enforcement: String.to_atom(System.get_env("EMERGENCE_BOUNDARY_ENFORCEMENT", "strict")),
-      monitoring_interval_ms: String.to_integer(System.get_env("EMERGENCE_MONITORING_INTERVAL_MS", "10000"))
-    }
-
-  # ============================================================================
-  # PRODUCTION MONITORING CONFIGURATION
-  # ============================================================================
-
-  config :prismatic, Prismatic.Transcendence.Production.Monitoring,
-    enabled: true,
-    health_check_interval: String.to_integer(System.get_env("MONITORING_HEALTH_CHECK_INTERVAL_MS", "30000")),
-    metrics_collection_interval: String.to_integer(System.get_env("MONITORING_METRICS_INTERVAL_MS", "5000")),
-    alert_evaluation_interval: String.to_integer(System.get_env("MONITORING_ALERT_INTERVAL_MS", "10000")),
-
-    # Alert thresholds
-    alert_thresholds: %{
-      quality_floor_critical: String.to_integer(System.get_env("ALERT_QUALITY_CRITICAL", "95")),
-      quality_floor_warning: String.to_integer(System.get_env("ALERT_QUALITY_WARNING", "98")),
-      emergency_response_slow_ms: String.to_integer(System.get_env("ALERT_EMERGENCY_SLOW_MS", "15")),
-      cpu_usage_warning: String.to_float(System.get_env("ALERT_CPU_WARNING", "80.0")),
-      memory_usage_warning: String.to_float(System.get_env("ALERT_MEMORY_WARNING", "85.0"))
-    },
-
-    # External integrations
-    external_integrations: %{
-      datadog: %{
-        enabled: System.get_env("DATADOG_ENABLED") == "true",
-        api_key: System.get_env("DATADOG_API_KEY"),
-        app_key: System.get_env("DATADOG_APP_KEY")
-      },
-      prometheus: %{
-        enabled: System.get_env("PROMETHEUS_ENABLED") == "true",
-        port: String.to_integer(System.get_env("PROMETHEUS_PORT", "9568"))
-      },
-      grafana: %{
-        enabled: System.get_env("GRAFANA_ENABLED") == "true",
-        url: System.get_env("GRAFANA_URL")
-      }
-    }
-
-  # ============================================================================
-  # PRODUCTION ALERTING CONFIGURATION
-  # ============================================================================
-
-  config :prismatic, Prismatic.Transcendence.Production.Alerting,
+  config :prismatic, Alerting,
     enabled: true,
 
     # Notification channels
@@ -110,7 +54,6 @@ if is_prod do
       channel: System.get_env("SLACK_ALERT_CHANNEL", "#transcendence-alerts"),
       username: System.get_env("SLACK_USERNAME", "Transcendence Monitor")
     },
-
     email: %{
       enabled: System.get_env("EMAIL_ALERTS_ENABLED") == "true",
       smtp: %{
@@ -121,16 +64,17 @@ if is_prod do
       },
       recipients: String.split(System.get_env("ALERT_EMAIL_RECIPIENTS", ""), ",")
     },
-
     sms: %{
       enabled: System.get_env("SMS_ALERTS_ENABLED") == "true",
       provider: String.to_atom(System.get_env("SMS_PROVIDER", "twilio")),
+      # ============================================================================
+      # PRODUCTION MONITORING CONFIGURATION
+      # ============================================================================
       account_sid: System.get_env("TWILIO_ACCOUNT_SID"),
       auth_token: System.get_env("TWILIO_AUTH_TOKEN"),
       from_number: System.get_env("TWILIO_FROM_NUMBER"),
       phone_numbers: String.split(System.get_env("ALERT_SMS_NUMBERS", ""), ",")
     },
-
     pagerduty: %{
       enabled: System.get_env("PAGERDUTY_ENABLED") == "true",
       api_key: System.get_env("PAGERDUTY_API_KEY"),
@@ -161,16 +105,15 @@ if is_prod do
 
     # Maintenance mode configuration
     maintenance_mode: %{
+      # ============================================================================
+      # PRODUCTION ALERTING CONFIGURATION
+      # ============================================================================
       enabled: System.get_env("MAINTENANCE_MODE_ENABLED") == "true",
       suppress_warnings: String.to_atom(System.get_env("MAINTENANCE_SUPPRESS_WARNINGS", "true")),
       suppress_info: String.to_atom(System.get_env("MAINTENANCE_SUPPRESS_INFO", "true"))
     }
 
-  # ============================================================================
-  # PRODUCTION DEPLOYMENT CONFIGURATION
-  # ============================================================================
-
-  config :prismatic, Prismatic.Transcendence.Production.Deployment,
+  config :prismatic, Deployment,
     enabled: true,
 
     # Default deployment strategy
@@ -209,14 +152,136 @@ if is_prod do
       timeout_ms: String.to_integer(System.get_env("HEALTH_TIMEOUT_MS", "30000"))
     }
 
-  # ============================================================================
-  # TELEMETRY AND METRICS CONFIGURATION
-  # ============================================================================
+  config :prismatic, Monitoring,
+    enabled: true,
+    health_check_interval: String.to_integer(System.get_env("MONITORING_HEALTH_CHECK_INTERVAL_MS", "30000")),
+    metrics_collection_interval: String.to_integer(System.get_env("MONITORING_METRICS_INTERVAL_MS", "5000")),
+    alert_evaluation_interval: String.to_integer(System.get_env("MONITORING_ALERT_INTERVAL_MS", "10000")),
+
+    # Alert thresholds
+    alert_thresholds: %{
+      quality_floor_critical: String.to_integer(System.get_env("ALERT_QUALITY_CRITICAL", "95")),
+      quality_floor_warning: String.to_integer(System.get_env("ALERT_QUALITY_WARNING", "98")),
+      emergency_response_slow_ms: String.to_integer(System.get_env("ALERT_EMERGENCY_SLOW_MS", "15")),
+      cpu_usage_warning: String.to_float(System.get_env("ALERT_CPU_WARNING", "80.0")),
+      memory_usage_warning: String.to_float(System.get_env("ALERT_MEMORY_WARNING", "85.0"))
+    },
+
+    # External integrations
+    external_integrations: %{
+      datadog: %{
+        enabled: System.get_env("DATADOG_ENABLED") == "true",
+        api_key: System.get_env("DATADOG_API_KEY"),
+        app_key: System.get_env("DATADOG_APP_KEY")
+      },
+      prometheus: %{
+        enabled: System.get_env("PROMETHEUS_ENABLED") == "true",
+        port: String.to_integer(System.get_env("PROMETHEUS_PORT", "9568"))
+      },
+      grafana: %{
+        enabled: System.get_env("GRAFANA_ENABLED") == "true",
+        url: System.get_env("GRAFANA_URL")
+      }
+    }
+
+  config :prismatic, Prismatic.Transcendence,
+    # Enable transcendence system in production
+    enabled: String.to_atom(System.get_env("TRANSCENDENCE_ENABLED", "true")),
+
+    # ============================================================================
+
+    # Quality floor enforcement (100/100 requirement)
+    # PRODUCTION DEPLOYMENT CONFIGURATION
+    # ============================================================================
+
+    quality_floor: %{
+      enabled: true,
+      minimum_score: String.to_integer(System.get_env("QUALITY_FLOOR_MINIMUM", "100")),
+      enforcement_mode: String.to_atom(System.get_env("QUALITY_FLOOR_MODE", "strict")),
+      grace_period_ms: String.to_integer(System.get_env("QUALITY_GRACE_PERIOD_MS", "0"))
+    },
+
+    # Emergency response configuration
+    emergency_response: %{
+      enabled: true,
+      max_response_time_ms: String.to_integer(System.get_env("EMERGENCY_RESPONSE_TIME_MS", "100")),
+      rollback_strategy: String.to_atom(System.get_env("EMERGENCY_ROLLBACK_STRATEGY", "immediate")),
+      notification_channels:
+        String.split(System.get_env("EMERGENCY_NOTIFICATION_CHANNELS", "slack,pagerduty,dashboard"), ",")
+    },
+
+    # Safety coordinator configuration
+    safety_coordinator: %{
+      enabled: true,
+      authority_level: String.to_atom(System.get_env("SAFETY_AUTHORITY_LEVEL", "supreme")),
+      auto_intervention: String.to_atom(System.get_env("SAFETY_AUTO_INTERVENTION", "true")),
+      validation_interval_ms: String.to_integer(System.get_env("SAFETY_VALIDATION_INTERVAL_MS", "30000"))
+    },
+
+    # Emergence containment configuration
+    emergence_containment: %{
+      enabled: true,
+      containment_strategy: String.to_atom(System.get_env("EMERGENCE_CONTAINMENT_STRATEGY", "aggressive")),
+      boundary_enforcement: String.to_atom(System.get_env("EMERGENCE_BOUNDARY_ENFORCEMENT", "strict")),
+      monitoring_interval_ms: String.to_integer(System.get_env("EMERGENCE_MONITORING_INTERVAL_MS", "10000"))
+    }
+
+  config :prismatic, :transcendence_infrastructure,
+    # Load balancer configuration
+    load_balancer: %{
+      type: String.to_atom(System.get_env("LB_TYPE", "fly_io")),
+      health_check_path: System.get_env("LB_HEALTH_CHECK_PATH", "/api/health"),
+      health_check_interval_s: String.to_integer(System.get_env("LB_HEALTH_CHECK_INTERVAL_S", "10")),
+      timeout_s: String.to_integer(System.get_env("LB_TIMEOUT_S", "30"))
+    },
+
+    # Database configuration
+    database: %{
+      pool_size: String.to_integer(System.get_env("TRANSCENDENCE_DB_POOL_SIZE", "10")),
+      # ============================================================================
+      # TELEMETRY AND METRICS CONFIGURATION
+      # ============================================================================
+      queue_target: String.to_integer(System.get_env("TRANSCENDENCE_DB_QUEUE_TARGET", "50")),
+      timeout: String.to_integer(System.get_env("TRANSCENDENCE_DB_TIMEOUT", "15000"))
+    },
+
+    # Redis configuration for state management
+    redis: %{
+      enabled: String.to_atom(System.get_env("TRANSCENDENCE_REDIS_ENABLED", "true")),
+      host: System.get_env("TRANSCENDENCE_REDIS_HOST", "localhost"),
+      port: String.to_integer(System.get_env("TRANSCENDENCE_REDIS_PORT", "6379")),
+      database: String.to_integer(System.get_env("TRANSCENDENCE_REDIS_DB", "3")),
+      pool_size: String.to_integer(System.get_env("TRANSCENDENCE_REDIS_POOL_SIZE", "10"))
+    }
+
+  config :prismatic, :transcendence_security,
+    # API authentication
+    api_authentication: %{
+      enabled: String.to_atom(System.get_env("TRANSCENDENCE_AUTH_ENABLED", "true")),
+      api_key: System.get_env("TRANSCENDENCE_API_KEY"),
+      require_ssl: String.to_atom(System.get_env("TRANSCENDENCE_REQUIRE_SSL", "true"))
+    },
+
+    # Rate limiting
+    rate_limiting: %{
+      enabled: String.to_atom(System.get_env("TRANSCENDENCE_RATE_LIMIT_ENABLED", "true")),
+      requests_per_minute: String.to_integer(System.get_env("TRANSCENDENCE_RATE_LIMIT_RPM", "1000")),
+      burst_allowance: String.to_integer(System.get_env("TRANSCENDENCE_RATE_LIMIT_BURST", "100"))
+    },
+
+    # Encryption
+    encryption: %{
+      enabled: String.to_atom(System.get_env("TRANSCENDENCE_ENCRYPTION_ENABLED", "true")),
+      algorithm: String.to_atom(System.get_env("TRANSCENDENCE_ENCRYPTION_ALGO", "aes_256_gcm")),
+      # ============================================================================
+      # INFRASTRUCTURE INTEGRATION
+      # ============================================================================
+      # Metric collection
+      key_rotation_days: String.to_integer(System.get_env("TRANSCENDENCE_KEY_ROTATION_DAYS", "90"))
+    }
 
   config :prismatic, :transcendence_telemetry,
     enabled: true,
-
-    # Metric collection
     metrics: %{
       quality_score: true,
       emergency_response_time: true,
@@ -241,97 +306,22 @@ if is_prod do
     }
 
   # ============================================================================
-  # INFRASTRUCTURE INTEGRATION
-  # ============================================================================
-
-  config :prismatic, :transcendence_infrastructure,
-    # Load balancer configuration
-    load_balancer: %{
-      type: String.to_atom(System.get_env("LB_TYPE", "fly_io")),
-      health_check_path: System.get_env("LB_HEALTH_CHECK_PATH", "/api/health"),
-      health_check_interval_s: String.to_integer(System.get_env("LB_HEALTH_CHECK_INTERVAL_S", "10")),
-      timeout_s: String.to_integer(System.get_env("LB_TIMEOUT_S", "30"))
-    },
-
-    # Database configuration
-    database: %{
-      pool_size: String.to_integer(System.get_env("TRANSCENDENCE_DB_POOL_SIZE", "10")),
-      queue_target: String.to_integer(System.get_env("TRANSCENDENCE_DB_QUEUE_TARGET", "50")),
-      timeout: String.to_integer(System.get_env("TRANSCENDENCE_DB_TIMEOUT", "15000"))
-    },
-
-    # Redis configuration for state management
-    redis: %{
-      enabled: String.to_atom(System.get_env("TRANSCENDENCE_REDIS_ENABLED", "true")),
-      host: System.get_env("TRANSCENDENCE_REDIS_HOST", "localhost"),
-      port: String.to_integer(System.get_env("TRANSCENDENCE_REDIS_PORT", "6379")),
-      database: String.to_integer(System.get_env("TRANSCENDENCE_REDIS_DB", "3")),
-      pool_size: String.to_integer(System.get_env("TRANSCENDENCE_REDIS_POOL_SIZE", "10"))
-    }
-
-  # ============================================================================
   # SECURITY CONFIGURATION
   # ============================================================================
-
-  config :prismatic, :transcendence_security,
-    # API authentication
-    api_authentication: %{
-      enabled: String.to_atom(System.get_env("TRANSCENDENCE_AUTH_ENABLED", "true")),
-      api_key: System.get_env("TRANSCENDENCE_API_KEY"),
-      require_ssl: String.to_atom(System.get_env("TRANSCENDENCE_REQUIRE_SSL", "true"))
-    },
-
-    # Rate limiting
-    rate_limiting: %{
-      enabled: String.to_atom(System.get_env("TRANSCENDENCE_RATE_LIMIT_ENABLED", "true")),
-      requests_per_minute: String.to_integer(System.get_env("TRANSCENDENCE_RATE_LIMIT_RPM", "1000")),
-      burst_allowance: String.to_integer(System.get_env("TRANSCENDENCE_RATE_LIMIT_BURST", "100"))
-    },
-
-    # Encryption
-    encryption: %{
-      enabled: String.to_atom(System.get_env("TRANSCENDENCE_ENCRYPTION_ENABLED", "true")),
-      algorithm: String.to_atom(System.get_env("TRANSCENDENCE_ENCRYPTION_ALGO", "aes_256_gcm")),
-      key_rotation_days: String.to_integer(System.get_env("TRANSCENDENCE_KEY_ROTATION_DAYS", "90"))
-    }
 
   # ============================================================================
   # LOGGING CONFIGURATION
   # ============================================================================
-
-  config :logger, :transcendence,
-    level: String.to_atom(System.get_env("TRANSCENDENCE_LOG_LEVEL", "info")),
-    format: "$time $metadata[$level] $message\n",
-    metadata: [:request_id, :component, :deployment_id, :run_id],
-
-    # Production logging backends
-    backends: [
-      :console,
-      {LoggerFileBackend, :transcendence_file}
-    ]
-
-  config :logger, :transcendence_file,
-    path: System.get_env("TRANSCENDENCE_LOG_PATH", "/var/log/prismatic/transcendence.log"),
-    level: String.to_atom(System.get_env("TRANSCENDENCE_FILE_LOG_LEVEL", "info")),
-    format: "$time $metadata[$level] $message\n",
-    metadata: [:request_id, :component, :deployment_id, :run_id]
-
 else
+  config :prismatic, Alerting, enabled: false
+  config :prismatic, Deployment, enabled: false
+  config :prismatic, Monitoring, enabled: false
   # Development/Test environment - use defaults
   config :prismatic, Prismatic.Transcendence,
     enabled: true,
     quality_floor: %{enabled: true, minimum_score: 100, enforcement_mode: :strict},
     emergency_response: %{enabled: true, max_response_time_ms: 100},
     safety_coordinator: %{enabled: true, authority_level: :supreme}
-
-  config :prismatic, Prismatic.Transcendence.Production.Monitoring,
-    enabled: false
-
-  config :prismatic, Prismatic.Transcendence.Production.Alerting,
-    enabled: false
-
-  config :prismatic, Prismatic.Transcendence.Production.Deployment,
-    enabled: false
 end
 
 # ============================================================================

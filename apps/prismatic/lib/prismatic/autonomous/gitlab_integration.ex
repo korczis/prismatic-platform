@@ -253,7 +253,11 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
 
         {:error, reason} = error ->
           new_metrics = Map.update!(metrics, :api_errors, &(&1 + 1))
-          Logger.warning("[GitLabIntegration] Failed to create evolution issue: #{inspect(reason)}")
+
+          Logger.warning(
+            "[GitLabIntegration] Failed to create evolution issue: #{inspect(reason)}"
+          )
+
           {:reply, error, %{state | metrics: new_metrics}}
       end
     else
@@ -444,7 +448,11 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
         body
       end
 
-    case http_post(config, "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}/issues", body) do
+    case http_post(
+           config,
+           "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}/issues",
+           body
+         ) do
       {:ok, %{status: 201, body: issue}} ->
         {:ok, issue}
 
@@ -520,12 +528,17 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
     labels = Map.get(config, :labels, []) ++ ["session-tracking", "claude-code"]
 
     body = %{
-      title: "[Session] #{Map.get(session_info, :title, "Claude Code Session")} - #{Date.utc_today()}",
+      title:
+        "[Session] #{Map.get(session_info, :title, "Claude Code Session")} - #{Date.utc_today()}",
       description: format_session_description(session_info),
       labels: Enum.join(labels, ",")
     }
 
-    case http_post(config, "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}/issues", body) do
+    case http_post(
+           config,
+           "/projects/#{URI.encode_www_form(Map.get(config, :project_id))}/issues",
+           body
+         ) do
       {:ok, %{status: 201, body: issue}} -> {:ok, issue}
       {:ok, %{status: status, body: body}} -> {:error, {:api_error, status, body}}
       {:error, reason} -> {:error, reason}

@@ -60,9 +60,24 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       communication_data = %{
         cluster_events: [
-          %{type: :node_join, node: :node1@localhost, timestamp: DateTime.utc_now(), message: "Node joined successfully"},
-          %{type: :performance_warning, node: :node2@localhost, timestamp: DateTime.utc_now(), message: "High CPU usage detected"},
-          %{type: :error, node: :node3@localhost, timestamp: DateTime.utc_now(), message: "Connection timeout"}
+          %{
+            type: :node_join,
+            node: :node1@localhost,
+            timestamp: DateTime.utc_now(),
+            message: "Node joined successfully"
+          },
+          %{
+            type: :performance_warning,
+            node: :node2@localhost,
+            timestamp: DateTime.utc_now(),
+            message: "High CPU usage detected"
+          },
+          %{
+            type: :error,
+            node: :node3@localhost,
+            timestamp: DateTime.utc_now(),
+            message: "Connection timeout"
+          }
         ],
         performance_metrics: %{
           overall_health: :degraded,
@@ -99,9 +114,23 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       critical_communication = %{
         cluster_events: [
-          %{type: :node_failure, node: :critical_node@localhost, timestamp: DateTime.utc_now(), message: "Node unresponsive"},
-          %{type: :split_brain, timestamp: DateTime.utc_now(), message: "Cluster partition detected"},
-          %{type: :data_loss, severity: :high, timestamp: DateTime.utc_now(), message: "Potential data corruption"}
+          %{
+            type: :node_failure,
+            node: :critical_node@localhost,
+            timestamp: DateTime.utc_now(),
+            message: "Node unresponsive"
+          },
+          %{
+            type: :split_brain,
+            timestamp: DateTime.utc_now(),
+            message: "Cluster partition detected"
+          },
+          %{
+            type: :data_loss,
+            severity: :high,
+            timestamp: DateTime.utc_now(),
+            message: "Potential data corruption"
+          }
         ],
         performance_metrics: %{
           overall_health: :critical,
@@ -118,7 +147,9 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Key topics should include critical terms
       key_topics_text = Enum.join(analysis.key_topics, " ")
-      assert String.contains?(key_topics_text, "failure") or String.contains?(key_topics_text, "critical")
+
+      assert String.contains?(key_topics_text, "failure") or
+               String.contains?(key_topics_text, "critical")
     end
 
     test "analyze_communication/1 detects positive performance improvements" do
@@ -126,9 +157,22 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       positive_communication = %{
         cluster_events: [
-          %{type: :optimization_success, timestamp: DateTime.utc_now(), message: "Topology optimization completed successfully"},
-          %{type: :performance_improvement, timestamp: DateTime.utc_now(), message: "Latency reduced by 30%"},
-          %{type: :node_recovery, node: :recovered_node@localhost, timestamp: DateTime.utc_now(), message: "Node back online"}
+          %{
+            type: :optimization_success,
+            timestamp: DateTime.utc_now(),
+            message: "Topology optimization completed successfully"
+          },
+          %{
+            type: :performance_improvement,
+            timestamp: DateTime.utc_now(),
+            message: "Latency reduced by 30%"
+          },
+          %{
+            type: :node_recovery,
+            node: :recovered_node@localhost,
+            timestamp: DateTime.utc_now(),
+            message: "Node back online"
+          }
         ],
         performance_metrics: %{
           overall_health: :excellent,
@@ -146,7 +190,9 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Key topics should include positive terms
       key_topics_text = Enum.join(analysis.key_topics, " ")
-      assert String.contains?(key_topics_text, "success") or String.contains?(key_topics_text, "improvement")
+
+      assert String.contains?(key_topics_text, "success") or
+               String.contains?(key_topics_text, "improvement")
     end
   end
 
@@ -198,12 +244,16 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
       assert String.length(report.detailed_analysis) > 200
 
       # Should mention key metrics
-      assert String.contains?(report.detailed_analysis, "5 nodes") or String.contains?(report.detailed_analysis, "five nodes")
-      assert String.contains?(report.detailed_analysis, "latency") or String.contains?(report.detailed_analysis, "performance")
+      assert String.contains?(report.detailed_analysis, "5 nodes") or
+               String.contains?(report.detailed_analysis, "five nodes")
+
+      assert String.contains?(report.detailed_analysis, "latency") or
+               String.contains?(report.detailed_analysis, "performance")
 
       # Recommendations should be actionable
       assert is_list(report.recommendations)
       assert length(report.recommendations) > 0
+
       Enum.each(report.recommendations, fn rec ->
         assert is_binary(rec)
         assert String.length(rec) > 10
@@ -247,9 +297,11 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Should use Czech vocabulary and patterns
       czech_indicators = ["cluster", "výkon", "problémy", "doporučení", "stav", "uzly"]
-      has_czech_content = Enum.any?(czech_indicators, fn word ->
-        String.contains?(String.downcase(czech_summary), word)
-      end)
+
+      has_czech_content =
+        Enum.any?(czech_indicators, fn word ->
+          String.contains?(String.downcase(czech_summary), word)
+        end)
 
       # Note: Since we're simulating Czech generation, we'll check for reasonable content structure
       assert String.length(czech_summary) > 50
@@ -265,14 +317,19 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Brief report
       brief_options = %{language: "english", detail_level: :brief}
-      brief_report = LinguisticLayer.generate_narrative_report(state, cluster_analysis, brief_options)
+
+      brief_report =
+        LinguisticLayer.generate_narrative_report(state, cluster_analysis, brief_options)
 
       # Comprehensive report
       comprehensive_options = %{language: "english", detail_level: :comprehensive}
-      comprehensive_report = LinguisticLayer.generate_narrative_report(state, cluster_analysis, comprehensive_options)
+
+      comprehensive_report =
+        LinguisticLayer.generate_narrative_report(state, cluster_analysis, comprehensive_options)
 
       # Comprehensive should be longer
-      assert String.length(comprehensive_report.detailed_analysis) > String.length(brief_report.summary)
+      assert String.length(comprehensive_report.detailed_analysis) >
+               String.length(brief_report.summary)
 
       # Both should be well-formed
       assert is_binary(brief_report.summary)
@@ -315,9 +372,12 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Should mention performance-related concepts
       performance_terms = ["performance", "latency", "CPU", "memory", "load", "slow"]
-      has_performance_content = Enum.any?(performance_terms, fn term ->
-        String.contains?(String.downcase(response_text), String.downcase(term))
-      end)
+
+      has_performance_content =
+        Enum.any?(performance_terms, fn term ->
+          String.contains?(String.downcase(response_text), String.downcase(term))
+        end)
+
       assert has_performance_content
 
       # Confidence should be reasonable
@@ -332,7 +392,8 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
       state = LinguisticLayer.init_state()
 
       czech_conversation = %{
-        input: "Jak můžeme zlepšit výkon clusteru?",  # "How can we improve cluster performance?"
+        # "How can we improve cluster performance?"
+        input: "Jak můžeme zlepšit výkon clusteru?",
         context: %{
           current_health: :healthy,
           optimization_opportunities: [
@@ -388,7 +449,9 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
       state = LinguisticLayer.init_state()
 
       # Positive scenario
-      positive_text = "Cluster optimization completed successfully. Performance improved by 40%. All nodes healthy."
+      positive_text =
+        "Cluster optimization completed successfully. Performance improved by 40%. All nodes healthy."
+
       positive_sentiment = LinguisticLayer.analyze_sentiment(state, positive_text)
 
       assert is_map(positive_sentiment)
@@ -400,7 +463,9 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
       assert positive_sentiment.confidence > 0.5
 
       # Negative scenario
-      negative_text = "Multiple node failures detected. Critical system errors. Data loss possible."
+      negative_text =
+        "Multiple node failures detected. Critical system errors. Data loss possible."
+
       negative_sentiment = LinguisticLayer.analyze_sentiment(state, negative_text)
 
       assert negative_sentiment.sentiment in [:negative, :critical]
@@ -427,7 +492,9 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
       assert warning_urgency >= 4 and warning_urgency <= 7
 
       # High urgency
-      critical_text = "CRITICAL: Node failure detected. Immediate intervention required. Data at risk."
+      critical_text =
+        "CRITICAL: Node failure detected. Immediate intervention required. Data at risk."
+
       critical_urgency = LinguisticLayer.detect_urgency_level(state, critical_text)
       assert critical_urgency >= 8 and critical_urgency <= 10
     end
@@ -444,7 +511,8 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
       assert String.length(english_health_template) > 50
 
       # Should contain template placeholders
-      assert String.contains?(english_health_template, "{") and String.contains?(english_health_template, "}")
+      assert String.contains?(english_health_template, "{") and
+               String.contains?(english_health_template, "}")
 
       # Get the same template in Czech
       czech_health_template = LinguisticLayer.get_template(state, :cluster_health, :czech)
@@ -483,7 +551,8 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       new_template = "Custom template for {event_type}: {description}. Status: {status}."
 
-      updated_state = LinguisticLayer.update_template(state, :custom_event, :english, new_template)
+      updated_state =
+        LinguisticLayer.update_template(state, :custom_event, :english, new_template)
 
       # Template library should be updated
       assert updated_state.template_library != state.template_library
@@ -534,7 +603,8 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
       state_with_context = %{state | context_memory: context}
 
       # Query for performance-related context
-      performance_context = LinguisticLayer.get_relevant_context(state_with_context, :performance_inquiry)
+      performance_context =
+        LinguisticLayer.get_relevant_context(state_with_context, :performance_inquiry)
 
       assert is_map(performance_context)
       assert Map.has_key?(performance_context, :recent_performance)
@@ -553,18 +623,22 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Test English processing
       english_input = "Check cluster performance and provide recommendations."
-      english_analysis = LinguisticLayer.analyze_communication(state, %{
-        cluster_events: [%{message: english_input}]
-      })
+
+      english_analysis =
+        LinguisticLayer.analyze_communication(state, %{
+          cluster_events: [%{message: english_input}]
+        })
 
       assert is_map(english_analysis)
 
       # Test Czech processing
       czech_input = "Zkontroluj výkon clusteru a poskytni doporučení."
-      czech_analysis = LinguisticLayer.analyze_communication(state, %{
-        cluster_events: [%{message: czech_input}],
-        language: :czech
-      })
+
+      czech_analysis =
+        LinguisticLayer.analyze_communication(state, %{
+          cluster_events: [%{message: czech_input}],
+          language: :czech
+        })
 
       assert is_map(czech_analysis)
 
@@ -683,13 +757,14 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
       state = LinguisticLayer.init_state()
 
       # Add large conversation history
-      large_history = Enum.map(1..1000, fn i ->
-        %{
-          input: "Query #{i}",
-          response: "Response to query #{i}",
-          timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second)
-        }
-      end)
+      large_history =
+        Enum.map(1..1000, fn i ->
+          %{
+            input: "Query #{i}",
+            response: "Response to query #{i}",
+            timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second)
+          }
+        end)
 
       state_with_history = %{state | conversation_history: large_history}
 
@@ -702,7 +777,8 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
       duration = end_time - start_time
 
       # Should complete in reasonable time
-      assert duration < 1000  # Less than 1 second
+      # Less than 1 second
+      assert duration < 1000
 
       assert is_map(context)
     end
@@ -720,7 +796,8 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
         ]
       }
 
-      formatted = LinguisticLayer.format_for_external_report(state, cluster_data, %{format: :json})
+      formatted =
+        LinguisticLayer.format_for_external_report(state, cluster_data, %{format: :json})
 
       assert is_binary(formatted)
 
@@ -740,10 +817,12 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
         recommendations: ["Continue current configuration", "Monitor growth trends"]
       }
 
-      summary = LinguisticLayer.generate_executive_summary(state, detailed_analysis, %{max_length: 200})
+      summary =
+        LinguisticLayer.generate_executive_summary(state, detailed_analysis, %{max_length: 200})
 
       assert is_binary(summary)
-      assert String.length(summary) <= 250  # With some tolerance
+      # With some tolerance
+      assert String.length(summary) <= 250
       assert String.length(summary) > 50
 
       # Should mention key points

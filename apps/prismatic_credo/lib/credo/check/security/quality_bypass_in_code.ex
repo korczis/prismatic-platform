@@ -57,7 +57,8 @@ defmodule Credo.Check.Security.QualityBypassInCode do
 
   # Detect: if System.get_env("SKIP_...") patterns
   defp find_bypass_patterns(
-         {:if, meta, [{:==, _, [{{:., _, [{:__aliases__, _, [:System]}, :get_env]}, _, [var]}, _]} | _]} =
+         {:if, meta,
+          [{:==, _, [{{:., _, [{:__aliases__, _, [:System]}, :get_env]}, _, [var]}, _]} | _]} =
            ast,
          issues,
          issue_meta

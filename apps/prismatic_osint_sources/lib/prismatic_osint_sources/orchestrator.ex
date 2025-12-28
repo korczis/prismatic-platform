@@ -51,8 +51,17 @@ defmodule PrismaticOsintSources.Orchestrator do
 
   require Logger
 
-  @type provider :: :shodan | :censys | :virustotal | :hibp | :hunter |
-                    :securitytrails | :greynoise | :urlscan | :dehashed | :intelligencex
+  @type provider ::
+          :shodan
+          | :censys
+          | :virustotal
+          | :hibp
+          | :hunter
+          | :securitytrails
+          | :greynoise
+          | :urlscan
+          | :dehashed
+          | :intelligencex
 
   @type subject :: String.t() | map()
   @type opts :: keyword()
@@ -153,7 +162,9 @@ defmodule PrismaticOsintSources.Orchestrator do
     subject_type = detect_subject_type(subject)
     providers = Map.get(@subject_providers, subject_type, [:shodan, :censys])
 
-    Logger.debug("Auto-detected subject type: #{subject_type}, using providers: #{inspect(providers)}")
+    Logger.debug(
+      "Auto-detected subject type: #{subject_type}, using providers: #{inspect(providers)}"
+    )
 
     run_all(subject, providers, opts)
   end
@@ -227,16 +238,23 @@ defmodule PrismaticOsintSources.Orchestrator do
         {:ok, findings}
 
       {:error, :rate_limited} when attempt < max_attempts ->
-        Logger.warning("Provider #{module.name()} rate limited, retrying in #{retry_delay}ms (attempt #{attempt}/#{max_attempts})")
+        Logger.warning(
+          "Provider #{module.name()} rate limited, retrying in #{retry_delay}ms (attempt #{attempt}/#{max_attempts})"
+        )
+
         # Use receive/after pattern for non-blocking delay instead of blocking timer.sleep
         receive do
         after
           retry_delay * attempt -> :ok
         end
+
         do_execute_with_retry(module, subject, state, attempt + 1, max_attempts, retry_delay)
 
       {:error, :timeout} when attempt < max_attempts ->
-        Logger.warning("Provider #{module.name()} timed out, retrying (attempt #{attempt}/#{max_attempts})")
+        Logger.warning(
+          "Provider #{module.name()} timed out, retrying (attempt #{attempt}/#{max_attempts})"
+        )
+
         do_execute_with_retry(module, subject, state, attempt + 1, max_attempts, retry_delay)
 
       {:error, reason} ->

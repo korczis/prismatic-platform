@@ -15,22 +15,43 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
   use ExUnitProperties
 
   alias Prismatic.VisitorIntelligence.Telemetry
+
   alias Prismatic.VisitorIntelligence.Telemetry.{
-    AnalyticsEngine, AnomalyDetector, StreamProcessor,
-    MetricsStore, PerformanceIntelligence, BehaviorAnalyzer
+    AnalyticsEngine,
+    AnomalyDetector,
+    StreamProcessor,
+    MetricsStore,
+    PerformanceIntelligence,
+    BehaviorAnalyzer
   }
 
   @test_events [
     {:page_view, %{url: "/test", user_id: "user123", timestamp: DateTime.utc_now()}},
-    {:click_event, %{element: "button", page: "/test", user_id: "user123", timestamp: DateTime.utc_now()}},
-    {:form_submit, %{form_id: "contact", success: true, user_id: "user123", timestamp: DateTime.utc_now()}},
-    {:api_call, %{endpoint: "/api/data", method: "GET", response_time: 150, user_id: "user123", timestamp: DateTime.utc_now()}},
-    {:error_event, %{error_type: "validation", message: "Invalid input", user_id: "user123", timestamp: DateTime.utc_now()}}
+    {:click_event,
+     %{element: "button", page: "/test", user_id: "user123", timestamp: DateTime.utc_now()}},
+    {:form_submit,
+     %{form_id: "contact", success: true, user_id: "user123", timestamp: DateTime.utc_now()}},
+    {:api_call,
+     %{
+       endpoint: "/api/data",
+       method: "GET",
+       response_time: 150,
+       user_id: "user123",
+       timestamp: DateTime.utc_now()
+     }},
+    {:error_event,
+     %{
+       error_type: "validation",
+       message: "Invalid input",
+       user_id: "user123",
+       timestamp: DateTime.utc_now()
+     }}
   ]
 
   setup_all do
     {:ok, pid} = start_supervised(Telemetry)
-    Process.sleep(100)  # Allow initialization
+    # Allow initialization
+    Process.sleep(100)
     {:ok, telemetry: pid}
   end
 
@@ -105,7 +126,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
         Telemetry.emit_event(event_type, event_data)
       end
 
-      Process.sleep(50)  # Allow processing
+      # Allow processing
+      Process.sleep(50)
 
       {:ok, analytics} = Telemetry.get_real_time_analytics()
 
@@ -133,7 +155,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
         Telemetry.emit_event(:page_view, %{url: "/test"})
       end
 
-      Process.sleep(100)  # Allow processing
+      # Allow processing
+      Process.sleep(100)
 
       # Get updated analytics
       {:ok, updated} = Telemetry.get_real_time_analytics()
@@ -198,7 +221,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
       for i <- 1..20 do
         Telemetry.emit_event(:page_view, %{
           user_id: user_id,
-          url: "/page#{rem(i, 5)}",  # Visit 5 different pages repeatedly
+          # Visit 5 different pages repeatedly
+          url: "/page#{rem(i, 5)}",
           timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second)
         })
       end
@@ -288,7 +312,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
         })
       end
 
-      Process.sleep(200)  # Allow neural processing
+      # Allow neural processing
+      Process.sleep(200)
 
       {:ok, analytics} = Telemetry.get_real_time_analytics()
       {:ok, insights} = Telemetry.get_behavioral_insights(user_id)
@@ -301,16 +326,18 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
     test "linguistic layer processes event metadata" do
       # Emit events with rich textual data
       linguistic_events = [
-        {:page_view, %{
-          url: "/article/machine-learning-trends",
-          title: "Latest Machine Learning Trends in 2025",
-          content_type: "technical_article"
-        }},
-        {:form_submit, %{
-          form_type: "feedback",
-          content: "This platform is excellent for data analytics",
-          sentiment: "positive"
-        }}
+        {:page_view,
+         %{
+           url: "/article/machine-learning-trends",
+           title: "Latest Machine Learning Trends in 2025",
+           content_type: "technical_article"
+         }},
+        {:form_submit,
+         %{
+           form_type: "feedback",
+           content: "This platform is excellent for data analytics",
+           sentiment: "positive"
+         }}
       ]
 
       for {event_type, event_data} <- linguistic_events do
@@ -333,9 +360,12 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
           user_id: "fusion_test_user",
           action: "document_analysis",
           document_type: "financial_report",
-          processing_time: 2500,  # Numerical (neural)
-          success: true,          # Logical
-          user_feedback: "Very helpful analysis, accurate results",  # Linguistic
+          # Numerical (neural)
+          processing_time: 2500,
+          # Logical
+          success: true,
+          # Linguistic
+          user_feedback: "Very helpful analysis, accurate results",
           metadata: %{
             complexity_score: 0.85,
             confidence_level: 0.92
@@ -365,7 +395,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
         Telemetry.emit_event(:page_view, %{user_id: user_id, url: "/test"})
       end
 
-      Process.sleep(200)  # Allow anomaly processing
+      # Allow anomaly processing
+      Process.sleep(200)
 
       {:ok, analytics} = Telemetry.get_real_time_analytics()
 
@@ -378,16 +409,20 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
 
       # Establish normal pattern (business hours)
       normal_time = DateTime.utc_now()
+
       for i <- 1..5 do
         Telemetry.emit_event(:page_view, %{
           user_id: user_id,
           url: "/dashboard",
-          timestamp: DateTime.add(normal_time, i * 3600, :second)  # Hourly
+          # Hourly
+          timestamp: DateTime.add(normal_time, i * 3600, :second)
         })
       end
 
       # Anomalous pattern (unusual timing)
-      anomaly_time = DateTime.add(normal_time, -8 * 3600, :second)  # 8 hours ago
+      # 8 hours ago
+      anomaly_time = DateTime.add(normal_time, -8 * 3600, :second)
+
       for _ <- 1..10 do
         Telemetry.emit_event(:page_view, %{
           user_id: user_id,
@@ -412,7 +447,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
       Telemetry.emit_event(elem(recent_event, 0), elem(recent_event, 1))
 
       # Warm tier: Older events (simulated)
-      warm_time = DateTime.add(DateTime.utc_now(), -10 * 24 * 3600, :second)  # 10 days ago
+      # 10 days ago
+      warm_time = DateTime.add(DateTime.utc_now(), -10 * 24 * 3600, :second)
       warm_event = {:page_view, %{url: "/warm", timestamp: warm_time}}
       Telemetry.emit_event(elem(warm_event, 0), elem(warm_event, 1))
 
@@ -429,7 +465,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
         Telemetry.emit_event(:page_view, %{url: "/test#{i}"})
       end
 
-      Process.sleep(200)  # Allow processing and potential cleanup
+      # Allow processing and potential cleanup
+      Process.sleep(200)
 
       # System should still be functional
       {:ok, analytics} = Telemetry.get_real_time_analytics()
@@ -460,24 +497,26 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
 
     test "handles concurrent event processing" do
       # Spawn multiple concurrent event emission tasks
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          for j <- 1..10 do
-            Telemetry.emit_event(:page_view, %{
-              user_id: "concurrent_user_#{i}",
-              url: "/test#{j}",
-              timestamp: DateTime.utc_now()
-            })
-          end
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            for j <- 1..10 do
+              Telemetry.emit_event(:page_view, %{
+                user_id: "concurrent_user_#{i}",
+                url: "/test#{j}",
+                timestamp: DateTime.utc_now()
+              })
+            end
+          end)
+        end
 
       # All should complete successfully
       Task.await_many(tasks, 10000)
 
       # System should be responsive
       {:ok, analytics} = Telemetry.get_real_time_analytics()
-      assert analytics.event_counts[:page_view] >= 500  # 50 tasks * 10 events
+      # 50 tasks * 10 events
+      assert analytics.event_counts[:page_view] >= 500
     end
 
     test "recovers from ML model errors gracefully" do
@@ -510,7 +549,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
         Telemetry.emit_event(:page_view, %{url: "/test#{i}"})
       end
 
-      Process.sleep(100)  # Allow processing
+      # Allow processing
+      Process.sleep(100)
 
       # Measure query latency
       {elapsed_microseconds, {:ok, _result}} =
@@ -527,17 +567,18 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
       # Measure events processed per second
       start_time = System.monotonic_time(:millisecond)
 
-      count = Stream.iterate(0, &(&1 + 1))
-      |> Stream.take_while(fn _ ->
-        System.monotonic_time(:millisecond) - start_time < 1000
-      end)
-      |> Stream.map(fn i ->
-        Telemetry.emit_event(:page_view, %{
-          user_id: "load_user_#{rem(i, 20)}",
-          url: "/test#{rem(i, 10)}"
-        })
-      end)
-      |> Enum.count()
+      count =
+        Stream.iterate(0, &(&1 + 1))
+        |> Stream.take_while(fn _ ->
+          System.monotonic_time(:millisecond) - start_time < 1000
+        end)
+        |> Stream.map(fn i ->
+          Telemetry.emit_event(:page_view, %{
+            user_id: "load_user_#{rem(i, 20)}",
+            url: "/test#{rem(i, 10)}"
+          })
+        end)
+        |> Enum.count()
 
       # Should handle at least 1000 events per second
       assert count >= 1000, "Only processed #{count} events/sec, expected >=1000"
@@ -557,16 +598,19 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
         })
       end
 
-      Process.sleep(500)  # Allow processing and potential cleanup
+      # Allow processing and potential cleanup
+      Process.sleep(500)
 
       # Check memory after load
       final_memory = :erlang.process_info(GenServer.whereis(Telemetry), :memory)[:memory]
       memory_growth = final_memory - initial_memory
 
       # Memory growth should be reasonable (less than 10MB)
-      max_growth = 10 * 1024 * 1024  # 10MB
+      # 10MB
+      max_growth = 10 * 1024 * 1024
+
       assert memory_growth < max_growth,
-        "Memory grew by #{div(memory_growth, 1024)}KB, expected <#{div(max_growth, 1024)}KB"
+             "Memory grew by #{div(memory_growth, 1024)}KB, expected <#{div(max_growth, 1024)}KB"
     end
   end
 
@@ -574,10 +618,11 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
   describe "property tests" do
     property "all emitted events are processed without errors" do
       check all(
-        event_type <- member_of([:page_view, :click_event, :api_call, :form_submit, :error_event]),
-        user_id <- string(:alphanumeric, min_length: 1, max_length: 50),
-        url <- string(:printable, min_length: 1, max_length: 100)
-      ) do
+              event_type <-
+                member_of([:page_view, :click_event, :api_call, :form_submit, :error_event]),
+              user_id <- string(:alphanumeric, min_length: 1, max_length: 50),
+              url <- string(:printable, min_length: 1, max_length: 100)
+            ) do
         event_data = %{user_id: user_id, url: url, timestamp: DateTime.utc_now()}
 
         # Should never crash

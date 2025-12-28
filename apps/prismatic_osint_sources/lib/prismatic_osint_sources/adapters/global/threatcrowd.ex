@@ -237,12 +237,12 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatCrowd do
           [
             Finding.new(
               title: "ThreatCrowd: #{length(subdomains)} Subdomain(s) for #{domain}",
-            snippet: Enum.take(subdomains, 10) |> Enum.join(", "),
-            category: :technical,
-            risk_level: :low,
-            confidence: 0.90,
-            source_type: :tech_analysis,
-            source_ref: Map.get(data, "permalink"),
+              snippet: Enum.take(subdomains, 10) |> Enum.join(", "),
+              category: :technical,
+              risk_level: :low,
+              confidence: 0.90,
+              source_type: :tech_analysis,
+              source_ref: Map.get(data, "permalink"),
               metadata: %{
                 provider: "threatcrowd",
                 domain: domain,

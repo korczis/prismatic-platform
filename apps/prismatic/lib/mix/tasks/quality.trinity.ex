@@ -178,7 +178,8 @@ defmodule Mix.Tasks.Quality.Trinity do
         {id, level}
       end)
       |> Enum.reject(fn {id, _} -> id in @critical_entities or id in @high_priority_entities end)
-      |> Enum.take(100)  # Limit for performance
+      # Limit for performance
+      |> Enum.take(100)
 
     critical ++ high ++ discovered
   end
@@ -220,8 +221,16 @@ defmodule Mix.Tasks.Quality.Trinity do
   defp run_checks(entity_id, level) do
     %{
       lean4: if(level == "critical", do: check_file(@lean4_dir, "#{entity_id}.lean"), else: nil),
-      prolog: if(level in ["critical", "high"], do: check_file(@prolog_dir, "#{entity_id}.pl"), else: nil),
-      kuzudb: if(level in ["critical", "high", "medium"], do: check_file(@kuzudb_dir, "#{entity_id}.kz"), else: nil),
+      prolog:
+        if(level in ["critical", "high"],
+          do: check_file(@prolog_dir, "#{entity_id}.pl"),
+          else: nil
+        ),
+      kuzudb:
+        if(level in ["critical", "high", "medium"],
+          do: check_file(@kuzudb_dir, "#{entity_id}.kz"),
+          else: nil
+        ),
       monte_carlo: check_file(@monte_carlo_dir, "#{entity_id}_property_test.exs")
     }
   end
@@ -311,12 +320,13 @@ defmodule Mix.Tasks.Quality.Trinity do
   end
 
   defp get_missing_components(checks, level) do
-    required = case level do
-      "critical" -> [:lean4, :prolog, :kuzudb, :monte_carlo]
-      "high" -> [:prolog, :kuzudb, :monte_carlo]
-      "medium" -> [:kuzudb, :monte_carlo]
-      "basic" -> [:monte_carlo]
-    end
+    required =
+      case level do
+        "critical" -> [:lean4, :prolog, :kuzudb, :monte_carlo]
+        "high" -> [:prolog, :kuzudb, :monte_carlo]
+        "medium" -> [:kuzudb, :monte_carlo]
+        "basic" -> [:monte_carlo]
+      end
 
     Enum.filter(required, fn component ->
       Map.get(checks, component) != true

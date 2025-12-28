@@ -12,9 +12,11 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticVisitorIntelligence.GDPR.{AuditLogger, SuppressionList}
+  alias PrismaticVisitorIntelligence.GDPR.AuditLogger
+  alias PrismaticVisitorIntelligence.GDPR.SuppressionList
 
-  @refresh_interval 30_000  # 30 seconds
+  # 30 seconds
+  @refresh_interval 30_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -54,7 +56,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
   @impl true
   def handle_info({:gdpr_event, event}, socket) do
     # Add new event to recent events list
-    recent = [event | socket.assigns.recent_events] |> Enum.take(20)
+    recent = Enum.take([event | socket.assigns.recent_events], 20)
     {:noreply, assign(socket, :recent_events, recent)}
   end
 
@@ -68,8 +70,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
     case AuditLogger.export_audit_log(format: :json) do
       {:ok, data} ->
         {:noreply,
-         socket
-         |> push_event("download", %{
+         push_event(socket, "download", %{
            filename: "gdpr_audit_log_#{Date.to_string(Date.utc_today())}.json",
            content: data
          })}
@@ -105,7 +106,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
     modules = [
       PrismaticVisitorIntelligence.GDPR.DataDeletionService,
       PrismaticVisitorIntelligence.GDPR.DataExportService,
-      PrismaticVisitorIntelligence.GDPR.SuppressionList,
+      SuppressionList,
       PrismaticVisitorIntelligence.GDPR.API,
       PrismaticVisitorIntelligence.Compliance.ConsentManager
     ]
@@ -147,11 +148,12 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
 
   defp load_suppression_count(socket) do
     # Get count from suppression list
-    count = try do
-      SuppressionList.count()
-    rescue
-      _ -> 0
-    end
+    count =
+      try do
+        SuppressionList.count()
+      rescue
+        _ -> 0
+      end
 
     assign(socket, :suppression_count, count)
   end
@@ -192,7 +194,12 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
                 class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600"
               >
                 <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
                 Refresh
               </button>
@@ -201,7 +208,12 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
                 class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
               >
                 <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
                 </svg>
                 Export Audit Log
               </button>
@@ -209,8 +221,8 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Compliance Status Banner -->
         <div class={[
@@ -219,20 +231,20 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
         ]}>
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <%= compliance_status_icon(@compliance_status) %>
+              {compliance_status_icon(@compliance_status)}
             </div>
             <div class="ml-3">
               <h3 class="text-sm font-medium">
-                <%= compliance_status_text(@compliance_status) %>
+                {compliance_status_text(@compliance_status)}
               </h3>
               <div class="mt-1 text-sm opacity-90">
-                <%= compliance_status_description(@compliance_status) %>
+                {compliance_status_description(@compliance_status)}
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Stats Grid -->
+        
+    <!-- Stats Grid -->
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
           <!-- Data Deletions -->
           <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
@@ -241,7 +253,12 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
                 <div class="flex-shrink-0">
                   <div class="rounded-md bg-red-500 p-3">
                     <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                      />
                     </svg>
                   </div>
                 </div>
@@ -251,22 +268,27 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
                       Data Deletions (Art. 17)
                     </dt>
                     <dd class="text-lg font-semibold text-gray-900 dark:text-white">
-                      <%= if @stats, do: @stats.deletions_count, else: "-" %>
+                      {if @stats, do: @stats.deletions_count, else: "-"}
                     </dd>
                   </dl>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Data Exports -->
+          
+    <!-- Data Exports -->
           <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="rounded-md bg-blue-500 p-3">
                     <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
                     </svg>
                   </div>
                 </div>
@@ -276,22 +298,27 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
                       Data Exports (Art. 15/20)
                     </dt>
                     <dd class="text-lg font-semibold text-gray-900 dark:text-white">
-                      <%= if @stats, do: @stats.exports_count, else: "-" %>
+                      {if @stats, do: @stats.exports_count, else: "-"}
                     </dd>
                   </dl>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Consent Grants -->
+          
+    <!-- Consent Grants -->
           <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="rounded-md bg-green-500 p-3">
                     <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                   </div>
                 </div>
@@ -301,22 +328,27 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
                       Consent Grants (Art. 7)
                     </dt>
                     <dd class="text-lg font-semibold text-gray-900 dark:text-white">
-                      <%= if @stats, do: @stats.consent_grants, else: "-" %>
+                      {if @stats, do: @stats.consent_grants, else: "-"}
                     </dd>
                   </dl>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Suppression List -->
+          
+    <!-- Suppression List -->
           <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="rounded-md bg-yellow-500 p-3">
                     <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                      />
                     </svg>
                   </div>
                 </div>
@@ -326,7 +358,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
                       Suppression List
                     </dt>
                     <dd class="text-lg font-semibold text-gray-900 dark:text-white">
-                      <%= @suppression_count %> visitors
+                      {@suppression_count} visitors
                     </dd>
                   </dl>
                 </div>
@@ -334,8 +366,8 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- GDPR Articles Overview -->
+        
+    <!-- GDPR Articles Overview -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg mb-8">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
@@ -347,16 +379,20 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
                   <div class="flex-shrink-0">
                     <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-green-100 text-green-800">
                       <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                        <path
+                          fill-rule="evenodd"
+                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                          clip-rule="evenodd"
+                        />
                       </svg>
                     </span>
                   </div>
                   <div class="ml-3">
                     <p class="text-sm font-medium text-gray-900 dark:text-white">
-                      Art. <%= article.number %>
+                      Art. {article.number}
                     </p>
                     <p class="text-xs text-gray-500 dark:text-gray-400">
-                      <%= article.title %>
+                      {article.title}
                     </p>
                   </div>
                 </div>
@@ -364,8 +400,8 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- Recent Activity -->
+        
+    <!-- Recent Activity -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
@@ -382,22 +418,29 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
                     <li>
                       <div class="relative pb-8">
                         <%= if idx < length(@recent_events) - 1 do %>
-                          <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-700" aria-hidden="true"></span>
+                          <span
+                            class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-700"
+                            aria-hidden="true"
+                          >
+                          </span>
                         <% end %>
                         <div class="relative flex space-x-3">
                           <div>
-                            <span class={["h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white dark:ring-gray-800", event_color(event.operation)]}>
-                              <%= event_icon(event.operation) %>
+                            <span class={[
+                              "h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white dark:ring-gray-800",
+                              event_color(event.operation)
+                            ]}>
+                              {event_icon(event.operation)}
                             </span>
                           </div>
                           <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                             <div>
                               <p class="text-sm text-gray-500 dark:text-gray-400">
-                                <%= event_description(event) %>
+                                {event_description(event)}
                               </p>
                             </div>
                             <div class="text-right text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
-                              <%= format_timestamp(event.timestamp) %>
+                              {format_timestamp(event.timestamp)}
                             </div>
                           </div>
                         </div>
@@ -409,12 +452,11 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
             <% end %>
           </div>
         </div>
-
-        <!-- Footer -->
+        
+    <!-- Footer -->
         <div class="mt-8 text-center text-sm text-gray-500 dark:text-gray-400">
-          Last refreshed: <%= if @last_refresh, do: format_timestamp(@last_refresh), else: "Never" %>
-          <span class="mx-2">|</span>
-          Auto-refresh every 30 seconds
+          Last refreshed: {if @last_refresh, do: format_timestamp(@last_refresh), else: "Never"}
+          <span class="mx-2">|</span> Auto-refresh every 30 seconds
         </div>
       </div>
     </div>
@@ -457,9 +499,14 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
   defp compliance_status_text(:critical), do: "GDPR Compliance: CRITICAL ISSUES"
   defp compliance_status_text(_), do: "GDPR Compliance: Checking..."
 
-  defp compliance_status_description(:compliant), do: "All GDPR modules are operational. Data subject rights are fully implemented."
+  defp compliance_status_description(:compliant),
+    do: "All GDPR modules are operational. Data subject rights are fully implemented."
+
   defp compliance_status_description(:warning), do: "Some GDPR components may need attention. Review the details below."
-  defp compliance_status_description(:critical), do: "Critical GDPR compliance issues detected. Immediate attention required."
+
+  defp compliance_status_description(:critical),
+    do: "Critical GDPR compliance issues detected. Immediate attention required."
+
   defp compliance_status_description(_), do: "Validating GDPR compliance status..."
 
   defp gdpr_articles do

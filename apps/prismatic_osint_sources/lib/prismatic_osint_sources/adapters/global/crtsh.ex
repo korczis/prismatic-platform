@@ -194,7 +194,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
 
     main_finding = [
       Finding.new(
-        title: "crt.sh: #{domain} - #{cert_count} Certificate(s), #{length(subdomains)} Subdomain(s)",
+        title:
+          "crt.sh: #{domain} - #{cert_count} Certificate(s), #{length(subdomains)} Subdomain(s)",
         snippet: build_main_snippet(certs, subdomains, issuer_stats),
         category: :technical,
         risk_level: :low,

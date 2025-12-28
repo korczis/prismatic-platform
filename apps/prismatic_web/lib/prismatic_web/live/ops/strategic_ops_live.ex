@@ -713,7 +713,9 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
         result =
           try do
             # Note: Using stub implementation until proper campaign execution is available
-            {:error, :not_implemented}
+            {:error,
+             {:feature_disabled, :campaign_execution,
+              "Campaign execution requires full strategic ops implementation. See docs/architecture/strategic-ops.md"}}
           rescue
             e -> {:error, Exception.message(e)}
           end

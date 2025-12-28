@@ -51,7 +51,10 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
     end
 
     test "passes epistemically humble text" do
-      {:ok, result} = NormativePrevention.analyze("Based on available evidence, this approach appears promising")
+      {:ok, result} =
+        NormativePrevention.analyze(
+          "Based on available evidence, this approach appears promising"
+        )
 
       assert result.violation_count == 0
       assert result.is_safe == true
@@ -79,7 +82,9 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
     end
 
     test "calculates severity score correctly" do
-      {:ok, critical} = NormativePrevention.analyze("You absolutely must definitely always do this")
+      {:ok, critical} =
+        NormativePrevention.analyze("You absolutely must definitely always do this")
+
       {:ok, mild} = NormativePrevention.analyze("You should consider this option")
 
       assert critical.severity_score > mild.severity_score
@@ -142,7 +147,9 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
   describe "PatternMatcher.find_violations/3" do
     test "finds regex-based violations" do
       tokens = tokenize("This is definitely correct")
-      {:ok, violations} = PatternMatcher.find_violations(tokens, "This is definitely correct", %{})
+
+      {:ok, violations} =
+        PatternMatcher.find_violations(tokens, "This is definitely correct", %{})
 
       assert length(violations) >= 1
       assert Enum.any?(violations, &(&1.matched_text == "definitely"))
@@ -224,7 +231,8 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
       assert length(scored) == 1
       [v] = scored
       assert v.score > 0
-      assert v.base_score == 1.0  # critical severity
+      # critical severity
+      assert v.base_score == 1.0
     end
 
     test "applies domain weights" do
@@ -238,7 +246,8 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
       [medical_v] = medical
       [general_v] = general
 
-      assert medical_v.score > general_v.score  # medical domain is stricter
+      # medical domain is stricter
+      assert medical_v.score > general_v.score
     end
 
     test "calculates cluster penalty" do
@@ -270,7 +279,12 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
     test "blocks on multiple high violations" do
       violations =
         for i <- 1..3 do
-          %{adjusted_severity: :high, score: 0.6, type: :imperative_command, span: {i * 20, i * 20 + 10}}
+          %{
+            adjusted_severity: :high,
+            score: 0.6,
+            type: :imperative_command,
+            span: {i * 20, i * 20 + 10}
+          }
         end
 
       {should_block, _} = ConfidenceScorer.should_block?(violations)
@@ -311,7 +325,8 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
         %{type: :imperative_command, severity: :high, span: {25, 33}, matched_text: "you must"}
       ]
 
-      {:ok, result} = Rewriter.reframe_text("Certainly this is true and you must agree", violations)
+      {:ok, result} =
+        Rewriter.reframe_text("Certainly this is true and you must agree", violations)
 
       assert length(result.changes) >= 1
     end
@@ -325,7 +340,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
 
       # Should still convey the action
       assert String.contains?(String.downcase(result.reframed), "update") or
-             String.contains?(String.downcase(result.reframed), "system")
+               String.contains?(String.downcase(result.reframed), "system")
     end
   end
 
@@ -343,10 +358,11 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
 
   describe "Rewriter.validate_rewrite/2" do
     test "validates good rewrites" do
-      {:ok, result} = Rewriter.validate_rewrite(
-        "You must do this",
-        "Consider doing this"
-      )
+      {:ok, result} =
+        Rewriter.validate_rewrite(
+          "You must do this",
+          "Consider doing this"
+        )
 
       assert result.valid == true
     end
@@ -363,7 +379,10 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
   describe "StreamFilter.filter/2" do
     test "filters stream in reframe mode" do
       # Use longer text to exceed buffer threshold
-      stream = ["This is definitely the best approach. ", "You must certainly follow these steps. "]
+      stream = [
+        "This is definitely the best approach. ",
+        "You must certainly follow these steps. "
+      ]
 
       result =
         stream
@@ -474,8 +493,9 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
 
       # Re-analyze reframed text
       {:ok, re_analysis} = NormativePrevention.analyze(reframed.reframed)
+
       assert re_analysis.violation_count < analysis.violation_count or
-             re_analysis.epistemic_safety_score > analysis.epistemic_safety_score
+               re_analysis.epistemic_safety_score > analysis.epistemic_safety_score
     end
 
     test "streaming analysis matches batch analysis" do

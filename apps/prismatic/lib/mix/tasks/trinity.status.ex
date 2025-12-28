@@ -284,7 +284,9 @@ defmodule Mix.Tasks.Trinity.Status do
           {:ok, stats} -> stats
           _ -> default_compliance_stats()
         end
-      _ -> default_compliance_stats()
+
+      _ ->
+        default_compliance_stats()
     end
   end
 
@@ -303,7 +305,11 @@ defmodule Mix.Tasks.Trinity.Status do
 
     Mix.shell().info("")
     Mix.shell().info("  Timestamp: #{status.timestamp}")
-    Mix.shell().info("  Overall:   #{format_status_icon(status.overall_status)} #{String.upcase(to_string(status.overall_status))}")
+
+    Mix.shell().info(
+      "  Overall:   #{format_status_icon(status.overall_status)} #{String.upcase(to_string(status.overall_status))}"
+    )
+
     Mix.shell().info("")
 
     UI.section_header("COMPONENT STATUS")
@@ -333,17 +339,25 @@ defmodule Mix.Tasks.Trinity.Status do
     UI.panel("AIAD Coverage", [
       {"Total Agents", "#{status.metrics.total_aiad_agents}"},
       {"Total Commands", "#{status.metrics.total_aiad_commands}"},
-      {"Compliant Entities", "#{status.compliance["compliant_entities"] || 0}/#{status.compliance["total_entities"] || 0}"},
+      {"Compliant Entities",
+       "#{status.compliance["compliant_entities"] || 0}/#{status.compliance["total_entities"] || 0}"},
       {"Compliance Rate", "#{status.compliance["compliance_rate"] || 0}%"}
     ])
 
     Mix.shell().info("")
 
     case status.overall_status do
-      :operational -> UI.success("Trinity Bridge is fully operational!")
-      :degraded -> UI.warning("Trinity Bridge is degraded. Run `mix trinity.generate --all` to fix.")
-      :failed -> Mix.shell().error("  ❌ Trinity Bridge has failed components!")
-      _ -> Mix.shell().info("  ⚪ Trinity Bridge status unknown")
+      :operational ->
+        UI.success("Trinity Bridge is fully operational!")
+
+      :degraded ->
+        UI.warning("Trinity Bridge is degraded. Run `mix trinity.generate --all` to fix.")
+
+      :failed ->
+        Mix.shell().error("  ❌ Trinity Bridge has failed components!")
+
+      _ ->
+        Mix.shell().info("  ⚪ Trinity Bridge status unknown")
     end
 
     Mix.shell().info("")

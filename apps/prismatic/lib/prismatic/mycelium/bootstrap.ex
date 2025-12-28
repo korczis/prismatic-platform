@@ -168,7 +168,13 @@ defmodule Prismatic.Mycelium.Bootstrap do
     tables = [
       {:prismatic_blackboard_frames, [:set, :public, :named_table, read_concurrency: true]},
       {:prismatic_mycelium_patterns, [:set, :public, :named_table, read_concurrency: true]},
-      {:prismatic_mycelium_health, [:set, :public, :named_table, read_concurrency: true]}
+      {:prismatic_mycelium_health, [:set, :public, :named_table, read_concurrency: true]},
+      # Required by StartupValidator
+      {:mycelial_patterns, [:set, :public, :named_table, read_concurrency: true]},
+      {:mycelial_connections, [:set, :public, :named_table, read_concurrency: true]},
+      {:mycelial_health_metrics, [:set, :public, :named_table, read_concurrency: true]},
+      {:orchestration_jobs, [:set, :public, :named_table, read_concurrency: true]},
+      {:orchestration_artifacts, [:set, :public, :named_table, read_concurrency: true]}
     ]
 
     Enum.each(tables, fn {name, opts} ->
@@ -396,7 +402,12 @@ defmodule Prismatic.Mycelium.Bootstrap do
     tables = [
       :prismatic_blackboard_frames,
       :prismatic_mycelium_patterns,
-      :prismatic_mycelium_health
+      :prismatic_mycelium_health,
+      :mycelial_patterns,
+      :mycelial_connections,
+      :mycelial_health_metrics,
+      :orchestration_jobs,
+      :orchestration_artifacts
     ]
 
     Enum.reduce(tables, %{available: 0, total: length(tables)}, fn table, acc ->

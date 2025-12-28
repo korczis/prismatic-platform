@@ -141,7 +141,10 @@ defmodule Prismatic.AutonomousCoordinatorBench do
 
       IO.puts("\n[BENCHMARK] Concurrent Status Requests:")
       IO.puts("  #{@concurrent_operations * 10} requests in #{duration} ms")
-      IO.puts("  Throughput: #{Float.round(@concurrent_operations * 10 / (duration / 1000), 2)} req/s")
+
+      IO.puts(
+        "  Throughput: #{Float.round(@concurrent_operations * 10 / (duration / 1000), 2)} req/s"
+      )
 
       # Should handle 100 concurrent requests in under 5 seconds
       assert duration < 5_000, "Should handle concurrent requests in under 5s"
@@ -282,9 +285,16 @@ defmodule Prismatic.AutonomousCoordinatorBench do
 
       IO.puts("\n[BENCHMARK] Concurrent Task Dispatch:")
       IO.puts("  #{@concurrent_operations} dispatches in #{duration} ms")
-      IO.puts("  Throughput: #{Float.round(@concurrent_operations / (duration / 1000), 2)} tasks/s")
 
-      assert Enum.all?(results, fn {:ok, _} -> true; _ -> false end)
+      IO.puts(
+        "  Throughput: #{Float.round(@concurrent_operations / (duration / 1000), 2)} tasks/s"
+      )
+
+      assert Enum.all?(results, fn
+               {:ok, _} -> true
+               _ -> false
+             end)
+
       assert duration < 5_000, "Should handle concurrent dispatches in under 5s"
     end
   end
@@ -306,7 +316,7 @@ defmodule Prismatic.AutonomousCoordinatorBench do
 
     test "full heal_now cycle with integrations" do
       times =
-        for _ <- 1..(@benchmark_iterations) do
+        for _ <- 1..@benchmark_iterations do
           start = System.monotonic_time(:microsecond)
 
           case AutonomousCoordinator.heal_now() do
@@ -330,7 +340,7 @@ defmodule Prismatic.AutonomousCoordinatorBench do
 
     test "full evolve_now cycle with integrations" do
       times =
-        for _ <- 1..(@benchmark_iterations) do
+        for _ <- 1..@benchmark_iterations do
           start = System.monotonic_time(:microsecond)
 
           case AutonomousCoordinator.evolve_now() do

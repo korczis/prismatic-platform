@@ -68,7 +68,9 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     def infer_new_facts(_node), do: {:ok, []}
     def init_state, do: %{facts: [], constraints: [], nodes: [], context_memory: %{}}
     def update_topology_facts(state, _topology), do: {:ok, Map.put(state, :facts, [])}
-    def analyze_constraints(_state), do: {:ok, %{violations: [], valid: true, satisfaction_rate: 1.0}}
+
+    def analyze_constraints(_state),
+      do: {:ok, %{violations: [], valid: true, satisfaction_rate: 1.0}}
   end
 
   defmodule NeuralLayer do
@@ -78,18 +80,32 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     def background_learning(_node, _data, _opts), do: %{pattern_models: %{}, training_history: []}
     def get_prediction(_node, _key, _opts), do: {:ok, nil}
     def extract_features(_data), do: {:ok, %{features: []}}
-    def init_state, do: %{model: nil, weights: [], layers: [], pattern_models: %{}, training_history: []}
+
+    def init_state,
+      do: %{model: nil, weights: [], layers: [], pattern_models: %{}, training_history: []}
   end
 
   defmodule LinguisticLayer do
     @moduledoc false
     def analyze_communication(_node, _data), do: {:ok, %{analysis: %{}}}
-    def generate_narrative_report(_nodes, _data, _opts), do: {:ok, %{summary: "Report summary", detailed_analysis: "Detailed analysis"}}
+
+    def generate_narrative_report(_nodes, _data, _opts),
+      do: {:ok, %{summary: "Report summary", detailed_analysis: "Detailed analysis"}}
+
     def render_template(_node, _template, _data, _opts), do: {:ok, "Rendered"}
     def detect_language(_node, _text), do: {:ok, :en}
     def get_relevant_context(_node, _key), do: {:ok, %{}}
     def update_context_memory(state, _context), do: state
-    def init_state, do: %{context: %{}, vocabulary: [], model: nil, context_memory: %{}, conversation_history: []}
+
+    def init_state,
+      do: %{
+        context: %{},
+        vocabulary: [],
+        model: nil,
+        context_memory: %{},
+        conversation_history: []
+      }
+
     def process_conversation(_state, _conversation), do: {:ok, %{response: ""}}
   end
 
@@ -103,7 +119,20 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     def clear_faults(_cluster), do: :ok
     def get_cluster_health(_cluster), do: {:ok, %{healthy: true}}
     def get_cluster_metrics(_cluster, _opts), do: {:ok, %{}}
-    def analyze_cluster_state, do: {:ok, %{nodes: [], health: :healthy, consensus: true, security_violations: [], authentication_issues: [], consensus_attacks: [], advanced_metrics: %{}}}
+
+    def analyze_cluster_state,
+      do:
+        {:ok,
+         %{
+           nodes: [],
+           health: :healthy,
+           consensus: true,
+           security_violations: [],
+           authentication_issues: [],
+           consensus_attacks: [],
+           advanced_metrics: %{}
+         }}
+
     def optimize_topology(_state), do: {:ok, %{topology: :ring, optimized: true}}
     def generate_cluster_report, do: {:ok, "Cluster Report"}
     def trinity_validate(_data), do: {:ok, %{valid: true, layers: [:logic, :neural, :linguistic]}}
@@ -114,7 +143,23 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     def validate(_data), do: {:ok, true}
     def get_status, do: {:ok, %{status: :healthy}}
     def validate_three_layer(_data, _opts), do: {:ok, %{valid: true}}
-    def validate_cluster_state(_state), do: {:ok, %{valid: true, errors: [], overall_valid: true, overall_score: 1.0, confidence: 0.95, validation_layers: %{structural: %{valid: true}, logical: %{valid: true}, formal: %{valid: true}}}}
+
+    def validate_cluster_state(_state),
+      do:
+        {:ok,
+         %{
+           valid: true,
+           errors: [],
+           overall_valid: true,
+           overall_score: 1.0,
+           confidence: 0.95,
+           validation_layers: %{
+             structural: %{valid: true},
+             logical: %{valid: true},
+             formal: %{valid: true}
+           }
+         }}
+
     def validate_operation(_operation), do: {:ok, %{allowed: true, approved: true}}
   end
 
@@ -125,16 +170,17 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   @default_iterations 100
 
   def run(args) do
-    {options, _, _} = OptionParser.parse(args,
-      switches: [
-        component: :string,
-        nodes: :string,
-        scenario: :string,
-        iterations: :integer,
-        export: :string,
-        help: :boolean
-      ]
-    )
+    {options, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          component: :string,
+          nodes: :string,
+          scenario: :string,
+          iterations: :integer,
+          export: :string,
+          help: :boolean
+        ]
+      )
 
     if options[:help] do
       print_help()
@@ -171,45 +217,50 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     # Run benchmarks
     results = %{}
 
-    results = if :coordinator in components do
-      IO.puts("📊 Benchmarking ThreeNLCoordinator...")
-      coordinator_results = benchmark_coordinator(node_sizes, scenarios, iterations)
-      Map.put(results, :coordinator, coordinator_results)
-    else
-      results
-    end
+    results =
+      if :coordinator in components do
+        IO.puts("📊 Benchmarking ThreeNLCoordinator...")
+        coordinator_results = benchmark_coordinator(node_sizes, scenarios, iterations)
+        Map.put(results, :coordinator, coordinator_results)
+      else
+        results
+      end
 
-    results = if :logic in components do
-      IO.puts("🧠 Benchmarking LogicLayer...")
-      logic_results = benchmark_logic_layer(node_sizes, scenarios, iterations)
-      Map.put(results, :logic, logic_results)
-    else
-      results
-    end
+    results =
+      if :logic in components do
+        IO.puts("🧠 Benchmarking LogicLayer...")
+        logic_results = benchmark_logic_layer(node_sizes, scenarios, iterations)
+        Map.put(results, :logic, logic_results)
+      else
+        results
+      end
 
-    results = if :neural in components do
-      IO.puts("🤖 Benchmarking NeuralLayer...")
-      neural_results = benchmark_neural_layer(node_sizes, scenarios, iterations)
-      Map.put(results, :neural, neural_results)
-    else
-      results
-    end
+    results =
+      if :neural in components do
+        IO.puts("🤖 Benchmarking NeuralLayer...")
+        neural_results = benchmark_neural_layer(node_sizes, scenarios, iterations)
+        Map.put(results, :neural, neural_results)
+      else
+        results
+      end
 
-    results = if :linguistic in components do
-      IO.puts("💬 Benchmarking LinguisticLayer...")
-      linguistic_results = benchmark_linguistic_layer(node_sizes, scenarios, iterations)
-      Map.put(results, :linguistic, linguistic_results)
-    else
-      results
-    end
+    results =
+      if :linguistic in components do
+        IO.puts("💬 Benchmarking LinguisticLayer...")
+        linguistic_results = benchmark_linguistic_layer(node_sizes, scenarios, iterations)
+        Map.put(results, :linguistic, linguistic_results)
+      else
+        results
+      end
 
-    results = if :trinity_gate in components do
-      IO.puts("🔒 Benchmarking TrinityGate...")
-      trinity_results = benchmark_trinity_gate(node_sizes, scenarios, iterations)
-      Map.put(results, :trinity_gate, trinity_results)
-    else
-      results
-    end
+    results =
+      if :trinity_gate in components do
+        IO.puts("🔒 Benchmarking TrinityGate...")
+        trinity_results = benchmark_trinity_gate(node_sizes, scenarios, iterations)
+        Map.put(results, :trinity_gate, trinity_results)
+      else
+        results
+      end
 
     end_time = System.monotonic_time(:millisecond)
     total_duration = end_time - start_time
@@ -229,11 +280,13 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
   # Component parsers
   defp parse_components(nil), do: [:coordinator, :logic, :neural, :linguistic, :trinity_gate]
+
   defp parse_components(component) when is_binary(component) do
     [String.to_atom(component)]
   end
 
   defp parse_node_sizes(nil), do: @default_node_sizes
+
   defp parse_node_sizes(sizes_str) when is_binary(sizes_str) do
     sizes_str
     |> String.split(",")
@@ -241,6 +294,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   end
 
   defp parse_scenarios(nil), do: @default_scenarios
+
   defp parse_scenarios(scenario) when is_binary(scenario) do
     [String.to_atom(scenario)]
   end
@@ -301,20 +355,25 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       acc ->
         IO.puts("  Testing #{node_size} nodes...")
 
-        scenario_results = for scenario <- scenarios do
-          case scenario do
-            :basic ->
-              benchmark_coordinator_basic_operations(node_size, iterations)
-            :performance_stress ->
-              benchmark_coordinator_stress_test(node_size, iterations)
-            :fault_tolerance ->
-              benchmark_coordinator_fault_tolerance(node_size, iterations)
-            :scaling ->
-              benchmark_coordinator_scaling(node_size, iterations)
-            _ ->
-              benchmark_coordinator_basic_operations(node_size, iterations)
+        scenario_results =
+          for scenario <- scenarios do
+            case scenario do
+              :basic ->
+                benchmark_coordinator_basic_operations(node_size, iterations)
+
+              :performance_stress ->
+                benchmark_coordinator_stress_test(node_size, iterations)
+
+              :fault_tolerance ->
+                benchmark_coordinator_fault_tolerance(node_size, iterations)
+
+              :scaling ->
+                benchmark_coordinator_scaling(node_size, iterations)
+
+              _ ->
+                benchmark_coordinator_basic_operations(node_size, iterations)
+            end
           end
-        end
 
         Map.put(acc, node_size, Enum.zip(scenarios, scenario_results) |> Map.new())
     end
@@ -330,31 +389,35 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     end
 
     # Benchmark cluster analysis
-    {analysis_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        ThreeNLCoordinator.analyze_cluster_state()
-      end
-    end)
+    {analysis_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          ThreeNLCoordinator.analyze_cluster_state()
+        end
+      end)
 
     # Benchmark topology optimization
-    {optimization_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        ThreeNLCoordinator.optimize_topology(cluster_state)
-      end
-    end)
+    {optimization_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          ThreeNLCoordinator.optimize_topology(cluster_state)
+        end
+      end)
 
     # Benchmark report generation
-    {report_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        ThreeNLCoordinator.generate_cluster_report()
-      end
-    end)
+    {report_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          ThreeNLCoordinator.generate_cluster_report()
+        end
+      end)
 
     %{
       analysis_latency_us: analysis_time / iterations,
       optimization_latency_us: optimization_time / iterations,
       report_generation_latency_us: report_time / iterations,
-      throughput_ops_per_sec: iterations * 1_000_000 / (analysis_time + optimization_time + report_time) * 3
+      throughput_ops_per_sec:
+        iterations * 1_000_000 / (analysis_time + optimization_time + report_time) * 3
     }
   end
 
@@ -365,23 +428,26 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     num_workers = System.schedulers_online()
     iterations_per_worker = div(iterations, num_workers)
 
-    {stress_time, _results} = :timer.tc(fn ->
-      tasks = for _ <- 1..num_workers do
-        Task.async(fn ->
-          for _ <- 1..iterations_per_worker do
-            # Mix of operations
-            operation = Enum.random([:analyze, :optimize, :report])
-            case operation do
-              :analyze -> ThreeNLCoordinator.analyze_cluster_state()
-              :optimize -> ThreeNLCoordinator.optimize_topology(cluster_state)
-              :report -> ThreeNLCoordinator.generate_cluster_report()
-            end
-          end
-        end)
-      end
+    {stress_time, _results} =
+      :timer.tc(fn ->
+        tasks =
+          for _ <- 1..num_workers do
+            Task.async(fn ->
+              for _ <- 1..iterations_per_worker do
+                # Mix of operations
+                operation = Enum.random([:analyze, :optimize, :report])
 
-      Task.await_many(tasks, 30_000)
-    end)
+                case operation do
+                  :analyze -> ThreeNLCoordinator.analyze_cluster_state()
+                  :optimize -> ThreeNLCoordinator.optimize_topology(cluster_state)
+                  :report -> ThreeNLCoordinator.generate_cluster_report()
+                end
+              end
+            end)
+          end
+
+        Task.await_many(tasks, 30_000)
+      end)
 
     %{
       concurrent_stress_latency_us: stress_time / iterations,
@@ -394,18 +460,19 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     # Create cluster with some failed nodes
     failed_cluster_state = generate_test_cluster_state(node_size) |> introduce_node_failures(0.3)
 
-    {fault_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        analysis = ThreeNLCoordinator.analyze_cluster_state()
+    {fault_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          analysis = ThreeNLCoordinator.analyze_cluster_state()
 
-        # Validate fault tolerance
-        ThreeNLCoordinator.trinity_validate(%{
-          type: :fault_recovery,
-          cluster_state: failed_cluster_state,
-          analysis: analysis
-        })
-      end
-    end)
+          # Validate fault tolerance
+          ThreeNLCoordinator.trinity_validate(%{
+            type: :fault_recovery,
+            cluster_state: failed_cluster_state,
+            analysis: analysis
+          })
+        end
+      end)
 
     %{
       fault_tolerance_latency_us: fault_time / iterations,
@@ -418,20 +485,21 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     current_state = generate_test_cluster_state(node_size)
     scaled_state = generate_test_cluster_state(node_size * 2)
 
-    {scaling_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        # Simulate scaling operation
-        scaling_result = ThreeNLCoordinator.optimize_topology(scaled_state)
+    {scaling_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          # Simulate scaling operation
+          scaling_result = ThreeNLCoordinator.optimize_topology(scaled_state)
 
-        # Validate scaling operation
-        ThreeNLCoordinator.trinity_validate(%{
-          type: :horizontal_scaling,
-          from_state: current_state,
-          to_state: scaled_state,
-          optimization: scaling_result
-        })
-      end
-    end)
+          # Validate scaling operation
+          ThreeNLCoordinator.trinity_validate(%{
+            type: :horizontal_scaling,
+            from_state: current_state,
+            to_state: scaled_state,
+            optimization: scaling_result
+          })
+        end
+      end)
 
     %{
       scaling_latency_us: scaling_time / iterations,
@@ -447,20 +515,25 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       acc ->
         IO.puts("  Testing #{node_size} nodes...")
 
-        scenario_results = for scenario <- scenarios do
-          case scenario do
-            :basic ->
-              benchmark_logic_basic_operations(node_size, iterations)
-            :performance_stress ->
-              benchmark_logic_constraint_stress(node_size, iterations)
-            :fault_tolerance ->
-              benchmark_logic_consensus_under_faults(node_size, iterations)
-            :scaling ->
-              benchmark_logic_large_fact_sets(node_size, iterations)
-            _ ->
-              benchmark_logic_basic_operations(node_size, iterations)
+        scenario_results =
+          for scenario <- scenarios do
+            case scenario do
+              :basic ->
+                benchmark_logic_basic_operations(node_size, iterations)
+
+              :performance_stress ->
+                benchmark_logic_constraint_stress(node_size, iterations)
+
+              :fault_tolerance ->
+                benchmark_logic_consensus_under_faults(node_size, iterations)
+
+              :scaling ->
+                benchmark_logic_large_fact_sets(node_size, iterations)
+
+              _ ->
+                benchmark_logic_basic_operations(node_size, iterations)
+            end
           end
-        end
 
         Map.put(acc, node_size, Enum.zip(scenarios, scenario_results) |> Map.new())
     end
@@ -471,23 +544,26 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     cluster_state = generate_test_cluster_state(node_size)
 
     # Benchmark fact updates
-    {fact_update_time, updated_state} = :timer.tc(fn ->
-      LogicLayer.update_topology_facts(state, cluster_state)
-    end)
+    {fact_update_time, updated_state} =
+      :timer.tc(fn ->
+        LogicLayer.update_topology_facts(state, cluster_state)
+      end)
 
     # Benchmark constraint analysis
-    {constraint_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LogicLayer.analyze_constraints(updated_state)
-      end
-    end)
+    {constraint_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LogicLayer.analyze_constraints(updated_state)
+        end
+      end)
 
     # Benchmark consensus calculation
-    {consensus_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LogicLayer.distributed_consensus(updated_state)
-      end
-    end)
+    {consensus_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LogicLayer.distributed_consensus(updated_state)
+        end
+      end)
 
     %{
       fact_update_latency_us: fact_update_time,
@@ -509,11 +585,12 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     facts = generate_stress_facts(node_size * 50)
     state_with_facts = Enum.reduce(facts, state_with_constraints, &LogicLayer.add_fact(&2, &1))
 
-    {stress_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LogicLayer.analyze_constraints(state_with_facts)
-      end
-    end)
+    {stress_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LogicLayer.analyze_constraints(state_with_facts)
+        end
+      end)
 
     %{
       constraint_stress_latency_us: stress_time / iterations,
@@ -530,21 +607,24 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     faulty_cluster = generate_test_cluster_state(node_size) |> introduce_byzantine_faults(0.25)
     state_with_faults = LogicLayer.update_topology_facts(state, faulty_cluster)
 
-    {consensus_time, consensus_results} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LogicLayer.distributed_consensus(state_with_faults)
-      end
-    end)
+    {consensus_time, consensus_results} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LogicLayer.distributed_consensus(state_with_faults)
+        end
+      end)
 
     # Analyze consensus quality
-    valid_consensus_count = Enum.count(consensus_results, fn result ->
-      Map.get(result, :state) in [:strong, :weak]
-    end)
+    valid_consensus_count =
+      Enum.count(consensus_results, fn result ->
+        Map.get(result, :state) in [:strong, :weak]
+      end)
 
     %{
       faulty_consensus_latency_us: consensus_time / iterations,
       consensus_success_rate: valid_consensus_count / length(consensus_results),
-      byzantine_fault_tolerance: node_size >= 4  # 3f+1 rule
+      # 3f+1 rule
+      byzantine_fault_tolerance: node_size >= 4
     }
   end
 
@@ -554,21 +634,26 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     # Create very large fact set (simulates large cluster with lots of history)
     large_facts = generate_large_fact_set(node_size * 1000)
 
-    {large_fact_time, state_with_large_facts} = :timer.tc(fn ->
-      Enum.reduce(large_facts, state, &LogicLayer.add_fact(&2, &1))
-    end)
+    {large_fact_time, state_with_large_facts} =
+      :timer.tc(fn ->
+        Enum.reduce(large_facts, state, &LogicLayer.add_fact(&2, &1))
+      end)
 
-    {query_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LogicLayer.query_facts(state_with_large_facts, fn {pred, _, _} -> pred == :node_status end)
-      end
-    end)
+    {query_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LogicLayer.query_facts(state_with_large_facts, fn {pred, _, _} ->
+            pred == :node_status
+          end)
+        end
+      end)
 
-    {inference_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LogicLayer.infer_new_facts(state_with_large_facts)
-      end
-    end)
+    {inference_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LogicLayer.infer_new_facts(state_with_large_facts)
+        end
+      end)
 
     %{
       large_fact_insertion_latency_us: large_fact_time,
@@ -587,20 +672,25 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       acc ->
         IO.puts("  Testing #{node_size} nodes...")
 
-        scenario_results = for scenario <- scenarios do
-          case scenario do
-            :basic ->
-              benchmark_neural_basic_operations(node_size, iterations)
-            :performance_stress ->
-              benchmark_neural_ml_training(node_size, iterations)
-            :fault_tolerance ->
-              benchmark_neural_anomaly_detection(node_size, iterations)
-            :scaling ->
-              benchmark_neural_large_datasets(node_size, iterations)
-            _ ->
-              benchmark_neural_basic_operations(node_size, iterations)
+        scenario_results =
+          for scenario <- scenarios do
+            case scenario do
+              :basic ->
+                benchmark_neural_basic_operations(node_size, iterations)
+
+              :performance_stress ->
+                benchmark_neural_ml_training(node_size, iterations)
+
+              :fault_tolerance ->
+                benchmark_neural_anomaly_detection(node_size, iterations)
+
+              :scaling ->
+                benchmark_neural_large_datasets(node_size, iterations)
+
+              _ ->
+                benchmark_neural_basic_operations(node_size, iterations)
+            end
           end
-        end
 
         Map.put(acc, node_size, Enum.zip(scenarios, scenario_results) |> Map.new())
     end
@@ -611,21 +701,23 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     cluster_data = generate_neural_cluster_data(node_size)
 
     # Benchmark pattern analysis
-    {pattern_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        NeuralLayer.analyze_patterns(state, cluster_data)
-      end
-    end)
+    {pattern_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          NeuralLayer.analyze_patterns(state, cluster_data)
+        end
+      end)
 
     # Benchmark topology prediction
     current_topology = %{type: :ring, nodes: node_size, performance: %{latency_ms: 100}}
     performance_data = generate_performance_data(node_size)
 
-    {prediction_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        NeuralLayer.predict_optimal_topology(state, current_topology, performance_data)
-      end
-    end)
+    {prediction_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          NeuralLayer.predict_optimal_topology(state, current_topology, performance_data)
+        end
+      end)
 
     %{
       pattern_analysis_latency_us: pattern_time / iterations,
@@ -640,24 +732,27 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
     # Generate training data
     training_data = generate_neural_training_data(node_size, iterations * 2)
+
     learning_config = %{
       batch_size: min(32, div(length(training_data), 4)),
       learning_rate: 0.01,
       epochs: 3
     }
 
-    {training_time, trained_state} = :timer.tc(fn ->
-      NeuralLayer.background_learning(state, training_data, learning_config)
-    end)
+    {training_time, trained_state} =
+      :timer.tc(fn ->
+        NeuralLayer.background_learning(state, training_data, learning_config)
+      end)
 
     # Benchmark prediction performance after training
     test_features = %{current_topology: :ring, nodes: node_size, cpu_load: 0.5}
 
-    {prediction_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        NeuralLayer.get_prediction(trained_state, :topology_optimization, test_features)
-      end
-    end)
+    {prediction_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          NeuralLayer.get_prediction(trained_state, :topology_optimization, test_features)
+        end
+      end)
 
     %{
       ml_training_latency_us: training_time,
@@ -675,28 +770,34 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     normal_data = generate_neural_cluster_data(node_size)
     anomalous_data = introduce_performance_anomalies(normal_data, 0.3)
 
-    {normal_time, normal_results} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        NeuralLayer.analyze_patterns(state, normal_data)
-      end
-    end)
+    {normal_time, normal_results} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          NeuralLayer.analyze_patterns(state, normal_data)
+        end
+      end)
 
-    {anomaly_time, anomaly_results} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        NeuralLayer.analyze_patterns(state, anomalous_data)
-      end
-    end)
+    {anomaly_time, anomaly_results} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          NeuralLayer.analyze_patterns(state, anomalous_data)
+        end
+      end)
 
     # Calculate detection accuracy
-    normal_anomaly_count = Enum.count(normal_results, fn r -> match?([_ | _], Map.get(r, :anomalies, [])) end)
-    anomaly_detection_count = Enum.count(anomaly_results, fn r -> match?([_ | _], Map.get(r, :anomalies, [])) end)
+    normal_anomaly_count =
+      Enum.count(normal_results, fn r -> match?([_ | _], Map.get(r, :anomalies, [])) end)
+
+    anomaly_detection_count =
+      Enum.count(anomaly_results, fn r -> match?([_ | _], Map.get(r, :anomalies, [])) end)
 
     %{
       normal_pattern_analysis_latency_us: normal_time / iterations,
       anomaly_detection_latency_us: anomaly_time / iterations,
       false_positive_rate: normal_anomaly_count / length(normal_results),
       true_positive_rate: anomaly_detection_count / length(anomaly_results),
-      detection_accuracy: calculate_detection_accuracy(normal_anomaly_count, anomaly_detection_count, iterations)
+      detection_accuracy:
+        calculate_detection_accuracy(normal_anomaly_count, anomaly_detection_count, iterations)
     }
   end
 
@@ -704,20 +805,23 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     state = NeuralLayer.init_state()
 
     # Create large time-series dataset
-    large_dataset = generate_large_neural_dataset(node_size, 10000)  # 10k data points
+    # 10k data points
+    large_dataset = generate_large_neural_dataset(node_size, 10000)
 
-    {large_analysis_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        NeuralLayer.analyze_patterns(state, large_dataset)
-      end
-    end)
+    {large_analysis_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          NeuralLayer.analyze_patterns(state, large_dataset)
+        end
+      end)
 
     # Test feature extraction performance
-    {feature_time, features} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        NeuralLayer.extract_features(large_dataset)
-      end
-    end)
+    {feature_time, features} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          NeuralLayer.extract_features(large_dataset)
+        end
+      end)
 
     %{
       large_dataset_analysis_latency_us: large_analysis_time / iterations,
@@ -736,20 +840,25 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       acc ->
         IO.puts("  Testing #{node_size} nodes...")
 
-        scenario_results = for scenario <- scenarios do
-          case scenario do
-            :basic ->
-              benchmark_linguistic_basic_operations(node_size, iterations)
-            :performance_stress ->
-              benchmark_linguistic_large_reports(node_size, iterations)
-            :fault_tolerance ->
-              benchmark_linguistic_multilingual(node_size, iterations)
-            :scaling ->
-              benchmark_linguistic_context_management(node_size, iterations)
-            _ ->
-              benchmark_linguistic_basic_operations(node_size, iterations)
+        scenario_results =
+          for scenario <- scenarios do
+            case scenario do
+              :basic ->
+                benchmark_linguistic_basic_operations(node_size, iterations)
+
+              :performance_stress ->
+                benchmark_linguistic_large_reports(node_size, iterations)
+
+              :fault_tolerance ->
+                benchmark_linguistic_multilingual(node_size, iterations)
+
+              :scaling ->
+                benchmark_linguistic_context_management(node_size, iterations)
+
+              _ ->
+                benchmark_linguistic_basic_operations(node_size, iterations)
+            end
           end
-        end
 
         Map.put(acc, node_size, Enum.zip(scenarios, scenario_results) |> Map.new())
     end
@@ -761,18 +870,22 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     cluster_analysis = generate_cluster_analysis_data(node_size)
 
     # Benchmark communication analysis
-    {comm_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LinguisticLayer.analyze_communication(state, communication_data)
-      end
-    end)
+    {comm_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LinguisticLayer.analyze_communication(state, communication_data)
+        end
+      end)
 
     # Benchmark report generation
-    {report_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LinguisticLayer.generate_narrative_report(state, cluster_analysis, %{language: "english"})
-      end
-    end)
+    {report_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LinguisticLayer.generate_narrative_report(state, cluster_analysis, %{
+            language: "english"
+          })
+        end
+      end)
 
     # Benchmark conversation processing
     conversation_turn = %{
@@ -780,11 +893,12 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       context: %{current_health: :healthy}
     }
 
-    {conversation_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LinguisticLayer.process_conversation(state, conversation_turn)
-      end
-    end)
+    {conversation_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LinguisticLayer.process_conversation(state, conversation_turn)
+        end
+      end)
 
     %{
       communication_analysis_latency_us: comm_time / iterations,
@@ -801,28 +915,34 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     # Generate comprehensive cluster analysis with lots of data
     large_analysis = generate_comprehensive_cluster_analysis(node_size * 10)
 
-    {large_report_time, reports} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LinguisticLayer.generate_narrative_report(state, large_analysis, %{
-          language: "english",
-          detail_level: :comprehensive
-        })
-      end
-    end)
+    {large_report_time, reports} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LinguisticLayer.generate_narrative_report(state, large_analysis, %{
+            language: "english",
+            detail_level: :comprehensive
+          })
+        end
+      end)
 
     # Test template rendering performance
     template_data = generate_large_template_data(node_size)
 
-    {template_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LinguisticLayer.render_template(state, :cluster_health, :english, template_data)
-      end
-    end)
+    {template_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LinguisticLayer.render_template(state, :cluster_health, :english, template_data)
+        end
+      end)
 
-    avg_report_length = reports
-    |> Enum.map(fn report -> String.length(Map.get(report, :summary, "")) + String.length(Map.get(report, :detailed_analysis, "")) end)
-    |> Enum.sum()
-    |> div(length(reports))
+    avg_report_length =
+      reports
+      |> Enum.map(fn report ->
+        String.length(Map.get(report, :summary, "")) +
+          String.length(Map.get(report, :detailed_analysis, ""))
+      end)
+      |> Enum.sum()
+      |> div(length(reports))
 
     %{
       large_report_generation_latency_us: large_report_time / iterations,
@@ -838,27 +958,32 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     cluster_analysis = generate_cluster_analysis_data(node_size)
 
     # Benchmark English reports
-    {english_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LinguisticLayer.generate_narrative_report(state, cluster_analysis, %{language: "english"})
-      end
-    end)
+    {english_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LinguisticLayer.generate_narrative_report(state, cluster_analysis, %{
+            language: "english"
+          })
+        end
+      end)
 
     # Benchmark Czech reports
-    {czech_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LinguisticLayer.generate_narrative_report(state, cluster_analysis, %{language: "czech"})
-      end
-    end)
+    {czech_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LinguisticLayer.generate_narrative_report(state, cluster_analysis, %{language: "czech"})
+        end
+      end)
 
     # Test language detection
     mixed_texts = generate_mixed_language_texts()
 
-    {detection_time, detection_results} = :timer.tc(fn ->
-      for text <- mixed_texts do
-        LinguisticLayer.detect_language(state, text)
-      end
-    end)
+    {detection_time, detection_results} =
+      :timer.tc(fn ->
+        for text <- mixed_texts do
+          LinguisticLayer.detect_language(state, text)
+        end
+      end)
 
     detection_accuracy = calculate_language_detection_accuracy(mixed_texts, detection_results)
 
@@ -876,25 +1001,29 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
     # Build up large context over time
     large_context = generate_large_conversation_context(node_size * 50)
-    state_with_context = state
+
+    state_with_context =
+      state
       |> Map.put(:context_memory, large_context)
       |> Map.put(:conversation_history, generate_conversation_history(100))
 
     # Benchmark context retrieval
-    {context_time, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        LinguisticLayer.get_relevant_context(state_with_context, :performance_inquiry)
-      end
-    end)
+    {context_time, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          LinguisticLayer.get_relevant_context(state_with_context, :performance_inquiry)
+        end
+      end)
 
     # Benchmark context updates
     context_updates = generate_context_updates(iterations)
 
-    {update_time, _} = :timer.tc(fn ->
-      Enum.reduce(context_updates, state_with_context, fn update, acc ->
-        LinguisticLayer.update_context_memory(acc, update)
+    {update_time, _} =
+      :timer.tc(fn ->
+        Enum.reduce(context_updates, state_with_context, fn update, acc ->
+          LinguisticLayer.update_context_memory(acc, update)
+        end)
       end)
-    end)
 
     %{
       large_context_retrieval_latency_us: context_time / iterations,
@@ -913,20 +1042,25 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       acc ->
         IO.puts("  Testing #{node_size} nodes...")
 
-        scenario_results = for scenario <- scenarios do
-          case scenario do
-            :basic ->
-              benchmark_trinity_basic_validation(node_size, iterations)
-            :performance_stress ->
-              benchmark_trinity_concurrent_validation(node_size, iterations)
-            :fault_tolerance ->
-              benchmark_trinity_byzantine_validation(node_size, iterations)
-            :scaling ->
-              benchmark_trinity_large_cluster_validation(node_size, iterations)
-            _ ->
-              benchmark_trinity_basic_validation(node_size, iterations)
+        scenario_results =
+          for scenario <- scenarios do
+            case scenario do
+              :basic ->
+                benchmark_trinity_basic_validation(node_size, iterations)
+
+              :performance_stress ->
+                benchmark_trinity_concurrent_validation(node_size, iterations)
+
+              :fault_tolerance ->
+                benchmark_trinity_byzantine_validation(node_size, iterations)
+
+              :scaling ->
+                benchmark_trinity_large_cluster_validation(node_size, iterations)
+
+              _ ->
+                benchmark_trinity_basic_validation(node_size, iterations)
+            end
           end
-        end
 
         Map.put(acc, node_size, Enum.zip(scenarios, scenario_results) |> Map.new())
     end
@@ -936,20 +1070,22 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     cluster_states = for _ <- 1..iterations, do: generate_test_cluster_state(node_size)
 
     # Benchmark cluster state validation
-    {validation_time, validation_results} = :timer.tc(fn ->
-      for cluster_state <- cluster_states do
-        TrinityGate.validate_cluster_state(cluster_state)
-      end
-    end)
+    {validation_time, validation_results} =
+      :timer.tc(fn ->
+        for cluster_state <- cluster_states do
+          TrinityGate.validate_cluster_state(cluster_state)
+        end
+      end)
 
     # Benchmark operation validation
     operations = generate_test_operations(iterations)
 
-    {operation_time, operation_results} = :timer.tc(fn ->
-      for operation <- operations do
-        TrinityGate.validate_operation(operation)
-      end
-    end)
+    {operation_time, operation_results} =
+      :timer.tc(fn ->
+        for operation <- operations do
+          TrinityGate.validate_operation(operation)
+        end
+      end)
 
     # Calculate accuracy metrics
     valid_clusters = Enum.count(validation_results, &Map.get(&1, :overall_valid, false))
@@ -972,17 +1108,19 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     num_workers = System.schedulers_online() * 2
     iterations_per_worker = div(iterations, num_workers)
 
-    {concurrent_time, concurrent_results} = :timer.tc(fn ->
-      tasks = for _ <- 1..num_workers do
-        Task.async(fn ->
-          for _ <- 1..iterations_per_worker do
-            TrinityGate.validate_cluster_state(cluster_state)
+    {concurrent_time, concurrent_results} =
+      :timer.tc(fn ->
+        tasks =
+          for _ <- 1..num_workers do
+            Task.async(fn ->
+              for _ <- 1..iterations_per_worker do
+                TrinityGate.validate_cluster_state(cluster_state)
+              end
+            end)
           end
-        end)
-      end
 
-      Task.await_many(tasks, 30_000)
-    end)
+        Task.await_many(tasks, 30_000)
+      end)
 
     # Test validation consistency under concurrent load
     all_results = List.flatten(concurrent_results)
@@ -1007,38 +1145,44 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       :consensus_disruption
     ]
 
-    scenario_results = for scenario <- byzantine_scenarios do
-      byzantine_clusters = for _ <- 1..div(iterations, length(byzantine_scenarios)) do
-        generate_byzantine_fault_scenario(node_size, scenario)
+    scenario_results =
+      for scenario <- byzantine_scenarios do
+        byzantine_clusters =
+          for _ <- 1..div(iterations, length(byzantine_scenarios)) do
+            generate_byzantine_fault_scenario(node_size, scenario)
+          end
+
+        {time, results} =
+          :timer.tc(fn ->
+            for cluster <- byzantine_clusters do
+              TrinityGate.validate_cluster_state(cluster)
+            end
+          end)
+
+        # Analyze Byzantine fault detection accuracy
+        detected_faults =
+          Enum.count(results, fn result ->
+            validation_layers = Map.get(result, :validation_layers, %{})
+            logical = Map.get(validation_layers, :logical, %{})
+            formal = Map.get(validation_layers, :formal, %{})
+
+            !Map.get(result, :overall_valid, true) and
+              (Map.get(logical, :valid, true) == false or
+                 Map.get(formal, :valid, true) == false)
+          end)
+
+        %{
+          scenario: scenario,
+          validation_latency_us: time / length(byzantine_clusters),
+          fault_detection_rate: detected_faults / length(byzantine_clusters),
+          avg_confidence_score: calculate_avg_confidence_score(results)
+        }
       end
-
-      {time, results} = :timer.tc(fn ->
-        for cluster <- byzantine_clusters do
-          TrinityGate.validate_cluster_state(cluster)
-        end
-      end)
-
-      # Analyze Byzantine fault detection accuracy
-      detected_faults = Enum.count(results, fn result ->
-        validation_layers = Map.get(result, :validation_layers, %{})
-        logical = Map.get(validation_layers, :logical, %{})
-        formal = Map.get(validation_layers, :formal, %{})
-        !Map.get(result, :overall_valid, true) and
-        (Map.get(logical, :valid, true) == false or
-         Map.get(formal, :valid, true) == false)
-      end)
-
-      %{
-        scenario: scenario,
-        validation_latency_us: time / length(byzantine_clusters),
-        fault_detection_rate: detected_faults / length(byzantine_clusters),
-        avg_confidence_score: calculate_avg_confidence_score(results)
-      }
-    end
 
     %{
       byzantine_validation_scenarios: scenario_results,
-      overall_byzantine_detection_accuracy: calculate_overall_byzantine_accuracy(scenario_results),
+      overall_byzantine_detection_accuracy:
+        calculate_overall_byzantine_accuracy(scenario_results),
       byzantine_validation_robustness: calculate_byzantine_robustness(scenario_results)
     }
   end
@@ -1047,22 +1191,24 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     # Test with progressively larger cluster sizes
     large_sizes = [node_size, node_size * 2, node_size * 5, node_size * 10]
 
-    size_results = for size <- large_sizes do
-      large_cluster = generate_complex_cluster_state(size)
+    size_results =
+      for size <- large_sizes do
+        large_cluster = generate_complex_cluster_state(size)
 
-      {time, _results} = :timer.tc(fn ->
-        for _ <- 1..div(iterations, length(large_sizes)) do
-          TrinityGate.validate_cluster_state(large_cluster)
-        end
-      end)
+        {time, _results} =
+          :timer.tc(fn ->
+            for _ <- 1..div(iterations, length(large_sizes)) do
+              TrinityGate.validate_cluster_state(large_cluster)
+            end
+          end)
 
-      %{
-        cluster_size: size,
-        validation_latency_us: time / div(iterations, length(large_sizes)),
-        memory_usage_mb: estimate_validation_memory_usage(large_cluster),
-        scalability_coefficient: calculate_scalability_coefficient(size, time)
-      }
-    end
+        %{
+          cluster_size: size,
+          validation_latency_us: time / div(iterations, length(large_sizes)),
+          memory_usage_mb: estimate_validation_memory_usage(large_cluster),
+          scalability_coefficient: calculate_scalability_coefficient(size, time)
+        }
+      end
 
     %{
       large_cluster_validation_results: size_results,
@@ -1080,14 +1226,15 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     %{
       nodes: nodes,
       topology: Enum.random([:ring, :mesh, :star, :tree]),
-      health_status: Enum.reduce(nodes, %{}, fn node, acc ->
-        Map.put(acc, node, %{
-          status: Enum.random([:healthy, :degraded, :failed]),
-          cpu: :rand.uniform(),
-          memory: :rand.uniform(),
-          uptime: :rand.uniform(86400)
-        })
-      end),
+      health_status:
+        Enum.reduce(nodes, %{}, fn node, acc ->
+          Map.put(acc, node, %{
+            status: Enum.random([:healthy, :degraded, :failed]),
+            cpu: :rand.uniform(),
+            memory: :rand.uniform(),
+            uptime: :rand.uniform(86400)
+          })
+        end),
       connectivity_matrix: generate_connectivity_matrix(nodes),
       performance_metrics: %{
         average_latency_ms: 50 + :rand.uniform(150),
@@ -1100,7 +1247,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   defp generate_connectivity_matrix(nodes) do
     for n1 <- nodes, n2 <- nodes, n1 != n2, reduce: %{} do
       acc ->
-        if :rand.uniform() > 0.3 do  # 70% connectivity
+        # 70% connectivity
+        if :rand.uniform() > 0.3 do
           Map.put(acc, {[n1, n2]}, :connected)
         else
           Map.put(acc, {[n1, n2]}, :disconnected)
@@ -1110,30 +1258,34 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
   defp introduce_node_failures(cluster_state, failure_rate) do
     health_status = Map.get(cluster_state, :health_status, %{})
-    updated_health = Enum.reduce(health_status, %{}, fn {node, status}, acc ->
-      if :rand.uniform() < failure_rate do
-        Map.put(acc, node, %{status | status: :failed})
-      else
-        Map.put(acc, node, status)
-      end
-    end)
+
+    updated_health =
+      Enum.reduce(health_status, %{}, fn {node, status}, acc ->
+        if :rand.uniform() < failure_rate do
+          Map.put(acc, node, %{status | status: :failed})
+        else
+          Map.put(acc, node, status)
+        end
+      end)
 
     Map.put(cluster_state, :health_status, updated_health)
   end
 
   defp introduce_byzantine_faults(cluster_state, fault_rate) do
     # Introduce contradictory information (Byzantine behavior)
-    faulty_nodes = Map.get(cluster_state, :nodes, [])
-    |> Enum.filter(fn _ -> :rand.uniform() < fault_rate end)
+    faulty_nodes =
+      Map.get(cluster_state, :nodes, [])
+      |> Enum.filter(fn _ -> :rand.uniform() < fault_rate end)
 
     # Add contradictory facts for faulty nodes
-    faulty_data = Enum.reduce(faulty_nodes, %{}, fn node, acc ->
-      Map.put(acc, node, %{
-        reported_status: :healthy,
-        actual_status: :byzantine,
-        conflicting_data: true
-      })
-    end)
+    faulty_data =
+      Enum.reduce(faulty_nodes, %{}, fn node, acc ->
+        Map.put(acc, node, %{
+          reported_status: :healthy,
+          actual_status: :byzantine,
+          conflicting_data: true
+        })
+      end)
 
     Map.put(cluster_state, :byzantine_faults, faulty_data)
   end
@@ -1153,6 +1305,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   defp generate_stress_facts(count) do
     for i <- 1..count do
       node = :"stress_node#{rem(i, 20)}@localhost"
+
       case rem(i, 6) do
         0 -> {:node_status, node, Enum.random([:healthy, :degraded, :failed])}
         1 -> {:cpu_usage, node, :rand.uniform()}
@@ -1179,15 +1332,16 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
     %{
       nodes: nodes,
-      performance_metrics: Enum.reduce(nodes, %{}, fn node, acc ->
-        Map.put(acc, node, %{
-          cpu: :rand.uniform(),
-          memory: :rand.uniform(),
-          latency_ms: 20 + :rand.uniform(180),
-          throughput: 100 + :rand.uniform(2000),
-          network_io: :rand.uniform() * 1000
-        })
-      end),
+      performance_metrics:
+        Enum.reduce(nodes, %{}, fn node, acc ->
+          Map.put(acc, node, %{
+            cpu: :rand.uniform(),
+            memory: :rand.uniform(),
+            latency_ms: 20 + :rand.uniform(180),
+            throughput: 100 + :rand.uniform(2000),
+            network_io: :rand.uniform() * 1000
+          })
+        end),
       time_series: generate_time_series_data(nodes, 50)
     }
   end
@@ -1201,7 +1355,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
         node: node,
         cpu: 0.3 + :rand.uniform() * 0.4 + :math.sin(i * 0.1) * 0.2,
         memory: 0.4 + :rand.uniform() * 0.3 + :math.cos(i * 0.15) * 0.15,
-        latency_ms: 50 + :rand.uniform(50) + if(rem(i, 20) == 0, do: 100, else: 0)  # Occasional spikes
+        # Occasional spikes
+        latency_ms: 50 + :rand.uniform(50) + if(rem(i, 20) == 0, do: 100, else: 0)
       }
     end
   end
@@ -1210,6 +1365,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     for i <- 1..node_count, reduce: %{} do
       acc ->
         node = :"perf_node#{i}@localhost"
+
         Map.put(acc, node, %{
           cpu: 0.2 + :rand.uniform() * 0.6,
           memory: 0.3 + :rand.uniform() * 0.5,
@@ -1222,19 +1378,23 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
   defp introduce_performance_anomalies(cluster_data, anomaly_rate) do
     performance_metrics = Map.get(cluster_data, :performance_metrics, %{})
-    anomalous_metrics = Enum.reduce(performance_metrics, %{}, fn {node, metrics}, acc ->
-      if :rand.uniform() < anomaly_rate do
-        # Introduce anomalies: high CPU, high latency, low throughput
-        anomalous_metrics = %{metrics |
-          cpu: 0.9 + :rand.uniform() * 0.1,
-          latency_ms: 500 + :rand.uniform(500),
-          throughput: 10 + :rand.uniform(50)
-        }
-        Map.put(acc, node, anomalous_metrics)
-      else
-        Map.put(acc, node, metrics)
-      end
-    end)
+
+    anomalous_metrics =
+      Enum.reduce(performance_metrics, %{}, fn {node, metrics}, acc ->
+        if :rand.uniform() < anomaly_rate do
+          # Introduce anomalies: high CPU, high latency, low throughput
+          anomalous_metrics = %{
+            metrics
+            | cpu: 0.9 + :rand.uniform() * 0.1,
+              latency_ms: 500 + :rand.uniform(500),
+              throughput: 10 + :rand.uniform(50)
+          }
+
+          Map.put(acc, node, anomalous_metrics)
+        else
+          Map.put(acc, node, metrics)
+        end
+      end)
 
     Map.put(cluster_data, :performance_metrics, anomalous_metrics)
   end
@@ -1245,12 +1405,13 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       nodes = 3 + rem(i, node_count)
 
       # Simulate realistic performance correlations
-      base_latency = case topology do
-        :mesh -> 40
-        :ring -> 60
-        :star -> 80
-        :tree -> 100
-      end
+      base_latency =
+        case topology do
+          :mesh -> 40
+          :ring -> 60
+          :star -> 80
+          :tree -> 100
+        end
 
       cpu_load = :rand.uniform()
       latency_ms = base_latency + cpu_load * 50 + :rand.uniform(30)
@@ -1270,15 +1431,23 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   end
 
   defp generate_communication_data(node_count) do
-    events = for i <- 1..node_count * 3 do
-      %{
-        type: Enum.random([:node_join, :node_leave, :performance_warning, :optimization_success, :error]),
-        node: :"comm_node#{rem(i, node_count) + 1}@localhost",
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 120, :second),
-        message: generate_event_message(i),
-        severity: Enum.random([:info, :warning, :error, :critical])
-      }
-    end
+    events =
+      for i <- 1..(node_count * 3) do
+        %{
+          type:
+            Enum.random([
+              :node_join,
+              :node_leave,
+              :performance_warning,
+              :optimization_success,
+              :error
+            ]),
+          node: :"comm_node#{rem(i, node_count) + 1}@localhost",
+          timestamp: DateTime.add(DateTime.utc_now(), -i * 120, :second),
+          message: generate_event_message(i),
+          severity: Enum.random([:info, :warning, :error, :critical])
+        }
+      end
 
     %{
       cluster_events: events,
@@ -1381,9 +1550,12 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     # Rough estimate based on fact count and structure
     facts = Map.get(state, :facts, [])
     constraints = Map.get(state, :constraints, [])
-    fact_size = length(facts) * 100  # bytes per fact
-    constraint_size = length(constraints) * 50  # bytes per constraint
-    (fact_size + constraint_size) / 1024 / 1024  # Convert to MB
+    # bytes per fact
+    fact_size = length(facts) * 100
+    # bytes per constraint
+    constraint_size = length(constraints) * 50
+    # Convert to MB
+    (fact_size + constraint_size) / 1024 / 1024
   end
 
   defp calculate_feature_extraction_efficiency(cluster_data) do
@@ -1398,12 +1570,13 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     model_factor = map_size(Map.get(trained_state, :pattern_models, %{})) / 10
     base_accuracy = 0.6
 
-    base_accuracy + (data_factor * 0.3) + (model_factor * 0.1)
+    base_accuracy + data_factor * 0.3 + model_factor * 0.1
   end
 
   defp estimate_convergence_time(trained_state) do
     # Estimate based on training history
     history_length = length(Map.get(trained_state, :training_history, []))
+
     if history_length > 0 do
       max(1, div(history_length, 3))
     else
@@ -1422,9 +1595,11 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   defp calculate_neural_memory_efficiency(dataset, _state) do
     # Memory efficiency based on data processed vs memory used
     data_points = length(Map.get(dataset, :time_series, []))
+
     if data_points > 0 do
       # Simulated memory usage calculation
-      estimated_memory_mb = data_points * 0.01  # 10KB per data point
+      # 10KB per data point
+      estimated_memory_mb = data_points * 0.01
       min(1.0, 100.0 / estimated_memory_mb)
     else
       1.0
@@ -1498,12 +1673,14 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       worker_counts = Enum.map(worker_results, &length/1)
       mean = Enum.sum(worker_counts) / length(worker_counts)
 
-      variance = worker_counts
-      |> Enum.map(fn count -> :math.pow(count - mean, 2) end)
-      |> Enum.sum()
-      |> Kernel./(length(worker_counts))
+      variance =
+        worker_counts
+        |> Enum.map(fn count -> :math.pow(count - mean, 2) end)
+        |> Enum.sum()
+        |> Kernel./(length(worker_counts))
 
-      :math.sqrt(variance) / mean  # Coefficient of variation
+      # Coefficient of variation
+      :math.sqrt(variance) / mean
     end
   end
 
@@ -1538,13 +1715,14 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
   defp print_metrics(metrics, indent) do
     Enum.each(metrics, fn {key, value} ->
-      formatted_value = case value do
-        v when is_float(v) -> Float.round(v, 3)
-        v when is_integer(v) -> v
-        v when is_list(v) -> "#{length(v)} items"
-        v when is_map(v) -> "#{map_size(v)} entries"
-        v -> v
-      end
+      formatted_value =
+        case value do
+          v when is_float(v) -> Float.round(v, 3)
+          v when is_integer(v) -> v
+          v when is_list(v) -> "#{length(v)} items"
+          v when is_map(v) -> "#{map_size(v)} entries"
+          v -> v
+        end
 
       IO.puts("#{indent}#{key}: #{formatted_value}")
     end)
@@ -1563,6 +1741,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     bottlenecks = identify_performance_bottlenecks(results)
 
     IO.puts("Performance bottlenecks identified:")
+
     Enum.each(bottlenecks, fn bottleneck ->
       IO.puts("  - #{bottleneck}")
     end)
@@ -1571,9 +1750,18 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     scalability_analysis = analyze_scalability(results)
 
     IO.puts("\nScalability analysis:")
-    IO.puts("  Linear scaling components: #{length(Map.get(scalability_analysis, :linear_scaling, []))}")
-    IO.puts("  Sub-linear scaling components: #{length(Map.get(scalability_analysis, :sublinear_scaling, []))}")
-    IO.puts("  Poor scaling components: #{length(Map.get(scalability_analysis, :poor_scaling, []))}")
+
+    IO.puts(
+      "  Linear scaling components: #{length(Map.get(scalability_analysis, :linear_scaling, []))}"
+    )
+
+    IO.puts(
+      "  Sub-linear scaling components: #{length(Map.get(scalability_analysis, :sublinear_scaling, []))}"
+    )
+
+    IO.puts(
+      "  Poor scaling components: #{length(Map.get(scalability_analysis, :poor_scaling, []))}"
+    )
   end
 
   defp identify_performance_bottlenecks(results) do
@@ -1581,32 +1769,37 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     bottlenecks = []
 
     # Check for high latency operations
-    high_latency_threshold = 100_000  # 100ms in microseconds
+    # 100ms in microseconds
+    high_latency_threshold = 100_000
 
-    bottlenecks = Enum.reduce(results, bottlenecks, fn {component, component_results}, acc ->
-      high_latency_ops = find_high_latency_operations(component_results, high_latency_threshold)
+    bottlenecks =
+      Enum.reduce(results, bottlenecks, fn {component, component_results}, acc ->
+        high_latency_ops = find_high_latency_operations(component_results, high_latency_threshold)
 
-      case high_latency_ops do
-        [_ | _] -> ["#{component}: High latency in #{inspect(high_latency_ops)}" | acc]
-        [] -> acc
-      end
-    end)
+        case high_latency_ops do
+          [_ | _] -> ["#{component}: High latency in #{inspect(high_latency_ops)}" | acc]
+          [] -> acc
+        end
+      end)
 
     # Check for poor scaling
     poor_scaling_components = find_poor_scaling_components(results)
 
-    bottlenecks ++ Enum.map(poor_scaling_components, fn component ->
-      "#{component}: Poor scaling performance"
-    end)
+    bottlenecks ++
+      Enum.map(poor_scaling_components, fn component ->
+        "#{component}: Poor scaling performance"
+      end)
   end
 
   defp find_high_latency_operations(component_results, threshold) do
     component_results
     |> Enum.flat_map(fn {_node_size, scenarios} ->
       Enum.flat_map(scenarios, fn {scenario, metrics} ->
-        high_latency_metrics = Enum.filter(metrics, fn {key, value} ->
-          String.ends_with?(to_string(key), "_latency_us") and is_number(value) and value > threshold
-        end)
+        high_latency_metrics =
+          Enum.filter(metrics, fn {key, value} ->
+            String.ends_with?(to_string(key), "_latency_us") and is_number(value) and
+              value > threshold
+          end)
 
         case high_latency_metrics do
           [_ | _] -> [scenario]
@@ -1621,7 +1814,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     Enum.filter(Map.keys(results), fn component ->
       component_results = Map.get(results, component, %{})
       scaling_factor = calculate_scaling_factor(component_results)
-      scaling_factor > 2.0  # More than 2x slowdown with 10x nodes indicates poor scaling
+      # More than 2x slowdown with 10x nodes indicates poor scaling
+      scaling_factor > 2.0
     end)
   end
 
@@ -1645,13 +1839,15 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
             size_factor = large_size / small_size
             latency_factor = large_avg / small_avg
 
-            latency_factor / size_factor  # Should be close to 1 for linear scaling
+            # Should be close to 1 for linear scaling
+            latency_factor / size_factor
 
           _ ->
             1.0
         end
 
-      _ -> 1.0
+      _ ->
+        1.0
     end
   end
 
@@ -1693,32 +1889,36 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     recommendations = []
 
     # Check for memory usage issues
-    recommendations = if has_high_memory_usage?(results) do
-      ["Consider implementing memory pooling for large datasets" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if has_high_memory_usage?(results) do
+        ["Consider implementing memory pooling for large datasets" | recommendations]
+      else
+        recommendations
+      end
 
     # Check for concurrency issues
-    recommendations = if has_poor_concurrency?(results) do
-      ["Implement better parallelization for CPU-intensive operations" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if has_poor_concurrency?(results) do
+        ["Implement better parallelization for CPU-intensive operations" | recommendations]
+      else
+        recommendations
+      end
 
     # Check for I/O bottlenecks
-    recommendations = if has_io_bottlenecks?(results) do
-      ["Consider asynchronous I/O operations for better throughput" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if has_io_bottlenecks?(results) do
+        ["Consider asynchronous I/O operations for better throughput" | recommendations]
+      else
+        recommendations
+      end
 
     # Machine learning specific recommendations
-    recommendations = if has_ml_performance_issues?(results) do
-      ["Optimize neural network models and consider model compression" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if has_ml_performance_issues?(results) do
+        ["Optimize neural network models and consider model compression" | recommendations]
+      else
+        recommendations
+      end
 
     # General recommendations
     recommendations = [
@@ -1740,7 +1940,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       Enum.any?(component_results, fn {_node_size, scenarios} ->
         Enum.any?(scenarios, fn {_scenario, metrics} ->
           Enum.any?(metrics, fn {key, value} ->
-            String.contains?(to_string(key), "memory") and is_number(value) and value > 1000  # > 1GB
+            # > 1GB
+            String.contains?(to_string(key), "memory") and is_number(value) and value > 1000
           end)
         end)
       end)
@@ -1761,8 +1962,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
           sequential_throughput = Map.get(stress_metrics, :throughput_ops_per_sec, 0)
 
           Map.has_key?(stress_metrics, :concurrent_throughput_ops_per_sec) and
-          Map.has_key?(stress_metrics, :throughput_ops_per_sec) and
-          concurrent_throughput < sequential_throughput * 0.5
+            Map.has_key?(stress_metrics, :throughput_ops_per_sec) and
+            concurrent_throughput < sequential_throughput * 0.5
         else
           false
         end
@@ -1790,7 +1991,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
           training_time = Map.get(ml_metrics, :ml_training_latency_us, 0)
           accuracy = Map.get(ml_metrics, :model_accuracy, 1.0)
 
-          training_time > 10_000_000 or accuracy < 0.7  # 10s training or <70% accuracy
+          # 10s training or <70% accuracy
+          training_time > 10_000_000 or accuracy < 0.7
         else
           false
         end
@@ -1827,12 +2029,13 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   defp convert_to_csv(results) do
     headers = "Component,NodeSize,Scenario,Metric,Value\n"
 
-    rows = for {component, component_results} <- results,
-               {node_size, scenarios} <- component_results,
-               {scenario, metrics} <- scenarios,
-               {metric, value} <- metrics do
-      "#{component},#{node_size},#{scenario},#{metric},#{value}"
-    end
+    rows =
+      for {component, component_results} <- results,
+          {node_size, scenarios} <- component_results,
+          {scenario, metrics} <- scenarios,
+          {metric, value} <- metrics do
+        "#{component},#{node_size},#{scenario},#{metric},#{value}"
+      end
 
     headers <> Enum.join(rows, "\n")
   end
@@ -1842,13 +2045,17 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   defp generate_large_neural_dataset(node_count, data_points) do
     %{
       nodes: for(i <- 1..node_count, do: :"large_node#{i}@localhost"),
-      time_series: for(i <- 1..data_points, do: %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 10, :second),
-        node: :"large_node#{rem(i, node_count) + 1}@localhost",
-        cpu: :rand.uniform(),
-        memory: :rand.uniform(),
-        network: :rand.uniform() * 1000
-      }),
+      time_series:
+        for(
+          i <- 1..data_points,
+          do: %{
+            timestamp: DateTime.add(DateTime.utc_now(), -i * 10, :second),
+            node: :"large_node#{rem(i, node_count) + 1}@localhost",
+            cpu: :rand.uniform(),
+            memory: :rand.uniform(),
+            network: :rand.uniform() * 1000
+          }
+        ),
       performance_patterns: generate_performance_patterns(data_points)
     }
   end
@@ -1857,7 +2064,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     # Generate realistic performance patterns
     for i <- 1..div(data_points, 100) do
       %{
-        pattern_type: Enum.random([:daily_cycle, :load_spike, :gradual_degradation, :maintenance_window]),
+        pattern_type:
+          Enum.random([:daily_cycle, :load_spike, :gradual_degradation, :maintenance_window]),
         start_time: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
         duration_minutes: 30 + :rand.uniform(120),
         intensity: :rand.uniform()
@@ -1871,12 +2079,16 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
         status: Enum.random([:excellent, :good, :degraded, :critical]),
         total_nodes: complexity_factor,
         healthy_nodes: max(1, complexity_factor - :rand.uniform(3)),
-        detailed_health_metrics: for(i <- 1..complexity_factor, do: %{
-          node: :"analysis_node#{i}@localhost",
-          uptime: :rand.uniform(86400),
-          load_average: :rand.uniform() * 4,
-          disk_usage: 0.3 + :rand.uniform() * 0.6
-        })
+        detailed_health_metrics:
+          for(
+            i <- 1..complexity_factor,
+            do: %{
+              node: :"analysis_node#{i}@localhost",
+              uptime: :rand.uniform(86400),
+              load_average: :rand.uniform() * 4,
+              disk_usage: 0.3 + :rand.uniform() * 0.6
+            }
+          )
       },
       performance_metrics: generate_detailed_performance_metrics(complexity_factor),
       historical_analysis: generate_historical_analysis(complexity_factor),
@@ -1895,11 +2107,15 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
         cpu_utilization: 0.3 + :rand.uniform() * 0.5,
         memory_utilization: 0.4 + :rand.uniform() * 0.4
       },
-      historical_trends: for(_ <- 1..complexity_factor, do: %{
-        timestamp: DateTime.add(DateTime.utc_now(), -:rand.uniform(7200), :second),
-        throughput: 500 + :rand.uniform(2000),
-        latency: 30 + :rand.uniform(200)
-      }),
+      historical_trends:
+        for(
+          _ <- 1..complexity_factor,
+          do: %{
+            timestamp: DateTime.add(DateTime.utc_now(), -:rand.uniform(7200), :second),
+            throughput: 500 + :rand.uniform(2000),
+            latency: 30 + :rand.uniform(200)
+          }
+        ),
       bottleneck_analysis: %{
         cpu_bottlenecks: :rand.uniform(3),
         memory_bottlenecks: :rand.uniform(2),
@@ -1911,12 +2127,16 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
   defp generate_historical_analysis(complexity_factor) do
     %{
-      performance_trends: for(_ <- 1..min(30, complexity_factor), do: %{
-        date: Date.add(Date.utc_today(), -:rand.uniform(30)),
-        avg_performance_score: 0.6 + :rand.uniform() * 0.4,
-        incidents: :rand.uniform(3),
-        optimizations_applied: :rand.uniform(2)
-      }),
+      performance_trends:
+        for(
+          _ <- 1..min(30, complexity_factor),
+          do: %{
+            date: Date.add(Date.utc_today(), -:rand.uniform(30)),
+            avg_performance_score: 0.6 + :rand.uniform() * 0.4,
+            incidents: :rand.uniform(3),
+            optimizations_applied: :rand.uniform(2)
+          }
+        ),
       capacity_planning: %{
         projected_growth: 0.1 + :rand.uniform() * 0.3,
         resource_recommendations: generate_resource_recommendations(),
@@ -1947,7 +2167,11 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     %{
       security_score: 0.7 + :rand.uniform() * 0.3,
       vulnerabilities: [
-        %{severity: :medium, component: "API endpoint", description: "Rate limiting not configured"},
+        %{
+          severity: :medium,
+          component: "API endpoint",
+          description: "Rate limiting not configured"
+        },
         %{severity: :low, component: "Logging", description: "Sensitive data in logs"}
       ],
       compliance_status: %{
@@ -2002,7 +2226,11 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
       :node_impersonation ->
         Map.put(base_cluster, :authentication_issues, [
-          %{type: :identity_spoofing, impersonator: :fake_node@localhost, target: :node1@localhost}
+          %{
+            type: :identity_spoofing,
+            impersonator: :fake_node@localhost,
+            target: :node1@localhost
+          }
         ])
 
       :consensus_disruption ->
@@ -2031,7 +2259,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       performance_baseline: %{
         cpu_baseline: 0.3,
         memory_baseline: 0.4,
-        network_baseline: 500  # Mbps
+        # Mbps
+        network_baseline: 500
       },
       sla_metrics: %{
         availability: 0.999,
@@ -2052,12 +2281,16 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   defp generate_network_topology(node_count) do
     %{
       physical_layout: Enum.random([:single_rack, :multi_rack, :multi_datacenter]),
-      network_segments: for(i <- 1..div(node_count, 3) + 1, do: %{
-        segment_id: "segment_#{i}",
-        nodes: min(3, node_count - (i - 1) * 3),
-        bandwidth_gbps: 1 + :rand.uniform(9),
-        latency_ms: 1 + :rand.uniform(5)
-      }),
+      network_segments:
+        for(
+          i <- 1..(div(node_count, 3) + 1),
+          do: %{
+            segment_id: "segment_#{i}",
+            nodes: min(3, node_count - (i - 1) * 3),
+            bandwidth_gbps: 1 + :rand.uniform(9),
+            latency_ms: 1 + :rand.uniform(5)
+          }
+        ),
       redundancy_paths: calculate_redundancy_paths(node_count),
       network_policies: generate_network_policies()
     }
@@ -2135,7 +2368,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   defp calculate_context_memory_size(context) do
     # Rough estimate of context memory usage in MB
     context_keys = map_size(context)
-    estimated_size_kb = context_keys * 2  # 2KB per context key
+    # 2KB per context key
+    estimated_size_kb = context_keys * 2
     estimated_size_kb / 1024
   end
 
@@ -2184,17 +2418,22 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       healthy_nodes: max(1, node_count - :rand.uniform(3)),
       degraded_nodes: :rand.uniform(2),
       failed_nodes: :rand.uniform(1),
-      uptime_hours: 720 + :rand.uniform(8760),  # 1 month to 1 year
+      # 1 month to 1 year
+      uptime_hours: 720 + :rand.uniform(8760),
       total_requests: 1_000_000 + :rand.uniform(10_000_000),
       error_count: :rand.uniform(1000),
       average_response_time: 50 + :rand.uniform(200),
       peak_throughput: 1000 + :rand.uniform(5000),
       recent_events: for(_ <- 1..10, do: "Event description #{:rand.uniform(1000)}"),
-      performance_history: for(_ <- 1..20, do: %{
-        hour: :rand.uniform(24),
-        throughput: 500 + :rand.uniform(2000),
-        latency: 30 + :rand.uniform(170)
-      })
+      performance_history:
+        for(
+          _ <- 1..20,
+          do: %{
+            hour: :rand.uniform(24),
+            throughput: 500 + :rand.uniform(2000),
+            latency: 30 + :rand.uniform(170)
+          }
+        )
     }
   end
 
@@ -2220,14 +2459,16 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   defp calculate_language_detection_accuracy(texts, _detection_results) do
     # In a real implementation, we'd have ground truth labels
     # For simulation, assume reasonable accuracy
-    correct_detections = length(texts) * 0.85  # 85% accuracy
+    # 85% accuracy
+    correct_detections = length(texts) * 0.85
     correct_detections / length(texts)
   end
 
   defp calculate_avg_confidence_score(results) do
-    confidence_scores = Enum.map(results, fn result ->
-      Map.get(result, :confidence, Map.get(result, :overall_score, 0.5))
-    end)
+    confidence_scores =
+      Enum.map(results, fn result ->
+        Map.get(result, :confidence, Map.get(result, :overall_score, 0.5))
+      end)
 
     case confidence_scores do
       [_ | _] -> Enum.sum(confidence_scores) / length(confidence_scores)
@@ -2238,7 +2479,9 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   defp calculate_overall_byzantine_accuracy(scenario_results) do
     case scenario_results do
       [_ | _] ->
-        total_detection_rate = Enum.sum(Enum.map(scenario_results, &Map.get(&1, :fault_detection_rate, 0.0)))
+        total_detection_rate =
+          Enum.sum(Enum.map(scenario_results, &Map.get(&1, :fault_detection_rate, 0.0)))
+
         total_detection_rate / length(scenario_results)
 
       [] ->
@@ -2253,16 +2496,18 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     case detection_rates do
       [_ | _] ->
         mean_rate = Enum.sum(detection_rates) / length(detection_rates)
-        variance = detection_rates
-        |> Enum.map(fn rate -> :math.pow(rate - mean_rate, 2) end)
-        |> Enum.sum()
-        |> Kernel./(length(detection_rates))
+
+        variance =
+          detection_rates
+          |> Enum.map(fn rate -> :math.pow(rate - mean_rate, 2) end)
+          |> Enum.sum()
+          |> Kernel./(length(detection_rates))
 
         # Lower variance indicates higher robustness
         max(0.0, 1.0 - :math.sqrt(variance))
 
       [] ->
-      0.0
+        0.0
     end
   end
 
@@ -2272,7 +2517,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     if size <= 3 do
       1.0
     else
-      normalized_time = time / 1_000_000  # Convert to seconds
+      # Convert to seconds
+      normalized_time = time / 1_000_000
       normalized_time / :math.log(size)
     end
   end
@@ -2284,9 +2530,13 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       _coefficients = Enum.map(size_results, &Map.get(&1, :scalability_coefficient, 1.0))
 
       # Check if coefficients are increasing (bad) or stable (good)
-      differences = size_results
-      |> Enum.chunk_every(2, 1, :discard)
-      |> Enum.map(fn [prev, curr] -> Map.get(curr, :scalability_coefficient, 1.0) - Map.get(prev, :scalability_coefficient, 1.0) end)
+      differences =
+        size_results
+        |> Enum.chunk_every(2, 1, :discard)
+        |> Enum.map(fn [prev, curr] ->
+          Map.get(curr, :scalability_coefficient, 1.0) -
+            Map.get(prev, :scalability_coefficient, 1.0)
+        end)
 
       avg_change = Enum.sum(differences) / length(differences)
 
@@ -2303,8 +2553,9 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     sizes = Enum.map(size_results, &Map.get(&1, :cluster_size, 1))
 
     # Calculate memory usage per node
-    memory_per_node = Enum.zip(memory_usages, sizes)
-    |> Enum.map(fn {memory, size} -> memory / size end)
+    memory_per_node =
+      Enum.zip(memory_usages, sizes)
+      |> Enum.map(fn {memory, size} -> memory / size end)
 
     if length(memory_per_node) > 1 do
       first_efficiency = List.first(memory_per_node)
@@ -2330,8 +2581,9 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
       sizes = Enum.map(size_results, &Map.get(&1, :cluster_size, 1))
 
       # Calculate latency per unit size
-      normalized_latencies = Enum.zip(latencies, sizes)
-      |> Enum.map(fn {latency, size} -> latency / size end)
+      normalized_latencies =
+        Enum.zip(latencies, sizes)
+        |> Enum.map(fn {latency, size} -> latency / size end)
 
       first_latency = List.first(normalized_latencies)
       last_latency = List.last(normalized_latencies)
@@ -2351,7 +2603,8 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
     connectivity_entries = map_size(Map.get(cluster_state, :connectivity_matrix, %{}))
 
     # Rough calculation: base + nodes + health + connectivity
-    base_memory = 10  # MB
+    # MB
+    base_memory = 10
     node_memory = node_count * 0.1
     health_memory = health_entries * 0.05
     connectivity_memory = connectivity_entries * 0.02

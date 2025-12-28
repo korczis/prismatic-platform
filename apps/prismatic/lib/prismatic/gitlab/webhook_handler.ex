@@ -50,7 +50,8 @@ defmodule Prismatic.GitLab.WebhookHandler do
   ]
 
   @webhook_secret_env "GITLAB_WEBHOOK_SECRET"
-  @rate_limit_window 60_000 # 1 minute
+  # 1 minute
+  @rate_limit_window 60_000
   @rate_limit_max_requests 100
 
   defstruct [
@@ -80,17 +81,17 @@ defmodule Prismatic.GitLab.WebhookHandler do
   ]
 
   @type webhook_event :: %{
-    object_kind: String.t(),
-    event_type: String.t(),
-    user: map(),
-    project: map(),
-    object_attributes: map(),
-    raw_payload: map(),
-    headers: map(),
-    processed_at: DateTime.t(),
-    signature_valid?: boolean(),
-    ip_valid?: boolean()
-  }
+          object_kind: String.t(),
+          event_type: String.t(),
+          user: map(),
+          project: map(),
+          object_attributes: map(),
+          raw_payload: map(),
+          headers: map(),
+          processed_at: DateTime.t(),
+          signature_valid?: boolean(),
+          ip_valid?: boolean()
+        }
 
   @doc """
   Starts the GitLab Webhook Handler.
@@ -174,8 +175,9 @@ defmodule Prismatic.GitLab.WebhookHandler do
   def init(opts) do
     Logger.info("🔗 Initializing GitLab Webhook Handler")
 
-    webhook_secret = Keyword.get(opts, :webhook_secret) ||
-                    System.get_env(@webhook_secret_env)
+    webhook_secret =
+      Keyword.get(opts, :webhook_secret) ||
+        System.get_env(@webhook_secret_env)
 
     if is_nil(webhook_secret) do
       Logger.warning("⚠️  No webhook secret configured - signature validation disabled")
@@ -222,7 +224,6 @@ defmodule Prismatic.GitLab.WebhookHandler do
           updated_state = record_rejected_event(:rate_limited, state)
           {:reply, {:error, :rate_limited}, updated_state}
       end
-
     rescue
       error ->
         Logger.error("Webhook processing error", error: inspect(error))
@@ -249,9 +250,10 @@ defmodule Prismatic.GitLab.WebhookHandler do
 
   @impl GenServer
   def handle_call({:get_event_history, limit}, _from, state) do
-    history = state.event_history
-              |> Enum.take(limit)
-              |> Enum.reverse()
+    history =
+      state.event_history
+      |> Enum.take(limit)
+      |> Enum.reverse()
 
     {:reply, history, state}
   end
@@ -280,20 +282,20 @@ defmodule Prismatic.GitLab.WebhookHandler do
         Enum.any?(requests, fn timestamp -> timestamp > cleanup_threshold end)
       end)
       |> Map.new(fn {ip, requests} ->
-        filtered_requests = Enum.filter(requests, fn timestamp ->
-          timestamp > cleanup_threshold
-        end)
+        filtered_requests =
+          Enum.filter(requests, fn timestamp ->
+            timestamp > cleanup_threshold
+          end)
+
         {ip, filtered_requests}
       end)
 
     # Cleanup event history
-    cleaned_history = state.event_history
-                     |> Enum.take(state.max_history_size)
+    cleaned_history =
+      state.event_history
+      |> Enum.take(state.max_history_size)
 
-    updated_state = %{state |
-      rate_limiter: cleaned_rate_limiter,
-      event_history: cleaned_history
-    }
+    updated_state = %{state | rate_limiter: cleaned_rate_limiter, event_history: cleaned_history}
 
     schedule_cleanup()
     {:noreply, updated_state}
@@ -307,7 +309,6 @@ defmodule Prismatic.GitLab.WebhookHandler do
          :ok <- validate_webhook_signature(payload, headers, state),
          {:ok, event_data} <- parse_webhook_event(payload),
          {:ok, event} <- create_webhook_event(event_data, headers, client_ip) do
-
       # Trigger event handlers
       trigger_event_handlers(event, state)
 
@@ -328,35 +329,41 @@ defmodule Prismatic.GitLab.WebhookHandler do
       )
 
       {:ok, event}
-
     else
       {:error, reason} ->
         Logger.warning("❌ Webhook rejected",
           reason: reason,
           headers: sanitize_headers(headers)
         )
+
         {:error, reason}
     end
   end
 
   defp extract_client_ip(headers) do
     # Check various headers for client IP
-    client_ip = headers["x-forwarded-for"] ||
-                headers["x-real-ip"] ||
-                headers["cf-connecting-ip"] ||
-                headers["remote_addr"]
+    client_ip =
+      headers["x-forwarded-for"] ||
+        headers["x-real-ip"] ||
+        headers["cf-connecting-ip"] ||
+        headers["remote_addr"]
 
     case client_ip do
-      nil -> {:error, :no_client_ip}
+      nil ->
+        {:error, :no_client_ip}
+
       ip when is_binary(ip) ->
         # Handle comma-separated IPs (take first one)
         actual_ip = ip |> String.split(",") |> List.first() |> String.trim()
         {:ok, actual_ip}
-      _ -> {:error, :invalid_client_ip}
+
+      _ ->
+        {:error, :invalid_client_ip}
     end
   end
 
   defp validate_ip_address(_client_ip, %{ip_validation_enabled: false}), do: :ok
+
   defp validate_ip_address(client_ip, _state) do
     case parse_ip_address(client_ip) do
       {:ok, parsed_ip} ->
@@ -396,7 +403,7 @@ defmodule Prismatic.GitLab.WebhookHandler do
         # IPv4
         ip_int = (a <<< 24) + (b <<< 16) + (c <<< 8) + d
         network_int = (na <<< 24) + (nb <<< 16) + (nc <<< 8) + nd
-        mask = bnot ((1 <<< (32 - prefix_len)) - 1)
+        mask = bnot((1 <<< (32 - prefix_len)) - 1)
         (ip_int &&& mask) == (network_int &&& mask)
 
       _ ->
@@ -405,8 +412,11 @@ defmodule Prismatic.GitLab.WebhookHandler do
     end
   end
 
-  defp validate_webhook_signature(_payload, _headers, %{signature_validation_enabled: false}), do: :ok
+  defp validate_webhook_signature(_payload, _headers, %{signature_validation_enabled: false}),
+    do: :ok
+
   defp validate_webhook_signature(_payload, _headers, %{webhook_secret: nil}), do: :ok
+
   defp validate_webhook_signature(_payload, headers, state) do
     case headers["x-gitlab-token"] do
       nil ->
@@ -427,17 +437,30 @@ defmodule Prismatic.GitLab.WebhookHandler do
     event_type = Map.get(payload, "event_type")
 
     case object_kind do
-      nil -> {:error, :missing_object_kind}
-      kind when kind in ["push", "merge_request", "issue", "pipeline", "tag_push",
-                        "wiki_page", "deployment", "release"] ->
-        {:ok, %{
-          object_kind: kind,
-          event_type: event_type,
-          user: Map.get(payload, "user", %{}),
-          project: Map.get(payload, "project", %{}),
-          object_attributes: Map.get(payload, "object_attributes", %{}),
-          raw_payload: payload
-        }}
+      nil ->
+        {:error, :missing_object_kind}
+
+      kind
+      when kind in [
+             "push",
+             "merge_request",
+             "issue",
+             "pipeline",
+             "tag_push",
+             "wiki_page",
+             "deployment",
+             "release"
+           ] ->
+        {:ok,
+         %{
+           object_kind: kind,
+           event_type: event_type,
+           user: Map.get(payload, "user", %{}),
+           project: Map.get(payload, "project", %{}),
+           object_attributes: Map.get(payload, "object_attributes", %{}),
+           raw_payload: payload
+         }}
+
       _ ->
         Logger.warning("Unsupported webhook event type", object_kind: object_kind)
         {:error, :unsupported_event_type}
@@ -456,8 +479,10 @@ defmodule Prismatic.GitLab.WebhookHandler do
       raw_payload: event_data.raw_payload,
       headers: sanitize_headers(headers),
       processed_at: DateTime.utc_now(),
-      signature_valid?: true, # If we got here, signature is valid
-      ip_valid?: true,        # If we got here, IP is valid
+      # If we got here, signature is valid
+      signature_valid?: true,
+      # If we got here, IP is valid
+      ip_valid?: true,
       client_ip: client_ip
     }
 
@@ -469,7 +494,9 @@ defmodule Prismatic.GitLab.WebhookHandler do
     event_type = String.to_existing_atom(event.object_kind)
 
     case Map.get(state.event_handlers, event_type) do
-      nil -> :ok
+      nil ->
+        :ok
+
       handler_func ->
         try do
           handler_func.(event)
@@ -484,7 +511,9 @@ defmodule Prismatic.GitLab.WebhookHandler do
 
     # Always try generic handler
     case Map.get(state.event_handlers, :all) do
-      nil -> :ok
+      nil ->
+        :ok
+
       all_handler ->
         try do
           all_handler.(event)
@@ -505,9 +534,10 @@ defmodule Prismatic.GitLab.WebhookHandler do
         existing_requests = Map.get(state.rate_limiter, client_ip, [])
 
         # Filter to only recent requests
-        recent_requests = Enum.filter(existing_requests, fn timestamp ->
-          timestamp > window_start
-        end)
+        recent_requests =
+          Enum.filter(existing_requests, fn timestamp ->
+            timestamp > window_start
+          end)
 
         if length(recent_requests) >= state.rate_limit_max do
           {:error, :rate_limited}
@@ -522,39 +552,45 @@ defmodule Prismatic.GitLab.WebhookHandler do
   end
 
   defp record_successful_event(event, state) do
-    updated_history = [event | state.event_history]
-                     |> Enum.take(state.max_history_size)
+    updated_history =
+      [event | state.event_history]
+      |> Enum.take(state.max_history_size)
 
     # Update rate limiter
-    updated_rate_limiter = case event.client_ip do
-      nil -> state.rate_limiter
-      ip ->
-        current_time = System.monotonic_time(:millisecond)
-        existing_requests = Map.get(state.rate_limiter, ip, [])
-        updated_requests = [current_time | existing_requests]
-        Map.put(state.rate_limiter, ip, updated_requests)
-    end
+    updated_rate_limiter =
+      case event.client_ip do
+        nil ->
+          state.rate_limiter
 
-    %{state |
-      events_processed: state.events_processed + 1,
-      events_successful: state.events_successful + 1,
-      last_event_at: DateTime.utc_now(),
-      event_history: updated_history,
-      rate_limiter: updated_rate_limiter
+        ip ->
+          current_time = System.monotonic_time(:millisecond)
+          existing_requests = Map.get(state.rate_limiter, ip, [])
+          updated_requests = [current_time | existing_requests]
+          Map.put(state.rate_limiter, ip, updated_requests)
+      end
+
+    %{
+      state
+      | events_processed: state.events_processed + 1,
+        events_successful: state.events_successful + 1,
+        last_event_at: DateTime.utc_now(),
+        event_history: updated_history,
+        rate_limiter: updated_rate_limiter
     }
   end
 
   defp record_rejected_event(_reason, state) do
-    %{state |
-      events_processed: state.events_processed + 1,
-      events_rejected: state.events_rejected + 1,
-      last_event_at: DateTime.utc_now()
+    %{
+      state
+      | events_processed: state.events_processed + 1,
+        events_rejected: state.events_rejected + 1,
+        last_event_at: DateTime.utc_now()
     }
   end
 
   defp calculate_success_rate(state) do
     if state.events_processed > 0 do
-      (state.events_successful / state.events_processed) * 100
+      state.events_successful / state.events_processed * 100
     else
       0.0
     end

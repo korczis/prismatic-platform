@@ -55,6 +55,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintAdaptersIntegrationTest do
 
         # Check for behavior attribute
         behaviours = adapter.__info__(:attributes)[:behaviour] || []
+
         assert PrismaticOsintCore.Behaviours.Provider in behaviours,
                "#{inspect(adapter)} must implement Provider behavior"
       end
@@ -114,7 +115,8 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintAdaptersIntegrationTest do
 
         :telemetry.detach(handler_id)
 
-        assert_receive {:telemetry, [:prismatic, :osint, :provider, :run], measurements, metadata},
+        assert_receive {:telemetry, [:prismatic, :osint, :provider, :run], measurements,
+                        metadata},
                        5000
 
         assert is_integer(measurements.duration)
@@ -145,7 +147,15 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintAdaptersIntegrationTest do
     end
 
     test "all categories are valid" do
-      categories = [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity]
+      categories = [
+        :identity,
+        :legal,
+        :financial,
+        :reputation,
+        :technical,
+        :relationships,
+        :activity
+      ]
 
       for category <- categories do
         finding =

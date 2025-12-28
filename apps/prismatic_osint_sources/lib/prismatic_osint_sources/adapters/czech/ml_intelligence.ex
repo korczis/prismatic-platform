@@ -93,8 +93,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
     vat: [~r/^CZ\d{8,10}$/i, ~r/^DIČ:\s*CZ\d{8,10}$/i],
     insolvency: [~r/INS\s*\d+\/\d+/i, ~r/KSOS\s*\d+/i, ~r/insolven/i],
     court_case: [~r/\d+\s*[CSc]\s*\d+\/\d+/i, ~r/sp\.\s*zn\./i],
-    person: [~r/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+$/u],
-    company_name: [~r/s\.r\.o\.$/i, ~r/a\.s\.$/i, ~r/v\.o\.s\.$/i, ~r/k\.s\.$/i, ~r/spol\.\s*s\s*r\.\s*o\./i]
+    person: [
+      ~r/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+$/u
+    ],
+    company_name: [
+      ~r/s\.r\.o\.$/i,
+      ~r/a\.s\.$/i,
+      ~r/v\.o\.s\.$/i,
+      ~r/k\.s\.$/i,
+      ~r/spol\.\s*s\s*r\.\s*o\./i
+    ]
   }
 
   # Default weights for confidence calculation
@@ -514,7 +522,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
       new_weights =
         if avg_success_rate > 0.7 do
           # Good data quality, increase historical weight
-          %{current_weights | historical_success: min(0.3, current_weights.historical_success + 0.02)}
+          %{
+            current_weights
+            | historical_success: min(0.3, current_weights.historical_success + 0.02)
+          }
         else
           current_weights
         end

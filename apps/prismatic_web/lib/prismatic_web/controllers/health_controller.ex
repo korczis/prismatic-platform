@@ -29,7 +29,6 @@ defmodule PrismaticWeb.HealthController do
     index(conn, params)
   end
 
-
   @doc """
   Returns comprehensive health check status as JSON.
 

@@ -86,7 +86,9 @@ defmodule PrismaticOsintSources.Adapters.Global.SSLMate do
   """
   @spec get_issuances(String.t(), state()) :: {:ok, [map()]} | {:error, term()}
   def get_issuances(domain, state) do
-    url = "#{state.base_url}/issuances?domain=#{URI.encode(domain)}&include_subdomains=true&expand=dns_names&expand=issuer"
+    url =
+      "#{state.base_url}/issuances?domain=#{URI.encode(domain)}&include_subdomains=true&expand=dns_names&expand=issuer"
+
     get_request(url, state)
   end
 

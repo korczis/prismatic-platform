@@ -235,7 +235,8 @@ defmodule Prismatic.Autonomous.GitLabIntegrationTest do
     end
 
     test "accepts options" do
-      assert {:error, _reason} = GitLabIntegration.get_autonomous_issues(limit: 10, state: "opened")
+      assert {:error, _reason} =
+               GitLabIntegration.get_autonomous_issues(limit: 10, state: "opened")
     end
   end
 

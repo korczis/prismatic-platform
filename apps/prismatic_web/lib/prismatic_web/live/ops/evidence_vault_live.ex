@@ -20,6 +20,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
   # Refresh every 20 seconds for evidence monitoring
@@ -154,9 +155,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
 
     export_result = export_evidence_item(item_id, format)
 
-    socket =
-      socket
-      |> put_flash(:info, "Evidence exported: #{export_result.filename}")
+    socket = put_flash(socket, :info, "Evidence exported: #{export_result.filename}")
 
     {:noreply, socket}
   end
@@ -174,8 +173,8 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           Secure evidence storage with chain-of-custody tracking
         </p>
       </div>
-
-      <!-- Vault Status Overview -->
+      
+    <!-- Vault Status Overview -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
         <div class="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6">
           <div class="text-sm font-medium text-purple-600 dark:text-purple-400">
@@ -213,8 +212,8 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           </div>
         </div>
       </div>
-
-      <!-- Security Alerts -->
+      
+    <!-- Security Alerts -->
       <%= if length(@security_alerts) > 0 do %>
         <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6 mb-6">
           <h2 class="text-lg font-semibold text-red-900 dark:text-red-100 mb-4">
@@ -239,16 +238,16 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Evidence Search and Filtering -->
+      
+    <!-- Evidence Search and Filtering -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <!-- Search and Filter Controls -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Search & Filter
           </h2>
-
-          <!-- Search Input -->
+          
+    <!-- Search Input -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Search Evidence
@@ -263,14 +262,19 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
               class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
             />
           </div>
-
-          <!-- Category Filters -->
+          
+    <!-- Category Filters -->
           <div class="space-y-2">
             <button
               phx-click="filter_evidence"
               phx-value-category="all"
-              class={["w-full px-3 py-2 text-sm rounded transition",
-                if(@selected_category == "all", do: "bg-blue-600 text-white", else: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")
+              class={[
+                "w-full px-3 py-2 text-sm rounded transition",
+                if(@selected_category == "all",
+                  do: "bg-blue-600 text-white",
+                  else:
+                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                )
               ]}
             >
               All Evidence
@@ -278,8 +282,13 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
             <button
               phx-click="filter_evidence"
               phx-value-category="digital"
-              class={["w-full px-3 py-2 text-sm rounded transition",
-                if(@selected_category == "digital", do: "bg-purple-600 text-white", else: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")
+              class={[
+                "w-full px-3 py-2 text-sm rounded transition",
+                if(@selected_category == "digital",
+                  do: "bg-purple-600 text-white",
+                  else:
+                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                )
               ]}
             >
               Digital Evidence
@@ -287,8 +296,13 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
             <button
               phx-click="filter_evidence"
               phx-value-category="documents"
-              class={["w-full px-3 py-2 text-sm rounded transition",
-                if(@selected_category == "documents", do: "bg-green-600 text-white", else: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")
+              class={[
+                "w-full px-3 py-2 text-sm rounded transition",
+                if(@selected_category == "documents",
+                  do: "bg-green-600 text-white",
+                  else:
+                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                )
               ]}
             >
               Documents
@@ -296,8 +310,13 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
             <button
               phx-click="filter_evidence"
               phx-value-category="media"
-              class={["w-full px-3 py-2 text-sm rounded transition",
-                if(@selected_category == "media", do: "bg-orange-600 text-white", else: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")
+              class={[
+                "w-full px-3 py-2 text-sm rounded transition",
+                if(@selected_category == "media",
+                  do: "bg-orange-600 text-white",
+                  else:
+                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                )
               ]}
             >
               Media Files
@@ -305,15 +324,20 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
             <button
               phx-click="filter_evidence"
               phx-value-category="classified"
-              class={["w-full px-3 py-2 text-sm rounded transition",
-                if(@selected_category == "classified", do: "bg-red-600 text-white", else: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")
+              class={[
+                "w-full px-3 py-2 text-sm rounded transition",
+                if(@selected_category == "classified",
+                  do: "bg-red-600 text-white",
+                  else:
+                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                )
               ]}
             >
               Classified
             </button>
           </div>
-
-          <!-- Vault Status -->
+          
+    <!-- Vault Status -->
           <div class="mt-6">
             <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
               Vault Status
@@ -331,8 +355,8 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
             </div>
           </div>
         </div>
-
-        <!-- Evidence Items List -->
+        
+    <!-- Evidence Items List -->
         <div class="lg:col-span-3 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Evidence Items
@@ -351,7 +375,8 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                         "verified" -> "bg-blue-500"
                         _ -> "bg-gray-500"
                       end
-                    ]}></div>
+                    ]}>
+                    </div>
                     <span class="font-medium text-gray-900 dark:text-white">
                       {item.evidence_id}
                     </span>
@@ -373,24 +398,23 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 </div>
 
                 <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                  <strong>Type:</strong> {item.evidence_type} |
-                  <strong>Size:</strong> {item.file_size} |
+                  <strong>Type:</strong> {item.evidence_type} | <strong>Size:</strong> {item.file_size} |
                   <strong>Hash:</strong> {String.slice(item.hash_sha256, 0, 16)}...
                 </div>
 
                 <div class="text-sm text-gray-600 dark:text-gray-400 mb-3">
                   {item.description}
                 </div>
-
-                <!-- Chain of Custody Preview -->
+                
+    <!-- Chain of Custody Preview -->
                 <div class="text-xs text-gray-500 dark:text-gray-400 mb-3 border-t border-gray-200 dark:border-gray-700 pt-2">
                   <strong>Chain of Custody:</strong>
                   <%= for {handler, index} <- Enum.with_index(item.chain_of_custody) do %>
-                    {handler}<%= if index < length(item.chain_of_custody) - 1, do: " → " %>
+                    {handler}{if index < length(item.chain_of_custody) - 1, do: " → "}
                   <% end %>
                 </div>
-
-                <!-- Action Buttons -->
+                
+    <!-- Action Buttons -->
                 <div class="flex space-x-2">
                   <%= if item.status == "pending" do %>
                     <button
@@ -428,12 +452,17 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                     Export
                   </button>
                 </div>
-
-                <!-- Integrity Status -->
+                
+    <!-- Integrity Status -->
                 <%= if item.integrity_verified do %>
                   <div class="mt-2 flex items-center text-xs text-green-600 dark:text-green-400">
                     <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                      <path
+                        fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clip-rule="evenodd"
+                      >
+                      </path>
                     </svg>
                     Integrity Verified
                   </div>
@@ -443,8 +472,8 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           </div>
         </div>
       </div>
-
-      <!-- Storage Analytics and Access Log -->
+      
+    <!-- Storage Analytics and Access Log -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Storage Usage Chart -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -455,18 +484,20 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
               phx-hook="ChartJS"
               data-chart-type="doughnut"
               data-chart-data={Jason.encode!(@storage_usage)}
-              data-chart-options={Jason.encode!(%{
-                title: %{text: "Evidence Storage Distribution"},
-                plugins: %{
-                  legend: %{position: "bottom"}
-                }
-              })}
+              data-chart-options={
+                Jason.encode!(%{
+                  title: %{text: "Evidence Storage Distribution"},
+                  plugins: %{
+                    legend: %{position: "bottom"}
+                  }
+                })
+              }
             >
             </canvas>
           </div>
         </div>
-
-        <!-- Recent Access Log -->
+        
+    <!-- Recent Access Log -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Recent Access Log
@@ -484,7 +515,8 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                       "quarantine" -> "bg-red-500"
                       _ -> "bg-gray-500"
                     end
-                  ]}></div>
+                  ]}>
+                  </div>
                   <div>
                     <span class="text-sm font-medium text-gray-900 dark:text-white">
                       {access.action} - {access.evidence_id}
@@ -502,8 +534,8 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           </div>
         </div>
       </div>
-
-      <!-- Integrity Status Summary -->
+      
+    <!-- Integrity Status Summary -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Evidence Integrity Status
@@ -674,10 +706,9 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
   end
 
   defp get_searched_evidence_items(query) do
-    get_evidence_items()
-    |> Enum.filter(fn item ->
+    Enum.filter(get_evidence_items(), fn item ->
       String.contains?(String.downcase(item.description), String.downcase(query)) or
-      String.contains?(String.downcase(item.evidence_id), String.downcase(query))
+        String.contains?(String.downcase(item.evidence_id), String.downcase(query))
     end)
   end
 
@@ -697,7 +728,8 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
   end
 
   defp export_evidence_item(item_id, format) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.to_unix(DateTime.utc_now())
+
     %{
       filename: "evidence_#{item_id}_#{timestamp}.#{format}",
       format: format,

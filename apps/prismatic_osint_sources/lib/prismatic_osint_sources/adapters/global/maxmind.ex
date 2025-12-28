@@ -249,17 +249,25 @@ defmodule PrismaticOsintSources.Adapters.Global.MaxMind do
     ]
   end
 
-  @spec build_snippet(String.t(), String.t() | nil, String.t() | nil, String.t() | nil, boolean(), boolean()) ::
+  @spec build_snippet(
+          String.t(),
+          String.t() | nil,
+          String.t() | nil,
+          String.t() | nil,
+          boolean(),
+          boolean()
+        ) ::
           String.t()
   defp build_snippet(ip, city, country, isp, is_anonymous, is_tor) do
     location_str = [city, country] |> Enum.filter(& &1) |> Enum.join(", ")
     location_str = if location_str == "", do: "Unknown location", else: location_str
 
-    anon_str = cond do
-      is_tor -> "🧅 TOR Exit Node"
-      is_anonymous -> "🕵️ Anonymous"
-      true -> ""
-    end
+    anon_str =
+      cond do
+        is_tor -> "🧅 TOR Exit Node"
+        is_anonymous -> "🕵️ Anonymous"
+        true -> ""
+      end
 
     isp_str = if isp, do: "ISP: #{isp}", else: "ISP: Unknown"
 

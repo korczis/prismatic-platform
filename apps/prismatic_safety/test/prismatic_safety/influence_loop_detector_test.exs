@@ -27,12 +27,21 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
       case result do
         {:loop_detected, details} ->
           # Various loop types can be detected based on pattern analysis
-          assert details.loop_type in [:source_narrowing, :echo_chamber, :validation_avoidance, :feedback_amplification, :general_loop_risk]
+          assert details.loop_type in [
+                   :source_narrowing,
+                   :echo_chamber,
+                   :validation_avoidance,
+                   :feedback_amplification,
+                   :general_loop_risk
+                 ]
+
         {:loop_risk, details} ->
           assert details.analysis.source_diversity.risk_level in [:medium, :high, :critical, :low]
+
         :safe ->
           # No loop detected is also valid
           assert true
+
         other ->
           flunk("Unexpected result type: #{inspect(other)}")
       end
@@ -55,9 +64,17 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
       case result do
         {:loop_detected, details} ->
           # Accept any valid loop type detection (validation_avoidance can also be detected in feedback patterns)
-          assert details.loop_type in [:feedback_amplification, :echo_chamber, :validation_avoidance, :source_narrowing, :general_loop_risk]
+          assert details.loop_type in [
+                   :feedback_amplification,
+                   :echo_chamber,
+                   :validation_avoidance,
+                   :source_narrowing,
+                   :general_loop_risk
+                 ]
+
         {:loop_risk, details} ->
           assert details.analysis.feedback_amplification.risk_level in [:medium, :high, :critical]
+
         other ->
           flunk("Expected feedback amplification detection, got: #{inspect(other)}")
       end
@@ -80,8 +97,10 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
       case result do
         {:loop_detected, details} ->
           assert details.loop_type == :validation_avoidance
+
         {:loop_risk, details} ->
           assert details.analysis.validation_patterns.risk_level in [:medium, :high]
+
         other ->
           flunk("Expected validation avoidance detection, got: #{inspect(other)}")
       end
@@ -106,8 +125,10 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
       case result do
         {:loop_detected, details} ->
           assert details.loop_type == :echo_chamber
+
         {:loop_risk, details} ->
           assert details.analysis.echo_chamber.risk_level in [:medium, :high]
+
         other ->
           flunk("Expected echo chamber detection, got: #{inspect(other)}")
       end
@@ -118,10 +139,26 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
 
       # Simulate healthy diverse operations
       operations = [
-        %{sources: ["source1", "source2"], feedback: %{type: :neutral}, validation_attempts: ["check1"]},
-        %{sources: ["source3", "source4"], feedback: %{type: :positive}, validation_attempts: ["check2"]},
-        %{sources: ["source2", "source5"], feedback: %{type: :negative}, validation_attempts: ["check3"]},
-        %{sources: ["source1", "source6"], feedback: %{type: :neutral}, validation_attempts: ["check4"]}
+        %{
+          sources: ["source1", "source2"],
+          feedback: %{type: :neutral},
+          validation_attempts: ["check1"]
+        },
+        %{
+          sources: ["source3", "source4"],
+          feedback: %{type: :positive},
+          validation_attempts: ["check2"]
+        },
+        %{
+          sources: ["source2", "source5"],
+          feedback: %{type: :negative},
+          validation_attempts: ["check3"]
+        },
+        %{
+          sources: ["source1", "source6"],
+          feedback: %{type: :neutral},
+          validation_attempts: ["check4"]
+        }
       ]
 
       assert :safe = InfluenceLoopDetector.detect_loop(operations)
@@ -144,8 +181,10 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
       # Add some risky operations
       risky_op = %{
         type: :information_gathering,
-        sources: ["source1"],  # Narrow sources
-        validation_attempts: []  # No validation
+        # Narrow sources
+        sources: ["source1"],
+        # No validation
+        validation_attempts: []
       }
 
       # Should still be safe initially
@@ -159,6 +198,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
 
       # Now should detect risk
       final_result = InfluenceLoopDetector.analyze_operation(risky_op)
+
       case final_result do
         {:loop_risk, _} -> assert true
         {:loop_detected, _} -> assert true
@@ -370,9 +410,10 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
       start_supervised!(InfluenceLoopDetector)
 
       # Add more than 1000 operations
-      large_batch = Enum.map(1..1100, fn i ->
-        %{sources: ["source#{i}"], type: :test}
-      end)
+      large_batch =
+        Enum.map(1..1100, fn i ->
+          %{sources: ["source#{i}"], type: :test}
+        end)
 
       Enum.each(large_batch, &InfluenceLoopDetector.analyze_operation/1)
 
@@ -393,7 +434,9 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
 
       # Service should maintain consistent state
       final_status = InfluenceLoopDetector.get_loop_status()
-      assert final_status.statistics.operations_analyzed >= initial_status.statistics.operations_analyzed
+
+      assert final_status.statistics.operations_analyzed >=
+               initial_status.statistics.operations_analyzed
     end
   end
 
@@ -418,7 +461,8 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
 
       # Should detect risk for mass influence with single source
       case result do
-        :safe -> :ok  # Might be safe on first analysis
+        # Might be safe on first analysis
+        :safe -> :ok
         {:loop_risk, _} -> assert true
         {:loop_detected, _} -> assert true
       end
@@ -450,7 +494,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
       # Should handle Czech operations without errors
       Enum.each(results, fn result ->
         assert result == :safe or match?({:loop_risk, _}, result) or
-               match?({:loop_detected, _}, result) or result == {:error, :analysis_failed}
+                 match?({:loop_detected, _}, result) or result == {:error, :analysis_failed}
       end)
     end
 
@@ -468,7 +512,8 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
 
       # Should detect this as a closed loop
       case result do
-        :safe -> :ok  # Might need more operations for detection
+        # Might need more operations for detection
+        :safe -> :ok
         {:loop_risk, _} -> assert true
         {:loop_detected, _} -> assert true
       end

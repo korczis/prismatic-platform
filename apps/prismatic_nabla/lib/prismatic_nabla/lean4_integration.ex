@@ -798,8 +798,7 @@ defmodule PrismaticNabla.Lean4Integration do
     %{
       invariant: :provenance_validity,
       valid: provenance_coverage >= 0.8 and invalid_provenance == [],
-      score:
-        Float.round(provenance_coverage * max(0.0, 1.0 - invalid_count * 0.2), 3),
+      score: Float.round(provenance_coverage * max(0.0, 1.0 - invalid_count * 0.2), 3),
       details: %{
         total_beliefs: length(beliefs),
         beliefs_with_provenance: length(beliefs_with_provenance),
@@ -906,18 +905,18 @@ defmodule PrismaticNabla.Lean4Integration do
         0.3
 
       [_ | _] ->
-      # Score based on evidence properties
-      scores =
-        evidence
-        |> Enum.map(fn e ->
-          source_score = score_evidence_source(Map.get(e, :source))
-          type_score = score_evidence_type(Map.get(e, :type))
-          validity_score = if Map.get(e, :valid, true), do: 1.0, else: 0.3
+        # Score based on evidence properties
+        scores =
+          evidence
+          |> Enum.map(fn e ->
+            source_score = score_evidence_source(Map.get(e, :source))
+            type_score = score_evidence_type(Map.get(e, :type))
+            validity_score = if Map.get(e, :valid, true), do: 1.0, else: 0.3
 
-          (source_score + type_score + validity_score) / 3
-        end)
+            (source_score + type_score + validity_score) / 3
+          end)
 
-      Enum.sum(scores) / length(scores)
+        Enum.sum(scores) / length(scores)
     end
   end
 
@@ -949,14 +948,15 @@ defmodule PrismaticNabla.Lean4Integration do
         0.5
 
       [_ | _] ->
-      # Check belief confidences
-      confidences = Enum.map(beliefs, &Map.get(&1, :confidence, 0.5))
-      avg_confidence = Enum.sum(confidences) / length(confidences)
+        # Check belief confidences
+        confidences = Enum.map(beliefs, &Map.get(&1, :confidence, 0.5))
+        avg_confidence = Enum.sum(confidences) / length(confidences)
 
-      # Check for contradictions among beliefs
-      contradiction_penalty = detect_implicit_contradictions(beliefs) |> length() |> Kernel.*(0.1)
+        # Check for contradictions among beliefs
+        contradiction_penalty =
+          detect_implicit_contradictions(beliefs) |> length() |> Kernel.*(0.1)
 
-      max(0.0, avg_confidence - contradiction_penalty)
+        max(0.0, avg_confidence - contradiction_penalty)
     end
   end
 

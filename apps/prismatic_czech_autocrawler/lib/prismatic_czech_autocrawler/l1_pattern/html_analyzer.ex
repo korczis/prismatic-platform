@@ -30,19 +30,19 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer do
   """
 
   @type html_structure :: %{
-    forms: non_neg_integer(),
-    tables: non_neg_integer(),
-    paragraphs: non_neg_integer(),
-    lists: non_neg_integer(),
-    images: non_neg_integer(),
-    links: non_neg_integer(),
-    meta_tags: map(),
-    css_classes: [String.t()],
-    table_structures: [map()],
-    form_fields: [map()],
-    complexity_score: float(),
-    parsing_time_ms: float()
-  }
+          forms: non_neg_integer(),
+          tables: non_neg_integer(),
+          paragraphs: non_neg_integer(),
+          lists: non_neg_integer(),
+          images: non_neg_integer(),
+          links: non_neg_integer(),
+          meta_tags: map(),
+          css_classes: [String.t()],
+          table_structures: [map()],
+          form_fields: [map()],
+          complexity_score: float(),
+          parsing_time_ms: float()
+        }
 
   @spec analyze_structure(String.t()) :: {:ok, html_structure()} | {:error, term()}
   def analyze_structure(html_content) when is_binary(html_content) do
@@ -102,15 +102,15 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer do
   def detect_registry_type(html_content) when is_binary(html_content) do
     cond do
       String.contains?(html_content, "ares.gov.cz") or
-      String.contains?(html_content, "Administrative Register of Economic Subjects") ->
+          String.contains?(html_content, "Administrative Register of Economic Subjects") ->
         {:ok, :ares}
 
       String.contains?(html_content, "or.justice.cz") or
-      String.contains?(html_content, "Obchodní rejstřík") ->
+          String.contains?(html_content, "Obchodní rejstřík") ->
         {:ok, :justice}
 
       String.contains?(html_content, "nahlizeni.cuzk.cz") or
-      String.contains?(html_content, "Katastr nemovitostí") ->
+          String.contains?(html_content, "Katastr nemovitostí") ->
         {:ok, :cuzk}
 
       true ->
@@ -137,7 +137,9 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer do
           name = get_attribute(attrs, "name") || get_attribute(attrs, "property")
           content = get_attribute(attrs, "content")
           if name && content, do: Map.put(acc, name, content), else: acc
-        _ -> acc
+
+        _ ->
+          acc
       end
     end)
   end
@@ -203,15 +205,21 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer do
   defp extract_company_name(document) do
     # Try multiple selectors for company name
     selectors = [
-      "h1", "h2", ".company-name", ".firm-name",
-      "[data-field='name']", ".main-title"
+      "h1",
+      "h2",
+      ".company-name",
+      ".firm-name",
+      "[data-field='name']",
+      ".main-title"
     ]
 
     Enum.find_value(selectors, fn selector ->
       case Floki.find(document, selector) |> List.first() do
         {_tag, _attrs, content} when is_list(content) ->
           content |> List.first() |> to_string() |> String.trim()
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
   end
@@ -242,15 +250,20 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer do
   defp extract_address(document) do
     # Try multiple selectors for address
     selectors = [
-      ".address", ".location", "[data-field='address']",
-      ".contact-info", ".company-address"
+      ".address",
+      ".location",
+      "[data-field='address']",
+      ".contact-info",
+      ".company-address"
     ]
 
     Enum.find_value(selectors, fn selector ->
       case Floki.find(document, selector) |> List.first() do
         {_tag, _attrs, content} when is_list(content) ->
           Floki.text([{nil, [], content}]) |> String.trim()
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
   end
@@ -303,8 +316,10 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer do
     case Floki.find([{nil, [], content}], "tr") |> List.first() do
       {_tag, _attrs, row_content} ->
         count_elements([{nil, [], row_content}], "td") +
-        count_elements([{nil, [], row_content}], "th")
-      _ -> 0
+          count_elements([{nil, [], row_content}], "th")
+
+      _ ->
+        0
     end
   end
 
@@ -336,11 +351,13 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer do
   end
 
   defp calculate_depth([], depth), do: depth
+
   defp calculate_depth([{_tag, _attrs, content} | rest], depth) when is_list(content) do
     child_depth = calculate_depth(content, depth + 1)
     sibling_depth = calculate_depth(rest, depth)
     max(child_depth, sibling_depth)
   end
+
   defp calculate_depth([_text | rest], depth) do
     calculate_depth(rest, depth)
   end

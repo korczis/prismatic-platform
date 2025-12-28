@@ -22,28 +22,28 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
   alias Prismatic.Formal.Acceleration.TrinityQueryLanguage
 
   @type acceleration_request :: %{
-    type: :verify_trinity | :execute_tql | :batch_verify,
-    payload: term(),
-    options: keyword(),
-    correlation_id: String.t()
-  }
+          type: :verify_trinity | :execute_tql | :batch_verify,
+          payload: term(),
+          options: keyword(),
+          correlation_id: String.t()
+        }
 
   @type acceleration_result :: %{
-    result: term(),
-    performance_metrics: performance_metrics(),
-    cache_stats: map(),
-    prediction_insights: map(),
-    acceleration_factor: float()
-  }
+          result: term(),
+          performance_metrics: performance_metrics(),
+          cache_stats: map(),
+          prediction_insights: map(),
+          acceleration_factor: float()
+        }
 
   @type performance_metrics :: %{
-    total_time: non_neg_integer(),
-    cache_time: non_neg_integer(),
-    prediction_time: non_neg_integer(),
-    execution_time: non_neg_integer(),
-    parallel_efficiency: float(),
-    cache_hit_rate: float()
-  }
+          total_time: non_neg_integer(),
+          cache_time: non_neg_integer(),
+          prediction_time: non_neg_integer(),
+          execution_time: non_neg_integer(),
+          parallel_efficiency: float(),
+          cache_hit_rate: float()
+        }
 
   @default_timeout 30_000
 
@@ -67,7 +67,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
     GenServer.call(__MODULE__, {:accelerate, request}, timeout + 5_000)
   end
 
-  @spec execute_tql(String.t(), map(), keyword()) :: {:ok, acceleration_result()} | {:error, term()}
+  @spec execute_tql(String.t(), map(), keyword()) ::
+          {:ok, acceleration_result()} | {:error, term()}
   def execute_tql(tql_query, context \\ %{}, opts \\ []) do
     request = %{
       type: :execute_tql,
@@ -135,7 +136,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
     }
 
     # Schedule health checks
-    Process.send_after(self(), :health_check, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :health_check, 60_000)
 
     Logger.info("[TrinityAccelerator] Initialized acceleration subsystems")
 
@@ -148,16 +150,21 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
 
     try do
       # Execute acceleration pipeline
-      result = case request.type do
-        :verify_trinity ->
-          accelerate_verification(request.payload, request.options, request.correlation_id)
+      result =
+        case request.type do
+          :verify_trinity ->
+            accelerate_verification(request.payload, request.options, request.correlation_id)
 
-        :execute_tql ->
-          accelerate_tql_execution(request.payload, request.options, request.correlation_id)
+          :execute_tql ->
+            accelerate_tql_execution(request.payload, request.options, request.correlation_id)
 
-        :batch_verify ->
-          accelerate_batch_verification(request.payload, request.options, request.correlation_id)
-      end
+          :batch_verify ->
+            accelerate_batch_verification(
+              request.payload,
+              request.options,
+              request.correlation_id
+            )
+        end
 
       total_time = System.monotonic_time(:millisecond) - start_time
 
@@ -170,10 +177,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
       # Emit comprehensive telemetry
       emit_acceleration_telemetry(request, result, acceleration_metrics)
 
-      final_result = Map.put(result, :acceleration_factor, acceleration_metrics.acceleration_factor)
+      final_result =
+        Map.put(result, :acceleration_factor, acceleration_metrics.acceleration_factor)
 
       {:reply, {:ok, final_result}, new_state}
-
     rescue
       error ->
         Logger.error("[TrinityAccelerator] Acceleration failed: #{inspect(error)}")
@@ -208,14 +215,15 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
 
   @impl true
   def handle_cast(:reset_stats, state) do
-    new_state = Map.put(state, :stats, %{
-      total_requests: 0,
-      successful_accelerations: 0,
-      average_speedup: 0.0,
-      cache_effectiveness: 0.0,
-      prediction_accuracy: 0.0,
-      total_time_saved: 0
-    })
+    new_state =
+      Map.put(state, :stats, %{
+        total_requests: 0,
+        successful_accelerations: 0,
+        average_speedup: 0.0,
+        cache_effectiveness: 0.0,
+        prediction_accuracy: 0.0,
+        total_time_saved: 0
+      })
 
     {:noreply, new_state}
   end
@@ -231,10 +239,11 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
     }
 
     # Log any health changes
-    health_changes = Map.to_list(new_health)
-    |> Enum.filter(fn {subsystem, health} ->
-      Map.get(state.subsystem_health, subsystem) != health
-    end)
+    health_changes =
+      Map.to_list(new_health)
+      |> Enum.filter(fn {subsystem, health} ->
+        Map.get(state.subsystem_health, subsystem) != health
+      end)
 
     if health_changes != [] do
       Logger.info("[TrinityAccelerator] Health changes: #{inspect(health_changes)}")
@@ -251,6 +260,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
   defp accelerate_verification(verification_request, options, correlation_id) do
     # Step 1: Cache Lookup
     cache_start = System.monotonic_time(:microsecond)
+
     cache_key = %{
       type: :trinity,
       query: verification_request,
@@ -267,7 +277,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
         %{
           result: cached_value,
           performance_metrics: %{
-            total_time: div(cache_time, 1000),  # Convert to milliseconds
+            # Convert to milliseconds
+            total_time: div(cache_time, 1000),
             cache_time: div(cache_time, 1000),
             prediction_time: 0,
             execution_time: 0,
@@ -276,16 +287,27 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
           },
           cache_stats: %{hit: true, level: level},
           prediction_insights: %{},
-          acceleration_factor: 50.0  # Assume 50x speedup for cache hits
+          # Assume 50x speedup for cache hits
+          acceleration_factor: 50.0
         }
 
       {:miss, _checked_levels} ->
         # Cache miss - proceed with full acceleration pipeline
-        accelerate_verification_full_pipeline(verification_request, options, correlation_id, cache_time)
+        accelerate_verification_full_pipeline(
+          verification_request,
+          options,
+          correlation_id,
+          cache_time
+        )
     end
   end
 
-  defp accelerate_verification_full_pipeline(verification_request, options, correlation_id, cache_time) do
+  defp accelerate_verification_full_pipeline(
+         verification_request,
+         options,
+         correlation_id,
+         cache_time
+       ) do
     # Step 2: Predictive Analysis
     prediction_start = System.monotonic_time(:microsecond)
 
@@ -327,6 +349,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
       context: Map.get(options, :context, %{}),
       hash: generate_request_hash(verification_request)
     }
+
     TrinityCache.put(cache_key, final_result)
 
     # Step 6: Learning Update
@@ -364,9 +387,12 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
 
     # Step 1: TQL Compilation
     compilation_start = System.monotonic_time(:microsecond)
-    {:ok, compiled_query} = TrinityQueryLanguage.compile_tql(%{
-      verification_block: parse_tql_string(tql_query)
-    })
+
+    {:ok, compiled_query} =
+      TrinityQueryLanguage.compile_tql(%{
+        verification_block: parse_tql_string(tql_query)
+      })
+
     compilation_time = System.monotonic_time(:microsecond) - compilation_start
 
     # Step 2: Cache Check for Compiled Query
@@ -409,7 +435,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
             cache_time: 0,
             prediction_time: 0,
             execution_time: div(execution_time, 1000),
-            parallel_efficiency: 85.0,  # TQL provides inherent parallelization
+            # TQL provides inherent parallelization
+            parallel_efficiency: 85.0,
             cache_hit_rate: 0.0
           },
           cache_stats: %{hit: false, level: nil},
@@ -423,17 +450,18 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
     batch_size = Keyword.get(options, :batch_size, 10)
 
     # Process in batches with parallel execution
-    results = verification_requests
-    |> Enum.chunk_every(batch_size)
-    |> Enum.map(fn batch ->
-      Task.async(fn ->
-        Enum.map(batch, fn request ->
-          accelerate_verification(request, options, "#{correlation_id}_batch")
+    results =
+      verification_requests
+      |> Enum.chunk_every(batch_size)
+      |> Enum.map(fn batch ->
+        Task.async(fn ->
+          Enum.map(batch, fn request ->
+            accelerate_verification(request, options, "#{correlation_id}_batch")
+          end)
         end)
       end)
-    end)
-    |> Task.await_many(Keyword.get(options, :timeout, @default_timeout) * 2)
-    |> List.flatten()
+      |> Task.await_many(Keyword.get(options, :timeout, @default_timeout) * 2)
+      |> List.flatten()
 
     # Aggregate metrics
     total_results = length(results)
@@ -515,9 +543,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
 
   defp determine_overall_status(execution_result) do
     # Determine overall verification status
-    has_results = not is_nil(execution_result.kuzu_results) or
-                  not is_nil(execution_result.prolog_results) or
-                  not is_nil(execution_result.lean4_results)
+    has_results =
+      not is_nil(execution_result.kuzu_results) or
+        not is_nil(execution_result.prolog_results) or
+        not is_nil(execution_result.lean4_results)
 
     if has_results, do: :verified, else: :failed
   end
@@ -537,9 +566,12 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
   defp estimate_baseline_execution_time(request) do
     # Estimate how long this would take without acceleration
     case request.type do
-      :verify_trinity -> 5000  # 5 seconds baseline
-      :execute_tql -> 3000     # 3 seconds baseline
-      :batch_verify -> length(request.payload) * 1000  # 1 second per request
+      # 5 seconds baseline
+      :verify_trinity -> 5000
+      # 3 seconds baseline
+      :execute_tql -> 3000
+      # 1 second per request
+      :batch_verify -> length(request.payload) * 1000
     end
   end
 
@@ -548,14 +580,18 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
     new_total = old_stats.total_requests + 1
     new_successful = old_stats.successful_accelerations + 1
 
-    new_avg_speedup = (old_stats.average_speedup * old_stats.total_requests + metrics.acceleration_factor) / new_total
+    new_avg_speedup =
+      (old_stats.average_speedup * old_stats.total_requests + metrics.acceleration_factor) /
+        new_total
+
     new_time_saved = old_stats.total_time_saved + metrics.time_saved
 
-    new_stats = %{old_stats |
-      total_requests: new_total,
-      successful_accelerations: new_successful,
-      average_speedup: new_avg_speedup,
-      total_time_saved: new_time_saved
+    new_stats = %{
+      old_stats
+      | total_requests: new_total,
+        successful_accelerations: new_successful,
+        average_speedup: new_avg_speedup,
+        total_time_saved: new_time_saved
     }
 
     Map.put(state, :stats, new_stats)
@@ -568,15 +604,19 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
   end
 
   defp emit_acceleration_telemetry(request, result, metrics) do
-    :telemetry.execute([:prismatic, :trinity, :acceleration], %{
-      acceleration_factor: metrics.acceleration_factor,
-      time_saved: metrics.time_saved,
-      total_time: result.performance_metrics.total_time
-    }, %{
-      request_type: request.type,
-      correlation_id: request.correlation_id,
-      cache_hit: Map.get(result.cache_stats, :hit, false)
-    })
+    :telemetry.execute(
+      [:prismatic, :trinity, :acceleration],
+      %{
+        acceleration_factor: metrics.acceleration_factor,
+        time_saved: metrics.time_saved,
+        total_time: result.performance_metrics.total_time
+      },
+      %{
+        request_type: request.type,
+        correlation_id: request.correlation_id,
+        cache_hit: Map.get(result.cache_stats, :hit, false)
+      }
+    )
   end
 
   defp get_subsystem_stats(subsystem) do

@@ -74,7 +74,8 @@ defmodule PrismaticWeb.Intelligence.Aggregator do
   @spec discover_files() :: term()
   def discover_files do
     files =
-      list_files_via_git(@claude_root)
+      @claude_root
+      |> list_files_via_git()
       |> Enum.filter(&File.regular?/1)
       |> Enum.map(&build_file_info/1)
       |> Enum.reject(&is_nil/1)
@@ -85,12 +86,9 @@ defmodule PrismaticWeb.Intelligence.Aggregator do
   end
 
   defp list_files_via_git(base_path) do
-    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path <> "/"],
-           stderr_to_stdout: true
-         ) do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path <> "/"], stderr_to_stdout: true) do
       {output, 0} ->
-        output
-        |> String.split("\n", trim: true)
+        String.split(output, "\n", trim: true)
 
       _ ->
         []

@@ -1690,8 +1690,11 @@ defmodule Prismatic.Genetics.Commander do
 
     avg_fitness =
       case evaluated_individuals do
-        [] -> 0.0
-        [_ | _] -> Enum.sum(Enum.map(evaluated_individuals, & &1.fitness)) / length(evaluated_individuals)
+        [] ->
+          0.0
+
+        [_ | _] ->
+          Enum.sum(Enum.map(evaluated_individuals, & &1.fitness)) / length(evaluated_individuals)
       end
 
     %{

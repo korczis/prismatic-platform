@@ -213,6 +213,7 @@ defmodule Mix.Tasks.Storage.Import do
   defp parse_format("erlang"), do: :erlang_term
   defp parse_format("cypher"), do: :cypher
   defp parse_format("sql"), do: :sql
+
   defp parse_format(other) do
     safe_string_to_atom(other, [:csv, :xml, :yaml, :tsv, :ndjson])
   end
@@ -253,6 +254,7 @@ defmodule Mix.Tasks.Storage.Import do
   defp safe_string_to_atom(string, allowed_atoms) when is_binary(string) do
     try do
       atom = String.to_atom(string)
+
       if atom in allowed_atoms do
         atom
       else

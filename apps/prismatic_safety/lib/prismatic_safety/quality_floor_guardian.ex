@@ -75,13 +75,18 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   require Logger
 
   # Quality thresholds
-  @quality_floor 95         # Never allow below this
-  @warning_threshold 98     # Alert at this level
-  @optimal_threshold 99     # Target maintenance level
+  # Never allow below this
+  @quality_floor 95
+  # Alert at this level
+  @warning_threshold 98
+  # Target maintenance level
+  @optimal_threshold 99
 
   # Monitoring configuration
-  @check_interval :timer.minutes(5)  # Check every 5 minutes
-  @emergency_cooldown :timer.minutes(15)  # Cooldown between emergency actions
+  # Check every 5 minutes
+  @check_interval :timer.minutes(5)
+  # Cooldown between emergency actions
+  @emergency_cooldown :timer.minutes(15)
 
   # Quality DNA file path
   @quality_dna_path ".claude/quality-dna/current-state.json"
@@ -107,39 +112,39 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
   @type enforcement_level :: :optimal | :warning | :critical | :emergency
   @type quality_event :: %{
-    timestamp: DateTime.t(),
-    score: integer(),
-    level: enforcement_level(),
-    action: atom(),
-    details: map()
-  }
+          timestamp: DateTime.t(),
+          score: integer(),
+          level: enforcement_level(),
+          action: atom(),
+          details: map()
+        }
 
   @type trend_direction :: :improving | :stable | :degrading | :critical
   @type predictive_alert :: %{
-    type: atom(),
-    severity: :low | :medium | :high | :critical,
-    message: String.t(),
-    detected_at: DateTime.t()
-  }
+          type: atom(),
+          severity: :low | :medium | :high | :critical,
+          message: String.t(),
+          detected_at: DateTime.t()
+        }
 
   @type t :: %__MODULE__{
-    quality_score: integer() | nil,
-    enforcement_level: enforcement_level() | nil,
-    last_check: DateTime.t() | nil,
-    last_emergency_action: DateTime.t() | nil,
-    check_count: non_neg_integer(),
-    quality_history: [quality_event()],
-    emergency_blocks_active: boolean(),
-    auto_evolution_count: non_neg_integer(),
-    # Wave 3 Enhanced Metrics
-    violation_trend: [non_neg_integer()],
-    quality_ceiling: integer(),
-    regression_risk_score: float(),
-    domain_health_map: map(),
-    last_violation_count: non_neg_integer(),
-    trend_direction: trend_direction(),
-    predictive_alerts: [predictive_alert()]
-  }
+          quality_score: integer() | nil,
+          enforcement_level: enforcement_level() | nil,
+          last_check: DateTime.t() | nil,
+          last_emergency_action: DateTime.t() | nil,
+          check_count: non_neg_integer(),
+          quality_history: [quality_event()],
+          emergency_blocks_active: boolean(),
+          auto_evolution_count: non_neg_integer(),
+          # Wave 3 Enhanced Metrics
+          violation_trend: [non_neg_integer()],
+          quality_ceiling: integer(),
+          regression_risk_score: float(),
+          domain_health_map: map(),
+          last_violation_count: non_neg_integer(),
+          trend_direction: trend_direction(),
+          predictive_alerts: [predictive_alert()]
+        }
 
   ## Public API
 
@@ -244,7 +249,8 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       auto_evolution_count: 0,
       # Wave 3 Enhanced Metrics initialization
       violation_trend: [],
-      quality_ceiling: 163,  # Current ceiling per mission briefing
+      # Current ceiling per mission briefing
+      quality_ceiling: 163,
       regression_risk_score: 0.0,
       domain_health_map: %{},
       last_violation_count: 0,
@@ -256,9 +262,12 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     state = load_quality_dna(state)
 
     # Schedule first check
-    Process.send_after(self(), :check_quality, 5000)  # Initial check after 5s
+    # Initial check after 5s
+    Process.send_after(self(), :check_quality, 5000)
 
-    Logger.info("Quality Floor Guardian started - Floor: #{@quality_floor}, Warning: #{@warning_threshold}")
+    Logger.info(
+      "Quality Floor Guardian started - Floor: #{@quality_floor}, Warning: #{@warning_threshold}"
+    )
 
     {:ok, state}
   end
@@ -390,12 +399,14 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     }
 
     # Update state
-    new_state = %{state |
-      quality_score: quality_result.score,
-      enforcement_level: enforcement_level,
-      last_check: check_start,
-      check_count: state.check_count + 1,
-      quality_history: [event | Enum.take(state.quality_history, 99)]  # Keep last 100
+    new_state = %{
+      state
+      | quality_score: quality_result.score,
+        enforcement_level: enforcement_level,
+        last_check: check_start,
+        check_count: state.check_count + 1,
+        # Keep last 100
+        quality_history: [event | Enum.take(state.quality_history, 99)]
     }
 
     # Update Wave 3 trend metrics
@@ -408,7 +419,9 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     # Save quality DNA
     save_quality_dna(final_state)
 
-    Logger.info("Quality check complete: Score=#{quality_result.score}, Level=#{enforcement_level}")
+    Logger.info(
+      "Quality check complete: Score=#{quality_result.score}, Level=#{enforcement_level}"
+    )
 
     final_state
   end
@@ -450,12 +463,20 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   @spec extract_check_summary(String.t()) :: map()
   defp extract_check_summary(output) when is_binary(output) do
     checks = ~w(memory_safety timing_patterns compilation credo dialyzer)
+
     Enum.reduce(checks, %{}, fn check, acc ->
-      status = cond do
-        String.contains?(output, "✓ #{String.replace(check, "_", " ") |> String.capitalize}") -> :passed
-        String.contains?(output, "✗ #{String.replace(check, "_", " ") |> String.capitalize}") -> :failed
-        true -> :unknown
-      end
+      status =
+        cond do
+          String.contains?(output, "✓ #{String.replace(check, "_", " ") |> String.capitalize()}") ->
+            :passed
+
+          String.contains?(output, "✗ #{String.replace(check, "_", " ") |> String.capitalize()}") ->
+            :failed
+
+          true ->
+            :unknown
+        end
+
       Map.put(acc, String.to_atom(check), status)
     end)
   end
@@ -473,6 +494,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   defp fallback_quality_check do
     # Simple compilation check as fallback
     {output, exit_code} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
+
     if exit_code == 0 do
       warning_count = count_warnings(output)
       max(100 - warning_count, 0)
@@ -484,6 +506,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   @spec fallback_quality_result() :: %{score: integer(), details: map()}
   defp fallback_quality_result do
     score = fallback_quality_check()
+
     %{
       score: score,
       details: %{
@@ -532,8 +555,13 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   defp take_enforcement_action(state, :emergency, quality_result) do
     Logger.critical("Quality score EMERGENCY: #{quality_result.score}/100 - BLOCKING COMMITS")
 
-    case activate_emergency_block(state, "Quality score below floor (#{quality_result.score}/100)") do
-      {:ok, new_state} -> new_state
+    case activate_emergency_block(
+           state,
+           "Quality score below floor (#{quality_result.score}/100)"
+         ) do
+      {:ok, new_state} ->
+        new_state
+
       {:error, reason} ->
         Logger.error("Failed to activate emergency block: #{reason}")
         state
@@ -548,8 +576,12 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     # 1. Direct mix task execution for immediate action
     spawn(fn ->
       try do
-        {output, exit_code} = System.cmd("mix", ["autoevolve", "run", "--auto"], stderr_to_stdout: true)
-        Logger.info("Autoevolve completed: exit_code=#{exit_code}, output_size=#{String.length(output)}")
+        {output, exit_code} =
+          System.cmd("mix", ["autoevolve", "run", "--auto"], stderr_to_stdout: true)
+
+        Logger.info(
+          "Autoevolve completed: exit_code=#{exit_code}, output_size=#{String.length(output)}"
+        )
       rescue
         e -> Logger.warning("Autoevolve task failed: #{inspect(e)}")
       end
@@ -559,11 +591,12 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "quality:auto_evolution",
-      {:auto_evolution_triggered, %{
-        reason: :quality_critical,
-        score: quality_result.score,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }}
+      {:auto_evolution_triggered,
+       %{
+         reason: :quality_critical,
+         score: quality_result.score,
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
     )
 
     # 3. Notify autoevolve controller if web server is running
@@ -571,14 +604,16 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       Phoenix.PubSub.broadcast(
         Prismatic.PubSub,
         "autoevolve:trigger",
-        {:quality_guardian_trigger, %{
-          score: quality_result.score,
-          details: quality_result.details,
-          source: :quality_floor_guardian
-        }}
+        {:quality_guardian_trigger,
+         %{
+           score: quality_result.score,
+           details: quality_result.details,
+           source: :quality_floor_guardian
+         }}
       )
     rescue
-      _ -> :ok  # Web server may not be running
+      # Web server may not be running
+      _ -> :ok
     end
 
     :ok
@@ -588,7 +623,9 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   defp activate_emergency_block(state, reason) do
     # Check cooldown period
     case state.last_emergency_action do
-      nil -> :ok
+      nil ->
+        :ok
+
       last_time ->
         if DateTime.diff(DateTime.utc_now(), last_time, :millisecond) < @emergency_cooldown do
           {:error, :cooldown_active}
@@ -600,9 +637,10 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       :ok ->
         Logger.critical("EMERGENCY BLOCK ACTIVATED: #{reason}")
 
-        new_state = %{state |
-          emergency_blocks_active: true,
-          last_emergency_action: DateTime.utc_now()
+        new_state = %{
+          state
+          | emergency_blocks_active: true,
+            last_emergency_action: DateTime.utc_now()
         }
 
         # Broadcast emergency state
@@ -614,7 +652,8 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
         {:ok, new_state}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -626,11 +665,13 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
           {:ok, data} ->
             Logger.info("Quality DNA loaded from #{@quality_dna_path}")
 
-            %{state |
-              quality_score: data["quality_score"],
-              enforcement_level: String.to_existing_atom(data["enforcement_level"] || "optimal"),
-              auto_evolution_count: data["auto_evolution_count"] || 0,
-              emergency_blocks_active: data["emergency_blocks_active"] || false
+            %{
+              state
+              | quality_score: data["quality_score"],
+                enforcement_level:
+                  String.to_existing_atom(data["enforcement_level"] || "optimal"),
+                auto_evolution_count: data["auto_evolution_count"] || 0,
+                emergency_blocks_active: data["emergency_blocks_active"] || false
             }
 
           {:error, _} ->
@@ -702,8 +743,12 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     older = Enum.drop(trend, 5) |> Enum.take(5)
 
     case {Enum.empty?(recent), Enum.empty?(older)} do
-      {true, _} -> :unknown
-      {_, true} -> :stable
+      {true, _} ->
+        :unknown
+
+      {_, true} ->
+        :stable
+
       _ ->
         recent_avg = Enum.sum(recent) / length(recent)
         older_avg = Enum.sum(older) / length(older)
@@ -753,12 +798,13 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     # Generate predictive alerts
     alerts = generate_predictive_alerts(state, violation_count, direction, risk_score)
 
-    %{state |
-      violation_trend: updated_trend,
-      last_violation_count: violation_count,
-      regression_risk_score: risk_score,
-      trend_direction: direction,
-      predictive_alerts: alerts
+    %{
+      state
+      | violation_trend: updated_trend,
+        last_violation_count: violation_count,
+        regression_risk_score: risk_score,
+        trend_direction: direction,
+        predictive_alerts: alerts
     }
   end
 
@@ -775,13 +821,15 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     ceiling_proximity = min(1.0, recent_avg / max(ceiling, 1))
 
     # 2. Trend velocity (30% weight)
-    velocity = if length(trend) >= 3 do
-      [a, _b, c | _] = trend
-      velocity_raw = (a - c) / 2.0  # Positive = worsening
-      min(1.0, max(0.0, velocity_raw / 10.0))
-    else
-      0.0
-    end
+    velocity =
+      if length(trend) >= 3 do
+        [a, _b, c | _] = trend
+        # Positive = worsening
+        velocity_raw = (a - c) / 2.0
+        min(1.0, max(0.0, velocity_raw / 10.0))
+      else
+        0.0
+      end
 
     # 3. Recent maximum (30% weight)
     max_impact = min(1.0, recent_max / max(ceiling, 1))
@@ -804,7 +852,9 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     end
   end
 
-  @spec generate_predictive_alerts(t(), non_neg_integer(), trend_direction(), float()) :: [predictive_alert()]
+  @spec generate_predictive_alerts(t(), non_neg_integer(), trend_direction(), float()) :: [
+          predictive_alert()
+        ]
   defp generate_predictive_alerts(state, violation_count, direction, risk_score) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     alerts = []
@@ -812,12 +862,16 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     # Ceiling breach alert
     alerts =
       if violation_count > (state.quality_ceiling || 163) do
-        [%{
-          type: :ceiling_breach,
-          severity: :critical,
-          message: "Violation count #{violation_count} exceeds ceiling #{state.quality_ceiling}",
-          detected_at: now
-        } | alerts]
+        [
+          %{
+            type: :ceiling_breach,
+            severity: :critical,
+            message:
+              "Violation count #{violation_count} exceeds ceiling #{state.quality_ceiling}",
+            detected_at: now
+          }
+          | alerts
+        ]
       else
         alerts
       end
@@ -825,12 +879,15 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     # High risk alert
     alerts =
       if risk_score > 0.7 do
-        [%{
-          type: :high_regression_risk,
-          severity: :high,
-          message: "Regression risk score #{Float.round(risk_score, 2)} exceeds threshold",
-          detected_at: now
-        } | alerts]
+        [
+          %{
+            type: :high_regression_risk,
+            severity: :high,
+            message: "Regression risk score #{Float.round(risk_score, 2)} exceeds threshold",
+            detected_at: now
+          }
+          | alerts
+        ]
       else
         alerts
       end
@@ -839,12 +896,16 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     alerts =
       if direction in [:degrading, :critical] do
         severity = if direction == :critical, do: :critical, else: :medium
-        [%{
-          type: :quality_degrading,
-          severity: severity,
-          message: "Quality trend direction: #{direction}",
-          detected_at: now
-        } | alerts]
+
+        [
+          %{
+            type: :quality_degrading,
+            severity: severity,
+            message: "Quality trend direction: #{direction}",
+            detected_at: now
+          }
+          | alerts
+        ]
       else
         alerts
       end

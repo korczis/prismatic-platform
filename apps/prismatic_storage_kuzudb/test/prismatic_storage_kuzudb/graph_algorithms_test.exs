@@ -3,9 +3,15 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsTest do
   Tests for advanced graph algorithms.
 
   Tests path finding, cycle detection, pattern matching, and centrality measures.
+
+  Requires a running KuzuDB instance. Excluded by default.
+  Run with: mix test --include external_db
   """
 
   use ExUnit.Case, async: true
+
+  # These tests require a running KuzuDB instance
+  @moduletag :external_db
 
   alias PrismaticStorageKuzudb.GraphAlgorithms
 

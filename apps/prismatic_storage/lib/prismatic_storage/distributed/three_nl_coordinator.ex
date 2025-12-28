@@ -67,30 +67,38 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
 
   # State structure for 3NL coordination
   defstruct [
-    :logic_state,      # L1: Prolog facts and constraints
-    :neural_state,     # L2: ML models and learning data
-    :linguistic_state, # L3: Language processing state
-    :cluster_topology, # Current cluster topology
-    :health_metrics,   # Real-time health data
-    :optimization_history, # Historical optimization data
-    :trinity_validation_cache, # Cached Trinity Gate results
-    :node_capabilities, # Per-node capability mapping
+    # L1: Prolog facts and constraints
+    :logic_state,
+    # L2: ML models and learning data
+    :neural_state,
+    # L3: Language processing state
+    :linguistic_state,
+    # Current cluster topology
+    :cluster_topology,
+    # Real-time health data
+    :health_metrics,
+    # Historical optimization data
+    :optimization_history,
+    # Cached Trinity Gate results
+    :trinity_validation_cache,
+    # Per-node capability mapping
+    :node_capabilities,
     started_at: nil,
     last_optimization: nil
   ]
 
   @type t :: %__MODULE__{
-    logic_state: LogicLayer.state(),
-    neural_state: NeuralLayer.state(),
-    linguistic_state: LinguisticLayer.state(),
-    cluster_topology: map(),
-    health_metrics: map(),
-    optimization_history: [map()],
-    trinity_validation_cache: map(),
-    node_capabilities: map(),
-    started_at: DateTime.t(),
-    last_optimization: DateTime.t() | nil
-  }
+          logic_state: LogicLayer.state(),
+          neural_state: NeuralLayer.state(),
+          linguistic_state: LinguisticLayer.state(),
+          cluster_topology: map(),
+          health_metrics: map(),
+          optimization_history: [map()],
+          trinity_validation_cache: map(),
+          node_capabilities: map(),
+          started_at: DateTime.t(),
+          last_optimization: DateTime.t() | nil
+        }
 
   # Client API
 
@@ -177,21 +185,23 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
 
     with {:ok, logic_analysis} <- LogicLayer.analyze_constraints(state.logic_state),
          {:ok, neural_analysis} <- NeuralLayer.analyze_patterns(state.neural_state),
-         {:ok, linguistic_analysis} <- LinguisticLayer.analyze_communication(state.linguistic_state),
+         {:ok, linguistic_analysis} <-
+           LinguisticLayer.analyze_communication(state.linguistic_state),
          {:ok, trinity_validation} <- TrinityGate.validate_cluster_state(state.cluster_topology) do
-
       analysis = %{
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         logic_layer: logic_analysis,
         neural_layer: neural_analysis,
         linguistic_layer: linguistic_analysis,
         trinity_validation: trinity_validation,
-        overall_confidence: calculate_overall_confidence([
-          logic_analysis.confidence,
-          neural_analysis.confidence,
-          linguistic_analysis.confidence
-        ]),
-        recommendations: generate_recommendations(logic_analysis, neural_analysis, linguistic_analysis)
+        overall_confidence:
+          calculate_overall_confidence([
+            logic_analysis.confidence,
+            neural_analysis.confidence,
+            linguistic_analysis.confidence
+          ]),
+        recommendations:
+          generate_recommendations(logic_analysis, neural_analysis, linguistic_analysis)
       }
 
       {:reply, {:ok, analysis}, state}
@@ -207,30 +217,34 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
     Logger.info("⚡ Optimizing cluster topology with neural patterns")
 
     with {:ok, constraints} <- LogicLayer.extract_constraints(state.logic_state, current_state),
-         {:ok, neural_prediction} <- NeuralLayer.predict_optimal_topology(state.neural_state, current_state),
+         {:ok, neural_prediction} <-
+           NeuralLayer.predict_optimal_topology(state.neural_state, current_state),
          {:ok, optimized_topology} <- merge_optimization_results(constraints, neural_prediction),
-         {:ok, _validation} <- TrinityGate.validate_topology_change(state.cluster_topology, optimized_topology) do
-
+         {:ok, _validation} <-
+           TrinityGate.validate_topology_change(state.cluster_topology, optimized_topology) do
       # Update neural state with learning feedback
-      updated_neural_state = NeuralLayer.learn_from_optimization(
-        state.neural_state,
-        current_state,
-        optimized_topology
-      )
+      updated_neural_state =
+        NeuralLayer.learn_from_optimization(
+          state.neural_state,
+          current_state,
+          optimized_topology
+        )
 
-      updated_state = %{state |
-        neural_state: updated_neural_state,
-        cluster_topology: optimized_topology,
-        last_optimization: DateTime.utc_now() |> DateTime.truncate(:second),
-        optimization_history: [
-          %{
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-            from_state: current_state,
-            to_topology: optimized_topology,
-            method: "3nl_neural_optimization"
-          }
-          | Enum.take(state.optimization_history, 99) # Keep last 100 optimizations
-        ]
+      updated_state = %{
+        state
+        | neural_state: updated_neural_state,
+          cluster_topology: optimized_topology,
+          last_optimization: DateTime.utc_now() |> DateTime.truncate(:second),
+          optimization_history: [
+            %{
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+              from_state: current_state,
+              to_topology: optimized_topology,
+              method: "3nl_neural_optimization"
+            }
+            # Keep last 100 optimizations
+            | Enum.take(state.optimization_history, 99)
+          ]
       }
 
       {:reply, {:ok, optimized_topology}, updated_state}
@@ -246,10 +260,11 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
     Logger.info("📝 Generating natural language cluster report")
 
     with {:ok, cluster_metrics} <- collect_cluster_metrics(state),
-         {:ok, report} <- LinguisticLayer.generate_narrative_report(
-           state.linguistic_state,
-           cluster_metrics
-         ) do
+         {:ok, report} <-
+           LinguisticLayer.generate_narrative_report(
+             state.linguistic_state,
+             cluster_metrics
+           ) do
       {:reply, {:ok, report}, state}
     else
       {:error, reason} = error ->
@@ -268,10 +283,12 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
         case TrinityGate.validate_operation(operation) do
           {:ok, :valid} = result ->
             # Cache positive results for 30 seconds
-            updated_cache = Map.put(state.trinity_validation_cache, cache_key, {
-              :valid,
-              DateTime.utc_now() |> DateTime.add(30, :second)
-            })
+            updated_cache =
+              Map.put(state.trinity_validation_cache, cache_key, {
+                :valid,
+                DateTime.utc_now() |> DateTime.add(30, :second)
+              })
+
             {:reply, result, %{state | trinity_validation_cache: updated_cache}}
 
           {:error, _reason} = error ->
@@ -290,10 +307,12 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
 
           case TrinityGate.validate_operation(operation) do
             {:ok, :valid} = result ->
-              new_cache = Map.put(updated_cache, cache_key, {
-                :valid,
-                DateTime.utc_now() |> DateTime.add(30, :second)
-              })
+              new_cache =
+                Map.put(updated_cache, cache_key, {
+                  :valid,
+                  DateTime.utc_now() |> DateTime.add(30, :second)
+                })
+
               {:reply, result, %{updated_state | trinity_validation_cache: new_cache}}
 
             {:error, _reason} = error ->
@@ -313,30 +332,31 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
     # Perform background optimization cycle
     Logger.debug("🔄 Background 3NL optimization cycle")
 
-    updated_state = case collect_cluster_metrics(state) do
-      {:ok, metrics} ->
-        # Update health metrics
-        updated = %{state | health_metrics: metrics}
+    updated_state =
+      case collect_cluster_metrics(state) do
+        {:ok, metrics} ->
+          # Update health metrics
+          updated = %{state | health_metrics: metrics}
 
-        # Trigger neural learning if significant changes detected
-        if significant_change_detected?(state.health_metrics, metrics) do
-          case NeuralLayer.background_learning(updated.neural_state, metrics) do
-            {:ok, new_neural_state} ->
-              Logger.info("🧠 Neural layer updated with new patterns")
-              %{updated | neural_state: new_neural_state}
+          # Trigger neural learning if significant changes detected
+          if significant_change_detected?(state.health_metrics, metrics) do
+            case NeuralLayer.background_learning(updated.neural_state, metrics) do
+              {:ok, new_neural_state} ->
+                Logger.info("🧠 Neural layer updated with new patterns")
+                %{updated | neural_state: new_neural_state}
 
-            {:error, reason} ->
-              Logger.warning("⚠️ Neural learning failed: #{inspect(reason)}")
-              updated
+              {:error, reason} ->
+                Logger.warning("⚠️ Neural learning failed: #{inspect(reason)}")
+                updated
+            end
+          else
+            updated
           end
-        else
-          updated
-        end
 
-      {:error, reason} ->
-        Logger.warning("⚠️ Failed to collect cluster metrics: #{inspect(reason)}")
-        state
-    end
+        {:error, reason} ->
+          Logger.warning("⚠️ Failed to collect cluster metrics: #{inspect(reason)}")
+          state
+      end
 
     # Schedule next cycle
     schedule_optimization_cycle()
@@ -354,10 +374,11 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
     updated_state = %{state | cluster_topology: updated_topology}
 
     # Update logic layer with new topology facts
-    updated_logic_state = LogicLayer.update_topology_facts(
-      updated_state.logic_state,
-      updated_topology
-    )
+    updated_logic_state =
+      LogicLayer.update_topology_facts(
+        updated_state.logic_state,
+        updated_topology
+      )
 
     final_state = %{updated_state | logic_state: updated_logic_state}
 
@@ -385,7 +406,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
 
   defp calculate_overall_confidence(confidence_scores) do
     # Weighted average with L1 (logic) having highest weight
-    weights = [0.5, 0.3, 0.2] # L1, L2, L3
+    # L1, L2, L3
+    weights = [0.5, 0.3, 0.2]
 
     confidence_scores
     |> Enum.zip(weights)
@@ -417,9 +439,10 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
     # Merge logic constraints with neural predictions
     # Logic constraints are hard requirements, neural predictions are optimization hints
 
-    optimized = neural_prediction
-    |> Map.put(:constraints, constraints)
-    |> apply_constraint_filters(constraints)
+    optimized =
+      neural_prediction
+      |> Map.put(:constraints, constraints)
+      |> apply_constraint_filters(constraints)
 
     {:ok, optimized}
   end
@@ -433,6 +456,7 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
 
   defp apply_constraint(topology, {:min_nodes, min_count}) do
     current_count = Map.get(topology, :node_count, 0)
+
     if current_count < min_count do
       Map.put(topology, :scaling_recommendation, :scale_up)
     else
@@ -472,11 +496,14 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
 
   defp significant_change_detected?(old_metrics, new_metrics) do
     # Check if significant changes warrant neural learning update
-    node_count_changed = Map.get(old_metrics, :node_count, 0) != Map.get(new_metrics, :node_count, 0)
+    node_count_changed =
+      Map.get(old_metrics, :node_count, 0) != Map.get(new_metrics, :node_count, 0)
 
-    health_status_changed = Map.get(old_metrics, :health_status) != Map.get(new_metrics, :health_status)
+    health_status_changed =
+      Map.get(old_metrics, :health_status) != Map.get(new_metrics, :health_status)
 
-    resource_threshold_crossed = resource_utilization_significantly_changed?(old_metrics, new_metrics)
+    resource_threshold_crossed =
+      resource_utilization_significantly_changed?(old_metrics, new_metrics)
 
     node_count_changed or health_status_changed or resource_threshold_crossed
   end
@@ -485,7 +512,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
     old_cpu = get_in(old_metrics, [:resource_utilization, :cpu_percent]) || 0
     new_cpu = get_in(new_metrics, [:resource_utilization, :cpu_percent]) || 0
 
-    abs(old_cpu - new_cpu) > 20 # 20% CPU change threshold
+    # 20% CPU change threshold
+    abs(old_cpu - new_cpu) > 20
   end
 
   defp discover_cluster_topology do
@@ -507,12 +535,13 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
       :single_node
     else
       # Ping all nodes to check connectivity
-      reachable = Enum.count(nodes, fn node ->
-        case :net_adm.ping(node) do
-          :pong -> true
-          :pang -> false
-        end
-      end)
+      reachable =
+        Enum.count(nodes, fn node ->
+          case :net_adm.ping(node) do
+            :pong -> true
+            :pang -> false
+          end
+        end)
 
       reachability = reachable / total_nodes
 
@@ -528,10 +557,11 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
   defp aggregate_health_status do
     # Aggregate health from various subsystems
     try do
-      storage_health = case PrismaticStorage.health_check(:default) do
-        {:ok, %{overall_status: status}} -> status
-        _ -> :unknown
-      end
+      storage_health =
+        case PrismaticStorage.health_check(:default) do
+          {:ok, %{overall_status: status}} -> status
+          _ -> :unknown
+        end
 
       # Actual cluster health check using Erlang distribution
       cluster_health = check_cluster_health()
@@ -581,7 +611,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
         |> Kernel.*(100)
         |> Float.round(2)
 
-      _ -> 0.0
+      _ ->
+        0.0
     end
   rescue
     _ -> 0.0
@@ -595,22 +626,27 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
         %{type: :single_node, latency_ms: 0}
 
       [_ | _] ->
-      # Measure latency to first few nodes
-      latencies = nodes
-      |> Enum.take(3) # Sample first 3 nodes
-      |> Enum.map(&measure_node_latency/1)
-      |> Enum.filter(& &1)
+        # Measure latency to first few nodes
+        latencies =
+          nodes
+          # Sample first 3 nodes
+          |> Enum.take(3)
+          |> Enum.map(&measure_node_latency/1)
+          |> Enum.filter(& &1)
 
-      case latencies do
-        [] -> %{type: :no_measurements, latency_ms: nil}
-        measurements ->
-          avg_latency = Enum.sum(measurements) / length(measurements)
-          %{
-            type: :measured,
-            latency_ms: Float.round(avg_latency, 2),
-            sample_size: length(measurements)
-          }
-      end
+        case latencies do
+          [] ->
+            %{type: :no_measurements, latency_ms: nil}
+
+          measurements ->
+            avg_latency = Enum.sum(measurements) / length(measurements)
+
+            %{
+              type: :measured,
+              latency_ms: Float.round(avg_latency, 2),
+              sample_size: length(measurements)
+            }
+        end
     end
   end
 
@@ -618,10 +654,13 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
     start_time = :os.timestamp()
 
     case :rpc.call(node, :erlang, :node, [], 1000) do
-      {:badrpc, _} -> nil
+      {:badrpc, _} ->
+        nil
+
       _ ->
         end_time = :os.timestamp()
-        :timer.now_diff(end_time, start_time) / 1000 # Convert to milliseconds
+        # Convert to milliseconds
+        :timer.now_diff(end_time, start_time) / 1000
     end
   rescue
     _ -> nil
@@ -629,7 +668,9 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
 
   defp get_cluster_name do
     case Application.get_env(:libcluster, :topologies, []) do
-      [] -> :no_cluster
+      [] ->
+        :no_cluster
+
       topologies ->
         topologies
         |> Keyword.keys()
@@ -640,7 +681,9 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
 
   defp get_libcluster_strategy do
     case Application.get_env(:libcluster, :topologies, []) do
-      [] -> :none
+      [] ->
+        :none
+
       topologies ->
         topologies
         |> Keyword.values()
@@ -666,18 +709,22 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
       # Check node connectivity
       true ->
         connected_count = length(nodes)
-        connectivity_ratio = if expected_nodes > 0, do: connected_count / expected_nodes, else: 1.0
+
+        connectivity_ratio =
+          if expected_nodes > 0, do: connected_count / expected_nodes, else: 1.0
 
         # Check if all nodes are responsive via ping
-        responsive_nodes = nodes
-        |> Enum.filter(fn node ->
-          case :net_adm.ping(node) do
-            :pong -> true
-            :pang -> false
-          end
-        end)
+        responsive_nodes =
+          nodes
+          |> Enum.filter(fn node ->
+            case :net_adm.ping(node) do
+              :pong -> true
+              :pang -> false
+            end
+          end)
 
-        responsive_ratio = if connected_count > 0, do: length(responsive_nodes) / connected_count, else: 1.0
+        responsive_ratio =
+          if connected_count > 0, do: length(responsive_nodes) / connected_count, else: 1.0
 
         cond do
           connectivity_ratio >= 0.9 and responsive_ratio >= 0.9 -> :healthy

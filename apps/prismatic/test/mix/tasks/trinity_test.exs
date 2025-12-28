@@ -115,6 +115,7 @@ defmodule Mix.Tasks.TrinityTest do
     test "determines correct verification level for high priority entities" do
       Enum.each(@high_priority_entities, fn entity_id ->
         level = determine_level(entity_id)
+
         assert level in ["critical", "high"],
                "Entity #{entity_id} should be critical or high level, got: #{level}"
       end)
@@ -332,12 +333,34 @@ defmodule Mix.Tasks.TrinityTest do
 
   defp determine_level(entity_id) do
     cond do
-      entity_id in @critical_entities -> "critical"
-      entity_id in @high_priority_entities -> "high"
-      String.contains?(entity_id, ["formal", "prolog", "epistemic", "supreme-coordinator", "supreme-commander"]) -> "critical"
-      String.contains?(entity_id, ["strategic", "commander", "coordinator", "intelligence-selector"]) -> "high"
-      String.contains?(entity_id, ["specialist", "customization"]) -> "medium"
-      true -> "basic"
+      entity_id in @critical_entities ->
+        "critical"
+
+      entity_id in @high_priority_entities ->
+        "high"
+
+      String.contains?(entity_id, [
+        "formal",
+        "prolog",
+        "epistemic",
+        "supreme-coordinator",
+        "supreme-commander"
+      ]) ->
+        "critical"
+
+      String.contains?(entity_id, [
+        "strategic",
+        "commander",
+        "coordinator",
+        "intelligence-selector"
+      ]) ->
+        "high"
+
+      String.contains?(entity_id, ["specialist", "customization"]) ->
+        "medium"
+
+      true ->
+        "basic"
     end
   end
 

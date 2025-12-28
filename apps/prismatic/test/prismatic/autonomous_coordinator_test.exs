@@ -240,6 +240,7 @@ defmodule Prismatic.AutonomousCoordinatorTest do
         catch
           :exit, _ -> :ok
         end
+
         Process.sleep(100)
       end
 
@@ -326,6 +327,7 @@ defmodule Prismatic.AutonomousCoordinatorTest do
         catch
           :exit, _ -> :ok
         end
+
         Process.sleep(100)
       end
 
@@ -480,7 +482,8 @@ defmodule Prismatic.AutonomousCoordinatorTest do
           evolution_interval_ms: 60_000,
           auto_heal: false,
           auto_evolve: false,
-          initial_delay_ms: 50  # Short initial delay for testing
+          # Short initial delay for testing
+          initial_delay_ms: 50
         )
 
       {:ok, status1} = AutonomousCoordinator.get_status()
@@ -505,7 +508,8 @@ defmodule Prismatic.AutonomousCoordinatorTest do
           evolution_interval_ms: 60_000,
           auto_heal: false,
           auto_evolve: false,
-          initial_delay_ms: 10  # Short initial delay for testing
+          # Short initial delay for testing
+          initial_delay_ms: 10
         )
 
       # Let it run a bit - should have at least 1 health check
@@ -575,7 +579,8 @@ defmodule Prismatic.AutonomousCoordinatorTest do
 
       # Verify config is set for auto-evolution
       assert status.config.auto_evolve == true
-      assert status.health_score == 100  # Starts healthy
+      # Starts healthy
+      assert status.health_score == 100
 
       GenServer.stop(AutonomousCoordinator, :normal, 5_000)
     end

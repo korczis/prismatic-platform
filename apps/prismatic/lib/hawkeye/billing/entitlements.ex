@@ -59,17 +59,19 @@ defmodule Hawkeye.Billing.Entitlements do
   @type year_month :: String.t()
   @type entitlement_status :: :within_limit | :limit_exceeded
   @type status_result ::
-    {:ok, entitlement_status(), map()} |
-    {:warn, entitlement_status(), map()} |
-    {:error, term()}
+          {:ok, entitlement_status(), map()}
+          | {:warn, entitlement_status(), map()}
+          | {:error, term()}
 
   # Subscription tier limits (visitors per month)
   @tier_limits %{
     "starter" => 2_000,
     "pro" => 20_000,
     "business" => 80_000,
-    "enterprise" => 100_000,  # Future-proofing
-    nil => 2_000  # Default fallback
+    # Future-proofing
+    "enterprise" => 100_000,
+    # Default fallback
+    nil => 2_000
   }
 
   @doc """
@@ -124,7 +126,6 @@ defmodule Hawkeye.Billing.Entitlements do
 
     with {:ok, usage_data} <- UsageTracker.remaining_visitors(workspace_id, year_month),
          {:ok, tier} <- get_subscription_tier(workspace_id) do
-
       limit = get_tier_limit(tier)
       used = usage_data.used
       remaining = max(0, limit - used)
@@ -231,7 +232,8 @@ defmodule Hawkeye.Billing.Entitlements do
   @spec list_tier_limits() :: map()
   def list_tier_limits do
     @tier_limits
-    |> Map.delete(nil)  # Remove default fallback from public API
+    # Remove default fallback from public API
+    |> Map.delete(nil)
   end
 
   @doc """
@@ -313,7 +315,8 @@ defmodule Hawkeye.Billing.Entitlements do
 
     case billing_result do
       {:ok, subscription} ->
-        tier = Map.get(subscription, :tier, :free)  # Handle stub format safely
+        # Handle stub format safely
+        tier = Map.get(subscription, :tier, :free)
 
         Logger.debug("[Entitlements] Found subscription tier",
           workspace_id: workspace_id,
@@ -322,7 +325,7 @@ defmodule Hawkeye.Billing.Entitlements do
 
         {:ok, tier}
 
-      # Note: Billing.get_active_subscription_by_tenant_id/1 always returns {:ok, subscription} - error clauses removed
+        # Note: Billing.get_active_subscription_by_tenant_id/1 always returns {:ok, subscription} - error clauses removed
     end
   rescue
     error ->

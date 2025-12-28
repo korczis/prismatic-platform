@@ -29,35 +29,35 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
   alias PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor
 
   @type pattern_result :: %{
-    patterns_detected: [atom()],
-    validation_score: float(),
-    quality_score: float(),
-    language_features: map(),
-    html_structure: map() | nil,
-    confidence: float()
-  }
+          patterns_detected: [atom()],
+          validation_score: float(),
+          quality_score: float(),
+          language_features: map(),
+          html_structure: map() | nil,
+          confidence: float()
+        }
 
   @type entity_data :: %{
-    ico: String.t() | nil,
-    dic: String.t() | nil,
-    name: String.t() | nil,
-    html_content: String.t() | nil,
-    source: atom(),
-    raw_data: map()
-  }
+          ico: String.t() | nil,
+          dic: String.t() | nil,
+          name: String.t() | nil,
+          html_content: String.t() | nil,
+          source: atom(),
+          raw_data: map()
+        }
 
   @type state :: %{
-    patterns_cache: map(),
-    quality_thresholds: map(),
-    language_config: map(),
-    html_patterns: map(),
-    stats: %{
-      entities_analyzed: non_neg_integer(),
-      patterns_detected: non_neg_integer(),
-      validation_errors: non_neg_integer(),
-      avg_quality_score: float()
-    }
-  }
+          patterns_cache: map(),
+          quality_thresholds: map(),
+          language_config: map(),
+          html_patterns: map(),
+          stats: %{
+            entities_analyzed: non_neg_integer(),
+            patterns_detected: non_neg_integer(),
+            validation_errors: non_neg_integer(),
+            avg_quality_score: float()
+          }
+        }
 
   ## Public API
 
@@ -131,7 +131,9 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
 
   @impl true
   def handle_call({:analyze_entity, entity_data}, _from, state) do
-    Logger.debug("[PatternEngine] Analyzing entity: #{inspect(entity_data.ico || entity_data.name)}")
+    Logger.debug(
+      "[PatternEngine] Analyzing entity: #{inspect(entity_data.ico || entity_data.name)}"
+    )
 
     try do
       result = perform_pattern_analysis(entity_data, state)
@@ -178,21 +180,24 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
     language_features = process_entity_language(entity_data, state.language_config)
 
     # 6. Calculate Overall Confidence
-    confidence = calculate_confidence([
-      ico_validation.confidence,
-      dic_validation.confidence,
-      quality_score,
-      language_features.confidence
-    ])
+    confidence =
+      calculate_confidence([
+        ico_validation.confidence,
+        dic_validation.confidence,
+        quality_score,
+        language_features.confidence
+      ])
 
     # Compile Results
     %{
-      patterns_detected: [
-        ico_validation.pattern,
-        dic_validation.pattern,
-        name_patterns.pattern,
-        html_analysis.pattern
-      ] |> Enum.filter(& &1),
+      patterns_detected:
+        [
+          ico_validation.pattern,
+          dic_validation.pattern,
+          name_patterns.pattern,
+          html_analysis.pattern
+        ]
+        |> Enum.filter(& &1),
       validation_score: (ico_validation.score + dic_validation.score) / 2,
       quality_score: quality_score,
       language_features: language_features,
@@ -201,27 +206,41 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
     }
   end
 
-  @spec validate_entity_ico(String.t() | nil) :: %{pattern: atom() | nil, score: float(), confidence: float()}
+  @spec validate_entity_ico(String.t() | nil) :: %{
+          pattern: atom() | nil,
+          score: float(),
+          confidence: float()
+        }
   defp validate_entity_ico(nil), do: %{pattern: nil, score: 0.0, confidence: 0.0}
+
   defp validate_entity_ico(ico) do
     case CzechValidators.validate_ico(ico) do
       {:ok, true} ->
         %{pattern: :valid_ico, score: 1.0, confidence: 1.0}
+
       {:ok, false} ->
         %{pattern: :invalid_ico, score: 0.0, confidence: 1.0}
+
       {:error, _} ->
         %{pattern: :ico_error, score: 0.0, confidence: 0.5}
     end
   end
 
-  @spec validate_entity_dic(String.t() | nil) :: %{pattern: atom() | nil, score: float(), confidence: float()}
+  @spec validate_entity_dic(String.t() | nil) :: %{
+          pattern: atom() | nil,
+          score: float(),
+          confidence: float()
+        }
   defp validate_entity_dic(nil), do: %{pattern: nil, score: 0.0, confidence: 0.0}
+
   defp validate_entity_dic(dic) do
     case CzechValidators.validate_dic(dic) do
       {:ok, true} ->
         %{pattern: :valid_dic, score: 1.0, confidence: 1.0}
+
       {:ok, false} ->
         %{pattern: :invalid_dic, score: 0.0, confidence: 1.0}
+
       {:error, _} ->
         %{pattern: :dic_error, score: 0.0, confidence: 0.5}
     end
@@ -229,6 +248,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
 
   @spec analyze_name_patterns(String.t() | nil) :: %{pattern: atom() | nil, features: map()}
   defp analyze_name_patterns(nil), do: %{pattern: nil, features: %{}}
+
   defp analyze_name_patterns(name) do
     features = %{
       has_legal_form: contains_czech_legal_form?(name),
@@ -237,22 +257,25 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
       word_count: length(String.split(name))
     }
 
-    pattern = cond do
-      features.has_legal_form -> :company_name_with_legal_form
-      features.word_count > 1 -> :multi_word_name
-      true -> :simple_name
-    end
+    pattern =
+      cond do
+        features.has_legal_form -> :company_name_with_legal_form
+        features.word_count > 1 -> :multi_word_name
+        true -> :simple_name
+      end
 
     %{pattern: pattern, features: features}
   end
 
   @spec analyze_entity_html(String.t() | nil) :: %{pattern: atom() | nil, structure: map() | nil}
   defp analyze_entity_html(nil), do: %{pattern: nil, structure: nil}
+
   defp analyze_entity_html(html_content) do
     case HTMLAnalyzer.analyze_structure(html_content) do
       {:ok, structure} ->
         pattern = determine_html_pattern(structure)
         %{pattern: pattern, structure: structure}
+
       {:error, _} ->
         %{pattern: :html_analysis_failed, structure: nil}
     end
@@ -268,9 +291,10 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
 
   @spec process_entity_language(entity_data(), map()) :: map()
   defp process_entity_language(entity_data, language_config) do
-    text = [entity_data.name, Map.get(entity_data.raw_data, :description)]
-           |> Enum.filter(& &1)
-           |> Enum.join(" ")
+    text =
+      [entity_data.name, Map.get(entity_data.raw_data, :description)]
+      |> Enum.filter(& &1)
+      |> Enum.join(" ")
 
     case LanguageProcessor.process_text(text, language_config) do
       {:ok, features} -> Map.put(features, :confidence, 0.9)
@@ -291,11 +315,22 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
   @spec contains_czech_legal_form?(String.t()) :: boolean()
   defp contains_czech_legal_form?(name) do
     legal_forms = [
-      "s.r.o.", "s. r. o.", "spol. s r.o.", "společnost s ručením omezeným",
-      "a.s.", "a. s.", "akciová společnost",
-      "v.o.s.", "v. o. s.", "veřejná obchodní společnost",
-      "k.s.", "k. s.", "komanditní společnost",
-      "družstvo", "o.p.s.", "obecně prospěšná společnost"
+      "s.r.o.",
+      "s. r. o.",
+      "spol. s r.o.",
+      "společnost s ručením omezeným",
+      "a.s.",
+      "a. s.",
+      "akciová společnost",
+      "v.o.s.",
+      "v. o. s.",
+      "veřejná obchodní společnost",
+      "k.s.",
+      "k. s.",
+      "komanditní společnost",
+      "družstvo",
+      "o.p.s.",
+      "obecně prospěšná společnost"
     ]
 
     name_lower = String.downcase(name)
@@ -324,10 +359,9 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
     current_stats = state.stats
     entity_count = current_stats.entities_analyzed + 1
 
-    new_avg_quality = (
-      (current_stats.avg_quality_score * current_stats.entities_analyzed) +
-      result.quality_score
-    ) / entity_count
+    new_avg_quality =
+      (current_stats.avg_quality_score * current_stats.entities_analyzed +
+         result.quality_score) / entity_count
 
     updated_stats = %{
       entities_analyzed: entity_count,

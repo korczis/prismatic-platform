@@ -589,7 +589,10 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
       apply(WorkflowEngine, :pause_session, [session_id])
     else
       Logger.warning("WorkflowEngine.pause_session/1 not implemented")
-      {:error, :not_implemented}
+
+      {:error,
+       {:feature_disabled, :workflow_pause,
+        "Workflow pause requires WorkflowEngine module. See apps/prismatic/lib/prismatic/workflow_engine.ex"}}
     end
   rescue
     e -> {:error, e}
@@ -600,7 +603,10 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
       apply(WorkflowEngine, :resume_session, [session_id])
     else
       Logger.warning("WorkflowEngine.resume_session/1 not implemented")
-      {:error, :not_implemented}
+
+      {:error,
+       {:feature_disabled, :workflow_resume,
+        "Workflow resume requires WorkflowEngine module. See apps/prismatic/lib/prismatic/workflow_engine.ex"}}
     end
   rescue
     e -> {:error, e}
@@ -611,7 +617,10 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
       apply(WorkflowEngine, :cancel_session, [session_id])
     else
       Logger.warning("WorkflowEngine.cancel_session/1 not implemented")
-      {:error, :not_implemented}
+
+      {:error,
+       {:feature_disabled, :workflow_cancel,
+        "Workflow cancel requires WorkflowEngine module. See apps/prismatic/lib/prismatic/workflow_engine.ex"}}
     end
   rescue
     e -> {:error, e}

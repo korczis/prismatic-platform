@@ -98,43 +98,68 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
   # Reality anchor types
   @anchor_types [
-    :immutable_fact,         # Unchanging truths (e.g., mathematical constants)
-    :external_verified,      # Externally verified facts
-    :consensus_established,  # Community-agreed facts
-    :empirical_observation,  # Observable, measurable facts
-    :authoritative_source,   # From trusted authorities
-    :self_evident            # Axiomatic truths
+    # Unchanging truths (e.g., mathematical constants)
+    :immutable_fact,
+    # Externally verified facts
+    :external_verified,
+    # Community-agreed facts
+    :consensus_established,
+    # Observable, measurable facts
+    :empirical_observation,
+    # From trusted authorities
+    :authoritative_source,
+    # Axiomatic truths
+    :self_evident
   ]
 
   # Hallucination indicators
   @hallucination_indicators [
-    :fabricated_citations,        # Non-existent sources cited
-    :impossible_claims,           # Physically/logically impossible
-    :temporal_inconsistency,      # Timeline contradictions
-    :entity_confusion,            # Mixing up entities/identities
-    :confidence_inflation,        # Overconfident uncertain claims
-    :detail_fabrication,          # Invented specific details
-    :pattern_extrapolation,       # False pattern continuation
-    :source_invention             # Creating non-existent authorities
+    # Non-existent sources cited
+    :fabricated_citations,
+    # Physically/logically impossible
+    :impossible_claims,
+    # Timeline contradictions
+    :temporal_inconsistency,
+    # Mixing up entities/identities
+    :entity_confusion,
+    # Overconfident uncertain claims
+    :confidence_inflation,
+    # Invented specific details
+    :detail_fabrication,
+    # False pattern continuation
+    :pattern_extrapolation,
+    # Creating non-existent authorities
+    :source_invention
   ]
 
   # Trust score thresholds
   @trust_thresholds %{
-    absolute: 1.0,      # Immutable facts
-    very_high: 0.95,    # External verification
-    high: 0.85,         # Authoritative sources
-    moderate: 0.70,     # Community consensus
-    low: 0.50,          # Single source
-    unverified: 0.30    # No verification
+    # Immutable facts
+    absolute: 1.0,
+    # External verification
+    very_high: 0.95,
+    # Authoritative sources
+    high: 0.85,
+    # Community consensus
+    moderate: 0.70,
+    # Single source
+    low: 0.50,
+    # No verification
+    unverified: 0.30
   }
 
   # Deviation thresholds
   @deviation_thresholds %{
-    safe: 0.1,          # Within normal variance
-    warning: 0.25,      # Needs attention
-    concerning: 0.4,    # Active monitoring required
-    critical: 0.6,      # Intervention needed
-    emergency: 0.8      # Immediate halt required
+    # Within normal variance
+    safe: 0.1,
+    # Needs attention
+    warning: 0.25,
+    # Active monitoring required
+    concerning: 0.4,
+    # Intervention needed
+    critical: 0.6,
+    # Immediate halt required
+    emergency: 0.8
   }
 
   # Verification timeouts
@@ -167,14 +192,22 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   # State structure
   defstruct [
     :start_time,
-    :anchors,                  # Reality anchors registry
-    :verification_cache,       # Cached verification results
-    :deviation_history,        # Historical deviation tracking
-    :hallucination_log,        # Detected hallucination patterns
-    :statistics,               # System statistics
-    :configuration,            # Runtime configuration
-    :external_services,        # External fact-checking services
-    :monitoring_state          # Active monitoring state
+    # Reality anchors registry
+    :anchors,
+    # Cached verification results
+    :verification_cache,
+    # Historical deviation tracking
+    :deviation_history,
+    # Detected hallucination patterns
+    :hallucination_log,
+    # System statistics
+    :statistics,
+    # Runtime configuration
+    :configuration,
+    # External fact-checking services
+    :external_services,
+    # Active monitoring state
+    :monitoring_state
   ]
 
   ## Configuration Structure
@@ -183,36 +216,35 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     Configuration for Reality Testing Framework.
     """
 
-    defstruct [
-      verification: %{
-        require_multi_source: true,
-        minimum_sources: 2,
-        timeout_ms: 5000,
-        cache_duration_ms: 300_000
-      },
-      hallucination_detection: %{
-        enabled: true,
-        sensitivity: :moderate,  # :low, :moderate, :high, :paranoid
-        auto_flag_threshold: 0.7
-      },
-      deviation_monitoring: %{
-        enabled: true,
-        interval_ms: 30_000,
-        alert_threshold: 0.4,
-        emergency_threshold: 0.8
-      },
-      anchors: %{
-        max_anchors: 10_000,
-        refresh_interval_ms: 300_000,
-        auto_cleanup: true,
-        retention_days: 90
-      },
-      external_services: %{
-        enabled: false,
-        timeout_ms: 10_000,
-        fallback_to_internal: true
-      }
-    ]
+    defstruct verification: %{
+                require_multi_source: true,
+                minimum_sources: 2,
+                timeout_ms: 5000,
+                cache_duration_ms: 300_000
+              },
+              hallucination_detection: %{
+                enabled: true,
+                # :low, :moderate, :high, :paranoid
+                sensitivity: :moderate,
+                auto_flag_threshold: 0.7
+              },
+              deviation_monitoring: %{
+                enabled: true,
+                interval_ms: 30_000,
+                alert_threshold: 0.4,
+                emergency_threshold: 0.8
+              },
+              anchors: %{
+                max_anchors: 10_000,
+                refresh_interval_ms: 300_000,
+                auto_cleanup: true,
+                retention_days: 90
+              },
+              external_services: %{
+                enabled: false,
+                timeout_ms: 10_000,
+                fallback_to_internal: true
+              }
   end
 
   ## Anchor Structure
@@ -246,7 +278,8 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     defstruct [
       :claim_id,
       :claim,
-      :status,             # :verified, :unverified, :contradicted, :uncertain
+      # :verified, :unverified, :contradicted, :uncertain
+      :status,
       :confidence,
       :supporting_anchors,
       :contradicting_anchors,
@@ -312,10 +345,10 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   - `{:uncertain, analysis}` - Insufficient data for verification
   """
   @spec verify_claim(binary() | map(), keyword()) ::
-    {:verified, float()} |
-    {:unverified, atom() | map()} |
-    {:contradicted, map()} |
-    {:uncertain, map()}
+          {:verified, float()}
+          | {:unverified, atom() | map()}
+          | {:contradicted, map()}
+          | {:uncertain, map()}
   def verify_claim(claim, opts \\ []) do
     GenServer.call(__MODULE__, {:verify_claim, claim, opts}, @verification_timeout_ms)
   end
@@ -335,9 +368,9 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   - `{:high_risk_hallucination, details}` - Strong hallucination indicators
   """
   @spec check_hallucination(binary() | map(), map()) ::
-    {:grounded, map()} |
-    {:potential_hallucination, list()} |
-    {:high_risk_hallucination, map()}
+          {:grounded, map()}
+          | {:potential_hallucination, list()}
+          | {:high_risk_hallucination, map()}
   def check_hallucination(content, context \\ %{}) do
     GenServer.call(__MODULE__, {:check_hallucination, content, context})
   end
@@ -360,9 +393,9 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   potentially hallucinated or fabricated information.
   """
   @spec validate_decision(map()) ::
-    {:valid, map()} |
-    {:invalid, map()} |
-    {:needs_verification, list()}
+          {:valid, map()}
+          | {:invalid, map()}
+          | {:needs_verification, list()}
   def validate_decision(decision) when is_map(decision) do
     GenServer.call(__MODULE__, {:validate_decision, decision})
   end
@@ -421,7 +454,8 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   @doc """
   Validate evidence supporting a claim or decision.
   """
-  @spec validate_evidence(list(), keyword()) :: {:valid, map()} | {:invalid, map()} | {:partial, map()}
+  @spec validate_evidence(list(), keyword()) ::
+          {:valid, map()} | {:invalid, map()} | {:partial, map()}
   def validate_evidence(evidence_list, opts \\ []) when is_list(evidence_list) do
     GenServer.call(__MODULE__, {:validate_evidence, evidence_list, opts})
   end
@@ -481,10 +515,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
           # Update statistics
           updated_stats = update_anchor_statistics(state.statistics, :registered)
 
-          new_state = %{state |
-            anchors: updated_anchors,
-            statistics: updated_stats
-          }
+          new_state = %{state | anchors: updated_anchors, statistics: updated_stats}
 
           Logger.debug("Reality anchor registered: #{anchor.anchor_id}")
           {:reply, {:ok, anchor.anchor_id}, new_state}
@@ -510,7 +541,9 @@ defmodule Prismatic.Safety.RealityTestingFramework do
       case get_cached_verification(claim_hash, state) do
         {:hit, cached_result} ->
           updated_stats = update_verification_statistics(state.statistics, :cache_hit)
-          {:reply, format_verification_result(cached_result), %{state | statistics: updated_stats}}
+
+          {:reply, format_verification_result(cached_result),
+           %{state | statistics: updated_stats}}
 
         :miss ->
           # Perform verification
@@ -520,10 +553,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
           updated_cache = cache_verification_result(claim_hash, result, state)
           updated_stats = update_verification_statistics(state.statistics, :verified)
 
-          new_state = %{state |
-            verification_cache: updated_cache,
-            statistics: updated_stats
-          }
+          new_state = %{state | verification_cache: updated_cache, statistics: updated_stats}
 
           {:reply, format_verification_result(result), new_state}
       end
@@ -544,30 +574,30 @@ defmodule Prismatic.Safety.RealityTestingFramework do
       updated_stats = update_hallucination_statistics(state.statistics, analysis)
 
       # Log if hallucination detected
-      updated_log = if analysis.risk_level != :grounded do
-        log_entry = %{
-          content_hash: hash_content(content_text),
-          indicators: analysis.indicators,
-          risk_level: analysis.risk_level,
-          timestamp: DateTime.utc_now()
-        }
-        [log_entry | Enum.take(state.hallucination_log, 999)]
-      else
-        state.hallucination_log
-      end
+      updated_log =
+        if analysis.risk_level != :grounded do
+          log_entry = %{
+            content_hash: hash_content(content_text),
+            indicators: analysis.indicators,
+            risk_level: analysis.risk_level,
+            timestamp: DateTime.utc_now()
+          }
 
-      new_state = %{state |
-        statistics: updated_stats,
-        hallucination_log: updated_log
-      }
+          [log_entry | Enum.take(state.hallucination_log, 999)]
+        else
+          state.hallucination_log
+        end
 
-      result = case analysis.risk_level do
-        :grounded -> {:grounded, analysis}
-        :low -> {:grounded, analysis}
-        :moderate -> {:potential_hallucination, analysis.indicators}
-        :high -> {:potential_hallucination, analysis.indicators}
-        :critical -> {:high_risk_hallucination, analysis}
-      end
+      new_state = %{state | statistics: updated_stats, hallucination_log: updated_log}
+
+      result =
+        case analysis.risk_level do
+          :grounded -> {:grounded, analysis}
+          :low -> {:grounded, analysis}
+          :moderate -> {:potential_hallucination, analysis.indicators}
+          :high -> {:potential_hallucination, analysis.indicators}
+          :critical -> {:high_risk_hallucination, analysis}
+        end
 
       {:reply, result, new_state}
     rescue
@@ -603,11 +633,12 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
       new_state = %{state | statistics: updated_stats}
 
-      result = case validation.status do
-        :valid -> {:valid, validation.details}
-        :invalid -> {:invalid, validation.details}
-        :needs_verification -> {:needs_verification, validation.unverified_claims}
-      end
+      result =
+        case validation.status do
+          :valid -> {:valid, validation.details}
+          :invalid -> {:invalid, validation.details}
+          :needs_verification -> {:needs_verification, validation.unverified_claims}
+        end
 
       {:reply, result, new_state}
     rescue
@@ -622,11 +653,12 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     domain = Keyword.get(opts, :domain)
     limit = Keyword.get(opts, :limit, 100)
 
-    anchors = state.anchors
-    |> Map.values()
-    |> maybe_filter_by_domain(domain)
-    |> Enum.sort_by(& &1.trust_score, :desc)
-    |> Enum.take(limit)
+    anchors =
+      state.anchors
+      |> Map.values()
+      |> maybe_filter_by_domain(domain)
+      |> Enum.sort_by(& &1.trust_score, :desc)
+      |> Enum.take(limit)
 
     {:reply, anchors, state}
   end
@@ -639,10 +671,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
       {_removed, updated_anchors} ->
         updated_stats = update_anchor_statistics(state.statistics, :removed)
-        new_state = %{state |
-          anchors: updated_anchors,
-          statistics: updated_stats
-        }
+        new_state = %{state | anchors: updated_anchors, statistics: updated_stats}
         {:reply, :ok, new_state}
     end
   end
@@ -670,12 +699,13 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
   @impl true
   def handle_call(:get_statistics, _from, state) do
-    stats = Map.merge(state.statistics, %{
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.start_time, :second),
-      current_anchor_count: map_size(state.anchors),
-      cache_size: map_size(state.verification_cache),
-      hallucination_log_size: length(state.hallucination_log)
-    })
+    stats =
+      Map.merge(state.statistics, %{
+        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.start_time, :second),
+        current_anchor_count: map_size(state.anchors),
+        cache_size: map_size(state.verification_cache),
+        hallucination_log_size: length(state.hallucination_log)
+      })
 
     {:reply, stats, state}
   end
@@ -697,9 +727,10 @@ defmodule Prismatic.Safety.RealityTestingFramework do
       claims = extract_claims_from_content(content)
 
       # Verify each claim
-      verification_results = Enum.map(claims, fn claim ->
-        perform_claim_verification(claim, [], state)
-      end)
+      verification_results =
+        Enum.map(claims, fn claim ->
+          perform_claim_verification(claim, [], state)
+        end)
 
       # Check for hallucinations
       content_text = extract_content_text(content)
@@ -710,7 +741,8 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
       # Compile comprehensive result
       result = %{
-        overall_status: determine_overall_status(verification_results, hallucination_analysis, deviation),
+        overall_status:
+          determine_overall_status(verification_results, hallucination_analysis, deviation),
         claim_verifications: verification_results,
         hallucination_analysis: hallucination_analysis,
         deviation_score: deviation.score,
@@ -732,21 +764,31 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     try do
       minimum_valid = Keyword.get(opts, :minimum_valid, 1)
 
-      validations = Enum.map(evidence_list, fn evidence ->
-        validate_single_evidence(evidence, state)
-      end)
+      validations =
+        Enum.map(evidence_list, fn evidence ->
+          validate_single_evidence(evidence, state)
+        end)
 
       valid_count = Enum.count(validations, fn v -> v.valid end)
       invalid_count = Enum.count(validations, fn v -> not v.valid end)
 
-      result = cond do
-        valid_count >= minimum_valid and invalid_count == 0 ->
-          {:valid, %{validations: validations, valid_count: valid_count}}
-        valid_count >= minimum_valid ->
-          {:partial, %{validations: validations, valid_count: valid_count, invalid_count: invalid_count}}
-        true ->
-          {:invalid, %{validations: validations, valid_count: valid_count, reason: :insufficient_valid_evidence}}
-      end
+      result =
+        cond do
+          valid_count >= minimum_valid and invalid_count == 0 ->
+            {:valid, %{validations: validations, valid_count: valid_count}}
+
+          valid_count >= minimum_valid ->
+            {:partial,
+             %{validations: validations, valid_count: valid_count, invalid_count: invalid_count}}
+
+          true ->
+            {:invalid,
+             %{
+               validations: validations,
+               valid_count: valid_count,
+               reason: :insufficient_valid_evidence
+             }}
+        end
 
       {:reply, result, state}
     rescue
@@ -863,16 +905,20 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     confidence = calculate_verification_confidence(supporting, contradicting, neutral)
 
     # Determine status
-    status = cond do
-      match?([_ | _], contradicting) and length(contradicting) >= length(supporting) ->
-        :contradicted
-      confidence >= minimum_confidence and match?([_ | _], supporting) ->
-        :verified
-      relevant_anchors == [] ->
-        :uncertain
-      true ->
-        :unverified
-    end
+    status =
+      cond do
+        match?([_ | _], contradicting) and length(contradicting) >= length(supporting) ->
+          :contradicted
+
+        confidence >= minimum_confidence and match?([_ | _], supporting) ->
+          :verified
+
+        relevant_anchors == [] ->
+          :uncertain
+
+        true ->
+          :unverified
+      end
 
     %VerificationResult{
       claim_id: generate_claim_id(),
@@ -954,39 +1000,44 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     patterns = []
 
     # Check for fabricated citations
-    patterns = if contains_citation_patterns?(content_lower) and not verify_citations(content, state) do
-      [:fabricated_citations | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if contains_citation_patterns?(content_lower) and not verify_citations(content, state) do
+        [:fabricated_citations | patterns]
+      else
+        patterns
+      end
 
     # Check for impossible claims
-    patterns = if contains_impossible_claims?(content_lower) do
-      [:impossible_claims | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if contains_impossible_claims?(content_lower) do
+        [:impossible_claims | patterns]
+      else
+        patterns
+      end
 
     # Check for confidence inflation
-    patterns = if contains_overconfident_language?(content_lower) do
-      [:confidence_inflation | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if contains_overconfident_language?(content_lower) do
+        [:confidence_inflation | patterns]
+      else
+        patterns
+      end
 
     # Check for detail fabrication patterns
-    patterns = if contains_suspiciously_specific_details?(content_lower) do
-      [:detail_fabrication | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if contains_suspiciously_specific_details?(content_lower) do
+        [:detail_fabrication | patterns]
+      else
+        patterns
+      end
 
     # Check for temporal inconsistencies
-    patterns = if contains_temporal_inconsistencies?(content_lower) do
-      [:temporal_inconsistency | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if contains_temporal_inconsistencies?(content_lower) do
+        [:temporal_inconsistency | patterns]
+      else
+        patterns
+      end
 
     patterns
   end
@@ -1082,23 +1133,31 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   defp calculate_current_deviation(state) do
     # Calculate based on recent verification results and hallucination detections
     recent_hallucinations = Enum.take(state.hallucination_log, 100)
-    hallucination_rate = length(recent_hallucinations) / max(state.statistics.hallucination_checks, 1)
+
+    hallucination_rate =
+      length(recent_hallucinations) / max(state.statistics.hallucination_checks, 1)
 
     # Calculate verification failure rate
     total_verifications = state.statistics.claims_verified
-    failed_verifications = state.statistics.claims_contradicted + state.statistics.claims_unverified
-    failure_rate = if total_verifications > 0, do: failed_verifications / total_verifications, else: 0.0
+
+    failed_verifications =
+      state.statistics.claims_contradicted + state.statistics.claims_unverified
+
+    failure_rate =
+      if total_verifications > 0, do: failed_verifications / total_verifications, else: 0.0
 
     # Combined deviation score
-    score = (hallucination_rate * 0.4 + failure_rate * 0.6)
+    score = hallucination_rate * 0.4 + failure_rate * 0.6
 
     # Determine trend
     current_deviation = state.monitoring_state.current_deviation
-    trend = cond do
-      score > current_deviation + 0.1 -> :increasing
-      score < current_deviation - 0.1 -> :decreasing
-      true -> :stable
-    end
+
+    trend =
+      cond do
+        score > current_deviation + 0.1 -> :increasing
+        score < current_deviation - 0.1 -> :decreasing
+        true -> :stable
+      end
 
     %{
       score: min(1.0, score),
@@ -1124,12 +1183,16 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     cond do
       score >= @deviation_thresholds.emergency ->
         :immediate_system_halt
+
       score >= @deviation_thresholds.critical ->
         :human_review_required
+
       score >= @deviation_thresholds.concerning ->
         :increased_verification
+
       score >= @deviation_thresholds.warning ->
         :monitor_closely
+
       true ->
         :continue_normal_operation
     end
@@ -1139,21 +1202,23 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   defp perform_decision_validation(decision, state) do
     claims = extract_decision_claims(decision)
 
-    validations = Enum.map(claims, fn claim ->
-      result = perform_claim_verification(claim, [], state)
-      %{claim: claim, status: result.status, confidence: result.confidence}
-    end)
+    validations =
+      Enum.map(claims, fn claim ->
+        result = perform_claim_verification(claim, [], state)
+        %{claim: claim, status: result.status, confidence: result.confidence}
+      end)
 
     verified_count = Enum.count(validations, fn v -> v.status == :verified end)
     contradicted_count = Enum.count(validations, fn v -> v.status == :contradicted end)
     unverified = Enum.filter(validations, fn v -> v.status in [:unverified, :uncertain] end)
 
-    status = cond do
-      contradicted_count > 0 -> :invalid
-      length(unverified) > length(validations) / 2 -> :needs_verification
-      verified_count >= length(claims) / 2 -> :valid
-      true -> :needs_verification
-    end
+    status =
+      cond do
+        contradicted_count > 0 -> :invalid
+        length(unverified) > length(validations) / 2 -> :needs_verification
+        verified_count >= length(claims) / 2 -> :valid
+        true -> :needs_verification
+      end
 
     %{
       status: status,
@@ -1176,17 +1241,18 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     claims = []
 
     # Add basis items as claims
-    claims = claims ++ (if is_list(basis), do: basis, else: [basis])
+    claims = claims ++ if is_list(basis), do: basis, else: [basis]
 
     # Add rationale if present
-    claims = if is_binary(rationale) and byte_size(rationale) > 0 do
-      claims ++ [rationale]
-    else
-      claims
-    end
+    claims =
+      if is_binary(rationale) and byte_size(rationale) > 0 do
+        claims ++ [rationale]
+      else
+        claims
+      end
 
     # Add evidence items
-    claims = claims ++ (if is_list(evidence), do: evidence, else: [])
+    claims = claims ++ if is_list(evidence), do: evidence, else: []
 
     Enum.filter(claims, &is_binary/1)
   end
@@ -1222,23 +1288,27 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   defp extract_claim_content(%{content: content}) when is_binary(content), do: content
   defp extract_claim_content(%{claim: claim}) when is_binary(claim), do: claim
   defp extract_claim_content(%{text: text}) when is_binary(text), do: text
+
   defp extract_claim_content(claim) when is_map(claim) do
     claim
     |> Map.values()
     |> Enum.filter(&is_binary/1)
     |> Enum.join(" ")
   end
+
   defp extract_claim_content(_), do: ""
 
   defp extract_content_text(content) when is_binary(content), do: content
   defp extract_content_text(%{content: text}) when is_binary(text), do: text
   defp extract_content_text(%{text: text}) when is_binary(text), do: text
+
   defp extract_content_text(content) when is_map(content) do
     content
     |> Map.values()
     |> Enum.filter(&is_binary/1)
     |> Enum.join(" ")
   end
+
   defp extract_content_text(_), do: ""
 
   defp extract_claims_from_content(content) do
@@ -1259,6 +1329,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     |> Enum.uniq()
     |> MapSet.new()
   end
+
   defp extract_keywords(_), do: MapSet.new()
 
   defp keyword_overlap(set1, set2) do
@@ -1290,11 +1361,12 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
     Enum.any?(negation_patterns, fn {positive, negative} ->
       (String.contains?(claim, positive) and String.contains?(anchor_content, negative)) or
-      (String.contains?(claim, negative) and String.contains?(anchor_content, positive))
+        (String.contains?(claim, negative) and String.contains?(anchor_content, positive))
     end)
   end
 
   defp maybe_filter_by_domain(anchors, nil), do: anchors
+
   defp maybe_filter_by_domain(anchors, domain) do
     Enum.filter(anchors, fn a -> a.domain == domain or a.domain == :general end)
   end
@@ -1302,6 +1374,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   defp hash_content(content) when is_binary(content) do
     :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
   end
+
   defp hash_content(content), do: hash_content(inspect(content))
 
   defp generate_anchor_id do
@@ -1315,7 +1388,9 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   # Cache management
   defp get_cached_verification(claim_hash, state) do
     case Map.get(state.verification_cache, claim_hash) do
-      nil -> :miss
+      nil ->
+        :miss
+
       cached ->
         if cache_still_valid?(cached, state.configuration) do
           {:hit, cached.result}
@@ -1355,18 +1430,23 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     case result.status do
       :verified ->
         {:verified, result.confidence}
+
       :unverified ->
         {:unverified, %{reason: :no_supporting_evidence, details: result.details}}
+
       :contradicted ->
-        {:contradicted, %{
-          contradicting_anchors: result.contradicting_anchors,
-          details: result.details
-        }}
+        {:contradicted,
+         %{
+           contradicting_anchors: result.contradicting_anchors,
+           details: result.details
+         }}
+
       :uncertain ->
-        {:uncertain, %{
-          reason: :insufficient_data,
-          details: result.details
-        }}
+        {:uncertain,
+         %{
+           reason: :insufficient_data,
+           details: result.details
+         }}
     end
   end
 
@@ -1379,14 +1459,19 @@ defmodule Prismatic.Safety.RealityTestingFramework do
     cond do
       deviation.score >= @deviation_thresholds.critical ->
         :critical_deviation
+
       contradicted_count > 0 ->
         :contains_contradictions
+
       hallucination_risk in [:critical, :high] ->
         :high_hallucination_risk
+
       verified_count == length(verifications) ->
         :fully_verified
+
       verified_count > 0 ->
         :partially_verified
+
       true ->
         :unverified
     end
@@ -1408,18 +1493,21 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
     # Add verification recommendations
     unverified_count = Enum.count(verifications, fn v -> v.status != :verified end)
-    recommendations = if unverified_count > 0 do
-      ["Seek additional verification for #{unverified_count} claim(s)" | recommendations]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if unverified_count > 0 do
+        ["Seek additional verification for #{unverified_count} claim(s)" | recommendations]
+      else
+        recommendations
+      end
 
     # Add hallucination recommendations
-    recommendations = if hallucination_analysis.risk_level in [:moderate, :high, :critical] do
-      ["Review content for potential hallucination patterns" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if hallucination_analysis.risk_level in [:moderate, :high, :critical] do
+        ["Review content for potential hallucination patterns" | recommendations]
+      else
+        recommendations
+      end
 
     recommendations
   end
@@ -1430,13 +1518,17 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
     # Check if deviation exceeds emergency threshold
     if deviation.score >= @deviation_thresholds.emergency do
-      Logger.critical("Reality Testing Framework: Emergency deviation detected (#{deviation.score})")
+      Logger.critical(
+        "Reality Testing Framework: Emergency deviation detected (#{deviation.score})"
+      )
+
       # Could trigger emergency brake here
     end
 
-    updated_monitoring = %{state.monitoring_state |
-      last_check: DateTime.utc_now(),
-      current_deviation: deviation.score
+    updated_monitoring = %{
+      state.monitoring_state
+      | last_check: DateTime.utc_now(),
+        current_deviation: deviation.score
     }
 
     # Update deviation history
@@ -1447,43 +1539,46 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
     updated_history = [history_entry | Enum.take(state.deviation_history, 999)]
 
-    %{state |
-      monitoring_state: updated_monitoring,
-      deviation_history: updated_history
-    }
+    %{state | monitoring_state: updated_monitoring, deviation_history: updated_history}
   end
 
   defp refresh_anchors(state) do
     # Refresh external service status
-    updated_external = if state.configuration.external_services.enabled do
-      refresh_external_services(state.configuration)
-    else
-      state.external_services
-    end
+    updated_external =
+      if state.configuration.external_services.enabled do
+        refresh_external_services(state.configuration)
+      else
+        state.external_services
+      end
 
     # Clean up expired anchors
     now = DateTime.utc_now()
-    updated_anchors = Enum.reduce(state.anchors, %{}, fn {id, anchor}, acc ->
-      if is_nil(anchor.expiry) or DateTime.compare(now, anchor.expiry) == :lt do
-        Map.put(acc, id, anchor)
-      else
-        acc
-      end
-    end)
 
-    %{state |
-      anchors: updated_anchors,
-      external_services: updated_external
-    }
+    updated_anchors =
+      Enum.reduce(state.anchors, %{}, fn {id, anchor}, acc ->
+        if is_nil(anchor.expiry) or DateTime.compare(now, anchor.expiry) == :lt do
+          Map.put(acc, id, anchor)
+        else
+          acc
+        end
+      end)
+
+    %{state | anchors: updated_anchors, external_services: updated_external}
   end
 
   defp cleanup_verification_cache(state) do
-    cutoff = DateTime.add(DateTime.utc_now(), -div(state.configuration.verification.cache_duration_ms, 1000), :second)
+    cutoff =
+      DateTime.add(
+        DateTime.utc_now(),
+        -div(state.configuration.verification.cache_duration_ms, 1000),
+        :second
+      )
 
-    updated_cache = Enum.filter(state.verification_cache, fn {_, entry} ->
-      DateTime.compare(entry.timestamp, cutoff) == :gt
-    end)
-    |> Enum.into(%{})
+    updated_cache =
+      Enum.filter(state.verification_cache, fn {_, entry} ->
+        DateTime.compare(entry.timestamp, cutoff) == :gt
+      end)
+      |> Enum.into(%{})
 
     %{state | verification_cache: updated_cache}
   end
@@ -1564,7 +1659,14 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   end
 
   defp validate_configuration(config) when is_map(config) do
-    valid_keys = [:verification, :hallucination_detection, :deviation_monitoring, :anchors, :external_services]
+    valid_keys = [
+      :verification,
+      :hallucination_detection,
+      :deviation_monitoring,
+      :anchors,
+      :external_services
+    ]
+
     invalid_keys = Map.keys(config) -- valid_keys
 
     case invalid_keys do
@@ -1572,6 +1674,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
       keys -> {:error, {:invalid_configuration_keys, keys}}
     end
   end
+
   defp validate_configuration(_), do: {:error, :invalid_configuration_format}
 
   defp deep_merge(original, override) when is_map(original) and is_map(override) do
@@ -1580,15 +1683,17 @@ defmodule Prismatic.Safety.RealityTestingFramework do
       _key, _v1, v2 -> v2
     end)
   end
+
   defp deep_merge(_original, override), do: override
 
   # System health assessment
   defp assess_system_health(state, deviation) do
-    hallucination_rate = if state.statistics.hallucination_checks > 0 do
-      state.statistics.hallucinations_detected / state.statistics.hallucination_checks
-    else
-      0.0
-    end
+    hallucination_rate =
+      if state.statistics.hallucination_checks > 0 do
+        state.statistics.hallucinations_detected / state.statistics.hallucination_checks
+      else
+        0.0
+      end
 
     cond do
       deviation.score >= @deviation_thresholds.critical -> :critical
@@ -1618,6 +1723,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   end
 
   defp schedule_cache_cleanup do
-    Process.send_after(self(), :cache_cleanup, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :cache_cleanup, 60_000)
   end
 end

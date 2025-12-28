@@ -135,7 +135,8 @@ defmodule PrismaticOsintSources.Adapters.Global.PhoneReputation do
       country_code: country_code,
       national_number: national_number,
       area_code: area_code,
-      subscriber_number: if(area_code, do: String.slice(national_number, 3..-1//1), else: national_number)
+      subscriber_number:
+        if(area_code, do: String.slice(national_number, 3..-1//1), else: national_number)
     }
   end
 
@@ -349,7 +350,8 @@ defmodule PrismaticOsintSources.Adapters.Global.PhoneReputation do
 
     [
       Finding.new(
-        title: "Phone Rep: #{phone} - #{risk_emoji} #{analysis.risk_level |> Atom.to_string() |> String.upcase()}",
+        title:
+          "Phone Rep: #{phone} - #{risk_emoji} #{analysis.risk_level |> Atom.to_string() |> String.upcase()}",
         snippet: build_snippet(analysis),
         category: :identity,
         risk_level: analysis.risk_level,

@@ -109,13 +109,14 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintAdaptersPropertyTest do
 
     property "invalid IPs are rejected" do
       check all(
-              invalid <- one_of([
-                constant("256.1.1.1"),
-                constant("1.2.3.4.5"),
-                constant("not-an-ip"),
-                constant(""),
-                constant("1.2.3")
-              ])
+              invalid <-
+                one_of([
+                  constant("256.1.1.1"),
+                  constant("1.2.3.4.5"),
+                  constant("not-an-ip"),
+                  constant(""),
+                  constant("1.2.3")
+                ])
             ) do
         case :inet.parse_address(String.to_charlist(invalid)) do
           {:ok, _} -> assert false, "#{invalid} should not be valid"
@@ -243,7 +244,18 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintAdaptersPropertyTest do
 
   describe "adapter name properties" do
     property "all adapter names are atoms" do
-      adapters = [Shodan, Censys, VirusTotal, HIBP, Hunter, SecurityTrails, GreyNoise, URLScan, Dehashed, IntelligenceX]
+      adapters = [
+        Shodan,
+        Censys,
+        VirusTotal,
+        HIBP,
+        Hunter,
+        SecurityTrails,
+        GreyNoise,
+        URLScan,
+        Dehashed,
+        IntelligenceX
+      ]
 
       for adapter <- adapters do
         assert is_atom(adapter.name())
@@ -294,7 +306,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintAdaptersPropertyTest do
         v2 = level_values[level2]
 
         # Total order: exactly one of <, =, > must be true
-        assert (v1 < v2) or (v1 == v2) or (v1 > v2)
+        assert v1 < v2 or v1 == v2 or v1 > v2
       end
     end
   end

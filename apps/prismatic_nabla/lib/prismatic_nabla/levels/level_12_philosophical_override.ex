@@ -416,15 +416,15 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverride do
         grounding.score * 0.5
 
       [_ | _] ->
-      avg_strength =
-        meaning_structures
-        |> Enum.map(& &1.strength)
-        |> Enum.sum()
-        |> Kernel./(length(meaning_structures))
+        avg_strength =
+          meaning_structures
+          |> Enum.map(& &1.strength)
+          |> Enum.sum()
+          |> Kernel./(length(meaning_structures))
 
-      # Combine meaning structure strength with grounding
-      combined = (avg_strength + grounding.score) / 2
-      Float.round(combined, 3)
+        # Combine meaning structure strength with grounding
+        combined = (avg_strength + grounding.score) / 2
+        Float.round(combined, 3)
     end
   end
 

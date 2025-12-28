@@ -20,15 +20,22 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
 
   schema "hawkeye_workspace_subscriptions" do
     # Core identification
-    field(:workspace_id, :binary_id)  # UUID for workspace
-    field(:provider, :string)         # "stripe" | "dodo"
-    field(:plan, :string)             # "starter" | "pro" | "business" | "enterprise"
-    field(:status, :string)           # "active" | "canceled" | "past_due" | "trialing"
+    # UUID for workspace
+    field(:workspace_id, :binary_id)
+    # "stripe" | "dodo"
+    field(:provider, :string)
+    # "starter" | "pro" | "business" | "enterprise"
+    field(:plan, :string)
+    # "active" | "canceled" | "past_due" | "trialing"
+    field(:status, :string)
 
     # Provider-specific IDs (flexible)
-    field(:provider_customer_id, :string)      # customer_xxx (Stripe) | dodo_customer_id
-    field(:provider_subscription_id, :string)  # sub_xxx (Stripe) | dodo_subscription_id
-    field(:provider_price_id, :string)         # price_xxx (Stripe) | dodo_price_id
+    # customer_xxx (Stripe) | dodo_customer_id
+    field(:provider_customer_id, :string)
+    # sub_xxx (Stripe) | dodo_subscription_id
+    field(:provider_subscription_id, :string)
+    # price_xxx (Stripe) | dodo_price_id
+    field(:provider_price_id, :string)
 
     # Billing periods
     field(:current_period_start, :utc_datetime)
@@ -49,36 +56,37 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
     field(:provider_data, :map)
 
     # Audit fields
-    field(:created_via, :string)     # "webhook" | "success_callback" | "admin"
+    # "webhook" | "success_callback" | "admin"
+    field(:created_via, :string)
     field(:last_synced_at, :utc_datetime)
 
     timestamps(type: :utc_datetime)
   end
 
   @type t :: %__MODULE__{
-    id: binary() | nil,
-    workspace_id: binary() | nil,
-    provider: String.t() | nil,
-    plan: String.t() | nil,
-    status: String.t() | nil,
-    provider_customer_id: String.t() | nil,
-    provider_subscription_id: String.t() | nil,
-    provider_price_id: String.t() | nil,
-    current_period_start: DateTime.t() | nil,
-    current_period_end: DateTime.t() | nil,
-    trial_start: DateTime.t() | nil,
-    trial_end: DateTime.t() | nil,
-    cancel_at_period_end: boolean() | nil,
-    canceled_at: DateTime.t() | nil,
-    cancellation_reason: String.t() | nil,
-    amount_cents: integer() | nil,
-    currency: String.t() | nil,
-    provider_data: map() | nil,
-    created_via: String.t() | nil,
-    last_synced_at: DateTime.t() | nil,
-    inserted_at: DateTime.t() | nil,
-    updated_at: DateTime.t() | nil
-  }
+          id: binary() | nil,
+          workspace_id: binary() | nil,
+          provider: String.t() | nil,
+          plan: String.t() | nil,
+          status: String.t() | nil,
+          provider_customer_id: String.t() | nil,
+          provider_subscription_id: String.t() | nil,
+          provider_price_id: String.t() | nil,
+          current_period_start: DateTime.t() | nil,
+          current_period_end: DateTime.t() | nil,
+          trial_start: DateTime.t() | nil,
+          trial_end: DateTime.t() | nil,
+          cancel_at_period_end: boolean() | nil,
+          canceled_at: DateTime.t() | nil,
+          cancellation_reason: String.t() | nil,
+          amount_cents: integer() | nil,
+          currency: String.t() | nil,
+          provider_data: map() | nil,
+          created_via: String.t() | nil,
+          last_synced_at: DateTime.t() | nil,
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
 
   @valid_providers ["stripe", "dodo"]
   @valid_plans ["starter", "pro", "business", "enterprise"]
@@ -141,11 +149,13 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
     |> validate_length(:status, max: 50)
     |> validate_number(:amount_cents, greater_than_or_equal_to: 0)
     |> unique_constraint([:workspace_id, :provider],
-       name: :hawkeye_workspace_subscriptions_workspace_provider_unique,
-       message: "workspace already has subscription with this provider")
+      name: :hawkeye_workspace_subscriptions_workspace_provider_unique,
+      message: "workspace already has subscription with this provider"
+    )
     |> unique_constraint(:provider_subscription_id,
-       name: :hawkeye_workspace_subscriptions_provider_subscription_id_unique,
-       message: "provider subscription ID already exists")
+      name: :hawkeye_workspace_subscriptions_provider_subscription_id_unique,
+      message: "provider subscription ID already exists"
+    )
   end
 
   @doc """
@@ -169,10 +179,13 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
     if workspace_id && provider && provider_subscription_id do
       # Try to find existing subscription by workspace + provider OR provider_subscription_id
       import Ecto.Query
+
       existing =
         from(s in __MODULE__,
-          where: (s.workspace_id == ^workspace_id and s.provider == ^provider) or
-                 s.provider_subscription_id == ^provider_subscription_id)
+          where:
+            (s.workspace_id == ^workspace_id and s.provider == ^provider) or
+              s.provider_subscription_id == ^provider_subscription_id
+        )
         |> repo.one()
 
       case existing do
@@ -185,13 +198,20 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
         subscription ->
           # Update existing subscription idempotently
           attrs_with_sync = Map.put(attrs, :last_synced_at, DateTime.utc_now())
+
           subscription
           |> changeset(attrs_with_sync)
           |> repo.update()
       end
     else
       changeset = changeset(%__MODULE__{}, attrs)
-      {:error, add_error(changeset, :base, "workspace_id, provider, and provider_subscription_id are required")}
+
+      {:error,
+       add_error(
+         changeset,
+         :base,
+         "workspace_id, provider, and provider_subscription_id are required"
+       )}
     end
   end
 
@@ -208,10 +228,12 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
   """
   def get_active_subscription(repo, workspace_id, provider) do
     import Ecto.Query
+
     from(s in __MODULE__,
-      where: s.workspace_id == ^workspace_id
-        and s.provider == ^provider
-        and s.status in ["active", "trialing"]
+      where:
+        s.workspace_id == ^workspace_id and
+          s.provider == ^provider and
+          s.status in ["active", "trialing"]
     )
     |> repo.one()
   end
@@ -223,9 +245,11 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
   """
   def get_any_active_subscription(repo, workspace_id) do
     import Ecto.Query
+
     from(s in __MODULE__,
-      where: s.workspace_id == ^workspace_id
-        and s.status in ["active", "trialing"],
+      where:
+        s.workspace_id == ^workspace_id and
+          s.status in ["active", "trialing"],
       order_by: [desc: :inserted_at]
     )
     |> repo.all()
@@ -301,7 +325,6 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
     with {:ok, current_subscription} <- get_current_subscription(repo, workspace_id),
          :ok <- validate_upgrade(current_subscription, new_plan),
          {:ok, checkout_result} <- create_upgrade_checkout(workspace_id, new_plan, opts) do
-
       # Log the upgrade attempt for audit trail
       :telemetry.execute(
         [:hawkeye, :billing, :upgrade, :scheduled],
@@ -355,8 +378,8 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
 
     with {:ok, current_subscription} <- get_current_subscription(repo, workspace_id),
          :ok <- validate_downgrade(current_subscription, new_plan),
-         {:ok, updated_subscription} <- mark_for_downgrade(repo, current_subscription, new_plan, opts) do
-
+         {:ok, updated_subscription} <-
+           mark_for_downgrade(repo, current_subscription, new_plan, opts) do
       # Log the downgrade for audit trail
       :telemetry.execute(
         [:hawkeye, :billing, :downgrade, :scheduled],
@@ -387,10 +410,12 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
     import Ecto.Query
 
     case from(s in __MODULE__,
-           where: s.workspace_id == ^workspace_id
-             and s.status in ["active", "trialing"],
+           where:
+             s.workspace_id == ^workspace_id and
+               s.status in ["active", "trialing"],
            order_by: [desc: :inserted_at],
-           limit: 1)
+           limit: 1
+         )
          |> repo.one() do
       nil -> {:error, :not_found}
       subscription -> {:ok, subscription}
@@ -435,10 +460,12 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
 
             {:ok, canceled_subscription}
 
-          {:error, changeset} -> {:error, changeset.errors}
+          {:error, changeset} ->
+            {:error, changeset.errors}
         end
 
-      {:error, :not_found} -> {:error, :no_active_subscription}
+      {:error, :not_found} ->
+        {:error, :no_active_subscription}
     end
   end
 
@@ -481,7 +508,7 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
 
   defp create_upgrade_checkout(workspace_id, new_plan, opts) do
     # Use existing Hawkeye.Billing API with explicit provider selection (TASK F.1)
-    checkout_opts = Keyword.merge(opts, [provider: :dodo])
+    checkout_opts = Keyword.merge(opts, provider: :dodo)
 
     case Hawkeye.Billing.create_checkout(workspace_id, String.to_atom(new_plan), checkout_opts) do
       {:ok, checkout_result} -> {:ok, checkout_result}
@@ -496,14 +523,15 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
       cancel_at_period_end: true,
       cancellation_reason: "downgrade_to_#{new_plan}: #{reason}",
       last_synced_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      provider_data: Map.merge(subscription.provider_data || %{}, %{
-        scheduled_downgrade: %{
-          new_plan: new_plan,
-          scheduled_at: DateTime.utc_now() |> DateTime.to_iso8601(),
-          reason: reason,
-          effective_at: subscription.current_period_end |> DateTime.to_iso8601()
-        }
-      })
+      provider_data:
+        Map.merge(subscription.provider_data || %{}, %{
+          scheduled_downgrade: %{
+            new_plan: new_plan,
+            scheduled_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+            reason: reason,
+            effective_at: subscription.current_period_end |> DateTime.to_iso8601()
+          }
+        })
     }
 
     changeset(subscription, downgrade_attrs) |> repo.update()

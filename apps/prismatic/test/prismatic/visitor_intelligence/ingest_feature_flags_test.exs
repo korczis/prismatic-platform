@@ -93,11 +93,9 @@ defmodule Prismatic.VisitorIntelligence.IngestFeatureFlagsTest do
       Ingest.process_event("test_workspace", @valid_params)
 
       # Should receive telemetry event
-      assert_receive {:telemetry,
-        [:prismatic, :vi, :ingest, :disabled],
-        %{count: 1},
-        %{workspace_id: "test_workspace", event_type: "pageview"}
-      }, 1000
+      assert_receive {:telemetry, [:prismatic, :vi, :ingest, :disabled], %{count: 1},
+                      %{workspace_id: "test_workspace", event_type: "pageview"}},
+                     1000
 
       # Clean up
       :telemetry.detach(telemetry_handler_id)

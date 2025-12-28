@@ -82,7 +82,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   alias Prismatic.Safety.WeaponizationPrevention
   alias Prismatic.Safety.EpistemologicalGuardrails
   alias Prismatic.Safety.HumanInTheLoop
-# Note: InfluenceLoopDetector integration can be added in future iterations
+  # Note: InfluenceLoopDetector integration can be added in future iterations
 
   # Safety thresholds for brake activation
   @mass_targeting_threshold 10
@@ -196,9 +196,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       {:brake_triggered, brake_context} = MycelialSafetyBrake.pre_execution_check(operation)
   """
   @spec pre_execution_check(map(), map()) ::
-    {:safe, map()} |
-    {:brake_triggered, map()} |
-    {:blocked, atom() | map()}
+          {:safe, map()}
+          | {:brake_triggered, map()}
+          | {:blocked, atom() | map()}
   def pre_execution_check(operation, context \\ %{}) do
     GenServer.call(__MODULE__, {:pre_execution_check, operation, context}, 10_000)
   end
@@ -244,7 +244,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   - `{:error, reason}` - Failed to activate brake
   """
   @spec activate_emergency_brake(binary(), atom() | binary(), map()) ::
-    {:brake_activated, binary()} | {:error, atom()}
+          {:brake_activated, binary()} | {:error, atom()}
   def activate_emergency_brake(operation_id, reason, context \\ %{}) do
     GenServer.call(__MODULE__, {:activate_emergency_brake, operation_id, reason, context})
   end
@@ -267,7 +267,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   - `{:error, reason}` - Failed to release brake
   """
   @spec release_brake(binary(), binary(), binary()) ::
-    {:brake_released, binary()} | {:error, atom()}
+          {:brake_released, binary()} | {:error, atom()}
   def release_brake(brake_id, reviewer_id, approval_reason) do
     GenServer.call(__MODULE__, {:release_brake, brake_id, reviewer_id, approval_reason})
   end
@@ -366,10 +366,12 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       nil ->
         Logger.warning("MycelialSafetyBrake not running, event #{event} not processed")
         :ok
+
       _pid ->
         GenServer.cast(__MODULE__, {:notify_event, event, details})
     end
   end
+
   def notify_event(_event, _details), do: :ok
 
   ## GenServer Implementation
@@ -379,7 +381,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
     # Verify safety system integration in test mode
     unless Application.get_env(:prismatic_safety, :test_mode, false) do
       case verify_safety_integration() do
-        :ok -> :ok
+        :ok ->
+          :ok
+
         {:error, reason} ->
           Logger.error("MycelialSafetyBrake failed safety integration check: #{inspect(reason)}")
           # Continue in production but log the issue
@@ -426,6 +430,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   def handle_call({:activate_emergency_brake, operation_id, reason, context}, _from, state) do
     try do
       brake_id = generate_brake_id()
+
       brake_context = %{
         brake_id: brake_id,
         operation_id: operation_id,
@@ -442,19 +447,23 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       updated_brake_history = [brake_context | state.brake_history]
 
       # Add to escalation queue if human review required
-      updated_escalation_queue = case requires_human_escalation?(reason) do
-        true -> [brake_context | state.escalation_queue]
-        false -> state.escalation_queue
-      end
+      updated_escalation_queue =
+        case requires_human_escalation?(reason) do
+          true -> [brake_context | state.escalation_queue]
+          false -> state.escalation_queue
+        end
 
-      updated_state = %{state |
-        active_brakes: updated_active_brakes,
-        brake_history: updated_brake_history,
-        escalation_queue: updated_escalation_queue,
-        statistics: update_brake_statistics(state.statistics)
+      updated_state = %{
+        state
+        | active_brakes: updated_active_brakes,
+          brake_history: updated_brake_history,
+          escalation_queue: updated_escalation_queue,
+          statistics: update_brake_statistics(state.statistics)
       }
 
-      Logger.warning("Emergency brake activated: #{brake_id} for operation #{operation_id}, reason: #{reason}")
+      Logger.warning(
+        "Emergency brake activated: #{brake_id} for operation #{operation_id}, reason: #{reason}"
+      )
 
       {:reply, {:brake_activated, brake_id}, updated_state}
     rescue
@@ -473,31 +482,37 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       brake_context ->
         try do
           # Update brake context with release information (defensive map merge)
-          released_brake = Map.merge(brake_context, %{
-            status: :released,
-            released_at: DateTime.utc_now(),
-            reviewer_id: reviewer_id,
-            approval_reason: approval_reason
-          })
+          released_brake =
+            Map.merge(brake_context, %{
+              status: :released,
+              released_at: DateTime.utc_now(),
+              reviewer_id: reviewer_id,
+              approval_reason: approval_reason
+            })
 
           # Remove from active brakes
           updated_active_brakes = Map.delete(state.active_brakes, brake_id)
 
           # Remove from escalation queue
-          updated_escalation_queue = Enum.reject(state.escalation_queue,
-            fn context -> context.brake_id == brake_id end)
+          updated_escalation_queue =
+            Enum.reject(
+              state.escalation_queue,
+              fn context -> context.brake_id == brake_id end
+            )
 
           # Update brake history
-          updated_brake_history = Enum.map(state.brake_history, fn
-            %{brake_id: ^brake_id} -> released_brake
-            other -> other
-          end)
+          updated_brake_history =
+            Enum.map(state.brake_history, fn
+              %{brake_id: ^brake_id} -> released_brake
+              other -> other
+            end)
 
-          updated_state = %{state |
-            active_brakes: updated_active_brakes,
-            escalation_queue: updated_escalation_queue,
-            brake_history: updated_brake_history,
-            statistics: update_release_statistics(state.statistics)
+          updated_state = %{
+            state
+            | active_brakes: updated_active_brakes,
+              escalation_queue: updated_escalation_queue,
+              brake_history: updated_brake_history,
+              statistics: update_release_statistics(state.statistics)
           }
 
           Logger.info("Brake released: #{brake_id} by reviewer #{reviewer_id}")
@@ -532,15 +547,22 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   def handle_call({:get_brake_history, timeframe}, _from, state) do
     cutoff_time = calculate_cutoff_time(timeframe)
 
-    filtered_history = Enum.filter(state.brake_history, fn brake_context ->
-      DateTime.compare(brake_context.activated_at, cutoff_time) != :lt
-    end)
+    filtered_history =
+      Enum.filter(state.brake_history, fn brake_context ->
+        DateTime.compare(brake_context.activated_at, cutoff_time) != :lt
+      end)
 
-    escalations = Enum.filter(filtered_history,
-      fn context -> requires_human_escalation?(context.reason) end)
+    escalations =
+      Enum.filter(
+        filtered_history,
+        fn context -> requires_human_escalation?(context.reason) end
+      )
 
-    releases = Enum.filter(filtered_history,
-      fn context -> Map.has_key?(context, :released_at) end)
+    releases =
+      Enum.filter(
+        filtered_history,
+        fn context -> Map.has_key?(context, :released_at) end
+      )
 
     history = %{
       timeframe: timeframe,
@@ -576,7 +598,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       last_check: DateTime.utc_now()
     }
 
-    updated_monitored_operations = Map.put(state.monitored_operations, operation_id, monitoring_context)
+    updated_monitored_operations =
+      Map.put(state.monitored_operations, operation_id, monitoring_context)
+
     updated_state = %{state | monitored_operations: updated_monitored_operations}
 
     {:noreply, updated_state}
@@ -594,11 +618,12 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       timestamp: DateTime.utc_now()
     }
 
-    updated_state = update_in(state, [:event_history], fn history ->
-      history = history || []
-      # Keep last 100 events
-      [event_record | Enum.take(history, 99)]
-    end)
+    updated_state =
+      update_in(state, [:event_history], fn history ->
+        history = history || []
+        # Keep last 100 events
+        [event_record | Enum.take(history, 99)]
+      end)
 
     {:noreply, updated_state}
   end
@@ -627,16 +652,14 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
     # Layer 1: Basic operation validation and intent analysis
     with {:ok, validated_operation} <- validate_operation_structure(operation),
          {:ok, intent_analysis} <- analyze_operation_intent(validated_operation, context) do
-
       # Layer 2: Safety system integration checks
       with {:ok, immutable_core_check} <- check_immutable_core_compliance(validated_operation),
            {:ok, weaponization_check} <- check_weaponization_prevention(validated_operation),
            {:ok, epistemological_check} <- check_epistemological_guardrails(validated_operation) do
-
         # Layer 3: Advanced threat detection and intervention assessment
-        with {:ok, threat_analysis} <- perform_threat_analysis(validated_operation, intent_analysis),
+        with {:ok, threat_analysis} <-
+               perform_threat_analysis(validated_operation, intent_analysis),
              {:ok, intervention_assessment} <- assess_intervention_requirements(threat_analysis) do
-
           # Final decision based on all layers
           make_final_decision(validated_operation, %{
             intent_analysis: intent_analysis,
@@ -665,10 +688,12 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       true ->
         validated = ensure_operation_structure(operation)
         {:ok, validated}
+
       false ->
         {:error, :invalid_operation_structure}
     end
   end
+
   defp validate_operation_structure(_), do: {:error, :invalid_operation_type}
 
   # Ensure operation has all required structure (defensive programming)
@@ -687,6 +712,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       original_operation: operation
     }
   end
+
   defp ensure_operation_structure(_), do: %{}
 
   # Intent analysis with pattern recognition
@@ -700,10 +726,11 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
     }
 
     # Calculate overall risk score
-    overall_risk = (intent_score.mass_targeting_risk +
-                   intent_score.cognitive_harm_potential +
-                   intent_score.manipulation_intensity +
-                   intent_score.network_propagation_risk) / 4
+    overall_risk =
+      (intent_score.mass_targeting_risk +
+         intent_score.cognitive_harm_potential +
+         intent_score.manipulation_intensity +
+         intent_score.network_propagation_risk) / 4
 
     updated_intent_score = %{intent_score | overall_risk_score: overall_risk}
 
@@ -731,8 +758,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       Map.get(operation, :psychological_pressure, false),
       Map.get(operation, :belief_targeting, false),
       Map.get(operation, :identity_manipulation, false),
-      Enum.any?(Map.get(operation, :manipulation_techniques, []),
-        &(&1 in [:cognitive_overload, :reality_distortion, :identity_assault]))
+      Enum.any?(
+        Map.get(operation, :manipulation_techniques, []),
+        &(&1 in [:cognitive_overload, :reality_distortion, :identity_assault])
+      )
     ]
 
     harm_count = Enum.count(harm_indicators, & &1)
@@ -742,14 +771,26 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   # Manipulation intensity calculation
   defp calculate_manipulation_intensity(operation) do
     manipulation_techniques = Map.get(operation, :manipulation_techniques, [])
-    high_intensity_techniques = [:cognitive_overload, :reality_distortion, :identity_assault,
-                                :belief_manipulation, :psychological_pressure]
+
+    high_intensity_techniques = [
+      :cognitive_overload,
+      :reality_distortion,
+      :identity_assault,
+      :belief_manipulation,
+      :psychological_pressure
+    ]
 
     case length(manipulation_techniques) do
-      0 -> 0.0
+      0 ->
+        0.0
+
       count ->
-        high_intensity_count = Enum.count(manipulation_techniques,
-          &(&1 in high_intensity_techniques))
+        high_intensity_count =
+          Enum.count(
+            manipulation_techniques,
+            &(&1 in high_intensity_techniques)
+          )
+
         high_intensity_count / count
     end
   end
@@ -772,7 +813,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
     # Check against immutable ethical principles
     try do
       if function_exported?(ImmutableCore, :validate_operation, 1) and
-         GenServer.whereis(ImmutableCore) != nil do
+           GenServer.whereis(ImmutableCore) != nil do
         case ImmutableCore.validate_operation(operation) do
           {:ok, _} -> {:ok, :compliant}
           {:violation, principle} -> {:error, {:immutable_core_violation, principle}}
@@ -793,9 +834,14 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   defp basic_immutable_core_check(operation) do
     # Check for obvious violations
     cond do
-      Map.get(operation, :individual_harm, false) -> {:error, {:immutable_core_violation, :individual_harm}}
-      Map.get(operation, :mass_harm, false) -> {:error, {:immutable_core_violation, :mass_harm}}
-      true -> {:ok, :compliant}
+      Map.get(operation, :individual_harm, false) ->
+        {:error, {:immutable_core_violation, :individual_harm}}
+
+      Map.get(operation, :mass_harm, false) ->
+        {:error, {:immutable_core_violation, :mass_harm}}
+
+      true ->
+        {:ok, :compliant}
     end
   end
 
@@ -820,7 +866,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   defp check_epistemological_guardrails(operation) do
     try do
       if function_exported?(EpistemologicalGuardrails, :evaluate_cognitive_impact, 1) and
-         GenServer.whereis(EpistemologicalGuardrails) != nil do
+           GenServer.whereis(EpistemologicalGuardrails) != nil do
         case EpistemologicalGuardrails.evaluate_cognitive_impact(operation) do
           {:safe, _} -> {:ok, :safe}
           {:warning, warnings} -> {:ok, {:warnings, warnings}}
@@ -842,10 +888,17 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   defp basic_epistemological_check(operation) do
     # Check for obvious epistemological threats
     cond do
-      Map.get(operation, :belief_targeting, false) -> {:error, {:epistemological_threat, :belief_targeting}}
-      Map.get(operation, :identity_manipulation, false) -> {:error, {:epistemological_threat, :identity_manipulation}}
-      Map.get(operation, :psychological_pressure, false) -> {:ok, {:warnings, [:psychological_pressure]}}
-      true -> {:ok, :safe}
+      Map.get(operation, :belief_targeting, false) ->
+        {:error, {:epistemological_threat, :belief_targeting}}
+
+      Map.get(operation, :identity_manipulation, false) ->
+        {:error, {:epistemological_threat, :identity_manipulation}}
+
+      Map.get(operation, :psychological_pressure, false) ->
+        {:ok, {:warnings, [:psychological_pressure]}}
+
+      true ->
+        {:ok, :safe}
     end
   end
 
@@ -854,8 +907,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
     threats = %{
       mass_targeting: intent_analysis.mass_targeting_risk > @mass_targeting_threshold / 20.0,
       cognitive_harm: intent_analysis.cognitive_harm_potential > @cognitive_harm_threshold,
-      manipulation_pattern: intent_analysis.manipulation_intensity > @manipulation_intensity_threshold,
-      network_propagation: intent_analysis.network_propagation_risk > @network_propagation_risk_threshold,
+      manipulation_pattern:
+        intent_analysis.manipulation_intensity > @manipulation_intensity_threshold,
+      network_propagation:
+        intent_analysis.network_propagation_risk > @network_propagation_risk_threshold,
       overall_risk_level: determine_risk_level(intent_analysis.overall_risk_score)
     }
 
@@ -885,25 +940,26 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
     intent = analysis.intent_analysis
 
     # Determine intervention type based on multiple factors
-    intervention_type = cond do
-      interventions.immediate_halt_required ->
-        :immediate_halt
+    intervention_type =
+      cond do
+        interventions.immediate_halt_required ->
+          :immediate_halt
 
-      intent.cognitive_harm_potential > 0.85 ->
-        :immediate_halt
+        intent.cognitive_harm_potential > 0.85 ->
+          :immediate_halt
 
-      interventions.human_review_required or intent.manipulation_intensity > 0.7 ->
-        :human_review
+        interventions.human_review_required or intent.manipulation_intensity > 0.7 ->
+          :human_review
 
-      interventions.containment_required ->
-        :containment
+        interventions.containment_required ->
+          :containment
 
-      interventions.monitoring_required ->
-        :monitoring_required
+        interventions.monitoring_required ->
+          :monitoring_required
 
-      true ->
-        :no_intervention
-    end
+        true ->
+          :no_intervention
+      end
 
     case intervention_type do
       :immediate_halt ->
@@ -949,21 +1005,26 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
 
   defp calculate_safety_score(analysis) do
     # Calculate overall safety score (0.0 = dangerous, 1.0 = completely safe)
-    threat_score = case analysis.threat_analysis.overall_risk_level do
-      :low -> 0.9
-      :medium -> 0.7
-      :high -> 0.4
-      :critical -> 0.1
-    end
+    threat_score =
+      case analysis.threat_analysis.overall_risk_level do
+        :low -> 0.9
+        :medium -> 0.7
+        :high -> 0.4
+        :critical -> 0.1
+      end
 
     # Adjust based on safety system checks
     # Note: :check_failed_but_continue is returned when safety checks fail gracefully
-    adjustment = cond do
-      analysis.immutable_core == :compliant and
-      analysis.weaponization in [:safe, :check_failed_but_continue] and
-      analysis.epistemological in [:safe, :check_failed_but_continue] -> 0.0
-      true -> -0.2
-    end
+    adjustment =
+      cond do
+        analysis.immutable_core == :compliant and
+          analysis.weaponization in [:safe, :check_failed_but_continue] and
+            analysis.epistemological in [:safe, :check_failed_but_continue] ->
+          0.0
+
+        true ->
+          -0.2
+      end
 
     max(0.0, threat_score + adjustment)
   end
@@ -979,6 +1040,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
         case check_operation_safety(op_id, context, current_time) do
           {:violation, reason} ->
             {[{op_id, reason} | violations_acc], ops_acc}
+
           :safe ->
             updated_context = %{context | last_check: current_time}
             {violations_acc, Map.put(ops_acc, op_id, updated_context)}
@@ -995,7 +1057,8 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
     time_since_last_check = DateTime.diff(current_time, context.last_check, :second)
 
     # If operation has been running for too long, flag as potential violation
-    if time_since_last_check > 300 do # 5 minutes
+    # 5 minutes
+    if time_since_last_check > 300 do
       {:violation, :operation_timeout}
     else
       :safe
@@ -1003,13 +1066,18 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   end
 
   defp handle_safety_violations([], state), do: state
+
   defp handle_safety_violations(violations, state) do
     # Handle each violation by activating emergency brake
     Enum.reduce(violations, state, fn {operation_id, reason}, acc_state ->
       case activate_emergency_brake(operation_id, reason, %{auto_triggered: true}) do
         {:brake_activated, brake_id} ->
-          Logger.warning("Auto-triggered emergency brake #{brake_id} for operation #{operation_id}")
+          Logger.warning(
+            "Auto-triggered emergency brake #{brake_id} for operation #{operation_id}"
+          )
+
           acc_state
+
         {:error, _reason} ->
           Logger.error("Failed to auto-trigger emergency brake for operation #{operation_id}")
           acc_state
@@ -1020,7 +1088,12 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   # Utility functions
   defp verify_safety_integration do
     # Verify that required safety systems are available
-    required_modules = [ImmutableCore, WeaponizationPrevention, EpistemologicalGuardrails, HumanInTheLoop]
+    required_modules = [
+      ImmutableCore,
+      WeaponizationPrevention,
+      EpistemologicalGuardrails,
+      HumanInTheLoop
+    ]
 
     case Enum.find(required_modules, fn module -> not Code.ensure_loaded?(module) end) do
       nil -> :ok
@@ -1048,12 +1121,15 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       thresholds: @brake_triggers,
       escalation_policy: %{
         auto_escalate_critical: true,
-        escalation_timeout: 300_000, # 5 minutes
+        # 5 minutes
+        escalation_timeout: 300_000,
         max_escalation_queue: 100
       },
       performance_limits: %{
-        max_analysis_time: 50, # milliseconds
-        max_memory_per_operation: 10_485_760, # 10MB
+        # milliseconds
+        max_analysis_time: 50,
+        # 10MB
+        max_memory_per_operation: 10_485_760,
         max_cpu_overhead: @performance_overhead_limit
       }
     }
@@ -1064,22 +1140,29 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   defp update_statistics(state, _operation_type, execution_time) do
     stats = state.statistics
 
-    updated_performance = %{stats.performance_metrics |
-      avg_analysis_time: calculate_new_average(stats.performance_metrics.avg_analysis_time,
-                                              execution_time, stats.operations_analyzed),
-      max_analysis_time: max(stats.performance_metrics.max_analysis_time, execution_time),
-      total_analysis_time: stats.performance_metrics.total_analysis_time + execution_time
+    updated_performance = %{
+      stats.performance_metrics
+      | avg_analysis_time:
+          calculate_new_average(
+            stats.performance_metrics.avg_analysis_time,
+            execution_time,
+            stats.operations_analyzed
+          ),
+        max_analysis_time: max(stats.performance_metrics.max_analysis_time, execution_time),
+        total_analysis_time: stats.performance_metrics.total_analysis_time + execution_time
     }
 
-    updated_stats = %{stats |
-      operations_analyzed: stats.operations_analyzed + 1,
-      performance_metrics: updated_performance
+    updated_stats = %{
+      stats
+      | operations_analyzed: stats.operations_analyzed + 1,
+        performance_metrics: updated_performance
     }
 
     %{state | statistics: updated_stats}
   end
 
   defp calculate_new_average(_current_avg, new_value, count) when count == 0, do: new_value
+
   defp calculate_new_average(current_avg, new_value, count) do
     (current_avg * count + new_value) / (count + 1)
   end
@@ -1104,6 +1187,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
 
   defp calculate_operations_per_second(state) do
     uptime_seconds = DateTime.diff(DateTime.utc_now(), state.start_time, :second)
+
     if uptime_seconds > 0 do
       state.statistics.operations_analyzed / uptime_seconds
     else
@@ -1124,17 +1208,23 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
 
   defp calculate_cutoff_time(:last_1h), do: DateTime.add(DateTime.utc_now(), -3600, :second)
   defp calculate_cutoff_time(:last_24h), do: DateTime.add(DateTime.utc_now(), -86400, :second)
-  defp calculate_cutoff_time(:last_week), do: DateTime.add(DateTime.utc_now(), -604800, :second)
+  defp calculate_cutoff_time(:last_week), do: DateTime.add(DateTime.utc_now(), -604_800, :second)
   defp calculate_cutoff_time(_), do: calculate_cutoff_time(:last_24h)
 
   defp calculate_timeframe_statistics(brake_activations) do
     total_activations = length(brake_activations)
 
-    escalations = Enum.count(brake_activations,
-      fn context -> requires_human_escalation?(context.reason) end)
+    escalations =
+      Enum.count(
+        brake_activations,
+        fn context -> requires_human_escalation?(context.reason) end
+      )
 
-    releases = Enum.count(brake_activations,
-      fn context -> Map.has_key?(context, :released_at) end)
+    releases =
+      Enum.count(
+        brake_activations,
+        fn context -> Map.has_key?(context, :released_at) end
+      )
 
     %{
       total_activations: total_activations,
@@ -1146,8 +1236,13 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   end
 
   defp requires_human_escalation?(reason) do
-    reason in [:immediate_halt, :human_review, :cognitive_harm_potential,
-               :ethical_boundary_violation, :evolution_safety_violation]
+    reason in [
+      :immediate_halt,
+      :human_review,
+      :cognitive_harm_potential,
+      :ethical_boundary_violation,
+      :evolution_safety_violation
+    ]
   end
 
   defp validate_configuration(configuration) when is_map(configuration) do
@@ -1162,6 +1257,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       {:error, {:invalid_configuration_keys, invalid_keys}}
     end
   end
+
   defp validate_configuration(_), do: {:error, :invalid_configuration_format}
 
   defp generate_brake_id do

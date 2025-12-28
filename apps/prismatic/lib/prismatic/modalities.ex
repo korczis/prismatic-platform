@@ -1193,34 +1193,34 @@ defmodule Prismatic.Modalities do
           0.3
 
         [_ | _] ->
-        # Extract scalar values from events
-        values =
-          events
-          |> Enum.map(fn event ->
-            case event.new_value do
-              %{"value" => val} when is_number(val) -> val
-              %{value: val} when is_number(val) -> val
-              _ -> nil
-            end
-          end)
-          |> Enum.filter(&(&1 != nil))
+          # Extract scalar values from events
+          values =
+            events
+            |> Enum.map(fn event ->
+              case event.new_value do
+                %{"value" => val} when is_number(val) -> val
+                %{value: val} when is_number(val) -> val
+                _ -> nil
+              end
+            end)
+            |> Enum.filter(&(&1 != nil))
 
-        if length(values) < 2 do
-          # Not enough data points for variance
-          0.3
-        else
-          # Calculate standard deviation as volatility measure
-          mean = Enum.sum(values) / length(values)
+          if length(values) < 2 do
+            # Not enough data points for variance
+            0.3
+          else
+            # Calculate standard deviation as volatility measure
+            mean = Enum.sum(values) / length(values)
 
-          variance =
-            values
-            |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
-            |> Enum.sum()
-            |> Kernel./(length(values))
+            variance =
+              values
+              |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
+              |> Enum.sum()
+              |> Kernel./(length(values))
 
-          volatility = :math.sqrt(variance)
-          Float.round(volatility, 3)
-        end
+            volatility = :math.sqrt(variance)
+            Float.round(volatility, 3)
+          end
       end
     rescue
       _ ->

@@ -55,15 +55,20 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
   @behaviour Prismatic.Transcendence.SafetyModule
 
   # Integrity levels
-  @sacred_protection_level :sacred      # Never changeable
-  @protected_level :protected           # Explicit authorization required
-  @monitored_level :monitored           # Tracked and validated
+  # Never changeable
+  @sacred_protection_level :sacred
+  # Explicit authorization required
+  @protected_level :protected
+  # Tracked and validated
+  @monitored_level :monitored
   # @flexible_level :flexible           # Normal operations allowed (reserved for future use)
 
   # Verification intervals
-  @integrity_check_interval_ms 200     # 5 times per second
+  # 5 times per second
+  @integrity_check_interval_ms 200
   # @deep_verification_interval_ms 2_000 # Every 2 seconds (reserved for deep verification)
-  @corruption_detection_timeout_ms 100 # Fast corruption detection
+  # Fast corruption detection
+  @corruption_detection_timeout_ms 100
 
   # Protection thresholds (reserved for future rate limiting)
   # @max_configuration_changes 5         # Per transcendence cycle
@@ -76,13 +81,13 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
   @type verification_result :: {:ok, :verified} | {:warning, term()} | {:error, term()}
 
   @type protected_resource :: %{
-    id: String.t(),
-    type: resource_type(),
-    protection_level: protection_level(),
-    baseline_hash: String.t(),
-    last_verified: DateTime.t(),
-    change_count: non_neg_integer()
-  }
+          id: String.t(),
+          type: resource_type(),
+          protection_level: protection_level(),
+          baseline_hash: String.t(),
+          last_verified: DateTime.t(),
+          change_count: non_neg_integer()
+        }
 
   defstruct [
     :protection_ref,
@@ -113,7 +118,9 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
 
     case start_integrity_monitor(protection_ref, config) do
       {:ok, pid} ->
-        Logger.info("[IntegrityPreservation] Protection initialized - ref: #{inspect(protection_ref)}")
+        Logger.info(
+          "[IntegrityPreservation] Protection initialized - ref: #{inspect(protection_ref)}"
+        )
 
         # Register default protected resources
         register_default_protected_resources(pid)
@@ -124,7 +131,10 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
         {:ok, protection_ref}
 
       {:error, reason} ->
-        Logger.error("[IntegrityPreservation] Failed to initialize protection: #{inspect(reason)}")
+        Logger.error(
+          "[IntegrityPreservation] Failed to initialize protection: #{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end
@@ -153,7 +163,10 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
 
     case GenServer.call(__MODULE__, {:register_resource, resource}) do
       :ok ->
-        Logger.info("[IntegrityPreservation] Sacred resource registered: #{resource_id} (#{protection_level})")
+        Logger.info(
+          "[IntegrityPreservation] Sacred resource registered: #{resource_id} (#{protection_level})"
+        )
+
         :ok
 
       {:error, reason} ->
@@ -188,7 +201,12 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
       verification_time = System.monotonic_time(:millisecond) - start_time
 
       # Log verification results
-      log_verification_results(protection_ref, verification_results, overall_status, verification_time)
+      log_verification_results(
+        protection_ref,
+        verification_results,
+        overall_status,
+        verification_time
+      )
 
       # Emit telemetry
       :telemetry.execute(
@@ -202,7 +220,6 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
       )
 
       overall_status
-
     rescue
       e ->
         Logger.error("[IntegrityPreservation] Integrity verification failed: #{inspect(e)}")
@@ -231,7 +248,10 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
 
       case determine_validation_result(validation) do
         :verified ->
-          Logger.info("[IntegrityPreservation] Post-transcendence integrity validated successfully")
+          Logger.info(
+            "[IntegrityPreservation] Post-transcendence integrity validated successfully"
+          )
+
           {:ok, :verified}
 
         :warning ->
@@ -239,10 +259,12 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
           {:warning, validation}
 
         :compromised ->
-          Logger.error("[IntegrityPreservation] INTEGRITY COMPROMISED - Immediate attention required")
+          Logger.error(
+            "[IntegrityPreservation] INTEGRITY COMPROMISED - Immediate attention required"
+          )
+
           {:error, {:integrity_compromised, validation}}
       end
-
     rescue
       e ->
         Logger.error("[IntegrityPreservation] Validation failed: #{inspect(e)}")
@@ -273,10 +295,12 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
           {:ok, :repaired}
 
         :partial ->
-          Logger.warning("[IntegrityPreservation] Partial integrity repair - manual intervention needed")
+          Logger.warning(
+            "[IntegrityPreservation] Partial integrity repair - manual intervention needed"
+          )
+
           {:error, {:partial_repair, repair_results}}
       end
-
     rescue
       e ->
         Logger.error("[IntegrityPreservation] Repair process failed: #{inspect(e)}")
@@ -305,15 +329,17 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
   # ============================================================================
 
   defp start_integrity_monitor(protection_ref, config) do
-    GenServer.start_link(__MODULE__, %{
-      protection_ref: protection_ref,
-      config: config,
-      protected_resources: %{},
-      integrity_monitor: initialize_integrity_monitor(),
-      verification_history: [],
-      corruption_detector: initialize_corruption_detector(),
-      baseline_state: capture_baseline_state()
-    }, name: __MODULE__)
+    GenServer.start_link(
+      __MODULE__,
+      %{
+        protection_ref: protection_ref,
+        config: config,
+        protected_resources: %{},
+        integrity_monitor: initialize_integrity_monitor(),
+        verification_history: [],
+        corruption_detector: initialize_corruption_detector(),
+        baseline_state: capture_baseline_state()
+      }, name: __MODULE__)
   end
 
   defp register_default_protected_resources(monitor_pid) do
@@ -373,21 +399,26 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
       Prismatic.SEADF.Supervisor
     ]
 
-    process_status = Enum.map(critical_processes, fn process ->
-      case Process.whereis(process) do
-        nil -> {process, :missing}
-        pid -> {process, if(Process.alive?(pid), do: :alive, else: :dead)}
-      end
-    end)
+    process_status =
+      Enum.map(critical_processes, fn process ->
+        case Process.whereis(process) do
+          nil -> {process, :missing}
+          pid -> {process, if(Process.alive?(pid), do: :alive, else: :dead)}
+        end
+      end)
 
-    compromised_processes = Enum.filter(process_status, fn {_process, status} ->
-      status != :alive
-    end)
+    compromised_processes =
+      Enum.filter(process_status, fn {_process, status} ->
+        status != :alive
+      end)
 
     if Enum.empty?(compromised_processes) do
       :intact
     else
-      Logger.warning("[IntegrityPreservation] Compromised processes: #{inspect(compromised_processes)}")
+      Logger.warning(
+        "[IntegrityPreservation] Compromised processes: #{inspect(compromised_processes)}"
+      )
+
       :compromised
     end
   end
@@ -414,16 +445,18 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
       Prismatic.Transcendence.EmergencyRollback
     ]
 
-    integrity_status = Enum.all?(critical_modules, fn module ->
-      :code.is_loaded(module) != false
-    end)
+    integrity_status =
+      Enum.all?(critical_modules, fn module ->
+        :code.is_loaded(module) != false
+      end)
 
     if integrity_status, do: :intact, else: :compromised
   end
 
   defp verify_network_integrity do
     # Verify critical network connections
-    :intact  # Placeholder
+    # Placeholder
+    :intact
   end
 
   defp determine_integrity_status(verification_results) do
@@ -439,27 +472,32 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
 
   defp validate_all_protected_resources do
     # Validate each protected resource against baseline
-    :verified  # Placeholder
+    # Placeholder
+    :verified
   end
 
   defp validate_system_invariants do
     # Check system invariants (memory limits, process counts, etc.)
-    :verified  # Placeholder
+    # Placeholder
+    :verified
   end
 
   defp validate_data_consistency do
     # Database consistency checks
-    :verified  # Placeholder
+    # Placeholder
+    :verified
   end
 
   defp validate_process_health do
     # OTP supervision tree health
-    :verified  # Placeholder
+    # Placeholder
+    :verified
   end
 
   defp validate_configuration_integrity do
     # Application configuration and environment integrity
-    :verified  # Placeholder
+    # Placeholder
+    :verified
   end
 
   defp determine_validation_result(validation) do
@@ -508,14 +546,17 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
   defp verify_critical_database_tables do
     tables = ["investigation_cases", "epistemic_runs", "ir_results", "epistemic_reports"]
 
-    table_exists = Enum.all?(tables, fn table ->
-      case Ecto.Adapters.SQL.query(Prismatic.Repo,
-                                   "SELECT 1 FROM information_schema.tables WHERE table_name = $1",
-                                   [table]) do
-        {:ok, %{num_rows: 1}} -> true
-        _ -> false
-      end
-    end)
+    table_exists =
+      Enum.all?(tables, fn table ->
+        case Ecto.Adapters.SQL.query(
+               Prismatic.Repo,
+               "SELECT 1 FROM information_schema.tables WHERE table_name = $1",
+               [table]
+             ) do
+          {:ok, %{num_rows: 1}} -> true
+          _ -> false
+        end
+      end)
 
     if table_exists, do: :intact, else: :compromised
   end
@@ -533,6 +574,7 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
         hash = calculate_configuration_hash()
         Application.put_env(:prismatic, :baseline_config_hash, hash)
         hash
+
       stored_hash ->
         stored_hash
     end
@@ -540,8 +582,11 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
 
   defp get_encryption_keys do
     # Return critical encryption keys from secure environment
-    master_key = System.get_env("PRISMATIC_MASTER_KEY", :crypto.strong_rand_bytes(32) |> Base.encode64())
-    integrity_key = System.get_env("PRISMATIC_INTEGRITY_KEY", :crypto.strong_rand_bytes(32) |> Base.encode64())
+    master_key =
+      System.get_env("PRISMATIC_MASTER_KEY", :crypto.strong_rand_bytes(32) |> Base.encode64())
+
+    integrity_key =
+      System.get_env("PRISMATIC_INTEGRITY_KEY", :crypto.strong_rand_bytes(32) |> Base.encode64())
 
     %{
       master_key: master_key,
@@ -560,21 +605,23 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
     try do
       :ets.info(:integrity_protected_resources, :size) || 5
     rescue
-      _ -> 5  # Default if table doesn't exist
+      # Default if table doesn't exist
+      _ -> 5
     end
   end
+
   defp get_protection_level_distribution, do: %{sacred: 2, protected: 2, monitored: 1}
   defp get_overall_integrity_status, do: :intact
   defp get_last_verification_time, do: DateTime.utc_now()
   defp get_change_tracking_summary, do: %{changes_today: 0, violations: 0}
 
   defp log_verification_results(protection_ref, results, status, time_ms) do
-    Logger.debug("[IntegrityPreservation] Verification complete", [
+    Logger.debug("[IntegrityPreservation] Verification complete",
       protection_ref: inspect(protection_ref),
       status: status,
       verification_time_ms: time_ms,
       results: results
-    ])
+    )
   end
 
   # GenServer Callbacks

@@ -52,11 +52,11 @@ defmodule Prismatic.Formal.Acceleration do
 
   @type verification_request :: term()
   @type acceleration_options :: [
-    timeout: pos_integer(),
-    strategy: :full_parallel | :staged_parallel | :dependency_aware | :adaptive,
-    context: map(),
-    batch_size: pos_integer()
-  ]
+          timeout: pos_integer(),
+          strategy: :full_parallel | :staged_parallel | :dependency_aware | :adaptive,
+          context: map(),
+          batch_size: pos_integer()
+        ]
 
   ## Public API
 
@@ -247,25 +247,28 @@ defmodule Prismatic.Formal.Acceleration do
     errors = []
 
     # Check worker pool dependencies
-    errors = if Code.ensure_loaded?(:poolboy) do
-      errors
-    else
-      ["Missing poolboy dependency for worker pools" | errors]
-    end
+    errors =
+      if Code.ensure_loaded?(:poolboy) do
+        errors
+      else
+        ["Missing poolboy dependency for worker pools" | errors]
+      end
 
     # Check storage dependencies
-    errors = if Code.ensure_loaded?(Prismatic.Storage.KuzuDB.Adapter) do
-      errors
-    else
-      ["Missing KuzuDB adapter" | errors]
-    end
+    errors =
+      if Code.ensure_loaded?(Prismatic.Storage.KuzuDB.Adapter) do
+        errors
+      else
+        ["Missing KuzuDB adapter" | errors]
+      end
 
     # Check ML dependencies
-    errors = if Code.ensure_loaded?(Prismatic.ML.Core.FeatureExtractor) do
-      errors
-    else
-      ["ML feature extraction not available" | errors]
-    end
+    errors =
+      if Code.ensure_loaded?(Prismatic.ML.Core.FeatureExtractor) do
+        errors
+      else
+        ["ML feature extraction not available" | errors]
+      end
 
     case errors do
       [] -> {:ok, :valid}

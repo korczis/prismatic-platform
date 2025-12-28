@@ -143,13 +143,14 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
     else
       Logger.info("[MCP.DeploymentCoordinator] Starting full MCP deployment")
 
-      updated_state = %{state |
-        deployment_status: :in_progress,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        phases_completed: [],
-        phases_failed: [],
-        phase_results: %{},
-        error: nil
+      updated_state = %{
+        state
+        | deployment_status: :in_progress,
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          phases_completed: [],
+          phases_failed: [],
+          phase_results: %{},
+          error: nil
       }
 
       final_state = execute_deployment(updated_state)
@@ -192,9 +193,10 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
     Logger.info("[MCP.DeploymentCoordinator] Initiating controlled shutdown")
     perform_shutdown()
 
-    updated_state = %{state |
-      deployment_status: :not_started,
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    updated_state = %{
+      state
+      | deployment_status: :not_started,
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:reply, :ok, updated_state}
@@ -210,9 +212,10 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
   def handle_info(:auto_deploy, state) do
     Logger.info("[MCP.DeploymentCoordinator] Auto-deployment triggered")
 
-    updated_state = %{state |
-      deployment_status: :in_progress,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    updated_state = %{
+      state
+      | deployment_status: :in_progress,
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     final_state = execute_deployment(updated_state)
@@ -239,9 +242,10 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
             %{phase: phase}
           )
 
-          new_state = %{updated_state |
-            phases_completed: [phase | updated_state.phases_completed],
-            phase_results: Map.put(updated_state.phase_results, phase, result)
+          new_state = %{
+            updated_state
+            | phases_completed: [phase | updated_state.phases_completed],
+              phase_results: Map.put(updated_state.phase_results, phase, result)
           }
 
           {:cont, new_state}
@@ -255,11 +259,12 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
             %{phase: phase, reason: inspect(reason)}
           )
 
-          new_state = %{updated_state |
-            phases_failed: [phase | updated_state.phases_failed],
-            deployment_status: :failed,
-            error: reason,
-            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          new_state = %{
+            updated_state
+            | phases_failed: [phase | updated_state.phases_failed],
+              deployment_status: :failed,
+              error: reason,
+              completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           {:halt, new_state}
@@ -367,11 +372,12 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
         %{overall: :unknown}
       end
 
-    {:ok, %{
-      internal: internal_health,
-      external: external_health,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    }}
+    {:ok,
+     %{
+       internal: internal_health,
+       external: external_health,
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
   end
 
   defp execute_phase(:blackboard_sync) do
@@ -394,11 +400,12 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
       # Get current stats
       stats = Prismatic.MCP.Blackboard.stats()
 
-      {:ok, %{
-        blackboard_active: true,
-        total_entries: stats.total_entries,
-        total_frames: stats.total_frames
-      }}
+      {:ok,
+       %{
+         blackboard_active: true,
+         total_entries: stats.total_entries,
+         total_frames: stats.total_frames
+       }}
     else
       {:error, :blackboard_not_available}
     end
@@ -426,10 +433,11 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
     if state.deployment_status == :failed do
       state
     else
-      %{state |
-        deployment_status: :completed,
-        current_phase: nil,
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      %{
+        state
+        | deployment_status: :completed,
+          current_phase: nil,
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end
   end
@@ -487,9 +495,10 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
       Prismatic.MCP.Discovery
     ]
 
-    all_running = Enum.all?(servers, fn mod ->
-      Process.whereis(mod) != nil
-    end)
+    all_running =
+      Enum.all?(servers, fn mod ->
+        Process.whereis(mod) != nil
+      end)
 
     if all_running, do: :ok, else: {:error, :servers_not_running}
   end

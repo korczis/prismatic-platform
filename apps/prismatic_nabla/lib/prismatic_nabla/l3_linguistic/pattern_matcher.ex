@@ -45,12 +45,10 @@ defmodule PrismaticNabla.L3Linguistic.PatternMatcher do
         }
 
   # Pre-compile patterns at module load for performance
-  @compiled_patterns (
-                        NormativePrevention.forbidden_patterns()
-                        |> Enum.map(fn p ->
-                          Map.put(p, :compiled, p.pattern)
-                        end)
-                      )
+  @compiled_patterns NormativePrevention.forbidden_patterns()
+                     |> Enum.map(fn p ->
+                       Map.put(p, :compiled, p.pattern)
+                     end)
 
   # ==========================================================================
   # Main API

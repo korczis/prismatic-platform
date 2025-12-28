@@ -722,43 +722,43 @@ defmodule PrismaticNabla.GraphEvidence do
         []
 
       [_ | _] ->
-      # Look for known structural patterns involving these entities
-      entity_list = Enum.join(entities, "', '")
-      rel_filter = build_relationship_filter(relationship_types)
+        # Look for known structural patterns involving these entities
+        entity_list = Enum.join(entities, "', '")
+        rel_filter = build_relationship_filter(relationship_types)
 
-      # Check for hub pattern (highly connected entities)
-      query = """
-      MATCH (n)-[#{rel_filter}]-(connected)
-      WHERE n.id IN ['#{entity_list}']
-      WITH n.id AS entity_id, COUNT(DISTINCT connected) AS connection_count
-      WHERE connection_count >= 3
-      RETURN entity_id, connection_count
-      """
+        # Check for hub pattern (highly connected entities)
+        query = """
+        MATCH (n)-[#{rel_filter}]-(connected)
+        WHERE n.id IN ['#{entity_list}']
+        WITH n.id AS entity_id, COUNT(DISTINCT connected) AS connection_count
+        WHERE connection_count >= 3
+        RETURN entity_id, connection_count
+        """
 
-      case safe_query(adapter, query, timeout: timeout, params: %{}) do
-        {:ok, results} when is_list(results) ->
-          Enum.map(results, fn r ->
-            conn_count = Map.get(r, "connection_count", 0)
+        case safe_query(adapter, query, timeout: timeout, params: %{}) do
+          {:ok, results} when is_list(results) ->
+            Enum.map(results, fn r ->
+              conn_count = Map.get(r, "connection_count", 0)
 
-            %{
-              id: "ev:pattern:hub:#{Map.get(r, "entity_id")}",
-              type: :pattern_match,
-              source: :kuzu,
-              confidence: min(0.95, 0.5 + conn_count * 0.05),
-              supports: true,
-              entities: [Map.get(r, "entity_id")],
-              relationships: [],
-              metadata: %{
-                pattern: :hub,
-                connection_count: conn_count
-              },
-              timestamp: DateTime.utc_now()
-            }
-          end)
+              %{
+                id: "ev:pattern:hub:#{Map.get(r, "entity_id")}",
+                type: :pattern_match,
+                source: :kuzu,
+                confidence: min(0.95, 0.5 + conn_count * 0.05),
+                supports: true,
+                entities: [Map.get(r, "entity_id")],
+                relationships: [],
+                metadata: %{
+                  pattern: :hub,
+                  connection_count: conn_count
+                },
+                timestamp: DateTime.utc_now()
+              }
+            end)
 
-        _ ->
-          []
-      end
+          _ ->
+            []
+        end
     end
   end
 
@@ -768,50 +768,50 @@ defmodule PrismaticNabla.GraphEvidence do
         []
 
       [_ | _] ->
-      # Calculate degree centrality for entities
-      entity_list = Enum.join(entities, "', '")
+        # Calculate degree centrality for entities
+        entity_list = Enum.join(entities, "', '")
 
-      query = """
-      MATCH (n)-[r]-(connected)
-      WHERE n.id IN ['#{entity_list}']
-      WITH n.id AS entity_id, COUNT(DISTINCT r) AS degree
-      RETURN entity_id, degree
-      ORDER BY degree DESC
-      """
+        query = """
+        MATCH (n)-[r]-(connected)
+        WHERE n.id IN ['#{entity_list}']
+        WITH n.id AS entity_id, COUNT(DISTINCT r) AS degree
+        RETURN entity_id, degree
+        ORDER BY degree DESC
+        """
 
-      case safe_query(adapter, query, timeout: timeout, params: %{}) do
-        {:ok, results} when is_list(results) ->
-          max_degree =
-            results
-            |> Enum.map(&Map.get(&1, "degree", 0))
-            |> Enum.max(fn -> 1 end)
+        case safe_query(adapter, query, timeout: timeout, params: %{}) do
+          {:ok, results} when is_list(results) ->
+            max_degree =
+              results
+              |> Enum.map(&Map.get(&1, "degree", 0))
+              |> Enum.max(fn -> 1 end)
 
-          max_degree_safe = if max_degree > 0, do: max_degree, else: 1
+            max_degree_safe = if max_degree > 0, do: max_degree, else: 1
 
-          Enum.map(results, fn r ->
-            degree = Map.get(r, "degree", 0)
-            normalized_centrality = degree / max_degree_safe
+            Enum.map(results, fn r ->
+              degree = Map.get(r, "degree", 0)
+              normalized_centrality = degree / max_degree_safe
 
-            %{
-              id: "ev:centrality:#{Map.get(r, "entity_id")}",
-              type: :centrality_indicator,
-              source: :kuzu,
-              confidence: 0.5 + normalized_centrality * 0.4,
-              supports: true,
-              entities: [Map.get(r, "entity_id")],
-              relationships: [],
-              metadata: %{
-                centrality_type: :degree,
-                degree: degree,
-                normalized: Float.round(normalized_centrality, 4)
-              },
-              timestamp: DateTime.utc_now()
-            }
-          end)
+              %{
+                id: "ev:centrality:#{Map.get(r, "entity_id")}",
+                type: :centrality_indicator,
+                source: :kuzu,
+                confidence: 0.5 + normalized_centrality * 0.4,
+                supports: true,
+                entities: [Map.get(r, "entity_id")],
+                relationships: [],
+                metadata: %{
+                  centrality_type: :degree,
+                  degree: degree,
+                  normalized: Float.round(normalized_centrality, 4)
+                },
+                timestamp: DateTime.utc_now()
+              }
+            end)
 
-        _ ->
-          []
-      end
+          _ ->
+            []
+        end
     end
   end
 

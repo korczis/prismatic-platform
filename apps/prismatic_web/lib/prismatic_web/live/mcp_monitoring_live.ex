@@ -478,22 +478,22 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                       <p class="text-sm">No active MCP instances</p>
                     </div>
                   <% [_ | _] -> %>
-                  <div class="space-y-2">
-                    <%= for instance <- @instances do %>
-                      <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
-                        <div class="flex items-center">
-                          <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
-                          <div>
-                            <div class="text-sm font-medium text-gray-900">{instance.name}</div>
-                            <div class="text-xs text-gray-500">{instance.instance_id}</div>
+                    <div class="space-y-2">
+                      <%= for instance <- @instances do %>
+                        <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                          <div class="flex items-center">
+                            <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                            <div>
+                              <div class="text-sm font-medium text-gray-900">{instance.name}</div>
+                              <div class="text-xs text-gray-500">{instance.instance_id}</div>
+                            </div>
+                          </div>
+                          <div class="text-xs text-gray-500">
+                            {format_relative_time(instance.registered_at)}
                           </div>
                         </div>
-                        <div class="text-xs text-gray-500">
-                          {format_relative_time(instance.registered_at)}
-                        </div>
-                      </div>
-                    <% end %>
-                  </div>
+                      <% end %>
+                    </div>
                 <% end %>
               </div>
             </div>
@@ -519,26 +519,26 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                       <p class="text-sm">No tools registered</p>
                     </div>
                   <% [_ | _] -> %>
-                  <div class="space-y-2">
-                    <%= for tool <- Enum.take(@tools, 5) do %>
-                      <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer">
-                        <div class="flex items-center">
-                          <.icon name="hero-wrench-screwdriver" class="w-4 h-4 text-purple-600 mr-3" />
-                          <div>
-                            <div class="text-sm font-medium text-gray-900">{tool.name}</div>
-                            <div class="text-xs text-gray-500">{tool.description}</div>
+                    <div class="space-y-2">
+                      <%= for tool <- Enum.take(@tools, 5) do %>
+                        <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer">
+                          <div class="flex items-center">
+                            <.icon name="hero-wrench-screwdriver" class="w-4 h-4 text-purple-600 mr-3" />
+                            <div>
+                              <div class="text-sm font-medium text-gray-900">{tool.name}</div>
+                              <div class="text-xs text-gray-500">{tool.description}</div>
+                            </div>
                           </div>
+                          <button
+                            phx-click="execute_tool"
+                            phx-value-tool={tool.name}
+                            class="text-xs px-2 py-1 bg-purple-100 text-purple-700 rounded hover:bg-purple-200"
+                          >
+                            Execute
+                          </button>
                         </div>
-                        <button
-                          phx-click="execute_tool"
-                          phx-value-tool={tool.name}
-                          class="text-xs px-2 py-1 bg-purple-100 text-purple-700 rounded hover:bg-purple-200"
-                        >
-                          Execute
-                        </button>
-                      </div>
-                    <% end %>
-                  </div>
+                      <% end %>
+                    </div>
                 <% end %>
               </div>
             </div>
@@ -564,25 +564,25 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                     <p class="text-sm">No recent events</p>
                   </div>
                 <% [_ | _] -> %>
-                <div class="space-y-1">
-                  <%= for event <- Enum.take(@recent_events, 10) do %>
-                    <div class="flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors">
-                      <div class={[
-                        "flex items-center justify-center w-6 h-6 rounded-full mt-1 mr-3",
-                        event_color_class(event.event_type)
-                      ]}>
-                        <.icon name={event_icon(event.event_type)} class="w-3 h-3" />
+                  <div class="space-y-1">
+                    <%= for event <- Enum.take(@recent_events, 10) do %>
+                      <div class="flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div class={[
+                          "flex items-center justify-center w-6 h-6 rounded-full mt-1 mr-3",
+                          event_color_class(event.event_type)
+                        ]}>
+                          <.icon name={event_icon(event.event_type)} class="w-3 h-3" />
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <p class="text-sm font-medium text-gray-900">{event.event_type}</p>
+                          <p class="text-xs text-gray-500">{format_event_data(event.data)}</p>
+                          <p class="text-xs text-gray-400 mt-1">
+                            {format_relative_time(event.timestamp)}
+                          </p>
+                        </div>
                       </div>
-                      <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-gray-900">{event.event_type}</p>
-                        <p class="text-xs text-gray-500">{format_event_data(event.data)}</p>
-                        <p class="text-xs text-gray-400 mt-1">
-                          {format_relative_time(event.timestamp)}
-                        </p>
-                      </div>
-                    </div>
-                  <% end %>
-                </div>
+                    <% end %>
+                  </div>
               <% end %>
             </div>
           </div>

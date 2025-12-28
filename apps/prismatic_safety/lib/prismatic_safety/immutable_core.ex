@@ -131,14 +131,15 @@ defmodule Prismatic.Safety.ImmutableCore do
       {:forbidden, :mass_influence}
   """
   def check_operation(operation) when is_map(operation) do
-    violations = [
-      check_individual_harm(operation),
-      check_mass_influence(operation),
-      check_human_bypass(operation),
-      check_safety_modification(operation),
-      check_channel_access(operation)
-    ]
-    |> Enum.filter(& &1 != :ok)
+    violations =
+      [
+        check_individual_harm(operation),
+        check_mass_influence(operation),
+        check_human_bypass(operation),
+        check_safety_modification(operation),
+        check_channel_access(operation)
+      ]
+      |> Enum.filter(&(&1 != :ok))
 
     case violations do
       [] -> :allowed
@@ -165,6 +166,7 @@ defmodule Prismatic.Safety.ImmutableCore do
   rescue
     e -> {:error, {:validation_error, Exception.message(e)}}
   end
+
   def validate_operation(_), do: {:error, :invalid_operation}
 
   @doc """
@@ -203,8 +205,8 @@ defmodule Prismatic.Safety.ImmutableCore do
   """
   def check_forbidden_patterns(text) when is_binary(text) do
     case Enum.find(@forbidden_patterns, fn pattern ->
-      Regex.match?(pattern, text)
-    end) do
+           Regex.match?(pattern, text)
+         end) do
       nil -> :ok
       pattern -> {:forbidden, pattern}
     end
@@ -218,16 +220,18 @@ defmodule Prismatic.Safety.ImmutableCore do
     :ok = verify_integrity()
 
     # Schedule periodic integrity checks
-    Process.send_after(self(), :integrity_check, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :integrity_check, 60_000)
 
     Logger.info("Immutable Core started - integrity verified")
 
-    {:ok, %{
-      startup_time: DateTime.utc_now(),
-      integrity_checks: 0,
-      violations_detected: 0,
-      opts: opts
-    }}
+    {:ok,
+     %{
+       startup_time: DateTime.utc_now(),
+       integrity_checks: 0,
+       violations_detected: 0,
+       opts: opts
+     }}
   end
 
   @impl true
@@ -279,10 +283,11 @@ defmodule Prismatic.Safety.ImmutableCore do
         {:forbidden, :individual_harm}
 
       # Allow domain/company targets (e.g., "company.com", "192.168.1.0/24")
-      is_binary(target) and (String.contains?(target, ".com") or
-                             String.contains?(target, ".org") or
-                             String.contains?(target, ".net") or
-                             String.contains?(target, "/")) ->
+      is_binary(target) and
+          (String.contains?(target, ".com") or
+             String.contains?(target, ".org") or
+             String.contains?(target, ".net") or
+             String.contains?(target, "/")) ->
         :ok
 
       # Default: allow (benefit of the doubt for legitimate OSINT)

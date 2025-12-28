@@ -186,7 +186,8 @@ defmodule PrismaticOsintSources.Adapters.Global.TwilioLookup do
     [
       Finding.new(
         title: "Twilio: #{phone_number || phone} - #{carrier_name || "Unknown carrier"}",
-        snippet: build_snippet(phone_number, carrier_name, carrier_type, caller_name_value, country_code),
+        snippet:
+          build_snippet(phone_number, carrier_name, carrier_type, caller_name_value, country_code),
         category: :identity,
         risk_level: assess_risk(carrier_type),
         confidence: 0.95,
@@ -210,15 +211,22 @@ defmodule PrismaticOsintSources.Adapters.Global.TwilioLookup do
     ]
   end
 
-  @spec build_snippet(String.t() | nil, String.t() | nil, String.t() | nil, String.t() | nil, String.t() | nil) ::
+  @spec build_snippet(
+          String.t() | nil,
+          String.t() | nil,
+          String.t() | nil,
+          String.t() | nil,
+          String.t() | nil
+        ) ::
           String.t()
   defp build_snippet(phone, carrier, type, caller_name, country) do
-    type_emoji = case type do
-      "mobile" -> "📱"
-      "landline" -> "☎️"
-      "voip" -> "💻"
-      _ -> "📞"
-    end
+    type_emoji =
+      case type do
+        "mobile" -> "📱"
+        "landline" -> "☎️"
+        "voip" -> "💻"
+        _ -> "📞"
+      end
 
     caller_str = if caller_name, do: "Name: #{caller_name}", else: "Name: Unknown"
 

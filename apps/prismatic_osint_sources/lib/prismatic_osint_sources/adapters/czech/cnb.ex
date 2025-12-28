@@ -147,10 +147,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
       _ ->
         %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
           limit: 10,
-        remaining: 10,
-        reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        current_usage: 0.0
-      }
+          remaining: 10,
+          reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          current_usage: 0.0
+        }
     end
   end
 

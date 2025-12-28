@@ -466,8 +466,8 @@ defmodule Prismatic.Mycelium.Living.Introspection do
           total: length(history),
           by_type: by_type,
           success_rate: success_count / length(history),
-        recent: Enum.take(history, 5)
-      }
+          recent: Enum.take(history, 5)
+        }
     end
   end
 
@@ -768,18 +768,18 @@ defmodule Prismatic.Mycelium.Living.Introspection do
 
             %{
               type: type,
-            count: length(decisions),
-            success_rate: Float.round(success_rate, 3),
-            strength: min(1.0, length(decisions) / 50)
-          }
-        end)
-        |> Enum.sort_by(& &1.count, :desc)
+              count: length(decisions),
+              success_rate: Float.round(success_rate, 3),
+              strength: min(1.0, length(decisions) / 50)
+            }
+          end)
+          |> Enum.sort_by(& &1.count, :desc)
 
-      %{
-        patterns: patterns,
-        trends: analyze_decision_trends(history),
-        recommendations: generate_decision_recommendations(patterns)
-      }
+        %{
+          patterns: patterns,
+          trends: analyze_decision_trends(history),
+          recommendations: generate_decision_recommendations(patterns)
+        }
     end
   end
 
@@ -808,7 +808,9 @@ defmodule Prismatic.Mycelium.Living.Introspection do
     low_success =
       patterns
       |> Enum.filter(&(&1.success_rate < 0.5 and &1.count > 5))
-      |> Enum.map(&"Review strategy for '#{&1.type}' decisions (#{Float.round(&1.success_rate * 100, 1)}% success)")
+      |> Enum.map(
+        &"Review strategy for '#{&1.type}' decisions (#{Float.round(&1.success_rate * 100, 1)}% success)"
+      )
 
     recommendations ++ low_success
   end

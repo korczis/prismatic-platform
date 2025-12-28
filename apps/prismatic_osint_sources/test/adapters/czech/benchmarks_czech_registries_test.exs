@@ -24,11 +24,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
 
   # Real Czech company IČOs for benchmarking
   @benchmark_icos [
-    "45274649",  # ČEZ
-    "27074358",  # Google CZ
-    "60193336",  # Škoda Auto
-    "25788001",  # Alza
-    "47114983"   # Microsoft
+    # ČEZ
+    "45274649",
+    # Google CZ
+    "27074358",
+    # Škoda Auto
+    "60193336",
+    # Alza
+    "25788001",
+    # Microsoft
+    "47114983"
   ]
 
   @benchmark_names [
@@ -122,7 +127,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
       IO.puts("Reads: #{length(cache_read_times)}")
 
       # Performance assertions
-      assert avg_read_time < 100, "Average cache read should be under 100μs, got #{avg_read_time}μs"
+      assert avg_read_time < 100,
+             "Average cache read should be under 100μs, got #{avg_read_time}μs"
+
       assert max_read_time < 1000, "Max cache read should be under 1000μs, got #{max_read_time}μs"
 
       # Cleanup
@@ -177,7 +184,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
         |> Enum.map(fn {_, time} -> time end)
 
       if successful_times != [] do
-        avg_api_time = Enum.sum(successful_times) / length(successful_times) / 1000  # Convert to ms
+        # Convert to ms
+        avg_api_time = Enum.sum(successful_times) / length(successful_times) / 1000
 
         IO.puts("\n=== ARES API Call Performance ===")
         IO.puts("Average: #{Float.round(avg_api_time, 2)}ms")
@@ -292,10 +300,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
 
       parse_times =
         for _ <- 1..iterations do
-          {time, _result} = :timer.tc(fn ->
-            {:ok, doc} = Floki.parse_document(@sample_search_html)
-            Floki.find(doc, "table.search-results tbody tr")
-          end)
+          {time, _result} =
+            :timer.tc(fn ->
+              {:ok, doc} = Floki.parse_document(@sample_search_html)
+              Floki.find(doc, "table.search-results tbody tr")
+            end)
+
           time
         end
 
@@ -315,16 +325,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
 
       parse_times =
         for _ <- 1..iterations do
-          {time, _result} = :timer.tc(fn ->
-            {:ok, doc} = Floki.parse_document(@sample_detail_html)
+          {time, _result} =
+            :timer.tc(fn ->
+              {:ok, doc} = Floki.parse_document(@sample_detail_html)
 
-            %{
-              name: Floki.find(doc, "h1") |> Floki.text(),
-              ico: Floki.find(doc, ".ico") |> Floki.text(),
-              address: Floki.find(doc, ".address") |> Floki.text(),
-              legal_form: Floki.find(doc, ".legal-form") |> Floki.text()
-            }
-          end)
+              %{
+                name: Floki.find(doc, "h1") |> Floki.text(),
+                ico: Floki.find(doc, ".ico") |> Floki.text(),
+                address: Floki.find(doc, ".address") |> Floki.text(),
+                legal_form: Floki.find(doc, ".legal-form") |> Floki.text()
+              }
+            end)
+
           time
         end
 
@@ -390,11 +402,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
 
       for {name, func} <- adapters do
         {time, result} = :timer.tc(func)
-        status = case result do
-          :ok -> "OK"
-          {:error, _} -> "ERROR"
-          {:degraded, _} -> "DEGRADED"
-        end
+
+        status =
+          case result do
+            :ok -> "OK"
+            {:error, _} -> "ERROR"
+            {:degraded, _} -> "DEGRADED"
+          end
 
         IO.puts("#{name}: #{div(time, 1000)}ms - #{status}")
       end
@@ -418,22 +432,24 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
         end
 
       # Measure write throughput
-      {write_time, _} = :timer.tc(fn ->
-        for {ico, data, ts} <- test_data do
-          :ets.insert(:ares_cache, {ico, data, ts})
-        end
-      end)
+      {write_time, _} =
+        :timer.tc(fn ->
+          for {ico, data, ts} <- test_data do
+            :ets.insert(:ares_cache, {ico, data, ts})
+          end
+        end)
 
       write_throughput = length(test_data) / (write_time / 1_000_000)
 
       # Measure read throughput
       icos = Enum.map(test_data, fn {ico, _, _} -> ico end)
 
-      {read_time, _} = :timer.tc(fn ->
-        for ico <- icos do
-          :ets.lookup(:ares_cache, ico)
-        end
-      end)
+      {read_time, _} =
+        :timer.tc(fn ->
+          for ico <- icos do
+            :ets.lookup(:ares_cache, ico)
+          end
+        end)
 
       read_throughput = length(icos) / (read_time / 1_000_000)
 
@@ -463,19 +479,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
       # Spawn concurrent readers
       concurrent_tasks = 50
 
-      {time, results} = :timer.tc(fn ->
-        tasks =
-          for _ <- 1..concurrent_tasks do
-            Task.async(fn ->
-              for i <- 1..100 do
-                ico = "concurrent_#{String.pad_leading(Integer.to_string(i), 8, "0")}"
-                :ets.lookup(:ares_cache, ico)
-              end
-            end)
-          end
+      {time, results} =
+        :timer.tc(fn ->
+          tasks =
+            for _ <- 1..concurrent_tasks do
+              Task.async(fn ->
+                for i <- 1..100 do
+                  ico = "concurrent_#{String.pad_leading(Integer.to_string(i), 8, "0")}"
+                  :ets.lookup(:ares_cache, ico)
+                end
+              end)
+            end
 
-        Task.await_many(tasks, 10_000)
-      end)
+          Task.await_many(tasks, 10_000)
+        end)
 
       total_reads = concurrent_tasks * 100
       reads_per_second = total_reads / (time / 1_000_000)
@@ -510,6 +527,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
       # Insert 1000 entries
       for i <- 1..1000 do
         ico = "memory_#{String.pad_leading(Integer.to_string(i), 8, "0")}"
+
         data = %{
           ico: ico,
           name: "Test Company #{i} with a reasonably long name",
@@ -522,6 +540,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
           status: "AKTIVNÍ",
           registered: DateTime.utc_now()
         }
+
         :ets.insert(:ares_cache, {ico, data, DateTime.utc_now()})
       end
 

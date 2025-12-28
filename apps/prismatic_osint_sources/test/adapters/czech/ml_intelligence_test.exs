@@ -37,7 +37,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligenceTest do
 
     on_exit(fn ->
       case GenServer.whereis(MLIntelligence) do
-        nil -> :ok
+        nil ->
+          :ok
+
         p when is_pid(p) ->
           if Process.alive?(p) do
             try do
@@ -321,11 +323,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligenceTest do
 
   describe "record_outcome/3" do
     test "records successful outcome" do
-      :ok = MLIntelligence.record_outcome(@ico_query, :czech_ares, %{
-        success: true,
-        response_time: 234,
-        result_count: 1
-      })
+      :ok =
+        MLIntelligence.record_outcome(@ico_query, :czech_ares, %{
+          success: true,
+          response_time: 234,
+          result_count: 1
+        })
 
       # Allow time for async cast
       Process.sleep(10)
@@ -336,11 +339,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligenceTest do
     end
 
     test "records failed outcome" do
-      :ok = MLIntelligence.record_outcome(@ico_query, :czech_ares, %{
-        success: false,
-        response_time: 5000,
-        result_count: 0
-      })
+      :ok =
+        MLIntelligence.record_outcome(@ico_query, :czech_ares, %{
+          success: false,
+          response_time: 5000,
+          result_count: 0
+        })
 
       Process.sleep(10)
     end
@@ -348,11 +352,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligenceTest do
     test "records multiple outcomes for learning" do
       # Record several outcomes
       for i <- 1..10 do
-        :ok = MLIntelligence.record_outcome("test_#{i}", :czech_ares, %{
-          success: rem(i, 2) == 0,
-          response_time: 100 + i * 10,
-          result_count: rem(i, 3)
-        })
+        :ok =
+          MLIntelligence.record_outcome("test_#{i}", :czech_ares, %{
+            success: rem(i, 2) == 0,
+            response_time: 100 + i * 10,
+            result_count: rem(i, 3)
+          })
       end
 
       Process.sleep(50)
@@ -384,9 +389,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligenceTest do
     test "weights sum to approximately 1.0" do
       {:ok, weights} = MLIntelligence.get_weights()
 
-      sum = weights.base_confidence + weights.specialty_match +
-            weights.historical_success + weights.latency_factor +
-            weights.anomaly_penalty
+      sum =
+        weights.base_confidence + weights.specialty_match +
+          weights.historical_success + weights.latency_factor +
+          weights.anomaly_penalty
 
       assert sum == 1.0
     end

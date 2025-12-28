@@ -42,7 +42,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       |> assign(:active_tab, "overview")
       |> assign(:loading, true)
       |> assign(:evolution_running, false)
-      |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> fetch_evolution_data()
       |> assign(:loading, false)
 
@@ -61,8 +61,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
 
   @impl true
   def handle_event("run_evolve", params, socket) do
-    cycles = Map.get(params, "cycles", "5") |> String.to_integer()
-    scope = Map.get(params, "scope", "all") |> String.to_existing_atom()
+    cycles = params |> Map.get("cycles", "5") |> String.to_integer()
+    scope = params |> Map.get("scope", "all") |> String.to_existing_atom()
 
     socket = assign(socket, :evolution_running, true)
 
@@ -84,7 +84,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
 
   @impl true
   def handle_event("run_mendelize", params, socket) do
-    generations = Map.get(params, "generations", "3") |> String.to_integer()
+    generations = params |> Map.get("generations", "3") |> String.to_integer()
 
     socket = assign(socket, :evolution_running, true)
 
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
 
   @impl true
   def handle_event("run_mycelialize", params, socket) do
-    cycles = Map.get(params, "cycles", "5") |> String.to_integer()
+    cycles = params |> Map.get("cycles", "5") |> String.to_integer()
 
     socket = assign(socket, :evolution_running, true)
 
@@ -131,7 +131,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       socket
       |> assign(:evolution_running, true)
       |> add_event("Evolution started: #{inspect(msg.payload.mode)}", :info)
-      |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       |> assign(:evolution_running, false)
       |> add_event("Evolution completed: #{msg.payload.improvements} improvements", :success)
       |> fetch_evolution_data()
-      |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -209,8 +209,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           <div class="flex items-center space-x-4">
             <%= if @evolution_running do %>
               <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
-                <span class="h-2 w-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
-                Running
+                <span class="h-2 w-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> Running
               </span>
             <% else %>
               <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
@@ -227,8 +226,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -241,8 +240,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -280,7 +279,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
     >
@@ -325,8 +325,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           subtitle={"#{@status.amplification_factor}x amplification"}
         />
       </div>
-
-      <!-- Quick Actions -->
+      
+    <!-- Quick Actions -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Quick Actions</h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -368,8 +368,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </button>
         </div>
       </div>
-
-      <!-- Trinity Status -->
+      
+    <!-- Trinity Status -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
           🔱 Holy Trinity Status
@@ -404,8 +404,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Event Log -->
+      
+    <!-- Event Log -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Recent Events</h3>
         <div class="space-y-2 max-h-64 overflow-y-auto">
@@ -439,20 +439,23 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Evolve agent population through genetic algorithms with selection, crossover, and mutation.
         </p>
-
-        <!-- Parameters -->
+        
+    <!-- Parameters -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <.evolution_stat_card title="Population Size" value={@agent_stats.total} icon="👥" color="blue" />
           <.evolution_stat_card title="Elite Tier" value={@agent_stats.elite} icon="🏆" color="yellow" />
           <.evolution_stat_card title="Strategic Tier" value={@agent_stats.strategic} icon="🎯" color="purple" />
           <.evolution_stat_card title="Mutation Rate" value="15%" icon="🔀" color="green" />
         </div>
-
-        <!-- Run Controls -->
+        
+    <!-- Run Controls -->
         <div class="flex items-center space-x-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Generations</label>
-            <select id="mendelize-generations" class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700">
+            <select
+              id="mendelize-generations"
+              class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700"
+            >
               <option value="3">3 generations</option>
               <option value="5">5 generations</option>
               <option value="10">10 generations</option>
@@ -469,8 +472,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </button>
         </div>
       </div>
-
-      <!-- Agent Tiers -->
+      
+    <!-- Agent Tiers -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Agent Population Tiers</h3>
         <div class="space-y-4">
@@ -519,20 +522,23 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Propagate patterns through the mycelial intelligence network, healing connections and strengthening cross-domain links.
         </p>
-
-        <!-- Network Stats -->
+        
+    <!-- Network Stats -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <.evolution_stat_card title="Total Nodes" value={@agent_stats.total} icon="🔗" color="blue" />
           <.evolution_stat_card title="Connected" value={@agent_stats.connected} icon="✅" color="green" />
           <.evolution_stat_card title="Unconnected" value={@agent_stats.unconnected} icon="⚠️" color="yellow" />
           <.evolution_stat_card title="Coverage" value={"#{@agent_stats.coverage}%"} icon="📊" color="purple" />
         </div>
-
-        <!-- Run Controls -->
+        
+    <!-- Run Controls -->
         <div class="flex items-center space-x-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Cycles</label>
-            <select id="mycelialize-cycles" class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700">
+            <select
+              id="mycelialize-cycles"
+              class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700"
+            >
               <option value="5">5 cycles</option>
               <option value="10">10 cycles</option>
               <option value="20">20 cycles</option>
@@ -549,8 +555,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </button>
         </div>
       </div>
-
-      <!-- Network Visualization -->
+      
+    <!-- Network Visualization -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Network Health</h3>
         <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-6">
@@ -577,8 +583,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Execute complete unified evolution cycle: GATHER → ANALYZE → MENDELIZE → MYCELIALIZE → META-EVOLVE → EXECUTE
         </p>
-
-        <!-- Phases -->
+        
+    <!-- Phases -->
         <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
           <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-center">
             <span class="text-2xl">📊</span>
@@ -605,8 +611,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
             <p class="mt-2 text-sm font-medium text-red-800 dark:text-red-300">6. EXECUTE</p>
           </div>
         </div>
-
-        <!-- Run Button -->
+        
+    <!-- Run Button -->
         <button
           type="button"
           phx-click="run_mega_evolve"
@@ -616,13 +622,18 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           🚀 Execute MEGA-EVOLVE
         </button>
       </div>
-
-      <!-- Transcendence Metrics -->
+      
+    <!-- Transcendence Metrics -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Transcendence Metrics</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <.evolution_stat_card title="Transcendence Score" value={@status.transcendence_score} icon="🎯" color="purple" />
-          <.evolution_stat_card title="Amplification Factor" value={"#{@status.amplification_factor}x"} icon="📈" color="green" />
+          <.evolution_stat_card
+            title="Amplification Factor"
+            value={"#{@status.amplification_factor}x"}
+            icon="📈"
+            color="green"
+          />
           <.evolution_stat_card title="Success Rate" value={"#{@status.success_rate}%"} icon="✅" color="blue" />
         </div>
       </div>
@@ -726,7 +737,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
 
     trinity = %{
       prolog: %{files: 29, valid: true},
-      lean4: %{files: 70444, valid: true},
+      lean4: %{files: 70_444, valid: true},
       kuzudb: %{files: 18, valid: true}
     }
 
@@ -741,7 +752,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
     event = %{
       message: message,
       level: level,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     events = Enum.take([event | socket.assigns.event_log], 50)
@@ -754,7 +765,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
     cond do
       diff < 60 -> "#{diff}s ago"
       diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff < 86400 -> "#{div(diff, 3600)}h ago"
+      diff < 86_400 -> "#{div(diff, 3600)}h ago"
       true -> DateTime.to_string(datetime)
     end
   end

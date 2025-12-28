@@ -260,7 +260,8 @@ defmodule Prismatic.MCP.Server do
         if Code.ensure_loaded?(Prismatic.MCP.Tools.IRPipeline) do
           Prismatic.MCP.Tools.IRPipeline.execute_tool(tool_name, params)
         else
-          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "IR Pipeline tools not available"}}
+          {:error,
+           %{"code" => "MODULE_NOT_LOADED", "message" => "IR Pipeline tools not available"}}
         end
 
       String.starts_with?(tool_name, "agents.") ->

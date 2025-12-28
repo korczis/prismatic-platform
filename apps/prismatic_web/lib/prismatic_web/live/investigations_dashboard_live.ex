@@ -698,61 +698,61 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
                   </td>
                 </tr>
               <% [_ | _] -> %>
-              <%= for investigation <- @filtered_investigations do %>
-                <tr class="bg-white border-b border-gray-200 hover:bg-gray-50">
-                  <td class="px-6 py-4 font-medium text-gray-900">
-                    {investigation.case_number}
-                  </td>
-                  <td class="px-6 py-4">
-                    {inv_format_badge(investigation.target_type, "target_type")}
-                  </td>
-                  <td class="px-6 py-4 text-gray-900 max-w-xs truncate">
-                    {investigation.target_value}
-                  </td>
-                  <td class="px-6 py-4">
-                    {inv_format_badge(investigation.status, "status")}
-                  </td>
-                  <td class="px-6 py-4">
-                    {inv_format_badge(investigation.priority, "priority")}
-                  </td>
-                  <td class="px-6 py-4 text-gray-500">
-                    {inv_format_date(investigation.inserted_at)}
-                  </td>
-                  <td class="px-6 py-4">
-                    <%= if investigation.status in ["in_progress", "running", "active"] do %>
-                      <div class="w-full">
-                        <div class="flex items-center justify-between mb-1">
-                          <span class="text-xs text-gray-600">
-                            {Map.get(investigation.metadata || %{}, :progress, 0)}%
-                          </span>
-                          <%= if source_count = get_in(@source_progress, [investigation.id]) do %>
-                            <span class="text-xs text-gray-500">
-                              {map_size(source_count)} sources active
+                <%= for investigation <- @filtered_investigations do %>
+                  <tr class="bg-white border-b border-gray-200 hover:bg-gray-50">
+                    <td class="px-6 py-4 font-medium text-gray-900">
+                      {investigation.case_number}
+                    </td>
+                    <td class="px-6 py-4">
+                      {inv_format_badge(investigation.target_type, "target_type")}
+                    </td>
+                    <td class="px-6 py-4 text-gray-900 max-w-xs truncate">
+                      {investigation.target_value}
+                    </td>
+                    <td class="px-6 py-4">
+                      {inv_format_badge(investigation.status, "status")}
+                    </td>
+                    <td class="px-6 py-4">
+                      {inv_format_badge(investigation.priority, "priority")}
+                    </td>
+                    <td class="px-6 py-4 text-gray-500">
+                      {inv_format_date(investigation.inserted_at)}
+                    </td>
+                    <td class="px-6 py-4">
+                      <%= if investigation.status in ["in_progress", "running", "active"] do %>
+                        <div class="w-full">
+                          <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs text-gray-600">
+                              {Map.get(investigation.metadata || %{}, :progress, 0)}%
                             </span>
-                          <% end %>
-                        </div>
-                        <div class="w-full bg-gray-200 rounded-full h-2">
-                          <div
-                            class="bg-indigo-600 h-2 rounded-full transition-all duration-300"
-                            style={"width: #{Map.get(investigation.metadata || %{}, :progress, 0)}%"}
-                          >
+                            <%= if source_count = get_in(@source_progress, [investigation.id]) do %>
+                              <span class="text-xs text-gray-500">
+                                {map_size(source_count)} sources active
+                              </span>
+                            <% end %>
+                          </div>
+                          <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div
+                              class="bg-indigo-600 h-2 rounded-full transition-all duration-300"
+                              style={"width: #{Map.get(investigation.metadata || %{}, :progress, 0)}%"}
+                            >
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    <% else %>
-                      <span class="text-sm text-gray-500">—</span>
-                    <% end %>
-                  </td>
-                  <td class="px-6 py-4 text-right">
-                    <.link
-                      navigate={~p"/investigations/#{investigation.id}"}
-                      class="font-medium text-indigo-600 hover:text-indigo-800"
-                    >
-                      View Details
-                    </.link>
-                  </td>
-                </tr>
-              <% end %>
+                      <% else %>
+                        <span class="text-sm text-gray-500">—</span>
+                      <% end %>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                      <.link
+                        navigate={~p"/investigations/#{investigation.id}"}
+                        class="font-medium text-indigo-600 hover:text-indigo-800"
+                      >
+                        View Details
+                      </.link>
+                    </td>
+                  </tr>
+                <% end %>
             <% end %>
           </tbody>
         </table>
@@ -791,45 +791,45 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
               <p class="text-sm mt-2">Try adjusting your filters or create a new investigation</p>
             </div>
           <% [_ | _] -> %>
-          <%= for investigation <- @filtered_investigations do %>
-            <div class="px-6 py-4 hover:bg-gray-50 transition-colors">
-              <div class="flex items-start justify-between">
-                <div class="flex-1">
-                  <div class="flex items-center gap-3 mb-2">
-                    <h4 class="text-lg font-semibold text-gray-900">
-                      {investigation.case_number}
-                    </h4>
-                    {inv_format_badge(investigation.status, "status")}
-                    {inv_format_badge(investigation.priority, "priority")}
+            <%= for investigation <- @filtered_investigations do %>
+              <div class="px-6 py-4 hover:bg-gray-50 transition-colors">
+                <div class="flex items-start justify-between">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-2">
+                      <h4 class="text-lg font-semibold text-gray-900">
+                        {investigation.case_number}
+                      </h4>
+                      {inv_format_badge(investigation.status, "status")}
+                      {inv_format_badge(investigation.priority, "priority")}
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-3">
+                      <div>
+                        <span class="text-sm font-medium text-gray-600">Target Type:</span>
+                        {inv_format_badge(investigation.target_type, "target_type")}
+                      </div>
+                      <div>
+                        <span class="text-sm font-medium text-gray-600">Target Value:</span>
+                        <span class="text-sm text-gray-900">{investigation.target_value}</span>
+                      </div>
+                      <div>
+                        <span class="text-sm font-medium text-gray-600">Created:</span>
+                        <span class="text-sm text-gray-500">
+                          {inv_format_date(investigation.inserted_at)}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div class="grid grid-cols-2 gap-4 mt-3">
-                    <div>
-                      <span class="text-sm font-medium text-gray-600">Target Type:</span>
-                      {inv_format_badge(investigation.target_type, "target_type")}
-                    </div>
-                    <div>
-                      <span class="text-sm font-medium text-gray-600">Target Value:</span>
-                      <span class="text-sm text-gray-900">{investigation.target_value}</span>
-                    </div>
-                    <div>
-                      <span class="text-sm font-medium text-gray-600">Created:</span>
-                      <span class="text-sm text-gray-500">
-                        {inv_format_date(investigation.inserted_at)}
-                      </span>
-                    </div>
+                  <div class="ml-4">
+                    <.link
+                      navigate={~p"/investigations/#{investigation.id}"}
+                      class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+                    >
+                      View Details
+                    </.link>
                   </div>
-                </div>
-                <div class="ml-4">
-                  <.link
-                    navigate={~p"/investigations/#{investigation.id}"}
-                    class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
-                  >
-                    View Details
-                  </.link>
                 </div>
               </div>
-            </div>
-          <% end %>
+            <% end %>
         <% end %>
       </div>
     </div>
@@ -866,39 +866,39 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
           </div>
         <% [_ | _] -> %>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <%= for investigation <- @filtered_investigations do %>
-            <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-xl transition-shadow">
-              <div class="mb-4">
-                <h4 class="text-lg font-bold text-gray-900 mb-2">
-                  {investigation.case_number}
-                </h4>
-                <div class="flex flex-wrap gap-2 mb-3">
-                  {inv_format_badge(investigation.status, "status")}
-                  {inv_format_badge(investigation.priority, "priority")}
-                  {inv_format_badge(investigation.target_type, "target_type")}
+            <%= for investigation <- @filtered_investigations do %>
+              <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-xl transition-shadow">
+                <div class="mb-4">
+                  <h4 class="text-lg font-bold text-gray-900 mb-2">
+                    {investigation.case_number}
+                  </h4>
+                  <div class="flex flex-wrap gap-2 mb-3">
+                    {inv_format_badge(investigation.status, "status")}
+                    {inv_format_badge(investigation.priority, "priority")}
+                    {inv_format_badge(investigation.target_type, "target_type")}
+                  </div>
                 </div>
-              </div>
 
-              <div class="space-y-2 mb-4">
-                <div>
-                  <span class="text-xs font-medium text-gray-600">Target Value</span>
-                  <p class="text-sm text-gray-900 truncate">{investigation.target_value}</p>
+                <div class="space-y-2 mb-4">
+                  <div>
+                    <span class="text-xs font-medium text-gray-600">Target Value</span>
+                    <p class="text-sm text-gray-900 truncate">{investigation.target_value}</p>
+                  </div>
+                  <div>
+                    <span class="text-xs font-medium text-gray-600">Created</span>
+                    <p class="text-sm text-gray-500">{inv_format_date(investigation.inserted_at)}</p>
+                  </div>
                 </div>
-                <div>
-                  <span class="text-xs font-medium text-gray-600">Created</span>
-                  <p class="text-sm text-gray-500">{inv_format_date(investigation.inserted_at)}</p>
-                </div>
-              </div>
 
-              <.link
-                navigate={~p"/investigations/#{investigation.id}"}
-                class="block w-full px-4 py-2 text-center text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
-              >
-                View Details
-              </.link>
-            </div>
-          <% end %>
-        </div>
+                <.link
+                  navigate={~p"/investigations/#{investigation.id}"}
+                  class="block w-full px-4 py-2 text-center text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+                >
+                  View Details
+                </.link>
+              </div>
+            <% end %>
+          </div>
       <% end %>
     </div>
     """

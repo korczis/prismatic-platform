@@ -65,7 +65,8 @@ defmodule Prismatic.MCP.Tools.SessionContext do
       # Debrief Tools
       %{
         name: "session.debrief",
-        description: "Generate automatic session debrief with achievements, platform state, and next steps",
+        description:
+          "Generate automatic session debrief with achievements, platform state, and next steps",
         inputSchema: %{
           type: "object",
           properties: %{
@@ -103,7 +104,8 @@ defmodule Prismatic.MCP.Tools.SessionContext do
       },
       %{
         name: "session.platform_status",
-        description: "Get current platform status including quality score, agent count, and git status",
+        description:
+          "Get current platform status including quality score, agent count, and git status",
         inputSchema: %{
           type: "object",
           properties: %{},
@@ -278,28 +280,32 @@ defmodule Prismatic.MCP.Tools.SessionContext do
 
   defp execute_debrief(args) do
     if not module_available?(debrief_module()) do
-      {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticClaude.SessionContext.Debrief not loaded")}
+      {:error,
+       error_response("MODULE_NOT_AVAILABLE", "PrismaticClaude.SessionContext.Debrief not loaded")}
     else
-      opts = [
-        session_id: Map.get(args, "session_id"),
-        include_platform_state: Map.get(args, "include_platform_state", true),
-        max_next_steps: Map.get(args, "max_next_steps", 5)
-      ]
-      |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+      opts =
+        [
+          session_id: Map.get(args, "session_id"),
+          include_platform_state: Map.get(args, "include_platform_state", true),
+          max_next_steps: Map.get(args, "max_next_steps", 5)
+        ]
+        |> Enum.reject(fn {_k, v} -> is_nil(v) end)
 
       case debrief_module().generate(opts) do
         {:ok, debrief} ->
-          {:ok, %{
-            "session_id" => debrief.session_id,
-            "summary" => debrief.summary,
-            "achievements" => debrief.achievements,
-            "platform_state" => map_to_string_keys(debrief.platform_state),
-            "next_steps" => debrief.next_steps,
-            "generated_at" => DateTime.to_iso8601(debrief.generated_at)
-          }}
+          {:ok,
+           %{
+             "session_id" => debrief.session_id,
+             "summary" => debrief.summary,
+             "achievements" => debrief.achievements,
+             "platform_state" => map_to_string_keys(debrief.platform_state),
+             "next_steps" => debrief.next_steps,
+             "generated_at" => DateTime.to_iso8601(debrief.generated_at)
+           }}
 
         {:error, reason} ->
-          {:error, error_response("DEBRIEF_FAILED", "Failed to generate debrief: #{inspect(reason)}")}
+          {:error,
+           error_response("DEBRIEF_FAILED", "Failed to generate debrief: #{inspect(reason)}")}
       end
     end
   end
@@ -317,7 +323,11 @@ defmodule Prismatic.MCP.Tools.SessionContext do
         {:ok, %{"message" => message}}
 
       {:error, reason} ->
-        {:error, error_response("STARTUP_MESSAGE_FAILED", "Failed to generate startup message: #{inspect(reason)}")}
+        {:error,
+         error_response(
+           "STARTUP_MESSAGE_FAILED",
+           "Failed to generate startup message: #{inspect(reason)}"
+         )}
     end
   end
 
@@ -327,7 +337,11 @@ defmodule Prismatic.MCP.Tools.SessionContext do
         {:ok, map_to_string_keys(status)}
 
       {:error, reason} ->
-        {:error, error_response("PLATFORM_STATUS_FAILED", "Failed to get platform status: #{inspect(reason)}")}
+        {:error,
+         error_response(
+           "PLATFORM_STATUS_FAILED",
+           "Failed to get platform status: #{inspect(reason)}"
+         )}
     end
   end
 
@@ -358,7 +372,8 @@ defmodule Prismatic.MCP.Tools.SessionContext do
         {:ok, result}
 
       {:error, reason} ->
-        {:error, error_response("LOAD_FAILED", "Failed to load latest session: #{inspect(reason)}")}
+        {:error,
+         error_response("LOAD_FAILED", "Failed to load latest session: #{inspect(reason)}")}
     end
   end
 
@@ -370,17 +385,22 @@ defmodule Prismatic.MCP.Tools.SessionContext do
     else
       case loader_module().load(session_id) do
         {:ok, ctx} ->
-          {:ok, %{
-            "session_id" => ctx.session_id,
-            "content_length" => String.length(ctx.content),
-            "content_preview" => String.slice(ctx.content, 0, 500),
-            "from_cache" => ctx.from_cache,
-            "loaded_at" => DateTime.to_iso8601(ctx.loaded_at),
-            "metadata" => map_to_string_keys(ctx.metadata)
-          }}
+          {:ok,
+           %{
+             "session_id" => ctx.session_id,
+             "content_length" => String.length(ctx.content),
+             "content_preview" => String.slice(ctx.content, 0, 500),
+             "from_cache" => ctx.from_cache,
+             "loaded_at" => DateTime.to_iso8601(ctx.loaded_at),
+             "metadata" => map_to_string_keys(ctx.metadata)
+           }}
 
         {:error, reason} ->
-          {:error, error_response("LOAD_FAILED", "Failed to load session #{session_id}: #{inspect(reason)}")}
+          {:error,
+           error_response(
+             "LOAD_FAILED",
+             "Failed to load session #{session_id}: #{inspect(reason)}"
+           )}
       end
     end
   end
@@ -402,12 +422,13 @@ defmodule Prismatic.MCP.Tools.SessionContext do
 
         case loader_module().save(session_id, content, opts) do
           {:ok, path} ->
-            {:ok, %{
-              "session_id" => session_id,
-              "path" => path,
-              "content_length" => String.length(content),
-              "patterns_extracted" => extract_patterns
-            }}
+            {:ok,
+             %{
+               "session_id" => session_id,
+               "path" => path,
+               "content_length" => String.length(content),
+               "patterns_extracted" => extract_patterns
+             }}
 
           {:error, reason} ->
             {:error, error_response("SAVE_FAILED", "Failed to save session: #{inspect(reason)}")}
@@ -434,11 +455,12 @@ defmodule Prismatic.MCP.Tools.SessionContext do
             }
           end)
 
-        {:ok, %{
-          "sessions" => sessions_data,
-          "count" => length(sessions_data),
-          "limit" => limit
-        }}
+        {:ok,
+         %{
+           "sessions" => sessions_data,
+           "count" => length(sessions_data),
+           "limit" => limit
+         }}
 
       {:error, reason} ->
         {:error, error_response("LIST_FAILED", "Failed to list sessions: #{inspect(reason)}")}
@@ -463,12 +485,13 @@ defmodule Prismatic.MCP.Tools.SessionContext do
 
       case mycelial_context_module().search_sessions(opts) do
         {:ok, results} ->
-          {:ok, %{
-            "results" => Enum.map(results, &map_to_string_keys/1),
-            "count" => length(results),
-            "pattern" => pattern_str,
-            "search_in" => to_string(search_in)
-          }}
+          {:ok,
+           %{
+             "results" => Enum.map(results, &map_to_string_keys/1),
+             "count" => length(results),
+             "pattern" => pattern_str,
+             "search_in" => to_string(search_in)
+           }}
 
         {:error, reason} ->
           {:error, error_response("SEARCH_FAILED", "Search failed: #{inspect(reason)}")}
@@ -518,18 +541,20 @@ defmodule Prismatic.MCP.Tools.SessionContext do
           |> Enum.map(fn {level, group} -> {to_string(level), length(group)} end)
           |> Map.new()
 
-        {:ok, %{
-          "timeframe" => timeframe,
-          "total_sessions" => length(sessions),
-          "recent_sessions" => length(recent_sessions),
-          "total_size_bytes" => total_size,
-          "recent_size_bytes" => recent_size,
-          "by_compression_level" => by_level,
-          "average_size" => if(sessions != [], do: div(total_size, length(sessions)), else: 0)
-        }}
+        {:ok,
+         %{
+           "timeframe" => timeframe,
+           "total_sessions" => length(sessions),
+           "recent_sessions" => length(recent_sessions),
+           "total_size_bytes" => total_size,
+           "recent_size_bytes" => recent_size,
+           "by_compression_level" => by_level,
+           "average_size" => if(sessions != [], do: div(total_size, length(sessions)), else: 0)
+         }}
 
       {:error, reason} ->
-        {:error, error_response("ANALYTICS_FAILED", "Failed to get analytics: #{inspect(reason)}")}
+        {:error,
+         error_response("ANALYTICS_FAILED", "Failed to get analytics: #{inspect(reason)}")}
     end
   end
 
@@ -539,7 +564,8 @@ defmodule Prismatic.MCP.Tools.SessionContext do
         {:ok, map_to_string_keys(stats)}
 
       {:error, reason} ->
-        {:error, error_response("STATS_FAILED", "Failed to get compression stats: #{inspect(reason)}")}
+        {:error,
+         error_response("STATS_FAILED", "Failed to get compression stats: #{inspect(reason)}")}
     end
   end
 
@@ -568,28 +594,30 @@ defmodule Prismatic.MCP.Tools.SessionContext do
   end
 
   defp wrap_response({:ok, data}, tool_name, execution_time_ms) do
-    {:ok, %{
-      "success" => true,
-      "data" => data,
-      "metadata" => %{
-        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        "execution_time_ms" => Float.round(execution_time_ms, 2),
-        "operation" => tool_name,
-        "version" => @vsn
-      }
-    }}
+    {:ok,
+     %{
+       "success" => true,
+       "data" => data,
+       "metadata" => %{
+         "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+         "execution_time_ms" => Float.round(execution_time_ms, 2),
+         "operation" => tool_name,
+         "version" => @vsn
+       }
+     }}
   end
 
   defp wrap_response({:error, error}, tool_name, execution_time_ms) do
-    {:error, %{
-      "success" => false,
-      "error" => error,
-      "metadata" => %{
-        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        "execution_time_ms" => Float.round(execution_time_ms, 2),
-        "operation" => tool_name
-      }
-    }}
+    {:error,
+     %{
+       "success" => false,
+       "error" => error,
+       "metadata" => %{
+         "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+         "execution_time_ms" => Float.round(execution_time_ms, 2),
+         "operation" => tool_name
+       }
+     }}
   end
 
   defp error_response(code, message, details \\ %{}) do

@@ -119,7 +119,9 @@ defmodule Mix.Tasks.AutoevolveTest do
       case result do
         {:ok, mega_result} ->
           assert is_map(mega_result)
-          assert Map.has_key?(mega_result, :total_duration_ms) or Map.has_key?(mega_result, :phases)
+
+          assert Map.has_key?(mega_result, :total_duration_ms) or
+                   Map.has_key?(mega_result, :phases)
 
         {:error, _reason} ->
           assert true
@@ -228,9 +230,10 @@ defmodule Mix.Tasks.AutoevolveTest do
 
   describe "CLI run/1" do
     test "run with status command produces output" do
-      output = capture_io(fn ->
-        Mix.Tasks.Autoevolve.run(["status"])
-      end)
+      output =
+        capture_io(fn ->
+          Mix.Tasks.Autoevolve.run(["status"])
+        end)
 
       assert is_binary(output)
     end

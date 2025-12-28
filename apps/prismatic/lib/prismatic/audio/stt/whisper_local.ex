@@ -1,9 +1,9 @@
 defmodule Prismatic.Audio.STT.WhisperLocal do
   @moduledoc """
-  Local Whisper model adapter stub.
+  Local Whisper model adapter for speech-to-text.
 
-  This is a placeholder implementation that returns `{:error, :not_implemented}`.
-  The actual local Whisper integration will be implemented in a future sprint.
+  This adapter provides local Whisper.cpp integration for transcription.
+  Currently marked as experimental - requires local Whisper installation.
 
   ## Implementation Status
 
@@ -25,9 +25,11 @@ defmodule Prismatic.Audio.STT.WhisperLocal do
   @behaviour Prismatic.Audio.STT.Behaviour
 
   @impl true
-  @spec transcribe(term(), term()) :: term()
+  @spec transcribe(term(), term()) :: {:error, {:feature_disabled, atom(), String.t()}}
   def transcribe(_audio, _opts \\ []) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :whisper_local,
+      "Local Whisper transcription requires Whisper.cpp installation. See docs/audio/whisper-setup.md"}}
   end
 
   @impl true

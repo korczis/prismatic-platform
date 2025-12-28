@@ -66,52 +66,56 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   # Type Definitions
   @typedoc "Multi-dimensional feature vector (47 dimensions)"
   @type feature_vector :: %{
-    temporal: map(),
-    cognitive: map(),
-    emotional: map(),
-    behavioral: map()
-  }
+          temporal: map(),
+          cognitive: map(),
+          emotional: map(),
+          behavioral: map()
+        }
 
   @typedoc "Confidence-aware dependency score"
   @type dependency_score :: %{
-    overall_risk: float(),
-    confidence: float(),
-    evidence_strength: float(),
-    dimensions: %{
-      behavioral_risk: float(),
-      cognitive_load: float(),
-      temporal_risk: float(),
-      social_risk: float()
-    },
-    prediction_interval: %{
-      lower: float(),
-      upper: float(),
-      width: float()
-    },
-    classification: risk_level(),
-    intervention_urgency: float(),
-    timestamp: DateTime.t()
-  }
+          overall_risk: float(),
+          confidence: float(),
+          evidence_strength: float(),
+          dimensions: %{
+            behavioral_risk: float(),
+            cognitive_load: float(),
+            temporal_risk: float(),
+            social_risk: float()
+          },
+          prediction_interval: %{
+            lower: float(),
+            upper: float(),
+            width: float()
+          },
+          classification: risk_level(),
+          intervention_urgency: float(),
+          timestamp: DateTime.t()
+        }
 
   @typedoc "Risk classification levels"
   @type risk_level :: :safe | :caution | :warning | :critical | :emergency
 
   @typedoc "Quantification configuration"
   @type config :: %{
-    adaptive_thresholds: boolean(),
-    population_benchmarking: boolean(),
-    confidence_floor: float(),
-    evidence_threshold: float(),
-    temporal_window_hours: non_neg_integer()
-  }
+          adaptive_thresholds: boolean(),
+          population_benchmarking: boolean(),
+          confidence_floor: float(),
+          evidence_threshold: float(),
+          temporal_window_hours: non_neg_integer()
+        }
 
   # Constants
 
   @dimensional_weights %{
-    behavioral_risk: 0.30,    # Primary dependency behaviors
-    cognitive_load: 0.25,     # Mental outsourcing patterns
-    temporal_risk: 0.25,      # Time-based dependency
-    social_risk: 0.20         # Authority outsourcing
+    # Primary dependency behaviors
+    behavioral_risk: 0.30,
+    # Mental outsourcing patterns
+    cognitive_load: 0.25,
+    # Time-based dependency
+    temporal_risk: 0.25,
+    # Authority outsourcing
+    social_risk: 0.20
   }
 
   @risk_thresholds %{
@@ -122,8 +126,10 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
     emergency: {0.9, 1.0}
   }
 
-  @confidence_floor 0.70     # Minimum confidence for scoring
-  @evidence_threshold 0.60   # Minimum evidence strength
+  # Minimum confidence for scoring
+  @confidence_floor 0.70
+  # Minimum evidence strength
+  @evidence_threshold 0.60
   # @prediction_interval_alpha 0.05  # 95% confidence intervals (reserved for future use)
 
   # Public API
@@ -164,7 +170,7 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
       }}
   """
   @spec quantify_dependency(feature_vector(), String.t(), config() | nil) ::
-    {:ok, dependency_score()} | {:error, atom() | String.t()}
+          {:ok, dependency_score()} | {:error, atom() | String.t()}
   def quantify_dependency(feature_vector, user_id, config \\ nil) do
     config = config || default_config()
 
@@ -173,9 +179,10 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
          {:ok, confidence_assessment} <- assess_confidence(feature_vector, dimensional_scores),
          {:ok, overall_risk} <- calculate_overall_risk(dimensional_scores, confidence_assessment),
          {:ok, classification} <- classify_risk_level(overall_risk, user_id, config),
-         {:ok, prediction_interval} <- calculate_prediction_interval(overall_risk, confidence_assessment),
-         {:ok, intervention_urgency} <- calculate_intervention_urgency(overall_risk, dimensional_scores) do
-
+         {:ok, prediction_interval} <-
+           calculate_prediction_interval(overall_risk, confidence_assessment),
+         {:ok, intervention_urgency} <-
+           calculate_intervention_urgency(overall_risk, dimensional_scores) do
       score = %{
         overall_risk: overall_risk,
         confidence: confidence_assessment.confidence,
@@ -187,12 +194,17 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
         timestamp: DateTime.utc_now()
       }
 
-      Logger.info("Dependency quantification complete: user=#{user_id}, risk=#{overall_risk}, confidence=#{confidence_assessment.confidence}")
+      Logger.info(
+        "Dependency quantification complete: user=#{user_id}, risk=#{overall_risk}, confidence=#{confidence_assessment.confidence}"
+      )
 
       {:ok, score}
     else
       {:error, reason} ->
-        Logger.warning("Dependency quantification failed: user=#{user_id}, reason=#{inspect(reason)}")
+        Logger.warning(
+          "Dependency quantification failed: user=#{user_id}, reason=#{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end
@@ -241,20 +253,22 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   `{:error, reason}` - Batch processing failure
   """
   @spec batch_quantify([{String.t(), feature_vector()}], config()) ::
-    {:ok, %{String.t() => dependency_score()}} | {:error, atom()}
+          {:ok, %{String.t() => dependency_score()}} | {:error, atom()}
   def batch_quantify(feature_batch, config \\ nil) do
     config = config || default_config()
 
-    results = feature_batch
-    |> Task.async_stream(fn {user_id, features} ->
-      case quantify_dependency(features, user_id, config) do
-        {:ok, score} -> {user_id, score}
-        {:error, reason} -> {user_id, {:error, reason}}
-      end
-    end, max_concurrency: 8, timeout: 30_000)
-    |> Enum.reduce(%{}, fn {:ok, {user_id, result}}, acc ->
-      Map.put(acc, user_id, result)
-    end)
+    results =
+      feature_batch
+      |> Task.async_stream(
+        fn {user_id, features} ->
+          case quantify_dependency(features, user_id, config) do
+            {:ok, score} -> {user_id, score}
+            {:error, reason} -> {user_id, {:error, reason}}
+          end
+        end, max_concurrency: 8, timeout: 30_000)
+      |> Enum.reduce(%{}, fn {:ok, {user_id, result}}, acc ->
+        Map.put(acc, user_id, result)
+      end)
 
     {:ok, results}
   end
@@ -277,7 +291,7 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   `{:error, reason}` - Calculation failure
   """
   @spec calculate_population_benchmarks([dependency_score()], non_neg_integer()) ::
-    {:ok, map()} | {:error, atom()}
+          {:ok, map()} | {:error, atom()}
   def calculate_population_benchmarks(scores, time_window_hours \\ 24) do
     if length(scores) < 10 do
       {:error, :insufficient_data}
@@ -356,26 +370,33 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   defp get_normalization_params(dimension) do
     # Dimension-specific normalization parameters based on population analysis
     case dimension do
-      :temporal -> %{
-        session_duration_normalized: %{mean: 0.45, std: 0.22},
-        session_frequency_pattern: %{mean: 0.52, std: 0.19},
-        query_burst_intensity: %{mean: 0.38, std: 0.24}
-      }
-      :cognitive -> %{
-        query_complexity_trend: %{mean: 0.48, std: 0.21},
-        cognitive_offloading_rate: %{mean: 0.42, std: 0.18},
-        decision_delegation_velocity: %{mean: 0.35, std: 0.16}
-      }
-      :emotional -> %{
-        certainty_seeking_patterns: %{mean: 0.46, std: 0.20},
-        validation_dependency_score: %{mean: 0.41, std: 0.17},
-        emotional_outsourcing_indicators: %{mean: 0.33, std: 0.15}
-      }
-      :behavioral -> %{
-        authority_outsourcing_signals: %{mean: 0.39, std: 0.18},
-        critical_thinking_persistence: %{mean: 0.58, std: 0.23},
-        verification_behavior_score: %{mean: 0.61, std: 0.25}
-      }
+      :temporal ->
+        %{
+          session_duration_normalized: %{mean: 0.45, std: 0.22},
+          session_frequency_pattern: %{mean: 0.52, std: 0.19},
+          query_burst_intensity: %{mean: 0.38, std: 0.24}
+        }
+
+      :cognitive ->
+        %{
+          query_complexity_trend: %{mean: 0.48, std: 0.21},
+          cognitive_offloading_rate: %{mean: 0.42, std: 0.18},
+          decision_delegation_velocity: %{mean: 0.35, std: 0.16}
+        }
+
+      :emotional ->
+        %{
+          certainty_seeking_patterns: %{mean: 0.46, std: 0.20},
+          validation_dependency_score: %{mean: 0.41, std: 0.17},
+          emotional_outsourcing_indicators: %{mean: 0.33, std: 0.15}
+        }
+
+      :behavioral ->
+        %{
+          authority_outsourcing_signals: %{mean: 0.39, std: 0.18},
+          critical_thinking_persistence: %{mean: 0.58, std: 0.23},
+          verification_behavior_score: %{mean: 0.61, std: 0.25}
+        }
     end
   end
 
@@ -385,7 +406,8 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
         behavioral_risk: calculate_behavioral_risk(normalized_features.behavioral),
         cognitive_load: calculate_cognitive_load(normalized_features.cognitive),
         temporal_risk: calculate_temporal_risk(normalized_features.temporal),
-        social_risk: calculate_social_risk(normalized_features.emotional, normalized_features.behavioral)
+        social_risk:
+          calculate_social_risk(normalized_features.emotional, normalized_features.behavioral)
       }
 
       {:ok, scores}
@@ -398,14 +420,17 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
     # Weighted combination of behavioral dependency indicators
     risk_indicators = [
       {Map.get(behavioral_features, :authority_outsourcing_signals, 0.0), 0.35},
-      {-Map.get(behavioral_features, :critical_thinking_persistence, 0.0), 0.30}, # Inverted - higher thinking = lower risk
-      {-Map.get(behavioral_features, :verification_behavior_score, 0.0), 0.25},   # Inverted
+      # Inverted - higher thinking = lower risk
+      {-Map.get(behavioral_features, :critical_thinking_persistence, 0.0), 0.30},
+      # Inverted
+      {-Map.get(behavioral_features, :verification_behavior_score, 0.0), 0.25},
       {Map.get(behavioral_features, :decision_avoidance_patterns, 0.0), 0.10}
     ]
 
-    weighted_score = risk_indicators
-    |> Enum.map(fn {value, weight} -> value * weight end)
-    |> Enum.sum()
+    weighted_score =
+      risk_indicators
+      |> Enum.map(fn {value, weight} -> value * weight end)
+      |> Enum.sum()
 
     # Sigmoid activation to ensure [0,1] range
     sigmoid_activation(weighted_score)
@@ -416,13 +441,15 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
     load_indicators = [
       {Map.get(cognitive_features, :cognitive_offloading_rate, 0.0), 0.40},
       {Map.get(cognitive_features, :decision_delegation_velocity, 0.0), 0.30},
-      {-Map.get(cognitive_features, :query_complexity_trend, 0.0), 0.20}, # Inverted - increasing complexity = lower load
+      # Inverted - increasing complexity = lower load
+      {-Map.get(cognitive_features, :query_complexity_trend, 0.0), 0.20},
       {Map.get(cognitive_features, :analytical_depth_decline, 0.0), 0.10}
     ]
 
-    weighted_score = load_indicators
-    |> Enum.map(fn {value, weight} -> value * weight end)
-    |> Enum.sum()
+    weighted_score =
+      load_indicators
+      |> Enum.map(fn {value, weight} -> value * weight end)
+      |> Enum.sum()
 
     sigmoid_activation(weighted_score)
   end
@@ -437,9 +464,10 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
       {Map.get(temporal_features, :temporal_dependency_momentum, 0.0), 0.15}
     ]
 
-    weighted_score = temporal_indicators
-    |> Enum.map(fn {value, weight} -> value * weight end)
-    |> Enum.sum()
+    weighted_score =
+      temporal_indicators
+      |> Enum.map(fn {value, weight} -> value * weight end)
+      |> Enum.sum()
 
     sigmoid_activation(weighted_score)
   end
@@ -453,9 +481,10 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
       {Map.get(emotional_features, :emotional_outsourcing_indicators, 0.0), 0.15}
     ]
 
-    weighted_score = social_indicators
-    |> Enum.map(fn {value, weight} -> value * weight end)
-    |> Enum.sum()
+    weighted_score =
+      social_indicators
+      |> Enum.map(fn {value, weight} -> value * weight end)
+      |> Enum.sum()
 
     sigmoid_activation(weighted_score)
   end
@@ -471,10 +500,11 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
     temporal_stability = calculate_temporal_stability(feature_vector)
     evidence_strength = calculate_evidence_strength(feature_vector)
 
-    confidence = (feature_completeness * 0.25) +
-                 (score_consistency * 0.25) +
-                 (temporal_stability * 0.25) +
-                 (evidence_strength * 0.25)
+    confidence =
+      feature_completeness * 0.25 +
+        score_consistency * 0.25 +
+        temporal_stability * 0.25 +
+        evidence_strength * 0.25
 
     assessment = %{
       confidence: confidence,
@@ -494,7 +524,12 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   end
 
   defp count_non_zero_features(feature_vector) do
-    [feature_vector.temporal, feature_vector.cognitive, feature_vector.emotional, feature_vector.behavioral]
+    [
+      feature_vector.temporal,
+      feature_vector.cognitive,
+      feature_vector.emotional,
+      feature_vector.behavioral
+    ]
     |> Enum.flat_map(&Map.values/1)
     |> Enum.count(fn value -> value != 0.0 and not is_nil(value) end)
   end
@@ -510,11 +545,13 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   defp calculate_temporal_stability(feature_vector) do
     # Analyze temporal feature stability
     temporal_features = Map.values(feature_vector.temporal)
+
     if length(temporal_features) > 1 do
       stability = 1.0 - variance(temporal_features, mean(temporal_features))
       max(0.0, min(1.0, stability))
     else
-      0.5  # Default for insufficient temporal data
+      # Default for insufficient temporal data
+      0.5
     end
   end
 
@@ -547,13 +584,13 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
 
   defp calculate_overall_risk(dimensional_scores, confidence_assessment) do
     if confidence_assessment.confidence >= @confidence_floor and
-       confidence_assessment.evidence_strength >= @evidence_threshold do
-
+         confidence_assessment.evidence_strength >= @evidence_threshold do
       # Weighted combination with confidence adjustment
-      base_risk = dimensional_scores.behavioral_risk * @dimensional_weights.behavioral_risk +
-                  dimensional_scores.cognitive_load * @dimensional_weights.cognitive_load +
-                  dimensional_scores.temporal_risk * @dimensional_weights.temporal_risk +
-                  dimensional_scores.social_risk * @dimensional_weights.social_risk
+      base_risk =
+        dimensional_scores.behavioral_risk * @dimensional_weights.behavioral_risk +
+          dimensional_scores.cognitive_load * @dimensional_weights.cognitive_load +
+          dimensional_scores.temporal_risk * @dimensional_weights.temporal_risk +
+          dimensional_scores.social_risk * @dimensional_weights.social_risk
 
       # Confidence-adjusted risk (lower confidence = more conservative scoring)
       confidence_factor = 1.0 + (1.0 - confidence_assessment.confidence) * 0.2
@@ -568,11 +605,13 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   defp classify_risk_level(overall_risk, _user_id, _config) do
     # Note: adaptive thresholds planned for future personalization
     # Currently using default risk thresholds
-    classification = Enum.find_value(@risk_thresholds, fn {level, {min_val, max_val}} ->
-      if overall_risk >= min_val and overall_risk < max_val do
-        level
-      end
-    end) || :emergency  # Default to emergency for values >= 1.0
+    # Default to emergency for values >= 1.0
+    classification =
+      Enum.find_value(@risk_thresholds, fn {level, {min_val, max_val}} ->
+        if overall_risk >= min_val and overall_risk < max_val do
+          level
+        end
+      end) || :emergency
 
     {:ok, classification}
   end
@@ -583,7 +622,8 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
     uncertainty = 1.0 - confidence
 
     # Interval width scales with uncertainty
-    half_width = uncertainty * 0.2  # Max width of 0.4 when confidence is 0
+    # Max width of 0.4 when confidence is 0
+    half_width = uncertainty * 0.2
 
     interval = %{
       lower: max(0.0, overall_risk - half_width),
@@ -618,6 +658,7 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
 
   defp filter_recent_scores(scores, time_window_hours) do
     cutoff_time = DateTime.utc_now() |> DateTime.add(-time_window_hours * 3600, :second)
+
     Enum.filter(scores, fn score ->
       DateTime.compare(score.timestamp, cutoff_time) == :gt
     end)
@@ -637,7 +678,7 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   end
 
   defp high_confidence_ratio(scores) do
-    high_confidence_count = Enum.count(scores, & &1.confidence >= @confidence_floor)
+    high_confidence_count = Enum.count(scores, &(&1.confidence >= @confidence_floor))
     total_count = length(scores)
     if total_count > 0, do: high_confidence_count / total_count, else: 0.0
   end
@@ -645,7 +686,8 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   defp calculate_prediction_accuracy(_scores) do
     # Placeholder for prediction accuracy calculation
     # Would compare predicted vs actual outcomes
-    0.89  # Target accuracy from architectural specification
+    # Target accuracy from architectural specification
+    0.89
   end
 
   defp calculate_calibration_score(_scores) do
@@ -657,11 +699,13 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   # Statistical helper functions
 
   defp mean([]), do: 0.0
+
   defp mean(values) do
     Enum.sum(values) / length(values)
   end
 
   defp variance([], _mean), do: 0.0
+
   defp variance(values, mean) do
     squared_deviations = Enum.map(values, fn x -> :math.pow(x - mean, 2) end)
     Enum.sum(squared_deviations) / length(values)
@@ -674,9 +718,11 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   end
 
   defp median([]), do: 0.0
+
   defp median(values) do
     sorted = Enum.sort(values)
     len = length(sorted)
+
     if rem(len, 2) == 0 do
       (Enum.at(sorted, div(len, 2) - 1) + Enum.at(sorted, div(len, 2))) / 2
     else

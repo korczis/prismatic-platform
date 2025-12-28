@@ -4,9 +4,15 @@ defmodule PrismaticStorageKuzudb.OsintGraphTest do
 
   Tests entity network discovery, suspicious pattern detection,
   influence scoring, and connection analysis.
+
+  Requires a running KuzuDB instance. Excluded by default.
+  Run with: mix test --include external_db
   """
 
   use ExUnit.Case, async: true
+
+  # These tests require a running KuzuDB instance
+  @moduletag :external_db
 
   alias PrismaticStorageKuzudb.OsintGraph
 

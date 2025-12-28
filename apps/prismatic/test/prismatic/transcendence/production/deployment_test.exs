@@ -4,7 +4,8 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
   Tests rolling updates, blue-green deployments, canary releases, and rollback functionality.
   """
 
-  use ExUnit.Case, async: false  # Sequential due to ETS table usage
+  # Sequential due to ETS table usage
+  use ExUnit.Case, async: false
 
   alias Prismatic.Transcendence.Production.Deployment
 
@@ -87,7 +88,9 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
         # Missing version and components
       }
 
-      assert {:error, {:missing_required_fields, missing_fields}} = Deployment.initialize_deployment(incomplete_config)
+      assert {:error, {:missing_required_fields, missing_fields}} =
+               Deployment.initialize_deployment(incomplete_config)
+
       assert :version in missing_fields
       assert :components in missing_fields
     end
@@ -99,17 +102,20 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
         components: [:test_component]
       }
 
-      assert {:error, {:invalid_strategy, :unsupported_strategy}} = Deployment.initialize_deployment(config)
+      assert {:error, {:invalid_strategy, :unsupported_strategy}} =
+               Deployment.initialize_deployment(config)
     end
 
     test "initialize_deployment/1 with invalid components" do
       config = %{
         strategy: :rolling_update,
         version: "1.0.0",
-        components: ["string_component", :valid_component]  # Mix of string and atom
+        # Mix of string and atom
+        components: ["string_component", :valid_component]
       }
 
-      assert {:error, {:invalid_components, :non_atom_components}} = Deployment.initialize_deployment(config)
+      assert {:error, {:invalid_components, :non_atom_components}} =
+               Deployment.initialize_deployment(config)
     end
 
     test "initialize_deployment/1 with empty components" do
@@ -119,7 +125,8 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
         components: []
       }
 
-      assert {:error, {:invalid_components, :invalid_components_format}} = Deployment.initialize_deployment(config)
+      assert {:error, {:invalid_components, :invalid_components_format}} =
+               Deployment.initialize_deployment(config)
     end
   end
 
@@ -205,7 +212,17 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
 
       # Check status during execution (may be in progress or completed)
       {:ok, execution_status} = Deployment.get_deployment_status(deployment.id)
-      assert execution_status.status in [:pending, :in_progress, :validating, :completed, :rolling_back, :rolled_back, :failed]
+
+      assert execution_status.status in [
+               :pending,
+               :in_progress,
+               :validating,
+               :completed,
+               :rolling_back,
+               :rolled_back,
+               :failed
+             ]
+
       assert execution_status.execution_duration_ms > initial_status.execution_duration_ms
 
       # Wait for completion
@@ -237,7 +254,9 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
 
       # Perform manual rollback
       rollback_reason = "performance degradation detected"
-      assert {:ok, rollback_result} = Deployment.rollback_deployment(deployment.id, rollback_reason)
+
+      assert {:ok, rollback_result} =
+               Deployment.rollback_deployment(deployment.id, rollback_reason)
 
       assert rollback_result.deployment_id == deployment.id
       assert rollback_result.rollback_executed == true
@@ -261,13 +280,15 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
       {:ok, _result} = Deployment.execute_deployment(deployment.id)
 
       # Rollback
-      assert {:ok, rollback_result} = Deployment.rollback_deployment(deployment.id, "traffic issues")
+      assert {:ok, rollback_result} =
+               Deployment.rollback_deployment(deployment.id, "traffic issues")
 
       assert rollback_result.rollback_executed == true
     end
 
     test "rollback_deployment/1 with nonexistent deployment" do
-      assert {:error, :deployment_not_found} = Deployment.rollback_deployment("nonexistent_id", "test rollback")
+      assert {:error, :deployment_not_found} =
+               Deployment.rollback_deployment("nonexistent_id", "test rollback")
     end
   end
 
@@ -350,7 +371,12 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
     end
 
     test "list_deployments/1 with component filter" do
-      config1 = %{strategy: :rolling_update, version: "1.0.0", components: [:shared_component, :other]}
+      config1 = %{
+        strategy: :rolling_update,
+        version: "1.0.0",
+        components: [:shared_component, :other]
+      }
+
       config2 = %{strategy: :blue_green, version: "2.0.0", components: [:shared_component]}
       config3 = %{strategy: :canary_release, version: "1.5.0", components: [:different_component]}
 
@@ -378,10 +404,11 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
       {:ok, _deployment3} = Deployment.initialize_deployment(config3)
 
       # Filter by strategy AND version
-      assert {:ok, filtered_deployments} = Deployment.list_deployments(
-        strategy: :rolling_update,
-        version: "1.0.0"
-      )
+      assert {:ok, filtered_deployments} =
+               Deployment.list_deployments(
+                 strategy: :rolling_update,
+                 version: "1.0.0"
+               )
 
       assert length(filtered_deployments) == 1
       assert hd(filtered_deployments).id == deployment1.id
@@ -429,7 +456,8 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
       config = %{
         strategy: :rolling_update,
         version: "1.0.0",
-        components: [:comp1, :comp2, :comp3, :comp4]  # Multiple components for progress tracking
+        # Multiple components for progress tracking
+        components: [:comp1, :comp2, :comp3, :comp4]
       }
 
       {:ok, deployment} = Deployment.initialize_deployment(config)
@@ -504,18 +532,20 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
 
     test "handles concurrent deployment requests" do
       # Create multiple deployments concurrently
-      configs = for i <- 1..5 do
-        %{
-          strategy: :rolling_update,
-          version: "concurrent_#{i}",
-          components: [:"component_#{i}"]
-        }
-      end
+      configs =
+        for i <- 1..5 do
+          %{
+            strategy: :rolling_update,
+            version: "concurrent_#{i}",
+            components: [:"component_#{i}"]
+          }
+        end
 
       # Initialize all deployments concurrently
-      init_tasks = Enum.map(configs, fn config ->
-        Task.async(fn -> Deployment.initialize_deployment(config) end)
-      end)
+      init_tasks =
+        Enum.map(configs, fn config ->
+          Task.async(fn -> Deployment.initialize_deployment(config) end)
+        end)
 
       init_results = Task.await_many(init_tasks, 5_000)
 
@@ -526,9 +556,10 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
       deployment_ids = Enum.map(init_results, fn {:ok, deployment} -> deployment.id end)
 
       # Execute all deployments concurrently
-      exec_tasks = Enum.map(deployment_ids, fn deployment_id ->
-        Task.async(fn -> Deployment.execute_deployment(deployment_id) end)
-      end)
+      exec_tasks =
+        Enum.map(deployment_ids, fn deployment_id ->
+          Task.async(fn -> Deployment.execute_deployment(deployment_id) end)
+        end)
 
       exec_results = Task.await_many(exec_tasks, 30_000)
 
@@ -578,7 +609,8 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
         strategy: :rolling_update,
         version: "high_threshold",
         components: [:test_component],
-        rollback_threshold: 0.99  # Very high threshold
+        # Very high threshold
+        rollback_threshold: 0.99
       }
 
       {:ok, deployment} = Deployment.initialize_deployment(high_threshold_config)
@@ -598,14 +630,15 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
     # Get all deployments and remove test-related ones
     {:ok, deployments} = Deployment.list_deployments()
 
-    test_deployment_ids = deployments
-    |> Enum.filter(fn deployment ->
-      String.contains?(deployment.config.version, "test") or
-      String.contains?(deployment.config.version, "concurrent") or
-      String.contains?(deployment.config.version, "error") or
-      String.contains?(deployment.config.version, "monitoring")
-    end)
-    |> Enum.map(& &1.id)
+    test_deployment_ids =
+      deployments
+      |> Enum.filter(fn deployment ->
+        String.contains?(deployment.config.version, "test") or
+          String.contains?(deployment.config.version, "concurrent") or
+          String.contains?(deployment.config.version, "error") or
+          String.contains?(deployment.config.version, "monitoring")
+      end)
+      |> Enum.map(& &1.id)
 
     # In a real implementation, we might have a cleanup function
     # For now, we rely on ETS table cleanup
@@ -615,7 +648,8 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
   defp monitor_deployment_progress(deployment_id, snapshots_count) do
     for _i <- 1..snapshots_count do
       {:ok, status} = Deployment.get_deployment_status(deployment_id)
-      Process.sleep(500)  # Small delay between snapshots
+      # Small delay between snapshots
+      Process.sleep(500)
       status
     end
   end

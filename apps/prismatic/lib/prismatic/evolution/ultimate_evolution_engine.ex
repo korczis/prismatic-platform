@@ -318,7 +318,8 @@ defmodule Prismatic.Evolution.UltimateEvolutionEngine do
           analyze_and_update_convergence(fusion_results, state.convergence_tracker, params)
 
         # Phase 6: Compile Results
-        result = compile_evolution_results(domain_results, fusion_results, converged, quality_score)
+        result =
+          compile_evolution_results(domain_results, fusion_results, converged, quality_score)
 
         # Phase 7: Update State
         updated_state = update_evolution_state(state, result, updated_tracker)
@@ -596,9 +597,13 @@ defmodule Prismatic.Evolution.UltimateEvolutionEngine do
       |> Map.update(:best_quality_score, result.quality_score, fn old ->
         max(old, result.quality_score)
       end)
-      |> Map.update(:convergence_events, if(result.convergence_achieved, do: 1, else: 0), fn old ->
-        old + if(result.convergence_achieved, do: 1, else: 0)
-      end)
+      |> Map.update(
+        :convergence_events,
+        if(result.convergence_achieved, do: 1, else: 0),
+        fn old ->
+          old + if(result.convergence_achieved, do: 1, else: 0)
+        end
+      )
       |> update_domain_stats(result.domains_optimized)
 
     %{

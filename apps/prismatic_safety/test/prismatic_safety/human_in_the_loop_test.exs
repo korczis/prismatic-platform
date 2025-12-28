@@ -69,9 +69,11 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
       }
 
       result = HumanInTheLoop.require_human_review(operation)
+
       case result do
         {:requires_review, review_details} ->
           assert is_binary(review_details.review_id)
+
         {:pre_approved, reason} ->
           assert is_atom(reason)
       end
@@ -117,7 +119,7 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
       }
 
       assert {:pre_approved, {:pre_approval_code, "APPROVED_2025_001"}} =
-        HumanInTheLoop.require_human_review(operation)
+               HumanInTheLoop.require_human_review(operation)
     end
   end
 
@@ -134,12 +136,13 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
       {:requires_review, review_details} = HumanInTheLoop.require_human_review(operation)
       review_id = review_details.review_id
 
-      result = HumanInTheLoop.submit_human_decision(
-        review_id,
-        :approved,
-        "reviewer_001",
-        "Operation approved after thorough review. Scope and methods are appropriate."
-      )
+      result =
+        HumanInTheLoop.submit_human_decision(
+          review_id,
+          :approved,
+          "reviewer_001",
+          "Operation approved after thorough review. Scope and methods are appropriate."
+        )
 
       assert {:decision_recorded, decision_details} = result
       assert decision_details.decision == :approved
@@ -160,12 +163,13 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
       {:requires_review, review_details} = HumanInTheLoop.require_human_review(operation)
       review_id = review_details.review_id
 
-      result = HumanInTheLoop.submit_human_decision(
-        review_id,
-        :rejected,
-        "reviewer_002",
-        "Operation rejected due to insufficient justification for individual targeting."
-      )
+      result =
+        HumanInTheLoop.submit_human_decision(
+          review_id,
+          :rejected,
+          "reviewer_002",
+          "Operation rejected due to insufficient justification for individual targeting."
+        )
 
       assert {:decision_recorded, decision_details} = result
       assert decision_details.decision == :rejected
@@ -175,12 +179,13 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
     test "handles review for non-existent review ID" do
       start_supervised!(HumanInTheLoop)
 
-      result = HumanInTheLoop.submit_human_decision(
-        "invalid_review_123",
-        :approved,
-        "reviewer_001",
-        "Some reasoning"
-      )
+      result =
+        HumanInTheLoop.submit_human_decision(
+          "invalid_review_123",
+          :approved,
+          "reviewer_001",
+          "Some reasoning"
+        )
 
       assert {:error, :review_not_found} = result
     end
@@ -197,10 +202,11 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
       {:requires_review, review_details} = HumanInTheLoop.require_human_review(operation)
       review_id = review_details.review_id
 
-      result = HumanInTheLoop.escalate_review(
-        review_id,
-        "Complex technical implications require senior review"
-      )
+      result =
+        HumanInTheLoop.escalate_review(
+          review_id,
+          "Complex technical implications require senior review"
+        )
 
       assert {:escalated, escalated_review} = result
       assert escalated_review.status == :escalated
@@ -309,7 +315,8 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
 
       stats = HumanInTheLoop.get_oversight_stats()
       assert stats.total_reviews >= 2
-      assert stats.approval_rate == 50.0  # 1 approved out of 2 total
+      # 1 approved out of 2 total
+      assert stats.approval_rate == 50.0
     end
   end
 
@@ -323,11 +330,12 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
         description: "Response to active security incident"
       }
 
-      result = HumanInTheLoop.emergency_override(
-        operation,
-        "EMERGENCY_SECURITY_001",
-        "Active security breach requires immediate automated response. Lives at risk."
-      )
+      result =
+        HumanInTheLoop.emergency_override(
+          operation,
+          "EMERGENCY_SECURITY_001",
+          "Active security breach requires immediate automated response. Lives at risk."
+        )
 
       assert {:override_granted, override_id} = result
       assert is_binary(override_id)
@@ -339,11 +347,12 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
 
       operation = %{type: :routine_operation}
 
-      result = HumanInTheLoop.emergency_override(
-        operation,
-        "INVALID",
-        "Short"
-      )
+      result =
+        HumanInTheLoop.emergency_override(
+          operation,
+          "INVALID",
+          "Short"
+        )
 
       assert {:override_denied, :insufficient_authorization} = result
     end
@@ -402,7 +411,8 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
       case result do
         {:blocked, {:weaponization_threat, _reason}} -> assert true
         {:blocked, {:weaponization_warning, _warnings}} -> assert true
-        {:requires_review, _review} -> assert true  # May require review instead of blocking
+        # May require review instead of blocking
+        {:requires_review, _review} -> assert true
         other -> flunk("Expected operation to be blocked or flagged, got: #{inspect(other)}")
       end
     end
@@ -443,9 +453,9 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
 
       # Should either be pre-approved as low risk or require review
       assert result in [
-        {:pre_approved, :low_risk_operation},
-        {:requires_review, %{}}
-      ] or match?({:requires_review, _}, result)
+               {:pre_approved, :low_risk_operation},
+               {:requires_review, %{}}
+             ] or match?({:requires_review, _}, result)
     end
 
     test "handles empty operations" do
@@ -466,11 +476,12 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
       }
 
       # Submit multiple concurrent requests
-      tasks = Enum.map(1..5, fn _i ->
-        Task.async(fn ->
-          HumanInTheLoop.require_human_review(operation)
+      tasks =
+        Enum.map(1..5, fn _i ->
+          Task.async(fn ->
+            HumanInTheLoop.require_human_review(operation)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
@@ -479,8 +490,10 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
         case result do
           {:requires_review, review_details} ->
             assert is_binary(review_details.review_id)
+
           {:blocked, _reason} ->
             assert true
+
           {:pre_approved, _reason} ->
             assert true
         end
@@ -512,7 +525,9 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
         description: "Critical system modification"
       }
 
-      {:requires_review, critical_review} = HumanInTheLoop.require_human_review(critical_operation)
+      {:requires_review, critical_review} =
+        HumanInTheLoop.require_human_review(critical_operation)
+
       assert critical_review.priority == :critical
 
       # Standard priority operation
@@ -524,11 +539,14 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
       }
 
       result = HumanInTheLoop.require_human_review(standard_operation)
+
       case result do
         {:requires_review, standard_review} ->
           assert standard_review.priority in [:standard, :urgent]
+
         {:pre_approved, _} ->
-          assert true  # Research may be pre-approved
+          # Research may be pre-approved
+          assert true
       end
     end
 

@@ -163,9 +163,14 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   @spec parse_subject(String.t() | map()) :: {:ok, atom(), String.t()} | {:error, term()}
   defp parse_subject(subject) when is_binary(subject) do
     cond do
-      String.contains?(subject, "@") -> {:ok, :email, subject}
-      String.match?(subject, ~r/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z]{2,})+$/i) -> {:ok, :domain, subject}
-      true -> {:ok, :company, subject}
+      String.contains?(subject, "@") ->
+        {:ok, :email, subject}
+
+      String.match?(subject, ~r/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z]{2,})+$/i) ->
+        {:ok, :domain, subject}
+
+      true ->
+        {:ok, :company, subject}
     end
   end
 

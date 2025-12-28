@@ -771,7 +771,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
         {:ok, result} ->
           {:ok, result}
 
-        {:error, :not_implemented} ->
+        {:error, {:feature_disabled, _feature, _message}} ->
           # Fallback to HTTP-based MCP call
           execute_http_mcp_query(mcp_request, connection)
 

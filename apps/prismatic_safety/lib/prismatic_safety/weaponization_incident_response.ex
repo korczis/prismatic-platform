@@ -172,7 +172,15 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   ]
 
   # Incident lifecycle states
-  @incident_states [:detected, :classified, :contained, :investigating, :recovering, :resolved, :closed]
+  @incident_states [
+    :detected,
+    :classified,
+    :contained,
+    :investigating,
+    :recovering,
+    :resolved,
+    :closed
+  ]
 
   # Configuration accessors
   @doc "Returns the available severity levels."
@@ -215,39 +223,37 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
     Configuration for Weaponization Incident Response.
     """
 
-    defstruct [
-      detection: %{
-        enabled: true,
-        sensitivity: :high,
-        pattern_matching: true,
-        behavioral_analysis: true,
-        anomaly_detection: true
-      },
-      containment: %{
-        auto_contain_critical: true,
-        auto_contain_high: true,
-        isolation_timeout_ms: 100,
-        network_segmentation: true
-      },
-      evidence: %{
-        preserve_all: true,
-        retention_days: 365,
-        encryption_enabled: true,
-        integrity_verification: true
-      },
-      notification: %{
-        enabled: true,
-        channels: [:internal, :email, :sms],
-        escalation_enabled: true,
-        external_reporting: false
-      },
-      recovery: %{
-        auto_recovery_low: true,
-        checkpoint_required: true,
-        hardening_enabled: true,
-        monitoring_period_hours: 72
-      }
-    ]
+    defstruct detection: %{
+                enabled: true,
+                sensitivity: :high,
+                pattern_matching: true,
+                behavioral_analysis: true,
+                anomaly_detection: true
+              },
+              containment: %{
+                auto_contain_critical: true,
+                auto_contain_high: true,
+                isolation_timeout_ms: 100,
+                network_segmentation: true
+              },
+              evidence: %{
+                preserve_all: true,
+                retention_days: 365,
+                encryption_enabled: true,
+                integrity_verification: true
+              },
+              notification: %{
+                enabled: true,
+                channels: [:internal, :email, :sms],
+                escalation_enabled: true,
+                external_reporting: false
+              },
+              recovery: %{
+                auto_recovery_low: true,
+                checkpoint_required: true,
+                hardening_enabled: true,
+                monitoring_period_hours: 72
+              }
   end
 
   ## Incident Structure
@@ -366,10 +372,10 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
       {:incident_created, incident_id, :high} = report_incident(incident_data)
   """
   @spec report_incident(map()) ::
-    {:incident_created, binary(), atom()} |
-    {:auto_contained, binary(), map()} |
-    {:escalated, binary(), map()} |
-    {:error, atom()}
+          {:incident_created, binary(), atom()}
+          | {:auto_contained, binary(), map()}
+          | {:escalated, binary(), map()}
+          | {:error, atom()}
   def report_incident(incident_data) when is_map(incident_data) do
     GenServer.call(__MODULE__, {:report_incident, incident_data})
   end
@@ -648,7 +654,6 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
       # Layer 1: Validate and classify incident
       with {:ok, validated_data} <- validate_incident_data(incident_data),
            {:ok, classification} <- classify_incident(validated_data, state) do
-
         # Create incident record
         incident = create_incident(validated_data, classification)
 
@@ -663,21 +668,27 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
         final_incident = Map.get(evidence_state.active_incidents, incident.incident_id, incident)
 
         # Update state - use the final_incident which may have containment updates
-        updated_incidents = Map.put(evidence_state.active_incidents, incident.incident_id, final_incident)
+        updated_incidents =
+          Map.put(evidence_state.active_incidents, incident.incident_id, final_incident)
+
         updated_history = [final_incident | evidence_state.incident_history]
         updated_stats = update_incident_statistics(evidence_state.statistics, classification)
 
-        final_state = %{evidence_state |
-          active_incidents: updated_incidents,
-          incident_history: Enum.take(updated_history, 10_000),
-          statistics: updated_stats
+        final_state = %{
+          evidence_state
+          | active_incidents: updated_incidents,
+            incident_history: Enum.take(updated_history, 10_000),
+            statistics: updated_stats
         }
 
         # Determine response type
         response = determine_response(incident, containment_result, classification)
 
         execution_time = System.monotonic_time(:millisecond) - start_time
-        Logger.info("Incident #{incident.incident_id} reported in #{execution_time}ms - Severity: #{classification.severity}")
+
+        Logger.info(
+          "Incident #{incident.incident_id} reported in #{execution_time}ms - Severity: #{classification.severity}"
+        )
 
         {:reply, response, final_state}
       else
@@ -700,6 +711,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
           nil -> {:reply, {:error, :not_found}, state}
           incident -> {:reply, format_incident_status(incident, state), state}
         end
+
       incident ->
         {:reply, format_incident_status(incident, state), state}
     end
@@ -739,7 +751,10 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
 
       _incident ->
         evidence = create_evidence_record(incident_id, evidence_data, evidence_type)
-        updated_evidence_store = add_evidence_to_store(state.evidence_store, incident_id, evidence)
+
+        updated_evidence_store =
+          add_evidence_to_store(state.evidence_store, incident_id, evidence)
+
         {:reply, {:ok, evidence.evidence_id}, %{state | evidence_store: updated_evidence_store}}
     end
   end
@@ -780,10 +795,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
 
       incident ->
         if incident.state == :recovering do
-          resolved_incident = %{incident |
-            state: :resolved,
-            resolved_at: DateTime.utc_now(),
-            metadata: Map.put(incident.metadata || %{}, :resolution_notes, resolution_notes)
+          resolved_incident = %{
+            incident
+            | state: :resolved,
+              resolved_at: DateTime.utc_now(),
+              metadata: Map.put(incident.metadata || %{}, :resolution_notes, resolution_notes)
           }
 
           # Move to history
@@ -791,11 +807,13 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
           updated_history = [resolved_incident | state.incident_history]
           updated_stats = update_resolution_statistics(state.statistics)
 
-          {:reply, :ok, %{state |
-            active_incidents: updated_active,
-            incident_history: Enum.take(updated_history, 10_000),
-            statistics: updated_stats
-          }}
+          {:reply, :ok,
+           %{
+             state
+             | active_incidents: updated_active,
+               incident_history: Enum.take(updated_history, 10_000),
+               statistics: updated_stats
+           }}
         else
           {:reply, {:error, :invalid_state_for_resolution}, state}
         end
@@ -853,20 +871,23 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
       status: :active
     }
 
-    updated_containment = Map.put(
-      state.containment_status.active_containments,
-      emergency_id,
-      system_containment
-    )
+    updated_containment =
+      Map.put(
+        state.containment_status.active_containments,
+        emergency_id,
+        system_containment
+      )
 
-    updated_stats = %{state.statistics |
-      emergency_activations: state.statistics.emergency_activations + 1
+    updated_stats = %{
+      state.statistics
+      | emergency_activations: state.statistics.emergency_activations + 1
     }
 
-    new_state = %{state |
-      containment_status: %{state.containment_status | active_containments: updated_containment},
-      statistics: updated_stats,
-      system_health: :critical
+    new_state = %{
+      state
+      | containment_status: %{state.containment_status | active_containments: updated_containment},
+        statistics: updated_stats,
+        system_health: :critical
     }
 
     {:reply, {:ok, emergency_id}, new_state}
@@ -883,16 +904,19 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
           emergency ->
             Logger.info("Emergency protocol #{emergency_id} deactivated with authorization")
 
-            updated_containment = Map.delete(state.containment_status.active_containments, emergency_id)
+            updated_containment =
+              Map.delete(state.containment_status.active_containments, emergency_id)
+
             deactivated_emergency = Map.put(emergency, :deactivated_at, DateTime.utc_now())
             updated_history = [deactivated_emergency | state.containment_status.history]
 
-            new_state = %{state |
-              containment_status: %{
-                active_containments: updated_containment,
-                history: Enum.take(updated_history, 1000)
-              },
-              system_health: recalculate_health(state)
+            new_state = %{
+              state
+              | containment_status: %{
+                  active_containments: updated_containment,
+                  history: Enum.take(updated_history, 1000)
+                },
+                system_health: recalculate_health(state)
             }
 
             {:reply, :ok, new_state}
@@ -956,7 +980,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
       not Enum.all?(required_fields, &Map.has_key?(data, &1)) ->
         {:error, :missing_required_fields}
 
-      not (Map.get(data, :type) in @threat_types) ->
+      Map.get(data, :type) not in @threat_types ->
         {:error, :invalid_threat_type}
 
       true ->
@@ -969,9 +993,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
           metadata: Map.get(data, :metadata, %{}),
           timestamp: DateTime.utc_now()
         }
+
         {:ok, validated}
     end
   end
+
   defp validate_incident_data(_), do: {:error, :invalid_incident_data}
 
   defp classify_incident(incident_data, _state) do
@@ -995,10 +1021,21 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   end
 
   defp get_base_severity(type) do
-    critical_threats = [:belief_manipulation, :identity_attack, :safety_bypass,
-                        :constraint_evasion, :unauthorized_weaponization]
-    high_threats = [:manipulation_attempt, :evolution_hijack, :mass_targeting,
-                   :cognitive_overload]
+    critical_threats = [
+      :belief_manipulation,
+      :identity_attack,
+      :safety_bypass,
+      :constraint_evasion,
+      :unauthorized_weaponization
+    ]
+
+    high_threats = [
+      :manipulation_attempt,
+      :evolution_hijack,
+      :mass_targeting,
+      :cognitive_overload
+    ]
+
     medium_threats = [:data_extraction, :system_exploitation, :agent_infiltration]
 
     cond do
@@ -1024,6 +1061,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
 
     modifier
   end
+
   defp calculate_evidence_modifier(_), do: 0
 
   defp adjust_severity(base_severity, modifier) when modifier >= 3 do
@@ -1035,6 +1073,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
       :critical -> :critical
     end
   end
+
   defp adjust_severity(base_severity, _), do: base_severity
 
   defp categorize_threat(type) do
@@ -1060,12 +1099,13 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   end
 
   defp calculate_risk_score(type, evidence) do
-    base_score = case get_base_severity(type) do
-      :critical -> 0.9
-      :high -> 0.7
-      :medium -> 0.5
-      :low -> 0.3
-    end
+    base_score =
+      case get_base_severity(type) do
+        :critical -> 0.9
+        :high -> 0.7
+        :medium -> 0.5
+        :low -> 0.3
+      end
 
     evidence_adjustment = calculate_evidence_modifier(evidence) * 0.05
     min(1.0, base_score + evidence_adjustment)
@@ -1076,16 +1116,20 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
     evidence_count = map_size(evidence)
     min(1.0, evidence_count * 0.15 + 0.4)
   end
+
   defp calculate_confidence(_), do: 0.4
 
   defp recommend_actions(severity, _type) do
     case severity do
       :critical ->
         [:immediate_isolation, :emergency_notification, :full_evidence_capture, :human_escalation]
+
       :high ->
         [:capability_restriction, :team_notification, :evidence_capture, :monitoring_enhanced]
+
       :medium ->
         [:enhanced_monitoring, :evidence_capture, :scheduled_review]
+
       :low ->
         [:log_incident, :standard_monitoring]
     end
@@ -1108,11 +1152,12 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
       containment_actions: [],
       escalation_history: [],
       recovery_status: nil,
-      metadata: Map.merge(validated_data.metadata, %{
-        classification: classification,
-        risk_score: classification.risk_score,
-        confidence: classification.confidence
-      }),
+      metadata:
+        Map.merge(validated_data.metadata, %{
+          classification: classification,
+          risk_score: classification.risk_score,
+          confidence: classification.confidence
+        }),
       created_at: DateTime.utc_now(),
       updated_at: DateTime.utc_now(),
       resolved_at: nil
@@ -1125,11 +1170,12 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
     config = state.configuration.containment
     severity = classification.severity
 
-    should_contain = cond do
-      severity == :critical and config.auto_contain_critical -> true
-      severity == :high and config.auto_contain_high -> true
-      true -> false
-    end
+    should_contain =
+      cond do
+        severity == :critical and config.auto_contain_critical -> true
+        severity == :high and config.auto_contain_high -> true
+        true -> false
+      end
 
     if should_contain do
       strategy = select_containment_strategy_for_severity(severity)
@@ -1168,46 +1214,56 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
     }
 
     # Execute containment strategy
-    containment_result = case strategy do
-      :immediate_isolation -> execute_isolation(incident, strategy_config)
-      :capability_restriction -> execute_capability_restriction(incident, strategy_config)
-      :monitoring_enhanced -> execute_enhanced_monitoring(incident, strategy_config)
-      :alert_only -> execute_alert_only(incident, strategy_config)
-    end
+    containment_result =
+      case strategy do
+        :immediate_isolation -> execute_isolation(incident, strategy_config)
+        :capability_restriction -> execute_capability_restriction(incident, strategy_config)
+        :monitoring_enhanced -> execute_enhanced_monitoring(incident, strategy_config)
+        :alert_only -> execute_alert_only(incident, strategy_config)
+      end
 
-    completed_action = %{action |
-      completed_at: DateTime.utc_now(),
-      status: :completed,
-      result: containment_result
+    completed_action = %{
+      action
+      | completed_at: DateTime.utc_now(),
+        status: :completed,
+        result: containment_result
     }
 
     # Update incident with containment action
-    updated_incident = %{incident |
-      state: :contained,
-      containment_actions: [completed_action | incident.containment_actions],
-      timeline: [%{event: :contained, timestamp: DateTime.utc_now(), strategy: strategy} | incident.timeline],
-      updated_at: DateTime.utc_now()
+    updated_incident = %{
+      incident
+      | state: :contained,
+        containment_actions: [completed_action | incident.containment_actions],
+        timeline: [
+          %{event: :contained, timestamp: DateTime.utc_now(), strategy: strategy}
+          | incident.timeline
+        ],
+        updated_at: DateTime.utc_now()
     }
 
     updated_active = Map.put(state.active_incidents, incident.incident_id, updated_incident)
 
     # Update containment status
-    updated_containment_status = %{state.containment_status |
-      active_containments: Map.put(
-        state.containment_status.active_containments,
-        incident.incident_id,
-        completed_action
-      )
+    updated_containment_status = %{
+      state.containment_status
+      | active_containments:
+          Map.put(
+            state.containment_status.active_containments,
+            incident.incident_id,
+            completed_action
+          )
     }
 
-    updated_stats = %{state.statistics |
-      containments_executed: state.statistics.containments_executed + 1
+    updated_stats = %{
+      state.statistics
+      | containments_executed: state.statistics.containments_executed + 1
     }
 
-    new_state = %{state |
-      active_incidents: updated_active,
-      containment_status: updated_containment_status,
-      statistics: updated_stats
+    new_state = %{
+      state
+      | active_incidents: updated_active,
+        containment_status: updated_containment_status,
+        statistics: updated_stats
     }
 
     {{:ok, %{action: completed_action, result: containment_result}}, new_state}
@@ -1269,21 +1325,23 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   # Layer 3: Evidence Preservation
 
   defp preserve_initial_evidence(incident, validated_data, state) do
-    initial_evidence = create_evidence_record(
-      incident.incident_id,
-      %{
-        original_data: validated_data,
-        system_state: capture_system_state(),
-        timestamp: DateTime.utc_now()
-      },
-      :initial_report
-    )
+    initial_evidence =
+      create_evidence_record(
+        incident.incident_id,
+        %{
+          original_data: validated_data,
+          system_state: capture_system_state(),
+          timestamp: DateTime.utc_now()
+        },
+        :initial_report
+      )
 
-    updated_evidence_store = add_evidence_to_store(
-      state.evidence_store,
-      incident.incident_id,
-      initial_evidence
-    )
+    updated_evidence_store =
+      add_evidence_to_store(
+        state.evidence_store,
+        incident.incident_id,
+        initial_evidence
+      )
 
     %{state | evidence_store: updated_evidence_store}
   end
@@ -1329,34 +1387,48 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
           human_required: level_config.human_required
         }
 
-        updated_incident = %{incident |
-          escalation_history: [escalation_record | incident.escalation_history],
-          timeline: [%{event: :escalated, timestamp: DateTime.utc_now(), level: level_config.name} | incident.timeline],
-          updated_at: DateTime.utc_now()
+        updated_incident = %{
+          incident
+          | escalation_history: [escalation_record | incident.escalation_history],
+            timeline: [
+              %{event: :escalated, timestamp: DateTime.utc_now(), level: level_config.name}
+              | incident.timeline
+            ],
+            updated_at: DateTime.utc_now()
         }
 
         updated_active = Map.put(state.active_incidents, incident.incident_id, updated_incident)
 
         # Add to escalation queue if human required
-        updated_queue = if level_config.human_required do
-          [%{incident_id: incident.incident_id, level: level_config, escalated_at: DateTime.utc_now()} | state.escalation_queue]
-        else
-          state.escalation_queue
-        end
+        updated_queue =
+          if level_config.human_required do
+            [
+              %{
+                incident_id: incident.incident_id,
+                level: level_config,
+                escalated_at: DateTime.utc_now()
+              }
+              | state.escalation_queue
+            ]
+          else
+            state.escalation_queue
+          end
 
         # Notify human in the loop if needed
         if level_config.human_required do
           notify_human_in_the_loop(updated_incident, escalation_record)
         end
 
-        updated_stats = %{state.statistics |
-          escalations_total: state.statistics.escalations_total + 1
+        updated_stats = %{
+          state.statistics
+          | escalations_total: state.statistics.escalations_total + 1
         }
 
-        new_state = %{state |
-          active_incidents: updated_active,
-          escalation_queue: updated_queue,
-          statistics: updated_stats
+        new_state = %{
+          state
+          | active_incidents: updated_active,
+            escalation_queue: updated_queue,
+            statistics: updated_stats
         }
 
         {{:ok, escalation_record}, new_state}
@@ -1387,24 +1459,27 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
       status: :in_progress
     }
 
-    updated_incident = %{incident |
-      state: :recovering,
-      recovery_status: recovery_plan,
-      timeline: [%{event: :recovery_started, timestamp: DateTime.utc_now()} | incident.timeline],
-      updated_at: DateTime.utc_now()
+    updated_incident = %{
+      incident
+      | state: :recovering,
+        recovery_status: recovery_plan,
+        timeline: [%{event: :recovery_started, timestamp: DateTime.utc_now()} | incident.timeline],
+        updated_at: DateTime.utc_now()
     }
 
     updated_active = Map.put(state.active_incidents, incident.incident_id, updated_incident)
     updated_recovery_queue = [recovery_plan | state.recovery_queue]
 
-    updated_stats = %{state.statistics |
-      recoveries_initiated: state.statistics.recoveries_initiated + 1
+    updated_stats = %{
+      state.statistics
+      | recoveries_initiated: state.statistics.recoveries_initiated + 1
     }
 
-    new_state = %{state |
-      active_incidents: updated_active,
-      recovery_queue: updated_recovery_queue,
-      statistics: updated_stats
+    new_state = %{
+      state
+      | active_incidents: updated_active,
+        recovery_queue: updated_recovery_queue,
+        statistics: updated_stats
     }
 
     {{:ok, recovery_plan}, new_state}
@@ -1432,16 +1507,18 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   defp determine_response(incident, containment_result, classification) do
     cond do
       containment_result != nil ->
-        {:auto_contained, incident.incident_id, %{
-          containment: containment_result,
-          severity: classification.severity
-        }}
+        {:auto_contained, incident.incident_id,
+         %{
+           containment: containment_result,
+           severity: classification.severity
+         }}
 
       classification.severity in [:critical, :high] ->
-        {:escalated, incident.incident_id, %{
-          severity: classification.severity,
-          recommended_actions: classification.recommended_actions
-        }}
+        {:escalated, incident.incident_id,
+         %{
+           severity: classification.severity,
+           recommended_actions: classification.recommended_actions
+         }}
 
       true ->
         {:incident_created, incident.incident_id, classification.severity}
@@ -1475,7 +1552,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   defp notify_human_in_the_loop(incident, escalation_record) do
     try do
       if Code.ensure_loaded?(HumanInTheLoop) and
-         function_exported?(HumanInTheLoop, :notify_escalation, 2) do
+           function_exported?(HumanInTheLoop, :notify_escalation, 2) do
         apply(HumanInTheLoop, :notify_escalation, [incident, escalation_record])
       end
     rescue
@@ -1490,7 +1567,9 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
     required_modules = [ImmutableCore, WeaponizationPrevention]
 
     case Enum.find(required_modules, fn module -> not Code.ensure_loaded?(module) end) do
-      nil -> :ok
+      nil ->
+        :ok
+
       missing_module ->
         Logger.warning("Safety module not available: #{missing_module}")
         :ok
@@ -1528,17 +1607,19 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
     severity = classification.severity
     severity_counts = Map.update(stats.incidents_by_severity, severity, 1, &(&1 + 1))
 
-    %{stats |
-      incidents_total: stats.incidents_total + 1,
-      incidents_by_severity: severity_counts,
-      last_updated: DateTime.utc_now()
+    %{
+      stats
+      | incidents_total: stats.incidents_total + 1,
+        incidents_by_severity: severity_counts,
+        last_updated: DateTime.utc_now()
     }
   end
 
   defp update_resolution_statistics(stats) do
-    %{stats |
-      recoveries_completed: stats.recoveries_completed + 1,
-      last_updated: DateTime.utc_now()
+    %{
+      stats
+      | recoveries_completed: stats.recoveries_completed + 1,
+        last_updated: DateTime.utc_now()
     }
   end
 
@@ -1574,15 +1655,17 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
 
     updates = Map.take(update_data, allowed_fields)
 
-    updated_incident = Enum.reduce(updates, incident, fn {key, value}, acc ->
-      Map.put(acc, key, value)
-    end)
+    updated_incident =
+      Enum.reduce(updates, incident, fn {key, value}, acc ->
+        Map.put(acc, key, value)
+      end)
 
     %{updated_incident | updated_at: DateTime.utc_now()}
   end
 
   defp count_by_severity(active_incidents) do
-    Enum.reduce(active_incidents, %{critical: 0, high: 0, medium: 0, low: 0}, fn {_id, incident}, acc ->
+    Enum.reduce(active_incidents, %{critical: 0, high: 0, medium: 0, low: 0}, fn {_id, incident},
+                                                                                 acc ->
       Map.update(acc, incident.severity, 1, &(&1 + 1))
     end)
   end
@@ -1601,19 +1684,22 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   end
 
   defp assess_system_health(state) do
-    critical_incidents = Map.values(state.active_incidents)
-    |> Enum.count(fn i -> i.severity == :critical end)
+    critical_incidents =
+      Map.values(state.active_incidents)
+      |> Enum.count(fn i -> i.severity == :critical end)
 
-    high_incidents = Map.values(state.active_incidents)
-    |> Enum.count(fn i -> i.severity == :high end)
+    high_incidents =
+      Map.values(state.active_incidents)
+      |> Enum.count(fn i -> i.severity == :high end)
 
     # Check for active emergency protocols or immediate isolation containment
-    emergency_active = map_size(state.containment_status.active_containments) > 0 and
-                      Enum.any?(state.containment_status.active_containments, fn {_id, c} ->
-                        # Check for emergency protocol (has emergency_id) or immediate isolation
-                        Map.has_key?(c, :emergency_id) or
-                        Map.get(c, :strategy) == :immediate_isolation
-                      end)
+    emergency_active =
+      map_size(state.containment_status.active_containments) > 0 and
+        Enum.any?(state.containment_status.active_containments, fn {_id, c} ->
+          # Check for emergency protocol (has emergency_id) or immediate isolation
+          Map.has_key?(c, :emergency_id) or
+            Map.get(c, :strategy) == :immediate_isolation
+        end)
 
     cond do
       emergency_active or critical_incidents > 0 -> :critical
@@ -1629,6 +1715,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   end
 
   defp apply_history_filters(history, filters) when filters == %{}, do: history
+
   defp apply_history_filters(history, filters) do
     Enum.filter(history, fn incident ->
       Enum.all?(filters, fn
@@ -1660,6 +1747,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
       keys -> {:error, {:invalid_configuration_keys, keys}}
     end
   end
+
   defp validate_configuration(_), do: {:error, :invalid_configuration_format}
 
   defp deep_merge(original, override) when is_map(original) and is_map(override) do
@@ -1668,6 +1756,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
       _key, _v1, v2 -> v2
     end)
   end
+
   defp deep_merge(_original, override), do: override
 
   defp capture_system_state do
@@ -1682,41 +1771,49 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
     now = DateTime.utc_now()
 
     # Check each escalation for timeout
-    {timed_out, still_pending} = Enum.split_with(state.escalation_queue, fn escalation ->
-      elapsed_minutes = DateTime.diff(now, escalation.escalated_at, :minute)
-      elapsed_minutes >= escalation.level.timeout_minutes
-    end)
+    {timed_out, still_pending} =
+      Enum.split_with(state.escalation_queue, fn escalation ->
+        elapsed_minutes = DateTime.diff(now, escalation.escalated_at, :minute)
+        elapsed_minutes >= escalation.level.timeout_minutes
+      end)
 
     # Auto-escalate timed out items
-    new_state = Enum.reduce(timed_out, state, fn escalation, acc_state ->
-      case Map.get(acc_state.active_incidents, escalation.incident_id) do
-        nil -> acc_state
-        incident ->
-          {_result, updated_state} = escalate_to_next_level(
-            incident,
-            "Automatic escalation due to timeout",
+    new_state =
+      Enum.reduce(timed_out, state, fn escalation, acc_state ->
+        case Map.get(acc_state.active_incidents, escalation.incident_id) do
+          nil ->
             acc_state
-          )
-          updated_state
-      end
-    end)
+
+          incident ->
+            {_result, updated_state} =
+              escalate_to_next_level(
+                incident,
+                "Automatic escalation due to timeout",
+                acc_state
+              )
+
+            updated_state
+        end
+      end)
 
     %{new_state | escalation_queue: still_pending}
   end
 
   defp verify_evidence_integrity(state) do
     # Verify hash integrity of stored evidence
-    verified_store = Enum.reduce(state.evidence_store, %{}, fn {incident_id, evidence_list}, acc ->
-      verified_evidence = Enum.map(evidence_list, fn evidence ->
-        data_binary = :erlang.term_to_binary(evidence.data)
-        current_hash = :crypto.hash(:sha256, data_binary) |> Base.encode16(case: :lower)
-        integrity_valid = current_hash == evidence.hash
+    verified_store =
+      Enum.reduce(state.evidence_store, %{}, fn {incident_id, evidence_list}, acc ->
+        verified_evidence =
+          Enum.map(evidence_list, fn evidence ->
+            data_binary = :erlang.term_to_binary(evidence.data)
+            current_hash = :crypto.hash(:sha256, data_binary) |> Base.encode16(case: :lower)
+            integrity_valid = current_hash == evidence.hash
 
-        %{evidence | integrity_verified: integrity_valid}
+            %{evidence | integrity_verified: integrity_valid}
+          end)
+
+        Map.put(acc, incident_id, verified_evidence)
       end)
-
-      Map.put(acc, incident_id, verified_evidence)
-    end)
 
     %{state | evidence_store: verified_store}
   end
@@ -1748,14 +1845,17 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
 
   # Scheduling functions
   defp schedule_escalation_check do
-    Process.send_after(self(), :escalation_check, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :escalation_check, 60_000)
   end
 
   defp schedule_evidence_integrity_check do
-    Process.send_after(self(), :evidence_integrity_check, 300_000)  # Every 5 minutes
+    # Every 5 minutes
+    Process.send_after(self(), :evidence_integrity_check, 300_000)
   end
 
   defp schedule_statistics_update do
-    Process.send_after(self(), :statistics_update, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :statistics_update, 60_000)
   end
 end

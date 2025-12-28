@@ -24,14 +24,14 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
     test "blocks when quality is below floor" do
       with_mock_quality_guardian(99.5) do
         assert {:error, {:quality_below_floor, 99.5, 100.0}} =
-               QualityFloor.validate_pre_transcendence()
+                 QualityFloor.validate_pre_transcendence()
       end
     end
 
     test "blocks when quality check fails" do
       with_mock_quality_guardian_error(:timeout) do
         assert {:error, {:quality_check_failed, :timeout}} =
-               QualityFloor.validate_pre_transcendence()
+                 QualityFloor.validate_pre_transcendence()
       end
     end
   end
@@ -49,9 +49,11 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
       transcendence_result = %{baseline_quality: 99.8}
 
       with_mock_quality_guardian(100.0) do
-        log_output = capture_log(fn ->
-          assert {:ok, :verified} = QualityFloor.validate_post_transcendence(transcendence_result)
-        end)
+        log_output =
+          capture_log(fn ->
+            assert {:ok, :verified} =
+                     QualityFloor.validate_post_transcendence(transcendence_result)
+          end)
 
         assert log_output =~ "QUALITY IMPROVED: 99.8 → 100.0"
       end
@@ -62,7 +64,7 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
 
       with_mock_quality_guardian(95.0) do
         assert {:rollback, {:quality_degradation, 95.0, 100.0, ^transcendence_result}} =
-               QualityFloor.validate_post_transcendence(transcendence_result)
+                 QualityFloor.validate_post_transcendence(transcendence_result)
       end
     end
 
@@ -71,7 +73,7 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
 
       with_mock_quality_guardian_error(:network_error) do
         assert {:rollback, {:quality_check_failed, :network_error}} =
-               QualityFloor.validate_post_transcendence(transcendence_result)
+                 QualityFloor.validate_post_transcendence(transcendence_result)
       end
     end
 
@@ -79,11 +81,12 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
       transcendence_result = %{baseline_quality: 100.0}
 
       # Capture telemetry events
-      events = capture_telemetry_events([:prismatic, :transcendence, :quality_degraded], fn ->
-        with_mock_quality_guardian(95.0) do
-          QualityFloor.validate_post_transcendence(transcendence_result)
-        end
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :quality_degraded], fn ->
+          with_mock_quality_guardian(95.0) do
+            QualityFloor.validate_post_transcendence(transcendence_result)
+          end
+        end)
 
       assert [event] = events
       assert event.measurements.score == 95.0
@@ -111,9 +114,10 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
 
     test "continues with warning when below warning threshold", %{transcendence_ref: ref} do
       with_mock_quality_guardian(98.0) do
-        log_output = capture_log(fn ->
-          assert :continue = QualityFloor.monitor_quality_during_transcendence(ref)
-        end)
+        log_output =
+          capture_log(fn ->
+            assert :continue = QualityFloor.monitor_quality_during_transcendence(ref)
+          end)
 
         assert log_output =~ "WARNING: Score 98.0 below warning threshold (99.0)"
       end
@@ -121,9 +125,10 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
 
     test "aborts when below critical threshold", %{transcendence_ref: ref} do
       with_mock_quality_guardian(90.0) do
-        log_output = capture_log(fn ->
-          assert :abort = QualityFloor.monitor_quality_during_transcendence(ref)
-        end)
+        log_output =
+          capture_log(fn ->
+            assert :abort = QualityFloor.monitor_quality_during_transcendence(ref)
+          end)
 
         assert log_output =~ "EMERGENCY: Score 90.0 below critical threshold (95.0) - ABORTING"
       end
@@ -131,20 +136,22 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
 
     test "aborts when quality check fails", %{transcendence_ref: ref} do
       with_mock_quality_guardian_error(:connection_lost) do
-        log_output = capture_log(fn ->
-          assert :abort = QualityFloor.monitor_quality_during_transcendence(ref)
-        end)
+        log_output =
+          capture_log(fn ->
+            assert :abort = QualityFloor.monitor_quality_during_transcendence(ref)
+          end)
 
         assert log_output =~ "EMERGENCY: Quality check failed during monitoring"
       end
     end
 
     test "emits warning telemetry when below warning threshold", %{transcendence_ref: ref} do
-      events = capture_telemetry_events([:prismatic, :transcendence, :quality_warning], fn ->
-        with_mock_quality_guardian(98.5) do
-          QualityFloor.monitor_quality_during_transcendence(ref)
-        end
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :quality_warning], fn ->
+          with_mock_quality_guardian(98.5) do
+            QualityFloor.monitor_quality_during_transcendence(ref)
+          end
+        end)
 
       assert [event] = events
       assert event.measurements.score == 98.5
@@ -153,11 +160,12 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
     end
 
     test "emits emergency telemetry when aborting", %{transcendence_ref: ref} do
-      events = capture_telemetry_events([:prismatic, :transcendence, :emergency_abort], fn ->
-        with_mock_quality_guardian(90.0) do
-          QualityFloor.monitor_quality_during_transcendence(ref)
-        end
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :emergency_abort], fn ->
+          with_mock_quality_guardian(90.0) do
+            QualityFloor.monitor_quality_during_transcendence(ref)
+          end
+        end)
 
       assert [event] = events
       assert event.measurements.score == 90.0
@@ -175,8 +183,15 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
 
         assert trend_data.current_score == 100.0
         assert trend_data.trend in [:improving, :stable, :declining, :fluctuating]
-        assert trend_data.recommendation in [:excellent_time_for_transcendence, :proceed_with_confidence,
-                                             :proceed_with_caution, :wait_for_stabilization, :proceed_with_monitoring]
+
+        assert trend_data.recommendation in [
+                 :excellent_time_for_transcendence,
+                 :proceed_with_confidence,
+                 :proceed_with_caution,
+                 :wait_for_stabilization,
+                 :proceed_with_monitoring
+               ]
+
         assert length(trend_data.history) == 6
       end
     end
@@ -242,7 +257,8 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
 
     test "handles history error gracefully" do
       with_mock_quality_history_error(:database_unavailable) do
-        assert {:error, {:history_error, :database_unavailable}} = QualityFloor.get_quality_trend()
+        assert {:error, {:history_error, :database_unavailable}} =
+                 QualityFloor.get_quality_trend()
       end
     end
   end
@@ -250,9 +266,10 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
   describe "force_quality_recalculation/0" do
     test "forces recalculation and returns new score" do
       with_mock_force_quality_check(100.0) do
-        log_output = capture_log(fn ->
-          assert {:ok, 100.0} = QualityFloor.force_quality_recalculation()
-        end)
+        log_output =
+          capture_log(fn ->
+            assert {:ok, 100.0} = QualityFloor.force_quality_recalculation()
+          end)
 
         assert log_output =~ "Forcing quality recalculation"
         assert log_output =~ "Quality recalculated: 100.0/100"
@@ -262,7 +279,7 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
     test "handles recalculation failure" do
       with_mock_force_quality_check_error(RuntimeError.exception("calculation failed")) do
         assert {:error, {:recalculation_failed, %RuntimeError{}}} =
-               QualityFloor.force_quality_recalculation()
+                 QualityFloor.force_quality_recalculation()
       end
     end
   end
@@ -323,8 +340,8 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
   # ============================================================================
 
   defp with_mock_quality_guardian(return_score, fun) do
-    original_module = Application.get_env(:prismatic, :quality_guardian_module,
-                                        Prismatic.SEADF.QualityGuardian)
+    original_module =
+      Application.get_env(:prismatic, :quality_guardian_module, Prismatic.SEADF.QualityGuardian)
 
     mock_module = create_mock_quality_guardian(return_score)
     Application.put_env(:prismatic, :quality_guardian_module, mock_module)
@@ -341,8 +358,8 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
   end
 
   defp with_mock_quality_guardian_error(error, fun) do
-    original_module = Application.get_env(:prismatic, :quality_guardian_module,
-                                        Prismatic.SEADF.QualityGuardian)
+    original_module =
+      Application.get_env(:prismatic, :quality_guardian_module, Prismatic.SEADF.QualityGuardian)
 
     mock_module = create_mock_quality_guardian_error(error)
     Application.put_env(:prismatic, :quality_guardian_module, mock_module)
@@ -359,8 +376,8 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
   end
 
   defp with_mock_quality_history(history, fun) do
-    original_module = Application.get_env(:prismatic, :quality_guardian_module,
-                                        Prismatic.SEADF.QualityGuardian)
+    original_module =
+      Application.get_env(:prismatic, :quality_guardian_module, Prismatic.SEADF.QualityGuardian)
 
     mock_module = create_mock_quality_guardian_with_history(history)
     Application.put_env(:prismatic, :quality_guardian_module, mock_module)
@@ -377,8 +394,8 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
   end
 
   defp with_mock_quality_history_error(error, fun) do
-    original_module = Application.get_env(:prismatic, :quality_guardian_module,
-                                        Prismatic.SEADF.QualityGuardian)
+    original_module =
+      Application.get_env(:prismatic, :quality_guardian_module, Prismatic.SEADF.QualityGuardian)
 
     mock_module = create_mock_quality_guardian_history_error(error)
     Application.put_env(:prismatic, :quality_guardian_module, mock_module)
@@ -395,8 +412,8 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
   end
 
   defp with_mock_force_quality_check(return_score, fun) do
-    original_module = Application.get_env(:prismatic, :quality_guardian_module,
-                                        Prismatic.SEADF.QualityGuardian)
+    original_module =
+      Application.get_env(:prismatic, :quality_guardian_module, Prismatic.SEADF.QualityGuardian)
 
     mock_module = create_mock_force_quality_check(return_score)
     Application.put_env(:prismatic, :quality_guardian_module, mock_module)
@@ -413,8 +430,8 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
   end
 
   defp with_mock_force_quality_check_error(error, fun) do
-    original_module = Application.get_env(:prismatic, :quality_guardian_module,
-                                        Prismatic.SEADF.QualityGuardian)
+    original_module =
+      Application.get_env(:prismatic, :quality_guardian_module, Prismatic.SEADF.QualityGuardian)
 
     mock_module = create_mock_force_quality_check_error(error)
     Application.put_env(:prismatic, :quality_guardian_module, mock_module)
@@ -431,56 +448,86 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
   end
 
   defp create_mock_quality_guardian(return_score) do
-    Module.create(MockQualityGuardian, quote do
-      def get_current_quality_score(), do: {:ok, unquote(return_score)}
-      def get_quality_history(_size), do: {:ok, [unquote(return_score)]}
-      def force_quality_check(), do: {:ok, unquote(return_score)}
-    end, Macro.Env.location(__ENV__))
+    Module.create(
+      MockQualityGuardian,
+      quote do
+        def get_current_quality_score(), do: {:ok, unquote(return_score)}
+        def get_quality_history(_size), do: {:ok, [unquote(return_score)]}
+        def force_quality_check(), do: {:ok, unquote(return_score)}
+      end,
+      Macro.Env.location(__ENV__)
+    )
+
     MockQualityGuardian
   end
 
   defp create_mock_quality_guardian_error(error) do
-    Module.create(MockQualityGuardianError, quote do
-      def get_current_quality_score(), do: {:error, unquote(error)}
-      def get_quality_history(_size), do: {:error, unquote(error)}
-      def force_quality_check(), do: {:error, unquote(error)}
-    end, Macro.Env.location(__ENV__))
+    Module.create(
+      MockQualityGuardianError,
+      quote do
+        def get_current_quality_score(), do: {:error, unquote(error)}
+        def get_quality_history(_size), do: {:error, unquote(error)}
+        def force_quality_check(), do: {:error, unquote(error)}
+      end,
+      Macro.Env.location(__ENV__)
+    )
+
     MockQualityGuardianError
   end
 
   defp create_mock_quality_guardian_with_history(history) do
-    Module.create(MockQualityGuardianHistory, quote do
-      def get_current_quality_score(), do: {:ok, hd(unquote(history))}
-      def get_quality_history(_size), do: {:ok, unquote(history)}
-      def force_quality_check(), do: {:ok, hd(unquote(history))}
-    end, Macro.Env.location(__ENV__))
+    Module.create(
+      MockQualityGuardianHistory,
+      quote do
+        def get_current_quality_score(), do: {:ok, hd(unquote(history))}
+        def get_quality_history(_size), do: {:ok, unquote(history)}
+        def force_quality_check(), do: {:ok, hd(unquote(history))}
+      end,
+      Macro.Env.location(__ENV__)
+    )
+
     MockQualityGuardianHistory
   end
 
   defp create_mock_quality_guardian_history_error(error) do
-    Module.create(MockQualityGuardianHistError, quote do
-      def get_current_quality_score(), do: {:ok, 100.0}
-      def get_quality_history(_size), do: {:error, unquote(error)}
-      def force_quality_check(), do: {:ok, 100.0}
-    end, Macro.Env.location(__ENV__))
+    Module.create(
+      MockQualityGuardianHistError,
+      quote do
+        def get_current_quality_score(), do: {:ok, 100.0}
+        def get_quality_history(_size), do: {:error, unquote(error)}
+        def force_quality_check(), do: {:ok, 100.0}
+      end,
+      Macro.Env.location(__ENV__)
+    )
+
     MockQualityGuardianHistError
   end
 
   defp create_mock_force_quality_check(return_score) do
-    Module.create(MockForceQualityCheck, quote do
-      def get_current_quality_score(), do: {:ok, unquote(return_score)}
-      def get_quality_history(_size), do: {:ok, [unquote(return_score)]}
-      def force_quality_check(), do: {:ok, unquote(return_score)}
-    end, Macro.Env.location(__ENV__))
+    Module.create(
+      MockForceQualityCheck,
+      quote do
+        def get_current_quality_score(), do: {:ok, unquote(return_score)}
+        def get_quality_history(_size), do: {:ok, [unquote(return_score)]}
+        def force_quality_check(), do: {:ok, unquote(return_score)}
+      end,
+      Macro.Env.location(__ENV__)
+    )
+
     MockForceQualityCheck
   end
 
   defp create_mock_force_quality_check_error(error) do
-    Module.create(MockForceQualityCheckError, quote do
-      def get_current_quality_score(), do: {:ok, 100.0}
-      def get_quality_history(_size), do: {:ok, [100.0]}
-      def force_quality_check(), do: raise(unquote(error))
-    end, Macro.Env.location(__ENV__))
+    Module.create(
+      MockForceQualityCheckError,
+      quote do
+        def get_current_quality_score(), do: {:ok, 100.0}
+        def get_quality_history(_size), do: {:ok, [100.0]}
+        def force_quality_check(), do: raise(unquote(error))
+      end,
+      Macro.Env.location(__ENV__)
+    )
+
     MockForceQualityCheckError
   end
 
@@ -523,6 +570,7 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
           measurements: measurements,
           metadata: metadata
         }
+
         collect_telemetry_events(ref, [event | events], timeout)
     after
       timeout ->

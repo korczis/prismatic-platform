@@ -127,7 +127,7 @@ defmodule Mix.Tasks.Quality.BypassScan do
     end
 
     # Exit with error if strict mode and findings exist
-    if opts[:strict] && length(findings) > 0 do
+    if opts[:strict] && match?([_ | _], findings) do
       Mix.shell().error("""
 
       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -143,7 +143,7 @@ defmodule Mix.Tasks.Quality.BypassScan do
       System.halt(1)
     end
 
-    if length(findings) == 0 do
+    if findings == [] do
       Mix.shell().info("""
 
       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

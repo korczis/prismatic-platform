@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLiveTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   alias Hawkeye.Billing
@@ -41,7 +42,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLiveTest do
 
       # Wait for billing data to load
       assert has_element?(view, "[data-test='billing-summary']") or
-             render(view) =~ "Available Plans"
+               render(view) =~ "Available Plans"
 
       # Should show all four plan cards
       assert html =~ "Starter"
@@ -58,15 +59,17 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLiveTest do
       # Mock the billing module for checkout creation
       expect(Billing, :create_checkout, fn _workspace_id, :pro, opts ->
         assert opts[:provider] == :dodo
-        {:ok, %{
-          checkout_url: "https://dodo.payments/checkout/test123",
-          checkout_id: "checkout_test123",
-          metadata: %{
-            workspace_id: "test-workspace",
-            plan: "pro",
-            provider: "dodo"
-          }
-        }}
+
+        {:ok,
+         %{
+           checkout_url: "https://dodo.payments/checkout/test123",
+           checkout_id: "checkout_test123",
+           metadata: %{
+             workspace_id: "test-workspace",
+             plan: "pro",
+             provider: "dodo"
+           }
+         }}
       end)
 
       {:ok, view, _html} = live(conn, ~p"/billing", session)
@@ -107,14 +110,15 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLiveTest do
 
       # Mock billing summary for Pro plan
       expect(Billing, :summary, fn _workspace_id ->
-        {:ok, %{
-          plan: :pro,
-          usage: %{used: 3000, limit: 10000, remaining: 7000, percentage: 30.0},
-          status: :within_limit,
-          warnings: [],
-          year_month: "2025-12",
-          updated_at: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           plan: :pro,
+           usage: %{used: 3000, limit: 10_000, remaining: 7000, percentage: 30.0},
+           status: :within_limit,
+           warnings: [],
+           year_month: "2025-12",
+           updated_at: DateTime.utc_now()
+         }}
       end)
 
       {:ok, view, html} = live(conn, ~p"/billing", pro_session)
@@ -153,14 +157,16 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLiveTest do
 
       # Mock billing summary to verify reload
       expect(Billing, :summary, fn _workspace_id ->
-        {:ok, %{
-          plan: :pro, # Upgraded plan
-          usage: %{used: 500, limit: 10000, remaining: 9500, percentage: 5.0},
-          status: :within_limit,
-          warnings: [],
-          year_month: "2025-12",
-          updated_at: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           # Upgraded plan
+           plan: :pro,
+           usage: %{used: 500, limit: 10_000, remaining: 9500, percentage: 5.0},
+           status: :within_limit,
+           warnings: [],
+           year_month: "2025-12",
+           updated_at: DateTime.utc_now()
+         }}
       end)
 
       {:ok, view, html} = live(conn, ~p"/billing?checkout_success=#{checkout_id}", session)
@@ -180,20 +186,22 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLiveTest do
       {:ok, view, html} = live(conn, ~p"/billing", session)
 
       # Should show fallback state
+      # Fallback summary shows starter plan
       assert html =~ "Unable to load billing information" or
-             render(view) =~ "Starter" # Fallback summary shows starter plan
+               render(view) =~ "Starter"
     end
 
     test "manual refresh reloads billing data", %{conn: conn, session: session} do
       expect(Billing, :summary, fn _workspace_id ->
-        {:ok, %{
-          plan: :business,
-          usage: %{used: 15000, limit: 50000, remaining: 35000, percentage: 30.0},
-          status: :within_limit,
-          warnings: [],
-          year_month: "2025-12",
-          updated_at: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           plan: :business,
+           usage: %{used: 15_000, limit: 50_000, remaining: 35_000, percentage: 30.0},
+           status: :within_limit,
+           warnings: [],
+           year_month: "2025-12",
+           updated_at: DateTime.utc_now()
+         }}
       end)
 
       {:ok, view, _html} = live(conn, ~p"/billing", session)
@@ -214,7 +222,8 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLiveTest do
       send(view.pid, {:billing_limit_exceeded, :visitors, %{workspace_id: workspace_id}})
 
       # Should trigger data reload
-      assert render(view) =~ "Starter" # Basic verification that view is still responsive
+      # Basic verification that view is still responsive
+      assert render(view) =~ "Starter"
     end
   end
 
@@ -223,8 +232,10 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLiveTest do
       {:ok, view, html} = live(conn, ~p"/billing", session)
 
       # Should have semantic markup
-      assert html =~ "button" # Upgrade buttons
-      assert html =~ "text-" # Proper text styling classes
+      # Upgrade buttons
+      assert html =~ "button"
+      # Proper text styling classes
+      assert html =~ "text-"
 
       # Cards should be keyboard navigable (button elements)
       assert html =~ ~r/phx-click="upgrade_plan"/

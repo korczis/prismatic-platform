@@ -52,8 +52,7 @@ defmodule Prismatic.VisitorIntelligence.Schemas.VisitorSession do
     field :metadata, :map, default: %{}
 
     # Events relationship
-    has_many :events, Prismatic.VisitorIntelligence.Schemas.SessionEvent,
-      foreign_key: :session_id
+    has_many :events, Prismatic.VisitorIntelligence.Schemas.SessionEvent, foreign_key: :session_id
 
     timestamps()
   end
@@ -100,44 +99,50 @@ defmodule Prismatic.VisitorIntelligence.Schemas.VisitorSession do
     |> cast(attrs, @required_fields ++ @optional_fields)
     |> validate_required(@required_fields)
     |> validate_length(:session_id, max: 255)
-    |> validate_number(:engagement_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> validate_number(:engagement_score,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
     |> validate_number(:intent_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
-    |> validate_number(:person_confidence, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> validate_number(:person_confidence,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
     |> validate_number(:page_views, greater_than_or_equal_to: 0)
     |> validate_number(:total_duration_ms, greater_than_or_equal_to: 0)
     |> unique_constraint(:session_id, name: :visitor_sessions_pkey)
   end
 
   @type t :: %__MODULE__{
-    session_id: String.t(),
-    fingerprint: String.t() | nil,
-    ip_address: String.t() | nil,
-    user_agent: String.t() | nil,
-    device_type: String.t() | nil,
-    first_seen_at: DateTime.t() | nil,
-    last_activity_at: DateTime.t() | nil,
-    page_views: non_neg_integer(),
-    total_duration_ms: non_neg_integer(),
-    engagement_score: float(),
-    intent_score: float(),
-    intent_classification: String.t() | nil,
-    is_active: boolean(),
-    referrer_domain: String.t() | nil,
-    company_profile_id: String.t() | nil,
-    company_domain: String.t() | nil,
-    company_name: String.t() | nil,
-    company_industry: String.t() | nil,
-    company_size: String.t() | nil,
-    person_name: String.t() | nil,
-    person_email: String.t() | nil,
-    person_role: String.t() | nil,
-    person_department: String.t() | nil,
-    person_seniority: String.t() | nil,
-    person_confidence: float(),
-    person_source: String.t() | nil,
-    person_verified: boolean(),
-    visitor_id: String.t() | nil,
-    started_at: DateTime.t() | nil,
-    metadata: map()
-  }
+          session_id: String.t(),
+          fingerprint: String.t() | nil,
+          ip_address: String.t() | nil,
+          user_agent: String.t() | nil,
+          device_type: String.t() | nil,
+          first_seen_at: DateTime.t() | nil,
+          last_activity_at: DateTime.t() | nil,
+          page_views: non_neg_integer(),
+          total_duration_ms: non_neg_integer(),
+          engagement_score: float(),
+          intent_score: float(),
+          intent_classification: String.t() | nil,
+          is_active: boolean(),
+          referrer_domain: String.t() | nil,
+          company_profile_id: String.t() | nil,
+          company_domain: String.t() | nil,
+          company_name: String.t() | nil,
+          company_industry: String.t() | nil,
+          company_size: String.t() | nil,
+          person_name: String.t() | nil,
+          person_email: String.t() | nil,
+          person_role: String.t() | nil,
+          person_department: String.t() | nil,
+          person_seniority: String.t() | nil,
+          person_confidence: float(),
+          person_source: String.t() | nil,
+          person_verified: boolean(),
+          visitor_id: String.t() | nil,
+          started_at: DateTime.t() | nil,
+          metadata: map()
+        }
 end

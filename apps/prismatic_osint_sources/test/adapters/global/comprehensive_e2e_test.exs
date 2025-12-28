@@ -38,7 +38,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
 
   @threat_intelligence_adapters [
     {PrismaticOsintSources.Adapters.Global.Shodan, [api_key: "test-key"], :shodan},
-    {PrismaticOsintSources.Adapters.Global.Censys, [api_id: "test-id", api_secret: "test-secret"], :censys},
+    {PrismaticOsintSources.Adapters.Global.Censys, [api_id: "test-id", api_secret: "test-secret"],
+     :censys},
     {PrismaticOsintSources.Adapters.Global.VirusTotal, [api_key: "test-key"], :virustotal},
     {PrismaticOsintSources.Adapters.Global.GreyNoise, [api_key: "test-key"], :greynoise},
     {PrismaticOsintSources.Adapters.Global.URLScan, [api_key: "test-key"], :urlscan},
@@ -50,7 +51,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
   ]
 
   @domain_dns_adapters [
-    {PrismaticOsintSources.Adapters.Global.SecurityTrails, [api_key: "test-key"], :securitytrails},
+    {PrismaticOsintSources.Adapters.Global.SecurityTrails, [api_key: "test-key"],
+     :securitytrails},
     {PrismaticOsintSources.Adapters.Global.DNSDumpster, [], :dnsdumpster},
     {PrismaticOsintSources.Adapters.Global.Robtex, [], :robtex},
     {PrismaticOsintSources.Adapters.Global.ViewDNS, [api_key: "test-key"], :viewdns},
@@ -58,7 +60,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
     {PrismaticOsintSources.Adapters.Global.DomainBigData, [], :domainbigdata},
     {PrismaticOsintSources.Adapters.Global.Whoisology, [api_key: "test-key"], :whoisology},
     {PrismaticOsintSources.Adapters.Global.BuiltWith, [api_key: "test-key"], :builtwith},
-    {PrismaticOsintSources.Adapters.Global.PassiveTotal, [api_key: "test-key", username: "test"], :passivetotal},
+    {PrismaticOsintSources.Adapters.Global.PassiveTotal, [api_key: "test-key", username: "test"],
+     :passivetotal},
     {PrismaticOsintSources.Adapters.Global.PublicWWW, [api_key: "test-key"], :publicwww}
   ]
 
@@ -66,8 +69,10 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
     {PrismaticOsintSources.Adapters.Global.HIBP, [api_key: "test-key"], :hibp},
     {PrismaticOsintSources.Adapters.Global.Hunter, [api_key: "test-key"], :hunter},
     {PrismaticOsintSources.Adapters.Global.EmailRep, [], :emailrep},
-    {PrismaticOsintSources.Adapters.Global.Dehashed, [api_key: "test-key", email: "test@example.com"], :dehashed},
-    {PrismaticOsintSources.Adapters.Global.SocialSearcher, [api_key: "test-key"], :social_searcher}
+    {PrismaticOsintSources.Adapters.Global.Dehashed,
+     [api_key: "test-key", email: "test@example.com"], :dehashed},
+    {PrismaticOsintSources.Adapters.Global.SocialSearcher, [api_key: "test-key"],
+     :social_searcher}
   ]
 
   @ip_network_adapters [
@@ -75,7 +80,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
     {PrismaticOsintSources.Adapters.Global.IPStack, [api_key: "test-key"], :ipstack},
     {PrismaticOsintSources.Adapters.Global.IPData, [api_key: "test-key"], :ipdata},
     {PrismaticOsintSources.Adapters.Global.IP2Location, [api_key: "test-key"], :ip2location},
-    {PrismaticOsintSources.Adapters.Global.IPQualityScore, [api_key: "test-key"], :ipqualityscore},
+    {PrismaticOsintSources.Adapters.Global.IPQualityScore, [api_key: "test-key"],
+     :ipqualityscore},
     {PrismaticOsintSources.Adapters.Global.AbuseIPDB, [api_key: "test-key"], :abuseipdb},
     {PrismaticOsintSources.Adapters.Global.Spamhaus, [], :spamhaus},
     {PrismaticOsintSources.Adapters.Global.TeamCymru, [], :team_cymru},
@@ -87,7 +93,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
     {PrismaticOsintSources.Adapters.Global.URLHaus, [], :urlhaus},
     {PrismaticOsintSources.Adapters.Global.PhishTank, [api_key: "test-key"], :phishtank},
     {PrismaticOsintSources.Adapters.Global.MalwareBazaar, [], :malware_bazaar},
-    {PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing, [api_key: "test-key"], :google_safebrowsing}
+    {PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing, [api_key: "test-key"],
+     :google_safebrowsing}
   ]
 
   @code_vulnerability_adapters [
@@ -108,13 +115,15 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
     {PrismaticOsintSources.Adapters.Global.CoinMarketCap, [api_key: "test-key"], :coinmarketcap},
     {PrismaticOsintSources.Adapters.Global.BitcoinAbuse, [], :bitcoinabuse},
     {PrismaticOsintSources.Adapters.Global.Chainalysis, [api_key: "test-key"], :chainalysis},
-    {PrismaticOsintSources.Adapters.Global.CrystalBlockchain, [api_key: "test-key"], :crystal_blockchain},
+    {PrismaticOsintSources.Adapters.Global.CrystalBlockchain, [api_key: "test-key"],
+     :crystal_blockchain},
     {PrismaticOsintSources.Adapters.Global.Elliptic, [api_key: "test-key"], :elliptic},
     {PrismaticOsintSources.Adapters.Global.Ahmia, [], :ahmia}
   ]
 
   @geo_certificate_adapters [
-    {PrismaticOsintSources.Adapters.Global.MaxMind, [api_key: "test-key", account_id: "test"], :maxmind},
+    {PrismaticOsintSources.Adapters.Global.MaxMind, [api_key: "test-key", account_id: "test"],
+     :maxmind},
     {PrismaticOsintSources.Adapters.Global.BinaryEdge, [api_key: "test-key"], :binaryedge},
     {PrismaticOsintSources.Adapters.Global.Onyphe, [api_key: "test-key"], :onyphe},
     {PrismaticOsintSources.Adapters.Global.ZoomEye, [api_key: "test-key"], :zoomeye},
@@ -125,28 +134,34 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
 
   @phone_image_search_adapters [
     {PrismaticOsintSources.Adapters.Global.Numverify, [api_key: "test-key"], :numverify},
-    {PrismaticOsintSources.Adapters.Global.TwilioLookup, [account_sid: "test-sid", auth_token: "test-token"], :twilio_lookup},
+    {PrismaticOsintSources.Adapters.Global.TwilioLookup,
+     [account_sid: "test-sid", auth_token: "test-token"], :twilio_lookup},
     {PrismaticOsintSources.Adapters.Global.PhoneReputation, [], :phone_reputation},
     {PrismaticOsintSources.Adapters.Global.GoogleVision, [api_key: "test-key"], :google_vision},
     {PrismaticOsintSources.Adapters.Global.TinEye, [api_key: "test-key"], :tineye},
-    {PrismaticOsintSources.Adapters.Global.BingVisualSearch, [api_key: "test-key"], :bing_visual_search},
+    {PrismaticOsintSources.Adapters.Global.BingVisualSearch, [api_key: "test-key"],
+     :bing_visual_search},
     {PrismaticOsintSources.Adapters.Global.ExifTool, [], :exif_tool},
-    {PrismaticOsintSources.Adapters.Global.GoogleCustomSearch, [api_key: "test-key", cx: "test-cx"], :google_custom_search},
+    {PrismaticOsintSources.Adapters.Global.GoogleCustomSearch,
+     [api_key: "test-key", cx: "test-cx"], :google_custom_search},
     {PrismaticOsintSources.Adapters.Global.DuckDuckGo, [], :duckduckgo},
     {PrismaticOsintSources.Adapters.Global.SpyOnWeb, [api_key: "test-key"], :spyonweb}
   ]
 
   @company_news_person_adapters [
     {PrismaticOsintSources.Adapters.Global.Crunchbase, [api_key: "test-key"], :crunchbase},
-    {PrismaticOsintSources.Adapters.Global.OpenCorporates, [api_token: "test-token"], :open_corporates},
+    {PrismaticOsintSources.Adapters.Global.OpenCorporates, [api_token: "test-token"],
+     :open_corporates},
     {PrismaticOsintSources.Adapters.Global.Clearbit, [api_key: "test-key"], :clearbit},
     {PrismaticOsintSources.Adapters.Global.Pipl, [api_key: "test-key"], :pipl},
     {PrismaticOsintSources.Adapters.Global.FullContact, [api_key: "test-key"], :fullcontact},
     {PrismaticOsintSources.Adapters.Global.NewsAPI, [api_key: "test-key"], :newsapi},
     {PrismaticOsintSources.Adapters.Global.GDELT, [], :gdelt},
-    {PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator, [access_token: "test-token"], :linkedin_sales_navigator},
+    {PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator, [access_token: "test-token"],
+     :linkedin_sales_navigator},
     {PrismaticOsintSources.Adapters.Global.ZoomInfo, [api_key: "test-key"], :zoominfo},
-    {PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry, [], :beneficial_ownership_registry},
+    {PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry, [],
+     :beneficial_ownership_registry},
     {PrismaticOsintSources.Adapters.Global.CourtRecords, [], :court_records}
   ]
 
@@ -187,7 +202,9 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
         result = adapter.init(opts)
         assert {:ok, state} = result
         assert is_map(state)
-        assert Map.has_key?(state, :base_url) or Map.has_key?(state, :api_key) or map_size(state) > 0
+
+        assert Map.has_key?(state, :base_url) or Map.has_key?(state, :api_key) or
+                 map_size(state) > 0
       end
     end
 
@@ -231,6 +248,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
         adapter = unquote(adapter)
 
         behaviours = adapter.__info__(:attributes)[:behaviour] || []
+
         assert PrismaticOsintCore.Behaviours.Provider in behaviours,
                "#{inspect(adapter)} must implement Provider behavior"
       end
@@ -363,9 +381,12 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
           {:ok, state} ->
             # All adapters should have either base_url or api_key or similar
             has_url = Map.has_key?(state, :base_url)
-            has_auth = Map.has_key?(state, :api_key) or
-                       Map.has_key?(state, :access_token) or
-                       Map.has_key?(state, :api_token)
+
+            has_auth =
+              Map.has_key?(state, :api_key) or
+                Map.has_key?(state, :access_token) or
+                Map.has_key?(state, :api_token)
+
             has_timeout = Map.has_key?(state, :timeout)
 
             assert has_url or has_auth or has_timeout or map_size(state) > 0,
@@ -537,7 +558,11 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
 
         # Get all exported functions
         exports = adapter.__info__(:functions)
-        public_funcs = Enum.filter(exports, fn {name, _arity} -> not String.starts_with?(Atom.to_string(name), "_") end)
+
+        public_funcs =
+          Enum.filter(exports, fn {name, _arity} ->
+            not String.starts_with?(Atom.to_string(name), "_")
+          end)
 
         # We expect at least name/0, init/1, run/2 to be public
         assert Enum.any?(public_funcs, fn {name, arity} -> name == :name and arity == 0 end)
@@ -656,9 +681,11 @@ defmodule PrismaticOsintSources.Adapters.Global.ComprehensiveE2ETest do
       assert total == 84
 
       IO.puts("\n📊 OSINT Adapter Distribution:")
+
       for {category, count} <- categories do
         IO.puts("  #{category}: #{count}")
       end
+
       IO.puts("  TOTAL: #{total}")
     end
   end

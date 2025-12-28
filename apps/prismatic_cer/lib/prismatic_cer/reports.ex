@@ -211,7 +211,8 @@ defmodule PrismaticCer.Reports do
   @spec update_report(String.t(), map()) :: {:ok, Report.t()} | {:error, term()}
   def update_report(_id, _attrs) do
     # For now, return error as we don't have database persistence yet
-    {:error, :not_implemented}
+    {:error, {:feature_disabled, :report_persistence,
+      "Report persistence requires Ecto integration. See docs/architecture/cer-reports.md"}}
   end
 
   @doc """
@@ -225,7 +226,8 @@ defmodule PrismaticCer.Reports do
   @spec delete_report(String.t()) :: :ok | {:error, term()}
   def delete_report(_id) do
     # For now, return error as we don't have database persistence yet
-    {:error, :not_implemented}
+    {:error, {:feature_disabled, :report_persistence,
+      "Report persistence requires Ecto integration. See docs/architecture/cer-reports.md"}}
   end
 
   # Private helpers

@@ -64,17 +64,17 @@ defmodule Prismatic.VisitorIntelligence.Schemas.SessionEvent do
   end
 
   @type t :: %__MODULE__{
-    id: Ecto.UUID.t() | nil,
-    session_id: String.t(),
-    event_type: String.t(),
-    event_name: String.t() | nil,
-    page_url: String.t() | nil,
-    page_title: String.t() | nil,
-    referrer_url: String.t() | nil,
-    time_on_page_ms: non_neg_integer() | nil,
-    scroll_depth: non_neg_integer() | nil,
-    event_data: map(),
-    metadata: map(),
-    timestamp: DateTime.t() | nil
-  }
+          id: Ecto.UUID.t() | nil,
+          session_id: String.t(),
+          event_type: String.t(),
+          event_name: String.t() | nil,
+          page_url: String.t() | nil,
+          page_title: String.t() | nil,
+          referrer_url: String.t() | nil,
+          time_on_page_ms: non_neg_integer() | nil,
+          scroll_depth: non_neg_integer() | nil,
+          event_data: map(),
+          metadata: map(),
+          timestamp: DateTime.t() | nil
+        }
 end

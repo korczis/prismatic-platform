@@ -88,7 +88,9 @@ defmodule Prismatic.Investigations.ReportExporter do
   end
 
   def export(%EpistemicReport{} = _report, :pdf, _opts) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :pdf_export,
+      "PDF export requires ChromicPDF or wkhtmltopdf installation. See docs/reports/pdf-setup.md"}}
   end
 
   def export(nil, _format, _opts) do
@@ -290,9 +292,9 @@ defmodule Prismatic.Investigations.ReportExporter do
   @doc """
   PDF export placeholder for future implementation.
 
-  Returns `{:error, :not_implemented}` as PDF generation requires
-  an external service (e.g., Chromium/Puppeteer, wkhtmltopdf, or
-  a cloud PDF service).
+  Returns `{:error, {:feature_disabled, :pdf_export, message}}` as PDF
+  generation requires an external service (e.g., Chromium/Puppeteer,
+  wkhtmltopdf, or a cloud PDF service).
 
   ## Future Implementation Notes
 
@@ -303,11 +305,14 @@ defmodule Prismatic.Investigations.ReportExporter do
 
   ## Examples
 
-      {:error, :not_implemented} = ReportExporter.to_pdf(report)
+      {:error, {:feature_disabled, :pdf_export, _msg}} = ReportExporter.to_pdf(report)
   """
-  @spec to_pdf(EpistemicReport.t(), export_opts()) :: {:ok, binary()} | {:error, :not_implemented}
+  @spec to_pdf(EpistemicReport.t(), export_opts()) ::
+          {:ok, binary()} | {:error, {:feature_disabled, atom(), String.t()}}
   def to_pdf(_report, _opts \\ []) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :pdf_export,
+      "PDF export requires ChromicPDF or wkhtmltopdf installation. See docs/reports/pdf-setup.md"}}
   end
 
   @doc """

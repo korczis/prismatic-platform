@@ -133,7 +133,14 @@ defmodule PrismaticOsintSources.Adapters.Global.CensysTest do
     end
 
     test "identifies sensitive services" do
-      sensitive_services = ["MYSQL", "POSTGRESQL", "REDIS", "MONGODB", "ELASTICSEARCH", "MEMCACHED"]
+      sensitive_services = [
+        "MYSQL",
+        "POSTGRESQL",
+        "REDIS",
+        "MONGODB",
+        "ELASTICSEARCH",
+        "MEMCACHED"
+      ]
 
       for service <- sensitive_services do
         assert String.upcase(service) in sensitive_services
@@ -200,7 +207,9 @@ defmodule PrismaticOsintSources.Adapters.Global.CensysTest do
 
       :telemetry.detach(handler_id)
 
-      assert_receive {:telemetry, [:prismatic, :osint, :provider, :run], measurements, metadata}, 5000
+      assert_receive {:telemetry, [:prismatic, :osint, :provider, :run], measurements, metadata},
+                     5000
+
       assert metadata.provider == :censys
       assert is_integer(measurements.duration)
     end

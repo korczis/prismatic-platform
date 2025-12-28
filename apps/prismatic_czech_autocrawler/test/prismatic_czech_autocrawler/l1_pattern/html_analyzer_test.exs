@@ -7,6 +7,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzerTest do
   """
 
   use ExUnit.Case, async: true
+  use ExUnitProperties
   alias PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer
 
   @ares_sample_html """
@@ -89,11 +90,11 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzerTest do
       result = HTMLAnalyzer.analyze_structure(@ares_sample_html)
 
       assert %{
-        page_type: :ares,
-        structure: structure,
-        entities: entities,
-        quality_score: score
-      } = result
+               page_type: :ares,
+               structure: structure,
+               entities: entities,
+               quality_score: score
+             } = result
 
       assert structure.has_tables == true
       assert structure.has_forms == false
@@ -121,12 +122,12 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzerTest do
       result = HTMLAnalyzer.analyze_structure(malformed_html)
 
       assert %{
-        page_type: :unknown,
-        structure: structure,
-        entities: [],
-        quality_score: score,
-        warnings: warnings
-      } = result
+               page_type: :unknown,
+               structure: structure,
+               entities: [],
+               quality_score: score,
+               warnings: warnings
+             } = result
 
       assert score < 0.5
       assert "malformed_html" in warnings
@@ -136,12 +137,12 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzerTest do
       result = HTMLAnalyzer.analyze_structure("")
 
       assert %{
-        page_type: :unknown,
-        structure: %{elements: 0},
-        entities: [],
-        quality_score: 0.0,
-        errors: ["empty_html"]
-      } = result
+               page_type: :unknown,
+               structure: %{elements: 0},
+               entities: [],
+               quality_score: 0.0,
+               errors: ["empty_html"]
+             } = result
     end
   end
 
@@ -253,12 +254,12 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzerTest do
       result = HTMLAnalyzer.analyze_table_structure(table_html)
 
       assert %{
-        table_type: :key_value,
-        row_count: 2,
-        column_count: 2,
-        has_headers: false,
-        data_quality: quality
-      } = result
+               table_type: :key_value,
+               row_count: 2,
+               column_count: 2,
+               has_headers: false,
+               data_quality: quality
+             } = result
 
       assert quality >= 0.8
     end
@@ -279,12 +280,12 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzerTest do
       result = HTMLAnalyzer.analyze_table_structure(table_html)
 
       assert %{
-        table_type: :structured,
-        row_count: 2,
-        column_count: 3,
-        has_headers: true,
-        header_names: ["Field", "Value", "Status"]
-      } = result
+               table_type: :structured,
+               row_count: 2,
+               column_count: 3,
+               has_headers: true,
+               header_names: ["Field", "Value", "Status"]
+             } = result
     end
   end
 
@@ -383,17 +384,16 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzerTest do
 
   # Property-based tests
   @tag :property
-  test "HTML analysis always returns valid structure" do
-    import StreamData
+  property "HTML analysis always returns valid structure" do
+    html_generator =
+      StreamData.one_of([
+        StreamData.constant(@ares_sample_html),
+        StreamData.constant(@justice_sample_html),
+        StreamData.constant(@cuzk_sample_html),
+        StreamData.string(:printable, min_length: 10)
+      ])
 
-    html_generator = one_of([
-      constant(@ares_sample_html),
-      constant(@justice_sample_html),
-      constant(@cuzk_sample_html),
-      string(:printable, min_length: 10)
-    ])
-
-    check all html <- html_generator, max_runs: 50 do
+    check all(html <- html_generator, max_runs: 50) do
       result = HTMLAnalyzer.analyze_structure(html)
 
       # Result should always be a map with required keys

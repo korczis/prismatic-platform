@@ -106,8 +106,19 @@ defmodule Prismatic.PostgresTypes do
 
   # Stub functions to satisfy Postgrex expectations
   def find(_type_info, _format), do: nil
-  def encode(_value, _format), do: {:error, :not_implemented}
-  def decode(_binary, _format), do: {:error, :not_implemented}
+
+  def encode(_value, _format),
+    do:
+      {:error,
+       {:feature_disabled, :postgres_custom_type,
+        "Custom Postgres type encoding requires PostGIS or Postgrex.Types.define/3."}}
+
+  def decode(_binary, _format),
+    do:
+      {:error,
+       {:feature_disabled, :postgres_custom_type,
+        "Custom Postgres type decoding requires PostGIS or Postgrex.Types.define/3."}}
+
   def encode_params(_params, _types), do: []
   def decode_params(_params, _types), do: []
   def format(_format), do: :binary

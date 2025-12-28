@@ -55,12 +55,14 @@ defmodule Prismatic.Repo.Migrations.CreateHawkeyeWorkspaceSubscriptions do
 
     # Unique constraints for TASK F.3 safety
     create unique_index(:hawkeye_workspace_subscriptions, [:workspace_id, :provider],
-      name: :hawkeye_workspace_subscriptions_workspace_provider_unique,
-      comment: "Ensures workspace can have only one subscription per provider")
+             name: :hawkeye_workspace_subscriptions_workspace_provider_unique,
+             comment: "Ensures workspace can have only one subscription per provider"
+           )
 
     create unique_index(:hawkeye_workspace_subscriptions, [:provider_subscription_id],
-      name: :hawkeye_workspace_subscriptions_provider_subscription_id_unique,
-      comment: "Ensures provider subscription ID is globally unique")
+             name: :hawkeye_workspace_subscriptions_provider_subscription_id_unique,
+             comment: "Ensures provider subscription ID is globally unique"
+           )
 
     # Performance indexes
     create index(:hawkeye_workspace_subscriptions, [:workspace_id])
@@ -74,25 +76,34 @@ defmodule Prismatic.Repo.Migrations.CreateHawkeyeWorkspaceSubscriptions do
 
     # Check constraints for TASK F.3 validation
     create constraint(:hawkeye_workspace_subscriptions, :valid_provider,
-      check: "provider IN ('stripe', 'dodo')")
+             check: "provider IN ('stripe', 'dodo')"
+           )
 
     create constraint(:hawkeye_workspace_subscriptions, :valid_plan,
-      check: "plan IN ('starter', 'pro', 'business', 'enterprise')")
+             check: "plan IN ('starter', 'pro', 'business', 'enterprise')"
+           )
 
     create constraint(:hawkeye_workspace_subscriptions, :valid_status,
-      check: "status IN ('active', 'canceled', 'past_due', 'trialing', 'incomplete', 'unpaid')")
+             check:
+               "status IN ('active', 'canceled', 'past_due', 'trialing', 'incomplete', 'unpaid')"
+           )
 
     create constraint(:hawkeye_workspace_subscriptions, :valid_created_via,
-      check: "created_via IN ('webhook', 'success_callback', 'admin')")
+             check: "created_via IN ('webhook', 'success_callback', 'admin')"
+           )
 
     create constraint(:hawkeye_workspace_subscriptions, :valid_amount,
-      check: "amount_cents IS NULL OR amount_cents >= 0")
+             check: "amount_cents IS NULL OR amount_cents >= 0"
+           )
 
     # Period consistency constraints
     create constraint(:hawkeye_workspace_subscriptions, :valid_period,
-      check: "current_period_start IS NULL OR current_period_end IS NULL OR current_period_start < current_period_end")
+             check:
+               "current_period_start IS NULL OR current_period_end IS NULL OR current_period_start < current_period_end"
+           )
 
     create constraint(:hawkeye_workspace_subscriptions, :valid_trial,
-      check: "trial_start IS NULL OR trial_end IS NULL OR trial_start < trial_end")
+             check: "trial_start IS NULL OR trial_end IS NULL OR trial_start < trial_end"
+           )
   end
 end

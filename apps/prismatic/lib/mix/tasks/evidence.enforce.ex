@@ -133,17 +133,17 @@ defmodule Mix.Tasks.Evidence.Enforce do
     all_issues =
       1..10
       |> Enum.reduce([], fn page, acc ->
-        case System.cmd("glab", [
-               "issue",
-               "list",
-               "--closed",
-               "--per-page",
-               "100",
-               "--page",
-               to_string(page)
-             ],
-             stderr_to_stdout: true
-           ) do
+        case System.cmd(
+               "glab",
+               [
+                 "issue",
+                 "list",
+                 "--closed",
+                 "--per-page",
+                 "100",
+                 "--page",
+                 to_string(page)
+               ], stderr_to_stdout: true) do
           {output, 0} ->
             issues =
               output

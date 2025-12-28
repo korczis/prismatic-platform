@@ -133,7 +133,8 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
   """
   @spec execute_propagation_cycle() :: {:ok, map()} | {:error, term()}
   def execute_propagation_cycle do
-    GenServer.call(__MODULE__, :execute_propagation_cycle, :infinity)
+    # 10 minute timeout for full propagation cycle (5 phases across 380 agents)
+    GenServer.call(__MODULE__, :execute_propagation_cycle, 600_000)
   end
 
   @doc """
@@ -291,7 +292,9 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
         }
       }
 
-      Logger.info("BRAVO Squad: Propagation cycle complete - #{state.network_state.upgraded_agents}/#{@total_agents} agents upgraded")
+      Logger.info(
+        "BRAVO Squad: Propagation cycle complete - #{state.network_state.upgraded_agents}/#{@total_agents} agents upgraded"
+      )
 
       {:reply, {:ok, final_result}, %{state | phase: :completed}}
     rescue
@@ -330,10 +333,7 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
         active_count = count_active_hubs(updated_hub_states)
         updated_network = %{state.network_state | active_hubs: active_count}
 
-        updated_state = %{state |
-          hub_states: updated_hub_states,
-          network_state: updated_network
-        }
+        updated_state = %{state | hub_states: updated_hub_states, network_state: updated_network}
 
         {:reply, {:ok, activated_hub}, updated_state}
     end
@@ -352,9 +352,10 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
         updated_stats = update_propagation_stats(state.propagation_stats, result)
         updated_network = update_network_after_propagation(state.network_state, result)
 
-        updated_state = %{state |
-          propagation_stats: updated_stats,
-          network_state: updated_network
+        updated_state = %{
+          state
+          | propagation_stats: updated_stats,
+            network_state: updated_network
         }
 
         {:reply, {:ok, result}, updated_state}
@@ -397,9 +398,10 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
       quantum_channels_established: @transcendent_hubs
     }
 
-    updated_state = %{state |
-      phase: :seed_established,
-      network_state: %{state.network_state | upgraded_agents: 1}
+    updated_state = %{
+      state
+      | phase: :seed_established,
+        network_state: %{state.network_state | upgraded_agents: 1}
     }
 
     {:ok, seed_verification, updated_state}
@@ -409,11 +411,12 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
     Logger.info("Phase 2: Transcendent Hub Activation")
 
     # Activate all 15 hubs
-    activated_hubs = Enum.reduce(@hub_domains, state.hub_states, fn domain, acc ->
-      hub_state = Map.get(acc, domain)
-      {:ok, activated} = activate_single_hub(hub_state, state)
-      Map.put(acc, domain, activated)
-    end)
+    activated_hubs =
+      Enum.reduce(@hub_domains, state.hub_states, fn domain, acc ->
+        hub_state = Map.get(acc, domain)
+        {:ok, activated} = activate_single_hub(hub_state, state)
+        Map.put(acc, domain, activated)
+      end)
 
     hub_result = %{
       hubs_activated: @transcendent_hubs,
@@ -422,13 +425,16 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
       domains: @hub_domains
     }
 
-    updated_state = %{state |
-      phase: :hubs_activated,
-      hub_states: activated_hubs,
-      network_state: %{state.network_state |
-        active_hubs: @transcendent_hubs,
-        upgraded_agents: 16  # 1 seed + 15 coordinators
-      }
+    updated_state = %{
+      state
+      | phase: :hubs_activated,
+        hub_states: activated_hubs,
+        network_state: %{
+          state.network_state
+          | active_hubs: @transcendent_hubs,
+            # 1 seed + 15 coordinators
+            upgraded_agents: 16
+        }
     }
 
     {:ok, hub_result, updated_state}
@@ -474,9 +480,10 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
 
     {:ok, verification_result} = perform_trinity_gate_verification(state)
 
-    final_state = %{state |
-      phase: if(verification_result.all_passed, do: :verified, else: :verification_failed),
-      network_state: %{state.network_state | topology: :transcendent_hub}
+    final_state = %{
+      state
+      | phase: if(verification_result.all_passed, do: :verified, else: :verification_failed),
+        network_state: %{state.network_state | topology: :transcendent_hub}
     }
 
     {:ok, verification_result, final_state}
@@ -494,21 +501,23 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
       activation_delay -> :ok
     end
 
-    activated = %{hub_state |
-      status: :active,
-      coherence: 0.90 + :rand.uniform() * 0.09,
-      last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
+    activated = %{
+      hub_state
+      | status: :active,
+        coherence: 0.90 + :rand.uniform() * 0.09,
+        last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, activated}
   end
 
   defp execute_propagation_wave(wave_number, state) do
-    {agents_to_upgrade, propagation_type} = case wave_number do
-      1 -> {75, :direct_hub}
-      2 -> {225, :peer_cascade}
-      3 -> {80, :hub_fallback}
-    end
+    {agents_to_upgrade, propagation_type} =
+      case wave_number do
+        1 -> {75, :direct_hub}
+        2 -> {225, :peer_cascade}
+        3 -> {80, :hub_fallback}
+      end
 
     # Simulate wave propagation
     propagation_delay = 100 + :rand.uniform(200)
@@ -532,9 +541,7 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
 
     # Update network state
     current_upgraded = state.network_state.upgraded_agents
-    updated_network = %{state.network_state |
-      upgraded_agents: current_upgraded + success_count
-    }
+    updated_network = %{state.network_state | upgraded_agents: current_upgraded + success_count}
 
     updated_state = %{state | network_state: updated_network}
 
@@ -543,11 +550,12 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
 
   defp propagate_traits_to_agents(agents, hub_state, _state) do
     # Use the core mycelial network for propagation
-    {:ok, propagation_result} = MycelialNetwork.propagate(
-      "gen15_transcendent_traits",
-      hub_state.domain |> Atom.to_string(),
-      Enum.map(agents, fn agent -> "agent:#{agent}" end)
-    )
+    {:ok, propagation_result} =
+      MycelialNetwork.propagate(
+        "gen15_transcendent_traits",
+        hub_state.domain |> Atom.to_string(),
+        Enum.map(agents, fn agent -> "agent:#{agent}" end)
+      )
 
     success_count = trunc(length(agents) * propagation_result.overall_success_rate / 100)
 
@@ -578,15 +586,17 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
     refresh_improvement = 150
     total_improvement = error_correction_improvement + isolation_improvement + refresh_improvement
 
-    new_coherence_time = min(
-      state.coherence_metrics.current_coherence_ms + total_improvement,
-      @target_coherence_ms
-    )
+    new_coherence_time =
+      min(
+        state.coherence_metrics.current_coherence_ms + total_improvement,
+        @target_coherence_ms
+      )
 
-    new_pattern_flow = min(
-      state.network_state.pattern_flow + 200,
-      @target_pattern_flow
-    )
+    new_pattern_flow =
+      min(
+        state.network_state.pattern_flow + 200,
+        @target_pattern_flow
+      )
 
     coherence_result = %{
       previous_coherence_ms: state.coherence_metrics.current_coherence_ms,
@@ -600,19 +610,22 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
       pattern_flow_rate: new_pattern_flow
     }
 
-    updated_coherence = %{state.coherence_metrics |
-      current_coherence_ms: new_coherence_time,
-      optimization_count: state.coherence_metrics.optimization_count + 1
+    updated_coherence = %{
+      state.coherence_metrics
+      | current_coherence_ms: new_coherence_time,
+        optimization_count: state.coherence_metrics.optimization_count + 1
     }
 
-    updated_network = %{state.network_state |
-      coherence_time_ms: new_coherence_time,
-      pattern_flow: new_pattern_flow
+    updated_network = %{
+      state.network_state
+      | coherence_time_ms: new_coherence_time,
+        pattern_flow: new_pattern_flow
     }
 
-    updated_state = %{state |
-      coherence_metrics: updated_coherence,
-      network_state: updated_network
+    updated_state = %{
+      state
+      | coherence_metrics: updated_coherence,
+        network_state: updated_network
     }
 
     {:ok, coherence_result, updated_state}
@@ -740,15 +753,16 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
     }
 
     Map.new(hub_configs, fn {domain, {coordinator, agent_count}} ->
-      {domain, %{
-        domain: domain,
-        coordinator: coordinator,
-        agents: [],
-        agent_count: agent_count,
-        status: :inactive,
-        coherence: 0.0,
-        last_sync: nil
-      }}
+      {domain,
+       %{
+         domain: domain,
+         coordinator: coordinator,
+         agents: [],
+         agent_count: agent_count,
+         status: :inactive,
+         coherence: 0.0,
+         last_sync: nil
+       }}
     end)
   end
 
@@ -782,18 +796,21 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
   end
 
   defp update_propagation_stats(stats, result) do
-    %{stats |
-      total_propagations: stats.total_propagations + 1,
-      successful_propagations: stats.successful_propagations +
-        if(result.success_rate >= 0.95, do: 1, else: 0),
-      patterns_propagated: stats.patterns_propagated + result.agents_upgraded
+    %{
+      stats
+      | total_propagations: stats.total_propagations + 1,
+        successful_propagations:
+          stats.successful_propagations +
+            if(result.success_rate >= 0.95, do: 1, else: 0),
+        patterns_propagated: stats.patterns_propagated + result.agents_upgraded
     }
   end
 
   defp update_network_after_propagation(network, result) do
-    %{network |
-      upgraded_agents: network.upgraded_agents + result.agents_upgraded,
-      propagation_rate: (network.propagation_rate + result.success_rate) / 2
+    %{
+      network
+      | upgraded_agents: network.upgraded_agents + result.agents_upgraded,
+        propagation_rate: (network.propagation_rate + result.success_rate) / 2
     }
   end
 

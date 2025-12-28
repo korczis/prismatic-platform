@@ -225,16 +225,16 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
           []
 
         [_ | _] ->
-        [
-          %{
-            id: generate_id(),
-            type: :pragmatic,
-            involved_beliefs: [Map.get(intention, :id) | Enum.map(conflicting, & &1.id)],
-            description: "Intention-action conflict",
-            severity: :medium,
-            detected_at: DateTime.utc_now()
-          }
-        ]
+          [
+            %{
+              id: generate_id(),
+              type: :pragmatic,
+              involved_beliefs: [Map.get(intention, :id) | Enum.map(conflicting, & &1.id)],
+              description: "Intention-action conflict",
+              severity: :medium,
+              detected_at: DateTime.utc_now()
+            }
+          ]
       end
     end)
   end
@@ -452,17 +452,17 @@ defmodule PrismaticNabla.Levels.ParadoxMapping do
               0.5
 
             [_ | _] ->
-          containment
-          |> Enum.map(fn c ->
-            strategy = Map.get(c, :strategy, %{})
-            Map.get(strategy, :effectiveness_estimate, 0.5)
-          end)
-          |> Enum.sum()
-          |> Kernel./(length(containment))
-        end
+              containment
+              |> Enum.map(fn c ->
+                strategy = Map.get(c, :strategy, %{})
+                Map.get(strategy, :effectiveness_estimate, 0.5)
+              end)
+              |> Enum.sum()
+              |> Kernel./(length(containment))
+          end
 
-      containment_ratio = contained / max(1, total)
-      Float.round(containment_ratio * avg_effectiveness, 3)
+        containment_ratio = contained / max(1, total)
+        Float.round(containment_ratio * avg_effectiveness, 3)
     end
   end
 

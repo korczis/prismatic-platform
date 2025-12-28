@@ -450,7 +450,10 @@ defmodule Prismatic.AIAD.SixSigma.MCPTools do
           |> length()
 
         if critical > 0 do
-          ["CRITICAL: #{critical} critical incidents detected - immediate action required" | insights]
+          [
+            "CRITICAL: #{critical} critical incidents detected - immediate action required"
+            | insights
+          ]
         else
           ["#{length(incidents)} non-critical incidents tracked" | insights]
         end
@@ -472,10 +475,17 @@ defmodule Prismatic.AIAD.SixSigma.MCPTools do
     # Adjust based on quality state
     adjustment =
       cond do
-        !chain_valid -> -0.10
-        Enum.any?(incidents, &(&1.severity == :critical)) -> -0.05
-        map_size(gate_results) > 0 && Enum.all?(gate_results, fn {_, r} -> r.status == :pass end) -> 0.02
-        true -> 0.0
+        !chain_valid ->
+          -0.10
+
+        Enum.any?(incidents, &(&1.severity == :critical)) ->
+          -0.05
+
+        map_size(gate_results) > 0 && Enum.all?(gate_results, fn {_, r} -> r.status == :pass end) ->
+          0.02
+
+        true ->
+          0.0
       end
 
     min(0.99, max(0.0, base + adjustment))

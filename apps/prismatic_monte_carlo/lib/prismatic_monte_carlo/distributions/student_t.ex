@@ -321,7 +321,9 @@ defmodule PrismaticMonteCarlo.Distributions.StudentT do
         PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(
           __MODULE__,
           dist,
-          p, bounds: {-100.0, 100.0})
+          p,
+          bounds: {-100.0, 100.0}
+        )
     end
   end
 

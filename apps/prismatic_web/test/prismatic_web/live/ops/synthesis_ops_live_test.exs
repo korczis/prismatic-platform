@@ -201,12 +201,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLiveTest do
       {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
 
       # Trigger start_synthesis event
-      result =
-        view
-        |> render_click("start_synthesis", %{
-          "sources" => ["osint", "finint"],
-          "priority" => "high"
-        })
+      result = render_click(view, "start_synthesis", %{"sources" => ["osint", "finint"], "priority" => "high"})
 
       # Should handle the event without crashing
       assert result =~ "Synthesis" || is_binary(result)
@@ -216,9 +211,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLiveTest do
       {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
 
       # Trigger pause_synthesis event
-      result =
-        view
-        |> render_click("pause_synthesis", %{"id" => "test-synthesis-123"})
+      result = render_click(view, "pause_synthesis", %{"id" => "test-synthesis-123"})
 
       # Should handle the event gracefully
       assert is_binary(result)
@@ -228,12 +221,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLiveTest do
       {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
 
       # Trigger prioritize_synthesis event
-      result =
-        view
-        |> render_click("prioritize_synthesis", %{
-          "id" => "test-synthesis-123",
-          "priority" => "critical"
-        })
+      result = render_click(view, "prioritize_synthesis", %{"id" => "test-synthesis-123", "priority" => "critical"})
 
       # Should handle the event gracefully
       assert is_binary(result)
@@ -243,12 +231,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLiveTest do
       {:ok, view, _html} = live(conn, ~p"/ops/synthesis")
 
       # Trigger export_synthesis event
-      result =
-        view
-        |> render_click("export_synthesis", %{
-          "id" => "test-synthesis-123",
-          "format" => "json"
-        })
+      result = render_click(view, "export_synthesis", %{"id" => "test-synthesis-123", "format" => "json"})
 
       # Should handle the event gracefully
       assert is_binary(result)

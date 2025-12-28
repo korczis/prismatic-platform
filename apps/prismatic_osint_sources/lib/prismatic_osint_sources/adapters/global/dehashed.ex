@@ -144,12 +144,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Dehashed do
   end
 
   defp determine_query_type(%{email: email}) when is_binary(email), do: {:email, email}
-  defp determine_query_type(%{username: username}) when is_binary(username), do: {:username, username}
+
+  defp determine_query_type(%{username: username}) when is_binary(username),
+    do: {:username, username}
+
   defp determine_query_type(%{ip: ip}) when is_binary(ip), do: {:ip, ip}
   defp determine_query_type(%{ip_address: ip}) when is_binary(ip), do: {:ip, ip}
   defp determine_query_type(%{name: name}) when is_binary(name), do: {:name, name}
   defp determine_query_type(%{phone: phone}) when is_binary(phone), do: {:phone, phone}
-  defp determine_query_type(%{password: password}) when is_binary(password), do: {:password, password}
+
+  defp determine_query_type(%{password: password}) when is_binary(password),
+    do: {:password, password}
+
   defp determine_query_type(%{hash: hash}) when is_binary(hash), do: {:hash, hash}
   defp determine_query_type(%{hashed_password: hash}) when is_binary(hash), do: {:hash, hash}
   defp determine_query_type(%{domain: domain}) when is_binary(domain), do: {:domain, domain}
@@ -166,7 +172,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Dehashed do
     url = "#{state.base_url}/search?query=#{URI.encode(query)}&size=100"
 
     case make_request(url, state) do
-      {:ok, %{"entries" => entries, "total" => total, "balance" => balance}} when is_list(entries) ->
+      {:ok, %{"entries" => entries, "total" => total, "balance" => balance}}
+      when is_list(entries) ->
         findings = parse_entries(entries, field, value, total, balance)
         {:ok, findings}
 
@@ -198,7 +205,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Dehashed do
           search_value: value,
           total_results: total,
           balance_remaining: balance,
-          unique_databases: entries |> Enum.map(&Map.get(&1, "database_name")) |> Enum.uniq() |> length()
+          unique_databases:
+            entries |> Enum.map(&Map.get(&1, "database_name")) |> Enum.uniq() |> length()
         }
       )
 
@@ -291,7 +299,10 @@ defmodule PrismaticOsintSources.Adapters.Global.Dehashed do
   defp build_entry_snippet(entry) do
     parts =
       [
-        if(Map.get(entry, "email"), do: "Email: #{mask_if_present(Map.get(entry, "email"))}", else: nil),
+        if(Map.get(entry, "email"),
+          do: "Email: #{mask_if_present(Map.get(entry, "email"))}",
+          else: nil
+        ),
         if(Map.get(entry, "username"), do: "User: #{Map.get(entry, "username")}", else: nil),
         if(Map.get(entry, "password"), do: "⚠ Password exposed", else: nil),
         if(Map.get(entry, "hashed_password"), do: "Hash exposed", else: nil)

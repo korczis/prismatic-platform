@@ -246,11 +246,11 @@ defmodule PrismaticNabla.Levels.RecursiveConvergence do
         0.0
 
       [_ | _] ->
-      avg = Enum.sum(confidences) / length(confidences)
-      variance = calculate_variance(confidences)
+        avg = Enum.sum(confidences) / length(confidences)
+        variance = calculate_variance(confidences)
 
-      # High average + low variance = convergence
-      avg * (1.0 - min(1.0, variance * 2))
+        # High average + low variance = convergence
+        avg * (1.0 - min(1.0, variance * 2))
     end
   end
 

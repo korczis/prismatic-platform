@@ -89,7 +89,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
   end
 
   def handle_info({:governance_alert, alert}, socket) do
-    updated_alerts = [alert | socket.assigns.governance_alerts] |> Enum.take(10)
+    updated_alerts = Enum.take([alert | socket.assigns.governance_alerts], 10)
     {:noreply, assign(socket, :governance_alerts, updated_alerts)}
   end
 
@@ -151,12 +151,12 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               Live Governance
             </span>
             <div class="text-sm text-gray-500 dark:text-gray-400">
-              Last updated: <%= DateTime.utc_now() |> DateTime.truncate(:second) %>
+              Last updated: {DateTime.utc_now() |> DateTime.truncate(:second)}
             </div>
           </div>
         </div>
-
-        <!-- Quick Stats -->
+        
+    <!-- Quick Stats -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
           <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
             <div class="text-sm font-medium text-green-600 dark:text-green-400">
@@ -207,8 +207,8 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="mb-6">
         <div class="border-b border-gray-200 dark:border-gray-700">
           <nav class="-mb-px flex space-x-8">
@@ -219,7 +219,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@selected_tab == "overview",
                   do: "border-blue-500 text-blue-600 dark:text-blue-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                )
               ]}
             >
               Overview
@@ -231,7 +233,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@selected_tab == "approvals",
                   do: "border-blue-500 text-blue-600 dark:text-blue-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                )
               ]}
             >
               Approval Workflows
@@ -243,7 +247,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@selected_tab == "compliance",
                   do: "border-blue-500 text-blue-600 dark:text-blue-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                )
               ]}
             >
               Compliance
@@ -255,7 +261,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@selected_tab == "meetings",
                   do: "border-blue-500 text-blue-600 dark:text-blue-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                )
               ]}
             >
               Board Meetings
@@ -263,8 +271,8 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="space-y-6">
         <%= if @selected_tab == "overview" do %>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -273,15 +281,17 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
                 Governance Performance Trends
               </h3>
-              <div phx-hook="ChartJS"
-                   id="governance-trends-chart"
-                   data-chart-type="line"
-                   data-chart-data={Jason.encode!(@governance_trends)}
-                   class="h-64">
+              <div
+                phx-hook="ChartJS"
+                id="governance-trends-chart"
+                data-chart-type="line"
+                data-chart-data={Jason.encode!(@governance_trends)}
+                class="h-64"
+              >
               </div>
             </div>
-
-            <!-- Risk Heat Map -->
+            
+    <!-- Risk Heat Map -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
                 Risk Assessment Heat Map
@@ -297,17 +307,18 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                           "medium" -> "bg-yellow-500"
                           "low" -> "bg-green-500"
                         end
-                      ]}></div>
+                      ]}>
+                      </div>
                       <span class="text-sm font-medium text-gray-900 dark:text-white">
-                        <%= risk.category %>
+                        {risk.category}
                       </span>
                     </div>
                     <div class="text-right">
                       <div class="text-sm font-semibold text-gray-900 dark:text-white">
-                        <%= risk.score %>%
+                        {risk.score}%
                       </div>
                       <div class="text-xs text-gray-500 dark:text-gray-400">
-                        <%= risk.trend %>
+                        {risk.trend}
                       </div>
                     </div>
                   </div>
@@ -315,8 +326,8 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               </div>
             </div>
           </div>
-
-          <!-- Strategic Initiatives -->
+          
+    <!-- Strategic Initiatives -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white">
@@ -330,7 +341,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                     <div class="flex-1">
                       <div class="flex items-center space-x-3">
                         <h4 class="font-medium text-gray-900 dark:text-white">
-                          <%= initiative.title %>
+                          {initiative.title}
                         </h4>
                         <span class={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
@@ -340,16 +351,16 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                             "delayed" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                           end
                         ]}>
-                          <%= String.replace(initiative.status, "_", " ") |> String.capitalize() %>
+                          {String.replace(initiative.status, "_", " ") |> String.capitalize()}
                         </span>
                       </div>
                       <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                        <%= initiative.description %>
+                        {initiative.description}
                       </p>
                     </div>
                     <div class="ml-4 flex-shrink-0">
                       <div class="text-sm font-medium text-gray-900 dark:text-white">
-                        <%= initiative.completion %>%
+                        {initiative.completion}%
                       </div>
                       <div class="mt-1 w-24 bg-gray-200 rounded-full h-2 dark:bg-gray-600">
                         <div class="bg-blue-600 h-2 rounded-full" style={"width: #{initiative.completion}%"}></div>
@@ -360,7 +371,6 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               </div>
             </div>
           </div>
-
         <% end %>
 
         <%= if @selected_tab == "approvals" do %>
@@ -395,10 +405,10 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                   <%= for workflow <- @approval_workflows do %>
                     <tr>
                       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                        <%= workflow.title %>
+                        {workflow.title}
                       </td>
                       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                        <%= workflow.requestor %>
+                        {workflow.requestor}
                       </td>
                       <td class="px-6 py-4 whitespace-nowrap">
                         <span class={[
@@ -410,7 +420,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                             "low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                           end
                         ]}>
-                          <%= String.capitalize(workflow.priority) %>
+                          {String.capitalize(workflow.priority)}
                         </span>
                       </td>
                       <td class="px-6 py-4 whitespace-nowrap">
@@ -422,7 +432,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                             "rejected" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                           end
                         ]}>
-                          <%= String.capitalize(workflow.status) %>
+                          {String.capitalize(workflow.status)}
                         </span>
                       </td>
                       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
@@ -458,15 +468,17 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
                 Compliance Score Trends
               </h3>
-              <div phx-hook="ChartJS"
-                   id="compliance-chart"
-                   data-chart-type="doughnut"
-                   data-chart-data={Jason.encode!(@compliance_metrics)}
-                   class="h-64">
+              <div
+                phx-hook="ChartJS"
+                id="compliance-chart"
+                data-chart-type="doughnut"
+                data-chart-data={Jason.encode!(@compliance_metrics)}
+                class="h-64"
+              >
               </div>
             </div>
-
-            <!-- Policy Effectiveness -->
+            
+    <!-- Policy Effectiveness -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
                 Policy Effectiveness
@@ -476,15 +488,15 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                   <div class="flex items-center justify-between">
                     <div class="flex-1">
                       <div class="text-sm font-medium text-gray-900 dark:text-white">
-                        <%= policy.name %>
+                        {policy.name}
                       </div>
                       <div class="text-xs text-gray-500 dark:text-gray-400">
-                        Last updated: <%= policy.last_updated %>
+                        Last updated: {policy.last_updated}
                       </div>
                     </div>
                     <div class="flex items-center space-x-2">
                       <div class="text-sm font-medium text-gray-900 dark:text-white">
-                        <%= policy.effectiveness %>%
+                        {policy.effectiveness}%
                       </div>
                       <div class="w-16 bg-gray-200 rounded-full h-2 dark:bg-gray-600">
                         <div class="bg-blue-600 h-2 rounded-full" style={"width: #{policy.effectiveness}%"}></div>
@@ -512,13 +524,13 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                     <div class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-gray-700">
                       <div class="flex-1">
                         <h4 class="font-medium text-gray-900 dark:text-white">
-                          <%= meeting.title %>
+                          {meeting.title}
                         </h4>
                         <p class="text-sm text-gray-600 dark:text-gray-400">
-                          <%= meeting.date %> at <%= meeting.time %>
+                          {meeting.date} at {meeting.time}
                         </p>
                         <p class="text-xs text-gray-500 dark:text-gray-400">
-                          <%= meeting.attendees %> attendees
+                          {meeting.attendees} attendees
                         </p>
                       </div>
                       <div class="ml-4 flex-shrink-0">
@@ -530,7 +542,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                             "cancelled" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                           end
                         ]}>
-                          <%= String.capitalize(meeting.status) %>
+                          {String.capitalize(meeting.status)}
                         </span>
                       </div>
                     </div>
@@ -548,8 +560,8 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                 </div>
               </div>
             </div>
-
-            <!-- Board Member Status -->
+            
+    <!-- Board Member Status -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
               <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                 <h3 class="text-lg font-medium text-gray-900 dark:text-white">
@@ -564,19 +576,20 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                         <div class={[
                           "w-3 h-3 rounded-full",
                           if(member.status == "online", do: "bg-green-500", else: "bg-gray-400")
-                        ]}></div>
+                        ]}>
+                        </div>
                       </div>
                       <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-gray-900 dark:text-white">
-                          <%= member.name %>
+                          {member.name}
                         </p>
                         <p class="text-xs text-gray-500 dark:text-gray-400">
-                          <%= member.role %>
+                          {member.role}
                         </p>
                       </div>
                       <div class="flex-shrink-0 text-right">
                         <p class="text-xs text-gray-500 dark:text-gray-400">
-                          Last active: <%= member.last_active %>
+                          Last active: {member.last_active}
                         </p>
                       </div>
                     </div>
@@ -587,26 +600,31 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Governance Alerts -->
+      
+    <!-- Governance Alerts -->
       <%= if @governance_alerts != [] do %>
         <div class="fixed bottom-4 right-4 max-w-sm w-full z-50">
           <%= for {alert, index} <- Enum.with_index(@governance_alerts) do %>
             <div class={[
               "mb-2 rounded-lg shadow-lg p-4",
               case alert.severity do
-                "critical" -> "bg-red-100 border border-red-400 text-red-700 dark:bg-red-900 dark:border-red-600 dark:text-red-200"
-                "warning" -> "bg-yellow-100 border border-yellow-400 text-yellow-700 dark:bg-yellow-900 dark:border-yellow-600 dark:text-yellow-200"
-                "info" -> "bg-blue-100 border border-blue-400 text-blue-700 dark:bg-blue-900 dark:border-blue-600 dark:text-blue-200"
+                "critical" ->
+                  "bg-red-100 border border-red-400 text-red-700 dark:bg-red-900 dark:border-red-600 dark:text-red-200"
+
+                "warning" ->
+                  "bg-yellow-100 border border-yellow-400 text-yellow-700 dark:bg-yellow-900 dark:border-yellow-600 dark:text-yellow-200"
+
+                "info" ->
+                  "bg-blue-100 border border-blue-400 text-blue-700 dark:bg-blue-900 dark:border-blue-600 dark:text-blue-200"
               end
             ]}>
               <div class="flex justify-between items-start">
                 <div class="flex-1">
                   <p class="font-medium text-sm">
-                    <%= alert.title %>
+                    {alert.title}
                   </p>
                   <p class="text-xs mt-1 opacity-90">
-                    <%= alert.message %>
+                    {alert.message}
                   </p>
                 </div>
                 <button class="ml-2 text-xs opacity-70 hover:opacity-100">
@@ -639,7 +657,8 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
   defp get_governance_score do
     # Simulated dynamic governance score
     base_score = 94
-    variation = :rand.uniform(4) - 2  # -2 to +2
+    # -2 to +2
+    variation = :rand.uniform(4) - 2
     max(85, min(98, base_score + variation))
   end
 
@@ -692,10 +711,34 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
 
   defp get_approval_workflows do
     [
-      %{id: "GW-2025-001", title: "New AI Ethics Policy", requestor: "Ethics Committee", priority: "high", status: "pending"},
-      %{id: "GW-2025-002", title: "Budget Allocation Q1", requestor: "Finance Team", priority: "critical", status: "pending"},
-      %{id: "GW-2025-003", title: "Vendor Risk Assessment", requestor: "Procurement", priority: "medium", status: "approved"},
-      %{id: "GW-2025-004", title: "Data Retention Policy Update", requestor: "Legal Team", priority: "high", status: "pending"}
+      %{
+        id: "GW-2025-001",
+        title: "New AI Ethics Policy",
+        requestor: "Ethics Committee",
+        priority: "high",
+        status: "pending"
+      },
+      %{
+        id: "GW-2025-002",
+        title: "Budget Allocation Q1",
+        requestor: "Finance Team",
+        priority: "critical",
+        status: "pending"
+      },
+      %{
+        id: "GW-2025-003",
+        title: "Vendor Risk Assessment",
+        requestor: "Procurement",
+        priority: "medium",
+        status: "approved"
+      },
+      %{
+        id: "GW-2025-004",
+        title: "Data Retention Policy Update",
+        requestor: "Legal Team",
+        priority: "high",
+        status: "pending"
+      }
     ]
   end
 
@@ -723,10 +766,30 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
 
   defp get_strategic_initiatives do
     [
-      %{title: "Digital Transformation", description: "Modernizing core business systems", completion: 78, status: "on_track"},
-      %{title: "ESG Implementation", description: "Environmental and social governance program", completion: 45, status: "at_risk"},
-      %{title: "AI Ethics Framework", description: "Comprehensive AI governance and ethics", completion: 92, status: "on_track"},
-      %{title: "Cybersecurity Enhancement", description: "Advanced threat protection deployment", completion: 23, status: "delayed"}
+      %{
+        title: "Digital Transformation",
+        description: "Modernizing core business systems",
+        completion: 78,
+        status: "on_track"
+      },
+      %{
+        title: "ESG Implementation",
+        description: "Environmental and social governance program",
+        completion: 45,
+        status: "at_risk"
+      },
+      %{
+        title: "AI Ethics Framework",
+        description: "Comprehensive AI governance and ethics",
+        completion: 92,
+        status: "on_track"
+      },
+      %{
+        title: "Cybersecurity Enhancement",
+        description: "Advanced threat protection deployment",
+        completion: 23,
+        status: "delayed"
+      }
     ]
   end
 

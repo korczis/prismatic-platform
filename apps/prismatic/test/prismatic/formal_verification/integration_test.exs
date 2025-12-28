@@ -482,8 +482,10 @@ defmodule Prismatic.FormalVerification.IntegrationTest do
 
         # Results should be similar (within 10x variance for such small iterations)
         if result1.lean4.mean_ms && result2.lean4.mean_ms do
-          ratio = max(result1.lean4.mean_ms, result2.lean4.mean_ms) /
-                  max(min(result1.lean4.mean_ms, result2.lean4.mean_ms), 0.001)
+          ratio =
+            max(result1.lean4.mean_ms, result2.lean4.mean_ms) /
+              max(min(result1.lean4.mean_ms, result2.lean4.mean_ms), 0.001)
+
           assert ratio < 10, "Benchmark results too inconsistent: ratio = #{ratio}"
         end
       end

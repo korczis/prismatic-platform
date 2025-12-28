@@ -294,7 +294,8 @@ defmodule PrismaticOsintSources.Adapters.Global.BlockchainCom do
 
     [
       Finding.new(
-        title: "Blockchain.com TX: #{truncate(tx_hash, 15)}... - #{Float.round(total_btc, 8)} BTC",
+        title:
+          "Blockchain.com TX: #{truncate(tx_hash, 15)}... - #{Float.round(total_btc, 8)} BTC",
         snippet: build_tx_snippet(total_btc, fee, size, length(inputs), length(outputs)),
         category: :financial,
         risk_level: :low,

@@ -88,8 +88,9 @@ defmodule Hawkeye.Billing.MonthlyUniqueVisitor do
     |> validate_length(:visitor_hash, is: 64, message: "must be 64-char SHA256 hex")
     |> validate_format(:visitor_hash, ~r/^[a-f0-9]{64}$/, message: "must be lowercase hex SHA256")
     |> unique_constraint([:workspace_id, :year_month, :visitor_hash],
-         name: :unique_visitor_per_workspace_month,
-         message: "visitor already tracked for this workspace and month")
+      name: :unique_visitor_per_workspace_month,
+      message: "visitor already tracked for this workspace and month"
+    )
   end
 
   @doc """

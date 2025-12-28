@@ -204,17 +204,19 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
         crawl_id = generate_crawl_id()
 
         # Start asynchronous crawl execution
-        task = Task.async(fn ->
-          execute_crawl_operation(validated_params, state.pipeline, crawl_id)
-        end)
+        task =
+          Task.async(fn ->
+            execute_crawl_operation(validated_params, state.pipeline, crawl_id)
+          end)
 
         # Track active crawl
-        new_active_crawls = Map.put(state.active_crawls, crawl_id, %{
-          task: task,
-          params: validated_params,
-          started_at: DateTime.utc_now(),
-          client: from
-        })
+        new_active_crawls =
+          Map.put(state.active_crawls, crawl_id, %{
+            task: task,
+            params: validated_params,
+            started_at: DateTime.utc_now(),
+            client: from
+          })
 
         # Reply with initial response
         initial_response = %{
@@ -281,17 +283,15 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
     # Remove from active crawls and update stats
     {crawl_info, remaining_crawls} = Map.pop(state.active_crawls, crawl_id)
 
-    new_stats = if crawl_info do
-      Logger.info("Crawl #{crawl_id} completed successfully")
-      update_crawl_stats(state.stats, result, :success)
-    else
-      state.stats
-    end
+    new_stats =
+      if crawl_info do
+        Logger.info("Crawl #{crawl_id} completed successfully")
+        update_crawl_stats(state.stats, result, :success)
+      else
+        state.stats
+      end
 
-    new_state = %{state |
-      active_crawls: remaining_crawls,
-      stats: new_stats
-    }
+    new_state = %{state | active_crawls: remaining_crawls, stats: new_stats}
 
     {:noreply, new_state}
   end
@@ -301,17 +301,15 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
     # Remove from active crawls and update error stats
     {crawl_info, remaining_crawls} = Map.pop(state.active_crawls, crawl_id)
 
-    new_stats = if crawl_info do
-      Logger.error("Crawl #{crawl_id} failed: #{inspect(error)}")
-      update_crawl_stats(state.stats, error, :failure)
-    else
-      state.stats
-    end
+    new_stats =
+      if crawl_info do
+        Logger.error("Crawl #{crawl_id} failed: #{inspect(error)}")
+        update_crawl_stats(state.stats, error, :failure)
+      else
+        state.stats
+      end
 
-    new_state = %{state |
-      active_crawls: remaining_crawls,
-      stats: new_stats
-    }
+    new_state = %{state | active_crawls: remaining_crawls, stats: new_stats}
 
     {:noreply, new_state}
   end
@@ -326,7 +324,6 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
          {:ok, batch_size} <- validate_batch_size(params),
          {:ok, indexing} <- validate_indexing(params),
          {:ok, quality_threshold} <- validate_quality_threshold(params) do
-
       validated = %{
         mode: mode,
         sources: sources,
@@ -354,7 +351,7 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
   defp validate_sources(params) do
     sources = params["sources"] || @supported_registries
 
-    if is_list(sources) and Enum.all?(sources, & &1 in @supported_registries) do
+    if is_list(sources) and Enum.all?(sources, &(&1 in @supported_registries)) do
       {:ok, Enum.map(sources, &String.to_atom/1)}
     else
       {:error, "Invalid sources. Supported sources: #{Enum.join(@supported_registries, ", ")}"}
@@ -388,7 +385,8 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
     if indexing in @supported_indexing do
       {:ok, String.to_atom(indexing)}
     else
-      {:error, "Invalid indexing mode '#{indexing}'. Supported modes: #{Enum.join(@supported_indexing, ", ")}"}
+      {:error,
+       "Invalid indexing mode '#{indexing}'. Supported modes: #{Enum.join(@supported_indexing, ", ")}"}
     end
   end
 
@@ -426,12 +424,13 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
 
     try do
       # Execute crawl based on mode
-      crawl_result = case params.mode do
-        :discovery -> execute_discovery_crawl(params, pipeline)
-        :enrichment -> execute_enrichment_crawl(params, pipeline)
-        :validation -> execute_validation_crawl(params, pipeline)
-        :full -> execute_full_crawl(params, pipeline)
-      end
+      crawl_result =
+        case params.mode do
+          :discovery -> execute_discovery_crawl(params, pipeline)
+          :enrichment -> execute_enrichment_crawl(params, pipeline)
+          :validation -> execute_validation_crawl(params, pipeline)
+          :full -> execute_full_crawl(params, pipeline)
+        end
 
       duration = System.monotonic_time(:millisecond) - start_time
 
@@ -475,21 +474,22 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
 
   defp execute_discovery_crawl(params, pipeline) do
     # Discovery: Find new entities across specified registries
-    registry_results = Enum.map(params.sources, fn registry ->
-      # Simulate registry data discovery
-      mock_entities = generate_mock_registry_data(registry, params.batch_size)
+    registry_results =
+      Enum.map(params.sources, fn registry ->
+        # Simulate registry data discovery
+        mock_entities = generate_mock_registry_data(registry, params.batch_size)
 
-      case PipelineIntegration.process_entities(pipeline, mock_entities, registry, [
-        index_mode: params.indexing,
-        quality_override: params.quality_threshold
-      ]) do
-        {:ok, result} ->
-          {registry, result}
+        case PipelineIntegration.process_entities(pipeline, mock_entities, registry,
+               index_mode: params.indexing,
+               quality_override: params.quality_threshold
+             ) do
+          {:ok, result} ->
+            {registry, result}
 
-        {:error, error} ->
-          {registry, %{error: error}}
-      end
-    end)
+          {:error, error} ->
+            {registry, %{error: error}}
+        end
+      end)
 
     aggregate_registry_results(registry_results)
   end
@@ -497,42 +497,46 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
   defp execute_enrichment_crawl(params, pipeline) do
     # Enrichment: Enhance existing entities with additional data
     # For demo purposes, we'll simulate enrichment of existing entities
-    registry_results = Enum.map(params.sources, fn registry ->
-      mock_entities = generate_mock_enrichment_data(registry, params.batch_size)
+    registry_results =
+      Enum.map(params.sources, fn registry ->
+        mock_entities = generate_mock_enrichment_data(registry, params.batch_size)
 
-      case PipelineIntegration.process_entities(pipeline, mock_entities, registry, [
-        index_mode: params.indexing,
-        include_relationships: true,
-        strategy_optimization: true
-      ]) do
-        {:ok, result} ->
-          {registry, result}
+        case PipelineIntegration.process_entities(pipeline, mock_entities, registry,
+               index_mode: params.indexing,
+               include_relationships: true,
+               strategy_optimization: true
+             ) do
+          {:ok, result} ->
+            {registry, result}
 
-        {:error, error} ->
-          {registry, %{error: error}}
-      end
-    end)
+          {:error, error} ->
+            {registry, %{error: error}}
+        end
+      end)
 
     aggregate_registry_results(registry_results)
   end
 
   defp execute_validation_crawl(params, pipeline) do
     # Validation: Assess quality of existing entities
-    registry_results = Enum.map(params.sources, fn registry ->
-      mock_entities = generate_mock_validation_data(registry, params.batch_size)
+    registry_results =
+      Enum.map(params.sources, fn registry ->
+        mock_entities = generate_mock_validation_data(registry, params.batch_size)
 
-      case PipelineIntegration.process_entities(pipeline, mock_entities, registry, [
-        index_mode: :disabled,  # No indexing for validation
-        quality_override: 0.0,  # Process all entities for validation
-        strategy_optimization: true
-      ]) do
-        {:ok, result} ->
-          {registry, result}
+        case PipelineIntegration.process_entities(pipeline, mock_entities, registry,
+               # No indexing for validation
+               index_mode: :disabled,
+               # Process all entities for validation
+               quality_override: 0.0,
+               strategy_optimization: true
+             ) do
+          {:ok, result} ->
+            {registry, result}
 
-        {:error, error} ->
-          {registry, %{error: error}}
-      end
-    end)
+          {:error, error} ->
+            {registry, %{error: error}}
+        end
+      end)
 
     aggregate_registry_results(registry_results)
   end
@@ -550,7 +554,8 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
       discovery: discovery_result,
       enrichment: enrichment_result,
       validation: validation_result,
-      combined_stats: combine_crawl_results([discovery_result, enrichment_result, validation_result])
+      combined_stats:
+        combine_crawl_results([discovery_result, enrichment_result, validation_result])
     }
   end
 
@@ -561,7 +566,7 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
   defp generate_mock_registry_data(registry, count) do
     1..count
     |> Enum.map(fn i ->
-      base_ico = 10000000 + :rand.uniform(89999999)
+      base_ico = 10_000_000 + :rand.uniform(89_999_999)
 
       %{
         "ico" => to_string(base_ico),
@@ -571,13 +576,16 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
         "registry" => to_string(registry),
         "created_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
         "status" => "active",
-        "addresses" => [%{
-          "street" => "Testovací #{i}",
-          "city" => "Praha",
-          "postal_code" => "11000",
-          "country" => "CZ"
-        }],
-        "quality_score" => 0.7 + (:rand.uniform() * 0.3)  # 0.7 to 1.0
+        "addresses" => [
+          %{
+            "street" => "Testovací #{i}",
+            "city" => "Praha",
+            "postal_code" => "11000",
+            "country" => "CZ"
+          }
+        ],
+        # 0.7 to 1.0
+        "quality_score" => 0.7 + :rand.uniform() * 0.3
       }
     end)
   end
@@ -587,16 +595,20 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
     generate_mock_registry_data(registry, count)
     |> Enum.map(fn entity ->
       Map.merge(entity, %{
-        "business_activities" => [%{
-          "nace_code" => "62.01",
-          "description" => "Programování",
-          "primary" => true
-        }],
-        "representatives" => [%{
-          "name" => "Jan Novák",
-          "role" => "jednatel",
-          "birth_date" => "1980-01-01"
-        }],
+        "business_activities" => [
+          %{
+            "nace_code" => "62.01",
+            "description" => "Programování",
+            "primary" => true
+          }
+        ],
+        "representatives" => [
+          %{
+            "name" => "Jan Novák",
+            "role" => "jednatel",
+            "birth_date" => "1980-01-01"
+          }
+        ],
         "enrichment_source" => to_string(registry)
       })
     end)
@@ -607,11 +619,15 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
     generate_mock_registry_data(registry, count)
     |> Enum.map(fn entity ->
       # Introduce quality variations for validation testing
-      quality_modifier = case :rand.uniform(10) do
-        n when n <= 7 -> 0.0  # 70% high quality
-        n when n <= 9 -> -0.2  # 20% medium quality
-        _ -> -0.4  # 10% low quality
-      end
+      quality_modifier =
+        case :rand.uniform(10) do
+          # 70% high quality
+          n when n <= 7 -> 0.0
+          # 20% medium quality
+          n when n <= 9 -> -0.2
+          # 10% low quality
+          _ -> -0.4
+        end
 
       updated_quality = max(0.0, entity["quality_score"] + quality_modifier)
 
@@ -624,39 +640,49 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
   # ============================================================================
 
   defp aggregate_registry_results(registry_results) do
-    Enum.reduce(registry_results, %{
-      total_processed: 0,
-      total_indexed: 0,
-      total_errors: [],
-      registries: %{}
-    }, fn {registry, result}, acc ->
-      if Map.has_key?(result, :error) do
-        %{acc |
-          total_errors: [result.error | acc.total_errors],
-          registries: Map.put(acc.registries, registry, result)
-        }
-      else
-        %{acc |
-          total_processed: acc.total_processed + result.processed,
-          total_indexed: acc.total_indexed + result.indexed,
-          registries: Map.put(acc.registries, registry, result)
-        }
+    Enum.reduce(
+      registry_results,
+      %{
+        total_processed: 0,
+        total_indexed: 0,
+        total_errors: [],
+        registries: %{}
+      },
+      fn {registry, result}, acc ->
+        if Map.has_key?(result, :error) do
+          %{
+            acc
+            | total_errors: [result.error | acc.total_errors],
+              registries: Map.put(acc.registries, registry, result)
+          }
+        else
+          %{
+            acc
+            | total_processed: acc.total_processed + result.processed,
+              total_indexed: acc.total_indexed + result.indexed,
+              registries: Map.put(acc.registries, registry, result)
+          }
+        end
       end
-    end)
+    )
   end
 
   defp combine_crawl_results(results) do
-    Enum.reduce(results, %{
-      total_processed: 0,
-      total_indexed: 0,
-      total_duration: 0
-    }, fn result, acc ->
+    Enum.reduce(
+      results,
       %{
-        total_processed: acc.total_processed + (result[:total_processed] || 0),
-        total_indexed: acc.total_indexed + (result[:total_indexed] || 0),
-        total_duration: acc.total_duration + (result[:duration_ms] || 0)
-      }
-    end)
+        total_processed: 0,
+        total_indexed: 0,
+        total_duration: 0
+      },
+      fn result, acc ->
+        %{
+          total_processed: acc.total_processed + (result[:total_processed] || 0),
+          total_indexed: acc.total_indexed + (result[:total_indexed] || 0),
+          total_duration: acc.total_duration + (result[:duration_ms] || 0)
+        }
+      end
+    )
   end
 
   defp format_crawl_summary(result, duration, params) do
@@ -672,10 +698,14 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
 
   defp extract_quality_metrics(_result) do
     %{
-      completeness: 0.90 + (:rand.uniform() * 0.09),  # 0.90-0.99
-      accuracy: 0.85 + (:rand.uniform() * 0.14),      # 0.85-0.99
-      consistency: 0.80 + (:rand.uniform() * 0.19),   # 0.80-0.99
-      freshness: 0.95 + (:rand.uniform() * 0.04)      # 0.95-0.99
+      # 0.90-0.99
+      completeness: 0.90 + :rand.uniform() * 0.09,
+      # 0.85-0.99
+      accuracy: 0.85 + :rand.uniform() * 0.14,
+      # 0.80-0.99
+      consistency: 0.80 + :rand.uniform() * 0.19,
+      # 0.95-0.99
+      freshness: 0.95 + :rand.uniform() * 0.04
     }
   end
 
@@ -683,21 +713,26 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
     entities_processed = result[:total_processed] || 0
     entities_indexed = result[:total_indexed] || 0
 
-    throughput = if duration > 0 do
-      (entities_processed * 3600 * 1000) / duration  # entities per hour
-    else
-      0.0
-    end
+    throughput =
+      if duration > 0 do
+        # entities per hour
+        entities_processed * 3600 * 1000 / duration
+      else
+        0.0
+      end
 
     %{
       throughput_per_hour: round(throughput),
-      error_rate: 0.01 + (:rand.uniform() * 0.02),    # 0.01-0.03
-      success_rate: if entities_processed > 0 do
-        entities_indexed / entities_processed
-      else
-        0.0
-      end,
-      avg_response_time_ms: 2000 + :rand.uniform(1000)  # 2000-3000ms
+      # 0.01-0.03
+      error_rate: 0.01 + :rand.uniform() * 0.02,
+      success_rate:
+        if entities_processed > 0 do
+          entities_indexed / entities_processed
+        else
+          0.0
+        end,
+      # 2000-3000ms
+      avg_response_time_ms: 2000 + :rand.uniform(1000)
     }
   end
 
@@ -733,18 +768,17 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
   defp update_crawl_stats(stats, result, outcome) do
     case outcome do
       :success ->
-        %{stats |
-          total_crawls: stats.total_crawls + 1,
-          successful_crawls: stats.successful_crawls + 1,
-          total_entities_processed: stats.total_entities_processed + (result[:total_processed] || 0),
-          total_entities_indexed: stats.total_entities_indexed + (result[:total_indexed] || 0)
+        %{
+          stats
+          | total_crawls: stats.total_crawls + 1,
+            successful_crawls: stats.successful_crawls + 1,
+            total_entities_processed:
+              stats.total_entities_processed + (result[:total_processed] || 0),
+            total_entities_indexed: stats.total_entities_indexed + (result[:total_indexed] || 0)
         }
 
       :failure ->
-        %{stats |
-          total_crawls: stats.total_crawls + 1,
-          failed_crawls: stats.failed_crawls + 1
-        }
+        %{stats | total_crawls: stats.total_crawls + 1, failed_crawls: stats.failed_crawls + 1}
     end
   end
 
@@ -761,18 +795,21 @@ defmodule PrismaticCzechAutocrawler.CommandInterface do
     if result[:registries] && map_size(result[:registries]) > 0 do
       total_processed = result[:total_processed] || 1
 
-      weighted_quality = result[:registries]
-      |> Enum.reduce(0.0, fn {_registry, registry_result}, acc ->
-        processed = Map.get(registry_result, :processed, 0)
-        # Mock quality calculation
-        quality = 0.85 + (:rand.uniform() * 0.14)  # 0.85-0.99
-        weight = processed / total_processed
-        acc + (quality * weight)
-      end)
+      weighted_quality =
+        result[:registries]
+        |> Enum.reduce(0.0, fn {_registry, registry_result}, acc ->
+          processed = Map.get(registry_result, :processed, 0)
+          # Mock quality calculation
+          # 0.85-0.99
+          quality = 0.85 + :rand.uniform() * 0.14
+          weight = processed / total_processed
+          acc + quality * weight
+        end)
 
       Float.round(weighted_quality, 2)
     else
-      0.85 + (:rand.uniform() * 0.14)  # Default mock quality
+      # Default mock quality
+      0.85 + :rand.uniform() * 0.14
     end
   end
 

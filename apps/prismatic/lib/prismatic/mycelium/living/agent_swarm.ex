@@ -91,7 +91,11 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
   """
   @spec coordinate_swarm(term(), keyword()) :: {:ok, collective_result()} | {:error, term()}
   def coordinate_swarm(task, opts \\ []) do
-    GenServer.call(__MODULE__, {:coordinate_swarm, task, opts}, Keyword.get(opts, :timeout, 60_000))
+    GenServer.call(
+      __MODULE__,
+      {:coordinate_swarm, task, opts},
+      Keyword.get(opts, :timeout, 60_000)
+    )
   end
 
   @doc """
@@ -218,7 +222,8 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
       id: swarm_id,
       agents: config.agents,
       mode: config.coordination_mode,
-      consensus_threshold: Map.get(config, :consensus_threshold, state.config.default_consensus_threshold),
+      consensus_threshold:
+        Map.get(config, :consensus_threshold, state.config.default_consensus_threshold),
       status: :active,
       created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       task_count: 0,
@@ -287,13 +292,16 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
         updated_swarm = %{swarm | learning_state: new_learning_state}
 
         # Also add to collective learning
-        collective_experiences = [experience | state.collective_learning.experiences] |> Enum.take(500)
+        collective_experiences =
+          [experience | state.collective_learning.experiences] |> Enum.take(500)
+
         new_collective = %{state.collective_learning | experiences: collective_experiences}
 
         new_swarms = Map.put(state.swarms, swarm_id, updated_swarm)
         new_stats = %{state.stats | learning_experiences: state.stats.learning_experiences + 1}
 
-        {:reply, :ok, %{state | swarms: new_swarms, collective_learning: new_collective, stats: new_stats}}
+        {:reply, :ok,
+         %{state | swarms: new_swarms, collective_learning: new_collective, stats: new_stats}}
     end
   end
 
@@ -326,12 +334,13 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      active_swarms: map_size(state.swarms),
-      collective_experiences: length(state.collective_learning.experiences),
-      collective_patterns: length(state.collective_learning.patterns),
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        active_swarms: map_size(state.swarms),
+        collective_experiences: length(state.collective_learning.experiences),
+        collective_patterns: length(state.collective_learning.patterns),
+        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+      })
 
     {:reply, stats, state}
   end

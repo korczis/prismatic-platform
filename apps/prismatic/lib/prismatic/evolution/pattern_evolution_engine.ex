@@ -111,8 +111,7 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
     # Reduce average patterns (single-pass)
     %{
       type: :reduce_average,
-      original_regex:
-        ~S"Enum\.sum\(([^)]+)\)\s*/\s*length\(\1\)",
+      original_regex: ~S"Enum\.sum\(([^)]+)\)\s*/\s*length\(\1\)",
       replacement_template:
         "case \\1 do\n  [] -> 0.0\n  list -> {sum, count} = Enum.reduce(list, {0, 0}, fn x, {s, c} -> {s + x, c + 1} end); sum / count\nend",
       fitness: 0.7
@@ -226,7 +225,9 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
 
   @impl true
   def handle_call(:evolve, _from, state) do
-    Logger.info("[PatternEvolutionEngine] Starting evolution cycle, generation #{state.generation + 1}")
+    Logger.info(
+      "[PatternEvolutionEngine] Starting evolution cycle, generation #{state.generation + 1}"
+    )
 
     state = %{state | status: :evolving}
 
@@ -673,7 +674,9 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
   defp calculate_diversity(population) do
     # Measure diversity by unique pattern types and template variations
     unique_types = population |> Enum.map(& &1.type) |> Enum.uniq() |> length()
-    unique_templates = population |> Enum.map(& &1.replacement_template) |> Enum.uniq() |> length()
+
+    unique_templates =
+      population |> Enum.map(& &1.replacement_template) |> Enum.uniq() |> length()
 
     (unique_types + unique_templates) / (2 * length(population))
   end

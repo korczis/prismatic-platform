@@ -336,7 +336,9 @@ defmodule PrismaticWeb.Ops.Crypto do
         {:ok, pub, _priv} = generate_keypair()
         {:ok, pub}
       else
-        {:error, :not_implemented}
+        {:error,
+         {:feature_disabled, :accounts_public_key,
+          "User public key retrieval requires Accounts module. See apps/prismatic_web/lib/prismatic_web/accounts.ex"}}
       end
   end
 

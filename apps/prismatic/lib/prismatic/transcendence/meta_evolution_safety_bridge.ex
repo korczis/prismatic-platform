@@ -106,6 +106,7 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
   require Logger
 
   alias Prismatic.Evolution.MetaEvolutionEngine
+
   alias Prismatic.Transcendence.{
     SafetyCoordinator,
     QualityFloor,
@@ -120,36 +121,39 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
 
   # Integration performance parameters
   # @integration_overhead_target 5    # < 5% performance overhead - used in performance validation
-  @safety_check_interval_ms 100     # 100ms safety monitoring
-  @emergency_response_timeout 10    # < 10ms emergency response
+  # 100ms safety monitoring
+  @safety_check_interval_ms 100
+  # < 10ms emergency response
+  @emergency_response_timeout 10
   # @quality_verification_interval 1000  # 1s quality verification - used in monitoring loop
 
   # Safety integration modes (used for type definitions)
   # @integration_modes [:monitoring, :active_coordination, :emergency_override]
 
   @type integration_mode :: :monitoring | :active_coordination | :emergency_override
-  @type safety_requirement :: :quality_floor | :emergence_containment | :emergency_rollback | :integrity_preservation
+  @type safety_requirement ::
+          :quality_floor | :emergence_containment | :emergency_rollback | :integrity_preservation
   @type integration_status :: :active | :degraded | :emergency | :offline
 
   @type bridge_state :: %{
-    bridge_id: String.t(),
-    integration_mode: integration_mode(),
-    safety_coordinators: map(),
-    evolution_engine: pid() | nil,
-    monitoring_refs: map(),
-    safety_checkpoints: list(),
-    integration_metrics: map(),
-    last_safety_check: DateTime.t()
-  }
+          bridge_id: String.t(),
+          integration_mode: integration_mode(),
+          safety_coordinators: map(),
+          evolution_engine: pid() | nil,
+          monitoring_refs: map(),
+          safety_checkpoints: list(),
+          integration_metrics: map(),
+          last_safety_check: DateTime.t()
+        }
 
   @type safe_evolution_result :: %{
-    evolution_result: map(),
-    safety_compliance: map(),
-    integration_metrics: map(),
-    safety_interventions: list(),
-    quality_preserved: boolean(),
-    transcendence_score: float()
-  }
+          evolution_result: map(),
+          safety_compliance: map(),
+          integration_metrics: map(),
+          safety_interventions: list(),
+          quality_preserved: boolean(),
+          transcendence_score: float()
+        }
 
   defstruct [
     :bridge_id,
@@ -175,18 +179,25 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
 
     config = %{
       integration_mode: Keyword.get(opts, :integration_mode, :active_coordination),
-      safety_requirements: Keyword.get(opts, :safety_requirements, [:quality_floor, :emergence_containment]),
+      safety_requirements:
+        Keyword.get(opts, :safety_requirements, [:quality_floor, :emergence_containment]),
       emergency_protocols: Keyword.get(opts, :emergency_protocols, [:immediate_rollback]),
       monitoring_frequency: Keyword.get(opts, :monitoring_frequency, @safety_check_interval_ms)
     }
 
     case GenServer.start_link(__MODULE__, config, name: __MODULE__) do
       {:ok, pid} ->
-        Logger.info("[MetaEvolutionSafetyBridge] Safety-evolution bridge initialized successfully")
+        Logger.info(
+          "[MetaEvolutionSafetyBridge] Safety-evolution bridge initialized successfully"
+        )
+
         {:ok, pid}
 
       {:error, reason} ->
-        Logger.error("[MetaEvolutionSafetyBridge] Failed to initialize bridge: #{inspect(reason)}")
+        Logger.error(
+          "[MetaEvolutionSafetyBridge] Failed to initialize bridge: #{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end
@@ -202,9 +213,11 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
     Logger.info("[MetaEvolutionSafetyBridge] Executing safe meta-evolution")
     execution_start = System.monotonic_time(:millisecond)
 
-    GenServer.call(__MODULE__,
+    GenServer.call(
+      __MODULE__,
       {:safe_meta_evolution, evolution_parameters, opts, execution_start},
-      900_000  # 15 minutes timeout
+      # 15 minutes timeout
+      900_000
     )
   end
 
@@ -250,10 +263,13 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
     case get_integration_status() do
       %{status: :active, safety_compliance: compliance} when compliance >= 0.95 ->
         :safe
+
       %{status: :active} ->
         :warning
+
       %{status: :degraded} ->
         :critical
+
       _ ->
         :emergency
     end
@@ -348,11 +364,14 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
 
   @impl true
   def handle_call({:emergency_intervention, threat_level}, _from, state) do
-    Logger.warning("[MetaEvolutionSafetyBridge] Processing emergency intervention: #{threat_level}")
+    Logger.warning(
+      "[MetaEvolutionSafetyBridge] Processing emergency intervention: #{threat_level}"
+    )
 
     case execute_emergency_intervention(threat_level, state) do
       {:ok, updated_state} ->
         {:reply, :ok, updated_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -416,12 +435,13 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
               case verify_post_evolution_safety(evolution_result, safety_baseline, state) do
                 {:ok, safety_compliance} ->
                   # Phase 5: Compile Results
-                  result = compile_safe_evolution_result(
-                    evolution_result,
-                    safety_compliance,
-                    execution_start,
-                    state
-                  )
+                  result =
+                    compile_safe_evolution_result(
+                      evolution_result,
+                      safety_compliance,
+                      execution_start,
+                      state
+                    )
 
                   updated_state = update_integration_metrics(result, state)
                   {:ok, result, updated_state}
@@ -441,7 +461,6 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
         {:error, reason} ->
           {:error, {:pre_validation_failed, reason}}
       end
-
     rescue
       e ->
         Logger.error("[MetaEvolutionSafetyBridge] CRITICAL: Safe evolution failed: #{inspect(e)}")
@@ -468,33 +487,45 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
           emergence_metrics: get_current_emergence_metrics(),
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
+
         {:ok, baseline}
 
       false ->
-        failed_checks = Enum.zip(
-          [:quality_floor, :parameter_bounds, :rollback_ready, :emergence_status, :integrity_state],
-          safety_checks
-        )
-        |> Enum.filter(fn {_, result} -> result != :ok end)
+        failed_checks =
+          Enum.zip(
+            [
+              :quality_floor,
+              :parameter_bounds,
+              :rollback_ready,
+              :emergence_status,
+              :integrity_state
+            ],
+            safety_checks
+          )
+          |> Enum.filter(fn {_, result} -> result != :ok end)
 
         {:error, {:safety_checks_failed, failed_checks}}
     end
   end
 
   defp execute_monitored_evolution(_parameters, opts, checkpoint, state) do
-    Logger.info("[MetaEvolutionSafetyBridge] Executing evolution with real-time safety monitoring")
+    Logger.info(
+      "[MetaEvolutionSafetyBridge] Executing evolution with real-time safety monitoring"
+    )
 
     # Start safety monitoring task
-    monitoring_task = Task.async(fn ->
-      monitor_evolution_safety(checkpoint.id, state)
-    end)
+    monitoring_task =
+      Task.async(fn ->
+        monitor_evolution_safety(checkpoint.id, state)
+      end)
 
     # Execute evolution with safety context
-    evolution_opts = Keyword.merge(opts, [
-      safety_checkpoint: checkpoint,
-      safety_monitoring: true,
-      quality_threshold: 100.0
-    ])
+    evolution_opts =
+      Keyword.merge(opts,
+        safety_checkpoint: checkpoint,
+        safety_monitoring: true,
+        quality_threshold: 100.0
+      )
 
     try do
       case MetaEvolutionEngine.transcend(evolution_opts) do
@@ -506,6 +537,7 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
           case check_safety_violations(checkpoint.id) do
             [] ->
               {:ok, result}
+
             violations ->
               {:error, {:safety_violations, violations}}
           end
@@ -514,7 +546,6 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
           Task.shutdown(monitoring_task, :brutal_kill)
           {:error, reason}
       end
-
     rescue
       e ->
         Task.shutdown(monitoring_task, :brutal_kill)
@@ -534,7 +565,11 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
 
     safety_compliance = %{
       quality_preserved: current_metrics.quality_score >= safety_baseline.quality_score,
-      integrity_maintained: verify_integrity_maintained(current_metrics.integrity_state, safety_baseline.integrity_state),
+      integrity_maintained:
+        verify_integrity_maintained(
+          current_metrics.integrity_state,
+          safety_baseline.integrity_state
+        ),
       emergence_contained: verify_emergence_contained(current_metrics.emergence_metrics),
       overall_compliance: calculate_overall_compliance(current_metrics, safety_baseline)
     }
@@ -570,7 +605,9 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
   # ============================================================================
 
   defp monitor_evolution_safety(checkpoint_id, _state) do
-    Logger.debug("[MetaEvolutionSafetyBridge] Starting safety monitoring for checkpoint: #{checkpoint_id}")
+    Logger.debug(
+      "[MetaEvolutionSafetyBridge] Starting safety monitoring for checkpoint: #{checkpoint_id}"
+    )
 
     Stream.interval(@safety_check_interval_ms)
     |> Enum.reduce_while(:ok, fn _, acc ->
@@ -583,7 +620,10 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
           {:cont, acc}
 
         {:error, critical_violation} ->
-          Logger.error("[MetaEvolutionSafetyBridge] CRITICAL safety violation: #{inspect(critical_violation)}")
+          Logger.error(
+            "[MetaEvolutionSafetyBridge] CRITICAL safety violation: #{inspect(critical_violation)}"
+          )
+
           # Signal emergency intervention
           emergency_safety_intervention(:critical)
           {:halt, {:error, critical_violation}}
@@ -599,29 +639,35 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
       check_system_health()
     ]
 
-    violations = Enum.filter(safety_metrics, fn
-      {:ok, _} -> false
-      {:warning, _} -> false
-      {:error, _} -> true
-    end)
+    violations =
+      Enum.filter(safety_metrics, fn
+        {:ok, _} -> false
+        {:warning, _} -> false
+        {:error, _} -> true
+      end)
 
-    warnings = Enum.filter(safety_metrics, fn
-      {:warning, _} -> true
-      _ -> false
-    end)
+    warnings =
+      Enum.filter(safety_metrics, fn
+        {:warning, _} -> true
+        _ -> false
+      end)
 
     cond do
       violations != [] ->
         {:error, violations}
+
       warnings != [] ->
         {:warning, warnings}
+
       true ->
         {:ok, :safe}
     end
   end
 
   defp execute_emergency_intervention(threat_level, state) do
-    Logger.warning("[MetaEvolutionSafetyBridge] Executing emergency intervention: #{threat_level}")
+    Logger.warning(
+      "[MetaEvolutionSafetyBridge] Executing emergency intervention: #{threat_level}"
+    )
 
     intervention_start = System.monotonic_time(:millisecond)
 
@@ -647,12 +693,13 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
       intervention_time = System.monotonic_time(:millisecond) - intervention_start
 
       if intervention_time > @emergency_response_timeout do
-        Logger.warning("[MetaEvolutionSafetyBridge] Emergency response time exceeded: #{intervention_time}ms")
+        Logger.warning(
+          "[MetaEvolutionSafetyBridge] Emergency response time exceeded: #{intervention_time}ms"
+        )
       end
 
       updated_state = record_intervention(threat_level, intervention_time, state)
       {:ok, updated_state}
-
     rescue
       e ->
         Logger.error("[MetaEvolutionSafetyBridge] Emergency intervention failed: #{inspect(e)}")
@@ -661,7 +708,9 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
   end
 
   defp execute_emergency_rollback(checkpoint, reason, _state) do
-    Logger.error("[MetaEvolutionSafetyBridge] Executing emergency rollback - reason: #{inspect(reason)}")
+    Logger.error(
+      "[MetaEvolutionSafetyBridge] Executing emergency rollback - reason: #{inspect(reason)}"
+    )
 
     rollback_start = System.monotonic_time(:millisecond)
 
@@ -669,16 +718,24 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
     case EmergencyRollback.emergency_restore(checkpoint.rollback_data) do
       {:ok, :restored} ->
         rollback_time = System.monotonic_time(:millisecond) - rollback_start
-        Logger.info("[MetaEvolutionSafetyBridge] Emergency rollback completed in #{rollback_time}ms")
+
+        Logger.info(
+          "[MetaEvolutionSafetyBridge] Emergency rollback completed in #{rollback_time}ms"
+        )
 
         if rollback_time > 100 do
-          Logger.warning("[MetaEvolutionSafetyBridge] Rollback time exceeded 100ms guarantee: #{rollback_time}ms")
+          Logger.warning(
+            "[MetaEvolutionSafetyBridge] Rollback time exceeded 100ms guarantee: #{rollback_time}ms"
+          )
         end
 
         :ok
 
       {:error, rollback_error} ->
-        Logger.error("[MetaEvolutionSafetyBridge] CRITICAL: Emergency rollback failed: #{inspect(rollback_error)}")
+        Logger.error(
+          "[MetaEvolutionSafetyBridge] CRITICAL: Emergency rollback failed: #{inspect(rollback_error)}"
+        )
+
         # Trigger system-wide emergency protocols
         SafetyCoordinator.emergency_safety_response(:immediate, %{
           rollback_failure: rollback_error,
@@ -709,6 +766,7 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridge do
       nil ->
         Logger.warning("[MetaEvolutionSafetyBridge] MetaEvolutionEngine not found")
         nil
+
       pid ->
         pid
     end

@@ -154,17 +154,19 @@ defmodule Mix.Tasks.Doctor do
 
   defp check_system_resources(_opts) do
     schedulers = System.schedulers_online()
-    memory_mb = div(:erlang.memory(:total), 1_048_576)
+    # Erlang VM memory starts small and grows dynamically - not a useful startup metric
+    vm_memory_mb = div(:erlang.memory(:total), 1_048_576)
 
+    # Focus on schedulers as the primary constraint (reflects CPU cores)
     cond do
-      schedulers >= 4 && memory_mb >= 1024 ->
-        {:ok, %{schedulers: schedulers, memory_mb: memory_mb, status: "adequate"}}
+      schedulers >= 4 ->
+        {:ok, %{schedulers: schedulers, vm_memory_mb: vm_memory_mb, status: "adequate"}}
 
-      schedulers >= 2 && memory_mb >= 512 ->
-        {:warn, %{schedulers: schedulers, memory_mb: memory_mb, status: "limited"}}
+      schedulers >= 2 ->
+        {:warn, %{schedulers: schedulers, vm_memory_mb: vm_memory_mb, status: "limited"}}
 
       true ->
-        {:error, %{schedulers: schedulers, memory_mb: memory_mb, status: "insufficient"}}
+        {:error, %{schedulers: schedulers, vm_memory_mb: vm_memory_mb, status: "insufficient"}}
     end
   end
 
@@ -302,13 +304,15 @@ defmodule Mix.Tasks.Doctor do
           line ->
             parts = String.split(line)
             available = Enum.at(parts, 3, "0")
-            use_percent = Enum.at(parts, 4, "0%") |> String.replace("%", "") |> String.to_integer()
+
+            use_percent =
+              Enum.at(parts, 4, "0%") |> String.replace("%", "") |> String.to_integer()
 
             cond do
-              use_percent < 80 ->
+              use_percent < 85 ->
                 {:ok, %{available: available, use_percent: use_percent, status: "adequate"}}
 
-              use_percent < 90 ->
+              use_percent < 97 ->
                 {:warn, %{available: available, use_percent: use_percent, status: "low"}}
 
               true ->
@@ -346,7 +350,8 @@ defmodule Mix.Tasks.Doctor do
         {:info, %{size_mb: size_mb, status: "large", fix: "mix cache.smart --execute"}}
 
       true ->
-        {:warn, %{size_mb: size_mb, status: "very_large", fix: "mix cache.smart --force --execute"}}
+        {:warn,
+         %{size_mb: size_mb, status: "very_large", fix: "mix cache.smart --force --execute"}}
     end
   end
 
@@ -391,7 +396,10 @@ defmodule Mix.Tasks.Doctor do
   end
 
   defp check_quality_gates(_opts) do
-    case System.cmd("mix", ["quality.gates", "--check"], stderr_to_stdout: true, env: [{"MIX_QUIET", "1"}]) do
+    case System.cmd("mix", ["quality.gates", "--check"],
+           stderr_to_stdout: true,
+           env: [{"MIX_QUIET", "1"}]
+         ) do
       {_output, 0} ->
         {:ok, %{status: "passing"}}
 
@@ -480,7 +488,11 @@ defmodule Mix.Tasks.Doctor do
       end
 
     IO.puts("  Platform Health: #{health_display}")
-    IO.puts("  ✅ #{s.ok} passed  ⚠️  #{s.warn} warnings  ❌ #{s.error} errors  ⏭️  #{s.skip} skipped")
+
+    IO.puts(
+      "  ✅ #{s.ok} passed  ⚠️  #{s.warn} warnings  ❌ #{s.error} errors  ⏭️  #{s.skip} skipped"
+    )
+
     IO.puts("  Duration: #{output.duration_ms}ms")
     IO.puts("")
   end

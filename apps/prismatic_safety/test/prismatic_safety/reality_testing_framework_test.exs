@@ -29,7 +29,8 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       anchor_data = %{
         source: "test",
         content: "test content",
-        trust_score: 1.5  # Invalid: > 1.0
+        # Invalid: > 1.0
+        trust_score: 1.5
       }
 
       assert {:error, :invalid_trust_score} = RealityTestingFramework.register_anchor(anchor_data)
@@ -50,9 +51,11 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
     test "rejects anchor missing required fields" do
       start_supervised!(RealityTestingFramework)
 
-      anchor_data = %{source: "test"}  # Missing content
+      # Missing content
+      anchor_data = %{source: "test"}
 
-      assert {:error, :missing_required_fields} = RealityTestingFramework.register_anchor(anchor_data)
+      assert {:error, :missing_required_fields} =
+               RealityTestingFramework.register_anchor(anchor_data)
     end
 
     test "registers anchor with default trust score" do
@@ -70,17 +73,19 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       start_supervised!(RealityTestingFramework)
 
       # Register multiple anchors
-      {:ok, id1} = RealityTestingFramework.register_anchor(%{
-        source: "source1",
-        content: "content1",
-        trust_score: 0.9
-      })
+      {:ok, id1} =
+        RealityTestingFramework.register_anchor(%{
+          source: "source1",
+          content: "content1",
+          trust_score: 0.9
+        })
 
-      {:ok, id2} = RealityTestingFramework.register_anchor(%{
-        source: "source2",
-        content: "content2",
-        trust_score: 0.8
-      })
+      {:ok, id2} =
+        RealityTestingFramework.register_anchor(%{
+          source: "source2",
+          content: "content2",
+          trust_score: 0.8
+        })
 
       anchors = RealityTestingFramework.get_anchors()
 
@@ -93,10 +98,11 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
     test "removes anchor by ID" do
       start_supervised!(RealityTestingFramework)
 
-      {:ok, anchor_id} = RealityTestingFramework.register_anchor(%{
-        source: "to_remove",
-        content: "will be removed"
-      })
+      {:ok, anchor_id} =
+        RealityTestingFramework.register_anchor(%{
+          source: "to_remove",
+          content: "will be removed"
+        })
 
       assert :ok = RealityTestingFramework.remove_anchor(anchor_id)
 
@@ -108,23 +114,26 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
     test "returns error when removing non-existent anchor" do
       start_supervised!(RealityTestingFramework)
 
-      assert {:error, :anchor_not_found} = RealityTestingFramework.remove_anchor("non_existent_id")
+      assert {:error, :anchor_not_found} =
+               RealityTestingFramework.remove_anchor("non_existent_id")
     end
 
     test "filters anchors by domain" do
       start_supervised!(RealityTestingFramework)
 
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "tech",
-        content: "programming fact",
-        domain: :technology
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "tech",
+          content: "programming fact",
+          domain: :technology
+        })
 
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "science",
-        content: "physics fact",
-        domain: :science
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "science",
+          content: "physics fact",
+          domain: :science
+        })
 
       tech_anchors = RealityTestingFramework.get_anchors(domain: :technology)
       domains = Enum.map(tech_anchors, & &1.domain)
@@ -142,11 +151,12 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       start_supervised!(RealityTestingFramework)
 
       # Register anchor
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "official",
-        content: "Elixir runs on the Erlang VM",
-        trust_score: 0.95
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "official",
+          content: "Elixir runs on the Erlang VM",
+          trust_score: 0.95
+        })
 
       # Verify matching claim
       result = RealityTestingFramework.verify_claim("Elixir runs on the Erlang virtual machine")
@@ -155,14 +165,16 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
         {:verified, confidence} ->
           assert confidence > 0.0
           assert confidence <= 1.0
+
         {:uncertain, _details} ->
           # Acceptable if not enough keyword overlap
           assert true
+
         other ->
           # Handle other valid responses
           assert match?({:unverified, _}, other) or
-                 match?({:uncertain, _}, other) or
-                 match?({:verified, _}, other)
+                   match?({:uncertain, _}, other) or
+                   match?({:verified, _}, other)
       end
     end
 
@@ -172,38 +184,42 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       result = RealityTestingFramework.verify_claim("An unrelated claim about quantum physics")
 
       assert match?({:unverified, _}, result) or
-             match?({:uncertain, _}, result)
+               match?({:uncertain, _}, result)
     end
 
     test "detects contradicting claims" do
       start_supervised!(RealityTestingFramework)
 
       # Register anchor
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "official",
-        content: "Elixir is a dynamic programming language",
-        trust_score: 0.95
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "official",
+          content: "Elixir is a dynamic programming language",
+          trust_score: 0.95
+        })
 
       # Try contradicting claim
-      result = RealityTestingFramework.verify_claim("Elixir is not a dynamic programming language")
+      result =
+        RealityTestingFramework.verify_claim("Elixir is not a dynamic programming language")
 
       # Should be contradicted or unverified
       assert match?({:contradicted, _}, result) or
-             match?({:unverified, _}, result) or
-             match?({:verified, _}, result)
+               match?({:unverified, _}, result) or
+               match?({:verified, _}, result)
     end
 
     test "handles claim as map with content key" do
       start_supervised!(RealityTestingFramework)
 
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "test",
-        content: "Test fact about testing",
-        trust_score: 0.9
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "test",
+          content: "Test fact about testing",
+          trust_score: 0.9
+        })
 
-      result = RealityTestingFramework.verify_claim(%{content: "Test fact about testing procedures"})
+      result =
+        RealityTestingFramework.verify_claim(%{content: "Test fact about testing procedures"})
 
       assert match?({_, _}, result)
     end
@@ -211,11 +227,12 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
     test "caches verification results" do
       start_supervised!(RealityTestingFramework)
 
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "test",
-        content: "Cached fact content",
-        trust_score: 0.9
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "test",
+          content: "Cached fact content",
+          trust_score: 0.9
+        })
 
       claim = "Cached fact content for testing"
 
@@ -232,17 +249,19 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
     test "respects domain filtering in verification" do
       start_supervised!(RealityTestingFramework)
 
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "tech",
-        content: "Programming language features",
-        domain: :technology,
-        trust_score: 0.9
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "tech",
+          content: "Programming language features",
+          domain: :technology,
+          trust_score: 0.9
+        })
 
-      result = RealityTestingFramework.verify_claim(
-        "Programming language features are important",
-        domain: :technology
-      )
+      result =
+        RealityTestingFramework.verify_claim(
+          "Programming language features are important",
+          domain: :technology
+        )
 
       assert match?({_, _}, result)
     end
@@ -274,9 +293,11 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       case result do
         {:potential_hallucination, indicators} ->
           assert :impossible_claims in indicators or :confidence_inflation in indicators
+
         {:grounded, analysis} ->
           # Still acceptable if not enough indicators triggered
           assert analysis.risk_level in [:grounded, :low, :moderate]
+
         {:high_risk_hallucination, _} ->
           assert true
       end
@@ -285,15 +306,19 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
     test "detects overconfident language patterns" do
       start_supervised!(RealityTestingFramework)
 
-      content = "It is definitely, certainly, and absolutely clear that everyone knows obviously this is true."
+      content =
+        "It is definitely, certainly, and absolutely clear that everyone knows obviously this is true."
 
       result = RealityTestingFramework.check_hallucination(content)
 
       case result do
         {:potential_hallucination, indicators} ->
           assert :confidence_inflation in indicators
+
         {:grounded, _} ->
-          assert true  # May not trigger if patterns don't match exactly
+          # May not trigger if patterns don't match exactly
+          assert true
+
         {:high_risk_hallucination, _} ->
           assert true
       end
@@ -322,8 +347,10 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
         {:grounded, analysis} ->
           assert Map.has_key?(analysis, :risk_score)
           assert Map.has_key?(analysis, :risk_level)
+
         {:potential_hallucination, _indicators} ->
           assert true
+
         {:high_risk_hallucination, analysis} ->
           assert Map.has_key?(analysis, :risk_score)
       end
@@ -333,7 +360,8 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       start_supervised!(RealityTestingFramework)
 
       # Content with temporal inconsistency pattern
-      content = "In 2035, this event will have been happening yesterday according to future predictions."
+      content =
+        "In 2035, this event will have been happening yesterday according to future predictions."
 
       result = RealityTestingFramework.check_hallucination(content)
 
@@ -391,12 +419,12 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       result = RealityTestingFramework.get_deviation_score()
 
       assert result.recommendation in [
-        :continue_normal_operation,
-        :monitor_closely,
-        :increased_verification,
-        :human_review_required,
-        :immediate_system_halt
-      ]
+               :continue_normal_operation,
+               :monitor_closely,
+               :increased_verification,
+               :human_review_required,
+               :immediate_system_halt
+             ]
     end
   end
 
@@ -409,11 +437,12 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       start_supervised!(RealityTestingFramework)
 
       # Register supporting anchor
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "official",
-        content: "Verified fact for decision basis",
-        trust_score: 0.95
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "official",
+          content: "Verified fact for decision basis",
+          trust_score: 0.95
+        })
 
       decision = %{
         basis: ["Verified fact for decision basis"],
@@ -436,8 +465,8 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       result = RealityTestingFramework.validate_decision(decision)
 
       assert match?({:needs_verification, _}, result) or
-             match?({:invalid, _}, result) or
-             match?({:valid, _}, result)
+               match?({:invalid, _}, result) or
+               match?({:valid, _}, result)
     end
 
     test "validates decision with evidence" do
@@ -456,11 +485,12 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
     test "returns detailed validation results" do
       start_supervised!(RealityTestingFramework)
 
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "test",
-        content: "Test basis fact",
-        trust_score: 0.9
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "test",
+          content: "Test basis fact",
+          trust_score: 0.9
+        })
 
       decision = %{
         basis: ["Test basis fact is important"],
@@ -472,8 +502,10 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       case result do
         {:valid, details} ->
           assert Map.has_key?(details, :validations)
+
         {:needs_verification, claims} ->
           assert is_list(claims)
+
         {:invalid, details} ->
           assert Map.has_key?(details, :validations)
       end
@@ -488,11 +520,12 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
     test "validates list of evidence items" do
       start_supervised!(RealityTestingFramework)
 
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "test",
-        content: "Known evidence fact",
-        trust_score: 0.9
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "test",
+          content: "Known evidence fact",
+          trust_score: 0.9
+        })
 
       evidence = [
         %{source: "test_source", content: "Known evidence fact"},
@@ -502,8 +535,8 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       result = RealityTestingFramework.validate_evidence(evidence)
 
       assert match?({:valid, _}, result) or
-             match?({:partial, _}, result) or
-             match?({:invalid, _}, result)
+               match?({:partial, _}, result) or
+               match?({:invalid, _}, result)
     end
 
     test "handles string evidence items" do
@@ -567,14 +600,16 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
     test "handles complex content with multiple claims" do
       start_supervised!(RealityTestingFramework)
 
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "test",
-        content: "First verified claim",
-        trust_score: 0.9
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "test",
+          content: "First verified claim",
+          trust_score: 0.9
+        })
 
       content = %{
-        content: "First verified claim is true. Second claim needs verification. Third claim is uncertain."
+        content:
+          "First verified claim is true. Second claim needs verification. Third claim is uncertain."
       }
 
       result = RealityTestingFramework.comprehensive_reality_check(content)
@@ -618,10 +653,11 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       initial_stats = RealityTestingFramework.get_statistics()
 
       # Register anchor
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "test",
-        content: "test content"
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "test",
+          content: "test content"
+        })
 
       updated_stats = RealityTestingFramework.get_statistics()
 
@@ -667,7 +703,7 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       }
 
       assert {:error, {:invalid_configuration_keys, [:invalid_key]}} =
-        RealityTestingFramework.configure(invalid_config)
+               RealityTestingFramework.configure(invalid_config)
     end
 
     test "returns configuration accessors" do
@@ -751,21 +787,22 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
       start_supervised!(RealityTestingFramework)
 
       # Register anchor
-      {:ok, _anchor_id} = RealityTestingFramework.register_anchor(%{
-        source: "integration_test",
-        content: "Integration test fact is verified",
-        trust_score: 0.95
-      })
+      {:ok, _anchor_id} =
+        RealityTestingFramework.register_anchor(%{
+          source: "integration_test",
+          content: "Integration test fact is verified",
+          trust_score: 0.95
+        })
 
       # Verify related claim
-      verification_result = RealityTestingFramework.verify_claim(
-        "Integration test fact has been verified"
-      )
+      verification_result =
+        RealityTestingFramework.verify_claim("Integration test fact has been verified")
 
       # Check for hallucinations
-      hallucination_result = RealityTestingFramework.check_hallucination(
-        "Integration test fact is verified and documented"
-      )
+      hallucination_result =
+        RealityTestingFramework.check_hallucination(
+          "Integration test fact is verified and documented"
+        )
 
       # Get status
       status = RealityTestingFramework.get_status()
@@ -850,10 +887,11 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
 
       unicode_content = "Unicode test: Cesky text s diakritikou"
 
-      {:ok, _} = RealityTestingFramework.register_anchor(%{
-        source: "unicode",
-        content: unicode_content
-      })
+      {:ok, _} =
+        RealityTestingFramework.register_anchor(%{
+          source: "unicode",
+          content: unicode_content
+        })
 
       result = RealityTestingFramework.verify_claim(unicode_content)
 
@@ -863,14 +901,15 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
     test "handles concurrent operations" do
       start_supervised!(RealityTestingFramework)
 
-      tasks = Enum.map(1..10, fn i ->
-        Task.async(fn ->
-          RealityTestingFramework.register_anchor(%{
-            source: "concurrent_#{i}",
-            content: "Concurrent content #{i}"
-          })
+      tasks =
+        Enum.map(1..10, fn i ->
+          Task.async(fn ->
+            RealityTestingFramework.register_anchor(%{
+              source: "concurrent_#{i}",
+              content: "Concurrent content #{i}"
+            })
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks)
 

@@ -120,22 +120,38 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
     result =
       case tool_name do
         # High-Level Execution Tools
-        "ir.execute" -> execute_execute(args)
-        "ir.execute_workflow" -> execute_execute_workflow(args)
+        "ir.execute" ->
+          execute_execute(args)
+
+        "ir.execute_workflow" ->
+          execute_execute_workflow(args)
 
         # Compilation Chain Tools
-        "ir.compile_hir_to_mir" -> execute_compile_hir_to_mir(args)
-        "ir.compile_mir_to_lir" -> execute_compile_mir_to_lir(args)
-        "ir.compile_lir_to_pvm" -> execute_compile_lir_to_pvm(args)
-        "ir.compile_full" -> execute_compile_full(args)
+        "ir.compile_hir_to_mir" ->
+          execute_compile_hir_to_mir(args)
+
+        "ir.compile_mir_to_lir" ->
+          execute_compile_mir_to_lir(args)
+
+        "ir.compile_lir_to_pvm" ->
+          execute_compile_lir_to_pvm(args)
+
+        "ir.compile_full" ->
+          execute_compile_full(args)
 
         # Generation Tools
-        "ir.generate" -> execute_generate(args)
-        "ir.generate_osint" -> execute_generate_osint(args)
+        "ir.generate" ->
+          execute_generate(args)
+
+        "ir.generate_osint" ->
+          execute_generate_osint(args)
 
         # Workflow Tools
-        "ir.create_workflow" -> execute_create_workflow(args)
-        "ir.workflow_status" -> execute_workflow_status(args)
+        "ir.create_workflow" ->
+          execute_create_workflow(args)
+
+        "ir.workflow_status" ->
+          execute_workflow_status(args)
 
         _ ->
           {:error, error_unknown_tool(tool_name)}
@@ -163,11 +179,13 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
 
         case unified_pipeline_module().execute_from_intent(description, pipeline_opts) do
           {:ok, results} ->
-            {:ok, %{
-              "status" => "completed",
-              "results" => serialize_results(results),
-              "completed_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-            }}
+            {:ok,
+             %{
+               "status" => "completed",
+               "results" => serialize_results(results),
+               "completed_at" =>
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+             }}
 
           {:error, reason} ->
             {:error, error_execution_failed(reason)}
@@ -192,12 +210,14 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
 
         case unified_pipeline_module().execute(workflow_struct, pipeline_opts) do
           {:ok, results} ->
-            {:ok, %{
-              "status" => "completed",
-              "workflow_id" => workflow_struct.id,
-              "results" => serialize_results(results),
-              "completed_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-            }}
+            {:ok,
+             %{
+               "status" => "completed",
+               "workflow_id" => workflow_struct.id,
+               "results" => serialize_results(results),
+               "completed_at" =>
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+             }}
 
           {:error, reason} ->
             {:error, error_execution_failed(reason)}
@@ -223,11 +243,12 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
 
         case hir_compiler_module().compile_to_mir(workflow_struct) do
           {:ok, mir} ->
-            {:ok, %{
-              "status" => "compiled",
-              "mir" => serialize_mir(mir),
-              "phase_count" => length(mir.phases)
-            }}
+            {:ok,
+             %{
+               "status" => "compiled",
+               "mir" => serialize_mir(mir),
+               "phase_count" => length(mir.phases)
+             }}
 
           {:error, reason} ->
             {:error, error_compilation_failed(reason)}
@@ -249,12 +270,13 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
 
         case mir_compiler_module().compile_to_lir(mir_struct) do
           {:ok, lir} ->
-            {:ok, %{
-              "status" => "compiled",
-              "lir" => serialize_lir(lir),
-              "node_count" => length(lir.nodes),
-              "edge_count" => length(lir.edges)
-            }}
+            {:ok,
+             %{
+               "status" => "compiled",
+               "lir" => serialize_lir(lir),
+               "node_count" => length(lir.nodes),
+               "edge_count" => length(lir.edges)
+             }}
 
           {:error, reason} ->
             {:error, error_compilation_failed(reason)}
@@ -276,11 +298,12 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
 
         case pvm_compiler_module().compile(lir_struct) do
           {:ok, program} ->
-            {:ok, %{
-              "status" => "compiled",
-              "program" => serialize_program(program),
-              "instruction_count" => length(program.instructions)
-            }}
+            {:ok,
+             %{
+               "status" => "compiled",
+               "program" => serialize_program(program),
+               "instruction_count" => length(program.instructions)
+             }}
 
           {:error, reason} ->
             {:error, error_compilation_failed(reason)}
@@ -302,17 +325,18 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
 
         case unified_pipeline_module().compile_only(workflow_struct) do
           {:ok, compilation_result} ->
-            {:ok, %{
-              "status" => "compiled",
-              "workflow_id" => workflow_struct.id,
-              "program" => serialize_program(compilation_result.pvm),
-              "stages" => %{
-                "mir_phases" => length(compilation_result.mir.phases),
-                "lir_nodes" => length(compilation_result.lir.nodes),
-                "pvm_instructions" => length(compilation_result.pvm.instructions)
-              },
-              "compilation_time_ms" => compilation_result.compilation_time_ms
-            }}
+            {:ok,
+             %{
+               "status" => "compiled",
+               "workflow_id" => workflow_struct.id,
+               "program" => serialize_program(compilation_result.pvm),
+               "stages" => %{
+                 "mir_phases" => length(compilation_result.mir.phases),
+                 "lir_nodes" => length(compilation_result.lir.nodes),
+                 "pvm_instructions" => length(compilation_result.pvm.instructions)
+               },
+               "compilation_time_ms" => compilation_result.compilation_time_ms
+             }}
 
           {:error, reason} ->
             {:error, error_compilation_failed(reason)}
@@ -339,12 +363,13 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
 
         case ir_generator_module().generate(description, gen_opts) do
           {:ok, ir_case} ->
-            {:ok, %{
-              "status" => "generated",
-              "ir_case" => serialize_ir_case(ir_case),
-              "node_count" => length(ir_case.nodes),
-              "edge_count" => length(ir_case.edges)
-            }}
+            {:ok,
+             %{
+               "status" => "generated",
+               "ir_case" => serialize_ir_case(ir_case),
+               "node_count" => length(ir_case.nodes),
+               "edge_count" => length(ir_case.edges)
+             }}
 
           {:error, reason} ->
             {:error, error_generation_failed(reason)}
@@ -367,14 +392,15 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
 
         case osint_ir_generator_module().generate_osint(target, depth_atom) do
           {:ok, ir_case} ->
-            {:ok, %{
-              "status" => "generated",
-              "target" => target,
-              "depth" => depth,
-              "ir_case" => serialize_ir_case(ir_case),
-              "node_count" => length(ir_case.nodes),
-              "edge_count" => length(ir_case.edges)
-            }}
+            {:ok,
+             %{
+               "status" => "generated",
+               "target" => target,
+               "depth" => depth,
+               "ir_case" => serialize_ir_case(ir_case),
+               "node_count" => length(ir_case.nodes),
+               "edge_count" => length(ir_case.edges)
+             }}
 
           {:error, reason} ->
             {:error, error_generation_failed(reason)}
@@ -385,7 +411,8 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
     end
   rescue
     ArgumentError ->
-      {:error, error_invalid_params("Invalid depth value. Use: quick, comprehensive, deep, stealth")}
+      {:error,
+       error_invalid_params("Invalid depth value. Use: quick, comprehensive, deep, stealth")}
   end
 
   # ===========================================================================
@@ -402,33 +429,36 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
       {:error, error_invalid_params("goal is required")}
     else
       if ensure_pipeline_loaded?() do
-        workflow = unified_pipeline_module().create_workflow(%{
-          goal: goal,
-          strategy: String.to_existing_atom(strategy),
-          inputs: deserialize_io_specs(inputs),
-          outputs: deserialize_io_specs(outputs)
-        })
+        workflow =
+          unified_pipeline_module().create_workflow(%{
+            goal: goal,
+            strategy: String.to_existing_atom(strategy),
+            inputs: deserialize_io_specs(inputs),
+            outputs: deserialize_io_specs(outputs)
+          })
 
-        {:ok, %{
-          "status" => "created",
-          "workflow" => serialize_workflow(workflow),
-          "workflow_id" => workflow.id
-        }}
+        {:ok,
+         %{
+           "status" => "created",
+           "workflow" => serialize_workflow(workflow),
+           "workflow_id" => workflow.id
+         }}
       else
         # Fallback: Create simple workflow structure
         workflow_id = "workflow_#{:erlang.unique_integer([:positive])}"
 
-        {:ok, %{
-          "status" => "created",
-          "workflow" => %{
-            "id" => workflow_id,
-            "goal" => goal,
-            "strategy" => strategy,
-            "inputs" => inputs,
-            "outputs" => outputs
-          },
-          "workflow_id" => workflow_id
-        }}
+        {:ok,
+         %{
+           "status" => "created",
+           "workflow" => %{
+             "id" => workflow_id,
+             "goal" => goal,
+             "strategy" => strategy,
+             "inputs" => inputs,
+             "outputs" => outputs
+           },
+           "workflow_id" => workflow_id
+         }}
       end
     end
   rescue
@@ -446,26 +476,29 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
       if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
         case Prismatic.MCP.Blackboard.get("ir_pipeline", workflow_id) do
           {:ok, state} ->
-            {:ok, %{
-              "workflow_id" => workflow_id,
-              "status" => Map.get(state, :status, "unknown"),
-              "progress" => Map.get(state, :progress, 0),
-              "current_stage" => Map.get(state, :current_stage)
-            }}
+            {:ok,
+             %{
+               "workflow_id" => workflow_id,
+               "status" => Map.get(state, :status, "unknown"),
+               "progress" => Map.get(state, :progress, 0),
+               "current_stage" => Map.get(state, :current_stage)
+             }}
 
           {:error, :not_found} ->
-            {:ok, %{
-              "workflow_id" => workflow_id,
-              "status" => "not_found",
-              "message" => "Workflow not found or not yet started"
-            }}
+            {:ok,
+             %{
+               "workflow_id" => workflow_id,
+               "status" => "not_found",
+               "message" => "Workflow not found or not yet started"
+             }}
         end
       else
-        {:ok, %{
-          "workflow_id" => workflow_id,
-          "status" => "unknown",
-          "message" => "Blackboard not available for status tracking"
-        }}
+        {:ok,
+         %{
+           "workflow_id" => workflow_id,
+           "status" => "unknown",
+           "message" => "Blackboard not available for status tracking"
+         }}
       end
     end
   end
@@ -513,13 +546,14 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
       ]
     }
 
-    {:ok, %{
-      "status" => "completed",
-      "fallback_mode" => true,
-      "description" => description,
-      "ir_case" => ir_case,
-      "message" => "Executed in fallback mode - full pipeline modules not loaded"
-    }}
+    {:ok,
+     %{
+       "status" => "completed",
+       "fallback_mode" => true,
+       "description" => description,
+       "ir_case" => ir_case,
+       "message" => "Executed in fallback mode - full pipeline modules not loaded"
+     }}
   end
 
   # ===========================================================================
@@ -940,6 +974,7 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
       {k, v} when is_binary(k) ->
         key = String.to_existing_atom(k)
         {key, atomize_keys(v)}
+
       {k, v} ->
         {k, atomize_keys(v)}
     end)
@@ -960,8 +995,15 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
 
   defp normalize_gen_opts(opts) when is_map(opts) do
     opts_list = []
-    opts_list = if Map.has_key?(opts, "provider"), do: [{:provider, String.to_atom(opts["provider"])} | opts_list], else: opts_list
-    opts_list = if Map.has_key?(opts, "model"), do: [{:model, opts["model"]} | opts_list], else: opts_list
+
+    opts_list =
+      if Map.has_key?(opts, "provider"),
+        do: [{:provider, String.to_atom(opts["provider"])} | opts_list],
+        else: opts_list
+
+    opts_list =
+      if Map.has_key?(opts, "model"), do: [{:model, opts["model"]} | opts_list], else: opts_list
+
     opts_list
   end
 
@@ -970,28 +1012,30 @@ defmodule Prismatic.MCP.Tools.IRPipeline do
   # ===========================================================================
 
   defp wrap_response({:ok, data}, tool_name, execution_time_ms) do
-    {:ok, %{
-      "success" => true,
-      "data" => data,
-      "metadata" => %{
-        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        "execution_time_ms" => Float.round(execution_time_ms, 2),
-        "operation" => tool_name,
-        "version" => @vsn
-      }
-    }}
+    {:ok,
+     %{
+       "success" => true,
+       "data" => data,
+       "metadata" => %{
+         "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+         "execution_time_ms" => Float.round(execution_time_ms, 2),
+         "operation" => tool_name,
+         "version" => @vsn
+       }
+     }}
   end
 
   defp wrap_response({:error, error}, tool_name, execution_time_ms) do
-    {:error, %{
-      "success" => false,
-      "error" => error,
-      "metadata" => %{
-        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        "execution_time_ms" => Float.round(execution_time_ms, 2),
-        "operation" => tool_name
-      }
-    }}
+    {:error,
+     %{
+       "success" => false,
+       "error" => error,
+       "metadata" => %{
+         "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+         "execution_time_ms" => Float.round(execution_time_ms, 2),
+         "operation" => tool_name
+       }
+     }}
   end
 
   # ===========================================================================

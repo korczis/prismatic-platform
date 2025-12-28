@@ -47,24 +47,24 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   alias Prismatic.OSINT.{AutomaticTacticalResponder, CzechIntelligence}
 
   @type mcp_tactical_request :: %{
-    session_id: String.t(),
-    intelligence_identifier: String.t(),
-    intelligence_type: atom(),
-    priority: atom(),
-    czech_context: map(),
-    response_requirements: map()
-  }
+          session_id: String.t(),
+          intelligence_identifier: String.t(),
+          intelligence_type: atom(),
+          priority: atom(),
+          czech_context: map(),
+          response_requirements: map()
+        }
 
   @type mcp_coordination_result :: %{
-    coordination_id: String.t(),
-    mcp_session: String.t(),
-    agent_society: [String.t()],
-    blackboard_key: String.t(),
-    tactical_response: map(),
-    czech_intelligence: map(),
-    execution_timeline: [map()],
-    result_summary: map()
-  }
+          coordination_id: String.t(),
+          mcp_session: String.t(),
+          agent_society: [String.t()],
+          blackboard_key: String.t(),
+          tactical_response: map(),
+          czech_intelligence: map(),
+          execution_timeline: [map()],
+          result_summary: map()
+        }
 
   # MCP Tool Configurations for Tactical Response
   @mcp_tools %{
@@ -132,7 +132,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   MCP session, forms agent society, and coordinates real-time tactical response.
   """
   @spec execute_mcp_tactical_response(mcp_tactical_request()) ::
-    {:ok, mcp_coordination_result()} | {:error, term()}
+          {:ok, mcp_coordination_result()} | {:error, term()}
   def execute_mcp_tactical_response(request) do
     Logger.info("🎯 Executing MCP tactical response for: #{request.intelligence_identifier}")
 
@@ -143,9 +143,9 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
          {:ok, agent_society} <- form_agent_society(request, mcp_session),
          {:ok, blackboard} <- create_tactical_blackboard(request, mcp_session, agent_society),
          {:ok, czech_integration} <- integrate_czech_intelligence(request, mcp_session),
-         {:ok, response_execution} <- execute_coordinated_response(request, mcp_session, agent_society, blackboard),
+         {:ok, response_execution} <-
+           execute_coordinated_response(request, mcp_session, agent_society, blackboard),
          {:ok, result_aggregation} <- aggregate_mcp_results(mcp_session, blackboard) do
-
       execution_time = System.monotonic_time(:millisecond) - start_time
 
       coordination_result = %{
@@ -171,7 +171,6 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
 
       Logger.info("✅ MCP tactical response completed: #{coordination_id} (#{execution_time}ms)")
       {:ok, coordination_result}
-
     else
       {:error, reason} ->
         Logger.error("❌ MCP tactical response failed: #{inspect(reason)}")
@@ -185,7 +184,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   Sets up MCP session with tactical response context and Czech intelligence integration.
   """
   @spec create_mcp_session(mcp_tactical_request(), String.t()) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def create_mcp_session(request, coordination_id) do
     Logger.info("🔧 Creating MCP session for tactical coordination")
 
@@ -202,10 +201,10 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
 
     # Create MCP session using session_context.create tool
     case execute_mcp_tool("session_context.create", %{
-      session_id: "tactical_#{coordination_id}",
-      context_data: session_data,
-      session_type: "tactical_response"
-    }) do
+           session_id: "tactical_#{coordination_id}",
+           context_data: session_data,
+           session_type: "tactical_response"
+         }) do
       {:ok, session_result} ->
         mcp_session = %{
           session_id: "tactical_#{coordination_id}",
@@ -228,7 +227,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   Dynamically selects and coordinates agents based on response type and Czech context.
   """
   @spec form_agent_society(mcp_tactical_request(), map()) ::
-    {:ok, [String.t()]} | {:error, term()}
+          {:ok, [String.t()]} | {:error, term()}
   def form_agent_society(request, mcp_session) do
     Logger.info("👥 Forming agent society for: #{request.response_requirements.response_type}")
 
@@ -237,28 +236,30 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
     base_society = Map.get(@agent_societies, response_type, @agent_societies.alert_response)
 
     # Enhance with Czech-specific agents if Czech context present
-    enhanced_society = if Map.get(request.czech_context, :enabled, false) do
-      base_society ++ get_czech_specialized_agents(request)
-    else
-      base_society
-    end
+    enhanced_society =
+      if Map.get(request.czech_context, :enabled, false) do
+        base_society ++ get_czech_specialized_agents(request)
+      else
+        base_society
+      end
 
     # Validate agent availability using agents.list
     case execute_mcp_tool("agents.list", %{
-      agent_filter: %{
-        agent_ids: enhanced_society,
-        status: "available"
-      }
-    }) do
+           agent_filter: %{
+             agent_ids: enhanced_society,
+             status: "available"
+           }
+         }) do
       {:ok, agents_response} ->
         available_agents = extract_available_agents(agents_response)
 
         # Assign agents to tactical response using agents.assign
-        assignment_result = assign_agents_to_tactical_response(
-          available_agents,
-          mcp_session,
-          request
-        )
+        assignment_result =
+          assign_agents_to_tactical_response(
+            available_agents,
+            mcp_session,
+            request
+          )
 
         case assignment_result do
           {:ok, assigned_agents} ->
@@ -282,7 +283,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   Establishes shared coordination space for agent communication and result aggregation.
   """
   @spec create_tactical_blackboard(mcp_tactical_request(), map(), [String.t()]) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def create_tactical_blackboard(request, mcp_session, agent_society) do
     Logger.info("📋 Creating tactical blackboard for coordination")
 
@@ -290,16 +291,16 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
 
     # Create blackboard using blackboard.create
     case execute_mcp_tool("blackboard.create", %{
-      key: blackboard_key,
-      initial_data: %{
-        coordination_type: "tactical_response",
-        intelligence_identifier: request.intelligence_identifier,
-        agent_society: agent_society,
-        czech_context: request.czech_context,
-        response_requirements: request.response_requirements,
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-    }) do
+           key: blackboard_key,
+           initial_data: %{
+             coordination_type: "tactical_response",
+             intelligence_identifier: request.intelligence_identifier,
+             agent_society: agent_society,
+             czech_context: request.czech_context,
+             response_requirements: request.response_requirements,
+             created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+           }
+         }) do
       {:ok, blackboard_result} ->
         blackboard = %{
           key: blackboard_key,
@@ -325,7 +326,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   Enhances tactical response with Czech-specific intelligence and regulatory context.
   """
   @spec integrate_czech_intelligence(mcp_tactical_request(), map()) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def integrate_czech_intelligence(request, mcp_session) do
     Logger.info("🇨🇿 Integrating Czech intelligence into MCP coordination")
 
@@ -341,11 +342,12 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
       case CzechIntelligence.gather_intelligence(czech_intel_request) do
         {:ok, czech_intelligence} ->
           # Create investigation if business context available
-          investigation_result = if czech_intel_request.business_ico do
-            create_czech_investigation(request, mcp_session, czech_intelligence)
-          else
-            {:ok, %{investigation_created: false, reason: "no_business_context"}}
-          end
+          investigation_result =
+            if czech_intel_request.business_ico do
+              create_czech_investigation(request, mcp_session, czech_intelligence)
+            else
+              {:ok, %{investigation_created: false, reason: "no_business_context"}}
+            end
 
           integration_result = %{
             integration_successful: true,
@@ -376,11 +378,12 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
       end
     else
       # Czech intelligence not enabled
-      {:ok, %{
-        integration_successful: false,
-        reason: "czech_context_disabled",
-        czech_optimization: false
-      }}
+      {:ok,
+       %{
+         integration_successful: false,
+         reason: "czech_context_disabled",
+         czech_optimization: false
+       }}
     end
   end
 
@@ -390,7 +393,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   Orchestrates the complete tactical response using agent society and MCP tools.
   """
   @spec execute_coordinated_response(mcp_tactical_request(), map(), [String.t()], map()) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def execute_coordinated_response(request, mcp_session, agent_society, blackboard) do
     Logger.info("⚡ Executing coordinated tactical response")
 
@@ -415,12 +418,13 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
         share_tactical_response_results(blackboard, tactical_response)
 
         # Coordinate additional MCP-specific actions
-        mcp_actions_result = execute_mcp_specific_actions(
-          tactical_response,
-          mcp_session,
-          agent_society,
-          request
-        )
+        mcp_actions_result =
+          execute_mcp_specific_actions(
+            tactical_response,
+            mcp_session,
+            agent_society,
+            request
+          )
 
         response_execution = %{
           tactical_response: tactical_response,
@@ -480,93 +484,104 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
     # Simulate tool execution based on tool type
     case tool_name do
       "session_context.create" ->
-        {:ok, %{
-          session_created: true,
-          session_id: Map.get(tool_args, :session_id),
-          context_stored: true,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           session_created: true,
+           session_id: Map.get(tool_args, :session_id),
+           context_stored: true,
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
       "agents.list" ->
         filter = Map.get(tool_args, :agent_filter, %{})
         requested_agents = Map.get(filter, :agent_ids, [])
 
-        {:ok, %{
-          agents: Enum.map(requested_agents, fn agent_id ->
-            %{agent_id: agent_id, status: "available", load: :rand.uniform(50)}
-          end),
-          total_available: length(requested_agents),
-          query_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           agents:
+             Enum.map(requested_agents, fn agent_id ->
+               %{agent_id: agent_id, status: "available", load: :rand.uniform(50)}
+             end),
+           total_available: length(requested_agents),
+           query_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
       "agents.assign" ->
-        {:ok, %{
-          assignment_successful: true,
-          agents_assigned: Map.get(tool_args, :agent_ids, []),
-          assignment_id: generate_assignment_id(),
-          assignment_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           assignment_successful: true,
+           agents_assigned: Map.get(tool_args, :agent_ids, []),
+           assignment_id: generate_assignment_id(),
+           assignment_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
       "blackboard.create" ->
-        {:ok, %{
-          blackboard_created: true,
-          key: Map.get(tool_args, :key),
-          initial_data_stored: true,
-          access_permissions: "agent_society",
-          creation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           blackboard_created: true,
+           key: Map.get(tool_args, :key),
+           initial_data_stored: true,
+           access_permissions: "agent_society",
+           creation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
       "blackboard.append" ->
-        {:ok, %{
-          data_appended: true,
-          key: Map.get(tool_args, :key),
-          append_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           data_appended: true,
+           key: Map.get(tool_args, :key),
+           append_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
       "blackboard.get" ->
-        {:ok, %{
-          key: Map.get(tool_args, :key),
-          data: %{
-            coordination_type: "tactical_response",
-            agent_results: generate_mock_agent_results(),
-            intelligence_data: generate_mock_intelligence_data(),
-            tactical_actions: generate_mock_tactical_actions()
-          },
-          data_size: :rand.uniform(1000) + 500,
-          last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           key: Map.get(tool_args, :key),
+           data: %{
+             coordination_type: "tactical_response",
+             agent_results: generate_mock_agent_results(),
+             intelligence_data: generate_mock_intelligence_data(),
+             tactical_actions: generate_mock_tactical_actions()
+           },
+           data_size: :rand.uniform(1000) + 500,
+           last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
       "context.share" ->
-        {:ok, %{
-          context_shared: true,
-          recipients: Map.get(tool_args, :agent_ids, []),
-          context_size: :rand.uniform(500) + 200,
-          share_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           context_shared: true,
+           recipients: Map.get(tool_args, :agent_ids, []),
+           context_size: :rand.uniform(500) + 200,
+           share_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
       "investigation.create" ->
-        {:ok, %{
-          investigation_created: true,
-          investigation_id: generate_investigation_id(),
-          case_id: generate_case_id(),
-          epistemic_run_started: true,
-          creation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           investigation_created: true,
+           investigation_id: generate_investigation_id(),
+           case_id: generate_case_id(),
+           epistemic_run_started: true,
+           creation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
       "session_context.update" ->
-        {:ok, %{
-          session_updated: true,
-          session_id: Map.get(tool_args, :session_id),
-          update_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           session_updated: true,
+           session_id: Map.get(tool_args, :session_id),
+           update_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
       _ ->
-        {:ok, %{
-          tool_executed: true,
-          tool_name: tool_name,
-          mock_result: true,
-          execution_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           tool_executed: true,
+           tool_name: tool_name,
+           mock_result: true,
+           execution_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
     end
   rescue
     error ->
@@ -582,10 +597,11 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
     ]
 
     # Add specialized agents based on context
-    additional_agents = case Map.get(request.czech_context, :business_ico) do
-      nil -> []
-      _ico -> ["business-financial-intelligence-commander"]
-    end
+    additional_agents =
+      case Map.get(request.czech_context, :business_ico) do
+        nil -> []
+        _ico -> ["business-financial-intelligence-commander"]
+      end
 
     base_czech_agents ++ additional_agents
   end
@@ -597,7 +613,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   end
 
   @spec assign_agents_to_tactical_response([String.t()], map(), mcp_tactical_request()) ::
-    {:ok, [String.t()]} | {:error, term()}
+          {:ok, [String.t()]} | {:error, term()}
   defp assign_agents_to_tactical_response(available_agents, mcp_session, request) do
     assignment_data = %{
       agent_ids: available_agents,
@@ -628,9 +644,9 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
     }
 
     case execute_mcp_tool("context.share", %{
-      agent_ids: agent_society,
-      context_data: context_data
-    }) do
+           agent_ids: agent_society,
+           context_data: context_data
+         }) do
       {:ok, _result} ->
         Logger.info("✅ Context shared with #{length(agent_society)} agents")
         :ok
@@ -648,7 +664,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   defp determine_czech_intel_type(_), do: :threat_assessment
 
   @spec create_czech_investigation(mcp_tactical_request(), map(), map()) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   defp create_czech_investigation(request, mcp_session, czech_intelligence) do
     investigation_data = %{
       identifier: request.intelligence_identifier,
@@ -857,7 +873,11 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
       %{phase: "agent_society_formation", duration_ms: 1200, status: :completed},
       %{phase: "blackboard_creation", duration_ms: 300, status: :completed},
       %{phase: "czech_intelligence_integration", duration_ms: 2000, status: :completed},
-      %{phase: "tactical_response_execution", duration_ms: total_execution_time - 4000, status: :completed}
+      %{
+        phase: "tactical_response_execution",
+        duration_ms: total_execution_time - 4000,
+        status: :completed
+      }
     ]
   end
 
@@ -917,8 +937,14 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   @spec generate_mock_tactical_actions() :: map()
   defp generate_mock_tactical_actions do
     %{
-      "alert_sent" => %{status: :completed, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)},
-      "investigation_created" => %{status: :completed, investigation_id: generate_investigation_id()},
+      "alert_sent" => %{
+        status: :completed,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      },
+      "investigation_created" => %{
+        status: :completed,
+        investigation_id: generate_investigation_id()
+      },
       "threat_logged" => %{status: :completed, log_entry_id: "log_#{:rand.uniform(1000)}"}
     }
   end
@@ -943,7 +969,9 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   @spec determine_overall_success(map(), map()) :: boolean()
   defp determine_overall_success(response_execution, result_aggregation) do
     tactical_success = Map.get(response_execution, :execution_status) == :completed
-    aggregation_success = Map.get(result_aggregation, :session_summary, %{}) |> Map.get(:session_success, false)
+
+    aggregation_success =
+      Map.get(result_aggregation, :session_summary, %{}) |> Map.get(:session_success, false)
 
     tactical_success and aggregation_success
   end
@@ -970,14 +998,18 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
 
   @spec calculate_agent_success_rate(map()) :: float()
   defp calculate_agent_success_rate(agent_results) when agent_results == %{}, do: 0.0
+
   defp calculate_agent_success_rate(agent_results) do
-    successful = agent_results |> Map.values() |> Enum.count(&(Map.get(&1, :status) == :completed))
+    successful =
+      agent_results |> Map.values() |> Enum.count(&(Map.get(&1, :status) == :completed))
+
     successful / map_size(agent_results)
   end
 
   @spec assess_coordination_effectiveness(map()) :: atom()
   defp assess_coordination_effectiveness(agent_results) do
     success_rate = calculate_agent_success_rate(agent_results)
+
     cond do
       success_rate >= 0.9 -> :excellent
       success_rate >= 0.8 -> :good
@@ -988,14 +1020,18 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
 
   @spec calculate_execution_success_rate(map()) :: float()
   defp calculate_execution_success_rate(tactical_actions) when tactical_actions == %{}, do: 0.0
+
   defp calculate_execution_success_rate(tactical_actions) do
-    successful = tactical_actions |> Map.values() |> Enum.count(&(Map.get(&1, :status) == :completed))
+    successful =
+      tactical_actions |> Map.values() |> Enum.count(&(Map.get(&1, :status) == :completed))
+
     successful / map_size(tactical_actions)
   end
 
   @spec assess_tactical_effectiveness(map()) :: atom()
   defp assess_tactical_effectiveness(tactical_actions) do
     success_rate = calculate_execution_success_rate(tactical_actions)
+
     cond do
       success_rate >= 0.95 -> :highly_effective
       success_rate >= 0.85 -> :effective

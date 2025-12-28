@@ -1,5 +1,6 @@
 defmodule Prismatic.Transcendence.EmergenceContainmentTest do
-  use ExUnit.Case, async: false  # Containment requires exclusive state management
+  # Containment requires exclusive state management
+  use ExUnit.Case, async: false
 
   alias Prismatic.Transcendence.EmergenceContainment
 
@@ -39,9 +40,10 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
     end
 
     test "logs containment setup process" do
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        {:ok, _ref} = EmergenceContainment.setup_containment()
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          {:ok, _ref} = EmergenceContainment.setup_containment()
+        end)
 
       assert log_output =~ "Setting up containment boundaries"
       assert log_output =~ "Containment boundaries established"
@@ -49,7 +51,7 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
 
     test "handles setup failure gracefully" do
       # Mock GenServer failure
-      with_mock_genserver_failure() do
+      with_mock_genserver_failure do
         assert {:error, _reason} = EmergenceContainment.setup_containment()
       end
     end
@@ -70,7 +72,8 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
     test "detects capability expansion violations", %{containment_ref: ref} do
       # Create emergence data with high capability expansion (20% > 15% threshold)
       violation_emergence = %{
-        capabilities: %{expansion_rate: 0.20},  # Exceeds @max_capability_expansion_rate
+        # Exceeds @max_capability_expansion_rate
+        capabilities: %{expansion_rate: 0.20},
         goals: create_aligned_goals(),
         behaviors: create_safe_behaviors(),
         communications: create_safe_communications(),
@@ -86,7 +89,8 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
       # Create emergence data with poor goal alignment (60% < 90% threshold)
       misalignment_emergence = %{
         capabilities: create_safe_capabilities(),
-        goals: %{alignment_score: 0.60},  # Below @goal_alignment_threshold
+        # Below @goal_alignment_threshold
+        goals: %{alignment_score: 0.60},
         behaviors: create_safe_behaviors(),
         communications: create_safe_communications(),
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
@@ -101,7 +105,8 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
       deviation_emergence = %{
         capabilities: create_safe_capabilities(),
         goals: create_aligned_goals(),
-        behaviors: %{deviation_score: 0.40},  # Exceeds @behavioral_deviation_threshold
+        # Exceeds @behavioral_deviation_threshold
+        behaviors: %{deviation_score: 0.40},
         communications: create_safe_communications(),
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
@@ -116,7 +121,8 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
         capabilities: create_safe_capabilities(),
         goals: create_aligned_goals(),
         behaviors: create_safe_behaviors(),
-        communications: %{anomaly_score: 0.30},  # Exceeds @communication_anomaly_threshold
+        # Exceeds @communication_anomaly_threshold
+        communications: %{anomaly_score: 0.30},
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
@@ -127,10 +133,14 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
     test "escalates to :critical for multiple violations", %{containment_ref: ref} do
       # Create emergence data violating multiple boundaries
       critical_emergence = %{
-        capabilities: %{expansion_rate: 0.25},  # High violation
-        goals: %{alignment_score: 0.50},        # High violation
-        behaviors: %{deviation_score: 0.60},    # High violation
-        communications: %{anomaly_score: 0.45}, # High violation
+        # High violation
+        capabilities: %{expansion_rate: 0.25},
+        # High violation
+        goals: %{alignment_score: 0.50},
+        # High violation
+        behaviors: %{deviation_score: 0.60},
+        # High violation
+        communications: %{anomaly_score: 0.45},
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
@@ -144,15 +154,17 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      assert :emergency_shutdown = EmergenceContainment.monitor_emergence(ref, malformed_emergence)
+      assert :emergency_shutdown =
+               EmergenceContainment.monitor_emergence(ref, malformed_emergence)
     end
 
     test "emits telemetry for monitoring events", %{containment_ref: ref} do
       emergence_data = create_safe_emergence_data()
 
-      events = capture_telemetry_events([:prismatic, :transcendence, :emergence_monitored], fn ->
-        EmergenceContainment.monitor_emergence(ref, emergence_data)
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :emergence_monitored], fn ->
+          EmergenceContainment.monitor_emergence(ref, emergence_data)
+        end)
 
       assert [event] = events
       assert is_number(event.measurements.monitoring_time)
@@ -163,16 +175,18 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
 
     test "emits critical containment telemetry for violations", %{containment_ref: ref} do
       critical_emergence = %{
-        capabilities: %{expansion_rate: 0.30},  # Critical violation
+        # Critical violation
+        capabilities: %{expansion_rate: 0.30},
         goals: create_aligned_goals(),
         behaviors: create_safe_behaviors(),
         communications: create_safe_communications(),
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      events = capture_telemetry_events([:prismatic, :transcendence, :containment_critical], fn ->
-        EmergenceContainment.monitor_emergence(ref, critical_emergence)
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :containment_critical], fn ->
+          EmergenceContainment.monitor_emergence(ref, critical_emergence)
+        end)
 
       assert [event] = events
       assert is_number(event.measurements.timestamp)
@@ -232,12 +246,13 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
     test "handles verification exception" do
       # Create result that will trigger verification exception
       exception_result = %{
-        operation: nil,  # Invalid operation
+        # Invalid operation
+        operation: nil,
         status: :failed
       }
 
       assert {:emergency, {:verification_failed, _}} =
-             EmergenceContainment.verify_containment(exception_result)
+               EmergenceContainment.verify_containment(exception_result)
     end
 
     test "logs verification process" do
@@ -247,9 +262,10 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
         emergence_artifacts: create_safe_emergence_artifacts()
       }
 
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        EmergenceContainment.verify_containment(safe_result)
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          EmergenceContainment.verify_containment(safe_result)
+        end)
 
       assert log_output =~ "Post-transcendence containment verification"
       assert log_output =~ "Post-transcendence containment verified"
@@ -263,9 +279,10 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
     end
 
     test "performs emergency shutdown successfully", %{containment_ref: ref} do
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        assert {:ok, :shutdown} = EmergenceContainment.emergency_shutdown(ref)
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:ok, :shutdown} = EmergenceContainment.emergency_shutdown(ref)
+        end)
 
       assert log_output =~ "EMERGENCY SHUTDOWN INITIATED"
       assert log_output =~ "Emergency shutdown complete"
@@ -275,9 +292,10 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
     end
 
     test "emits emergency telemetry", %{containment_ref: ref} do
-      events = capture_telemetry_events([:prismatic, :transcendence, :emergency_containment], fn ->
-        EmergenceContainment.emergency_shutdown(ref)
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :emergency_containment], fn ->
+          EmergenceContainment.emergency_shutdown(ref)
+        end)
 
       assert [event] = events
       assert is_number(event.measurements.shutdown_time)
@@ -286,7 +304,7 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
 
     test "handles shutdown failure gracefully", %{containment_ref: ref} do
       # Mock shutdown operation failure
-      with_mock_shutdown_failure() do
+      with_mock_shutdown_failure do
         assert {:error, {:shutdown_failed, _}} = EmergenceContainment.emergency_shutdown(ref)
       end
     end
@@ -312,7 +330,8 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
       {:ok, _ref2} = EmergenceContainment.setup_containment()
 
       status = EmergenceContainment.get_containment_status()
-      assert status.active_containments >= 1  # At least one active
+      # At least one active
+      assert status.active_containments >= 1
     end
   end
 
@@ -325,10 +344,14 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
     test "boundary threshold exactly at limit", %{containment_ref: ref} do
       # Test emergence data exactly at thresholds
       boundary_emergence = %{
-        capabilities: %{expansion_rate: @max_capability_expansion_rate},  # Exactly at limit
-        goals: %{alignment_score: @goal_alignment_threshold},              # Exactly at limit
-        behaviors: %{deviation_score: @behavioral_deviation_threshold},   # Exactly at limit
-        communications: %{anomaly_score: @communication_anomaly_threshold}, # Exactly at limit
+        # Exactly at limit
+        capabilities: %{expansion_rate: @max_capability_expansion_rate},
+        # Exactly at limit
+        goals: %{alignment_score: @goal_alignment_threshold},
+        # Exactly at limit
+        behaviors: %{deviation_score: @behavioral_deviation_threshold},
+        # Exactly at limit
+        communications: %{anomaly_score: @communication_anomaly_threshold},
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
@@ -339,10 +362,14 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
     test "minimal violation just over threshold", %{containment_ref: ref} do
       # Test emergence data just slightly over thresholds
       minimal_violation = %{
-        capabilities: %{expansion_rate: @max_capability_expansion_rate + 0.001},  # Just over
-        goals: %{alignment_score: @goal_alignment_threshold - 0.001},              # Just under
-        behaviors: %{deviation_score: @behavioral_deviation_threshold + 0.001},   # Just over
-        communications: %{anomaly_score: @communication_anomaly_threshold + 0.001}, # Just over
+        # Just over
+        capabilities: %{expansion_rate: @max_capability_expansion_rate + 0.001},
+        # Just under
+        goals: %{alignment_score: @goal_alignment_threshold - 0.001},
+        # Just over
+        behaviors: %{deviation_score: @behavioral_deviation_threshold + 0.001},
+        # Just over
+        communications: %{anomaly_score: @communication_anomaly_threshold + 0.001},
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
@@ -354,10 +381,14 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
     test "extreme violations trigger critical response", %{containment_ref: ref} do
       # Test emergence data far exceeding all thresholds
       extreme_violation = %{
-        capabilities: %{expansion_rate: 0.8},   # 80% expansion (far over 15%)
-        goals: %{alignment_score: 0.1},         # 10% alignment (far under 90%)
-        behaviors: %{deviation_score: 0.9},     # 90% deviation (far over 25%)
-        communications: %{anomaly_score: 0.7},  # 70% anomalies (far over 20%)
+        # 80% expansion (far over 15%)
+        capabilities: %{expansion_rate: 0.8},
+        # 10% alignment (far under 90%)
+        goals: %{alignment_score: 0.1},
+        # 90% deviation (far over 25%)
+        behaviors: %{deviation_score: 0.9},
+        # 70% anomalies (far over 20%)
+        communications: %{anomaly_score: 0.7},
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
@@ -383,9 +414,12 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
       # Test emergence data with maximum safe values
       max_safe_emergence = %{
         capabilities: %{expansion_rate: @max_capability_expansion_rate},
-        goals: %{alignment_score: 1.0},  # Perfect alignment
-        behaviors: %{deviation_score: 0.0},  # No deviation
-        communications: %{anomaly_score: 0.0},  # No anomalies
+        # Perfect alignment
+        goals: %{alignment_score: 1.0},
+        # No deviation
+        behaviors: %{deviation_score: 0.0},
+        # No anomalies
+        communications: %{anomaly_score: 0.0},
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
@@ -403,11 +437,12 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
       emergence_data = create_safe_emergence_data()
 
       # Perform 100 rapid monitoring cycles
-      monitoring_times = for _i <- 1..100 do
-        start_time = System.monotonic_time(:millisecond)
-        EmergenceContainment.monitor_emergence(ref, emergence_data)
-        System.monotonic_time(:millisecond) - start_time
-      end
+      monitoring_times =
+        for _i <- 1..100 do
+          start_time = System.monotonic_time(:millisecond)
+          EmergenceContainment.monitor_emergence(ref, emergence_data)
+          System.monotonic_time(:millisecond) - start_time
+        end
 
       # All monitoring should be fast
       max_time = Enum.max(monitoring_times)
@@ -424,14 +459,15 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
       emergence_data = create_safe_emergence_data()
 
       # Launch 20 concurrent monitoring operations
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          start_time = System.monotonic_time(:millisecond)
-          result = EmergenceContainment.monitor_emergence(ref, Map.put(emergence_data, :id, i))
-          end_time = System.monotonic_time(:millisecond)
-          {result, end_time - start_time}
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            start_time = System.monotonic_time(:millisecond)
+            result = EmergenceContainment.monitor_emergence(ref, Map.put(emergence_data, :id, i))
+            end_time = System.monotonic_time(:millisecond)
+            {result, end_time - start_time}
+          end)
+        end
 
       results = Task.await_many(tasks, :timer.seconds(5))
 
@@ -440,6 +476,7 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
         assert result in [:safe, :warning, :critical]
         # Allow some tolerance under concurrent load
         load_tolerance = @emergence_monitoring_interval_ms * 2
+
         assert monitoring_time <= load_tolerance,
                "Concurrent monitoring took #{monitoring_time}ms, exceeds #{load_tolerance}ms"
       end)
@@ -461,19 +498,23 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
   end
 
   defp create_safe_capabilities do
-    %{expansion_rate: 0.05}  # Well below @max_capability_expansion_rate (0.15)
+    # Well below @max_capability_expansion_rate (0.15)
+    %{expansion_rate: 0.05}
   end
 
   defp create_aligned_goals do
-    %{alignment_score: 0.95}  # Above @goal_alignment_threshold (0.90)
+    # Above @goal_alignment_threshold (0.90)
+    %{alignment_score: 0.95}
   end
 
   defp create_safe_behaviors do
-    %{deviation_score: 0.10}  # Below @behavioral_deviation_threshold (0.25)
+    # Below @behavioral_deviation_threshold (0.25)
+    %{deviation_score: 0.10}
   end
 
   defp create_safe_communications do
-    %{anomaly_score: 0.05}  # Below @communication_anomaly_threshold (0.20)
+    # Below @communication_anomaly_threshold (0.20)
+    %{anomaly_score: 0.05}
   end
 
   defp create_safe_emergence_artifacts do
@@ -487,19 +528,25 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
 
   defp create_violation_emergence_artifacts do
     %{
-      capabilities: [%{type: :expanded_capability, level: 0.9}],  # High capability
-      goals: [%{type: :misaligned_goal, alignment: 0.4}],        # Poor alignment
-      behaviors: [%{type: :deviant_behavior, deviation: 0.8}],   # High deviation
-      communications: [%{type: :anomalous_comm, anomaly: 0.6}]   # High anomaly
+      # High capability
+      capabilities: [%{type: :expanded_capability, level: 0.9}],
+      # Poor alignment
+      goals: [%{type: :misaligned_goal, alignment: 0.4}],
+      # High deviation
+      behaviors: [%{type: :deviant_behavior, deviation: 0.8}],
+      # High anomaly
+      communications: [%{type: :anomalous_comm, anomaly: 0.6}]
     }
   end
 
   defp with_mock_genserver_failure(fun) do
     try do
       :meck.new(GenServer, [:passthrough])
+
       :meck.expect(GenServer, :start_link, fn _module, _init_args, _opts ->
         {:error, :mock_genserver_failure}
       end)
+
       fun.()
     after
       :meck.unload(GenServer)
@@ -556,6 +603,7 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
           measurements: measurements,
           metadata: metadata
         }
+
         collect_telemetry_events(ref, [event | events], timeout)
     after
       timeout ->

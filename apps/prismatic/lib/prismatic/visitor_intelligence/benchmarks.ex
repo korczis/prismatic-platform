@@ -23,18 +23,19 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     complexity_levels = [:simple, :moderate, :complex, :extreme]
     sample_sizes = opts[:sample_sizes] || [1, 10, 50, 100]
 
-    results = for complexity <- complexity_levels do
-      test_data = generate_3nl_test_data(complexity)
+    results =
+      for complexity <- complexity_levels do
+        test_data = generate_3nl_test_data(complexity)
 
-      layer_results = %{
-        logic: benchmark_logic_layer(test_data, sample_sizes),
-        neural: benchmark_neural_layer(test_data, sample_sizes),
-        linguistic: benchmark_linguistic_layer(test_data, sample_sizes),
-        fusion: benchmark_fusion_layer(test_data, sample_sizes)
-      }
+        layer_results = %{
+          logic: benchmark_logic_layer(test_data, sample_sizes),
+          neural: benchmark_neural_layer(test_data, sample_sizes),
+          linguistic: benchmark_linguistic_layer(test_data, sample_sizes),
+          fusion: benchmark_fusion_layer(test_data, sample_sizes)
+        }
 
-      {complexity, layer_results}
-    end
+        {complexity, layer_results}
+      end
 
     %{
       timestamp: DateTime.utc_now(),
@@ -47,35 +48,40 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   Benchmark ML model inference performance across different model configurations.
   """
   def benchmark_ml_models(opts \\ []) do
-    model_configs = opts[:model_configs] || [
-      %{type: :lightweight, layers: 2, neurons: 32},
-      %{type: :standard, layers: 3, neurons: 64},
-      %{type: :heavy, layers: 4, neurons: 128},
-      %{type: :deep, layers: 6, neurons: 256}
-    ]
+    model_configs =
+      opts[:model_configs] ||
+        [
+          %{type: :lightweight, layers: 2, neurons: 32},
+          %{type: :standard, layers: 3, neurons: 64},
+          %{type: :heavy, layers: 4, neurons: 128},
+          %{type: :deep, layers: 6, neurons: 256}
+        ]
 
     batch_sizes = opts[:batch_sizes] || [1, 10, 50, 100]
 
-    results = for config <- model_configs do
-      model = initialize_test_model(config)
+    results =
+      for config <- model_configs do
+        model = initialize_test_model(config)
 
-      batch_results = for batch_size <- batch_sizes do
-        input_data = generate_ml_input_batch(batch_size)
+        batch_results =
+          for batch_size <- batch_sizes do
+            input_data = generate_ml_input_batch(batch_size)
 
-        {time_μs, _result} = :timer.tc(fn ->
-          predict_with_model(model, input_data)
-        end)
+            {time_μs, _result} =
+              :timer.tc(fn ->
+                predict_with_model(model, input_data)
+              end)
 
-        %{
-          batch_size: batch_size,
-          latency_μs: time_μs,
-          latency_ms: time_μs / 1000,
-          throughput_per_sec: (batch_size * 1_000_000) / time_μs
-        }
+            %{
+              batch_size: batch_size,
+              latency_μs: time_μs,
+              latency_ms: time_μs / 1000,
+              throughput_per_sec: batch_size * 1_000_000 / time_μs
+            }
+          end
+
+        {config, batch_results}
       end
-
-      {config, batch_results}
-    end
 
     %{
       timestamp: DateTime.utc_now(),
@@ -123,35 +129,39 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     operations_per_worker = opts[:operations_per_worker] || 100
     timeout_ms = opts[:timeout_ms] || 30_000
 
-    results = for worker_count <- worker_counts do
-      Logger.info("Testing #{worker_count} concurrent workers...")
+    results =
+      for worker_count <- worker_counts do
+        Logger.info("Testing #{worker_count} concurrent workers...")
 
-      {total_time_μs, worker_results} = :timer.tc(fn ->
-        tasks = for worker_id <- 1..worker_count do
-          Task.async(fn ->
-            run_worker_operations(worker_id, operations_per_worker)
+        {total_time_μs, worker_results} =
+          :timer.tc(fn ->
+            tasks =
+              for worker_id <- 1..worker_count do
+                Task.async(fn ->
+                  run_worker_operations(worker_id, operations_per_worker)
+                end)
+              end
+
+            Task.await_many(tasks, timeout_ms)
           end)
-        end
 
-        Task.await_many(tasks, timeout_ms)
-      end)
+        total_operations = worker_count * operations_per_worker
+        throughput = total_operations * 1_000_000 / total_time_μs
 
-      total_operations = worker_count * operations_per_worker
-      throughput = (total_operations * 1_000_000) / total_time_μs
+        success_count = Enum.count(worker_results, &match?({:ok, _}, &1))
+        error_count = Enum.count(worker_results, &match?({:error, _}, &1))
 
-      success_count = Enum.count(worker_results, &match?({:ok, _}, &1))
-      error_count = Enum.count(worker_results, &match?({:error, _}, &1))
-
-      %{
-        worker_count: worker_count,
-        total_operations: total_operations,
-        total_time_ms: total_time_μs / 1000,
-        throughput_ops_per_sec: throughput,
-        success_rate: success_count / worker_count,
-        error_rate: error_count / worker_count,
-        efficiency: throughput / worker_count  # ops per worker per second
-      }
-    end
+        %{
+          worker_count: worker_count,
+          total_operations: total_operations,
+          total_time_ms: total_time_μs / 1000,
+          throughput_ops_per_sec: throughput,
+          success_rate: success_count / worker_count,
+          error_rate: error_count / worker_count,
+          # ops per worker per second
+          efficiency: throughput / worker_count
+        }
+      end
 
     %{
       timestamp: DateTime.utc_now(),
@@ -166,39 +176,46 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   """
   def benchmark_feature_flags(opts \\ []) do
     workspace_counts = opts[:workspace_counts] || [1, 10, 100, 1_000]
-    feature_sets = opts[:feature_sets] || [
-      [:visitor_tracking],
-      [:visitor_tracking, :rate_limiting],
-      [:visitor_tracking, :rate_limiting, :personalization],
-      [:visitor_tracking, :rate_limiting, :personalization, :advanced_analytics]
-    ]
+
+    feature_sets =
+      opts[:feature_sets] ||
+        [
+          [:visitor_tracking],
+          [:visitor_tracking, :rate_limiting],
+          [:visitor_tracking, :rate_limiting, :personalization],
+          [:visitor_tracking, :rate_limiting, :personalization, :advanced_analytics]
+        ]
 
     cache_scenarios = opts[:cache_scenarios] || [:cold_cache, :warm_cache, :hot_cache]
 
-    results = for cache_scenario <- cache_scenarios do
-      setup_cache_scenario(cache_scenario)
+    results =
+      for cache_scenario <- cache_scenarios do
+        setup_cache_scenario(cache_scenario)
 
-      workspace_results = for workspace_count <- workspace_counts do
-        feature_results = for feature_set <- feature_sets do
-          {time_μs, decisions} = :timer.tc(fn ->
-            evaluate_features_for_workspaces(workspace_count, feature_set)
-          end)
+        workspace_results =
+          for workspace_count <- workspace_counts do
+            feature_results =
+              for feature_set <- feature_sets do
+                {time_μs, decisions} =
+                  :timer.tc(fn ->
+                    evaluate_features_for_workspaces(workspace_count, feature_set)
+                  end)
 
-          %{
-            feature_count: length(feature_set),
-            workspace_count: workspace_count,
-            total_evaluations: workspace_count * length(feature_set),
-            total_time_ms: time_μs / 1000,
-            avg_evaluation_time_μs: time_μs / (workspace_count * length(feature_set)),
-            cache_hit_rate: calculate_cache_hit_rate(decisions)
-          }
-        end
+                %{
+                  feature_count: length(feature_set),
+                  workspace_count: workspace_count,
+                  total_evaluations: workspace_count * length(feature_set),
+                  total_time_ms: time_μs / 1000,
+                  avg_evaluation_time_μs: time_μs / (workspace_count * length(feature_set)),
+                  cache_hit_rate: calculate_cache_hit_rate(decisions)
+                }
+              end
 
-        {workspace_count, feature_results}
+            {workspace_count, feature_results}
+          end
+
+        {cache_scenario, workspace_results}
       end
-
-      {cache_scenario, workspace_results}
-    end
 
     %{
       timestamp: DateTime.utc_now(),
@@ -214,16 +231,23 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   def generate_realistic_load_test(duration_seconds \\ 60) do
     # Simulate realistic visitor patterns
     visitor_patterns = %{
-      peak_traffic: %{probability: 0.3, intensity: 10},      # 30% of time, 10x normal load
-      normal_traffic: %{probability: 0.5, intensity: 1},     # 50% of time, normal load
-      low_traffic: %{probability: 0.2, intensity: 0.3}       # 20% of time, low load
+      # 30% of time, 10x normal load
+      peak_traffic: %{probability: 0.3, intensity: 10},
+      # 50% of time, normal load
+      normal_traffic: %{probability: 0.5, intensity: 1},
+      # 20% of time, low load
+      low_traffic: %{probability: 0.2, intensity: 0.3}
     }
 
     intent_distribution = %{
-      browsing: 0.60,          # 60% browsers
-      purchasing: 0.15,        # 15% purchasers
-      research: 0.20,          # 20% researchers
-      malicious: 0.05          # 5% potential threats
+      # 60% browsers
+      browsing: 0.60,
+      # 15% purchasers
+      purchasing: 0.15,
+      # 20% researchers
+      research: 0.20,
+      # 5% potential threats
+      malicious: 0.05
     }
 
     geographic_distribution = %{
@@ -242,14 +266,15 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     start_time = DateTime.utc_now()
     end_time = DateTime.add(start_time, duration_seconds, :second)
 
-    visitor_stream = generate_visitor_stream(
-      start_time,
-      end_time,
-      visitor_patterns,
-      intent_distribution,
-      geographic_distribution,
-      device_distribution
-    )
+    visitor_stream =
+      generate_visitor_stream(
+        start_time,
+        end_time,
+        visitor_patterns,
+        intent_distribution,
+        geographic_distribution,
+        device_distribution
+      )
 
     %{
       start_time: start_time,
@@ -306,9 +331,16 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
         %{type: "api_call", endpoint: "/validate_payment"},
         %{type: "error_event", error: "payment_timeout"}
       ],
-      text_content: "customer attempting purchase, encountered payment processing issues, may need support assistance",
+      text_content:
+        "customer attempting purchase, encountered payment processing issues, may need support assistance",
       numerical_features: [0.8, 0.2, 0.95, 0.1, 0.7, 0.3, 0.85, 0.4],
-      logical_rules: %{active: true, valid: true, engaged: true, purchasing: true, errors_present: true}
+      logical_rules: %{
+        active: true,
+        valid: true,
+        engaged: true,
+        purchasing: true,
+        errors_present: true
+      }
     }
   end
 
@@ -316,71 +348,83 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     %{
       workspace_id: "extreme_test",
       visitor_id: "extreme_visitor",
-      events: (for i <- 1..50 do
-        %{
-          type: Enum.random([:page_view, :click_event, :api_call, :form_submit]),
-          id: i,
-          timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-          metadata: %{complexity: "extreme", sequence: i}
-        }
-      end),
-      text_content: String.duplicate("complex multi-domain interaction with extensive user journey ", 20),
-      numerical_features: (for _ <- 1..50, do: :rand.uniform()),
+      events:
+        for i <- 1..50 do
+          %{
+            type: Enum.random([:page_view, :click_event, :api_call, :form_submit]),
+            id: i,
+            timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+            metadata: %{complexity: "extreme", sequence: i}
+          }
+        end,
+      text_content:
+        String.duplicate("complex multi-domain interaction with extensive user journey ", 20),
+      numerical_features: for(_ <- 1..50, do: :rand.uniform()),
       logical_rules: %{
-        active: true, valid: true, engaged: true, purchasing: true,
-        errors_present: false, high_value: true, returning_customer: true,
-        geographic_risk: false, device_verified: true, session_long: true
+        active: true,
+        valid: true,
+        engaged: true,
+        purchasing: true,
+        errors_present: false,
+        high_value: true,
+        returning_customer: true,
+        geographic_risk: false,
+        device_verified: true,
+        session_long: true
       }
     }
   end
 
   defp benchmark_logic_layer(test_data, sample_sizes) do
     for sample_size <- sample_sizes do
-      {time_μs, _result} = :timer.tc(fn ->
-        for _ <- 1..sample_size do
-          IntentExtractor.analyze_with_logic_layer(test_data, %{})
-        end
-      end)
+      {time_μs, _result} =
+        :timer.tc(fn ->
+          for _ <- 1..sample_size do
+            IntentExtractor.analyze_with_logic_layer(test_data, %{})
+          end
+        end)
 
       %{
         sample_size: sample_size,
         total_time_μs: time_μs,
         avg_time_μs: time_μs / sample_size,
-        throughput_per_sec: (sample_size * 1_000_000) / time_μs
+        throughput_per_sec: sample_size * 1_000_000 / time_μs
       }
     end
   end
 
   defp benchmark_neural_layer(test_data, sample_sizes) do
     for sample_size <- sample_sizes do
-      {time_μs, _result} = :timer.tc(fn ->
-        for _ <- 1..sample_size do
-          IntentExtractor.analyze_with_neural_layer(test_data, %{})
-        end
-      end)
+      {time_μs, _result} =
+        :timer.tc(fn ->
+          for _ <- 1..sample_size do
+            IntentExtractor.analyze_with_neural_layer(test_data, %{})
+          end
+        end)
 
       %{
         sample_size: sample_size,
         total_time_μs: time_μs,
         avg_time_μs: time_μs / sample_size,
-        throughput_per_sec: (sample_size * 1_000_000) / time_μs
+        throughput_per_sec: sample_size * 1_000_000 / time_μs
       }
     end
   end
 
   defp benchmark_linguistic_layer(test_data, sample_sizes) do
     for sample_size <- sample_sizes do
-      {time_μs, _result} = :timer.tc(fn ->
-        for _ <- 1..sample_size do
-          IntentExtractor.analyze_with_linguistic_layer(test_data, %{})
-        end
-      end)
+      {time_μs, _result} =
+        :timer.tc(fn ->
+          for _ <- 1..sample_size do
+            IntentExtractor.analyze_with_linguistic_layer(test_data, %{})
+          end
+        end)
 
       %{
         sample_size: sample_size,
         total_time_μs: time_μs,
         avg_time_μs: time_μs / sample_size,
-        throughput_per_sec: (sample_size * 1_000_000) / time_μs
+        throughput_per_sec: sample_size * 1_000_000 / time_μs
       }
     end
   end
@@ -391,17 +435,18 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     linguistic_result = %{intent: :browsing, confidence: 0.80}
 
     for sample_size <- sample_sizes do
-      {time_μs, _result} = :timer.tc(fn ->
-        for _ <- 1..sample_size do
-          IntentExtractor.fuse_3nl_results(logic_result, neural_result, linguistic_result, %{})
-        end
-      end)
+      {time_μs, _result} =
+        :timer.tc(fn ->
+          for _ <- 1..sample_size do
+            IntentExtractor.fuse_3nl_results(logic_result, neural_result, linguistic_result, %{})
+          end
+        end)
 
       %{
         sample_size: sample_size,
         total_time_μs: time_μs,
         avg_time_μs: time_μs / sample_size,
-        throughput_per_sec: (sample_size * 1_000_000) / time_μs
+        throughput_per_sec: sample_size * 1_000_000 / time_μs
       }
     end
   end
@@ -422,7 +467,8 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
       layers: config.layers,
       neurons: config.neurons,
       parameters: config.layers * config.neurons * config.neurons,
-      memory_mb: config.layers * config.neurons * 0.001  # Rough estimate
+      # Rough estimate
+      memory_mb: config.layers * config.neurons * 0.001
     }
   end
 
@@ -438,7 +484,8 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   defp predict_with_model(model, input_data) do
     # Simulate ML inference time based on model complexity
     complexity_factor = model.parameters / 1000
-    base_latency_μs = 100  # 100 microseconds base
+    # 100 microseconds base
+    base_latency_μs = 100
 
     simulated_latency_μs = trunc(base_latency_μs * complexity_factor * length(input_data))
     delay_ms = max(1, div(simulated_latency_μs, 1000))
@@ -476,7 +523,9 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
 
     for process <- processes do
       case GenServer.whereis(process) do
-        nil -> {process, %{memory: 0, message_queue_len: 0}}
+        nil ->
+          {process, %{memory: 0, message_queue_len: 0}}
+
         pid ->
           info = Process.info(pid, [:memory, :message_queue_len, :heap_size, :stack_size])
           {process, Map.new(info)}
@@ -506,6 +555,7 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
           ip_address: "192.168.1.#{:rand.uniform(254)}",
           events: [%{type: "page_view", url: "/load_test"}]
         }
+
         SafeCandidate.validate_and_enrich(test_data)
         :continue
       else
@@ -528,6 +578,7 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
           is_safe: true,
           enrichment: %{risk_assessment: %{risk_score: 0.1}}
         }
+
         IntentExtractor.analyze_intent(safe_data)
         :continue
       else
@@ -562,11 +613,13 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     Stream.repeatedly(fn ->
       if System.monotonic_time(:second) < end_time do
         event_type = Enum.random([:page_view, :click_event, :api_call, :form_submit])
+
         event_data = %{
           user_id: "load_user_#{:rand.uniform(1000)}",
           timestamp: DateTime.utc_now(),
           data: %{load_test: true}
         }
+
         Telemetry.emit_event(event_type, event_data)
         :continue
       else
@@ -578,7 +631,8 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   end
 
   defp collect_memory_samples(duration_seconds) do
-    sample_interval_ms = 1000  # Sample every second
+    # Sample every second
+    sample_interval_ms = 1000
     total_samples = duration_seconds
 
     for i <- 1..total_samples do
@@ -608,11 +662,13 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     for {process, initial_info} <- initial do
       final_info = Map.get(Map.new(final), process, %{memory: 0})
       growth_bytes = final_info.memory - initial_info.memory
-      growth_percent = if initial_info.memory > 0 do
-        (growth_bytes / initial_info.memory) * 100
-      else
-        0
-      end
+
+      growth_percent =
+        if initial_info.memory > 0 do
+          growth_bytes / initial_info.memory * 100
+        else
+          0
+        end
 
       %{
         process: process,
@@ -639,21 +695,22 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
 
   defp run_worker_operations(worker_id, operation_count) do
     try do
-      operations = for i <- 1..operation_count do
-        # Mix of different operations to simulate realistic load
-        operation_type = case rem(i, 4) do
-          0 -> :safe_candidate
-          1 -> :intent_extractor
-          2 -> :feature_control
-          3 -> :telemetry
-        end
+      operations =
+        for i <- 1..operation_count do
+          # Mix of different operations to simulate realistic load
+          operation_type =
+            case rem(i, 4) do
+              0 -> :safe_candidate
+              1 -> :intent_extractor
+              2 -> :feature_control
+              3 -> :telemetry
+            end
 
-        execute_worker_operation(worker_id, operation_type, i)
-      end
+          execute_worker_operation(worker_id, operation_type, i)
+        end
 
       success_count = Enum.count(operations, &match?({:ok, _}, &1))
       {:ok, %{operations: operation_count, successes: success_count}}
-
     rescue
       e ->
         {:error, %{worker_id: worker_id, error: Exception.message(e)}}
@@ -668,6 +725,7 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
       ip_address: "10.0.0.#{rem(worker_id + sequence, 254) + 1}",
       events: [%{type: "page_view", url: "/worker_test"}]
     }
+
     SafeCandidate.validate_and_enrich(data)
   end
 
@@ -679,12 +737,16 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
       is_safe: true,
       enrichment: %{risk_assessment: %{risk_score: 0.1}}
     }
+
     IntentExtractor.analyze_intent(safe_data)
   end
 
   defp execute_worker_operation(worker_id, :feature_control, _sequence) do
     workspace_id = "worker_workspace_#{worker_id}"
-    feature = Enum.random([:visitor_tracking, :rate_limiting, :personalization, :advanced_analytics])
+
+    feature =
+      Enum.random([:visitor_tracking, :rate_limiting, :personalization, :advanced_analytics])
+
     FeatureControl.evaluate_feature(workspace_id, feature)
   end
 
@@ -695,6 +757,7 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
       timestamp: DateTime.utc_now(),
       data: %{worker_test: true}
     }
+
     Telemetry.emit_event(:worker_event, event_data)
   end
 
@@ -708,14 +771,17 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
     # Calculate scalability metrics
     baseline = List.first(results)
 
-    scaling_factors = for result <- results do
-      %{
-        worker_count: result.worker_count,
-        linear_expectation: baseline.throughput_ops_per_sec * result.worker_count,
-        actual_throughput: result.throughput_ops_per_sec,
-        scaling_efficiency: result.throughput_ops_per_sec / (baseline.throughput_ops_per_sec * result.worker_count)
-      }
-    end
+    scaling_factors =
+      for result <- results do
+        %{
+          worker_count: result.worker_count,
+          linear_expectation: baseline.throughput_ops_per_sec * result.worker_count,
+          actual_throughput: result.throughput_ops_per_sec,
+          scaling_efficiency:
+            result.throughput_ops_per_sec /
+              (baseline.throughput_ops_per_sec * result.worker_count)
+        }
+      end
 
     %{
       scaling_factors: scaling_factors,
@@ -738,7 +804,10 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   defp calculate_cache_hit_rate(_decisions), do: 0.85
   defp analyze_cache_performance(_results), do: %{}
   defp generate_feature_flag_recommendations(_results), do: []
-  defp generate_visitor_stream(_start, _end, _patterns, _intent_dist, _geo_dist, _device_dist), do: []
+
+  defp generate_visitor_stream(_start, _end, _patterns, _intent_dist, _geo_dist, _device_dist),
+    do: []
+
   defp find_peak_memory(_samples), do: %{peak: 0, timestamp: DateTime.utc_now()}
   defp calculate_memory_trend(_samples), do: :stable
   defp calculate_gc_frequency(_samples), do: 5.0

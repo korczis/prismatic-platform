@@ -55,41 +55,48 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   alias Prismatic.Transcendence.Production.Monitoring
 
   @type deployment_strategy :: :rolling_update | :blue_green | :canary_release
-  @type deployment_status :: :pending | :in_progress | :validating | :completed | :failed | :rolling_back | :rolled_back
+  @type deployment_status ::
+          :pending
+          | :in_progress
+          | :validating
+          | :completed
+          | :failed
+          | :rolling_back
+          | :rolled_back
   @type health_check_result :: :healthy | :degraded | :unhealthy | :critical
 
   @type deployment_config :: %{
-    strategy: deployment_strategy(),
-    version: String.t(),
-    components: [atom()],
-    rollback_threshold: float(),
-    health_check_timeout_ms: pos_integer(),
-    traffic_shift_percentage: pos_integer(),
-    validation_duration_ms: pos_integer(),
-    metadata: map()
-  }
+          strategy: deployment_strategy(),
+          version: String.t(),
+          components: [atom()],
+          rollback_threshold: float(),
+          health_check_timeout_ms: pos_integer(),
+          traffic_shift_percentage: pos_integer(),
+          validation_duration_ms: pos_integer(),
+          metadata: map()
+        }
 
   @type deployment :: %{
-    id: String.t(),
-    config: deployment_config(),
-    status: deployment_status(),
-    progress: map(),
-    health_status: health_check_result(),
-    start_time: DateTime.t(),
-    end_time: DateTime.t() | nil,
-    logs: [String.t()],
-    metrics: map(),
-    rollback_plan: map() | nil
-  }
+          id: String.t(),
+          config: deployment_config(),
+          status: deployment_status(),
+          progress: map(),
+          health_status: health_check_result(),
+          start_time: DateTime.t(),
+          end_time: DateTime.t() | nil,
+          logs: [String.t()],
+          metrics: map(),
+          rollback_plan: map() | nil
+        }
 
   @type deployment_result :: %{
-    deployment_id: String.t(),
-    status: deployment_status(),
-    execution_time_ms: pos_integer(),
-    health_validation: map(),
-    performance_impact: map(),
-    rollback_executed: boolean()
-  }
+          deployment_id: String.t(),
+          status: deployment_status(),
+          execution_time_ms: pos_integer(),
+          health_validation: map(),
+          performance_impact: map(),
+          rollback_executed: boolean()
+        }
 
   # Configuration
   @default_config %{
@@ -130,11 +137,15 @@ defmodule Prismatic.Transcendence.Production.Deployment do
       case :ets.whereis(@deployment_storage_table) do
         :undefined ->
           :ets.new(@deployment_storage_table, [
-            :set, :named_table, :public,
+            :set,
+            :named_table,
+            :public,
             read_concurrency: true,
             write_concurrency: true
           ])
-        _table -> :ok
+
+        _table ->
+          :ok
       end
 
       Logger.info("[Deployment] Deployment system initialized")
@@ -156,7 +167,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
         deployment = create_deployment_plan(config)
         store_deployment(deployment)
 
-        Logger.info("[Deployment] Deployment #{deployment.id} initialized with strategy #{config.strategy}")
+        Logger.info(
+          "[Deployment] Deployment #{deployment.id} initialized with strategy #{config.strategy}"
+        )
+
         {:ok, deployment}
 
       {:error, reason} ->
@@ -175,7 +189,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
         execute_deployment_strategy(deployment)
 
       {:error, reason} ->
-        Logger.error("[Deployment] Failed to execute deployment #{deployment_id}: #{inspect(reason)}")
+        Logger.error(
+          "[Deployment] Failed to execute deployment #{deployment_id}: #{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end
@@ -198,6 +215,7 @@ defmodule Prismatic.Transcendence.Production.Deployment do
           latest_logs: Enum.take(deployment.logs, -5),
           performance_metrics: deployment.metrics
         }
+
         {:ok, status}
 
       {:error, reason} ->
@@ -208,7 +226,8 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   @doc """
   Rollback a deployment to the previous version.
   """
-  @spec rollback_deployment(String.t(), String.t()) :: {:ok, deployment_result()} | {:error, term()}
+  @spec rollback_deployment(String.t(), String.t()) ::
+          {:ok, deployment_result()} | {:error, term()}
   def rollback_deployment(deployment_id, reason \\ "manual rollback") do
     case get_deployment(deployment_id) do
       {:ok, deployment} ->
@@ -226,13 +245,18 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   @spec list_deployments(keyword()) :: {:ok, [deployment()]} | {:error, term()}
   def list_deployments(filters \\ []) do
     try do
-      deployments = :ets.foldl(fn {_key, deployment}, acc ->
-        if deployment_matches_filters?(deployment, filters) do
-          [deployment | acc]
-        else
-          acc
-        end
-      end, [], @deployment_storage_table)
+      deployments =
+        :ets.foldl(
+          fn {_key, deployment}, acc ->
+            if deployment_matches_filters?(deployment, filters) do
+              [deployment | acc]
+            else
+              acc
+            end
+          end,
+          [],
+          @deployment_storage_table
+        )
 
       # Sort by start_time (newest first)
       sorted_deployments = Enum.sort_by(deployments, & &1.start_time, {:desc, DateTime})
@@ -249,7 +273,8 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   Get deployment configuration for a specific strategy.
   """
   @spec get_deployment_config(deployment_strategy()) :: {:ok, map()} | {:error, term()}
-  def get_deployment_config(strategy) when strategy in [:rolling_update, :blue_green, :canary_release] do
+  def get_deployment_config(strategy)
+      when strategy in [:rolling_update, :blue_green, :canary_release] do
     config = Map.get(@default_config, strategy)
     {:ok, config}
   end
@@ -262,9 +287,13 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   Update deployment configuration for a specific strategy.
   """
   @spec update_deployment_config(deployment_strategy(), map()) :: :ok | {:error, term()}
-  def update_deployment_config(strategy, updates) when strategy in [:rolling_update, :blue_green, :canary_release] do
+  def update_deployment_config(strategy, updates)
+      when strategy in [:rolling_update, :blue_green, :canary_release] do
     # In a real implementation, this would persist to a configuration store
-    Logger.info("[Deployment] Configuration updated for strategy #{strategy}: #{inspect(updates)}")
+    Logger.info(
+      "[Deployment] Configuration updated for strategy #{strategy}: #{inspect(updates)}"
+    )
+
     :ok
   end
 
@@ -295,7 +324,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
                   create_deployment_result(deployment, false)
 
                 {:error, deployment, reason} ->
-                  Logger.error("[Deployment] Post-deployment validation failed: #{inspect(reason)}")
+                  Logger.error(
+                    "[Deployment] Post-deployment validation failed: #{inspect(reason)}"
+                  )
+
                   execute_automatic_rollback(deployment, "post-deployment validation failed")
               end
 
@@ -386,7 +418,8 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     batch_size = strategy_config.batch_size_percentage
     total_nodes = length(config.components)
 
-    deployment = add_deployment_log(deployment, "Starting rolling update with #{batch_size}% batch size")
+    deployment =
+      add_deployment_log(deployment, "Starting rolling update with #{batch_size}% batch size")
 
     # Execute in batches
     case execute_rolling_batches(deployment, total_nodes, batch_size, strategy_config) do
@@ -404,20 +437,23 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     batch_count = ceil(total_nodes * batch_size / 100)
     total_batches = ceil(total_nodes / batch_count)
 
-    deployment = update_deployment_progress(deployment, %{
-      total_batches: total_batches,
-      current_batch: 0,
-      nodes_deployed: 0,
-      total_nodes: total_nodes
-    })
+    deployment =
+      update_deployment_progress(deployment, %{
+        total_batches: total_batches,
+        current_batch: 0,
+        nodes_deployed: 0,
+        total_nodes: total_nodes
+      })
 
     execute_batch_loop(deployment, 1, total_batches, batch_count, strategy_config)
   end
 
-  defp execute_batch_loop(deployment, current_batch, total_batches, batch_count, strategy_config) when current_batch <= total_batches do
+  defp execute_batch_loop(deployment, current_batch, total_batches, batch_count, strategy_config)
+       when current_batch <= total_batches do
     Logger.info("[Deployment] Executing batch #{current_batch}/#{total_batches}")
 
-    deployment = add_deployment_log(deployment, "Starting batch #{current_batch}/#{total_batches}")
+    deployment =
+      add_deployment_log(deployment, "Starting batch #{current_batch}/#{total_batches}")
 
     # Deploy to current batch of nodes
     {:ok, deployment} = deploy_to_batch(deployment, current_batch, batch_count)
@@ -426,11 +462,12 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     case perform_batch_health_check(deployment, strategy_config) do
       {:ok, deployment} ->
         # Update progress
-        deployment = update_deployment_progress(deployment, %{
-          current_batch: current_batch,
-          nodes_deployed: current_batch * batch_count,
-          completion_percentage: round((current_batch / total_batches) * 100)
-        })
+        deployment =
+          update_deployment_progress(deployment, %{
+            current_batch: current_batch,
+            nodes_deployed: current_batch * batch_count,
+            completion_percentage: round(current_batch / total_batches * 100)
+          })
 
         # Wait before next batch (except for the last batch)
         # ARCHER SUPREME: Non-blocking batch delay using receive/after
@@ -441,22 +478,43 @@ defmodule Prismatic.Transcendence.Production.Deployment do
           end
         end
 
-        execute_batch_loop(deployment, current_batch + 1, total_batches, batch_count, strategy_config)
+        execute_batch_loop(
+          deployment,
+          current_batch + 1,
+          total_batches,
+          batch_count,
+          strategy_config
+        )
 
       {:error, deployment, reason} ->
-        deployment = add_deployment_log(deployment, "Batch #{current_batch} health check failed: #{inspect(reason)}")
+        deployment =
+          add_deployment_log(
+            deployment,
+            "Batch #{current_batch} health check failed: #{inspect(reason)}"
+          )
+
         {:error, deployment, {:batch_health_check_failed, current_batch, reason}}
     end
   end
 
-  defp execute_batch_loop(deployment, _current_batch, _total_batches, _batch_count, _strategy_config) do
+  defp execute_batch_loop(
+         deployment,
+         _current_batch,
+         _total_batches,
+         _batch_count,
+         _strategy_config
+       ) do
     deployment = add_deployment_log(deployment, "All batches completed successfully")
     {:ok, deployment}
   end
 
   defp deploy_to_batch(deployment, batch_number, batch_count) do
     # Simulate deployment to batch of nodes
-    deployment = add_deployment_log(deployment, "Deploying version #{deployment.config.version} to batch #{batch_number} (#{batch_count} nodes)")
+    deployment =
+      add_deployment_log(
+        deployment,
+        "Deploying version #{deployment.config.version} to batch #{batch_number} (#{batch_count} nodes)"
+      )
 
     # ARCHER SUPREME: Non-blocking deployment simulation using receive/after
     receive do
@@ -480,12 +538,16 @@ defmodule Prismatic.Transcendence.Production.Deployment do
             {:ok, update_deployment_health(deployment, health_status)}
 
           :unhealthy ->
-            deployment = add_deployment_log(deployment, "Batch health check failed - health below threshold")
+            deployment =
+              add_deployment_log(deployment, "Batch health check failed - health below threshold")
+
             {:error, deployment, {:health_below_threshold, health_status}}
         end
 
       {:error, reason} ->
-        deployment = add_deployment_log(deployment, "Batch health check error: #{inspect(reason)}")
+        deployment =
+          add_deployment_log(deployment, "Batch health check error: #{inspect(reason)}")
+
         {:error, deployment, {:health_check_error, reason}}
     end
   end
@@ -508,7 +570,9 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     {:ok, deployment}
   rescue
     e ->
-      deployment = add_deployment_log(deployment, "Green environment deployment failed: #{inspect(e)}")
+      deployment =
+        add_deployment_log(deployment, "Green environment deployment failed: #{inspect(e)}")
+
       {:error, deployment, {:deploy_to_green_failed, e}}
   end
 
@@ -516,7 +580,8 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     strategy_config = Map.get(@default_config, :blue_green)
     warmup_time = strategy_config.environment_warmup_ms
 
-    deployment = add_deployment_log(deployment, "Warming up green environment for #{warmup_time}ms")
+    deployment =
+      add_deployment_log(deployment, "Warming up green environment for #{warmup_time}ms")
 
     # ARCHER SUPREME: Non-blocking warmup simulation using receive/after
     receive do
@@ -528,7 +593,9 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     {:ok, deployment}
   rescue
     e ->
-      deployment = add_deployment_log(deployment, "Green environment warmup failed: #{inspect(e)}")
+      deployment =
+        add_deployment_log(deployment, "Green environment warmup failed: #{inspect(e)}")
+
       {:error, deployment, {:warmup_green_failed, e}}
   end
 
@@ -536,7 +603,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     strategy_config = Map.get(@default_config, :blue_green)
     switch_duration = strategy_config.traffic_switch_duration_ms
 
-    deployment = add_deployment_log(deployment, "Switching traffic to green environment over #{switch_duration}ms")
+    deployment =
+      add_deployment_log(
+        deployment,
+        "Switching traffic to green environment over #{switch_duration}ms"
+      )
 
     # ARCHER SUPREME: Non-blocking traffic switch simulation using receive/after
     receive do
@@ -556,7 +627,8 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     strategy_config = Map.get(@default_config, :blue_green)
     validation_duration = strategy_config.validation_duration_ms
 
-    deployment = add_deployment_log(deployment, "Validating green environment for #{validation_duration}ms")
+    deployment =
+      add_deployment_log(deployment, "Validating green environment for #{validation_duration}ms")
 
     # ARCHER SUPREME: Non-blocking validation simulation using receive/after
     receive do
@@ -572,12 +644,22 @@ defmodule Prismatic.Transcendence.Production.Deployment do
             {:ok, update_deployment_health(deployment, health_status)}
 
           :unhealthy ->
-            deployment = add_deployment_log(deployment, "Green environment validation failed - health below threshold")
+            deployment =
+              add_deployment_log(
+                deployment,
+                "Green environment validation failed - health below threshold"
+              )
+
             {:error, deployment, {:green_validation_failed, health_status}}
         end
 
       {:error, reason} ->
-        deployment = add_deployment_log(deployment, "Green environment health check failed: #{inspect(reason)}")
+        deployment =
+          add_deployment_log(
+            deployment,
+            "Green environment health check failed: #{inspect(reason)}"
+          )
+
         {:error, deployment, {:green_health_check_failed, reason}}
     end
   end
@@ -617,7 +699,9 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     {:ok, deployment}
   rescue
     e ->
-      deployment = add_deployment_log(deployment, "Canary version deployment failed: #{inspect(e)}")
+      deployment =
+        add_deployment_log(deployment, "Canary version deployment failed: #{inspect(e)}")
+
       {:error, deployment, {:deploy_canary_failed, e}}
   end
 
@@ -629,19 +713,40 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     max_percentage = strategy_config.max_traffic_percentage
     increment_delay = strategy_config.increment_delay_ms
 
-    deployment = add_deployment_log(deployment, "Starting gradual traffic increase from #{initial_percentage}% to #{max_percentage}%")
+    deployment =
+      add_deployment_log(
+        deployment,
+        "Starting gradual traffic increase from #{initial_percentage}% to #{max_percentage}%"
+      )
 
-    execute_canary_traffic_loop(deployment, initial_percentage, increment, max_percentage, increment_delay, strategy_config)
+    execute_canary_traffic_loop(
+      deployment,
+      initial_percentage,
+      increment,
+      max_percentage,
+      increment_delay,
+      strategy_config
+    )
   end
 
-  defp execute_canary_traffic_loop(deployment, current_percentage, increment, max_percentage, increment_delay, strategy_config) when current_percentage <= max_percentage do
-    deployment = add_deployment_log(deployment, "Increasing canary traffic to #{current_percentage}%")
+  defp execute_canary_traffic_loop(
+         deployment,
+         current_percentage,
+         increment,
+         max_percentage,
+         increment_delay,
+         strategy_config
+       )
+       when current_percentage <= max_percentage do
+    deployment =
+      add_deployment_log(deployment, "Increasing canary traffic to #{current_percentage}%")
 
     # Set traffic percentage (simulation)
-    deployment = update_deployment_progress(deployment, %{
-      canary_traffic_percentage: current_percentage,
-      max_traffic_percentage: max_percentage
-    })
+    deployment =
+      update_deployment_progress(deployment, %{
+        canary_traffic_percentage: current_percentage,
+        max_traffic_percentage: max_percentage
+      })
 
     # ARCHER SUPREME: Non-blocking monitor period using receive/after
     receive do
@@ -654,32 +759,61 @@ defmodule Prismatic.Transcendence.Production.Deployment do
       {:ok, health_status} ->
         case evaluate_health_for_rollback(health_status, deployment.config.rollback_threshold) do
           :healthy ->
-            deployment = add_deployment_log(deployment, "Canary health check passed at #{current_percentage}% traffic")
+            deployment =
+              add_deployment_log(
+                deployment,
+                "Canary health check passed at #{current_percentage}% traffic"
+              )
 
             if current_percentage >= max_percentage do
               deployment = add_deployment_log(deployment, "Maximum canary traffic reached")
               {:ok, deployment}
             else
-              execute_canary_traffic_loop(deployment, current_percentage + increment, increment, max_percentage, increment_delay, strategy_config)
+              execute_canary_traffic_loop(
+                deployment,
+                current_percentage + increment,
+                increment,
+                max_percentage,
+                increment_delay,
+                strategy_config
+              )
             end
 
           :unhealthy ->
-            deployment = add_deployment_log(deployment, "Canary health degraded at #{current_percentage}% traffic")
+            deployment =
+              add_deployment_log(
+                deployment,
+                "Canary health degraded at #{current_percentage}% traffic"
+              )
+
             {:error, deployment, {:canary_health_degraded, current_percentage, health_status}}
         end
 
       {:error, reason} ->
-        deployment = add_deployment_log(deployment, "Canary health check failed at #{current_percentage}%: #{inspect(reason)}")
+        deployment =
+          add_deployment_log(
+            deployment,
+            "Canary health check failed at #{current_percentage}%: #{inspect(reason)}"
+          )
+
         {:error, deployment, {:canary_health_check_failed, current_percentage, reason}}
     end
   end
 
-  defp execute_canary_traffic_loop(deployment, _current_percentage, _increment, _max_percentage, _increment_delay, _strategy_config) do
+  defp execute_canary_traffic_loop(
+         deployment,
+         _current_percentage,
+         _increment,
+         _max_percentage,
+         _increment_delay,
+         _strategy_config
+       ) do
     {:ok, deployment}
   end
 
   defp complete_canary_deployment(deployment) do
-    deployment = add_deployment_log(deployment, "Completing canary deployment - switching to 100% traffic")
+    deployment =
+      add_deployment_log(deployment, "Completing canary deployment - switching to 100% traffic")
 
     # ARCHER SUPREME: Non-blocking traffic switch simulation using receive/after
     receive do
@@ -691,7 +825,9 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     {:ok, deployment}
   rescue
     e ->
-      deployment = add_deployment_log(deployment, "Complete canary deployment failed: #{inspect(e)}")
+      deployment =
+        add_deployment_log(deployment, "Complete canary deployment failed: #{inspect(e)}")
+
       {:error, deployment, {:complete_canary_failed, e}}
   end
 
@@ -720,23 +856,36 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
       case status do
         status when status in [:healthy, :degraded] ->
-          deployment = add_deployment_log(deployment, "Pre-deployment health check passed: #{status}")
+          deployment =
+            add_deployment_log(deployment, "Pre-deployment health check passed: #{status}")
+
           {:ok, deployment}
 
         status ->
-          deployment = add_deployment_log(deployment, "Pre-deployment health check failed: #{status}")
+          deployment =
+            add_deployment_log(deployment, "Pre-deployment health check failed: #{status}")
+
           {:error, deployment, {:pre_deployment_health_failed, status}}
       end
     rescue
       e ->
-        deployment = add_deployment_log(deployment, "Pre-deployment health check error: #{inspect(e)}")
+        deployment =
+          add_deployment_log(deployment, "Pre-deployment health check error: #{inspect(e)}")
+
         {:error, deployment, {:pre_deployment_health_error, e}}
     end
   end
 
   defp perform_post_deployment_validation(deployment) do
-    validation_duration = 60_000  # 1 minute validation
-    deployment = add_deployment_log(deployment, "Performing post-deployment validation for #{validation_duration}ms")
+    # 1 minute validation
+    validation_duration = 60_000
+
+    deployment =
+      add_deployment_log(
+        deployment,
+        "Performing post-deployment validation for #{validation_duration}ms"
+      )
+
     deployment = update_deployment_status(deployment, :validating)
 
     # ARCHER SUPREME: Non-blocking validation period using receive/after
@@ -753,49 +902,63 @@ defmodule Prismatic.Transcendence.Production.Deployment do
             {:ok, update_deployment_health(deployment, health_status)}
 
           :unhealthy ->
-            deployment = add_deployment_log(deployment, "Post-deployment validation failed - health below threshold")
+            deployment =
+              add_deployment_log(
+                deployment,
+                "Post-deployment validation failed - health below threshold"
+              )
+
             {:error, deployment, {:post_deployment_validation_failed, health_status}}
         end
 
       {:error, reason} ->
-        deployment = add_deployment_log(deployment, "Post-deployment health check failed: #{inspect(reason)}")
+        deployment =
+          add_deployment_log(
+            deployment,
+            "Post-deployment health check failed: #{inspect(reason)}"
+          )
+
         {:error, deployment, {:post_deployment_health_error, reason}}
     end
   end
 
   defp check_deployment_health(_deployment, timeout_ms) do
-    task = Task.async(fn ->
-      try do
-        health_report = Monitoring.get_production_health()
+    task =
+      Task.async(fn ->
+        try do
+          health_report = Monitoring.get_production_health()
 
-        # Convert overall_status to numeric health score
-        health_score = case health_report.overall_status do
-          :healthy -> 100.0
-          :degraded -> 80.0
-          :unhealthy -> 60.0
-          :critical -> 40.0
-          :emergency -> 20.0
-          _ -> 0.0
+          # Convert overall_status to numeric health score
+          health_score =
+            case health_report.overall_status do
+              :healthy -> 100.0
+              :degraded -> 80.0
+              :unhealthy -> 60.0
+              :critical -> 40.0
+              :emergency -> 20.0
+              _ -> 0.0
+            end
+
+          health_status =
+            cond do
+              health_score >= 90.0 -> :healthy
+              health_score >= 70.0 -> :degraded
+              health_score >= 50.0 -> :unhealthy
+              true -> :critical
+            end
+
+          {:ok,
+           %{
+             overall_status: health_report.overall_status,
+             health_score: health_score,
+             status: health_status,
+             critical_issues: Map.get(health_report, :critical_issues, []),
+             timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+           }}
+        rescue
+          e -> {:error, {:health_check_exception, e}}
         end
-
-        health_status = cond do
-          health_score >= 90.0 -> :healthy
-          health_score >= 70.0 -> :degraded
-          health_score >= 50.0 -> :unhealthy
-          true -> :critical
-        end
-
-        {:ok, %{
-          overall_status: health_report.overall_status,
-          health_score: health_score,
-          status: health_status,
-          critical_issues: Map.get(health_report, :critical_issues, []),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
-      rescue
-        e -> {:error, {:health_check_exception, e}}
-      end
-    end)
+      end)
 
     try do
       case Task.await(task, timeout_ms) do
@@ -900,21 +1063,25 @@ defmodule Prismatic.Transcendence.Production.Deployment do
             case validate_components(config.components) do
               :ok ->
                 :ok
+
               {:error, reason} ->
                 {:error, {:invalid_components, reason}}
             end
+
           {:error, reason} ->
             {:error, {:invalid_strategy, reason}}
         end
+
       {:error, reason} ->
         {:error, {:missing_required_fields, reason}}
     end
   end
 
   defp check_required_fields(config, required_fields) do
-    missing_fields = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(config, field) or is_nil(Map.get(config, field))
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(config, field) or is_nil(Map.get(config, field))
+      end)
 
     if Enum.empty?(missing_fields) do
       :ok
@@ -923,7 +1090,8 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     end
   end
 
-  defp validate_strategy(strategy) when strategy in [:rolling_update, :blue_green, :canary_release] do
+  defp validate_strategy(strategy)
+       when strategy in [:rolling_update, :blue_green, :canary_release] do
     :ok
   end
 
@@ -1002,11 +1170,12 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   defp update_deployment_status(deployment, new_status) do
     updated_deployment = %{deployment | status: new_status}
 
-    updated_deployment = if new_status in [:completed, :failed, :rolled_back] do
-      %{updated_deployment | end_time: DateTime.utc_now() |> DateTime.truncate(:second)}
-    else
-      updated_deployment
-    end
+    updated_deployment =
+      if new_status in [:completed, :failed, :rolled_back] do
+        %{updated_deployment | end_time: DateTime.utc_now() |> DateTime.truncate(:second)}
+      else
+        updated_deployment
+      end
 
     store_deployment(updated_deployment)
   end
@@ -1049,6 +1218,7 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     case deployment.end_time do
       nil ->
         DateTime.diff(DateTime.utc_now(), deployment.start_time, :millisecond)
+
       end_time ->
         DateTime.diff(end_time, deployment.start_time, :millisecond)
     end
@@ -1069,11 +1239,12 @@ defmodule Prismatic.Transcendence.Production.Deployment do
       rollback_executed: rollback_executed
     }
 
-    result = if failure_reason do
-      Map.put(result, :failure_reason, failure_reason)
-    else
-      result
-    end
+    result =
+      if failure_reason do
+        Map.put(result, :failure_reason, failure_reason)
+      else
+        result
+      end
 
     Logger.info("[Deployment] Deployment #{deployment.id} result: #{inspect(result)}")
     {:ok, result}
@@ -1081,7 +1252,8 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
   defp calculate_deployment_overhead(_deployment) do
     # Simulate deployment overhead calculation
-    :rand.uniform(15) + 5  # 5-20% overhead
+    # 5-20% overhead
+    :rand.uniform(15) + 5
   end
 
   defp deployment_matches_filters?(deployment, filters) do

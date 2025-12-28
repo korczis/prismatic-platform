@@ -93,10 +93,10 @@ defmodule Mix.Tasks.Todo.Scan do
     paths =
       if File.dir?(apps_path) do
         Path.wildcard(Path.join(apps_path, "*/lib/**/*{.ex,.exs}")) ++
-        Path.wildcard(Path.join(apps_path, "*/test/**/*{.ex,.exs}"))
+          Path.wildcard(Path.join(apps_path, "*/test/**/*{.ex,.exs}"))
       else
         Path.wildcard("lib/**/*{.ex,.exs}") ++
-        Path.wildcard("test/**/*{.ex,.exs}")
+          Path.wildcard("test/**/*{.ex,.exs}")
       end
 
     paths
@@ -207,20 +207,24 @@ defmodule Mix.Tasks.Todo.Scan do
   end
 
   defp filter_by_type(todos, nil), do: todos
+
   defp filter_by_type(todos, type) do
     type = String.upcase(type)
     Enum.filter(todos, fn t -> t.type == type end)
   end
 
   defp filter_by_author(todos, nil), do: todos
+
   defp filter_by_author(todos, author) do
     author = String.downcase(author)
+
     Enum.filter(todos, fn t ->
       t.author && String.downcase(t.author) == author
     end)
   end
 
   defp filter_by_priority(todos, nil), do: todos
+
   defp filter_by_priority(todos, priority) do
     priority = String.to_atom(priority)
     Enum.filter(todos, fn t -> t.priority == priority end)
@@ -285,10 +289,12 @@ defmodule Mix.Tasks.Todo.Scan do
       IO.puts("")
 
       limit = opts[:limit] || 30
+
       Enum.take(normal, limit)
       |> Enum.each(&output_todo(&1, opts))
 
       remaining = length(normal) - limit
+
       if remaining > 0 do
         IO.puts("")
         IO.puts("  \e[90m... and #{remaining} more (use --limit to show more)\e[0m")
@@ -345,18 +351,21 @@ defmodule Mix.Tasks.Todo.Scan do
 
     IO.puts("")
     IO.puts("  \e[1mBy Type:\e[0m")
+
     Enum.each(stats.by_type, fn {type, count} ->
       IO.puts("    #{String.pad_trailing(type, 10)} #{count}")
     end)
 
     IO.puts("")
     IO.puts("  \e[1mBy Priority:\e[0m")
+
     Enum.each(stats.by_priority, fn {priority, count} ->
       IO.puts("    #{String.pad_trailing(to_string(priority), 10)} #{count}")
     end)
 
     IO.puts("")
     IO.puts("  \e[1mTop Apps:\e[0m")
+
     stats.by_app
     |> Enum.take(5)
     |> Enum.each(fn {app, count} ->

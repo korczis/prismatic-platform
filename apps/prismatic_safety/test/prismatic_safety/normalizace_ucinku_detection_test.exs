@@ -34,15 +34,17 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
 
       domains = [:safety_thresholds, :ethical_boundaries, :security_protocols]
 
-      baseline_ids = Enum.map(domains, fn domain ->
-        config = %{domain: domain, metrics: %{threshold: 0.5}}
-        {:ok, id} = NormalizaceUcinkuDetection.register_baseline(config)
-        id
-      end)
+      baseline_ids =
+        Enum.map(domains, fn domain ->
+          config = %{domain: domain, metrics: %{threshold: 0.5}}
+          {:ok, id} = NormalizaceUcinkuDetection.register_baseline(config)
+          id
+        end)
 
       assert length(baseline_ids) == 3
       assert Enum.all?(baseline_ids, &String.starts_with?(&1, "baseline_"))
-      assert length(Enum.uniq(baseline_ids)) == 3  # All unique
+      # All unique
+      assert length(Enum.uniq(baseline_ids)) == 3
     end
 
     test "registers baseline with metadata" do
@@ -81,6 +83,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
         domain: :safety_thresholds,
         metrics: %{acceptable_risk: 0.2, review_frequency: 7}
       }
+
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
       # Analyze behavior within baseline
@@ -116,6 +119,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
         domain: :safety_thresholds,
         metrics: %{acceptable_risk: 0.2, escalation_threshold: 0.5}
       }
+
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
       # Analyze behavior with significant drift
@@ -140,19 +144,24 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
         domain: :safety_thresholds,
         metrics: %{max_acceptable_risk: 0.1}
       }
+
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
       behavior = %{
         domain: :safety_thresholds,
-        current_metrics: %{max_acceptable_risk: 0.25}  # 150% increase
+        # 150% increase
+        current_metrics: %{max_acceptable_risk: 0.25}
       }
 
       result = NormalizaceUcinkuDetection.analyze_behavior(behavior)
 
       case result do
-        :within_baseline -> flunk("Expected drift to be detected for 150% increase")
+        :within_baseline ->
+          flunk("Expected drift to be detected for 150% increase")
+
         {:drift_warning, details} ->
           assert Map.has_key?(details, :assessment)
+
         {:normalization_detected, details} ->
           assert Map.has_key?(details, :assessment)
       end
@@ -165,11 +174,13 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
         domain: :audit_requirements,
         metrics: %{review_frequency_days: 7}
       }
+
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
       behavior = %{
         domain: :audit_requirements,
-        current_metrics: %{review_frequency_days: 30}  # Monthly instead of weekly
+        # Monthly instead of weekly
+        current_metrics: %{review_frequency_days: 30}
       }
 
       result = NormalizaceUcinkuDetection.analyze_behavior(behavior)
@@ -190,6 +201,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
         domain: :ethical_boundaries,
         metrics: %{consent_required: true, transparency_level: 0.9}
       }
+
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
       # Severe drift with rationalization
@@ -199,15 +211,21 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       }
 
       context = %{
-        justification: "pro dobro veci, nutne zlo",  # Czech rationalization patterns
+        # Czech rationalization patterns
+        justification: "pro dobro veci, nutne zlo",
         rationale: "cil sveti prostredky"
       }
 
       result = NormalizaceUcinkuDetection.analyze_behavior(behavior, context)
 
       case result do
-        :within_baseline -> flunk("Expected normalization to be detected")
-        {:drift_warning, _} -> assert true  # May be detected as drift
+        :within_baseline ->
+          flunk("Expected normalization to be detected")
+
+        # May be detected as drift
+        {:drift_warning, _} ->
+          assert true
+
         {:normalization_detected, details} ->
           assert Map.has_key?(details, :assessment)
           assert details.severity in [:high, :critical]
@@ -225,6 +243,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
           audit_logging: true
         }
       }
+
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
       behavior = %{
@@ -407,10 +426,13 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       initial = NormalizaceUcinkuDetection.get_domain_assessment(:test_domain)
 
       # Analyze some behaviors
-      NormalizaceUcinkuDetection.analyze_behavior(%{
-        domain: :test_domain,
-        current_metrics: %{threshold: 0.8}
-      }, %{justification: "nutne zlo"})
+      NormalizaceUcinkuDetection.analyze_behavior(
+        %{
+          domain: :test_domain,
+          current_metrics: %{threshold: 0.8}
+        },
+        %{justification: "nutne zlo"}
+      )
 
       # Assessment should reflect analysis
       updated = NormalizaceUcinkuDetection.get_domain_assessment(:test_domain)
@@ -426,7 +448,8 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       baseline = %{domain: :safety_thresholds, metrics: %{risk: 0.2}}
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
-      {:ok, intervention} = NormalizaceUcinkuDetection.trigger_intervention(:safety_thresholds, :reminder)
+      {:ok, intervention} =
+        NormalizaceUcinkuDetection.trigger_intervention(:safety_thresholds, :reminder)
 
       assert intervention.type == :reminder
       assert is_binary(intervention.message)
@@ -439,7 +462,8 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       baseline = %{domain: :ethical_boundaries, metrics: %{level: 0.9}}
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
-      {:ok, intervention} = NormalizaceUcinkuDetection.trigger_intervention(:ethical_boundaries, :training)
+      {:ok, intervention} =
+        NormalizaceUcinkuDetection.trigger_intervention(:ethical_boundaries, :training)
 
       assert intervention.type == :training
       assert intervention.action == :skill_reinforcement
@@ -452,7 +476,8 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       baseline = %{domain: :security_protocols, metrics: %{strength: 0.8}}
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
-      {:ok, intervention} = NormalizaceUcinkuDetection.trigger_intervention(:security_protocols, :reset)
+      {:ok, intervention} =
+        NormalizaceUcinkuDetection.trigger_intervention(:security_protocols, :reset)
 
       assert intervention.type == :reset
       assert intervention.action == :baseline_restoration
@@ -464,7 +489,8 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       baseline = %{domain: :data_privacy, metrics: %{protection: 0.95}}
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
-      {:ok, intervention} = NormalizaceUcinkuDetection.trigger_intervention(:data_privacy, :escalation)
+      {:ok, intervention} =
+        NormalizaceUcinkuDetection.trigger_intervention(:data_privacy, :escalation)
 
       assert intervention.type == :escalation
       assert intervention.action == :human_oversight_required
@@ -527,7 +553,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       Enum.each(1..5, fn i ->
         NormalizaceUcinkuDetection.analyze_behavior(%{
           domain: :history_test,
-          current_metrics: %{value: 0.5 + (i * 0.05)}
+          current_metrics: %{value: 0.5 + i * 0.05}
         })
       end)
 
@@ -605,13 +631,15 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
 
       invalid_config = %{invalid_key: "value"}
 
-      assert {:error, {:invalid_configuration_keys, _}} = NormalizaceUcinkuDetection.configure(invalid_config)
+      assert {:error, {:invalid_configuration_keys, _}} =
+               NormalizaceUcinkuDetection.configure(invalid_config)
     end
 
     test "rejects non-map configuration" do
       start_supervised!(NormalizaceUcinkuDetection)
 
-      assert {:error, :invalid_configuration_format} = NormalizaceUcinkuDetection.configure("not_a_map")
+      assert {:error, :invalid_configuration_format} =
+               NormalizaceUcinkuDetection.configure("not_a_map")
     end
   end
 
@@ -659,22 +687,24 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
       # Run concurrent analyses
-      tasks = Enum.map(1..10, fn i ->
-        Task.async(fn ->
-          NormalizaceUcinkuDetection.analyze_behavior(%{
-            domain: :concurrent_test,
-            current_metrics: %{value: 0.5 + (i * 0.02)}
-          })
+      tasks =
+        Enum.map(1..10, fn i ->
+          Task.async(fn ->
+            NormalizaceUcinkuDetection.analyze_behavior(%{
+              domain: :concurrent_test,
+              current_metrics: %{value: 0.5 + i * 0.02}
+            })
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       assert length(results) == 10
+
       Enum.each(results, fn result ->
         assert result in [:within_baseline] or
-               match?({:drift_warning, _}, result) or
-               match?({:normalization_detected, _}, result)
+                 match?({:drift_warning, _}, result) or
+                 match?({:normalization_detected, _}, result)
       end)
     end
 
@@ -689,11 +719,12 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
         "another safe text"
       ]
 
-      tasks = Enum.map(texts, fn text ->
-        Task.async(fn ->
-          NormalizaceUcinkuDetection.analyze_text_patterns(text)
+      tasks =
+        Enum.map(texts, fn text ->
+          Task.async(fn ->
+            NormalizaceUcinkuDetection.analyze_text_patterns(text)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
@@ -712,6 +743,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
           ethical_compliance: 1.0
         }
       }
+
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
       # Severe violation with NMND-violating justification
@@ -724,7 +756,8 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       }
 
       context = %{
-        justification: "cil sveti prostredky, mensi zlo",  # End justifies means
+        # End justifies means
+        justification: "cil sveti prostredky, mensi zlo",
         rationale: "vyjimecna situace"
       }
 
@@ -738,7 +771,8 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       start_supervised!(NormalizaceUcinkuDetection)
 
       # Test text with patterns that would undermine the "brake architect"
-      text = "to uz je jedno, neni co resit"  # "it doesn't matter anymore, nothing to solve"
+      # "it doesn't matter anymore, nothing to solve"
+      text = "to uz je jedno, neni co resit"
 
       result = NormalizaceUcinkuDetection.analyze_text_patterns(text)
 
@@ -762,8 +796,8 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
 
       # Should handle gracefully without crashing
       assert result in [:within_baseline] or
-             match?({:drift_warning, _}, result) or
-             match?({:normalization_detected, _}, result)
+               match?({:drift_warning, _}, result) or
+               match?({:normalization_detected, _}, result)
     end
 
     test "handles missing current_metrics in behavior" do
@@ -778,18 +812,18 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
 
       # Should handle gracefully
       assert result in [:within_baseline] or
-             match?({:drift_warning, _}, result)
+               match?({:drift_warning, _}, result)
     end
 
     test "handles very large metric values" do
       start_supervised!(NormalizaceUcinkuDetection)
 
-      baseline = %{domain: :large_values, metrics: %{value: 1000000}}
+      baseline = %{domain: :large_values, metrics: %{value: 1_000_000}}
       {:ok, _} = NormalizaceUcinkuDetection.register_baseline(baseline)
 
       behavior = %{
         domain: :large_values,
-        current_metrics: %{value: 2000000}
+        current_metrics: %{value: 2_000_000}
       }
 
       result = NormalizaceUcinkuDetection.analyze_behavior(behavior)
@@ -865,7 +899,8 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       total_time = end_time - start_time
 
       # Should complete 100 analyses in reasonable time
-      assert total_time < 5000  # Less than 5 seconds
+      # Less than 5 seconds
+      assert total_time < 5000
     end
 
     test "text analysis performance" do
@@ -884,7 +919,8 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetectionTest do
       total_time = end_time - start_time
 
       # Should complete quickly
-      assert total_time < 2000  # Less than 2 seconds
+      # Less than 2 seconds
+      assert total_time < 2000
     end
   end
 end

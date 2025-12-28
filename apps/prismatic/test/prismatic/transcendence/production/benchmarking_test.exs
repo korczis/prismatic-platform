@@ -4,7 +4,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
   Tests component benchmarking, integration testing, load testing, and performance analysis.
   """
 
-  use ExUnit.Case, async: false  # Sequential due to ETS table usage
+  # Sequential due to ETS table usage
+  use ExUnit.Case, async: false
 
   alias Prismatic.Transcendence.Production.Benchmarking
 
@@ -31,7 +32,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
   describe "component benchmarking" do
     test "run_component_benchmark/2 with meta_evolution_engine" do
       config = %{
-        iterations: 5,  # Small number for testing
+        # Small number for testing
+        iterations: 5,
         load_level: :baseline,
         warmup_iterations: 1,
         timeout_ms: 30_000
@@ -72,7 +74,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
     test "run_component_benchmark/2 with meta_evolution_safety_bridge" do
       config = %{iterations: 3, warmup_iterations: 1}
 
-      assert {:ok, result} = Benchmarking.run_component_benchmark(:meta_evolution_safety_bridge, config)
+      assert {:ok, result} =
+               Benchmarking.run_component_benchmark(:meta_evolution_safety_bridge, config)
 
       assert result.component == :meta_evolution_safety_bridge
       assert result.status == :completed
@@ -103,7 +106,12 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
     end
 
     test "run_component_benchmark/2 with quality systems" do
-      quality_components = [:quality_floor, :emergence_containment, :emergency_rollback, :integrity_preservation]
+      quality_components = [
+        :quality_floor,
+        :emergence_containment,
+        :emergency_rollback,
+        :integrity_preservation
+      ]
 
       for component <- quality_components do
         config = %{iterations: 2, warmup_iterations: 1}
@@ -111,7 +119,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
 
         assert result.component == component
         assert result.status == :completed
-        assert result.metrics.execution_time_ms < 500  # Quality systems should be very fast
+        # Quality systems should be very fast
+        assert result.metrics.execution_time_ms < 500
       end
     end
 
@@ -119,7 +128,7 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
       config = %{iterations: 1}
 
       assert {:error, {:invalid_component, :invalid_component}} =
-        Benchmarking.run_component_benchmark(:invalid_component, config)
+               Benchmarking.run_component_benchmark(:invalid_component, config)
     end
 
     test "run_component_benchmark/2 with default config" do
@@ -127,7 +136,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
       assert {:ok, result} = Benchmarking.run_component_benchmark(:safety_coordinator, %{})
 
       # Should use default values
-      assert result.config.iterations == 50  # Default
+      # Default
+      assert result.config.iterations == 50
       assert result.config.load_level == :baseline
       assert result.config.warmup_iterations == 5
     end
@@ -141,7 +151,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
         duration_seconds: 10
       }
 
-      assert {:ok, result} = Benchmarking.run_integration_benchmark(:complete_transcendence, config)
+      assert {:ok, result} =
+               Benchmarking.run_integration_benchmark(:complete_transcendence, config)
 
       assert result.benchmark_type == :integration
       assert result.component == :complete_transcendence
@@ -164,7 +175,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
     test "run_integration_benchmark/2 with safety_evolution_coordination" do
       config = %{iterations: 3}
 
-      assert {:ok, result} = Benchmarking.run_integration_benchmark(:safety_evolution_coordination, config)
+      assert {:ok, result} =
+               Benchmarking.run_integration_benchmark(:safety_evolution_coordination, config)
 
       assert result.component == :safety_evolution_coordination
       assert result.status == :completed
@@ -201,7 +213,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
         duration_seconds: 5
       }
 
-      assert {:ok, result} = Benchmarking.run_integration_benchmark(:concurrent_operations, config)
+      assert {:ok, result} =
+               Benchmarking.run_integration_benchmark(:concurrent_operations, config)
 
       assert result.component == :concurrent_operations
       assert result.status == :completed
@@ -219,7 +232,7 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
 
     test "run_integration_benchmark/2 with invalid integration type" do
       assert {:error, {:invalid_integration_type, :invalid_integration_type}} =
-        Benchmarking.run_integration_benchmark(:invalid_integration, %{})
+               Benchmarking.run_integration_benchmark(:invalid_integration, %{})
     end
   end
 
@@ -259,7 +272,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
 
       # Peak load should have higher user count
       sustained_phase = result.metrics.sustained_phase
-      assert sustained_phase.concurrent_users > 10  # More than baseline
+      # More than baseline
+      assert sustained_phase.concurrent_users > 10
     end
 
     test "run_load_test/2 with stress load" do
@@ -272,7 +286,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
 
       # Stress load should have even higher user count
       sustained_phase = result.metrics.sustained_phase
-      assert sustained_phase.concurrent_users > 50  # Stress level
+      # Stress level
+      assert sustained_phase.concurrent_users > 50
     end
 
     test "run_load_test/2 with endurance load" do
@@ -285,36 +300,45 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
 
       # Endurance load focuses on duration
       overall_duration = result.metrics.overall_duration_seconds
-      assert overall_duration > 200  # Longer duration for endurance
+      # Longer duration for endurance
+      assert overall_duration > 200
     end
 
     test "run_load_test/2 with invalid load level" do
       assert {:error, {:invalid_load_level, :invalid_load_level}} =
-        Benchmarking.run_load_test(:invalid_load, %{})
+               Benchmarking.run_load_test(:invalid_load, %{})
     end
   end
 
   describe "performance regression analysis" do
     test "analyze_performance_regression/2 with no regression" do
       # Create baseline result
-      baseline_result = create_mock_benchmark_result(:component, :meta_evolution_engine, %{
-        execution_time_ms: 1000.0,
-        memory_usage_mb: 50.0,
-        throughput_ops_sec: 20.0,
-        error_rate_percent: 1.0,
-        latency_p95_ms: 1200.0
-      })
+      baseline_result =
+        create_mock_benchmark_result(:component, :meta_evolution_engine, %{
+          execution_time_ms: 1000.0,
+          memory_usage_mb: 50.0,
+          throughput_ops_sec: 20.0,
+          error_rate_percent: 1.0,
+          latency_p95_ms: 1200.0
+        })
 
       # Create current result (similar performance)
-      current_result = create_mock_benchmark_result(:component, :meta_evolution_engine, %{
-        execution_time_ms: 1050.0,  # 5% increase - not significant
-        memory_usage_mb: 52.0,      # 4% increase - not significant
-        throughput_ops_sec: 19.5,   # 2.5% decrease - not significant
-        error_rate_percent: 1.1,    # 10% increase - not significant
-        latency_p95_ms: 1250.0      # 4% increase - not significant
-      })
+      current_result =
+        create_mock_benchmark_result(:component, :meta_evolution_engine, %{
+          # 5% increase - not significant
+          execution_time_ms: 1050.0,
+          # 4% increase - not significant
+          memory_usage_mb: 52.0,
+          # 2.5% decrease - not significant
+          throughput_ops_sec: 19.5,
+          # 10% increase - not significant
+          error_rate_percent: 1.1,
+          # 4% increase - not significant
+          latency_p95_ms: 1250.0
+        })
 
-      assert {:ok, analysis} = Benchmarking.analyze_performance_regression(baseline_result, current_result)
+      assert {:ok, analysis} =
+               Benchmarking.analyze_performance_regression(baseline_result, current_result)
 
       assert is_map(analysis)
       assert Map.has_key?(analysis, :performance_delta)
@@ -331,24 +355,32 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
 
     test "analyze_performance_regression/2 with performance regression" do
       # Create baseline result
-      baseline_result = create_mock_benchmark_result(:component, :meta_evolution_engine, %{
-        execution_time_ms: 1000.0,
-        memory_usage_mb: 50.0,
-        throughput_ops_sec: 20.0,
-        error_rate_percent: 1.0,
-        latency_p95_ms: 1200.0
-      })
+      baseline_result =
+        create_mock_benchmark_result(:component, :meta_evolution_engine, %{
+          execution_time_ms: 1000.0,
+          memory_usage_mb: 50.0,
+          throughput_ops_sec: 20.0,
+          error_rate_percent: 1.0,
+          latency_p95_ms: 1200.0
+        })
 
       # Create current result (significantly worse performance)
-      current_result = create_mock_benchmark_result(:component, :meta_evolution_engine, %{
-        execution_time_ms: 1400.0,  # 40% increase - significant
-        memory_usage_mb: 80.0,      # 60% increase - significant
-        throughput_ops_sec: 15.0,   # 25% decrease - significant
-        error_rate_percent: 8.0,    # 700% increase - significant
-        latency_p95_ms: 2000.0      # 67% increase - significant
-      })
+      current_result =
+        create_mock_benchmark_result(:component, :meta_evolution_engine, %{
+          # 40% increase - significant
+          execution_time_ms: 1400.0,
+          # 60% increase - significant
+          memory_usage_mb: 80.0,
+          # 25% decrease - significant
+          throughput_ops_sec: 15.0,
+          # 700% increase - significant
+          error_rate_percent: 8.0,
+          # 67% increase - significant
+          latency_p95_ms: 2000.0
+        })
 
-      assert {:ok, analysis} = Benchmarking.analyze_performance_regression(baseline_result, current_result)
+      assert {:ok, analysis} =
+               Benchmarking.analyze_performance_regression(baseline_result, current_result)
 
       # Should detect regression
       assert analysis.regression_detected == true
@@ -371,20 +403,26 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
 
     test "analyze_performance_regression/2 with performance improvement" do
       # Create baseline result
-      baseline_result = create_mock_benchmark_result(:component, :safety_coordinator, %{
-        execution_time_ms: 200.0,
-        throughput_ops_sec: 50.0,
-        error_rate_percent: 2.0
-      })
+      baseline_result =
+        create_mock_benchmark_result(:component, :safety_coordinator, %{
+          execution_time_ms: 200.0,
+          throughput_ops_sec: 50.0,
+          error_rate_percent: 2.0
+        })
 
       # Create current result (better performance)
-      current_result = create_mock_benchmark_result(:component, :safety_coordinator, %{
-        execution_time_ms: 120.0,  # 40% decrease - improvement
-        throughput_ops_sec: 70.0,  # 40% increase - improvement
-        error_rate_percent: 0.5    # 75% decrease - improvement
-      })
+      current_result =
+        create_mock_benchmark_result(:component, :safety_coordinator, %{
+          # 40% decrease - improvement
+          execution_time_ms: 120.0,
+          # 40% increase - improvement
+          throughput_ops_sec: 70.0,
+          # 75% decrease - improvement
+          error_rate_percent: 0.5
+        })
 
-      assert {:ok, analysis} = Benchmarking.analyze_performance_regression(baseline_result, current_result)
+      assert {:ok, analysis} =
+               Benchmarking.analyze_performance_regression(baseline_result, current_result)
 
       # Improvement should not trigger regression
       assert analysis.regression_detected == false
@@ -424,9 +462,12 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
     test "list_benchmark_results/1 with benchmark_type filter" do
       config = %{iterations: 1, warmup_iterations: 1}
       {:ok, component_result} = Benchmarking.run_component_benchmark(:quality_floor, config)
-      {:ok, _integration_result} = Benchmarking.run_integration_benchmark(:emergency_response, config)
 
-      assert {:ok, component_results} = Benchmarking.list_benchmark_results(benchmark_type: :component)
+      {:ok, _integration_result} =
+        Benchmarking.run_integration_benchmark(:emergency_response, config)
+
+      assert {:ok, component_results} =
+               Benchmarking.list_benchmark_results(benchmark_type: :component)
 
       # Should only contain component benchmarks
       assert Enum.all?(component_results, fn r -> r.benchmark_type == :component end)
@@ -441,7 +482,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
       {:ok, quality_result} = Benchmarking.run_component_benchmark(:quality_floor, config)
       {:ok, _safety_result} = Benchmarking.run_component_benchmark(:safety_coordinator, config)
 
-      assert {:ok, quality_results} = Benchmarking.list_benchmark_results(component: :quality_floor)
+      assert {:ok, quality_results} =
+               Benchmarking.list_benchmark_results(component: :quality_floor)
 
       # Should only contain quality_floor benchmarks
       assert Enum.all!(quality_results, fn r -> r.component == :quality_floor end)
@@ -470,7 +512,9 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
       # Create various types of benchmarks
       {:ok, component_result1} = Benchmarking.run_component_benchmark(:quality_floor, config)
       {:ok, component_result2} = Benchmarking.run_component_benchmark(:safety_coordinator, config)
-      {:ok, integration_result} = Benchmarking.run_integration_benchmark(:emergency_response, config)
+
+      {:ok, integration_result} =
+        Benchmarking.run_integration_benchmark(:emergency_response, config)
 
       benchmark_results = [component_result1, component_result2, integration_result]
 
@@ -530,7 +574,8 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
     end
 
     test "get_performance_thresholds/1 with invalid component" do
-      assert {:error, :component_not_found} = Benchmarking.get_performance_thresholds(:invalid_component)
+      assert {:error, :component_not_found} =
+               Benchmarking.get_performance_thresholds(:invalid_component)
     end
 
     test "update_performance_thresholds/2 with valid component" do
@@ -539,13 +584,15 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
         max_memory_usage_mb: 75.0
       }
 
-      assert :ok = Benchmarking.update_performance_thresholds(:meta_evolution_engine, new_thresholds)
+      assert :ok =
+               Benchmarking.update_performance_thresholds(:meta_evolution_engine, new_thresholds)
     end
 
     test "update_performance_thresholds/2 with invalid component" do
       new_thresholds = %{max_execution_time_ms: 1000}
 
-      assert {:error, :invalid_component} = Benchmarking.update_performance_thresholds(:invalid_component, new_thresholds)
+      assert {:error, :invalid_component} =
+               Benchmarking.update_performance_thresholds(:invalid_component, new_thresholds)
     end
   end
 
@@ -613,9 +660,12 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
     test "performance grading works correctly" do
       # Test with good performance metrics
       good_metrics = %{
-        execution_time_ms: 100.0,  # Well under threshold
-        memory_usage_mb: 20.0,     # Well under threshold
-        error_rate_percent: 0.1    # Very low error rate
+        # Well under threshold
+        execution_time_ms: 100.0,
+        # Well under threshold
+        memory_usage_mb: 20.0,
+        # Very low error rate
+        error_rate_percent: 0.1
       }
 
       config = %{iterations: 1, warmup_iterations: 1}
@@ -687,42 +737,43 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
     start_time = DateTime.utc_now() |> DateTime.truncate(:second)
     end_time = DateTime.add(start_time, 1000, :millisecond) |> DateTime.truncate(:second)
 
-    performance_profile = case benchmark_type do
-      :component ->
-        %{
-          component: component,
-          performance_grade: :good,
-          bottlenecks: [],
-          optimization_opportunities: ["Performance within optimal ranges"],
-          compliance: %{
-            execution_time: true,
-            memory_usage: true,
-            error_rate: true,
-            overall: true
+    performance_profile =
+      case benchmark_type do
+        :component ->
+          %{
+            component: component,
+            performance_grade: :good,
+            bottlenecks: [],
+            optimization_opportunities: ["Performance within optimal ranges"],
+            compliance: %{
+              execution_time: true,
+              memory_usage: true,
+              error_rate: true,
+              overall: true
+            }
           }
-        }
 
-      :integration ->
-        %{
-          integration_type: component,
-          performance_grade: :good,
-          coordination_efficiency: 85.0,
-          scalability_assessment: :good
-        }
+        :integration ->
+          %{
+            integration_type: component,
+            performance_grade: :good,
+            coordination_efficiency: 85.0,
+            scalability_assessment: :good
+          }
 
-      :load ->
-        %{
-          load_level: component,
-          load_handling: :good,
-          stability: :good,
-          capacity_limits: %{
-            max_concurrent_users: 50,
-            max_operations_per_second: 100,
-            bottleneck_indicators: []
-          },
-          scaling_recommendations: ["System handles load well"]
-        }
-    end
+        :load ->
+          %{
+            load_level: component,
+            load_handling: :good,
+            stability: :good,
+            capacity_limits: %{
+              max_concurrent_users: 50,
+              max_operations_per_second: 100,
+              bottleneck_indicators: []
+            },
+            scaling_recommendations: ["System handles load well"]
+          }
+      end
 
     %{
       benchmark_id: benchmark_id,

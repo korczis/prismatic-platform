@@ -34,7 +34,6 @@ defmodule PrismaticWeb.BeaconApiController do
   @rate_limit_window 60
   @rate_limit_max_requests 1000
 
-
   # ============================================================================
   # Main Beacon Endpoint - Enhanced with TimescaleDB Integration
   # ============================================================================
@@ -58,7 +57,6 @@ defmodule PrismaticWeb.BeaconApiController do
     with :ok <- validate_rate_limit(conn),
          {:ok, ingest_params} <- prepare_ingest_params(conn, params),
          :ok <- process_via_ingest(ingest_params) do
-
       # Generate event_id for response consistency
       event_id = generate_event_id()
       # Generate session_id for response (will be namespaced by Ingest)
@@ -126,7 +124,6 @@ defmodule PrismaticWeb.BeaconApiController do
     with :ok <- validate_rate_limit(conn),
          :ok <- validate_batch_size(events),
          {:ok, batch_results} <- process_events_via_ingest(conn, events, params) do
-
       conn
       |> put_cors_headers()
       |> json(%{
@@ -173,27 +170,30 @@ defmodule PrismaticWeb.BeaconApiController do
       try do
         workspace_id = params["workspace_id"] || "default"
 
-        ingest_params = %{
-          "session_id" => params["session_id"] || generate_session_id(),
-          "event_type" => "pixel",
-          "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
-          "page_url" => params["url"],
-          "referrer" => params["ref"],
-          "user_agent" => get_user_agent(conn),
-          "ip_address" => get_client_ip(conn),
-          "metadata" => %{
-            "workspace_id" => workspace_id
+        ingest_params =
+          %{
+            "session_id" => params["session_id"] || generate_session_id(),
+            "event_type" => "pixel",
+            "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
+            "page_url" => params["url"],
+            "referrer" => params["ref"],
+            "user_agent" => get_user_agent(conn),
+            "ip_address" => get_client_ip(conn),
+            "metadata" => %{
+              "workspace_id" => workspace_id
+            }
           }
-        }
-        |> Enum.reject(fn {_, v} -> is_nil(v) end)
-        |> Map.new()
+          |> Enum.reject(fn {_, v} -> is_nil(v) end)
+          |> Map.new()
 
         case Ingest.process_event(workspace_id, ingest_params) do
           {:ok, _result} -> Logger.debug("Pixel event processed via ingest")
-          _ -> :ok  # Ignore errors in fire-and-forget mode
+          # Ignore errors in fire-and-forget mode
+          _ -> :ok
         end
       rescue
-        _ -> :ok  # Ignore errors in fire-and-forget mode
+        # Ignore errors in fire-and-forget mode
+        _ -> :ok
       end
     end)
 
@@ -317,9 +317,6 @@ defmodule PrismaticWeb.BeaconApiController do
         {:error, "Email or company_domain required for identification"}
     end
   end
-
-
-
 
   defp enrich_and_update_session(session, identification) do
     # Trigger enrichment based on identification type
@@ -665,7 +662,6 @@ defmodule PrismaticWeb.BeaconApiController do
     end
   end
 
-
   defp broadcast_identification(session, identification) do
     PubSub.broadcast(
       Prismatic.PubSub,
@@ -703,9 +699,6 @@ defmodule PrismaticWeb.BeaconApiController do
       :error
     end
   end
-
-
-
 
   defp get_client_ip(conn) do
     # Check forwarded headers for proxy/CDN scenarios
@@ -762,30 +755,31 @@ defmodule PrismaticWeb.BeaconApiController do
     workspace_id = params["workspace_id"] || "default"
 
     # Prepare ingest-compatible parameters
-    ingest_params = %{
-      "session_id" => params["session_id"] || generate_session_id(),
-      "event_type" => params["event_type"] || "pageview",
-      "timestamp" => params["timestamp"] || DateTime.to_iso8601(DateTime.utc_now()),
-      "page_url" => params["url"],
-      "page_title" => params["title"],
-      "referrer" => params["referrer"],
-      "user_agent" => get_user_agent(conn),
-      "ip_address" => get_client_ip(conn),
-      "metadata" => %{
-        "workspace_id" => workspace_id,
-        "fingerprint" => params["fingerprint"],
-        "visitor_id" => params["visitor_id"],
-        "utm_source" => params["utm_source"],
-        "utm_medium" => params["utm_medium"],
-        "utm_campaign" => params["utm_campaign"],
-        "utm_term" => params["utm_term"],
-        "utm_content" => params["utm_content"],
-        "page_path" => params["path"],
-        "page_category" => params["category"]
+    ingest_params =
+      %{
+        "session_id" => params["session_id"] || generate_session_id(),
+        "event_type" => params["event_type"] || "pageview",
+        "timestamp" => params["timestamp"] || DateTime.to_iso8601(DateTime.utc_now()),
+        "page_url" => params["url"],
+        "page_title" => params["title"],
+        "referrer" => params["referrer"],
+        "user_agent" => get_user_agent(conn),
+        "ip_address" => get_client_ip(conn),
+        "metadata" => %{
+          "workspace_id" => workspace_id,
+          "fingerprint" => params["fingerprint"],
+          "visitor_id" => params["visitor_id"],
+          "utm_source" => params["utm_source"],
+          "utm_medium" => params["utm_medium"],
+          "utm_campaign" => params["utm_campaign"],
+          "utm_term" => params["utm_term"],
+          "utm_content" => params["utm_content"],
+          "page_path" => params["path"],
+          "page_category" => params["category"]
+        }
       }
-    }
-    |> Enum.reject(fn {_, v} -> is_nil(v) end)
-    |> Map.new()
+      |> Enum.reject(fn {_, v} -> is_nil(v) end)
+      |> Map.new()
 
     {:ok, {workspace_id, ingest_params}}
   rescue
@@ -801,12 +795,12 @@ defmodule PrismaticWeb.BeaconApiController do
   end
 
   defp generate_event_id do
-    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+    16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
   defp generate_session_id do
     timestamp = System.system_time(:millisecond)
-    random = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+    random = 8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
     "sess_#{timestamp}_#{random}"
   end
 
@@ -849,24 +843,25 @@ defmodule PrismaticWeb.BeaconApiController do
     merged_params = Map.merge(base_params, event_data)
 
     # Prepare ingest params for this single event
-    ingest_params = %{
-      "session_id" => merged_params["session_id"] || generate_session_id(),
-      "event_type" => merged_params["event_type"] || "pageview",
-      "timestamp" => merged_params["timestamp"] || DateTime.to_iso8601(DateTime.utc_now()),
-      "page_url" => merged_params["url"],
-      "page_title" => merged_params["title"],
-      "referrer" => merged_params["referrer"],
-      "user_agent" => get_user_agent(conn),
-      "ip_address" => get_client_ip(conn),
-      "metadata" => %{
-        "workspace_id" => workspace_id,
-        "fingerprint" => merged_params["fingerprint"],
-        "visitor_id" => merged_params["visitor_id"],
-        "event_category" => merged_params["category"]
+    ingest_params =
+      %{
+        "session_id" => merged_params["session_id"] || generate_session_id(),
+        "event_type" => merged_params["event_type"] || "pageview",
+        "timestamp" => merged_params["timestamp"] || DateTime.to_iso8601(DateTime.utc_now()),
+        "page_url" => merged_params["url"],
+        "page_title" => merged_params["title"],
+        "referrer" => merged_params["referrer"],
+        "user_agent" => get_user_agent(conn),
+        "ip_address" => get_client_ip(conn),
+        "metadata" => %{
+          "workspace_id" => workspace_id,
+          "fingerprint" => merged_params["fingerprint"],
+          "visitor_id" => merged_params["visitor_id"],
+          "event_category" => merged_params["category"]
+        }
       }
-    }
-    |> Enum.reject(fn {_, v} -> is_nil(v) end)
-    |> Map.new()
+      |> Enum.reject(fn {_, v} -> is_nil(v) end)
+      |> Map.new()
 
     case Ingest.process_event(workspace_id, ingest_params) do
       {:ok, _result} -> :ok

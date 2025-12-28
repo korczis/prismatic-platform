@@ -98,12 +98,13 @@ defmodule PrismaticWeb.ReportExportController do
 
       # GITLAB-239: [NI-001][P0] Implement PDF export in ReportExportController
       # See: https://gitlab.com/korczis/prismatic-platform/-/issues/239
-      {:error, :not_implemented} ->
+      {:error, {:feature_disabled, feature, message}} ->
         conn
         |> put_status(:not_implemented)
         |> json(%{
-          error: "Not implemented",
-          message: "PDF export is not yet available. Use markdown, json, or html format."
+          error: "Feature disabled",
+          feature: feature,
+          message: message
         })
 
       {:error, reason} ->

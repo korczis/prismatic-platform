@@ -96,17 +96,32 @@ defmodule Mix.Tasks.ThreeNl.Status do
     %{
       l1_logic: %{
         status: check_module_status(Prismatic3NL.Layers.L1Logic),
-        capabilities: ["fact_extraction", "rule_inference", "prolog_reasoning", "logical_validation"],
+        capabilities: [
+          "fact_extraction",
+          "rule_inference",
+          "prolog_reasoning",
+          "logical_validation"
+        ],
         description: "Symbolic reasoning, knowledge base, Prolog inference"
       },
       l2_neural: %{
         status: check_module_status(Prismatic3NL.Layers.L2Neural),
-        capabilities: ["embedding_generation", "pattern_recognition", "classification", "anomaly_detection"],
+        capabilities: [
+          "embedding_generation",
+          "pattern_recognition",
+          "classification",
+          "anomaly_detection"
+        ],
         description: "Pattern recognition, embeddings, ML predictions"
       },
       l3_linguistic: %{
         status: check_module_status(Prismatic3NL.Layers.L3Linguistic),
-        capabilities: ["entity_extraction", "language_detection", "sentiment_analysis", "response_generation"],
+        capabilities: [
+          "entity_extraction",
+          "language_detection",
+          "sentiment_analysis",
+          "response_generation"
+        ],
         description: "NLP, entity extraction, language understanding"
       },
       coordinator: %{
@@ -336,7 +351,10 @@ defmodule Mix.Tasks.ThreeNl.Status do
       end)
 
       IO.puts("")
-      IO.puts("  Summary: #{agents.summary.at_generation_13}/#{agents.summary.total} at Gen 13 (#{agents.summary.coverage_percentage}%)")
+
+      IO.puts(
+        "  Summary: #{agents.summary.at_generation_13}/#{agents.summary.total} at Gen 13 (#{agents.summary.coverage_percentage}%)"
+      )
     end
 
     # Fusion Status
@@ -368,7 +386,11 @@ defmodule Mix.Tasks.ThreeNl.Status do
           IO.puts("  #{IO.ANSI.yellow()}Config Not Found#{IO.ANSI.reset()}: #{meta.path}")
 
         _ ->
-          enabled_icon = if meta.enabled, do: "#{IO.ANSI.green()}✓#{IO.ANSI.reset()}", else: "#{IO.ANSI.red()}✗#{IO.ANSI.reset()}"
+          enabled_icon =
+            if meta.enabled,
+              do: "#{IO.ANSI.green()}✓#{IO.ANSI.reset()}",
+              else: "#{IO.ANSI.red()}✗#{IO.ANSI.reset()}"
+
           IO.puts("  Enabled: #{enabled_icon}")
           IO.puts("  Generation: #{meta.current_generation} (#{meta.generation_name})")
           IO.puts("  Fitness: #{meta.generation_fitness}")
@@ -382,7 +404,10 @@ defmodule Mix.Tasks.ThreeNl.Status do
             IO.puts("    L3 Linguistic: #{meta.three_nl_integration.l3_linguistic}")
             IO.puts("    Fusion: #{meta.three_nl_integration.fusion}")
             IO.puts("")
-            IO.puts("  Epistemic Pipeline: #{meta.epistemic_pipeline.levels} levels (#{meta.epistemic_pipeline.range})")
+
+            IO.puts(
+              "  Epistemic Pipeline: #{meta.epistemic_pipeline.levels} levels (#{meta.epistemic_pipeline.range})"
+            )
           end
       end
     end

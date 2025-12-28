@@ -156,11 +156,15 @@ defmodule Prismatic.LLM.AgentBridge do
         total_duration_ms: total_duration
       }
 
-      emit_telemetry(:response_processed, %{
-        commands_found: length(commands),
-        commands_executed: length(results),
-        duration_ms: total_duration
-      }, %{})
+      emit_telemetry(
+        :response_processed,
+        %{
+          commands_found: length(commands),
+          commands_executed: length(results),
+          duration_ms: total_duration
+        },
+        %{}
+      )
 
       {:ok, bridge_result}
     end

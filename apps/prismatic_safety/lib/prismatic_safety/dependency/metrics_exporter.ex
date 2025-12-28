@@ -74,66 +74,69 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   # Type Definitions
   @typedoc "Export configuration for different analytics platforms"
   @type export_config :: %{
-    enabled_exporters: [exporter_type()],
-    privacy_level: privacy_level(),
-    aggregation_window_seconds: non_neg_integer(),
-    export_interval_seconds: non_neg_integer(),
-    retention_days: non_neg_integer(),
-    consent_requirements: consent_config()
-  }
+          enabled_exporters: [exporter_type()],
+          privacy_level: privacy_level(),
+          aggregation_window_seconds: non_neg_integer(),
+          export_interval_seconds: non_neg_integer(),
+          retention_days: non_neg_integer(),
+          consent_requirements: consent_config()
+        }
 
   @typedoc "Supported analytics export platforms"
-  @type exporter_type :: :prometheus | :statsd | :influxdb | :parquet | :json_stream | :research_export
+  @type exporter_type ::
+          :prometheus | :statsd | :influxdb | :parquet | :json_stream | :research_export
 
   @typedoc "Privacy protection levels"
   @type privacy_level :: :aggregate | :pseudonymized | :anonymized | :research
 
   @typedoc "User consent configuration"
   @type consent_config :: %{
-    required_for_export: boolean(),
-    granular_control: boolean(),
-    research_consent_required: boolean(),
-    retention_consent_days: non_neg_integer()
-  }
+          required_for_export: boolean(),
+          granular_control: boolean(),
+          research_consent_required: boolean(),
+          retention_consent_days: non_neg_integer()
+        }
 
   @typedoc "Dependency analytics metrics"
   @type dependency_metrics :: %{
-    timestamp: DateTime.t(),
-    metrics: %{
-      population_risk_distribution: map(),
-      intervention_effectiveness: map(),
-      feature_importance_scores: map(),
-      temporal_trend_analysis: map(),
-      alert_performance_metrics: map(),
-      user_behavior_patterns: map()
-    },
-    metadata: %{
-      sample_size: non_neg_integer(),
-      privacy_level: privacy_level(),
-      aggregation_window_seconds: non_neg_integer(),
-      export_version: String.t()
-    }
-  }
+          timestamp: DateTime.t(),
+          metrics: %{
+            population_risk_distribution: map(),
+            intervention_effectiveness: map(),
+            feature_importance_scores: map(),
+            temporal_trend_analysis: map(),
+            alert_performance_metrics: map(),
+            user_behavior_patterns: map()
+          },
+          metadata: %{
+            sample_size: non_neg_integer(),
+            privacy_level: privacy_level(),
+            aggregation_window_seconds: non_neg_integer(),
+            export_version: String.t()
+          }
+        }
 
   @typedoc "ML training dataset export"
   @type training_dataset :: %{
-    features: [[float()]],          # 47-dimensional feature vectors
-    labels: [float()],              # Risk scores
-    metadata: %{
-      feature_names: [String.t()],
-      sample_count: non_neg_integer(),
-      time_range: {DateTime.t(), DateTime.t()},
-      privacy_guarantees: map()
-    }
-  }
+          # 47-dimensional feature vectors
+          features: [[float()]],
+          # Risk scores
+          labels: [float()],
+          metadata: %{
+            feature_names: [String.t()],
+            sample_count: non_neg_integer(),
+            time_range: {DateTime.t(), DateTime.t()},
+            privacy_guarantees: map()
+          }
+        }
 
   @typedoc "Real-time metrics stream item"
   @type metrics_stream_item :: %{
-    metric_type: atom(),
-    value: float(),
-    tags: map(),
-    timestamp: DateTime.t()
-  }
+          metric_type: atom(),
+          value: float(),
+          tags: map(),
+          timestamp: DateTime.t()
+        }
 
   # Constants
 
@@ -142,8 +145,10 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   @default_config %{
     enabled_exporters: [:prometheus, :json_stream],
     privacy_level: :anonymized,
-    aggregation_window_seconds: 300,      # 5 minutes
-    export_interval_seconds: 60,          # 1 minute
+    # 5 minutes
+    aggregation_window_seconds: 300,
+    # 1 minute
+    export_interval_seconds: 60,
     retention_days: 90,
     consent_requirements: %{
       required_for_export: true,
@@ -154,10 +159,14 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   }
 
   @privacy_noise_levels %{
-    aggregate: 0.0,          # No noise for aggregate stats
-    pseudonymized: 0.01,     # Minimal noise
-    anonymized: 0.05,        # Moderate noise for anonymization
-    research: 0.02           # Research-appropriate noise level
+    # No noise for aggregate stats
+    aggregate: 0.0,
+    # Minimal noise
+    pseudonymized: 0.01,
+    # Moderate noise for anonymization
+    anonymized: 0.05,
+    # Research-appropriate noise level
+    research: 0.02
   }
 
   @prometheus_metrics [
@@ -222,9 +231,13 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
       }}
   """
   @spec export_metrics(map(), privacy_level() | nil, [exporter_type()] | nil) ::
-    {:ok, map()} | {:error, atom() | String.t()}
+          {:ok, map()} | {:error, atom() | String.t()}
   def export_metrics(metrics_data, privacy_level \\ nil, export_targets \\ nil) do
-    GenServer.call(__MODULE__, {:export_metrics, metrics_data, privacy_level, export_targets}, 15_000)
+    GenServer.call(
+      __MODULE__,
+      {:export_metrics, metrics_data, privacy_level, export_targets},
+      15_000
+    )
   end
 
   @doc """
@@ -253,10 +266,24 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
         metadata: %{sample_count: 2, ...}
       }}
   """
-  @spec generate_training_dataset({DateTime.t(), DateTime.t()}, privacy_level(), [atom()] | nil, non_neg_integer() | nil) ::
-    {:ok, training_dataset()} | {:error, atom()}
-  def generate_training_dataset(time_range, privacy_level \\ :research, feature_selection \\ nil, sample_limit \\ nil) do
-    GenServer.call(__MODULE__, {:generate_dataset, time_range, privacy_level, feature_selection, sample_limit}, 30_000)
+  @spec generate_training_dataset(
+          {DateTime.t(), DateTime.t()},
+          privacy_level(),
+          [atom()] | nil,
+          non_neg_integer() | nil
+        ) ::
+          {:ok, training_dataset()} | {:error, atom()}
+  def generate_training_dataset(
+        time_range,
+        privacy_level \\ :research,
+        feature_selection \\ nil,
+        sample_limit \\ nil
+      ) do
+    GenServer.call(
+      __MODULE__,
+      {:generate_dataset, time_range, privacy_level, feature_selection, sample_limit},
+      30_000
+    )
   end
 
   @doc """
@@ -328,9 +355,17 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   - `{:error, reason}` - Analytics generation failed
   """
   @spec get_dependency_analytics({DateTime.t(), DateTime.t()}, atom(), privacy_level()) ::
-    {:ok, dependency_metrics()} | {:error, atom()}
-  def get_dependency_analytics(time_range, aggregation_level \\ :detailed, privacy_level \\ :anonymized) do
-    GenServer.call(__MODULE__, {:get_analytics, time_range, aggregation_level, privacy_level}, 20_000)
+          {:ok, dependency_metrics()} | {:error, atom()}
+  def get_dependency_analytics(
+        time_range,
+        aggregation_level \\ :detailed,
+        privacy_level \\ :anonymized
+      ) do
+    GenServer.call(
+      __MODULE__,
+      {:get_analytics, time_range, aggregation_level, privacy_level},
+      20_000
+    )
   end
 
   @doc """
@@ -386,11 +421,12 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     }
 
     # Initialize exporters if auto_start is enabled
-    updated_state = if auto_start do
-      initialize_exporters(state)
-    else
-      state
-    end
+    updated_state =
+      if auto_start do
+        initialize_exporters(state)
+      else
+        state
+      end
 
     # Schedule periodic exports
     schedule_export(config.export_interval_seconds * 1000)
@@ -407,8 +443,12 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
 
     case process_and_export(metrics_data, privacy, targets, state) do
       {:ok, export_summary, new_state} ->
-        Logger.debug("Metrics exported successfully: targets=#{inspect(targets)}, privacy=#{privacy}")
+        Logger.debug(
+          "Metrics exported successfully: targets=#{inspect(targets)}, privacy=#{privacy}"
+        )
+
         {:reply, {:ok, export_summary}, new_state}
+
       {:error, reason} ->
         Logger.warning("Metrics export failed: reason=#{inspect(reason)}")
         {:reply, {:error, reason}, state}
@@ -416,10 +456,19 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   end
 
   @impl GenServer
-  def handle_call({:generate_dataset, time_range, privacy_level, feature_selection, sample_limit}, _from, state) do
+  def handle_call(
+        {:generate_dataset, time_range, privacy_level, feature_selection, sample_limit},
+        _from,
+        state
+      ) do
     # generate_ml_dataset always returns {:ok, _}
-    {:ok, dataset} = generate_ml_dataset(time_range, privacy_level, feature_selection, sample_limit, state)
-    Logger.info("ML dataset generated: samples=#{dataset.metadata.sample_count}, privacy=#{privacy_level}")
+    {:ok, dataset} =
+      generate_ml_dataset(time_range, privacy_level, feature_selection, sample_limit, state)
+
+    Logger.info(
+      "ML dataset generated: samples=#{dataset.metadata.sample_count}, privacy=#{privacy_level}"
+    )
+
     {:reply, {:ok, dataset}, state}
   end
 
@@ -432,7 +481,9 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
 
   @impl GenServer
   def handle_call({:update_consent, user_id, consent_updates, expiration}, _from, state) do
-    updated_consent = update_consent_tracking(user_id, consent_updates, expiration, state.consent_tracker)
+    updated_consent =
+      update_consent_tracking(user_id, consent_updates, expiration, state.consent_tracker)
+
     new_state = %{state | consent_tracker: updated_consent}
 
     Logger.debug("User consent updated: user=#{user_id}")
@@ -442,7 +493,9 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   @impl GenServer
   def handle_call({:get_analytics, time_range, aggregation_level, privacy_level}, _from, state) do
     # generate_analytics_report always returns {:ok, _}
-    {:ok, analytics} = generate_analytics_report(time_range, aggregation_level, privacy_level, state)
+    {:ok, analytics} =
+      generate_analytics_report(time_range, aggregation_level, privacy_level, state)
+
     {:reply, {:ok, analytics}, state}
   end
 
@@ -468,6 +521,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
           {:ok, new_state} ->
             schedule_export(state.config.export_interval_seconds * 1000)
             {:noreply, new_state}
+
           {:error, reason} ->
             Logger.warning("Periodic export failed: #{inspect(reason)}")
             schedule_export(state.config.export_interval_seconds * 1000)
@@ -483,8 +537,10 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   @impl GenServer
   def handle_info({:metrics_data, metrics_data}, state) do
     # Handle incoming metrics data for buffering
-    updated_buffer = [metrics_data | state.metrics_buffer]
-    |> Enum.take(1000)  # Keep buffer manageable
+    updated_buffer =
+      [metrics_data | state.metrics_buffer]
+      # Keep buffer manageable
+      |> Enum.take(1000)
 
     new_state = %{state | metrics_buffer: updated_buffer}
     {:noreply, new_state}
@@ -503,16 +559,18 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   end
 
   defp initialize_exporters(state) do
-    active_exporters = state.config.enabled_exporters
-    |> Enum.reduce(%{}, fn exporter_type, acc ->
-      case initialize_exporter(exporter_type, state.config) do
-        {:ok, exporter_state} ->
-          Map.put(acc, exporter_type, exporter_state)
-        {:error, reason} ->
-          Logger.warning("Failed to initialize #{exporter_type} exporter: #{inspect(reason)}")
-          acc
-      end
-    end)
+    active_exporters =
+      state.config.enabled_exporters
+      |> Enum.reduce(%{}, fn exporter_type, acc ->
+        case initialize_exporter(exporter_type, state.config) do
+          {:ok, exporter_state} ->
+            Map.put(acc, exporter_type, exporter_state)
+
+          {:error, reason} ->
+            Logger.warning("Failed to initialize #{exporter_type} exporter: #{inspect(reason)}")
+            acc
+        end
+      end)
 
     %{state | active_exporters: active_exporters}
   end
@@ -521,16 +579,22 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     case exporter_type do
       :prometheus ->
         initialize_prometheus_exporter(config)
+
       :statsd ->
         initialize_statsd_exporter(config)
+
       :influxdb ->
         initialize_influxdb_exporter(config)
+
       :parquet ->
         initialize_parquet_exporter(config)
+
       :json_stream ->
         initialize_json_stream_exporter(config)
+
       :research_export ->
         initialize_research_exporter(config)
+
       _ ->
         {:error, :unsupported_exporter}
     end
@@ -584,7 +648,6 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     with {:ok, processed_metrics} <- apply_privacy_protection(metrics_data, privacy_level),
          {:ok, anonymized_data} <- anonymize_metrics(processed_metrics, privacy_level),
          {:ok, _export_summary} <- export_to_targets(anonymized_data, export_targets, state) do
-
       duration_ms = System.monotonic_time(:millisecond) - start_time
       updated_stats = update_performance_stats(state.performance_stats, :success, duration_ms)
 
@@ -610,10 +673,11 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   defp apply_privacy_protection(metrics_data, privacy_level) do
     noise_level = @privacy_noise_levels[privacy_level]
 
-    protected_data = metrics_data
-    |> remove_identifying_information()
-    |> add_differential_privacy_noise(noise_level)
-    |> validate_privacy_guarantees(privacy_level)
+    protected_data =
+      metrics_data
+      |> remove_identifying_information()
+      |> add_differential_privacy_noise(noise_level)
+      |> validate_privacy_guarantees(privacy_level)
 
     {:ok, protected_data}
   end
@@ -641,6 +705,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
       end)
     end)
   end
+
   defp add_differential_privacy_noise(metrics_data, _noise_level), do: metrics_data
 
   defp validate_privacy_guarantees(metrics_data, privacy_level) do
@@ -672,10 +737,13 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     case privacy_level do
       :aggregate ->
         {:ok, aggregate_to_population_stats(metrics_data)}
+
       :pseudonymized ->
         {:ok, pseudonymize_identifiers(metrics_data)}
+
       :anonymized ->
         {:ok, full_anonymization(metrics_data)}
+
       :research ->
         {:ok, research_anonymization(metrics_data)}
     end
@@ -719,7 +787,8 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   defp hash_identifier(identifier) do
     :crypto.hash(:sha256, identifier)
     |> Base.encode16(case: :lower)
-    |> String.slice(0, 16)  # Take first 16 characters
+    # Take first 16 characters
+    |> String.slice(0, 16)
   end
 
   defp aggregate_to_statistical_summaries(metrics_data) do
@@ -736,23 +805,29 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   end
 
   defp export_to_targets(anonymized_data, export_targets, state) do
-    export_results = export_targets
-    |> Enum.map(fn target ->
-      case export_to_platform(anonymized_data, target, state.active_exporters[target]) do
-        :ok -> {target, :success}
-        {:error, reason} -> {target, {:error, reason}}
-      end
-    end)
+    export_results =
+      export_targets
+      |> Enum.map(fn target ->
+        case export_to_platform(anonymized_data, target, state.active_exporters[target]) do
+          :ok -> {target, :success}
+          {:error, reason} -> {target, {:error, reason}}
+        end
+      end)
 
-    failed_exports = export_results
-    |> Enum.filter(fn {_target, result} -> match?({:error, _}, result) end)
+    failed_exports =
+      export_results
+      |> Enum.filter(fn {_target, result} -> match?({:error, _}, result) end)
 
     case failed_exports do
       [] ->
         {:ok, %{successful_exports: export_targets, failed_exports: []}}
 
       [_ | _] ->
-        {:ok, %{successful_exports: get_successful_exports(export_results), failed_exports: failed_exports}}
+        {:ok,
+         %{
+           successful_exports: get_successful_exports(export_results),
+           failed_exports: failed_exports
+         }}
     end
   end
 
@@ -820,10 +895,13 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     cond do
       Map.has_key?(metrics_data, :sample_count) ->
         metrics_data.sample_count
+
       Map.has_key?(metrics_data, :numerical_values) ->
         length(metrics_data.numerical_values)
+
       Map.has_key?(metrics_data, :risk_scores) ->
         length(metrics_data.risk_scores)
+
       true ->
         1
     end
@@ -851,32 +929,36 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   defp generate_ml_dataset(time_range, privacy_level, feature_selection, _sample_limit, _state) do
     # Generate ML training dataset from historical data
     # This would integrate with actual data storage
-    {:ok, %{
-      features: [[0.3, 0.7, 0.2] ++ List.duplicate(0.5, 44)],  # 47-dimensional
-      labels: [0.65],
-      metadata: %{
-        feature_names: generate_feature_names(feature_selection),
-        sample_count: 1,
-        time_range: time_range,
-        privacy_guarantees: %{
-          privacy_level: privacy_level,
-          differential_privacy: privacy_level in [:anonymized, :research],
-          noise_level: @privacy_noise_levels[privacy_level]
-        }
-      }
-    }}
+    {:ok,
+     %{
+       # 47-dimensional
+       features: [[0.3, 0.7, 0.2] ++ List.duplicate(0.5, 44)],
+       labels: [0.65],
+       metadata: %{
+         feature_names: generate_feature_names(feature_selection),
+         sample_count: 1,
+         time_range: time_range,
+         privacy_guarantees: %{
+           privacy_level: privacy_level,
+           differential_privacy: privacy_level in [:anonymized, :research],
+           noise_level: @privacy_noise_levels[privacy_level]
+         }
+       }
+     }}
   end
 
   defp generate_feature_names(nil) do
     # Return all 47 feature names
     # Use apply to avoid compile-time warnings about undefined function
-    if Code.ensure_loaded?(InteractionAnalyzer) && function_exported?(InteractionAnalyzer, :get_feature_names, 0) do
+    if Code.ensure_loaded?(InteractionAnalyzer) &&
+         function_exported?(InteractionAnalyzer, :get_feature_names, 0) do
       apply(InteractionAnalyzer, :get_feature_names, [])
     else
       # Fallback: generate default feature names
       Enum.map(1..47, fn i -> "feature_#{i}" end)
     end
   end
+
   defp generate_feature_names(feature_selection) do
     feature_selection
   end
@@ -925,36 +1007,39 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   defp update_consent_tracking(user_id, consent_updates, expiration, consent_tracker) do
     current_consent = Map.get(consent_tracker, user_id, %{})
 
-    updated_consent = Map.merge(current_consent, consent_updates)
-    |> Map.put(:updated_at, DateTime.utc_now())
-    |> Map.put(:expires_at, expiration || default_consent_expiration())
+    updated_consent =
+      Map.merge(current_consent, consent_updates)
+      |> Map.put(:updated_at, DateTime.utc_now())
+      |> Map.put(:expires_at, expiration || default_consent_expiration())
 
     Map.put(consent_tracker, user_id, updated_consent)
   end
 
   defp default_consent_expiration do
-    DateTime.utc_now() |> DateTime.add(365 * 24 * 3600, :second)  # 1 year
+    # 1 year
+    DateTime.utc_now() |> DateTime.add(365 * 24 * 3600, :second)
   end
 
   defp generate_analytics_report(_time_range, _aggregation_level, privacy_level, _state) do
     # Generate comprehensive analytics report
-    {:ok, %{
-      timestamp: DateTime.utc_now(),
-      metrics: %{
-        population_risk_distribution: calculate_risk_distribution(%{}),
-        intervention_effectiveness: %{success_rate: 0.72, average_improvement: 0.15},
-        feature_importance_scores: generate_feature_importance(),
-        temporal_trend_analysis: extract_temporal_patterns(%{}),
-        alert_performance_metrics: %{delivery_rate: 0.94, response_rate: 0.67},
-        user_behavior_patterns: %{engagement_score: 0.78, autonomy_trend: :improving}
-      },
-      metadata: %{
-        sample_size: 1000,
-        privacy_level: privacy_level,
-        aggregation_window_seconds: 300,
-        export_version: @export_version
-      }
-    }}
+    {:ok,
+     %{
+       timestamp: DateTime.utc_now(),
+       metrics: %{
+         population_risk_distribution: calculate_risk_distribution(%{}),
+         intervention_effectiveness: %{success_rate: 0.72, average_improvement: 0.15},
+         feature_importance_scores: generate_feature_importance(),
+         temporal_trend_analysis: extract_temporal_patterns(%{}),
+         alert_performance_metrics: %{delivery_rate: 0.94, response_rate: 0.67},
+         user_behavior_patterns: %{engagement_score: 0.78, autonomy_trend: :improving}
+       },
+       metadata: %{
+         sample_size: 1000,
+         privacy_level: privacy_level,
+         aggregation_window_seconds: 300,
+         export_version: @export_version
+       }
+     }}
   end
 
   defp generate_feature_importance do
@@ -973,11 +1058,12 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     current_config = Map.get(state.active_exporters, exporter_type, %{})
     updated_config = Map.merge(current_config, config_updates)
 
-    updated_config = if credentials do
-      Map.put(updated_config, :credentials, credentials)
-    else
-      updated_config
-    end
+    updated_config =
+      if credentials do
+        Map.put(updated_config, :credentials, credentials)
+      else
+        updated_config
+      end
 
     updated_exporters = Map.put(state.active_exporters, exporter_type, updated_config)
     new_state = %{state | active_exporters: updated_exporters}
@@ -997,11 +1083,13 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
 
   defp calculate_overall_health(state) do
     stats = state.performance_stats
-    success_rate = if stats.exports_completed > 0 do
-      stats.exports_completed / (stats.exports_completed + stats.exports_failed)
-    else
-      1.0
-    end
+
+    success_rate =
+      if stats.exports_completed > 0 do
+        stats.exports_completed / (stats.exports_completed + stats.exports_failed)
+      else
+        1.0
+      end
 
     cond do
       success_rate >= 0.95 -> :healthy
@@ -1014,10 +1102,16 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
     case state.metrics_buffer do
       [_ | _] ->
         # Export all buffered metrics
-        case process_and_export(%{buffered_metrics: state.metrics_buffer}, state.config.privacy_level, state.config.enabled_exporters, state) do
+        case process_and_export(
+               %{buffered_metrics: state.metrics_buffer},
+               state.config.privacy_level,
+               state.config.enabled_exporters,
+               state
+             ) do
           {:ok, _export_summary, new_state} ->
             cleared_state = %{new_state | metrics_buffer: []}
             {:ok, cleared_state}
+
           {:error, reason} ->
             {:error, reason}
         end
@@ -1028,16 +1122,24 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   end
 
   defp update_performance_stats(stats, result, duration_ms) do
-    updated_stats = case result do
-      :success ->
-        %{stats |
-          exports_completed: stats.exports_completed + 1,
-          last_export_time: DateTime.utc_now(),
-          average_export_duration_ms: calculate_average_duration(stats.average_export_duration_ms, duration_ms, stats.exports_completed)
-        }
-      :failure ->
-        %{stats | exports_failed: stats.exports_failed + 1}
-    end
+    updated_stats =
+      case result do
+        :success ->
+          %{
+            stats
+            | exports_completed: stats.exports_completed + 1,
+              last_export_time: DateTime.utc_now(),
+              average_export_duration_ms:
+                calculate_average_duration(
+                  stats.average_export_duration_ms,
+                  duration_ms,
+                  stats.exports_completed
+                )
+          }
+
+        :failure ->
+          %{stats | exports_failed: stats.exports_failed + 1}
+      end
 
     updated_stats
   end

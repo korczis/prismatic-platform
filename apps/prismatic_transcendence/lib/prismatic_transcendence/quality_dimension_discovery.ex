@@ -15,11 +15,11 @@ defmodule PrismaticTranscendence.QualityDimensionDiscovery do
   require Logger
 
   @type dimension :: %{
-    name: String.t(),
-    validation_score: float(),
-    weight: float(),
-    discovery_method: atom()
-  }
+          name: String.t(),
+          validation_score: float(),
+          weight: float(),
+          discovery_method: atom()
+        }
 
   @doc """
   Discover new quality dimensions from codebase state.

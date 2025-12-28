@@ -217,7 +217,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
         risk_level: assess_risk(percent_change_24h, market_cap),
         confidence: 0.95,
         source_type: :tech_analysis,
-        source_ref: "https://coinmarketcap.com/currencies/#{String.downcase(name |> String.replace(" ", "-"))}/",
+        source_ref:
+          "https://coinmarketcap.com/currencies/#{String.downcase(name |> String.replace(" ", "-"))}/",
         metadata: %{
           provider: "coinmarketcap",
           symbol: symbol,
@@ -247,7 +248,9 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
   @spec build_snippet(float(), float(), float(), float(), integer() | nil) :: String.t()
   defp build_snippet(price, market_cap, volume, change, rank) do
     rank_str = if rank, do: "##{rank}", else: "N/A"
-    change_str = if change >= 0, do: "+#{Float.round(change, 2)}%", else: "#{Float.round(change, 2)}%"
+
+    change_str =
+      if change >= 0, do: "+#{Float.round(change, 2)}%", else: "#{Float.round(change, 2)}%"
 
     """
     Price: $#{format_price(price)} (#{change_str} 24h)
@@ -259,7 +262,10 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
 
   @spec format_price(float()) :: String.t()
   defp format_price(price) when price >= 1, do: :erlang.float_to_binary(price * 1.0, decimals: 2)
-  defp format_price(price) when price >= 0.01, do: :erlang.float_to_binary(price * 1.0, decimals: 4)
+
+  defp format_price(price) when price >= 0.01,
+    do: :erlang.float_to_binary(price * 1.0, decimals: 4)
+
   defp format_price(price), do: :erlang.float_to_binary(price * 1.0, decimals: 8)
 
   @spec format_large_number(float() | integer()) :: String.t()

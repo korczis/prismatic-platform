@@ -42,7 +42,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       |> assign(:active_tab, "overview")
       |> assign(:loading, true)
       |> assign(:healing_running, false)
-      |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> fetch_healing_data()
       |> assign(:loading, false)
 
@@ -61,7 +61,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
 
   @impl true
   def handle_event("run_scan", params, socket) do
-    scope = Map.get(params, "scope", "all") |> String.to_existing_atom()
+    scope = params |> Map.get("scope", "all") |> String.to_existing_atom()
 
     Task.start(fn ->
       AutoHealing.scan(scope: scope, verbose: true)
@@ -72,8 +72,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
 
   @impl true
   def handle_event("run_fix", params, socket) do
-    level = Map.get(params, "level", "autonomous") |> String.to_existing_atom()
-    scope = Map.get(params, "scope", "all") |> String.to_existing_atom()
+    level = params |> Map.get("level", "autonomous") |> String.to_existing_atom()
+    scope = params |> Map.get("scope", "all") |> String.to_existing_atom()
 
     socket = assign(socket, :healing_running, true)
 
@@ -86,8 +86,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
 
   @impl true
   def handle_event("run_continuous", params, socket) do
-    cycles = Map.get(params, "cycles", "5") |> String.to_integer()
-    level = Map.get(params, "level", "autonomous") |> String.to_existing_atom()
+    cycles = params |> Map.get("cycles", "5") |> String.to_integer()
+    level = params |> Map.get("level", "autonomous") |> String.to_existing_atom()
 
     socket = assign(socket, :healing_running, true)
 
@@ -117,9 +117,12 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   def handle_info(%{type: :scan_completed} = msg, socket) do
     socket =
       socket
-      |> add_event("Scan completed: #{msg.payload.total} issues found", if(msg.payload.total == 0, do: :success, else: :warning))
+      |> add_event(
+        "Scan completed: #{msg.payload.total} issues found",
+        if(msg.payload.total == 0, do: :success, else: :warning)
+      )
       |> fetch_healing_data()
-      |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -130,7 +133,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       socket
       |> assign(:healing_running, true)
       |> add_event("Healing started: #{msg.payload.level} level", :info)
-      |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -140,9 +143,12 @@ defmodule PrismaticWeb.AutohealDashboardLive do
     socket =
       socket
       |> assign(:healing_running, false)
-      |> add_event("Healing completed: #{msg.payload.fixed_count} fixed, #{msg.payload.remaining} remaining", if(msg.payload.remaining == 0, do: :success, else: :warning))
+      |> add_event(
+        "Healing completed: #{msg.payload.fixed_count} fixed, #{msg.payload.remaining} remaining",
+        if(msg.payload.remaining == 0, do: :success, else: :warning)
+      )
       |> fetch_healing_data()
-      |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -170,9 +176,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
 
   @impl true
   def handle_info(%{type: :report_generated} = msg, socket) do
-    socket =
-      socket
-      |> add_event("Report generated: #{msg.payload.path}", :success)
+    socket = add_event(socket, "Report generated: #{msg.payload.path}", :success)
 
     {:noreply, socket}
   end
@@ -205,8 +209,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           <div class="flex items-center space-x-4">
             <%= if @healing_running do %>
               <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
-                <span class="h-2 w-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
-                Healing
+                <span class="h-2 w-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> Healing
               </span>
             <% else %>
               <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
@@ -223,8 +226,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -237,8 +240,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -276,7 +279,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
     >
@@ -321,8 +325,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           subtitle="Healing"
         />
       </div>
-
-      <!-- Quick Actions -->
+      
+    <!-- Quick Actions -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Quick Actions</h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -365,8 +369,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           </button>
         </div>
       </div>
-
-      <!-- Component Status -->
+      
+    <!-- Component Status -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
           🛡️ Component Status
@@ -398,8 +402,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Event Log -->
+      
+    <!-- Event Log -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Recent Events</h3>
         <div class="space-y-2 max-h-64 overflow-y-auto">
@@ -434,8 +438,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Scan the system for issues across different scopes: compilation, tests, quality gates, and network.
         </p>
-
-        <!-- Scope Selection -->
+        
+    <!-- Scope Selection -->
         <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
           <button
             type="button"
@@ -488,8 +492,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             <p class="mt-2 text-sm font-medium text-purple-800 dark:text-purple-300">Network</p>
           </button>
         </div>
-
-        <!-- Last Scan Results -->
+        
+    <!-- Last Scan Results -->
         <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
           <h4 class="text-md font-medium text-gray-900 dark:text-white mb-4">Latest Scan Results</h4>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -515,8 +519,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Apply automatic fixes based on selected healing level and scope.
         </p>
-
-        <!-- Level Selection -->
+        
+    <!-- Level Selection -->
         <div class="mb-6">
           <h4 class="text-md font-medium text-gray-900 dark:text-white mb-4">Select Healing Level</h4>
           <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
@@ -582,14 +586,17 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             </button>
           </div>
         </div>
-
-        <!-- Continuous Mode -->
+        
+    <!-- Continuous Mode -->
         <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
           <h4 class="text-md font-medium text-gray-900 dark:text-white mb-4">Continuous Healing</h4>
           <div class="flex items-center space-x-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Cycles</label>
-              <select id="heal-cycles" class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700">
+              <select
+                id="heal-cycles"
+                class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700"
+              >
                 <option value="3">3 cycles</option>
                 <option value="5">5 cycles</option>
                 <option value="10">10 cycles</option>
@@ -696,8 +703,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Self-Evolving Autonomous Development Framework integration status and controls.
         </p>
-
-        <!-- SEADF Status -->
+        
+    <!-- SEADF Status -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <.healing_stat_card
             title="Coordinator"
@@ -724,8 +731,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             color="green"
           />
         </div>
-
-        <!-- SEADF Capabilities -->
+        
+    <!-- SEADF Capabilities -->
         <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
           <h4 class="text-md font-medium text-gray-900 dark:text-white mb-4">Coordinator Capabilities</h4>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -784,7 +791,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
                       :warning -> "bg-yellow-500"
                       _ -> "bg-gray-500"
                     end
-                  ]}></span>
+                  ]}>
+                  </span>
                   <span class="font-medium text-gray-900 dark:text-white">{event.message}</span>
                 </div>
                 <span class="text-sm text-gray-500 dark:text-gray-400">{format_timestamp(event.timestamp)}</span>
@@ -867,7 +875,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
     event = %{
       message: message,
       level: level,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     events = Enum.take([event | socket.assigns.event_log], 50)
@@ -880,7 +888,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
     cond do
       diff < 60 -> "#{diff}s ago"
       diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff < 86400 -> "#{div(diff, 3600)}h ago"
+      diff < 86_400 -> "#{div(diff, 3600)}h ago"
       true -> DateTime.to_string(datetime)
     end
   end

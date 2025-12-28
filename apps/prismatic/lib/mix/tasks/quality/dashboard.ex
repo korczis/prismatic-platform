@@ -107,7 +107,9 @@ defmodule Mix.Tasks.Quality.Dashboard do
       guardian_module = Prismatic.Safety.QualityFloorGuardian
 
       case Process.whereis(guardian_module) do
-        nil -> %{}
+        nil ->
+          %{}
+
         _pid ->
           case apply(guardian_module, :get_status, []) do
             {:ok, status} -> status
@@ -129,7 +131,8 @@ defmodule Mix.Tasks.Quality.Dashboard do
           {:error, _} -> default_metrics()
         end
 
-      {:error, _} -> default_metrics()
+      {:error, _} ->
+        default_metrics()
     end
   end
 
@@ -180,15 +183,18 @@ defmodule Mix.Tasks.Quality.Dashboard do
     violations = metrics[:last_violation_count] || 0
     risk = metrics[:regression_risk_score] || 0.0
 
-    status_icon = case level do
-      "optimal" -> "[OK]"
-      :optimal -> "[OK]"
-      "warning" -> "[!!]"
-      :warning -> "[!!]"
-      _ -> "[XX]"
-    end
+    status_icon =
+      case level do
+        "optimal" -> "[OK]"
+        :optimal -> "[OK]"
+        "warning" -> "[!!]"
+        :warning -> "[!!]"
+        _ -> "[XX]"
+      end
 
-    IO.puts("#{status_icon} Quality: #{score}/100 | Violations: #{violations}/#{ceiling} | Risk: #{Float.round(risk * 100, 1)}%")
+    IO.puts(
+      "#{status_icon} Quality: #{score}/100 | Violations: #{violations}/#{ceiling} | Risk: #{Float.round(risk * 100, 1)}%"
+    )
   end
 
   defp output_full_dashboard(metrics) do
@@ -212,22 +218,25 @@ defmodule Mix.Tasks.Quality.Dashboard do
 
     # Quality Score Section
     score_bar = build_progress_bar(score, 100)
-    score_status = if score >= 95, do: "EXCELLENT", else: if(score >= 80, do: "ACCEPTABLE", else: "CRITICAL")
+
+    score_status =
+      if score >= 95, do: "EXCELLENT", else: if(score >= 80, do: "ACCEPTABLE", else: "CRITICAL")
 
     IO.puts("QUALITY SCORE")
     IO.puts("  #{score_bar} #{score}/100 (#{score_status})")
     IO.puts("")
 
     # Enforcement Status
-    level_icon = case level do
-      "optimal" -> "[OK]"
-      :optimal -> "[OK]"
-      "warning" -> "[!!]"
-      :warning -> "[!!]"
-      "critical" -> "[XX]"
-      :critical -> "[XX]"
-      _ -> "[??]"
-    end
+    level_icon =
+      case level do
+        "optimal" -> "[OK]"
+        :optimal -> "[OK]"
+        "warning" -> "[!!]"
+        :warning -> "[!!]"
+        "critical" -> "[XX]"
+        :critical -> "[XX]"
+        _ -> "[??]"
+      end
 
     emergency_status = if emergency, do: " [EMERGENCY ACTIVE]", else: ""
     IO.puts("ENFORCEMENT: #{level_icon} #{String.upcase(to_string(level))}#{emergency_status}")
@@ -244,12 +253,13 @@ defmodule Mix.Tasks.Quality.Dashboard do
     IO.puts("")
 
     # Risk Assessment
-    risk_level = cond do
-      risk > 70 -> "HIGH"
-      risk > 40 -> "MEDIUM"
-      risk > 10 -> "LOW"
-      true -> "MINIMAL"
-    end
+    risk_level =
+      cond do
+        risk > 70 -> "HIGH"
+        risk > 40 -> "MEDIUM"
+        risk > 10 -> "LOW"
+        true -> "MINIMAL"
+      end
 
     risk_bar = build_progress_bar(round(risk), 100)
     IO.puts("REGRESSION RISK")
@@ -257,17 +267,18 @@ defmodule Mix.Tasks.Quality.Dashboard do
     IO.puts("")
 
     # Trend Direction
-    trend_icon = case trend do
-      "improving" -> "[^]"
-      :improving -> "[^]"
-      "stable" -> "[-]"
-      :stable -> "[-]"
-      "degrading" -> "[v]"
-      :degrading -> "[v]"
-      "critical" -> "[X]"
-      :critical -> "[X]"
-      _ -> "[?]"
-    end
+    trend_icon =
+      case trend do
+        "improving" -> "[^]"
+        :improving -> "[^]"
+        "stable" -> "[-]"
+        :stable -> "[-]"
+        "degrading" -> "[v]"
+        :degrading -> "[v]"
+        "critical" -> "[X]"
+        :critical -> "[X]"
+        _ -> "[?]"
+      end
 
     IO.puts("TREND: #{trend_icon} #{String.upcase(to_string(trend))}")
     IO.puts("")
@@ -289,17 +300,21 @@ defmodule Mix.Tasks.Quality.Dashboard do
         Enum.each(Enum.take(alerts, 5), fn alert ->
           severity = alert[:severity] || alert["severity"] || "unknown"
           message = alert[:message] || alert["message"] || "No message"
-          severity_icon = case severity do
-            "critical" -> "[!!!]"
-            :critical -> "[!!!]"
-            "high" -> "[!!]"
-            :high -> "[!!]"
-            "medium" -> "[!]"
-            :medium -> "[!]"
-            _ -> "[i]"
-          end
+
+          severity_icon =
+            case severity do
+              "critical" -> "[!!!]"
+              :critical -> "[!!!]"
+              "high" -> "[!!]"
+              :high -> "[!!]"
+              "medium" -> "[!]"
+              :medium -> "[!]"
+              _ -> "[i]"
+            end
+
           IO.puts("  #{severity_icon} #{message}")
         end)
+
         IO.puts("")
 
       [] ->
@@ -354,12 +369,18 @@ defmodule Mix.Tasks.Quality.Dashboard do
     # Build chart rows
     Enum.each(rows..1, fn row ->
       threshold = row / rows * max_val
-      line = Enum.map(trend, fn val ->
-        if val >= threshold, do: "#", else: " "
-      end)
-      |> Enum.join("")
 
-      label = if row == rows, do: String.pad_leading("#{round(max_val)}", 4), else: String.duplicate(" ", 4)
+      line =
+        Enum.map(trend, fn val ->
+          if val >= threshold, do: "#", else: " "
+        end)
+        |> Enum.join("")
+
+      label =
+        if row == rows,
+          do: String.pad_leading("#{round(max_val)}", 4),
+          else: String.duplicate(" ", 4)
+
       IO.puts("  #{label}|#{line}|")
     end)
 

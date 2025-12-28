@@ -14,20 +14,23 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
   use ExUnit.Case, async: false
 
   alias Prismatic.VisitorIntelligence.HAWKEYE.FailureHandling
+
   alias Prismatic.VisitorIntelligence.HAWKEYE.FailureHandling.{
     CircuitBreaker,
     DeadLetterQueue,
     BackpressureManager,
     HealthMonitor
   }
+
   alias Prismatic.VisitorIntelligence.HAWKEYE.Messages.RawBeacon
 
   setup do
     # Start test registry
-    {:ok, _} = Registry.start_link(
-      keys: :unique,
-      name: Test.CircuitBreakerRegistry
-    )
+    {:ok, _} =
+      Registry.start_link(
+        keys: :unique,
+        name: Test.CircuitBreakerRegistry
+      )
 
     # Start test services
     {:ok, _} = CircuitBreaker.start_link(service_name: :test_service)
@@ -51,11 +54,12 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         ingestion_id: "test_malformed"
       }
 
-      result = FailureHandling.handle_validation_error(
-        raw_beacon,
-        "Invalid JSON structure",
-        %{}
-      )
+      result =
+        FailureHandling.handle_validation_error(
+          raw_beacon,
+          "Invalid JSON structure",
+          %{}
+        )
 
       assert {:ok, _repaired} = result
     end
@@ -68,11 +72,12 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         ingestion_id: "test_missing"
       }
 
-      result = FailureHandling.handle_validation_error(
-        raw_beacon,
-        "Missing required field: event_type",
-        %{}
-      )
+      result =
+        FailureHandling.handle_validation_error(
+          raw_beacon,
+          "Missing required field: event_type",
+          %{}
+        )
 
       assert {:ok, payload} = result
       assert payload["event_type"] == "unknown"
@@ -86,11 +91,12 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         ingestion_id: "test_unrecoverable"
       }
 
-      result = FailureHandling.handle_validation_error(
-        raw_beacon,
-        "Catastrophic failure",
-        %{}
-      )
+      result =
+        FailureHandling.handle_validation_error(
+          raw_beacon,
+          "Catastrophic failure",
+          %{}
+        )
 
       assert {:error, :dead_letter} = result
 
@@ -108,12 +114,13 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         session_id: "session_test"
       }
 
-      result = FailureHandling.handle_enrichment_error(
-        validated_event,
-        :geo_service,
-        "Request timeout after 5000ms",
-        %{}
-      )
+      result =
+        FailureHandling.handle_enrichment_error(
+          validated_event,
+          :geo_service,
+          "Request timeout after 5000ms",
+          %{}
+        )
 
       assert {:ok, _cached} = result
     end
@@ -124,12 +131,13 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         fingerprint: "fp_test"
       }
 
-      result = FailureHandling.handle_enrichment_error(
-        validated_event,
-        :company_service,
-        "Rate limit exceeded",
-        %{}
-      )
+      result =
+        FailureHandling.handle_enrichment_error(
+          validated_event,
+          :company_service,
+          "Rate limit exceeded",
+          %{}
+        )
 
       assert {:ok, _queued} = result
     end
@@ -140,12 +148,13 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         fingerprint: "fp_test"
       }
 
-      result = FailureHandling.handle_enrichment_error(
-        validated_event,
-        :enrichment_service,
-        "Database connection lost",
-        %{}
-      )
+      result =
+        FailureHandling.handle_enrichment_error(
+          validated_event,
+          :enrichment_service,
+          "Database connection lost",
+          %{}
+        )
 
       assert {:ok, event} = result
       assert event.partial_enrichment == true
@@ -161,11 +170,12 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         company_data: %{}
       }
 
-      result = FailureHandling.handle_scoring_error(
-        enriched_event,
-        "Division by zero",
-        %{}
-      )
+      result =
+        FailureHandling.handle_scoring_error(
+          enriched_event,
+          "Division by zero",
+          %{}
+        )
 
       assert {:ok, scored} = result
       assert scored.lead_score == 50
@@ -183,11 +193,12 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         engagement_score: 0.7
       }
 
-      result = FailureHandling.handle_inference_error(
-        scored_event,
-        "Model inference timeout",
-        %{}
-      )
+      result =
+        FailureHandling.handle_inference_error(
+          scored_event,
+          "Model inference timeout",
+          %{}
+        )
 
       assert {:ok, inference} = result
       assert inference.visitor_decision == "monitor"
@@ -204,16 +215,19 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
     test "opens after threshold failures" do
       # Simulate failures
       for _ <- 1..5 do
-        result = CircuitBreaker.call(:test_service, fn ->
-          raise "Service error"
-        end)
+        result =
+          CircuitBreaker.call(:test_service, fn ->
+            raise "Service error"
+          end)
+
         assert {:error, _} = result
       end
 
       # Circuit should be open
-      result = CircuitBreaker.call(:test_service, fn ->
-        {:ok, "success"}
-      end)
+      result =
+        CircuitBreaker.call(:test_service, fn ->
+          {:ok, "success"}
+        end)
 
       assert {:error, :circuit_open} = result
     end
@@ -231,9 +245,10 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
       CircuitBreaker.reset(:test_service)
 
       # Should allow request through
-      result = CircuitBreaker.call(:test_service, fn ->
-        {:ok, "success"}
-      end)
+      result =
+        CircuitBreaker.call(:test_service, fn ->
+          {:ok, "success"}
+        end)
 
       assert {:ok, "success"} = result
     end
@@ -244,9 +259,11 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
 
       # Successful requests
       for _ <- 1..3 do
-        result = CircuitBreaker.call(:test_service, fn ->
-          {:ok, "success"}
-        end)
+        result =
+          CircuitBreaker.call(:test_service, fn ->
+            {:ok, "success"}
+          end)
+
         assert {:ok, "success"} = result
       end
 
@@ -316,11 +333,11 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
 
       # Filter by stage
       {:ok, validation_msgs} = DeadLetterQueue.list_messages(stage: :validation)
-      assert Enum.all?(validation_msgs, & &1.stage == :validation)
+      assert Enum.all?(validation_msgs, &(&1.stage == :validation))
 
       # Filter by status
       {:ok, pending_msgs} = DeadLetterQueue.list_messages(status: :pending)
-      assert Enum.all?(pending_msgs, & &1.status == :pending)
+      assert Enum.all?(pending_msgs, &(&1.status == :pending))
     end
 
     test "purges old messages" do
@@ -429,7 +446,8 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
       HealthMonitor.report_stage_metrics(:enrichment, %{
         total_processed: 100,
         errors: 3,
-        avg_latency_ms: 6000  # Above threshold
+        # Above threshold
+        avg_latency_ms: 6000
       })
 
       # Health should degrade
@@ -441,7 +459,8 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
       # Report high error rate
       HealthMonitor.report_stage_metrics(:scoring, %{
         total_processed: 100,
-        errors: 15,  # 15% error rate
+        # 15% error rate
+        errors: 15,
         avg_latency_ms: 300
       })
 
@@ -468,10 +487,11 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         fingerprint: "fp_test"
       }
 
-      {:ok, degraded} = FailureHandling.apply_degradation_strategy(
-        message,
-        :reduced_enrichment
-      )
+      {:ok, degraded} =
+        FailureHandling.apply_degradation_strategy(
+          message,
+          :reduced_enrichment
+        )
 
       assert degraded.degraded_mode == :reduced_enrichment
     end
@@ -482,10 +502,11 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         fingerprint: "fp_test"
       }
 
-      {:ok, basic} = FailureHandling.apply_degradation_strategy(
-        message,
-        :basic_mode
-      )
+      {:ok, basic} =
+        FailureHandling.apply_degradation_strategy(
+          message,
+          :basic_mode
+        )
 
       assert basic.degraded_mode == :basic
     end
@@ -496,10 +517,11 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
         fingerprint: "fp_emergency"
       }
 
-      {:ok, emergency} = FailureHandling.apply_degradation_strategy(
-        message,
-        :emergency_mode
-      )
+      {:ok, emergency} =
+        FailureHandling.apply_degradation_strategy(
+          message,
+          :emergency_mode
+        )
 
       assert emergency.queued_for_later == true
     end
@@ -521,28 +543,35 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
 
       # Validation error -> enrichment error -> scoring error
       # System should degrade gracefully without crashing
-      validation_result = FailureHandling.handle_validation_error(
-        raw_beacon,
-        "Partial failure",
-        %{}
-      )
+      validation_result =
+        FailureHandling.handle_validation_error(
+          raw_beacon,
+          "Partial failure",
+          %{}
+        )
+
       assert {:ok, _} = validation_result
 
-      enrichment_result = FailureHandling.handle_enrichment_error(
-        elem(validation_result, 1),
-        :all_services,
-        "Services unavailable",
-        %{}
-      )
+      enrichment_result =
+        FailureHandling.handle_enrichment_error(
+          elem(validation_result, 1),
+          :all_services,
+          "Services unavailable",
+          %{}
+        )
+
       assert {:ok, _} = enrichment_result
 
-      scoring_result = FailureHandling.handle_scoring_error(
-        elem(enrichment_result, 1),
-        "Model error",
-        %{}
-      )
+      scoring_result =
+        FailureHandling.handle_scoring_error(
+          elem(enrichment_result, 1),
+          "Model error",
+          %{}
+        )
+
       assert {:ok, scored} = scoring_result
-      assert scored.lead_score == 50  # Default score applied
+      # Default score applied
+      assert scored.lead_score == 50
     end
 
     test "system recovers from temporary failures" do
@@ -557,9 +586,10 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
       CircuitBreaker.reset(:test_service)
 
       # Should work again
-      result = CircuitBreaker.call(:test_service, fn ->
-        {:ok, "recovered"}
-      end)
+      result =
+        CircuitBreaker.call(:test_service, fn ->
+          {:ok, "recovered"}
+        end)
 
       assert {:ok, "recovered"} = result
     end
@@ -568,6 +598,7 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
       # Generate activity
       BackpressureManager.report_processing_time(100, 1000)
       DeadLetterQueue.add(:test, %{}, "Error", %{})
+
       HealthMonitor.report_stage_metrics(:test, %{
         total_processed: 10,
         errors: 1,

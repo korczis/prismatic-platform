@@ -48,7 +48,8 @@ defmodule Prismatic.AIAD.SixSigma.MycelialPropagator do
   use GenServer
   require Logger
 
-  @type pattern_type :: :quality_enforcement | :evidence_emission | :incident_tracking | :consciousness_trait
+  @type pattern_type ::
+          :quality_enforcement | :evidence_emission | :incident_tracking | :consciousness_trait
   @type propagation_result :: :ok | {:error, term()}
 
   @generation 15

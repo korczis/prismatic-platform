@@ -14,9 +14,11 @@ defmodule Prismatic.Repo.Migrations.AddPersonIdentityToVisitorSessions do
 
       # Person enrichment metadata
       add :person_confidence, :float, default: 0.0
-      add :person_source, :string  # "enrichment", "form", "inferred", "manual"
+      # "enrichment", "form", "inferred", "manual"
+      add :person_source, :string
       add :person_enriched_at, :utc_datetime
-      add :person_enrichment_provider, :string  # "rb2b", "clearbit", "apollo", etc.
+      # "rb2b", "clearbit", "apollo", etc.
+      add :person_enrichment_provider, :string
 
       # Person verification status
       add :person_verified, :boolean, default: false
@@ -27,18 +29,20 @@ defmodule Prismatic.Repo.Migrations.AddPersonIdentityToVisitorSessions do
     create index(:visitor_sessions, [:person_email])
     create index(:visitor_sessions, [:person_name])
     create index(:visitor_sessions, [:person_confidence], where: "person_confidence > 0")
+
     create index(:visitor_sessions, [:metadata, :last_activity_at],
-      name: :visitor_sessions_workspace_person_idx,
-      where: "person_name IS NOT NULL OR person_email IS NOT NULL")
+             name: :visitor_sessions_workspace_person_idx,
+             where: "person_name IS NOT NULL OR person_email IS NOT NULL"
+           )
 
     # Compound index for workspace + person queries
     execute """
-      CREATE INDEX visitor_sessions_workspace_persons_idx
-      ON visitor_sessions ((metadata->>'workspace_id'), last_activity_at DESC)
-      WHERE person_name IS NOT NULL OR person_email IS NOT NULL;
-    """,
-    """
-      DROP INDEX IF EXISTS visitor_sessions_workspace_persons_idx;
-    """
+              CREATE INDEX visitor_sessions_workspace_persons_idx
+              ON visitor_sessions ((metadata->>'workspace_id'), last_activity_at DESC)
+              WHERE person_name IS NOT NULL OR person_email IS NOT NULL;
+            """,
+            """
+              DROP INDEX IF EXISTS visitor_sessions_workspace_persons_idx;
+            """
   end
 end

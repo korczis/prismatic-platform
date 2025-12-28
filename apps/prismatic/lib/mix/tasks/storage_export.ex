@@ -88,7 +88,8 @@ defmodule Mix.Tasks.Storage.Export do
     # Start required applications safely
     case Application.ensure_all_started(:logger) do
       {:ok, _} -> :ok
-      {:error, _} -> :ok  # Already started
+      # Already started
+      {:error, _} -> :ok
     end
 
     format = parse_format(Keyword.get(opts, :format, "json"))
@@ -109,7 +110,13 @@ defmodule Mix.Tasks.Storage.Export do
         export_all_adapters(format, output, export_opts, quiet)
 
       adapter = Keyword.get(opts, :adapter) ->
-        export_single_adapter(safe_string_to_atom(adapter, [:ets, :ecto, :meilisearch, :kuzudb, :redis]), format, output, export_opts, quiet)
+        export_single_adapter(
+          safe_string_to_atom(adapter, [:ets, :ecto, :meilisearch, :kuzudb, :redis]),
+          format,
+          output,
+          export_opts,
+          quiet
+        )
 
       true ->
         print_usage()
@@ -189,6 +196,7 @@ defmodule Mix.Tasks.Storage.Export do
 
       if not Enum.empty?(failures) do
         Mix.shell().info("\nFailed exports:")
+
         Enum.each(failures, fn {:error, name, reason} ->
           Mix.shell().info("  - #{name}: #{inspect(reason)}")
         end)
@@ -257,6 +265,7 @@ defmodule Mix.Tasks.Storage.Export do
   defp parse_format("erlang"), do: :erlang_term
   defp parse_format("cypher"), do: :cypher
   defp parse_format("sql"), do: :sql
+
   defp parse_format(other) do
     safe_string_to_atom(other, [:csv, :xml, :yaml, :tsv, :ndjson])
   end
@@ -297,6 +306,7 @@ defmodule Mix.Tasks.Storage.Export do
   defp safe_string_to_atom(string, allowed_atoms) when is_binary(string) do
     try do
       atom = String.to_atom(string)
+
       if atom in allowed_atoms do
         atom
       else

@@ -667,14 +667,15 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    countries_result = case PrismaticCore.GitTrees.list_dir(@sources_dir) do
-      {:ok, entries} ->
-        {:ok, entries}
+    countries_result =
+      case PrismaticCore.GitTrees.list_dir(@sources_dir) do
+        {:ok, entries} ->
+          {:ok, entries}
 
-      {:error, _} ->
-        # Fallback to File.ls for non-git environments (Docker, CI, etc.)
-        File.ls(@sources_dir)
-    end
+        {:error, _} ->
+          # Fallback to File.ls for non-git environments (Docker, CI, etc.)
+          File.ls(@sources_dir)
+      end
 
     case countries_result do
       {:ok, countries} ->
@@ -722,10 +723,11 @@ defmodule Prismatic.OSINT.SourcesLoader do
     country_path = Path.join(@sources_dir, country_code)
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    categories_result = case PrismaticCore.GitTrees.list_dir(country_path) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(country_path)
-    end
+    categories_result =
+      case PrismaticCore.GitTrees.list_dir(country_path) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(country_path)
+      end
 
     case categories_result do
       {:ok, categories} ->
@@ -762,10 +764,11 @@ defmodule Prismatic.OSINT.SourcesLoader do
     category_path = Path.join([@sources_dir, country_code, category_dir])
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    subcategories_result = case PrismaticCore.GitTrees.list_dir(category_path) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(category_path)
-    end
+    subcategories_result =
+      case PrismaticCore.GitTrees.list_dir(category_path) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(category_path)
+      end
 
     case subcategories_result do
       {:ok, subcategories} ->
@@ -786,10 +789,11 @@ defmodule Prismatic.OSINT.SourcesLoader do
     subcategory_path = Path.join([@sources_dir, country_code, category_dir, subcategory_dir])
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    files_result = case PrismaticCore.GitTrees.list_dir(subcategory_path) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(subcategory_path)
-    end
+    files_result =
+      case PrismaticCore.GitTrees.list_dir(subcategory_path) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(subcategory_path)
+      end
 
     case files_result do
       {:ok, files} ->

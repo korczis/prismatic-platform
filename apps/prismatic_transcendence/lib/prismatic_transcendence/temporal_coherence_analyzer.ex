@@ -41,9 +41,9 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
       # Calculate weighted coherence score
       coherence_score =
         naming_coherence * 0.25 +
-        architectural_coherence * 0.30 +
-        principle_coherence * 0.25 +
-        velocity_coherence * 0.20
+          architectural_coherence * 0.30 +
+          principle_coherence * 0.25 +
+          velocity_coherence * 0.20
 
       duration = System.monotonic_time(:millisecond) - start_time
 
@@ -95,9 +95,9 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
 
       overall_score =
         naming_score * 0.25 +
-        architectural_score * 0.30 +
-        principle_score * 0.25 +
-        velocity_score * 0.20
+          architectural_score * 0.30 +
+          principle_score * 0.25 +
+          velocity_score * 0.20
 
       duration = System.monotonic_time(:millisecond) - start_time
 
@@ -112,12 +112,13 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
           principle: principle_analysis,
           velocity: velocity_analysis
         },
-        recommendations: generate_coherence_recommendations(overall_score, %{
-          naming: naming_score,
-          architectural: architectural_score,
-          principle: principle_score,
-          velocity: velocity_score
-        }),
+        recommendations:
+          generate_coherence_recommendations(overall_score, %{
+            naming: naming_score,
+            architectural: architectural_score,
+            principle: principle_score,
+            velocity: velocity_score
+          }),
         duration_ms: duration
       }
 
@@ -142,14 +143,15 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
     recent_commits = get_recent_commits(30)
 
     if Enum.empty?(recent_commits) do
-      0.8  # Default for new repos
+      # Default for new repos
+      0.8
     else
       # Check naming pattern consistency across commits
       naming_violations = count_naming_violations(recent_commits)
       total_changes = count_total_changes(recent_commits)
 
       # Calculate consistency ratio (total_changes is always > 0)
-      consistency = 1.0 - (naming_violations / total_changes)
+      consistency = 1.0 - naming_violations / total_changes
       max(0.0, min(1.0, consistency))
     end
   end
@@ -167,8 +169,8 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
 
     architectural_score =
       file_changes * file_structure_weight +
-      dependency_changes * dependency_weight +
-      module_organization_changes * organization_weight
+        dependency_changes * dependency_weight +
+        module_organization_changes * organization_weight
 
     max(0.0, min(1.0, architectural_score))
   end
@@ -182,9 +184,9 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
 
     principle_score =
       solid_adherence * 0.4 +
-      dry_adherence * 0.25 +
-      kiss_adherence * 0.2 +
-      yagni_adherence * 0.15
+        dry_adherence * 0.25 +
+        kiss_adherence * 0.2 +
+        yagni_adherence * 0.15
 
     max(0.0, min(1.0, principle_score))
   end
@@ -197,8 +199,8 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
 
     velocity_score =
       commit_frequency * 0.4 +
-      change_size_consistency * 0.35 +
-      review_time_consistency * 0.25
+        change_size_consistency * 0.35 +
+        review_time_consistency * 0.25
 
     max(0.0, min(1.0, velocity_score))
   end
@@ -282,6 +284,7 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
         |> String.split("\n")
         |> Enum.reject(&(&1 == ""))
         |> Enum.map(&String.trim/1)
+
       _ ->
         []
     end
@@ -306,7 +309,8 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
         case changes do
           [_ | _] ->
             # Count directory structure changes
-            dir_changes = changes
+            dir_changes =
+              changes
               |> Enum.filter(&(String.starts_with?(&1, "A\t") or String.starts_with?(&1, "D\t")))
               |> Enum.map(&(String.split(&1, "\t") |> Enum.at(1, "")))
               |> Enum.map(&Path.dirname/1)
@@ -314,14 +318,17 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
               |> length()
 
             total_changes = length(changes)
-            stability_ratio = 1.0 - (dir_changes / max(1, total_changes))
+            stability_ratio = 1.0 - dir_changes / max(1, total_changes)
             max(0.5, min(1.0, stability_ratio))
 
           [] ->
-            0.85  # Default for no changes
+            # Default for no changes
+            0.85
         end
+
       _ ->
-        0.80  # Default fallback
+        # Default fallback
+        0.80
     end
   end
 
@@ -334,17 +341,21 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
         case mix_files do
           [_, _ | _] ->
             # Analyze dependency patterns across mix files (2+ files)
-            deps_consistency = mix_files
+            deps_consistency =
+              mix_files
               |> Enum.map(&extract_dependencies/1)
               |> analyze_dependency_consistency()
 
             max(0.6, min(1.0, deps_consistency))
 
           _ ->
-            0.82  # Single mix file or no mix files
+            # Single mix file or no mix files
+            0.82
         end
+
       _ ->
-        0.80  # Default fallback
+        # Default fallback
+        0.80
     end
   end
 
@@ -356,18 +367,19 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
 
         case files do
           [_ | _] ->
-          # Analyze app organization consistency
-          apps = files
-            |> Enum.map(&(String.split(&1, "/") |> Enum.at(1)))
-            |> Enum.reject(&is_nil/1)
-            |> Enum.frequencies()
+            # Analyze app organization consistency
+            apps =
+              files
+              |> Enum.map(&(String.split(&1, "/") |> Enum.at(1)))
+              |> Enum.reject(&is_nil/1)
+              |> Enum.frequencies()
 
-          # More balanced distribution = better organization
+            # More balanced distribution = better organization
             if map_size(apps) > 0 do
               values = Map.values(apps)
               avg = Enum.sum(values) / length(values)
-              variance = values |> Enum.map(&(abs(&1 - avg))) |> Enum.sum()
-              balance_score = max(0.0, 1.0 - (variance / (avg * map_size(apps))))
+              variance = values |> Enum.map(&abs(&1 - avg)) |> Enum.sum()
+              balance_score = max(0.0, 1.0 - variance / (avg * map_size(apps)))
               min(1.0, max(0.6, balance_score))
             else
               0.85
@@ -376,8 +388,10 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
           [] ->
             0.85
         end
+
       _ ->
-        0.80  # Default fallback
+        # Default fallback
+        0.80
     end
   end
 
@@ -459,18 +473,19 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
           0.85
 
         [_ | _] ->
-        # Calculate consistency based on shared dependencies
-        common_deps_counts = all_deps
-          |> Enum.map(fn dep ->
-            Enum.count(deps_lists, &(dep in &1))
-          end)
+          # Calculate consistency based on shared dependencies
+          common_deps_counts =
+            all_deps
+            |> Enum.map(fn dep ->
+              Enum.count(deps_lists, &(dep in &1))
+            end)
 
-        avg_usage = Enum.sum(common_deps_counts) / length(common_deps_counts)
-        files_count = length(deps_lists)
+          avg_usage = Enum.sum(common_deps_counts) / length(common_deps_counts)
+          files_count = length(deps_lists)
 
-        # Higher average usage = more consistent dependency patterns
-        consistency_ratio = avg_usage / files_count
-        max(0.6, min(1.0, consistency_ratio))
+          # Higher average usage = more consistent dependency patterns
+          consistency_ratio = avg_usage / files_count
+          max(0.6, min(1.0, consistency_ratio))
       end
     end
   end
@@ -486,35 +501,40 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
   defp generate_coherence_recommendations(overall_score, dimension_scores) do
     recommendations = []
 
-    recommendations = if overall_score < 0.7 do
-      ["Overall temporal coherence needs improvement" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if overall_score < 0.7 do
+        ["Overall temporal coherence needs improvement" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if dimension_scores.naming < 0.8 do
-      ["Improve naming consistency across commits" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if dimension_scores.naming < 0.8 do
+        ["Improve naming consistency across commits" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if dimension_scores.architectural < 0.8 do
-      ["Strengthen architectural decision consistency" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if dimension_scores.architectural < 0.8 do
+        ["Strengthen architectural decision consistency" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if dimension_scores.principle < 0.8 do
-      ["Better adherence to design principles needed" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if dimension_scores.principle < 0.8 do
+        ["Better adherence to design principles needed" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if dimension_scores.velocity < 0.8 do
-      ["Stabilize development velocity patterns" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if dimension_scores.velocity < 0.8 do
+        ["Stabilize development velocity patterns" | recommendations]
+      else
+        recommendations
+      end
 
     if Enum.empty?(recommendations) do
       ["Temporal coherence is excellent - maintain current practices"]

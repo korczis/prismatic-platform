@@ -116,7 +116,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
       "action" => "txlist",
       "address" => address,
       "startblock" => Keyword.get(opts, :start_block, 0),
-      "endblock" => Keyword.get(opts, :end_block, 99999999),
+      "endblock" => Keyword.get(opts, :end_block, 99_999_999),
       "page" => Keyword.get(opts, :page, 1),
       "offset" => Keyword.get(opts, :offset, 50),
       "sort" => Keyword.get(opts, :sort, "desc"),

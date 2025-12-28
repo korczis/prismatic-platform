@@ -26,9 +26,10 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   """
 
   use PrismaticWeb, :live_view
-  require Logger
 
   alias Prismatic.LLM.CostTracker
+
+  require Logger
 
   @refresh_interval 30_000
 
@@ -63,7 +64,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   @impl true
   def handle_params(params, _uri, socket) do
     tenant_id = Map.get(params, "tenant_id")
-    period = Map.get(params, "period", "daily") |> String.to_existing_atom()
+    period = params |> Map.get("period", "daily") |> String.to_existing_atom()
 
     socket =
       socket
@@ -74,7 +75,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
     {:noreply, socket}
   rescue
     ArgumentError ->
-      {:noreply, assign(socket, :selected_period, :daily) |> load_dashboard_data()}
+      {:noreply, socket |> assign(:selected_period, :daily) |> load_dashboard_data()}
   end
 
   @impl true
@@ -145,7 +146,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
     alert = %{
       type: :warning,
       message: "Quota warning: #{Map.get(data, :metric, "unknown")} at #{Map.get(data, :percentage, 0)}%",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:noreply, assign(socket, :alerts, [alert | socket.assigns.alerts])}
@@ -156,7 +157,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
     alert = %{
       type: :error,
       message: "Quota exceeded: #{Map.get(data, :metric, "unknown")}",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:noreply, assign(socket, :alerts, [alert | socket.assigns.alerts])}
@@ -297,7 +298,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   defp max_datetime(dt, nil), do: dt
 
   defp max_datetime(dt1, dt2) do
-    if DateTime.compare(dt1, dt2) == :gt, do: dt1, else: dt2
+    if DateTime.after?(dt1, dt2), do: dt1, else: dt2
   end
 
   defp merge_model_data(existing, new) do
@@ -305,8 +306,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
       %{
         request_count: Map.get(old_data, :request_count, 0) + Map.get(new_data, :request_count, 0),
         prompt_tokens: Map.get(old_data, :prompt_tokens, 0) + Map.get(new_data, :prompt_tokens, 0),
-        completion_tokens:
-          Map.get(old_data, :completion_tokens, 0) + Map.get(new_data, :completion_tokens, 0),
+        completion_tokens: Map.get(old_data, :completion_tokens, 0) + Map.get(new_data, :completion_tokens, 0),
         total_tokens: Map.get(old_data, :total_tokens, 0) + Map.get(new_data, :total_tokens, 0),
         total_cost: Map.get(old_data, :total_cost, 0.0) + Map.get(new_data, :total_cost, 0.0)
       }
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
     today = Date.utc_today()
 
     Enum.map(6..0//-1, fn days_ago ->
-      Date.add(today, -days_ago) |> Date.to_string()
+      today |> Date.add(-days_ago) |> Date.to_string()
     end)
   end
 
@@ -385,23 +385,24 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
       Enum.map(data, fn tenant_data ->
         all_time = Map.get(tenant_data, :all_time, %{})
 
-        [
-          Map.get(tenant_data, :tenant_id, "unknown"),
-          Map.get(all_time, :request_count, 0),
-          Map.get(all_time, :prompt_tokens, 0),
-          Map.get(all_time, :completion_tokens, 0),
-          Map.get(all_time, :total_tokens, 0),
-          Map.get(all_time, :total_cost, 0.0),
-          case Map.get(tenant_data, :exported_at) do
-            nil -> ""
-            dt -> DateTime.to_iso8601(dt)
-          end
-        ]
-        |> Enum.join(",")
+        Enum.join(
+          [
+            Map.get(tenant_data, :tenant_id, "unknown"),
+            Map.get(all_time, :request_count, 0),
+            Map.get(all_time, :prompt_tokens, 0),
+            Map.get(all_time, :completion_tokens, 0),
+            Map.get(all_time, :total_tokens, 0),
+            Map.get(all_time, :total_cost, 0.0),
+            case Map.get(tenant_data, :exported_at) do
+              nil -> ""
+              dt -> DateTime.to_iso8601(dt)
+            end
+          ],
+          ","
+        )
       end)
 
-    [Enum.join(headers, ",") | rows]
-    |> Enum.join("\n")
+    Enum.join([Enum.join(headers, ",") | rows], "\n")
   end
 
   # ============================================================================
@@ -430,7 +431,12 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
               >
                 <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
                 Refresh
               </button>
@@ -450,25 +456,29 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Alerts -->
+      
+    <!-- Alerts -->
       <%= if length(@alerts) > 0 do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
           <%= for {alert, index} <- Enum.with_index(@alerts) do %>
             <div class={"rounded-md p-4 mb-2 #{alert_class(Map.get(alert, :type, :info))}"}>
               <div class="flex">
                 <div class="flex-shrink-0">
-                  <%= alert_icon(Map.get(alert, :type, :info)) %>
+                  {alert_icon(Map.get(alert, :type, :info))}
                 </div>
                 <div class="ml-3 flex-1">
                   <p class="text-sm font-medium">
-                    <%= Map.get(alert, :message, "") %>
+                    {Map.get(alert, :message, "")}
                   </p>
                 </div>
                 <div class="ml-auto pl-3">
                   <button phx-click="dismiss_alert" phx-value-index={index} class="inline-flex">
                     <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                      <path
+                        fill-rule="evenodd"
+                        d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                   </button>
                 </div>
@@ -477,8 +487,8 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
           <% end %>
         </div>
       <% end %>
-
-      <!-- Period Selector -->
+      
+    <!-- Period Selector -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         <div class="flex gap-2">
           <%= for period <- [:daily, :monthly, :all_time] do %>
@@ -487,13 +497,13 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
               phx-value-period={period}
               class={"px-4 py-2 text-sm font-medium rounded-md #{if @selected_period == period, do: "bg-blue-600 text-white", else: "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600"}"}
             >
-              <%= String.capitalize(to_string(period) |> String.replace("_", " ")) %>
+              {String.capitalize(to_string(period) |> String.replace("_", " "))}
             </button>
           <% end %>
         </div>
       </div>
-
-      <!-- Loading State -->
+      
+    <!-- Loading State -->
       <%= if @loading do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           <div class="animate-pulse">
@@ -514,7 +524,12 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
                     <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                      />
                     </svg>
                   </div>
                   <div class="ml-5 w-0 flex-1">
@@ -524,7 +539,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                       </dt>
                       <dd class="flex items-baseline">
                         <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                          <%= format_number(Map.get(@usage_data || %{}, :request_count, 0)) %>
+                          {format_number(Map.get(@usage_data || %{}, :request_count, 0))}
                         </div>
                       </dd>
                     </dl>
@@ -532,14 +547,19 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 </div>
               </div>
             </div>
-
-            <!-- Total Tokens -->
+            
+    <!-- Total Tokens -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
                     <svg class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                      />
                     </svg>
                   </div>
                   <div class="ml-5 w-0 flex-1">
@@ -549,7 +569,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                       </dt>
                       <dd class="flex items-baseline">
                         <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                          <%= format_number(Map.get(@usage_data || %{}, :total_tokens, 0)) %>
+                          {format_number(Map.get(@usage_data || %{}, :total_tokens, 0))}
                         </div>
                       </dd>
                     </dl>
@@ -557,14 +577,19 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 </div>
               </div>
             </div>
-
-            <!-- Prompt Tokens -->
+            
+    <!-- Prompt Tokens -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
                     <svg class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
                     </svg>
                   </div>
                   <div class="ml-5 w-0 flex-1">
@@ -574,7 +599,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                       </dt>
                       <dd class="flex items-baseline">
                         <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                          <%= format_number(Map.get(@usage_data || %{}, :prompt_tokens, 0)) %>
+                          {format_number(Map.get(@usage_data || %{}, :prompt_tokens, 0))}
                         </div>
                       </dd>
                     </dl>
@@ -582,14 +607,19 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 </div>
               </div>
             </div>
-
-            <!-- Total Cost -->
+            
+    <!-- Total Cost -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
                     <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                   </div>
                   <div class="ml-5 w-0 flex-1">
@@ -599,7 +629,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                       </dt>
                       <dd class="flex items-baseline">
                         <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                          $<%= format_currency(Map.get(@usage_data || %{}, :total_cost, 0.0)) %>
+                          ${format_currency(Map.get(@usage_data || %{}, :total_cost, 0.0))}
                         </div>
                       </dd>
                     </dl>
@@ -609,8 +639,8 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- Provider Breakdown -->
+        
+    <!-- Provider Breakdown -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
@@ -645,19 +675,19 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                           <%= for {model, data} <- models do %>
                             <tr>
                               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                                <%= provider_display_name(provider) %>
+                                {provider_display_name(provider)}
                               </td>
                               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                <%= model %>
+                                {model}
                               </td>
                               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                <%= format_number(Map.get(data, :request_count, 0)) %>
+                                {format_number(Map.get(data, :request_count, 0))}
                               </td>
                               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                <%= format_number(Map.get(data, :total_tokens, 0)) %>
+                                {format_number(Map.get(data, :total_tokens, 0))}
                               </td>
                               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                $<%= format_currency(Map.get(data, :total_cost, 0.0)) %>
+                                ${format_currency(Map.get(data, :total_cost, 0.0))}
                               </td>
                             </tr>
                           <% end %>
@@ -672,8 +702,8 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- Chart Placeholder -->
+        
+    <!-- Chart Placeholder -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
@@ -683,7 +713,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
               <div class="mt-4 h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
                 <div id="cost-chart" phx-update="ignore" phx-hook="CostChart" data-chart={Jason.encode!(@chart_data || %{})}>
                   <!-- Chart.js will render here -->
-                  <p>Chart data: <%= inspect(Map.get(@chart_data || %{}, :labels, [])) %></p>
+                  <p>Chart data: {inspect(Map.get(@chart_data || %{}, :labels, []))}</p>
                 </div>
               </div>
             </div>
@@ -730,7 +760,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   defp provider_display_name(:ollama), do: "Ollama"
   defp provider_display_name(:lm_studio), do: "LM Studio"
   defp provider_display_name(:openrouter), do: "OpenRouter"
-  defp provider_display_name(provider), do: to_string(provider) |> String.capitalize()
+  defp provider_display_name(provider), do: provider |> to_string() |> String.capitalize()
 
   defp alert_class(:warning), do: "bg-yellow-50 dark:bg-yellow-900/20"
   defp alert_class(:error), do: "bg-red-50 dark:bg-red-900/20"
@@ -741,7 +771,11 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
 
     ~H"""
     <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-      <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+      <path
+        fill-rule="evenodd"
+        d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+        clip-rule="evenodd"
+      />
     </svg>
     """
   end
@@ -751,7 +785,11 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
 
     ~H"""
     <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+      <path
+        fill-rule="evenodd"
+        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+        clip-rule="evenodd"
+      />
     </svg>
     """
   end
@@ -761,7 +799,11 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
 
     ~H"""
     <svg class="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+      <path
+        fill-rule="evenodd"
+        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+        clip-rule="evenodd"
+      />
     </svg>
     """
   end

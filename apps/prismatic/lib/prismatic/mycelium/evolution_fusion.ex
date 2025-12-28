@@ -200,7 +200,11 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
 
   @spec trigger_propagation(map(), keyword()) :: {:ok, map()} | {:error, term()}
   def trigger_propagation(evolution_result, opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_propagation, evolution_result, opts}, @propagation_timeout)
+    GenServer.call(
+      __MODULE__,
+      {:trigger_propagation, evolution_result, opts},
+      @propagation_timeout
+    )
   end
 
   @doc """

@@ -47,15 +47,16 @@ defmodule Mix.Tasks.DriftDetection do
 
   @impl Mix.Task
   def run(args) do
-    {options, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        scan_only: :boolean,
-        registry: :string,
-        force_sync: :boolean,
-        verbose: :boolean,
-        help: :boolean
-      ]
-    )
+    {options, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          scan_only: :boolean,
+          registry: :string,
+          force_sync: :boolean,
+          verbose: :boolean,
+          help: :boolean
+        ]
+      )
 
     if options[:help] do
       show_help()
@@ -77,27 +78,36 @@ defmodule Mix.Tasks.DriftDetection do
     }
 
     # Run detection based on options
-    drift_state = case options[:registry] do
-      "agents" -> detect_agent_drift(drift_state, options)
-      "commands" -> detect_command_drift(drift_state, options)
-      "workflows" -> detect_workflow_drift(drift_state, options)
-      nil ->
-        drift_state
-        |> detect_agent_drift(options)
-        |> detect_command_drift(options)
-        |> detect_workflow_drift(options)
-        |> detect_trinity_bridge_drift(options)
-        |> detect_aiad_index_drift(options)
-      unknown ->
-        Mix.shell().error("❌ Unknown registry type: #{unknown}")
-        System.stop(2)
-    end
+    drift_state =
+      case options[:registry] do
+        "agents" ->
+          detect_agent_drift(drift_state, options)
 
-    total_time = System.convert_time_unit(
-      System.monotonic_time() - start_time,
-      :native,
-      :millisecond
-    )
+        "commands" ->
+          detect_command_drift(drift_state, options)
+
+        "workflows" ->
+          detect_workflow_drift(drift_state, options)
+
+        nil ->
+          drift_state
+          |> detect_agent_drift(options)
+          |> detect_command_drift(options)
+          |> detect_workflow_drift(options)
+          |> detect_trinity_bridge_drift(options)
+          |> detect_aiad_index_drift(options)
+
+        unknown ->
+          Mix.shell().error("❌ Unknown registry type: #{unknown}")
+          System.stop(2)
+      end
+
+    total_time =
+      System.convert_time_unit(
+        System.monotonic_time() - start_time,
+        :native,
+        :millisecond
+      )
 
     # Generate final report and take action
     final_decision(drift_state, total_time, options)
@@ -124,7 +134,9 @@ defmodule Mix.Tasks.DriftDetection do
     if drift == 0 do
       Mix.shell().info("✅ Agent registry synchronized (#{agents_source_count} agents)")
     else
-      Mix.shell().error("❌ Agent drift detected: #{drift} (#{agents_source_count} vs #{agents_registry_count})")
+      Mix.shell().error(
+        "❌ Agent drift detected: #{drift} (#{agents_source_count} vs #{agents_registry_count})"
+      )
 
       unless options[:scan_only] do
         repair_agent_drift(agents_source_count, agents_registry_count, options)
@@ -153,13 +165,18 @@ defmodule Mix.Tasks.DriftDetection do
 
     if options[:verbose] do
       Mix.shell().info("Source files (.aiad/commands/): #{commands_source_count}")
-      Mix.shell().info("Registry entries (.claude/COMMAND_REGISTRY.md): #{commands_registry_count}")
+
+      Mix.shell().info(
+        "Registry entries (.claude/COMMAND_REGISTRY.md): #{commands_registry_count}"
+      )
     end
 
     if drift == 0 do
       Mix.shell().info("✅ Command registry synchronized (#{commands_source_count} commands)")
     else
-      Mix.shell().error("❌ Command drift detected: #{drift} (#{commands_source_count} vs #{commands_registry_count})")
+      Mix.shell().error(
+        "❌ Command drift detected: #{drift} (#{commands_source_count} vs #{commands_registry_count})"
+      )
 
       unless options[:scan_only] do
         repair_command_drift(commands_source_count, commands_registry_count, options)
@@ -194,7 +211,9 @@ defmodule Mix.Tasks.DriftDetection do
     if drift == 0 do
       Mix.shell().info("✅ Workflow registry synchronized (#{workflows_aiad_count} workflows)")
     else
-      Mix.shell().error("❌ Workflow drift detected: #{drift} (#{workflows_aiad_count} vs #{workflows_claude_count})")
+      Mix.shell().error(
+        "❌ Workflow drift detected: #{drift} (#{workflows_aiad_count} vs #{workflows_claude_count})"
+      )
 
       unless options[:scan_only] do
         repair_workflow_drift(workflows_aiad_count, workflows_claude_count, options)
@@ -281,8 +300,12 @@ defmodule Mix.Tasks.DriftDetection do
     case File.ls(directory) do
       {:ok, files} ->
         files
-        |> Enum.filter(&(Path.wildcard(pattern) |> Enum.member?(&1) or String.ends_with?(&1, String.trim_leading(pattern, "*"))))
+        |> Enum.filter(
+          &(Path.wildcard(pattern) |> Enum.member?(&1) or
+              String.ends_with?(&1, String.trim_leading(pattern, "*")))
+        )
         |> length()
+
       {:error, _} ->
         0
     end
@@ -297,12 +320,14 @@ defmodule Mix.Tasks.DriftDetection do
           case Regex.run(~r/\*\*Total\*\*:?\s*(\d+)\s*agents?/i, content) do
             [_full_match, count_str] ->
               String.to_integer(count_str)
+
             nil ->
               # Fallback: count entries manually
               content
               |> String.split("\n")
               |> Enum.count(fn line -> String.starts_with?(String.trim(line), "- **") end)
           end
+
         {:error, _} ->
           0
       end
@@ -320,12 +345,14 @@ defmodule Mix.Tasks.DriftDetection do
           case Regex.run(~r/\*\*Total\*\*:?\s*(\d+)\s*commands?/i, content) do
             [_full_match, count_str] ->
               String.to_integer(count_str)
+
             nil ->
               # Fallback: count entries manually
               content
               |> String.split("\n")
               |> Enum.count(fn line -> String.contains?(line, "**`/") end)
           end
+
         {:error, _} ->
           0
       end
@@ -348,11 +375,12 @@ defmodule Mix.Tasks.DriftDetection do
 
     missing_files = Enum.filter(bridge_files, fn file -> not File.exists?(file) end)
 
-    issues = if Enum.empty?(missing_files) do
-      issues
-    else
-      issues ++ ["Missing Trinity bridge files: #{Enum.join(missing_files, ", ")}"]
-    end
+    issues =
+      if Enum.empty?(missing_files) do
+        issues
+      else
+        issues ++ ["Missing Trinity bridge files: #{Enum.join(missing_files, ", ")}"]
+      end
 
     issues
   end
@@ -369,9 +397,11 @@ defmodule Mix.Tasks.DriftDetection do
                 {:ok, datetime, _} -> {:ok, datetime}
                 {:error, _} -> {:error, "Invalid timestamp format"}
               end
+
             nil ->
               {:error, "No sync timestamp found"}
           end
+
         {output, _exit_code} ->
           {:error, "AIAD command failed: #{output}"}
       end
@@ -390,6 +420,7 @@ defmodule Mix.Tasks.DriftDetection do
       case System.cmd("./.aiad/bin/aiad", ["index"], stderr_to_stdout: true) do
         {_output, 0} ->
           Mix.shell().info("✅ Agent registry synchronized")
+
         {output, _exit_code} ->
           Mix.shell().error("❌ Agent registry repair failed: #{output}")
       end
@@ -406,6 +437,7 @@ defmodule Mix.Tasks.DriftDetection do
       case System.cmd("./.aiad/bin/aiad", ["index"], stderr_to_stdout: true) do
         {_output, 0} ->
           Mix.shell().info("✅ Command registry synchronized")
+
         {output, _exit_code} ->
           Mix.shell().error("❌ Command registry repair failed: #{output}")
       end
@@ -429,6 +461,7 @@ defmodule Mix.Tasks.DriftDetection do
       case System.cmd("./.aiad/bin/aiad", ["trinity", "regenerate"], stderr_to_stdout: true) do
         {_output, 0} ->
           Mix.shell().info("✅ Trinity Bridge synchronized")
+
         {output, _exit_code} ->
           Mix.shell().error("❌ Trinity Bridge repair failed: #{output}")
       end
@@ -444,6 +477,7 @@ defmodule Mix.Tasks.DriftDetection do
       case System.cmd("./.aiad/bin/aiad", ["index", "--force"], stderr_to_stdout: true) do
         {_output, 0} ->
           Mix.shell().info("✅ AIAD index updated")
+
         {output, _exit_code} ->
           Mix.shell().error("❌ AIAD index repair failed: #{output}")
       end
@@ -509,17 +543,17 @@ defmodule Mix.Tasks.DriftDetection do
   # Calculate total drift score
   defp calculate_total_drift(drift_state) do
     abs(drift_state.agents.drift) +
-    abs(drift_state.commands.drift) +
-    abs(drift_state.workflows.drift) +
-    length(drift_state.trinity_bridge.issues) +
-    (if drift_state.aiad_index.status == :error, do: 5, else: 0)
+      abs(drift_state.commands.drift) +
+      abs(drift_state.workflows.drift) +
+      length(drift_state.trinity_bridge.issues) +
+      if drift_state.aiad_index.status == :error, do: 5, else: 0
   end
 
   # Detect critical drift
   defp detect_critical_drift(drift_state) do
     abs(drift_state.agents.drift) > 10 or
-    abs(drift_state.commands.drift) > 10 or
-    length(drift_state.trinity_bridge.issues) > 3
+      abs(drift_state.commands.drift) > 10 or
+      length(drift_state.trinity_bridge.issues) > 3
   end
 
   # Status printing helpers
@@ -527,7 +561,9 @@ defmodule Mix.Tasks.DriftDetection do
     if registry.drift == 0 do
       Mix.shell().info("   ✅ #{name}: #{registry.source_count} (synchronized)")
     else
-      Mix.shell().error("   ❌ #{name}: #{registry.drift} drift (#{registry.source_count} vs #{registry.registry_count})")
+      Mix.shell().error(
+        "   ❌ #{name}: #{registry.drift} drift (#{registry.source_count} vs #{registry.registry_count})"
+      )
     end
   end
 

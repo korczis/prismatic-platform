@@ -300,7 +300,10 @@ defmodule Prismatic.Transcendence.MCPIntegration do
           }
 
         :error ->
-          Logger.warning("[Transcendence.MCPIntegration] Blackboard publish failed (module not available)")
+          Logger.warning(
+            "[Transcendence.MCPIntegration] Blackboard publish failed (module not available)"
+          )
+
           %{state | error_count: state.error_count + 1}
       end
     rescue

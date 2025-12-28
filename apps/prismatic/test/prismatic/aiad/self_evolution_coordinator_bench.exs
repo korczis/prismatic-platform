@@ -39,6 +39,7 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinatorBench do
       nil ->
         {:ok, _pid} = SelfEvolutionCoordinator.start_link([])
         IO.puts("Started SelfEvolutionCoordinator for benchmarks")
+
       _pid ->
         IO.puts("SelfEvolutionCoordinator already running")
     end
@@ -51,7 +52,9 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinatorBench do
       %{
         "get_status" => fn -> SelfEvolutionCoordinator.get_status() end,
         "get_trigger_status" => fn -> SelfEvolutionCoordinator.get_trigger_status() end,
-        "get_mycelial_visualization" => fn -> SelfEvolutionCoordinator.get_mycelial_network_visualization() end
+        "get_mycelial_visualization" => fn ->
+          SelfEvolutionCoordinator.get_mycelial_network_visualization()
+        end
       },
       warmup: 1,
       time: 3,
@@ -134,13 +137,15 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinatorBench do
       %{type: :capability_pattern, fitness: 0.8}
     ]
 
-    medium_patterns = for i <- 1..5 do
-      %{type: :capability_pattern, fitness: 0.7 + i * 0.02}
-    end
+    medium_patterns =
+      for i <- 1..5 do
+        %{type: :capability_pattern, fitness: 0.7 + i * 0.02}
+      end
 
-    large_patterns = for i <- 1..20 do
-      %{type: :capability_pattern, fitness: 0.5 + i * 0.02}
-    end
+    large_patterns =
+      for i <- 1..20 do
+        %{type: :capability_pattern, fitness: 0.5 + i * 0.02}
+      end
 
     Benchee.run(
       %{
@@ -172,9 +177,11 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinatorBench do
     Benchee.run(
       %{
         "10_concurrent_status_calls" => fn ->
-          tasks = for _ <- 1..10 do
-            Task.async(fn -> SelfEvolutionCoordinator.get_status() end)
-          end
+          tasks =
+            for _ <- 1..10 do
+              Task.async(fn -> SelfEvolutionCoordinator.get_status() end)
+            end
+
           Task.await_many(tasks, 5000)
         end,
         "10_concurrent_mixed_calls" => fn ->
@@ -190,6 +197,7 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinatorBench do
             Task.async(fn -> SelfEvolutionCoordinator.get_mycelial_network_visualization() end),
             Task.async(fn -> SelfEvolutionCoordinator.sync_registries() end)
           ]
+
           Task.await_many(tasks, 5000)
         end,
         "sequential_full_cycle" => fn ->

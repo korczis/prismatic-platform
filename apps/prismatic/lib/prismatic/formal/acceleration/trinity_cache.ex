@@ -24,11 +24,11 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   @type cache_result :: {:hit, cache_level(), cache_value()} | {:miss, [cache_level()]}
 
   @type verification_request :: %{
-    type: :kuzu | :prolog | :lean4 | :trinity,
-    query: term(),
-    context: map(),
-    hash: String.t()
-  }
+          type: :kuzu | :prolog | :lean4 | :trinity,
+          query: term(),
+          context: map(),
+          hash: String.t()
+        }
 
   # Cache configuration
   @l1_ttl_seconds 60
@@ -81,8 +81,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
     :ets.new(@ets_table_l2_embeddings, [:named_table, :set, :public, {:read_concurrency, true}])
 
     # Schedule periodic cleanup
-    Process.send_after(self(), :cleanup_expired, 30_000)  # Every 30 seconds
-    Process.send_after(self(), :compact_l4, 3_600_000)    # Every hour
+    # Every 30 seconds
+    Process.send_after(self(), :cleanup_expired, 30_000)
+    # Every hour
+    Process.send_after(self(), :compact_l4, 3_600_000)
 
     state = %{
       stats: %{
@@ -94,7 +96,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
         cache_efficiency: 0.0
       },
       l1_size: 0,
-      embedding_engine: nil  # Will initialize lazily
+      # Will initialize lazily
+      embedding_engine: nil
     }
 
     Logger.info("[TrinityCache] Initialized 4-tier caching system")
@@ -106,15 +109,16 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   def handle_call({:get, request}, _from, state) do
     start_time = System.monotonic_time(:microsecond)
 
-    result = case lookup_cascade(request, state) do
-      {:hit, level, value} ->
-        # Promote to higher cache levels if hit in lower levels
-        promote_cache_entry(request, value, level)
-        {:hit, level, value}
+    result =
+      case lookup_cascade(request, state) do
+        {:hit, level, value} ->
+          # Promote to higher cache levels if hit in lower levels
+          promote_cache_entry(request, value, level)
+          {:hit, level, value}
 
-      {:miss, checked_levels} ->
-        {:miss, checked_levels}
-    end
+        {:miss, checked_levels} ->
+          {:miss, checked_levels}
+      end
 
     # Update stats
     new_state = update_stats(state, result)
@@ -128,12 +132,13 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      l1_size: state.l1_size,
-      l1_capacity: @l1_max_size,
-      l2_size: :ets.info(@ets_table_l2_embeddings, :size),
-      cache_hit_rate: calculate_hit_rate(state.stats)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        l1_size: state.l1_size,
+        l1_capacity: @l1_max_size,
+        l2_size: :ets.info(@ets_table_l2_embeddings, :size),
+        cache_hit_rate: calculate_hit_rate(state.stats)
+      })
 
     {:reply, stats, state}
   end
@@ -143,8 +148,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
     # Store in all appropriate cache levels
     :ok = store_l1(request, value)
     :ok = store_l2(request, value, state)
-    Task.start(fn -> store_l3(request, value) end)  # Async
-    Task.start(fn -> store_l4(request, value) end)  # Async
+    # Async
+    Task.start(fn -> store_l3(request, value) end)
+    # Async
+    Task.start(fn -> store_l4(request, value) end)
 
     new_state = Map.update!(state, :l1_size, &min(&1 + 1, @l1_max_size))
 
@@ -181,14 +188,19 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   def handle_info(:cleanup_expired, state) do
     # Clean expired L1 entries
     current_time = System.system_time(:second)
+
     expired_keys =
-      :ets.foldl(fn {key, {_value, timestamp}}, acc ->
-        if current_time - timestamp > @l1_ttl_seconds do
-          [key | acc]
-        else
-          acc
-        end
-      end, [], @ets_table_l1)
+      :ets.foldl(
+        fn {key, {_value, timestamp}}, acc ->
+          if current_time - timestamp > @l1_ttl_seconds do
+            [key | acc]
+          else
+            acc
+          end
+        end,
+        [],
+        @ets_table_l1
+      )
 
     Enum.each(expired_keys, &:ets.delete(@ets_table_l1, &1))
 
@@ -217,11 +229,15 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   defp lookup_cascade(request, state) do
     # L1 Hot Cache - Exact match
     case lookup_l1(request) do
-      {:hit, value} -> {:hit, :l1, value}
+      {:hit, value} ->
+        {:hit, :l1, value}
+
       :miss ->
         # L2 Semantic Cache - Similarity match
         case lookup_l2(request, state) do
-          {:hit, value} -> {:hit, :l2, value}
+          {:hit, value} ->
+            {:hit, :l2, value}
+
           :miss ->
             # L3 Proof Cache - Dependency aware (stub - always :miss)
             # L4 Persistent Cache - Full historical (stub - always :miss)
@@ -246,17 +262,24 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
 
     # Find similar embeddings above threshold
     similar_entries =
-      :ets.foldl(fn {_key, {embedding, value}}, acc ->
-        similarity = cosine_similarity(query_embedding, embedding)
-        if similarity >= @l2_similarity_threshold do
-          [{similarity, value} | acc]
-        else
-          acc
-        end
-      end, [], @ets_table_l2_embeddings)
+      :ets.foldl(
+        fn {_key, {embedding, value}}, acc ->
+          similarity = cosine_similarity(query_embedding, embedding)
+
+          if similarity >= @l2_similarity_threshold do
+            [{similarity, value} | acc]
+          else
+            acc
+          end
+        end,
+        [],
+        @ets_table_l2_embeddings
+      )
 
     case similar_entries do
-      [] -> :miss
+      [] ->
+        :miss
+
       entries ->
         # Return highest similarity match
         {_similarity, value} = Enum.max_by(entries, fn {sim, _} -> sim end)
@@ -377,17 +400,23 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   defp evict_lru_l1 do
     # Find and evict least recently used entry
     oldest_entry =
-      :ets.foldl(fn {key, {_value, timestamp}}, acc ->
-        case acc do
-          nil -> {key, timestamp}
-          {_old_key, old_timestamp} ->
-            if timestamp < old_timestamp do
+      :ets.foldl(
+        fn {key, {_value, timestamp}}, acc ->
+          case acc do
+            nil ->
               {key, timestamp}
-            else
-              acc
-            end
-        end
-      end, nil, @ets_table_l1)
+
+            {_old_key, old_timestamp} ->
+              if timestamp < old_timestamp do
+                {key, timestamp}
+              else
+                acc
+              end
+          end
+        end,
+        nil,
+        @ets_table_l1
+      )
 
     case oldest_entry do
       {key, _timestamp} -> :ets.delete(@ets_table_l1, key)
@@ -398,14 +427,15 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   defp update_stats(state, result) do
     new_total = state.stats.total_requests + 1
 
-    new_stats = case result do
-      {:hit, :l1, _} -> Map.update!(state.stats, :l1_hits, &(&1 + 1))
-      {:hit, :l2, _} -> Map.update!(state.stats, :l2_hits, &(&1 + 1))
-      {:hit, :l3, _} -> Map.update!(state.stats, :l3_hits, &(&1 + 1))
-      {:hit, :l4, _} -> Map.update!(state.stats, :l4_hits, &(&1 + 1))
-      {:miss, _} -> state.stats
-    end
-    |> Map.put(:total_requests, new_total)
+    new_stats =
+      case result do
+        {:hit, :l1, _} -> Map.update!(state.stats, :l1_hits, &(&1 + 1))
+        {:hit, :l2, _} -> Map.update!(state.stats, :l2_hits, &(&1 + 1))
+        {:hit, :l3, _} -> Map.update!(state.stats, :l3_hits, &(&1 + 1))
+        {:hit, :l4, _} -> Map.update!(state.stats, :l4_hits, &(&1 + 1))
+        {:miss, _} -> state.stats
+      end
+      |> Map.put(:total_requests, new_total)
 
     Map.put(state, :stats, new_stats)
   end
@@ -431,15 +461,20 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   # Telemetry helper (suppresses undefined module warning)
   if Code.ensure_loaded?(:telemetry) do
     defp emit_telemetry(result, lookup_time) do
-      :telemetry.execute([:prismatic, :trinity, :cache_lookup], %{
-        lookup_time: lookup_time
-      }, %{
-        result: elem(result, 0),
-        level: case result do
-          {:hit, level, _} -> level
-          {:miss, _} -> :miss
-        end
-      })
+      :telemetry.execute(
+        [:prismatic, :trinity, :cache_lookup],
+        %{
+          lookup_time: lookup_time
+        },
+        %{
+          result: elem(result, 0),
+          level:
+            case result do
+              {:hit, level, _} -> level
+              {:miss, _} -> :miss
+            end
+        }
+      )
     end
   else
     defp emit_telemetry(_result, _lookup_time), do: :ok

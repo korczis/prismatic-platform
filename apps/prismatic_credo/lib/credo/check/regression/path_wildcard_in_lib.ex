@@ -91,7 +91,7 @@ defmodule Credo.Check.Regression.PathWildcardInLib do
 
     # Check current line and 3 preceding lines for "fallback" context
     lines_to_check =
-      (max(1, line_no - 3)..line_no)
+      max(1, line_no - 3)..line_no
       |> Enum.map(fn n -> Enum.at(source_lines, n - 1) end)
       |> Enum.reject(&is_nil/1)
 

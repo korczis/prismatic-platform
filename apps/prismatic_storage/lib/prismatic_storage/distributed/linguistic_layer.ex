@@ -43,26 +43,32 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
   # State structure for linguistic layer
   defstruct [
-    :language_models,    # NLG/NLU models
-    :template_library,   # Report templates
-    :conversation_history, # Chat history
-    :user_preferences,   # Language preferences
-    :context_memory,     # Cluster context memory
-    :vocabulary,         # Technical vocabulary
+    # NLG/NLU models
+    :language_models,
+    # Report templates
+    :template_library,
+    # Chat history
+    :conversation_history,
+    # Language preferences
+    :user_preferences,
+    # Cluster context memory
+    :context_memory,
+    # Technical vocabulary
+    :vocabulary,
     last_interaction: nil,
     default_language: "en"
   ]
 
   @type state :: %__MODULE__{
-    language_models: map(),
-    template_library: map(),
-    conversation_history: [map()],
-    user_preferences: map(),
-    context_memory: map(),
-    vocabulary: map(),
-    last_interaction: DateTime.t() | nil,
-    default_language: String.t()
-  }
+          language_models: map(),
+          template_library: map(),
+          conversation_history: [map()],
+          user_preferences: map(),
+          context_memory: map(),
+          vocabulary: map(),
+          last_interaction: DateTime.t() | nil,
+          default_language: String.t()
+        }
 
   @doc """
   Initializes the linguistic layer with language models.
@@ -130,7 +136,8 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
       verbosity = get_verbosity_level(state.user_preferences)
 
       # Select appropriate template
-      template = select_report_template(cluster_metrics, language, verbosity, state.template_library)
+      template =
+        select_report_template(cluster_metrics, language, verbosity, state.template_library)
 
       # Generate report sections
       sections = %{
@@ -138,21 +145,24 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
         health_narrative: generate_health_narrative(cluster_metrics, language),
         performance_story: generate_performance_story(cluster_metrics, language),
         recommendations: generate_recommendations_narrative(cluster_metrics, language),
-        technical_details: if(verbosity in [:detailed, :technical],
-          do: generate_technical_details(cluster_metrics, language),
-          else: nil)
+        technical_details:
+          if(verbosity in [:detailed, :technical],
+            do: generate_technical_details(cluster_metrics, language),
+            else: nil
+          )
       }
 
       # Compile final report
       report = compile_report(template, sections, cluster_metrics)
 
       # Update conversation history
-      _updated_state = record_interaction(state, %{
-        type: :report_generation,
-        language: language,
-        verbosity: verbosity,
-        success: true
-      })
+      _updated_state =
+        record_interaction(state, %{
+          type: :report_generation,
+          language: language,
+          verbosity: verbosity,
+          success: true
+        })
 
       {:ok, report}
     rescue
@@ -203,16 +213,19 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     # Adapt language models if language changed
     current_language = Map.get(state.user_preferences, :language)
     new_language = Map.get(new_preferences, :language)
-    updated_models = if new_language != current_language do
-      adapt_models_for_language(state.language_models, Map.get(updated_preferences, :language))
-    else
-      state.language_models
-    end
 
-    %{state |
-      user_preferences: updated_preferences,
-      language_models: updated_models,
-      last_interaction: DateTime.utc_now() |> DateTime.truncate(:second)
+    updated_models =
+      if new_language != current_language do
+        adapt_models_for_language(state.language_models, Map.get(updated_preferences, :language))
+      else
+        state.language_models
+      end
+
+    %{
+      state
+      | user_preferences: updated_preferences,
+        language_models: updated_models,
+        last_interaction: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -277,7 +290,6 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
         {{summary_narrative}}
         """,
-
         health_narrative: """
         ## Health Status Narrative
 
@@ -288,7 +300,6 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
         - Connectivity: {{connectivity}}
         - Resource Utilization: {{resource_usage}}
         """,
-
         performance_story: """
         ## Performance Analysis
 
@@ -299,14 +310,12 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
         - Throughput: {{throughput}} ops/sec
         - Error Rate: {{error_rate}}%
         """,
-
         recommendations: """
         ## Strategic Recommendations
 
         {{recommendations_narrative}}
         """
       },
-
       "cs" => %{
         executive_summary: """
         # Shrnutí Clusteru
@@ -317,7 +326,6 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
         {{summary_narrative}}
         """,
-
         health_narrative: """
         ## Stav Zdraví Systému
 
@@ -328,7 +336,6 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
         - Konektivita: {{connectivity}}
         - Využití Zdrojů: {{resource_usage}}
         """,
-
         performance_story: """
         ## Analýza Výkonu
 
@@ -339,7 +346,6 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
         - Propustnost: {{throughput}} ops/sec
         - Míra Chyb: {{error_rate}}%
         """,
-
         recommendations: """
         ## Strategická Doporučení
 
@@ -353,33 +359,78 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     %{
       "en" => %{
         cluster_terms: [
-          "node", "cluster", "topology", "consensus", "distributed",
-          "failover", "load balancing", "scalability", "throughput",
-          "latency", "availability", "consistency", "partition tolerance"
+          "node",
+          "cluster",
+          "topology",
+          "consensus",
+          "distributed",
+          "failover",
+          "load balancing",
+          "scalability",
+          "throughput",
+          "latency",
+          "availability",
+          "consistency",
+          "partition tolerance"
         ],
         status_terms: [
-          "healthy", "degraded", "unhealthy", "optimal", "critical",
-          "stable", "unstable", "recovering", "failing"
+          "healthy",
+          "degraded",
+          "unhealthy",
+          "optimal",
+          "critical",
+          "stable",
+          "unstable",
+          "recovering",
+          "failing"
         ],
         action_terms: [
-          "scale up", "scale down", "optimize", "migrate", "failover",
-          "restart", "upgrade", "monitor", "analyze"
+          "scale up",
+          "scale down",
+          "optimize",
+          "migrate",
+          "failover",
+          "restart",
+          "upgrade",
+          "monitor",
+          "analyze"
         ]
       },
-
       "cs" => %{
         cluster_terms: [
-          "uzel", "cluster", "topologie", "konsensus", "distribuovaný",
-          "přepnutí při selhání", "vyvažování zátěže", "škálovatelnost",
-          "propustnost", "latence", "dostupnost", "konzistence"
+          "uzel",
+          "cluster",
+          "topologie",
+          "konsensus",
+          "distribuovaný",
+          "přepnutí při selhání",
+          "vyvažování zátěže",
+          "škálovatelnost",
+          "propustnost",
+          "latence",
+          "dostupnost",
+          "konzistence"
         ],
         status_terms: [
-          "zdravý", "degradovaný", "nezdravý", "optimální", "kritický",
-          "stabilní", "nestabilní", "obnovující se", "selhávající"
+          "zdravý",
+          "degradovaný",
+          "nezdravý",
+          "optimální",
+          "kritický",
+          "stabilní",
+          "nestabilní",
+          "obnovující se",
+          "selhávající"
         ],
         action_terms: [
-          "škálovat nahoru", "škálovat dolů", "optimalizovat", "migrovat",
-          "restartovat", "upgradovat", "monitorovat", "analyzovat"
+          "škálovat nahoru",
+          "škálovat dolů",
+          "optimalizovat",
+          "migrovat",
+          "restartovat",
+          "upgradovat",
+          "monitorovat",
+          "analyzovat"
         ]
       }
     }
@@ -388,15 +439,17 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
   defp calculate_communication_clarity(conversation_history) do
     case conversation_history do
       [] ->
-        1.0 # No interactions yet, assume perfect clarity
+        # No interactions yet, assume perfect clarity
+        1.0
 
       [_ | _] ->
         # Analyze recent interactions for clarity metrics
         recent_interactions = Enum.take(conversation_history, 10)
 
-        successful_interactions = Enum.count(recent_interactions, fn interaction ->
-          Map.get(interaction, :success, false)
-        end)
+        successful_interactions =
+          Enum.count(recent_interactions, fn interaction ->
+            Map.get(interaction, :success, false)
+          end)
 
         successful_interactions / length(recent_interactions)
     end
@@ -418,7 +471,8 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     en_cluster_terms = Map.get(en_vocab, :cluster_terms, [])
     cs_cluster_terms = Map.get(cs_vocab, :cluster_terms, [])
 
-    en_coverage = length(en_cluster_terms) / 20 # Target 20 cluster terms
+    # Target 20 cluster terms
+    en_coverage = length(en_cluster_terms) / 20
     cs_coverage = length(cs_cluster_terms) / 20
 
     %{
@@ -431,7 +485,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
   defp calculate_linguistic_confidence(communication_clarity, model_performance) do
     # Weight communication clarity more heavily
     overall_perf = Map.get(model_performance, :overall_performance, 0.0)
-    (communication_clarity * 0.6) + (overall_perf * 0.4)
+    communication_clarity * 0.6 + overall_perf * 0.4
   end
 
   defp get_active_languages(user_preferences) do
@@ -450,10 +504,19 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     templates = Map.get(template_library, language, template_library["en"])
 
     case verbosity do
-      :brief -> Map.take(templates, [:executive_summary])
-      :normal -> Map.take(templates, [:executive_summary, :health_narrative, :recommendations])
-      :detailed -> templates
-      :technical -> Map.merge(templates, %{technical_details: "## Technical Details\n\n{{technical_narrative}}"})
+      :brief ->
+        Map.take(templates, [:executive_summary])
+
+      :normal ->
+        Map.take(templates, [:executive_summary, :health_narrative, :recommendations])
+
+      :detailed ->
+        templates
+
+      :technical ->
+        Map.merge(templates, %{
+          technical_details: "## Technical Details\n\n{{technical_narrative}}"
+        })
     end
   end
 
@@ -464,11 +527,12 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     case language do
       "cs" ->
         "Cluster běží s #{node_count} uzly ve stavu #{health_to_czech(health)}. " <>
-        "Systém vykazuje #{performance_summary_czech(cluster_metrics)} výkon."
+          "Systém vykazuje #{performance_summary_czech(cluster_metrics)} výkon."
 
-      _ -> # English default
+      # English default
+      _ ->
         "The cluster is running with #{node_count} nodes in #{health} state. " <>
-        "System demonstrates #{performance_summary_english(cluster_metrics)} performance."
+          "System demonstrates #{performance_summary_english(cluster_metrics)} performance."
     end
   end
 
@@ -479,13 +543,14 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     case language do
       "cs" ->
         "Cluster vykazuje #{connectivity_to_czech(connectivity)} konektivitu mezi uzly. " <>
-        "Využití zdrojů je #{resource_narrative_czech(resource_util)}. " <>
-        "Síťová komunikace probíhá #{network_narrative_czech(cluster_metrics)}."
+          "Využití zdrojů je #{resource_narrative_czech(resource_util)}. " <>
+          "Síťová komunikace probíhá #{network_narrative_czech(cluster_metrics)}."
 
-      _ -> # English default
+      # English default
+      _ ->
         "The cluster shows #{connectivity} connectivity between nodes. " <>
-        "Resource utilization is #{resource_narrative_english(resource_util)}. " <>
-        "Network communication is #{network_narrative_english(cluster_metrics)}."
+          "Resource utilization is #{resource_narrative_english(resource_util)}. " <>
+          "Network communication is #{network_narrative_english(cluster_metrics)}."
     end
   end
 
@@ -495,11 +560,12 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     case language do
       "cs" ->
         "Výkon clusteru je charakterizován latencí #{latency}ms mezi uzly. " <>
-        "Propustnost systému zůstává stabilní s minimálními výkyvy."
+          "Propustnost systému zůstává stabilní s minimálními výkyvy."
 
-      _ -> # English default
+      # English default
+      _ ->
         "Cluster performance is characterized by #{latency}ms latency between nodes. " <>
-        "System throughput remains stable with minimal fluctuations."
+          "System throughput remains stable with minimal fluctuations."
     end
   end
 
@@ -513,7 +579,8 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
         |> Enum.join("\n- ")
         |> (&("- " <> &1)).()
 
-      _ -> # English default
+      # English default
+      _ ->
         recommendations
         |> Enum.map(&("- " <> &1))
         |> Enum.join("\n")
@@ -530,7 +597,8 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
         - Scheduler utilization: #{get_in(cluster_metrics, [:resource_utilization, :process_count]) || 0} procesů
         """
 
-      _ -> # English default
+      # English default
+      _ ->
         """
         **Technical Metrics:**
         - Process count: #{map_size(cluster_metrics)}
@@ -563,23 +631,34 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
   defp replace_metrics_placeholders(text, cluster_metrics) do
     text
-    |> String.replace("{{connectivity}}", to_string(Map.get(cluster_metrics, :connectivity, "unknown")))
-    |> String.replace("{{resource_usage}}", "normal") # Simplified
-    |> String.replace("{{avg_latency}}", to_string(get_in(cluster_metrics, [:network_latency, :latency_ms]) || 0))
-    |> String.replace("{{throughput}}", "100") # Mock data
-    |> String.replace("{{error_rate}}", "0.1") # Mock data
+    |> String.replace(
+      "{{connectivity}}",
+      to_string(Map.get(cluster_metrics, :connectivity, "unknown"))
+    )
+    # Simplified
+    |> String.replace("{{resource_usage}}", "normal")
+    |> String.replace(
+      "{{avg_latency}}",
+      to_string(get_in(cluster_metrics, [:network_latency, :latency_ms]) || 0)
+    )
+    # Mock data
+    |> String.replace("{{throughput}}", "100")
+    # Mock data
+    |> String.replace("{{error_rate}}", "0.1")
   end
 
   defp record_interaction(state, interaction) do
-    interaction_record = Map.merge(interaction, %{
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
+    interaction_record =
+      Map.merge(interaction, %{
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
     updated_history = [interaction_record | Enum.take(state.conversation_history, 99)]
 
-    %{state |
-      conversation_history: updated_history,
-      last_interaction: Map.get(interaction_record, :timestamp)
+    %{
+      state
+      | conversation_history: updated_history,
+        last_interaction: Map.get(interaction_record, :timestamp)
     }
   end
 
@@ -590,29 +669,34 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     user_input_lower = String.downcase(user_input)
 
     intents_map = Map.get(intent_classifier, :intents, %{})
-    detected_intent = intents_map
-    |> Enum.find_value(fn {intent, config} ->
-      patterns = Map.get(config, :patterns, [])
-      if Enum.any?(patterns, &String.contains?(user_input_lower, &1)) do
-        intent
-      end
-    end)
+
+    detected_intent =
+      intents_map
+      |> Enum.find_value(fn {intent, config} ->
+        patterns = Map.get(config, :patterns, [])
+
+        if Enum.any?(patterns, &String.contains?(user_input_lower, &1)) do
+          intent
+        end
+      end)
 
     intent = detected_intent || "unknown"
     confidence = if detected_intent, do: 0.85, else: 0.3
 
-    {:ok, %{
-      intent: intent,
-      confidence: confidence,
-      original_text: user_input,
-      parsed_entities: extract_entities(user_input)
-    }}
+    {:ok,
+     %{
+       intent: intent,
+       confidence: confidence,
+       original_text: user_input,
+       parsed_entities: extract_entities(user_input)
+     }}
   end
 
   defp extract_entities(user_input) do
     # Simple entity extraction
     %{
-      numbers: Regex.scan(~r/\d+/, user_input) |> List.flatten() |> Enum.map(&String.to_integer/1),
+      numbers:
+        Regex.scan(~r/\d+/, user_input) |> List.flatten() |> Enum.map(&String.to_integer/1),
       nodes: if(String.contains?(String.downcase(user_input), "node"), do: ["node"], else: [])
     }
   end
@@ -684,11 +768,12 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     case language do
       "cs" ->
         "Omlouvám se, ale při zpracování vaší žádosti '#{user_input}' došlo k chybě. " <>
-        "Zkuste to prosím znovu nebo reformulujte svou otázku."
+          "Zkuste to prosím znovu nebo reformulujte svou otázku."
 
-      _ -> # English default
+      # English default
+      _ ->
         "I apologize, but an error occurred while processing your request '#{user_input}'. " <>
-        "Please try again or rephrase your question."
+          "Please try again or rephrase your question."
     end
   end
 
@@ -703,9 +788,10 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
     updated_history = [conversation_entry | Enum.take(state.conversation_history, 99)]
 
-    %{state |
-      conversation_history: updated_history,
-      last_interaction: Map.get(conversation_entry, :timestamp)
+    %{
+      state
+      | conversation_history: updated_history,
+        last_interaction: Map.get(conversation_entry, :timestamp)
     }
   end
 
@@ -748,6 +834,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
   defp resource_narrative_czech(resource_util) do
     cpu = Map.get(resource_util, :cpu_percent, 0)
+
     cond do
       cpu < 50 -> "nízké a efektivní"
       cpu < 80 -> "mírně zvýšené ale přijatelné"
@@ -757,6 +844,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
   defp resource_narrative_english(resource_util) do
     cpu = Map.get(resource_util, :cpu_percent, 0)
+
     cond do
       cpu < 50 -> "low and efficient"
       cpu < 80 -> "moderately elevated but acceptable"
@@ -766,6 +854,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
   defp network_narrative_czech(metrics) do
     latency = get_in(metrics, [:network_latency, :latency_ms]) || 0
+
     cond do
       latency < 50 -> "velmi rychle a spolehlivě"
       latency < 200 -> "dobře s přijatelnou latencí"
@@ -775,6 +864,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
 
   defp network_narrative_english(metrics) do
     latency = get_in(metrics, [:network_latency, :latency_ms]) || 0
+
     cond do
       latency < 50 -> "operating swiftly and reliably"
       latency < 200 -> "functioning well with acceptable latency"
@@ -786,26 +876,33 @@ defmodule PrismaticStorage.Distributed.LinguisticLayer do
     recommendations = []
 
     # Node count recommendations
-    recommendations = if Map.get(cluster_metrics, :node_count, 1) < 2 do
-      ["Consider adding more nodes for improved redundancy" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Map.get(cluster_metrics, :node_count, 1) < 2 do
+        ["Consider adding more nodes for improved redundancy" | recommendations]
+      else
+        recommendations
+      end
 
     # Connectivity recommendations
-    recommendations = if Map.get(cluster_metrics, :connectivity) in [:poor, :degraded] do
-      ["Investigate network connectivity issues between nodes" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Map.get(cluster_metrics, :connectivity) in [:poor, :degraded] do
+        ["Investigate network connectivity issues between nodes" | recommendations]
+      else
+        recommendations
+      end
 
     # Resource recommendations
     cpu_usage = get_in(cluster_metrics, [:resource_utilization, :cpu_percent]) || 0
-    recommendations = if cpu_usage > 80 do
-      ["High CPU utilization detected - consider scaling up or optimizing workloads" | recommendations]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if cpu_usage > 80 do
+        [
+          "High CPU utilization detected - consider scaling up or optimizing workloads"
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     case recommendations do
       [] -> ["Cluster is operating optimally - no immediate actions required"]

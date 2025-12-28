@@ -311,48 +311,48 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
 
     case reports do
       [_ | _] ->
-      # Group reports by category
-      category_counts =
-        reports
-        |> Enum.flat_map(fn r -> Map.get(r, "categories", []) end)
-        |> Enum.frequencies()
+        # Group reports by category
+        category_counts =
+          reports
+          |> Enum.flat_map(fn r -> Map.get(r, "categories", []) end)
+          |> Enum.frequencies()
 
-      top_categories =
-        category_counts
-        |> Enum.sort_by(fn {_k, v} -> -v end)
-        |> Enum.take(5)
-        |> Enum.map(fn {cat_id, count} ->
-          {Map.get(@abuse_categories, cat_id, "Unknown (#{cat_id})"), count}
-        end)
+        top_categories =
+          category_counts
+          |> Enum.sort_by(fn {_k, v} -> -v end)
+          |> Enum.take(5)
+          |> Enum.map(fn {cat_id, count} ->
+            {Map.get(@abuse_categories, cat_id, "Unknown (#{cat_id})"), count}
+          end)
 
-      recent_reports = Enum.take(reports, 10)
+        recent_reports = Enum.take(reports, 10)
 
-      [
-        Finding.new(
-          title: "AbuseIPDB: #{length(reports)} Report(s) - Top Categories",
-          snippet: build_reports_snippet(top_categories, recent_reports),
-          category: :technical,
-          risk_level: if(length(reports) > 10, do: :high, else: :medium),
-          confidence: 0.90,
-          source_type: :tech_analysis,
-          source_ref: "https://www.abuseipdb.com/check/#{ip}",
-          metadata: %{
-            provider: "abuseipdb",
-            ip: ip,
-            total_reports: length(reports),
-            top_categories: top_categories,
-            recent_reports:
-              Enum.map(recent_reports, fn r ->
-                %{
-                  reported_at: Map.get(r, "reportedAt"),
-                  categories:
-                    Map.get(r, "categories", [])
-                    |> Enum.map(&Map.get(@abuse_categories, &1, "Unknown")),
-                  reporter_country: Map.get(r, "reporterCountryCode"),
-                  comment: truncate_string(Map.get(r, "comment", ""), 100)
-                }
-              end)
-          }
+        [
+          Finding.new(
+            title: "AbuseIPDB: #{length(reports)} Report(s) - Top Categories",
+            snippet: build_reports_snippet(top_categories, recent_reports),
+            category: :technical,
+            risk_level: if(length(reports) > 10, do: :high, else: :medium),
+            confidence: 0.90,
+            source_type: :tech_analysis,
+            source_ref: "https://www.abuseipdb.com/check/#{ip}",
+            metadata: %{
+              provider: "abuseipdb",
+              ip: ip,
+              total_reports: length(reports),
+              top_categories: top_categories,
+              recent_reports:
+                Enum.map(recent_reports, fn r ->
+                  %{
+                    reported_at: Map.get(r, "reportedAt"),
+                    categories:
+                      Map.get(r, "categories", [])
+                      |> Enum.map(&Map.get(@abuse_categories, &1, "Unknown")),
+                    reporter_country: Map.get(r, "reporterCountryCode"),
+                    comment: truncate_string(Map.get(r, "comment", ""), 100)
+                  }
+                end)
+            }
           )
         ]
 

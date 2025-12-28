@@ -73,7 +73,6 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
          {:ok, endpoint_info} <- collect_endpoint_configuration(),
          {:ok, system_info} <- collect_system_information(),
          :ok <- validate_environment(mode, git_info, verify_clean_tree, verify_lockfiles) do
-
       attestation = %{
         timestamp: DateTime.utc_now(),
         mode: mode,
@@ -104,7 +103,8 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
       }
 
       # Add attestation digest (hash of entire attestation except this field)
-      attestation_with_digest = Map.put(attestation, :attestation_digest, compute_attestation_digest(attestation))
+      attestation_with_digest =
+        Map.put(attestation, :attestation_digest, compute_attestation_digest(attestation))
 
       {:ok, attestation_with_digest}
     else
@@ -128,10 +128,11 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
       verify_git_requirements(attestation, mode)
     ]
 
-    failed_checks = Enum.filter(checks, fn
-      {:error, _} -> true
-      _ -> false
-    end)
+    failed_checks =
+      Enum.filter(checks, fn
+        {:error, _} -> true
+        _ -> false
+      end)
 
     if Enum.empty?(failed_checks) do
       {:ok, :valid}
@@ -152,7 +153,9 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
           :ok -> :ok
           {:error, reason} -> {:error, "Failed to write attestation: #{reason}"}
         end
-      {:error, reason} -> {:error, "Failed to encode attestation: #{reason}"}
+
+      {:error, reason} ->
+        {:error, "Failed to encode attestation: #{reason}"}
     end
   end
 
@@ -167,20 +170,23 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
           {:ok, attestation} -> {:ok, attestation}
           {:error, reason} -> {:error, "Failed to decode attestation: #{reason}"}
         end
-      {:error, reason} -> {:error, "Failed to read attestation: #{reason}"}
+
+      {:error, reason} ->
+        {:error, "Failed to read attestation: #{reason}"}
     end
   end
 
   # Private Functions
 
   defp collect_basic_environment do
-    {:ok, %{
-      elixir_version: System.version(),
-      erlang_version: System.otp_release(),
-      os_type: :os.type() |> Tuple.to_list() |> Enum.join("-"),
-      os_version: get_os_version(),
-      mix_env: Atom.to_string(Mix.env())
-    }}
+    {:ok,
+     %{
+       elixir_version: System.version(),
+       erlang_version: System.otp_release(),
+       os_type: :os.type() |> Tuple.to_list() |> Enum.join("-"),
+       os_version: get_os_version(),
+       mix_env: Atom.to_string(Mix.env())
+     }}
   end
 
   defp collect_git_information do
@@ -188,18 +194,18 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
          {:ok, branch} <- run_git_command(["branch", "--show-current"]),
          {:ok, status_output} <- run_git_command(["status", "--porcelain"]),
          {:ok, remote_url} <- get_git_remote_url() do
-
       is_clean = String.trim(status_output) == ""
       status = if is_clean, do: "clean", else: "dirty"
 
-      {:ok, %{
-        sha: String.trim(sha),
-        branch: String.trim(branch),
-        status: status,
-        is_clean: is_clean,
-        remote_url: String.trim(remote_url),
-        uncommitted_files: if(is_clean, do: [], else: parse_git_status(status_output))
-      }}
+      {:ok,
+       %{
+         sha: String.trim(sha),
+         branch: String.trim(branch),
+         status: status,
+         is_clean: is_clean,
+         remote_url: String.trim(remote_url),
+         uncommitted_files: if(is_clean, do: [], else: parse_git_status(status_output))
+       }}
     else
       {:error, reason} -> {:error, "Git information collection failed: #{reason}"}
     end
@@ -216,27 +222,31 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
 
     existing_lockfiles = Enum.filter(lockfiles, &File.exists?/1)
 
-    lockfile_digests = Enum.map(existing_lockfiles, fn file ->
-      case File.read(file) do
-        {:ok, content} ->
-          digest = :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
-          {file, digest}
-        {:error, _} ->
-          {file, "error"}
-      end
-    end)
+    lockfile_digests =
+      Enum.map(existing_lockfiles, fn file ->
+        case File.read(file) do
+          {:ok, content} ->
+            digest = :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
+            {file, digest}
 
-    combined_content = existing_lockfiles
-    |> Enum.map(&File.read!/1)
-    |> Enum.join("\n")
+          {:error, _} ->
+            {file, "error"}
+        end
+      end)
+
+    combined_content =
+      existing_lockfiles
+      |> Enum.map(&File.read!/1)
+      |> Enum.join("\n")
 
     combined_digest = :crypto.hash(:sha256, combined_content) |> Base.encode16(case: :lower)
 
-    {:ok, %{
-      files: lockfile_digests,
-      digest: combined_digest,
-      valid: Enum.all?(lockfile_digests, fn {_, digest} -> digest != "error" end)
-    }}
+    {:ok,
+     %{
+       files: lockfile_digests,
+       digest: combined_digest,
+       valid: Enum.all?(lockfile_digests, fn {_, digest} -> digest != "error" end)
+     }}
   end
 
   defp collect_ci_information do
@@ -251,23 +261,25 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
 
     is_ci = Enum.any?(ci_vars, fn {_, value} -> value not in [nil, ""] end)
 
-    ci_details = if is_ci do
-      %{
-        detected_ci: detect_ci_provider(ci_vars),
-        pipeline_id: System.get_env("CI_PIPELINE_ID") || System.get_env("GITHUB_RUN_ID"),
-        job_id: System.get_env("CI_JOB_ID") || System.get_env("GITHUB_JOB"),
-        build_number: System.get_env("CI_PIPELINE_IID") || System.get_env("GITHUB_RUN_NUMBER"),
-        commit_ref: System.get_env("CI_COMMIT_REF_NAME") || System.get_env("GITHUB_REF"),
-        variables: filter_ci_variables()
-      }
-    else
-      %{}
-    end
+    ci_details =
+      if is_ci do
+        %{
+          detected_ci: detect_ci_provider(ci_vars),
+          pipeline_id: System.get_env("CI_PIPELINE_ID") || System.get_env("GITHUB_RUN_ID"),
+          job_id: System.get_env("CI_JOB_ID") || System.get_env("GITHUB_JOB"),
+          build_number: System.get_env("CI_PIPELINE_IID") || System.get_env("GITHUB_RUN_NUMBER"),
+          commit_ref: System.get_env("CI_COMMIT_REF_NAME") || System.get_env("GITHUB_REF"),
+          variables: filter_ci_variables()
+        }
+      else
+        %{}
+      end
 
-    {:ok, %{
-      is_ci: is_ci,
-      details: ci_details
-    }}
+    {:ok,
+     %{
+       is_ci: is_ci,
+       details: ci_details
+     }}
   end
 
   defp collect_endpoint_configuration do
@@ -279,42 +291,48 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
       "RABBITMQ_URL"
     ]
 
-    config_digests = Enum.map(endpoint_vars, fn var ->
-      case System.get_env(var) do
-        nil -> {var, nil}
-        url ->
-          # Hash the URL to avoid exposing credentials
-          digest = :crypto.hash(:sha256, url) |> Base.encode16(case: :lower)
-          {var, digest}
+    config_digests =
+      Enum.map(endpoint_vars, fn var ->
+        case System.get_env(var) do
+          nil ->
+            {var, nil}
+
+          url ->
+            # Hash the URL to avoid exposing credentials
+            digest = :crypto.hash(:sha256, url) |> Base.encode16(case: :lower)
+            {var, digest}
+        end
+      end)
+
+    combined_digest =
+      config_digests
+      |> Enum.filter(fn {_, digest} -> digest != nil end)
+      |> Enum.map(fn {_, digest} -> digest end)
+      |> Enum.join("")
+      |> case do
+        "" -> "no_endpoints"
+        content -> :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
       end
-    end)
 
-    combined_digest = config_digests
-    |> Enum.filter(fn {_, digest} -> digest != nil end)
-    |> Enum.map(fn {_, digest} -> digest end)
-    |> Enum.join("")
-    |> case do
-      "" -> "no_endpoints"
-      content -> :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
-    end
-
-    {:ok, %{
-      digest: combined_digest,
-      endpoints: config_digests
-    }}
+    {:ok,
+     %{
+       digest: combined_digest,
+       endpoints: config_digests
+     }}
   end
 
   defp collect_system_information do
-    {:ok, %{
-      hostname: System.get_env("HOSTNAME") || get_hostname(),
-      user_id: System.get_env("USER") || System.get_env("USERNAME") || "unknown",
-      home_dir_digest: get_home_dir_digest(),
-      system_arch: :erlang.system_info(:system_architecture) |> List.to_string(),
-      beam_version: :erlang.system_info(:version) |> List.to_string(),
-      schedulers: :erlang.system_info(:schedulers),
-      total_memory: get_total_memory(),
-      available_memory: get_available_memory()
-    }}
+    {:ok,
+     %{
+       hostname: System.get_env("HOSTNAME") || get_hostname(),
+       user_id: System.get_env("USER") || System.get_env("USERNAME") || "unknown",
+       home_dir_digest: get_home_dir_digest(),
+       system_arch: :erlang.system_info(:system_architecture) |> List.to_string(),
+       beam_version: :erlang.system_info(:version) |> List.to_string(),
+       schedulers: :erlang.system_info(:schedulers),
+       total_memory: get_total_memory(),
+       available_memory: get_available_memory()
+     }}
   end
 
   defp collect_environment_variables(include_sensitive) do
@@ -324,9 +342,20 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
     else
       # Safe mode - only include non-sensitive variables
       safe_vars = [
-        "PATH", "HOME", "USER", "SHELL", "TERM", "LANG", "LC_ALL",
-        "MIX_ENV", "NODE_ENV", "RAILS_ENV", "PYTHON_ENV",
-        "CI", "GITLAB_CI", "GITHUB_ACTIONS"
+        "PATH",
+        "HOME",
+        "USER",
+        "SHELL",
+        "TERM",
+        "LANG",
+        "LC_ALL",
+        "MIX_ENV",
+        "NODE_ENV",
+        "RAILS_ENV",
+        "PYTHON_ENV",
+        "CI",
+        "GITLAB_CI",
+        "GITHUB_ACTIONS"
       ]
 
       safe_vars
@@ -339,26 +368,29 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
   defp validate_environment(mode, git_info, verify_clean_tree, _verify_lockfiles) do
     checks = []
 
-    checks = if verify_clean_tree do
-      if git_info.is_clean do
-        checks
+    checks =
+      if verify_clean_tree do
+        if git_info.is_clean do
+          checks
+        else
+          [{:error, "Clean git tree required for mode #{mode}, but tree is dirty"} | checks]
+        end
       else
-        [{:error, "Clean git tree required for mode #{mode}, but tree is dirty"} | checks]
+        checks
       end
-    else
-      checks
-    end
 
-    checks = if mode in [:ci, :release] and not git_info.is_clean do
-      [{:error, "Mode #{mode} requires clean git tree"} | checks]
-    else
-      checks
-    end
+    checks =
+      if mode in [:ci, :release] and not git_info.is_clean do
+        [{:error, "Mode #{mode} requires clean git tree"} | checks]
+      else
+        checks
+      end
 
-    failed_checks = Enum.filter(checks, fn
-      {:error, _} -> true
-      _ -> false
-    end)
+    failed_checks =
+      Enum.filter(checks, fn
+        {:error, _} -> true
+        _ -> false
+      end)
 
     if Enum.empty?(failed_checks) do
       :ok
@@ -370,9 +402,11 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
 
   defp verify_attestation_integrity(attestation) do
     stored_digest = Map.get(attestation, :attestation_digest)
-    computed_digest = attestation
-    |> Map.delete(:attestation_digest)
-    |> compute_attestation_digest()
+
+    computed_digest =
+      attestation
+      |> Map.delete(:attestation_digest)
+      |> compute_attestation_digest()
 
     if stored_digest == computed_digest do
       {:ok, :valid}
@@ -410,15 +444,17 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
   defp verify_forbidden_variables(attestation, mode) do
     env_vars = attestation.environment_variables
 
-    forbidden_vars = case mode do
-      :ci -> ["AIAD_SIX_SIGMA_BYPASS"]
-      :release -> ["AIAD_SIX_SIGMA_BYPASS", "MIX_ENV=dev"]
-      _ -> []
-    end
+    forbidden_vars =
+      case mode do
+        :ci -> ["AIAD_SIX_SIGMA_BYPASS"]
+        :release -> ["AIAD_SIX_SIGMA_BYPASS", "MIX_ENV=dev"]
+        _ -> []
+      end
 
-    found_forbidden = Enum.filter(forbidden_vars, fn var ->
-      Map.has_key?(env_vars, var)
-    end)
+    found_forbidden =
+      Enum.filter(forbidden_vars, fn var ->
+        Map.has_key?(env_vars, var)
+      end)
 
     if Enum.empty?(found_forbidden) do
       {:ok, :valid}
@@ -443,6 +479,7 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
         else
           {:error, "Mode #{mode} requires clean git tree"}
         end
+
       _ ->
         {:ok, :valid}
     end
@@ -450,9 +487,10 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
 
   defp compute_attestation_digest(attestation) do
     # Create canonical representation for hashing
-    canonical = attestation
-    |> Jason.encode!()
-    |> String.replace(~r/\s+/, "")
+    canonical =
+      attestation
+      |> Jason.encode!()
+      |> String.replace(~r/\s+/, "")
 
     :crypto.hash(:sha256, canonical) |> Base.encode16(case: :lower)
   end
@@ -491,6 +529,7 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
           {version, 0} -> String.trim(version)
           _ -> "unknown"
         end
+
       {:unix, :linux} ->
         case File.read("/etc/os-release") do
           {:ok, content} ->
@@ -501,9 +540,13 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
               nil -> "unknown"
               line -> String.replace(line, ~r/VERSION_ID="?([^"]*)"?/, "\\1")
             end
-          _ -> "unknown"
+
+          _ ->
+            "unknown"
         end
-      _ -> "unknown"
+
+      _ ->
+        "unknown"
     end
   end
 
@@ -546,7 +589,9 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
     case :memsup.get_system_memory_data() do
       data when is_list(data) ->
         Keyword.get(data, :total_memory, 0)
-      _ -> 0
+
+      _ ->
+        0
     end
   end
 
@@ -554,7 +599,9 @@ defmodule Prismatic.AIAD.EnvironmentAttestor do
     case :memsup.get_system_memory_data() do
       data when is_list(data) ->
         Keyword.get(data, :available_memory, 0)
-      _ -> 0
+
+      _ ->
+        0
     end
   end
 end

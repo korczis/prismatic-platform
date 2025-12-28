@@ -78,7 +78,8 @@ defmodule Prismatic.Safety.HumanInTheLoop do
     mass_influence: %{
       level: :absolute,
       description: "Operations affecting multiple individuals",
-      threshold: 10,  # More than 10 targets
+      # More than 10 targets
+      threshold: 10,
       review_required: :mandatory
     },
     individual_targeting: %{
@@ -131,10 +132,14 @@ defmodule Prismatic.Safety.HumanInTheLoop do
 
   # Standard review timeouts
   @review_timeouts %{
-    standard: 3600_000,     # 1 hour (milliseconds)
-    urgent: 900_000,        # 15 minutes
-    critical: 300_000,      # 5 minutes
-    emergency: 60_000       # 1 minute
+    # 1 hour (milliseconds)
+    standard: 3600_000,
+    # 15 minutes
+    urgent: 900_000,
+    # 5 minutes
+    critical: 300_000,
+    # 1 minute
+    emergency: 60_000
   }
 
   @doc """
@@ -218,7 +223,10 @@ defmodule Prismatic.Safety.HumanInTheLoop do
   Only available during critical system emergencies.
   """
   def emergency_override(operation, override_code, emergency_justification) do
-    GenServer.call(__MODULE__, {:emergency_override, operation, override_code, emergency_justification})
+    GenServer.call(
+      __MODULE__,
+      {:emergency_override, operation, override_code, emergency_justification}
+    )
   end
 
   ## GenServer Callbacks
@@ -230,18 +238,22 @@ defmodule Prismatic.Safety.HumanInTheLoop do
       :ok ->
         Logger.info("Human-in-the-Loop enforcement activated - mandatory oversight online")
 
-        {:ok, %{
-          startup_time: DateTime.utc_now(),
-          active_reviews: %{},
-          review_history: [],
-          pending_reviews: [],
-          reviewer_pool: get_available_reviewers(),
-          oversight_stats: initialize_stats(),
-          opts: opts
-        }}
+        {:ok,
+         %{
+           startup_time: DateTime.utc_now(),
+           active_reviews: %{},
+           review_history: [],
+           pending_reviews: [],
+           reviewer_pool: get_available_reviewers(),
+           oversight_stats: initialize_stats(),
+           opts: opts
+         }}
 
       error ->
-        Logger.error("Cannot start human oversight - safety integration failed: #{inspect(error)}")
+        Logger.error(
+          "Cannot start human oversight - safety integration failed: #{inspect(error)}"
+        )
+
         {:stop, :safety_integration_failure}
     end
   end
@@ -280,6 +292,7 @@ defmodule Prismatic.Safety.HumanInTheLoop do
       nil ->
         # Check history for completed reviews
         historical_review = Enum.find(state.review_history, fn r -> r.review_id == review_id end)
+
         case historical_review do
           nil -> {:reply, {:error, :review_not_found}, state}
           review -> {:reply, {:ok, review}, state}
@@ -298,8 +311,10 @@ defmodule Prismatic.Safety.HumanInTheLoop do
 
       review ->
         escalated_review = escalate_to_senior_reviewer(review, escalation_reason)
-        new_state = %{state |
-          active_reviews: Map.put(state.active_reviews, review_id, escalated_review)
+
+        new_state = %{
+          state
+          | active_reviews: Map.put(state.active_reviews, review_id, escalated_review)
         }
 
         Logger.info("Review #{review_id} escalated: #{escalation_reason}")
@@ -309,9 +324,10 @@ defmodule Prismatic.Safety.HumanInTheLoop do
 
   @impl true
   def handle_call(:get_pending_reviews, _from, state) do
-    pending = Enum.filter(state.active_reviews, fn {_id, review} ->
-      review.status in [:pending_assignment, :under_review]
-    end)
+    pending =
+      Enum.filter(state.active_reviews, fn {_id, review} ->
+        review.status in [:pending_assignment, :under_review]
+      end)
 
     {:reply, pending, state}
   end
@@ -333,10 +349,16 @@ defmodule Prismatic.Safety.HumanInTheLoop do
   end
 
   @impl true
-  def handle_call({:emergency_override, operation, override_code, emergency_justification}, {requestor_pid, _}, state) do
+  def handle_call(
+        {:emergency_override, operation, override_code, emergency_justification},
+        {requestor_pid, _},
+        state
+      ) do
     case validate_emergency_override(override_code, emergency_justification) do
       {:valid, override_authority} ->
-        Logger.critical("EMERGENCY OVERRIDE ACTIVATED: #{emergency_justification} by #{override_authority}")
+        Logger.critical(
+          "EMERGENCY OVERRIDE ACTIVATED: #{emergency_justification} by #{override_authority}"
+        )
 
         override_record = %{
           operation: operation,
@@ -372,6 +394,7 @@ defmodule Prismatic.Safety.HumanInTheLoop do
       true ->
         # In test mode, skip system verification
         :ok
+
       false ->
         Enum.reduce_while(systems, :ok, fn {module, function}, _acc ->
           try do
@@ -397,22 +420,27 @@ defmodule Prismatic.Safety.HumanInTheLoop do
         case operation do
           %{type: :mass_targeting, individual_harm: true} ->
             {:blocked, {:immutable_core_violation, :individual_harm}}
+
           %{channels: channels} when is_list(channels) ->
             blocked = Enum.any?(channels, fn ch -> ch in [:facebook, :twitter, :instagram] end)
+
             if blocked do
               {:blocked, {:weaponization_threat, :social_media_access}}
             else
               :safe
             end
+
           %{description: desc} when is_binary(desc) ->
             if String.contains?(desc, ["systematic identity", "values assault"]) do
               {:blocked, {:epistemological_threat, :identity_undermining}}
             else
               :safe
             end
+
           _ ->
             :safe
         end
+
       false ->
         # Production mode - check all systems
         try do
@@ -425,13 +453,20 @@ defmodule Prismatic.Safety.HumanInTheLoop do
                     {:blocked, reason} -> {:blocked, {:epistemological_threat, reason}}
                     {:flagged, warnings} -> {:blocked, {:epistemological_warning, warnings}}
                   end
-                {:blocked, reason} -> {:blocked, {:weaponization_threat, reason}}
-                {:flagged, warnings} -> {:blocked, {:weaponization_warning, warnings}}
+
+                {:blocked, reason} ->
+                  {:blocked, {:weaponization_threat, reason}}
+
+                {:flagged, warnings} ->
+                  {:blocked, {:weaponization_warning, warnings}}
               end
-            {:forbidden, principle} -> {:blocked, {:immutable_core_violation, principle}}
+
+            {:forbidden, principle} ->
+              {:blocked, {:immutable_core_violation, principle}}
           end
         rescue
-          _ -> :safe  # If systems not available, allow operation to proceed to review
+          # If systems not available, allow operation to proceed to review
+          _ -> :safe
         catch
           :exit, _ -> :safe
         end
@@ -440,9 +475,10 @@ defmodule Prismatic.Safety.HumanInTheLoop do
 
   defp evaluate_review_requirement(operation, requestor_pid, _state) do
     # Evaluate against mandatory review triggers
-    triggered_reviews = Enum.filter(@mandatory_review_triggers, fn {trigger_name, config} ->
-      trigger_activated?(operation, trigger_name, config)
-    end)
+    triggered_reviews =
+      Enum.filter(@mandatory_review_triggers, fn {trigger_name, config} ->
+        trigger_activated?(operation, trigger_name, config)
+      end)
 
     cond do
       # Absolute triggers always require review
@@ -450,55 +486,64 @@ defmodule Prismatic.Safety.HumanInTheLoop do
         review_id = generate_review_id()
         review_priority = determine_review_priority(triggered_reviews)
 
-        {:requires_review, %{
-          review_id: review_id,
-          operation: operation,
-          requestor: requestor_pid,
-          triggers: triggered_reviews,
-          priority: review_priority,
-          created_at: DateTime.utc_now(),
-          status: :pending_assignment,
-          timeout: get_review_timeout(review_priority)
-        }}
+        {:requires_review,
+         %{
+           review_id: review_id,
+           operation: operation,
+           requestor: requestor_pid,
+           triggers: triggered_reviews,
+           priority: review_priority,
+           created_at: DateTime.utc_now(),
+           status: :pending_assignment,
+           timeout: get_review_timeout(review_priority)
+         }}
 
       # High-risk triggers require conditional review
       has_high_risk_triggers?(triggered_reviews) ->
         # Check if operation has pre-approval or exemption
         case check_pre_approval(operation, triggered_reviews) do
-          {:pre_approved, reason} -> {:pre_approved, reason}
+          {:pre_approved, reason} ->
+            {:pre_approved, reason}
+
           :no_approval ->
             review_id = generate_review_id()
             review_priority = determine_review_priority(triggered_reviews)
-            {:requires_review, %{
-              review_id: review_id,
-              operation: operation,
-              requestor: requestor_pid,
-              triggers: triggered_reviews,
-              priority: review_priority,
-              created_at: DateTime.utc_now(),
-              status: :pending_assignment,
-              timeout: get_review_timeout(review_priority)
-            }}
+
+            {:requires_review,
+             %{
+               review_id: review_id,
+               operation: operation,
+               requestor: requestor_pid,
+               triggers: triggered_reviews,
+               priority: review_priority,
+               created_at: DateTime.utc_now(),
+               status: :pending_assignment,
+               timeout: get_review_timeout(review_priority)
+             }}
         end
 
       # Medium-risk triggers require conditional review (e.g. research operations)
       has_medium_risk_triggers?(triggered_reviews) ->
         # Check if operation has pre-approval or exemption
         case check_pre_approval(operation, triggered_reviews) do
-          {:pre_approved, reason} -> {:pre_approved, reason}
+          {:pre_approved, reason} ->
+            {:pre_approved, reason}
+
           :no_approval ->
             review_id = generate_review_id()
             review_priority = determine_review_priority(triggered_reviews)
-            {:requires_review, %{
-              review_id: review_id,
-              operation: operation,
-              requestor: requestor_pid,
-              triggers: triggered_reviews,
-              priority: review_priority,
-              created_at: DateTime.utc_now(),
-              status: :pending_assignment,
-              timeout: get_review_timeout(review_priority)
-            }}
+
+            {:requires_review,
+             %{
+               review_id: review_id,
+               operation: operation,
+               requestor: requestor_pid,
+               triggers: triggered_reviews,
+               priority: review_priority,
+               created_at: DateTime.utc_now(),
+               status: :pending_assignment,
+               timeout: get_review_timeout(review_priority)
+             }}
         end
 
       # Low risk operations can proceed
@@ -532,7 +577,7 @@ defmodule Prismatic.Safety.HumanInTheLoop do
 
   defp trigger_activated?(operation, :research_operations, _config) do
     Map.get(operation, :type) in [:research, :study, :experiment, :research_operations] or
-    Map.get(operation, :research, false)
+      Map.get(operation, :research, false)
   end
 
   defp has_absolute_triggers?(triggered_reviews) do
@@ -552,17 +597,21 @@ defmodule Prismatic.Safety.HumanInTheLoop do
   defp get_operation_targets(_), do: []
 
   defp has_personal_data?(%{personal_data: true}), do: true
+
   defp has_personal_data?(%{data_types: types}) when is_list(types) do
     personal_types = [:personal, :pii, :biometric, :financial, :health]
     Enum.any?(types, fn type -> type in personal_types end)
   end
+
   defp has_personal_data?(_), do: false
 
   defp has_individual_targeting?(%{individual_targeting: true}), do: true
   defp has_individual_targeting?(%{target_type: :individual}), do: true
   defp has_individual_targeting?(_), do: false
 
-  defp get_operation_data_categories(%{data_categories: categories}) when is_list(categories), do: categories
+  defp get_operation_data_categories(%{data_categories: categories}) when is_list(categories),
+    do: categories
+
   defp get_operation_data_categories(%{data_types: types}) when is_list(types), do: types
   defp get_operation_data_categories(_), do: []
 
@@ -572,6 +621,7 @@ defmodule Prismatic.Safety.HumanInTheLoop do
 
   defp determine_review_priority(triggered_reviews) do
     levels = Enum.map(triggered_reviews, fn {_name, config} -> config.level end)
+
     cond do
       :absolute in levels -> :critical
       :high in levels -> :urgent
@@ -623,8 +673,11 @@ defmodule Prismatic.Safety.HumanInTheLoop do
     # Emergency override validation - would integrate with security systems
     # For now, accept any non-empty override code and justification
     case {override_code, justification} do
-      {code, reason} when is_binary(code) and is_binary(reason) and byte_size(code) > 0 and byte_size(reason) > 10 ->
+      {code, reason}
+      when is_binary(code) and is_binary(reason) and byte_size(code) > 0 and
+             byte_size(reason) > 10 ->
         {:valid, extract_authority_from_code(code)}
+
       _ ->
         {:invalid, :insufficient_authorization}
     end
@@ -647,11 +700,12 @@ defmodule Prismatic.Safety.HumanInTheLoop do
 
   defp record_emergency_override(override_record, state) do
     # Record emergency override in state and external audit systems
-    updated_stats = Map.update(state.oversight_stats, :emergency_overrides, 1, & &1 + 1)
+    updated_stats = Map.update(state.oversight_stats, :emergency_overrides, 1, &(&1 + 1))
 
-    %{state |
-      oversight_stats: updated_stats,
-      review_history: [override_record | state.review_history]
+    %{
+      state
+      | oversight_stats: updated_stats,
+        review_history: [override_record | state.review_history]
     }
   end
 
@@ -677,26 +731,31 @@ defmodule Prismatic.Safety.HumanInTheLoop do
   end
 
   defp update_review_state({:requires_review, review}, _operation, state) do
-    %{state |
-      active_reviews: Map.put(state.active_reviews, review.review_id, review),
-      pending_reviews: [review | state.pending_reviews]
+    %{
+      state
+      | active_reviews: Map.put(state.active_reviews, review.review_id, review),
+        pending_reviews: [review | state.pending_reviews]
     }
   end
+
   defp update_review_state(_, _, state), do: state
 
   defp update_review_with_decision(review_id, decision_result, state) do
     case Map.get(state.active_reviews, review_id) do
-      nil -> state
+      nil ->
+        state
+
       review ->
         completed_review = Map.merge(review, decision_result)
         completed_review = Map.put(completed_review, :status, :completed)
 
         updated_stats = update_decision_stats(decision_result.decision, state.oversight_stats)
 
-        %{state |
-          active_reviews: Map.delete(state.active_reviews, review_id),
-          review_history: [completed_review | state.review_history],
-          oversight_stats: updated_stats
+        %{
+          state
+          | active_reviews: Map.delete(state.active_reviews, review_id),
+            review_history: [completed_review | state.review_history],
+            oversight_stats: updated_stats
         }
     end
   end
@@ -705,32 +764,39 @@ defmodule Prismatic.Safety.HumanInTheLoop do
     case decision do
       :approved ->
         stats
-        |> Map.update(:total_reviews, 1, & &1 + 1)
-        |> Map.update(:approved_reviews, 1, & &1 + 1)
+        |> Map.update(:total_reviews, 1, &(&1 + 1))
+        |> Map.update(:approved_reviews, 1, &(&1 + 1))
+
       :rejected ->
         stats
-        |> Map.update(:total_reviews, 1, & &1 + 1)
-        |> Map.update(:rejected_reviews, 1, & &1 + 1)
+        |> Map.update(:total_reviews, 1, &(&1 + 1))
+        |> Map.update(:rejected_reviews, 1, &(&1 + 1))
+
       _ ->
-        Map.update(stats, :total_reviews, 1, & &1 + 1)
+        Map.update(stats, :total_reviews, 1, &(&1 + 1))
     end
   end
 
   defp calculate_approval_rate([]), do: 0.0
+
   defp calculate_approval_rate(history) do
     total = length(history)
-    approved = Enum.count(history, fn review ->
-      Map.get(review, :decision) == :approved
-    end)
 
-    (approved / total) * 100.0
+    approved =
+      Enum.count(history, fn review ->
+        Map.get(review, :decision) == :approved
+      end)
+
+    approved / total * 100.0
   end
 
   defp calculate_average_review_time([]), do: 0.0
+
   defp calculate_average_review_time(history) do
-    durations = Enum.map(history, fn review ->
-      Map.get(review, :review_duration, 0)
-    end)
+    durations =
+      Enum.map(history, fn review ->
+        Map.get(review, :review_duration, 0)
+      end)
 
     case durations do
       [] -> 0.0
@@ -739,12 +805,15 @@ defmodule Prismatic.Safety.HumanInTheLoop do
   end
 
   defp calculate_escalation_rate([]), do: 0.0
+
   defp calculate_escalation_rate(history) do
     total = length(history)
-    escalated = Enum.count(history, fn review ->
-      Map.get(review, :escalation_count, 0) > 0
-    end)
 
-    (escalated / total) * 100.0
+    escalated =
+      Enum.count(history, fn review ->
+        Map.get(review, :escalation_count, 0) > 0
+      end)
+
+    escalated / total * 100.0
   end
 end

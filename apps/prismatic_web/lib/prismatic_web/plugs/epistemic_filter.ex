@@ -43,30 +43,35 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
   @behaviour Plug
 
   import Plug.Conn
+
+  alias PrismaticNabla.L3Linguistic.ConfidenceScorer
+  alias PrismaticNabla.L3Linguistic.NormativePrevention
+
   require Logger
 
   # Safely require optional modules with fallback implementations
-  @normative_prevention_available? Code.ensure_loaded?(PrismaticNabla.L3Linguistic.NormativePrevention)
-  @confidence_scorer_available? Code.ensure_loaded?(PrismaticNabla.L3Linguistic.ConfidenceScorer)
+  @normative_prevention_available? Code.ensure_loaded?(NormativePrevention)
+  @confidence_scorer_available? Code.ensure_loaded?(ConfidenceScorer)
 
   # Define fallback functions when modules are not available
   defp normative_prevention_analyze(body, opts) do
     if @normative_prevention_available? do
-      PrismaticNabla.L3Linguistic.NormativePrevention.analyze(body, opts)
+      NormativePrevention.analyze(body, opts)
     else
       # Fallback: return safe default analysis
-      {:ok, %{
-        violations: [],
-        violation_count: 0,
-        epistemic_safety_score: 1.0,
-        is_safe: true
-      }}
+      {:ok,
+       %{
+         violations: [],
+         violation_count: 0,
+         epistemic_safety_score: 1.0,
+         is_safe: true
+       }}
     end
   end
 
   defp normative_prevention_reframe(body) do
     if @normative_prevention_available? do
-      PrismaticNabla.L3Linguistic.NormativePrevention.reframe(body)
+      NormativePrevention.reframe(body)
     else
       # Fallback: return body unchanged
       {:ok, %{reframed: body}}
@@ -75,7 +80,7 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
 
   defp confidence_scorer_should_block?(violations) do
     if @confidence_scorer_available? do
-      PrismaticNabla.L3Linguistic.ConfidenceScorer.should_block?(violations)
+      ConfidenceScorer.should_block?(violations)
     else
       # Fallback: never block
       {false, "confidence scorer unavailable"}
@@ -203,8 +208,8 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
       :warn ->
         # Add warnings but don't modify body
         if Map.get(analysis, :violation_count, 0) > 0 do
-          conn
-          |> put_resp_header(
+          put_resp_header(
+            conn,
             "x-epistemic-warning",
             "#{Map.get(analysis, :violation_count, 0)} normative language patterns detected"
           )
@@ -272,14 +277,16 @@ defmodule PrismaticWeb.Plugs.EpistemicFilter do
 
   defp maybe_log_violations(conn, analysis, true) do
     violation_count = Map.get(analysis, :violation_count, 0)
+
     if violation_count > 0 do
       violations = Map.get(analysis, :violations, [])
+
       Logger.info(
         "Epistemic filter: #{violation_count} violations in #{conn.request_path}",
         path: conn.request_path,
         violations: violation_count,
         safety_score: Map.get(analysis, :epistemic_safety_score, 1.0),
-        types: Enum.map(violations, &Map.get(&1, :type)) |> Enum.uniq()
+        types: violations |> Enum.map(&Map.get(&1, :type)) |> Enum.uniq()
       )
     end
 

@@ -250,10 +250,13 @@ defmodule Prismatic.Evolution.Engine do
   @doc """
   Get current evolution progress for an async run.
   """
-  @spec get_progress(reference()) :: {:ok, map()} | {:error, :not_found}
+  @spec get_progress(reference()) ::
+          {:ok, map()} | {:error, :not_found | {:feature_disabled, atom(), String.t()}}
   def get_progress(_ref) do
     # Would be implemented with ETS or process state tracking
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :evolution_progress_tracking,
+      "Evolution progress tracking requires ETS-based state management."}}
   end
 
   # ============================================================================

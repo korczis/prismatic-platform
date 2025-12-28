@@ -14,7 +14,8 @@ config :prismatic, :visitor_intelligence_circuit_breakers,
     threshold: 10,
 
     # Time in milliseconds to wait before attempting to re-close the circuit
-    timeout: 30_000,  # 30 seconds
+    # 30 seconds
+    timeout: 30_000,
 
     # Number of test requests to make in half-open state
     half_open_requests: 5,
@@ -25,8 +26,10 @@ config :prismatic, :visitor_intelligence_circuit_breakers,
 
   # Clearbit configuration (future use - company enrichment)
   clearbit: %{
-    threshold: 5,      # More conservative due to API costs
-    timeout: 60_000,   # 1 minute
+    # More conservative due to API costs
+    threshold: 5,
+    # 1 minute
+    timeout: 60_000,
     half_open_requests: 3,
     success_threshold: 2
   },
@@ -34,15 +37,18 @@ config :prismatic, :visitor_intelligence_circuit_breakers,
   # Apollo configuration (future use - B2B enrichment)
   apollo: %{
     threshold: 5,
-    timeout: 60_000,   # 1 minute
+    # 1 minute
+    timeout: 60_000,
     half_open_requests: 3,
     success_threshold: 2
   },
 
   # RB2B configuration (future use - person identification)
   rb2b: %{
-    threshold: 15,     # Higher threshold for high-volume service
-    timeout: 30_000,   # 30 seconds
+    # Higher threshold for high-volume service
+    threshold: 15,
+    # 30 seconds
+    timeout: 30_000,
     half_open_requests: 5,
     success_threshold: 3
   }
@@ -53,7 +59,8 @@ if config_env() == :dev do
   config :prismatic, :visitor_intelligence_circuit_breakers,
     ip_api: %{
       threshold: 3,
-      timeout: 10_000,  # 10 seconds
+      # 10 seconds
+      timeout: 10_000,
       half_open_requests: 2,
       success_threshold: 1
     }
@@ -64,7 +71,8 @@ if config_env() == :test do
   config :prismatic, :visitor_intelligence_circuit_breakers,
     ip_api: %{
       threshold: 2,
-      timeout: 1000,  # 1 second
+      # 1 second
+      timeout: 1000,
       half_open_requests: 1,
       success_threshold: 1
     },

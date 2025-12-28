@@ -224,61 +224,63 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
 
         case paths do
           [_ | _] ->
-        technologies = extract_technologies(paths)
-        categories = categorize_technologies(technologies)
+            technologies = extract_technologies(paths)
+            categories = categorize_technologies(technologies)
 
-        main_finding = [
-          Finding.new(
-            title: "BuiltWith: #{domain} - #{length(technologies)} Technology(ies)",
-            snippet: build_main_snippet(technologies, categories),
-            category: :technical,
-            risk_level: :low,
-            confidence: 0.90,
-            source_type: :tech_analysis,
-            source_ref: "https://builtwith.com/#{domain}",
-            metadata: %{
-              provider: "builtwith",
-              domain: domain,
-              technology_count: length(technologies),
-              categories: categories,
-              technologies:
-                Enum.take(technologies, 50)
-                |> Enum.map(fn t ->
-                  %{
-                    name: Map.get(t, "Name"),
-                    description: Map.get(t, "Description"),
-                    category: Map.get(t, "Category"),
-                    first_detected: Map.get(t, "FirstDetected"),
-                    last_detected: Map.get(t, "LastDetected")
-                  }
-                end)
-            }
-          )
-        ]
-
-        # Add category-specific findings
-        category_findings =
-          categories
-          |> Enum.take(5)
-          |> Enum.flat_map(fn {category, techs} ->
-            [
+            main_finding = [
               Finding.new(
-                title: "BuiltWith: #{Map.get(@tech_categories, category, category)} - #{length(techs)} Tech(s)",
-                snippet: Enum.map(techs, &Map.get(&1, "Name")) |> Enum.take(5) |> Enum.join(", "),
+                title: "BuiltWith: #{domain} - #{length(technologies)} Technology(ies)",
+                snippet: build_main_snippet(technologies, categories),
                 category: :technical,
                 risk_level: :low,
-                confidence: 0.85,
+                confidence: 0.90,
                 source_type: :tech_analysis,
                 source_ref: "https://builtwith.com/#{domain}",
                 metadata: %{
                   provider: "builtwith",
                   domain: domain,
-                  tech_category: category,
-                  technologies: techs
+                  technology_count: length(technologies),
+                  categories: categories,
+                  technologies:
+                    Enum.take(technologies, 50)
+                    |> Enum.map(fn t ->
+                      %{
+                        name: Map.get(t, "Name"),
+                        description: Map.get(t, "Description"),
+                        category: Map.get(t, "Category"),
+                        first_detected: Map.get(t, "FirstDetected"),
+                        last_detected: Map.get(t, "LastDetected")
+                      }
+                    end)
                 }
               )
             ]
-          end)
+
+            # Add category-specific findings
+            category_findings =
+              categories
+              |> Enum.take(5)
+              |> Enum.flat_map(fn {category, techs} ->
+                [
+                  Finding.new(
+                    title:
+                      "BuiltWith: #{Map.get(@tech_categories, category, category)} - #{length(techs)} Tech(s)",
+                    snippet:
+                      Enum.map(techs, &Map.get(&1, "Name")) |> Enum.take(5) |> Enum.join(", "),
+                    category: :technical,
+                    risk_level: :low,
+                    confidence: 0.85,
+                    source_type: :tech_analysis,
+                    source_ref: "https://builtwith.com/#{domain}",
+                    metadata: %{
+                      provider: "builtwith",
+                      domain: domain,
+                      tech_category: category,
+                      technologies: techs
+                    }
+                  )
+                ]
+              end)
 
             main_finding ++ category_findings
 

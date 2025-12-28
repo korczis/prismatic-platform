@@ -518,7 +518,10 @@ defmodule Mix.Tasks.GitTrees do
           Mix.shell().info("📊 Functions: #{cache.stats.indexed_functions}")
           Mix.shell().info("📊 Modules: #{cache.stats.indexed_modules}")
           Mix.shell().info("📊 Files: #{cache.stats.total_files}")
-          Mix.shell().info("⚡ Performance: #{div(cache.stats.indexed_functions, max(build_time, 1))} functions/ms")
+
+          Mix.shell().info(
+            "⚡ Performance: #{div(cache.stats.indexed_functions, max(build_time, 1))} functions/ms"
+          )
 
           # Save cache to file (convert non-serializable data)
           json_data = %{
@@ -531,6 +534,7 @@ defmodule Mix.Tasks.GitTrees do
           case File.write(cache_file, Jason.encode!(json_data, pretty: true)) do
             :ok ->
               Mix.shell().info("💾 Cache saved to #{cache_file}")
+
             {:error, reason} ->
               Mix.shell().error("❌ Failed to save cache: #{inspect(reason)}")
           end
@@ -545,7 +549,10 @@ defmodule Mix.Tasks.GitTrees do
     case args do
       [] ->
         Mix.shell().error("Error: Search query required")
-        Mix.shell().info("Usage: mix git_trees search <query> [--type function|module] [--cache cache_file]")
+
+        Mix.shell().info(
+          "Usage: mix git_trees search <query> [--type function|module] [--cache cache_file]"
+        )
 
       [query | _] ->
         cache_file = Keyword.get(opts, :cache, "git_trees_cache.json")
@@ -573,8 +580,10 @@ defmodule Mix.Tasks.GitTrees do
                     case search_type do
                       :function ->
                         Mix.shell().info("  #{result.name}/#{result.arity} - #{result.file}")
+
                       :module ->
                         Mix.shell().info("  #{result.name} - #{result.file}")
+
                       _ ->
                         Mix.shell().info("  #{inspect(result)}")
                     end
@@ -600,14 +609,15 @@ defmodule Mix.Tasks.GitTrees do
     cache_file = Keyword.get(opts, :cache, "git_trees_cache.json")
     categories_str = Keyword.get(opts, :categories, "all")
 
-    categories = if categories_str == "all" do
-      [:all]
-    else
-      categories_str
-      |> String.split(",")
-      |> Enum.map(&String.trim/1)
-      |> Enum.map(&String.to_atom/1)
-    end
+    categories =
+      if categories_str == "all" do
+        [:all]
+      else
+        categories_str
+        |> String.split(",")
+        |> Enum.map(&String.trim/1)
+        |> Enum.map(&String.to_atom/1)
+      end
 
     case load_cache(cache_file) do
       {:ok, cache} ->
@@ -628,7 +638,10 @@ defmodule Mix.Tasks.GitTrees do
           patterns
           |> Enum.each(fn {pattern_type, items} ->
             if not Enum.empty?(items) do
-              Mix.shell().info("\n🔍 #{String.upcase(to_string(pattern_type))}: #{length(items)} issues")
+              Mix.shell().info(
+                "\n🔍 #{String.upcase(to_string(pattern_type))}: #{length(items)} issues"
+              )
+
               items
               |> Enum.take(Keyword.get(opts, :limit, 20))
               |> Enum.each(fn item ->
@@ -656,7 +669,10 @@ defmodule Mix.Tasks.GitTrees do
     case args do
       [] ->
         Mix.shell().error("Error: Lookup query required")
-        Mix.shell().info("Usage: mix git_trees lookup <query> [--type files_by_function|modules_by_pattern] [--cache cache_file]")
+
+        Mix.shell().info(
+          "Usage: mix git_trees lookup <query> [--type files_by_function|modules_by_pattern] [--cache cache_file]"
+        )
 
       [query | _] ->
         cache_file = Keyword.get(opts, :cache, "git_trees_cache.json")
@@ -716,7 +732,9 @@ defmodule Mix.Tasks.GitTrees do
       extension = Keyword.get(opts, :extension)
 
       batch_opts = [max_concurrency: concurrency]
-      batch_opts = if extension, do: Keyword.put(batch_opts, :extension, extension), else: batch_opts
+
+      batch_opts =
+        if extension, do: Keyword.put(batch_opts, :extension, extension), else: batch_opts
 
       start_time = System.monotonic_time(:millisecond)
 
@@ -775,7 +793,9 @@ defmodule Mix.Tasks.GitTrees do
               concurrency: concurrency
             })
           else
-            header("Batch Pattern Search (#{length(patterns)} patterns, #{concurrency} concurrent)")
+            header(
+              "Batch Pattern Search (#{length(patterns)} patterns, #{concurrency} concurrent)"
+            )
 
             Enum.each(results, &print_batch_find_result(&1, opts))
 
@@ -793,14 +813,19 @@ defmodule Mix.Tasks.GitTrees do
 
     if is_nil(paths_str) do
       Mix.shell().error("Error: --paths required")
-      Mix.shell().info("Usage: mix git_trees batch-count --paths \"path1,path2\" [--extension .ex]")
+
+      Mix.shell().info(
+        "Usage: mix git_trees batch-count --paths \"path1,path2\" [--extension .ex]"
+      )
     else
       paths = String.split(paths_str, ",") |> Enum.map(&String.trim/1)
       concurrency = Keyword.get(opts, :concurrency, 4)
       extension = Keyword.get(opts, :extension)
 
       batch_opts = [max_concurrency: concurrency]
-      batch_opts = if extension, do: Keyword.put(batch_opts, :extension, extension), else: batch_opts
+
+      batch_opts =
+        if extension, do: Keyword.put(batch_opts, :extension, extension), else: batch_opts
 
       start_time = System.monotonic_time(:millisecond)
 
@@ -828,7 +853,10 @@ defmodule Mix.Tasks.GitTrees do
             })
           else
             ext_info = if extension, do: " (#{extension})", else: ""
-            header("Batch File Count#{ext_info} (#{length(paths)} paths, #{concurrency} concurrent)")
+
+            header(
+              "Batch File Count#{ext_info} (#{length(paths)} paths, #{concurrency} concurrent)"
+            )
 
             results
             |> Enum.sort_by(fn {_path, count} -> if is_integer(count), do: -count, else: 0 end)
@@ -891,7 +919,9 @@ defmodule Mix.Tasks.GitTrees do
               concurrency: concurrency
             })
           else
-            header("Extension Search (#{length(extensions)} extensions, #{concurrency} concurrent)")
+            header(
+              "Extension Search (#{length(extensions)} extensions, #{concurrency} concurrent)"
+            )
 
             Enum.each(counts, fn {ext, count} ->
               Mix.shell().info("#{String.pad_leading(to_string(count), 8)}  #{ext}")
@@ -998,6 +1028,7 @@ defmodule Mix.Tasks.GitTrees do
     case files_or_error do
       files when is_list(files) ->
         print_file_list_result(path, files, opts)
+
       {:error, reason} ->
         print_file_list_error(path, reason)
     end
@@ -1029,6 +1060,7 @@ defmodule Mix.Tasks.GitTrees do
     case files_or_error do
       files when is_list(files) ->
         print_find_result(pattern, files, opts)
+
       {:error, reason} ->
         print_find_error(pattern, reason)
     end
@@ -1077,6 +1109,7 @@ defmodule Mix.Tasks.GitTrees do
               patterns: data.patterns || %{},
               stats: data.metadata || %{}
             }
+
             {:ok, cache}
 
           {:error, reason} ->

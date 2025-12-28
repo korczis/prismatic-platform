@@ -488,7 +488,8 @@ defmodule PrismaticNabla.Levels.PatternRecognition do
           [
             %{
               type: :abstraction_insight,
-              content: "Abstraction depth #{max_level} indicates #{abstraction_meaning(max_level)}",
+              content:
+                "Abstraction depth #{max_level} indicates #{abstraction_meaning(max_level)}",
               confidence: 0.6
             }
             | insights

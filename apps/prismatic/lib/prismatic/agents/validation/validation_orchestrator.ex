@@ -1563,7 +1563,12 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     end
   end
 
-  defp get_validation_session(_session_id), do: {:error, :not_implemented}
+  defp get_validation_session(_session_id),
+    do:
+      {:error,
+       {:feature_disabled, :validation_session_storage,
+        "Validation session storage requires ETS or Ecto integration."}}
+
   defp cancel_active_validations(_session), do: {:ok, :cancelled}
   defp update_session_status(_session, _status, _reason), do: {:ok, :updated}
   defp publish_cancellation_to_blackboard(_session, _reason), do: {:ok, :published}

@@ -296,29 +296,29 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
       </div>
       
     <!-- Enhanced Gauge with Animations (PLAT-STEROID5-027) -->
-    <div class="gauge-container relative">
-      <canvas
-        id={@id}
-        phx-hook="ChartJS"
-        data-chart-type="doughnut"
-        data-chart-data={Jason.encode!(@gauge_data)}
-        data-chart-options={Jason.encode!(@gauge_options)}
-        style="position: relative; height: 200px; width: 200px;"
-      >
-      </canvas>
-
-      <!-- Gauge value display in center -->
-      <div class="absolute inset-0 flex items-center justify-center">
-        <div class="text-center">
-          <div class="text-2xl font-bold text-gray-900 dark:text-white">
-            {@value}%
-          </div>
-          <div class="text-sm text-gray-500 dark:text-gray-400">
-            {@label || "Score"}
+      <div class="gauge-container relative">
+        <canvas
+          id={@id}
+          phx-hook="ChartJS"
+          data-chart-type="doughnut"
+          data-chart-data={Jason.encode!(@gauge_data)}
+          data-chart-options={Jason.encode!(@gauge_options)}
+          style="position: relative; height: 200px; width: 200px;"
+        >
+        </canvas>
+        
+    <!-- Gauge value display in center -->
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="text-center">
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+              {@value}%
+            </div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+              {@label || "Score"}
+            </div>
           </div>
         </div>
       </div>
-    </div>
     </div>
     """
   end
@@ -383,29 +383,29 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
       <% end %>
       
     <!-- D3.js Heatmap Implementation (PLAT-STEROID5-028) -->
-    <div class="heatmap-container bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-      <%= if @title do %>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{@title}</h3>
-      <% end %>
+      <div class="heatmap-container bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <%= if @title do %>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{@title}</h3>
+        <% end %>
 
-      <div
-        id={@id}
-        phx-hook="D3Heatmap"
-        data-heatmap-data={Jason.encode!(@data)}
-        data-heatmap-config={Jason.encode!(@config)}
-        style={"width: #{@width || 600}px; height: #{@height || 400}px;"}
-        class="overflow-auto"
-      >
-        <!-- D3.js heatmap will be rendered here -->
+        <div
+          id={@id}
+          phx-hook="D3Heatmap"
+          data-heatmap-data={Jason.encode!(@data)}
+          data-heatmap-config={Jason.encode!(@config)}
+          style={"width: #{@width || 600}px; height: #{@height || 400}px;"}
+          class="overflow-auto"
+        >
+          <!-- D3.js heatmap will be rendered here -->
+        </div>
+        
+    <!-- Color scale legend -->
+        <div class="mt-4 flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
+          <span>Low</span>
+          <div class="flex-1 mx-4 h-4 bg-gradient-to-r from-blue-200 via-yellow-300 to-red-500 rounded"></div>
+          <span>High</span>
+        </div>
       </div>
-
-      <!-- Color scale legend -->
-      <div class="mt-4 flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
-        <span>Low</span>
-        <div class="flex-1 mx-4 h-4 bg-gradient-to-r from-blue-200 via-yellow-300 to-red-500 rounded"></div>
-        <span>High</span>
-      </div>
-    </div>
       <div
         id={@id}
         phx-hook="D3Heatmap"

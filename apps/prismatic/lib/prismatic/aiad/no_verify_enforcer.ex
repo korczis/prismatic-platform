@@ -40,7 +40,8 @@ defmodule Prismatic.AIAD.NoVerifyEnforcer do
 
   @banned_flags [
     "--no-verify",
-    "-n"  # Short form for commit
+    # Short form for commit
+    "-n"
   ]
 
   @banned_in_commands [
@@ -65,7 +66,7 @@ defmodule Prismatic.AIAD.NoVerifyEnforcer do
   - `:ok` if no bypass detected
   - `{:violation, variable}` if bypass variable detected
 
-  Raises `NoVerifyProhibited` exception in strict mode.
+  Raises `NoVerifyProhibitedError` exception in strict mode.
   """
   @spec check_environment(keyword()) :: :ok | {:violation, String.t()}
   def check_environment(opts \\ []) do
@@ -80,7 +81,7 @@ defmodule Prismatic.AIAD.NoVerifyEnforcer do
         emit_telemetry(:env_bypass_detected, %{variable: variable})
 
         if strict do
-          raise NoVerifyProhibited,
+          raise NoVerifyProhibitedError,
             message: "Environment variable #{variable} is ABSOLUTELY PROHIBITED",
             variable: variable
         else
@@ -114,7 +115,7 @@ defmodule Prismatic.AIAD.NoVerifyEnforcer do
           emit_telemetry(:flag_bypass_detected, %{flag: flag, command: command})
 
           if strict do
-            raise NoVerifyProhibited,
+            raise NoVerifyProhibitedError,
               message: "The #{flag} flag is ABSOLUTELY PROHIBITED",
               flag: flag,
               command: command
@@ -393,7 +394,7 @@ defmodule Prismatic.AIAD.NoVerifyEnforcer do
 
     base_prob =
       cond do
-        length(l1) > 0 -> 0.9
+        match?([_ | _], l1) -> 0.9
         l2.high_risk -> 0.6
         true -> 0.1
       end
@@ -413,7 +414,7 @@ defmodule Prismatic.AIAD.NoVerifyEnforcer do
   end
 end
 
-defmodule NoVerifyProhibited do
+defmodule NoVerifyProhibitedError do
   @moduledoc """
   Exception raised when --no-verify bypass is detected.
 

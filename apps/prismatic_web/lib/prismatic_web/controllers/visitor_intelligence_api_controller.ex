@@ -50,7 +50,6 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
 
   use PrismaticWeb, :controller
 
-  alias PrismaticVisitorIntelligence
   alias PrismaticVisitorIntelligence.Cache.SimpleAPI, as: Cache
   alias PrismaticVisitorIntelligence.Enrichment.IPInfoClient
   alias PrismaticVisitorIntelligence.Features.IntentExtractor
@@ -94,10 +93,12 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     page_size = get_page_size(params)
     filters = build_session_filters(params)
 
-    sessions = safe_call(
-      fn -> PrismaticVisitorIntelligence.list_active_sessions(filters) end,
-      []
-    )
+    sessions =
+      safe_call(
+        fn -> PrismaticVisitorIntelligence.list_active_sessions(filters) end,
+        []
+      )
+
     paginated = paginate_results(sessions, page, page_size)
 
     # Enrich sessions with real-time data
@@ -207,10 +208,11 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
 
         nil ->
           # Cache miss - get all sessions for this company
-          sessions = safe_call(
-            fn -> PrismaticVisitorIntelligence.list_sessions_by_company(domain, limit: 100) end,
-            []
-          )
+          sessions =
+            safe_call(
+              fn -> PrismaticVisitorIntelligence.list_sessions_by_company(domain, limit: 100) end,
+              []
+            )
 
           # Group by visitor and enrich
           visitors =
@@ -268,16 +270,17 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
 
         nil ->
           # Cache miss - get real-time analytics
-          analytics = safe_call(
-            fn -> PrismaticVisitorIntelligence.get_realtime_analytics() end,
-            %{
-              active_sessions: 0,
-              page_views_per_minute: 0,
-              avg_session_duration: 0,
-              bounce_rate: 0.0,
-              returning_visitor_rate: 0.0
-            }
-          )
+          analytics =
+            safe_call(
+              fn -> PrismaticVisitorIntelligence.get_realtime_analytics() end,
+              %{
+                active_sessions: 0,
+                page_views_per_minute: 0,
+                avg_session_duration: 0,
+                bounce_rate: 0.0,
+                returning_visitor_rate: 0.0
+              }
+            )
 
           # Enhance with additional metrics
           enhanced =
@@ -318,15 +321,16 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     min_intent = get_float_param(params, "min_intent", 0.7)
     limit = get_int_param(params, "limit", 25)
 
-    visitors = safe_call(
-      fn ->
-        PrismaticVisitorIntelligence.list_high_intent_visitors(
-          min_intent: min_intent,
-          limit: limit
-        )
-      end,
-      []
-    )
+    visitors =
+      safe_call(
+        fn ->
+          PrismaticVisitorIntelligence.list_high_intent_visitors(
+            min_intent: min_intent,
+            limit: limit
+          )
+        end,
+        []
+      )
 
     # Enrich with sales intelligence
     enriched =
@@ -381,10 +385,11 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
     page_size = get_int_param(params, "page_size", @default_page_size)
 
     # Perform multi-dimensional search
-    search_results = safe_call(
-      fn -> PrismaticVisitorIntelligence.search_visitors(query, filters) end,
-      []
-    )
+    search_results =
+      safe_call(
+        fn -> PrismaticVisitorIntelligence.search_visitors(query, filters) end,
+        []
+      )
 
     results =
       search_results
@@ -636,21 +641,19 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   # ============================================================================
 
   defp safe_call(func, default \\ nil) do
-    try do
-      func.()
-    rescue
-      e in FunctionClauseError ->
-        Logger.warning("Function not implemented: #{inspect(e)}")
-        default
+    func.()
+  rescue
+    e in FunctionClauseError ->
+      Logger.warning("Function not implemented: #{inspect(e)}")
+      default
 
-      e in UndefinedFunctionError ->
-        Logger.warning("Undefined function called: #{inspect(e)}")
-        default
+    e in UndefinedFunctionError ->
+      Logger.warning("Undefined function called: #{inspect(e)}")
+      default
 
-      e ->
-        Logger.error("Error calling function: #{inspect(e)}")
-        default
-    end
+    e ->
+      Logger.error("Error calling function: #{inspect(e)}")
+      default
   end
 
   defp build_session_filters(params) do
@@ -866,10 +869,11 @@ defmodule PrismaticWeb.VisitorIntelligenceApiController do
   end
 
   defp build_visitor_profile(fingerprint) do
-    sessions = safe_call(
-      fn -> PrismaticVisitorIntelligence.list_sessions_by_fingerprint(fingerprint) end,
-      []
-    )
+    sessions =
+      safe_call(
+        fn -> PrismaticVisitorIntelligence.list_sessions_by_fingerprint(fingerprint) end,
+        []
+      )
 
     %{
       fingerprint: fingerprint,

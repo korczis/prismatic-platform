@@ -218,7 +218,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
       total_phases: 3,
       agents_deployed: 0,
       overall_confidence: 0.0,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       status: :pending
     }
   end
@@ -311,8 +311,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
     agent_id
     |> String.replace("-", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   @spec build_connections(atom(), integer(), integer()) :: [String.t()]
@@ -320,8 +319,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
     # Each recon agent connects to 1-2 tactical agents
     num_connections = min(2, tactical_count)
 
-    1..num_connections
-    |> Enum.map(fn i ->
+    Enum.map(1..num_connections, fn i ->
       target_idx = rem(idx + i, max(tactical_count, 1)) + 1
       "tactical-#{String.pad_leading(to_string(target_idx), 3, "0")}"
     end)
@@ -331,8 +329,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
     # Each tactical agent connects to 1-2 specialist agents
     num_connections = min(2, specialist_count)
 
-    1..num_connections
-    |> Enum.map(fn i ->
+    Enum.map(1..num_connections, fn i ->
       target_idx = rem(idx + i, max(specialist_count, 1)) + 1
       "specialist-#{String.pad_leading(to_string(target_idx), 3, "0")}"
     end)
@@ -397,7 +394,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
       total_phases: 3,
       agents_deployed: result.agents_deployed,
       overall_confidence: confidence_to_float(result.confidence),
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-result.duration_minutes * 60, :second),
+      started_at:
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-result.duration_minutes * 60, :second),
       completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       status: :completed
     }

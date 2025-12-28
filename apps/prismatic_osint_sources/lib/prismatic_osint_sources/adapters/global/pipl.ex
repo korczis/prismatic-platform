@@ -294,7 +294,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Pipl do
         [] -> "Location unknown"
       end
 
-    possible_str = if possible_count > 1, do: "(+#{possible_count - 1} possible matches)", else: ""
+    possible_str =
+      if possible_count > 1, do: "(+#{possible_count - 1} possible matches)", else: ""
 
     """
     #{person.name || "Unknown"} #{possible_str}

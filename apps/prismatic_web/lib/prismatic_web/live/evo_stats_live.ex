@@ -255,7 +255,10 @@ defmodule PrismaticWeb.EvoStatsLive do
 
             <div class="text-center">
               <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
-                {case @fitness_data do [first | _] -> Float.round(first, 4); [] -> "0.0000" end}
+                {case @fitness_data do
+                  [first | _] -> Float.round(first, 4)
+                  [] -> "0.0000"
+                end}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">
                 Best Fitness

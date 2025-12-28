@@ -95,24 +95,31 @@ defmodule Hawkeye.Billing.DodoProvider do
 
     try do
       # Extract hex digest from signature
-      hex_digest = case signature do
-        "sha256=" <> digest -> digest
-        digest when is_binary(digest) -> digest
-        _ ->
-          Logger.warning("[DodoProvider] Invalid signature format",
-            signature: signature
-          )
-          # Return early with error
-          nil
-      end
+      hex_digest =
+        case signature do
+          "sha256=" <> digest ->
+            digest
+
+          digest when is_binary(digest) ->
+            digest
+
+          _ ->
+            Logger.warning("[DodoProvider] Invalid signature format",
+              signature: signature
+            )
+
+            # Return early with error
+            nil
+        end
 
       # Return early if invalid signature format
       if is_nil(hex_digest) do
         {:error, :invalid_signature_format}
       else
         # Calculate expected signature
-        expected_signature = :crypto.mac(:hmac, :sha256, secret, payload)
-                            |> Base.encode16(case: :lower)
+        expected_signature =
+          :crypto.mac(:hmac, :sha256, secret, payload)
+          |> Base.encode16(case: :lower)
 
         # Constant-time comparison to prevent timing attacks
         if secure_compare(hex_digest, expected_signature) do
@@ -123,6 +130,7 @@ defmodule Hawkeye.Billing.DodoProvider do
             expected_length: String.length(expected_signature),
             received_length: String.length(hex_digest)
           )
+
           {:error, :invalid_signature}
         end
       end
@@ -132,6 +140,7 @@ defmodule Hawkeye.Billing.DodoProvider do
           error: inspect(e),
           signature: signature
         )
+
         {:error, {:verification_error, e}}
     end
   end
@@ -192,13 +201,14 @@ defmodule Hawkeye.Billing.DodoProvider do
         )
 
         # Return generic event for unknown types
-        {:ok, %{
-          type: :unknown_event,
-          provider: :dodo,
-          original_type: unknown_type,
-          data: dodo_event,
-          timestamp: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           type: :unknown_event,
+           provider: :dodo,
+           original_type: unknown_type,
+           data: dodo_event,
+           timestamp: DateTime.utc_now()
+         }}
     end
   end
 

@@ -154,7 +154,9 @@ defmodule Prismatic.Credo.Evolution.CheckGeneratorTest do
       }
 
       # Create temp directories for test
-      test_dir = Path.join(System.tmp_dir!(), "credo_gen_test_#{System.unique_integer([:positive])}")
+      test_dir =
+        Path.join(System.tmp_dir!(), "credo_gen_test_#{System.unique_integer([:positive])}")
+
       File.mkdir_p!(Path.join(test_dir, "lib/prismatic/credo/check/session_pattern"))
       File.mkdir_p!(Path.join(test_dir, "test/credo/check/session_pattern"))
 

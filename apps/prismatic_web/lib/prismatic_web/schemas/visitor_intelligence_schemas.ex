@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Schemas.VisitorIntelligenceSchemas do
   """
 
   alias OpenApiSpex.Schema
+
   require OpenApiSpex
 
   # ===========================================================================
@@ -264,8 +265,7 @@ defmodule PrismaticWeb.Schemas.VisitorIntelligenceSchemas do
           "threshold" => 0.70,
           "method" => "SafeCandidate"
         },
-        "disclaimer" =>
-          "PROBABILISTIC INFERENCE - Not verified identity. Data subject to GDPR Article 22.",
+        "disclaimer" => "PROBABILISTIC INFERENCE - Not verified identity. Data subject to GDPR Article 22.",
         "timestamp" => "2025-12-26T10:30:00Z"
       }
     })

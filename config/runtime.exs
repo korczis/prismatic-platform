@@ -1,5 +1,7 @@
 import Config
 
+alias Geolix.Adapter.MMDB2
+
 # Safely get config environment (works in both mix and release contexts)
 is_prod =
   try do
@@ -201,6 +203,42 @@ if is_prod do
   # Import M3 production configuration if available
   # Includes: WebFetch, MicroCrawler, HtmlExtract, Meilisearch, WebDocument, SearchQuery
   _m3_config_path = Path.join(__DIR__, "m3_production.exs")
+  maxmind_license_key = System.get_env("MAXMIND_LICENSE_KEY")
+
+  geolix_databases =
+    if maxmind_license_key do
+      # Auto-download from MaxMind API using license key
+      [
+        %{
+          id: :city,
+          adapter: MMDB2,
+          source:
+            "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-City&license_key=#{maxmind_license_key}&suffix=tar.gz"
+        },
+        %{
+          id: :asn,
+          adapter: MMDB2,
+          source:
+            "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-ASN&license_key=#{maxmind_license_key}&suffix=tar.gz"
+        }
+      ]
+    else
+      # Fallback to local files if no license key
+      [
+        %{
+          id: :city,
+          adapter: MMDB2,
+          source: Path.join(:code.priv_dir(:prismatic), "maxmind/GeoLite2-City.mmdb")
+        },
+        %{
+          id: :asn,
+          adapter: MMDB2,
+          source: Path.join(:code.priv_dir(:prismatic), "maxmind/GeoLite2-ASN.mmdb")
+        }
+      ]
+    end
+
+  config :geolix, databases: geolix_databases
 
   # NOTE: import_config is not allowed in runtime.exs
   # if File.exists?(m3_config_path) do
@@ -295,17 +333,23 @@ if is_prod do
     # 24 hours
     redis_ttl: String.to_integer(System.get_env("VISITOR_REDIS_TTL") || "86400000")
 
-  # ============================================================================
-  # VISITOR INTELLIGENCE CONFIGURATION (PLAT-170, PLAT-171)
-  # ============================================================================
-  # IPinfo.io API for IP geolocation and company identification
-  config :prismatic_visitor_intelligence, :ipinfo,
-    api_key: System.get_env("IPINFO_API_KEY"),
-    # 24 hours
-    cache_ttl: String.to_integer(System.get_env("IPINFO_CACHE_TTL") || "86400000"),
-    # Monthly limit
-    rate_limit: String.to_integer(System.get_env("IPINFO_RATE_LIMIT") || "50000"),
-    timeout: String.to_integer(System.get_env("IPINFO_TIMEOUT") || "5000")
+  # Cost tracking and budget monitoring configuration
+  config :prismatic_visitor_intelligence, :cost_tracking,
+    # Enable cost tracking
+    enabled: System.get_env("COST_TRACKING_ENABLED", "true") == "true",
+    # Budget limits in USD
+    daily_budget: String.to_float(System.get_env("DAILY_BUDGET_USD") || "10.00"),
+    monthly_budget: String.to_float(System.get_env("MONTHLY_BUDGET_USD") || "200.00"),
+    # Alert thresholds (percentages)
+    alert_thresholds: [0.50, 0.75, 0.90],
+    # Per-workspace limits
+    per_workspace_limit:
+      (case System.get_env("PER_WORKSPACE_LIMIT_USD") do
+         nil -> nil
+         value -> String.to_float(value)
+       end),
+    # Cost tracking retention (days)
+    retention_days: String.to_integer(System.get_env("COST_RETENTION_DAYS") || "30")
 
   # IP-API.com configuration for geolocation (FREE + PRO tiers)
   config :prismatic_visitor_intelligence, :ip_api,
@@ -319,24 +363,30 @@ if is_prod do
     # Enable real enrichment (vs mocked)
     enabled: System.get_env("IP_API_ENABLED", "true") == "true"
 
-  # Cost tracking and budget monitoring configuration
-  config :prismatic_visitor_intelligence, :cost_tracking,
-    # Enable cost tracking
-    enabled: System.get_env("COST_TRACKING_ENABLED", "true") == "true",
-    # Budget limits in USD
-    daily_budget: String.to_float(System.get_env("DAILY_BUDGET_USD") || "10.00"),
-    monthly_budget: String.to_float(System.get_env("MONTHLY_BUDGET_USD") || "200.00"),
-    # Alert thresholds (percentages)
-    alert_thresholds: [0.50, 0.75, 0.90],
-    # Per-workspace limits
-    per_workspace_limit: (case System.get_env("PER_WORKSPACE_LIMIT_USD") do
-      nil -> nil
-      value -> String.to_float(value)
-    end),
-    # Cost tracking retention (days)
-    retention_days: String.to_integer(System.get_env("COST_RETENTION_DAYS") || "30")
+  # ============================================================================
+  # VISITOR INTELLIGENCE CONFIGURATION (PLAT-170, PLAT-171)
+  # ============================================================================
+  # IPinfo.io API for IP geolocation and company identification
+  config :prismatic_visitor_intelligence, :ipinfo,
+    api_key: System.get_env("IPINFO_API_KEY"),
+
+    # ============================================================================
+    # 24 hours
+    # MAXMIND GEOIP2 / GEOLITE2 CONFIGURATION
+    # ============================================================================
+    cache_ttl: String.to_integer(System.get_env("IPINFO_CACHE_TTL") || "86400000"),
+    # Monthly limit
+    # MaxMind MMDB databases for HAWKEYE visitor intelligence enrichment
+    # FREE with GeoLite2 databases: https://dev.maxmind.com/geoip/geolite2-free-geolocation-data
+    #
+    # Set environment variable: MAXMIND_LICENSE_KEY=your_license_key_here
+    # Databases auto-download from MaxMind API if license key provided
+    rate_limit: String.to_integer(System.get_env("IPINFO_RATE_LIMIT") || "50000"),
+    timeout: String.to_integer(System.get_env("IPINFO_TIMEOUT") || "5000")
 
   # ============================================================================
+  # Otherwise, manually place .mmdb files in: apps/prismatic/priv/maxmind/
+
   # SECURITY CONFIGURATION
   # ============================================================================
   config :prismatic_web, :security,
@@ -370,51 +420,6 @@ if is_prod do
   # Add PrismaticDark endpoint configuration if needed
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")
-
-  # ============================================================================
-  # MAXMIND GEOIP2 / GEOLITE2 CONFIGURATION
-  # ============================================================================
-  # MaxMind MMDB databases for HAWKEYE visitor intelligence enrichment
-  # FREE with GeoLite2 databases: https://dev.maxmind.com/geoip/geolite2-free-geolocation-data
-  #
-  # Set environment variable: MAXMIND_LICENSE_KEY=your_license_key_here
-  # Databases auto-download from MaxMind API if license key provided
-  # Otherwise, manually place .mmdb files in: apps/prismatic/priv/maxmind/
-
-  maxmind_license_key = System.get_env("MAXMIND_LICENSE_KEY")
-
-  geolix_databases =
-    if maxmind_license_key do
-      # Auto-download from MaxMind API using license key
-      [
-        %{
-          id: :city,
-          adapter: Geolix.Adapter.MMDB2,
-          source: "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-City&license_key=#{maxmind_license_key}&suffix=tar.gz"
-        },
-        %{
-          id: :asn,
-          adapter: Geolix.Adapter.MMDB2,
-          source: "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-ASN&license_key=#{maxmind_license_key}&suffix=tar.gz"
-        }
-      ]
-    else
-      # Fallback to local files if no license key
-      [
-        %{
-          id: :city,
-          adapter: Geolix.Adapter.MMDB2,
-          source: Path.join(:code.priv_dir(:prismatic), "maxmind/GeoLite2-City.mmdb")
-        },
-        %{
-          id: :asn,
-          adapter: Geolix.Adapter.MMDB2,
-          source: Path.join(:code.priv_dir(:prismatic), "maxmind/GeoLite2-ASN.mmdb")
-        }
-      ]
-    end
-
-  config :geolix, databases: geolix_databases
 end
 
 # ============================================================================

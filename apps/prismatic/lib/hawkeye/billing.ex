@@ -21,24 +21,24 @@ defmodule Hawkeye.Billing do
   @type plan_tier :: :starter | :pro | :business | :enterprise | :unknown
   @type status :: :within_limit | :limit_exceeded | :approaching_limit | :error
   @type billing_summary :: %{
-    plan: plan_tier(),
-    usage: usage_info(),
-    status: status(),
-    warnings: [warning()],
-    year_month: String.t(),
-    updated_at: DateTime.t()
-  }
+          plan: plan_tier(),
+          usage: usage_info(),
+          status: status(),
+          warnings: [warning()],
+          year_month: String.t(),
+          updated_at: DateTime.t()
+        }
   @type usage_info :: %{
-    used: non_neg_integer(),
-    limit: non_neg_integer(),
-    remaining: non_neg_integer(),
-    percentage: float()
-  }
+          used: non_neg_integer(),
+          limit: non_neg_integer(),
+          remaining: non_neg_integer(),
+          percentage: float()
+        }
   @type warning :: %{
-    type: :soft_limit_exceeded | :approaching_limit,
-    message: String.t(),
-    severity: :info | :warning | :error
-  }
+          type: :soft_limit_exceeded | :approaching_limit,
+          message: String.t(),
+          severity: :info | :warning | :error
+        }
 
   @doc """
   Creates a checkout session using the EXPLICITLY specified provider.
@@ -70,6 +70,7 @@ defmodule Hawkeye.Billing do
           user_id: params.user_id,
           workspace_id: params.workspace_id
         )
+
         {:error, :provider_required}
 
       provider_name when provider_name in [:stripe, :dodo] ->
@@ -105,6 +106,7 @@ defmodule Hawkeye.Billing do
           user_id: params.user_id,
           workspace_id: params.workspace_id
         )
+
         {:error, {:invalid_provider, unknown_provider}}
     end
   end
@@ -140,12 +142,14 @@ defmodule Hawkeye.Billing do
         workspace_id: workspace_id,
         plan: plan
       )
+
       {:error, :provider_required}
     else
       # Build checkout params
       checkout_params = %{
         workspace_id: workspace_id,
-        user_id: Keyword.get(opts, :user_id, workspace_id), # fallback to workspace_id
+        # fallback to workspace_id
+        user_id: Keyword.get(opts, :user_id, workspace_id),
         customer_email: Keyword.get(opts, :customer_email),
         price_id: plan_to_price_id(plan),
         success_url: Keyword.get(opts, :success_url, default_success_url()),
@@ -315,7 +319,6 @@ defmodule Hawkeye.Billing do
     with {:ok, entitlement_status, metadata} <- get_entitlement_status(workspace_id),
          {:ok, usage_info} <- extract_usage_info(metadata),
          {:ok, plan_tier} <- extract_plan_tier(metadata) do
-
       warnings = generate_warnings(entitlement_status, metadata)
       status = determine_ui_status(entitlement_status, metadata)
 
@@ -379,6 +382,7 @@ defmodule Hawkeye.Billing do
           limit: summary.usage.limit,
           name: plan_display_name(summary.plan)
         }
+
         {:ok, plan_info}
 
       {:error, reason} ->
@@ -391,7 +395,8 @@ defmodule Hawkeye.Billing do
 
   Convenience function for UI warnings and upgrade prompts.
   """
-  @spec quick_status_check(workspace_id()) :: :within_safe_range | :approaching_limit | :limit_exceeded | :error
+  @spec quick_status_check(workspace_id()) ::
+          :within_safe_range | :approaching_limit | :limit_exceeded | :error
   def quick_status_check(workspace_id) do
     case summary(workspace_id) do
       {:ok, %{status: status}} -> status
@@ -409,11 +414,13 @@ defmodule Hawkeye.Billing do
     Entitlements.list_tier_limits()
     |> Enum.into(%{}, fn {tier_name, limit} ->
       tier_atom = String.to_existing_atom(tier_name)
+
       plan_details = %{
         name: plan_display_name(tier_atom),
         limit: limit,
         recommended: tier_atom == :pro
       }
+
       {tier_atom, plan_details}
     end)
   rescue
@@ -443,18 +450,22 @@ defmodule Hawkeye.Billing do
       remaining: metadata.remaining,
       percentage: metadata.percentage_used
     }
+
     {:ok, usage_info}
   end
 
   defp extract_plan_tier(metadata) do
-    plan_tier = case metadata.tier do
-      "starter" -> :starter
-      "pro" -> :pro
-      "business" -> :business
-      "enterprise" -> :enterprise
-      nil -> :starter  # Default fallback
-      _ -> :unknown
-    end
+    plan_tier =
+      case metadata.tier do
+        "starter" -> :starter
+        "pro" -> :pro
+        "business" -> :business
+        "enterprise" -> :enterprise
+        # Default fallback
+        nil -> :starter
+        _ -> :unknown
+      end
+
     {:ok, plan_tier}
   end
 
@@ -470,22 +481,26 @@ defmodule Hawkeye.Billing do
 
   defp generate_warnings(:within_limit, metadata) do
     if metadata.percentage_used >= 80.0 do
-      [%{
-        type: :approaching_limit,
-        message: "Approaching monthly visitor limit. Consider upgrading to avoid restrictions.",
-        severity: :info
-      }]
+      [
+        %{
+          type: :approaching_limit,
+          message: "Approaching monthly visitor limit. Consider upgrading to avoid restrictions.",
+          severity: :info
+        }
+      ]
     else
       []
     end
   end
 
   defp generate_warnings(:limit_exceeded, _metadata) do
-    [%{
-      type: :soft_limit_exceeded,
-      message: "Monthly visitor limit exceeded. Tracking continues uninterrupted.",
-      severity: :warning
-    }]
+    [
+      %{
+        type: :soft_limit_exceeded,
+        message: "Monthly visitor limit exceeded. Tracking continues uninterrupted.",
+        severity: :warning
+      }
+    ]
   end
 
   defp plan_display_name(:starter), do: "Starter"
@@ -500,11 +515,13 @@ defmodule Hawkeye.Billing do
       plan: :starter,
       usage: %{used: 0, limit: 2000, remaining: 2000, percentage: 0.0},
       status: :within_limit,
-      warnings: [%{
-        type: :error,
-        message: "Unable to load billing information. Using fallback data.",
-        severity: :error
-      }],
+      warnings: [
+        %{
+          type: :error,
+          message: "Unable to load billing information. Using fallback data.",
+          severity: :error
+        }
+      ],
       year_month: Hawkeye.Billing.MonthlyUniqueVisitor.current_year_month(),
       updated_at: DateTime.utc_now()
     }
@@ -555,7 +572,8 @@ defmodule Hawkeye.Billing do
   """
   @spec schedule_upgrade(workspace_id(), plan_tier(), keyword()) ::
           {:ok, Provider.checkout_result()} | {:error, term()}
-  def schedule_upgrade(workspace_id, new_plan, opts \\ []) when new_plan in [:starter, :pro, :business, :enterprise] do
+  def schedule_upgrade(workspace_id, new_plan, opts \\ [])
+      when new_plan in [:starter, :pro, :business, :enterprise] do
     alias Hawkeye.Billing.WorkspaceSubscription
     alias Prismatic.Repo
 
@@ -589,7 +607,8 @@ defmodule Hawkeye.Billing do
   """
   @spec schedule_downgrade(workspace_id(), plan_tier(), keyword()) ::
           {:ok, WorkspaceSubscription.t()} | {:error, term()}
-  def schedule_downgrade(workspace_id, new_plan, opts \\ []) when new_plan in [:starter, :pro, :business, :enterprise] do
+  def schedule_downgrade(workspace_id, new_plan, opts \\ [])
+      when new_plan in [:starter, :pro, :business, :enterprise] do
     alias Hawkeye.Billing.WorkspaceSubscription
     alias Prismatic.Repo
 

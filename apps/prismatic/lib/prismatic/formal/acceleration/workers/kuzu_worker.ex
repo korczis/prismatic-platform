@@ -54,19 +54,23 @@ defmodule Prismatic.Formal.Acceleration.Workers.KuzuWorker do
       execution_time = System.monotonic_time(:microsecond) - start_time
 
       # Update worker stats
-      new_state = %{state |
-        queries_executed: state.queries_executed + 1,
-        last_activity: System.monotonic_time(:second)
+      new_state = %{
+        state
+        | queries_executed: state.queries_executed + 1,
+          last_activity: System.monotonic_time(:second)
       }
 
       # Emit telemetry
-      :telemetry.execute([:prismatic, :trinity, :worker, :kuzu], %{
-        execution_time: execution_time,
-        query_size: :erlang.external_size(query)
-      }, %{worker_pid: self()})
+      :telemetry.execute(
+        [:prismatic, :trinity, :worker, :kuzu],
+        %{
+          execution_time: execution_time,
+          query_size: :erlang.external_size(query)
+        },
+        %{worker_pid: self()}
+      )
 
       {:reply, result, new_state}
-
     rescue
       error ->
         Logger.error("[KuzuWorker] Query execution failed: #{inspect(error)}")
@@ -104,7 +108,7 @@ defmodule Prismatic.Formal.Acceleration.Workers.KuzuWorker do
         {:ok, result} ->
           {:ok, process_kuzu_result(result)}
 
-        # Note: KuzuAdapter.query/2 always returns {:ok, result} - error clause removed
+          # Note: KuzuAdapter.query/2 always returns {:ok, result} - error clause removed
       end
     else
       Logger.warning("[KuzuWorker] KuzuDB Adapter not available, returning mock result")

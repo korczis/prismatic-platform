@@ -221,10 +221,11 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinatorTest do
 
   describe "configure_triggers/1" do
     test "configures evolution triggers" do
-      assert :ok == SelfEvolutionCoordinator.configure_triggers([
-        min_evolution_interval_ms: 600_000,
-        quality_degradation_threshold: 0.90
-      ])
+      assert :ok ==
+               SelfEvolutionCoordinator.configure_triggers(
+                 min_evolution_interval_ms: 600_000,
+                 quality_degradation_threshold: 0.90
+               )
 
       status = SelfEvolutionCoordinator.get_trigger_status()
       assert status.configuration.min_evolution_interval_ms == 600_000
@@ -551,13 +552,16 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinatorTest do
       analytics = SelfEvolutionCoordinator.get_enhanced_analytics()
 
       assert is_map(analytics)
-      assert Map.has_key?(analytics, :evolution_metrics) or Map.has_key?(analytics, :adaptive_mutation)
+
+      assert Map.has_key?(analytics, :evolution_metrics) or
+               Map.has_key?(analytics, :adaptive_mutation)
     end
 
     test "includes mycelial metrics" do
       analytics = SelfEvolutionCoordinator.get_enhanced_analytics()
 
-      assert Map.has_key?(analytics, :mycelial_metrics) or Map.has_key?(analytics, :overall_health)
+      assert Map.has_key?(analytics, :mycelial_metrics) or
+               Map.has_key?(analytics, :overall_health)
     end
   end
 
@@ -609,11 +613,12 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinatorTest do
 
   describe "error handling" do
     test "handles multiple concurrent operations" do
-      tasks = for _ <- 1..10 do
-        Task.async(fn ->
-          SelfEvolutionCoordinator.get_status()
-        end)
-      end
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn ->
+            SelfEvolutionCoordinator.get_status()
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
 
@@ -642,10 +647,11 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinatorTest do
       :ok = SelfEvolutionCoordinator.set_auto_evolve(true)
 
       # Configure triggers
-      :ok = SelfEvolutionCoordinator.configure_triggers([
-        min_evolution_interval_ms: 60_000,
-        quality_degradation_threshold: 0.95
-      ])
+      :ok =
+        SelfEvolutionCoordinator.configure_triggers(
+          min_evolution_interval_ms: 60_000,
+          quality_degradation_threshold: 0.95
+        )
 
       # Execute ecosystem evolution
       {:ok, evolution_result} = SelfEvolutionCoordinator.evolve_ecosystem(force: true)

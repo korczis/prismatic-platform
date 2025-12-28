@@ -229,7 +229,11 @@ defmodule PrismaticMonteCarlo.Flow do
     term = delta * delta_n * stats.count
 
     new_mean = stats.mean + delta_n
-    new_m4 = stats.m4 + term * delta_n2 * (n * n - 3 * n + 3) + 6 * delta_n2 * stats.m2 - 4 * delta_n * stats.m3
+
+    new_m4 =
+      stats.m4 + term * delta_n2 * (n * n - 3 * n + 3) + 6 * delta_n2 * stats.m2 -
+        4 * delta_n * stats.m3
+
     new_m3 = stats.m3 + term * delta_n * (n - 2) - 3 * delta_n * stats.m2
     new_m2 = stats.m2 + term
 
@@ -260,8 +264,12 @@ defmodule PrismaticMonteCarlo.Flow do
 
   defp merge_streaming_stats(stats1, stats2) do
     cond do
-      stats1.count == 0 -> stats2
-      stats2.count == 0 -> stats1
+      stats1.count == 0 ->
+        stats2
+
+      stats2.count == 0 ->
+        stats1
+
       true ->
         n_a = stats1.count
         n_b = stats2.count
@@ -274,8 +282,16 @@ defmodule PrismaticMonteCarlo.Flow do
 
         new_mean = (n_a * stats1.mean + n_b * stats2.mean) / n
         new_m2 = stats1.m2 + stats2.m2 + delta2 * n_a * n_b / n
-        new_m3 = stats1.m3 + stats2.m3 + delta3 * n_a * n_b * (n_a - n_b) / (n * n) + 3 * delta * (n_a * stats2.m2 - n_b * stats1.m2) / n
-        new_m4 = stats1.m4 + stats2.m4 + delta4 * n_a * n_b * (n_a * n_a - n_a * n_b + n_b * n_b) / (n * n * n) + 6 * delta2 * (n_a * n_a * stats2.m2 + n_b * n_b * stats1.m2) / (n * n) + 4 * delta * (n_a * stats2.m3 - n_b * stats1.m3) / n
+
+        new_m3 =
+          stats1.m3 + stats2.m3 + delta3 * n_a * n_b * (n_a - n_b) / (n * n) +
+            3 * delta * (n_a * stats2.m2 - n_b * stats1.m2) / n
+
+        new_m4 =
+          stats1.m4 + stats2.m4 +
+            delta4 * n_a * n_b * (n_a * n_a - n_a * n_b + n_b * n_b) / (n * n * n) +
+            6 * delta2 * (n_a * n_a * stats2.m2 + n_b * n_b * stats1.m2) / (n * n) +
+            4 * delta * (n_a * stats2.m3 - n_b * stats1.m3) / n
 
         %{
           count: n,
@@ -306,8 +322,13 @@ defmodule PrismaticMonteCarlo.Flow do
       variance = stats.m2 / (stats.count - 1)
       std_dev = :math.sqrt(variance)
 
-      skewness = if std_dev > 0, do: :math.sqrt(stats.count) * stats.m3 / :math.pow(stats.m2, 1.5), else: 0.0
-      kurtosis = if variance > 0, do: stats.count * stats.m4 / (stats.m2 * stats.m2) - 3.0, else: 0.0
+      skewness =
+        if std_dev > 0,
+          do: :math.sqrt(stats.count) * stats.m3 / :math.pow(stats.m2, 1.5),
+          else: 0.0
+
+      kurtosis =
+        if variance > 0, do: stats.count * stats.m4 / (stats.m2 * stats.m2) - 3.0, else: 0.0
 
       # Approximate percentiles from sample
       sorted_sample = Enum.sort(stats.values_sample)
@@ -336,8 +357,10 @@ defmodule PrismaticMonteCarlo.Flow do
   end
 
   defp percentile_from_sample([], _p), do: 0.0
+
   defp percentile_from_sample(sorted_sample, p) do
     n = length(sorted_sample)
+
     if n == 0 do
       0.0
     else

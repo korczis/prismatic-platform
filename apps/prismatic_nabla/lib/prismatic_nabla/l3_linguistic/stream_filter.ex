@@ -155,7 +155,8 @@ defmodule PrismaticNabla.L3Linguistic.StreamFilter do
 
   Returns `{output, new_state}` where output is the safe text to emit.
   """
-  @spec process_chunk(String.t(), filter_state(), (map() -> any())) :: {String.t(), filter_state()}
+  @spec process_chunk(String.t(), filter_state(), (map() -> any())) ::
+          {String.t(), filter_state()}
   def process_chunk(chunk, state, on_violation \\ fn _ -> :ok end) do
     combined = state.buffer <> chunk
 
@@ -373,8 +374,12 @@ defmodule PrismaticNabla.L3Linguistic.StreamFilter do
             |> Enum.filter(&(&1 <= split_point))
 
           case List.last(boundaries) do
-            nil -> split_at_word_boundary(text, split_point)
-            boundary -> {String.slice(text, 0, boundary), String.slice(text, boundary, text_length - boundary)}
+            nil ->
+              split_at_word_boundary(text, split_point)
+
+            boundary ->
+              {String.slice(text, 0, boundary),
+               String.slice(text, boundary, text_length - boundary)}
           end
       end
     end
@@ -393,7 +398,9 @@ defmodule PrismaticNabla.L3Linguistic.StreamFilter do
         case :binary.match(String.reverse(before), " ") do
           {pos, 1} ->
             actual_point = approx_point - pos - 1
-            {String.slice(text, 0, actual_point), String.slice(text, actual_point, String.length(text) - actual_point)}
+
+            {String.slice(text, 0, actual_point),
+             String.slice(text, actual_point, String.length(text) - actual_point)}
 
           :nomatch ->
             # No space found - just split

@@ -516,7 +516,10 @@ defmodule Mix.Tasks.MonteCarlo do
   end
 
   defp safe_to_atom(distribution) do
-    Mix.shell().error("Unknown distribution: #{distribution}. Valid: #{Enum.join(@valid_distributions, ", ")}")
+    Mix.shell().error(
+      "Unknown distribution: #{distribution}. Valid: #{Enum.join(@valid_distributions, ", ")}"
+    )
+
     :normal
   end
 end

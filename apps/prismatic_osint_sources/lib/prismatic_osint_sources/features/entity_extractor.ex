@@ -541,9 +541,9 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
         |> Map.values()
         |> Enum.map(fn count ->
           p = count / total
-        -p * :math.log2(p)
-      end)
-      |> Enum.sum()
+          -p * :math.log2(p)
+        end)
+        |> Enum.sum()
     end
   end
 end

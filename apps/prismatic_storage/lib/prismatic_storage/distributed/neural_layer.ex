@@ -42,26 +42,32 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
 
   # State structure for neural layer
   defstruct [
-    :pattern_models,     # ML models for pattern recognition
-    :optimization_models, # Models for optimization
-    :prediction_models,  # Forecasting models
-    :learning_history,   # Historical learning data
-    :performance_metrics, # Model performance tracking
-    :training_state,     # Current training state
+    # ML models for pattern recognition
+    :pattern_models,
+    # Models for optimization
+    :optimization_models,
+    # Forecasting models
+    :prediction_models,
+    # Historical learning data
+    :learning_history,
+    # Model performance tracking
+    :performance_metrics,
+    # Current training state
+    :training_state,
     last_training: nil,
     model_version: "1.0.0"
   ]
 
   @type state :: %__MODULE__{
-    pattern_models: map(),
-    optimization_models: map(),
-    prediction_models: map(),
-    learning_history: [map()],
-    performance_metrics: map(),
-    training_state: map(),
-    last_training: DateTime.t() | nil,
-    model_version: String.t()
-  }
+          pattern_models: map(),
+          optimization_models: map(),
+          prediction_models: map(),
+          learning_history: [map()],
+          performance_metrics: map(),
+          training_state: map(),
+          last_training: DateTime.t() | nil,
+          model_version: String.t()
+        }
 
   @doc """
   Initializes the neural layer with pre-trained models.
@@ -131,17 +137,19 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
       features = extract_topology_features(current_state)
 
       # Use optimization models to predict improvements
-      topology_recommendations = state.optimization_models
-      |> Enum.map(fn {model_name, model} ->
-        predict_with_model(model, features, model_name)
-      end)
-      |> Enum.into(%{})
+      topology_recommendations =
+        state.optimization_models
+        |> Enum.map(fn {model_name, model} ->
+          predict_with_model(model, features, model_name)
+        end)
+        |> Enum.into(%{})
 
       # Synthesize recommendations into optimal topology
-      optimal_topology = synthesize_topology_recommendations(
-        topology_recommendations,
-        current_state
-      )
+      optimal_topology =
+        synthesize_topology_recommendations(
+          topology_recommendations,
+          current_state
+        )
 
       {:ok, optimal_topology}
     rescue
@@ -175,20 +183,23 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
       updated_history = [training_sample | Enum.take(state.learning_history, 999)]
 
       # Update models if enough new samples collected
-      updated_models = if length(updated_history) >= 10 and
-                          should_retrain?(state.performance_metrics) do
-        retrain_optimization_models(state.optimization_models, updated_history)
-      else
-        state.optimization_models
-      end
+      updated_models =
+        if length(updated_history) >= 10 and
+             should_retrain?(state.performance_metrics) do
+          retrain_optimization_models(state.optimization_models, updated_history)
+        else
+          state.optimization_models
+        end
 
-      %{state |
-        optimization_models: updated_models,
-        learning_history: updated_history,
-        last_training: if(updated_models != state.optimization_models,
-          do: DateTime.utc_now() |> DateTime.truncate(:second),
-          else: state.last_training
-        )
+      %{
+        state
+        | optimization_models: updated_models,
+          learning_history: updated_history,
+          last_training:
+            if(updated_models != state.optimization_models,
+              do: DateTime.utc_now() |> DateTime.truncate(:second),
+              else: state.last_training
+            )
       }
     rescue
       error ->
@@ -212,14 +223,16 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
       updated_pattern_models = update_pattern_models(state.pattern_models, features)
 
       # Update performance metrics
-      updated_performance = update_performance_metrics(
-        state.performance_metrics,
-        cluster_metrics
-      )
+      updated_performance =
+        update_performance_metrics(
+          state.performance_metrics,
+          cluster_metrics
+        )
 
-      updated_state = %{state |
-        pattern_models: updated_pattern_models,
-        performance_metrics: updated_performance
+      updated_state = %{
+        state
+        | pattern_models: updated_pattern_models,
+          performance_metrics: updated_performance
       }
 
       {:ok, updated_state}
@@ -293,10 +306,12 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
       resource_allocator: %{
         type: :feedforward_nn,
         layers: [
-          %{type: :input, size: 10},   # Cluster features
+          # Cluster features
+          %{type: :input, size: 10},
           %{type: :hidden, size: 20, activation: :relu},
           %{type: :hidden, size: 10, activation: :relu},
-          %{type: :output, size: 5, activation: :softmax}  # Resource allocation decisions
+          # Resource allocation decisions
+          %{type: :output, size: 5, activation: :softmax}
         ],
         weights: initialize_random_weights([10, 20, 10, 5]),
         learning_rate: 0.01
@@ -313,7 +328,8 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
         type: :lstm,
         sequence_length: 50,
         features: [:cpu_usage, :memory_usage, :request_count],
-        prediction_horizon: 60, # minutes
+        # minutes
+        prediction_horizon: 60,
         model_state: %{}
       },
 
@@ -331,7 +347,8 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
       capacity_planner: %{
         type: :linear_regression,
         coefficients: %{},
-        growth_rate_window: 7, # days
+        # days
+        growth_rate_window: 7,
         confidence_interval: 0.95
       }
     }
@@ -352,6 +369,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
   rescue
     error ->
       Logger.warning("⚠️ Failed to collect cluster features: #{inspect(error)}")
+
       %{
         timestamp: :os.system_time(:millisecond),
         error: :features_unavailable
@@ -392,20 +410,21 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     memory = Map.get(cluster_data, :memory_usage, 0)
     latency = Map.get(cluster_data, :network_latency, 0)
 
-    classification = cond do
-      in_range?(cpu, get_in(patterns, [:healthy, :cpu])) and
-      in_range?(memory, get_in(patterns, [:healthy, :memory])) and
-      in_range?(latency, get_in(patterns, [:healthy, :latency])) ->
-        :healthy
+    classification =
+      cond do
+        in_range?(cpu, get_in(patterns, [:healthy, :cpu])) and
+          in_range?(memory, get_in(patterns, [:healthy, :memory])) and
+            in_range?(latency, get_in(patterns, [:healthy, :latency])) ->
+          :healthy
 
-      in_range?(cpu, get_in(patterns, [:degraded, :cpu])) or
-      in_range?(memory, get_in(patterns, [:degraded, :memory])) or
-      in_range?(latency, get_in(patterns, [:degraded, :latency])) ->
-        :degraded
+        in_range?(cpu, get_in(patterns, [:degraded, :cpu])) or
+          in_range?(memory, get_in(patterns, [:degraded, :memory])) or
+            in_range?(latency, get_in(patterns, [:degraded, :latency])) ->
+          :degraded
 
-      true ->
-        :unhealthy
-    end
+        true ->
+          :unhealthy
+      end
 
     %{
       classification: classification,
@@ -418,15 +437,17 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     # Calculate confidence based on model performance history
     case performance_metrics do
       %{accuracy_history: [_ | _] = history} ->
-        recent_accuracy = history
-        |> Enum.take(10)
-        |> Enum.sum()
-        |> Kernel./(min(10, length(history)))
+        recent_accuracy =
+          history
+          |> Enum.take(10)
+          |> Enum.sum()
+          |> Kernel./(min(10, length(history)))
 
         recent_accuracy
 
       _ ->
-        0.8 # Default confidence for new models
+        # Default confidence for new models
+        0.8
     end
   end
 
@@ -460,11 +481,12 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     # Simplified GA prediction - in real implementation would run GA
     node_count = Map.get(features, :node_count, 1)
 
-    recommendation = cond do
-      node_count < 2 -> :scale_up
-      node_count > 5 -> :optimize_layout
-      true -> :maintain
-    end
+    recommendation =
+      cond do
+        node_count < 2 -> :scale_up
+        node_count > 5 -> :optimize_layout
+        true -> :maintain
+      end
 
     %{
       model: model_name,
@@ -478,11 +500,12 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     # Q-learning action prediction
     cpu_usage = get_in(features, [:resource_utilization, :cpu_percent]) || 0
 
-    action = cond do
-      cpu_usage > 80 -> :scale_up
-      cpu_usage < 30 -> :scale_down
-      true -> :no_action
-    end
+    action =
+      cond do
+        cpu_usage > 80 -> :scale_up
+        cpu_usage < 30 -> :scale_down
+        true -> :no_action
+      end
 
     %{
       model: model_name,
@@ -507,20 +530,23 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
 
   defp synthesize_topology_recommendations(recommendations, current_state) do
     # Combine recommendations from different models
-    actions = recommendations
-    |> Enum.map(fn {_model, prediction} -> Map.get(prediction, :prediction) end)
-    |> Enum.filter(& &1)
+    actions =
+      recommendations
+      |> Enum.map(fn {_model, prediction} -> Map.get(prediction, :prediction) end)
+      |> Enum.filter(& &1)
 
     # Count votes for each action
-    action_votes = actions
-    |> Enum.group_by(& &1)
-    |> Enum.map(fn {action, occurrences} -> {action, length(occurrences)} end)
-    |> Enum.sort_by(fn {_action, count} -> -count end)
+    action_votes =
+      actions
+      |> Enum.group_by(& &1)
+      |> Enum.map(fn {action, occurrences} -> {action, length(occurrences)} end)
+      |> Enum.sort_by(fn {_action, count} -> -count end)
 
-    primary_recommendation = case action_votes do
-      [{action, _count} | _] -> action
-      [] -> :maintain
-    end
+    primary_recommendation =
+      case action_votes do
+        [{action, _count} | _] -> action
+        [] -> :maintain
+      end
 
     %{
       current_topology: current_state,
@@ -545,17 +571,20 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     cpu_usage = get_in(state, [:resource_utilization, :cpu_percent]) || 0
     connectivity = Map.get(state, :connectivity, :poor)
 
-    connectivity_score = case connectivity do
-      :excellent -> 1.0
-      :good -> 0.8
-      :degraded -> 0.6
-      :poor -> 0.4
-      _ -> 0.5
-    end
+    connectivity_score =
+      case connectivity do
+        :excellent -> 1.0
+        :good -> 0.8
+        :degraded -> 0.6
+        :poor -> 0.4
+        _ -> 0.5
+      end
 
     # Efficiency = (resource utilization balance) * connectivity * scale factor
-    utilization_balance = 1.0 - abs(cpu_usage - 0.6) # Optimal around 60%
-    scale_factor = min(1.0, node_count / 3) # Prefer 3+ nodes
+    # Optimal around 60%
+    utilization_balance = 1.0 - abs(cpu_usage - 0.6)
+    # Prefer 3+ nodes
+    scale_factor = min(1.0, node_count / 3)
 
     utilization_balance * connectivity_score * scale_factor
   end
@@ -565,7 +594,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
   defp extract_memory_usage do
     total_memory = :erlang.memory(:total)
     system_memory = :erlang.memory(:system)
-    (system_memory / total_memory) * 100
+    system_memory / total_memory * 100
   rescue
     _ -> 0.0
   end
@@ -578,8 +607,10 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     case reductions do
       {total, _} when total > 0 ->
         # Very basic estimation
-        min(100.0, (total / (schedulers * 1_000_000)) * 100)
-      _ -> 0.0
+        min(100.0, total / (schedulers * 1_000_000) * 100)
+
+      _ ->
+        0.0
     end
   rescue
     _ -> 0.0
@@ -588,7 +619,9 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
   defp extract_network_latency do
     # Simplified latency measurement
     case Node.list() do
-      [] -> 0
+      [] ->
+        0
+
       [first_node | _] ->
         start = :os.timestamp()
         :rpc.call(first_node, :erlang, :node, [], 1000)
@@ -598,21 +631,25 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     _ -> 0
   end
 
-  defp extract_request_count, do: :rand.uniform(1000) # Mock data
+  # Mock data
+  defp extract_request_count, do: :rand.uniform(1000)
 
-  defp extract_error_rate, do: :rand.uniform() * 0.1 # Mock data
+  # Mock data
+  defp extract_error_rate, do: :rand.uniform() * 0.1
 
-  defp extract_health_score, do: 0.8 + :rand.uniform() * 0.2 # Mock data
+  # Mock data
+  defp extract_health_score, do: 0.8 + :rand.uniform() * 0.2
 
   defp calculate_anomaly_score(current_data, baseline) do
     # Calculate how different current data is from baseline
-    deviations = [:cpu_usage, :memory_usage, :network_latency]
-    |> Enum.map(fn metric ->
-      current = Map.get(current_data, metric, 0)
-      baseline_val = Map.get(baseline, metric, 0)
-      if baseline_val > 0, do: abs(current - baseline_val) / baseline_val, else: 0
-    end)
-    |> Enum.filter(&(&1 > 0))
+    deviations =
+      [:cpu_usage, :memory_usage, :network_latency]
+      |> Enum.map(fn metric ->
+        current = Map.get(current_data, metric, 0)
+        baseline_val = Map.get(baseline, metric, 0)
+        if baseline_val > 0, do: abs(current - baseline_val) / baseline_val, else: 0
+      end)
+      |> Enum.filter(&(&1 > 0))
 
     case deviations do
       [] -> 0.0
@@ -620,27 +657,34 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     end
   end
 
-  defp detect_load_trend(_data, _model), do: :stable # Simplified
+  # Simplified
+  defp detect_load_trend(_data, _model), do: :stable
 
-  defp detect_seasonality(_data, _model), do: :none # Simplified
+  # Simplified
+  defp detect_seasonality(_data, _model), do: :none
 
   defp in_range?(value, [min, max]) when max != :infinity, do: value >= min and value <= max
   defp in_range?(value, [min, :infinity]), do: value >= min
   defp in_range?(_value, _range), do: false
 
-  defp calculate_classification_confidence(_data, _patterns), do: 0.85 # Simplified
+  # Simplified
+  defp calculate_classification_confidence(_data, _patterns), do: 0.85
 
-  defp identify_contributing_factors(_data, _patterns), do: [] # Simplified
+  # Simplified
+  defp identify_contributing_factors(_data, _patterns), do: []
 
-  defp should_retrain?(_metrics), do: :rand.uniform() < 0.1 # 10% chance
+  # 10% chance
+  defp should_retrain?(_metrics), do: :rand.uniform() < 0.1
 
-  defp retrain_optimization_models(models, _history), do: models # Simplified
+  # Simplified
+  defp retrain_optimization_models(models, _history), do: models
 
   defp extract_learning_features(metrics) do
     Map.take(metrics, [:node_count, :connectivity, :health_status, :resource_utilization])
   end
 
-  defp update_pattern_models(models, _features), do: models # Simplified
+  # Simplified
+  defp update_pattern_models(models, _features), do: models
 
   defp update_performance_metrics(metrics, _cluster_metrics) do
     Map.update(metrics, :accuracy_history, [0.85], fn history ->
@@ -657,7 +701,8 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     end)
   end
 
-  defp calculate_q_value(_model, _features, _action), do: :rand.uniform() # Simplified
+  # Simplified
+  defp calculate_q_value(_model, _features, _action), do: :rand.uniform()
 
   defp features_to_vector(features) do
     # Convert feature map to vector for neural network
@@ -668,7 +713,11 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
       get_in(features, [:resource_utilization, :memory_total]) || 0 / 1_000_000,
       get_in(features, [:health_status, :overall]) |> health_to_numeric(),
       get_in(features, [:network_latency, :latency_ms]) || 0 / 1000.0,
-      0.0, 0.0, 0.0, 0.0 # Padding to reach input size 10
+      # Padding to reach input size 10
+      0.0,
+      0.0,
+      0.0,
+      0.0
     ]
     |> Enum.take(10)
   end
@@ -698,9 +747,10 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
   end
 
   defp calculate_synthesis_confidence(recommendations) do
-    confidences = recommendations
-    |> Enum.map(fn {_model, prediction} -> Map.get(prediction, :confidence, 0.5) end)
-    |> Enum.filter(&(&1 > 0))
+    confidences =
+      recommendations
+      |> Enum.map(fn {_model, prediction} -> Map.get(prediction, :confidence, 0.5) end)
+      |> Enum.filter(&(&1 > 0))
 
     case confidences do
       [] -> 0.5

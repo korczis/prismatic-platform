@@ -328,7 +328,10 @@ defmodule PrismaticQualityIntelligence do
 
     case result do
       {:ok, evolution_result, new_state} ->
-        Logger.info("[QualityIntelligence] Evolution complete: generation #{evolution_result.generation}")
+        Logger.info(
+          "[QualityIntelligence] Evolution complete: generation #{evolution_result.generation}"
+        )
+
         schedule_evolution(state.config.evolution_interval)
         {:noreply, new_state}
 

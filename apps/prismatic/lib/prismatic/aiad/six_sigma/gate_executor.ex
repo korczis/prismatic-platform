@@ -333,7 +333,9 @@ defmodule Prismatic.AIAD.SixSigma.GateExecutor do
 
   defp find_slowest_gate(results) do
     results
-    |> Enum.max_by(fn {_gate, result} -> result.duration_ms end, fn -> {nil, %{duration_ms: 0}} end)
+    |> Enum.max_by(fn {_gate, result} -> result.duration_ms end, fn ->
+      {nil, %{duration_ms: 0}}
+    end)
     |> case do
       {gate, result} -> %{gate: gate, duration_ms: result.duration_ms}
       _ -> nil

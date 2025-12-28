@@ -201,7 +201,12 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
   @impl true
   def handle_call({:get_suggestions, session_id}, _from, state) do
     suggestions = generate_suggestions(state, session_id)
-    updated_state = %{state | suggestions_made: Map.get(state, :suggestions_made, 0) + length(suggestions)}
+
+    updated_state = %{
+      state
+      | suggestions_made: Map.get(state, :suggestions_made, 0) + length(suggestions)
+    }
+
     {:reply, suggestions, updated_state}
   end
 
@@ -213,7 +218,8 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
       outcomes_recorded: :queue.len(Map.get(state, :outcomes, :queue.new())),
       conflicts_resolved: Map.get(state, :conflicts_resolved, 0),
       suggestions_made: Map.get(state, :suggestions_made, 0),
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), Map.get(state, :started_at, DateTime.utc_now()))
+      uptime_seconds:
+        DateTime.diff(DateTime.utc_now(), Map.get(state, :started_at, DateTime.utc_now()))
     }
 
     {:reply, stats, state}
@@ -277,9 +283,11 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
       Map.update(Map.get(state, :instances, %{}), instance_id, nil, fn instance ->
         if instance do
           current_load = Map.get(instance, :load, %{})
-          %{instance |
-            load: Map.merge(current_load, load_metrics),
-            last_seen: DateTime.utc_now() |> DateTime.truncate(:second)
+
+          %{
+            instance
+            | load: Map.merge(current_load, load_metrics),
+              last_seen: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         end
       end)
@@ -319,7 +327,11 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
         case scored do
           [{best_id, _score} | _] ->
             task_type = Map.get(task_profile, :type, :unknown)
-            Logger.debug("[MCP.CoordinationEngine] Suggested instance: #{best_id} for task type: #{task_type}")
+
+            Logger.debug(
+              "[MCP.CoordinationEngine] Suggested instance: #{best_id} for task type: #{task_type}"
+            )
+
             {:ok, best_id}
 
           [] ->
@@ -331,6 +343,7 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
   defp instance_available?(instance) do
     # Consider instance available if load is below threshold
     load = Map.get(instance, :load, %{})
+
     Map.get(load, :active_tasks, 0) < 10 &&
       Map.get(load, :cpu, 0.0) < 0.9 &&
       Map.get(load, :memory, 0.0) < 0.9
@@ -343,6 +356,7 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
     # Capability match bonus
     capabilities = Map.get(instance, :capabilities, %{})
     task_type = Map.get(task_profile, :type)
+
     capability_bonus =
       if task_type in Map.get(capabilities, :specialties, []) do
         0.3
@@ -357,6 +371,7 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
     # Historical success rate for this task type
     instance_id = Map.get(instance, :id)
     profile_task_type = Map.get(task_profile, :type)
+
     historical_bonus =
       case get_in(patterns, [:task_success, {instance_id, profile_task_type}]) do
         nil -> 0.0
@@ -393,9 +408,11 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
       {:ok, res} ->
         # Record resolution for learning
         updated_patterns = record_resolution(Map.get(state, :patterns, %{}), conflict, res)
-        updated_state = %{state |
-          patterns: updated_patterns,
-          conflicts_resolved: Map.get(state, :conflicts_resolved, 0) + 1
+
+        updated_state = %{
+          state
+          | patterns: updated_patterns,
+            conflicts_resolved: Map.get(state, :conflicts_resolved, 0) + 1
         }
 
         res_strategy = Map.get(res, :strategy)
@@ -406,13 +423,18 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
           %{type: conflict_type, strategy: res_strategy}
         )
 
-        Logger.info("[MCP.CoordinationEngine] Resolved #{conflict_type} conflict with strategy: #{res_strategy}")
+        Logger.info(
+          "[MCP.CoordinationEngine] Resolved #{conflict_type} conflict with strategy: #{res_strategy}"
+        )
 
         {{:ok, res}, updated_state}
 
       {:error, :escalate} ->
         # Conflict too complex for autonomous resolution
-        Logger.warning("[MCP.CoordinationEngine] Escalating #{conflict_type} conflict to human intervention")
+        Logger.warning(
+          "[MCP.CoordinationEngine] Escalating #{conflict_type} conflict to human intervention"
+        )
+
         {{:error, :escalate}, state}
     end
   end
@@ -429,32 +451,37 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
       _ ->
         # First party gets priority (FIFO)
         winner = List.first(parties)
-        {:ok, %{
-          strategy: :priority_fifo,
-          winner: winner,
-          action: :grant_exclusive,
-          compensation: Enum.reject(parties, &(&1 == winner))
-        }}
+
+        {:ok,
+         %{
+           strategy: :priority_fifo,
+           winner: winner,
+           action: :grant_exclusive,
+           compensation: Enum.reject(parties, &(&1 == winner))
+         }}
     end
   end
 
   defp resolve_ordering_conflict(conflict) do
     # Dependency-based ordering
     parties = Map.get(conflict, :parties, [])
-    {:ok, %{
-      strategy: :dependency_order,
-      ordered_parties: parties,
-      action: :reorder_execution
-    }}
+
+    {:ok,
+     %{
+       strategy: :dependency_order,
+       ordered_parties: parties,
+       action: :reorder_execution
+     }}
   end
 
   defp resolve_state_conflict(_conflict) do
     # Last-write-wins with merge attempt
-    {:ok, %{
-      strategy: :last_write_wins,
-      action: :merge_states,
-      merge_policy: :deep_merge
-    }}
+    {:ok,
+     %{
+       strategy: :last_write_wins,
+       action: :merge_states,
+       merge_policy: :deep_merge
+     }}
   end
 
   defp resolve_task_conflict(conflict) do
@@ -465,11 +492,12 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
         {:error, :escalate}
 
       _ ->
-        {:ok, %{
-          strategy: :redistribute,
-          action: :reassign_tasks,
-          distribution: :round_robin
-        }}
+        {:ok,
+         %{
+           strategy: :redistribute,
+           action: :reassign_tasks,
+           distribution: :round_robin
+         }}
     end
   end
 
@@ -482,8 +510,10 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
     }
 
     conflict_resolutions = Map.get(patterns, :conflict_resolutions, [])
-    updated_resolutions = [resolution_record | conflict_resolutions]
-    |> Enum.take(100)
+
+    updated_resolutions =
+      [resolution_record | conflict_resolutions]
+      |> Enum.take(100)
 
     Map.put(patterns, :conflict_resolutions, updated_resolutions)
   end
@@ -496,16 +526,27 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
     # Check for load imbalance
     suggestions =
       if load_imbalanced?(Map.get(state, :instances, %{})) do
-        [%{type: :load_balance, message: "Consider redistributing tasks across instances"} | suggestions]
+        [
+          %{type: :load_balance, message: "Consider redistributing tasks across instances"}
+          | suggestions
+        ]
       else
         suggestions
       end
 
     # Check for underutilized instances
     underutilized = find_underutilized(Map.get(state, :instances, %{}))
+
     suggestions =
       if underutilized != [] do
-        [%{type: :utilize_instances, message: "Instances #{inspect(underutilized)} are underutilized", instances: underutilized} | suggestions]
+        [
+          %{
+            type: :utilize_instances,
+            message: "Instances #{inspect(underutilized)} are underutilized",
+            instances: underutilized
+          }
+          | suggestions
+        ]
       else
         suggestions
       end
@@ -514,11 +555,14 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
   end
 
   defp load_imbalanced?(instances) when map_size(instances) < 2, do: false
+
   defp load_imbalanced?(instances) do
-    loads = Enum.map(instances, fn {_, inst} ->
-      load = Map.get(inst, :load, %{})
-      Map.get(load, :active_tasks, 0)
-    end)
+    loads =
+      Enum.map(instances, fn {_, inst} ->
+        load = Map.get(inst, :load, %{})
+        Map.get(load, :active_tasks, 0)
+      end)
+
     max_load = Enum.max(loads)
     min_load = Enum.min(loads)
     max_load - min_load > 5
@@ -543,6 +587,7 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
     task_key = {metrics_instance_id, metrics_task_type}
 
     task_success = Map.get(patterns, :task_success, %{})
+
     updated_task_success =
       Map.update(task_success, task_key, initial_stats(outcome_record), fn stats ->
         update_stats(stats, outcome_record)
@@ -552,6 +597,7 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
     instance_id = Map.get(metrics, :instance_id)
 
     instance_performance = Map.get(patterns, :instance_performance, %{})
+
     updated_performance =
       if instance_id do
         Map.update(instance_performance, instance_id, %{score: 1.0, samples: 0}, fn perf ->
@@ -566,15 +612,13 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
         instance_performance
       end
 
-    %{patterns |
-      task_success: updated_task_success,
-      instance_performance: updated_performance
-    }
+    %{patterns | task_success: updated_task_success, instance_performance: updated_performance}
   end
 
   defp initial_stats(outcome_record) do
     outcome = Map.get(outcome_record, :outcome)
     metrics = Map.get(outcome_record, :metrics, %{})
+
     %{
       success_count: if(outcome == :success, do: 1, else: 0),
       failure_count: if(outcome == :success, do: 0, else: 1),
@@ -594,11 +638,12 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
     new_failure = if outcome == :success, do: failure_count, else: failure_count + 1
     new_total = total_count + 1
 
-    %{stats |
-      success_count: new_success,
-      failure_count: new_failure,
-      total_count: new_total,
-      success_rate: new_success / new_total
+    %{
+      stats
+      | success_count: new_success,
+        failure_count: new_failure,
+        total_count: new_total,
+        success_rate: new_success / new_total
     }
   end
 
@@ -609,6 +654,7 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
     cutoff = DateTime.add(now, -@learning_window_seconds, :second)
 
     outcomes = Map.get(state, :outcomes, :queue.new())
+
     recent_outcomes =
       outcomes
       |> :queue.to_list()
@@ -617,7 +663,10 @@ defmodule Prismatic.MCP.Background.CoordinationEngine do
         timestamp && DateTime.compare(timestamp, cutoff) == :gt
       end)
 
-    Logger.debug("[MCP.CoordinationEngine] Running pattern analysis (#{length(recent_outcomes)} recent outcomes)")
+    Logger.debug(
+      "[MCP.CoordinationEngine] Running pattern analysis (#{length(recent_outcomes)} recent outcomes)"
+    )
+
     state
   end
 

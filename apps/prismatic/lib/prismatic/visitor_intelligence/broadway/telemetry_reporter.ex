@@ -214,7 +214,8 @@ defmodule Prismatic.VisitorIntelligence.Broadway.TelemetryReporter do
     end
   end
 
-  @spec record_batch_metrics(reporter_state(), non_neg_integer(), non_neg_integer()) :: reporter_state()
+  @spec record_batch_metrics(reporter_state(), non_neg_integer(), non_neg_integer()) ::
+          reporter_state()
   defp record_batch_metrics(state, batch_size, processing_time_us) do
     # Record processing time sample
     new_processing_times =
@@ -351,12 +352,13 @@ defmodule Prismatic.VisitorIntelligence.Broadway.TelemetryReporter do
   @spec compute_window_stats(map()) :: map()
   defp compute_window_stats(windows) do
     Map.new(windows, fn {key, window} ->
-      {key, %{
-        count: window.count,
-        avg: if(window.count > 0, do: window.sum / window.count, else: 0.0),
-        min: window.min || 0,
-        max: window.max || 0
-      }}
+      {key,
+       %{
+         count: window.count,
+         avg: if(window.count > 0, do: window.sum / window.count, else: 0.0),
+         min: window.min || 0,
+         max: window.max || 0
+       }}
     end)
   end
 

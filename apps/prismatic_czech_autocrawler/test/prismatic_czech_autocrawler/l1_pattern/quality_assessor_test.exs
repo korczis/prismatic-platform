@@ -7,6 +7,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorTest do
   """
 
   use ExUnit.Case, async: true
+  use ExUnitProperties
   alias PrismaticCzechAutocrawler.L1Pattern.QualityAssessor
 
   describe "assess_quality/2" do
@@ -39,10 +40,10 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorTest do
       result = QualityAssessor.assess_quality(entity, context)
 
       assert %{
-        overall_score: overall,
-        dimensions: dimensions,
-        recommendations: recommendations
-      } = result
+               overall_score: overall,
+               dimensions: dimensions,
+               recommendations: recommendations
+             } = result
 
       assert overall >= 0.9
       assert dimensions.completeness >= 0.9
@@ -214,9 +215,11 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorTest do
     test "calculates high consistency for matching data patterns" do
       entity = %{
         "ico" => "25596641",
-        "dic" => "CZ25596641",  # DIČ matches IČO
+        # DIČ matches IČO
+        "dic" => "CZ25596641",
         "name" => "Consistent s.r.o.",
-        "legal_form" => "s.r.o."  # Legal form matches name suffix
+        # Legal form matches name suffix
+        "legal_form" => "s.r.o."
       }
 
       score = QualityAssessor.calculate_consistency_score(entity)
@@ -226,7 +229,8 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorTest do
     test "calculates medium consistency for minor inconsistencies" do
       entity = %{
         "ico" => "25596641",
-        "dic" => "CZ87654321",  # DIČ doesn't match IČO
+        # DIČ doesn't match IČO
+        "dic" => "CZ87654321",
         "name" => "Test Company s.r.o.",
         "legal_form" => "s.r.o."
       }
@@ -238,9 +242,11 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorTest do
     test "calculates low consistency for major inconsistencies" do
       entity = %{
         "ico" => "25596641",
-        "dic" => "SK12345678",  # Wrong country code
+        # Wrong country code
+        "dic" => "SK12345678",
         "name" => "Test Company a.s.",
-        "legal_form" => "s.r.o."  # Legal form doesn't match name
+        # Legal form doesn't match name
+        "legal_form" => "s.r.o."
       }
 
       score = QualityAssessor.calculate_consistency_score(entity)
@@ -428,16 +434,15 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorTest do
 
   # Property-based tests
   @tag :property
-  test "quality assessment properties" do
-    import StreamData
+  property "quality assessment properties" do
+    entity_generator =
+      StreamData.fixed_map(%{
+        "ico" => StreamData.string(:alphanumeric, length: 8),
+        "name" => StreamData.string(:printable, min_length: 1, max_length: 100),
+        "legal_form" => StreamData.member_of(["s.r.o.", "a.s.", "k.s.", "v.o.s."])
+      })
 
-    entity_generator = fixed_map(%{
-      "ico" => string(:alphanumeric, length: 8),
-      "name" => string(:printable, min_length: 1, max_length: 100),
-      "legal_form" => member_of(["s.r.o.", "a.s.", "k.s.", "v.o.s."])
-    })
-
-    check all entity <- entity_generator, max_runs: 50 do
+    check all(entity <- entity_generator, max_runs: 50) do
       result = QualityAssessor.assess_quality(entity, %{})
 
       # Overall score should be between 0.0 and 1.0
@@ -447,7 +452,9 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorTest do
       assert result.dimensions.completeness >= 0.0 and result.dimensions.completeness <= 1.0
       assert result.dimensions.validity >= 0.0 and result.dimensions.validity <= 1.0
       assert result.dimensions.consistency >= 0.0 and result.dimensions.consistency <= 1.0
-      assert result.dimensions.czech_specificity >= 0.0 and result.dimensions.czech_specificity <= 1.0
+
+      assert result.dimensions.czech_specificity >= 0.0 and
+               result.dimensions.czech_specificity <= 1.0
 
       # Recommendations should be a list
       assert is_list(result.recommendations)

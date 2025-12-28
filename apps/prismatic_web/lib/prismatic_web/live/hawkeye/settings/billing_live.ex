@@ -80,11 +80,13 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
           plan: :starter,
           usage: %{used: 0, limit: 2000, remaining: 2000, percentage: 0.0},
           status: :error,
-          warnings: [%{
-            type: :error,
-            message: "Unable to load billing information.",
-            severity: :error
-          }],
+          warnings: [
+            %{
+              type: :error,
+              message: "Unable to load billing information.",
+              severity: :error
+            }
+          ],
           year_month: "2025-12",
           updated_at: DateTime.utc_now()
         }
@@ -135,7 +137,8 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
 
   # TASK F.5: Handle plan upgrade clicks
   @impl true
-  def handle_event("upgrade_plan", %{"plan" => plan}, socket) when plan in ["starter", "pro", "business", "enterprise"] do
+  def handle_event("upgrade_plan", %{"plan" => plan}, socket)
+      when plan in ["starter", "pro", "business", "enterprise"] do
     workspace_id = socket.assigns.workspace_id
     plan_atom = String.to_existing_atom(plan)
 
@@ -158,12 +161,13 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
           error: inspect(reason)
         )
 
-        error_message = case reason do
-          :provider_required -> "Payment provider selection required for upgrade"
-          :same_plan -> "You are already on this plan"
-          :invalid_plan -> "Invalid plan selected"
-          _ -> "Unable to process upgrade request. Please try again."
-        end
+        error_message =
+          case reason do
+            :provider_required -> "Payment provider selection required for upgrade"
+            :same_plan -> "You are already on this plan"
+            :invalid_plan -> "Invalid plan selected"
+            _ -> "Unable to process upgrade request. Please try again."
+          end
 
         {:noreply, put_flash(socket, :error, error_message)}
     end
@@ -187,8 +191,8 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
           Monitor your Hawkeye visitor tracking usage and plan details.
         </p>
       </div>
-
-      <!-- Loading State -->
+      
+    <!-- Loading State -->
       <div :if={@loading} class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <div class="animate-pulse space-y-4">
           <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/4"></div>
@@ -196,8 +200,8 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
           <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
         </div>
       </div>
-
-      <!-- Billing Summary Card -->
+      
+    <!-- Billing Summary Card -->
       <div :if={not @loading and @billing_summary} class="space-y-6">
         <!-- Current Plan Section -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
@@ -208,20 +212,20 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
-                  <%= plan_display_name(@billing_summary.plan) %>
+                  {plan_display_name(@billing_summary.plan)}
                 </h3>
                 <p class="text-gray-600 dark:text-gray-400">
-                  <%= format_number(@billing_summary.usage.limit) %> visitors per month
+                  {format_number(@billing_summary.usage.limit)} visitors per month
                 </p>
               </div>
               <div class={["px-3 py-1 rounded-full text-sm font-medium", status_badge_classes(@billing_summary.status)]}>
-                <%= status_display_text(@billing_summary.status) %>
+                {status_display_text(@billing_summary.status)}
               </div>
             </div>
           </div>
         </div>
-
-        <!-- TASK F.5: Available Plans Section -->
+        
+    <!-- TASK F.5: Available Plans Section -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
           <div class="p-6 border-b border-gray-200 dark:border-gray-700">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Available Plans</h2>
@@ -233,8 +237,9 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
                 if(@billing_summary.plan == :starter,
-                   do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500",
-                   else: "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600")
+                  do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500",
+                  else: "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600"
+                )
               ]}>
                 <div class="text-center">
                   <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Starter</h3>
@@ -255,18 +260,22 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                   >
                     Downgrade
                   </button>
-                  <div :if={@billing_summary.plan == :starter} class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 text-center">
+                  <div
+                    :if={@billing_summary.plan == :starter}
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 text-center"
+                  >
                     Current Plan
                   </div>
                 </div>
               </div>
-
-              <!-- Pro Plan -->
+              
+    <!-- Pro Plan -->
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
                 if(@billing_summary.plan == :pro,
-                   do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500",
-                   else: "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600")
+                  do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500",
+                  else: "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600"
+                )
               ]}>
                 <div class="text-center">
                   <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Professional</h3>
@@ -285,20 +294,24 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                     phx-value-plan="pro"
                     class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800 transition-colors duration-200"
                   >
-                    <%= if @billing_summary.plan == :starter, do: "Upgrade", else: "Change Plan" %>
+                    {if @billing_summary.plan == :starter, do: "Upgrade", else: "Change Plan"}
                   </button>
-                  <div :if={@billing_summary.plan == :pro} class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 text-center">
+                  <div
+                    :if={@billing_summary.plan == :pro}
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 text-center"
+                  >
                     Current Plan
                   </div>
                 </div>
               </div>
-
-              <!-- Business Plan -->
+              
+    <!-- Business Plan -->
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
                 if(@billing_summary.plan == :business,
-                   do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500",
-                   else: "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600")
+                  do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500",
+                  else: "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600"
+                )
               ]}>
                 <div class="text-center">
                   <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Business</h3>
@@ -317,20 +330,24 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                     phx-value-plan="business"
                     class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800 transition-colors duration-200"
                   >
-                    <%= if @billing_summary.plan in [:starter, :pro], do: "Upgrade", else: "Change Plan" %>
+                    {if @billing_summary.plan in [:starter, :pro], do: "Upgrade", else: "Change Plan"}
                   </button>
-                  <div :if={@billing_summary.plan == :business} class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 text-center">
+                  <div
+                    :if={@billing_summary.plan == :business}
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 text-center"
+                  >
                     Current Plan
                   </div>
                 </div>
               </div>
-
-              <!-- Enterprise Plan -->
+              
+    <!-- Enterprise Plan -->
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
                 if(@billing_summary.plan == :enterprise,
-                   do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500",
-                   else: "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600")
+                  do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500",
+                  else: "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600"
+                )
               ]}>
                 <div class="text-center">
                   <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Enterprise</h3>
@@ -349,9 +366,12 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                     phx-value-plan="enterprise"
                     class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800 transition-colors duration-200"
                   >
-                    <%= if @billing_summary.plan in [:starter, :pro, :business], do: "Upgrade", else: "Change Plan" %>
+                    {if @billing_summary.plan in [:starter, :pro, :business], do: "Upgrade", else: "Change Plan"}
                   </button>
-                  <div :if={@billing_summary.plan == :enterprise} class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 text-center">
+                  <div
+                    :if={@billing_summary.plan == :enterprise}
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 text-center"
+                  >
                     Current Plan
                   </div>
                 </div>
@@ -359,12 +379,12 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
             </div>
           </div>
         </div>
-
-        <!-- Usage Section -->
+        
+    <!-- Usage Section -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
           <div class="p-6 border-b border-gray-200 dark:border-gray-700">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
-              Monthly Usage - <%= @billing_summary.year_month %>
+              Monthly Usage - {@billing_summary.year_month}
             </h2>
           </div>
           <div class="p-6">
@@ -372,48 +392,50 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
             <div class="grid grid-cols-3 gap-4 mb-6">
               <div class="text-center">
                 <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                  <%= format_number(@billing_summary.usage.used) %>
+                  {format_number(@billing_summary.usage.used)}
                 </div>
                 <div class="text-sm text-gray-600 dark:text-gray-400">Used</div>
               </div>
               <div class="text-center">
                 <div class="text-2xl font-bold text-gray-600 dark:text-gray-400">
-                  <%= format_number(@billing_summary.usage.limit) %>
+                  {format_number(@billing_summary.usage.limit)}
                 </div>
                 <div class="text-sm text-gray-600 dark:text-gray-400">Limit</div>
               </div>
               <div class="text-center">
                 <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-                  <%= format_number(@billing_summary.usage.remaining) %>
+                  {format_number(@billing_summary.usage.remaining)}
                 </div>
                 <div class="text-sm text-gray-600 dark:text-gray-400">Remaining</div>
               </div>
             </div>
-
-            <!-- Usage Progress Bar -->
+            
+    <!-- Usage Progress Bar -->
             <div class="mb-4">
               <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
                 <span>Usage Progress</span>
-                <span><%= Float.round(@billing_summary.usage.percentage, 1) %>%</span>
+                <span>{Float.round(@billing_summary.usage.percentage, 1)}%</span>
               </div>
               <div class="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700">
-                <div class={[
-                  "h-3 rounded-full transition-all duration-300",
-                  usage_bar_color(@billing_summary.status, @billing_summary.usage.percentage)
-                ]}
-                style={"width: #{min(@billing_summary.usage.percentage, 100)}%"}>
+                <div
+                  class={[
+                    "h-3 rounded-full transition-all duration-300",
+                    usage_bar_color(@billing_summary.status, @billing_summary.usage.percentage)
+                  ]}
+                  style={"width: #{min(@billing_summary.usage.percentage, 100)}%"}
+                >
                 </div>
               </div>
             </div>
-
-            <!-- Usage Description -->
+            
+    <!-- Usage Description -->
             <p class="text-sm text-gray-600 dark:text-gray-400">
               Tracking continues uninterrupted. Upgrade to increase limits.
             </p>
           </div>
         </div>
-
-        <!-- Warnings Section -->
+        
+    <!-- Warnings Section -->
         <div :if={length(@billing_summary.warnings) > 0} class="space-y-3">
           <div
             :for={warning <- @billing_summary.warnings}
@@ -429,15 +451,18 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
               </div>
               <div class="ml-3">
                 <p class={["text-sm font-medium", warning_text_classes(warning.severity)]}>
-                  <%= warning.message %>
+                  {warning.message}
                 </p>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Upgrade Call-to-Action (TASK E.3) -->
-        <div :if={@billing_summary.status in [:limit_exceeded, :approaching_limit]} class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
+        
+    <!-- Upgrade Call-to-Action (TASK E.3) -->
+        <div
+          :if={@billing_summary.status in [:limit_exceeded, :approaching_limit]}
+          class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800"
+        >
           <div class="flex items-start">
             <div class="flex-shrink-0">
               <.icon name="hero-arrow-trending-up" class="h-6 w-6 text-blue-600 dark:text-blue-400" />
@@ -466,24 +491,26 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
             </div>
           </div>
         </div>
-
-        <!-- Refresh Button -->
+        
+    <!-- Refresh Button -->
         <div class="flex justify-between items-center pt-4 border-t border-gray-200 dark:border-gray-700">
           <p class="text-sm text-gray-500 dark:text-gray-400">
-            Last updated: <%= format_datetime(@billing_summary.updated_at) %>
+            Last updated: {format_datetime(@billing_summary.updated_at)}
           </p>
           <button
             phx-click="refresh_billing"
             class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800 transition-colors duration-200"
           >
-            <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" />
-            Refresh
+            <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
           </button>
         </div>
       </div>
-
-      <!-- Error State -->
-      <div :if={not @loading and @error} class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6 border border-red-200 dark:border-red-800">
+      
+    <!-- Error State -->
+      <div
+        :if={not @loading and @error}
+        class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6 border border-red-200 dark:border-red-800"
+      >
         <div class="flex items-start">
           <div class="flex-shrink-0">
             <.icon name="hero-exclamation-triangle" class="h-6 w-6 text-red-600 dark:text-red-400" />
@@ -517,7 +544,11 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
     )
 
     # Show success message - webhook will handle subscription creation
-    put_flash(socket, :info, "Payment successful! Your subscription is being activated. This page will update automatically.")
+    put_flash(
+      socket,
+      :info,
+      "Payment successful! Your subscription is being activated. This page will update automatically."
+    )
   end
 
   defp handle_checkout_redirect_params(socket, %{"checkout_cancel" => _}) do
@@ -548,8 +579,13 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
   defp status_display_text(_), do: "Unknown"
 
   defp status_badge_classes(:within_limit), do: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
-  defp status_badge_classes(:approaching_limit), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
-  defp status_badge_classes(:limit_exceeded), do: "bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400"
+
+  defp status_badge_classes(:approaching_limit),
+    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
+
+  defp status_badge_classes(:limit_exceeded),
+    do: "bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400"
+
   defp status_badge_classes(:error), do: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
   defp status_badge_classes(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-400"
 

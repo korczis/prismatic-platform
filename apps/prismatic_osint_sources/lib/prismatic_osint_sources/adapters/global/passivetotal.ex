@@ -279,7 +279,8 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
     ]
   end
 
-  @spec build_snippet(String.t(), integer(), [String.t()], String.t() | nil, String.t() | nil) :: String.t()
+  @spec build_snippet(String.t(), integer(), [String.t()], String.t() | nil, String.t() | nil) ::
+          String.t()
   defp build_snippet(_query, 0, _resolutions, _first, _last) do
     "No passive DNS records found."
   end

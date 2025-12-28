@@ -222,9 +222,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     test "switch_tab event changes active tab", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
-      result =
-        view
-        |> render_click("switch_tab", %{"tab" => "compliance"})
+      result = render_click(view, "switch_tab", %{"tab" => "compliance"})
 
       assert is_binary(result)
     end
@@ -232,9 +230,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     test "approve_decision event approves pending decision", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
-      result =
-        view
-        |> render_click("approve_decision", %{"decision_id" => "decision-123"})
+      result = render_click(view, "approve_decision", %{"decision_id" => "decision-123"})
 
       assert is_binary(result)
     end
@@ -242,9 +238,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     test "escalate_issue event escalates to higher authority", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
-      result =
-        view
-        |> render_click("escalate_issue", %{"issue_id" => "issue-456"})
+      result = render_click(view, "escalate_issue", %{"issue_id" => "issue-456"})
 
       assert is_binary(result)
     end
@@ -252,9 +246,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     test "schedule_meeting event schedules oversight meeting", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
-      result =
-        view
-        |> render_click("schedule_meeting", %{"topic" => "Quarterly Review"})
+      result = render_click(view, "schedule_meeting", %{"topic" => "Quarterly Review"})
 
       assert is_binary(result)
     end
@@ -262,9 +254,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLiveTest do
     test "generate_report event creates oversight report", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/oversight")
 
-      result =
-        view
-        |> render_click("generate_report", %{"report_type" => "compliance"})
+      result = render_click(view, "generate_report", %{"report_type" => "compliance"})
 
       assert is_binary(result)
     end

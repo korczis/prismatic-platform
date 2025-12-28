@@ -381,27 +381,27 @@ defmodule PrismaticWeb.OsintApiController do
         "<h2>Findings</h2><p>No findings available.</p>"
 
       [_ | _] ->
-      findings_html =
-        findings
-        |> Enum.with_index(1)
-        |> Enum.map_join("\n", fn {finding, index} ->
-          severity = Map.get(finding, :severity, "low")
+        findings_html =
+          findings
+          |> Enum.with_index(1)
+          |> Enum.map_join("\n", fn {finding, index} ->
+            severity = Map.get(finding, :severity, "low")
 
-          """
-          <div class="finding severity-#{severity}">
-              <h3>#{index}. #{escape_html(Map.get(finding, :title, "Finding #{index}"))}</h3>
-              <p><strong>Severity:</strong> #{String.upcase(severity)}</p>
-              <p><strong>Confidence:</strong> #{Map.get(finding, :confidence, "N/A")}%</p>
-              <p>#{escape_html(Map.get(finding, :description, "No description"))}</p>
-              <p><strong>Sources:</strong> #{Enum.join(Map.get(finding, :sources, []), ", ")}</p>
-          </div>
-          """
-        end)
+            """
+            <div class="finding severity-#{severity}">
+                <h3>#{index}. #{escape_html(Map.get(finding, :title, "Finding #{index}"))}</h3>
+                <p><strong>Severity:</strong> #{String.upcase(severity)}</p>
+                <p><strong>Confidence:</strong> #{Map.get(finding, :confidence, "N/A")}%</p>
+                <p>#{escape_html(Map.get(finding, :description, "No description"))}</p>
+                <p><strong>Sources:</strong> #{Enum.join(Map.get(finding, :sources, []), ", ")}</p>
+            </div>
+            """
+          end)
 
-      """
-      <h2>Findings (#{length(findings)})</h2>
-      #{findings_html}
-      """
+        """
+        <h2>Findings (#{length(findings)})</h2>
+        #{findings_html}
+        """
     end
   end
 
@@ -413,32 +413,32 @@ defmodule PrismaticWeb.OsintApiController do
         ""
 
       [_ | _] ->
-      rows =
-        Enum.map_join(sources, "\n", fn source ->
-          """
-          <tr>
-              <td>#{escape_html(Map.get(source, :name, "Unknown"))}</td>
-              <td>#{Map.get(source, :status, "N/A")}</td>
-              <td>#{Map.get(source, :findings, 0)}</td>
-          </tr>
-          """
-        end)
+        rows =
+          Enum.map_join(sources, "\n", fn source ->
+            """
+            <tr>
+                <td>#{escape_html(Map.get(source, :name, "Unknown"))}</td>
+                <td>#{Map.get(source, :status, "N/A")}</td>
+                <td>#{Map.get(source, :findings, 0)}</td>
+            </tr>
+            """
+          end)
 
-      """
-      <h2>Sources</h2>
-      <table>
-          <thead>
-              <tr>
-                  <th>Source</th>
-                  <th>Status</th>
-                  <th>Findings</th>
-              </tr>
-          </thead>
-          <tbody>
-              #{rows}
-          </tbody>
-      </table>
-      """
+        """
+        <h2>Sources</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Status</th>
+                    <th>Findings</th>
+                </tr>
+            </thead>
+            <tbody>
+                #{rows}
+            </tbody>
+        </table>
+        """
     end
   end
 

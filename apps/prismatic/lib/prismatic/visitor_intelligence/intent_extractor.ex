@@ -144,40 +144,45 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
     page_url = Map.get(data, :page_url, "")
     pages_visited = Map.get(data, :pages_visited, [])
 
-    all_pages = [page_url | List.wrap(pages_visited)]
-    |> Enum.filter(&is_binary/1)
-    |> Enum.uniq()
+    all_pages =
+      [page_url | List.wrap(pages_visited)]
+      |> Enum.filter(&is_binary/1)
+      |> Enum.uniq()
 
     # Score each category based on URL patterns
-    category_scores = Enum.map(@intent_patterns, fn {category, patterns} ->
-      score = all_pages
-      |> Enum.map(fn url ->
-        patterns
-        |> Enum.filter(fn {regex, _weight} -> Regex.match?(regex, url) end)
-        |> Enum.map(fn {_regex, weight} -> weight end)
-        |> Enum.sum()
-      end)
-      |> Enum.sum()
-      |> min(1.0)
+    category_scores =
+      Enum.map(@intent_patterns, fn {category, patterns} ->
+        score =
+          all_pages
+          |> Enum.map(fn url ->
+            patterns
+            |> Enum.filter(fn {regex, _weight} -> Regex.match?(regex, url) end)
+            |> Enum.map(fn {_regex, weight} -> weight end)
+            |> Enum.sum()
+          end)
+          |> Enum.sum()
+          |> min(1.0)
 
-      {category, score}
-    end)
-    |> Enum.into(%{})
+        {category, score}
+      end)
+      |> Enum.into(%{})
 
     # Find primary category
-    {primary_category, primary_score} = Enum.max_by(category_scores, fn {_cat, score} -> score end)
+    {primary_category, primary_score} =
+      Enum.max_by(category_scores, fn {_cat, score} -> score end)
 
     # Detect signals
     signals = detect_logic_signals(all_pages)
 
-    {:ok, %{
-      layer: :logic,
-      category: primary_category,
-      confidence: Float.round(primary_score, 3),
-      category_scores: category_scores,
-      signals: signals,
-      pages_analyzed: length(all_pages)
-    }}
+    {:ok,
+     %{
+       layer: :logic,
+       category: primary_category,
+       confidence: Float.round(primary_score, 3),
+       category_scores: category_scores,
+       signals: signals,
+       pages_analyzed: length(all_pages)
+     }}
   rescue
     e ->
       Logger.warning("Logic layer analysis failed: #{inspect(e)}")
@@ -213,9 +218,10 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
     }
 
     # Compute weighted score
-    engagement_score = Enum.reduce(@behavioral_weights, 0.0, fn {feature, weight}, acc ->
-      acc + (Map.get(normalized, feature, 0.0) * weight)
-    end)
+    engagement_score =
+      Enum.reduce(@behavioral_weights, 0.0, fn {feature, weight}, acc ->
+        acc + Map.get(normalized, feature, 0.0) * weight
+      end)
 
     # Map engagement to intent categories
     category_scores = %{
@@ -226,16 +232,18 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
       navigational: engagement_score * 0.3
     }
 
-    {primary_category, primary_score} = Enum.max_by(category_scores, fn {_cat, score} -> score end)
+    {primary_category, primary_score} =
+      Enum.max_by(category_scores, fn {_cat, score} -> score end)
 
-    {:ok, %{
-      layer: :neural,
-      category: primary_category,
-      confidence: Float.round(primary_score, 3),
-      category_scores: category_scores,
-      engagement_score: Float.round(engagement_score, 3),
-      features: normalized
-    }}
+    {:ok,
+     %{
+       layer: :neural,
+       category: primary_category,
+       confidence: Float.round(primary_score, 3),
+       category_scores: category_scores,
+       engagement_score: Float.round(engagement_score, 3),
+       features: normalized
+     }}
   rescue
     e ->
       Logger.warning("Neural layer analysis failed: #{inspect(e)}")
@@ -259,16 +267,18 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
     referrer = Map.get(data, :referrer, "")
 
     # Combine text for analysis
-    text = [search_query, page_title, referrer]
-    |> Enum.filter(&is_binary/1)
-    |> Enum.join(" ")
+    text =
+      [search_query, page_title, referrer]
+      |> Enum.filter(&is_binary/1)
+      |> Enum.join(" ")
 
     # Detect linguistic signals
-    signals = Enum.map(@linguistic_signals, fn {signal_type, patterns} ->
-      detected = Enum.any?(patterns, &Regex.match?(&1, text))
-      {signal_type, detected}
-    end)
-    |> Enum.into(%{})
+    signals =
+      Enum.map(@linguistic_signals, fn {signal_type, patterns} ->
+        detected = Enum.any?(patterns, &Regex.match?(&1, text))
+        {signal_type, detected}
+      end)
+      |> Enum.into(%{})
 
     # Compute sentiment/urgency score
     urgency_score = if signals.urgency, do: 0.3, else: 0.0
@@ -287,16 +297,18 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
       navigational: 0.05
     }
 
-    {primary_category, primary_score} = Enum.max_by(category_scores, fn {_cat, score} -> score end)
+    {primary_category, primary_score} =
+      Enum.max_by(category_scores, fn {_cat, score} -> score end)
 
-    {:ok, %{
-      layer: :linguistic,
-      category: primary_category,
-      confidence: Float.round(min(primary_score, 1.0), 3),
-      category_scores: category_scores,
-      signals: signals,
-      text_analyzed: String.length(text)
-    }}
+    {:ok,
+     %{
+       layer: :linguistic,
+       category: primary_category,
+       confidence: Float.round(min(primary_score, 1.0), 3),
+       category_scores: category_scores,
+       signals: signals,
+       text_analyzed: String.length(text)
+     }}
   rescue
     e ->
       Logger.warning("Linguistic layer analysis failed: #{inspect(e)}")
@@ -337,32 +349,36 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
     ]
 
     # Compute weighted category scores
-    weighted_scores = Enum.reduce(layers, %{}, fn {layer_result, weight}, acc ->
-      case layer_result do
-        %{category_scores: scores} ->
-          Enum.reduce(scores, acc, fn {category, score}, inner_acc ->
-            current = Map.get(inner_acc, category, 0.0)
-            Map.put(inner_acc, category, current + score * weight)
-          end)
-        _ ->
-          acc
-      end
-    end)
+    weighted_scores =
+      Enum.reduce(layers, %{}, fn {layer_result, weight}, acc ->
+        case layer_result do
+          %{category_scores: scores} ->
+            Enum.reduce(scores, acc, fn {category, score}, inner_acc ->
+              current = Map.get(inner_acc, category, 0.0)
+              Map.put(inner_acc, category, current + score * weight)
+            end)
+
+          _ ->
+            acc
+        end
+      end)
 
     # Find primary category
-    {primary_category, _primary_score} = if Enum.empty?(weighted_scores) do
-      {:unknown, 0.0}
-    else
-      Enum.max_by(weighted_scores, fn {_cat, score} -> score end)
-    end
+    {primary_category, _primary_score} =
+      if Enum.empty?(weighted_scores) do
+        {:unknown, 0.0}
+      else
+        Enum.max_by(weighted_scores, fn {_cat, score} -> score end)
+      end
 
     # Compute overall confidence
-    confidence = layers
-    |> Enum.map(fn {layer, weight} ->
-      Map.get(layer, :confidence, 0.0) * weight
-    end)
-    |> Enum.sum()
-    |> Float.round(3)
+    confidence =
+      layers
+      |> Enum.map(fn {layer, weight} ->
+        Map.get(layer, :confidence, 0.0) * weight
+      end)
+      |> Enum.sum()
+      |> Float.round(3)
 
     # Merge signals from all layers
     all_signals = %{
@@ -374,19 +390,20 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
     # Generate recommendations
     recommendations = generate_recommendations(primary_category, confidence)
 
-    {:ok, %{
-      category: primary_category,
-      confidence: confidence,
-      scores: weighted_scores,
-      signals: all_signals,
-      recommendations: recommendations,
-      layer_results: %{
-        logic: logic_result,
-        neural: neural_result,
-        linguistic: linguistic_result
-      },
-      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    }}
+    {:ok,
+     %{
+       category: primary_category,
+       confidence: confidence,
+       scores: weighted_scores,
+       signals: all_signals,
+       recommendations: recommendations,
+       layer_results: %{
+         logic: logic_result,
+         neural: neural_result,
+         linguistic: linguistic_result
+       },
+       analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
   rescue
     e ->
       Logger.warning("3NL fusion failed: #{inspect(e)}")
@@ -397,9 +414,10 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
 
   defp detect_logic_signals(pages) do
     Enum.flat_map(@intent_patterns, fn {category, patterns} ->
-      matched = Enum.filter(patterns, fn {regex, _weight} ->
-        Enum.any?(pages, &Regex.match?(regex, &1))
-      end)
+      matched =
+        Enum.filter(patterns, fn {regex, _weight} ->
+          Enum.any?(pages, &Regex.match?(regex, &1))
+        end)
 
       if Enum.empty?(matched) do
         []
@@ -413,41 +431,51 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
     # 0 seconds = 0.0, 120+ seconds = 1.0
     min(seconds / 120.0, 1.0)
   end
+
   defp normalize_time(_), do: 0.0
 
   defp normalize_scroll(depth) when is_number(depth) do
     # 0% = 0.0, 100% = 1.0
     min(depth / 100.0, 1.0)
   end
+
   defp normalize_scroll(_), do: 0.0
 
   defp normalize_interactions(count) when is_number(count) do
     # 0 interactions = 0.0, 20+ interactions = 1.0
     min(count / 20.0, 1.0)
   end
+
   defp normalize_interactions(_), do: 0.0
 
   defp normalize_pages(count) when is_number(count) do
     # 0 pages = 0.0, 10+ pages = 1.0
     min(count / 10.0, 1.0)
   end
+
   defp normalize_pages(_), do: 0.0
 
   defp generate_recommendations(category, confidence) do
-    base_recommendations = case category do
-      :transactional ->
-        ["Prioritize for sales outreach", "Send pricing information", "Offer demo scheduling"]
-      :investigational ->
-        ["Provide comparison materials", "Share case studies", "Suggest feature highlights"]
-      :informational ->
-        ["Offer content recommendations", "Suggest blog posts", "Invite to newsletter"]
-      :support ->
-        ["Route to support queue", "Provide FAQ links", "Offer chat support"]
-      :navigational ->
-        ["Ensure easy navigation", "Provide login assistance"]
-      _ ->
-        ["Continue monitoring"]
-    end
+    base_recommendations =
+      case category do
+        :transactional ->
+          ["Prioritize for sales outreach", "Send pricing information", "Offer demo scheduling"]
+
+        :investigational ->
+          ["Provide comparison materials", "Share case studies", "Suggest feature highlights"]
+
+        :informational ->
+          ["Offer content recommendations", "Suggest blog posts", "Invite to newsletter"]
+
+        :support ->
+          ["Route to support queue", "Provide FAQ links", "Offer chat support"]
+
+        :navigational ->
+          ["Ensure easy navigation", "Provide login assistance"]
+
+        _ ->
+          ["Continue monitoring"]
+      end
 
     if confidence >= 0.7 do
       ["High confidence: " <> hd(base_recommendations) | tl(base_recommendations)]

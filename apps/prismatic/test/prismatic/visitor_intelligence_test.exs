@@ -11,53 +11,58 @@ defmodule Prismatic.VisitorIntelligenceTest do
       workspace_2 = "workspace-002"
 
       # Insert sessions for workspace 1 (with companies)
-      session_1 = insert_visitor_session(%{
-        metadata: %{workspace_id: workspace_1},
-        company_name: "Acme Corporation",
-        company_domain: "acme.com",
-        intent_score: 0.85,
-        intent_classification: "hot",
-        engagement_score: 0.78,
-        last_activity_at: DateTime.add(DateTime.utc_now(), -300, :second)
-      })
+      session_1 =
+        insert_visitor_session(%{
+          metadata: %{workspace_id: workspace_1},
+          company_name: "Acme Corporation",
+          company_domain: "acme.com",
+          intent_score: 0.85,
+          intent_classification: "hot",
+          engagement_score: 0.78,
+          last_activity_at: DateTime.add(DateTime.utc_now(), -300, :second)
+        })
 
-      session_2 = insert_visitor_session(%{
-        metadata: %{workspace_id: workspace_1},
-        company_name: "TechCorp Inc.",
-        company_domain: "techcorp.io",
-        intent_score: 0.65,
-        intent_classification: "warm",
-        engagement_score: 0.55,
-        last_activity_at: DateTime.add(DateTime.utc_now(), -600, :second)
-      })
+      session_2 =
+        insert_visitor_session(%{
+          metadata: %{workspace_id: workspace_1},
+          company_name: "TechCorp Inc.",
+          company_domain: "techcorp.io",
+          intent_score: 0.65,
+          intent_classification: "warm",
+          engagement_score: 0.55,
+          last_activity_at: DateTime.add(DateTime.utc_now(), -600, :second)
+        })
 
       # Insert session without company (should be filtered out)
-      _session_3 = insert_visitor_session(%{
-        metadata: %{workspace_id: workspace_1},
-        company_name: nil,
-        company_domain: nil,
-        intent_score: 0.3,
-        engagement_score: 0.2,
-        last_activity_at: DateTime.add(DateTime.utc_now(), -900, :second)
-      })
+      _session_3 =
+        insert_visitor_session(%{
+          metadata: %{workspace_id: workspace_1},
+          company_name: nil,
+          company_domain: nil,
+          intent_score: 0.3,
+          engagement_score: 0.2,
+          last_activity_at: DateTime.add(DateTime.utc_now(), -900, :second)
+        })
 
       # Insert session for workspace 2 (should be isolated)
-      session_4 = insert_visitor_session(%{
-        metadata: %{workspace_id: workspace_2},
-        company_name: "Other Corp",
-        company_domain: "other.com",
-        intent_score: 0.9,
-        engagement_score: 0.85,
-        last_activity_at: DateTime.add(DateTime.utc_now(), -100, :second)
-      })
+      session_4 =
+        insert_visitor_session(%{
+          metadata: %{workspace_id: workspace_2},
+          company_name: "Other Corp",
+          company_domain: "other.com",
+          intent_score: 0.9,
+          engagement_score: 0.85,
+          last_activity_at: DateTime.add(DateTime.utc_now(), -100, :second)
+        })
 
-      {:ok, %{
-        workspace_1: workspace_1,
-        workspace_2: workspace_2,
-        session_1: session_1,
-        session_2: session_2,
-        session_4: session_4
-      }}
+      {:ok,
+       %{
+         workspace_1: workspace_1,
+         workspace_2: workspace_2,
+         session_1: session_1,
+         session_2: session_2,
+         session_4: session_4
+       }}
     end
 
     test "returns recent company visits for a specific workspace", %{workspace_1: workspace_1} do
@@ -90,7 +95,10 @@ defmodule Prismatic.VisitorIntelligenceTest do
       results_w2 = VisitorIntelligence.list_recent_company_visits(w2)
       assert length(results_w2) == 1
       assert List.first(results_w2).company_name == "Other Corp"
-      assert Enum.all?(results_w2, fn r -> r.company_name not in ["Acme Corporation", "TechCorp Inc."] end)
+
+      assert Enum.all?(results_w2, fn r ->
+               r.company_name not in ["Acme Corporation", "TechCorp Inc."]
+             end)
     end
 
     test "filters out sessions without company identification", %{workspace_1: workspace_1} do
@@ -177,7 +185,8 @@ defmodule Prismatic.VisitorIntelligenceTest do
         company_name: "Company A",
         engagement_score: 0.8,
         intent_score: 0.7,
-        last_activity_at: DateTime.add(now, -3600, :second) # 1 hour ago
+        # 1 hour ago
+        last_activity_at: DateTime.add(now, -3600, :second)
       })
 
       insert_visitor_session(%{
@@ -185,22 +194,26 @@ defmodule Prismatic.VisitorIntelligenceTest do
         company_name: "Company B",
         engagement_score: 0.6,
         intent_score: 0.5,
-        last_activity_at: DateTime.add(now, -7200, :second) # 2 hours ago
+        # 2 hours ago
+        last_activity_at: DateTime.add(now, -7200, :second)
       })
 
       insert_visitor_session(%{
         metadata: %{workspace_id: workspace},
-        company_name: nil, # Unidentified visitor
+        # Unidentified visitor
+        company_name: nil,
         engagement_score: 0.3,
         intent_score: 0.2,
-        last_activity_at: DateTime.add(now, -1800, :second) # 30 min ago
+        # 30 min ago
+        last_activity_at: DateTime.add(now, -1800, :second)
       })
 
       {:ok, %{workspace: workspace, now: now}}
     end
 
     test "returns visitor activity timeline for workspace", %{workspace: workspace, now: now} do
-      from = DateTime.add(now, -86400, :second) # 24 hours ago
+      # 24 hours ago
+      from = DateTime.add(now, -86400, :second)
       to = now
 
       {:ok, results} = VisitorIntelligence.get_visitors_over_time(workspace, from, to, "hour")
@@ -232,7 +245,9 @@ defmodule Prismatic.VisitorIntelligenceTest do
       to = now
 
       {:ok, results_1} = VisitorIntelligence.get_visitors_over_time(workspace, from, to, "hour")
-      {:ok, results_2} = VisitorIntelligence.get_visitors_over_time(other_workspace, from, to, "hour")
+
+      {:ok, results_2} =
+        VisitorIntelligence.get_visitors_over_time(other_workspace, from, to, "hour")
 
       # Results should be different for different workspaces
       refute results_1 == results_2
@@ -246,7 +261,8 @@ defmodule Prismatic.VisitorIntelligenceTest do
       # Insert a recent session (within last hour)
       insert_visitor_session(%{
         metadata: %{workspace_id: workspace},
-        last_activity_at: DateTime.add(DateTime.utc_now(), -1800, :second) # 30 min ago
+        # 30 min ago
+        last_activity_at: DateTime.add(DateTime.utc_now(), -1800, :second)
       })
 
       {:ok, status} = VisitorIntelligence.get_script_status(workspace)
@@ -262,7 +278,8 @@ defmodule Prismatic.VisitorIntelligenceTest do
       # Insert an old session (more than 1 hour ago)
       insert_visitor_session(%{
         metadata: %{workspace_id: workspace},
-        last_activity_at: DateTime.add(DateTime.utc_now(), -7200, :second) # 2 hours ago
+        # 2 hours ago
+        last_activity_at: DateTime.add(DateTime.utc_now(), -7200, :second)
       })
 
       {:ok, status} = VisitorIntelligence.get_script_status(workspace)

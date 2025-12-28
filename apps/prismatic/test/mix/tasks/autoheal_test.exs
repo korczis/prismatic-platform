@@ -196,9 +196,10 @@ defmodule Mix.Tasks.AutohealTest do
 
   describe "CLI run/1" do
     test "run with status command produces output" do
-      output = capture_io(fn ->
-        Mix.Tasks.Autoheal.run(["status"])
-      end)
+      output =
+        capture_io(fn ->
+          Mix.Tasks.Autoheal.run(["status"])
+        end)
 
       assert is_binary(output)
     end

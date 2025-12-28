@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Schemas.AutohealSchemas do
   """
 
   alias OpenApiSpex.Schema
+
   require OpenApiSpex
 
   # ===========================================================================
@@ -61,7 +62,7 @@ defmodule PrismaticWeb.Schemas.AutohealSchemas do
         "last_heal" => "2025-12-26T10:00:00Z",
         "issues_detected" => 0,
         "issues_fixed" => 42,
-        "uptime_seconds" => 86400
+        "uptime_seconds" => 86_400
       }
     })
   end
@@ -149,7 +150,7 @@ defmodule PrismaticWeb.Schemas.AutohealSchemas do
         interval_seconds: %Schema{
           type: :integer,
           minimum: 60,
-          maximum: 86400,
+          maximum: 86_400,
           description: "Healing check interval in seconds"
         },
         level: %Schema{

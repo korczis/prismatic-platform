@@ -121,10 +121,13 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
     case Keyword.get(opts, :category) do
       nil ->
         opts
+
       cat when cat in ["osint", "investigation", "monitoring", "analysis", "collection"] ->
         Keyword.put(opts, :category, String.to_existing_atom(cat))
+
       invalid_cat ->
-        raise ArgumentError, "Invalid category: #{invalid_cat}. Allowed: osint, investigation, monitoring, analysis, collection"
+        raise ArgumentError,
+              "Invalid category: #{invalid_cat}. Allowed: osint, investigation, monitoring, analysis, collection"
     end
   end
 

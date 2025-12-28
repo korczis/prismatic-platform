@@ -19,7 +19,8 @@ defmodule Prismatic.Accounts.UserTermsAcceptedTest do
         terms_accepted: true
       }
 
-      changeset = User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
+      changeset =
+        User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
 
       assert changeset.valid?
       refute changeset.errors[:terms_accepted]
@@ -33,7 +34,8 @@ defmodule Prismatic.Accounts.UserTermsAcceptedTest do
         terms_accepted: false
       }
 
-      changeset = User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
+      changeset =
+        User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
 
       refute changeset.valid?
       assert {:terms_accepted, _} = hd(changeset.errors)
@@ -46,9 +48,11 @@ defmodule Prismatic.Accounts.UserTermsAcceptedTest do
         name: "Test User"
       }
 
-      changeset = User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
+      changeset =
+        User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
 
       refute changeset.valid?
+
       assert {:terms_accepted, {"musíte souhlasit s podmínkami používání", []}} in changeset.errors
     end
 
@@ -60,7 +64,8 @@ defmodule Prismatic.Accounts.UserTermsAcceptedTest do
         terms_accepted: "false"
       }
 
-      changeset = User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
+      changeset =
+        User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
 
       # String "false" should be cast to boolean false
       refute changeset.valid?
@@ -74,7 +79,8 @@ defmodule Prismatic.Accounts.UserTermsAcceptedTest do
         terms_accepted: "true"
       }
 
-      changeset = User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
+      changeset =
+        User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
 
       # String "true" should be cast to boolean true
       assert changeset.valid?
@@ -97,7 +103,8 @@ defmodule Prismatic.Accounts.UserTermsAcceptedTest do
         terms_accepted: false
       }
 
-      changeset = User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
+      changeset =
+        User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
 
       {message, _opts} = changeset.errors[:terms_accepted]
       assert message == "musíte souhlasit s podmínkami používání"
@@ -114,7 +121,8 @@ defmodule Prismatic.Accounts.UserTermsAcceptedTest do
         "terms_accepted" => "true"
       }
 
-      changeset = User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
+      changeset =
+        User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
 
       assert Ecto.Changeset.get_change(changeset, :terms_accepted) == true
     end
@@ -128,7 +136,8 @@ defmodule Prismatic.Accounts.UserTermsAcceptedTest do
         # terms_accepted is absent
       }
 
-      changeset = User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
+      changeset =
+        User.registration_changeset(%User{}, attrs, hash_password: false, validate_email: false)
 
       # Should fail validation because terms not accepted
       refute changeset.valid?

@@ -702,7 +702,8 @@ defmodule PrismaticStorageEts do
       true
 
   """
-  @spec import_data(t(), binary(), atom(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
+  @spec import_data(t(), binary(), atom(), keyword()) ::
+          {:ok, non_neg_integer()} | {:error, term()}
   def import_data(%__MODULE__{} = adapter, data, format, opts \\ []) do
     if format in supported_formats() do
       do_import(adapter, data, format, opts)
@@ -945,7 +946,9 @@ defmodule PrismaticStorageEts do
   end
 
   defp format_record(key, value, :json, opts) do
-    case Jason.encode(%{"key" => key, "value" => value}, pretty: Keyword.get(opts, :pretty, false)) do
+    case Jason.encode(%{"key" => key, "value" => value},
+           pretty: Keyword.get(opts, :pretty, false)
+         ) do
       {:ok, json} -> json
       {:error, _} -> ""
     end

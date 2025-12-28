@@ -425,18 +425,19 @@ defmodule PrismaticNabla.Bridges.ThreeNLBridge do
   end
 
   defp integrate_into_epistemic_state(layer_mappings, epistemic_state) do
-    enhanced = Enum.reduce(layer_mappings, epistemic_state, fn mapping, state ->
-      EpistemicState.update_level_state(
-        state,
-        mapping.nabla_level,
-        %{
-          three_nl_contribution: mapping.contribution,
-          three_nl_layer: mapping.three_nl_layer,
-          weight: mapping.weight
-        },
-        get_in(mapping.contribution, ["confidence"]) || 0.7
-      )
-    end)
+    enhanced =
+      Enum.reduce(layer_mappings, epistemic_state, fn mapping, state ->
+        EpistemicState.update_level_state(
+          state,
+          mapping.nabla_level,
+          %{
+            three_nl_contribution: mapping.contribution,
+            three_nl_layer: mapping.three_nl_layer,
+            weight: mapping.weight
+          },
+          get_in(mapping.contribution, ["confidence"]) || 0.7
+        )
+      end)
 
     {:ok, enhanced}
   end
@@ -570,7 +571,10 @@ defmodule PrismaticNabla.Bridges.ThreeNLBridge do
   defp count_entities(entities) when is_map(entities) do
     entities
     |> Map.values()
-    |> Enum.flat_map(fn v when is_list(v) -> v; _ -> [] end)
+    |> Enum.flat_map(fn
+      v when is_list(v) -> v
+      _ -> []
+    end)
     |> length()
   end
 
@@ -653,8 +657,7 @@ defmodule PrismaticNabla.Bridges.ThreeNLBridge do
 
     %{
       "emails" => Enum.map(emails, &%{"value" => &1, "type" => "email"}),
-      "potential_names" =>
-        Enum.map(capitalized, &%{"value" => &1, "type" => "potential_entity"})
+      "potential_names" => Enum.map(capitalized, &%{"value" => &1, "type" => "potential_entity"})
     }
   end
 

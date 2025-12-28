@@ -8,6 +8,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
     if :ets.whereis(:isir_cache) == :undefined do
       ISIR.init()
     end
+
     :ok
   end
 

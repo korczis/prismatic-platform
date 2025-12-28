@@ -50,9 +50,10 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidators do
 
   def validate_ico(ico) when is_binary(ico) do
     # Normalize input - remove spaces and dashes
-    normalized_ico = ico
-                     |> String.replace(~r/[\s\-]/, "")
-                     |> String.trim()
+    normalized_ico =
+      ico
+      |> String.replace(~r/[\s\-]/, "")
+      |> String.trim()
 
     with {:ok, digits} <- parse_ico_digits(normalized_ico),
          {:ok, true} <- validate_ico_length(digits),
@@ -89,10 +90,11 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidators do
 
   def validate_dic(dic) when is_binary(dic) do
     # Normalize input
-    normalized_dic = dic
-                     |> String.replace(~r/[\s\-]/, "")
-                     |> String.trim()
-                     |> String.upcase()
+    normalized_dic =
+      dic
+      |> String.replace(~r/[\s\-]/, "")
+      |> String.trim()
+      |> String.upcase()
 
     with {:ok, true} <- validate_dic_format(normalized_dic),
          {:ok, true} <- validate_dic_content(normalized_dic) do
@@ -124,9 +126,10 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidators do
   def validate_postal_code(""), do: {:error, :empty_input}
 
   def validate_postal_code(postal_code) when is_binary(postal_code) do
-    normalized = postal_code
-                 |> String.replace(~r/\s/, "")
-                 |> String.trim()
+    normalized =
+      postal_code
+      |> String.replace(~r/\s/, "")
+      |> String.trim()
 
     case Regex.match?(~r/^\d{5}$/, normalized) do
       true -> {:ok, true}
@@ -156,14 +159,18 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidators do
 
   def validate_phone_number(phone) when is_binary(phone) do
     # Remove all spaces, dashes, and parentheses
-    normalized = phone
-                 |> String.replace(~r/[\s\-\(\)]/, "")
-                 |> String.trim()
+    normalized =
+      phone
+      |> String.replace(~r/[\s\-\(\)]/, "")
+      |> String.trim()
 
     patterns = [
-      ~r/^\+420\d{9}$/,          # +420123456789
-      ~r/^420\d{9}$/,            # 420123456789
-      ~r/^\d{9}$/                # 123456789
+      # +420123456789
+      ~r/^\+420\d{9}$/,
+      # 420123456789
+      ~r/^420\d{9}$/,
+      # 123456789
+      ~r/^\d{9}$/
     ]
 
     is_valid = Enum.any?(patterns, &Regex.match?(&1, normalized))
@@ -189,27 +196,40 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidators do
   def validate_legal_form(""), do: {:error, :empty_input}
 
   def validate_legal_form(legal_form) when is_binary(legal_form) do
-    normalized = legal_form
-                 |> String.downcase()
-                 |> String.trim()
+    normalized =
+      legal_form
+      |> String.downcase()
+      |> String.trim()
 
     valid_forms = [
       # Limited liability company
-      "s.r.o.", "s. r. o.", "spol. s r.o.", "společnost s ručením omezeným",
+      "s.r.o.",
+      "s. r. o.",
+      "spol. s r.o.",
+      "společnost s ručením omezeným",
       # Joint stock company
-      "a.s.", "a. s.", "akciová společnost",
+      "a.s.",
+      "a. s.",
+      "akciová společnost",
       # General partnership
-      "v.o.s.", "v. o. s.", "veřejná obchodní společnost",
+      "v.o.s.",
+      "v. o. s.",
+      "veřejná obchodní společnost",
       # Limited partnership
-      "k.s.", "k. s.", "komanditní společnost",
+      "k.s.",
+      "k. s.",
+      "komanditní společnost",
       # Cooperative
       "družstvo",
       # Public benefit corporation
-      "o.p.s.", "obecně prospěšná společnost",
+      "o.p.s.",
+      "obecně prospěšná společnost",
       # European company
-      "se", "evropská společnost",
+      "se",
+      "evropská společnost",
       # European economic interest grouping
-      "e.z.s.", "evropské hospodářské zájmové sdružení"
+      "e.z.s.",
+      "evropské hospodářské zájmové sdružení"
     ]
 
     is_valid = Enum.any?(valid_forms, &(&1 == normalized))
@@ -283,9 +303,11 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidators do
   @spec parse_ico_digits(String.t()) :: {:ok, [integer()]} | {:error, :invalid_format}
   defp parse_ico_digits(ico) do
     if Regex.match?(~r/^\d{8}$/, ico) do
-      digits = ico
-               |> String.graphemes()
-               |> Enum.map(&String.to_integer/1)
+      digits =
+        ico
+        |> String.graphemes()
+        |> Enum.map(&String.to_integer/1)
+
       {:ok, digits}
     else
       {:error, :invalid_format}
@@ -306,11 +328,13 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidators do
 
     # Calculate expected check digit
     remainder = rem(weighted_sum, 11)
-    expected_check_digit = case remainder do
-      0 -> 1
-      1 -> 0
-      r when r >= 2 -> 11 - r
-    end
+
+    expected_check_digit =
+      case remainder do
+        0 -> 1
+        1 -> 0
+        r when r >= 2 -> 11 - r
+      end
 
     {:ok, check_digit == expected_check_digit}
   end
@@ -318,10 +342,14 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidators do
   @spec validate_dic_format(String.t()) :: {:ok, boolean()}
   defp validate_dic_format(dic) do
     patterns = [
-      ~r/^CZ\d{8}$/,              # CZ + 8-digit IČO (legal entities)
-      ~r/^CZ\d{9}$/,              # CZ + 9 digits (natural persons born after 1953)
-      ~r/^CZ\d{10}$/,             # CZ + 10 digits (natural persons born before 1954)
-      ~r/^CZ\d{8}\d{3}$/          # CZ + IČO + 3 additional digits (branches)
+      # CZ + 8-digit IČO (legal entities)
+      ~r/^CZ\d{8}$/,
+      # CZ + 9 digits (natural persons born after 1953)
+      ~r/^CZ\d{9}$/,
+      # CZ + 10 digits (natural persons born before 1954)
+      ~r/^CZ\d{10}$/,
+      # CZ + IČO + 3 additional digits (branches)
+      ~r/^CZ\d{8}\d{3}$/
     ]
 
     is_valid = Enum.any?(patterns, &Regex.match?(&1, dic))
@@ -349,6 +377,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidators do
       11 ->
         # For 11-digit numbers (8-digit IČO + 3 digits), validate IČO part
         ico_part = String.slice(number_part, 0, 8)
+
         case validate_ico(ico_part) do
           {:ok, result} -> {:ok, result}
           {:error, _} -> {:ok, false}

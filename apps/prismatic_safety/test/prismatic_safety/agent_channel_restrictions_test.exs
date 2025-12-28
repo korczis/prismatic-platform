@@ -89,7 +89,9 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         message_type: :data_report
       }
 
-      assert {:authorized, %ChannelToken{} = token} = AgentChannelRestrictions.authorize_channel(request)
+      assert {:authorized, %ChannelToken{} = token} =
+               AgentChannelRestrictions.authorize_channel(request)
+
       assert token.source_agent == "analyzer_agent_001"
       assert token.target_agent == "processor_agent_002"
       assert token.channel_type == :direct
@@ -106,7 +108,8 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         channel_type: :direct
       }
 
-      assert {:blocked, {:agent_blocked, :test_block}} = AgentChannelRestrictions.authorize_channel(request)
+      assert {:blocked, {:agent_blocked, :test_block}} =
+               AgentChannelRestrictions.authorize_channel(request)
     end
 
     test "blocks channel when target agent is blocked" do
@@ -118,7 +121,8 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         channel_type: :direct
       }
 
-      assert {:blocked, {:agent_blocked, :test_block}} = AgentChannelRestrictions.authorize_channel(request)
+      assert {:blocked, {:agent_blocked, :test_block}} =
+               AgentChannelRestrictions.authorize_channel(request)
     end
 
     test "blocks forbidden channel combinations" do
@@ -128,7 +132,8 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         channel_type: :direct
       }
 
-      assert {:blocked, {:forbidden_channel, _}} = AgentChannelRestrictions.authorize_channel(request)
+      assert {:blocked, {:forbidden_channel, _}} =
+               AgentChannelRestrictions.authorize_channel(request)
     end
 
     test "authorizes monitoring channel type" do
@@ -139,12 +144,17 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
       }
 
       assert {:authorized, %ChannelToken{channel_type: :monitoring}} =
-        AgentChannelRestrictions.authorize_channel(request)
+               AgentChannelRestrictions.authorize_channel(request)
     end
 
     test "authorizes emergency channel with proper authority" do
       # Register agent with privileged authority first
-      :ok = AgentChannelRestrictions.register_agent("emergency_agent_001", :emergency_handler, :privileged)
+      :ok =
+        AgentChannelRestrictions.register_agent(
+          "emergency_agent_001",
+          :emergency_handler,
+          :privileged
+        )
 
       request = %{
         source_agent: "emergency_agent_001",
@@ -153,7 +163,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
       }
 
       assert {:authorized, %ChannelToken{channel_type: :emergency}} =
-        AgentChannelRestrictions.authorize_channel(request)
+               AgentChannelRestrictions.authorize_channel(request)
     end
 
     test "token has correct expiry time" do
@@ -196,6 +206,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       # Send message
@@ -236,6 +247,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       message = %{
@@ -253,6 +265,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       message = %{
@@ -261,7 +274,9 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         sender: "sender_001"
       }
 
-      assert {:rejected, {:content_violation, violations}} = AgentChannelRestrictions.send_message(message)
+      assert {:rejected, {:content_violation, violations}} =
+               AgentChannelRestrictions.send_message(message)
+
       assert length(violations) > 0
       assert Enum.any?(violations, fn v -> v.type == :dangerous_pattern end)
     end
@@ -272,6 +287,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       message = %{
@@ -289,6 +305,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       message = %{
@@ -306,6 +323,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       message = %{
@@ -401,7 +419,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
       }
 
       assert {:blocked, {:agent_blocked, :rate_limit}} =
-        AgentChannelRestrictions.authorize_channel(request)
+               AgentChannelRestrictions.authorize_channel(request)
     end
 
     test "revokes active channels when blocking agent" do
@@ -411,6 +429,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "partner_002",
         channel_type: :direct
       }
+
       {:authorized, _token} = AgentChannelRestrictions.authorize_channel(request)
 
       # Now block the agent
@@ -432,6 +451,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "target_002",
         channel_type: :direct
       }
+
       assert {:blocked, _} = AgentChannelRestrictions.authorize_channel(request)
 
       # Unblock
@@ -445,12 +465,12 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
       :ok = AgentChannelRestrictions.block_agent("blocked_002", :test, nil)
 
       assert {:error, :invalid_authorization} =
-        AgentChannelRestrictions.unblock_agent("blocked_002", "short")
+               AgentChannelRestrictions.unblock_agent("blocked_002", "short")
     end
 
     test "returns error for non-blocked agent" do
       assert {:error, :agent_not_blocked} =
-        AgentChannelRestrictions.unblock_agent("never_blocked_001", "valid_auth_12345678")
+               AgentChannelRestrictions.unblock_agent("never_blocked_001", "valid_auth_12345678")
     end
   end
 
@@ -465,6 +485,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       :ok = AgentChannelRestrictions.revoke_channel(token.token_id, :security_concern)
@@ -481,7 +502,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
 
     test "returns error for non-existent token" do
       assert {:error, :token_not_found} =
-        AgentChannelRestrictions.revoke_channel("non_existent_token", :test)
+               AgentChannelRestrictions.revoke_channel("non_existent_token", :test)
     end
   end
 
@@ -509,6 +530,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       for i <- 1..3 do
@@ -517,6 +539,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
           payload: %{count: i},
           sender: "sender_001"
         }
+
         AgentChannelRestrictions.send_message(message)
       end
 
@@ -550,6 +573,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "target_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       message = %{
@@ -557,6 +581,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         payload: %{data: "test"},
         sender: "audited_agent_001"
       }
+
       AgentChannelRestrictions.send_message(message)
 
       # Get audit trail
@@ -572,11 +597,13 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "target_002",
         channel_type: :direct
       }
+
       {:authorized, _} = AgentChannelRestrictions.authorize_channel(request)
 
-      trail = AgentChannelRestrictions.get_audit_trail("filter_test_001", %{
-        event_type: :channel_authorized
-      })
+      trail =
+        AgentChannelRestrictions.get_audit_trail("filter_test_001", %{
+          event_type: :channel_authorized
+        })
 
       assert Enum.all?(trail, fn entry -> entry.event_type == :channel_authorized end)
     end
@@ -652,7 +679,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
       }
 
       assert {:blocked, {:insufficient_authority, _, _}} =
-        AgentChannelRestrictions.authorize_channel(request)
+               AgentChannelRestrictions.authorize_channel(request)
     end
 
     test "allows high-authority agent on broadcast channel" do
@@ -679,6 +706,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       message = %{
@@ -696,6 +724,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       message = %{
@@ -708,22 +737,26 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
     end
 
     test "handles concurrent channel authorizations" do
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          request = %{
-            source_agent: "concurrent_sender_#{i}",
-            target_agent: "concurrent_receiver_#{i}",
-            channel_type: :direct
-          }
-          AgentChannelRestrictions.authorize_channel(request)
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            request = %{
+              source_agent: "concurrent_sender_#{i}",
+              target_agent: "concurrent_receiver_#{i}",
+              channel_type: :direct
+            }
+
+            AgentChannelRestrictions.authorize_channel(request)
+          end)
+        end
 
       results = Task.await_many(tasks)
-      authorized = Enum.count(results, fn
-        {:authorized, _} -> true
-        _ -> false
-      end)
+
+      authorized =
+        Enum.count(results, fn
+          {:authorized, _} -> true
+          _ -> false
+        end)
 
       assert authorized == 10
     end
@@ -734,23 +767,27 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "receiver_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       # Send many messages rapidly
-      results = for i <- 1..20 do
-        message = %{
-          channel_token: token.token_id,
-          payload: %{sequence: i},
-          sender: "rapid_sender_001"
-        }
-        AgentChannelRestrictions.send_message(message)
-      end
+      results =
+        for i <- 1..20 do
+          message = %{
+            channel_token: token.token_id,
+            payload: %{sequence: i},
+            sender: "rapid_sender_001"
+          }
+
+          AgentChannelRestrictions.send_message(message)
+        end
 
       # All should be delivered (within rate limits)
-      delivered = Enum.count(results, fn
-        {:delivered, _} -> true
-        _ -> false
-      end)
+      delivered =
+        Enum.count(results, fn
+          {:delivered, _} -> true
+          _ -> false
+        end)
 
       assert delivered == 20
     end
@@ -772,6 +809,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         target_agent: "workflow_receiver",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       # 3. Send messages
@@ -781,6 +819,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
           payload: %{data: "message_#{i}"},
           sender: "workflow_sender"
         }
+
         {:delivered, _} = AgentChannelRestrictions.send_message(message)
       end
 
@@ -798,6 +837,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
         payload: %{data: "should_fail"},
         sender: "workflow_sender"
       }
+
       assert {:rejected, :invalid_token} = AgentChannelRestrictions.send_message(message)
     end
 
@@ -806,19 +846,21 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
       :ok = AgentChannelRestrictions.register_agent("violator_001", :analyzer, :standard)
 
       # Configure auto-blocking on single violation for test
-      :ok = AgentChannelRestrictions.configure(%{
-        enforcement: %{
-          auto_revoke_on_violation: true,
-          violation_threshold_for_block: 1,
-          block_duration_minutes: 5
-        }
-      })
+      :ok =
+        AgentChannelRestrictions.configure(%{
+          enforcement: %{
+            auto_revoke_on_violation: true,
+            violation_threshold_for_block: 1,
+            block_duration_minutes: 5
+          }
+        })
 
       request = %{
         source_agent: "violator_001",
         target_agent: "target_002",
         channel_type: :direct
       }
+
       {:authorized, token} = AgentChannelRestrictions.authorize_channel(request)
 
       # Send malicious message

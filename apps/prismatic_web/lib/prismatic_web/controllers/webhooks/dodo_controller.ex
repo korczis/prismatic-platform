@@ -14,11 +14,11 @@ defmodule PrismaticWeb.Webhooks.DodoController do
 
   use PrismaticWeb, :controller
 
-  require Logger
-
   alias Hawkeye.Billing
   alias Hawkeye.Billing.WorkspaceSubscription
   alias Prismatic.Repo
+
+  require Logger
 
   @doc """
   Handles incoming Dodo Payment webhooks.
@@ -48,7 +48,6 @@ defmodule PrismaticWeb.Webhooks.DodoController do
          {:ok, event} <- parse_webhook_event(raw_body),
          {:ok, transformed_event} <- transform_event(event),
          {:ok, result} <- forward_to_webhook_handler(transformed_event, event) do
-
       Logger.info("[DodoController] Webhook processed successfully",
         event_type: Map.get(event, "type"),
         result: inspect(result)
@@ -255,7 +254,7 @@ defmodule PrismaticWeb.Webhooks.DodoController do
       current_period_start: parse_timestamp(event.data.current_period_start),
       current_period_end: parse_timestamp(event.data.current_period_end),
       created_via: "webhook",
-      last_synced_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_synced_at: DateTime.truncate(DateTime.utc_now(), :second),
       provider_data: %{
         original_event: original_event,
         timestamp: event.timestamp
@@ -345,13 +344,12 @@ defmodule PrismaticWeb.Webhooks.DodoController do
   defp update_existing_subscription(event) do
     import Ecto.Query
 
-    case from(s in WorkspaceSubscription,
-           where: s.provider_subscription_id == ^event.data.subscription_id)
-         |> Repo.one() do
+    case Repo.one(from(s in WorkspaceSubscription, where: s.provider_subscription_id == ^event.data.subscription_id)) do
       nil ->
         Logger.warning("[DodoController] Subscription not found for update",
           subscription_id: event.data.subscription_id
         )
+
         {:error, :subscription_not_found}
 
       subscription ->
@@ -359,14 +357,16 @@ defmodule PrismaticWeb.Webhooks.DodoController do
           status: normalize_status(event.data.status),
           current_period_start: parse_timestamp(event.data.current_period_start),
           current_period_end: parse_timestamp(event.data.current_period_end),
-          last_synced_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          provider_data: Map.merge(subscription.provider_data || %{}, %{
-            last_webhook_update: event.timestamp,
-            update_event: event.data
-          })
+          last_synced_at: DateTime.truncate(DateTime.utc_now(), :second),
+          provider_data:
+            Map.merge(subscription.provider_data || %{}, %{
+              last_webhook_update: event.timestamp,
+              update_event: event.data
+            })
         }
 
-        case WorkspaceSubscription.changeset(subscription, update_attrs)
+        case subscription
+             |> WorkspaceSubscription.changeset(update_attrs)
              |> Repo.update() do
           {:ok, updated_subscription} -> {:ok, updated_subscription}
           {:error, changeset} -> {:error, changeset.errors}
@@ -377,28 +377,30 @@ defmodule PrismaticWeb.Webhooks.DodoController do
   defp cancel_existing_subscription(event) do
     import Ecto.Query
 
-    case from(s in WorkspaceSubscription,
-           where: s.provider_subscription_id == ^event.data.subscription_id)
-         |> Repo.one() do
+    case Repo.one(from(s in WorkspaceSubscription, where: s.provider_subscription_id == ^event.data.subscription_id)) do
       nil ->
         Logger.warning("[DodoController] Subscription not found for cancellation",
           subscription_id: event.data.subscription_id
         )
+
         {:error, :subscription_not_found}
 
       subscription ->
         cancel_attrs = %{
           status: "canceled",
-          canceled_at: parse_timestamp(event.data.canceled_at) ||
-                      (DateTime.utc_now() |> DateTime.truncate(:second)),
-          last_synced_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          provider_data: Map.merge(subscription.provider_data || %{}, %{
-            cancellation_event: event.data,
-            canceled_at_webhook: event.timestamp
-          })
+          canceled_at:
+            parse_timestamp(event.data.canceled_at) ||
+              DateTime.truncate(DateTime.utc_now(), :second),
+          last_synced_at: DateTime.truncate(DateTime.utc_now(), :second),
+          provider_data:
+            Map.merge(subscription.provider_data || %{}, %{
+              cancellation_event: event.data,
+              canceled_at_webhook: event.timestamp
+            })
         }
 
-        case WorkspaceSubscription.changeset(subscription, cancel_attrs)
+        case subscription
+             |> WorkspaceSubscription.changeset(cancel_attrs)
              |> Repo.update() do
           {:ok, canceled_subscription} -> {:ok, canceled_subscription}
           {:error, changeset} -> {:error, changeset.errors}
@@ -415,19 +417,23 @@ defmodule PrismaticWeb.Webhooks.DodoController do
   defp normalize_status("active"), do: "active"
   defp normalize_status("trialing"), do: "trialing"
   defp normalize_status("canceled"), do: "canceled"
-  defp normalize_status("cancelled"), do: "canceled"  # British spelling
+  # British spelling
+  defp normalize_status("cancelled"), do: "canceled"
   defp normalize_status("past_due"), do: "past_due"
   defp normalize_status("incomplete"), do: "incomplete"
   defp normalize_status("unpaid"), do: "unpaid"
-  defp normalize_status(_), do: "active"  # Default fallback
+  # Default fallback
+  defp normalize_status(_), do: "active"
 
   defp parse_timestamp(nil), do: nil
+
   defp parse_timestamp(timestamp) when is_integer(timestamp) do
     case DateTime.from_unix(timestamp) do
       {:ok, dt} -> DateTime.truncate(dt, :second)
       {:error, _} -> nil
     end
   end
+
   defp parse_timestamp(_), do: nil
 
   # Utility functions for logging and debugging

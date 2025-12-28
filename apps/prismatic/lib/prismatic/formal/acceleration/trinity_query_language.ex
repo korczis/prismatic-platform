@@ -29,46 +29,46 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
   # alias Prismatic.Formal.Lean4.ProverEngine, as: Lean4Engine
 
   @type tql_query :: %{
-    id: String.t(),
-    description: String.t(),
-    components: %{
-      graph: String.t() | nil,
-      logic: String.t() | nil,
-      proof: String.t() | nil
-    },
-    parameters: map(),
-    cross_references: [cross_reference()],
-    optimization_hints: [atom()]
-  }
+          id: String.t(),
+          description: String.t(),
+          components: %{
+            graph: String.t() | nil,
+            logic: String.t() | nil,
+            proof: String.t() | nil
+          },
+          parameters: map(),
+          cross_references: [cross_reference()],
+          optimization_hints: [atom()]
+        }
 
   @type cross_reference :: %{
-    from: :graph | :logic | :proof,
-    to: :graph | :logic | :proof,
-    variable: String.t(),
-    binding_type: :input | :output | :shared
-  }
+          from: :graph | :logic | :proof,
+          to: :graph | :logic | :proof,
+          variable: String.t(),
+          binding_type: :input | :output | :shared
+        }
 
   @type compilation_result :: %{
-    kuzu_query: String.t() | nil,
-    prolog_goals: [term()] | nil,
-    lean4_statement: String.t() | nil,
-    execution_plan: execution_plan(),
-    estimated_complexity: non_neg_integer()
-  }
+          kuzu_query: String.t() | nil,
+          prolog_goals: [term()] | nil,
+          lean4_statement: String.t() | nil,
+          execution_plan: execution_plan(),
+          estimated_complexity: non_neg_integer()
+        }
 
   @type execution_plan :: %{
-    stages: [execution_stage()],
-    parallelization_strategy: atom(),
-    dependencies: map()
-  }
+          stages: [execution_stage()],
+          parallelization_strategy: atom(),
+          dependencies: map()
+        }
 
   @type execution_stage :: %{
-    stage_id: atom(),
-    component: :kuzu | :prolog | :lean4,
-    query: term(),
-    depends_on: [atom()],
-    outputs: [String.t()]
-  }
+          stage_id: atom(),
+          component: :kuzu | :prolog | :lean4,
+          query: term(),
+          depends_on: [atom()],
+          outputs: [String.t()]
+        }
 
   ## TQL DSL Macros
 
@@ -130,7 +130,6 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
       }
 
       {:ok, result}
-
     rescue
       error ->
         {:error, {:compilation_error, error}}
@@ -141,14 +140,16 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
   def execute_tql(compiled_query, context \\ %{}) do
     try do
       # Execute according to plan
-      execution_context = Map.merge(context, %{
-        stage_results: %{},
-        cross_references: %{}
-      })
+      execution_context =
+        Map.merge(context, %{
+          stage_results: %{},
+          cross_references: %{}
+        })
 
-      final_context = Enum.reduce(compiled_query.execution_plan.stages, execution_context, fn stage, ctx ->
-        execute_stage(stage, compiled_query, ctx)
-      end)
+      final_context =
+        Enum.reduce(compiled_query.execution_plan.stages, execution_context, fn stage, ctx ->
+          execute_stage(stage, compiled_query, ctx)
+        end)
 
       # Aggregate results
       results = %{
@@ -160,7 +161,6 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
       }
 
       {:ok, results}
-
     rescue
       error ->
         {:error, {:execution_error, error}}
@@ -184,7 +184,6 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
       }
 
       {:ok, query}
-
     rescue
       error ->
         {:error, {:parse_error, error}}
@@ -194,6 +193,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
   ## Component Compilation
 
   defp compile_graph_component(nil), do: nil
+
   defp compile_graph_component(cypher_query) when is_binary(cypher_query) do
     # Validate and optimize Cypher query for KuzuDB
     validated_query = validate_cypher_syntax(cypher_query)
@@ -201,6 +201,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
   end
 
   defp compile_logic_component(nil), do: nil
+
   defp compile_logic_component(prolog_rules) when is_binary(prolog_rules) do
     # Parse Prolog rules into goal terms
     parsed_rules = parse_prolog_syntax(prolog_rules)
@@ -208,6 +209,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
   end
 
   defp compile_proof_component(nil), do: nil
+
   defp compile_proof_component(lean4_theorem) when is_binary(lean4_theorem) do
     # Validate Lean4 syntax and prepare for proving
     validated_theorem = validate_lean4_syntax(lean4_theorem)
@@ -221,50 +223,65 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
     stages = []
 
     # Add KuzuDB stage if present
-    stages = if compilation_results.kuzu do
-      [%{
-        stage_id: :kuzu_query,
-        component: :kuzu,
-        query: compilation_results.kuzu,
-        depends_on: [],
-        outputs: extract_kuzu_outputs(compilation_results.kuzu)
-      } | stages]
-    else
-      stages
-    end
+    stages =
+      if compilation_results.kuzu do
+        [
+          %{
+            stage_id: :kuzu_query,
+            component: :kuzu,
+            query: compilation_results.kuzu,
+            depends_on: [],
+            outputs: extract_kuzu_outputs(compilation_results.kuzu)
+          }
+          | stages
+        ]
+      else
+        stages
+      end
 
     # Add Prolog stage if present
-    stages = if compilation_results.prolog do
-      prolog_deps = if compilation_results.kuzu, do: [:kuzu_query], else: []
-      [%{
-        stage_id: :prolog_inference,
-        component: :prolog,
-        query: compilation_results.prolog,
-        depends_on: prolog_deps,
-        outputs: extract_prolog_outputs(compilation_results.prolog)
-      } | stages]
-    else
-      stages
-    end
+    stages =
+      if compilation_results.prolog do
+        prolog_deps = if compilation_results.kuzu, do: [:kuzu_query], else: []
+
+        [
+          %{
+            stage_id: :prolog_inference,
+            component: :prolog,
+            query: compilation_results.prolog,
+            depends_on: prolog_deps,
+            outputs: extract_prolog_outputs(compilation_results.prolog)
+          }
+          | stages
+        ]
+      else
+        stages
+      end
 
     # Add Lean4 stage if present
-    stages = if compilation_results.lean4 do
-      lean4_deps = case {compilation_results.kuzu, compilation_results.prolog} do
-        {nil, nil} -> []
-        {_, nil} -> [:kuzu_query]
-        {nil, _} -> [:prolog_inference]
-        {_, _} -> [:kuzu_query, :prolog_inference]
+    stages =
+      if compilation_results.lean4 do
+        lean4_deps =
+          case {compilation_results.kuzu, compilation_results.prolog} do
+            {nil, nil} -> []
+            {_, nil} -> [:kuzu_query]
+            {nil, _} -> [:prolog_inference]
+            {_, _} -> [:kuzu_query, :prolog_inference]
+          end
+
+        [
+          %{
+            stage_id: :lean4_proof,
+            component: :lean4,
+            query: compilation_results.lean4,
+            depends_on: lean4_deps,
+            outputs: extract_lean4_outputs(compilation_results.lean4)
+          }
+          | stages
+        ]
+      else
+        stages
       end
-      [%{
-        stage_id: :lean4_proof,
-        component: :lean4,
-        query: compilation_results.lean4,
-        depends_on: lean4_deps,
-        outputs: extract_lean4_outputs(compilation_results.lean4)
-      } | stages]
-    else
-      stages
-    end
 
     %{
       stages: Enum.reverse(stages),
@@ -275,16 +292,18 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
 
   defp optimize_execution_plan(plan, optimization_hints) do
     # Apply optimization hints
-    optimized_stages = Enum.map(plan.stages, fn stage ->
-      apply_stage_optimizations(stage, optimization_hints)
-    end)
+    optimized_stages =
+      Enum.map(plan.stages, fn stage ->
+        apply_stage_optimizations(stage, optimization_hints)
+      end)
 
     # Reorder stages for optimal execution
     reordered_stages = reorder_stages_for_parallelization(optimized_stages)
 
-    %{plan |
-      stages: reordered_stages,
-      parallelization_strategy: select_optimal_strategy(reordered_stages, optimization_hints)
+    %{
+      plan
+      | stages: reordered_stages,
+        parallelization_strategy: select_optimal_strategy(reordered_stages, optimization_hints)
     }
   end
 
@@ -297,25 +316,23 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
       stage_context = prepare_stage_context(stage, context)
 
       # Execute stage based on component type
-      stage_result = case stage.component do
-        :kuzu ->
-          execute_kuzu_stage(stage, stage_context)
+      stage_result =
+        case stage.component do
+          :kuzu ->
+            execute_kuzu_stage(stage, stage_context)
 
-        :prolog ->
-          execute_prolog_stage(stage, stage_context)
+          :prolog ->
+            execute_prolog_stage(stage, stage_context)
 
-        :lean4 ->
-          execute_lean4_stage(stage, stage_context)
-      end
+          :lean4 ->
+            execute_lean4_stage(stage, stage_context)
+        end
 
       # Update context with stage result
       new_stage_results = Map.put(context.stage_results, stage.stage_id, stage_result)
       new_cross_refs = update_cross_references(context.cross_references, stage, stage_result)
 
-      %{context |
-        stage_results: new_stage_results,
-        cross_references: new_cross_refs
-      }
+      %{context | stage_results: new_stage_results, cross_references: new_cross_refs}
     else
       raise "Dependencies not satisfied for stage: #{stage.stage_id}"
     end
@@ -382,6 +399,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
     case ast do
       %{verification_block: block} ->
         find_in_block(block, component_type)
+
       _ ->
         nil
     end
@@ -393,6 +411,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
       _ -> nil
     end)
   end
+
   defp find_in_block(_, _), do: nil
 
   defp generate_query_id do
@@ -448,7 +467,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
   defp extract_prolog_outputs(_query), do: ["solutions"]
   defp extract_lean4_outputs(_query), do: ["proof"]
   defp determine_parallelization_strategy(_stages), do: :sequential
-  defp build_dependency_graph(stages), do: Enum.map(stages, &{&1.stage_id, &1.depends_on}) |> Map.new()
+
+  defp build_dependency_graph(stages),
+    do: Enum.map(stages, &{&1.stage_id, &1.depends_on}) |> Map.new()
+
   defp apply_stage_optimizations(stage, _hints), do: stage
   defp reorder_stages_for_parallelization(stages), do: stages
   defp select_optimal_strategy(_stages, _hints), do: :sequential

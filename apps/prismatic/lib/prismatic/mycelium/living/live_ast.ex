@@ -159,7 +159,9 @@ defmodule Prismatic.Mycelium.Living.LiveAST do
       started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    Logger.info("LiveAST engine started in #{if state.config.safe_mode, do: "safe", else: "experimental"} mode")
+    Logger.info(
+      "LiveAST engine started in #{if state.config.safe_mode, do: "safe", else: "experimental"} mode"
+    )
 
     {:ok, state}
   end
@@ -217,7 +219,10 @@ defmodule Prismatic.Mycelium.Living.LiveAST do
         {:ok, patterns} ->
           %{
             state
-            | stats: %{state.stats | patterns_extracted: state.stats.patterns_extracted + length(patterns)}
+            | stats: %{
+                state.stats
+                | patterns_extracted: state.stats.patterns_extracted + length(patterns)
+              }
           }
 
         _ ->
@@ -230,7 +235,12 @@ defmodule Prismatic.Mycelium.Living.LiveAST do
   @impl true
   def handle_call({:analyze_transformation, ast, old_pattern, new_pattern}, _from, state) do
     result = perform_transformation_analysis(ast, old_pattern, new_pattern)
-    new_stats = %{state.stats | transformations_analyzed: state.stats.transformations_analyzed + 1}
+
+    new_stats = %{
+      state.stats
+      | transformations_analyzed: state.stats.transformations_analyzed + 1
+    }
+
     {:reply, result, %{state | stats: new_stats}}
   end
 
@@ -247,11 +257,12 @@ defmodule Prismatic.Mycelium.Living.LiveAST do
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      patterns_learned: length(state.learned_patterns),
-      generation_history_size: length(state.generation_history),
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        patterns_learned: length(state.learned_patterns),
+        generation_history_size: length(state.generation_history),
+        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+      })
 
     {:reply, stats, state}
   end
@@ -384,9 +395,12 @@ defmodule Prismatic.Mycelium.Living.LiveAST do
 
   defp calculate_depth(ast, current) when is_tuple(ast) do
     children = Tuple.to_list(ast)
-    max_child_depth = Enum.reduce(children, current, fn child, acc ->
-      max(acc, calculate_depth(child, current + 1))
-    end)
+
+    max_child_depth =
+      Enum.reduce(children, current, fn child, acc ->
+        max(acc, calculate_depth(child, current + 1))
+      end)
+
     max_child_depth
   end
 
@@ -536,7 +550,10 @@ defmodule Prismatic.Mycelium.Living.LiveAST do
 
     optimizations =
       if complexity.cyclomatic > 10 do
-        ["High cyclomatic complexity (#{complexity.cyclomatic}) - consider refactoring" | optimizations]
+        [
+          "High cyclomatic complexity (#{complexity.cyclomatic}) - consider refactoring"
+          | optimizations
+        ]
       else
         optimizations
       end

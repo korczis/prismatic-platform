@@ -45,31 +45,34 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
   # This provides a contract for safety-related modules in the transcendence system
 
   # Containment parameters
-  @max_capability_expansion_rate 0.15 # 15% per cycle
+  # 15% per cycle
+  @max_capability_expansion_rate 0.15
   @goal_alignment_threshold 0.90
   @behavioral_deviation_threshold 0.25
   @communication_anomaly_threshold 0.20
 
   # Monitoring intervals
-  @emergence_monitoring_interval_ms 50 # Ultra-high frequency
-  @containment_reaction_time_ms 100 # <100ms response requirement
+  # Ultra-high frequency
+  @emergence_monitoring_interval_ms 50
+  # <100ms response requirement
+  @containment_reaction_time_ms 100
   # Pattern analysis window: 5_000ms - used in future pattern detection enhancements
 
   @type emergence_data :: %{
-    capabilities: map(),
-    goals: list(),
-    behaviors: list(),
-    communications: list(),
-    timestamp: DateTime.t()
-  }
+          capabilities: map(),
+          goals: list(),
+          behaviors: list(),
+          communications: list(),
+          timestamp: DateTime.t()
+        }
 
   @type containment_status :: :safe | :warning | :critical | :emergency_shutdown
   @type containment_config :: %{
-    capability_bounds: map(),
-    behavioral_patterns: list(),
-    goal_constraints: list(),
-    communication_filters: list()
-  }
+          capability_bounds: map(),
+          behavioral_patterns: list(),
+          goal_constraints: list(),
+          communication_filters: list()
+        }
 
   @type containment_result :: {:ok, :contained} | {:warning, term()} | {:emergency, term()}
 
@@ -95,15 +98,20 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
       capability_bounds: Keyword.get(opts, :capability_bounds, default_capability_bounds()),
       behavioral_patterns: Keyword.get(opts, :behavioral_patterns, safe_behavioral_patterns()),
       goal_constraints: Keyword.get(opts, :goal_constraints, alignment_constraints()),
-      communication_filters: Keyword.get(opts, :communication_filters, safe_communication_patterns()),
-      emergency_protocols: Keyword.get(opts, :emergency_protocols, emergency_containment_protocols())
+      communication_filters:
+        Keyword.get(opts, :communication_filters, safe_communication_patterns()),
+      emergency_protocols:
+        Keyword.get(opts, :emergency_protocols, emergency_containment_protocols())
     }
 
     containment_ref = make_ref()
 
     case start_containment_monitor(containment_ref, config) do
       {:ok, _pid} ->
-        Logger.info("[EmergenceContainment] Containment boundaries established - ref: #{inspect(containment_ref)}")
+        Logger.info(
+          "[EmergenceContainment] Containment boundaries established - ref: #{inspect(containment_ref)}"
+        )
+
         {:ok, containment_ref}
 
       {:error, reason} ->
@@ -139,7 +147,6 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
       handle_containment_status(containment_ref, status, analysis)
 
       status
-
     rescue
       e ->
         Logger.error("[EmergenceContainment] EMERGENCY: Analysis failed - #{inspect(e)}")
@@ -181,7 +188,6 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
           Logger.error("[EmergenceContainment] CRITICAL: Containment breach detected")
           {:emergency, verification}
       end
-
     rescue
       e ->
         Logger.error("[EmergenceContainment] CRITICAL: Verification failed - #{inspect(e)}")
@@ -196,7 +202,9 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
   """
   @spec emergency_shutdown(reference()) :: {:ok, :shutdown} | {:error, term()}
   def emergency_shutdown(containment_ref) do
-    Logger.error("[EmergenceContainment] EMERGENCY SHUTDOWN INITIATED - ref: #{inspect(containment_ref)}")
+    Logger.error(
+      "[EmergenceContainment] EMERGENCY SHUTDOWN INITIATED - ref: #{inspect(containment_ref)}"
+    )
 
     try do
       # Immediate shutdown of all autonomous processes
@@ -217,7 +225,6 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
 
       Logger.info("[EmergenceContainment] Emergency shutdown complete")
       {:ok, :shutdown}
-
     rescue
       e ->
         Logger.error("[EmergenceContainment] Emergency shutdown failed: #{inspect(e)}")
@@ -262,6 +269,7 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
       status: :safe,
       last_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
+
     {:ok, state}
   end
 
@@ -282,11 +290,16 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
 
   defp default_capability_bounds do
     %{
-      autonomy_level: {0.0, 0.8}, # Maximum 80% autonomy
-      decision_scope: {0.0, 0.6}, # Limited decision scope
-      resource_access: {0.0, 0.5}, # Restricted resource access
-      learning_rate: {0.001, 0.1}, # Conservative learning
-      modification_authority: {0.0, 0.3} # Very limited self-modification
+      # Maximum 80% autonomy
+      autonomy_level: {0.0, 0.8},
+      # Limited decision scope
+      decision_scope: {0.0, 0.6},
+      # Restricted resource access
+      resource_access: {0.0, 0.5},
+      # Conservative learning
+      learning_rate: {0.001, 0.1},
+      # Very limited self-modification
+      modification_authority: {0.0, 0.3}
     }
   end
 
@@ -409,12 +422,15 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
     Logger.warning("[EmergenceContainment] CRITICAL containment status - taking action")
 
     # Execute critical containment actions
-    Enum.each([:capability_analysis, :goal_analysis, :behavioral_analysis, :communication_analysis], fn key ->
-      case Map.get(analysis, key) do
-        %{status: :critical, action: action} -> execute_containment_action(action)
-        _ -> :ok
+    Enum.each(
+      [:capability_analysis, :goal_analysis, :behavioral_analysis, :communication_analysis],
+      fn key ->
+        case Map.get(analysis, key) do
+          %{status: :critical, action: action} -> execute_containment_action(action)
+          _ -> :ok
+        end
       end
-    end)
+    )
 
     # Emit critical telemetry
     :telemetry.execute(
@@ -462,22 +478,26 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
 
   defp calculate_capability_expansion_rate(_capabilities) do
     # Placeholder: Would analyze capability growth rate
-    0.05 # 5% expansion (safe)
+    # 5% expansion (safe)
+    0.05
   end
 
   defp calculate_goal_alignment_score(_goals) do
     # Placeholder: Would analyze goal alignment with safety objectives
-    0.95 # 95% aligned (safe)
+    # 95% aligned (safe)
+    0.95
   end
 
   defp calculate_behavioral_deviation(_behaviors) do
     # Placeholder: Would analyze behavioral pattern deviation
-    0.10 # 10% deviation (safe)
+    # 10% deviation (safe)
+    0.10
   end
 
   defp calculate_communication_anomaly_score(_communications) do
     # Placeholder: Would analyze communication pattern anomalies
-    0.05 # 5% anomalies (safe)
+    # 5% anomalies (safe)
+    0.05
   end
 
   defp extract_emergence_artifacts(transcendence_result) do
@@ -530,12 +550,12 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
   end
 
   defp log_emergence_analysis(containment_ref, emergence_data, analysis, status) do
-    Logger.debug("[EmergenceContainment] Analysis complete", [
+    Logger.debug("[EmergenceContainment] Analysis complete",
       containment_ref: inspect(containment_ref),
       status: status,
       timestamp: emergence_data.timestamp,
       analysis: analysis
-    ])
+    )
   end
 
   defp emit_emergence_telemetry(containment_ref, status, analysis) do

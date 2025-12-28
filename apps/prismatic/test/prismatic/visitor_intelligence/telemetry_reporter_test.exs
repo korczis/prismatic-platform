@@ -26,8 +26,10 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
   # Test configuration
   @test_config %{
     enabled: true,
-    sample_rate_ingest: 1.0,  # 100% for testing
-    sample_rate_rate_limit: 1.0,  # 100% for testing
+    # 100% for testing
+    sample_rate_ingest: 1.0,
+    # 100% for testing
+    sample_rate_rate_limit: 1.0,
     log_level: :info
   }
 
@@ -68,7 +70,7 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
       original_get_env = Application.get_env(:prismatic, TelemetryReporter, [])
 
       try do
-        Application.put_env(:prismatic, TelemetryReporter, [enabled: false])
+        Application.put_env(:prismatic, TelemetryReporter, enabled: false)
 
         # Should succeed but not actually attach handlers
         assert :ok == TelemetryReporter.attach()
@@ -95,7 +97,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
       metadata = %{workspace_id: "test_workspace", event_type: "page_view"}
 
       # Should not crash
-      assert :ok == TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
+      assert :ok ==
+               TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
     end
 
     test "handle_event/4 handles malformed inputs gracefully" do
@@ -109,21 +112,24 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
       assert :ok == TelemetryReporter.handle_event([], %{}, %{}, @test_config)
 
       # Invalid measurements/metadata
-      assert :ok == TelemetryReporter.handle_event(
-        [:prismatic, :vi, :ingest, :received],
-        "not_a_map",
-        "also_not_a_map",
-        @test_config
-      )
+      assert :ok ==
+               TelemetryReporter.handle_event(
+                 [:prismatic, :vi, :ingest, :received],
+                 "not_a_map",
+                 "also_not_a_map",
+                 @test_config
+               )
     end
 
     test "handle_event/4 handles missing workspace_id" do
       event_name = [:prismatic, :vi, :ingest, :received]
       measurements = %{count: 1}
-      metadata = %{event_type: "page_view"}  # No workspace_id
+      # No workspace_id
+      metadata = %{event_type: "page_view"}
 
       # Should not crash
-      assert :ok == TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
+      assert :ok ==
+               TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
     end
 
     test "handle_event/4 handles nil workspace_id" do
@@ -132,7 +138,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
       metadata = %{workspace_id: nil, event_type: "page_view"}
 
       # Should not crash
-      assert :ok == TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
+      assert :ok ==
+               TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
     end
   end
 
@@ -140,7 +147,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
     test "get_config/0 returns default configuration" do
       config = TelemetryReporter.get_config()
 
-      assert is_list(config)  # Returns keyword list, not map
+      # Returns keyword list, not map
+      assert is_list(config)
       assert config[:enabled] == true
       assert config[:sample_rate_ingest] == 0.01
       assert config[:sample_rate_rate_limit] == 0.01
@@ -157,6 +165,7 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
           sample_rate_ingest: 0.5,
           log_level: :debug
         ]
+
         Application.put_env(:prismatic, TelemetryReporter, custom_config)
 
         config = TelemetryReporter.get_config()
@@ -164,7 +173,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
         # Application config should override defaults
         assert config[:enabled] == false
         assert config[:sample_rate_ingest] == 0.5
-        assert config[:sample_rate_rate_limit] == 0.01  # Default (not overridden)
+        # Default (not overridden)
+        assert config[:sample_rate_rate_limit] == 0.01
         assert config[:log_level] == :debug
       after
         Application.put_env(:prismatic, TelemetryReporter, original_config)
@@ -184,16 +194,18 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
         # Set custom sampling config
         custom_config = [
           enabled: true,
-          sample_rate_ingest: 1.0,      # 100% for testing
-          sample_rate_rate_limit: 1.0   # 100% for testing
+          # 100% for testing
+          sample_rate_ingest: 1.0,
+          # 100% for testing
+          sample_rate_rate_limit: 1.0
         ]
+
         Application.put_env(:prismatic, TelemetryReporter, custom_config)
 
         config = TelemetryReporter.get_config()
         # The config system merges with defaults, so we get the higher value
         assert config[:sample_rate_ingest] == 1.0
         assert config[:sample_rate_rate_limit] == 1.0
-
       after
         Application.put_env(:prismatic, TelemetryReporter, original_config)
       end
@@ -207,15 +219,18 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
 
       event_name = [:prismatic, :vi, :ingest, :received]
       measurements = %{count: 1}
+
       metadata = %{
         workspace_id: "test_workspace",
         ip: "192.168.1.100",
-        password: "secret",  # This should be filtered out internally
+        # This should be filtered out internally
+        password: "secret",
         safe_field: "public_data"
       }
 
       # Should not crash when handling sensitive data
-      assert :ok == TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
+      assert :ok ==
+               TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
     end
 
     test "telemetry reporter formats events correctly (integration test)" do
@@ -224,6 +239,7 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
 
       event_name = [:prismatic, :vi, :pipeline, :stage, :start]
       measurements = %{count: 1, stage_duration_ms: 123}
+
       metadata = %{
         workspace_id: "test_workspace",
         stage_name: "validation",
@@ -231,7 +247,8 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
       }
 
       # Should not crash and should return :ok
-      assert :ok == TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
+      assert :ok ==
+               TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
     end
   end
 
@@ -272,9 +289,9 @@ defmodule Prismatic.VisitorIntelligence.TelemetryReporterTest do
 
       for metadata <- problematic_workspaces do
         # Should not crash
-        assert :ok == TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
+        assert :ok ==
+                 TelemetryReporter.handle_event(event_name, measurements, metadata, @test_config)
       end
     end
   end
-
 end

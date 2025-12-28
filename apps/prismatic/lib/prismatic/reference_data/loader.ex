@@ -207,37 +207,52 @@ defmodule Prismatic.ReferenceData.Loader do
 
     try do
       # Load from codes directory (ISO country codes for IP geo-mapping)
-      data_path = Path.join([Application.app_dir(:prismatic), "..", "..", "..", "..", "garden", "data", "codes"])
+      data_path =
+        Path.join([
+          Application.app_dir(:prismatic),
+          "..",
+          "..",
+          "..",
+          "..",
+          "garden",
+          "data",
+          "codes"
+        ])
 
       # Load ISO country codes for IP delegation mapping
       iso_3166_path = Path.join(data_path, "iso_3166_2.csv")
 
-      delegations = if File.exists?(iso_3166_path) do
-        iso_3166_path
-        |> File.stream!()
-        |> Stream.drop(1)  # Skip header
-        |> Stream.map(&String.trim/1)
-        |> Stream.filter(&(&1 != ""))
-        |> Stream.map(fn line ->
-          case String.split(line, ",") do
-            [code, country | _rest] ->
-              %{
-                country_code: String.trim(code, "\""),
-                country_name: String.trim(country, "\""),
-                loaded_at: DateTime.utc_now() |> DateTime.truncate(:second)
-              }
-            _ -> nil
-          end
-        end)
-        |> Stream.reject(&is_nil/1)
-        |> Enum.to_list()
-      else
-        # Generate placeholder data if file not found
-        Logger.warning("[ReferenceData] ISO 3166 file not found, using placeholder data")
-        []
-      end
+      delegations =
+        if File.exists?(iso_3166_path) do
+          iso_3166_path
+          |> File.stream!()
+          # Skip header
+          |> Stream.drop(1)
+          |> Stream.map(&String.trim/1)
+          |> Stream.filter(&(&1 != ""))
+          |> Stream.map(fn line ->
+            case String.split(line, ",") do
+              [code, country | _rest] ->
+                %{
+                  country_code: String.trim(code, "\""),
+                  country_name: String.trim(country, "\""),
+                  loaded_at: DateTime.utc_now() |> DateTime.truncate(:second)
+                }
+
+              _ ->
+                nil
+            end
+          end)
+          |> Stream.reject(&is_nil/1)
+          |> Enum.to_list()
+        else
+          # Generate placeholder data if file not found
+          Logger.warning("[ReferenceData] ISO 3166 file not found, using placeholder data")
+          []
+        end
 
       duration_ms = System.monotonic_time(:millisecond) - start_time
+
       stats = %{
         records_loaded: length(delegations),
         duration_ms: duration_ms,
@@ -247,7 +262,9 @@ defmodule Prismatic.ReferenceData.Loader do
       # Store in ETS for fast lookup
       store_in_ets(:ip_delegations, delegations)
 
-      Logger.info("[ReferenceData] IP delegations loaded: #{length(delegations)} records in #{duration_ms}ms")
+      Logger.info(
+        "[ReferenceData] IP delegations loaded: #{length(delegations)} records in #{duration_ms}ms"
+      )
 
       new_state = %{
         state
@@ -270,7 +287,17 @@ defmodule Prismatic.ReferenceData.Loader do
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      data_path = Path.join([Application.app_dir(:prismatic), "..", "..", "..", "..", "garden", "data", "factbook"])
+      data_path =
+        Path.join([
+          Application.app_dir(:prismatic),
+          "..",
+          "..",
+          "..",
+          "..",
+          "garden",
+          "data",
+          "factbook"
+        ])
 
       # Load multiple factbook datasets
       datasets_to_load = [
@@ -281,34 +308,41 @@ defmodule Prismatic.ReferenceData.Loader do
         {"country_inflation.csv", :inflation}
       ]
 
-      statistics = Enum.reduce(datasets_to_load, %{}, fn {filename, key}, acc ->
-        file_path = Path.join(data_path, filename)
+      statistics =
+        Enum.reduce(datasets_to_load, %{}, fn {filename, key}, acc ->
+          file_path = Path.join(data_path, filename)
 
-        if File.exists?(file_path) do
-          data = file_path
-            |> File.stream!()
-            |> Stream.drop(1)  # Skip header
-            |> Stream.map(&String.trim/1)
-            |> Stream.filter(&(&1 != ""))
-            |> Stream.map(fn line ->
-              case String.split(line, ",", parts: 3) do
-                [_rank, country, value | _] ->
-                  {String.trim(country, "\""), parse_numeric_value(value)}
-                _ -> nil
-              end
-            end)
-            |> Stream.reject(&is_nil/1)
-            |> Enum.into(%{})
+          if File.exists?(file_path) do
+            data =
+              file_path
+              |> File.stream!()
+              # Skip header
+              |> Stream.drop(1)
+              |> Stream.map(&String.trim/1)
+              |> Stream.filter(&(&1 != ""))
+              |> Stream.map(fn line ->
+                case String.split(line, ",", parts: 3) do
+                  [_rank, country, value | _] ->
+                    {String.trim(country, "\""), parse_numeric_value(value)}
 
-          Map.put(acc, key, data)
-        else
-          Logger.debug("[ReferenceData] Factbook file not found: #{filename}")
-          acc
-        end
-      end)
+                  _ ->
+                    nil
+                end
+              end)
+              |> Stream.reject(&is_nil/1)
+              |> Enum.into(%{})
+
+            Map.put(acc, key, data)
+          else
+            Logger.debug("[ReferenceData] Factbook file not found: #{filename}")
+            acc
+          end
+        end)
 
       duration_ms = System.monotonic_time(:millisecond) - start_time
-      total_records = statistics
+
+      total_records =
+        statistics
         |> Map.values()
         |> Enum.map(&map_size/1)
         |> Enum.sum()
@@ -323,7 +357,9 @@ defmodule Prismatic.ReferenceData.Loader do
       # Store in ETS for fast lookup
       store_in_ets(:country_statistics, statistics)
 
-      Logger.info("[ReferenceData] Country statistics loaded: #{total_records} records across #{map_size(statistics)} datasets in #{duration_ms}ms")
+      Logger.info(
+        "[ReferenceData] Country statistics loaded: #{total_records} records across #{map_size(statistics)} datasets in #{duration_ms}ms"
+      )
 
       new_state = %{
         state
@@ -346,37 +382,50 @@ defmodule Prismatic.ReferenceData.Loader do
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      data_path = Path.join([Application.app_dir(:prismatic), "..", "..", "..", "..", "garden", "data", "dicts"])
+      data_path =
+        Path.join([
+          Application.app_dir(:prismatic),
+          "..",
+          "..",
+          "..",
+          "..",
+          "garden",
+          "data",
+          "dicts"
+        ])
 
       # Scan available dictionary files without loading full content
       # Note: Using File.ls for directory listing (not recursive, O(1) for directory contents)
-      available_dicts = if File.dir?(data_path) do
-        # Fallback: File.ls! is acceptable for single-directory listing (not recursive traversal)
-        data_path
-        |> File.ls!()
-        |> Enum.filter(&String.ends_with?(&1, ".txt"))
-        |> Enum.reject(&String.starts_with?(&1, "_"))
-        |> Enum.map(fn filename ->
-          lang_code = String.replace(filename, ".txt", "")
-          file_path = Path.join(data_path, filename)
-          file_stat = File.stat!(file_path)
+      available_dicts =
+        if File.dir?(data_path) do
+          # Fallback: File.ls! is acceptable for single-directory listing (not recursive traversal)
+          data_path
+          |> File.ls!()
+          |> Enum.filter(&String.ends_with?(&1, ".txt"))
+          |> Enum.reject(&String.starts_with?(&1, "_"))
+          |> Enum.map(fn filename ->
+            lang_code = String.replace(filename, ".txt", "")
+            file_path = Path.join(data_path, filename)
+            file_stat = File.stat!(file_path)
 
-          %{
-            language_code: lang_code,
-            file_path: file_path,
-            size_bytes: file_stat.size,
-            size_mb: Float.round(file_stat.size / 1_048_576, 2),
-            word_count: nil,  # Lazy-loaded on demand
-            loaded: false
-          }
-        end)
-      else
-        Logger.warning("[ReferenceData] Dictionary path not found: #{data_path}")
-        []
-      end
+            %{
+              language_code: lang_code,
+              file_path: file_path,
+              size_bytes: file_stat.size,
+              size_mb: Float.round(file_stat.size / 1_048_576, 2),
+              # Lazy-loaded on demand
+              word_count: nil,
+              loaded: false
+            }
+          end)
+        else
+          Logger.warning("[ReferenceData] Dictionary path not found: #{data_path}")
+          []
+        end
 
       # Calculate total size
-      total_size_mb = available_dicts
+      total_size_mb =
+        available_dicts
         |> Enum.map(& &1.size_mb)
         |> Enum.sum()
         |> Float.round(2)
@@ -394,7 +443,9 @@ defmodule Prismatic.ReferenceData.Loader do
       # Store metadata in ETS (actual dict content loaded on demand)
       store_in_ets(:language_dicts_metadata, available_dicts)
 
-      Logger.info("[ReferenceData] Language dictionaries indexed: #{length(available_dicts)} languages, #{total_size_mb}MB total in #{duration_ms}ms")
+      Logger.info(
+        "[ReferenceData] Language dictionaries indexed: #{length(available_dicts)} languages, #{total_size_mb}MB total in #{duration_ms}ms"
+      )
 
       new_state = %{
         state
@@ -432,6 +483,7 @@ defmodule Prismatic.ReferenceData.Loader do
     case :ets.whereis(table_name) do
       :undefined ->
         :ets.new(table_name, [:set, :public, :named_table, read_concurrency: true])
+
       _tid ->
         table_name
     end
@@ -440,32 +492,40 @@ defmodule Prismatic.ReferenceData.Loader do
   @spec parse_numeric_value(String.t()) :: float() | nil
   defp parse_numeric_value(value) when is_binary(value) do
     # Clean the value (remove quotes, commas, dollar signs, etc.)
-    cleaned = value
+    cleaned =
+      value
       |> String.trim()
       |> String.trim("\"")
       |> String.replace(~r/[$,]/, "")
       |> String.replace(~r/\s+/, "")
 
     cond do
-      cleaned == "" -> nil
+      cleaned == "" ->
+        nil
+
       String.contains?(cleaned, "trillion") ->
         case Float.parse(String.replace(cleaned, "trillion", "")) do
           {num, _} -> num * 1_000_000_000_000
           :error -> nil
         end
+
       String.contains?(cleaned, "billion") ->
         case Float.parse(String.replace(cleaned, "billion", "")) do
           {num, _} -> num * 1_000_000_000
           :error -> nil
         end
+
       String.contains?(cleaned, "million") ->
         case Float.parse(String.replace(cleaned, "million", "")) do
           {num, _} -> num * 1_000_000
           :error -> nil
         end
+
       true ->
         case Float.parse(cleaned) do
-          {num, _} -> num
+          {num, _} ->
+            num
+
           :error ->
             case Integer.parse(cleaned) do
               {num, _} -> num * 1.0
@@ -474,6 +534,7 @@ defmodule Prismatic.ReferenceData.Loader do
         end
     end
   end
+
   defp parse_numeric_value(_), do: nil
 
   @doc """
@@ -486,6 +547,7 @@ defmodule Prismatic.ReferenceData.Loader do
     case :ets.whereis(table_name) do
       :undefined ->
         {:error, :not_found}
+
       _tid ->
         case :ets.lookup(table_name, key) do
           [{^key, data}] -> {:ok, data}
@@ -508,7 +570,8 @@ defmodule Prismatic.ReferenceData.Loader do
 
           %{file_path: file_path} ->
             try do
-              words = file_path
+              words =
+                file_path
                 |> File.stream!()
                 |> Stream.map(&String.trim/1)
                 |> Stream.filter(&(&1 != ""))

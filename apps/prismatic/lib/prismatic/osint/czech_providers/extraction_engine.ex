@@ -1468,15 +1468,21 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
   end
 
   defp execute_credit_agency_request(_provider, _query, _capability, _opts) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :credit_agency_api,
+      "Credit agency API requires authentication and paid subscription."}}
   end
 
   defp extract_api_data(_provider, _api_url, _query, _capability, _opts) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :provider_api_extraction,
+      "Provider API extraction requires implementation per provider."}}
   end
 
   defp extract_web_data(_provider, _base_url, _query, _capability, _opts) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :web_data_extraction,
+      "Web data extraction requires HTML parsing implementation per provider."}}
   end
 
   ## Additional Helper Functions
@@ -1497,7 +1503,9 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
   # Parse Firmy.cz JSON response (used by extract_firmy_data)
   @doc false
   def parse_firmy_json(_json_data) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :firmy_cz_parser,
+      "Firmy.cz JSON parsing requires response schema implementation."}}
   end
 
   # Extract text from HTML element using selector (used by parse_justice_html)

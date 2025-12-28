@@ -1006,10 +1006,11 @@ defmodule Prismatic.KnowledgeSaver do
 
     # Pattern: priv/snapshots/YYYY/MM/DD/session_*/
     # Primary: O(1) git-indexed lookup via GitTrees
-    years_result = case PrismaticCore.GitTrees.list_dir(storage_dir) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(storage_dir)
-    end
+    years_result =
+      case PrismaticCore.GitTrees.list_dir(storage_dir) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(storage_dir)
+      end
 
     case years_result do
       {:ok, years} ->
@@ -1032,10 +1033,11 @@ defmodule Prismatic.KnowledgeSaver do
   # MENDEL Candidate 2: GitTrees O(1) optimization
   defp scan_year_directory(year_path, year) do
     # Primary: O(1) git-indexed lookup via GitTrees
-    months_result = case PrismaticCore.GitTrees.list_dir(year_path) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(year_path)
-    end
+    months_result =
+      case PrismaticCore.GitTrees.list_dir(year_path) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(year_path)
+      end
 
     case months_result do
       {:ok, months} ->
@@ -1058,10 +1060,11 @@ defmodule Prismatic.KnowledgeSaver do
   # MENDEL Candidate 2: GitTrees O(1) optimization
   defp scan_month_directory(month_path, year, month) do
     # Primary: O(1) git-indexed lookup via GitTrees
-    days_result = case PrismaticCore.GitTrees.list_dir(month_path) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(month_path)
-    end
+    days_result =
+      case PrismaticCore.GitTrees.list_dir(month_path) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(month_path)
+      end
 
     case days_result do
       {:ok, days} ->
@@ -1084,10 +1087,11 @@ defmodule Prismatic.KnowledgeSaver do
   # MENDEL Candidate 2: GitTrees O(1) optimization
   defp scan_day_directory(day_path, year, month, day) do
     # Primary: O(1) git-indexed lookup via GitTrees
-    entries_result = case PrismaticCore.GitTrees.list_dir(day_path) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(day_path)
-    end
+    entries_result =
+      case PrismaticCore.GitTrees.list_dir(day_path) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(day_path)
+      end
 
     case entries_result do
       {:ok, entries} ->
@@ -1251,10 +1255,11 @@ defmodule Prismatic.KnowledgeSaver do
 
     if File.exists?(snapshots_dir) do
       # Primary: O(1) git-indexed lookup via GitTrees
-      snapshots_result = case PrismaticCore.GitTrees.list_dir(snapshots_dir) do
-        {:ok, entries} -> {:ok, entries}
-        {:error, _} -> File.ls(snapshots_dir)
-      end
+      snapshots_result =
+        case PrismaticCore.GitTrees.list_dir(snapshots_dir) do
+          {:ok, entries} -> {:ok, entries}
+          {:error, _} -> File.ls(snapshots_dir)
+        end
 
       case snapshots_result do
         {:ok, files} ->
@@ -1282,10 +1287,11 @@ defmodule Prismatic.KnowledgeSaver do
   # MENDEL Candidate 2: GitTrees O(1) optimization
   defp get_session_size(session_dir) do
     # Primary: O(1) git-indexed lookup via GitTrees
-    files_result = case PrismaticCore.GitTrees.list_dir(session_dir) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(session_dir)
-    end
+    files_result =
+      case PrismaticCore.GitTrees.list_dir(session_dir) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(session_dir)
+      end
 
     case files_result do
       {:ok, _files} ->
@@ -1300,10 +1306,11 @@ defmodule Prismatic.KnowledgeSaver do
   # MENDEL Candidate 2: GitTrees O(1) optimization
   defp calculate_directory_size(dir) do
     # Primary: O(1) git-indexed lookup via GitTrees
-    files_result = case PrismaticCore.GitTrees.list_dir(dir) do
-      {:ok, entries} -> {:ok, entries}
-      {:error, _} -> File.ls(dir)
-    end
+    files_result =
+      case PrismaticCore.GitTrees.list_dir(dir) do
+        {:ok, entries} -> {:ok, entries}
+        {:error, _} -> File.ls(dir)
+      end
 
     case files_result do
       {:ok, files} ->

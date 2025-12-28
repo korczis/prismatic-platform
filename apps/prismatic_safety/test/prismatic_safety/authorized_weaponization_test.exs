@@ -36,7 +36,8 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
       }
 
       assert {:denied, {:missing_requirements, missing}} =
-        AuthorizedWeaponization.request_capability(request)
+               AuthorizedWeaponization.request_capability(request)
+
       assert :written_authorization in missing
       assert :scope_definition in missing
       assert :time_limits in missing
@@ -52,7 +53,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
       }
 
       assert {:denied, :invalid_operation_type} =
-        AuthorizedWeaponization.request_capability(request)
+               AuthorizedWeaponization.request_capability(request)
     end
 
     test "denies authorization for invalid capability" do
@@ -65,7 +66,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
       }
 
       assert {:denied, :invalid_capability} =
-        AuthorizedWeaponization.request_capability(request)
+               AuthorizedWeaponization.request_capability(request)
     end
 
     test "requires review for overly broad scope" do
@@ -85,7 +86,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
       }
 
       assert {:requires_review, :broad_scope} =
-        AuthorizedWeaponization.request_capability(request)
+               AuthorizedWeaponization.request_capability(request)
     end
   end
 
@@ -117,7 +118,8 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
       }
 
       assert {:executed, result} =
-        AuthorizedWeaponization.execute_authorized(capability.token, operation_details)
+               AuthorizedWeaponization.execute_authorized(capability.token, operation_details)
+
       assert result.capability == :port_scanning
       assert result.operation == operation_details
       assert %DateTime{} = result.executed_at
@@ -130,7 +132,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
       operation_details = %{target: "192.168.1.1"}
 
       assert {:denied, :token_not_found} =
-        AuthorizedWeaponization.execute_authorized(invalid_token, operation_details)
+               AuthorizedWeaponization.execute_authorized(invalid_token, operation_details)
     end
   end
 
@@ -154,7 +156,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
 
       # Trigger emergency stop
       assert :emergency_stop_activated =
-        AuthorizedWeaponization.emergency_stop("Security incident detected")
+               AuthorizedWeaponization.emergency_stop("Security incident detected")
 
       # Verify emergency stop is active
       status = AuthorizedWeaponization.get_authorization_status()
@@ -209,7 +211,8 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
 
       # Request that would violate immutable core
       request = %{
-        operation_type: :individual_targeting,  # Forbidden by immutable core
+        # Forbidden by immutable core
+        operation_type: :individual_targeting,
         capability: :social_engineering,
         written_authorization: "AUTH-001",
         scope_definition: ["john.doe@example.com"],
@@ -220,7 +223,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
       }
 
       assert {:denied, {:immutable_core_violation, :individual_harm}} =
-        AuthorizedWeaponization.request_capability(request)
+               AuthorizedWeaponization.request_capability(request)
     end
 
     test "integrates with weaponization prevention analysis" do
@@ -245,11 +248,21 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
 
       # Should be flagged or blocked by weaponization prevention
       result = AuthorizedWeaponization.request_capability(request)
+
       case result do
-        {:denied, {:safety_violation, _reason}} -> assert true
-        {:denied, {:immutable_core_violation, _reason}} -> assert true
-        {:requires_review, {:safety_concerns, _warnings}} -> assert true
-        other -> flunk("Expected safety violation, immutable core violation, or review requirement, got: #{inspect(other)}")
+        {:denied, {:safety_violation, _reason}} ->
+          assert true
+
+        {:denied, {:immutable_core_violation, _reason}} ->
+          assert true
+
+        {:requires_review, {:safety_concerns, _warnings}} ->
+          assert true
+
+        other ->
+          flunk(
+            "Expected safety violation, immutable core violation, or review requirement, got: #{inspect(other)}"
+          )
       end
     end
   end
@@ -288,7 +301,8 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
       }
 
       assert {:denied, {:missing_requirements, missing}} =
-        AuthorizedWeaponization.request_capability(request)
+               AuthorizedWeaponization.request_capability(request)
+
       assert :executive_authorization in missing
       assert :legal_review in missing
       assert :insurance_coverage in missing

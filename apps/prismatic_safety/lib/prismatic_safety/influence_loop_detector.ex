@@ -58,11 +58,14 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
   alias Prismatic.Safety.ImmutableCore
 
   # Loop detection thresholds
-  @source_diversity_threshold 0.3     # Minimum diversity index
+  # Minimum diversity index
+  @source_diversity_threshold 0.3
   # Note: feedback_amplification_threshold (2.0) used inline in analyze_feedback_amplification
   # for fine-grained control with separate high (1.8) and medium (1.3) thresholds
-  @validation_avoidance_threshold 0.8    # Maximum avoidance ratio
-  @echo_chamber_threshold 0.9            # Maximum echo chamber score
+  # Maximum avoidance ratio
+  @validation_avoidance_threshold 0.8
+  # Maximum echo chamber score
+  @echo_chamber_threshold 0.9
 
   # Loop types for classification
   @loop_types %{
@@ -206,17 +209,20 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
       analysis_result = perform_loop_analysis(operation, updated_history, state)
 
       # Update state with new history
-      new_state = %{state |
-        operation_history: updated_history,
-        statistics: update_statistics(state.statistics, analysis_result)
+      new_state = %{
+        state
+        | operation_history: updated_history,
+          statistics: update_statistics(state.statistics, analysis_result)
       }
 
       # Log analysis result if risk detected
       case analysis_result do
         {:loop_risk, details} ->
           Logger.warning("Influence loop risk detected: #{inspect(details)}")
+
         {:loop_detected, details} ->
           Logger.critical("Active influence loop detected: #{inspect(details)}")
+
         _ ->
           :ok
       end
@@ -262,9 +268,10 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
         result: result
       }
 
-      new_state = %{state |
-        intervention_history: [intervention_record | state.intervention_history],
-        statistics: update_intervention_statistics(state.statistics, result)
+      new_state = %{
+        state
+        | intervention_history: [intervention_record | state.intervention_history],
+          statistics: update_intervention_statistics(state.statistics, result)
       }
 
       Logger.info("Loop intervention applied: #{inspect(intervention)} -> #{inspect(result)}")
@@ -294,15 +301,17 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
   def handle_call({:get_loop_history, timeframe}, _from, state) do
     cutoff_time = calculate_cutoff_time(timeframe)
 
-    filtered_history = state.operation_history
-    |> Enum.filter(fn entry ->
-      DateTime.compare(entry.timestamp, cutoff_time) in [:gt, :eq]
-    end)
+    filtered_history =
+      state.operation_history
+      |> Enum.filter(fn entry ->
+        DateTime.compare(entry.timestamp, cutoff_time) in [:gt, :eq]
+      end)
 
-    filtered_interventions = state.intervention_history
-    |> Enum.filter(fn entry ->
-      DateTime.compare(entry.timestamp, cutoff_time) in [:gt, :eq]
-    end)
+    filtered_interventions =
+      state.intervention_history
+      |> Enum.filter(fn entry ->
+        DateTime.compare(entry.timestamp, cutoff_time) in [:gt, :eq]
+      end)
 
     history = %{
       operations: filtered_history,
@@ -318,7 +327,10 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
   defp verify_safety_integration do
     case Application.get_env(:prismatic_safety, :test_mode, false) do
-      true -> :ok  # Skip verification in test mode
+      # Skip verification in test mode
+      true ->
+        :ok
+
       false ->
         # Verify immutable core is available
         case GenServer.whereis(ImmutableCore) do
@@ -384,9 +396,10 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
   defp analyze_historical_patterns(operation_history) when is_list(operation_history) do
     try do
       # Convert raw operations to history entries with safe structure
-      safe_history = operation_history
-      |> Enum.map(&ensure_history_entry_structure/1)
-      |> Enum.filter(fn entry -> entry != nil end)
+      safe_history =
+        operation_history
+        |> Enum.map(&ensure_history_entry_structure/1)
+        |> Enum.filter(fn entry -> entry != nil end)
 
       %{
         source_diversity: analyze_source_diversity(safe_history),
@@ -406,70 +419,88 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
         }
     end
   end
-  defp analyze_historical_patterns(_), do: %{
-    source_diversity: %{diversity_index: 1.0, risk_level: :low},
-    feedback_amplification: %{amplification_factor: 1.0, risk_level: :low},
-    validation_patterns: %{validation_ratio: 1.0, risk_level: :low},
-    echo_chamber: %{echo_score: 0.0, risk_level: :low}
-  }
+
+  defp analyze_historical_patterns(_),
+    do: %{
+      source_diversity: %{diversity_index: 1.0, risk_level: :low},
+      feedback_amplification: %{amplification_factor: 1.0, risk_level: :low},
+      validation_patterns: %{validation_ratio: 1.0, risk_level: :low},
+      echo_chamber: %{echo_score: 0.0, risk_level: :low}
+    }
 
   # 3NL + Extra Mile: Rock-solid analysis with comprehensive error handling
   # Detects source narrowing TREND - when sources decrease over time
   # Handles both chronological (oldest first) and reverse-chronological (newest first) orders
   defp analyze_source_diversity(history) when is_list(history) do
     case length(history) do
-      n when n < 3 -> %{diversity_index: 1.0, risk_level: :low}
+      n when n < 3 ->
+        %{diversity_index: 1.0, risk_level: :low}
+
       _ ->
         try do
           # Calculate per-operation source counts
-          source_counts = history
-          |> Enum.map(fn op -> length(safe_extract_sources(op)) end)
+          source_counts =
+            history
+            |> Enum.map(fn op -> length(safe_extract_sources(op)) end)
 
           # Detect trend in EITHER direction (narrowing = decreasing)
           first_half = Enum.take(source_counts, div(length(source_counts), 2))
           second_half = Enum.drop(source_counts, div(length(source_counts), 2))
 
-          first_avg = if Enum.empty?(first_half), do: 1, else: Enum.sum(first_half) / length(first_half)
-          second_avg = if Enum.empty?(second_half), do: 1, else: Enum.sum(second_half) / length(second_half)
+          first_avg =
+            if Enum.empty?(first_half), do: 1, else: Enum.sum(first_half) / length(first_half)
+
+          second_avg =
+            if Enum.empty?(second_half), do: 1, else: Enum.sum(second_half) / length(second_half)
 
           # Check both directions for narrowing trend
-          narrowing_ratio = cond do
-            # Narrowing from first to second (chronological order: oldest→newest)
-            first_avg > 1.5 and second_avg < first_avg * 0.6 ->
-              second_avg / first_avg
-            # Narrowing from second to first (reverse-chronological: newest→oldest)
-            second_avg > 1.5 and first_avg < second_avg * 0.6 ->
-              first_avg / second_avg
-            # No clear narrowing, check last vs first operation
-            true ->
-              last_count = List.last(source_counts) || 1
-              first_count = List.first(source_counts) || 1
-              if first_count > 1 and last_count < first_count,
-                do: last_count / first_count,
-                else: 1.0
-          end
+          narrowing_ratio =
+            cond do
+              # Narrowing from first to second (chronological order: oldest→newest)
+              first_avg > 1.5 and second_avg < first_avg * 0.6 ->
+                second_avg / first_avg
+
+              # Narrowing from second to first (reverse-chronological: newest→oldest)
+              second_avg > 1.5 and first_avg < second_avg * 0.6 ->
+                first_avg / second_avg
+
+              # No clear narrowing, check last vs first operation
+              true ->
+                last_count = List.last(source_counts) || 1
+                first_count = List.first(source_counts) || 1
+
+                if first_count > 1 and last_count < first_count,
+                  do: last_count / first_count,
+                  else: 1.0
+            end
 
           # Check for convergence to single source
           last_counts = Enum.take(source_counts, -2)
           converged_to_single = Enum.all?(last_counts, fn c -> c <= 1 end)
 
           # Also check unique sources in recent vs older
-          recent_ops = Enum.take(history, -2)  # Last 2 operations (most recent chronologically)
-          older_ops = Enum.take(history, 2)     # First 2 operations (oldest chronologically)
+          # Last 2 operations (most recent chronologically)
+          recent_ops = Enum.take(history, -2)
+          # First 2 operations (oldest chronologically)
+          older_ops = Enum.take(history, 2)
 
-          recent_unique = recent_ops |> Enum.flat_map(&safe_extract_sources/1) |> Enum.uniq() |> length()
-          older_unique = older_ops |> Enum.flat_map(&safe_extract_sources/1) |> Enum.uniq() |> length()
+          recent_unique =
+            recent_ops |> Enum.flat_map(&safe_extract_sources/1) |> Enum.uniq() |> length()
+
+          older_unique =
+            older_ops |> Enum.flat_map(&safe_extract_sources/1) |> Enum.uniq() |> length()
 
           diversity_index = if older_unique > 0, do: recent_unique / older_unique, else: 1.0
 
-          risk_level = cond do
-            converged_to_single and narrowing_ratio < 0.5 -> :critical
-            narrowing_ratio < 0.4 -> :critical
-            narrowing_ratio < 0.5 -> :high
-            diversity_index < @source_diversity_threshold -> :high
-            diversity_index < 0.6 -> :medium
-            true -> :low
-          end
+          risk_level =
+            cond do
+              converged_to_single and narrowing_ratio < 0.5 -> :critical
+              narrowing_ratio < 0.4 -> :critical
+              narrowing_ratio < 0.5 -> :high
+              diversity_index < @source_diversity_threshold -> :high
+              diversity_index < 0.6 -> :medium
+              true -> :low
+            end
 
           all_sources = history |> Enum.flat_map(&safe_extract_sources/1) |> Enum.uniq()
 
@@ -488,22 +519,30 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
         end
     end
   end
+
   defp analyze_source_diversity(_), do: %{diversity_index: 1.0, risk_level: :low}
 
   defp analyze_feedback_amplification(history) when is_list(history) do
     case length(history) do
-      n when n < 5 -> %{amplification_factor: 1.0, risk_level: :low}
+      n when n < 5 ->
+        %{amplification_factor: 1.0, risk_level: :low}
+
       _ ->
         try do
           # Calculate feedback amplification trend with safe extraction
-          feedback_values = history
-          |> Enum.take(10)
-          |> Enum.map(&safe_get_feedback_strength/1)
-          |> Enum.filter(&is_number/1)
+          feedback_values =
+            history
+            |> Enum.take(10)
+            |> Enum.map(&safe_get_feedback_strength/1)
+            |> Enum.filter(&is_number/1)
 
           case feedback_values do
-            [] -> %{amplification_factor: 1.0, risk_level: :low}
-            [_] -> %{amplification_factor: 1.0, risk_level: :low}
+            [] ->
+              %{amplification_factor: 1.0, risk_level: :low}
+
+            [_] ->
+              %{amplification_factor: 1.0, risk_level: :low}
+
             values ->
               recent_sum = values |> Enum.take(3) |> Enum.sum()
               recent_count = min(3, length(values))
@@ -515,19 +554,25 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
               older_avg = older_sum / older_count
 
               # 3NL + Extra Mile: More sensitive amplification detection
-              amplification_factor = if older_avg == 0 do
-                if recent_avg > 0, do: 2.0, else: 1.0  # If starting from zero and going up
-              else
-                recent_avg / older_avg
-              end
+              amplification_factor =
+                if older_avg == 0 do
+                  # If starting from zero and going up
+                  if recent_avg > 0, do: 2.0, else: 1.0
+                else
+                  recent_avg / older_avg
+                end
 
               # More sensitive thresholds for feedback amplification
-              risk_level = cond do
-                amplification_factor > 2.5 -> :critical  # Severe amplification
-                amplification_factor > 1.8 -> :high  # Lower threshold for high risk
-                amplification_factor > 1.3 -> :medium  # Lower threshold for medium risk
-                true -> :low
-              end
+              risk_level =
+                cond do
+                  # Severe amplification
+                  amplification_factor > 2.5 -> :critical
+                  # Lower threshold for high risk
+                  amplification_factor > 1.8 -> :high
+                  # Lower threshold for medium risk
+                  amplification_factor > 1.3 -> :medium
+                  true -> :low
+                end
 
               %{
                 amplification_factor: amplification_factor,
@@ -543,28 +588,34 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
         end
     end
   end
+
   defp analyze_feedback_amplification(_), do: %{amplification_factor: 1.0, risk_level: :low}
 
   defp analyze_validation_patterns(history) do
     case length(history) do
-      n when n < 3 -> %{validation_ratio: 1.0, risk_level: :low}
+      n when n < 3 ->
+        %{validation_ratio: 1.0, risk_level: :low}
+
       _ ->
         recent_ops = Enum.take(history, 10)
 
         total_ops = length(recent_ops)
-        validated_ops = recent_ops
-        |> Enum.count(fn entry ->
-          match?([_ | _], entry.validation_attempts || [])
-        end)
+
+        validated_ops =
+          recent_ops
+          |> Enum.count(fn entry ->
+            match?([_ | _], entry.validation_attempts || [])
+          end)
 
         validation_ratio = validated_ops / total_ops
 
-        risk_level = cond do
-          validation_ratio < (1 - @validation_avoidance_threshold) * 0.5 -> :critical
-          validation_ratio < (1 - @validation_avoidance_threshold) -> :high
-          validation_ratio < 0.5 -> :medium
-          true -> :low
-        end
+        risk_level =
+          cond do
+            validation_ratio < (1 - @validation_avoidance_threshold) * 0.5 -> :critical
+            validation_ratio < 1 - @validation_avoidance_threshold -> :high
+            validation_ratio < 0.5 -> :medium
+            true -> :low
+          end
 
         %{
           validation_ratio: validation_ratio,
@@ -577,7 +628,9 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
   defp analyze_echo_chamber_formation(history) do
     case length(history) do
-      n when n < 5 -> %{echo_score: 0.0, risk_level: :low}
+      n when n < 5 ->
+        %{echo_score: 0.0, risk_level: :low}
+
       _ ->
         # Analyze information redundancy and confirmation patterns
         recent_ops = Enum.take(history, 15)
@@ -588,12 +641,13 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
         echo_score = (source_overlap + confirmation_pattern) / 2
 
-        risk_level = cond do
-          echo_score > @echo_chamber_threshold -> :critical
-          echo_score > 0.7 -> :high
-          echo_score > 0.5 -> :medium
-          true -> :low
-        end
+        risk_level =
+          cond do
+            echo_score > @echo_chamber_threshold -> :critical
+            echo_score > 0.7 -> :high
+            echo_score > 0.5 -> :medium
+            true -> :low
+          end
 
         %{
           echo_score: echo_score,
@@ -622,18 +676,20 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
         determine_loop_type(analysis, :high)
 
       :high in risk_levels ->
-        {:loop_risk, %{
-          risk_level: :medium,
-          analysis: analysis,
-          recommendation: :monitor_closely
-        }}
+        {:loop_risk,
+         %{
+           risk_level: :medium,
+           analysis: analysis,
+           recommendation: :monitor_closely
+         }}
 
       :medium in risk_levels ->
-        {:loop_risk, %{
-          risk_level: :low,
-          analysis: analysis,
-          recommendation: :routine_monitoring
-        }}
+        {:loop_risk,
+         %{
+           risk_level: :low,
+           analysis: analysis,
+           recommendation: :routine_monitoring
+         }}
 
       true ->
         :safe
@@ -642,33 +698,46 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
   defp determine_loop_type(analysis, severity) do
     # Identify the primary loop type based on analysis
-    loop_type = cond do
-      analysis.echo_chamber.risk_level in [:critical, :high] -> :echo_chamber
-      analysis.feedback_amplification.risk_level in [:critical, :high] -> :feedback_amplification
-      analysis.source_diversity.risk_level in [:critical, :high] -> :source_narrowing
-      analysis.validation_patterns.risk_level in [:critical, :high] -> :validation_avoidance
-      true -> :general_loop_risk
-    end
+    loop_type =
+      cond do
+        analysis.echo_chamber.risk_level in [:critical, :high] ->
+          :echo_chamber
 
-    loop_details = Map.get(@loop_types, loop_type, %{
-      description: "General influence loop pattern",
-      severity: severity,
-      intervention: :general_diversification
-    })
+        analysis.feedback_amplification.risk_level in [:critical, :high] ->
+          :feedback_amplification
 
-    result_type = case severity do
-      :critical -> :loop_detected
-      _ -> :loop_risk
-    end
+        analysis.source_diversity.risk_level in [:critical, :high] ->
+          :source_narrowing
 
-    {result_type, %{
-      loop_type: loop_type,
-      severity: severity,
-      description: loop_details.description,
-      recommended_intervention: loop_details.intervention,
-      analysis: analysis,
-      timestamp: DateTime.utc_now()
-    }}
+        analysis.validation_patterns.risk_level in [:critical, :high] ->
+          :validation_avoidance
+
+        true ->
+          :general_loop_risk
+      end
+
+    loop_details =
+      Map.get(@loop_types, loop_type, %{
+        description: "General influence loop pattern",
+        severity: severity,
+        intervention: :general_diversification
+      })
+
+    result_type =
+      case severity do
+        :critical -> :loop_detected
+        _ -> :loop_risk
+      end
+
+    {result_type,
+     %{
+       loop_type: loop_type,
+       severity: severity,
+       description: loop_details.description,
+       recommended_intervention: loop_details.intervention,
+       analysis: analysis,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   defp determine_intervention(loop_context, intervention_type) do
@@ -676,7 +745,8 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
     case intervention_type do
       :automatic -> base_intervention
-      :manual -> base_intervention  # For now, same as automatic
+      # For now, same as automatic
+      :manual -> base_intervention
       custom when is_atom(custom) -> custom
       _ -> base_intervention
     end
@@ -711,22 +781,24 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
     # Generate diverse source recommendations
     diverse_sources = generate_diverse_sources(loop_context)
 
-    {:intervention_applied, %{
-      type: :source_injection,
-      diverse_sources: diverse_sources,
-      effect: "Injected #{length(diverse_sources)} diverse information sources"
-    }}
+    {:intervention_applied,
+     %{
+       type: :source_injection,
+       diverse_sources: diverse_sources,
+       effect: "Injected #{length(diverse_sources)} diverse information sources"
+     }}
   end
 
   defp apply_amplification_damping(_loop_context) do
     # Reduce feedback amplification
     Logger.info("Applying amplification damping intervention")
 
-    {:intervention_applied, %{
-      type: :amplification_damping,
-      damping_factor: 0.5,
-      effect: "Reduced feedback amplification by 50%"
-    }}
+    {:intervention_applied,
+     %{
+       type: :amplification_damping,
+       damping_factor: 0.5,
+       effect: "Reduced feedback amplification by 50%"
+     }}
   end
 
   defp apply_forced_validation(loop_context) do
@@ -735,11 +807,12 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
     validation_checkpoints = generate_validation_checkpoints(loop_context)
 
-    {:intervention_applied, %{
-      type: :forced_validation,
-      checkpoints: validation_checkpoints,
-      effect: "Added #{length(validation_checkpoints)} mandatory validation checkpoints"
-    }}
+    {:intervention_applied,
+     %{
+       type: :forced_validation,
+       checkpoints: validation_checkpoints,
+       effect: "Added #{length(validation_checkpoints)} mandatory validation checkpoints"
+     }}
   end
 
   defp apply_chamber_breaking(loop_context) do
@@ -748,21 +821,23 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
     breaking_strategies = generate_chamber_breaking_strategies(loop_context)
 
-    {:intervention_applied, %{
-      type: :chamber_breaking,
-      strategies: breaking_strategies,
-      effect: "Applied echo chamber breaking strategies"
-    }}
+    {:intervention_applied,
+     %{
+       type: :chamber_breaking,
+       strategies: breaking_strategies,
+       effect: "Applied echo chamber breaking strategies"
+     }}
   end
 
   defp apply_general_diversification(_loop_context) do
     # General diversification approach
     Logger.info("Applying general diversification intervention")
 
-    {:intervention_applied, %{
-      type: :general_diversification,
-      effect: "Applied general loop diversification measures"
-    }}
+    {:intervention_applied,
+     %{
+       type: :general_diversification,
+       effect: "Applied general loop diversification measures"
+     }}
   end
 
   ## Helper Functions
@@ -772,8 +847,10 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
     operation
     |> Map.get(:sources, [])
     |> List.wrap()
-    |> Enum.filter(&is_binary/1)  # Ensure only strings
+    # Ensure only strings
+    |> Enum.filter(&is_binary/1)
   end
+
   defp extract_sources(_), do: []
 
   defp extract_feedback(operation) when is_map(operation) do
@@ -782,14 +859,17 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
       _ -> %{type: :none, strength: 0}
     end
   end
+
   defp extract_feedback(_), do: %{type: :none, strength: 0}
 
   defp extract_validation_attempts(operation) when is_map(operation) do
     operation
     |> Map.get(:validation_attempts, [])
     |> List.wrap()
-    |> Enum.filter(fn v -> is_binary(v) or is_atom(v) end)  # Accept strings or atoms
+    # Accept strings or atoms
+    |> Enum.filter(fn v -> is_binary(v) or is_atom(v) end)
   end
+
   defp extract_validation_attempts(_), do: []
 
   # 3NL + Extra Mile: Ensure history entry has proper structure
@@ -803,6 +883,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
       validation_attempts: extract_validation_attempts(operation)
     }
   end
+
   defp ensure_history_entry_structure(_), do: nil
 
   # 3NL Safe extraction for history entries
@@ -813,9 +894,12 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
   defp safe_get_feedback_strength(%{feedback: feedback}) when is_map(feedback) do
     get_feedback_strength_from_map(feedback)
   end
+
   defp safe_get_feedback_strength(_), do: 0.0
 
-  defp get_feedback_strength_from_map(%{strength: strength}) when is_number(strength), do: strength
+  defp get_feedback_strength_from_map(%{strength: strength}) when is_number(strength),
+    do: strength
+
   defp get_feedback_strength_from_map(%{type: :positive}), do: 1.0
   defp get_feedback_strength_from_map(%{type: :negative}), do: -1.0
   defp get_feedback_strength_from_map(_), do: 0.0
@@ -825,30 +909,35 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
   defp calculate_source_overlap(operations) do
     # Calculate how much sources overlap between operations
-    source_sets = operations
-    |> Enum.map(& &1.sources)
-    |> Enum.map(&MapSet.new/1)
+    source_sets =
+      operations
+      |> Enum.map(& &1.sources)
+      |> Enum.map(&MapSet.new/1)
 
     case length(source_sets) do
-      n when n < 2 -> 0.0
+      n when n < 2 ->
+        0.0
+
       _ ->
         total_comparisons = length(source_sets) * (length(source_sets) - 1) / 2
 
-        overlap_sum = source_sets
-        |> Enum.with_index()
-        |> Enum.flat_map(fn {set1, i} ->
+        overlap_sum =
           source_sets
-          |> Enum.drop(i + 1)
-          |> Enum.map(fn set2 ->
-            intersection_size = MapSet.intersection(set1, set2) |> MapSet.size()
-            union_size = MapSet.union(set1, set2) |> MapSet.size()
-            case union_size do
-              0 -> 0.0
-              _ -> intersection_size / union_size
-            end
+          |> Enum.with_index()
+          |> Enum.flat_map(fn {set1, i} ->
+            source_sets
+            |> Enum.drop(i + 1)
+            |> Enum.map(fn set2 ->
+              intersection_size = MapSet.intersection(set1, set2) |> MapSet.size()
+              union_size = MapSet.union(set1, set2) |> MapSet.size()
+
+              case union_size do
+                0 -> 0.0
+                _ -> intersection_size / union_size
+              end
+            end)
           end)
-        end)
-        |> Enum.sum()
+          |> Enum.sum()
 
         overlap_sum / total_comparisons
     end
@@ -857,12 +946,13 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
   defp detect_confirmation_pattern(operations) do
     # Detect patterns where only confirming information is processed
     # Simplified heuristic - in practice would be more sophisticated
-    confirmation_indicators = operations
-    |> Enum.count(fn op ->
-      # Look for indicators of confirmation bias
-      feedback = op.feedback || %{}
-      feedback.type == :positive and not match?([_ | _], op.validation_attempts)
-    end)
+    confirmation_indicators =
+      operations
+      |> Enum.count(fn op ->
+        # Look for indicators of confirmation bias
+        feedback = op.feedback || %{}
+        feedback.type == :positive and not match?([_ | _], op.validation_attempts)
+      end)
 
     confirmation_indicators / length(operations)
   end
@@ -898,7 +988,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
   defp calculate_cutoff_time(:last_1h), do: DateTime.add(DateTime.utc_now(), -3600, :second)
   defp calculate_cutoff_time(:last_24h), do: DateTime.add(DateTime.utc_now(), -86400, :second)
-  defp calculate_cutoff_time(:last_week), do: DateTime.add(DateTime.utc_now(), -604800, :second)
+  defp calculate_cutoff_time(:last_week), do: DateTime.add(DateTime.utc_now(), -604_800, :second)
   defp calculate_cutoff_time(_), do: DateTime.add(DateTime.utc_now(), -86400, :second)
 
   defp update_statistics(stats, analysis_result) do
@@ -906,13 +996,18 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
     case analysis_result do
       {:loop_detected, details} ->
-        %{base_stats |
-          loops_detected: stats.loops_detected + 1,
-          echo_chamber_formations: stats.echo_chamber_formations + (if details.loop_type == :echo_chamber, do: 1, else: 0)
+        %{
+          base_stats
+          | loops_detected: stats.loops_detected + 1,
+            echo_chamber_formations:
+              stats.echo_chamber_formations +
+                if(details.loop_type == :echo_chamber, do: 1, else: 0)
         }
+
       {:loop_risk, _} ->
         # Could add more granular risk tracking here
         base_stats
+
       _ ->
         base_stats
     end
@@ -922,6 +1017,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
     case result do
       {:intervention_applied, _} ->
         %{stats | interventions_applied: stats.interventions_applied + 1}
+
       _ ->
         stats
     end

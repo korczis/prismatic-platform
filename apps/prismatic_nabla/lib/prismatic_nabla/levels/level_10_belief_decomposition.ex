@@ -179,22 +179,22 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
         false
 
       [_ | _] ->
-      # Safe extraction: handle nil confidence values explicitly
-      confidences =
-        beliefs
-        |> Enum.map(&Map.get(&1, :confidence))
-        |> Enum.map(fn
-          nil -> 0.5
-          val when is_number(val) -> val
-          _ -> 0.5
-        end)
+        # Safe extraction: handle nil confidence values explicitly
+        confidences =
+          beliefs
+          |> Enum.map(&Map.get(&1, :confidence))
+          |> Enum.map(fn
+            nil -> 0.5
+            val when is_number(val) -> val
+            _ -> 0.5
+          end)
 
-      avg = Enum.sum(confidences) / length(confidences)
-      low_confidence_count = Enum.count(confidences, &(&1 < 0.3))
-      low_ratio = low_confidence_count / length(beliefs)
+        avg = Enum.sum(confidences) / length(confidences)
+        low_confidence_count = Enum.count(confidences, &(&1 < 0.3))
+        low_ratio = low_confidence_count / length(beliefs)
 
-      # Only collapse if average is truly low AND significant portion is low confidence
-      avg < 0.4 and low_ratio > 0.5
+        # Only collapse if average is truly low AND significant portion is low confidence
+        avg < 0.4 and low_ratio > 0.5
     end
   end
 
@@ -309,37 +309,37 @@ defmodule PrismaticNabla.Levels.BeliefDecomposition do
         0.8
 
       [_ | _] ->
-      # Core beliefs with high confidence represent structural integrity
-      # A well-structured belief system has connected core beliefs
-      core_ids = Enum.map(core, &Map.get(&1, :id))
+        # Core beliefs with high confidence represent structural integrity
+        # A well-structured belief system has connected core beliefs
+        core_ids = Enum.map(core, &Map.get(&1, :id))
 
-      connected_core =
-        Enum.count(core_ids, fn id ->
-          Map.has_key?(dependency_map, id)
-        end)
+        connected_core =
+          Enum.count(core_ids, fn id ->
+            Map.has_key?(dependency_map, id)
+          end)
 
-      # Calculate average confidence of core beliefs as integrity factor
-      avg_core_confidence =
-        core
-        |> Enum.map(&(Map.get(&1, :confidence) || 0.5))
-        |> Enum.map(fn
-          val when is_number(val) -> val
-          _ -> 0.5
-        end)
-        |> then(fn confidences ->
-          if confidences == [], do: 0.5, else: Enum.sum(confidences) / length(confidences)
-        end)
+        # Calculate average confidence of core beliefs as integrity factor
+        avg_core_confidence =
+          core
+          |> Enum.map(&(Map.get(&1, :confidence) || 0.5))
+          |> Enum.map(fn
+            val when is_number(val) -> val
+            _ -> 0.5
+          end)
+          |> then(fn confidences ->
+            if confidences == [], do: 0.5, else: Enum.sum(confidences) / length(confidences)
+          end)
 
-      # Integrity = combination of connectivity and core confidence
-      # High confidence core beliefs = good integrity even without connections
-      connection_ratio =
-        case core_ids do
-          [] -> 0.0
-          _ -> connected_core / length(core_ids)
-        end
+        # Integrity = combination of connectivity and core confidence
+        # High confidence core beliefs = good integrity even without connections
+        connection_ratio =
+          case core_ids do
+            [] -> 0.0
+            _ -> connected_core / length(core_ids)
+          end
 
-      # Weighted: 40% connectivity, 60% core confidence
-      connection_ratio * 0.4 + avg_core_confidence * 0.6
+        # Weighted: 40% connectivity, 60% core confidence
+        connection_ratio * 0.4 + avg_core_confidence * 0.6
     end
   end
 

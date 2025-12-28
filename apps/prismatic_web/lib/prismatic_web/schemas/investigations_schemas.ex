@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Schemas.InvestigationsSchemas do
   """
 
   alias OpenApiSpex.Schema
+
   require OpenApiSpex
 
   # ===========================================================================

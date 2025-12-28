@@ -21,7 +21,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
 
   setup_all do
     {:ok, pid} = start_supervised(FeatureControl)
-    Process.sleep(100)  # Allow initialization
+    # Allow initialization
+    Process.sleep(100)
     {:ok, feature_control: pid}
   end
 
@@ -75,18 +76,27 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
     end
 
     test "invalid features return error" do
-      assert {:error, :unknown_feature} = FeatureControl.evaluate_feature(@test_workspace_id, :invalid_feature)
+      assert {:error, :unknown_feature} =
+               FeatureControl.evaluate_feature(@test_workspace_id, :invalid_feature)
     end
 
     test "invalid workspace ID format returns error" do
-      assert {:error, :invalid_workspace_id} = FeatureControl.evaluate_feature("", :visitor_tracking)
-      assert {:error, :invalid_workspace_id} = FeatureControl.evaluate_feature(nil, :visitor_tracking)
+      assert {:error, :invalid_workspace_id} =
+               FeatureControl.evaluate_feature("", :visitor_tracking)
+
+      assert {:error, :invalid_workspace_id} =
+               FeatureControl.evaluate_feature(nil, :visitor_tracking)
     end
   end
 
   describe "A/B testing functionality" do
     test "assign_ab_variant/3 assigns valid variants" do
-      {:ok, result} = FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, [:control, :variant_a, :variant_b])
+      {:ok, result} =
+        FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, [
+          :control,
+          :variant_a,
+          :variant_b
+        ])
 
       assert result.variant in [:control, :variant_a, :variant_b]
       assert is_float(result.expected_lift)
@@ -98,8 +108,11 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
     test "consistent variant assignment for same workspace" do
       variants = [:control, :variant_a, :variant_b]
 
-      {:ok, result1} = FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, variants)
-      {:ok, result2} = FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, variants)
+      {:ok, result1} =
+        FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, variants)
+
+      {:ok, result2} =
+        FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, variants)
 
       assert result1.variant == result2.variant
     end
@@ -108,10 +121,11 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
       variants = [:control, :variant_a, :variant_b]
       workspaces = for i <- 1..50, do: "workspace_#{i}"
 
-      results = for workspace <- workspaces do
-        {:ok, result} = FeatureControl.assign_ab_variant(workspace, :visitor_tracking, variants)
-        result.variant
-      end
+      results =
+        for workspace <- workspaces do
+          {:ok, result} = FeatureControl.assign_ab_variant(workspace, :visitor_tracking, variants)
+          result.variant
+        end
 
       # Should have reasonable distribution (not all same variant)
       unique_variants = Enum.uniq(results)
@@ -119,7 +133,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
     end
 
     test "empty variants list returns error" do
-      assert {:error, :no_variants} = FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, [])
+      assert {:error, :no_variants} =
+               FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, [])
     end
   end
 
@@ -174,10 +189,11 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
 
     test "neural layer contributes to decision" do
       # Get multiple evaluations to see neural influence
-      results = for _ <- 1..10 do
-        {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
-        result
-      end
+      results =
+        for _ <- 1..10 do
+          {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
+          result
+        end
 
       # Should have some variation in confidence due to neural layer
       confidences = Enum.map(results, & &1.confidence)
@@ -185,7 +201,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
       max_conf = Enum.max(confidences)
 
       # Neural layer should contribute some variance (or consistent high confidence)
-      assert max_conf - min_conf >= 0.0  # At minimum, no negative variance
+      # At minimum, no negative variance
+      assert max_conf - min_conf >= 0.0
     end
 
     test "linguistic layer processes reasoning" do
@@ -193,16 +210,21 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
 
       # Linguistic layer should enhance reasoning
       assert is_binary(result.reasoning)
-      assert byte_size(result.reasoning) > 10  # Should be meaningful text
-      assert String.contains?(result.reasoning, "layer") or String.contains?(result.reasoning, "analysis")
+      # Should be meaningful text
+      assert byte_size(result.reasoning) > 10
+
+      assert String.contains?(result.reasoning, "layer") or
+               String.contains?(result.reasoning, "analysis")
     end
 
     test "fusion combines all layers correctly" do
       {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
 
       # Fusion should produce balanced confidence
-      assert result.confidence >= 0.5  # Should be reasonably confident
-      assert result.confidence <= 1.0  # But not overconfident
+      # Should be reasonably confident
+      assert result.confidence >= 0.5
+      # But not overconfident
+      assert result.confidence <= 1.0
 
       # Metadata should indicate layer fusion
       assert is_map(result.metadata)
@@ -221,10 +243,11 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
 
     test "model predictions are consistent" do
       # Same workspace should get consistent predictions
-      predictions = for _ <- 1..5 do
-        {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
-        result.confidence
-      end
+      predictions =
+        for _ <- 1..5 do
+          {:ok, result} = FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking)
+          result.confidence
+        end
 
       # Should be reasonably consistent (within 0.1 variance)
       min_pred = Enum.min(predictions)
@@ -252,7 +275,11 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
 
     test "A/B assignments are tracked" do
       # Should not crash when tracking assignments
-      assert {:ok, _} = FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, [:control, :variant_a])
+      assert {:ok, _} =
+               FeatureControl.assign_ab_variant(@test_workspace_id, :visitor_tracking, [
+                 :control,
+                 :variant_a
+               ])
     end
   end
 
@@ -261,7 +288,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
       # Should create default profile for unknown workspace
       {:ok, profile} = FeatureControl.get_workspace_profile("unknown_workspace_999")
 
-      assert profile.activity_level == :medium  # Default
+      # Default
+      assert profile.activity_level == :medium
       assert profile.performance_score >= 0.0
       assert is_map(profile.feature_usage)
     end
@@ -277,11 +305,12 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
 
     test "handles concurrent evaluations correctly" do
       # Spawn multiple concurrent evaluation tasks
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          FeatureControl.evaluate_feature("workspace_#{i}", :visitor_tracking)
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            FeatureControl.evaluate_feature("workspace_#{i}", :visitor_tracking)
+          end)
+        end
 
       # All should complete successfully
       results = Task.await_many(tasks, 5000)
@@ -313,14 +342,15 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
       # Measure throughput over 1 second
       start_time = System.monotonic_time(:millisecond)
 
-      count = Stream.iterate(0, &(&1 + 1))
-      |> Stream.take_while(fn _ ->
-        System.monotonic_time(:millisecond) - start_time < 1000
-      end)
-      |> Stream.map(fn i ->
-        FeatureControl.evaluate_feature("workspace_#{rem(i, 10)}", :visitor_tracking)
-      end)
-      |> Enum.count()
+      count =
+        Stream.iterate(0, &(&1 + 1))
+        |> Stream.take_while(fn _ ->
+          System.monotonic_time(:millisecond) - start_time < 1000
+        end)
+        |> Stream.map(fn i ->
+          FeatureControl.evaluate_feature("workspace_#{rem(i, 10)}", :visitor_tracking)
+        end)
+        |> Enum.count()
 
       # Should handle at least 100 evaluations per second
       assert count >= 100, "Only processed #{count} evaluations/sec, expected >=100"
@@ -331,9 +361,9 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
   describe "property tests" do
     property "evaluation always returns valid structure" do
       check all(
-        workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
-        feature <- member_of(@test_features)
-      ) do
+              workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
+              feature <- member_of(@test_features)
+            ) do
         case FeatureControl.evaluate_feature(workspace_id, feature) do
           {:ok, result} ->
             assert is_boolean(result.enabled)
@@ -350,24 +380,25 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
 
     property "confidence scores are always in valid range" do
       check all(
-        workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
-        feature <- member_of(@test_features)
-      ) do
+              workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
+              feature <- member_of(@test_features)
+            ) do
         case FeatureControl.evaluate_feature(workspace_id, feature) do
           {:ok, result} ->
             assert result.confidence >= 0.0 and result.confidence <= 1.0
 
           {:error, _} ->
-            true  # Errors are acceptable
+            # Errors are acceptable
+            true
         end
       end
     end
 
     property "A/B variant assignment is deterministic for same inputs" do
       check all(
-        workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
-        variants <- list_of(atom(:alphanumeric), min_length: 2, max_length: 5)
-      ) do
+              workspace_id <- string(:alphanumeric, min_length: 5, max_length: 50),
+              variants <- list_of(atom(:alphanumeric), min_length: 2, max_length: 5)
+            ) do
         case FeatureControl.assign_ab_variant(workspace_id, :visitor_tracking, variants) do
           {:ok, result1} ->
             case FeatureControl.assign_ab_variant(workspace_id, :visitor_tracking, variants) do

@@ -409,6 +409,7 @@ defmodule PrismaticWeb.API.BeaconController do
   # Uses explicit case matching with allowlisted event types only
   defp parse_event_type(nil), do: :pageview
   defp parse_event_type(""), do: :pageview
+
   defp parse_event_type(event_type) when is_binary(event_type) do
     case event_type do
       "pageview" -> :pageview
@@ -421,9 +422,11 @@ defmodule PrismaticWeb.API.BeaconController do
       "link_click" -> :link_click
       "error" -> :error
       "timeout" -> :timeout
-      _ -> :pageview  # Safe default for unknown types
+      # Safe default for unknown types
+      _ -> :pageview
     end
   end
+
   defp parse_event_type(_), do: :pageview
 
   defp get_client_ip(conn) do

@@ -28,6 +28,10 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   # NOTE(PLAT-19007): AutoCrawler modules (Orchestrator, EvidenceLedger) pending
   # These will be integrated when the AutoCrawler supervision tree is complete
 
+  alias Prismatic.AutoCrawler.EvidenceLedger
+  alias Prismatic.AutoCrawler.FetchSupervisor
+  alias Prismatic.AutoCrawler.Planner
+
   # Update every 2 seconds
   @update_interval 2_000
 
@@ -729,67 +733,68 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   # will be added when AutoCrawler.Orchestrator and EvidenceLedger are complete
 
   defp get_active_workers_count do
-    try do
-      case GenServer.whereis(Prismatic.AutoCrawler.FetchSupervisor) do
-        nil -> 0
-        supervisor ->
-          stats = Prismatic.AutoCrawler.FetchSupervisor.get_stats(supervisor)
-          stats.active_workers
-      end
-    rescue
-      _ -> 0
-    catch
-      :exit, _ -> 0
+    case GenServer.whereis(FetchSupervisor) do
+      nil ->
+        0
+
+      supervisor ->
+        stats = FetchSupervisor.get_stats(supervisor)
+        stats.active_workers
     end
+  rescue
+    _ -> 0
+  catch
+    :exit, _ -> 0
   end
 
   defp get_queue_size do
-    try do
-      case GenServer.whereis(Prismatic.AutoCrawler.Planner) do
-        nil -> 0
-        planner ->
-          stats = Prismatic.AutoCrawler.Planner.get_stats(planner)
-          stats.queue_stats.queue_size
-      end
-    rescue
-      _ -> 0
-    catch
-      :exit, _ -> 0
+    case GenServer.whereis(Planner) do
+      nil ->
+        0
+
+      planner ->
+        stats = Planner.get_stats(planner)
+        stats.queue_stats.queue_size
     end
+  rescue
+    _ -> 0
+  catch
+    :exit, _ -> 0
   end
 
   defp get_system_success_rate do
-    try do
-      case GenServer.whereis(Prismatic.AutoCrawler.FetchSupervisor) do
-        nil -> 0.0
-        supervisor ->
-          stats = Prismatic.AutoCrawler.FetchSupervisor.get_stats(supervisor)
-          if stats.total_requests > 0 do
-            stats.successful_requests / stats.total_requests
-          else
-            0.0
-          end
-      end
-    rescue
-      _ -> 0.0
-    catch
-      :exit, _ -> 0.0
+    case GenServer.whereis(FetchSupervisor) do
+      nil ->
+        0.0
+
+      supervisor ->
+        stats = FetchSupervisor.get_stats(supervisor)
+
+        if stats.total_requests > 0 do
+          stats.successful_requests / stats.total_requests
+        else
+          0.0
+        end
     end
+  rescue
+    _ -> 0.0
+  catch
+    :exit, _ -> 0.0
   end
 
   defp get_avg_response_time do
-    try do
-      case GenServer.whereis(Prismatic.AutoCrawler.FetchSupervisor) do
-        nil -> 0
-        supervisor ->
-          stats = Prismatic.AutoCrawler.FetchSupervisor.get_stats(supervisor)
-          round(stats.avg_response_time_ms)
-      end
-    rescue
-      _ -> 0
-    catch
-      :exit, _ -> 0
+    case GenServer.whereis(FetchSupervisor) do
+      nil ->
+        0
+
+      supervisor ->
+        stats = FetchSupervisor.get_stats(supervisor)
+        round(stats.avg_response_time_ms)
     end
+  rescue
+    _ -> 0
+  catch
+    :exit, _ -> 0
   end
 
   defp get_page_classifier_stats do
@@ -811,48 +816,49 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   end
 
   defp get_evidence_ledger_stats do
-    try do
-      case GenServer.whereis(Prismatic.AutoCrawler.EvidenceLedger) do
-        nil ->
-          %{
-            total_evidence_objects: 0,
-            evidence_by_type: %{},
-            avg_confidence_score: 0.0,
-            integrity_success_rate: 100.0,
-            verified_chains: 0
-          }
-        ledger ->
-          stats = Prismatic.AutoCrawler.EvidenceLedger.get_stats(ledger)
-          %{
-            total_evidence_objects: stats.total_evidence_objects,
-            evidence_by_type: stats.evidence_by_type,
-            avg_confidence_score: stats.avg_confidence_score,
-            integrity_success_rate: if stats.verification_requests > 0 do
-              (1.0 - (stats.integrity_failures / stats.verification_requests)) * 100.0
+    case GenServer.whereis(EvidenceLedger) do
+      nil ->
+        %{
+          total_evidence_objects: 0,
+          evidence_by_type: %{},
+          avg_confidence_score: 0.0,
+          integrity_success_rate: 100.0,
+          verified_chains: 0
+        }
+
+      ledger ->
+        stats = EvidenceLedger.get_stats(ledger)
+
+        %{
+          total_evidence_objects: stats.total_evidence_objects,
+          evidence_by_type: stats.evidence_by_type,
+          avg_confidence_score: stats.avg_confidence_score,
+          integrity_success_rate:
+            if stats.verification_requests > 0 do
+              (1.0 - stats.integrity_failures / stats.verification_requests) * 100.0
             else
               100.0
             end,
-            verified_chains: stats.verification_requests
-          }
-      end
-    rescue
-      _ ->
-        %{
-          total_evidence_objects: 0,
-          evidence_by_type: %{},
-          avg_confidence_score: 0.0,
-          integrity_success_rate: 100.0,
-          verified_chains: 0
-        }
-    catch
-      :exit, _ ->
-        %{
-          total_evidence_objects: 0,
-          evidence_by_type: %{},
-          avg_confidence_score: 0.0,
-          integrity_success_rate: 100.0,
-          verified_chains: 0
+          verified_chains: stats.verification_requests
         }
     end
+  rescue
+    _ ->
+      %{
+        total_evidence_objects: 0,
+        evidence_by_type: %{},
+        avg_confidence_score: 0.0,
+        integrity_success_rate: 100.0,
+        verified_chains: 0
+      }
+  catch
+    :exit, _ ->
+      %{
+        total_evidence_objects: 0,
+        evidence_by_type: %{},
+        avg_confidence_score: 0.0,
+        integrity_success_rate: 100.0,
+        verified_chains: 0
+      }
   end
 end

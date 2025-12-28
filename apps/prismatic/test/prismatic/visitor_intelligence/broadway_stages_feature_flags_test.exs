@@ -13,7 +13,8 @@ defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
     enrichment_adapters: [],
     inference_adapters: [],
     circuit_breakers: %{
-      rb2b: CircuitBreaker.new(:rb2b)  # Mock circuit breaker for RB2B service
+      # Mock circuit breaker for RB2B service
+      rb2b: CircuitBreaker.new(:rb2b)
     }
   }
 
@@ -105,7 +106,8 @@ defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
       # Should have skip flags but preserve other metadata
       assert result.enrichment_skipped == true
       assert get_in(result, [:metadata, :enrichment_disabled]) == true
-      assert get_in(result, [:metadata, :source]) == "ingest"  # preserved
+      # preserved
+      assert get_in(result, [:metadata, :source]) == "ingest"
     end
   end
 
@@ -165,13 +167,20 @@ defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
 
       # Test with various malformed session_id values
       test_cases = [
-        nil,                           # nil session_id
-        123,                           # non-string session_id
-        "",                            # empty string
-        "single_part",                 # no colon separator
-        ":missing_workspace",          # empty workspace part
-        "workspace:",                  # empty session part
-        "too:many:colons:here"         # multiple colons (should take first)
+        # nil session_id
+        nil,
+        # non-string session_id
+        123,
+        # empty string
+        "",
+        # no colon separator
+        "single_part",
+        # empty workspace part
+        ":missing_workspace",
+        # empty session part
+        "workspace:",
+        # multiple colons (should take first)
+        "too:many:colons:here"
       ]
 
       for session_id <- test_cases do
@@ -180,7 +189,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
 
         # Should process (defaults to "default" workspace)
         refute Map.has_key?(result, :inference_skipped),
-          "Failed for session_id: #{inspect(session_id)}"
+               "Failed for session_id: #{inspect(session_id)}"
       end
     end
 
@@ -200,7 +209,8 @@ defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
       # Should have skip flags but preserve other metadata
       assert result.inference_skipped == true
       assert get_in(result, [:metadata, :inference_disabled]) == true
-      assert get_in(result, [:metadata, :source]) == "ingest"  # preserved
+      # preserved
+      assert get_in(result, [:metadata, :source]) == "ingest"
     end
   end
 
@@ -290,11 +300,16 @@ defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
       FeatureFlags.enable(:vi_enrichment_enabled, percentage: 0, users: ["workspace_test"])
 
       test_cases = [
-        {"workspace_test:session_123", false},      # should work (not skipped)
-        {"workspace_other:session_123", true},     # should be skipped
-        {"workspace_test", true},                  # no colon, defaults to "default"
-        {"", true},                                # empty string
-        {nil, true}                                # nil (handled by extract_workspace_id)
+        # should work (not skipped)
+        {"workspace_test:session_123", false},
+        # should be skipped
+        {"workspace_other:session_123", true},
+        # no colon, defaults to "default"
+        {"workspace_test", true},
+        # empty string
+        {"", true},
+        # nil (handled by extract_workspace_id)
+        {nil, true}
       ]
 
       for {session_id, should_skip} <- test_cases do
@@ -303,10 +318,10 @@ defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
 
         if should_skip do
           assert Map.has_key?(result, :enrichment_skipped),
-            "Expected skip for session_id: #{inspect(session_id)}"
+                 "Expected skip for session_id: #{inspect(session_id)}"
         else
           refute Map.has_key?(result, :enrichment_skipped),
-            "Expected no skip for session_id: #{inspect(session_id)}"
+                 "Expected no skip for session_id: #{inspect(session_id)}"
         end
       end
     end

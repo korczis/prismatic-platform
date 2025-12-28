@@ -196,7 +196,9 @@ defmodule PrismaticOsintSources.Adapters.Global.Spamhaus do
           addresses
           |> Enum.map(&format_ip_address/1)
           |> Enum.map(fn addr ->
-            info = Map.get(@zen_return_codes, addr, %{list: "Unknown", description: addr, risk: :high})
+            info =
+              Map.get(@zen_return_codes, addr, %{list: "Unknown", description: addr, risk: :high})
+
             Map.put(info, :return_code, addr)
           end)
 
@@ -221,7 +223,9 @@ defmodule PrismaticOsintSources.Adapters.Global.Spamhaus do
           addresses
           |> Enum.map(&format_ip_address/1)
           |> Enum.map(fn addr ->
-            info = Map.get(@dbl_return_codes, addr, %{list: "DBL", description: addr, risk: :high})
+            info =
+              Map.get(@dbl_return_codes, addr, %{list: "DBL", description: addr, risk: :high})
+
             Map.put(info, :return_code, addr)
           end)
 

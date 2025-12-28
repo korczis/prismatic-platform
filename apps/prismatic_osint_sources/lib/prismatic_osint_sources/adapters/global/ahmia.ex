@@ -170,7 +170,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Ahmia do
   defp extract_results(html) do
     # Extract search result entries using regex
     # Pattern for Ahmia search results
-    result_pattern = ~r/<li class="result"[^>]*>.*?<a href="([^"]+)"[^>]*>([^<]+)<\/a>.*?<p[^>]*>([^<]*)<\/p>/s
+    result_pattern =
+      ~r/<li class="result"[^>]*>.*?<a href="([^"]+)"[^>]*>([^<]+)<\/a>.*?<p[^>]*>([^<]*)<\/p>/s
 
     Regex.scan(result_pattern, html)
     |> Enum.map(fn [_full, url, title, description] ->

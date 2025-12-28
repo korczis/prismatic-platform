@@ -407,7 +407,14 @@ defmodule Prismatic.AIAD.SixSigma.TrinityBridge do
   end
 
   defp validate_incident_logic(data) do
-    valid_types = [:contract_mismatch, :evidence_tamper, :bypass_attempt, :regression, :gate_failure]
+    valid_types = [
+      :contract_mismatch,
+      :evidence_tamper,
+      :bypass_attempt,
+      :regression,
+      :gate_failure
+    ]
+
     valid_severities = [:critical, :high, :medium, :low]
 
     type = Map.get(data, :type)

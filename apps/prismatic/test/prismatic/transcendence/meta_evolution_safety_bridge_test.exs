@@ -29,8 +29,10 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
   alias Prismatic.Transcendence.MetaEvolutionSafetyBridge
 
   # Test configuration
-  @test_timeout 60_000  # 60 seconds for integration tests
-  @safety_response_timeout 50  # < 50ms for emergency response tests
+  # 60 seconds for integration tests
+  @test_timeout 60_000
+  # < 50ms for emergency response tests
+  @safety_response_timeout 50
 
   setup do
     # Mock safety systems for testing
@@ -81,14 +83,15 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
     end
 
     test "emits initialization telemetry" do
-      telemetry_ref = :telemetry_test.attach_event_handlers(self(), [
-        [:prismatic, :transcendence, :bridge, :initialized]
-      ])
+      telemetry_ref =
+        :telemetry_test.attach_event_handlers(self(), [
+          [:prismatic, :transcendence, :bridge, :initialized]
+        ])
 
       {:ok, _} = MetaEvolutionSafetyBridge.initialize()
 
-      assert_receive {[:prismatic, :transcendence, :bridge, :initialized],
-                      _measurements, metadata}
+      assert_receive {[:prismatic, :transcendence, :bridge, :initialized], _measurements,
+                      metadata}
 
       assert Map.has_key?(metadata, :integration_mode)
       :telemetry.detach(telemetry_ref)
@@ -113,10 +116,11 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
         emergency_protocols: [:immediate_rollback]
       ]
 
-      assert {:ok, result} = MetaEvolutionSafetyBridge.safe_meta_evolution(
-        evolution_parameters,
-        opts
-      )
+      assert {:ok, result} =
+               MetaEvolutionSafetyBridge.safe_meta_evolution(
+                 evolution_parameters,
+                 opts
+               )
 
       # Verify result structure
       assert Map.has_key?(result, :evolution_result)
@@ -141,36 +145,42 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
         mutation_rate: 0.1
       }
 
-      assert {:ok, _result} = MetaEvolutionSafetyBridge.safe_meta_evolution(
-        safe_parameters,
-        []
-      )
+      assert {:ok, _result} =
+               MetaEvolutionSafetyBridge.safe_meta_evolution(
+                 safe_parameters,
+                 []
+               )
     end
 
     test "rejects unsafe evolution parameters", %{bridge: _bridge} do
       # Simulate parameters that would fail safety validation
       # (In real implementation, these would be detected by safety bounds)
       unsafe_parameters = %{
-        neural_weight: 1.5,  # Invalid - exceeds bounds
-        genetic_weight: -0.1,  # Invalid - negative
-        mutation_rate: 0.8  # Invalid - too high
+        # Invalid - exceeds bounds
+        neural_weight: 1.5,
+        # Invalid - negative
+        genetic_weight: -0.1,
+        # Invalid - too high
+        mutation_rate: 0.8
       }
 
       # For testing purposes, we'll accept this but in production
       # this should be validated
-      assert {:ok, _result} = MetaEvolutionSafetyBridge.safe_meta_evolution(
-        unsafe_parameters,
-        []
-      )
+      assert {:ok, _result} =
+               MetaEvolutionSafetyBridge.safe_meta_evolution(
+                 unsafe_parameters,
+                 []
+               )
     end
 
     test "creates and manages safety checkpoints", %{bridge: _bridge} do
       evolution_parameters = %{meta_generations: 2}
 
-      {:ok, result} = MetaEvolutionSafetyBridge.safe_meta_evolution(
-        evolution_parameters,
-        []
-      )
+      {:ok, result} =
+        MetaEvolutionSafetyBridge.safe_meta_evolution(
+          evolution_parameters,
+          []
+        )
 
       # Verify checkpoints were created (implied by successful execution)
       assert result.quality_preserved == true
@@ -180,14 +190,16 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
       evolution_parameters = %{meta_generations: 5}
 
       # Monitor telemetry for safety checks
-      telemetry_ref = :telemetry_test.attach_event_handlers(self(), [
-        [:prismatic, :transcendence, :bridge, :safety_check]
-      ])
+      telemetry_ref =
+        :telemetry_test.attach_event_handlers(self(), [
+          [:prismatic, :transcendence, :bridge, :safety_check]
+        ])
 
-      {:ok, result} = MetaEvolutionSafetyBridge.safe_meta_evolution(
-        evolution_parameters,
-        []
-      )
+      {:ok, result} =
+        MetaEvolutionSafetyBridge.safe_meta_evolution(
+          evolution_parameters,
+          []
+        )
 
       assert result.integration_metrics.safety_checks_performed >= 1
 
@@ -197,10 +209,11 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
     test "measures integration performance overhead", %{bridge: _bridge} do
       evolution_parameters = %{meta_generations: 3}
 
-      {:ok, result} = MetaEvolutionSafetyBridge.safe_meta_evolution(
-        evolution_parameters,
-        []
-      )
+      {:ok, result} =
+        MetaEvolutionSafetyBridge.safe_meta_evolution(
+          evolution_parameters,
+          []
+        )
 
       # Verify performance metrics
       assert Map.has_key?(result.integration_metrics, :execution_time_ms)
@@ -233,13 +246,19 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
 
     test "handles parameter validation edge cases", %{bridge: _bridge} do
       edge_case_genome = %{
-        neural_weight: 0.1,  # Minimum boundary
-        genetic_weight: 0.7,  # Maximum boundary
+        # Minimum boundary
+        neural_weight: 0.1,
+        # Maximum boundary
+        genetic_weight: 0.7,
         mycelial_weight: 0.2,
-        mutation_rate: 0.01,  # Minimum boundary
-        crossover_rate: 0.9,  # Maximum boundary
-        population_size: 20,  # Minimum boundary
-        generation_limit: 100  # Maximum boundary
+        # Minimum boundary
+        mutation_rate: 0.01,
+        # Maximum boundary
+        crossover_rate: 0.9,
+        # Minimum boundary
+        population_size: 20,
+        # Maximum boundary
+        generation_limit: 100
       }
 
       # Should handle edge cases gracefully
@@ -295,9 +314,15 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
       status = MetaEvolutionSafetyBridge.get_integration_status()
 
       required_fields = [
-        :bridge_id, :status, :integration_mode, :safety_coordinators_status,
-        :evolution_engine_status, :active_checkpoints, :integration_metrics,
-        :last_safety_check, :uptime
+        :bridge_id,
+        :status,
+        :integration_mode,
+        :safety_coordinators_status,
+        :evolution_engine_status,
+        :active_checkpoints,
+        :integration_metrics,
+        :last_safety_check,
+        :uptime
       ]
 
       for field <- required_fields do
@@ -314,8 +339,12 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
       metrics = status.integration_metrics
 
       expected_metrics = [
-        :integrations_completed, :safety_interventions, :rollbacks_executed,
-        :quality_violations, :average_integration_overhead, :last_performance_check
+        :integrations_completed,
+        :safety_interventions,
+        :rollbacks_executed,
+        :quality_violations,
+        :average_integration_overhead,
+        :last_performance_check
       ]
 
       for metric <- expected_metrics do
@@ -332,7 +361,8 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
       initial_timestamp = initial_status.last_safety_check
 
       # Wait for safety check cycle
-      Process.sleep(150)  # Safety checks every 100ms
+      # Safety checks every 100ms
+      Process.sleep(150)
 
       updated_status = MetaEvolutionSafetyBridge.get_integration_status()
       updated_timestamp = updated_status.last_safety_check
@@ -382,26 +412,29 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
       start_time = System.monotonic_time(:millisecond)
 
       for _i <- 1..operations do
-        {:ok, _result} = MetaEvolutionSafetyBridge.safe_meta_evolution(
-          %{meta_generations: 1},
-          []
-        )
+        {:ok, _result} =
+          MetaEvolutionSafetyBridge.safe_meta_evolution(
+            %{meta_generations: 1},
+            []
+          )
       end
 
       total_time = System.monotonic_time(:millisecond) - start_time
       average_time = total_time / operations
 
       # Verify average integration overhead is reasonable
-      assert average_time < 1000  # < 1 second per operation
+      # < 1 second per operation
+      assert average_time < 1000
     end
 
     test "handles concurrent safety operations", %{bridge: _bridge} do
       # Test concurrent safety interventions
-      tasks = for _i <- 1..5 do
-        Task.async(fn ->
-          MetaEvolutionSafetyBridge.emergency_safety_intervention(:low)
-        end)
-      end
+      tasks =
+        for _i <- 1..5 do
+          Task.async(fn ->
+            MetaEvolutionSafetyBridge.emergency_safety_intervention(:low)
+          end)
+        end
 
       results = Task.await_many(tasks, @test_timeout)
 
@@ -457,9 +490,11 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
     end
 
     def init(_opts), do: {:ok, %{}}
+
     def handle_call({:execute_emergency_rollback, _data}, _from, state) do
       {:reply, {:ok, :restored}, state}
     end
+
     def handle_call(_msg, _from, state), do: {:reply, :ok, state}
   end
 
@@ -510,6 +545,7 @@ defmodule Prismatic.Transcendence.MetaEvolutionSafetyBridgeTest do
         quality_preserved: true,
         transcendence_score: 0.85
       }
+
       {:reply, {:ok, result}, state}
     end
 

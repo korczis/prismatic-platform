@@ -11,65 +11,69 @@ defmodule PrismaticStorage.Test.StorageFactory do
     count = Keyword.get(attrs, :count, 100)
     type = Keyword.get(attrs, :type, :mixed)
 
-    items = case type do
-      :users ->
-        Enum.map(1..count, fn i ->
-          %{
-            key: "user_#{i}",
-            value: %{
-              id: i,
-              name: "User #{i}",
-              email: "user#{i}@example.com",
-              preferences: %{
-                theme: Enum.random(["light", "dark"]),
-                language: Enum.random(["en", "cs", "de"])
+    items =
+      case type do
+        :users ->
+          Enum.map(1..count, fn i ->
+            %{
+              key: "user_#{i}",
+              value: %{
+                id: i,
+                name: "User #{i}",
+                email: "user#{i}@example.com",
+                preferences: %{
+                  theme: Enum.random(["light", "dark"]),
+                  language: Enum.random(["en", "cs", "de"])
+                }
               }
             }
-          }
-        end)
+          end)
 
-      :osint ->
-        Enum.map(1..count, fn i ->
-          %{
-            key: "osint_#{i}",
-            value: %{
-              target: %{identifier: "target#{i}@example.com", type: "email"},
-              sources: [%{name: "source_#{i}", confidence: 0.85}],
-              metadata: %{investigation_id: "inv_#{i}"}
-            }
-          }
-        end)
-
-      :analytics ->
-        Enum.map(1..count, fn i ->
-          %{
-            key: "metrics_#{i}",
-            value: %{
-              timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-              metrics: %{
-                active_users: Enum.random(100..5000),
-                api_requests: Enum.random(1000..50000)
+        :osint ->
+          Enum.map(1..count, fn i ->
+            %{
+              key: "osint_#{i}",
+              value: %{
+                target: %{identifier: "target#{i}@example.com", type: "email"},
+                sources: [%{name: "source_#{i}", confidence: 0.85}],
+                metadata: %{investigation_id: "inv_#{i}"}
               }
             }
-          }
-        end)
+          end)
 
-      _ ->
-        # Mixed or default
-        users = Enum.map(1..div(count, 3), fn i ->
-          %{key: "user_#{i}", value: %{id: i, name: "User #{i}"}}
-        end)
+        :analytics ->
+          Enum.map(1..count, fn i ->
+            %{
+              key: "metrics_#{i}",
+              value: %{
+                timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+                metrics: %{
+                  active_users: Enum.random(100..5000),
+                  api_requests: Enum.random(1000..50000)
+                }
+              }
+            }
+          end)
 
-        osint = Enum.map(1..div(count, 3), fn i ->
-          %{key: "osint_#{i}", value: %{target: "target#{i}@example.com"}}
-        end)
+        _ ->
+          # Mixed or default
+          users =
+            Enum.map(1..div(count, 3), fn i ->
+              %{key: "user_#{i}", value: %{id: i, name: "User #{i}"}}
+            end)
 
-        metrics = Enum.map(1..div(count, 3), fn i ->
-          %{key: "metrics_#{i}", value: %{count: i}}
-        end)
+          osint =
+            Enum.map(1..div(count, 3), fn i ->
+              %{key: "osint_#{i}", value: %{target: "target#{i}@example.com"}}
+            end)
 
-        (users ++ osint ++ metrics) |> Enum.shuffle()
-    end
+          metrics =
+            Enum.map(1..div(count, 3), fn i ->
+              %{key: "metrics_#{i}", value: %{count: i}}
+            end)
+
+          (users ++ osint ++ metrics) |> Enum.shuffle()
+      end
 
     Enum.map(items, fn item ->
       {item.key, item.value}
@@ -82,7 +86,13 @@ defmodule PrismaticStorage.Test.StorageFactory do
   def key_value(attrs \\ %{}) do
     sequence = System.unique_integer([:positive])
     key = Keyword.get(attrs, :key, "test_#{sequence}")
-    value = Keyword.get(attrs, :value, %{message: "Test value #{sequence}", timestamp: DateTime.utc_now()})
+
+    value =
+      Keyword.get(attrs, :value, %{
+        message: "Test value #{sequence}",
+        timestamp: DateTime.utc_now()
+      })
+
     %{key: key, value: value}
   end
 end

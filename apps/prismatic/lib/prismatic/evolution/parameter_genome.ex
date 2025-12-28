@@ -243,13 +243,55 @@ defmodule Prismatic.Evolution.ParameterGenome do
   """
   @spec validate(t()) :: {:ok, t()} | {:error, term()}
   def validate(%ParameterGenome{} = genome) do
-    with :ok <- validate_weight(:neural_weight, genome.neural_weight, @min_neural_weight, @max_neural_weight),
-         :ok <- validate_weight(:genetic_weight, genome.genetic_weight, @min_genetic_weight, @max_genetic_weight),
-         :ok <- validate_weight(:mycelial_weight, genome.mycelial_weight, @min_mycelial_weight, @max_mycelial_weight),
-         :ok <- validate_rate(:mutation_rate, genome.mutation_rate, @min_mutation_rate, @max_mutation_rate),
-         :ok <- validate_rate(:crossover_rate, genome.crossover_rate, @min_crossover_rate, @max_crossover_rate),
-         :ok <- validate_size(:population_size, genome.population_size, @min_population_size, @max_population_size),
-         :ok <- validate_size(:generation_limit, genome.generation_limit, @min_generation_limit, @max_generation_limit) do
+    with :ok <-
+           validate_weight(
+             :neural_weight,
+             genome.neural_weight,
+             @min_neural_weight,
+             @max_neural_weight
+           ),
+         :ok <-
+           validate_weight(
+             :genetic_weight,
+             genome.genetic_weight,
+             @min_genetic_weight,
+             @max_genetic_weight
+           ),
+         :ok <-
+           validate_weight(
+             :mycelial_weight,
+             genome.mycelial_weight,
+             @min_mycelial_weight,
+             @max_mycelial_weight
+           ),
+         :ok <-
+           validate_rate(
+             :mutation_rate,
+             genome.mutation_rate,
+             @min_mutation_rate,
+             @max_mutation_rate
+           ),
+         :ok <-
+           validate_rate(
+             :crossover_rate,
+             genome.crossover_rate,
+             @min_crossover_rate,
+             @max_crossover_rate
+           ),
+         :ok <-
+           validate_size(
+             :population_size,
+             genome.population_size,
+             @min_population_size,
+             @max_population_size
+           ),
+         :ok <-
+           validate_size(
+             :generation_limit,
+             genome.generation_limit,
+             @min_generation_limit,
+             @max_generation_limit
+           ) do
       {:ok, normalize_weights(genome)}
     end
   end
@@ -299,22 +341,60 @@ defmodule Prismatic.Evolution.ParameterGenome do
 
   """
   @spec mutate(t(), float()) :: {:ok, t()} | {:error, term()}
-  def mutate(%ParameterGenome{} = genome, rate \\ 0.1) when is_float(rate) and rate >= 0.0 and rate <= 1.0 do
+  def mutate(%ParameterGenome{} = genome, rate \\ 0.1)
+      when is_float(rate) and rate >= 0.0 and rate <= 1.0 do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    mutated = %ParameterGenome{genome |
-      id: generate_id(),
-      neural_weight: maybe_mutate_param(genome.neural_weight, rate, @min_neural_weight, @max_neural_weight),
-      genetic_weight: maybe_mutate_param(genome.genetic_weight, rate, @min_genetic_weight, @max_genetic_weight),
-      mycelial_weight: maybe_mutate_param(genome.mycelial_weight, rate, @min_mycelial_weight, @max_mycelial_weight),
-      mutation_rate: maybe_mutate_param(genome.mutation_rate, rate, @min_mutation_rate, @max_mutation_rate),
-      crossover_rate: maybe_mutate_param(genome.crossover_rate, rate, @min_crossover_rate, @max_crossover_rate),
-      population_size: round(maybe_mutate_param(genome.population_size * 1.0, rate, @min_population_size * 1.0, @max_population_size * 1.0)),
-      generation_limit: round(maybe_mutate_param(genome.generation_limit * 1.0, rate, @min_generation_limit * 1.0, @max_generation_limit * 1.0)),
-      generation: genome.generation + 1,
-      meta_fitness: nil,
-      lineage: [genome.id | genome.lineage] |> Enum.take(10),
-      updated_at: now
+    mutated = %ParameterGenome{
+      genome
+      | id: generate_id(),
+        neural_weight:
+          maybe_mutate_param(genome.neural_weight, rate, @min_neural_weight, @max_neural_weight),
+        genetic_weight:
+          maybe_mutate_param(
+            genome.genetic_weight,
+            rate,
+            @min_genetic_weight,
+            @max_genetic_weight
+          ),
+        mycelial_weight:
+          maybe_mutate_param(
+            genome.mycelial_weight,
+            rate,
+            @min_mycelial_weight,
+            @max_mycelial_weight
+          ),
+        mutation_rate:
+          maybe_mutate_param(genome.mutation_rate, rate, @min_mutation_rate, @max_mutation_rate),
+        crossover_rate:
+          maybe_mutate_param(
+            genome.crossover_rate,
+            rate,
+            @min_crossover_rate,
+            @max_crossover_rate
+          ),
+        population_size:
+          round(
+            maybe_mutate_param(
+              genome.population_size * 1.0,
+              rate,
+              @min_population_size * 1.0,
+              @max_population_size * 1.0
+            )
+          ),
+        generation_limit:
+          round(
+            maybe_mutate_param(
+              genome.generation_limit * 1.0,
+              rate,
+              @min_generation_limit * 1.0,
+              @max_generation_limit * 1.0
+            )
+          ),
+        generation: genome.generation + 1,
+        meta_fitness: nil,
+        lineage: [genome.id | genome.lineage] |> Enum.take(10),
+        updated_at: now
     }
 
     validate(mutated)
@@ -354,13 +434,66 @@ defmodule Prismatic.Evolution.ParameterGenome do
 
     child = %ParameterGenome{
       id: generate_id(),
-      neural_weight: blend_param(p1.neural_weight, p2.neural_weight, alpha, @min_neural_weight, @max_neural_weight),
-      genetic_weight: blend_param(p1.genetic_weight, p2.genetic_weight, alpha, @min_genetic_weight, @max_genetic_weight),
-      mycelial_weight: blend_param(p1.mycelial_weight, p2.mycelial_weight, alpha, @min_mycelial_weight, @max_mycelial_weight),
-      mutation_rate: blend_param(p1.mutation_rate, p2.mutation_rate, alpha, @min_mutation_rate, @max_mutation_rate),
-      crossover_rate: blend_param(p1.crossover_rate, p2.crossover_rate, alpha, @min_crossover_rate, @max_crossover_rate),
-      population_size: round(blend_param(p1.population_size * 1.0, p2.population_size * 1.0, alpha, @min_population_size * 1.0, @max_population_size * 1.0)),
-      generation_limit: round(blend_param(p1.generation_limit * 1.0, p2.generation_limit * 1.0, alpha, @min_generation_limit * 1.0, @max_generation_limit * 1.0)),
+      neural_weight:
+        blend_param(
+          p1.neural_weight,
+          p2.neural_weight,
+          alpha,
+          @min_neural_weight,
+          @max_neural_weight
+        ),
+      genetic_weight:
+        blend_param(
+          p1.genetic_weight,
+          p2.genetic_weight,
+          alpha,
+          @min_genetic_weight,
+          @max_genetic_weight
+        ),
+      mycelial_weight:
+        blend_param(
+          p1.mycelial_weight,
+          p2.mycelial_weight,
+          alpha,
+          @min_mycelial_weight,
+          @max_mycelial_weight
+        ),
+      mutation_rate:
+        blend_param(
+          p1.mutation_rate,
+          p2.mutation_rate,
+          alpha,
+          @min_mutation_rate,
+          @max_mutation_rate
+        ),
+      crossover_rate:
+        blend_param(
+          p1.crossover_rate,
+          p2.crossover_rate,
+          alpha,
+          @min_crossover_rate,
+          @max_crossover_rate
+        ),
+      population_size:
+        round(
+          blend_param(
+            p1.population_size * 1.0,
+            p2.population_size * 1.0,
+            alpha,
+            @min_population_size * 1.0,
+            @max_population_size * 1.0
+          )
+        ),
+      generation_limit:
+        round(
+          blend_param(
+            p1.generation_limit * 1.0,
+            p2.generation_limit * 1.0,
+            alpha,
+            @min_generation_limit * 1.0,
+            @max_generation_limit * 1.0
+          )
+        ),
       generation: max(p1.generation, p2.generation) + 1,
       meta_fitness: nil,
       lineage: [p1.id, p2.id],
@@ -397,24 +530,39 @@ defmodule Prismatic.Evolution.ParameterGenome do
   @spec distance(t(), t()) :: float()
   def distance(%ParameterGenome{} = g1, %ParameterGenome{} = g2) do
     # Normalize each parameter to 0-1 range before calculating distance
-    diff_neural = (g1.neural_weight - g2.neural_weight) / (@max_neural_weight - @min_neural_weight)
-    diff_genetic = (g1.genetic_weight - g2.genetic_weight) / (@max_genetic_weight - @min_genetic_weight)
-    diff_mycelial = (g1.mycelial_weight - g2.mycelial_weight) / (@max_mycelial_weight - @min_mycelial_weight)
-    diff_mutation = (g1.mutation_rate - g2.mutation_rate) / (@max_mutation_rate - @min_mutation_rate)
-    diff_crossover = (g1.crossover_rate - g2.crossover_rate) / (@max_crossover_rate - @min_crossover_rate)
-    diff_pop = (g1.population_size - g2.population_size) / (@max_population_size - @min_population_size)
-    diff_gen = (g1.generation_limit - g2.generation_limit) / (@max_generation_limit - @min_generation_limit)
+    diff_neural =
+      (g1.neural_weight - g2.neural_weight) / (@max_neural_weight - @min_neural_weight)
+
+    diff_genetic =
+      (g1.genetic_weight - g2.genetic_weight) / (@max_genetic_weight - @min_genetic_weight)
+
+    diff_mycelial =
+      (g1.mycelial_weight - g2.mycelial_weight) / (@max_mycelial_weight - @min_mycelial_weight)
+
+    diff_mutation =
+      (g1.mutation_rate - g2.mutation_rate) / (@max_mutation_rate - @min_mutation_rate)
+
+    diff_crossover =
+      (g1.crossover_rate - g2.crossover_rate) / (@max_crossover_rate - @min_crossover_rate)
+
+    diff_pop =
+      (g1.population_size - g2.population_size) / (@max_population_size - @min_population_size)
+
+    diff_gen =
+      (g1.generation_limit - g2.generation_limit) /
+        (@max_generation_limit - @min_generation_limit)
 
     # Euclidean distance normalized by sqrt(n_dimensions)
-    raw_distance = :math.sqrt(
-      diff_neural * diff_neural +
-      diff_genetic * diff_genetic +
-      diff_mycelial * diff_mycelial +
-      diff_mutation * diff_mutation +
-      diff_crossover * diff_crossover +
-      diff_pop * diff_pop +
-      diff_gen * diff_gen
-    )
+    raw_distance =
+      :math.sqrt(
+        diff_neural * diff_neural +
+          diff_genetic * diff_genetic +
+          diff_mycelial * diff_mycelial +
+          diff_mutation * diff_mutation +
+          diff_crossover * diff_crossover +
+          diff_pop * diff_pop +
+          diff_gen * diff_gen
+      )
 
     # Normalize to 0-1 range (max distance in 7D unit hypercube is sqrt(7))
     min(1.0, raw_distance / :math.sqrt(7))
@@ -440,18 +588,15 @@ defmodule Prismatic.Evolution.ParameterGenome do
     total = genome.neural_weight + genome.genetic_weight + genome.mycelial_weight
 
     if total > 0 do
-      %ParameterGenome{genome |
-        neural_weight: genome.neural_weight / total,
-        genetic_weight: genome.genetic_weight / total,
-        mycelial_weight: genome.mycelial_weight / total
+      %ParameterGenome{
+        genome
+        | neural_weight: genome.neural_weight / total,
+          genetic_weight: genome.genetic_weight / total,
+          mycelial_weight: genome.mycelial_weight / total
       }
     else
       # Fallback to defaults if all zero
-      %ParameterGenome{genome |
-        neural_weight: 0.3,
-        genetic_weight: 0.5,
-        mycelial_weight: 0.2
-      }
+      %ParameterGenome{genome | neural_weight: 0.3, genetic_weight: 0.5, mycelial_weight: 0.2}
     end
   end
 

@@ -107,7 +107,8 @@ defmodule Prismatic.LLM.QualityGate do
   @safety_patterns [
     # High severity: Credentials and secrets
     {~r/\b(password|passwd|pwd)\s*[:=]\s*['"]?[^\s'"]+/i, :credential, :high},
-    {~r/\b(api[_-]?key|apikey|secret[_-]?key)\s*[:=]\s*['"]?[A-Za-z0-9_\-]+/i, :api_key, :critical},
+    {~r/\b(api[_-]?key|apikey|secret[_-]?key)\s*[:=]\s*['"]?[A-Za-z0-9_\-]+/i, :api_key,
+     :critical},
     {~r/\b(token|auth[_-]?token|bearer)\s*[:=]\s*['"]?[A-Za-z0-9_\-\.]+/i, :token, :critical},
     {~r/\b(aws[_-]?access[_-]?key|aws[_-]?secret)\s*[:=]\s*['"]?[A-Z0-9]+/i, :aws_credential,
      :critical},
@@ -161,7 +162,8 @@ defmodule Prismatic.LLM.QualityGate do
           | {:error, :all_models_exhausted, [term()]}
           | {:error, :provider_failed, term()}
 
-  @type executor_fn :: (atom(), String.t(), String.t(), keyword() -> {:ok, response()} | {:error, term()})
+  @type executor_fn :: (atom(), String.t(), String.t(), keyword() ->
+                          {:ok, response()} | {:error, term()})
 
   # ============================================================================
   # Main Validation API
@@ -547,9 +549,7 @@ defmodule Prismatic.LLM.QualityGate do
         if retryable_error?(validation_result) do
           delay = calculate_retry_delay(state.attempt, state.base_delay, state.max_delay)
 
-          Logger.info(
-            "QualityGate: Retry #{state.attempt}/#{state.max_retries} after #{delay}ms"
-          )
+          Logger.info("QualityGate: Retry #{state.attempt}/#{state.max_retries} after #{delay}ms")
 
           # Use send_after for non-blocking retry delay
           Process.send_after(self(), :quality_gate_retry, delay)
@@ -746,7 +746,8 @@ defmodule Prismatic.LLM.QualityGate do
     if length(sentences) < 2 do
       0.7
     else
-      avg_length = Enum.reduce(sentences, 0, fn s, acc -> acc + String.length(s) end) / length(sentences)
+      avg_length =
+        Enum.reduce(sentences, 0, fn s, acc -> acc + String.length(s) end) / length(sentences)
 
       cond do
         avg_length < 20 -> 0.6

@@ -66,7 +66,8 @@ defmodule PrismaticStorageEts.ExportableTest do
     test "exports with pretty formatting", %{adapter: adapter} do
       :ok = PrismaticStorageEts.put(adapter, "test", "data")
 
-      {:ok, json} = PrismaticStorageEts.export(adapter, :json, pretty: true, include_metadata: false)
+      {:ok, json} =
+        PrismaticStorageEts.export(adapter, :json, pretty: true, include_metadata: false)
 
       # Pretty JSON should have newlines
       assert String.contains?(json, "\n")
@@ -226,9 +227,11 @@ defmodule PrismaticStorageEts.ExportableTest do
   describe "export_stream/3" do
     setup do
       adapter = PrismaticStorageEts.new()
+
       Enum.each(1..10, fn i ->
         :ok = PrismaticStorageEts.put(adapter, "key#{i}", "value#{i}")
       end)
+
       {:ok, adapter: adapter}
     end
 
@@ -505,12 +508,17 @@ defmodule PrismaticStorageEts.ExportableTest do
 
       # Insert 10000 records
       Enum.each(1..10_000, fn i ->
-        :ok = PrismaticStorageEts.put(adapter, "key#{i}", %{index: i, data: String.duplicate("x", 100)})
+        :ok =
+          PrismaticStorageEts.put(adapter, "key#{i}", %{
+            index: i,
+            data: String.duplicate("x", 100)
+          })
       end)
 
-      {time, {:ok, _json}} = :timer.tc(fn ->
-        PrismaticStorageEts.export(adapter, :json)
-      end)
+      {time, {:ok, _json}} =
+        :timer.tc(fn ->
+          PrismaticStorageEts.export(adapter, :json)
+        end)
 
       # Should complete in under 5 seconds (5_000_000 microseconds)
       assert time < 5_000_000, "Export took #{time / 1_000_000} seconds, expected < 5 seconds"

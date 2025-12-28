@@ -193,12 +193,14 @@ defmodule Prismatic.LLM.Clients.Claude do
         if verbose do
           Logger.info("[Claude] Health check passed - API key configured")
         end
+
         :ok
 
       {:error, reason} ->
         if verbose do
           Logger.warning("[Claude] Health check failed - #{reason}")
         end
+
         {:error, reason}
     end
   end

@@ -295,9 +295,10 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
     initial_checkpoint = create_system_checkpoint(%{type: :initial, reason: "coordinator_start"})
     checkpoints = Map.put(state.checkpoints, initial_checkpoint.id, initial_checkpoint)
 
-    updated_state = %{state |
-      checkpoints: checkpoints,
-      current_checkpoint_id: initial_checkpoint.id
+    updated_state = %{
+      state
+      | checkpoints: checkpoints,
+        current_checkpoint_id: initial_checkpoint.id
     }
 
     # Schedule automatic checkpoint creation
@@ -308,7 +309,10 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
     # Subscribe to emergency events
     subscribe_to_emergency_events()
 
-    Logger.info("[Gen15RollbackCoordinator] Rollback coordinator active - Initial checkpoint: #{initial_checkpoint.id}")
+    Logger.info(
+      "[Gen15RollbackCoordinator] Rollback coordinator active - Initial checkpoint: #{initial_checkpoint.id}"
+    )
+
     {:ok, updated_state}
   end
 
@@ -322,13 +326,17 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
     # Prune old checkpoints if needed
     pruned_checkpoints = prune_old_checkpoints(updated_checkpoints)
 
-    updated_state = %{state |
-      checkpoints: pruned_checkpoints,
-      current_checkpoint_id: checkpoint.id,
-      statistics: updated_statistics
+    updated_state = %{
+      state
+      | checkpoints: pruned_checkpoints,
+        current_checkpoint_id: checkpoint.id,
+        statistics: updated_statistics
     }
 
-    Logger.info("[Gen15RollbackCoordinator] Checkpoint created: #{checkpoint.id} (level: #{level})")
+    Logger.info(
+      "[Gen15RollbackCoordinator] Checkpoint created: #{checkpoint.id} (level: #{level})"
+    )
+
     {:reply, {:ok, checkpoint.id}, updated_state}
   end
 
@@ -341,19 +349,24 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
       checkpoint ->
         result = execute_rollback(checkpoint, opts)
 
-        updated_history = [%{
-          checkpoint_id: checkpoint_id,
-          timestamp: DateTime.utc_now(),
-          result: result,
-          level: checkpoint.level
-        } | state.rollback_history]
+        updated_history = [
+          %{
+            checkpoint_id: checkpoint_id,
+            timestamp: DateTime.utc_now(),
+            result: result,
+            level: checkpoint.level
+          }
+          | state.rollback_history
+        ]
 
-        updated_statistics = update_statistics(state.statistics, :rollback_executed, checkpoint.level)
+        updated_statistics =
+          update_statistics(state.statistics, :rollback_executed, checkpoint.level)
 
-        updated_state = %{state |
-          rollback_history: Enum.take(updated_history, 100),
-          current_checkpoint_id: checkpoint_id,
-          statistics: updated_statistics
+        updated_state = %{
+          state
+          | rollback_history: Enum.take(updated_history, 100),
+            current_checkpoint_id: checkpoint_id,
+            statistics: updated_statistics
         }
 
         {:reply, result, updated_state}
@@ -394,9 +407,10 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
     updated_checkpoints = Map.put(state.checkpoints, checkpoint.id, checkpoint)
     updated_transactions = Map.put(state.active_transactions, transaction.id, transaction)
 
-    updated_state = %{state |
-      checkpoints: updated_checkpoints,
-      active_transactions: updated_transactions
+    updated_state = %{
+      state
+      | checkpoints: updated_checkpoints,
+        active_transactions: updated_transactions
     }
 
     Logger.info("[Gen15RollbackCoordinator] Transaction started: #{transaction.id}")
@@ -410,24 +424,28 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
         {:reply, {:error, :transaction_not_found}, state}
 
       transaction ->
-        result = case action do
-          :commit ->
-            commit_transaction(transaction, state)
+        result =
+          case action do
+            :commit ->
+              commit_transaction(transaction, state)
 
-          :rollback ->
-            rollback_transaction(transaction, state)
-        end
+            :rollback ->
+              rollback_transaction(transaction, state)
+          end
 
         updated_transactions = Map.delete(state.active_transactions, transaction_id)
-        updated_statistics = update_statistics(
-          state.statistics,
-          if(action == :commit, do: :transaction_committed, else: :transaction_rolled_back),
-          transaction.level
-        )
 
-        updated_state = %{state |
-          active_transactions: updated_transactions,
-          statistics: updated_statistics
+        updated_statistics =
+          update_statistics(
+            state.statistics,
+            if(action == :commit, do: :transaction_committed, else: :transaction_rolled_back),
+            transaction.level
+          )
+
+        updated_state = %{
+          state
+          | active_transactions: updated_transactions,
+            statistics: updated_statistics
         }
 
         {:reply, result, updated_state}
@@ -443,7 +461,10 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
 
     case system_checkpoint do
       nil ->
-        Logger.critical("[Gen15RollbackCoordinator] No system checkpoint available for emergency rollback!")
+        Logger.critical(
+          "[Gen15RollbackCoordinator] No system checkpoint available for emergency rollback!"
+        )
+
         {:reply, {:error, :no_system_checkpoint}, state}
 
       checkpoint ->
@@ -451,20 +472,24 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
         result = execute_emergency_rollback(checkpoint, reason, context)
 
         # Record in history
-        updated_history = [%{
-          type: :emergency,
-          checkpoint_id: checkpoint.id,
-          timestamp: DateTime.utc_now(),
-          reason: reason,
-          result: result
-        } | state.rollback_history]
+        updated_history = [
+          %{
+            type: :emergency,
+            checkpoint_id: checkpoint.id,
+            timestamp: DateTime.utc_now(),
+            reason: reason,
+            result: result
+          }
+          | state.rollback_history
+        ]
 
         updated_statistics = update_statistics(state.statistics, :emergency_rollback, :system)
 
-        updated_state = %{state |
-          rollback_history: Enum.take(updated_history, 100),
-          current_checkpoint_id: checkpoint.id,
-          statistics: updated_statistics
+        updated_state = %{
+          state
+          | rollback_history: Enum.take(updated_history, 100),
+            current_checkpoint_id: checkpoint.id,
+            statistics: updated_statistics
         }
 
         {:reply, result, updated_state}
@@ -476,14 +501,15 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
     level_filter = Keyword.get(opts, :level)
     limit = Keyword.get(opts, :limit, 50)
 
-    checkpoints = state.checkpoints
-    |> Map.values()
-    |> Enum.filter(fn cp ->
-      is_nil(level_filter) or cp.level == level_filter
-    end)
-    |> Enum.sort_by(& &1.created_at, {:desc, DateTime})
-    |> Enum.take(limit)
-    |> Enum.map(&checkpoint_to_metadata/1)
+    checkpoints =
+      state.checkpoints
+      |> Map.values()
+      |> Enum.filter(fn cp ->
+        is_nil(level_filter) or cp.level == level_filter
+      end)
+      |> Enum.sort_by(& &1.created_at, {:desc, DateTime})
+      |> Enum.take(limit)
+      |> Enum.map(&checkpoint_to_metadata/1)
 
     {:reply, checkpoints, state}
   end
@@ -491,12 +517,12 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   @impl true
   def handle_call(:get_statistics, _from, state) do
     statistics = %{
-      state.statistics |
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.start_time),
-      active_checkpoints: map_size(state.checkpoints),
-      active_transactions: map_size(state.active_transactions),
-      rollback_history_size: length(state.rollback_history),
-      current_checkpoint_id: state.current_checkpoint_id
+      state.statistics
+      | uptime_seconds: DateTime.diff(DateTime.utc_now(), state.start_time),
+        active_checkpoints: map_size(state.checkpoints),
+        active_transactions: map_size(state.active_transactions),
+        rollback_history_size: length(state.rollback_history),
+        current_checkpoint_id: state.current_checkpoint_id
     }
 
     {:reply, statistics, state}
@@ -522,9 +548,10 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
     updated_checkpoints = Map.put(state.checkpoints, checkpoint.id, checkpoint)
     pruned_checkpoints = prune_old_checkpoints(updated_checkpoints)
 
-    updated_state = %{state |
-      checkpoints: pruned_checkpoints,
-      current_checkpoint_id: checkpoint.id
+    updated_state = %{
+      state
+      | checkpoints: pruned_checkpoints,
+        current_checkpoint_id: checkpoint.id
     }
 
     # Schedule next auto checkpoint
@@ -536,7 +563,9 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   @impl true
   def handle_info({:singularity_alert, alert_state, proximity, _timestamp}, state)
       when alert_state in [:emergency, :halt] do
-    Logger.warning("[Gen15RollbackCoordinator] Singularity alert received: #{alert_state} (#{proximity})")
+    Logger.warning(
+      "[Gen15RollbackCoordinator] Singularity alert received: #{alert_state} (#{proximity})"
+    )
 
     if proximity >= @singularity_rollback_threshold do
       # Trigger emergency rollback
@@ -588,7 +617,8 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   defp capture_state_at_level(:agent) do
     %{
       type: :agent,
-      agents: [],  # Would be populated with actual agent states
+      # Would be populated with actual agent states
+      agents: [],
       timestamp: DateTime.utc_now()
     }
   end
@@ -596,7 +626,8 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   defp capture_state_at_level(:network) do
     %{
       type: :network,
-      topology: %{},  # Would be populated with network state
+      # Would be populated with network state
+      topology: %{},
       connections: [],
       timestamp: DateTime.utc_now()
     }
@@ -622,7 +653,8 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
       timestamp: DateTime.utc_now(),
       platform_version: "generation_15",
       singularity_proximity: get_singularity_proximity(),
-      quality_score: 100,  # Would get actual score
+      # Would get actual score
+      quality_score: 100,
       agent_states: %{},
       network_state: %{},
       collective_state: %{}
@@ -650,7 +682,8 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
     }
   end
 
-  defp count_agents, do: 370  # Generation 15 target
+  # Generation 15 target
+  defp count_agents, do: 370
 
   defp capture_network_topology do
     %{
@@ -688,40 +721,45 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
 
     try do
       # Execute rollback based on level
-      rollback_result = case checkpoint.level do
-        :agent ->
-          rollback_agent_state(checkpoint)
+      rollback_result =
+        case checkpoint.level do
+          :agent ->
+            rollback_agent_state(checkpoint)
 
-        :network ->
-          rollback_network_state(checkpoint)
+          :network ->
+            rollback_network_state(checkpoint)
 
-        :collective ->
-          rollback_collective_state(checkpoint)
+          :collective ->
+            rollback_collective_state(checkpoint)
 
-        :system ->
-          rollback_system_state(checkpoint)
-      end
+          :system ->
+            rollback_system_state(checkpoint)
+        end
 
       # Verify if requested
-      final_result = if verify_after do
-        case verify_state_against_checkpoint(checkpoint) do
-          {:ok, :match} ->
-            {:ok, Map.put(rollback_result, :verified, true)}
+      final_result =
+        if verify_after do
+          case verify_state_against_checkpoint(checkpoint) do
+            {:ok, :match} ->
+              {:ok, Map.put(rollback_result, :verified, true)}
 
-          {:ok, :diverged, differences} ->
-            Logger.warning("[Gen15RollbackCoordinator] State diverged after rollback: #{inspect(differences)}")
-            {:ok, Map.put(rollback_result, :verified, false) |> Map.put(:differences, differences)}
+            {:ok, :diverged, differences} ->
+              Logger.warning(
+                "[Gen15RollbackCoordinator] State diverged after rollback: #{inspect(differences)}"
+              )
 
-          {:error, reason} ->
-            {:ok, Map.put(rollback_result, :verification_error, reason)}
+              {:ok,
+               Map.put(rollback_result, :verified, false) |> Map.put(:differences, differences)}
+
+            {:error, reason} ->
+              {:ok, Map.put(rollback_result, :verification_error, reason)}
+          end
+        else
+          {:ok, rollback_result}
         end
-      else
-        {:ok, rollback_result}
-      end
 
       Logger.info("[Gen15RollbackCoordinator] Rollback completed: #{checkpoint.id}")
       final_result
-
     rescue
       e ->
         Logger.error("[Gen15RollbackCoordinator] Rollback failed: #{Exception.message(e)}")
@@ -816,11 +854,12 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   defp commit_transaction(transaction, _state) do
     Logger.info("[Gen15RollbackCoordinator] Committing transaction: #{transaction.id}")
 
-    {:ok, %{
-      transaction_id: transaction.id,
-      action: :commit,
-      completed_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       transaction_id: transaction.id,
+       action: :commit,
+       completed_at: DateTime.utc_now()
+     }}
   end
 
   defp rollback_transaction(transaction, state) do
@@ -831,7 +870,7 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
         {:error, :checkpoint_not_found}
 
       checkpoint ->
-        execute_rollback(checkpoint, [verify: true])
+        execute_rollback(checkpoint, verify: true)
     end
   end
 
@@ -843,7 +882,9 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   ## Private Implementation - Verification
 
   defp verify_state_against_checkpoint(checkpoint) do
-    Logger.debug("[Gen15RollbackCoordinator] Verifying state against checkpoint: #{checkpoint.id}")
+    Logger.debug(
+      "[Gen15RollbackCoordinator] Verifying state against checkpoint: #{checkpoint.id}"
+    )
 
     try do
       # Compare current state with checkpoint
@@ -854,10 +895,11 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
       if states_match?(current_state, checkpoint_state) do
         {:ok, :match}
       else
-        {:ok, :diverged, %{
-          current: current_state,
-          checkpoint: checkpoint_state
-        }}
+        {:ok, :diverged,
+         %{
+           current: current_state,
+           checkpoint: checkpoint_state
+         }}
       end
     rescue
       e ->
@@ -904,7 +946,8 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
       DateTime.compare(cp.created_at, cutoff) == :gt or cp.status == :active
     end)
     |> Enum.sort_by(fn {_id, cp} -> cp.created_at end, {:desc, DateTime})
-    |> Enum.take(@max_checkpoint_depth * 4)  # Keep checkpoints across all levels
+    # Keep checkpoints across all levels
+    |> Enum.take(@max_checkpoint_depth * 4)
     |> Enum.into(%{})
   end
 
@@ -925,16 +968,18 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   end
 
   defp update_statistics(stats, :checkpoint_created, level) do
-    %{stats |
-      checkpoints_created: stats.checkpoints_created + 1,
-      by_level: update_in(stats.by_level, [level, :created], &(&1 + 1))
+    %{
+      stats
+      | checkpoints_created: stats.checkpoints_created + 1,
+        by_level: update_in(stats.by_level, [level, :created], &(&1 + 1))
     }
   end
 
   defp update_statistics(stats, :rollback_executed, level) do
-    %{stats |
-      rollbacks_executed: stats.rollbacks_executed + 1,
-      by_level: update_in(stats.by_level, [level, :rollbacks], &(&1 + 1))
+    %{
+      stats
+      | rollbacks_executed: stats.rollbacks_executed + 1,
+        by_level: update_in(stats.by_level, [level, :rollbacks], &(&1 + 1))
     }
   end
 

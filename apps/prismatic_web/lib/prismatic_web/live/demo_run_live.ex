@@ -482,86 +482,86 @@ defmodule PrismaticWeb.DemoRunLive do
         {:error, :enqueue_failed}
 
       [_ | _] ->
-      Logger.info("Enqueued prompts", count: length(uuids), scenario: scenario.name)
+        Logger.info("Enqueued prompts", count: length(uuids), scenario: scenario.name)
 
-      # 3. Wait for execution with periodic progress broadcasts
-      broadcast_event(demo_run_id, :waiting_for_completion, %{
-        uuid_count: length(uuids),
-        expected_duration_ms: scenario.expected_duration_ms
-      })
-
-      # Poll with progress updates (TODO: Replace with actual PubSub from queue execution)
-      # 10 progress updates
-      poll_interval = div(scenario.expected_duration_ms, 10)
-
-      Enum.each(1..10, fn tick ->
-        # ARCHER SUPREME: Async poll interval with cancellation support
-        receive do
-          {:cancel_operation} -> :ok
-        after
-          poll_interval -> :ok
-        end
-
-        broadcast_event(demo_run_id, :execution_progress, %{
-          percent: tick * 10,
-          message: "Processing... #{tick * 10}%"
+        # 3. Wait for execution with periodic progress broadcasts
+        broadcast_event(demo_run_id, :waiting_for_completion, %{
+          uuid_count: length(uuids),
+          expected_duration_ms: scenario.expected_duration_ms
         })
-      end)
 
-      # 4. Attempt to reconstruct timelines from Replay with progress updates
-      broadcast_event(demo_run_id, :reconstructing_timelines, %{uuid_count: length(uuids)})
+        # Poll with progress updates (TODO: Replace with actual PubSub from queue execution)
+        # 10 progress updates
+        poll_interval = div(scenario.expected_duration_ms, 10)
 
-      timelines =
-        Enum.reduce(uuids, [], fn uuid, acc ->
-          case Replay.from_log(queue_item_uuid: uuid) do
-            {:ok, timeline} ->
-              Logger.debug("Retrieved timeline", uuid: uuid, steps: length(timeline.steps || []))
-
-              broadcast_event(demo_run_id, :timeline_retrieved, %{
-                uuid: uuid,
-                step_count: length(timeline.steps || [])
-              })
-
-              [timeline | acc]
-
-            {:error, reason} ->
-              Logger.warning("Failed to retrieve timeline", uuid: uuid, reason: reason)
-
-              broadcast_event(demo_run_id, :timeline_retrieval_failed, %{
-                uuid: uuid,
-                reason: reason
-              })
-
-              acc
+        Enum.each(1..10, fn tick ->
+          # ARCHER SUPREME: Async poll interval with cancellation support
+          receive do
+            {:cancel_operation} -> :ok
+          after
+            poll_interval -> :ok
           end
+
+          broadcast_event(demo_run_id, :execution_progress, %{
+            percent: tick * 10,
+            message: "Processing... #{tick * 10}%"
+          })
         end)
 
-      # 5. If no real timelines available, create aggregated mock timeline
-      timeline =
-        case timelines do
-          [] ->
-            Logger.info("No real timelines found, creating aggregate mock", scenario: scenario.name)
-            create_aggregate_mock_timeline(uuids, scenario)
+        # 4. Attempt to reconstruct timelines from Replay with progress updates
+        broadcast_event(demo_run_id, :reconstructing_timelines, %{uuid_count: length(uuids)})
 
-          [first | _] ->
-            # Use first timeline as primary (most detailed)
-            first
-        end
+        timelines =
+          Enum.reduce(uuids, [], fn uuid, acc ->
+            case Replay.from_log(queue_item_uuid: uuid) do
+              {:ok, timeline} ->
+                Logger.debug("Retrieved timeline", uuid: uuid, steps: length(timeline.steps || []))
 
-      # 6. Score execution
-      scores =
-        case timelines do
-          [] -> [Scoring.score_timeline(timeline)]
-          [_ | _] -> Enum.map(timelines, &Scoring.score_timeline/1)
-        end
+                broadcast_event(demo_run_id, :timeline_retrieved, %{
+                  uuid: uuid,
+                  step_count: length(timeline.steps || [])
+                })
 
-      Logger.info("Scenario execution completed",
-        scenario: scenario.name,
-        timelines: length(timelines),
-        scores: length(scores)
-      )
+                [timeline | acc]
 
-      {:ok, %{timeline: timeline, scores: scores, demo_uuids: uuids}}
+              {:error, reason} ->
+                Logger.warning("Failed to retrieve timeline", uuid: uuid, reason: reason)
+
+                broadcast_event(demo_run_id, :timeline_retrieval_failed, %{
+                  uuid: uuid,
+                  reason: reason
+                })
+
+                acc
+            end
+          end)
+
+        # 5. If no real timelines available, create aggregated mock timeline
+        timeline =
+          case timelines do
+            [] ->
+              Logger.info("No real timelines found, creating aggregate mock", scenario: scenario.name)
+              create_aggregate_mock_timeline(uuids, scenario)
+
+            [first | _] ->
+              # Use first timeline as primary (most detailed)
+              first
+          end
+
+        # 6. Score execution
+        scores =
+          case timelines do
+            [] -> [Scoring.score_timeline(timeline)]
+            [_ | _] -> Enum.map(timelines, &Scoring.score_timeline/1)
+          end
+
+        Logger.info("Scenario execution completed",
+          scenario: scenario.name,
+          timelines: length(timelines),
+          scores: length(scores)
+        )
+
+        {:ok, %{timeline: timeline, scores: scores, demo_uuids: uuids}}
     end
   end
 

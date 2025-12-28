@@ -82,13 +82,14 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
 
   """
 
+  @behaviour Plug
+
   import Plug.Conn
-  require Logger
 
   alias Prismatic.VisitorIntelligence.FeatureControl
   alias Prismatic.VisitorIntelligence.Telemetry
 
-  @behaviour Plug
+  require Logger
 
   @default_config %{
     per_ip_limit: 100,
@@ -118,37 +119,35 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
     config = Map.new(opts)
 
     # Skip if disabled (useful for testing)
-    if not config[:enabled] do
-      conn
-    else
+    if config[:enabled] do
       apply_rate_limiting(conn, config)
+    else
+      conn
     end
   end
 
   # Private implementation
 
   defp apply_rate_limiting(conn, config) do
-    try do
-      # Extract workspace and IP
-      workspace_id = extract_workspace_id(conn)
-      client_ip = extract_client_ip(conn)
+    # Extract workspace and IP
+    workspace_id = extract_workspace_id(conn)
+    client_ip = extract_client_ip(conn)
 
-      # Check exemptions first (fastest path)
-      if is_exempt?(workspace_id, client_ip, config) do
-        conn
+    # Check exemptions first (fastest path)
+    if is_exempt?(workspace_id, client_ip, config) do
+      conn
+    else
+      # Check feature flags (fail-open if checks fail)
+      if should_apply_rate_limiting?(workspace_id) do
+        check_rate_limits(conn, workspace_id, client_ip, config)
       else
-        # Check feature flags (fail-open if checks fail)
-        if should_apply_rate_limiting?(workspace_id) do
-          check_rate_limits(conn, workspace_id, client_ip, config)
-        else
-          conn
-        end
-      end
-    rescue
-      error ->
-        Logger.warning("Rate limiter error, failing open", error: inspect(error))
         conn
+      end
     end
+  rescue
+    error ->
+      Logger.warning("Rate limiter error, failing open", error: inspect(error))
+      conn
   end
 
   defp extract_workspace_id(conn) do
@@ -191,14 +190,19 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
         |> String.split(",")
         |> List.first()
         |> String.trim()
+
       _ ->
         # Fall back to remote IP
         case conn.remote_ip do
-          {a, b, c, d} -> "#{a}.#{b}.#{c}.#{d}"
+          {a, b, c, d} ->
+            "#{a}.#{b}.#{c}.#{d}"
+
           {a, b, c, d, e, f, g, h} ->
             # IPv6 - convert to string
-            :inet.ntoa({a, b, c, d, e, f, g, h}) |> to_string()
-          ip -> inspect(ip)
+            {a, b, c, d, e, f, g, h} |> :inet.ntoa() |> to_string()
+
+          ip ->
+            inspect(ip)
         end
     end
   end
@@ -211,15 +215,13 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
   end
 
   defp should_apply_rate_limiting?(workspace_id) do
-    try do
-      # Both conditions must be true for rate limiting to apply
-      FeatureControl.enabled?(workspace_id) and
+    # Both conditions must be true for rate limiting to apply
+    FeatureControl.enabled?(workspace_id) and
       FeatureControl.rate_limiting_enabled?(workspace_id)
-    rescue
-      _error ->
-        # If feature flag check fails, fail open (don't rate limit)
-        false
-    end
+  rescue
+    _error ->
+      # If feature flag check fails, fail open (don't rate limit)
+      false
   end
 
   defp check_rate_limits(conn, workspace_id, client_ip, config) do
@@ -237,16 +239,21 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
 
     # Atomic increment and check
     ip_count = safe_increment_counter(table, ip_key, cost)
-    workspace_count = if workspace_id != "unknown" do
-      safe_increment_counter(table, workspace_key, cost)
-    else
-      0  # Don't track workspace for unknown workspaces
-    end
+
+    workspace_count =
+      if workspace_id == "unknown" do
+        # Don't track workspace for unknown workspaces
+        0
+      else
+        safe_increment_counter(table, workspace_key, cost)
+      end
 
     # Check limits
     ip_limit_exceeded = ip_count > config[:per_ip_limit]
-    workspace_limit_exceeded = workspace_id != "unknown" and
-                               workspace_count > config[:per_workspace_limit]
+
+    workspace_limit_exceeded =
+      workspace_id != "unknown" and
+        workspace_count > config[:per_workspace_limit]
 
     if ip_limit_exceeded or workspace_limit_exceeded do
       # Rate limited - return 429
@@ -283,43 +290,43 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
         else
           1
         end
+
       _ ->
         1
     end
   end
 
+  # Try to extract event count from request body
+  # This is best-effort - if we can't parse it, default to 1
+  # Check assigned body_params first (test usage)
   defp extract_batch_cost(conn) do
-    # Try to extract event count from request body
-    # This is best-effort - if we can't parse it, default to 1
-    try do
-      # Check assigned body_params first (test usage)
-      body_params = cond do
+    body_params =
+      cond do
         is_map(conn.assigns) and is_map(conn.assigns[:body_params]) ->
           conn.assigns.body_params
+
         is_map(conn.body_params) and conn.body_params != %Plug.Conn.Unfetched{} ->
           conn.body_params
+
         true ->
           %{}
       end
 
-      case body_params do
-        %{"events" => events} when is_list(events) -> length(events)
-        %{"data" => data} when is_list(data) -> length(data)
-        _ -> 1
-      end
-    rescue
+    case body_params do
+      %{"events" => events} when is_list(events) -> length(events)
+      %{"data" => data} when is_list(data) -> length(data)
       _ -> 1
     end
+  rescue
+    _ -> 1
   end
 
   defp safe_increment_counter(table, key, increment) do
-    try do
-      :ets.update_counter(table, key, {2, increment}, {key, 0})
-    rescue
-      ArgumentError ->
-        # ETS table doesn't exist or other error - fail open
-        0
-    end
+    :ets.update_counter(table, key, {2, increment}, {key, 0})
+  rescue
+    ArgumentError ->
+      # ETS table doesn't exist or other error - fail open
+      0
   end
 
   defp calculate_retry_after(current_time, window_start, window_size_ms) do
@@ -334,8 +341,9 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
       # Pixel endpoint - return 1x1 transparent GIF
       String.contains?(conn.request_path, "pixel") ->
         # 1x1 transparent GIF
-        gif_data = <<71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 0, 0, 0, 33, 249, 4,
-                     1, 0, 0, 0, 0, 44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 4, 1, 0, 59>>
+        gif_data =
+          <<71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 0, 0, 0, 33, 249, 4, 1, 0, 0, 0, 0, 44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2,
+            4, 1, 0, 59>>
 
         conn
         |> put_resp_header("content-type", "image/gif")
@@ -344,11 +352,12 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
 
       # JSON endpoints - return JSON error
       String.contains?(conn.request_path, "api") ->
-        body = Jason.encode!(%{
-          error: "Rate limit exceeded",
-          code: "RATE_LIMITED",
-          message: "Too many requests. Please wait before retrying."
-        })
+        body =
+          Jason.encode!(%{
+            error: "Rate limit exceeded",
+            code: "RATE_LIMITED",
+            message: "Too many requests. Please wait before retrying."
+          })
 
         conn
         |> put_resp_content_type("application/json")
@@ -371,20 +380,17 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
     end
   end
 
+  # Remove entries older than 2 windows
+  # _cutoff_time = _current_time - (2 * _window_size_ms)
+  # This is a best-effort cleanup - we don't want to scan the entire table
+  # Instead, we'll let entries age out naturally or implement a more sophisticated
+  # cleanup strategy later if needed
   defp cleanup_old_entries(_table, _current_time, _window_size_ms) do
-    # Remove entries older than 2 windows
-    # _cutoff_time = _current_time - (2 * _window_size_ms)
-
-    try do
-      # This is a best-effort cleanup - we don't want to scan the entire table
-      # Instead, we'll let entries age out naturally or implement a more sophisticated
-      # cleanup strategy later if needed
+    :ok
+  rescue
+    _error ->
+      # If cleanup fails, continue anyway
       :ok
-    rescue
-      _error ->
-        # If cleanup fails, continue anyway
-        :ok
-    end
   end
 
   # ETS table management
@@ -394,6 +400,7 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
       :undefined ->
         # Table doesn't exist, create it
         create_ets_table(table_name)
+
       _info ->
         # Table exists
         :ok
@@ -401,25 +408,25 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
   end
 
   defp create_ets_table(table_name) do
-    try do
-      :ets.new(table_name, [
-        :set,
-        :public,
-        :named_table,
-        read_concurrency: true,
-        write_concurrency: true
-      ])
-      Logger.info("Created ETS table for rate limiting", table: table_name)
+    :ets.new(table_name, [
+      :set,
+      :public,
+      :named_table,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
+
+    Logger.info("Created ETS table for rate limiting", table: table_name)
+    :ok
+  rescue
+    ArgumentError ->
+      # Table might already exist (race condition)
       :ok
-    rescue
-      ArgumentError ->
-        # Table might already exist (race condition)
-        :ok
-    end
   end
 
   defp get_config do
-    Application.get_env(:prismatic_web, __MODULE__, %{})
+    :prismatic_web
+    |> Application.get_env(__MODULE__, %{})
     |> Map.new()
     |> Map.merge(@default_config, fn _k, v1, _v2 -> v1 end)
   end

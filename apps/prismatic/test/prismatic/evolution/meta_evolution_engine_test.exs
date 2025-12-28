@@ -107,8 +107,8 @@ defmodule Prismatic.Evolution.MetaEvolutionEngineTest do
       # At least one parameter should differ (very high probability)
       different =
         g1.neural_weight != g2.neural_weight or
-        g1.mutation_rate != g2.mutation_rate or
-        g1.population_size != g2.population_size
+          g1.mutation_rate != g2.mutation_rate or
+          g1.population_size != g2.population_size
 
       assert different
     end
@@ -223,10 +223,11 @@ defmodule Prismatic.Evolution.MetaEvolutionEngineTest do
       {:ok, p2} = ParameterGenome.new(%{mutation_rate: 0.25, population_size: 150})
 
       # Run multiple crossovers
-      children = for _ <- 1..20 do
-        {:ok, child} = ParameterGenome.crossover(p1, p2)
-        child
-      end
+      children =
+        for _ <- 1..20 do
+          {:ok, child} = ParameterGenome.crossover(p1, p2)
+          child
+        end
 
       # Average mutation rate should be between parents
       avg_mutation = Enum.sum(Enum.map(children, & &1.mutation_rate)) / length(children)
@@ -421,7 +422,8 @@ defmodule Prismatic.Evolution.MetaEvolutionEngineTest do
     test "rejects invalid genome" do
       invalid = %{
         id: "invalid",
-        neural_weight: 0.0,  # Below minimum
+        # Below minimum
+        neural_weight: 0.0,
         genetic_weight: 0.5,
         mycelial_weight: 0.2,
         mutation_rate: 0.1,
@@ -495,10 +497,11 @@ defmodule Prismatic.Evolution.MetaEvolutionEngineTest do
         :exit, _ -> :ok
       end
 
-      {:ok, _pid} = MetaEvolutionEngine.start_link(
-        meta_population_size: 20,
-        auto_transcend: false
-      )
+      {:ok, _pid} =
+        MetaEvolutionEngine.start_link(
+          meta_population_size: 20,
+          auto_transcend: false
+        )
 
       status = MetaEvolutionEngine.status()
       assert status.population_size == 20
@@ -580,10 +583,11 @@ defmodule Prismatic.Evolution.MetaEvolutionEngineTest do
         :exit, _ -> :ok
       end
 
-      {:ok, _pid} = MetaEvolutionEngine.start_link(
-        quality_baseline: 100.0,
-        auto_transcend: false
-      )
+      {:ok, _pid} =
+        MetaEvolutionEngine.start_link(
+          quality_baseline: 100.0,
+          auto_transcend: false
+        )
 
       status = MetaEvolutionEngine.status()
       assert status.quality_baseline == 100.0
@@ -607,10 +611,11 @@ defmodule Prismatic.Evolution.MetaEvolutionEngineTest do
       {:ok, original} = ParameterGenome.new()
 
       # Mutate many times to build up lineage
-      genome = Enum.reduce(1..15, original, fn _, g ->
-        {:ok, mutated} = ParameterGenome.mutate(g, 0.5)
-        mutated
-      end)
+      genome =
+        Enum.reduce(1..15, original, fn _, g ->
+          {:ok, mutated} = ParameterGenome.mutate(g, 0.5)
+          mutated
+        end)
 
       assert length(genome.lineage) <= 10
     end
@@ -643,9 +648,10 @@ defmodule Prismatic.Evolution.MetaEvolutionEngineTest do
       {:ok, _pid} = MetaEvolutionEngine.start_link(auto_transcend: false)
 
       # Concurrent status reads
-      tasks = for _ <- 1..10 do
-        Task.async(fn -> MetaEvolutionEngine.status() end)
-      end
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn -> MetaEvolutionEngine.status() end)
+        end
 
       results = Task.await_many(tasks, 5000)
 

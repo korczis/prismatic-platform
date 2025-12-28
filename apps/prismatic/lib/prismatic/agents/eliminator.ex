@@ -711,14 +711,18 @@ defmodule Prismatic.Agents.Eliminator do
   @spec persist_read(storage_ref()) :: {:ok, content()} | {:error, term()}
   def persist_read(_ref) do
     # Abstract interface - implement with actual storage
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :eliminator_storage,
+      "Eliminator storage requires PrismaticStorage adapter integration."}}
   end
 
   @doc false
   @spec persist_write(storage_ref(), content()) :: :ok | {:error, term()}
   def persist_write(_ref, _content) do
     # Abstract interface - implement with actual storage
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :eliminator_storage,
+      "Eliminator storage requires PrismaticStorage adapter integration."}}
   end
 
   @doc false

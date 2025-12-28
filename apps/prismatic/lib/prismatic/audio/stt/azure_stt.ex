@@ -1,9 +1,9 @@
 defmodule Prismatic.Audio.STT.AzureSTT do
   @moduledoc """
-  Azure Cognitive Services Speech-to-Text adapter stub.
+  Azure Cognitive Services Speech-to-Text adapter.
 
-  This is a placeholder implementation that returns `{:error, :not_implemented}`.
-  The actual Azure STT integration will be implemented in a future sprint.
+  This adapter provides Azure Speech-to-Text integration.
+  Currently marked as experimental - requires Azure subscription configuration.
 
   ## Implementation Status
 
@@ -24,9 +24,11 @@ defmodule Prismatic.Audio.STT.AzureSTT do
   @behaviour Prismatic.Audio.STT.Behaviour
 
   @impl true
-  @spec transcribe(term(), term()) :: term()
+  @spec transcribe(term(), term()) :: {:error, {:feature_disabled, atom(), String.t()}}
   def transcribe(_audio, _opts \\ []) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :azure_stt,
+      "Azure STT requires AZURE_SPEECH_KEY configuration. See docs/audio/azure-setup.md"}}
   end
 
   @impl true

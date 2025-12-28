@@ -1,5 +1,6 @@
 defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsTest do
   use ExUnit.Case
+  use ExUnitProperties
   alias PrismaticCzechAutocrawler.L1Pattern.CzechValidators
 
   describe "validate_ico/1" do
@@ -91,9 +92,12 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsTest do
     end
 
     test "rejects invalid phone numbers" do
-      assert {:ok, false} = CzechValidators.validate_phone_number("+421123456789")  # Slovakia
-      assert {:ok, false} = CzechValidators.validate_phone_number("12345678")       # Too short
-      assert {:ok, false} = CzechValidators.validate_phone_number("12345678901")    # Too long
+      # Slovakia
+      assert {:ok, false} = CzechValidators.validate_phone_number("+421123456789")
+      # Too short
+      assert {:ok, false} = CzechValidators.validate_phone_number("12345678")
+      # Too long
+      assert {:ok, false} = CzechValidators.validate_phone_number("12345678901")
     end
   end
 
@@ -131,13 +135,9 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsTest do
 
   # Property-based testing for IČO validation
   @tag :property
-  test "IČO validation properties" do
-    import StreamData
-
+  property "IČO validation properties" do
     # Property: All valid 8-digit IČO should either pass validation or fail consistently
-    ico_generator = string(:alphanumeric, length: 8)
-
-    check all ico <- ico_generator, max_runs: 100 do
+    check all(ico <- StreamData.string(:alphanumeric, length: 8), max_runs: 100) do
       result = CzechValidators.validate_ico(ico)
 
       # Result should always be either {:ok, boolean()} or {:error, reason}

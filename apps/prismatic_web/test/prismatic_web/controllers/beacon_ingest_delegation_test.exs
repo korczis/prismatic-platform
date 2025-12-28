@@ -129,11 +129,12 @@ defmodule PrismaticWeb.BeaconIngestDelegationTest do
 
     test "GET /api/beacon/pixel returns GIF and processes async", %{conn: conn} do
       # Pixel endpoint should return GIF immediately and process via Ingest async
-      conn = get(conn, "/api/beacon/pixel", %{
-        "session_id" => "sess_pixel_test",
-        "url" => "https://example.com/tracked",
-        "workspace_id" => "ws_pixel_test"
-      })
+      conn =
+        get(conn, "/api/beacon/pixel", %{
+          "session_id" => "sess_pixel_test",
+          "url" => "https://example.com/tracked",
+          "workspace_id" => "ws_pixel_test"
+        })
 
       # Verify pixel response (proves fire-and-forget Ingest delegation works)
       assert conn.status == 200
@@ -147,11 +148,12 @@ defmodule PrismaticWeb.BeaconIngestDelegationTest do
       # Test Ingest interface works (proving controllers can delegate)
       # Note: Module loads at runtime from other umbrella app
       try do
-        result = Prismatic.VisitorIntelligence.Ingest.process_event("test_ws", %{
-          "session_id" => "test_sess",
-          "event_type" => "pageview",
-          "timestamp" => "2025-12-22T10:00:00Z"
-        })
+        result =
+          Prismatic.VisitorIntelligence.Ingest.process_event("test_ws", %{
+            "session_id" => "test_sess",
+            "event_type" => "pageview",
+            "timestamp" => "2025-12-22T10:00:00Z"
+          })
 
         # Should either succeed or fail with expected errors (not crash)
         assert result == :ok or match?({:error, _, _}, result)
@@ -159,6 +161,7 @@ defmodule PrismaticWeb.BeaconIngestDelegationTest do
         :exit, _ ->
           # Module may not be started in test environment - accept this
           assert true
+
         :error, :undef ->
           # Module exists but function undefined - this would be a real error
           flunk("Ingest.process_event/2 not defined")

@@ -244,8 +244,12 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
 
   defp estimate_attribution_accuracy(tom_models, attributed_beliefs) do
     case {tom_models, attributed_beliefs} do
-      {[], _} -> 0.5
-      {_, []} -> 0.5
+      {[], _} ->
+        0.5
+
+      {_, []} ->
+        0.5
+
       {[_ | _], [_ | _]} ->
         # Compare ToM predictions with attributed beliefs
         tom_count = length(tom_models)
@@ -271,7 +275,8 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
           max_depth: Enum.max(depths),
           model_count: length(tom_models),
           average_confidence: avg_confidence,
-          summary: "#{length(tom_models)} models at depths #{Enum.min(depths)}-#{Enum.max(depths)}"
+          summary:
+            "#{length(tom_models)} models at depths #{Enum.min(depths)}-#{Enum.max(depths)}"
         }
     end
   end
@@ -315,7 +320,9 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
 
   defp calculate_max_tom_depth(tom_models) do
     case tom_models do
-      [] -> 0
+      [] ->
+        0
+
       [_ | _] ->
         tom_models
         |> Enum.map(& &1.depth)
@@ -325,7 +332,9 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
 
   defp estimate_model_accuracy(tom_models) do
     case tom_models do
-      [] -> 0.0
+      [] ->
+        0.0
+
       [_ | _] ->
         tom_models
         |> Enum.map(& &1.confidence)
@@ -344,7 +353,9 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
     # Confidence decreases with depth
     base_confidence =
       case inferred_beliefs do
-        [] -> 0.3
+        [] ->
+          0.3
+
         [_ | _] ->
           avg = Enum.map(inferred_beliefs, & &1.confidence) |> average()
           avg
@@ -357,15 +368,17 @@ defmodule PrismaticNabla.Levels.MetacognitiveEcho do
   end
 
   defp calculate_sio_confidence(tom_models, attributed_beliefs) do
-    tom_factor = case tom_models do
-      [] -> 0.3
-      [_ | _] -> 0.6
-    end
+    tom_factor =
+      case tom_models do
+        [] -> 0.3
+        [_ | _] -> 0.6
+      end
 
-    attr_factor = case attributed_beliefs do
-      [] -> 0.3
-      [_ | _] -> 0.7
-    end
+    attr_factor =
+      case attributed_beliefs do
+        [] -> 0.3
+        [_ | _] -> 0.7
+      end
 
     Float.round((tom_factor + attr_factor) / 2, 3)
   end

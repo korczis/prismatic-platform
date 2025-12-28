@@ -53,11 +53,11 @@ defmodule Prismatic.Integration.TrinitySupervisor do
 
   @type health_status :: :healthy | :degraded | :unhealthy | :critical
   @type component_status :: %{
-    name: atom(),
-    pid: pid() | nil,
-    status: :running | :stopped | :restarting,
-    restart_count: non_neg_integer()
-  }
+          name: atom(),
+          pid: pid() | nil,
+          status: :running | :stopped | :restarting,
+          restart_count: non_neg_integer()
+        }
 
   # ===========================================================================
   # Client API
@@ -132,12 +132,13 @@ defmodule Prismatic.Integration.TrinitySupervisor do
         overall_status = calculate_overall_status(component_statuses)
         rigidity_score = calculate_rigidity_score(component_statuses)
 
-        {:ok, %{
-          status: overall_status,
-          components: component_statuses,
-          rigidity_score: rigidity_score,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           status: overall_status,
+           components: component_statuses,
+           rigidity_score: rigidity_score,
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
     end
   end
 
@@ -148,9 +149,11 @@ defmodule Prismatic.Integration.TrinitySupervisor do
   def component_counts do
     case health_check() do
       {:ok, %{components: components}} ->
-        counts = Enum.reduce(components, %{running: 0, stopped: 0, restarting: 0}, fn comp, acc ->
-          Map.update(acc, comp.status, 1, &(&1 + 1))
-        end)
+        counts =
+          Enum.reduce(components, %{running: 0, stopped: 0, restarting: 0}, fn comp, acc ->
+            Map.update(acc, comp.status, 1, &(&1 + 1))
+          end)
+
         {:ok, counts}
 
       error ->
@@ -187,7 +190,10 @@ defmodule Prismatic.Integration.TrinitySupervisor do
                 :ok
 
               error ->
-                Logger.error("[TrinitySupervisor] Failed to restart #{component_name}: #{inspect(error)}")
+                Logger.error(
+                  "[TrinitySupervisor] Failed to restart #{component_name}: #{inspect(error)}"
+                )
+
                 error
             end
 
@@ -223,7 +229,9 @@ defmodule Prismatic.Integration.TrinitySupervisor do
   @doc """
   Returns the list of all supervised children with their specs.
   """
-  @spec list_children() :: [{atom(), pid() | :undefined | :restarting, :worker | :supervisor, [module()]}]
+  @spec list_children() :: [
+          {atom(), pid() | :undefined | :restarting, :worker | :supervisor, [module()]}
+        ]
   def list_children do
     case Process.whereis(__MODULE__) do
       nil -> []
@@ -258,44 +266,55 @@ defmodule Prismatic.Integration.TrinitySupervisor do
     children = []
 
     # 1. Telemetry first (optional, independent)
-    children = if start_telemetry do
-      children ++ [
-        {Prismatic.Integration.TrinityTelemetry, []}
-      ]
-    else
-      children
-    end
+    children =
+      if start_telemetry do
+        children ++
+          [
+            {Prismatic.Integration.TrinityTelemetry, []}
+          ]
+      else
+        children
+      end
 
     # 2. Orchestrator (must start before coordinators)
-    children = if start_orchestrator do
-      children ++ [
-        {Prismatic.Integration.TrinityOrchestrator, []}
-      ]
-    else
-      children
-    end
+    children =
+      if start_orchestrator do
+        children ++
+          [
+            {Prismatic.Integration.TrinityOrchestrator, []}
+          ]
+      else
+        children
+      end
 
     # 3. Coordinators (order matters for dependencies)
-    children = if start_coordinators do
-      children ++ [
-        {Prismatic.Integration.GitLabSupremeCoordinator, []},
-        {Prismatic.Integration.AIADSupremeCoordinator, []},
-        {Prismatic.Integration.SelfSupremeCoordinator, []}
-      ]
-    else
-      children
-    end
+    children =
+      if start_coordinators do
+        children ++
+          [
+            {Prismatic.Integration.GitLabSupremeCoordinator, []},
+            {Prismatic.Integration.AIADSupremeCoordinator, []},
+            {Prismatic.Integration.SelfSupremeCoordinator, []}
+          ]
+      else
+        children
+      end
 
     children
   end
 
   defp get_component_status({id, pid, _type, _modules}) do
-    status = case pid do
-      :undefined -> :stopped
-      :restarting -> :restarting
-      pid when is_pid(pid) ->
-        if Process.alive?(pid), do: :running, else: :stopped
-    end
+    status =
+      case pid do
+        :undefined ->
+          :stopped
+
+        :restarting ->
+          :restarting
+
+        pid when is_pid(pid) ->
+          if Process.alive?(pid), do: :running, else: :stopped
+      end
 
     %{
       name: id,

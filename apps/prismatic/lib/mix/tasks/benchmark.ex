@@ -220,6 +220,7 @@ defmodule Mix.Tasks.Benchmark do
       users: Enum.map(1..10, fn i -> %{id: i, name: "User #{i}", email: "user#{i}@test.com"} end),
       metadata: %{version: "1.0", timestamp: "2025-01-01T00:00:00Z"}
     }
+
     Jason.encode!(data)
   end
 
@@ -274,6 +275,7 @@ defmodule Mix.Tasks.Benchmark do
   defp send_message_benchmark do
     self_pid = self()
     send(self_pid, :test_message)
+
     receive do
       :test_message -> :ok
     after
@@ -309,13 +311,23 @@ defmodule Mix.Tasks.Benchmark do
     IO.puts("")
 
     IO.puts("  Total benchmarks: #{output.summary.total_benchmarks}")
-    IO.puts("  Fastest: \e[32m#{output.summary.fastest.name}\e[0m (#{format_ops(output.summary.fastest.ops_per_second)})")
-    IO.puts("  Slowest: \e[33m#{output.summary.slowest.name}\e[0m (#{format_ops(output.summary.slowest.ops_per_second)})")
+
+    IO.puts(
+      "  Fastest: \e[32m#{output.summary.fastest.name}\e[0m (#{format_ops(output.summary.fastest.ops_per_second)})"
+    )
+
+    IO.puts(
+      "  Slowest: \e[33m#{output.summary.slowest.name}\e[0m (#{format_ops(output.summary.slowest.ops_per_second)})"
+    )
+
     IO.puts("")
 
     IO.puts("\e[1mBy Category:\e[0m")
+
     Enum.each(output.summary.by_category, fn {cat, stats} ->
-      IO.puts("  #{String.pad_trailing(to_string(cat), 15)} #{stats.count} tests, avg #{format_ops(stats.avg_ops_per_second)}")
+      IO.puts(
+        "  #{String.pad_trailing(to_string(cat), 15)} #{stats.count} tests, avg #{format_ops(stats.avg_ops_per_second)}"
+      )
     end)
 
     IO.puts("")

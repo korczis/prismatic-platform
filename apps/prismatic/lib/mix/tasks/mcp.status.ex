@@ -214,8 +214,14 @@ defmodule Mix.Tasks.Mcp.Status do
       health = status.health
       health_color = health_to_color(health.overall)
       IO.puts("Overall: #{health_color}#{health.overall}#{IO.ANSI.reset()}")
-      IO.puts("Internal Servers: #{health_to_color(health.internal)}#{health.internal}#{IO.ANSI.reset()}")
-      IO.puts("External Servers: #{health_to_color(health.external)}#{health.external}#{IO.ANSI.reset()}")
+
+      IO.puts(
+        "Internal Servers: #{health_to_color(health.internal)}#{health.internal}#{IO.ANSI.reset()}"
+      )
+
+      IO.puts(
+        "External Servers: #{health_to_color(health.external)}#{health.external}#{IO.ANSI.reset()}"
+      )
     end
 
     # Deployment Status
@@ -243,7 +249,11 @@ defmodule Mix.Tasks.Mcp.Status do
 
       if Map.has_key?(internal, :servers) do
         Enum.each(internal.servers, fn {id, server} ->
-          status_icon = if server.status == :online, do: "#{IO.ANSI.green()}OK#{IO.ANSI.reset()}", else: "#{IO.ANSI.red()}FAIL#{IO.ANSI.reset()}"
+          status_icon =
+            if server.status == :online,
+              do: "#{IO.ANSI.green()}OK#{IO.ANSI.reset()}",
+              else: "#{IO.ANSI.red()}FAIL#{IO.ANSI.reset()}"
+
           IO.puts("  #{id}: #{status_icon}")
         end)
 
@@ -260,11 +270,13 @@ defmodule Mix.Tasks.Mcp.Status do
 
       if Map.has_key?(external, :servers) do
         Enum.each(external.servers, fn server ->
-          status_icon = case server.status do
-            :online -> "#{IO.ANSI.green()}OK#{IO.ANSI.reset()}"
-            :disabled -> "#{IO.ANSI.yellow()}DISABLED#{IO.ANSI.reset()}"
-            _ -> "#{IO.ANSI.red()}OFFLINE#{IO.ANSI.reset()}"
-          end
+          status_icon =
+            case server.status do
+              :online -> "#{IO.ANSI.green()}OK#{IO.ANSI.reset()}"
+              :disabled -> "#{IO.ANSI.yellow()}DISABLED#{IO.ANSI.reset()}"
+              _ -> "#{IO.ANSI.red()}OFFLINE#{IO.ANSI.reset()}"
+            end
+
           IO.puts("  #{server.id}: #{status_icon} (priority: #{server.priority})")
         end)
       end
@@ -339,6 +351,9 @@ defmodule Mix.Tasks.Mcp.Status do
 
   defp format_duration(nil), do: "N/A"
   defp format_duration(seconds) when seconds < 60, do: "#{seconds}s"
-  defp format_duration(seconds) when seconds < 3600, do: "#{div(seconds, 60)}m #{rem(seconds, 60)}s"
+
+  defp format_duration(seconds) when seconds < 3600,
+    do: "#{div(seconds, 60)}m #{rem(seconds, 60)}s"
+
   defp format_duration(seconds), do: "#{div(seconds, 3600)}h #{div(rem(seconds, 3600), 60)}m"
 end

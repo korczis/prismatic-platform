@@ -61,19 +61,20 @@ defmodule Prismatic.MCP.Tools.PVMExecutionTest do
     end
 
     test "pvm.estimate works without IR modules loaded" do
-      {:ok, result} = PVMExecution.execute_tool("pvm.estimate", %{
-        "ir_case" => %{
-          "id" => "test_case",
-          "name" => "Test Case",
-          "nodes" => [
-            %{"id" => "n1", "kind" => "input"},
-            %{"id" => "n2", "kind" => "transform"}
-          ],
-          "edges" => [
-            %{"source" => "n1", "target" => "n2", "type" => "data_flow"}
-          ]
-        }
-      })
+      {:ok, result} =
+        PVMExecution.execute_tool("pvm.estimate", %{
+          "ir_case" => %{
+            "id" => "test_case",
+            "name" => "Test Case",
+            "nodes" => [
+              %{"id" => "n1", "kind" => "input"},
+              %{"id" => "n2", "kind" => "transform"}
+            ],
+            "edges" => [
+              %{"source" => "n1", "target" => "n2", "type" => "data_flow"}
+            ]
+          }
+        })
 
       assert result["success"] == true
       assert result["data"]["node_count"] == 2
@@ -84,17 +85,20 @@ defmodule Prismatic.MCP.Tools.PVMExecutionTest do
     end
 
     test "pvm.compile returns module not loaded error when PVM not available" do
-      result = PVMExecution.execute_tool("pvm.compile", %{
-        "ir_case" => %{
-          "id" => "test",
-          "nodes" => [],
-          "edges" => []
-        }
-      })
+      result =
+        PVMExecution.execute_tool("pvm.compile", %{
+          "ir_case" => %{
+            "id" => "test",
+            "nodes" => [],
+            "edges" => []
+          }
+        })
 
       # Will either succeed if PVM modules loaded or return MODULE_NOT_LOADED
       case result do
-        {:ok, _} -> assert true
+        {:ok, _} ->
+          assert true
+
         {:error, error} ->
           assert error["success"] == false
           # Either COMPILATION_FAILED or MODULE_NOT_LOADED is acceptable
@@ -127,20 +131,22 @@ defmodule Prismatic.MCP.Tools.PVMExecutionTest do
     end
 
     test "pvm.trace respects limit parameter" do
-      result = PVMExecution.execute_tool("pvm.trace", %{
-        "runtime" => %{
-          "status" => "running",
-          "events" => [],
-          "registers" => %{},
-          "instruction_pointer" => 0
-        },
-        "limit" => 10
-      })
+      result =
+        PVMExecution.execute_tool("pvm.trace", %{
+          "runtime" => %{
+            "status" => "running",
+            "events" => [],
+            "registers" => %{},
+            "instruction_pointer" => 0
+          },
+          "limit" => 10
+        })
 
       case result do
         {:ok, response} ->
           assert response["success"] == true
           assert response["data"]["returned_events"] <= 10
+
         {:error, error} ->
           # Module not loaded is acceptable in test environment
           assert error["error"]["code"] == "MODULE_NOT_LOADED"
@@ -150,13 +156,14 @@ defmodule Prismatic.MCP.Tools.PVMExecutionTest do
 
   describe "response format" do
     test "successful response has correct structure" do
-      {:ok, result} = PVMExecution.execute_tool("pvm.estimate", %{
-        "ir_case" => %{
-          "id" => "test",
-          "nodes" => [],
-          "edges" => []
-        }
-      })
+      {:ok, result} =
+        PVMExecution.execute_tool("pvm.estimate", %{
+          "ir_case" => %{
+            "id" => "test",
+            "nodes" => [],
+            "edges" => []
+          }
+        })
 
       assert Map.has_key?(result, "success")
       assert Map.has_key?(result, "data")

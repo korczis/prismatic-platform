@@ -12,12 +12,12 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
 
   use PrismaticWeb.ConnCase, async: true
 
+  import Ecto.Query
+  import Mox
+
   alias Hawkeye.Billing
   alias Hawkeye.Billing.WorkspaceSubscription
   alias Prismatic.Repo
-
-  import Ecto.Query
-  import Mox
 
   # Set up mocks before each test
   setup :verify_on_exit!
@@ -28,7 +28,8 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
       try do
         Repo.delete_all(WorkspaceSubscription)
       rescue
-        _ -> :ok  # Repo might not be started in test environment
+        # Repo might not be started in test environment
+        _ -> :ok
       end
     end
 
@@ -46,14 +47,16 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
           "subscription_id" => "sub_test_123",
           "customer_id" => "cus_test_123",
           "status" => "active",
-          "current_period_start" => 1_640_995_200, # 2022-01-01 00:00:00 UTC
-          "current_period_end" => 1_643_673_600,   # 2022-02-01 00:00:00 UTC
+          # 2022-01-01 00:00:00 UTC
+          "current_period_start" => 1_640_995_200,
+          # 2022-02-01 00:00:00 UTC
+          "current_period_end" => 1_643_673_600,
           "metadata" => %{
             "workspace_id" => workspace_id,
             "plan" => "pro"
           }
         },
-        "timestamp" => DateTime.utc_now() |> DateTime.to_unix()
+        "timestamp" => DateTime.to_unix(DateTime.utc_now())
       }
     }
   end
@@ -140,30 +143,35 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
   end
 
   describe "TASK F.3 - Webhook-driven Subscription Creation" do
-    test "webhook creates workspace subscription idempotently", %{sample_dodo_webhook: webhook_event, workspace_id: workspace_id} do
+    test "webhook creates workspace subscription idempotently", %{
+      sample_dodo_webhook: webhook_event,
+      workspace_id: workspace_id
+    } do
       # Mock WorkspaceSubscription creation for testing
       expect(Hawkeye.Billing.WorkspaceSubscriptionMock, :create_or_update_subscription, 2, fn _repo, attrs ->
-        {:ok, %WorkspaceSubscription{
-          id: Ecto.UUID.generate(),
-          workspace_id: attrs.workspace_id,
-          provider: attrs.provider,
-          plan: attrs.plan,
-          status: attrs.status,
-          provider_subscription_id: attrs.provider_subscription_id,
-          provider_customer_id: attrs.provider_customer_id,
-          created_via: attrs.created_via,
-          inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %WorkspaceSubscription{
+           id: Ecto.UUID.generate(),
+           workspace_id: attrs.workspace_id,
+           provider: attrs.provider,
+           plan: attrs.plan,
+           status: attrs.status,
+           provider_subscription_id: attrs.provider_subscription_id,
+           provider_customer_id: attrs.provider_customer_id,
+           created_via: attrs.created_via,
+           inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+           updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+         }}
       end)
 
       # Send webhook request with proper signature
       webhook_body = Jason.encode!(webhook_event)
       signature = generate_valid_signature(webhook_body)
 
-      conn = build_conn()
-             |> put_req_header("webhook-signature", signature)
-             |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("webhook-signature", signature)
+        |> put_req_header("content-type", "application/json")
 
       # Post webhook event
       conn = post(conn, ~p"/webhooks/dodo", webhook_body)
@@ -184,9 +192,10 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
       assert subscription.created_via == "webhook"
 
       # Test idempotency - send same webhook again
-      conn2 = build_conn()
-              |> put_req_header("webhook-signature", signature)
-              |> put_req_header("content-type", "application/json")
+      conn2 =
+        build_conn()
+        |> put_req_header("webhook-signature", signature)
+        |> put_req_header("content-type", "application/json")
 
       conn2 = post(conn2, ~p"/webhooks/dodo", webhook_body)
 
@@ -201,9 +210,10 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
       webhook_body = Jason.encode!(webhook_event)
       invalid_signature = "invalid_signature"
 
-      conn = build_conn()
-             |> put_req_header("webhook-signature", invalid_signature)
-             |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("webhook-signature", invalid_signature)
+        |> put_req_header("content-type", "application/json")
 
       # Post webhook event with invalid signature
       conn = post(conn, ~p"/webhooks/dodo", webhook_body)
@@ -218,8 +228,7 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
     test "webhook without signature is rejected", %{sample_dodo_webhook: webhook_event} do
       webhook_body = Jason.encode!(webhook_event)
 
-      conn = build_conn()
-             |> put_req_header("content-type", "application/json")
+      conn = put_req_header(build_conn(), "content-type", "application/json")
 
       # Post webhook event without signature header
       conn = post(conn, ~p"/webhooks/dodo", webhook_body)
@@ -240,9 +249,10 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
       webhook_body = Jason.encode!(webhook_event)
       signature = generate_valid_signature(webhook_body)
 
-      webhook_conn = build_conn()
-                     |> put_req_header("webhook-signature", signature)
-                     |> put_req_header("content-type", "application/json")
+      webhook_conn =
+        build_conn()
+        |> put_req_header("webhook-signature", signature)
+        |> put_req_header("content-type", "application/json")
 
       webhook_conn = post(webhook_conn, ~p"/webhooks/dodo", webhook_body)
       assert json_response(webhook_conn, 200)["received"] == true
@@ -280,9 +290,10 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
       webhook_body = Jason.encode!(webhook_event)
       signature = generate_valid_signature(webhook_body)
 
-      webhook_conn = build_conn()
-                     |> put_req_header("webhook-signature", signature)
-                     |> put_req_header("content-type", "application/json")
+      webhook_conn =
+        build_conn()
+        |> put_req_header("webhook-signature", signature)
+        |> put_req_header("content-type", "application/json")
 
       webhook_conn = post(webhook_conn, ~p"/webhooks/dodo", webhook_body)
       assert json_response(webhook_conn, 200)["received"] == true
@@ -326,10 +337,10 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
 
       # Verify Stripe webhook controller still exists separately
       assert Code.ensure_loaded?(PrismaticWeb.StripeWebhookController) ||
-             Code.ensure_loaded?(PrismaticWeb.Webhooks.StripeController)
+               Code.ensure_loaded?(PrismaticWeb.Webhooks.StripeController)
 
       # Verify Dodo uses separate WorkspaceSubscription schema
-      assert Code.ensure_loaded?(Hawkeye.Billing.WorkspaceSubscription)
+      assert Code.ensure_loaded?(WorkspaceSubscription)
 
       # Verify different routes exist
       assert router_has_route?("/webhooks/dodo", "POST")
@@ -355,10 +366,10 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
         status: "active",
         provider_customer_id: "cus_test_123",
         provider_subscription_id: "sub_test_123",
-        current_period_start: DateTime.utc_now() |> DateTime.truncate(:second),
+        current_period_start: DateTime.truncate(DateTime.utc_now(), :second),
         current_period_end: DateTime.utc_now() |> DateTime.add(30, :day) |> DateTime.truncate(:second),
         created_via: "webhook",
-        last_synced_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        last_synced_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, subscription} = WorkspaceSubscription.create_or_update_subscription(Repo, attrs)
@@ -369,10 +380,11 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
 
       # Verify workspace can theoretically have multiple providers
       # (although business logic might prevent this in practice)
-      stripe_attrs = Map.merge(attrs, %{
-        provider: "stripe",
-        provider_subscription_id: "stripe_sub_123"
-      })
+      stripe_attrs =
+        Map.merge(attrs, %{
+          provider: "stripe",
+          provider_subscription_id: "stripe_sub_123"
+        })
 
       {:ok, stripe_subscription} = WorkspaceSubscription.create_or_update_subscription(Repo, stripe_attrs)
 
@@ -390,9 +402,10 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
       invalid_json = "{invalid json"
       signature = generate_valid_signature(invalid_json)
 
-      conn = build_conn()
-             |> put_req_header("webhook-signature", signature)
-             |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("webhook-signature", signature)
+        |> put_req_header("content-type", "application/json")
 
       conn = post(conn, ~p"/webhooks/dodo", invalid_json)
 
@@ -413,9 +426,10 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
       webhook_body = Jason.encode!(incomplete_webhook)
       signature = generate_valid_signature(webhook_body)
 
-      conn = build_conn()
-             |> put_req_header("webhook-signature", signature)
-             |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("webhook-signature", signature)
+        |> put_req_header("content-type", "application/json")
 
       conn = post(conn, ~p"/webhooks/dodo", webhook_body)
 
@@ -436,9 +450,10 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
       webhook_body = Jason.encode!(unknown_webhook)
       signature = generate_valid_signature(webhook_body)
 
-      conn = build_conn()
-             |> put_req_header("webhook-signature", signature)
-             |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("webhook-signature", signature)
+        |> put_req_header("content-type", "application/json")
 
       conn = post(conn, ~p"/webhooks/dodo", webhook_body)
 
@@ -456,10 +471,10 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
         status: "active",
         provider_customer_id: "cus_test_same_plan",
         provider_subscription_id: "sub_test_same_plan",
-        current_period_start: DateTime.utc_now() |> DateTime.truncate(:second),
+        current_period_start: DateTime.truncate(DateTime.utc_now(), :second),
         current_period_end: DateTime.utc_now() |> DateTime.add(30, :day) |> DateTime.truncate(:second),
         created_via: "webhook",
-        last_synced_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        last_synced_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, _subscription} = WorkspaceSubscription.create_or_update_subscription(Repo, attrs)
@@ -473,9 +488,11 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
         {:ok, _checkout_result} ->
           # Checkout creation succeeded, which is acceptable
           :ok
+
         {:error, :same_plan} ->
           # Business logic prevented same-plan upgrade, which is also acceptable
           :ok
+
         {:error, reason} ->
           # Should not have other errors for same-plan scenario
           flunk("Unexpected error for same-plan upgrade: #{inspect(reason)}")
@@ -488,7 +505,9 @@ defmodule PrismaticWeb.Billing.DodoIntegrationTest do
     # Mock signature - in real tests, this would use the actual HMAC algorithm
     # For now, we'll return a test signature that the test environment accepts
     secret = "test_webhook_secret"
-    :crypto.mac(:hmac, :sha256, secret, payload)
+
+    :hmac
+    |> :crypto.mac(:sha256, secret, payload)
     |> Base.encode16(case: :lower)
   end
 

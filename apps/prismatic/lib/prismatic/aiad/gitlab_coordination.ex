@@ -42,33 +42,44 @@ defmodule Prismatic.AIAD.GitLabCoordination do
   require Logger
 
   @type gitlab_operation ::
-    :issue_create | :issue_update | :issue_close |
-    :mr_create | :mr_review | :mr_merge |
-    :pipeline_trigger | :pipeline_monitor |
-    :webhook_process | :repository_analyze |
-    :deployment_coordinate | :quality_enforce
+          :issue_create
+          | :issue_update
+          | :issue_close
+          | :mr_create
+          | :mr_review
+          | :mr_merge
+          | :pipeline_trigger
+          | :pipeline_monitor
+          | :webhook_process
+          | :repository_analyze
+          | :deployment_coordinate
+          | :quality_enforce
 
   @type agent_assignment :: %{
-    agent_id: String.t(),
-    agent_type: atom(),
-    operation: gitlab_operation(),
-    priority: integer(),
-    estimated_duration: integer(),
-    dependencies: [String.t()]
-  }
+          agent_id: String.t(),
+          agent_type: atom(),
+          operation: gitlab_operation(),
+          priority: integer(),
+          estimated_duration: integer(),
+          dependencies: [String.t()]
+        }
 
   @type coordination_state :: %{
-    active_operations: %{String.t() => map()},
-    agent_assignments: %{String.t() => agent_assignment()},
-    operation_history: [map()],
-    performance_metrics: map(),
-    error_recovery: map()
-  }
+          active_operations: %{String.t() => map()},
+          agent_assignments: %{String.t() => agent_assignment()},
+          operation_history: [map()],
+          performance_metrics: map(),
+          error_recovery: map()
+        }
 
   # Agent mapping for GitLab operations
   @agent_mappings %{
     # Issue management agents
-    issue_create: ["issue-intelligence-coordinator", "repository-analysis-expert", "archer-coordinator"],
+    issue_create: [
+      "issue-intelligence-coordinator",
+      "repository-analysis-expert",
+      "archer-coordinator"
+    ],
     issue_update: ["issue-intelligence-coordinator", "analytics-intelligence-commander"],
     issue_close: ["issue-intelligence-coordinator", "validation-agent"],
 
@@ -85,13 +96,25 @@ defmodule Prismatic.AIAD.GitLabCoordination do
     webhook_process: ["webhook-processor", "intelligence-fusion-coordinator"],
 
     # Repository analysis agents
-    repository_analyze: ["repository-analysis-expert", "code-review-automation-agent", "performance-profiling-agent"],
+    repository_analyze: [
+      "repository-analysis-expert",
+      "code-review-automation-agent",
+      "performance-profiling-agent"
+    ],
 
     # Deployment coordination agents
-    deployment_coordinate: ["deployment-commander", "flyio-deployment-specialist", "deployment-rollback-specialist"],
+    deployment_coordinate: [
+      "deployment-commander",
+      "flyio-deployment-specialist",
+      "deployment-rollback-specialist"
+    ],
 
     # Quality enforcement agents
-    quality_enforce: ["quality-enforce", "qa-review-specialist", "chronic-documentation-specialist"]
+    quality_enforce: [
+      "quality-enforce",
+      "qa-review-specialist",
+      "chronic-documentation-specialist"
+    ]
   }
 
   @doc """
@@ -104,7 +127,8 @@ defmodule Prismatic.AIAD.GitLabCoordination do
   @doc """
   Coordinate GitLab operation with appropriate AIAD agents
   """
-  @spec coordinate_operation(gitlab_operation(), map()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec coordinate_operation(gitlab_operation(), map()) ::
+          {:ok, String.t()} | {:error, String.t()}
   def coordinate_operation(operation, context \\ %{}) do
     GenServer.call(__MODULE__, {:coordinate_operation, operation, context})
   end
@@ -184,9 +208,10 @@ defmodule Prismatic.AIAD.GitLabCoordination do
           phases: create_operation_phases(operation, assignments)
         }
 
-        updated_state = %{state |
-          active_operations: Map.put(state.active_operations, operation_id, operation_data),
-          agent_assignments: merge_assignments(state.agent_assignments, assignments)
+        updated_state = %{
+          state
+          | active_operations: Map.put(state.active_operations, operation_id, operation_data),
+            agent_assignments: merge_assignments(state.agent_assignments, assignments)
         }
 
         # Start operation execution asynchronously
@@ -223,17 +248,18 @@ defmodule Prismatic.AIAD.GitLabCoordination do
 
   @impl true
   def handle_call(:get_active_operations, _from, state) do
-    operations = state.active_operations
-    |> Map.values()
-    |> Enum.map(fn op ->
-      %{
-        id: op.id,
-        type: op.type,
-        status: op.status,
-        progress: calculate_operation_progress(op),
-        started_at: op.started_at
-      }
-    end)
+    operations =
+      state.active_operations
+      |> Map.values()
+      |> Enum.map(fn op ->
+        %{
+          id: op.id,
+          type: op.type,
+          status: op.status,
+          progress: calculate_operation_progress(op),
+          started_at: op.started_at
+        }
+      end)
 
     {:reply, {:ok, operations}, state}
   end
@@ -251,8 +277,10 @@ defmodule Prismatic.AIAD.GitLabCoordination do
         end)
 
         updated_operation = %{operation | status: :stopped, stopped_at: DateTime.utc_now()}
-        updated_state = %{state |
-          active_operations: Map.put(state.active_operations, operation_id, updated_operation)
+
+        updated_state = %{
+          state
+          | active_operations: Map.put(state.active_operations, operation_id, updated_operation)
         }
 
         Logger.info("Stopped GitLab operation: #{operation.type} [#{operation_id}]")
@@ -288,8 +316,10 @@ defmodule Prismatic.AIAD.GitLabCoordination do
           original_operation_id: operation_id
         }
 
-        updated_state = %{state |
-          active_operations: Map.put(state.active_operations, supreme_operation_id, supreme_operation)
+        updated_state = %{
+          state
+          | active_operations:
+              Map.put(state.active_operations, supreme_operation_id, supreme_operation)
         }
 
         # Execute with SUPREME priority
@@ -299,16 +329,19 @@ defmodule Prismatic.AIAD.GitLabCoordination do
 
       operation ->
         # Upgrade existing operation to SUPREME priority
-        supreme_assignments = create_supreme_assignments(Map.merge(operation.context, override_context))
+        supreme_assignments =
+          create_supreme_assignments(Map.merge(operation.context, override_context))
 
-        updated_operation = %{operation |
-          status: :supreme_priority,
-          assignments: supreme_assignments,
-          supreme_override_at: DateTime.utc_now()
+        updated_operation = %{
+          operation
+          | status: :supreme_priority,
+            assignments: supreme_assignments,
+            supreme_override_at: DateTime.utc_now()
         }
 
-        updated_state = %{state |
-          active_operations: Map.put(state.active_operations, operation_id, updated_operation)
+        updated_state = %{
+          state
+          | active_operations: Map.put(state.active_operations, operation_id, updated_operation)
         }
 
         {:reply, {:ok, operation_id}, updated_state}
@@ -330,10 +363,11 @@ defmodule Prismatic.AIAD.GitLabCoordination do
 
       # Update operation status to completed
       update_operation_status(operation.id, :completed)
-
     rescue
       error ->
-        Logger.error("GitLab operation failed: #{operation.type} [#{operation.id}] - #{inspect(error)}")
+        Logger.error(
+          "GitLab operation failed: #{operation.type} [#{operation.id}] - #{inspect(error)}"
+        )
 
         # Trigger error recovery
         trigger_error_recovery(operation, error)
@@ -349,19 +383,22 @@ defmodule Prismatic.AIAD.GitLabCoordination do
 
     try do
       # Supreme operations execute all phases in parallel for maximum speed
-      tasks = Enum.map(operation.phases, fn phase ->
-        Task.async(fn -> execute_supreme_phase(operation, phase) end)
-      end)
+      tasks =
+        Enum.map(operation.phases, fn phase ->
+          Task.async(fn -> execute_supreme_phase(operation, phase) end)
+        end)
 
       # Wait for all phases to complete
-      Task.await_many(tasks, 300_000) # 5 minute timeout for SUPREME operations
+      # 5 minute timeout for SUPREME operations
+      Task.await_many(tasks, 300_000)
 
       Logger.warning("SUPREME GitLab operation COMPLETED: #{operation.type} [#{operation.id}]")
       update_operation_status(operation.id, :supreme_completed)
-
     rescue
       error ->
-        Logger.error("SUPREME GitLab operation FAILED: #{operation.type} [#{operation.id}] - #{inspect(error)}")
+        Logger.error(
+          "SUPREME GitLab operation FAILED: #{operation.type} [#{operation.id}] - #{inspect(error)}"
+        )
 
         # Supreme failures trigger immediate escalation
         trigger_supreme_escalation(operation, error)
@@ -386,30 +423,39 @@ defmodule Prismatic.AIAD.GitLabCoordination do
     Logger.warning("Executing SUPREME phase: #{phase.name} for operation [#{operation.id}]")
 
     # Supreme phases execute with maximum concurrency and authority
-    tasks = Enum.map(phase.assignments, fn assignment_id ->
-      assignment = Enum.find(operation.assignments, fn a -> a.agent_id == assignment_id end)
-      Task.async(fn -> execute_supreme_assignment(assignment, operation.context) end)
-    end)
+    tasks =
+      Enum.map(phase.assignments, fn assignment_id ->
+        assignment = Enum.find(operation.assignments, fn a -> a.agent_id == assignment_id end)
+        Task.async(fn -> execute_supreme_assignment(assignment, operation.context) end)
+      end)
 
-    Task.await_many(tasks, 60_000) # 1 minute timeout per supreme phase
+    # 1 minute timeout per supreme phase
+    Task.await_many(tasks, 60_000)
   end
 
   defp execute_agent_assignment(assignment, context) do
-    Logger.info("Executing agent assignment: #{assignment.agent_id} for operation #{assignment.operation}")
+    Logger.info(
+      "Executing agent assignment: #{assignment.agent_id} for operation #{assignment.operation}"
+    )
 
     # Here we would integrate with the actual AIAD agent system
     # For now, simulate agent execution
 
-    _agent_context = Map.merge(context, %{
-      agent_id: assignment.agent_id,
-      operation: assignment.operation,
-      priority: assignment.priority
-    })
+    _agent_context =
+      Map.merge(context, %{
+        agent_id: assignment.agent_id,
+        operation: assignment.operation,
+        priority: assignment.priority
+      })
 
     # Simulate agent work using non-blocking wait
     # Note: In production this would be actual agent execution
     if assignment.estimated_duration > 0 do
-      Process.send_after(self(), {:agent_work_complete, assignment.agent_id}, assignment.estimated_duration)
+      Process.send_after(
+        self(),
+        {:agent_work_complete, assignment.agent_id},
+        assignment.estimated_duration
+      )
 
       receive do
         {:agent_work_complete, _agent_id} -> :ok
@@ -425,14 +471,15 @@ defmodule Prismatic.AIAD.GitLabCoordination do
     Logger.warning("Executing SUPREME agent assignment: #{assignment.agent_id}")
 
     # Supreme assignments execute with maximum authority and minimal delay
-    _supreme_context = Map.merge(context, %{
-      agent_id: assignment.agent_id,
-      operation: assignment.operation,
-      priority: :supreme,
-      authority: :archer_supreme,
-      bypass_queue: true,
-      emergency_execution: true
-    })
+    _supreme_context =
+      Map.merge(context, %{
+        agent_id: assignment.agent_id,
+        operation: assignment.operation,
+        priority: :supreme,
+        authority: :archer_supreme,
+        bypass_queue: true,
+        emergency_execution: true
+      })
 
     # Execute immediately with full resources
     Logger.warning("SUPREME assignment completed: #{assignment.agent_id}")
@@ -446,16 +493,17 @@ defmodule Prismatic.AIAD.GitLabCoordination do
         {:error, "No agent mapping found for operation: #{operation}"}
 
       agent_types ->
-        assignments = Enum.map(agent_types, fn agent_type ->
-          %{
-            agent_id: generate_agent_id(agent_type),
-            agent_type: agent_type,
-            operation: operation,
-            priority: calculate_agent_priority(agent_type, context),
-            estimated_duration: estimate_agent_duration(agent_type, operation),
-            dependencies: get_agent_dependencies(agent_type, agent_types)
-          }
-        end)
+        assignments =
+          Enum.map(agent_types, fn agent_type ->
+            %{
+              agent_id: generate_agent_id(agent_type),
+              agent_type: agent_type,
+              operation: operation,
+              priority: calculate_agent_priority(agent_type, context),
+              estimated_duration: estimate_agent_duration(agent_type, operation),
+              dependencies: get_agent_dependencies(agent_type, agent_types)
+            }
+          end)
 
         {:ok, assignments}
     end
@@ -476,17 +524,20 @@ defmodule Prismatic.AIAD.GitLabCoordination do
         agent_id: generate_agent_id(agent_type),
         agent_type: agent_type,
         operation: :supreme_override,
-        priority: 1000, # Maximum priority
-        estimated_duration: 1000, # 1 second for supreme operations
+        # Maximum priority
+        priority: 1000,
+        # 1 second for supreme operations
+        estimated_duration: 1000,
         dependencies: []
       }
     end)
   end
 
   defp merge_assignments(existing_assignments, new_assignments) do
-    new_assignment_map = Enum.reduce(new_assignments, %{}, fn assignment, acc ->
-      Map.put(acc, assignment.agent_id, assignment)
-    end)
+    new_assignment_map =
+      Enum.reduce(new_assignments, %{}, fn assignment, acc ->
+        Map.put(acc, assignment.agent_id, assignment)
+      end)
 
     Map.merge(existing_assignments, new_assignment_map)
   end
@@ -497,31 +548,69 @@ defmodule Prismatic.AIAD.GitLabCoordination do
     case operation do
       :issue_create ->
         [
-          %{name: "analysis", assignments: filter_assignments_by_type(assignments, ["repository-analysis-expert"])},
-          %{name: "validation", assignments: filter_assignments_by_type(assignments, ["issue-intelligence-coordinator"])},
-          %{name: "creation", assignments: filter_assignments_by_type(assignments, ["archer-coordinator"])}
+          %{
+            name: "analysis",
+            assignments: filter_assignments_by_type(assignments, ["repository-analysis-expert"])
+          },
+          %{
+            name: "validation",
+            assignments:
+              filter_assignments_by_type(assignments, ["issue-intelligence-coordinator"])
+          },
+          %{
+            name: "creation",
+            assignments: filter_assignments_by_type(assignments, ["archer-coordinator"])
+          }
         ]
 
       :mr_review ->
         [
-          %{name: "code_analysis", assignments: filter_assignments_by_type(assignments, ["code-review-automation-agent"])},
-          %{name: "security_check", assignments: filter_assignments_by_type(assignments, ["security-audit-specialist"])},
-          %{name: "quality_check", assignments: filter_assignments_by_type(assignments, ["quality-enforce"])},
-          %{name: "final_review", assignments: filter_assignments_by_type(assignments, ["quality-enforce"])}
+          %{
+            name: "code_analysis",
+            assignments: filter_assignments_by_type(assignments, ["code-review-automation-agent"])
+          },
+          %{
+            name: "security_check",
+            assignments: filter_assignments_by_type(assignments, ["security-audit-specialist"])
+          },
+          %{
+            name: "quality_check",
+            assignments: filter_assignments_by_type(assignments, ["quality-enforce"])
+          },
+          %{
+            name: "final_review",
+            assignments: filter_assignments_by_type(assignments, ["quality-enforce"])
+          }
         ]
 
       :deployment_coordinate ->
         [
-          %{name: "pre_deployment", assignments: filter_assignments_by_type(assignments, ["deployment-commander"])},
-          %{name: "deployment", assignments: filter_assignments_by_type(assignments, ["flyio-deployment-specialist"])},
-          %{name: "verification", assignments: filter_assignments_by_type(assignments, ["deployment-health-monitor"])},
-          %{name: "rollback_ready", assignments: filter_assignments_by_type(assignments, ["deployment-rollback-specialist"])}
+          %{
+            name: "pre_deployment",
+            assignments: filter_assignments_by_type(assignments, ["deployment-commander"])
+          },
+          %{
+            name: "deployment",
+            assignments: filter_assignments_by_type(assignments, ["flyio-deployment-specialist"])
+          },
+          %{
+            name: "verification",
+            assignments: filter_assignments_by_type(assignments, ["deployment-health-monitor"])
+          },
+          %{
+            name: "rollback_ready",
+            assignments:
+              filter_assignments_by_type(assignments, ["deployment-rollback-specialist"])
+          }
         ]
 
       _ ->
         # Generic phases for other operations
         [
-          %{name: "preparation", assignments: Enum.take(assignments, div(length(assignments), 2))},
+          %{
+            name: "preparation",
+            assignments: Enum.take(assignments, div(length(assignments), 2))
+          },
           %{name: "execution", assignments: Enum.drop(assignments, div(length(assignments), 2))}
         ]
     end
@@ -551,13 +640,14 @@ defmodule Prismatic.AIAD.GitLabCoordination do
   end
 
   defp calculate_agent_priority(agent_type, context) do
-    base_priority = case agent_type do
-      "archer-supreme" -> 1000
-      "supreme-coordinator" -> 900
-      "ma-intelligence-supreme-commander" -> 800
-      "alpha-squad-critical-ops" -> 700
-      _ -> 500
-    end
+    base_priority =
+      case agent_type do
+        "archer-supreme" -> 1000
+        "supreme-coordinator" -> 900
+        "ma-intelligence-supreme-commander" -> 800
+        "alpha-squad-critical-ops" -> 700
+        _ -> 500
+      end
 
     # Adjust based on context
     urgency_modifier = Map.get(context, "urgency", 1.0)
@@ -567,26 +657,41 @@ defmodule Prismatic.AIAD.GitLabCoordination do
 
   defp estimate_agent_duration(agent_type, operation) do
     # Base durations in milliseconds
-    base_duration = case {agent_type, operation} do
-      {"archer-supreme", _} -> 1_000  # 1 second
-      {"supreme-coordinator", _} -> 2_000  # 2 seconds
-      {_, :issue_create} -> 5_000  # 5 seconds
-      {_, :mr_review} -> 15_000  # 15 seconds
-      {_, :deployment_coordinate} -> 30_000  # 30 seconds
-      _ -> 10_000  # 10 seconds default
-    end
+    base_duration =
+      case {agent_type, operation} do
+        # 1 second
+        {"archer-supreme", _} -> 1_000
+        # 2 seconds
+        {"supreme-coordinator", _} -> 2_000
+        # 5 seconds
+        {_, :issue_create} -> 5_000
+        # 15 seconds
+        {_, :mr_review} -> 15_000
+        # 30 seconds
+        {_, :deployment_coordinate} -> 30_000
+        # 10 seconds default
+        _ -> 10_000
+      end
 
     base_duration
   end
 
   defp get_agent_dependencies(agent_type, all_agent_types) do
     # Define agent dependencies
-    dependencies = case agent_type do
-      "deployment-rollback-specialist" -> ["deployment-commander", "flyio-deployment-specialist"]
-      "quality-enforce" -> ["code-review-automation-agent"]
-      "deployment-health-monitor" -> ["flyio-deployment-specialist"]
-      _ -> []
-    end
+    dependencies =
+      case agent_type do
+        "deployment-rollback-specialist" ->
+          ["deployment-commander", "flyio-deployment-specialist"]
+
+        "quality-enforce" ->
+          ["code-review-automation-agent"]
+
+        "deployment-health-monitor" ->
+          ["flyio-deployment-specialist"]
+
+        _ ->
+          []
+      end
 
     Enum.filter(dependencies, fn dep -> dep in all_agent_types end)
   end
@@ -599,20 +704,33 @@ defmodule Prismatic.AIAD.GitLabCoordination do
     else
       # Simple progress calculation based on completed phases
       case operation.status do
-        :completed -> 100
-        :supreme_completed -> 100
-        :failed -> 0
-        :supreme_failed -> 0
+        :completed ->
+          100
+
+        :supreme_completed ->
+          100
+
+        :failed ->
+          0
+
+        :supreme_failed ->
+          0
+
         status when is_atom(status) ->
           status_str = Atom.to_string(status)
+
           if String.contains?(status_str, "phase_") and String.contains?(status_str, "_completed") do
             # Extract phase number and calculate progress
             # For simplicity, assume equal progress per phase
-            round(50 + (50 / total_phases)) # Rough progress estimate
+            # Rough progress estimate
+            round(50 + 50 / total_phases)
           else
-            25 # Operation in progress
+            # Operation in progress
+            25
           end
-        _ -> 0
+
+        _ ->
+          0
       end
     end
   end

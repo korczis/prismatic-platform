@@ -934,5 +934,4 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
       }
     end
   end
-
 end

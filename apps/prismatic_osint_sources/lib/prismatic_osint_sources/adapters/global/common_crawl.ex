@@ -250,7 +250,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
     ]
   end
 
-  @spec build_snippet(String.t(), integer(), String.t() | nil, String.t() | nil, map()) :: String.t()
+  @spec build_snippet(String.t(), integer(), String.t() | nil, String.t() | nil, map()) ::
+          String.t()
   defp build_snippet(_url, 0, _first, _last, _status) do
     "No records found in Common Crawl index."
   end

@@ -80,8 +80,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     case export_analytics(socket.assigns, format) do
       {:ok, data} ->
         {:noreply,
-         socket
-         |> push_event("download", %{
+         push_event(socket, "download", %{
            filename: "hawkeye_analytics_#{Date.utc_today()}.#{format}",
            content: data,
            type: mime_type(format)
@@ -96,9 +95,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
   def handle_info(:refresh_data, socket) do
     Process.send_after(self(), :refresh_data, @refresh_interval)
 
-    {:noreply,
-     socket
-     |> assign_analytics_data()}
+    {:noreply, assign_analytics_data(socket)}
   end
 
   @impl true
@@ -156,7 +153,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
   end
 
   defp get_time_patterns(time_window) do
-    hours = div(time_window, :timer.hours(1))
+    hours = div(time_window, to_timeout(hour: 1))
 
     case BehaviorAggregator.get_time_patterns(last_hours: hours) do
       {:ok, patterns} -> patterns
@@ -171,12 +168,12 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     end
   end
 
-  defp parse_time_range("1h"), do: :timer.hours(1)
-  defp parse_time_range("6h"), do: :timer.hours(6)
-  defp parse_time_range("24h"), do: :timer.hours(24)
-  defp parse_time_range("7d"), do: :timer.hours(24 * 7)
-  defp parse_time_range("30d"), do: :timer.hours(24 * 30)
-  defp parse_time_range(_), do: :timer.hours(24)
+  defp parse_time_range("1h"), do: to_timeout(hour: 1)
+  defp parse_time_range("6h"), do: to_timeout(hour: 6)
+  defp parse_time_range("24h"), do: to_timeout(day: 1)
+  defp parse_time_range("7d"), do: to_timeout(week: 1)
+  defp parse_time_range("30d"), do: to_timeout(day: 30)
+  defp parse_time_range(_), do: to_timeout(day: 1)
 
   defp default_summary do
     %{
@@ -325,7 +322,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
                 <option value="7d" selected={@time_range == "7d"}>Last 7 Days</option>
                 <option value="30d" selected={@time_range == "30d"}>Last 30 Days</option>
               </select>
-
+              
     <!-- Export Button -->
               <div class="relative">
                 <button
@@ -401,7 +398,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
             />
           </nav>
         </div>
-
+        
     <!-- Tab Content -->
         <%= case @selected_tab do %>
           <% :overview -> %>
@@ -485,7 +482,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           color="purple"
         />
       </div>
-
+      
     <!-- Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Intent Distribution -->
@@ -515,7 +512,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
             />
           </div>
         </div>
-
+        
     <!-- Device Breakdown -->
         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -536,7 +533,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Top Pages -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -618,7 +615,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           color="red"
         />
       </div>
-
+      
     <!-- Engagement Distribution -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -635,7 +632,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Page View Distribution -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -685,7 +682,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           color="green"
         />
       </div>
-
+      
     <!-- Intent by Traffic Source -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -771,7 +768,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Day of Week Distribution -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -835,7 +832,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Page Transitions -->
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -1027,13 +1024,12 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
   defp intent_quality_color(score) when score >= 0.4,
     do: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
 
-  defp intent_quality_color(_),
-    do: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+  defp intent_quality_color(_), do: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
 
   defp intent_quality_label(score) when score >= 0.7, do: "High Quality"
   defp intent_quality_label(score) when score >= 0.4, do: "Medium"
   defp intent_quality_label(_), do: "Low"
 
   defp get_max_sessions([]), do: 1
-  defp get_max_sessions(days), do: Enum.max_by(days, & &1.session_count).session_count |> max(1)
+  defp get_max_sessions(days), do: max(Enum.max_by(days, & &1.session_count).session_count, 1)
 end

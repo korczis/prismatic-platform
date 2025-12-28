@@ -100,7 +100,10 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
   """
   @spec lookup_analytics(String.t(), state()) :: {:ok, map()} | {:error, term()}
   def lookup_analytics(analytics_id, state) do
-    get_request("#{state.base_url}/analytics/#{analytics_id}?access_token=#{state.access_token}", state)
+    get_request(
+      "#{state.base_url}/analytics/#{analytics_id}?access_token=#{state.access_token}",
+      state
+    )
   end
 
   @doc """
@@ -108,7 +111,10 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
   """
   @spec lookup_adsense(String.t(), state()) :: {:ok, map()} | {:error, term()}
   def lookup_adsense(adsense_id, state) do
-    get_request("#{state.base_url}/adsense/#{adsense_id}?access_token=#{state.access_token}", state)
+    get_request(
+      "#{state.base_url}/adsense/#{adsense_id}?access_token=#{state.access_token}",
+      state
+    )
   end
 
   @doc """

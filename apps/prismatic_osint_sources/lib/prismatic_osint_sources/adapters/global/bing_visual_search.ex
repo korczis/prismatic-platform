@@ -303,7 +303,8 @@ defmodule PrismaticOsintSources.Adapters.Global.BingVisualSearch do
       |> Enum.map(& &1.name)
       |> Enum.join(", ")
 
-    product_str = if Enum.empty?(products), do: "No products", else: "#{length(products)} products found"
+    product_str =
+      if Enum.empty?(products), do: "No products", else: "#{length(products)} products found"
 
     """
     Entities: #{entity_str}

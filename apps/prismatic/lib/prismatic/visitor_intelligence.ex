@@ -130,13 +130,15 @@ defmodule Prismatic.VisitorIntelligence do
 
   List of time buckets with visitor counts.
   """
-  def get_visitors_over_time(workspace_id, from, to, bucket \\ "hour") when is_binary(workspace_id) do
-    bucket_interval = case bucket do
-      "hour" -> "1 hour"
-      "day" -> "1 day"
-      "week" -> "1 week"
-      _ -> "1 hour"
-    end
+  def get_visitors_over_time(workspace_id, from, to, bucket \\ "hour")
+      when is_binary(workspace_id) do
+    bucket_interval =
+      case bucket do
+        "hour" -> "1 hour"
+        "day" -> "1 day"
+        "week" -> "1 week"
+        _ -> "1 hour"
+      end
 
     query = """
     SELECT
@@ -156,6 +158,7 @@ defmodule Prismatic.VisitorIntelligence do
     case Repo.query(query, [bucket_interval, %{workspace_id: workspace_id}, from, to]) do
       {:ok, result} ->
         {:ok, format_time_series_result(result)}
+
       {:error, error} ->
         Logger.error("Failed to get visitors over time: #{inspect(error)}")
         {:error, error}
@@ -282,18 +285,20 @@ defmodule Prismatic.VisitorIntelligence do
       )
       |> Repo.one()
 
-    status = cond do
-      recent_session_count > 0 -> "active"
-      total_session_count > 0 -> "inactive"
-      true -> "not_installed"
-    end
+    status =
+      cond do
+        recent_session_count > 0 -> "active"
+        total_session_count > 0 -> "inactive"
+        true -> "not_installed"
+      end
 
-    {:ok, %{
-      status: status,
-      recent_sessions: recent_session_count || 0,
-      total_sessions: total_session_count || 0,
-      last_seen: get_last_activity_time(workspace_id)
-    }}
+    {:ok,
+     %{
+       status: status,
+       recent_sessions: recent_session_count || 0,
+       total_sessions: total_session_count || 0,
+       last_seen: get_last_activity_time(workspace_id)
+     }}
   end
 
   # ============================================================================
@@ -314,31 +319,33 @@ defmodule Prismatic.VisitorIntelligence do
   """
   def upsert_session(attrs) do
     # Ensure required fields with defaults
-    session_attrs = attrs
-    |> Map.put_new(:page_views, 1)
-    |> Map.put_new(:total_duration_ms, 0)
-    |> Map.put_new(:person_verified, false)
-    |> Map.put(:last_activity_at, DateTime.utc_now() |> DateTime.truncate(:second))
+    session_attrs =
+      attrs
+      |> Map.put_new(:page_views, 1)
+      |> Map.put_new(:total_duration_ms, 0)
+      |> Map.put_new(:person_verified, false)
+      |> Map.put(:last_activity_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
     session_id = Map.get(session_attrs, :session_id)
 
     # Try to fetch existing session for atomic update
     # Note: Using struct/1 instead of %VisitorSession{} to avoid cyclic dependency compile error
-    result = case Repo.get(VisitorSession, session_id) do
-      nil ->
-        # New session - insert with initial values
-        struct(VisitorSession)
-        |> VisitorSession.changeset(session_attrs)
-        |> Repo.insert()
+    result =
+      case Repo.get(VisitorSession, session_id) do
+        nil ->
+          # New session - insert with initial values
+          struct(VisitorSession)
+          |> VisitorSession.changeset(session_attrs)
+          |> Repo.insert()
 
-      existing ->
-        # Existing session - atomic accumulation
-        update_attrs = build_accumulated_attrs(existing, session_attrs)
+        existing ->
+          # Existing session - atomic accumulation
+          update_attrs = build_accumulated_attrs(existing, session_attrs)
 
-        existing
-        |> VisitorSession.changeset(update_attrs)
-        |> Repo.update()
-    end
+          existing
+          |> VisitorSession.changeset(update_attrs)
+          |> Repo.update()
+      end
 
     # Broadcast session update for real-time dashboards
     case result do
@@ -353,7 +360,8 @@ defmodule Prismatic.VisitorIntelligence do
 
         {:ok, session}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -362,10 +370,12 @@ defmodule Prismatic.VisitorIntelligence do
     %{
       # Accumulate counters
       page_views: (existing.page_views || 0) + 1,
-      total_duration_ms: (existing.total_duration_ms || 0) + Map.get(new_attrs, :total_duration_ms, 0),
+      total_duration_ms:
+        (existing.total_duration_ms || 0) + Map.get(new_attrs, :total_duration_ms, 0),
 
       # Update activity timestamp
-      last_activity_at: Map.get(new_attrs, :last_activity_at, DateTime.utc_now() |> DateTime.truncate(:second)),
+      last_activity_at:
+        Map.get(new_attrs, :last_activity_at, DateTime.utc_now() |> DateTime.truncate(:second)),
 
       # Monotonic boolean (once true, stays true)
       person_verified: existing.person_verified || Map.get(new_attrs, :person_verified, false),
@@ -376,19 +386,20 @@ defmodule Prismatic.VisitorIntelligence do
       company_industry: Map.get(new_attrs, :company_industry) || existing.company_industry,
       company_size: Map.get(new_attrs, :company_size) || existing.company_size,
       company_profile_id: Map.get(new_attrs, :company_profile_id) || existing.company_profile_id,
-
       person_name: Map.get(new_attrs, :person_name) || existing.person_name,
       person_email: Map.get(new_attrs, :person_email) || existing.person_email,
       person_role: Map.get(new_attrs, :person_role) || existing.person_role,
       person_department: Map.get(new_attrs, :person_department) || existing.person_department,
       person_seniority: Map.get(new_attrs, :person_seniority) || existing.person_seniority,
-      person_confidence: max(existing.person_confidence || 0.0, Map.get(new_attrs, :person_confidence, 0.0)),
+      person_confidence:
+        max(existing.person_confidence || 0.0, Map.get(new_attrs, :person_confidence, 0.0)),
       person_source: Map.get(new_attrs, :person_source) || existing.person_source,
 
       # Update scores with latest values
       engagement_score: Map.get(new_attrs, :engagement_score) || existing.engagement_score,
       intent_score: Map.get(new_attrs, :intent_score) || existing.intent_score,
-      intent_classification: Map.get(new_attrs, :intent_classification) || existing.intent_classification,
+      intent_classification:
+        Map.get(new_attrs, :intent_classification) || existing.intent_classification,
 
       # Merge metadata
       metadata: Map.merge(existing.metadata || %{}, Map.get(new_attrs, :metadata, %{}))
@@ -442,8 +453,9 @@ defmodule Prismatic.VisitorIntelligence do
     one_hour_ago = DateTime.utc_now() |> DateTime.add(-1, :hour)
 
     from(s in VisitorSession,
-      where: fragment("?->>'workspace_id' = ?", s.metadata, ^workspace_id) and
-             s.last_activity_at > ^one_hour_ago,
+      where:
+        fragment("?->>'workspace_id' = ?", s.metadata, ^workspace_id) and
+          s.last_activity_at > ^one_hour_ago,
       select: count(s.session_id)
     )
     |> Repo.one()
@@ -465,8 +477,9 @@ defmodule Prismatic.VisitorIntelligence do
     one_hour_ago = DateTime.utc_now() |> DateTime.add(-1, :hour)
 
     from(s in VisitorSession,
-      where: fragment("?->>'workspace_id' = ?", s.metadata, ^workspace_id) and
-             s.last_activity_at > ^one_hour_ago,
+      where:
+        fragment("?->>'workspace_id' = ?", s.metadata, ^workspace_id) and
+          s.last_activity_at > ^one_hour_ago,
       select: count(s.session_id)
     )
     |> Repo.one()
@@ -474,8 +487,9 @@ defmodule Prismatic.VisitorIntelligence do
 
   defp count_identified_persons(workspace_id) do
     from(s in VisitorSession,
-      where: fragment("?->>'workspace_id' = ?", s.metadata, ^workspace_id) and
-             not is_nil(s.person_email),
+      where:
+        fragment("?->>'workspace_id' = ?", s.metadata, ^workspace_id) and
+          not is_nil(s.person_email),
       select: count(s.session_id)
     )
     |> Repo.one()
@@ -485,7 +499,10 @@ defmodule Prismatic.VisitorIntelligence do
     %{
       company_name: session.company_name || extract_company_from_domain(session.company_domain),
       company_domain: session.company_domain,
-      intent_label: format_intent_label(session.intent_classification || classify_intent(session.intent_score)),
+      intent_label:
+        format_intent_label(
+          session.intent_classification || classify_intent(session.intent_score)
+        ),
       intent_score: session.intent_score,
       engagement_percent: round((session.engagement_score || 0) * 100),
       engagement_score: session.engagement_score,
@@ -515,6 +532,7 @@ defmodule Prismatic.VisitorIntelligence do
   end
 
   defp extract_company_from_domain(nil), do: "Unknown Company"
+
   defp extract_company_from_domain(domain) do
     domain
     |> String.replace(~r/^www\./, "")
@@ -547,6 +565,7 @@ defmodule Prismatic.VisitorIntelligence do
   defp format_person_source(source), do: String.capitalize(source)
 
   defp format_time_ago(nil), do: "Unknown"
+
   defp format_time_ago(datetime) do
     seconds = DateTime.diff(DateTime.utc_now(), datetime, :second)
 
@@ -554,8 +573,8 @@ defmodule Prismatic.VisitorIntelligence do
       seconds < 60 -> "#{seconds}s ago"
       seconds < 3600 -> "#{div(seconds, 60)}m ago"
       seconds < 86400 -> "#{div(seconds, 3600)}h ago"
-      seconds < 604800 -> "#{div(seconds, 86400)}d ago"
-      true -> "#{div(seconds, 604800)}w ago"
+      seconds < 604_800 -> "#{div(seconds, 86400)}d ago"
+      true -> "#{div(seconds, 604_800)}w ago"
     end
   end
 

@@ -141,9 +141,21 @@ defmodule Mix.Tasks.Stats do
 
   defp count_documentation do
     {output, _} =
-      System.cmd("find", [".", "-name", "*.md", "-type", "f", "-not", "-path", "./_build/*", "-not", "-path", "./deps/*"],
-        stderr_to_stdout: true
-      )
+      System.cmd(
+        "find",
+        [
+          ".",
+          "-name",
+          "*.md",
+          "-type",
+          "f",
+          "-not",
+          "-path",
+          "./_build/*",
+          "-not",
+          "-path",
+          "./deps/*"
+        ], stderr_to_stdout: true)
 
     files =
       output
@@ -266,7 +278,10 @@ defmodule Mix.Tasks.Stats do
       |> Enum.take(15)
       |> Enum.each(fn {app, %{files: files, loc: loc}} ->
         app_name = String.pad_trailing(app, 35)
-        IO.puts("  #{app_name} #{String.pad_leading(to_string(files), 5)} files  #{String.pad_leading(format_number(loc), 8)} LOC")
+
+        IO.puts(
+          "  #{app_name} #{String.pad_leading(to_string(files), 5)} files  #{String.pad_leading(format_number(loc), 8)} LOC"
+        )
       end)
 
       IO.puts("")

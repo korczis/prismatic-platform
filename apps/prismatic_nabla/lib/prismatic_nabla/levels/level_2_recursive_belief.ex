@@ -137,34 +137,34 @@ defmodule PrismaticNabla.Levels.RecursiveBelief do
          }}
 
       [_ | _] ->
-      # Build meta-beliefs
-      meta_beliefs = build_meta_beliefs(beliefs, context)
+        # Build meta-beliefs
+        meta_beliefs = build_meta_beliefs(beliefs, context)
 
-      # Construct belief graph
-      belief_graph = construct_belief_graph(beliefs ++ meta_beliefs)
+        # Construct belief graph
+        belief_graph = construct_belief_graph(beliefs ++ meta_beliefs)
 
-      # Detect self-referential structures (consciousness indicator)
-      self_ref_count = count_self_referential(meta_beliefs)
+        # Detect self-referential structures (consciousness indicator)
+        self_ref_count = count_self_referential(meta_beliefs)
 
-      # Calculate recursion metrics
-      max_depth = calculate_max_depth(meta_beliefs)
+        # Calculate recursion metrics
+        max_depth = calculate_max_depth(meta_beliefs)
 
-      avg_confidence = calculate_average_confidence(meta_beliefs)
+        avg_confidence = calculate_average_confidence(meta_beliefs)
 
-      {:ok,
-       %{
-         meta_beliefs: meta_beliefs,
-         belief_graph: belief_graph,
-         total_beliefs: length(beliefs) + length(meta_beliefs),
-         meta_belief_count: length(meta_beliefs),
-         self_referential_beliefs: self_ref_count,
-         max_recursion_depth: max_depth,
-         confidence: avg_confidence,
-         metadata: %{
-           processed_at: DateTime.utc_now(),
-           original_belief_count: length(beliefs)
-         }
-       }}
+        {:ok,
+         %{
+           meta_beliefs: meta_beliefs,
+           belief_graph: belief_graph,
+           total_beliefs: length(beliefs) + length(meta_beliefs),
+           meta_belief_count: length(meta_beliefs),
+           self_referential_beliefs: self_ref_count,
+           max_recursion_depth: max_depth,
+           confidence: avg_confidence,
+           metadata: %{
+             processed_at: DateTime.utc_now(),
+             original_belief_count: length(beliefs)
+           }
+         }}
     end
   end
 

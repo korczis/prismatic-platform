@@ -116,7 +116,15 @@ defmodule PrismaticOsintSources.Adapters.Global.ShodanTest do
     end
 
     test "Finding categories are valid" do
-      categories = [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity]
+      categories = [
+        :identity,
+        :legal,
+        :financial,
+        :reputation,
+        :technical,
+        :relationships,
+        :activity
+      ]
 
       for category <- categories do
         finding =
@@ -247,7 +255,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ShodanTest do
       :telemetry.detach(handler_id)
 
       # Telemetry should have been emitted
-      assert_receive {:telemetry, [:prismatic, :osint, :provider, :run], measurements, metadata}, 5000
+      assert_receive {:telemetry, [:prismatic, :osint, :provider, :run], measurements, metadata},
+                     5000
 
       assert is_integer(measurements.duration)
       assert metadata.provider == :shodan

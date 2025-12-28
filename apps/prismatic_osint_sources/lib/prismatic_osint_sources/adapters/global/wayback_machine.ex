@@ -249,7 +249,8 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
     ]
   end
 
-  @spec build_snippet(String.t(), integer(), String.t() | nil, String.t() | nil, [String.t()]) :: String.t()
+  @spec build_snippet(String.t(), integer(), String.t() | nil, String.t() | nil, [String.t()]) ::
+          String.t()
   defp build_snippet(_url, 0, _first, _last, _years) do
     "No archived snapshots found."
   end
@@ -257,10 +258,12 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
   defp build_snippet(_url, count, first, last, years) do
     first_str = format_timestamp(first) || "Unknown"
     last_str = format_timestamp(last) || "Unknown"
-    year_range = case years do
-      [_ | _] -> "#{List.first(years)}-#{List.last(years)}"
-      [] -> "Unknown"
-    end
+
+    year_range =
+      case years do
+        [_ | _] -> "#{List.first(years)}-#{List.last(years)}"
+        [] -> "Unknown"
+      end
 
     """
     Snapshots: #{count} (#{year_range})

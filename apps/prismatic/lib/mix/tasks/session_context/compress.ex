@@ -169,32 +169,32 @@ defmodule Mix.Tasks.SessionContext.Compress do
         :ok
 
       [_ | _] ->
-      total_size = calculate_total_size(old_sessions)
+        total_size = calculate_total_size(old_sessions)
 
-      Mix.shell().info(
-        "\n#{IO.ANSI.cyan()}Found #{length(old_sessions)} sessions to compress#{IO.ANSI.reset()}"
-      )
-
-      Mix.shell().info("Total size: #{format_size(total_size)}\n")
-
-      if config.verbose do
-        display_session_list(old_sessions)
-      end
-
-      if config.dry_run do
         Mix.shell().info(
-          "\n#{IO.ANSI.yellow()}DRY RUN - No changes will be made#{IO.ANSI.reset()}\n"
+          "\n#{IO.ANSI.cyan()}Found #{length(old_sessions)} sessions to compress#{IO.ANSI.reset()}"
         )
 
-        preview_compression(old_sessions)
-      else
-        if config.force or confirm_compression(length(old_sessions)) do
-          ensure_archive_dir(archive_dir)
-          perform_compression(old_sessions, archive_dir, config)
-        else
-          Mix.shell().info("\n#{IO.ANSI.yellow()}Compression cancelled.#{IO.ANSI.reset()}\n")
+        Mix.shell().info("Total size: #{format_size(total_size)}\n")
+
+        if config.verbose do
+          display_session_list(old_sessions)
         end
-      end
+
+        if config.dry_run do
+          Mix.shell().info(
+            "\n#{IO.ANSI.yellow()}DRY RUN - No changes will be made#{IO.ANSI.reset()}\n"
+          )
+
+          preview_compression(old_sessions)
+        else
+          if config.force or confirm_compression(length(old_sessions)) do
+            ensure_archive_dir(archive_dir)
+            perform_compression(old_sessions, archive_dir, config)
+          else
+            Mix.shell().info("\n#{IO.ANSI.yellow()}Compression cancelled.#{IO.ANSI.reset()}\n")
+          end
+        end
     end
   end
 
@@ -305,29 +305,32 @@ defmodule Mix.Tasks.SessionContext.Compress do
           Mix.shell().info("#{IO.ANSI.yellow()}No archives found.#{IO.ANSI.reset()}\n")
 
         [_ | _] ->
-        {valid, invalid} = validate_archives(archive_files, session_dir, config)
+          {valid, invalid} = validate_archives(archive_files, session_dir, config)
 
-        Mix.shell().info("#{IO.ANSI.cyan()}Validation Results:#{IO.ANSI.reset()}")
-        Mix.shell().info("  #{IO.ANSI.green()}Valid archives:#{IO.ANSI.reset()} #{length(valid)}")
+          Mix.shell().info("#{IO.ANSI.cyan()}Validation Results:#{IO.ANSI.reset()}")
 
-        Mix.shell().info(
-          "  #{IO.ANSI.red()}Invalid archives:#{IO.ANSI.reset()} #{length(invalid)}"
-        )
+          Mix.shell().info(
+            "  #{IO.ANSI.green()}Valid archives:#{IO.ANSI.reset()} #{length(valid)}"
+          )
 
-        if config.verbose and invalid != [] do
-          Mix.shell().info("\n#{IO.ANSI.red()}Invalid archives:#{IO.ANSI.reset()}")
+          Mix.shell().info(
+            "  #{IO.ANSI.red()}Invalid archives:#{IO.ANSI.reset()} #{length(invalid)}"
+          )
 
-          Enum.each(invalid, fn {path, reason} ->
-            Mix.shell().info("  - #{Path.basename(path)}: #{reason}")
-          end)
-        end
+          if config.verbose and invalid != [] do
+            Mix.shell().info("\n#{IO.ANSI.red()}Invalid archives:#{IO.ANSI.reset()}")
 
-        total_archive_size = Enum.sum(Enum.map(valid, fn path -> File.stat!(path).size end))
-        Mix.shell().info("\n  Total archive size: #{format_size(total_archive_size)}\n")
+            Enum.each(invalid, fn {path, reason} ->
+              Mix.shell().info("  - #{Path.basename(path)}: #{reason}")
+            end)
+          end
 
-        if invalid != [] do
-          Mix.raise("Archive validation failed: #{length(invalid)} invalid archive(s) found")
-        end
+          total_archive_size = Enum.sum(Enum.map(valid, fn path -> File.stat!(path).size end))
+          Mix.shell().info("\n  Total archive size: #{format_size(total_archive_size)}\n")
+
+          if invalid != [] do
+            Mix.raise("Archive validation failed: #{length(invalid)} invalid archive(s) found")
+          end
       end
     end
   end

@@ -318,7 +318,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomEye do
       if Enum.empty?(countries) do
         ""
       else
-        "\nTop Countries: " <> (countries |> Enum.map(fn {c, n} -> "#{c} (#{n})" end) |> Enum.join(", "))
+        "\nTop Countries: " <>
+          (countries |> Enum.map(fn {c, n} -> "#{c} (#{n})" end) |> Enum.join(", "))
       end
 
     """

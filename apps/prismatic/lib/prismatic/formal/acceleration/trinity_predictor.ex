@@ -21,31 +21,32 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   @pattern_store_module :"Elixir.Prismatic.Storage.Core.PatternStore"
 
   @type prediction_request :: %{
-    type: :kuzu | :prolog | :lean4 | :trinity,
-    query: term(),
-    context: map(),
-    features: map()
-  }
+          type: :kuzu | :prolog | :lean4 | :trinity,
+          query: term(),
+          context: map(),
+          features: map()
+        }
 
   @type prediction_result :: %{
-    success_probability: float(),
-    estimated_duration: non_neg_integer(),
-    recommended_strategy: atom(),
-    potential_errors: [term()],
-    mitigation_actions: [term()],
-    confidence: float()
-  }
+          success_probability: float(),
+          estimated_duration: non_neg_integer(),
+          recommended_strategy: atom(),
+          potential_errors: [term()],
+          mitigation_actions: [term()],
+          confidence: float()
+        }
 
   @type error_pattern :: %{
-    pattern_id: String.t(),
-    type: atom(),
-    frequency: non_neg_integer(),
-    mitigation: term(),
-    success_rate: float()
-  }
+          pattern_id: String.t(),
+          type: atom(),
+          frequency: non_neg_integer(),
+          mitigation: term(),
+          success_rate: float()
+        }
 
   # Model configuration
-  @model_update_interval_ms 300_000  # 5 minutes
+  # 5 minutes
+  @model_update_interval_ms 300_000
   @feature_dimensions 128
   # @error_pattern_threshold 0.7  # TODO: Use in future pattern matching logic
   # @prediction_confidence_threshold 0.8  # TODO: Use in future confidence filtering
@@ -114,7 +115,9 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
       }
     }
 
-    Logger.info("[TrinityPredictor] Initialized with #{length(state.error_patterns)} error patterns")
+    Logger.info(
+      "[TrinityPredictor] Initialized with #{length(state.error_patterns)} error patterns"
+    )
 
     {:ok, state}
   end
@@ -128,10 +131,11 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
       features = extract_features(request, state)
 
       # Generate prediction using appropriate model
-      prediction = case request.type do
-        :trinity -> predict_trinity(features, state)
-        type -> predict_component(type, features, state)
-      end
+      prediction =
+        case request.type do
+          :trinity -> predict_trinity(features, state)
+          type -> predict_component(type, features, state)
+        end
 
       # Enhance prediction with error pattern analysis
       enhanced_prediction = enhance_with_patterns(prediction, request, state)
@@ -142,13 +146,16 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
       prediction_time = System.monotonic_time(:microsecond) - start_time
 
       # Emit telemetry
-      :telemetry.execute([:prismatic, :trinity, :prediction], %{
-        prediction_time: prediction_time,
-        confidence: enhanced_prediction.confidence
-      }, %{type: request.type})
+      :telemetry.execute(
+        [:prismatic, :trinity, :prediction],
+        %{
+          prediction_time: prediction_time,
+          confidence: enhanced_prediction.confidence
+        },
+        %{type: request.type}
+      )
 
       {:reply, {:ok, enhanced_prediction}, new_state}
-
     rescue
       e ->
         Logger.error("[TrinityPredictor] Prediction failed: #{inspect(e)}")
@@ -158,20 +165,22 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
 
   @impl true
   def handle_call(:get_error_patterns, _from, state) do
-    patterns = Enum.map(state.error_patterns, fn pattern ->
-      Map.take(pattern, [:pattern_id, :type, :frequency, :success_rate])
-    end)
+    patterns =
+      Enum.map(state.error_patterns, fn pattern ->
+        Map.take(pattern, [:pattern_id, :type, :frequency, :success_rate])
+      end)
 
     {:reply, patterns, state}
   end
 
   @impl true
   def handle_call(:get_model_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      active_patterns: length(state.error_patterns),
-      prediction_queue_size: length(state.prediction_history),
-      models_loaded: map_size(state.models)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        active_patterns: length(state.error_patterns),
+        prediction_queue_size: length(state.prediction_history),
+        models_loaded: map_size(state.models)
+      })
 
     {:reply, stats, state}
   end
@@ -193,9 +202,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
     new_models = retrain_models(state)
     new_stats = Map.put(state.stats, :model_last_updated, System.system_time(:second))
 
-    new_state = state
-    |> Map.put(:models, new_models)
-    |> Map.put(:stats, new_stats)
+    new_state =
+      state
+      |> Map.put(:models, new_models)
+      |> Map.put(:stats, new_stats)
 
     # Schedule next update
     Process.send_after(self(), :update_models, @model_update_interval_ms)
@@ -228,12 +238,13 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
     }
 
     # Type-specific feature extraction
-    type_features = case request.type do
-      :kuzu -> extract_kuzu_features(request.query)
-      :prolog -> extract_prolog_features(request.query)
-      :lean4 -> extract_lean4_features(request.query)
-      :trinity -> extract_trinity_features(request.query)
-    end
+    type_features =
+      case request.type do
+        :kuzu -> extract_kuzu_features(request.query)
+        :prolog -> extract_prolog_features(request.query)
+        :lean4 -> extract_lean4_features(request.query)
+        :trinity -> extract_trinity_features(request.query)
+      end
 
     Map.merge(base_features, type_features)
   end
@@ -276,7 +287,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
     pattern_adjustment = analyze_error_patterns(type, features, state)
 
     %{
-      success_probability: adjust_probability(base_prediction.success_probability, pattern_adjustment),
+      success_probability:
+        adjust_probability(base_prediction.success_probability, pattern_adjustment),
       estimated_duration: base_prediction.estimated_duration,
       recommended_strategy: base_prediction.strategy || :default,
       potential_errors: pattern_adjustment.likely_errors,
@@ -293,11 +305,13 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
       # Adjust prediction based on patterns
       pattern_insights = analyze_pattern_insights(matching_patterns)
 
-      %{prediction |
-        success_probability: min(prediction.success_probability, pattern_insights.max_success_rate),
-        potential_errors: prediction.potential_errors ++ pattern_insights.common_errors,
-        mitigation_actions: prediction.mitigation_actions ++ pattern_insights.mitigations,
-        confidence: prediction.confidence * pattern_insights.confidence_factor
+      %{
+        prediction
+        | success_probability:
+            min(prediction.success_probability, pattern_insights.max_success_rate),
+          potential_errors: prediction.potential_errors ++ pattern_insights.common_errors,
+          mitigation_actions: prediction.mitigation_actions ++ pattern_insights.mitigations,
+          confidence: prediction.confidence * pattern_insights.confidence_factor
       }
     else
       prediction
@@ -318,8 +332,9 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
     # ModelRegistry is optional - use fallback if not available
     if Code.ensure_loaded?(@model_registry_module) do
       case apply(@model_registry_module, :load_model, [type]) do
-        {:ok, model} -> model
-        # Note: ModelRegistry.load_model/1 always returns {:ok, model} - error clause removed
+        {:ok, model} ->
+          model
+          # Note: ModelRegistry.load_model/1 always returns {:ok, model} - error clause removed
       end
     else
       # Fallback when ModelRegistry is not available
@@ -395,7 +410,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   defp find_matching_patterns(request, patterns) do
     Enum.filter(patterns, fn pattern ->
       pattern.type == request.type and
-      matches_pattern_criteria?(request, pattern)
+        matches_pattern_criteria?(request, pattern)
     end)
   end
 
@@ -407,8 +422,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
       timestamp: System.system_time(:second)
     }
 
-    new_history = [prediction_entry | state.prediction_history]
-    |> Enum.take(1000)  # Keep last 1000 predictions
+    new_history =
+      [prediction_entry | state.prediction_history]
+      # Keep last 1000 predictions
+      |> Enum.take(1000)
 
     new_stats = Map.update!(state.stats, :predictions_made, &(&1 + 1))
 
@@ -420,7 +437,9 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   defp learn_from_result(state, request, execution_result) do
     # Find corresponding prediction
     case find_prediction_for_request(state.prediction_history, request) do
-      nil -> state
+      nil ->
+        state
+
       prediction_entry ->
         # Update model accuracy based on result
         update_model_accuracy(state, prediction_entry, execution_result)
@@ -430,8 +449,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   # Helper functions (simplified implementations)
 
   defp calculate_query_size(query), do: :erlang.external_size(query)
-  defp calculate_query_depth(_query), do: 3  # Simplified
-  defp count_variables(_query), do: 2  # Simplified
+  # Simplified
+  defp calculate_query_depth(_query), do: 3
+  # Simplified
+  defp count_variables(_query), do: 2
   defp has_external_dependencies?(_context), do: false
   defp get_recent_success_rate(_type, _state), do: 0.85
   defp get_avg_execution_time(_type, _state), do: 1500
@@ -445,11 +466,12 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
 
   defp combine_success_probabilities(predictions) do
     probs = Enum.map(predictions, & &1.success_probability)
-    Enum.reduce(probs, 1.0, &(&1 * &2))  # Simplified multiplicative combination
+    # Simplified multiplicative combination
+    Enum.reduce(probs, 1.0, &(&1 * &2))
   end
 
   defp sum_estimated_durations(predictions) do
-    Enum.reduce(predictions, 0, & &1.estimated_duration + &2)
+    Enum.reduce(predictions, 0, &(&1.estimated_duration + &2))
   end
 
   defp select_optimal_strategy(_features, _predictions), do: :parallel
@@ -491,10 +513,12 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
   defp features_to_vector(features) do
     # Convert feature map to normalized vector
     feature_values = Map.values(features)
+
     Enum.map(feature_values, fn
       val when is_number(val) -> val
       val when is_boolean(val) -> if val, do: 1.0, else: 0.0
-      _val -> 0.5  # Default for other types
+      # Default for other types
+      _val -> 0.5
     end)
   end
 
@@ -520,9 +544,11 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
     end
   end
 
-  defp matches_pattern_criteria?(_request, _pattern), do: true  # Simplified
+  # Simplified
+  defp matches_pattern_criteria?(_request, _pattern), do: true
 
-  defp find_prediction_for_request(_history, _request), do: nil  # Simplified
+  # Simplified
+  defp find_prediction_for_request(_history, _request), do: nil
 
   defp update_model_accuracy(state, _prediction_entry, _execution_result), do: state
 

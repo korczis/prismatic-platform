@@ -188,10 +188,11 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine do
     strategy = Keyword.get(opts, :strategy, :weighted)
     context = Keyword.get(opts, :context, %{})
 
-    context = Map.merge(context, %{
-      mode: :full_analysis,
-      timestamp: DateTime.utc_now()
-    })
+    context =
+      Map.merge(context, %{
+        mode: :full_analysis,
+        timestamp: DateTime.utc_now()
+      })
 
     with {:ok, l1_result} <- L1Logic.analyze(input, context),
          {:ok, l2_result} <- L2Neural.analyze(input, context),
@@ -242,7 +243,11 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine do
         %{action: :heal, priority: :high, actions: fused.recommendations}
 
       fused.confidence >= 0.5 ->
-        %{action: :monitor, priority: :medium, actions: ["continue_monitoring", "gather_more_data"]}
+        %{
+          action: :monitor,
+          priority: :medium,
+          actions: ["continue_monitoring", "gather_more_data"]
+        }
 
       true ->
         %{action: :escalate, priority: :low, actions: ["human_review_required"]}
@@ -443,7 +448,8 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine.L2Neural do
         anomaly_count: length(anomalies),
         embedding_dim: length(embeddings)
       },
-      severity: if(Enum.any?(anomalies, &(&1.severity == :critical)), do: :critical, else: :medium),
+      severity:
+        if(Enum.any?(anomalies, &(&1.severity == :critical)), do: :critical, else: :medium),
       impact: calculate_impact(patterns)
     }
 
@@ -672,7 +678,10 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine.FusionLayer do
       impact: consensus_impact([l1, l2, l3])
     }
 
-    Logger.debug("[Fusion] Consensus fusion complete: #{confidence} (consensus: #{consensus_reached})")
+    Logger.debug(
+      "[Fusion] Consensus fusion complete: #{confidence} (consensus: #{consensus_reached})"
+    )
+
     {:ok, result}
   end
 

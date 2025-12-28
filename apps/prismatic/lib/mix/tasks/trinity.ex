@@ -79,9 +79,10 @@ defmodule Mix.Tasks.Trinity.Health do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [json: :boolean]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [json: :boolean]
+      )
 
     Mix.shell().info("🏥 TRINITY HEALTH CHECK")
     Mix.shell().info("================================================================")
@@ -99,11 +100,15 @@ defmodule Mix.Tasks.Trinity.Health do
         checks: Enum.into(checks, %{}),
         healthy: Enum.all?(checks, fn {_, result} -> result end)
       }
+
       Mix.shell().info(Jason.encode!(result, pretty: true))
     else
       Enum.each(checks, fn {name, passed} ->
         icon = if passed, do: "✅", else: "❌"
-        Mix.shell().info("#{icon} #{name |> to_string() |> String.replace("_", " ") |> String.capitalize()}")
+
+        Mix.shell().info(
+          "#{icon} #{name |> to_string() |> String.replace("_", " ") |> String.capitalize()}"
+        )
       end)
 
       Mix.shell().info("")
@@ -111,7 +116,9 @@ defmodule Mix.Tasks.Trinity.Health do
       if Enum.all?(checks, fn {_, result} -> result end) do
         Mix.shell().info("🎯 All health checks passed!")
       else
-        Mix.shell().info("⚠️  Some health checks failed. Run 'mix trinity.validate --repair' to fix.")
+        Mix.shell().info(
+          "⚠️  Some health checks failed. Run 'mix trinity.validate --repair' to fix."
+        )
       end
     end
   end
@@ -161,9 +168,10 @@ defmodule Mix.Tasks.Trinity.Hooks do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [install: :boolean, uninstall: :boolean, status: :boolean]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [install: :boolean, uninstall: :boolean, status: :boolean]
+      )
 
     cond do
       opts[:install] ->
@@ -196,21 +204,34 @@ defmodule Mix.Tasks.Trinity.Hooks do
     hooks_dir = Path.join([File.cwd!(), ".git", "hooks"])
 
     hooks = [
-      "pre-commit", "prepare-commit-msg", "commit-msg", "post-commit",
-      "pre-push", "post-push", "pre-receive", "post-receive", "update",
-      "pre-rebase", "post-rewrite", "post-merge", "post-checkout",
-      "pre-applypatch", "post-applypatch"
+      "pre-commit",
+      "prepare-commit-msg",
+      "commit-msg",
+      "post-commit",
+      "pre-push",
+      "post-push",
+      "pre-receive",
+      "post-receive",
+      "update",
+      "pre-rebase",
+      "post-rewrite",
+      "post-merge",
+      "post-checkout",
+      "pre-applypatch",
+      "post-applypatch"
     ]
 
-    removed = Enum.count(hooks, fn hook ->
-      hook_path = Path.join(hooks_dir, hook)
-      if File.exists?(hook_path) do
-        File.rm!(hook_path)
-        true
-      else
-        false
-      end
-    end)
+    removed =
+      Enum.count(hooks, fn hook ->
+        hook_path = Path.join(hooks_dir, hook)
+
+        if File.exists?(hook_path) do
+          File.rm!(hook_path)
+          true
+        else
+          false
+        end
+      end)
 
     Mix.shell().info("✅ Removed #{removed} Trinity hooks")
   end
@@ -222,26 +243,38 @@ defmodule Mix.Tasks.Trinity.Hooks do
     hooks_dir = Path.join([File.cwd!(), ".git", "hooks"])
 
     hooks = [
-      "pre-commit", "prepare-commit-msg", "commit-msg", "post-commit",
-      "pre-push", "post-push", "pre-receive", "post-receive", "update",
-      "pre-rebase", "post-rewrite", "post-merge", "post-checkout",
-      "pre-applypatch", "post-applypatch"
+      "pre-commit",
+      "prepare-commit-msg",
+      "commit-msg",
+      "post-commit",
+      "pre-push",
+      "post-push",
+      "pre-receive",
+      "post-receive",
+      "update",
+      "pre-rebase",
+      "post-rewrite",
+      "post-merge",
+      "post-checkout",
+      "pre-applypatch",
+      "post-applypatch"
     ]
 
-    installed_count = Enum.reduce(hooks, 0, fn hook, count ->
-      hook_path = Path.join(hooks_dir, hook)
-      exists = File.exists?(hook_path)
+    installed_count =
+      Enum.reduce(hooks, 0, fn hook, count ->
+        hook_path = Path.join(hooks_dir, hook)
+        exists = File.exists?(hook_path)
 
-      if exists do
-        executable = File.stat!(hook_path).mode |> has_executable_bit?()
-        icon = if executable, do: "✅", else: "📄"
-        Mix.shell().info("#{icon} #{hook}")
-        count + 1
-      else
-        Mix.shell().info("❌ #{hook}")
-        count
-      end
-    end)
+        if exists do
+          executable = File.stat!(hook_path).mode |> has_executable_bit?()
+          icon = if executable, do: "✅", else: "📄"
+          Mix.shell().info("#{icon} #{hook}")
+          count + 1
+        else
+          Mix.shell().info("❌ #{hook}")
+          count
+        end
+      end)
 
     Mix.shell().info("")
     Mix.shell().info("Installed: #{installed_count}/#{length(hooks)}")
@@ -276,16 +309,18 @@ defmodule Mix.Tasks.Trinity.Report do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [format: :string, output: :string]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [format: :string, output: :string]
+      )
 
     report = generate_report()
 
-    output = case opts[:format] do
-      "json" -> Jason.encode!(report, pretty: true)
-      _ -> format_report_text(report)
-    end
+    output =
+      case opts[:format] do
+        "json" -> Jason.encode!(report, pretty: true)
+        _ -> format_report_text(report)
+      end
 
     if opts[:output] do
       File.write!(opts[:output], output)
@@ -305,12 +340,36 @@ defmodule Mix.Tasks.Trinity.Report do
         otp_release: :erlang.system_info(:otp_release) |> to_string()
       },
       components: [
-        %{name: "Trinity Orchestrator", module: "Prismatic.Integration.TrinityOrchestrator", status: check_module(Prismatic.Integration.TrinityOrchestrator)},
-        %{name: "GitLab Supreme Coordinator", module: "Prismatic.Integration.GitLabSupremeCoordinator", status: check_module(Prismatic.Integration.GitLabSupremeCoordinator)},
-        %{name: "AIAD Supreme Coordinator", module: "Prismatic.Integration.AIADSupremeCoordinator", status: check_module(Prismatic.Integration.AIADSupremeCoordinator)},
-        %{name: "Self-* Supreme Coordinator", module: "Prismatic.Integration.SelfSupremeCoordinator", status: check_module(Prismatic.Integration.SelfSupremeCoordinator)},
-        %{name: "Trinity Supervisor", module: "Prismatic.Integration.TrinitySupervisor", status: check_module(Prismatic.Integration.TrinitySupervisor)},
-        %{name: "Trinity Telemetry", module: "Prismatic.Integration.TrinityTelemetry", status: check_module(Prismatic.Integration.TrinityTelemetry)}
+        %{
+          name: "Trinity Orchestrator",
+          module: "Prismatic.Integration.TrinityOrchestrator",
+          status: check_module(Prismatic.Integration.TrinityOrchestrator)
+        },
+        %{
+          name: "GitLab Supreme Coordinator",
+          module: "Prismatic.Integration.GitLabSupremeCoordinator",
+          status: check_module(Prismatic.Integration.GitLabSupremeCoordinator)
+        },
+        %{
+          name: "AIAD Supreme Coordinator",
+          module: "Prismatic.Integration.AIADSupremeCoordinator",
+          status: check_module(Prismatic.Integration.AIADSupremeCoordinator)
+        },
+        %{
+          name: "Self-* Supreme Coordinator",
+          module: "Prismatic.Integration.SelfSupremeCoordinator",
+          status: check_module(Prismatic.Integration.SelfSupremeCoordinator)
+        },
+        %{
+          name: "Trinity Supervisor",
+          module: "Prismatic.Integration.TrinitySupervisor",
+          status: check_module(Prismatic.Integration.TrinitySupervisor)
+        },
+        %{
+          name: "Trinity Telemetry",
+          module: "Prismatic.Integration.TrinityTelemetry",
+          status: check_module(Prismatic.Integration.TrinityTelemetry)
+        }
       ],
       hooks: get_hooks_report(),
       rigidity: calculate_rigidity_report()
@@ -325,15 +384,27 @@ defmodule Mix.Tasks.Trinity.Report do
     hooks_dir = Path.join([File.cwd!(), ".git", "hooks"])
 
     hooks = [
-      "pre-commit", "prepare-commit-msg", "commit-msg", "post-commit",
-      "pre-push", "post-push", "pre-receive", "post-receive", "update",
-      "pre-rebase", "post-rewrite", "post-merge", "post-checkout",
-      "pre-applypatch", "post-applypatch"
+      "pre-commit",
+      "prepare-commit-msg",
+      "commit-msg",
+      "post-commit",
+      "pre-push",
+      "post-push",
+      "pre-receive",
+      "post-receive",
+      "update",
+      "pre-rebase",
+      "post-rewrite",
+      "post-merge",
+      "post-checkout",
+      "pre-applypatch",
+      "post-applypatch"
     ]
 
-    installed = Enum.filter(hooks, fn hook ->
-      File.exists?(Path.join(hooks_dir, hook))
-    end)
+    installed =
+      Enum.filter(hooks, fn hook ->
+        File.exists?(Path.join(hooks_dir, hook))
+      end)
 
     %{
       total: length(hooks),
@@ -344,7 +415,8 @@ defmodule Mix.Tasks.Trinity.Report do
 
   defp calculate_rigidity_report do
     # Calculate based on components and hooks
-    component_score = 8  # Base score for all components
+    # Base score for all components
+    component_score = 8
     hooks_report = get_hooks_report()
     hooks_score = if hooks_report.installed == hooks_report.total, do: 2, else: 0
 

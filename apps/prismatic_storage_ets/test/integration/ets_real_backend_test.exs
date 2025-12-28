@@ -603,6 +603,7 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
     if :ets.info(adapter.table) != :undefined do
       try do
         stream = PrismaticStorageEts.stream(adapter)
+
         stream
         |> Enum.each(fn {key, _value} ->
           PrismaticStorageEts.delete(adapter, key)

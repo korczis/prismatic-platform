@@ -281,27 +281,27 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
       [_ | _] ->
         Enum.take(threats, 5)
         |> Enum.map(fn threat ->
-        threat_name = Map.get(threat, "name", "Unknown Threat")
-        threat_risk = Map.get(threat, "risk", "unknown")
-        threat_risk_level = Map.get(@risk_levels, threat_risk, :medium)
+          threat_name = Map.get(threat, "name", "Unknown Threat")
+          threat_risk = Map.get(threat, "risk", "unknown")
+          threat_risk_level = Map.get(@risk_levels, threat_risk, :medium)
 
-        Finding.new(
-          title: "Pulsedive Threat: #{threat_name}",
-          snippet: build_threat_snippet(threat),
-          category: :technical,
-          risk_level: threat_risk_level,
-          confidence: 0.85,
-          source_type: :tech_analysis,
-          source_ref: "https://pulsedive.com/threat/?tid=#{Map.get(threat, "tid")}",
-          metadata: %{
-            provider: "pulsedive",
-            indicator: indicator,
-            threat_id: Map.get(threat, "tid"),
-            threat_name: threat_name,
-            threat_category: Map.get(threat, "category"),
-            threat_risk: threat_risk,
-            stamp_linked: Map.get(threat, "stamp_linked")
-          }
+          Finding.new(
+            title: "Pulsedive Threat: #{threat_name}",
+            snippet: build_threat_snippet(threat),
+            category: :technical,
+            risk_level: threat_risk_level,
+            confidence: 0.85,
+            source_type: :tech_analysis,
+            source_ref: "https://pulsedive.com/threat/?tid=#{Map.get(threat, "tid")}",
+            metadata: %{
+              provider: "pulsedive",
+              indicator: indicator,
+              threat_id: Map.get(threat, "tid"),
+              threat_name: threat_name,
+              threat_category: Map.get(threat, "category"),
+              threat_risk: threat_risk,
+              stamp_linked: Map.get(threat, "stamp_linked")
+            }
           )
         end)
 
@@ -357,19 +357,19 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
             [
               Finding.new(
                 title: "Pulsedive: #{length(technology)} Technologies Detected",
-              snippet: "Technologies: #{Enum.join(technology, ", ")}",
-              category: :technical,
-              risk_level: :low,
-              confidence: 0.85,
-              source_type: :tech_analysis,
-              source_ref: "https://pulsedive.com/indicator/?ioc=#{URI.encode(indicator)}",
-              metadata: %{
-                provider: "pulsedive",
-                indicator: indicator,
-                technologies: technology,
-                protocols: protocols,
-                dns: dns
-              }
+                snippet: "Technologies: #{Enum.join(technology, ", ")}",
+                category: :technical,
+                risk_level: :low,
+                confidence: 0.85,
+                source_type: :tech_analysis,
+                source_ref: "https://pulsedive.com/indicator/?ioc=#{URI.encode(indicator)}",
+                metadata: %{
+                  provider: "pulsedive",
+                  indicator: indicator,
+                  technologies: technology,
+                  protocols: protocols,
+                  dns: dns
+                }
               )
             ]
 
@@ -392,29 +392,29 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
         link_count = length(links)
         sample_links = Enum.take(links, 5)
 
-      [
-        Finding.new(
-          title: "Pulsedive: #{link_count} Linked Indicator(s)",
-          snippet: build_links_snippet(sample_links),
-          category: :relationships,
-          risk_level: if(link_count > 10, do: :medium, else: :low),
-          confidence: 0.80,
-          source_type: :tech_analysis,
-          source_ref: "https://pulsedive.com/indicator/?ioc=#{URI.encode(indicator)}",
-          metadata: %{
-            provider: "pulsedive",
-            indicator: indicator,
-            linked_count: link_count,
-            linked_sample:
-              Enum.map(sample_links, fn l ->
-                %{
-                  indicator: Map.get(l, "indicator"),
-                  type: Map.get(l, "type"),
-                  risk: Map.get(l, "risk")
-                }
-              end)
-          }
-        )
+        [
+          Finding.new(
+            title: "Pulsedive: #{link_count} Linked Indicator(s)",
+            snippet: build_links_snippet(sample_links),
+            category: :relationships,
+            risk_level: if(link_count > 10, do: :medium, else: :low),
+            confidence: 0.80,
+            source_type: :tech_analysis,
+            source_ref: "https://pulsedive.com/indicator/?ioc=#{URI.encode(indicator)}",
+            metadata: %{
+              provider: "pulsedive",
+              indicator: indicator,
+              linked_count: link_count,
+              linked_sample:
+                Enum.map(sample_links, fn l ->
+                  %{
+                    indicator: Map.get(l, "indicator"),
+                    type: Map.get(l, "type"),
+                    risk: Map.get(l, "risk")
+                  }
+                end)
+            }
+          )
         ]
 
       [] ->

@@ -631,7 +631,11 @@ defmodule Prismatic.AutoEvolution do
   end
 
   defp evaluate_fitness(population) do
-    %{population | best_fitness: population.best_fitness + 0.02, avg_fitness: population.avg_fitness + 0.01}
+    %{
+      population
+      | best_fitness: population.best_fitness + 0.02,
+        avg_fitness: population.avg_fitness + 0.01
+    }
   end
 
   defp tournament_selection(population), do: population
@@ -807,9 +811,11 @@ defmodule Prismatic.AutoEvolution do
     case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD"], stderr_to_stdout: true) do
       {output, 0} ->
         regex = pattern_to_regex(pattern)
+
         output
         |> String.split("\n", trim: true)
         |> Enum.filter(&Regex.match?(regex, &1))
+
       _ ->
         # Fallback for non-git environments - Path.wildcard only used when git unavailable
         apply(Path, :wildcard, [pattern])
@@ -823,6 +829,7 @@ defmodule Prismatic.AutoEvolution do
       |> String.replace("**", "GLOBSTAR")
       |> String.replace("*", "[^/]*")
       |> String.replace("GLOBSTAR", ".*")
+
     Regex.compile!("^" <> regex_string <> "$")
   end
 

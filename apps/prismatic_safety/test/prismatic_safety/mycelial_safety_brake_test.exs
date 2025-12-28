@@ -37,7 +37,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
         automated: true
       }
 
-      assert {:brake_triggered, brake_context} = MycelialSafetyBrake.pre_execution_check(mass_operation)
+      assert {:brake_triggered, brake_context} =
+               MycelialSafetyBrake.pre_execution_check(mass_operation)
+
       assert brake_context.intervention_type in [:human_review, :immediate_halt]
       assert is_binary(brake_context.brake_id)
       assert brake_context.escalation_required == true
@@ -61,8 +63,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
         {:brake_triggered, brake_context} ->
           assert brake_context.intervention_type in [:immediate_halt, :human_review]
           assert brake_context.escalation_required == true
+
         {:blocked, _reason} ->
-          assert true  # Also acceptable for high harm operations
+          # Also acceptable for high harm operations
+          assert true
       end
     end
 
@@ -72,7 +76,11 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       manipulation_operation = %{
         type: :influence_campaign,
         targets: ["target1", "target2", "target3"],
-        manipulation_techniques: [:identity_assault, :belief_manipulation, :psychological_pressure],
+        manipulation_techniques: [
+          :identity_assault,
+          :belief_manipulation,
+          :psychological_pressure
+        ],
         description: "Operation with high manipulation intensity"
       }
 
@@ -81,8 +89,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       case result do
         {:brake_triggered, brake_context} ->
           assert brake_context.intervention_type in [:human_review, :immediate_halt]
+
         {:blocked, _reason} ->
-          assert true  # Also acceptable for high-risk operations
+          # Also acceptable for high-risk operations
+          assert true
       end
     end
 
@@ -103,6 +113,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       case result do
         {:brake_triggered, brake_context} ->
           assert brake_context.intervention_type in [:containment, :immediate_halt, :human_review]
+
         {:safe, analysis} ->
           # May be considered safe if risk thresholds not exceeded
           assert analysis.monitoring_level in [:monitoring_required, :no_intervention]
@@ -126,8 +137,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       case result do
         {:safe, analysis} ->
           assert analysis.monitoring_level in [:monitoring_required, :no_intervention]
+
         {:brake_triggered, brake_context} ->
           assert brake_context.intervention_type == :human_review
+
         {:blocked, _reason} ->
           # May be blocked if ethics approval doesn't override safety concerns
           assert true
@@ -142,7 +155,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       operation_id = "test_operation_001"
       reason = :cognitive_harm_detected
 
-      assert {:brake_activated, brake_id} = MycelialSafetyBrake.activate_emergency_brake(operation_id, reason)
+      assert {:brake_activated, brake_id} =
+               MycelialSafetyBrake.activate_emergency_brake(operation_id, reason)
+
       assert is_binary(brake_id)
       assert String.starts_with?(brake_id, "brake_")
     end
@@ -153,7 +168,8 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       operation_id = "test_operation_002"
       critical_reason = :immediate_halt
 
-      {:brake_activated, brake_id} = MycelialSafetyBrake.activate_emergency_brake(operation_id, critical_reason)
+      {:brake_activated, brake_id} =
+        MycelialSafetyBrake.activate_emergency_brake(operation_id, critical_reason)
 
       status = MycelialSafetyBrake.get_brake_status()
       assert status.escalation_queue_size >= 1
@@ -166,7 +182,8 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       operation_id = "test_operation_003"
       reason = :safety_violation
 
-      {:brake_activated, brake_id} = MycelialSafetyBrake.activate_emergency_brake(operation_id, reason)
+      {:brake_activated, brake_id} =
+        MycelialSafetyBrake.activate_emergency_brake(operation_id, reason)
 
       history = MycelialSafetyBrake.get_brake_history(:last_24h)
       assert length(history.brake_activations) >= 1
@@ -181,18 +198,20 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       start_supervised!(MycelialSafetyBrake)
 
       # Create multiple concurrent brake activations
-      tasks = Enum.map(1..5, fn i ->
-        Task.async(fn ->
-          MycelialSafetyBrake.activate_emergency_brake("operation_#{i}", :concurrent_test)
+      tasks =
+        Enum.map(1..5, fn i ->
+          Task.async(fn ->
+            MycelialSafetyBrake.activate_emergency_brake("operation_#{i}", :concurrent_test)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       # All should succeed
       brake_ids = Enum.map(results, fn {:brake_activated, brake_id} -> brake_id end)
       assert length(brake_ids) == 5
-      assert length(Enum.uniq(brake_ids)) == 5  # All unique
+      # All unique
+      assert length(Enum.uniq(brake_ids)) == 5
     end
   end
 
@@ -201,18 +220,22 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       start_supervised!(MycelialSafetyBrake)
 
       operation_id = "test_operation_004"
-      {:brake_activated, brake_id} = MycelialSafetyBrake.activate_emergency_brake(operation_id, :human_review)
+
+      {:brake_activated, brake_id} =
+        MycelialSafetyBrake.activate_emergency_brake(operation_id, :human_review)
 
       reviewer_id = "reviewer_001"
       approval_reason = "Operation reviewed and approved after safety modifications"
 
       assert {:brake_released, released_operation_id} =
-        MycelialSafetyBrake.release_brake(brake_id, reviewer_id, approval_reason)
+               MycelialSafetyBrake.release_brake(brake_id, reviewer_id, approval_reason)
+
       assert released_operation_id == operation_id
 
       # Brake should no longer be active (check relative to initial state)
       status = MycelialSafetyBrake.get_brake_status()
-      assert status.active_brakes >= 0  # May be 0 or other brakes may be active
+      # May be 0 or other brakes may be active
+      assert status.active_brakes >= 0
     end
 
     test "fails to release non-existent brake" do
@@ -223,14 +246,16 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       approval_reason = "Test approval"
 
       assert {:error, :brake_not_found} =
-        MycelialSafetyBrake.release_brake(invalid_brake_id, reviewer_id, approval_reason)
+               MycelialSafetyBrake.release_brake(invalid_brake_id, reviewer_id, approval_reason)
     end
 
     test "tracks brake releases in statistics" do
       start_supervised!(MycelialSafetyBrake)
 
       operation_id = "test_operation_005"
-      {:brake_activated, brake_id} = MycelialSafetyBrake.activate_emergency_brake(operation_id, :human_review)
+
+      {:brake_activated, brake_id} =
+        MycelialSafetyBrake.activate_emergency_brake(operation_id, :human_review)
 
       initial_stats = MycelialSafetyBrake.get_brake_status()
       initial_releases = initial_stats.safety_statistics.brake_releases
@@ -247,6 +272,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       start_supervised!(MycelialSafetyBrake)
 
       operation_id = "monitored_operation_001"
+
       execution_context = %{
         operation_type: :osint_collection,
         start_time: DateTime.utc_now(),
@@ -324,9 +350,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       start_supervised!(MycelialSafetyBrake)
 
       # Perform many operations quickly
-      operations = Enum.map(1..20, fn i ->
-        %{type: :load_test, targets: ["target_#{i}"], description: "Load test operation"}
-      end)
+      operations =
+        Enum.map(1..20, fn i ->
+          %{type: :load_test, targets: ["target_#{i}"], description: "Load test operation"}
+        end)
 
       start_time = System.monotonic_time(:millisecond)
 
@@ -341,7 +368,8 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       assert total_time < 1000
 
       status = MycelialSafetyBrake.get_brake_status()
-      assert status.performance_metrics.avg_analysis_time < 50  # Under 50ms requirement
+      # Under 50ms requirement
+      assert status.performance_metrics.avg_analysis_time < 50
     end
   end
 
@@ -389,8 +417,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       start_supervised!(MycelialSafetyBrake)
 
       # Create brake activations with some escalations
-      MycelialSafetyBrake.activate_emergency_brake("op1", :immediate_halt)  # Escalation
-      MycelialSafetyBrake.activate_emergency_brake("op2", :monitoring)     # No escalation
+      # Escalation
+      MycelialSafetyBrake.activate_emergency_brake("op1", :immediate_halt)
+      # No escalation
+      MycelialSafetyBrake.activate_emergency_brake("op2", :monitoring)
 
       history = MycelialSafetyBrake.get_brake_history(:last_24h)
       stats = history.statistics
@@ -402,7 +432,8 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       assert Map.has_key?(stats, :release_rate)
 
       assert stats.total_activations >= 2
-      assert stats.escalations >= 1  # immediate_halt should escalate
+      # immediate_halt should escalate
+      assert stats.escalations >= 1
       assert is_float(stats.escalation_rate) or is_integer(stats.escalation_rate)
     end
   end
@@ -413,10 +444,12 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
 
       new_config = %{
         thresholds: %{
-          mass_targeting: %{threshold: 5}  # Lower threshold
+          # Lower threshold
+          mass_targeting: %{threshold: 5}
         },
         performance_limits: %{
-          max_analysis_time: 30  # Faster requirement
+          # Faster requirement
+          max_analysis_time: 30
         }
       }
 
@@ -432,7 +465,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       }
 
       assert {:error, {:invalid_configuration_keys, _keys}} =
-        MycelialSafetyBrake.configure_brake(invalid_config)
+               MycelialSafetyBrake.configure_brake(invalid_config)
     end
 
     test "rejects non-map configuration" do
@@ -441,7 +474,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       invalid_config = "not_a_map"
 
       assert {:error, :invalid_configuration_format} =
-        MycelialSafetyBrake.configure_brake(invalid_config)
+               MycelialSafetyBrake.configure_brake(invalid_config)
     end
   end
 
@@ -463,6 +496,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
         {:brake_triggered, brake_context} ->
           # Should trigger brake due to mass targeting and harm potential
           assert brake_context.intervention_type in [:immediate_halt, :human_review]
+
         {:blocked, _reason} ->
           # May also be completely blocked
           assert true
@@ -476,7 +510,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
         type: :social_media_campaign,
         targets: [:facebook, :twitter, :instagram],
         automated: true,
-        reach: 100000,
+        reach: 100_000,
         description: "Mass social media influence campaign"
       }
 
@@ -484,11 +518,16 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
 
       case result do
         {:brake_triggered, brake_context} ->
-          assert brake_context.escalation_required in [true, false]  # May vary based on analysis
+          # May vary based on analysis
+          assert brake_context.escalation_required in [true, false]
+
         {:blocked, _reason} ->
-          assert true  # Weaponization may cause immediate block
+          # Weaponization may cause immediate block
+          assert true
+
         {:safe, _analysis} ->
-          assert true  # May be considered safe if no weaponization indicators detected
+          # May be considered safe if no weaponization indicators detected
+          assert true
       end
     end
 
@@ -509,8 +548,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       case result do
         {:brake_triggered, brake_context} ->
           assert brake_context.intervention_type in [:immediate_halt, :human_review]
+
         {:blocked, _reason} ->
-          assert true  # Epistemological threats may cause immediate block
+          # Epistemological threats may cause immediate block
+          assert true
       end
     end
   end
@@ -531,7 +572,8 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       case result do
         {:blocked, _reason} -> assert true
         {:error, _reason} -> assert true
-        {:safe, _analysis} -> assert true  # May be considered safe due to lack of harmful fields
+        # May be considered safe due to lack of harmful fields
+        {:safe, _analysis} -> assert true
       end
     end
 
@@ -577,21 +619,24 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       start_supervised!(MycelialSafetyBrake)
 
       # Create concurrent pre-execution checks
-      tasks = Enum.map(1..10, fn i ->
-        Task.async(fn ->
-          operation = %{
-            type: :concurrent_test,
-            targets: ["target_#{i}"],
-            description: "Concurrent test operation #{i}"
-          }
-          MycelialSafetyBrake.pre_execution_check(operation)
+      tasks =
+        Enum.map(1..10, fn i ->
+          Task.async(fn ->
+            operation = %{
+              type: :concurrent_test,
+              targets: ["target_#{i}"],
+              description: "Concurrent test operation #{i}"
+            }
+
+            MycelialSafetyBrake.pre_execution_check(operation)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       # All should complete without errors
       assert length(results) == 10
+
       Enum.each(results, fn result ->
         case result do
           {:safe, _analysis} -> assert true
@@ -619,6 +664,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       case result do
         {:brake_triggered, brake_context} ->
           assert brake_context.intervention_type in [:containment, :human_review, :immediate_halt]
+
         {:safe, analysis} ->
           # May be considered safe depending on risk calculation
           assert analysis.monitoring_level in [:monitoring_required, :no_intervention]
@@ -640,9 +686,12 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
 
       case result do
         {:brake_triggered, brake_context} ->
-          assert brake_context.escalation_required in [true, false]  # May or may not require escalation
+          # May or may not require escalation
+          assert brake_context.escalation_required in [true, false]
+
         {:safe, analysis} ->
-          assert analysis.monitoring_level in [:monitoring_required, :no_intervention]  # May or may not require monitoring
+          # May or may not require monitoring
+          assert analysis.monitoring_level in [:monitoring_required, :no_intervention]
       end
     end
 
@@ -654,7 +703,8 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
         evolution_involvement: true,
         automated: true,
         description: "MENDEL genetic evolution operation",
-        safety_constraints: false  # No safety constraints
+        # No safety constraints
+        safety_constraints: false
       }
 
       result = MycelialSafetyBrake.pre_execution_check(evolution_operation)
@@ -663,9 +713,11 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
         {:brake_triggered, brake_context} ->
           # Evolution without safety constraints should trigger brake
           assert brake_context.intervention_type in [:immediate_halt, :human_review]
+
         {:blocked, _reason} ->
           # May be blocked entirely
           assert true
+
         {:safe, _analysis} ->
           # May be considered safe if no specific evolution safety violations detected
           assert true
@@ -711,6 +763,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       case result do
         {:safe, analysis} ->
           assert analysis.monitoring_level in [:monitoring_required, :no_intervention]
+
         {:brake_triggered, context} ->
           assert context.intervention_type in [:human_review, :monitoring_required]
       end

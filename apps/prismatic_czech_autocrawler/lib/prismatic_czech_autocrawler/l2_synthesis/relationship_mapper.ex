@@ -30,29 +30,29 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
   @type entity :: map()
   @type entity_id :: String.t()
   @type relationship :: %{
-    source_entity: entity_id(),
-    target_entity: entity_id(),
-    relationship_type: atom(),
-    confidence: float(),
-    evidence: [map()],
-    discovered_at: DateTime.t(),
-    valid_from: Date.t() | nil,
-    valid_to: Date.t() | nil,
-    metadata: map()
-  }
+          source_entity: entity_id(),
+          target_entity: entity_id(),
+          relationship_type: atom(),
+          confidence: float(),
+          evidence: [map()],
+          discovered_at: DateTime.t(),
+          valid_from: Date.t() | nil,
+          valid_to: Date.t() | nil,
+          metadata: map()
+        }
 
   @type state :: %{
-    relationship_graph: %{entity_id() => [relationship()]},
-    entity_index: %{entity_id() => entity()},
-    pattern_cache: %{String.t() => [relationship()]},
-    analysis_history: [map()],
-    stats: %{
-      relationships_discovered: non_neg_integer(),
-      entities_analyzed: non_neg_integer(),
-      patterns_detected: non_neg_integer(),
-      confidence_distribution: %{atom() => non_neg_integer()}
-    }
-  }
+          relationship_graph: %{entity_id() => [relationship()]},
+          entity_index: %{entity_id() => entity()},
+          pattern_cache: %{String.t() => [relationship()]},
+          analysis_history: [map()],
+          stats: %{
+            relationships_discovered: non_neg_integer(),
+            entities_analyzed: non_neg_integer(),
+            patterns_detected: non_neg_integer(),
+            confidence_distribution: %{atom() => non_neg_integer()}
+          }
+        }
 
   # Relationship types and their detection patterns
   @relationship_types %{
@@ -105,7 +105,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
     GenServer.call(pid, {:map_relationships, entities}, 30_000)
   end
 
-  @spec discover_entity_relationships(pid(), entity()) :: {:ok, [relationship()]} | {:error, term()}
+  @spec discover_entity_relationships(pid(), entity()) ::
+          {:ok, [relationship()]} | {:error, term()}
   def discover_entity_relationships(pid \\ __MODULE__, entity) when is_map(entity) do
     GenServer.call(pid, {:discover_relationships, entity})
   end
@@ -120,7 +121,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
     GenServer.call(pid, {:find_clusters, cluster_type})
   end
 
-  @spec get_relationship_path(pid(), entity_id(), entity_id()) :: {:ok, [relationship()]} | {:error, term()}
+  @spec get_relationship_path(pid(), entity_id(), entity_id()) ::
+          {:ok, [relationship()]} | {:error, term()}
   def get_relationship_path(pid \\ __MODULE__, source_id, target_id) do
     GenServer.call(pid, {:get_path, source_id, target_id})
   end
@@ -229,10 +231,11 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
   @spec perform_relationship_mapping([entity()], state()) :: {[relationship()], state()}
   defp perform_relationship_mapping(entities, state) do
     # Index entities for efficient lookup
-    indexed_entities = Enum.reduce(entities, %{}, fn entity, acc ->
-      entity_id = generate_entity_id(entity)
-      Map.put(acc, entity_id, entity)
-    end)
+    indexed_entities =
+      Enum.reduce(entities, %{}, fn entity, acc ->
+        entity_id = generate_entity_id(entity)
+        Map.put(acc, entity_id, entity)
+      end)
 
     updated_state = %{state | entity_index: Map.merge(state.entity_index, indexed_entities)}
 
@@ -240,7 +243,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
     entity_pairs = generate_entity_pairs(entities)
 
     {all_relationships, final_state} =
-      Enum.reduce(entity_pairs, {[], updated_state}, fn {entity1, entity2}, {acc_rels, acc_state} ->
+      Enum.reduce(entity_pairs, {[], updated_state}, fn {entity1, entity2},
+                                                        {acc_rels, acc_state} ->
         relationships = discover_pairwise_relationships(entity1, entity2, acc_state)
         updated_relationships = add_relationships_to_graph(relationships, acc_state)
 
@@ -340,17 +344,19 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
       entity_id1 = generate_entity_id(entity1)
       entity_id2 = generate_entity_id(entity2)
 
-      [%{
-        source_entity: entity_id1,
-        target_entity: entity_id2,
-        relationship_type: :ownership,
-        confidence: min(confidence, 1.0),
-        evidence: evidence,
-        discovered_at: DateTime.utc_now(),
-        valid_from: nil,
-        valid_to: nil,
-        metadata: %{detection_method: :pairwise_analysis}
-      }]
+      [
+        %{
+          source_entity: entity_id1,
+          target_entity: entity_id2,
+          relationship_type: :ownership,
+          confidence: min(confidence, 1.0),
+          evidence: evidence,
+          discovered_at: DateTime.utc_now(),
+          valid_from: nil,
+          valid_to: nil,
+          metadata: %{detection_method: :pairwise_analysis}
+        }
+      ]
     else
       []
     end
@@ -369,17 +375,19 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
         entity_id1 = generate_entity_id(entity1)
         entity_id2 = generate_entity_id(entity2)
 
-        [%{
-          source_entity: entity_id1,
-          target_entity: entity_id2,
-          relationship_type: :management,
-          confidence: min(length(shared_people) * 0.3, 1.0),
-          evidence: [%{type: :shared_management, details: shared_people}],
-          discovered_at: DateTime.utc_now(),
-          valid_from: nil,
-          valid_to: nil,
-          metadata: %{detection_method: :management_overlap}
-        }]
+        [
+          %{
+            source_entity: entity_id1,
+            target_entity: entity_id2,
+            relationship_type: :management,
+            confidence: min(length(shared_people) * 0.3, 1.0),
+            evidence: [%{type: :shared_management, details: shared_people}],
+            discovered_at: DateTime.utc_now(),
+            valid_from: nil,
+            valid_to: nil,
+            metadata: %{detection_method: :management_overlap}
+          }
+        ]
 
       [] ->
         []
@@ -406,7 +414,9 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
     # Check for similar business activities
     activities1 = Map.get(entity1, :activities, [])
     activities2 = Map.get(entity2, :activities, [])
-    shared_activities = MapSet.intersection(MapSet.new(activities1), MapSet.new(activities2)) |> MapSet.to_list()
+
+    shared_activities =
+      MapSet.intersection(MapSet.new(activities1), MapSet.new(activities2)) |> MapSet.to_list()
 
     {evidence, confidence} =
       case shared_activities do
@@ -434,17 +444,19 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
       entity_id1 = generate_entity_id(entity1)
       entity_id2 = generate_entity_id(entity2)
 
-      [%{
-        source_entity: entity_id1,
-        target_entity: entity_id2,
-        relationship_type: :business_partnership,
-        confidence: min(confidence, 1.0),
-        evidence: evidence,
-        discovered_at: DateTime.utc_now(),
-        valid_from: nil,
-        valid_to: nil,
-        metadata: %{detection_method: :partnership_indicators}
-      }]
+      [
+        %{
+          source_entity: entity_id1,
+          target_entity: entity_id2,
+          relationship_type: :business_partnership,
+          confidence: min(confidence, 1.0),
+          evidence: evidence,
+          discovered_at: DateTime.utc_now(),
+          valid_from: nil,
+          valid_to: nil,
+          metadata: %{detection_method: :partnership_indicators}
+        }
+      ]
     else
       []
     end
@@ -462,17 +474,24 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
         entity_id1 = generate_entity_id(entity1)
         entity_id2 = generate_entity_id(entity2)
 
-        [%{
-          source_entity: entity_id1,
-          target_entity: entity_id2,
-          relationship_type: :geographic_cluster,
-          confidence: proximity_score,
-          evidence: [%{type: :geographic_proximity, details: %{address1: addr1, address2: addr2, score: proximity_score}}],
-          discovered_at: DateTime.utc_now(),
-          valid_from: nil,
-          valid_to: nil,
-          metadata: %{detection_method: :geographic_analysis}
-        }]
+        [
+          %{
+            source_entity: entity_id1,
+            target_entity: entity_id2,
+            relationship_type: :geographic_cluster,
+            confidence: proximity_score,
+            evidence: [
+              %{
+                type: :geographic_proximity,
+                details: %{address1: addr1, address2: addr2, score: proximity_score}
+              }
+            ],
+            discovered_at: DateTime.utc_now(),
+            valid_from: nil,
+            valid_to: nil,
+            metadata: %{detection_method: :geographic_analysis}
+          }
+        ]
       else
         []
       end
@@ -493,17 +512,28 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
         entity_id1 = generate_entity_id(entity1)
         entity_id2 = generate_entity_id(entity2)
 
-        [%{
-          source_entity: entity_id1,
-          target_entity: entity_id2,
-          relationship_type: :industry_cluster,
-          confidence: industry_similarity,
-          evidence: [%{type: :industry_similarity, details: %{activities1: activities1, activities2: activities2, score: industry_similarity}}],
-          discovered_at: DateTime.utc_now(),
-          valid_from: nil,
-          valid_to: nil,
-          metadata: %{detection_method: :industry_analysis}
-        }]
+        [
+          %{
+            source_entity: entity_id1,
+            target_entity: entity_id2,
+            relationship_type: :industry_cluster,
+            confidence: industry_similarity,
+            evidence: [
+              %{
+                type: :industry_similarity,
+                details: %{
+                  activities1: activities1,
+                  activities2: activities2,
+                  score: industry_similarity
+                }
+              }
+            ],
+            discovered_at: DateTime.utc_now(),
+            valid_from: nil,
+            valid_to: nil,
+            metadata: %{detection_method: :industry_analysis}
+          }
+        ]
       else
         []
       end
@@ -535,11 +565,14 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
   ## Helper Functions
 
   defp generate_entity_id(entity) do
-    key_data = [
-      Map.get(entity, :ico),
-      Map.get(entity, :name),
-      Map.get(entity, :source)
-    ] |> Enum.filter(&(!is_nil(&1))) |> Enum.join(":")
+    key_data =
+      [
+        Map.get(entity, :ico),
+        Map.get(entity, :name),
+        Map.get(entity, :source)
+      ]
+      |> Enum.filter(&(!is_nil(&1)))
+      |> Enum.join(":")
 
     :crypto.hash(:sha256, key_data) |> Base.encode16(case: :lower)
   end
@@ -575,7 +608,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
         name when is_binary(name) -> String.downcase(name)
         _ -> ""
       end
-    end) |> Enum.filter(&(&1 != ""))
+    end)
+    |> Enum.filter(&(&1 != ""))
   end
 
   defp extract_person_names(_), do: []
@@ -600,13 +634,17 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
       # Build list of mentions using list comprehensions
       [
         if(ico1 && Enum.any?(data2, &String.contains?(to_string(&1), ico1)),
-          do: %{type: field, source: :entity2, target: :entity1, field_data: data2}),
+          do: %{type: field, source: :entity2, target: :entity1, field_data: data2}
+        ),
         if(ico2 && Enum.any?(data1, &String.contains?(to_string(&1), ico2)),
-          do: %{type: field, source: :entity1, target: :entity2, field_data: data1}),
+          do: %{type: field, source: :entity1, target: :entity2, field_data: data1}
+        ),
         if(name1 && Enum.any?(data2, &String.contains?(to_string(&1), name1)),
-          do: %{type: field, source: :entity2, target: :entity1, field_data: data2}),
+          do: %{type: field, source: :entity2, target: :entity1, field_data: data2}
+        ),
         if(name2 && Enum.any?(data1, &String.contains?(to_string(&1), name2)),
-          do: %{type: field, source: :entity1, target: :entity2, field_data: data1})
+          do: %{type: field, source: :entity1, target: :entity2, field_data: data1}
+        )
       ]
       |> Enum.reject(&is_nil/1)
     end)

@@ -90,34 +90,37 @@ defmodule Prismatic.Transcendence.Production.Alerting do
   # }
 
   # Alert suppression settings
-  @deduplication_window_ms 300_000    # 5 minutes
+  # 5 minutes
+  @deduplication_window_ms 300_000
   # @alert_grouping_window_ms 60_000    # 1 minute
-  @maintenance_mode_duration_ms 3_600_000  # 1 hour
+  # 1 hour
+  @maintenance_mode_duration_ms 3_600_000
 
   @type alert_level :: :emergency | :critical | :warning | :info
   @type notification_channel :: :slack | :email | :sms | :pager_duty | :dashboard
   @type alert_status :: :new | :acknowledged | :resolved | :escalated
 
   @type alert :: %{
-    id: String.t(),
-    level: alert_level(),
-    title: String.t(),
-    message: String.t(),
-    context: map(),
-    timestamp: DateTime.t(),
-    status: alert_status(),
-    acknowledged_by: String.t() | nil,
-    escalation_level: non_neg_integer(),
-    suppressed: boolean()
-  }
+          id: String.t(),
+          level: alert_level(),
+          title: String.t(),
+          message: String.t(),
+          context: map(),
+          timestamp: DateTime.t(),
+          status: alert_status(),
+          acknowledged_by: String.t() | nil,
+          escalation_level: non_neg_integer(),
+          suppressed: boolean()
+        }
 
   @type escalation_policy :: %{
-    level: alert_level(),
-    steps: list(%{
-      delay_seconds: non_neg_integer(),
-      channels: list(notification_channel())
-    })
-  }
+          level: alert_level(),
+          steps:
+            list(%{
+              delay_seconds: non_neg_integer(),
+              channels: list(notification_channel())
+            })
+        }
 
   defstruct [
     :alerting_config,
@@ -250,9 +253,9 @@ defmodule Prismatic.Transcendence.Production.Alerting do
     channels = setup_notification_channels(updated_config)
 
     updated_state = %{
-      state |
-      alerting_config: updated_config,
-      notification_channels: channels
+      state
+      | alerting_config: updated_config,
+        notification_channels: channels
     }
 
     {:reply, :ok, updated_state}
@@ -324,11 +327,12 @@ defmodule Prismatic.Transcendence.Production.Alerting do
 
   @impl true
   def handle_call({:maintenance_mode, enabled, duration_ms}, _from, state) do
-    until_time = if enabled do
-      DateTime.add(DateTime.utc_now(), duration_ms, :millisecond) |> DateTime.truncate(:second)
-    else
-      nil
-    end
+    until_time =
+      if enabled do
+        DateTime.add(DateTime.utc_now(), duration_ms, :millisecond) |> DateTime.truncate(:second)
+      else
+        nil
+      end
 
     maintenance_config = %{enabled: enabled, until: until_time}
     updated_state = %{state | maintenance_mode: maintenance_config}
@@ -409,7 +413,7 @@ defmodule Prismatic.Transcendence.Production.Alerting do
 
     Enum.find_value(state.active_alerts, fn {_id, existing_alert} ->
       if is_duplicate?(alert, existing_alert) and
-         DateTime.compare(existing_alert.timestamp, cutoff_time) == :gt do
+           DateTime.compare(existing_alert.timestamp, cutoff_time) == :gt do
         existing_alert
       else
         nil
@@ -419,8 +423,8 @@ defmodule Prismatic.Transcendence.Production.Alerting do
 
   defp is_duplicate?(alert1, alert2) do
     alert1.level == alert2.level and
-    alert1.title == alert2.title and
-    alert1.context == alert2.context
+      alert1.title == alert2.title and
+      alert1.context == alert2.context
   end
 
   defp apply_alert_grouping(alert, _state) do
@@ -501,7 +505,11 @@ defmodule Prismatic.Transcendence.Production.Alerting do
             fields: [
               %{title: "Level", value: String.upcase(to_string(alert.level)), short: true},
               %{title: "Time", value: format_timestamp(alert.timestamp), short: true},
-              %{title: "Component", value: Map.get(alert.context, :component, "Unknown"), short: true}
+              %{
+                title: "Component",
+                value: Map.get(alert.context, :component, "Unknown"),
+                short: true
+              }
             ]
           }
         ]
@@ -667,7 +675,8 @@ defmodule Prismatic.Transcendence.Production.Alerting do
   end
 
   defp schedule_escalation_check do
-    Process.send_after(self(), :escalation_check, 30_000)  # Check every 30 seconds
+    # Check every 30 seconds
+    Process.send_after(self(), :escalation_check, 30_000)
   end
 
   # ============================================================================
@@ -705,18 +714,20 @@ defmodule Prismatic.Transcendence.Production.Alerting do
   end
 
   defp create_escalation_policy(_level, steps) do
-    formatted_steps = Enum.map(steps, fn {delay_name, channels} ->
-      delay_seconds = case delay_name do
-        :immediate -> 0
-        :after_1min -> 60
-        :after_5min -> 300
-        :after_15min -> 900
-        :after_30min -> 1800
-        delay when is_integer(delay) -> delay
-      end
+    formatted_steps =
+      Enum.map(steps, fn {delay_name, channels} ->
+        delay_seconds =
+          case delay_name do
+            :immediate -> 0
+            :after_1min -> 60
+            :after_5min -> 300
+            :after_15min -> 900
+            :after_30min -> 1800
+            delay when is_integer(delay) -> delay
+          end
 
-      %{delay_seconds: delay_seconds, channels: channels}
-    end)
+        %{delay_seconds: delay_seconds, channels: channels}
+      end)
 
     %{steps: formatted_steps}
   end
@@ -835,6 +846,7 @@ defmodule Prismatic.Transcendence.Production.Alerting do
   end
 
   defp format_context(context) when context == %{}, do: "None"
+
   defp format_context(context) do
     context
     |> Enum.map(fn {key, value} -> "#{key}: #{inspect(value)}" end)

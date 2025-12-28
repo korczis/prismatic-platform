@@ -115,10 +115,11 @@ defmodule AIAD.Bridge.FileWatcher do
       files = Enum.map(relative_files, &Path.join(path, &1))
 
       # Filter for monitored file types
-      monitored_files = Enum.filter(files, fn file ->
-        ext = Path.extname(file)
-        ext in [".md", ".yaml", ".toml", ".json"]
-      end)
+      monitored_files =
+        Enum.filter(files, fn file ->
+          ext = Path.extname(file)
+          ext in [".md", ".yaml", ".toml", ".json"]
+        end)
 
       max_mtime =
         Enum.reduce(monitored_files, nil, fn file, acc ->

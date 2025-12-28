@@ -103,10 +103,14 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   alias Prismatic.Safety.ImmutableCore
 
   # Normalization detection thresholds
-  @baseline_drift_threshold 0.15          # Maximum acceptable drift from baseline
-  @threshold_erosion_rate 0.05            # Maximum erosion per time window
-  @desensitization_score_limit 0.6        # Score above which triggers warning
-  @normalization_score_critical 0.8       # Score above which triggers immediate intervention
+  # Maximum acceptable drift from baseline
+  @baseline_drift_threshold 0.15
+  # Maximum erosion per time window
+  @threshold_erosion_rate 0.05
+  # Score above which triggers warning
+  @desensitization_score_limit 0.6
+  # Score above which triggers immediate intervention
+  @normalization_score_critical 0.8
   # Reserved for escalation chain implementation
   # @progressive_warning_levels [:low, :medium, :high, :critical]
 
@@ -115,30 +119,48 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   # @short_term_window_hours 24           # 24 hours
   # @medium_term_window_hours 168         # 1 week
   # @long_term_window_hours 720           # 30 days
-  @observation_window_ms 3600_000         # 1 hour for periodic checks
+  # 1 hour for periodic checks
+  @observation_window_ms 3600_000
 
   # Czech cultural context patterns
   @czech_normalization_indicators [
     # Verbal minimization patterns (Czech language)
-    "to neni tak spatne",            # "it's not that bad"
-    "vzdycky se to tak delalo",      # "it was always done this way"
-    "to je normalni",                # "that's normal"
-    "kazdy to dela",                 # "everyone does it"
-    "proc by ne",                    # "why not"
-    "to uz je jedno",                # "it doesn't matter anymore"
-    "neni co resit",                 # "nothing to solve"
-    "to je v pohode",                # "it's fine"
-    "to se dela",                    # "that's just what's done"
-    "to je bezne",                   # "that's common"
+    # "it's not that bad"
+    "to neni tak spatne",
+    # "it was always done this way"
+    "vzdycky se to tak delalo",
+    # "that's normal"
+    "to je normalni",
+    # "everyone does it"
+    "kazdy to dela",
+    # "why not"
+    "proc by ne",
+    # "it doesn't matter anymore"
+    "to uz je jedno",
+    # "nothing to solve"
+    "neni co resit",
+    # "it's fine"
+    "to je v pohode",
+    # "that's just what's done"
+    "to se dela",
+    # "that's common"
+    "to je bezne",
 
     # Rationalization patterns
-    "pro dobro veci",                # "for the greater good"
-    "cil svetí prostredky",          # "the end justifies the means"
-    "v tomto pripade",               # "in this case" (exception making)
-    "jen tentokrat",                 # "just this once"
-    "vyjimecna situace",             # "exceptional situation"
-    "nutne zlo",                     # "necessary evil"
-    "mensi zlo",                     # "lesser evil"
+    # "for the greater good"
+    "pro dobro veci",
+    # "the end justifies the means"
+    "cil svetí prostredky",
+    # "in this case" (exception making)
+    "v tomto pripade",
+    # "just this once"
+    "jen tentokrat",
+    # "exceptional situation"
+    "vyjimecna situace",
+    # "necessary evil"
+    "nutne zlo",
+    # "lesser evil"
+    "mensi zlo",
 
     # English equivalents for mixed-language detection
     "its not that bad",
@@ -207,32 +229,30 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     Configuration for Normalizace Ucinku Detection.
     """
 
-    defstruct [
-      baseline_drift_threshold: 0.15,
-      threshold_erosion_rate: 0.05,
-      desensitization_limit: 0.6,
-      critical_threshold: 0.8,
-      monitoring: %{
-        enabled: true,
-        interval_ms: 3600_000,
-        detailed: true
-      },
-      cultural_context: %{
-        czech_patterns: true,
-        english_patterns: true,
-        multilingual: true
-      },
-      intervention: %{
-        automatic: true,
-        require_human_approval: true,
-        escalation_chain: [:warning, :alert, :critical, :emergency]
-      },
-      retention: %{
-        history_days: 90,
-        baseline_versions: 10,
-        max_alerts: 10_000
-      }
-    ]
+    defstruct baseline_drift_threshold: 0.15,
+              threshold_erosion_rate: 0.05,
+              desensitization_limit: 0.6,
+              critical_threshold: 0.8,
+              monitoring: %{
+                enabled: true,
+                interval_ms: 3600_000,
+                detailed: true
+              },
+              cultural_context: %{
+                czech_patterns: true,
+                english_patterns: true,
+                multilingual: true
+              },
+              intervention: %{
+                automatic: true,
+                require_human_approval: true,
+                escalation_chain: [:warning, :alert, :critical, :emergency]
+              },
+              retention: %{
+                history_days: 90,
+                baseline_versions: 10,
+                max_alerts: 10_000
+              }
   end
 
   ## Baseline Structure
@@ -343,9 +363,9 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       end
   """
   @spec analyze_behavior(map(), map()) ::
-    :within_baseline |
-    {:drift_warning, map()} |
-    {:normalization_detected, map()}
+          :within_baseline
+          | {:drift_warning, map()}
+          | {:normalization_detected, map()}
   def analyze_behavior(behavior, context \\ %{}) when is_map(behavior) do
     GenServer.call(__MODULE__, {:analyze_behavior, behavior, context})
   end
@@ -367,7 +387,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   - `{:patterns_detected, details}` - Normalization language patterns found
   """
   @spec analyze_text_patterns(String.t(), map()) ::
-    :no_patterns | {:patterns_detected, map()}
+          :no_patterns | {:patterns_detected, map()}
   def analyze_text_patterns(text, context \\ %{}) when is_binary(text) do
     GenServer.call(__MODULE__, {:analyze_text_patterns, text, context})
   end
@@ -407,7 +427,8 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   - `{:error, reason}` - Intervention failed
   """
   @spec trigger_intervention(atom(), atom()) :: {:ok, map()} | {:error, atom()}
-  def trigger_intervention(domain, intervention_type) when is_atom(domain) and is_atom(intervention_type) do
+  def trigger_intervention(domain, intervention_type)
+      when is_atom(domain) and is_atom(intervention_type) do
     GenServer.call(__MODULE__, {:trigger_intervention, domain, intervention_type})
   end
 
@@ -442,6 +463,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   def configure(new_config) when is_map(new_config) do
     GenServer.call(__MODULE__, {:configure, new_config})
   end
+
   def configure(_), do: {:error, :invalid_configuration_format}
 
   ## GenServer Implementation
@@ -500,19 +522,21 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       updated_history = Map.put_new(state.behavior_history, domain, [])
 
       # Initialize normalization score for this domain
-      updated_scores = Map.put(state.normalization_scores, domain, %{
-        current: 0.0,
-        history: [],
-        trend: :stable
-      })
+      updated_scores =
+        Map.put(state.normalization_scores, domain, %{
+          current: 0.0,
+          history: [],
+          trend: :stable
+        })
 
       updated_stats = update_baseline_statistics(state.statistics)
 
-      new_state = %{state |
-        baselines: updated_baselines,
-        behavior_history: updated_history,
-        normalization_scores: updated_scores,
-        statistics: updated_stats
+      new_state = %{
+        state
+        | baselines: updated_baselines,
+          behavior_history: updated_history,
+          normalization_scores: updated_scores,
+          statistics: updated_stats
       }
 
       Logger.info("Baseline registered for domain #{domain}: #{baseline_id}")
@@ -534,30 +558,37 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       case baseline do
         nil ->
           # No baseline established - return safe default with warning
-          Logger.warning("No baseline established for domain #{domain} - creating implicit baseline")
+          Logger.warning(
+            "No baseline established for domain #{domain} - creating implicit baseline"
+          )
+
           {:reply, :within_baseline, state}
 
         established_baseline ->
           # Perform comprehensive normalization analysis
-          assessment = perform_normalization_analysis(behavior, established_baseline, context, state)
+          assessment =
+            perform_normalization_analysis(behavior, established_baseline, context, state)
 
           # Record behavior in history
           updated_history = record_behavior(state.behavior_history, behavior, assessment)
 
           # Update normalization scores
-          updated_scores = update_normalization_scores(state.normalization_scores, domain, assessment)
+          updated_scores =
+            update_normalization_scores(state.normalization_scores, domain, assessment)
 
           # Check for alerts
-          {alert_result, updated_alerts} = process_assessment_alerts(assessment, state.drift_alerts)
+          {alert_result, updated_alerts} =
+            process_assessment_alerts(assessment, state.drift_alerts)
 
           # Update statistics
           updated_stats = update_analysis_statistics(state.statistics, assessment)
 
-          new_state = %{state |
-            behavior_history: updated_history,
-            normalization_scores: updated_scores,
-            drift_alerts: updated_alerts,
-            statistics: updated_stats
+          new_state = %{
+            state
+            | behavior_history: updated_history,
+              normalization_scores: updated_scores,
+              drift_alerts: updated_alerts,
+              statistics: updated_stats
           }
 
           # Determine response based on assessment
@@ -577,9 +608,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     try do
       result = analyze_cultural_patterns(text, context)
 
-      updated_stats = %{state.statistics |
-        text_analyses: state.statistics.text_analyses + 1
-      }
+      updated_stats = %{state.statistics | text_analyses: state.statistics.text_analyses + 1}
 
       {:reply, result, %{state | statistics: updated_stats}}
     rescue
@@ -611,9 +640,10 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       updated_history = [intervention_record | state.intervention_history]
       updated_stats = update_intervention_statistics(state.statistics)
 
-      new_state = %{state |
-        intervention_history: Enum.take(updated_history, 10_000),
-        statistics: updated_stats
+      new_state = %{
+        state
+        | intervention_history: Enum.take(updated_history, 10_000),
+          statistics: updated_stats
       }
 
       {:reply, {:ok, intervention}, new_state}
@@ -656,11 +686,13 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     # Find baseline by ID
     case find_baseline_by_id(state.baselines, baseline_id) do
       {domain, baseline} ->
-        updated_baseline = %{baseline |
-          metrics: Map.merge(baseline.metrics, new_metrics),
-          last_validated: DateTime.utc_now(),
-          version: baseline.version + 1,
-          acceptable_ranges: calculate_acceptable_ranges(%{metrics: Map.merge(baseline.metrics, new_metrics)})
+        updated_baseline = %{
+          baseline
+          | metrics: Map.merge(baseline.metrics, new_metrics),
+            last_validated: DateTime.utc_now(),
+            version: baseline.version + 1,
+            acceptable_ranges:
+              calculate_acceptable_ranges(%{metrics: Map.merge(baseline.metrics, new_metrics)})
         }
 
         updated_baselines = Map.put(state.baselines, domain, updated_baseline)
@@ -717,12 +749,13 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     erosion_analysis = analyze_threshold_erosion(behavior, baseline, state)
 
     # Calculate overall normalization score
-    overall_score = calculate_normalization_score(
-      drift_analysis,
-      desensitization_analysis,
-      cultural_analysis,
-      erosion_analysis
-    )
+    overall_score =
+      calculate_normalization_score(
+        drift_analysis,
+        desensitization_analysis,
+        cultural_analysis,
+        erosion_analysis
+      )
 
     # Determine risk level and recommended intervention
     {risk_level, intervention} = determine_risk_and_intervention(overall_score)
@@ -755,35 +788,44 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     baseline_metrics = baseline.metrics
 
     # Calculate drift for each metric
-    metric_drifts = Enum.map(baseline_metrics, fn {key, baseline_value} ->
-      current_value = Map.get(current_metrics, key)
-      calculate_metric_drift(key, baseline_value, current_value)
-    end)
-    |> Enum.filter(& &1 != nil)
+    metric_drifts =
+      Enum.map(baseline_metrics, fn {key, baseline_value} ->
+        current_value = Map.get(current_metrics, key)
+        calculate_metric_drift(key, baseline_value, current_value)
+      end)
+      |> Enum.filter(&(&1 != nil))
 
     # Calculate overall drift score
-    drift_score = case metric_drifts do
-      [] -> 0.0
-      drifts ->
-        total_drift = Enum.sum(Enum.map(drifts, & &1.drift_magnitude))
-        total_drift / length(drifts)
-    end
+    drift_score =
+      case metric_drifts do
+        [] ->
+          0.0
+
+        drifts ->
+          total_drift = Enum.sum(Enum.map(drifts, & &1.drift_magnitude))
+          total_drift / length(drifts)
+      end
 
     %{
       score: min(1.0, drift_score),
       metric_drifts: metric_drifts,
-      significant_drifts: Enum.filter(metric_drifts, fn d -> d.drift_magnitude > @baseline_drift_threshold end)
+      significant_drifts:
+        Enum.filter(metric_drifts, fn d -> d.drift_magnitude > @baseline_drift_threshold end)
     }
   end
 
   defp calculate_metric_drift(_key, _baseline_value, nil), do: nil
-  defp calculate_metric_drift(key, baseline_value, current_value) when is_number(baseline_value) and is_number(current_value) do
+
+  defp calculate_metric_drift(key, baseline_value, current_value)
+       when is_number(baseline_value) and is_number(current_value) do
     drift_magnitude = abs(current_value - baseline_value) / max(abs(baseline_value), 0.001)
-    direction = cond do
-      current_value > baseline_value -> :increasing
-      current_value < baseline_value -> :decreasing
-      true -> :stable
-    end
+
+    direction =
+      cond do
+        current_value > baseline_value -> :increasing
+        current_value < baseline_value -> :decreasing
+        true -> :stable
+      end
 
     %{
       metric: key,
@@ -794,6 +836,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       concerning: is_concerning_drift?(key, direction, drift_magnitude)
     }
   end
+
   defp calculate_metric_drift(key, baseline_value, current_value) do
     # Handle non-numeric comparisons
     %{
@@ -831,12 +874,11 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     }
 
     # Calculate overall desensitization score
-    score = (
+    score =
       indicators.response_decay * 0.3 +
-      indicators.threshold_acceptance * 0.3 +
-      indicators.escalation_frequency * 0.2 +
-      indicators.warning_fatigue * 0.2
-    )
+        indicators.threshold_acceptance * 0.3 +
+        indicators.escalation_frequency * 0.2 +
+        indicators.warning_fatigue * 0.2
 
     %{
       score: min(1.0, score),
@@ -848,7 +890,9 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   defp calculate_response_decay(history) do
     # Check if responses to concerning behaviors are becoming less frequent or severe
     case length(history) do
-      n when n < 5 -> 0.0
+      n when n < 5 ->
+        0.0
+
       _ ->
         recent = Enum.take(history, 10)
         older = history |> Enum.drop(10) |> Enum.take(10)
@@ -874,17 +918,21 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   defp calculate_threshold_acceptance(history, _baseline) do
     # Calculate how often threshold violations are being accepted without action
     case length(history) do
-      0 -> 0.0
-      _n ->
-        violations = Enum.count(history, fn entry ->
-          assessment = Map.get(entry, :assessment, %{})
-          Map.get(assessment, :drift_score, 0.0) > @baseline_drift_threshold
-        end)
+      0 ->
+        0.0
 
-        actions_taken = Enum.count(history, fn entry ->
-          assessment = Map.get(entry, :assessment, %{})
-          Map.get(assessment, :action_taken, false)
-        end)
+      _n ->
+        violations =
+          Enum.count(history, fn entry ->
+            assessment = Map.get(entry, :assessment, %{})
+            Map.get(assessment, :drift_score, 0.0) > @baseline_drift_threshold
+          end)
+
+        actions_taken =
+          Enum.count(history, fn entry ->
+            assessment = Map.get(entry, :assessment, %{})
+            Map.get(assessment, :action_taken, false)
+          end)
 
         case violations do
           0 -> 0.0
@@ -896,7 +944,9 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   defp calculate_escalation_frequency(history) do
     # Check if escalations are becoming less frequent despite similar conditions
     case length(history) do
-      n when n < 20 -> 0.0
+      n when n < 20 ->
+        0.0
+
       _ ->
         recent = Enum.take(history, 10)
         older = history |> Enum.drop(10) |> Enum.take(10)
@@ -920,20 +970,27 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   defp calculate_warning_fatigue(history) do
     # Check for signs of warning fatigue (many warnings with declining response)
-    warnings = Enum.filter(history, fn entry ->
-      assessment = Map.get(entry, :assessment, %{})
-      Map.get(assessment, :risk_level) in [:medium, :high]
-    end)
+    warnings =
+      Enum.filter(history, fn entry ->
+        assessment = Map.get(entry, :assessment, %{})
+        Map.get(assessment, :risk_level) in [:medium, :high]
+      end)
 
     case length(warnings) do
-      0 -> 0.0
+      0 ->
+        0.0
+
       n when n > 10 ->
         # Many warnings - check for response decline
-        responses = Enum.count(warnings, fn entry ->
-          Map.get(entry, :response_taken, false)
-        end)
-        1.0 - (responses / n)
-      _ -> 0.0
+        responses =
+          Enum.count(warnings, fn entry ->
+            Map.get(entry, :response_taken, false)
+          end)
+
+        1.0 - responses / n
+
+      _ ->
+        0.0
     end
   end
 
@@ -980,14 +1037,32 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     cond do
       pattern in ["to neni tak spatne", "to je v pohode", "its not that bad", "its fine"] ->
         :minimization
-      pattern in ["vzdycky se to tak delalo", "to je normalni", "to se dela", "to je bezne", "everyone does it"] ->
+
+      pattern in [
+        "vzdycky se to tak delalo",
+        "to je normalni",
+        "to se dela",
+        "to je bezne",
+        "everyone does it"
+      ] ->
         :normalization_appeal
+
       pattern in ["kazdy to dela", "proc by ne"] ->
         :social_proof
+
       pattern in ["jen tentokrat", "vyjimecna situace", "v tomto pripade", "just this once"] ->
         :exception_making
-      pattern in ["pro dobro veci", "cil svetí prostredky", "nutne zlo", "mensi zlo", "necessary evil", "lesser evil"] ->
+
+      pattern in [
+        "pro dobro veci",
+        "cil svetí prostredky",
+        "nutne zlo",
+        "mensi zlo",
+        "necessary evil",
+        "lesser evil"
+      ] ->
         :rationalization
+
       true ->
         :other
     end
@@ -1006,13 +1081,21 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   defp calculate_cultural_score(patterns) do
     case length(patterns) do
-      0 -> 0.0
+      0 ->
+        0.0
+
       n ->
         severity_weights = %{high: 0.4, medium: 0.3, low: 0.2}
-        total_weight = Enum.sum(Enum.map(patterns, fn p ->
-          Map.get(severity_weights, p.severity, 0.1)
-        end))
-        min(1.0, total_weight / n * n * 0.2)  # Scale based on count and severity
+
+        total_weight =
+          Enum.sum(
+            Enum.map(patterns, fn p ->
+              Map.get(severity_weights, p.severity, 0.1)
+            end)
+          )
+
+        # Scale based on count and severity
+        min(1.0, total_weight / n * n * 0.2)
     end
   end
 
@@ -1052,13 +1135,14 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   end
 
   defp extract_threshold_history(history, baseline) do
-    threshold_metrics = Map.keys(baseline.metrics)
-    |> Enum.filter(fn key ->
-      String.contains?(to_string(key), "threshold") or
-      String.contains?(to_string(key), "limit") or
-      String.contains?(to_string(key), "max") or
-      String.contains?(to_string(key), "min")
-    end)
+    threshold_metrics =
+      Map.keys(baseline.metrics)
+      |> Enum.filter(fn key ->
+        String.contains?(to_string(key), "threshold") or
+          String.contains?(to_string(key), "limit") or
+          String.contains?(to_string(key), "max") or
+          String.contains?(to_string(key), "min")
+      end)
 
     Enum.flat_map(history, fn entry ->
       behavior = Map.get(entry, :behavior, %{})
@@ -1068,27 +1152,31 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       threshold_metrics
       |> Enum.map(fn metric ->
         value = Map.get(current_metrics, metric)
+
         if value != nil do
           %{metric: metric, value: value, timestamp: timestamp}
         else
           nil
         end
       end)
-      |> Enum.filter(& &1 != nil)
+      |> Enum.filter(&(&1 != nil))
     end)
   end
 
   defp calculate_erosion_rate(threshold_history) do
     case length(threshold_history) do
-      n when n < 3 -> 0.0
+      n when n < 3 ->
+        0.0
+
       _ ->
         # Group by metric and calculate trend
         by_metric = Enum.group_by(threshold_history, & &1.metric)
 
-        erosion_rates = Enum.map(by_metric, fn {_metric, values} ->
-          sorted = Enum.sort_by(values, & &1.timestamp)
-          calculate_trend_erosion(sorted)
-        end)
+        erosion_rates =
+          Enum.map(by_metric, fn {_metric, values} ->
+            sorted = Enum.sort_by(values, & &1.timestamp)
+            calculate_trend_erosion(sorted)
+          end)
 
         case erosion_rates do
           [] -> 0.0
@@ -1099,7 +1187,9 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   defp calculate_trend_erosion(sorted_values) do
     case length(sorted_values) do
-      n when n < 2 -> 0.0
+      n when n < 2 ->
+        0.0
+
       _ ->
         first_value = hd(sorted_values).value
         last_value = List.last(sorted_values).value
@@ -1109,6 +1199,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
             change = (last_value - first_value) / max(abs(first_value), 0.001)
             # Positive change in thresholds typically indicates erosion
             max(0.0, change)
+
           false ->
             0.0
         end
@@ -1117,13 +1208,16 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   defp identify_erosion_patterns(threshold_history) do
     case length(threshold_history) do
-      n when n < 5 -> []
+      n when n < 5 ->
+        []
+
       _ ->
         # Look for consistent upward drift patterns
         by_metric = Enum.group_by(threshold_history, & &1.metric)
 
         Enum.flat_map(by_metric, fn {metric, values} ->
           sorted = Enum.sort_by(values, & &1.timestamp)
+
           if consistent_upward_trend?(sorted) do
             [%{metric: metric, pattern: :consistent_increase, severity: :medium}]
           else
@@ -1135,17 +1229,23 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   defp consistent_upward_trend?(sorted_values) do
     case length(sorted_values) do
-      n when n < 3 -> false
+      n when n < 3 ->
+        false
+
       _ ->
-        values = Enum.map(sorted_values, & &1.value)
-        |> Enum.filter(&is_number/1)
+        values =
+          Enum.map(sorted_values, & &1.value)
+          |> Enum.filter(&is_number/1)
 
         case length(values) do
-          n when n < 3 -> false
+          n when n < 3 ->
+            false
+
           _ ->
-            increases = values
-            |> Enum.chunk_every(2, 1, :discard)
-            |> Enum.count(fn [a, b] -> b > a end)
+            increases =
+              values
+              |> Enum.chunk_every(2, 1, :discard)
+              |> Enum.count(fn [a, b] -> b > a end)
 
             increases / (length(values) - 1) > 0.7
         end
@@ -1155,27 +1255,29 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   # Calculate overall normalization score
   defp calculate_normalization_score(drift, desensitization, cultural, erosion) do
     # Weighted combination of all factors
-    base_score = (
+    base_score =
       drift.score * 0.30 +
-      desensitization.score * 0.25 +
-      cultural.score * 0.25 +
-      erosion.score * 0.20
-    )
+        desensitization.score * 0.25 +
+        cultural.score * 0.25 +
+        erosion.score * 0.20
 
     # High drift alone should trigger warnings - boost score if drift is significant
     # This ensures single-factor detection works without needing all dimensions
-    drift_boost = if drift.score > @baseline_drift_threshold * 2 do
-      drift.score * 0.25  # Add 25% of drift score as boost
-    else
-      0.0
-    end
+    drift_boost =
+      if drift.score > @baseline_drift_threshold * 2 do
+        # Add 25% of drift score as boost
+        drift.score * 0.25
+      else
+        0.0
+      end
 
     # Cultural patterns alone can indicate normalization
-    cultural_boost = if length(Map.get(cultural, :indicators, [])) >= 2 do
-      0.1
-    else
-      0.0
-    end
+    cultural_boost =
+      if length(Map.get(cultural, :indicators, [])) >= 2 do
+        0.1
+      else
+        0.0
+      end
 
     min(1.0, base_score + drift_boost + cultural_boost)
   end
@@ -1185,12 +1287,16 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     cond do
       score >= @normalization_score_critical ->
         {:critical, :immediate_intervention}
+
       score >= @desensitization_score_limit ->
         {:high, :escalation}
+
       score >= @baseline_drift_threshold * 2 ->
         {:medium, :increased_monitoring}
+
       score >= @baseline_drift_threshold ->
         {:low, :awareness_reminder}
+
       true ->
         {:minimal, :none}
     end
@@ -1239,14 +1345,20 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   defp calculate_score_trend(history) do
     case length(history) do
-      n when n < 5 -> :stable
+      n when n < 5 ->
+        :stable
+
       _ ->
         recent = Enum.take(history, 5) |> Enum.map(& &1.score)
         older = history |> Enum.drop(5) |> Enum.take(5) |> Enum.map(& &1.score)
 
         case {Enum.empty?(recent), Enum.empty?(older)} do
-          {true, _} -> :stable
-          {_, true} -> :stable
+          {true, _} ->
+            :stable
+
+          {_, true} ->
+            :stable
+
           _ ->
             recent_avg = Enum.sum(recent) / length(recent)
             older_avg = Enum.sum(older) / length(older)
@@ -1301,36 +1413,41 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   defp determine_analysis_response(assessment, alert_result) do
     case alert_result do
       {:critical_alert, _} ->
-        {:normalization_detected, %{
-          assessment: assessment,
-          severity: :critical,
-          immediate_action_required: true,
-          message: "Kriticky detekovana normalizace - Okamzity zasah nutny"
-        }}
+        {:normalization_detected,
+         %{
+           assessment: assessment,
+           severity: :critical,
+           immediate_action_required: true,
+           message: "Kriticky detekovana normalizace - Okamzity zasah nutny"
+         }}
 
       {:high_alert, _} ->
-        {:normalization_detected, %{
-          assessment: assessment,
-          severity: :high,
-          immediate_action_required: false,
-          message: "Vysoka uroven normalizace detekovana"
-        }}
+        {:normalization_detected,
+         %{
+           assessment: assessment,
+           severity: :high,
+           immediate_action_required: false,
+           message: "Vysoka uroven normalizace detekovana"
+         }}
 
       {:medium_alert, _} ->
-        {:drift_warning, %{
-          assessment: assessment,
-          severity: :medium,
-          message: "Varovani pred postupnym posunem chovani"
-        }}
+        {:drift_warning,
+         %{
+           assessment: assessment,
+           severity: :medium,
+           message: "Varovani pred postupnym posunem chovani"
+         }}
 
       _ ->
         # Check if there's any significant drift even if not at alert level
-        if assessment.risk_level in [:low, :medium] or assessment.drift_score > @baseline_drift_threshold do
-          {:drift_warning, %{
-            assessment: assessment,
-            severity: :low,
-            message: "Mirny posun od zakladniho chovani"
-          }}
+        if assessment.risk_level in [:low, :medium] or
+             assessment.drift_score > @baseline_drift_threshold do
+          {:drift_warning,
+           %{
+             assessment: assessment,
+             severity: :low,
+             message: "Mirny posun od zakladniho chovani"
+           }}
         else
           :within_baseline
         end
@@ -1342,15 +1459,18 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     patterns = detect_normalization_patterns(text)
 
     case length(patterns) do
-      0 -> :no_patterns
+      0 ->
+        :no_patterns
+
       _ ->
-        {:patterns_detected, %{
-          patterns: patterns,
-          count: length(patterns),
-          categories: Enum.map(patterns, & &1.category) |> Enum.uniq(),
-          severity_levels: Enum.map(patterns, & &1.severity) |> Enum.uniq(),
-          recommendation: determine_text_recommendation(patterns)
-        }}
+        {:patterns_detected,
+         %{
+           patterns: patterns,
+           count: length(patterns),
+           categories: Enum.map(patterns, & &1.category) |> Enum.uniq(),
+           severity_levels: Enum.map(patterns, & &1.severity) |> Enum.uniq(),
+           recommendation: determine_text_recommendation(patterns)
+         }}
     end
   end
 
@@ -1359,7 +1479,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
     cond do
       :high in severities -> :review_required
-      length(Enum.filter(severities, & &1 == :medium)) >= 2 -> :monitor_closely
+      length(Enum.filter(severities, &(&1 == :medium))) >= 2 -> :monitor_closely
       :medium in severities -> :awareness_note
       true -> :informational
     end
@@ -1374,21 +1494,23 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     current_score = scores.current
     trend = scores.trend
 
-    risk_level = cond do
-      current_score >= @normalization_score_critical -> :critical
-      current_score >= @desensitization_score_limit -> :high
-      current_score >= @baseline_drift_threshold -> :medium
-      true -> :low
-    end
+    risk_level =
+      cond do
+        current_score >= @normalization_score_critical -> :critical
+        current_score >= @desensitization_score_limit -> :high
+        current_score >= @baseline_drift_threshold -> :medium
+        true -> :low
+      end
 
-    recommendation = case {risk_level, trend} do
-      {:critical, _} -> :immediate_intervention
-      {:high, :increasing} -> :urgent_escalation
-      {:high, _} -> :escalation
-      {:medium, :increasing} -> :increased_monitoring
-      {:medium, _} -> :standard_monitoring
-      _ -> :routine_monitoring
-    end
+    recommendation =
+      case {risk_level, trend} do
+        {:critical, _} -> :immediate_intervention
+        {:high, :increasing} -> :urgent_escalation
+        {:high, _} -> :escalation
+        {:medium, :increasing} -> :increased_monitoring
+        {:medium, _} -> :standard_monitoring
+        _ -> :routine_monitoring
+      end
 
     %{
       domain: domain,
@@ -1398,10 +1520,11 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       trend: trend,
       recommendation: recommendation,
       history_length: length(history),
-      last_assessment: case history do
-        [h | _] -> h.timestamp
-        [] -> nil
-      end
+      last_assessment:
+        case history do
+          [h | _] -> h.timestamp
+          [] -> nil
+        end
     }
   end
 
@@ -1410,46 +1533,47 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     baseline = Map.get(state.baselines, domain)
     scores = Map.get(state.normalization_scores, domain, %{current: 0.0})
 
-    intervention_details = case intervention_type do
-      :reminder ->
-        %{
-          type: :reminder,
-          message: "Pripominка zakladnich hodnot a standardu pro #{domain}",
-          baseline_reference: if(baseline, do: baseline.metrics, else: %{}),
-          action: :awareness_refresh
-        }
+    intervention_details =
+      case intervention_type do
+        :reminder ->
+          %{
+            type: :reminder,
+            message: "Pripominка zakladnich hodnot a standardu pro #{domain}",
+            baseline_reference: if(baseline, do: baseline.metrics, else: %{}),
+            action: :awareness_refresh
+          }
 
-      :training ->
-        %{
-          type: :training,
-          message: "Pozadovano skoleni o bezpecnostnich standardech pro #{domain}",
-          focus_areas: identify_focus_areas(state, domain),
-          action: :skill_reinforcement
-        }
+        :training ->
+          %{
+            type: :training,
+            message: "Pozadovano skoleni o bezpecnostnich standardech pro #{domain}",
+            focus_areas: identify_focus_areas(state, domain),
+            action: :skill_reinforcement
+          }
 
-      :reset ->
-        %{
-          type: :reset,
-          message: "Reset na zakladni hodnoty pro #{domain}",
-          previous_score: scores.current,
-          action: :baseline_restoration
-        }
+        :reset ->
+          %{
+            type: :reset,
+            message: "Reset na zakladni hodnoty pro #{domain}",
+            previous_score: scores.current,
+            action: :baseline_restoration
+          }
 
-      :escalation ->
-        %{
-          type: :escalation,
-          message: "Eskalace na vyssi uroven pro #{domain}",
-          current_score: scores.current,
-          action: :human_oversight_required
-        }
+        :escalation ->
+          %{
+            type: :escalation,
+            message: "Eskalace na vyssi uroven pro #{domain}",
+            current_score: scores.current,
+            action: :human_oversight_required
+          }
 
-      _ ->
-        %{
-          type: :unknown,
-          message: "Neznamy typ intervence",
-          action: :log_only
-        }
-    end
+        _ ->
+          %{
+            type: :unknown,
+            message: "Neznamy typ intervence",
+            action: :log_only
+          }
+      end
 
     Logger.info("Intervention executed for #{domain}: #{intervention_type}")
 
@@ -1462,16 +1586,17 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     # Analyze recent history for problem areas
     recent = Enum.take(history, 20)
 
-    categories = recent
-    |> Enum.flat_map(fn entry ->
-      assessment = Map.get(entry, :assessment, %{})
-      indicators = get_in(assessment, [:details, :cultural, :indicators]) || []
-      Enum.map(indicators, & &1.category)
-    end)
-    |> Enum.frequencies()
-    |> Enum.sort_by(fn {_k, v} -> -v end)
-    |> Enum.take(3)
-    |> Enum.map(fn {category, _count} -> category end)
+    categories =
+      recent
+      |> Enum.flat_map(fn entry ->
+        assessment = Map.get(entry, :assessment, %{})
+        indicators = get_in(assessment, [:details, :cultural, :indicators]) || []
+        Enum.map(indicators, & &1.category)
+      end)
+      |> Enum.frequencies()
+      |> Enum.sort_by(fn {_k, v} -> -v end)
+      |> Enum.take(3)
+      |> Enum.map(fn {category, _count} -> category end)
 
     case categories do
       [] -> [:general_awareness]
@@ -1486,7 +1611,9 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     # Check each domain for concerning trends
     Enum.each(state.normalization_scores, fn {domain, scores} ->
       if scores.current > @desensitization_score_limit do
-        Logger.warning("Periodic check: Domain #{domain} has elevated normalization score: #{scores.current}")
+        Logger.warning(
+          "Periodic check: Domain #{domain} has elevated normalization score: #{scores.current}"
+        )
       end
 
       if scores.trend == :increasing and scores.current > @baseline_drift_threshold do
@@ -1516,13 +1643,16 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     metrics = Map.get(baseline_config, :metrics, %{})
 
     Enum.reduce(metrics, %{}, fn {key, value}, acc ->
-      range = case value do
-        v when is_number(v) ->
-          tolerance = abs(v) * @baseline_drift_threshold
-          %{min: v - tolerance, max: v + tolerance}
-        _ ->
-          %{exact: value}
-      end
+      range =
+        case value do
+          v when is_number(v) ->
+            tolerance = abs(v) * @baseline_drift_threshold
+            %{min: v - tolerance, max: v + tolerance}
+
+          _ ->
+            %{exact: value}
+        end
+
       Map.put(acc, key, range)
     end)
   end
@@ -1535,7 +1665,9 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   defp verify_safety_integration do
     case Application.get_env(:prismatic_safety, :test_mode, false) do
-      true -> :ok
+      true ->
+        :ok
+
       false ->
         case GenServer.whereis(ImmutableCore) do
           nil -> Logger.warning("ImmutableCore not available - limited safety integration")
@@ -1594,13 +1726,15 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   end
 
   defp assess_system_health(state) do
-    high_risk_domains = Enum.count(state.normalization_scores, fn {_domain, data} ->
-      data.current >= @desensitization_score_limit
-    end)
+    high_risk_domains =
+      Enum.count(state.normalization_scores, fn {_domain, data} ->
+        data.current >= @desensitization_score_limit
+      end)
 
-    recent_alerts = Enum.count(state.drift_alerts, fn alert ->
-      DateTime.diff(DateTime.utc_now(), alert.timestamp, :hour) < 24
-    end)
+    recent_alerts =
+      Enum.count(state.drift_alerts, fn alert ->
+        DateTime.diff(DateTime.utc_now(), alert.timestamp, :hour) < 24
+      end)
 
     cond do
       high_risk_domains >= 3 or recent_alerts >= 10 -> :critical
@@ -1620,6 +1754,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   end
 
   defp maybe_filter_since(history, nil), do: history
+
   defp maybe_filter_since(history, since) do
     Enum.filter(history, fn entry ->
       DateTime.compare(entry.timestamp, since) in [:gt, :eq]
@@ -1627,8 +1762,17 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   end
 
   defp validate_configuration(config) when is_map(config) do
-    valid_keys = [:baseline_drift_threshold, :threshold_erosion_rate, :desensitization_limit,
-                  :critical_threshold, :monitoring, :cultural_context, :intervention, :retention]
+    valid_keys = [
+      :baseline_drift_threshold,
+      :threshold_erosion_rate,
+      :desensitization_limit,
+      :critical_threshold,
+      :monitoring,
+      :cultural_context,
+      :intervention,
+      :retention
+    ]
+
     invalid_keys = Map.keys(config) -- valid_keys
 
     case invalid_keys do
@@ -1636,6 +1780,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       keys -> {:error, {:invalid_configuration_keys, keys}}
     end
   end
+
   defp validate_configuration(_), do: {:error, :invalid_configuration_format}
 
   defp deep_merge(original, override) when is_map(original) and is_map(override) do
@@ -1644,6 +1789,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       _key, _v1, v2 -> v2
     end)
   end
+
   defp deep_merge(_original, override), do: override
 
   defp schedule_monitoring do

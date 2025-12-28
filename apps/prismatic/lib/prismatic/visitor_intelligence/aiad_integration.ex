@@ -34,9 +34,13 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   require Logger
 
   alias Prismatic.VisitorIntelligence.{SafeCandidate, IntentExtractor, FeatureControl, Telemetry}
+
   alias Prismatic.VisitorIntelligence.AiadIntegration.{
-    PatternRegistry, KnowledgeBase, PerformanceMonitor
+    PatternRegistry,
+    KnowledgeBase,
+    PerformanceMonitor
   }
+
   # MetaCognitiveBridge is defined in this module and used via external calls
 
   @aiad_version "1.0.0"
@@ -86,15 +90,15 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   ]
 
   @type t :: %__MODULE__{
-    meta_cognitive_state: map(),
-    pattern_registry: map(),
-    knowledge_base: map(),
-    performance_monitor: pid(),
-    learning_history: list(),
-    adaptation_rules: map(),
-    explanation_engine: map(),
-    aiad_registry_id: String.t()
-  }
+          meta_cognitive_state: map(),
+          pattern_registry: map(),
+          knowledge_base: map(),
+          performance_monitor: pid(),
+          learning_history: list(),
+          adaptation_rules: map(),
+          explanation_engine: map(),
+          aiad_registry_id: String.t()
+        }
 
   ## Public API
 
@@ -210,6 +214,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
     case apply_pattern(pattern_name, context, state) do
       {:ok, result, updated_state} ->
         {:reply, {:ok, result}, updated_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -234,6 +239,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
     case process_with_meta_cognition(visitor_data, state) do
       {:ok, result, updated_state} ->
         {:reply, {:ok, result}, updated_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -250,6 +256,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
     case execute_workflow(workflow_id, parameters, state) do
       {:ok, result, updated_state} ->
         {:reply, {:ok, result}, updated_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -322,7 +329,8 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
       performance_degradation: %{
         condition: "latency > threshold OR error_rate > threshold",
         action: "reduce_complexity_or_scale_resources",
-        threshold_latency: 200.0,  # ms
+        # ms
+        threshold_latency: 200.0,
         threshold_error_rate: 0.05
       },
       learning_opportunity: %{
@@ -354,7 +362,8 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   end
 
   defp schedule_meta_cognitive_update do
-    Process.send_after(self(), :meta_cognitive_update, 30_000)  # Every 30 seconds
+    # Every 30 seconds
+    Process.send_after(self(), :meta_cognitive_update, 30_000)
   end
 
   defp register_aiad_patterns do
@@ -374,11 +383,12 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
     performance_metrics = get_current_performance_metrics()
 
     # Update meta-cognitive awareness
-    updated_meta_state = state.meta_cognitive_state
-    |> update_performance_awareness(performance_metrics)
-    |> update_learning_tracking(state.learning_history)
-    |> update_uncertainty_quantification()
-    |> update_adaptive_behavior(state.adaptation_rules)
+    updated_meta_state =
+      state.meta_cognitive_state
+      |> update_performance_awareness(performance_metrics)
+      |> update_learning_tracking(state.learning_history)
+      |> update_uncertainty_quantification()
+      |> update_adaptive_behavior(state.adaptation_rules)
 
     %{state | meta_cognitive_state: updated_meta_state}
   end
@@ -484,10 +494,11 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
     pre_assessment = assess_processing_context(visitor_data, state)
 
     # 2. Process through enhanced 3NL pipeline
-    processing_result = case process_through_3nl_pipeline(visitor_data, pre_assessment) do
-      {:ok, result} -> {:ok, result}
-      {:error, reason} -> {:error, reason}
-    end
+    processing_result =
+      case process_through_3nl_pipeline(visitor_data, pre_assessment) do
+        {:ok, result} -> {:ok, result}
+        {:error, reason} -> {:error, reason}
+      end
 
     case processing_result do
       {:ok, pipeline_result} ->
@@ -526,11 +537,11 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
 
     with {:ok, safe_data} <- SafeCandidate.validate_and_enrich(visitor_data),
          {:ok, intent_analysis} <- IntentExtractor.analyze_intent(safe_data),
-         {:ok, feature_decisions} <- FeatureControl.evaluate_feature(
-           visitor_data.workspace_id,
-           determine_relevant_feature(intent_analysis)
-         ) do
-
+         {:ok, feature_decisions} <-
+           FeatureControl.evaluate_feature(
+             visitor_data.workspace_id,
+             determine_relevant_feature(intent_analysis)
+           ) do
       # Emit telemetry with meta-cognitive context
       Telemetry.emit_event(:aiad_enhanced_processing, %{
         visitor_id: visitor_data.visitor_id,
@@ -539,17 +550,17 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
         meta_context: meta_context
       })
 
-      {:ok, %{
-        safety_assessment: safe_data,
-        intent_analysis: intent_analysis,
-        feature_decisions: feature_decisions,
-        processing_metadata: %{
-          timestamp: DateTime.utc_now(),
-          meta_context: meta_context,
-          processing_version: @aiad_version
-        }
-      }}
-
+      {:ok,
+       %{
+         safety_assessment: safe_data,
+         intent_analysis: intent_analysis,
+         feature_decisions: feature_decisions,
+         processing_metadata: %{
+           timestamp: DateTime.utc_now(),
+           meta_context: meta_context,
+           processing_version: @aiad_version
+         }
+       }}
     else
       {:error, reason} -> {:error, reason}
     end
@@ -606,22 +617,24 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
 
   defp update_performance_awareness(meta_state, metrics) do
     Map.update!(meta_state, :performance_awareness, fn perf ->
-      %{perf |
-        current_throughput: metrics.throughput,
-        average_latency: metrics.latency,
-        error_rate: metrics.error_rate,
-        confidence_trend: determine_confidence_trend(perf, metrics)
+      %{
+        perf
+        | current_throughput: metrics.throughput,
+          average_latency: metrics.latency,
+          error_rate: metrics.error_rate,
+          confidence_trend: determine_confidence_trend(perf, metrics)
       }
     end)
   end
 
   defp update_learning_tracking(meta_state, learning_history) do
     Map.update!(meta_state, :learning_tracking, fn learning ->
-      %{learning |
-        patterns_learned: count_learned_patterns(learning_history),
-        adaptation_events: count_adaptation_events(learning_history),
-        knowledge_base_size: calculate_knowledge_base_size(),
-        learning_velocity: calculate_learning_velocity(learning_history)
+      %{
+        learning
+        | patterns_learned: count_learned_patterns(learning_history),
+          adaptation_events: count_adaptation_events(learning_history),
+          knowledge_base_size: calculate_knowledge_base_size(),
+          learning_velocity: calculate_learning_velocity(learning_history)
       }
     end)
   end
@@ -629,11 +642,13 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   defp update_uncertainty_quantification(meta_state) do
     Map.update!(meta_state, :uncertainty_quantification, fn uncertainty ->
       current_uncertainty = calculate_current_uncertainty()
-      %{uncertainty |
-        prediction_confidence: current_uncertainty.prediction_confidence,
-        model_uncertainty: current_uncertainty.model_uncertainty,
-        epistemic_uncertainty: current_uncertainty.epistemic,
-        aleatoric_uncertainty: current_uncertainty.aleatoric
+
+      %{
+        uncertainty
+        | prediction_confidence: current_uncertainty.prediction_confidence,
+          model_uncertainty: current_uncertainty.model_uncertainty,
+          epistemic_uncertainty: current_uncertainty.epistemic,
+          aleatoric_uncertainty: current_uncertainty.aleatoric
       }
     end)
   end
@@ -641,9 +656,11 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   defp update_adaptive_behavior(meta_state, _adaptation_rules) do
     Map.update!(meta_state, :adaptive_behavior, fn adaptive ->
       recent_adaptations = get_recent_adaptations()
-      %{adaptive |
-        behavior_modifications: recent_adaptations.modifications,
-        improvement_suggestions: recent_adaptations.suggestions
+
+      %{
+        adaptive
+        | behavior_modifications: recent_adaptations.modifications,
+          improvement_suggestions: recent_adaptations.suggestions
       }
     end)
   end
@@ -659,29 +676,55 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   defp count_adaptation_events(history), do: Enum.count(history, &(&1.type == :adaptation))
   defp calculate_knowledge_base_size, do: 1250
   defp calculate_learning_velocity(_history), do: 2.3
-  defp calculate_current_uncertainty, do: %{prediction_confidence: 0.87, model_uncertainty: 0.13, epistemic: 0.08, aleatoric: 0.05}
+
+  defp calculate_current_uncertainty,
+    do: %{prediction_confidence: 0.87, model_uncertainty: 0.13, epistemic: 0.08, aleatoric: 0.05}
+
   defp get_recent_adaptations, do: %{modifications: [], suggestions: []}
   defp load_explanation_templates, do: %{}
   defp initialize_causal_models, do: %{}
-  defp generate_decision_explanation(_context, _state), do: %{explanation: "Decision based on 3NL analysis"}
-  defp add_to_learning_history(state, pattern, result), do: %{state | learning_history: [%{pattern: pattern, result: result, timestamp: DateTime.utc_now()} | state.learning_history]}
+
+  defp generate_decision_explanation(_context, _state),
+    do: %{explanation: "Decision based on 3NL analysis"}
+
+  defp add_to_learning_history(state, pattern, result),
+    do: %{
+      state
+      | learning_history: [
+          %{pattern: pattern, result: result, timestamp: DateTime.utc_now()}
+          | state.learning_history
+        ]
+    }
+
   defp analyze_performance_context(_context, _state), do: %{performance: "good"}
   defp generate_performance_recommendations(_insights), do: []
   defp calculate_pattern_confidence(_pattern, _insights), do: 0.85
   defp analyze_learning_context(_context, _state), do: %{learning: "active"}
   defp identify_knowledge_gaps(_insights), do: []
   defp suggest_learning_improvements(_insights), do: []
-  defp quantify_uncertainty(_context, _state), do: %{epistemic: 0.1, aleatoric: 0.05, total: 0.15, confidence_intervals: [], sources: []}
+
+  defp quantify_uncertainty(_context, _state),
+    do: %{epistemic: 0.1, aleatoric: 0.05, total: 0.15, confidence_intervals: [], sources: []}
+
   defp suggest_uncertainty_reduction(_analysis), do: []
-  defp analyze_adaptation_opportunities(_context, _state), do: %{opportunities: [], strategies: [], expected_improvements: []}
+
+  defp analyze_adaptation_opportunities(_context, _state),
+    do: %{opportunities: [], strategies: [], expected_improvements: []}
+
   defp describe_current_behavior(_state), do: %{behavior: "standard_processing"}
   defp create_adaptation_plan(_analysis), do: %{plan: "no_adaptations_needed"}
   defp apply_behavior_adaptations(state, _analysis), do: state
-  defp generate_comprehensive_explanation(_context, _state), do: %{reasoning_chain: [], causal_factors: [], confidence_breakdown: %{}, alternatives: []}
+
+  defp generate_comprehensive_explanation(_context, _state),
+    do: %{reasoning_chain: [], causal_factors: [], confidence_breakdown: %{}, alternatives: []}
+
   defp assess_explanation_quality(_explanation), do: %{quality_score: 0.9}
   defp extract_learning_insights(_state), do: %{insights: []}
   defp assess_processing_context(_visitor_data, _state), do: %{context: "standard"}
-  defp assess_processing_results(_result, _pre_assessment, _state), do: %{assessment: "successful"}
+
+  defp assess_processing_results(_result, _pre_assessment, _state),
+    do: %{assessment: "successful"}
+
   defp extract_processing_insights(_result, _state), do: %{insights: []}
   defp generate_learning_updates(_result, _state), do: []
   defp generate_adaptation_suggestions(_result, _state), do: []

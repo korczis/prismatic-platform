@@ -274,7 +274,7 @@ defmodule Prismatic.Integration.TrinityIntegrationTest do
       for {module, functions} <- coordinators do
         for function <- functions do
           assert function_exported?(module, function, 0),
-            "#{inspect(module)}.#{function}/0 should exist"
+                 "#{inspect(module)}.#{function}/0 should exist"
         end
       end
     end
@@ -291,13 +291,13 @@ defmodule Prismatic.Integration.TrinityIntegrationTest do
       for module <- modules do
         # GenServer modules have init/1
         assert function_exported?(module, :init, 1),
-          "#{inspect(module)} should implement init/1 (GenServer)"
+               "#{inspect(module)} should implement init/1 (GenServer)"
       end
     end
 
     test "supervisor implements Supervisor behavior" do
       assert function_exported?(TrinitySupervisor, :init, 1),
-        "TrinitySupervisor should implement init/1"
+             "TrinitySupervisor should implement init/1"
     end
   end
 
@@ -326,7 +326,7 @@ defmodule Prismatic.Integration.TrinityIntegrationTest do
 
       for module <- modules do
         assert function_exported?(module, :child_spec, 1),
-          "#{inspect(module)} should have child_spec/1"
+               "#{inspect(module)} should have child_spec/1"
       end
     end
 
@@ -355,12 +355,12 @@ defmodule Prismatic.Integration.TrinityIntegrationTest do
   describe "git hooks integration" do
     test "trinity-git-hooks-installer.sh exists" do
       assert File.exists?("scripts/trinity-git-hooks-installer.sh"),
-        "Trinity git hooks installer script should exist"
+             "Trinity git hooks installer script should exist"
     end
 
     test "trinity-hooks-manager.sh exists" do
       assert File.exists?("scripts/trinity-hooks-manager.sh"),
-        "Trinity hooks manager script should exist"
+             "Trinity hooks manager script should exist"
     end
 
     test "installer script is executable" do
@@ -401,7 +401,7 @@ defmodule Prismatic.Integration.TrinityIntegrationTest do
 
     test "Mix.Tasks.TrinityIntegrationValidator module exists" do
       assert {:module, Mix.Tasks.TrinityIntegrationValidator} =
-        Code.ensure_loaded(Mix.Tasks.TrinityIntegrationValidator)
+               Code.ensure_loaded(Mix.Tasks.TrinityIntegrationValidator)
     end
   end
 
@@ -426,7 +426,7 @@ defmodule Prismatic.Integration.TrinityIntegrationTest do
 
         # Verify module has child_spec for supervision tree integration
         assert function_exported?(module, :child_spec, 1),
-          "#{inspect(module)} should have child_spec/1 for OTP compliance"
+               "#{inspect(module)} should have child_spec/1 for OTP compliance"
       end
     end
   end

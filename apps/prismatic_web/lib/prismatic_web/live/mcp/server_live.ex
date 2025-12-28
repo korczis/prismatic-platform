@@ -448,22 +448,22 @@ defmodule PrismaticWeb.Mcp.ServerLive do
               <p class="text-sm">No capabilities defined</p>
             </div>
           <% [_ | _] -> %>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <%= for capability <- @server.capabilities do %>
-              <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow">
-                <div class="flex items-start space-x-3">
-                  <div class="flex-shrink-0">
-                    <.icon name="hero-check-circle" class="w-6 h-6 text-green-500" />
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900 dark:text-white">
-                      {capability}
-                    </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <%= for capability <- @server.capabilities do %>
+                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow">
+                  <div class="flex items-start space-x-3">
+                    <div class="flex-shrink-0">
+                      <.icon name="hero-check-circle" class="w-6 h-6 text-green-500" />
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-medium text-gray-900 dark:text-white">
+                        {capability}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            <% end %>
-          </div>
+              <% end %>
+            </div>
         <% end %>
       </div>
     </div>

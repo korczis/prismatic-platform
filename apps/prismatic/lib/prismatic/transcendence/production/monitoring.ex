@@ -76,8 +76,10 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
   @vsn "1.0.0"
 
   # Production monitoring intervals
-  @health_check_interval_ms 30_000      # 30 seconds
-  @metrics_collection_interval_ms 5_000 # 5 seconds
+  # 30 seconds
+  @health_check_interval_ms 30_000
+  # 5 seconds
+  @metrics_collection_interval_ms 5_000
   # @alert_evaluation_interval_ms 10_000  # 10 seconds
 
   # Alert thresholds
@@ -90,31 +92,31 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
   @type health_status :: :healthy | :degraded | :unhealthy | :critical | :emergency
 
   @type monitoring_config :: %{
-    enabled: boolean(),
-    health_check_interval: non_neg_integer(),
-    metrics_collection_interval: non_neg_integer(),
-    alert_rules: list(),
-    external_integrations: list()
-  }
+          enabled: boolean(),
+          health_check_interval: non_neg_integer(),
+          metrics_collection_interval: non_neg_integer(),
+          alert_rules: list(),
+          external_integrations: list()
+        }
 
   @type health_report :: %{
-    overall_status: health_status(),
-    component_health: map(),
-    safety_metrics: map(),
-    evolution_metrics: map(),
-    orchestration_metrics: map(),
-    infrastructure_metrics: map(),
-    active_alerts: list(),
-    timestamp: DateTime.t()
-  }
+          overall_status: health_status(),
+          component_health: map(),
+          safety_metrics: map(),
+          evolution_metrics: map(),
+          orchestration_metrics: map(),
+          infrastructure_metrics: map(),
+          active_alerts: list(),
+          timestamp: DateTime.t()
+        }
 
   @type alert_rule :: %{
-    name: String.t(),
-    level: alert_level(),
-    condition: map(),
-    threshold: any(),
-    enabled: boolean()
-  }
+          name: String.t(),
+          level: alert_level(),
+          condition: map(),
+          threshold: any(),
+          enabled: boolean()
+        }
 
   defstruct [
     :monitor_id,
@@ -141,7 +143,8 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
     config = %{
       enabled: Keyword.get(opts, :enabled, true),
       health_check_interval: Keyword.get(opts, :health_check_interval, @health_check_interval_ms),
-      metrics_collection_interval: Keyword.get(opts, :metrics_collection_interval, @metrics_collection_interval_ms),
+      metrics_collection_interval:
+        Keyword.get(opts, :metrics_collection_interval, @metrics_collection_interval_ms),
       alert_rules: Keyword.get(opts, :alert_rules, default_alert_rules()),
       external_integrations: Keyword.get(opts, :external_integrations, [])
     }
@@ -152,7 +155,10 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
         {:ok, pid}
 
       {:error, reason} ->
-        Logger.error("[Production.Monitoring] Failed to initialize monitoring: #{inspect(reason)}")
+        Logger.error(
+          "[Production.Monitoring] Failed to initialize monitoring: #{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end
@@ -366,12 +372,13 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
     infrastructure_health = assess_infrastructure_health()
 
     # Compile overall health status
-    overall_status = determine_overall_health([
-      safety_health.status,
-      evolution_health.status,
-      orchestration_health.status,
-      infrastructure_health.status
-    ])
+    overall_status =
+      determine_overall_health([
+        safety_health.status,
+        evolution_health.status,
+        orchestration_health.status,
+        infrastructure_health.status
+      ])
 
     %{
       overall_status: overall_status,
@@ -392,7 +399,8 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
   defp assess_safety_system_health do
     try do
       # Check Safety Coordinator
-      safety_coordinator_status = check_component_health(Prismatic.Transcendence.SafetyCoordinator)
+      safety_coordinator_status =
+        check_component_health(Prismatic.Transcendence.SafetyCoordinator)
 
       # Check Quality Floor
       quality_floor_status = check_quality_floor_health()
@@ -432,10 +440,10 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
           safety_compliance: calculate_safety_compliance()
         }
       }
-
     rescue
       e ->
         Logger.error("[Production.Monitoring] Safety health assessment failed: #{inspect(e)}")
+
         %{
           status: :critical,
           error: e,
@@ -451,15 +459,17 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
       evolution_engine_status = check_component_health(Prismatic.Evolution.MetaEvolutionEngine)
 
       # Check MetaEvolutionSafetyBridge
-      safety_bridge_status = check_component_health(Prismatic.Transcendence.MetaEvolutionSafetyBridge)
+      safety_bridge_status =
+        check_component_health(Prismatic.Transcendence.MetaEvolutionSafetyBridge)
 
       # Check evolution performance metrics
       evolution_metrics = get_evolution_performance_metrics()
 
-      overall_evolution_status = determine_component_group_health([
-        evolution_engine_status,
-        safety_bridge_status
-      ])
+      overall_evolution_status =
+        determine_component_group_health([
+          evolution_engine_status,
+          safety_bridge_status
+        ])
 
       %{
         status: overall_evolution_status,
@@ -469,10 +479,10 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
         },
         metrics: evolution_metrics
       }
-
     rescue
       e ->
         Logger.error("[Production.Monitoring] Evolution health assessment failed: #{inspect(e)}")
+
         %{
           status: :critical,
           error: e,
@@ -493,10 +503,11 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
       # Get orchestration metrics
       orchestration_metrics = get_orchestration_metrics()
 
-      overall_orchestration_status = determine_component_group_health([
-        orchestrator_status,
-        application_status
-      ])
+      overall_orchestration_status =
+        determine_component_group_health([
+          orchestrator_status,
+          application_status
+        ])
 
       %{
         status: overall_orchestration_status,
@@ -506,10 +517,12 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
         },
         metrics: orchestration_metrics
       }
-
     rescue
       e ->
-        Logger.error("[Production.Monitoring] Orchestration health assessment failed: #{inspect(e)}")
+        Logger.error(
+          "[Production.Monitoring] Orchestration health assessment failed: #{inspect(e)}"
+        )
+
         %{
           status: :critical,
           error: e,
@@ -530,11 +543,12 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
       # Check external services
       external_services_health = check_external_services_health()
 
-      overall_infrastructure_status = determine_component_group_health([
-        system_health.status,
-        database_health.status,
-        external_services_health.status
-      ])
+      overall_infrastructure_status =
+        determine_component_group_health([
+          system_health.status,
+          database_health.status,
+          external_services_health.status
+        ])
 
       %{
         status: overall_infrastructure_status,
@@ -551,10 +565,12 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
           external_service_availability: external_services_health.availability
         }
       }
-
     rescue
       e ->
-        Logger.error("[Production.Monitoring] Infrastructure health assessment failed: #{inspect(e)}")
+        Logger.error(
+          "[Production.Monitoring] Infrastructure health assessment failed: #{inspect(e)}"
+        )
+
         %{
           status: :critical,
           error: e,
@@ -585,7 +601,11 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
       "emergency_response_slow" => %{
         name: "Emergency Response Time Slow",
         level: :warning,
-        condition: %{metric: :emergency_response_time, operator: :>, threshold: @warning_response_time_ms},
+        condition: %{
+          metric: :emergency_response_time,
+          operator: :>,
+          threshold: @warning_response_time_ms
+        },
         enabled: true
       },
       "component_failure" => %{
@@ -706,9 +726,9 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
 
   defp update_health_status(health_report, state) do
     %{
-      state |
-      health_status: health_report.overall_status,
-      last_health_check: health_report.timestamp
+      state
+      | health_status: health_report.overall_status,
+        last_health_check: health_report.timestamp
     }
   end
 
@@ -717,8 +737,12 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
   end
 
   defp schedule_health_check(interval), do: Process.send_after(self(), :health_check, interval)
-  defp schedule_metrics_collection(interval), do: Process.send_after(self(), :metrics_collection, interval)
-  defp schedule_alert_evaluation(interval), do: Process.send_after(self(), :alert_evaluation, interval)
+
+  defp schedule_metrics_collection(interval),
+    do: Process.send_after(self(), :metrics_collection, interval)
+
+  defp schedule_alert_evaluation(interval),
+    do: Process.send_after(self(), :alert_evaluation, interval)
 
   defp collect_comprehensive_metrics do
     %{
@@ -737,11 +761,14 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
     active_alerts ++ new_alerts
   end
 
-  defp is_alert_still_active(_alert), do: true  # Simplified for now
+  # Simplified for now
+  defp is_alert_still_active(_alert), do: true
 
-  defp validate_alert_rules(_rules), do: {:ok, %{}}  # Simplified validation
+  # Simplified validation
+  defp validate_alert_rules(_rules), do: {:ok, %{}}
 
-  defp notify_external_systems(_alert), do: :ok  # Placeholder for external notifications
+  # Placeholder for external notifications
+  defp notify_external_systems(_alert), do: :ok
 
   defp handle_critical_alert(alert) do
     Logger.critical("[Production.Monitoring] CRITICAL ALERT: #{alert.name}")
@@ -749,15 +776,20 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
     case alert.level do
       :emergency ->
         # Trigger emergency protocols
-        Prismatic.Transcendence.Orchestrator.emergency_coordination_shutdown("Emergency alert triggered: #{alert.name}")
+        Prismatic.Transcendence.Orchestrator.emergency_coordination_shutdown(
+          "Emergency alert triggered: #{alert.name}"
+        )
 
       :critical ->
         # Notify safety coordinator
         case Process.whereis(Prismatic.Transcendence.SafetyCoordinator) do
           pid when is_pid(pid) ->
             GenServer.cast(pid, {:critical_alert, alert})
+
           nil ->
-            Logger.error("[Production.Monitoring] SafetyCoordinator not available for critical alert")
+            Logger.error(
+              "[Production.Monitoring] SafetyCoordinator not available for critical alert"
+            )
         end
 
       _ ->
@@ -794,7 +826,10 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
   defp check_emergence_containment_health, do: :healthy
   defp check_integrity_preservation_health, do: :healthy
   defp check_transcendence_application_health, do: :healthy
-  defp check_system_resource_health, do: %{status: :healthy, cpu_usage: 25.0, memory_usage: 45.0, disk_usage: 60.0}
+
+  defp check_system_resource_health,
+    do: %{status: :healthy, cpu_usage: 25.0, memory_usage: 45.0, disk_usage: 60.0}
+
   defp check_database_health, do: %{status: :healthy, response_time: 5}
   defp check_external_services_health, do: %{status: :healthy, availability: 99.9}
 

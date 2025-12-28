@@ -165,9 +165,7 @@ defmodule Mix.Tasks.EvolvePatterns do
           file_name = Path.basename(opp.file)
           fitness = Float.round(opp.fitness, 3)
 
-          Mix.shell().info(
-            "  #{index}. [#{opp.pattern_type}] #{file_name} (fitness: #{fitness})"
-          )
+          Mix.shell().info("  #{index}. [#{opp.pattern_type}] #{file_name} (fitness: #{fitness})")
 
           if verbose do
             Mix.shell().info("     Original: #{String.slice(opp.original, 0, 60)}...")
@@ -175,7 +173,9 @@ defmodule Mix.Tasks.EvolvePatterns do
         end)
 
         if length(opportunities) > 20 and not verbose do
-          Mix.shell().info("\n  ... and #{length(opportunities) - 20} more (use --verbose to see all)")
+          Mix.shell().info(
+            "\n  ... and #{length(opportunities) - 20} more (use --verbose to see all)"
+          )
         end
 
         # Summary by type
@@ -319,7 +319,9 @@ defmodule Mix.Tasks.EvolvePatterns do
   end
 
   defp apply_to_codebase(limit, min_fitness, verbose) do
-    Mix.shell().info("\nApplying patterns to codebase (limit: #{limit}, min_fitness: #{min_fitness})...")
+    Mix.shell().info(
+      "\nApplying patterns to codebase (limit: #{limit}, min_fitness: #{min_fitness})..."
+    )
 
     {:ok, summary} =
       Prismatic.Evolution.AutonomousPatternApplicator.apply_to_codebase(

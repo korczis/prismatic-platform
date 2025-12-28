@@ -359,6 +359,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
           read_concurrency: true,
           write_concurrency: true
         ])
+
       _tid ->
         :ok
     end
@@ -383,6 +384,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
           read_concurrency: true,
           write_concurrency: true
         ])
+
       _tid ->
         :ok
     end
@@ -1539,7 +1541,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     else
       qualities = Enum.map(learning_data, & &1.quality_metrics.completeness)
       total_results = Enum.sum(Enum.map(learning_data, & &1.results_count))
-      successful = Enum.count(learning_data, & &1.results_count > 0)
+      successful = Enum.count(learning_data, &(&1.results_count > 0))
 
       %{
         avg_quality: Float.round(Enum.sum(qualities) / length(qualities), 3),
@@ -1555,15 +1557,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     else
       all_fields =
         learning_data
-        |> Enum.flat_map(& Map.get(&1.patterns_found, :common_fields, []))
+        |> Enum.flat_map(&Map.get(&1.patterns_found, :common_fields, []))
         |> Enum.frequencies()
         |> Enum.sort_by(fn {_k, v} -> -v end)
         |> Enum.take(20)
         |> Enum.map(fn {field, count} -> %{field: field, frequency: count} end)
 
-      structures = Enum.flat_map(learning_data, & Map.get(&1.patterns_found, :data_structures, []))
-      avg_fields = if Enum.empty?(structures), do: 0, else:
-        Enum.sum(Enum.map(structures, & &1.field_count)) / length(structures)
+      structures = Enum.flat_map(learning_data, &Map.get(&1.patterns_found, :data_structures, []))
+
+      avg_fields =
+        if Enum.empty?(structures),
+          do: 0,
+          else: Enum.sum(Enum.map(structures, & &1.field_count)) / length(structures)
 
       %{
         common_fields: all_fields,
@@ -1767,13 +1772,28 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     # Bonus for validated fields
     ico_bonus = if valid_ico?(Map.get(data, :ico)), do: 0.1, else: 0.0
     date_bonus = if valid_dates?(data), do: 0.05, else: 0.0
-    name_bonus = if Map.get(data, :company_name) && String.length(Map.get(data, :company_name, "")) > 3, do: 0.05, else: 0.0
-    legal_form_bonus = if Map.get(data, :legal_form) in ["s.r.o.", "a.s.", "v.o.s.", "k.s."], do: 0.05, else: 0.0
+
+    name_bonus =
+      if Map.get(data, :company_name) && String.length(Map.get(data, :company_name, "")) > 3,
+        do: 0.05,
+        else: 0.0
+
+    legal_form_bonus =
+      if Map.get(data, :legal_form) in ["s.r.o.", "a.s.", "v.o.s.", "k.s."], do: 0.05, else: 0.0
 
     # Penalty for missing critical fields
     missing_penalty = if is_nil(Map.get(data, :ico)), do: -0.1, else: 0.0
 
-    Float.round(min(1.0, max(0.0, base_accuracy + ico_bonus + date_bonus + name_bonus + legal_form_bonus + missing_penalty)), 2)
+    Float.round(
+      min(
+        1.0,
+        max(
+          0.0,
+          base_accuracy + ico_bonus + date_bonus + name_bonus + legal_form_bonus + missing_penalty
+        )
+      ),
+      2
+    )
   end
 
   defp estimate_accuracy(_data), do: 0.7
@@ -1837,7 +1857,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
         %{
           type: :shareholder,
           name: Map.get(shareholder, :name),
-          relationship: "owns #{Map.get(shareholder, :share_percentage, "unknown")}% of #{company_id}",
+          relationship:
+            "owns #{Map.get(shareholder, :share_percentage, "unknown")}% of #{company_id}",
           confidence: 0.95
         }
       end)
@@ -1911,7 +1932,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
       details
       |> Map.get(:statutory_body, %{})
       |> Map.get(:executives, [])
-      |> Enum.map(& Map.get(&1, :appointed_date))
+      |> Enum.map(&Map.get(&1, :appointed_date))
       |> Enum.reject(&is_nil/1)
 
     checks = [
@@ -1937,10 +1958,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   defp date_is_past?(_), do: false
 
   defp date_is_recent?(nil), do: true
+
   defp date_is_recent?(%DateTime{} = dt) do
     # Consider recent if within last 30 days
     DateTime.diff(DateTime.utc_now(), dt, :day) <= 30
   end
+
   defp date_is_recent?(_), do: false
 
   defp update_pattern_engine(pattern_engine, new_patterns) do

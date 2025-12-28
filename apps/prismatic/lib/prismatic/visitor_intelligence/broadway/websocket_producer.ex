@@ -258,7 +258,8 @@ defmodule Prismatic.VisitorIntelligence.Broadway.WebSocketProducer do
       state: :connecting,
       connected_at: nil,
       last_message: nil,
-      reconnect_attempts: Map.get(state.connections, url, %{reconnect_attempts: 0}).reconnect_attempts,
+      reconnect_attempts:
+        Map.get(state.connections, url, %{reconnect_attempts: 0}).reconnect_attempts,
       socket_ref: socket_ref
     }
 
@@ -294,7 +295,9 @@ defmodule Prismatic.VisitorIntelligence.Broadway.WebSocketProducer do
       )
       |> round()
 
-    Logger.info("[WebSocketProducer] Scheduling reconnect to #{url} in #{delay}ms (attempt #{attempts})")
+    Logger.info(
+      "[WebSocketProducer] Scheduling reconnect to #{url} in #{delay}ms (attempt #{attempts})"
+    )
 
     # Update reconnect attempts
     new_conn = %{conn | reconnect_attempts: attempts, state: :reconnecting}
@@ -325,7 +328,9 @@ defmodule Prismatic.VisitorIntelligence.Broadway.WebSocketProducer do
             diff = DateTime.diff(now, last_msg, :second)
 
             if diff > @heartbeat_interval / 1000 * 2 do
-              Logger.warning("[WebSocketProducer] Connection #{url} appears stale (#{diff}s since last message)")
+              Logger.warning(
+                "[WebSocketProducer] Connection #{url} appears stale (#{diff}s since last message)"
+              )
             end
         end
       end

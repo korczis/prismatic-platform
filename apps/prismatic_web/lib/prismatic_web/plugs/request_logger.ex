@@ -341,6 +341,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
       :undefined ->
         # Table doesn't exist - skip metrics storage
         :ok
+
       _table ->
         :ets.insert(:performance_metrics, {System.unique_integer([:positive]), metric})
     end
@@ -376,34 +377,34 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
         key = {:route_stats, path}
 
         case :ets.lookup(:route_statistics, key) do
-      [] ->
-        stats = %{
-          total_requests: 1,
-          total_duration: duration_ms,
-          success_count: success,
-          error_count: error,
-          last_updated: System.system_time(:second),
-          avg_response_time: duration_ms,
-          success_rate: success * 100.0
-        }
+          [] ->
+            stats = %{
+              total_requests: 1,
+              total_duration: duration_ms,
+              success_count: success,
+              error_count: error,
+              last_updated: System.system_time(:second),
+              avg_response_time: duration_ms,
+              success_rate: success * 100.0
+            }
 
-        :ets.insert(:route_statistics, {key, stats})
+            :ets.insert(:route_statistics, {key, stats})
 
-      [{^key, current_stats}] ->
-        new_total = current_stats.total_requests + 1
-        new_success = current_stats.success_count + success
+          [{^key, current_stats}] ->
+            new_total = current_stats.total_requests + 1
+            new_success = current_stats.success_count + success
 
-        updated_stats = %{
-          total_requests: new_total,
-          total_duration: current_stats.total_duration + duration_ms,
-          success_count: new_success,
-          error_count: current_stats.error_count + error,
-          last_updated: System.system_time(:second),
-          avg_response_time: (current_stats.total_duration + duration_ms) / new_total,
-          success_rate: new_success / new_total * 100.0
-        }
+            updated_stats = %{
+              total_requests: new_total,
+              total_duration: current_stats.total_duration + duration_ms,
+              success_count: new_success,
+              error_count: current_stats.error_count + error,
+              last_updated: System.system_time(:second),
+              avg_response_time: (current_stats.total_duration + duration_ms) / new_total,
+              success_rate: new_success / new_total * 100.0
+            }
 
-        :ets.insert(:route_statistics, {key, updated_stats})
+            :ets.insert(:route_statistics, {key, updated_stats})
         end
     end
   end

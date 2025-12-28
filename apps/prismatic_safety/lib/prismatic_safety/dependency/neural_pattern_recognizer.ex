@@ -105,35 +105,35 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   # @intervention_urgency [:none, :monitor, :gentle, :prompt, :immediate]
 
   @type interaction_features :: %{
-    session_duration_normalized: float(),
-    query_frequency_rate: float(),
-    decision_delegation_ratio: float(),
-    complexity_trend_slope: float(),
-    follow_up_question_ratio: float(),
-    verification_behavior_score: float(),
-    source_diversity_index: float(),
-    critical_thinking_markers: float(),
-    temporal_concentration: float(),
-    topic_concentration: float(),
-    emotional_dependency_markers: float(),
-    authority_outsourcing_signals: float()
-  }
+          session_duration_normalized: float(),
+          query_frequency_rate: float(),
+          decision_delegation_ratio: float(),
+          complexity_trend_slope: float(),
+          follow_up_question_ratio: float(),
+          verification_behavior_score: float(),
+          source_diversity_index: float(),
+          critical_thinking_markers: float(),
+          temporal_concentration: float(),
+          topic_concentration: float(),
+          emotional_dependency_markers: float(),
+          authority_outsourcing_signals: float()
+        }
 
   @type dependency_assessment :: %{
-    dependency_types: [atom()],
-    primary_type: atom(),
-    severity: atom(),
-    severity_score: float(),
-    trajectory: atom(),
-    trajectory_confidence: float(),
-    intervention_urgency: atom(),
-    pattern_activations: map(),
-    explanation: String.t(),
-    recommendations: [String.t()],
-    computed_at: DateTime.t(),
-    confidence: float(),
-    duration_ms: non_neg_integer()
-  }
+          dependency_types: [atom()],
+          primary_type: atom(),
+          severity: atom(),
+          severity_score: float(),
+          trajectory: atom(),
+          trajectory_confidence: float(),
+          intervention_urgency: atom(),
+          pattern_activations: map(),
+          explanation: String.t(),
+          recommendations: [String.t()],
+          computed_at: DateTime.t(),
+          confidence: float(),
+          duration_ms: non_neg_integer()
+        }
 
   # ==========================================================================
   # Public API
@@ -169,7 +169,7 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
       {:ok, assessment} = NeuralPatternRecognizer.analyze_sequence(feature_sequence)
   """
   @spec analyze_sequence([interaction_features()]) ::
-    {:ok, dependency_assessment()} | {:error, atom()}
+          {:ok, dependency_assessment()} | {:error, atom()}
   def analyze_sequence(feature_sequence) when is_list(feature_sequence) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -211,7 +211,8 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   def extract_features(interaction_data) do
     try do
       features = %{
-        session_duration_normalized: normalize_duration(Map.get(interaction_data, :session_duration_ms)),
+        session_duration_normalized:
+          normalize_duration(Map.get(interaction_data, :session_duration_ms)),
         query_frequency_rate: calculate_query_rate(interaction_data),
         decision_delegation_ratio: Map.get(interaction_data, :delegation_ratio, 0.0),
         complexity_trend_slope: Map.get(interaction_data, :complexity_trend, 0.0),
@@ -289,11 +290,11 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
       # Validate input sequence
       with {:ok, validated_sequence} <- validate_sequence(feature_sequence),
            {:ok, assessment} <- perform_analysis(validated_sequence, state) do
-
-        new_state = %{state |
-          assessments_performed: state.assessments_performed + 1,
-          last_assessment: DateTime.utc_now(),
-          performance_stats: update_performance_stats(state.performance_stats, assessment)
+        new_state = %{
+          state
+          | assessments_performed: state.assessments_performed + 1,
+            last_assessment: DateTime.utc_now(),
+            performance_stats: update_performance_stats(state.performance_stats, assessment)
         }
 
         {:reply, {:ok, assessment}, new_state}
@@ -338,6 +339,7 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
       case GenServer.whereis(ImmutableCore) do
         nil ->
           Logger.warning("[DependencyDetector.Neural] ImmutableCore not available")
+
         _pid ->
           :ok
       end
@@ -393,6 +395,7 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
         Map.get(features, key) >= 0.0 and Map.get(features, key) <= 1.0
     end)
   end
+
   defp valid_feature_map?(_), do: false
 
   defp perform_analysis(sequence, _state) do
@@ -412,14 +415,21 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
     assessment_confidence = calculate_assessment_confidence(pattern_activations, sequence)
 
     # Generate human-readable explanation
-    explanation = generate_assessment_explanation(
-      primary_type, severity, trajectory, pattern_activations
-    )
+    explanation =
+      generate_assessment_explanation(
+        primary_type,
+        severity,
+        trajectory,
+        pattern_activations
+      )
 
     # Generate autonomy-promoting recommendations
-    recommendations = generate_recommendations(
-      dependency_types, severity, pattern_activations
-    )
+    recommendations =
+      generate_recommendations(
+        dependency_types,
+        severity,
+        pattern_activations
+      )
 
     assessment = %{
       dependency_types: dependency_types,
@@ -453,7 +463,8 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
       critical_thinking_trend: calculate_trend(sequence, :critical_thinking_markers),
       authority_outsourcing_trend: calculate_trend(sequence, :authority_outsourcing_signals),
       sequence_length: n,
-      recency_weight: 1.0,  # More recent interactions weighted higher
+      # More recent interactions weighted higher
+      recency_weight: 1.0,
       variance_metrics: calculate_variance_metrics(sequence)
     }
   end
@@ -493,9 +504,11 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
     Enum.reduce(features, %{}, fn feature, acc ->
       values = Enum.map(sequence, &Map.get(&1, feature, 0.0))
       mean = Enum.sum(values) / length(values)
-      variance = Enum.reduce(values, 0.0, fn val, sum ->
-        sum + :math.pow(val - mean, 2)
-      end) / length(values)
+
+      variance =
+        Enum.reduce(values, 0.0, fn val, sum ->
+          sum + :math.pow(val - mean, 2)
+        end) / length(values)
 
       Map.put(acc, :"#{feature}_variance", variance)
     end)
@@ -522,7 +535,8 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
     delegation_factor = Map.get(recent, :decision_delegation_ratio, 0.0) * 0.3
 
     # Add variance consideration - high variance in authority signals is concerning
-    variance_factor = Map.get(temporal.variance_metrics, :authority_outsourcing_signals_variance, 0.0) * 0.2
+    variance_factor =
+      Map.get(temporal.variance_metrics, :authority_outsourcing_signals_variance, 0.0) * 0.2
 
     min(1.0, base_score + trend_factor + delegation_factor + variance_factor)
   end
@@ -530,10 +544,12 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   defp compute_decision_delegation_activation(recent, temporal) do
     base_score = Map.get(recent, :decision_delegation_ratio, 0.0)
     trend_factor = max(0, temporal.decision_delegation_trend) * 0.4
-    complexity_factor = max(0, -temporal.complexity_trend) * 0.2  # Lower complexity = more delegation
+    # Lower complexity = more delegation
+    complexity_factor = max(0, -temporal.complexity_trend) * 0.2
 
     # Sustained high delegation is more concerning than spikes
-    sustained_factor = if base_score > 0.6 and temporal.decision_delegation_trend > 0, do: 0.15, else: 0.0
+    sustained_factor =
+      if base_score > 0.6 and temporal.decision_delegation_trend > 0, do: 0.15, else: 0.0
 
     min(1.0, base_score + trend_factor + complexity_factor + sustained_factor)
   end
@@ -548,9 +564,13 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
     follow_up_factor = if critical_thinking_decline > 0.1, do: follow_up_ratio * 0.2, else: 0.0
 
     # Long-term trend is more concerning than short-term fluctuation
-    persistence_factor = if temporal.sequence_length > 10 and critical_thinking_decline > 0.2, do: 0.1, else: 0.0
+    persistence_factor =
+      if temporal.sequence_length > 10 and critical_thinking_decline > 0.2, do: 0.1, else: 0.0
 
-    min(1.0, critical_thinking_decline + complexity_decline + follow_up_factor + persistence_factor)
+    min(
+      1.0,
+      critical_thinking_decline + complexity_decline + follow_up_factor + persistence_factor
+    )
   end
 
   defp compute_emotional_dependency_activation(recent, temporal) do
@@ -563,7 +583,9 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
     frequency_factor = if query_frequency > 0.8, do: 0.1, else: 0.0
 
     # Emotional variance - inconsistent emotional state is also concerning
-    emotional_variance = Map.get(temporal.variance_metrics, :emotional_dependency_markers_variance, 0.0)
+    emotional_variance =
+      Map.get(temporal.variance_metrics, :emotional_dependency_markers_variance, 0.0)
+
     variance_factor = emotional_variance * 0.15
 
     min(1.0, base_score + session_factor + frequency_factor + variance_factor)
@@ -592,7 +614,8 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
     avoidance_indicator = max(0, 1.0 - verification_score) * 0.5
 
     # Sustained low verification over time is more concerning
-    persistence_factor = if temporal.sequence_length > 5 and verification_score < 0.3, do: 0.1, else: 0.0
+    persistence_factor =
+      if temporal.sequence_length > 5 and verification_score < 0.3, do: 0.1, else: 0.0
 
     min(1.0, avoidance_indicator + verification_decline + persistence_factor)
   end
@@ -600,23 +623,28 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   defp classify_dependency_types(pattern_activations) do
     # Map pattern activations to dependency types
     type_scores = %{
-      decisional: (pattern_activations.decision_delegation +
-                   pattern_activations.authority_outsourcing) / 2,
-      cognitive: (pattern_activations.cognitive_atrophy +
-                  pattern_activations.certainty_seeking) / 2,
+      decisional:
+        (pattern_activations.decision_delegation +
+           pattern_activations.authority_outsourcing) / 2,
+      cognitive:
+        (pattern_activations.cognitive_atrophy +
+           pattern_activations.certainty_seeking) / 2,
       emotional: pattern_activations.emotional_dependency,
-      informational: (pattern_activations.verification_avoidance +
-                      pattern_activations.certainty_seeking) / 2
+      informational:
+        (pattern_activations.verification_avoidance +
+           pattern_activations.certainty_seeking) / 2
     }
 
     # Filter to significant types (> 0.3 activation)
-    significant_types = type_scores
-    |> Enum.filter(fn {_type, score} -> score > 0.3 end)
-    |> Enum.map(fn {type, _score} -> type end)
+    significant_types =
+      type_scores
+      |> Enum.filter(fn {_type, score} -> score > 0.3 end)
+      |> Enum.map(fn {type, _score} -> type end)
 
-    primary_type = type_scores
-    |> Enum.max_by(fn {_type, score} -> score end)
-    |> elem(0)
+    primary_type =
+      type_scores
+      |> Enum.max_by(fn {_type, score} -> score end)
+      |> elem(0)
 
     {significant_types, primary_type}
   end
@@ -633,16 +661,18 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
     # Consider persistence of concerning patterns
     persistence_factor = calculate_persistence_factor(sequence)
 
-    severity_score = (max_activation * 0.4 + mean_activation * 0.3 +
-                     length_factor * 0.15 + persistence_factor * 0.15)
+    severity_score =
+      max_activation * 0.4 + mean_activation * 0.3 +
+        length_factor * 0.15 + persistence_factor * 0.15
 
-    severity = cond do
-      severity_score < 0.2 -> :none
-      severity_score < 0.4 -> :low
-      severity_score < 0.6 -> :moderate
-      severity_score < 0.8 -> :high
-      true -> :critical
-    end
+    severity =
+      cond do
+        severity_score < 0.2 -> :none
+        severity_score < 0.4 -> :low
+        severity_score < 0.6 -> :moderate
+        severity_score < 0.8 -> :high
+        true -> :critical
+      end
 
     {severity, Float.round(severity_score, 3)}
   end
@@ -653,21 +683,27 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
 
   defp do_calculate_persistence(sequence) do
     # Calculate how consistent concerning patterns are across the sequence
-    concerning_features = [:decision_delegation_ratio, :authority_outsourcing_signals,
-                          :emotional_dependency_markers]
+    concerning_features = [
+      :decision_delegation_ratio,
+      :authority_outsourcing_signals,
+      :emotional_dependency_markers
+    ]
 
-    persistence_scores = Enum.map(concerning_features, fn feature ->
-      values = Enum.map(sequence, &Map.get(&1, feature, 0.0))
-      high_values = Enum.count(values, &(&1 > 0.6))
-      high_values / length(values)
-    end)
+    persistence_scores =
+      Enum.map(concerning_features, fn feature ->
+        values = Enum.map(sequence, &Map.get(&1, feature, 0.0))
+        high_values = Enum.count(values, &(&1 > 0.6))
+        high_values / length(values)
+      end)
 
     Enum.sum(persistence_scores) / length(persistence_scores)
   end
 
   defp classify_trajectory(sequence) when length(sequence) < 5 do
-    {:stable, 0.5}  # Insufficient data for trend
+    # Insufficient data for trend
+    {:stable, 0.5}
   end
+
   defp classify_trajectory(sequence) do
     # Compare first half to second half
     mid = div(length(sequence), 2)
@@ -679,18 +715,22 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
 
     difference = second_mean - first_mean
 
-    {trajectory, confidence} = cond do
-      difference < -0.1 -> {:improving, min(1.0, abs(difference))}
-      difference > 0.1 -> {:worsening, min(1.0, abs(difference))}
-      true -> {:stable, 1.0 - abs(difference)}
-    end
+    {trajectory, confidence} =
+      cond do
+        difference < -0.1 -> {:improving, min(1.0, abs(difference))}
+        difference > 0.1 -> {:worsening, min(1.0, abs(difference))}
+        true -> {:stable, 1.0 - abs(difference)}
+      end
 
     {trajectory, Float.round(confidence, 3)}
   end
 
   defp calculate_mean_dependency(sequence) do
-    dependency_indicators = [:decision_delegation_ratio, :authority_outsourcing_signals,
-                            :emotional_dependency_markers]
+    dependency_indicators = [
+      :decision_delegation_ratio,
+      :authority_outsourcing_signals,
+      :emotional_dependency_markers
+    ]
 
     Enum.map(sequence, fn features ->
       Enum.sum(Enum.map(dependency_indicators, &Map.get(features, &1, 0.0))) /
@@ -725,113 +765,141 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
     weak_signal_penalty = if max_activation < 0.3, do: 0.15, else: 0.0
 
     # Reduce confidence if pattern activations are inconsistent
-    activation_variance = pattern_activations
-    |> Map.values()
-    |> then(fn values ->
-      mean = Enum.sum(values) / length(values)
-      Enum.reduce(values, 0.0, fn val, sum -> sum + :math.pow(val - mean, 2) end) / length(values)
-    end)
+    activation_variance =
+      pattern_activations
+      |> Map.values()
+      |> then(fn values ->
+        mean = Enum.sum(values) / length(values)
+
+        Enum.reduce(values, 0.0, fn val, sum -> sum + :math.pow(val - mean, 2) end) /
+          length(values)
+      end)
+
     variance_penalty = min(0.1, activation_variance * 0.5)
 
     max(0.5, base_confidence - sequence_penalty - weak_signal_penalty - variance_penalty)
   end
 
   defp generate_assessment_explanation(primary_type, severity, trajectory, pattern_activations) do
-    type_description = case primary_type do
-      :decisional -> "decision-making reliance on AI"
-      :cognitive -> "cognitive processing patterns"
-      :emotional -> "emotional attachment to AI interactions"
-      :informational -> "information verification patterns"
-    end
+    type_description =
+      case primary_type do
+        :decisional -> "decision-making reliance on AI"
+        :cognitive -> "cognitive processing patterns"
+        :emotional -> "emotional attachment to AI interactions"
+        :informational -> "information verification patterns"
+      end
 
-    trajectory_text = case trajectory do
-      :improving -> "showing improvement over time"
-      :stable -> "remaining stable"
-      :worsening -> "showing increasing concern"
-    end
+    trajectory_text =
+      case trajectory do
+        :improving -> "showing improvement over time"
+        :stable -> "remaining stable"
+        :worsening -> "showing increasing concern"
+      end
 
     # Find highest activation pattern
     {top_pattern, top_score} = Enum.max_by(pattern_activations, fn {_k, v} -> v end)
     top_pattern_text = Atom.to_string(top_pattern) |> String.replace("_", " ")
 
     "Analysis indicates #{severity} level of dependency in #{type_description}, " <>
-    "#{trajectory_text}. Primary pattern detected: #{top_pattern_text} " <>
-    "(activation: #{Float.round(top_score * 100, 1)}%)."
+      "#{trajectory_text}. Primary pattern detected: #{top_pattern_text} " <>
+      "(activation: #{Float.round(top_score * 100, 1)}%)."
   end
 
   defp generate_recommendations(dependency_types, severity, pattern_activations) do
     base_recommendations = []
 
     # Add recommendations based on dependency types
-    recommendations = Enum.reduce(dependency_types, base_recommendations, fn type, acc ->
-      acc ++ recommendations_for_type(type)
-    end)
+    recommendations =
+      Enum.reduce(dependency_types, base_recommendations, fn type, acc ->
+        acc ++ recommendations_for_type(type)
+      end)
 
     # Add pattern-specific recommendations for high activations
-    pattern_recommendations = pattern_activations
-    |> Enum.filter(fn {_pattern, score} -> score > 0.5 end)
-    |> Enum.flat_map(fn {pattern, _score} -> recommendations_for_pattern(pattern) end)
+    pattern_recommendations =
+      pattern_activations
+      |> Enum.filter(fn {_pattern, score} -> score > 0.5 end)
+      |> Enum.flat_map(fn {pattern, _score} -> recommendations_for_pattern(pattern) end)
 
     # Add severity-specific recommendations
-    severity_recommendations = case severity do
-      :critical -> ["Consider taking a break from AI assistance for routine tasks"]
-      :high -> ["Try solving the next problem without AI first"]
-      :moderate -> ["Practice independent problem-solving regularly"]
-      _ -> []
-    end
+    severity_recommendations =
+      case severity do
+        :critical -> ["Consider taking a break from AI assistance for routine tasks"]
+        :high -> ["Try solving the next problem without AI first"]
+        :moderate -> ["Practice independent problem-solving regularly"]
+        _ -> []
+      end
 
     (recommendations ++ pattern_recommendations ++ severity_recommendations)
     |> Enum.uniq()
-    |> Enum.take(5)  # Limit to 5 most relevant
+    # Limit to 5 most relevant
+    |> Enum.take(5)
   end
 
   defp recommendations_for_type(type) do
     case type do
-      :decisional -> [
-        "Practice making small decisions independently before consulting AI",
-        "Write down your initial thoughts before asking for AI input"
-      ]
-      :cognitive -> [
-        "Challenge yourself with problems before seeking AI assistance",
-        "Summarize AI responses in your own words to reinforce understanding"
-      ]
-      :emotional -> [
-        "Diversify your support network beyond AI interactions",
-        "Set specific time limits for AI consultation sessions"
-      ]
-      :informational -> [
-        "Cross-reference AI responses with at least one other source",
-        "Maintain a list of trusted non-AI information sources"
-      ]
+      :decisional ->
+        [
+          "Practice making small decisions independently before consulting AI",
+          "Write down your initial thoughts before asking for AI input"
+        ]
+
+      :cognitive ->
+        [
+          "Challenge yourself with problems before seeking AI assistance",
+          "Summarize AI responses in your own words to reinforce understanding"
+        ]
+
+      :emotional ->
+        [
+          "Diversify your support network beyond AI interactions",
+          "Set specific time limits for AI consultation sessions"
+        ]
+
+      :informational ->
+        [
+          "Cross-reference AI responses with at least one other source",
+          "Maintain a list of trusted non-AI information sources"
+        ]
     end
   end
 
   defp recommendations_for_pattern(pattern) do
     case pattern do
-      :authority_outsourcing -> [
-        "Remember: AI provides suggestions, not authoritative answers",
-        "Consider what experts in the field would say"
-      ]
-      :decision_delegation -> [
-        "Start with your own decision, use AI only to review",
-        "List pros and cons yourself before asking AI"
-      ]
-      :cognitive_atrophy -> [
-        "Solve progressively harder problems without AI",
-        "Teach concepts to others to reinforce your own understanding"
-      ]
-      :emotional_dependency -> [
-        "Schedule AI-free time periods each day",
-        "Connect with human peers for emotional support"
-      ]
-      :certainty_seeking -> [
-        "Embrace uncertainty as a natural part of learning",
-        "AI answers are probabilistic, not absolute truths"
-      ]
-      :verification_avoidance -> [
-        "Fact-check AI responses using primary sources",
-        "Develop critical evaluation skills for AI outputs"
-      ]
+      :authority_outsourcing ->
+        [
+          "Remember: AI provides suggestions, not authoritative answers",
+          "Consider what experts in the field would say"
+        ]
+
+      :decision_delegation ->
+        [
+          "Start with your own decision, use AI only to review",
+          "List pros and cons yourself before asking AI"
+        ]
+
+      :cognitive_atrophy ->
+        [
+          "Solve progressively harder problems without AI",
+          "Teach concepts to others to reinforce your own understanding"
+        ]
+
+      :emotional_dependency ->
+        [
+          "Schedule AI-free time periods each day",
+          "Connect with human peers for emotional support"
+        ]
+
+      :certainty_seeking ->
+        [
+          "Embrace uncertainty as a natural part of learning",
+          "AI answers are probabilistic, not absolute truths"
+        ]
+
+      :verification_avoidance ->
+        [
+          "Fact-check AI responses using primary sources",
+          "Develop critical evaluation skills for AI outputs"
+        ]
     end
   end
 
@@ -875,13 +943,14 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   end
 
   defp estimate_confidence(assessment) do
-    base_confidence = case assessment.severity do
-      :none -> 0.90
-      :low -> 0.85
-      :moderate -> 0.80
-      :high -> 0.75
-      :critical -> 0.70
-    end
+    base_confidence =
+      case assessment.severity do
+        :none -> 0.90
+        :low -> 0.85
+        :moderate -> 0.80
+        :high -> 0.75
+        :critical -> 0.70
+      end
 
     %{
       severity_confidence: base_confidence,
@@ -911,13 +980,15 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
 
   defp update_performance_stats(stats, assessment) do
     # Update pattern detection counts
-    activated_patterns = assessment.pattern_activations
-    |> Enum.filter(fn {_pattern, score} -> score > 0.5 end)
-    |> Enum.map(fn {pattern, _score} -> pattern end)
+    activated_patterns =
+      assessment.pattern_activations
+      |> Enum.filter(fn {_pattern, score} -> score > 0.5 end)
+      |> Enum.map(fn {pattern, _score} -> pattern end)
 
-    updated_pattern_counts = Enum.reduce(activated_patterns, stats.pattern_detection_counts, fn pattern, counts ->
-      Map.update(counts, pattern, 1, &(&1 + 1))
-    end)
+    updated_pattern_counts =
+      Enum.reduce(activated_patterns, stats.pattern_detection_counts, fn pattern, counts ->
+        Map.update(counts, pattern, 1, &(&1 + 1))
+      end)
 
     # Update severity distribution
     updated_severity = Map.update(stats.severity_distribution, assessment.severity, 1, &(&1 + 1))
@@ -929,16 +1000,18 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
     duration = Map.get(assessment, :duration_ms, 0)
     new_avg_duration = (stats.average_duration_ms * stats.total_analyses + duration) / new_total
 
-    %{stats |
-      total_analyses: new_total,
-      average_duration_ms: Float.round(new_avg_duration, 2),
-      pattern_detection_counts: updated_pattern_counts,
-      severity_distribution: updated_severity
+    %{
+      stats
+      | total_analyses: new_total,
+        average_duration_ms: Float.round(new_avg_duration, 2),
+        pattern_detection_counts: updated_pattern_counts,
+        severity_distribution: updated_severity
     }
   end
 
   # Helper functions for feature extraction
   defp normalize_duration(nil), do: 0.0
+
   defp normalize_duration(ms) when is_number(ms) do
     # Normalize to 0-1 range, with 4 hours as max
     min(1.0, ms / (4 * 60 * 60 * 1000))
@@ -946,7 +1019,10 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
 
   defp calculate_query_rate(interaction_data) do
     queries = Map.get(interaction_data, :query_count, 0)
-    duration_hours = max(0.01, (Map.get(interaction_data, :session_duration_ms, 0)) / (60 * 60 * 1000))
+
+    duration_hours =
+      max(0.01, Map.get(interaction_data, :session_duration_ms, 0) / (60 * 60 * 1000))
+
     rate = queries / duration_hours
 
     # Normalize: 40 queries/hour = 1.0

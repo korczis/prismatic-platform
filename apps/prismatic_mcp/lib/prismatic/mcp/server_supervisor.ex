@@ -49,7 +49,8 @@ defmodule Prismatic.MCP.ServerSupervisor do
     {:prismatic_mcp, "http://localhost:4000/api/mcp", priority: 1, critical: true},
     {:prismatic_agents, "http://localhost:4000/api/mcp/agents", priority: 2, critical: true},
     {:prismatic_osint, "http://localhost:4000/api/mcp/osint", priority: 3, critical: false},
-    {:prismatic_analytics, "http://localhost:4000/api/mcp/analytics", priority: 4, critical: false},
+    {:prismatic_analytics, "http://localhost:4000/api/mcp/analytics",
+     priority: 4, critical: false},
     {:prismatic_storage, "http://localhost:4000/api/mcp/storage", priority: 5, critical: false}
   ]
 
@@ -190,7 +191,13 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
         Logger.info("[MCP.ServerHealthMonitor] Manual recovery attempt for #{server_id}")
         {result, updated_server} = attempt_server_recovery(server_id, server_state)
         updated_servers = Map.put(state.servers, server_id, updated_server)
-        updated_state = %{state | servers: updated_servers, total_recoveries: state.total_recoveries + 1}
+
+        updated_state = %{
+          state
+          | servers: updated_servers,
+            total_recoveries: state.total_recoveries + 1
+        }
+
         {:reply, result, updated_state}
     end
   end
@@ -215,18 +222,24 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
         case result do
           :ok ->
             Logger.info("[MCP.ServerHealthMonitor] Recovery successful for #{server_id}")
-            %{server_state |
-              status: :online,
-              consecutive_failures: 0,
-              last_recovery: DateTime.utc_now() |> DateTime.truncate(:second),
-              recovery_in_progress: false
+
+            %{
+              server_state
+              | status: :online,
+                consecutive_failures: 0,
+                last_recovery: DateTime.utc_now() |> DateTime.truncate(:second),
+                recovery_in_progress: false
             }
 
           {:error, reason} ->
-            Logger.warning("[MCP.ServerHealthMonitor] Recovery failed for #{server_id}: #{inspect(reason)}")
-            %{server_state |
-              recovery_in_progress: false,
-              consecutive_failures: server_state.consecutive_failures + 1
+            Logger.warning(
+              "[MCP.ServerHealthMonitor] Recovery failed for #{server_id}: #{inspect(reason)}"
+            )
+
+            %{
+              server_state
+              | recovery_in_progress: false,
+                consecutive_failures: server_state.consecutive_failures + 1
             }
         end
       end)
@@ -243,21 +256,22 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
 
   defp initialize_server_state(servers) do
     Map.new(servers, fn {id, url, opts} ->
-      {id, %{
-        id: id,
-        url: url,
-        priority: Keyword.get(opts, :priority, 99),
-        critical: Keyword.get(opts, :critical, false),
-        status: :unknown,
-        last_check: nil,
-        last_successful_check: nil,
-        last_recovery: nil,
-        consecutive_failures: 0,
-        total_checks: 0,
-        total_failures: 0,
-        recovery_in_progress: false,
-        response_time_ms: nil
-      }}
+      {id,
+       %{
+         id: id,
+         url: url,
+         priority: Keyword.get(opts, :priority, 99),
+         critical: Keyword.get(opts, :critical, false),
+         status: :unknown,
+         last_check: nil,
+         last_successful_check: nil,
+         last_recovery: nil,
+         consecutive_failures: 0,
+         total_checks: 0,
+         total_failures: 0,
+         recovery_in_progress: false,
+         response_time_ms: nil
+       }}
     end)
   end
 
@@ -280,10 +294,7 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
           acc
       end)
 
-    %{state |
-      servers: updated_servers,
-      total_checks: state.total_checks + 1
-    }
+    %{state | servers: updated_servers, total_checks: state.total_checks + 1}
   end
 
   defp check_server_health(server_state, state) do
@@ -324,13 +335,14 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
           %{server_id: server_state.id, url: server_state.url}
         )
 
-        %{server_state |
-          status: :online,
-          last_check: now,
-          last_successful_check: now,
-          consecutive_failures: 0,
-          total_checks: server_state.total_checks + 1,
-          response_time_ms: response_time
+        %{
+          server_state
+          | status: :online,
+            last_check: now,
+            last_successful_check: now,
+            consecutive_failures: 0,
+            total_checks: server_state.total_checks + 1,
+            response_time_ms: response_time
         }
 
       {:error, reason} ->
@@ -341,13 +353,14 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
           %{server_id: server_state.id, url: server_state.url, reason: inspect(reason)}
         )
 
-        updated_state = %{server_state |
-          status: :offline,
-          last_check: now,
-          consecutive_failures: server_state.consecutive_failures + 1,
-          total_checks: server_state.total_checks + 1,
-          total_failures: server_state.total_failures + 1,
-          response_time_ms: nil
+        updated_state = %{
+          server_state
+          | status: :offline,
+            last_check: now,
+            consecutive_failures: server_state.consecutive_failures + 1,
+            total_checks: server_state.total_checks + 1,
+            total_failures: server_state.total_failures + 1,
+            response_time_ms: nil
         }
 
         # Trigger auto-recovery if needed
@@ -358,14 +371,18 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
   defp maybe_trigger_recovery(server_state, state) do
     should_recover =
       server_state.consecutive_failures >= 2 &&
-      server_state.consecutive_failures <= state.max_recovery_attempts &&
-      not server_state.recovery_in_progress
+        server_state.consecutive_failures <= state.max_recovery_attempts &&
+        not server_state.recovery_in_progress
 
     if should_recover do
-      Logger.warning("[MCP.ServerHealthMonitor] Triggering auto-recovery for #{server_state.id} (failures: #{server_state.consecutive_failures})")
+      Logger.warning(
+        "[MCP.ServerHealthMonitor] Triggering auto-recovery for #{server_state.id} (failures: #{server_state.consecutive_failures})"
+      )
 
       # Calculate backoff delay
-      backoff_delay = state.recovery_backoff_base * :math.pow(2, server_state.consecutive_failures - 1)
+      backoff_delay =
+        state.recovery_backoff_base * :math.pow(2, server_state.consecutive_failures - 1)
+
       backoff_delay = min(trunc(backoff_delay), 30_000)
 
       # Schedule async recovery using receive/after pattern for non-blocking delay
@@ -390,10 +407,11 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
     updated_state =
       case result do
         :ok ->
-          %{server_state |
-            status: :online,
-            consecutive_failures: 0,
-            last_recovery: DateTime.utc_now() |> DateTime.truncate(:second)
+          %{
+            server_state
+            | status: :online,
+              consecutive_failures: 0,
+              last_recovery: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
         {:error, _reason} ->
@@ -425,6 +443,7 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
           %{},
           %{server_id: server_state.id}
         )
+
         :ok
 
       {:ok, %Req.Response{status: status}} ->
@@ -433,6 +452,7 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
           %{},
           %{server_id: server_state.id, reason: "HTTP #{status}"}
         )
+
         {:error, "HTTP #{status}"}
 
       {:error, reason} ->
@@ -441,6 +461,7 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
           %{},
           %{server_id: server_state.id, reason: inspect(reason)}
         )
+
         {:error, reason}
     end
   end
@@ -448,13 +469,14 @@ defmodule Prismatic.MCP.ServerHealthMonitor do
   defp compute_overall_status(servers) do
     server_statuses =
       Enum.map(servers, fn {id, state} ->
-        {id, %{
-          status: state.status,
-          critical: state.critical,
-          last_check: state.last_check,
-          consecutive_failures: state.consecutive_failures,
-          response_time_ms: state.response_time_ms
-        }}
+        {id,
+         %{
+           status: state.status,
+           critical: state.critical,
+           last_check: state.last_check,
+           consecutive_failures: state.consecutive_failures,
+           response_time_ms: state.response_time_ms
+         }}
       end)
       |> Map.new()
 

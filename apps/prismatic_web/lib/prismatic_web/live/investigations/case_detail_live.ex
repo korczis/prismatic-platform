@@ -431,39 +431,39 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
                 <div class="text-gray-500 dark:text-gray-400">No events recorded for this case</div>
               </div>
             <% [_ | _] -> %>
-            <div class="bg-white dark:bg-gray-800 shadow overflow-hidden rounded-md">
-              <ul class="divide-y divide-gray-200 dark:divide-gray-700">
-                <%= for event <- @timeline_events do %>
-                  <li class="px-6 py-4">
-                    <div class="flex items-center space-x-4">
-                      <!-- Status indicator -->
-                      <div class={[
-                        "flex-shrink-0 w-2 h-2 rounded-full",
-                        case event.status do
-                          :success -> "bg-green-400"
-                          :error -> "bg-red-400"
-                          _ -> "bg-blue-400"
-                        end
-                      ]}>
-                      </div>
-                      
+              <div class="bg-white dark:bg-gray-800 shadow overflow-hidden rounded-md">
+                <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+                  <%= for event <- @timeline_events do %>
+                    <li class="px-6 py-4">
+                      <div class="flex items-center space-x-4">
+                        <!-- Status indicator -->
+                        <div class={[
+                          "flex-shrink-0 w-2 h-2 rounded-full",
+                          case event.status do
+                            :success -> "bg-green-400"
+                            :error -> "bg-red-400"
+                            _ -> "bg-blue-400"
+                          end
+                        ]}>
+                        </div>
+                        
     <!-- Event content -->
-                      <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white">
-                          {event.description}
-                        </p>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">
-                          {format_agent_name(event.agent)} • {Calendar.strftime(
-                            event.ts,
-                            "%Y-%m-%d %H:%M:%S UTC"
-                          )}
-                        </p>
+                        <div class="flex-1 min-w-0">
+                          <p class="text-sm font-medium text-gray-900 dark:text-white">
+                            {event.description}
+                          </p>
+                          <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {format_agent_name(event.agent)} • {Calendar.strftime(
+                              event.ts,
+                              "%Y-%m-%d %H:%M:%S UTC"
+                            )}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </li>
-                <% end %>
-              </ul>
-            </div>
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
           <% end %>
         </div>
         

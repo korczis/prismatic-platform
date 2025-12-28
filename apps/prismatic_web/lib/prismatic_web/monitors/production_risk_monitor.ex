@@ -432,7 +432,9 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
     recent_runs = Enum.take(state.test_stability_metrics.recent_runs, 10)
 
     case recent_runs do
-      [] -> nil
+      [] ->
+        nil
+
       runs ->
         runs
         |> Enum.map(& &1.success_rate)

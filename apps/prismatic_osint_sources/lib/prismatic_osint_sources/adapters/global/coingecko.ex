@@ -86,7 +86,9 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
   """
   @spec get_coin(String.t(), state()) :: {:ok, map()} | {:error, term()}
   def get_coin(coin_id, state) do
-    params = "localization=false&tickers=true&market_data=true&community_data=true&developer_data=true"
+    params =
+      "localization=false&tickers=true&market_data=true&community_data=true&developer_data=true"
+
     url = "#{state.base_url}/coins/#{URI.encode(coin_id)}?#{params}"
     get_request(url, state)
   end
@@ -114,7 +116,9 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
   """
   @spec get_market_chart(String.t(), integer(), state()) :: {:ok, map()} | {:error, term()}
   def get_market_chart(coin_id, days, state) do
-    url = "#{state.base_url}/coins/#{URI.encode(coin_id)}/market_chart?vs_currency=usd&days=#{days}"
+    url =
+      "#{state.base_url}/coins/#{URI.encode(coin_id)}/market_chart?vs_currency=usd&days=#{days}"
+
     get_request(url, state)
   end
 
@@ -235,7 +239,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
           categories: Map.get(data, "categories") || [],
           description: get_in(data, ["description", "en"]) |> truncate(500),
           homepage: get_in(data, ["links", "homepage"]) |> List.wrap() |> List.first(),
-          blockchain_site: get_in(data, ["links", "blockchain_site"]) |> List.wrap() |> Enum.take(3),
+          blockchain_site:
+            get_in(data, ["links", "blockchain_site"]) |> List.wrap() |> Enum.take(3),
           genesis_date: Map.get(data, "genesis_date"),
           sentiment_votes_up_percentage: Map.get(data, "sentiment_votes_up_percentage"),
           sentiment_votes_down_percentage: Map.get(data, "sentiment_votes_down_percentage")
@@ -244,10 +249,13 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
     ]
   end
 
-  @spec build_snippet(float(), float(), float(), float(), integer() | nil, integer()) :: String.t()
+  @spec build_snippet(float(), float(), float(), float(), integer() | nil, integer()) ::
+          String.t()
   defp build_snippet(price, market_cap, volume, change, rank, commits) do
     rank_str = if rank, do: "##{rank}", else: "N/A"
-    change_str = if change >= 0, do: "+#{Float.round(change, 2)}%", else: "#{Float.round(change, 2)}%"
+
+    change_str =
+      if change >= 0, do: "+#{Float.round(change, 2)}%", else: "#{Float.round(change, 2)}%"
 
     """
     Price: $#{format_price(price)} (#{change_str} 24h)
@@ -260,7 +268,10 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
   @spec format_price(float()) :: String.t()
   defp format_price(price) when is_nil(price), do: "0"
   defp format_price(price) when price >= 1, do: :erlang.float_to_binary(price * 1.0, decimals: 2)
-  defp format_price(price) when price >= 0.01, do: :erlang.float_to_binary(price * 1.0, decimals: 4)
+
+  defp format_price(price) when price >= 0.01,
+    do: :erlang.float_to_binary(price * 1.0, decimals: 4)
+
   defp format_price(price), do: :erlang.float_to_binary(price * 1.0, decimals: 8)
 
   @spec format_large_number(float() | integer() | nil) :: String.t()

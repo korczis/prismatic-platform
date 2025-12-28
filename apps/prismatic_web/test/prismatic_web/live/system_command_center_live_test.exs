@@ -200,9 +200,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
     test "execute_command event executes system command", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/system-command-center")
 
-      result =
-        view
-        |> render_click("execute_command", %{"command" => "status"})
+      result = render_click(view, "execute_command", %{"command" => "status"})
 
       assert is_binary(result)
     end
@@ -210,9 +208,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
     test "acknowledge_alert event acknowledges system alert", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/system-command-center")
 
-      result =
-        view
-        |> render_click("acknowledge_alert", %{"id" => "alert-123"})
+      result = render_click(view, "acknowledge_alert", %{"id" => "alert-123"})
 
       assert is_binary(result)
     end
@@ -220,9 +216,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
     test "toggle_emergency_mode event toggles emergency state", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/system-command-center")
 
-      result =
-        view
-        |> render_click("toggle_emergency_mode", %{})
+      result = render_click(view, "toggle_emergency_mode", %{})
 
       assert is_binary(result)
     end
@@ -230,9 +224,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
     test "emergency_shutdown event triggers emergency shutdown", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/system-command-center")
 
-      result =
-        view
-        |> render_click("emergency_shutdown", %{})
+      result = render_click(view, "emergency_shutdown", %{})
 
       assert is_binary(result)
     end

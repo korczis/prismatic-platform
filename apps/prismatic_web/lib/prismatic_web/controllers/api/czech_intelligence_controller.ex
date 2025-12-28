@@ -675,12 +675,12 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
         {:ok, format_bulk_results(successes, options)}
 
       [_ | _] ->
-      {:ok,
-       %{
-         successful_results: format_bulk_results(successes, options),
-         failed_queries: length(errors),
-         partial_success: true
-       }}
+        {:ok,
+         %{
+           successful_results: format_bulk_results(successes, options),
+           failed_queries: length(errors),
+           partial_success: true
+         }}
     end
   end
 
@@ -1010,31 +1010,31 @@ defmodule PrismaticWeb.API.CzechIntelligenceController do
         0.0
 
       [_ | _] ->
-      # Effectiveness factors:
-      # 1. Coverage - how many sources returned results
-      # 2. Confidence - average confidence of results
-      # 3. Completeness - presence of key fields
+        # Effectiveness factors:
+        # 1. Coverage - how many sources returned results
+        # 2. Confidence - average confidence of results
+        # 3. Completeness - presence of key fields
 
-      sources_with_results =
-        results
-        |> Enum.group_by(& &1.source)
-        |> Enum.count(fn {_, items} -> items != [] end)
+        sources_with_results =
+          results
+          |> Enum.group_by(& &1.source)
+          |> Enum.count(fn {_, items} -> items != [] end)
 
-      total_sources = results |> Enum.map(& &1.source) |> Enum.uniq() |> length()
+        total_sources = results |> Enum.map(& &1.source) |> Enum.uniq() |> length()
 
-      coverage_score = if total_sources > 0, do: sources_with_results / total_sources, else: 0.0
+        coverage_score = if total_sources > 0, do: sources_with_results / total_sources, else: 0.0
 
-      avg_confidence = calculate_avg_confidence(results)
+        avg_confidence = calculate_avg_confidence(results)
 
-      completeness_score = calculate_completeness_score(results)
+        completeness_score = calculate_completeness_score(results)
 
-      # Weighted average of factors
-      effectiveness =
-        coverage_score * 0.4 +
-          avg_confidence * 0.35 +
-          completeness_score * 0.25
+        # Weighted average of factors
+        effectiveness =
+          coverage_score * 0.4 +
+            avg_confidence * 0.35 +
+            completeness_score * 0.25
 
-      Float.round(effectiveness, 2)
+        Float.round(effectiveness, 2)
     end
   end
 

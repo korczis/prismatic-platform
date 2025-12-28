@@ -273,9 +273,7 @@ defmodule PrismaticWeb.Intelligence.CrawlerMonitor do
   end
 
   defp list_session_files_via_git do
-    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "tmp/"],
-           stderr_to_stdout: true
-         ) do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", "tmp/"], stderr_to_stdout: true) do
       {output, 0} ->
         output
         |> String.split("\n", trim: true)

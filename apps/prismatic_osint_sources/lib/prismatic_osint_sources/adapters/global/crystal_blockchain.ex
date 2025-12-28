@@ -252,17 +252,19 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchain do
       |> Enum.filter(& &1)
       |> Enum.uniq()
 
-    has_high_risk = Enum.any?(signal_categories, fn cat ->
-      String.downcase(cat) in @high_risk_categories
-    end)
+    has_high_risk =
+      Enum.any?(signal_categories, fn cat ->
+        String.downcase(cat) in @high_risk_categories
+      end)
 
-    risk_level = cond do
-      has_high_risk -> :critical
-      risk_score >= 80 -> :critical
-      risk_score >= 60 -> :high
-      risk_score >= 40 -> :medium
-      true -> Map.get(@risk_levels, risk_level_str, :low)
-    end
+    risk_level =
+      cond do
+        has_high_risk -> :critical
+        risk_score >= 80 -> :critical
+        risk_score >= 60 -> :high
+        risk_score >= 40 -> :medium
+        true -> Map.get(@risk_levels, risk_level_str, :low)
+      end
 
     [
       Finding.new(
@@ -302,7 +304,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchain do
 
   @spec build_snippet(integer(), String.t() | nil, String.t() | nil, [String.t()]) :: String.t()
   defp build_snippet(risk_score, entity_name, category, signals) do
-    entity_str = if entity_name, do: "#{entity_name} (#{category || "Unknown"})", else: "Unknown entity"
+    entity_str =
+      if entity_name, do: "#{entity_name} (#{category || "Unknown"})", else: "Unknown entity"
 
     signals_str =
       if Enum.empty?(signals) do
@@ -311,12 +314,13 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchain do
         signals |> Enum.take(3) |> Enum.join(", ")
       end
 
-    risk_indicator = cond do
-      risk_score >= 80 -> "🔴 CRITICAL"
-      risk_score >= 60 -> "🟠 HIGH"
-      risk_score >= 40 -> "🟡 MEDIUM"
-      true -> "🟢 LOW"
-    end
+    risk_indicator =
+      cond do
+        risk_score >= 80 -> "🔴 CRITICAL"
+        risk_score >= 60 -> "🟠 HIGH"
+        risk_score >= 40 -> "🟡 MEDIUM"
+        true -> "🟢 LOW"
+      end
 
     """
     Risk Score: #{risk_score}/100 #{risk_indicator}

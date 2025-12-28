@@ -126,9 +126,10 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
   # Private validation functions
 
   defp validate_required_fields(data) do
-    missing = Enum.filter(@required_fields, fn field ->
-      not Map.has_key?(data, field) or is_nil(Map.get(data, field))
-    end)
+    missing =
+      Enum.filter(@required_fields, fn field ->
+        not Map.has_key?(data, field) or is_nil(Map.get(data, field))
+      end)
 
     if Enum.empty?(missing) do
       :ok
@@ -138,14 +139,17 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
   end
 
   defp sanitize_strings(data) do
-    sanitized = Enum.reduce(data, %{}, fn {key, value}, acc ->
-      sanitized_value = case value do
-        v when is_binary(v) -> sanitize_string(v)
-        v when is_list(v) -> Enum.map(v, &sanitize_if_string/1)
-        v -> v
-      end
-      Map.put(acc, key, sanitized_value)
-    end)
+    sanitized =
+      Enum.reduce(data, %{}, fn {key, value}, acc ->
+        sanitized_value =
+          case value do
+            v when is_binary(v) -> sanitize_string(v)
+            v when is_list(v) -> Enum.map(v, &sanitize_if_string/1)
+            v -> v
+          end
+
+        Map.put(acc, key, sanitized_value)
+      end)
 
     {:ok, sanitized}
   end
@@ -165,17 +169,18 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
   end
 
   defp validate_types(data) do
-    validated = data
-    |> ensure_string(:workspace_id)
-    |> ensure_string(:page_url)
-    |> ensure_string(:user_agent)
-    |> ensure_string(:referrer)
-    |> ensure_string(:search_query)
-    |> ensure_number(:time_on_page)
-    |> ensure_number(:scroll_depth_percent)
-    |> ensure_number(:interaction_count)
-    |> ensure_boolean(:is_returning)
-    |> ensure_list(:pages_visited)
+    validated =
+      data
+      |> ensure_string(:workspace_id)
+      |> ensure_string(:page_url)
+      |> ensure_string(:user_agent)
+      |> ensure_string(:referrer)
+      |> ensure_string(:search_query)
+      |> ensure_number(:time_on_page)
+      |> ensure_number(:scroll_depth_percent)
+      |> ensure_number(:interaction_count)
+      |> ensure_boolean(:is_returning)
+      |> ensure_list(:pages_visited)
 
     {:ok, validated}
   end
@@ -190,14 +195,20 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
 
   defp ensure_number(data, key) do
     case Map.get(data, key) do
-      nil -> data
-      v when is_number(v) -> data
+      nil ->
+        data
+
+      v when is_number(v) ->
+        data
+
       v when is_binary(v) ->
         case Float.parse(v) do
           {num, _} -> Map.put(data, key, num)
           :error -> Map.put(data, key, 0)
         end
-      _ -> Map.put(data, key, 0)
+
+      _ ->
+        Map.put(data, key, 0)
     end
   end
 
@@ -222,11 +233,12 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
   end
 
   defp validate_sizes(data) do
-    validated = data
-    |> truncate_field(:page_url, @max_url_length)
-    |> truncate_field(:user_agent, @max_user_agent_length)
-    |> truncate_field(:search_query, @max_query_length)
-    |> truncate_field(:referrer, @max_referrer_length)
+    validated =
+      data
+      |> truncate_field(:page_url, @max_url_length)
+      |> truncate_field(:user_agent, @max_user_agent_length)
+      |> truncate_field(:search_query, @max_query_length)
+      |> truncate_field(:referrer, @max_referrer_length)
 
     {:ok, validated}
   end
@@ -235,6 +247,7 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
     case Map.get(data, key) do
       v when is_binary(v) and byte_size(v) > max_length ->
         Map.put(data, key, String.slice(v, 0, max_length))
+
       _ ->
         data
     end
@@ -242,9 +255,10 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
 
   defp security_check(data) do
     # Check all string values for suspicious patterns
-    suspicious_found = Enum.any?(data, fn {_key, value} ->
-      is_binary(value) and Enum.any?(@suspicious_patterns, &Regex.match?(&1, value))
-    end)
+    suspicious_found =
+      Enum.any?(data, fn {_key, value} ->
+        is_binary(value) and Enum.any?(@suspicious_patterns, &Regex.match?(&1, value))
+      end)
 
     if suspicious_found do
       # Flag but don't reject - allow processing with warning
@@ -258,14 +272,15 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
   defp enrich_data(data) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    enriched = data
-    |> Map.put(:sanitized, true)
-    |> Map.put(:enriched_at, now)
-    |> Map.put_new(:session_id, generate_session_id())
-    |> Map.put_new(:event_id, generate_event_id())
-    |> maybe_extract_referrer_domain()
-    |> maybe_classify_device()
-    |> maybe_extract_utm_params()
+    enriched =
+      data
+      |> Map.put(:sanitized, true)
+      |> Map.put(:enriched_at, now)
+      |> Map.put_new(:session_id, generate_session_id())
+      |> Map.put_new(:event_id, generate_event_id())
+      |> maybe_extract_referrer_domain()
+      |> maybe_classify_device()
+      |> maybe_extract_utm_params()
 
     {:ok, enriched}
   end
@@ -287,6 +302,7 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
       referrer when is_binary(referrer) and byte_size(referrer) > 0 ->
         domain = extract_domain(referrer)
         Map.put(data, :referrer_domain, domain)
+
       _ ->
         data
     end
@@ -304,6 +320,7 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
       ua when is_binary(ua) ->
         device_type = classify_device(ua)
         Map.put(data, :device_type, device_type)
+
       _ ->
         Map.put(data, :device_type, :unknown)
     end
@@ -324,24 +341,28 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
         case URI.parse(url) do
           %URI{query: query} when is_binary(query) ->
             params = URI.decode_query(query)
-            utm = %{
-              source: Map.get(params, "utm_source"),
-              medium: Map.get(params, "utm_medium"),
-              campaign: Map.get(params, "utm_campaign"),
-              term: Map.get(params, "utm_term"),
-              content: Map.get(params, "utm_content")
-            }
-            |> Enum.reject(fn {_k, v} -> is_nil(v) end)
-            |> Enum.into(%{})
+
+            utm =
+              %{
+                source: Map.get(params, "utm_source"),
+                medium: Map.get(params, "utm_medium"),
+                campaign: Map.get(params, "utm_campaign"),
+                term: Map.get(params, "utm_term"),
+                content: Map.get(params, "utm_content")
+              }
+              |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+              |> Enum.into(%{})
 
             if Enum.empty?(utm) do
               data
             else
               Map.put(data, :utm_params, utm)
             end
+
           _ ->
             data
         end
+
       _ ->
         data
     end

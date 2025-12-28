@@ -252,7 +252,11 @@ defmodule Prismatic.MCP.ClaudeClient do
 
   @impl true
   def handle_call(_request, _from, state) do
-    {:reply, {:error, :not_implemented}, state}
+    {:reply,
+     {:error,
+      {:feature_disabled, :unknown_claude_client_call,
+       "Unknown ClaudeClient GenServer call. Use ClaudeClient.execute_tool/2, list_tools/0, describe/0."}},
+     state}
   end
 
   @impl true

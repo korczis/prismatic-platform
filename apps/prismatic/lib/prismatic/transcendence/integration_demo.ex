@@ -59,22 +59,21 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
 
       # Compile demo results
       final_results = %{
-        demo_results |
-        scenarios: [
-          %{name: "Safe Meta-Evolution", result: evolution_result, status: :completed},
-          %{name: "Emergency Intervention", result: intervention_result, status: :completed},
-          %{name: "Performance Validation", result: performance_result, status: :completed},
-          %{name: "Integration Monitoring", result: monitoring_result, status: :completed}
-        ],
-        overall_status: :completed,
-        completion_time: DateTime.utc_now() |> DateTime.truncate(:second)
+        demo_results
+        | scenarios: [
+            %{name: "Safe Meta-Evolution", result: evolution_result, status: :completed},
+            %{name: "Emergency Intervention", result: intervention_result, status: :completed},
+            %{name: "Performance Validation", result: performance_result, status: :completed},
+            %{name: "Integration Monitoring", result: monitoring_result, status: :completed}
+          ],
+          overall_status: :completed,
+          completion_time: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Logger.info("✅ ARCHER SUPREME Mission Delta-001 Phase 2: Integration Demo COMPLETED")
       display_demo_summary(final_results)
 
       {:ok, final_results}
-
     rescue
       e ->
         Logger.error("❌ Integration Demo Failed: #{inspect(e)}")
@@ -89,10 +88,11 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
     Logger.info("[IntegrationDemo] Demonstrating safe meta-evolution")
 
     # Initialize bridge
-    {:ok, _bridge} = MetaEvolutionSafetyBridge.initialize([
-      integration_mode: :active_coordination,
-      safety_requirements: [:quality_floor, :emergence_containment]
-    ])
+    {:ok, _bridge} =
+      MetaEvolutionSafetyBridge.initialize(
+        integration_mode: :active_coordination,
+        safety_requirements: [:quality_floor, :emergence_containment]
+      )
 
     # Define evolution parameters
     evolution_parameters = %{
@@ -125,7 +125,10 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
 
         Logger.info("[IntegrationDemo] Safe evolution completed in #{execution_time}ms")
         Logger.info("[IntegrationDemo] Quality preserved: #{result.quality_preserved}")
-        Logger.info("[IntegrationDemo] Transcendence score: #{Float.round(result.transcendence_score, 3)}")
+
+        Logger.info(
+          "[IntegrationDemo] Transcendence score: #{Float.round(result.transcendence_score, 3)}"
+        )
 
         {:ok, demo_result}
 
@@ -144,26 +147,39 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
     # Test different threat levels
     threat_levels = [:low, :medium, :high, :critical]
 
-    intervention_results = Enum.reduce(threat_levels, [], fn threat_level, acc ->
-      start_time = System.monotonic_time(:millisecond)
+    intervention_results =
+      Enum.reduce(threat_levels, [], fn threat_level, acc ->
+        start_time = System.monotonic_time(:millisecond)
 
-      case MetaEvolutionSafetyBridge.emergency_safety_intervention(threat_level) do
-        :ok ->
-          response_time = System.monotonic_time(:millisecond) - start_time
-          Logger.info("[IntegrationDemo] #{threat_level} intervention: #{response_time}ms")
-          [%{threat_level: threat_level, response_time_ms: response_time, status: :success} | acc]
+        case MetaEvolutionSafetyBridge.emergency_safety_intervention(threat_level) do
+          :ok ->
+            response_time = System.monotonic_time(:millisecond) - start_time
+            Logger.info("[IntegrationDemo] #{threat_level} intervention: #{response_time}ms")
 
-        {:error, reason} ->
-          Logger.warning("[IntegrationDemo] #{threat_level} intervention failed: #{inspect(reason)}")
-          acc
-      end
-    end)
+            [
+              %{threat_level: threat_level, response_time_ms: response_time, status: :success}
+              | acc
+            ]
+
+          {:error, reason} ->
+            Logger.warning(
+              "[IntegrationDemo] #{threat_level} intervention failed: #{inspect(reason)}"
+            )
+
+            acc
+        end
+      end)
 
     # Verify response time requirements
     critical_response = Enum.find(intervention_results, &(&1.threat_level == :critical))
-    response_time_valid = if critical_response, do: critical_response.response_time_ms < 50, else: false
 
-    fastest_response = if Enum.empty?(intervention_results), do: 0, else: Enum.min_by(intervention_results, & &1.response_time_ms).response_time_ms
+    response_time_valid =
+      if critical_response, do: critical_response.response_time_ms < 50, else: false
+
+    fastest_response =
+      if Enum.empty?(intervention_results),
+        do: 0,
+        else: Enum.min_by(intervention_results, & &1.response_time_ms).response_time_ms
 
     demo_result = %{
       interventions: Enum.reverse(intervention_results),
@@ -187,25 +203,28 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
     base_parameters = %{meta_generations: 2, population_size: 10}
 
     # Run multiple iterations to get average overhead
-    overhead_measurements = Enum.reduce(1..3, [], fn _i, acc ->
-      case MetaEvolutionSafetyBridge.safe_meta_evolution(base_parameters, []) do
-        {:ok, result} ->
-          overhead = result.integration_metrics.integration_overhead_pct
-          [overhead | acc]
+    overhead_measurements =
+      Enum.reduce(1..3, [], fn _i, acc ->
+        case MetaEvolutionSafetyBridge.safe_meta_evolution(base_parameters, []) do
+          {:ok, result} ->
+            overhead = result.integration_metrics.integration_overhead_pct
+            [overhead | acc]
 
-        {:error, _reason} ->
-          acc
+          {:error, _reason} ->
+            acc
+        end
+      end)
+
+    average_overhead =
+      if Enum.empty?(overhead_measurements) do
+        0.0
+      else
+        Enum.sum(overhead_measurements) / length(overhead_measurements)
       end
-    end)
-
-    average_overhead = if Enum.empty?(overhead_measurements) do
-      0.0
-    else
-      Enum.sum(overhead_measurements) / length(overhead_measurements)
-    end
 
     # Performance requirements validation
-    overhead_requirement_met = average_overhead < 5.0  # < 5% requirement
+    # < 5% requirement
+    overhead_requirement_met = average_overhead < 5.0
 
     demo_result = %{
       average_integration_overhead_pct: Float.round(average_overhead, 2),
@@ -228,26 +247,27 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
     Logger.info("[IntegrationDemo] Demonstrating integration monitoring")
 
     # Get integration status multiple times to show real-time updates
-    status_snapshots = Enum.reduce(1..3, [], fn i, acc ->
-      status = MetaEvolutionSafetyBridge.get_integration_status()
+    status_snapshots =
+      Enum.reduce(1..3, [], fn i, acc ->
+        status = MetaEvolutionSafetyBridge.get_integration_status()
 
-      snapshot = %{
-        iteration: i,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        status: status.status,
-        active_checkpoints: status.active_checkpoints,
-        safety_coordinators_status: status.safety_coordinators_status,
-        uptime: status.uptime
-      }
+        snapshot = %{
+          iteration: i,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          status: status.status,
+          active_checkpoints: status.active_checkpoints,
+          safety_coordinators_status: status.safety_coordinators_status,
+          uptime: status.uptime
+        }
 
-      # Small delay between measurements using receive/after for non-blocking demo delay
-      receive do
-      after
-        100 -> :ok
-      end
+        # Small delay between measurements using receive/after for non-blocking demo delay
+        receive do
+        after
+          100 -> :ok
+        end
 
-      [snapshot | acc]
-    end)
+        [snapshot | acc]
+      end)
 
     demo_result = %{
       status_snapshots: Enum.reverse(status_snapshots),
@@ -292,15 +312,20 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
               {:ok, demo_result}
 
             {:error, reason} ->
-              Logger.warning("[IntegrationDemo] Orchestrator execution failed: #{inspect(reason)}")
+              Logger.warning(
+                "[IntegrationDemo] Orchestrator execution failed: #{inspect(reason)}"
+              )
+
               {:ok, %{orchestrator_integration: :degraded, reason: reason}}
           end
 
         {:error, reason} ->
-          Logger.warning("[IntegrationDemo] Orchestrator initialization failed: #{inspect(reason)}")
+          Logger.warning(
+            "[IntegrationDemo] Orchestrator initialization failed: #{inspect(reason)}"
+          )
+
           {:ok, %{orchestrator_integration: :failed, reason: reason}}
       end
-
     rescue
       e ->
         Logger.warning("[IntegrationDemo] Orchestrator integration exception: #{inspect(e)}")
@@ -324,12 +349,14 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
     IO.puts("🕒 Total Execution Time: #{execution_time} seconds")
 
     IO.puts("\n📋 Scenario Results:")
+
     for scenario <- results.scenarios do
-      status_icon = case scenario.status do
-        :completed -> "✅"
-        :failed -> "❌"
-        _ -> "⏳"
-      end
+      status_icon =
+        case scenario.status do
+          :completed -> "✅"
+          :failed -> "❌"
+          _ -> "⏳"
+        end
 
       IO.puts("  #{status_icon} #{scenario.name}: #{scenario.status}")
 
@@ -338,12 +365,17 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
           if scenario.result.quality_preserved do
             IO.puts("    🛡️  Quality Floor: PRESERVED (100/100)")
           end
-          IO.puts("    📊 Transcendence Score: #{Float.round(scenario.result.transcendence_score, 3)}")
+
+          IO.puts(
+            "    📊 Transcendence Score: #{Float.round(scenario.result.transcendence_score, 3)}"
+          )
+
           IO.puts("    ⚡ Integration Overhead: #{scenario.result.integration_overhead}%")
 
         "Emergency Intervention" ->
           fastest = scenario.result.fastest_response_ms
           IO.puts("    🚨 Fastest Response: #{fastest}ms")
+
           if scenario.result.response_time_requirement_met do
             IO.puts("    ⏱️  Response Time: MEETS REQUIREMENTS")
           end
@@ -351,6 +383,7 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
         "Performance Validation" ->
           overhead = scenario.result.average_integration_overhead_pct
           IO.puts("    📈 Average Overhead: #{overhead}%")
+
           if scenario.result.overhead_requirement_met do
             IO.puts("    🎯 Performance Target: ACHIEVED (<5%)")
           end

@@ -38,47 +38,52 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
   @type response_id :: String.t()
   @type agent_id :: String.t()
   @type response_request :: %{
-    response_id: response_id(),
-    response_type: response_type(),
-    intelligence_data: map(),
-    threat_assessment: map(),
-    czech_context: map(),
-    priority: priority_level(),
-    coordination_requirements: map()
-  }
+          response_id: response_id(),
+          response_type: response_type(),
+          intelligence_data: map(),
+          threat_assessment: map(),
+          czech_context: map(),
+          priority: priority_level(),
+          coordination_requirements: map()
+        }
 
   @type response_type :: :alert_only | :investigation | :containment | :coordination | :emergency
 
   @type priority_level :: :low | :normal | :high | :critical | :emergency
 
   @type coordination_state :: %{
-    coordinator_id: String.t(),
-    active_responses: map(),
-    agent_assignments: map(),
-    response_metrics: map(),
-    czech_protocols: map(),
-    escalation_rules: map()
-  }
+          coordinator_id: String.t(),
+          active_responses: map(),
+          agent_assignments: map(),
+          response_metrics: map(),
+          czech_protocols: map(),
+          escalation_rules: map()
+        }
 
   @type task_assignment :: %{
-    task_id: String.t(),
-    agent_id: agent_id(),
-    task_type: String.t(),
-    task_data: map(),
-    status: task_status(),
-    assigned_at: DateTime.t(),
-    deadline: DateTime.t(),
-    priority: priority_level()
-  }
+          task_id: String.t(),
+          agent_id: agent_id(),
+          task_type: String.t(),
+          task_data: map(),
+          status: task_status(),
+          assigned_at: DateTime.t(),
+          deadline: DateTime.t(),
+          priority: priority_level()
+        }
 
   @type task_status :: :pending | :in_progress | :completed | :failed | :timeout
 
   # Response timing constants
-  @response_timeout_alert 30_000       # 30 seconds for alerts
-  @response_timeout_investigation 300_000  # 5 minutes for investigations
-  @response_timeout_containment 60_000     # 1 minute for containment
-  @response_timeout_coordination 600_000   # 10 minutes for coordination
-  @response_timeout_emergency 30_000       # 30 seconds for emergency
+  # 30 seconds for alerts
+  @response_timeout_alert 30_000
+  # 5 minutes for investigations
+  @response_timeout_investigation 300_000
+  # 1 minute for containment
+  @response_timeout_containment 60_000
+  # 10 minutes for coordination
+  @response_timeout_coordination 600_000
+  # 30 seconds for emergency
+  @response_timeout_emergency 30_000
 
   # Agent team definitions
   @agent_teams %{
@@ -118,13 +123,13 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
   ]
 
   @type t :: %__MODULE__{
-    coordinator_id: String.t(),
-    active_responses: map(),
-    agent_assignments: map(),
-    response_metrics: map(),
-    czech_protocols: map(),
-    escalation_rules: map()
-  }
+          coordinator_id: String.t(),
+          active_responses: map(),
+          agent_assignments: map(),
+          response_metrics: map(),
+          czech_protocols: map(),
+          escalation_rules: map()
+        }
 
   # Client API
 
@@ -146,7 +151,12 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
   @spec coordinate_response(response_request()) :: {:ok, map()} | {:error, term()}
   def coordinate_response(request) do
     coordinator_id = determine_coordinator_id(request)
-    GenServer.call(via_registry(coordinator_id), {:coordinate_response, request}, get_response_timeout(request.response_type))
+
+    GenServer.call(
+      via_registry(coordinator_id),
+      {:coordinate_response, request},
+      get_response_timeout(request.response_type)
+    )
   end
 
   @doc """
@@ -209,7 +219,9 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
         metrics = update_coordination_metrics(state.response_metrics, final_result)
         final_state = %{updated_state | response_metrics: metrics}
 
-        Logger.info("✅ Response coordination completed: #{request.response_id} (#{execution_time}ms)")
+        Logger.info(
+          "✅ Response coordination completed: #{request.response_id} (#{execution_time}ms)"
+        )
 
         {:reply, {:ok, final_result}, final_state}
 
@@ -253,10 +265,7 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
       cancel_agent_task(task_id, assignment)
     end)
 
-    updated_state = %{state |
-      active_responses: %{},
-      agent_assignments: %{}
-    }
+    updated_state = %{state | active_responses: %{}, agent_assignments: %{}}
 
     {:reply, :ok, updated_state}
   end
@@ -264,13 +273,13 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
   # Core Coordination Logic
 
   @spec execute_response_coordination(response_request(), t()) ::
-    {:ok, map(), t()} | {:error, term()}
+          {:ok, map(), t()} | {:error, term()}
   defp execute_response_coordination(request, state) do
     with {:ok, response_plan} <- create_response_plan(request),
          {:ok, agent_assignments} <- assign_agent_teams(response_plan, request),
          {:ok, czech_coordination} <- coordinate_czech_protocols(request, state),
-         {:ok, execution_result} <- execute_coordinated_response(response_plan, agent_assignments, czech_coordination) do
-
+         {:ok, execution_result} <-
+           execute_coordinated_response(response_plan, agent_assignments, czech_coordination) do
       coordination_result = %{
         response_id: request.response_id,
         response_plan: response_plan,
@@ -284,12 +293,15 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
       }
 
       # Update state with new assignments
-      updated_responses = Map.put(state.active_responses, request.response_id, coordination_result)
+      updated_responses =
+        Map.put(state.active_responses, request.response_id, coordination_result)
+
       updated_assignments = merge_agent_assignments(state.agent_assignments, agent_assignments)
 
-      updated_state = %{state |
-        active_responses: updated_responses,
-        agent_assignments: updated_assignments
+      updated_state = %{
+        state
+        | active_responses: updated_responses,
+          agent_assignments: updated_assignments
       }
 
       {:ok, coordination_result, updated_state}
@@ -313,13 +325,15 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     {:ok, plan}
   end
 
-  @spec assign_agent_teams(map(), response_request()) :: {:ok, [task_assignment()]} | {:error, term()}
+  @spec assign_agent_teams(map(), response_request()) ::
+          {:ok, [task_assignment()]} | {:error, term()}
   defp assign_agent_teams(response_plan, request) do
     Logger.info("👥 Assigning agent teams for response: #{request.response_id}")
 
-    assignments = Enum.flat_map(response_plan.agent_teams_required, fn team ->
-      create_team_assignments(team, response_plan, request)
-    end)
+    assignments =
+      Enum.flat_map(response_plan.agent_teams_required, fn team ->
+        create_team_assignments(team, response_plan, request)
+      end)
 
     {:ok, assignments}
   end
@@ -343,14 +357,16 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     end
   end
 
-  @spec execute_coordinated_response(map(), [task_assignment()], map()) :: {:ok, map()} | {:error, term()}
+  @spec execute_coordinated_response(map(), [task_assignment()], map()) ::
+          {:ok, map()} | {:error, term()}
   defp execute_coordinated_response(response_plan, agent_assignments, czech_coordination) do
     Logger.info("🚀 Executing coordinated response with #{length(agent_assignments)} agents")
 
     # Execute tasks based on coordination sequence
-    execution_results = Enum.map(response_plan.coordination_sequence, fn phase ->
-      execute_coordination_phase(phase, agent_assignments, czech_coordination)
-    end)
+    execution_results =
+      Enum.map(response_plan.coordination_sequence, fn phase ->
+        execute_coordination_phase(phase, agent_assignments, czech_coordination)
+      end)
 
     # Aggregate results
     execution_summary = %{
@@ -369,13 +385,14 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
 
   @spec determine_required_agent_teams(response_request()) :: [atom()]
   defp determine_required_agent_teams(request) do
-    base_teams = case request.response_type do
-      :alert_only -> [:bravo_squad]
-      :investigation -> [:bravo_squad, :charlie_squad]
-      :containment -> [:alpha_squad, :delta_squad]
-      :coordination -> [:alpha_squad, :bravo_squad, :charlie_squad]
-      :emergency -> [:alpha_squad, :bravo_squad, :charlie_squad, :delta_squad]
-    end
+    base_teams =
+      case request.response_type do
+        :alert_only -> [:bravo_squad]
+        :investigation -> [:bravo_squad, :charlie_squad]
+        :containment -> [:alpha_squad, :delta_squad]
+        :coordination -> [:alpha_squad, :bravo_squad, :charlie_squad]
+        :emergency -> [:alpha_squad, :bravo_squad, :charlie_squad, :delta_squad]
+      end
 
     # Add Czech team if Czech context is present
     if Map.get(request.czech_context, :enabled, false) do
@@ -567,12 +584,14 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     agencies = []
 
     # Add NUKIB for cybersecurity threats
-    agencies = case request.response_type do
-      type when type in [:containment, :coordination, :emergency] ->
-        ["NUKIB"] ++ agencies
-      _ ->
-        agencies
-    end
+    agencies =
+      case request.response_type do
+        type when type in [:containment, :coordination, :emergency] ->
+          ["NUKIB"] ++ agencies
+
+        _ ->
+          agencies
+      end
 
     # Add Police for criminal activities
     if request.priority in [:critical, :emergency] do
@@ -591,9 +610,10 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     phase_assignments = filter_assignments_for_phase(agent_assignments, phase)
 
     # Execute assignments for this phase
-    task_results = Enum.map(phase_assignments, fn assignment ->
-      execute_agent_task(assignment, czech_coordination)
-    end)
+    task_results =
+      Enum.map(phase_assignments, fn assignment ->
+        execute_agent_task(assignment, czech_coordination)
+      end)
 
     %{
       phase_name: phase.name,
@@ -616,8 +636,10 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
       task_id: assignment.task_id,
       agent_id: assignment.agent_id,
       task_type: assignment.task_type,
-      status: :completed,  # Mock success
-      execution_time_ms: :rand.uniform(2000) + 500,  # 500-2500ms
+      # Mock success
+      status: :completed,
+      # 500-2500ms
+      execution_time_ms: :rand.uniform(2000) + 500,
       result_data: simulate_task_result(assignment.task_type, czech_coordination),
       completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
@@ -633,7 +655,8 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     %{
       intelligence_collected: true,
       data_points: :rand.uniform(10) + 5,
-      confidence_score: :rand.uniform(40) + 60,  # 60-100%
+      # 60-100%
+      confidence_score: :rand.uniform(40) + 60,
       sources_consulted: ["osint_engines", "social_media", "public_records"]
     }
   end
@@ -643,7 +666,8 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
       threat_assessed: true,
       threat_level: Enum.random([:low, :medium, :high]),
       threat_indicators: :rand.uniform(5) + 1,
-      analysis_confidence: :rand.uniform(30) + 70  # 70-100%
+      # 70-100%
+      analysis_confidence: :rand.uniform(30) + 70
     }
   end
 
@@ -659,7 +683,8 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
   defp simulate_task_result("threat_containment", _czech_coordination) do
     %{
       containment_executed: true,
-      containment_effectiveness: :rand.uniform(30) + 70,  # 70-100%
+      # 70-100%
+      containment_effectiveness: :rand.uniform(30) + 70,
       containment_measures: ["network_isolation", "account_suspension", "access_control"]
     }
   end
@@ -722,7 +747,8 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
   defp initialize_czech_protocols do
     %{
       ares_integration: true,
-      justice_cz_integration: false,  # Future feature
+      # Future feature
+      justice_cz_integration: false,
       nukib_coordination: true,
       gdpr_compliance: true,
       cybersecurity_act_compliance: true,
@@ -848,11 +874,20 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     base_criteria = ["response_executed", "no_agent_failures"]
 
     case request.response_type do
-      :alert_only -> base_criteria ++ ["notifications_sent"]
-      :investigation -> base_criteria ++ ["intelligence_gathered", "threat_assessed"]
-      :containment -> base_criteria ++ ["threat_contained", "systems_secured"]
-      :coordination -> base_criteria ++ ["agencies_notified", "coordination_established"]
-      :emergency -> base_criteria ++ ["emergency_protocols_activated", "immediate_response_executed"]
+      :alert_only ->
+        base_criteria ++ ["notifications_sent"]
+
+      :investigation ->
+        base_criteria ++ ["intelligence_gathered", "threat_assessed"]
+
+      :containment ->
+        base_criteria ++ ["threat_contained", "systems_secured"]
+
+      :coordination ->
+        base_criteria ++ ["agencies_notified", "coordination_established"]
+
+      :emergency ->
+        base_criteria ++ ["emergency_protocols_activated", "immediate_response_executed"]
     end
   end
 
@@ -861,7 +896,8 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
     [
       %{
         trigger: "agent_failure_rate_exceeds_threshold",
-        threshold: 0.3,  # 30% failure rate
+        # 30% failure rate
+        threshold: 0.3,
         action: :add_backup_agents
       },
       %{
@@ -893,6 +929,7 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
 
   @spec calculate_success_rate([task_assignment()]) :: float()
   defp calculate_success_rate([]), do: 0.0
+
   defp calculate_success_rate(assignments) do
     completed = Enum.count(assignments, &(&1.status == :completed))
     completed / length(assignments)
@@ -906,24 +943,31 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
 
   @spec merge_agent_assignments(map(), [task_assignment()]) :: map()
   defp merge_agent_assignments(existing_assignments, new_assignments) do
-    new_assignment_map = Enum.into(new_assignments, %{}, fn assignment ->
-      {assignment.task_id, assignment}
-    end)
+    new_assignment_map =
+      Enum.into(new_assignments, %{}, fn assignment ->
+        {assignment.task_id, assignment}
+      end)
 
     Map.merge(existing_assignments, new_assignment_map)
   end
 
   @spec calculate_task_deadline(map(), priority_level()) :: DateTime.t()
   defp calculate_task_deadline(task, priority) do
-    base_duration = Map.get(task, :duration_ms, 60_000)  # 1 minute default
+    # 1 minute default
+    base_duration = Map.get(task, :duration_ms, 60_000)
 
-    adjusted_duration = case priority do
-      :emergency -> trunc(base_duration * 0.5)  # 50% of normal time
-      :critical -> trunc(base_duration * 0.75)  # 75% of normal time
-      :high -> base_duration
-      :normal -> trunc(base_duration * 1.5)     # 150% of normal time
-      :low -> base_duration * 2                 # 200% of normal time
-    end
+    adjusted_duration =
+      case priority do
+        # 50% of normal time
+        :emergency -> trunc(base_duration * 0.5)
+        # 75% of normal time
+        :critical -> trunc(base_duration * 0.75)
+        :high -> base_duration
+        # 150% of normal time
+        :normal -> trunc(base_duration * 1.5)
+        # 200% of normal time
+        :low -> base_duration * 2
+      end
 
     DateTime.utc_now()
     |> DateTime.add(adjusted_duration, :millisecond)
@@ -996,6 +1040,7 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
 
   @spec calculate_phase_success_rate([map()]) :: float()
   defp calculate_phase_success_rate([]), do: 0.0
+
   defp calculate_phase_success_rate(task_results) do
     successful = Enum.count(task_results, &(&1.status == :completed))
     successful / length(task_results)
@@ -1014,32 +1059,39 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
       success_rate = calculate_success_rate(agent_assignments)
       avg_execution_time = calculate_avg_execution_time(agent_assignments)
 
-      {agent_id, %{
-        tasks_assigned: length(agent_assignments),
-        success_rate: success_rate,
-        avg_execution_time_ms: avg_execution_time,
-        performance_rating: determine_performance_rating(success_rate, avg_execution_time)
-      }}
+      {agent_id,
+       %{
+         tasks_assigned: length(agent_assignments),
+         success_rate: success_rate,
+         avg_execution_time_ms: avg_execution_time,
+         performance_rating: determine_performance_rating(success_rate, avg_execution_time)
+       }}
     end)
   end
 
   @spec calculate_avg_execution_time([task_assignment()]) :: float()
   defp calculate_avg_execution_time([]), do: 0.0
+
   defp calculate_avg_execution_time(_assignments) do
     # Mock calculation - in production would track actual execution times
     1500.0
   end
 
   @spec determine_performance_rating(float(), float()) :: atom()
-  defp determine_performance_rating(success_rate, avg_execution_time) when success_rate >= 0.9 and avg_execution_time < 2000 do
+  defp determine_performance_rating(success_rate, avg_execution_time)
+       when success_rate >= 0.9 and avg_execution_time < 2000 do
     :excellent
   end
-  defp determine_performance_rating(success_rate, avg_execution_time) when success_rate >= 0.8 and avg_execution_time < 3000 do
+
+  defp determine_performance_rating(success_rate, avg_execution_time)
+       when success_rate >= 0.8 and avg_execution_time < 3000 do
     :good
   end
+
   defp determine_performance_rating(success_rate, _) when success_rate >= 0.6 do
     :adequate
   end
+
   defp determine_performance_rating(_, _) do
     :needs_improvement
   end

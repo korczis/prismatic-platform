@@ -23,7 +23,8 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
   require Logger
 
   @moduletag :e2e_integration
-  @moduletag timeout: 300_000 # 5 minutes for comprehensive testing
+  # 5 minutes for comprehensive testing
+  @moduletag timeout: 300_000
 
   setup_all do
     # Initialize all Transcendence subsystems for testing
@@ -69,10 +70,11 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
       }
 
       # Initialize safety bridge
-      safety_bridge_state = MetaEvolutionSafetyBridge.setup_safety(%{
-        component: evolution_request.target_component,
-        safety_requirements: evolution_request.safety_requirements
-      })
+      safety_bridge_state =
+        MetaEvolutionSafetyBridge.setup_safety(%{
+          component: evolution_request.target_component,
+          safety_requirements: evolution_request.safety_requirements
+        })
 
       assert safety_bridge_state.status == :initialized
       assert safety_bridge_state.safety_level >= 90.0
@@ -97,7 +99,8 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
       }
 
       # Simulate unsafe evolution that should trigger containment
-      containment_result = MetaEvolutionSafetyBridge.emergency_containment(unsafe_evolution_request)
+      containment_result =
+        MetaEvolutionSafetyBridge.emergency_containment(unsafe_evolution_request)
 
       assert containment_result.status == :contained
       assert containment_result.containment_reason == :safety_threshold_violated
@@ -139,9 +142,12 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
       degraded_component_simulation = %{
         component: :meta_evolution_engine,
         degradation_type: :high_cpu_usage,
-        cpu_usage: 85.0, # Above threshold
-        memory_usage_mb: 400, # Below threshold
-        response_time_ms: 3000 # Below threshold
+        # Above threshold
+        cpu_usage: 85.0,
+        # Below threshold
+        memory_usage_mb: 400,
+        # Below threshold
+        response_time_ms: 3000
       }
 
       alert_result = Monitoring.process_component_degradation(degraded_component_simulation)
@@ -236,7 +242,8 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
         components: [:meta_evolution_engine, :meta_evolution_safety_bridge],
         config: %{
           batch_size_percentage: 25,
-          batch_delay_ms: 1000, # Shortened for testing
+          # Shortened for testing
+          batch_delay_ms: 1000,
           rollback_threshold: 0.95
         }
       }
@@ -254,7 +261,8 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
         target_version: "v2.1.1-transcendence",
         components: [:safety_coordinator, :orchestrator],
         config: %{
-          environment_warmup_ms: 5000, # Shortened for testing
+          # Shortened for testing
+          environment_warmup_ms: 5000,
           traffic_switch_duration_ms: 1000,
           rollback_threshold: 0.98
         }
@@ -276,7 +284,8 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
           initial_traffic_percentage: 5,
           increment_percentage: 10,
           rollback_threshold: 0.99,
-          force_rollback: true # Simulate failure for testing
+          # Simulate failure for testing
+          force_rollback: true
         }
       }
 
@@ -297,13 +306,15 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
       concurrent_deployment2 = %{
         strategy: :blue_green,
         target_version: "v2.2.0-concurrent-2",
-        components: [:meta_evolution_engine] # Same component
+        # Same component
+        components: [:meta_evolution_engine]
       }
 
       # Start first deployment
       {:ok, _pid1} = Task.start(fn -> Deployment.execute_deployment(concurrent_deployment1) end)
 
-      Process.sleep(100) # Ensure first deployment is in progress
+      # Ensure first deployment is in progress
+      Process.sleep(100)
 
       # Attempt second deployment on same component
       conflict_result = Deployment.execute_deployment(concurrent_deployment2)
@@ -351,7 +362,8 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
       load_test_config = %{
         test_type: :stress_test,
         concurrent_users: 50,
-        duration_ms: 15_000, # Shortened for testing
+        # Shortened for testing
+        duration_ms: 15_000,
         ramp_up_duration_ms: 3_000,
         scenarios: [:evolution_cycle, :safety_assessment, :monitoring_query]
       }
@@ -380,14 +392,19 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
       # Simulate new performance data with regression
       current_data = %{
         meta_evolution_engine: %{
-          execution_time_ms: 3000, # 20% slower - regression
+          # 20% slower - regression
+          execution_time_ms: 3000,
           memory_usage_mb: 80.0,
-          throughput_ops_sec: 12.0 # 20% slower - regression
+          # 20% slower - regression
+          throughput_ops_sec: 12.0
         },
         meta_evolution_safety_bridge: %{
-          execution_time_ms: 95, # Improved
-          memory_usage_mb: 22.0, # Improved
-          throughput_ops_sec: 80.0 # Improved
+          # Improved
+          execution_time_ms: 95,
+          # Improved
+          memory_usage_mb: 22.0,
+          # Improved
+          throughput_ops_sec: 80.0
         }
       }
 
@@ -405,15 +422,16 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
       Logger.info("🛡️ Testing complete safety validation and emergency scenarios...")
 
       # Test 1: Safety coordinator initialization and validation
-      safety_setup = MetaEvolutionSafetyBridge.setup_safety(%{
-        component: :complete_system,
-        safety_requirements: %{
-          min_safety_score: 95.0,
-          emergency_containment_enabled: true,
-          validation_strictness: :maximum,
-          monitoring_interval_ms: 1000
-        }
-      })
+      safety_setup =
+        MetaEvolutionSafetyBridge.setup_safety(%{
+          component: :complete_system,
+          safety_requirements: %{
+            min_safety_score: 95.0,
+            emergency_containment_enabled: true,
+            validation_strictness: :maximum,
+            monitoring_interval_ms: 1000
+          }
+        })
 
       assert safety_setup.status == :initialized
       assert safety_setup.safety_monitoring_active == true
@@ -428,13 +446,14 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
       }
 
       # Start continuous safety monitoring
-      safety_monitor_pid = spawn(fn ->
-        Enum.each(1..10, fn _iteration ->
-          safety_assessment = MetaEvolutionSafetyBridge.assess_safety(operation_scenario)
-          assert safety_assessment.safety_score >= 85.0
-          Process.sleep(1000)
+      safety_monitor_pid =
+        spawn(fn ->
+          Enum.each(1..10, fn _iteration ->
+            safety_assessment = MetaEvolutionSafetyBridge.assess_safety(operation_scenario)
+            assert safety_assessment.safety_score >= 85.0
+            Process.sleep(1000)
+          end)
         end)
-      end)
 
       # Simulate operation
       operation_result = MetaEvolutionEngine.execute_complex_operation(operation_scenario)
@@ -463,18 +482,19 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
         }
       ]
 
-      containment_results = Enum.map(emergency_scenarios, fn scenario ->
-        containment_result = MetaEvolutionSafetyBridge.emergency_containment(scenario)
+      containment_results =
+        Enum.map(emergency_scenarios, fn scenario ->
+          containment_result = MetaEvolutionSafetyBridge.emergency_containment(scenario)
 
-        assert containment_result.status == :contained
-        assert containment_result.containment_type == scenario.expected_containment
-        assert containment_result.system_stability_maintained == true
+          assert containment_result.status == :contained
+          assert containment_result.containment_type == scenario.expected_containment
+          assert containment_result.system_stability_maintained == true
 
-        containment_result
-      end)
+          containment_result
+        end)
 
       assert length(containment_results) == 3
-      assert Enum.all?(containment_results, & &1.status == :contained)
+      assert Enum.all?(containment_results, &(&1.status == :contained))
 
       # Test 4: System recovery and validation
       recovery_result = MetaEvolutionSafetyBridge.validate_system_recovery()
@@ -519,26 +539,27 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
         %{fault: :cpu_contention, intensity: :extreme}
       ]
 
-      fault_recovery_results = Enum.map(fault_injection_scenarios, fn scenario ->
-        Logger.info("Testing fault recovery for: #{inspect(scenario.fault)}")
+      fault_recovery_results =
+        Enum.map(fault_injection_scenarios, fn scenario ->
+          Logger.info("Testing fault recovery for: #{inspect(scenario.fault)}")
 
-        # Inject fault
-        fault_result = inject_fault(scenario)
-        assert fault_result.status == :injected
+          # Inject fault
+          fault_result = inject_fault(scenario)
+          assert fault_result.status == :injected
 
-        # Allow system to detect and respond
-        Process.sleep(2000)
+          # Allow system to detect and respond
+          Process.sleep(2000)
 
-        # Validate recovery
-        recovery_result = validate_fault_recovery(scenario)
-        assert recovery_result.status == :recovered
-        assert recovery_result.recovery_time_ms <= 10_000
+          # Validate recovery
+          recovery_result = validate_fault_recovery(scenario)
+          assert recovery_result.status == :recovered
+          assert recovery_result.recovery_time_ms <= 10_000
 
-        recovery_result
-      end)
+          recovery_result
+        end)
 
       assert length(fault_recovery_results) == 4
-      assert Enum.all?(fault_recovery_results, & &1.status == :recovered)
+      assert Enum.all?(fault_recovery_results, &(&1.status == :recovered))
 
       # Test 3: Production readiness checklist validation
       production_readiness_checklist = %{
@@ -552,9 +573,10 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
         emergency_procedures: validate_emergency_procedures()
       }
 
-      readiness_results = Enum.all?(production_readiness_checklist, fn {_system, result} ->
-        result.status == :ready
-      end)
+      readiness_results =
+        Enum.all?(production_readiness_checklist, fn {_system, result} ->
+          result.status == :ready
+        end)
 
       assert readiness_results == true
 
@@ -583,7 +605,10 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
     benchmark_tasks = start_concurrent_benchmarks(config.concurrent_benchmark_runs)
 
     # Monitor resource usage during stress test
-    resource_monitor_pid = spawn(fn -> monitor_resources_during_stress(config.resource_constraints, config.duration_ms) end)
+    resource_monitor_pid =
+      spawn(fn ->
+        monitor_resources_during_stress(config.resource_constraints, config.duration_ms)
+      end)
 
     # Wait for stress test duration
     Process.sleep(config.duration_ms)
@@ -621,6 +646,7 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
           evolution_type: :performance_optimization,
           safety_requirements: %{min_safety_score: 90.0}
         }
+
         MetaEvolutionEngine.execute_evolution(evolution_request)
       end)
     end)
@@ -634,6 +660,7 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
           component: String.to_atom("safety_test_component_#{i}"),
           assessment_type: :comprehensive
         }
+
         MetaEvolutionSafetyBridge.assess_safety(assessment_request)
       end)
     end)
@@ -649,6 +676,7 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
           components: [String.to_atom("deployment_test_component_#{i}")],
           config: %{batch_size_percentage: 50, batch_delay_ms: 500}
         }
+
         Deployment.execute_deployment(deployment_request)
       end)
     end)
@@ -664,6 +692,7 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
           iterations: 5,
           load_level: :baseline
         }
+
         Benchmarking.run_component_benchmark(benchmark_request)
       end)
     end)
@@ -710,6 +739,7 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
 
   defp validate_fault_recovery(scenario) do
     Logger.info("Validating recovery from fault: #{scenario.fault}")
+
     %{
       status: :recovered,
       fault: scenario.fault,

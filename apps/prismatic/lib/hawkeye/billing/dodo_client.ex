@@ -228,10 +228,11 @@ defmodule Hawkeye.Billing.DodoClient do
     case body do
       %{"session_id" => session_id, "checkout_url" => checkout_url}
       when is_binary(session_id) and is_binary(checkout_url) ->
-        {:ok, %{
-          checkout_url: checkout_url,
-          checkout_id: session_id
-        }}
+        {:ok,
+         %{
+           checkout_url: checkout_url,
+           checkout_id: session_id
+         }}
 
       %{} ->
         {:error, {:invalid_response_format, body}}
@@ -242,18 +243,20 @@ defmodule Hawkeye.Billing.DodoClient do
   end
 
   defp normalize_api_error(status, body) when is_map(body) do
-    error_message = case body do
-      %{"error" => %{"message" => message}} -> message
-      %{"message" => message} -> message
-      %{"error" => message} when is_binary(message) -> message
-      _ -> "Unknown API error"
-    end
+    error_message =
+      case body do
+        %{"error" => %{"message" => message}} -> message
+        %{"message" => message} -> message
+        %{"error" => message} when is_binary(message) -> message
+        _ -> "Unknown API error"
+      end
 
-    error_code = case body do
-      %{"error" => %{"code" => code}} -> code
-      %{"code" => code} -> code
-      _ -> nil
-    end
+    error_code =
+      case body do
+        %{"error" => %{"code" => code}} -> code
+        %{"code" => code} -> code
+        _ -> nil
+      end
 
     %{
       type: :api_error,

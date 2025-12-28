@@ -243,6 +243,7 @@ defmodule PrismaticOsintSources.Adapters.Global.IntelligenceX do
         after
           @poll_interval -> :ok
         end
+
         poll_for_results(search_id, state, attempts + 1)
 
       {:ok, %{"status" => status}} ->
@@ -321,7 +322,8 @@ defmodule PrismaticOsintSources.Adapters.Global.IntelligenceX do
   defp create_no_results_finding(term, search_type) do
     Finding.new(
       title: "IntelligenceX: No Results Found",
-      snippet: "No intelligence data found for #{mask_term(term)} in #{search_type_name(search_type)}",
+      snippet:
+        "No intelligence data found for #{mask_term(term)} in #{search_type_name(search_type)}",
       category: :identity,
       risk_level: :low,
       confidence: 0.99,
@@ -477,7 +479,10 @@ defmodule PrismaticOsintSources.Adapters.Global.IntelligenceX do
   @spec format_bytes(integer()) :: String.t()
   defp format_bytes(bytes) when bytes < 1024, do: "#{bytes} B"
   defp format_bytes(bytes) when bytes < 1_048_576, do: "#{Float.round(bytes / 1024, 1)} KB"
-  defp format_bytes(bytes) when bytes < 1_073_741_824, do: "#{Float.round(bytes / 1_048_576, 1)} MB"
+
+  defp format_bytes(bytes) when bytes < 1_073_741_824,
+    do: "#{Float.round(bytes / 1_048_576, 1)} MB"
+
   defp format_bytes(bytes), do: "#{Float.round(bytes / 1_073_741_824, 1)} GB"
 
   @spec mask_term(String.t()) :: String.t()

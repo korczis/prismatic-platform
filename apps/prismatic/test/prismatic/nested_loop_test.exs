@@ -155,7 +155,8 @@ defmodule Prismatic.NestedLoopTest do
       assert breaker_config.recovery_timeout > 0
       assert breaker_config.timeout > 0
       assert breaker_config.max_depth > 0
-      assert breaker_config.max_depth <= 15  # Reasonable limit
+      # Reasonable limit
+      assert breaker_config.max_depth <= 15
     end
   end
 
@@ -163,23 +164,27 @@ defmodule Prismatic.NestedLoopTest do
     test "validates optimization parameters" do
       # Adaptive depth calculation factors
       optimization_factors = %{
-        memory_factor: 0.8,     # 80% memory available
-        cpu_factor: 0.9,        # 90% CPU available
+        # 80% memory available
+        memory_factor: 0.8,
+        # 90% CPU available
+        cpu_factor: 0.9,
         base_depth: 10,
         system_load: :normal
       }
 
       # Calculate optimal depth
-      optimal_depth = round(
-        optimization_factors.base_depth *
-        optimization_factors.memory_factor *
-        optimization_factors.cpu_factor
-      )
+      optimal_depth =
+        round(
+          optimization_factors.base_depth *
+            optimization_factors.memory_factor *
+            optimization_factors.cpu_factor
+        )
 
       # Validate optimization
       assert optimal_depth <= optimization_factors.base_depth
       assert optimal_depth > 0
-      assert optimal_depth == 7  # 10 * 0.8 * 0.9 = 7.2 rounded
+      # 10 * 0.8 * 0.9 = 7.2 rounded
+      assert optimal_depth == 7
     end
   end
 end

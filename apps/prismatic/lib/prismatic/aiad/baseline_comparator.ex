@@ -74,8 +74,8 @@ defmodule Prismatic.AIAD.BaselineComparator do
     with {:ok, current_metrics} <- load_current_metrics(),
          {:ok, baseline_metrics, baseline_info} <- load_baseline_metrics(baseline_source),
          {:ok, kpi_results} <- compare_kpi_metrics(current_metrics, baseline_metrics, mode),
-         {:ok, comparison} <- create_comparison_result(kpi_results, baseline_info, current_metrics) do
-
+         {:ok, comparison} <-
+           create_comparison_result(kpi_results, baseline_info, current_metrics) do
       # Save comparison results
       save_comparison_result(comparison)
 
@@ -151,6 +151,7 @@ defmodule Prismatic.AIAD.BaselineComparator do
               age_hours: calculate_baseline_age_hours(baseline["timestamp"]),
               metrics_summary: summarize_baseline_metrics(baseline["metrics"])
             }
+
             {:ok, status}
 
           {:error, reason} ->
@@ -181,7 +182,6 @@ defmodule Prismatic.AIAD.BaselineComparator do
   end
 
   defp do_bootstrap_baseline(approval_token, approver) do
-
     Logger.warning("BOOTSTRAPPING BASELINE - This should only happen once!")
 
     bootstrap_record = %{
@@ -214,7 +214,8 @@ defmodule Prismatic.AIAD.BaselineComparator do
           {:error, reason} -> {:error, "Failed to decode current metrics: #{reason}"}
         end
 
-      {:error, reason} -> {:error, "Failed to read current metrics: #{reason}"}
+      {:error, reason} ->
+        {:error, "Failed to read current metrics: #{reason}"}
     end
   end
 
@@ -231,13 +232,18 @@ defmodule Prismatic.AIAD.BaselineComparator do
               source: baseline["source"],
               git_sha: baseline["git_sha"]
             }
+
             {:ok, baseline["metrics"], baseline_info}
 
-          {:error, reason} -> {:error, "Failed to decode baseline: #{reason}"}
+          {:error, reason} ->
+            {:error, "Failed to decode baseline: #{reason}"}
         end
 
-      {:error, :enoent} -> {:error, "No baseline available - run bootstrap first"}
-      {:error, reason} -> {:error, "Failed to read baseline: #{reason}"}
+      {:error, :enoent} ->
+        {:error, "No baseline available - run bootstrap first"}
+
+      {:error, reason} ->
+        {:error, "Failed to read baseline: #{reason}"}
     end
   end
 
@@ -251,55 +257,59 @@ defmodule Prismatic.AIAD.BaselineComparator do
               source: baseline_path,
               git_sha: baseline["git_sha"]
             }
+
             {:ok, baseline["metrics"], baseline_info}
 
-          {:error, reason} -> {:error, "Failed to decode specified baseline: #{reason}"}
+          {:error, reason} ->
+            {:error, "Failed to decode specified baseline: #{reason}"}
         end
 
-      {:error, reason} -> {:error, "Failed to read specified baseline: #{reason}"}
+      {:error, reason} ->
+        {:error, "Failed to read specified baseline: #{reason}"}
     end
   end
 
   defp compare_kpi_metrics(current, baseline, mode) do
     kpi_config = get_kpi_configuration(mode)
 
-    kpi_results = Enum.map(kpi_config, fn {metric_key, config} ->
-      current_value = get_nested_value(current, metric_key)
-      baseline_value = get_nested_value(baseline, metric_key)
+    kpi_results =
+      Enum.map(kpi_config, fn {metric_key, config} ->
+        current_value = get_nested_value(current, metric_key)
+        baseline_value = get_nested_value(baseline, metric_key)
 
-      if current_value && baseline_value do
-        delta = current_value - baseline_value
-        delta_percent = if baseline_value != 0, do: (delta / baseline_value) * 100, else: 0
+        if current_value && baseline_value do
+          delta = current_value - baseline_value
+          delta_percent = if baseline_value != 0, do: delta / baseline_value * 100, else: 0
 
-        status = determine_kpi_status(delta, delta_percent, config)
+          status = determine_kpi_status(delta, delta_percent, config)
 
-        %{
-          metric: metric_key,
-          current: current_value,
-          baseline: baseline_value,
-          delta: delta,
-          delta_percent: delta_percent,
-          tolerance: config.tolerance,
-          tolerance_type: config.tolerance_type,
-          status: status,
-          trend: get_metric_trend(metric_key, current_value),
-          config: config
-        }
-      else
-        %{
-          metric: metric_key,
-          current: current_value,
-          baseline: baseline_value,
-          delta: nil,
-          delta_percent: nil,
-          tolerance: config.tolerance,
-          status: :warning,
-          trend: [],
-          config: config,
-          error: "Missing metric data"
-        }
-      end
-    end)
+          %{
+            metric: metric_key,
+            current: current_value,
+            baseline: baseline_value,
+            delta: delta,
+            delta_percent: delta_percent,
+            tolerance: config.tolerance,
+            tolerance_type: config.tolerance_type,
+            status: status,
+            trend: get_metric_trend(metric_key, current_value),
+            config: config
+          }
+        else
+          %{
+            metric: metric_key,
+            current: current_value,
+            baseline: baseline_value,
+            delta: nil,
+            delta_percent: nil,
+            tolerance: config.tolerance,
+            status: :warning,
+            trend: [],
+            config: config,
+            error: "Missing metric data"
+          }
+        end
+      end)
 
     {:ok, kpi_results}
   end
@@ -425,11 +435,12 @@ defmodule Prismatic.AIAD.BaselineComparator do
     warning_kpis = Enum.filter(kpi_results, &(&1.status == :warning))
     passed_kpis = Enum.filter(kpi_results, &(&1.status == :pass))
 
-    overall_status = cond do
-      failed_kpis != [] -> :fail
-      warning_kpis != [] -> :warning
-      true -> :pass
-    end
+    overall_status =
+      cond do
+        failed_kpis != [] -> :fail
+        warning_kpis != [] -> :warning
+        true -> :pass
+      end
 
     regressions_detected = failed_kpis != []
 
@@ -490,11 +501,14 @@ defmodule Prismatic.AIAD.BaselineComparator do
         suggested_remediation: generate_remediation_for_metric(kpi.metric, kpi)
       }
 
-      IncidentTracker.create_incident(:regression, Map.merge(incident_data, %{
-        mode: mode,
-        git_sha: comparison.current_git_sha,
-        baseline_sha: comparison.baseline_git_sha
-      }))
+      IncidentTracker.create_incident(
+        :regression,
+        Map.merge(incident_data, %{
+          mode: mode,
+          git_sha: comparison.current_git_sha,
+          baseline_sha: comparison.baseline_git_sha
+        })
+      )
     end)
 
     Logger.warning("Created #{length(failed_kpis)} regression incidents")
@@ -510,6 +524,7 @@ defmodule Prismatic.AIAD.BaselineComparator do
 
       "gates.coverage.line_coverage" ->
         coverage_drop = abs(kpi.delta)
+
         "Improve test coverage: coverage dropped by #{coverage_drop}%. Add tests for uncovered code."
 
       "gates.tests_full.failed" ->
@@ -527,7 +542,10 @@ defmodule Prismatic.AIAD.BaselineComparator do
     Logger.info("=== BASELINE COMPARISON SUMMARY ===")
     Logger.info("Overall Status: #{comparison.overall_status}")
     Logger.info("Regressions Detected: #{comparison.regressions_detected}")
-    Logger.info("KPIs - Passed: #{comparison.summary.passed}, Failed: #{comparison.summary.failed}, Warnings: #{comparison.summary.warnings}")
+
+    Logger.info(
+      "KPIs - Passed: #{comparison.summary.passed}, Failed: #{comparison.summary.failed}, Warnings: #{comparison.summary.warnings}"
+    )
 
     if comparison.summary.critical_failures > 0 do
       Logger.error("Critical failures detected: #{comparison.summary.critical_failures}")
@@ -541,6 +559,7 @@ defmodule Prismatic.AIAD.BaselineComparator do
 
   defp get_nested_value(map, key_path) do
     keys = String.split(key_path, ".")
+
     Enum.reduce(keys, map, fn key, acc ->
       if is_map(acc), do: Map.get(acc, key), else: nil
     end)
@@ -574,6 +593,7 @@ defmodule Prismatic.AIAD.BaselineComparator do
 
   defp load_current_evidence_digest do
     digest_path = Path.join([@evidence_path, "latest", "digest.sha256"])
+
     case File.read(digest_path) do
       {:ok, digest} -> String.trim(digest)
       _ -> "unknown"
@@ -598,7 +618,9 @@ defmodule Prismatic.AIAD.BaselineComparator do
     case DateTime.from_iso8601(timestamp_str) do
       {:ok, baseline_time, _} ->
         DateTime.diff(DateTime.utc_now(), baseline_time, :hour)
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 

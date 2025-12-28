@@ -50,7 +50,13 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
   use GenServer
   require Logger
 
-  alias PrismaticCzechAutocrawler.L1Pattern.{CzechValidators, HTMLAnalyzer, QualityAssessor, LanguageProcessor}
+  alias PrismaticCzechAutocrawler.L1Pattern.{
+    CzechValidators,
+    HTMLAnalyzer,
+    QualityAssessor,
+    LanguageProcessor
+  }
+
   alias PrismaticCzechAutocrawler.L2Synthesis.{EntityResolver, RelationshipMapper}
   alias PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer
   alias PrismaticCzechAutocrawler.MeilisearchIndexer
@@ -226,7 +232,6 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
          {:ok, l2_synthesis} <- start_l2_components(),
          {:ok, l3_meta} <- start_l3_components(enable_l3_optimization),
          {:ok, indexer} <- MeilisearchIndexer.start_link() do
-
       state = %{
         batch_size: batch_size,
         quality_threshold: quality_threshold,
@@ -362,20 +367,22 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
 
   defp start_l1_components do
     # L1 components are stateless modules, no processes needed
-    {:ok, %{
-      validators: CzechValidators,
-      html_analyzer: HTMLAnalyzer,
-      quality_assessor: QualityAssessor,
-      language_processor: LanguageProcessor
-    }}
+    {:ok,
+     %{
+       validators: CzechValidators,
+       html_analyzer: HTMLAnalyzer,
+       quality_assessor: QualityAssessor,
+       language_processor: LanguageProcessor
+     }}
   end
 
   defp start_l2_components do
     # L2 components are stateless modules, no processes needed
-    {:ok, %{
-      entity_resolver: EntityResolver,
-      relationship_mapper: RelationshipMapper
-    }}
+    {:ok,
+     %{
+       entity_resolver: EntityResolver,
+       relationship_mapper: RelationshipMapper
+     }}
   end
 
   defp start_l3_components(enable_optimization) do
@@ -407,12 +414,13 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
       Map.get(l1_pattern, :language_processor, LanguageProcessor)
     ]
 
-    loaded_count = Enum.count(modules, fn mod ->
-      case Code.ensure_loaded(mod) do
-        {:module, _} -> true
-        {:error, _} -> false
-      end
-    end)
+    loaded_count =
+      Enum.count(modules, fn mod ->
+        case Code.ensure_loaded(mod) do
+          {:module, _} -> true
+          {:error, _} -> false
+        end
+      end)
 
     cond do
       loaded_count == length(modules) -> :healthy
@@ -429,12 +437,13 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
       Map.get(l2_synthesis, :relationship_mapper, RelationshipMapper)
     ]
 
-    loaded_count = Enum.count(modules, fn mod ->
-      case Code.ensure_loaded(mod) do
-        {:module, _} -> true
-        {:error, _} -> false
-      end
-    end)
+    loaded_count =
+      Enum.count(modules, fn mod ->
+        case Code.ensure_loaded(mod) do
+          {:module, _} -> true
+          {:error, _} -> false
+        end
+      end)
 
     cond do
       loaded_count == length(modules) -> :healthy
@@ -449,8 +458,12 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
       optimizer_pid = Map.get(l3_meta, :strategy_optimizer)
 
       cond do
-        is_nil(optimizer_pid) -> :degraded
-        not Process.alive?(optimizer_pid) -> :degraded
+        is_nil(optimizer_pid) ->
+          :degraded
+
+        not Process.alive?(optimizer_pid) ->
+          :degraded
+
         true ->
           # Check responsiveness with timeout
           try do
@@ -467,9 +480,12 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
 
   @spec check_indexer_health(pid() | nil) :: :healthy | :degraded | :unhealthy
   defp check_indexer_health(nil), do: :unhealthy
+
   defp check_indexer_health(indexer_pid) do
     cond do
-      not Process.alive?(indexer_pid) -> :unhealthy
+      not Process.alive?(indexer_pid) ->
+        :unhealthy
+
       true ->
         # Check responsiveness
         try do
@@ -522,30 +538,36 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
     result = %{result | l1_validated: length(l1_results), errors: result.errors ++ l1_errors}
 
     # Step 2: L2 Knowledge Synthesis
-    {l2_results, l2_errors} = process_l2_batch(l1_results, include_relationships, state.l2_synthesis)
+    {l2_results, l2_errors} =
+      process_l2_batch(l1_results, include_relationships, state.l2_synthesis)
+
     result = %{result | l2_resolved: length(l2_results), errors: result.errors ++ l2_errors}
 
     # Step 3: L3 Meta-Learning (optional)
-    {l3_results, l3_errors} = if strategy_optimization and state.enable_l3_optimization do
-      process_l3_batch(l2_results, state.l3_meta)
-    else
-      {l2_results, []}
-    end
+    {l3_results, l3_errors} =
+      if strategy_optimization and state.enable_l3_optimization do
+        process_l3_batch(l2_results, state.l3_meta)
+      else
+        {l2_results, []}
+      end
+
     result = %{result | l3_optimized: length(l3_results), errors: result.errors ++ l3_errors}
 
     # Step 4: Quality filtering and Meilisearch indexing
-    {indexed_count, quality_rejections, index_errors} = process_indexing(
-      l3_results,
-      index_mode,
-      quality_override || state.quality_threshold,
-      state.meilisearch_indexer
-    )
+    {indexed_count, quality_rejections, index_errors} =
+      process_indexing(
+        l3_results,
+        index_mode,
+        quality_override || state.quality_threshold,
+        state.meilisearch_indexer
+      )
 
-    %{result |
-      processed: length(l3_results),
-      indexed: indexed_count,
-      quality_rejections: quality_rejections,
-      errors: result.errors ++ index_errors
+    %{
+      result
+      | processed: length(l3_results),
+        indexed: indexed_count,
+        quality_rejections: quality_rejections,
+        errors: result.errors ++ index_errors
     }
   end
 
@@ -558,11 +580,14 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
         {:ok, cumulative} ->
           case execute_pipeline_batch(batch, registry, opts, state) do
             batch_result ->
-              {:ok, %{
-                total_processed: Map.get(cumulative, :total_processed, 0) + Map.get(batch_result, :processed, 0),
-                total_indexed: Map.get(cumulative, :total_indexed, 0) + Map.get(batch_result, :indexed, 0),
-                errors: Map.get(cumulative, :errors, []) ++ Map.get(batch_result, :errors, [])
-              }}
+              {:ok,
+               %{
+                 total_processed:
+                   Map.get(cumulative, :total_processed, 0) + Map.get(batch_result, :processed, 0),
+                 total_indexed:
+                   Map.get(cumulative, :total_indexed, 0) + Map.get(batch_result, :indexed, 0),
+                 errors: Map.get(cumulative, :errors, []) ++ Map.get(batch_result, :errors, [])
+               }}
           end
 
         error ->
@@ -587,33 +612,37 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
         validation_result = validators.validate_entity(raw_entity, registry)
 
         # Step 1.2: HTML analysis (if applicable)
-        html_result = if raw_entity["html_content"] do
-          html_analyzer.analyze_structure(raw_entity["html_content"])
-        else
-          %{complexity: :simple, forms: [], tables: []}
-        end
+        html_result =
+          if raw_entity["html_content"] do
+            html_analyzer.analyze_structure(raw_entity["html_content"])
+          else
+            %{complexity: :simple, forms: [], tables: []}
+          end
 
         # Step 1.3: Language processing
-        language_result = language_processor.process_text(
-          raw_entity["name"] || "",
-          raw_entity
-        )
+        language_result =
+          language_processor.process_text(
+            raw_entity["name"] || "",
+            raw_entity
+          )
 
         # Step 1.4: Quality assessment
-        quality_result = quality_assessor.assess_quality(raw_entity, %{
-          validation: validation_result,
-          html: html_result,
-          language: language_result
-        })
+        quality_result =
+          quality_assessor.assess_quality(raw_entity, %{
+            validation: validation_result,
+            html: html_result,
+            language: language_result
+          })
 
         # Combine L1 results
-        l1_entity = Map.merge(raw_entity, %{
-          l1_validation: validation_result,
-          l1_html_analysis: html_result,
-          l1_language: language_result,
-          l1_quality: quality_result,
-          registry: registry
-        })
+        l1_entity =
+          Map.merge(raw_entity, %{
+            l1_validation: validation_result,
+            l1_html_analysis: html_result,
+            l1_language: language_result,
+            l1_quality: quality_result,
+            registry: registry
+          })
 
         {[l1_entity | results], errors}
       rescue
@@ -635,26 +664,29 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
     Enum.reduce(l1_entities, {[], []}, fn l1_entity, {results, errors} ->
       try do
         # Step 2.1: Entity resolution
-        resolution_result = entity_resolver.resolve_entities([l1_entity], %{
-          similarity_threshold: 0.85,
-          merge_strategy: :intelligent
-        })
+        resolution_result =
+          entity_resolver.resolve_entities([l1_entity], %{
+            similarity_threshold: 0.85,
+            merge_strategy: :intelligent
+          })
 
         # Step 2.2: Relationship mapping (optional)
-        relationship_result = if include_relationships do
-          relationship_mapper.map_relationships(l1_entity, %{
-            depth: 1,
-            types: [:ownership, :management, :geographic]
-          })
-        else
-          %{relationships: [], clusters: []}
-        end
+        relationship_result =
+          if include_relationships do
+            relationship_mapper.map_relationships(l1_entity, %{
+              depth: 1,
+              types: [:ownership, :management, :geographic]
+            })
+          else
+            %{relationships: [], clusters: []}
+          end
 
         # Combine L2 results
-        l2_entity = Map.merge(l1_entity, %{
-          l2_resolution: resolution_result,
-          l2_relationships: relationship_result
-        })
+        l2_entity =
+          Map.merge(l1_entity, %{
+            l2_resolution: resolution_result,
+            l2_relationships: relationship_result
+          })
 
         {[l2_entity | results], errors}
       rescue
@@ -677,15 +709,18 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
 
         # Run strategy optimization
         optimizer = Map.get(l3_components, :strategy_optimizer)
-        optimization_result = StrategyOptimizer.optimize_strategy(
-          optimizer,
-          performance_data
-        )
+
+        optimization_result =
+          StrategyOptimizer.optimize_strategy(
+            optimizer,
+            performance_data
+          )
 
         # Apply optimizations to entities
-        optimized_entities = Enum.map(l2_entities, fn entity ->
-          Map.put(entity, :l3_optimization, optimization_result)
-        end)
+        optimized_entities =
+          Enum.map(l2_entities, fn entity ->
+            Map.put(entity, :l3_optimization, optimization_result)
+          end)
 
         {optimized_entities, []}
       rescue
@@ -745,9 +780,10 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
 
   defp process_batch_indexing(entities, quality_threshold, indexer) do
     # Filter by quality
-    quality_entities = Enum.filter(entities, fn entity ->
-      get_entity_quality(entity) >= quality_threshold
-    end)
+    quality_entities =
+      Enum.filter(entities, fn entity ->
+        get_entity_quality(entity) >= quality_threshold
+      end)
 
     rejected_count = length(entities) - length(quality_entities)
 
@@ -796,15 +832,19 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
 
   defp update_batch_metrics(metrics, batch_result, duration, registry) do
     metrics
-    |> Map.update(:entities_processed, batch_result.processed, & &1 + batch_result.processed)
-    |> Map.update(:batches_completed, 1, & &1 + 1)
-    |> Map.update(:total_duration, duration, & &1 + duration)
-    |> Map.update(:l1_success_count, batch_result.l1_validated, & &1 + batch_result.l1_validated)
-    |> Map.update(:l2_success_count, batch_result.l2_resolved, & &1 + batch_result.l2_resolved)
-    |> Map.update(:l3_success_count, batch_result.l3_optimized, & &1 + batch_result.l3_optimized)
-    |> Map.update(:indexing_success_count, batch_result.indexed, & &1 + batch_result.indexed)
-    |> Map.update(:quality_rejections, batch_result.quality_rejections, & &1 + batch_result.quality_rejections)
-    |> Map.update(:error_count, length(batch_result.errors), & &1 + length(batch_result.errors))
+    |> Map.update(:entities_processed, batch_result.processed, &(&1 + batch_result.processed))
+    |> Map.update(:batches_completed, 1, &(&1 + 1))
+    |> Map.update(:total_duration, duration, &(&1 + duration))
+    |> Map.update(:l1_success_count, batch_result.l1_validated, &(&1 + batch_result.l1_validated))
+    |> Map.update(:l2_success_count, batch_result.l2_resolved, &(&1 + batch_result.l2_resolved))
+    |> Map.update(:l3_success_count, batch_result.l3_optimized, &(&1 + batch_result.l3_optimized))
+    |> Map.update(:indexing_success_count, batch_result.indexed, &(&1 + batch_result.indexed))
+    |> Map.update(
+      :quality_rejections,
+      batch_result.quality_rejections,
+      &(&1 + batch_result.quality_rejections)
+    )
+    |> Map.update(:error_count, length(batch_result.errors), &(&1 + length(batch_result.errors)))
     |> update_registry_stats(registry, batch_result)
   end
 
@@ -812,20 +852,26 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
     registry_key = to_string(registry)
     registry_stats = metrics.registry_stats
 
-    updated_stats = Map.update(registry_stats, registry_key, %{
-      entities: batch_result.processed,
-      indexed: batch_result.indexed,
-      success_rate: safe_divide(batch_result.indexed, batch_result.processed)
-    }, fn existing ->
-      new_entities = Map.get(existing, :entities, 0) + batch_result.processed
-      new_indexed = Map.get(existing, :indexed, 0) + batch_result.indexed
+    updated_stats =
+      Map.update(
+        registry_stats,
+        registry_key,
+        %{
+          entities: batch_result.processed,
+          indexed: batch_result.indexed,
+          success_rate: safe_divide(batch_result.indexed, batch_result.processed)
+        },
+        fn existing ->
+          new_entities = Map.get(existing, :entities, 0) + batch_result.processed
+          new_indexed = Map.get(existing, :indexed, 0) + batch_result.indexed
 
-      Map.merge(existing, %{
-        entities: new_entities,
-        indexed: new_indexed,
-        success_rate: safe_divide(new_indexed, new_entities)
-      })
-    end)
+          Map.merge(existing, %{
+            entities: new_entities,
+            indexed: new_indexed,
+            success_rate: safe_divide(new_indexed, new_entities)
+          })
+        end
+      )
 
     %{metrics | registry_stats: updated_stats}
   end
@@ -834,14 +880,15 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
     # Calculate derived metrics
     total_entities = metrics.entities_processed
 
-    base_metrics = Map.merge(metrics, %{
-      l1_success_rate: safe_divide(metrics.l1_success_count, total_entities),
-      l2_resolution_rate: safe_divide(metrics.l2_success_count, total_entities),
-      l3_optimization_rate: safe_divide(metrics.l3_success_count, total_entities),
-      indexing_success_rate: safe_divide(metrics.indexing_success_count, total_entities),
-      average_processing_time: safe_divide(metrics.total_duration, metrics.batches_completed),
-      error_rate: safe_divide(metrics.error_count, total_entities)
-    })
+    base_metrics =
+      Map.merge(metrics, %{
+        l1_success_rate: safe_divide(metrics.l1_success_count, total_entities),
+        l2_resolution_rate: safe_divide(metrics.l2_success_count, total_entities),
+        l3_optimization_rate: safe_divide(metrics.l3_success_count, total_entities),
+        indexing_success_rate: safe_divide(metrics.indexing_success_count, total_entities),
+        average_processing_time: safe_divide(metrics.total_duration, metrics.batches_completed),
+        error_rate: safe_divide(metrics.error_count, total_entities)
+      })
 
     # Add component-specific stats if available
     case MeilisearchIndexer.get_stats(state.meilisearch_indexer) do
@@ -899,7 +946,8 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
         batches_processed: state.current_batch,
 
         # Health metrics
-        healthy_components: Enum.count([l1_health, l2_health, l3_health, indexer_health], &(&1 == :healthy)),
+        healthy_components:
+          Enum.count([l1_health, l2_health, l3_health, indexer_health], &(&1 == :healthy)),
         total_components: 4
       },
       %{
@@ -924,7 +972,9 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
 
     # Trigger backpressure handling if needed
     if backpressure_status == :high do
-      Logger.warning("[PipelineIntegration] High backpressure detected - queue depth #{state.entities_in_queue}")
+      Logger.warning(
+        "[PipelineIntegration] High backpressure detected - queue depth #{state.entities_in_queue}"
+      )
     end
   end
 
@@ -953,8 +1003,10 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
     cond do
       queue_depth < 100 -> :low
       drain_time_sec == :infinity -> :high
-      drain_time_sec > 60 -> :high  # More than 60 seconds to drain
-      drain_time_sec > 30 -> :medium  # More than 30 seconds to drain
+      # More than 60 seconds to drain
+      drain_time_sec > 60 -> :high
+      # More than 30 seconds to drain
+      drain_time_sec > 30 -> :medium
       true -> :low
     end
   end
@@ -964,9 +1016,11 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
     if Enum.empty?(entities) do
       0.0
     else
-      total_quality = Enum.reduce(entities, 0.0, fn entity, acc ->
-        acc + get_entity_quality(entity)
-      end)
+      total_quality =
+        Enum.reduce(entities, 0.0, fn entity, acc ->
+          acc + get_entity_quality(entity)
+        end)
+
       total_quality / length(entities)
     end
   end
@@ -975,10 +1029,12 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
     if Enum.empty?(entities) do
       0.0
     else
-      successful = Enum.count(entities, fn entity ->
-        resolution = Map.get(entity, :l2_resolution) || Map.get(entity, "l2_resolution")
-        resolution && Map.get(resolution, :success) != false
-      end)
+      successful =
+        Enum.count(entities, fn entity ->
+          resolution = Map.get(entity, :l2_resolution) || Map.get(entity, "l2_resolution")
+          resolution && Map.get(resolution, :success) != false
+        end)
+
       successful / length(entities)
     end
   end
@@ -987,11 +1043,18 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
     if Enum.empty?(entities) do
       0.0
     else
-      total_relationships = Enum.reduce(entities, 0, fn entity, acc ->
-        relationships = Map.get(entity, :l2_relationships) || Map.get(entity, "l2_relationships") || %{}
-        relationship_list = Map.get(relationships, :relationships) || Map.get(relationships, "relationships") || []
-        acc + length(relationship_list)
-      end)
+      total_relationships =
+        Enum.reduce(entities, 0, fn entity, acc ->
+          relationships =
+            Map.get(entity, :l2_relationships) || Map.get(entity, "l2_relationships") || %{}
+
+          relationship_list =
+            Map.get(relationships, :relationships) || Map.get(relationships, "relationships") ||
+              []
+
+          acc + length(relationship_list)
+        end)
+
       total_relationships / length(entities)
     end
   end

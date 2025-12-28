@@ -261,7 +261,8 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
         [
           Finding.new(
             title: "IPinfo: #{ip} - #{privacy_type} Detected",
-            snippet: "This IP is identified as a #{privacy_type}. Service: #{Map.get(privacy, "service", "Unknown")}",
+            snippet:
+              "This IP is identified as a #{privacy_type}. Service: #{Map.get(privacy, "service", "Unknown")}",
             category: :technical,
             risk_level: if(is_tor, do: :high, else: :medium),
             confidence: 0.90,
@@ -340,9 +341,14 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
     privacy = Map.get(data, "privacy", %{})
     privacy_flags = []
     privacy_flags = if Map.get(privacy, "vpn"), do: ["VPN" | privacy_flags], else: privacy_flags
-    privacy_flags = if Map.get(privacy, "proxy"), do: ["Proxy" | privacy_flags], else: privacy_flags
+
+    privacy_flags =
+      if Map.get(privacy, "proxy"), do: ["Proxy" | privacy_flags], else: privacy_flags
+
     privacy_flags = if Map.get(privacy, "tor"), do: ["Tor" | privacy_flags], else: privacy_flags
-    privacy_flags = if Map.get(privacy, "hosting"), do: ["Hosting" | privacy_flags], else: privacy_flags
+
+    privacy_flags =
+      if Map.get(privacy, "hosting"), do: ["Hosting" | privacy_flags], else: privacy_flags
 
     privacy_str =
       case privacy_flags do

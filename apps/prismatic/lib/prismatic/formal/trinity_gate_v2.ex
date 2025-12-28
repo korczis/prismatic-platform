@@ -378,15 +378,20 @@ defmodule Prismatic.Formal.TrinityGateV2 do
   defp check_schema_compliance(entity) do
     # Verify entity matches expected schema
     required_fields = [:id, :type]
-    has_required = Enum.all?(required_fields, fn f ->
-      is_map(entity) and Map.has_key?(entity, f)
-    end)
+
+    has_required =
+      Enum.all?(required_fields, fn f ->
+        is_map(entity) and Map.has_key?(entity, f)
+      end)
+
     {:schema_compliance, has_required}
   end
 
-  defp valid_relationship?(%{source: s, target: t, type: _t}) when not is_nil(s) and not is_nil(t) do
+  defp valid_relationship?(%{source: s, target: t, type: _t})
+       when not is_nil(s) and not is_nil(t) do
     true
   end
+
   defp valid_relationship?(_), do: false
 
   # ============================================================================

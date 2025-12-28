@@ -325,7 +325,9 @@ defmodule Prismatic.Test.OrchestratorCase do
     # Stub implementation: ReplayManager integration pending
     # When ReplayManager.get_timeline/1 is available, replace with:
     # case Prismatic.Runtime.ReplayManager.get_timeline(run_id) do
-    case {:error, :not_implemented} do
+    case {:error,
+          {:feature_disabled, :replay_manager,
+           "ReplayManager.get_timeline/1 not yet implemented."}} do
       {:ok, timeline} ->
         assertion_fun.(timeline)
 
@@ -339,9 +341,9 @@ defmodule Prismatic.Test.OrchestratorCase do
         - run_id incorrect
         """)
 
-      {:error, :not_implemented} ->
+      {:error, {:feature_disabled, _feature, message}} ->
         ExUnit.Assertions.flunk("""
-        ReplayManager.get_timeline/1 not yet implemented.
+        #{message}
 
         This is a stub function for test support. Implement
         Prismatic.Runtime.ReplayManager.get_timeline/1 to enable

@@ -293,7 +293,8 @@ defmodule Prismatic.Utils.GitLabClient do
       {:error, :timeout}
     else
       case get_pipeline(config, pipeline_id) do
-        {:ok, %{"status" => status} = pipeline} when status in ["success", "failed", "canceled", "skipped"] ->
+        {:ok, %{"status" => status} = pipeline}
+        when status in ["success", "failed", "canceled", "skipped"] ->
           {:ok, pipeline}
 
         {:ok, _pipeline} ->

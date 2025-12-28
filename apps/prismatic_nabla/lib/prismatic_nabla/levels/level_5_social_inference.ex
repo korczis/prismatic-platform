@@ -187,7 +187,9 @@ defmodule PrismaticNabla.Levels.SocialInference do
   defp create_agent_from_reference(ref) do
     id =
       cond do
-        is_atom(ref) -> ref
+        is_atom(ref) ->
+          ref
+
         is_binary(ref) ->
           # Use existing atom only to prevent atom table exhaustion
           try do
@@ -195,7 +197,9 @@ defmodule PrismaticNabla.Levels.SocialInference do
           rescue
             ArgumentError -> :unknown_agent
           end
-        true -> :unknown_agent
+
+        true ->
+          :unknown_agent
       end
 
     %{
@@ -308,17 +312,17 @@ defmodule PrismaticNabla.Levels.SocialInference do
         nil
 
       [_ | _] ->
-      # Determine relationship type from beliefs
-      rel_type = determine_relationship_type(connecting_beliefs)
+        # Determine relationship type from beliefs
+        rel_type = determine_relationship_type(connecting_beliefs)
 
-      %{
-        agent_a: agent1.id,
-        agent_b: agent2.id,
-        type: rel_type,
-        strength: (length(connecting_beliefs) / 10.0) |> min(1.0),
-        evidence_count: length(connecting_beliefs),
-        inferred_at: DateTime.utc_now()
-      }
+        %{
+          agent_a: agent1.id,
+          agent_b: agent2.id,
+          type: rel_type,
+          strength: (length(connecting_beliefs) / 10.0) |> min(1.0),
+          evidence_count: length(connecting_beliefs),
+          inferred_at: DateTime.utc_now()
+        }
     end
   end
 

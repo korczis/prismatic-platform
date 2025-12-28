@@ -197,7 +197,10 @@ defmodule Prismatic.Safety.NMNDCoordinator do
         {:ok, updated_state}
 
       {:error, reason} ->
-        Logger.error("[NMNDCoordinator] Failed to initialize NMND Architecture: #{inspect(reason)}")
+        Logger.error(
+          "[NMNDCoordinator] Failed to initialize NMND Architecture: #{inspect(reason)}"
+        )
+
         {:stop, {:initialization_failed, reason}}
     end
   end
@@ -235,7 +238,10 @@ defmodule Prismatic.Safety.NMNDCoordinator do
 
     # Update validation cache
     cache_key = :crypto.hash(:sha256, inspect(action))
-    updated_cache = Map.put(state.validation_cache, cache_key, {validation_result, DateTime.utc_now()})
+
+    updated_cache =
+      Map.put(state.validation_cache, cache_key, {validation_result, DateTime.utc_now()})
+
     updated_state = %{state | validation_cache: updated_cache}
 
     {:reply, validation_result, updated_state}
@@ -313,7 +319,8 @@ defmodule Prismatic.Safety.NMNDCoordinator do
       emergency_threat_threshold: Keyword.get(opts, :emergency_threat_threshold, 3),
 
       # Validation cache settings
-      validation_cache_ttl: Keyword.get(opts, :validation_cache_ttl, 300_000), # 5 minutes
+      # 5 minutes
+      validation_cache_ttl: Keyword.get(opts, :validation_cache_ttl, 300_000),
       max_cache_entries: Keyword.get(opts, :max_cache_entries, 1000),
 
       # Performance monitoring
@@ -422,16 +429,19 @@ defmodule Prismatic.Safety.NMNDCoordinator do
     }
 
     # Collect status from each subsystem
-    subsystem_status = Enum.reduce(state.system_status, %{}, fn {module, info}, acc ->
-      current_status = case info.initialized do
-        true ->
-          safe_get_subsystem_status(module)
-        false ->
-          %{status: :not_initialized, reason: info.reason}
-      end
+    subsystem_status =
+      Enum.reduce(state.system_status, %{}, fn {module, info}, acc ->
+        current_status =
+          case info.initialized do
+            true ->
+              safe_get_subsystem_status(module)
 
-      Map.put(acc, module, current_status)
-    end)
+            false ->
+              %{status: :not_initialized, reason: info.reason}
+          end
+
+        Map.put(acc, module, current_status)
+      end)
 
     overall_safety_level = determine_overall_safety_level(subsystem_status, state.active_threats)
 
@@ -462,13 +472,14 @@ defmodule Prismatic.Safety.NMNDCoordinator do
     critical_threats = Enum.count(active_threats, &(&1.severity == :critical))
 
     # Check subsystem health
-    failed_subsystems = Enum.count(subsystem_status, fn {_module, status} ->
-      case status do
-        %{status: :error} -> true
-        %{status: :critical} -> true
-        _ -> false
-      end
-    end)
+    failed_subsystems =
+      Enum.count(subsystem_status, fn {_module, status} ->
+        case status do
+          %{status: :error} -> true
+          %{status: :critical} -> true
+          _ -> false
+        end
+      end)
 
     cond do
       critical_threats > 0 or failed_subsystems > 1 ->
@@ -558,6 +569,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   end
 
   defp find_oldest_threat([]), do: nil
+
   defp find_oldest_threat(threats) do
     Enum.min_by(threats, & &1.detected_at, DateTime)
   end
@@ -565,9 +577,11 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   defp analyze_threat_trends(threats) do
     # Simple trend analysis based on recent threat registration
     now = DateTime.utc_now()
-    last_hour_threats = Enum.count(threats, fn threat ->
-      DateTime.diff(now, threat.detected_at) < 3600
-    end)
+
+    last_hour_threats =
+      Enum.count(threats, fn threat ->
+        DateTime.diff(now, threat.detected_at) < 3600
+      end)
 
     %{
       threats_last_hour: last_hour_threats,
@@ -688,28 +702,39 @@ defmodule Prismatic.Safety.NMNDCoordinator do
     %{
       uptime_seconds: uptime_seconds,
       avg_check_time_ms: metrics.average_check_time,
-      checks_per_hour: if(uptime_seconds > 0, do: metrics.safety_checks_performed / (uptime_seconds / 3600), else: 0),
-      cache_hit_ratio: if(metrics.validation_requests > 0, do: metrics.cache_hits / metrics.validation_requests, else: 0),
-      threat_detection_rate: if(uptime_seconds > 0, do: metrics.threats_detected / (uptime_seconds / 3600), else: 0)
+      checks_per_hour:
+        if(uptime_seconds > 0,
+          do: metrics.safety_checks_performed / (uptime_seconds / 3600),
+          else: 0
+        ),
+      cache_hit_ratio:
+        if(metrics.validation_requests > 0,
+          do: metrics.cache_hits / metrics.validation_requests,
+          else: 0
+        ),
+      threat_detection_rate:
+        if(uptime_seconds > 0, do: metrics.threats_detected / (uptime_seconds / 3600), else: 0)
     }
   end
 
   defp determine_validation_result(validation_results) do
     # Analyze all validation results to determine overall safety
-    failed_subsystems = validation_results.subsystem_validations
-    |> Enum.count(fn {_module, result} ->
-      case result do
-        %{status: :validation_failed} -> true
-        %{status: :error} -> true
-        _ -> false
-      end
-    end)
+    failed_subsystems =
+      validation_results.subsystem_validations
+      |> Enum.count(fn {_module, result} ->
+        case result do
+          %{status: :validation_failed} -> true
+          %{status: :error} -> true
+          _ -> false
+        end
+      end)
 
-    threat_level = case validation_results.threat_analysis do
-      %{by_severity: %{critical: count}} when count > 0 -> :critical
-      %{total_threats: count} when count > 5 -> :warning
-      _ -> :safe
-    end
+    threat_level =
+      case validation_results.threat_analysis do
+        %{by_severity: %{critical: count}} when count > 0 -> :critical
+        %{total_threats: count} when count > 5 -> :warning
+        _ -> :safe
+      end
 
     cond do
       failed_subsystems > 2 or threat_level == :critical ->
@@ -725,12 +750,12 @@ defmodule Prismatic.Safety.NMNDCoordinator do
 
   defp update_validation_metrics(metrics, validation_time) do
     new_check_count = metrics.safety_checks_performed + 1
-    new_avg_time = (metrics.average_check_time * metrics.safety_checks_performed + validation_time) / new_check_count
 
-    %{metrics |
-      safety_checks_performed: new_check_count,
-      average_check_time: new_avg_time
-    }
+    new_avg_time =
+      (metrics.average_check_time * metrics.safety_checks_performed + validation_time) /
+        new_check_count
+
+    %{metrics | safety_checks_performed: new_check_count, average_check_time: new_avg_time}
   end
 
   defp execute_emergency_shutdown(reason, state) do
@@ -762,7 +787,9 @@ defmodule Prismatic.Safety.NMNDCoordinator do
       success: true
     }
 
-    Logger.critical("[NMNDCoordinator] Emergency shutdown completed: #{inspect(shutdown_summary)}")
+    Logger.critical(
+      "[NMNDCoordinator] Emergency shutdown completed: #{inspect(shutdown_summary)}"
+    )
 
     shutdown_summary
   end
@@ -1070,6 +1097,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
             incident_record.reason,
             %{incident_record: incident_record}
           )
+
           %{status: :notified}
         else
           %{status: :no_handler_function}
@@ -1195,9 +1223,11 @@ defmodule Prismatic.Safety.NMNDCoordinator do
 
     # Check validation cache first
     cache_key = :crypto.hash(:sha256, inspect(action))
+
     case Map.get(state.validation_cache, cache_key) do
       {cached_result, cached_at} ->
         cache_age = DateTime.diff(DateTime.utc_now(), cached_at, :millisecond)
+
         if cache_age < state.configuration.validation_cache_ttl do
           Logger.debug("[NMNDCoordinator] Using cached validation result")
           return_cached_result(cached_result, state)
@@ -1216,17 +1246,18 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   end
 
   defp perform_fresh_validation(action, state) do
-    validation_results = Enum.map(state.system_status, fn {module, info} ->
-      case info.initialized do
-        true ->
-          result = safe_validate_action_against_subsystem(module, action)
-          {module, result}
+    validation_results =
+      Enum.map(state.system_status, fn {module, info} ->
+        case info.initialized do
+          true ->
+            result = safe_validate_action_against_subsystem(module, action)
+            {module, result}
 
-        false ->
-          {module, %{status: :not_available, reason: "not_initialized"}}
-      end
-    end)
-    |> Map.new()
+          false ->
+            {module, %{status: :not_available, reason: "not_initialized"}}
+        end
+      end)
+      |> Map.new()
 
     # Determine overall validation result
     overall_result = determine_action_validation_result(validation_results)
@@ -1262,21 +1293,23 @@ defmodule Prismatic.Safety.NMNDCoordinator do
     # If any subsystem has errors, it's uncertain
     # Otherwise, it's allowed
 
-    denied_count = Enum.count(validation_results, fn {_module, result} ->
-      case result do
-        %{status: :denied} -> true
-        %{overall_result: :denied} -> true
-        _ -> false
-      end
-    end)
+    denied_count =
+      Enum.count(validation_results, fn {_module, result} ->
+        case result do
+          %{status: :denied} -> true
+          %{overall_result: :denied} -> true
+          _ -> false
+        end
+      end)
 
-    error_count = Enum.count(validation_results, fn {_module, result} ->
-      case result do
-        %{status: :validation_error} -> true
-        %{status: :error} -> true
-        _ -> false
-      end
-    end)
+    error_count =
+      Enum.count(validation_results, fn {_module, result} ->
+        case result do
+          %{status: :validation_error} -> true
+          %{status: :error} -> true
+          _ -> false
+        end
+      end)
 
     cond do
       denied_count > 0 -> :denied
@@ -1287,25 +1320,27 @@ defmodule Prismatic.Safety.NMNDCoordinator do
 
   defp perform_periodic_health_check(state) do
     # Quick health check of all subsystems
-    health_results = Enum.map(state.system_status, fn {module, info} ->
-      case info.initialized do
-        true ->
-          health = safe_get_subsystem_health(module)
-          {module, health}
+    health_results =
+      Enum.map(state.system_status, fn {module, info} ->
+        case info.initialized do
+          true ->
+            health = safe_get_subsystem_health(module)
+            {module, health}
 
-        false ->
-          {module, %{status: :not_initialized}}
-      end
-    end)
-    |> Map.new()
+          false ->
+            {module, %{status: :not_initialized}}
+        end
+      end)
+      |> Map.new()
 
     # Check for new threats based on health status
     new_threats = detect_health_based_threats(health_results, state.active_threats)
 
     # Update state with health information and any new threats
-    %{state |
-      system_status: update_system_status_with_health(state.system_status, health_results),
-      active_threats: state.active_threats ++ new_threats
+    %{
+      state
+      | system_status: update_system_status_with_health(state.system_status, health_results),
+        active_threats: state.active_threats ++ new_threats
     }
   end
 
@@ -1330,13 +1365,14 @@ defmodule Prismatic.Safety.NMNDCoordinator do
 
   defp detect_health_based_threats(health_results, _existing_threats) do
     # Look for new unhealthy subsystems that might represent threats
-    unhealthy_systems = Enum.filter(health_results, fn {_module, health} ->
-      case health do
-        %{status: :unhealthy} -> true
-        %{status: :error} -> true
-        _ -> false
-      end
-    end)
+    unhealthy_systems =
+      Enum.filter(health_results, fn {_module, health} ->
+        case health do
+          %{status: :unhealthy} -> true
+          %{status: :error} -> true
+          _ -> false
+        end
+      end)
 
     # Generate threat entries for newly unhealthy systems
     # (This would be more sophisticated in a real implementation)
@@ -1355,7 +1391,9 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   defp update_system_status_with_health(system_status, health_results) do
     Enum.reduce(health_results, system_status, fn {module, health}, acc ->
       case Map.get(acc, module) do
-        nil -> acc
+        nil ->
+          acc
+
         existing_info ->
           updated_info = Map.put(existing_info, :last_health_check, health)
           Map.put(acc, module, updated_info)
@@ -1368,7 +1406,10 @@ defmodule Prismatic.Safety.NMNDCoordinator do
       critical_threat_count = Enum.count(state.active_threats, &(&1.severity == :critical))
 
       if critical_threat_count >= state.configuration.emergency_threat_threshold do
-        Logger.critical("[NMNDCoordinator] Critical threat threshold exceeded, initiating emergency response")
+        Logger.critical(
+          "[NMNDCoordinator] Critical threat threshold exceeded, initiating emergency response"
+        )
+
         GenServer.cast(self(), {:execute_emergency_response, threat})
       end
     end
@@ -1376,7 +1417,8 @@ defmodule Prismatic.Safety.NMNDCoordinator do
 
   defp cleanup_validation_cache(cache) do
     now = DateTime.utc_now()
-    ttl = 300_000 # 5 minutes in milliseconds
+    # 5 minutes in milliseconds
+    ttl = 300_000
 
     Enum.filter(cache, fn {_key, {_result, cached_at}} ->
       age_ms = DateTime.diff(now, cached_at, :millisecond)

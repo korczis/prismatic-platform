@@ -1315,7 +1315,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
       end)
       |> Enum.map(fn {ext, files} ->
         total_size = files |> Enum.map(&Map.get(&1, :size_bytes, 0)) |> Enum.sum()
-        avg_size = if files != [], do: total_size / length(files), else: 0
+        avg_size = if files == [], do: 0, else: total_size / length(files)
 
         {ext, length(files), total_size, avg_size}
       end)
@@ -1519,7 +1519,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     # Calculate category statistics
     total_size = files |> Enum.map(&Map.get(&1, :size_bytes, 0)) |> Enum.sum()
     total_tokens = files |> Enum.map(&Map.get(&1, :token_estimate, 0)) |> Enum.sum()
-    avg_size = if files != [], do: total_size / length(files), else: 0
+    avg_size = if files == [], do: 0, else: total_size / length(files)
 
     """
     ### #{humanize_category(category)}

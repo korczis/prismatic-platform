@@ -173,8 +173,8 @@ defmodule PrismaticWeb.Ops.OperationLive do
       {:error, :unauthorized} ->
         {:noreply, put_flash(socket, :error, "You don't have permission to assign this operation")}
 
-      {:error, :not_implemented} ->
-        {:noreply, put_flash(socket, :info, "Operation assignment coming soon - feature not yet implemented")}
+      {:error, {:feature_disabled, _feature, message}} ->
+        {:noreply, put_flash(socket, :info, message)}
 
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Failed to assign operation: #{reason}")}
@@ -319,7 +319,9 @@ defmodule PrismaticWeb.Ops.OperationLive do
       end
     else
       # Fallback implementation
-      {:error, :not_implemented}
+      {:error,
+       {:feature_disabled, :ops_get_playbook,
+        "Playbook retrieval requires Ops module. See apps/prismatic_web/lib/prismatic_web/ops.ex"}}
     end
   end
 
@@ -331,7 +333,9 @@ defmodule PrismaticWeb.Ops.OperationLive do
       end
     else
       # Fallback implementation
-      {:error, :not_implemented}
+      {:error,
+       {:feature_disabled, :ops_execute_playbook,
+        "Playbook execution requires Ops module. See apps/prismatic_web/lib/prismatic_web/ops.ex"}}
     end
   end
 

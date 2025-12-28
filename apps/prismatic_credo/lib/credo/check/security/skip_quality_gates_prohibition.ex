@@ -152,7 +152,8 @@ defmodule Credo.Check.Security.SkipQualityGatesProhibition do
   defp issue_for(issue_meta, variable, line, column) do
     format_issue(
       issue_meta,
-      message: "🚨 CRITICAL SECURITY VIOLATION: Quality gate bypass '#{variable}' is ABSOLUTELY PROHIBITED",
+      message:
+        "🚨 CRITICAL SECURITY VIOLATION: Quality gate bypass '#{variable}' is ABSOLUTELY PROHIBITED",
       trigger: variable,
       line_no: line,
       column: column,

@@ -151,7 +151,11 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
   @spec execute_command_from_gitlab(String.t(), String.t(), map()) ::
           {:ok, map()} | {:error, term()}
   def execute_command_from_gitlab(command, context, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:execute_command_from_gitlab, command, context, metadata}, @command_timeout)
+    GenServer.call(
+      __MODULE__,
+      {:execute_command_from_gitlab, command, context, metadata},
+      @command_timeout
+    )
   end
 
   @doc """
@@ -428,8 +432,12 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
       coordination_tasks
       |> Enum.map(fn task ->
         case Task.yield(task, 10_000) do
-          {:ok, result} -> result
-          nil -> Task.shutdown(task, :brutal_kill); {:error, :timeout}
+          {:ok, result} ->
+            result
+
+          nil ->
+            Task.shutdown(task, :brutal_kill)
+            {:error, :timeout}
         end
       end)
 
@@ -500,7 +508,8 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
     case state.gitlab_integration.status do
       :ready ->
         # Sync with GitLab
-        gitlab_syncs = 5  # Simulated
+        # Simulated
+        gitlab_syncs = 5
         {:ok, %{gitlab_syncs: gitlab_syncs}}
 
       _ ->
@@ -710,7 +719,10 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
   end
 
   defp update_gitlab_issue_with_agents(issue_id, agent_names) do
-    Logger.debug("[AIAD Supreme] Updating GitLab issue #{issue_id} with agents #{inspect(agent_names)}")
+    Logger.debug(
+      "[AIAD Supreme] Updating GitLab issue #{issue_id} with agents #{inspect(agent_names)}"
+    )
+
     {:ok, %{issue_updated: true, agents_assigned: agent_names}}
   end
 
@@ -772,7 +784,8 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
       | total_coordinations: metrics.total_coordinations + 1,
         agents_coordinated: metrics.agents_coordinated + coordination_result.agents_coordinated,
         commands_executed: metrics.commands_executed + coordination_result.commands_executed,
-        workflows_synchronized: metrics.workflows_synchronized + coordination_result.workflows_synchronized,
+        workflows_synchronized:
+          metrics.workflows_synchronized + coordination_result.workflows_synchronized,
         gitlab_syncs: metrics.gitlab_syncs + coordination_result.gitlab_syncs,
         healing_triggers: metrics.healing_triggers + coordination_result.healing_triggers,
         evolution_triggers: metrics.evolution_triggers + coordination_result.evolution_triggers,

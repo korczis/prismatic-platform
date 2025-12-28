@@ -97,7 +97,9 @@ defmodule Mix.Tasks.Dx.Quick do
   end
 
   defp check_credo_critical(_opts) do
-    case System.cmd("mix", ["credo", "--strict", "--format", "oneline", "--only", "warning,error"],
+    case System.cmd(
+           "mix",
+           ["credo", "--strict", "--format", "oneline", "--only", "warning,error"],
            stderr_to_stdout: true
          ) do
       {_output, 0} ->

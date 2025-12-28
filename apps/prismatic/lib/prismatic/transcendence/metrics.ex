@@ -397,8 +397,9 @@ defmodule Prismatic.Transcendence.Metrics do
     classified_event = classify_innovation_event(event)
 
     # Add to history
-    updated_events = [classified_event | state.innovation_events]
-    |> Enum.take(@history_retention_limit)
+    updated_events =
+      [classified_event | state.innovation_events]
+      |> Enum.take(@history_retention_limit)
 
     # Fire hooks if breakthrough
     if classified_event.type == :breakthrough do
@@ -410,12 +411,13 @@ defmodule Prismatic.Transcendence.Metrics do
 
     updated_components = Map.put(state.component_scores, :innovation_velocity, new_velocity)
 
-    updated_state = %{
-      state
-      | innovation_events: updated_events,
-        component_scores: updated_components
-    }
-    |> recalculate_total_score()
+    updated_state =
+      %{
+        state
+        | innovation_events: updated_events,
+          component_scores: updated_components
+      }
+      |> recalculate_total_score()
 
     {:noreply, updated_state}
   end
@@ -426,8 +428,9 @@ defmodule Prismatic.Transcendence.Metrics do
     enriched_pattern = enrich_emergence_pattern(pattern)
 
     # Add to detected patterns
-    updated_patterns = [enriched_pattern | state.emergence_patterns]
-    |> Enum.take(@history_retention_limit)
+    updated_patterns =
+      [enriched_pattern | state.emergence_patterns]
+      |> Enum.take(@history_retention_limit)
 
     # Fire hooks
     fire_hooks(:emergence_detected, enriched_pattern, state)
@@ -437,12 +440,13 @@ defmodule Prismatic.Transcendence.Metrics do
 
     updated_components = Map.put(state.component_scores, :emergence_complexity, new_complexity)
 
-    updated_state = %{
-      state
-      | emergence_patterns: updated_patterns,
-        component_scores: updated_components
-    }
-    |> recalculate_total_score()
+    updated_state =
+      %{
+        state
+        | emergence_patterns: updated_patterns,
+          component_scores: updated_components
+      }
+      |> recalculate_total_score()
 
     {:noreply, updated_state}
   end
@@ -460,10 +464,11 @@ defmodule Prismatic.Transcendence.Metrics do
     schedule_metrics_collection()
 
     # Collect metrics from integrated systems
-    updated_state = collect_system_metrics(state)
-    |> calculate_all_metrics()
-    |> add_to_history()
-    |> check_milestones()
+    updated_state =
+      collect_system_metrics(state)
+      |> calculate_all_metrics()
+      |> add_to_history()
+      |> check_milestones()
 
     {:noreply, updated_state}
   end
@@ -779,7 +784,7 @@ defmodule Prismatic.Transcendence.Metrics do
 
   defp calculate_innovation_velocity_detailed(events) do
     cutoff_24h = DateTime.utc_now() |> DateTime.add(-86400, :second)
-    cutoff_7d = DateTime.utc_now() |> DateTime.add(-604800, :second)
+    cutoff_7d = DateTime.utc_now() |> DateTime.add(-604_800, :second)
 
     recent_24h = Enum.filter(events, fn e -> DateTime.compare(e.timestamp, cutoff_24h) == :gt end)
     recent_7d = Enum.filter(events, fn e -> DateTime.compare(e.timestamp, cutoff_7d) == :gt end)

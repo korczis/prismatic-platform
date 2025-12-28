@@ -47,17 +47,18 @@ defmodule PrismaticWeb.API.AutoevolveController do
     """,
     parameters: [],
     responses: [
-      ok: {"Evolution status", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "operational"},
-            quality_score: %Schema{type: :integer, example: 100},
-            transcendence_score: %Schema{type: :integer, example: 85},
-            amplification_factor: %Schema{type: :number, example: 2.5},
-            success_rate: %Schema{type: :integer, example: 100}
-          }
-        }}
+      ok:
+        {"Evolution status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "operational"},
+             quality_score: %Schema{type: :integer, example: 100},
+             transcendence_score: %Schema{type: :integer, example: 85},
+             amplification_factor: %Schema{type: :number, example: 2.5},
+             success_rate: %Schema{type: :integer, example: 100}
+           }
+         }}
     ]
   )
 
@@ -92,32 +93,39 @@ defmodule PrismaticWeb.API.AutoevolveController do
     Runs autonomous evolution across specified scopes with quality preservation.
     """,
     parameters: [],
-    request_body: {"Evolution request", "application/json",
-      %Schema{
-        type: :object,
-        properties: %{
-          cycles: %Schema{type: :integer, example: 5, description: "Number of evolution cycles"},
-          scope: %Schema{type: :string, example: "all", description: "Evolution scope: all, agents, commands, workflows"}
-        }
-      }},
+    request_body:
+      {"Evolution request", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           cycles: %Schema{type: :integer, example: 5, description: "Number of evolution cycles"},
+           scope: %Schema{
+             type: :string,
+             example: "all",
+             description: "Evolution scope: all, agents, commands, workflows"
+           }
+         }
+       }},
     responses: [
-      ok: {"Evolution result", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "complete"},
-            improvements: %Schema{type: :integer, example: 12},
-            cycles_completed: %Schema{type: :integer, example: 5},
-            quality_score: %Schema{type: :integer, example: 100}
-          }
-        }},
-      unprocessable_entity: {"Evolution failed", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            error: %Schema{type: :string, example: "Evolution failed"}
-          }
-        }}
+      ok:
+        {"Evolution result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "complete"},
+             improvements: %Schema{type: :integer, example: 12},
+             cycles_completed: %Schema{type: :integer, example: 5},
+             quality_score: %Schema{type: :integer, example: 100}
+           }
+         }},
+      unprocessable_entity:
+        {"Evolution failed", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             error: %Schema{type: :string, example: "Evolution failed"}
+           }
+         }}
     ]
   )
 
@@ -154,24 +162,26 @@ defmodule PrismaticWeb.API.AutoevolveController do
     Returns detailed metrics about agents, commands, workflows, and quality.
     """,
     parameters: [],
-    request_body: {"Analysis request", "application/json",
-      %Schema{
-        type: :object,
-        properties: %{
-          verbose: %Schema{type: :boolean, example: false, description: "Enable verbose output"}
-        }
-      }},
+    request_body:
+      {"Analysis request", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           verbose: %Schema{type: :boolean, example: false, description: "Enable verbose output"}
+         }
+       }},
     responses: [
-      ok: {"Analysis result", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "complete"},
-            total_agents: %Schema{type: :integer, example: 344},
-            total_commands: %Schema{type: :integer, example: 177},
-            quality_score: %Schema{type: :integer, example: 100}
-          }
-        }}
+      ok:
+        {"Analysis result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "complete"},
+             total_agents: %Schema{type: :integer, example: 344},
+             total_commands: %Schema{type: :integer, example: 177},
+             quality_score: %Schema{type: :integer, example: 100}
+           }
+         }}
     ]
   )
 
@@ -208,24 +218,26 @@ defmodule PrismaticWeb.API.AutoevolveController do
     Uses selection, crossover, and mutation to evolve agents across generations.
     """,
     parameters: [],
-    request_body: {"Mendelize request", "application/json",
-      %Schema{
-        type: :object,
-        properties: %{
-          generations: %Schema{type: :integer, example: 3, description: "Number of generations"}
-        }
-      }},
+    request_body:
+      {"Mendelize request", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           generations: %Schema{type: :integer, example: 3, description: "Number of generations"}
+         }
+       }},
     responses: [
-      ok: {"Mendelize result", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "complete"},
-            improvement: %Schema{type: :number, example: 15.5},
-            elite_count: %Schema{type: :integer, example: 17},
-            generations_completed: %Schema{type: :integer, example: 3}
-          }
-        }}
+      ok:
+        {"Mendelize result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "complete"},
+             improvement: %Schema{type: :number, example: 15.5},
+             elite_count: %Schema{type: :integer, example: 17},
+             generations_completed: %Schema{type: :integer, example: 3}
+           }
+         }}
     ]
   )
 
@@ -261,24 +273,26 @@ defmodule PrismaticWeb.API.AutoevolveController do
     Strengthens cross-domain connections in the agent network.
     """,
     parameters: [],
-    request_body: {"Mycelialize request", "application/json",
-      %Schema{
-        type: :object,
-        properties: %{
-          cycles: %Schema{type: :integer, example: 5, description: "Number of propagation cycles"}
-        }
-      }},
+    request_body:
+      {"Mycelialize request", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           cycles: %Schema{type: :integer, example: 5, description: "Number of propagation cycles"}
+         }
+       }},
     responses: [
-      ok: {"Mycelialize result", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "complete"},
-            coverage: %Schema{type: :number, example: 97.8},
-            connected_count: %Schema{type: :integer, example: 337},
-            cycles_completed: %Schema{type: :integer, example: 5}
-          }
-        }}
+      ok:
+        {"Mycelialize result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "complete"},
+             coverage: %Schema{type: :number, example: 97.8},
+             connected_count: %Schema{type: :integer, example: 337},
+             cycles_completed: %Schema{type: :integer, example: 5}
+           }
+         }}
     ]
   )
 
@@ -315,16 +329,17 @@ defmodule PrismaticWeb.API.AutoevolveController do
     """,
     parameters: [],
     responses: [
-      ok: {"MEGA-EVOLVE result", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "complete"},
-            improvements: %Schema{type: :integer, example: 25},
-            quality_score: %Schema{type: :integer, example: 100},
-            phases_completed: %Schema{type: :array, items: %Schema{type: :string}}
-          }
-        }}
+      ok:
+        {"MEGA-EVOLVE result", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "complete"},
+             improvements: %Schema{type: :integer, example: 25},
+             quality_score: %Schema{type: :integer, example: 100},
+             phases_completed: %Schema{type: :array, items: %Schema{type: :string}}
+           }
+         }}
     ]
   )
 
@@ -359,20 +374,21 @@ defmodule PrismaticWeb.API.AutoevolveController do
     """,
     parameters: [],
     responses: [
-      ok: {"Agent statistics", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            total: %Schema{type: :integer, example: 344},
-            elite: %Schema{type: :integer, example: 17},
-            strategic: %Schema{type: :integer, example: 69},
-            tactical: %Schema{type: :integer, example: 172},
-            domain: %Schema{type: :integer, example: 86},
-            connected: %Schema{type: :integer, example: 337},
-            unconnected: %Schema{type: :integer, example: 7},
-            coverage: %Schema{type: :number, example: 97.8}
-          }
-        }}
+      ok:
+        {"Agent statistics", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             total: %Schema{type: :integer, example: 344},
+             elite: %Schema{type: :integer, example: 17},
+             strategic: %Schema{type: :integer, example: 69},
+             tactical: %Schema{type: :integer, example: 172},
+             domain: %Schema{type: :integer, example: 86},
+             connected: %Schema{type: :integer, example: 337},
+             unconnected: %Schema{type: :integer, example: 7},
+             coverage: %Schema{type: :number, example: 97.8}
+           }
+         }}
     ]
   )
 
@@ -401,34 +417,35 @@ defmodule PrismaticWeb.API.AutoevolveController do
     """,
     parameters: [],
     responses: [
-      ok: {"Trinity status", "application/json",
-        %Schema{
-          type: :object,
-          properties: %{
-            status: %Schema{type: :string, example: "operational"},
-            prolog: %Schema{
-              type: :object,
-              properties: %{
-                files: %Schema{type: :integer, example: 29},
-                valid: %Schema{type: :boolean, example: true}
-              }
-            },
-            lean4: %Schema{
-              type: :object,
-              properties: %{
-                files: %Schema{type: :integer, example: 70444},
-                valid: %Schema{type: :boolean, example: true}
-              }
-            },
-            kuzudb: %Schema{
-              type: :object,
-              properties: %{
-                files: %Schema{type: :integer, example: 18},
-                valid: %Schema{type: :boolean, example: true}
-              }
-            }
-          }
-        }}
+      ok:
+        {"Trinity status", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             status: %Schema{type: :string, example: "operational"},
+             prolog: %Schema{
+               type: :object,
+               properties: %{
+                 files: %Schema{type: :integer, example: 29},
+                 valid: %Schema{type: :boolean, example: true}
+               }
+             },
+             lean4: %Schema{
+               type: :object,
+               properties: %{
+                 files: %Schema{type: :integer, example: 70_444},
+                 valid: %Schema{type: :boolean, example: true}
+               }
+             },
+             kuzudb: %Schema{
+               type: :object,
+               properties: %{
+                 files: %Schema{type: :integer, example: 18},
+                 valid: %Schema{type: :boolean, example: true}
+               }
+             }
+           }
+         }}
     ]
   )
 

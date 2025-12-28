@@ -180,7 +180,8 @@ defmodule Prismatic.VisitorIntelligence.Broadway.PipelineTest do
       error = {:error, :processing_failed}
 
       DeadLetterQueue.push(message, error)
-      Process.sleep(50)  # Give it time to process
+      # Give it time to process
+      Process.sleep(50)
 
       messages = DeadLetterQueue.list(10)
       assert length(messages) > 0

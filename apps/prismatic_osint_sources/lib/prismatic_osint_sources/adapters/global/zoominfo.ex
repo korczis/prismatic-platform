@@ -163,7 +163,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomInfo do
   # Subject Parsing
   # ============================================================================
 
-  @spec parse_subject(String.t() | map()) :: {:ok, atom(), String.t(), keyword()} | {:error, term()}
+  @spec parse_subject(String.t() | map()) ::
+          {:ok, atom(), String.t(), keyword()} | {:error, term()}
   defp parse_subject(subject) when is_binary(subject) and byte_size(subject) > 0 do
     # Default to company search
     {:ok, :company, subject, []}

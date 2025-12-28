@@ -32,7 +32,10 @@ defmodule Prismatic.FeatureFlagsServer do
         {:ok, %{table: table}}
 
       existing_table ->
-        Logger.info("[FeatureFlagsServer] Using existing ETS table #{@table_name}: #{inspect(existing_table)}")
+        Logger.info(
+          "[FeatureFlagsServer] Using existing ETS table #{@table_name}: #{inspect(existing_table)}"
+        )
+
         {:ok, %{table: existing_table}}
     end
   end
@@ -43,7 +46,11 @@ defmodule Prismatic.FeatureFlagsServer do
       :undefined ->
         # Table doesn't exist, recreate it
         table = :ets.new(@table_name, [:set, :public, :named_table, read_concurrency: true])
-        Logger.warning("[FeatureFlagsServer] Recreated ETS table #{@table_name}: #{inspect(table)}")
+
+        Logger.warning(
+          "[FeatureFlagsServer] Recreated ETS table #{@table_name}: #{inspect(table)}"
+        )
+
         {:reply, {:ok, table}, %{table: table}}
 
       existing_table ->

@@ -230,7 +230,9 @@ defmodule PrismaticOsintSources.Adapters.Global.HIBPTest do
 
       :telemetry.detach(handler_id)
 
-      assert_receive {:telemetry, [:prismatic, :osint, :provider, :run], measurements, metadata}, 5000
+      assert_receive {:telemetry, [:prismatic, :osint, :provider, :run], measurements, metadata},
+                     5000
+
       assert metadata.provider == :hibp
       assert is_integer(measurements.duration)
     end

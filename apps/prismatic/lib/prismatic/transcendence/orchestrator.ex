@@ -74,23 +74,23 @@ defmodule Prismatic.Transcendence.Orchestrator do
   ]
 
   @type transcendence_result :: %{
-    status: :completed | :failed | :emergency_stopped,
-    phases_completed: list(),
-    execution_time_ms: non_neg_integer(),
-    safety_status: atom(),
-    metrics: map(),
-    evolution_result: map()
-  }
+          status: :completed | :failed | :emergency_stopped,
+          phases_completed: list(),
+          execution_time_ms: non_neg_integer(),
+          safety_status: atom(),
+          metrics: map(),
+          evolution_result: map()
+        }
 
   @type transcendence_context :: %{
-    orchestration_id: String.t(),
-    started_at: DateTime.t(),
-    current_phase: atom(),
-    safety_coordinator: pid(),
-    meta_evolution_engine: pid(),
-    metrics_collector: pid(),
-    integration_state: map()
-  }
+          orchestration_id: String.t(),
+          started_at: DateTime.t(),
+          current_phase: atom(),
+          safety_coordinator: pid(),
+          meta_evolution_engine: pid(),
+          metrics_collector: pid(),
+          integration_state: map()
+        }
 
   defstruct [
     :orchestrator_id,
@@ -131,7 +131,10 @@ defmodule Prismatic.Transcendence.Orchestrator do
         {:ok, pid}
 
       {:error, reason} ->
-        Logger.error("[Orchestrator] Failed to initialize transcendence system: #{inspect(reason)}")
+        Logger.error(
+          "[Orchestrator] Failed to initialize transcendence system: #{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end
@@ -141,7 +144,8 @@ defmodule Prismatic.Transcendence.Orchestrator do
 
   Orchestrates the full 8-phase transcendence process with safety-first approach.
   """
-  @spec execute_transcendence_cycle(map(), keyword()) :: {:ok, transcendence_result()} | {:error, term()}
+  @spec execute_transcendence_cycle(map(), keyword()) ::
+          {:ok, transcendence_result()} | {:error, term()}
   def execute_transcendence_cycle(parameters, opts \\ []) do
     Logger.info("[Orchestrator] Executing unified transcendence cycle")
     execution_start = System.monotonic_time(:millisecond)
@@ -164,11 +168,13 @@ defmodule Prismatic.Transcendence.Orchestrator do
       )
 
       {:ok, Map.put(result, :execution_time_ms, execution_time)}
-
     rescue
       e ->
         execution_time = System.monotonic_time(:millisecond) - execution_start
-        Logger.error("[Orchestrator] Transcendence cycle failed in #{execution_time}ms: #{inspect(e)}")
+
+        Logger.error(
+          "[Orchestrator] Transcendence cycle failed in #{execution_time}ms: #{inspect(e)}"
+        )
 
         # Execute emergency coordination
         emergency_coordination_response(e, execution_time)
@@ -235,7 +241,8 @@ defmodule Prismatic.Transcendence.Orchestrator do
   defp execute_8_phase_transcendence(context) do
     Logger.debug("[Orchestrator] Starting 8-phase transcendence cycle")
 
-    Enum.reduce_while(@transcendence_phases, %{status: :running, phases_completed: []}, fn phase, acc ->
+    Enum.reduce_while(@transcendence_phases, %{status: :running, phases_completed: []}, fn phase,
+                                                                                           acc ->
       Logger.debug("[Orchestrator] Executing phase: #{phase}")
       phase_start = System.monotonic_time(:millisecond)
 
@@ -245,8 +252,10 @@ defmodule Prismatic.Transcendence.Orchestrator do
           Logger.debug("[Orchestrator] Phase #{phase} completed in #{phase_time}ms")
 
           updated_acc = %{
-            acc |
-            phases_completed: acc.phases_completed ++ [%{phase: phase, result: phase_result, duration_ms: phase_time}]
+            acc
+            | phases_completed:
+                acc.phases_completed ++
+                  [%{phase: phase, result: phase_result, duration_ms: phase_time}]
           }
 
           {:cont, updated_acc}
@@ -309,6 +318,7 @@ defmodule Prismatic.Transcendence.Orchestrator do
       phases: [:analyze, :evolve, :validate],
       planned_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
+
     {:ok, %{evolution_plan: evolution_plan}}
   end
 
@@ -381,7 +391,9 @@ defmodule Prismatic.Transcendence.Orchestrator do
   # ============================================================================
 
   defp execute_coordinated_transcendence(context) do
-    Logger.info("[Orchestrator] Executing coordinated transcendence with MetaEvolutionSafetyBridge")
+    Logger.info(
+      "[Orchestrator] Executing coordinated transcendence with MetaEvolutionSafetyBridge"
+    )
 
     # Initialize MetaEvolutionSafetyBridge if not already active
     case ensure_safety_bridge_active() do
@@ -390,15 +402,21 @@ defmodule Prismatic.Transcendence.Orchestrator do
         evolution_parameters = extract_evolution_parameters(context)
 
         safety_opts = [
-          safety_requirements: [:quality_floor, :emergence_containment, :emergency_rollback, :integrity_preservation],
+          safety_requirements: [
+            :quality_floor,
+            :emergence_containment,
+            :emergency_rollback,
+            :integrity_preservation
+          ],
           emergency_protocols: [:immediate_rollback, :safety_override],
-          monitoring_frequency: 100  # 100ms safety checks
+          # 100ms safety checks
+          monitoring_frequency: 100
         ]
 
         case Prismatic.Transcendence.MetaEvolutionSafetyBridge.safe_meta_evolution(
-          evolution_parameters,
-          safety_opts
-        ) do
+               evolution_parameters,
+               safety_opts
+             ) do
           {:ok, bridge_result} ->
             Logger.info("[Orchestrator] Safe meta-evolution completed successfully")
 
@@ -424,10 +442,16 @@ defmodule Prismatic.Transcendence.Orchestrator do
     case Process.whereis(Prismatic.Transcendence.MetaEvolutionSafetyBridge) do
       nil ->
         Logger.info("[Orchestrator] Initializing MetaEvolutionSafetyBridge")
-        Prismatic.Transcendence.MetaEvolutionSafetyBridge.initialize([
+
+        Prismatic.Transcendence.MetaEvolutionSafetyBridge.initialize(
           integration_mode: :active_coordination,
-          safety_requirements: [:quality_floor, :emergence_containment, :emergency_rollback, :integrity_preservation]
-        ])
+          safety_requirements: [
+            :quality_floor,
+            :emergence_containment,
+            :emergency_rollback,
+            :integrity_preservation
+          ]
+        )
 
       pid when is_pid(pid) ->
         {:ok, pid}
@@ -469,6 +493,7 @@ defmodule Prismatic.Transcendence.Orchestrator do
     case get_safety_coordinator() do
       {:ok, safety_pid} ->
         GenServer.cast(safety_pid, {:transcendence_failure, reason, context})
+
       {:error, _} ->
         Logger.warning("[Orchestrator] Safety coordinator not available for failure notification")
     end
@@ -625,7 +650,6 @@ defmodule Prismatic.Transcendence.Orchestrator do
       io: :erlang.statistics(:io)
     }
   end
-
 
   defp start_real_time_coordination_monitoring(_context) do
     :ok

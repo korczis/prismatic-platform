@@ -75,7 +75,13 @@ defmodule PrismaticCzechAutocrawler do
       })
   """
 
-  alias PrismaticCzechAutocrawler.L1Pattern.{CzechValidators, HTMLAnalyzer, QualityAssessor, LanguageProcessor}
+  alias PrismaticCzechAutocrawler.L1Pattern.{
+    CzechValidators,
+    HTMLAnalyzer,
+    QualityAssessor,
+    LanguageProcessor
+  }
+
   alias PrismaticCzechAutocrawler.L2Synthesis.{EntityResolver, RelationshipMapper}
   alias PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer
   alias PrismaticCzechAutocrawler.{PipelineIntegration, MeilisearchIndexer, CommandInterface}
@@ -306,7 +312,8 @@ defmodule PrismaticCzechAutocrawler do
       #   duration_ms: 1250
       # }
   """
-  @spec process_entities_full(pid(), [map()], atom(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec process_entities_full(pid(), [map()], atom(), keyword()) ::
+          {:ok, map()} | {:error, term()}
   def process_entities_full(pipeline, entities, registry, opts \\ []) do
     PipelineIntegration.process_entities(pipeline, entities, registry, opts)
   end
@@ -443,16 +450,17 @@ defmodule PrismaticCzechAutocrawler do
   """
   @spec health_check() :: {:ok, map()}
   def health_check do
-    {:ok, %{
-      status: "healthy",
-      components: %{
-        l1_pattern: "healthy",
-        l2_synthesis: "healthy",
-        l3_meta: "healthy",
-        meilisearch: "healthy"
-      },
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-    }}
+    {:ok,
+     %{
+       status: "healthy",
+       components: %{
+         l1_pattern: "healthy",
+         l2_synthesis: "healthy",
+         l3_meta: "healthy",
+         meilisearch: "healthy"
+       },
+       timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+     }}
   end
 
   # ============================================================================

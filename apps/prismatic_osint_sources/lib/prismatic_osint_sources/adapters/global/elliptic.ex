@@ -101,6 +101,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
   @spec analyze_wallet(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
   def analyze_wallet(blockchain, address, state) do
     url = "#{state.base_url}/wallet/synchronous"
+
     body = %{
       "subject" => %{
         "asset" => blockchain,
@@ -109,6 +110,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
       },
       "type" => "wallet_exposure"
     }
+
     post_request(url, body, state)
   end
 
@@ -118,6 +120,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
   @spec screen_transaction(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
   def screen_transaction(blockchain, tx_hash, state) do
     url = "#{state.base_url}/transaction/synchronous"
+
     body = %{
       "subject" => %{
         "asset" => blockchain,
@@ -126,6 +129,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
       },
       "type" => "source_of_funds"
     }
+
     post_request(url, body, state)
   end
 
@@ -250,14 +254,15 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
         category in ["sanctions", "darknet", "ransomware", "stolen_funds", "terrorism"]
       end)
 
-    risk_level = cond do
-      Enum.any?(exposures, &(Map.get(&1, "category") == "sanctions")) -> :critical
-      risk_score >= 0.8 -> :critical
-      match?([_ | _], high_risk_exposures) -> :high
-      risk_score >= 0.6 -> :high
-      risk_score >= 0.4 -> :medium
-      true -> :low
-    end
+    risk_level =
+      cond do
+        Enum.any?(exposures, &(Map.get(&1, "category") == "sanctions")) -> :critical
+        risk_score >= 0.8 -> :critical
+        match?([_ | _], high_risk_exposures) -> :high
+        risk_score >= 0.6 -> :high
+        risk_score >= 0.4 -> :medium
+        true -> :low
+      end
 
     [
       Finding.new(
@@ -297,7 +302,9 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
 
   @spec build_snippet(float(), String.t() | nil, String.t() | nil, [map()]) :: String.t()
   defp build_snippet(risk_score, entity_name, category, exposures) do
-    entity_str = if entity_name, do: "#{entity_name} (#{category || "Unknown"})", else: "Unknown entity"
+    entity_str =
+      if entity_name, do: "#{entity_name} (#{category || "Unknown"})", else: "Unknown entity"
+
     risk_pct = round(risk_score * 100)
 
     exposure_summary =
@@ -309,12 +316,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
 
     exposure_str = if exposure_summary == "", do: "None", else: exposure_summary
 
-    risk_indicator = cond do
-      risk_pct >= 80 -> "🔴 CRITICAL"
-      risk_pct >= 60 -> "🟠 HIGH"
-      risk_pct >= 40 -> "🟡 MEDIUM"
-      true -> "🟢 LOW"
-    end
+    risk_indicator =
+      cond do
+        risk_pct >= 80 -> "🔴 CRITICAL"
+        risk_pct >= 60 -> "🟠 HIGH"
+        risk_pct >= 40 -> "🟡 MEDIUM"
+        true -> "🟢 LOW"
+      end
 
     """
     Risk Score: #{risk_pct}% #{risk_indicator}

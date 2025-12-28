@@ -38,20 +38,20 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
   }
 
   @type paradigm_state :: %{
-    paradigm_version: String.t(),
-    discovered_dimensions: map(),
-    active_dimensions: list(),
-    transcendence_level: non_neg_integer(),
-    paradigm_breakthrough_count: non_neg_integer(),
-    quality_redefinition_events: list(),
-    last_dimension_discovery: DateTime.t(),
-    last_paradigm_shift: DateTime.t(),
-    temporal_coherence_score: float(),
-    semantic_entropy_score: float(),
-    anticipation_accuracy: float(),
-    evolution_trajectory: list(),
-    paradigm_fitness_history: list()
-  }
+          paradigm_version: String.t(),
+          discovered_dimensions: map(),
+          active_dimensions: list(),
+          transcendence_level: non_neg_integer(),
+          paradigm_breakthrough_count: non_neg_integer(),
+          quality_redefinition_events: list(),
+          last_dimension_discovery: DateTime.t(),
+          last_paradigm_shift: DateTime.t(),
+          temporal_coherence_score: float(),
+          semantic_entropy_score: float(),
+          anticipation_accuracy: float(),
+          evolution_trajectory: list(),
+          paradigm_fitness_history: list()
+        }
 
   defstruct [
     :paradigm_version,
@@ -172,9 +172,9 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
           end)
 
         new_state = %{
-          state |
-          discovered_dimensions: updated_dimensions,
-          last_dimension_discovery: DateTime.utc_now() |> DateTime.truncate(:second)
+          state
+          | discovered_dimensions: updated_dimensions,
+            last_dimension_discovery: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:reply, {:ok, new_dimensions}, new_state}
@@ -241,19 +241,20 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
 
     # Update state
     new_state = %{
-      state |
-      paradigm_version: new_version,
-      transcendence_level: new_transcendence_level,
-      paradigm_breakthrough_count: state.paradigm_breakthrough_count + 1,
-      last_paradigm_shift: DateTime.utc_now() |> DateTime.truncate(:second),
-      quality_redefinition_events: [shift_event | state.quality_redefinition_events],
-      evolution_trajectory: [
-        %{
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-          transcendence_level: new_transcendence_level,
-          paradigm_version: new_version
-        } | state.evolution_trajectory
-      ]
+      state
+      | paradigm_version: new_version,
+        transcendence_level: new_transcendence_level,
+        paradigm_breakthrough_count: state.paradigm_breakthrough_count + 1,
+        last_paradigm_shift: DateTime.utc_now() |> DateTime.truncate(:second),
+        quality_redefinition_events: [shift_event | state.quality_redefinition_events],
+        evolution_trajectory: [
+          %{
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+            transcendence_level: new_transcendence_level,
+            paradigm_version: new_version
+          }
+          | state.evolution_trajectory
+        ]
     }
 
     # Emit telemetry
@@ -328,7 +329,10 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
           reasons: ["Paradigm fitness below threshold", "New dimensions available"]
         }
 
-        Logger.info("🚨 L4 PARADIGM SHIFT RECOMMENDED: Confidence #{Float.round(shift_result.confidence, 3)}")
+        Logger.info(
+          "🚨 L4 PARADIGM SHIFT RECOMMENDED: Confidence #{Float.round(shift_result.confidence, 3)}"
+        )
+
         shift_result
       else
         %{
@@ -372,27 +376,69 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
 
   @impl true
   def handle_cast(:perform_discovery, state) do
-    # Asynchronous dimension discovery
-    case discover_dimensions() do
-      {:ok, _dimensions} ->
-        Logger.debug("✅ L4 background discovery completed")
-      {:error, reason} ->
-        Logger.error("❌ L4 background discovery failed: #{inspect(reason)}")
-    end
+    # Asynchronous dimension discovery - call the internal function directly
+    # to avoid GenServer self-call deadlock
+    Logger.debug("🔍 L4 DIMENSION DISCOVERY: Starting codebase analysis")
 
-    {:noreply, state}
+    codebase_state = build_codebase_state()
+
+    new_state =
+      case QualityDimensionDiscovery.discover_dimensions(codebase_state) do
+        {:ok, new_dimensions} ->
+          Logger.info("✨ Discovered #{length(new_dimensions)} new quality dimensions")
+
+          # Emit telemetry for each discovered dimension
+          Enum.each(new_dimensions, fn dim ->
+            TelemetrySupervisor.emit_dimension_discovered(
+              dim.name,
+              dim.validation_score,
+              dim.weight,
+              dim.discovery_method
+            )
+          end)
+
+          # Update state with new dimensions
+          updated_dimensions =
+            Enum.reduce(new_dimensions, state.discovered_dimensions, fn dim, acc ->
+              Map.put(acc, dim.name, dim)
+            end)
+
+          %{
+            state
+            | discovered_dimensions: updated_dimensions,
+              last_dimension_discovery: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+
+        {:error, reason} ->
+          Logger.error("❌ L4 dimension discovery failed: #{inspect(reason)}")
+          state
+      end
+
+    {:noreply, new_state}
   end
 
   @impl true
   def handle_cast(:check_evolution_opportunity, state) do
-    # Check if evolution opportunity exists
-    case check_paradigm_shift() do
-      {:ok, %{recommended: true} = result} ->
-        Logger.info("🚨 L4 EVOLUTION OPPORTUNITY: #{inspect(result.reasons)}")
-      {:ok, _} ->
-        Logger.debug("✅ L4 paradigm stable")
-      {:error, reason} ->
-        Logger.error("❌ L4 evolution check failed: #{inspect(reason)}")
+    # Check if evolution opportunity exists - call internal function directly
+    # to avoid GenServer self-call deadlock
+    Logger.debug("🔮 L4 PARADIGM CHECK: Analyzing shift opportunity")
+
+    # Analyze current paradigm fitness
+    paradigm_fitness = calculate_paradigm_fitness(state)
+
+    # Check if shift is recommended
+    shift_threshold = 0.85
+    recommended = paradigm_fitness < shift_threshold
+
+    if recommended do
+      # Suggest new paradigm dimensions
+      suggested_dimensions = suggest_paradigm_dimensions(state)
+
+      Logger.info(
+        "🚨 L4 EVOLUTION OPPORTUNITY: Confidence #{Float.round(1.0 - paradigm_fitness, 3)}, dimensions: #{inspect(suggested_dimensions)}"
+      )
+    else
+      Logger.debug("✅ L4 paradigm stable (fitness: #{Float.round(paradigm_fitness, 3)})")
     end
 
     {:noreply, state}
@@ -418,8 +464,10 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
         |> String.split("\n")
         |> Enum.count()
         |> Kernel.-(1)
+
       _ ->
-        1000  # Default fallback
+        # Default fallback
+        1000
     end
   end
 
@@ -427,8 +475,10 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
     case System.cmd("git", ["rev-list", "--count", "HEAD", "--since=1.month.ago"]) do
       {output, 0} ->
         output |> String.trim() |> String.to_integer()
+
       _ ->
-        20  # Default fallback
+        # Default fallback
+        20
     end
   end
 
@@ -476,9 +526,9 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
     breakthrough_score = max(0.0, 1.0 - state.paradigm_breakthrough_count / 10.0)
 
     temporal_weight * temporal_score +
-    semantic_weight * semantic_score +
-    dimension_weight * dimension_score +
-    breakthrough_weight * breakthrough_score
+      semantic_weight * semantic_score +
+      dimension_weight * dimension_score +
+      breakthrough_weight * breakthrough_score
   end
 
   defp suggest_paradigm_dimensions(_state) do

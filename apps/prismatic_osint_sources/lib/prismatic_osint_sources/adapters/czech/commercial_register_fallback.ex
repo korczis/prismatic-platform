@@ -428,7 +428,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
       {:ok, document} ->
         results =
           document
-          |> Floki.find("table.search-results tbody tr, .vysledky table tbody tr, table tr[data-ico]")
+          |> Floki.find(
+            "table.search-results tbody tr, .vysledky table tbody tr, table tr[data-ico]"
+          )
           |> Enum.map(&extract_company_from_row/1)
           |> Enum.reject(&is_nil/1)
 
@@ -451,7 +453,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
 
       %{
         company_id: extract_company_id_from_link(name_link),
-        company_name: extract_text_from_element(name_link) || extract_text_from_element(Enum.at(cells, 0)),
+        company_name:
+          extract_text_from_element(name_link) || extract_text_from_element(Enum.at(cells, 0)),
         ico: extract_ico_from_cells(cells),
         legal_form: extract_legal_form_from_cells(cells),
         registration_court: extract_court_from_cells(cells),
@@ -499,7 +502,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
 
     Enum.find_value(cells, fn cell ->
       text = extract_text_from_element(cell) || ""
-      Enum.find(forms, fn form -> String.contains?(String.downcase(text), String.downcase(form)) end)
+
+      Enum.find(forms, fn form ->
+        String.contains?(String.downcase(text), String.downcase(form))
+      end)
     end) || "unknown"
   end
 
@@ -545,7 +551,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
           registration_court: extract_detail_field(document, "Rejstříkový soud"),
           registered_office: extract_detail_field(document, "Sídlo"),
           business_activities: extract_business_activities(document),
-          share_capital: extract_detail_field(document, "Základní kapitál") |> parse_currency_amount(),
+          share_capital:
+            extract_detail_field(document, "Základní kapitál") |> parse_currency_amount(),
           statutory_body: extract_statutory_body(document),
           shareholders: extract_shareholders(document),
           status: extract_company_status(document),
@@ -557,12 +564,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
         {:ok, details}
 
       {:error, reason} ->
-        Logger.error("Commercial Register detail parsing failed for #{company_id}: #{inspect(reason)}")
+        Logger.error(
+          "Commercial Register detail parsing failed for #{company_id}: #{inspect(reason)}"
+        )
+
         {:error, {:parse_error, reason}}
     end
   end
 
-  defp parse_company_details(_, company_id), do: {:ok, %{company_id: company_id, status: :parse_error}}
+  defp parse_company_details(_, company_id),
+    do: {:ok, %{company_id: company_id, status: :parse_error}}
 
   defp extract_text(document, selectors) when is_binary(selectors) do
     selectors
@@ -608,7 +619,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
 
   defp extract_business_activities(document) do
     document
-    |> Floki.find(".predmet-podnikani li, td:contains('Předmět podnikání') + td, .business-activities li")
+    |> Floki.find(
+      ".predmet-podnikani li, td:contains('Předmět podnikání') + td, .business-activities li"
+    )
     |> Enum.map(&extract_text_from_element/1)
     |> Enum.reject(&is_nil/1)
     |> Enum.join("; ")
@@ -682,7 +695,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
     status_text = extract_text(document, ".stav, .status, td:contains('Stav') + td")
 
     case status_text do
-      nil -> "active"
+      nil ->
+        "active"
+
       text when is_binary(text) ->
         cond do
           text =~ ~r/likvidace/i -> "in_liquidation"
@@ -760,6 +775,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
       :undefined ->
         :ets.new(@cache_table, [:set, :public, :named_table])
         :ok
+
       _tid ->
         :ok
     end

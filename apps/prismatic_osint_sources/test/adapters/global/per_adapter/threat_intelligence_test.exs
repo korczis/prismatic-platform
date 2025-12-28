@@ -109,10 +109,14 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
       {:ok, state} = Censys.init(api_id: "id", api_secret: "secret")
 
       string_result = Censys.run("8.8.8.8", state)
-      assert match?({:ok, findings} when is_list(findings), string_result) or match?({:error, _}, string_result)
+
+      assert match?({:ok, findings} when is_list(findings), string_result) or
+               match?({:error, _}, string_result)
 
       map_result = Censys.run(%{query: "services.port:443"}, state)
-      assert match?({:ok, findings} when is_list(findings), map_result) or match?({:error, _}, map_result)
+
+      assert match?({:ok, findings} when is_list(findings), map_result) or
+               match?({:error, _}, map_result)
     end
   end
 
@@ -139,7 +143,9 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
     test "handles file hash subjects" do
       {:ok, state} = VirusTotal.init(api_key: "test-key")
       # SHA256 hash
-      result = VirusTotal.run("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", state)
+      result =
+        VirusTotal.run("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", state)
+
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 
@@ -273,7 +279,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
 
     test "handles file hash subjects" do
       {:ok, state} = AlienVaultOTX.init(api_key: "test-key")
-      result = AlienVaultOTX.run(%{file_hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, state)
+
+      result =
+        AlienVaultOTX.run(
+          %{file_hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+          state
+        )
+
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
   end
@@ -354,7 +366,10 @@ defmodule PrismaticOsintSources.Adapters.Global.PerAdapter.ThreatIntelligenceTes
 
     test "handles IOC hash subjects" do
       {:ok, state} = ThreatFox.init([])
-      result = ThreatFox.run("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", state)
+
+      result =
+        ThreatFox.run("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", state)
+
       assert match?({:ok, findings} when is_list(findings), result) or match?({:error, _}, result)
     end
 

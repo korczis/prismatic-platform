@@ -306,7 +306,9 @@ defmodule Prismatic.ResourcePredictor do
       _real_model ->
         # Real LSTM inference using Nx/EXLA (see PLAT-1003 in deferred features backlog)
         # Would use Nx.predict/2 with compiled EXLA graph
-        {:error, :not_implemented}
+        {:error,
+         {:feature_disabled, :lstm_inference,
+          "LSTM inference requires Nx/EXLA integration. See PLAT-1003 in deferred features backlog."}}
     end
   end
 

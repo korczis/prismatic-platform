@@ -389,11 +389,11 @@ defmodule Prismatic.Reports.Builder do
           "<p>No beneficial owners recorded.</p>"
 
         [_ | _] ->
-        """
-        <ul>
-          #{Enum.map(owners, &"<li>#{inspect(&1)}</li>") |> Enum.join("\n")}
-        </ul>
-        """
+          """
+          <ul>
+            #{Enum.map(owners, &"<li>#{inspect(&1)}</li>") |> Enum.join("\n")}
+          </ul>
+          """
       end
     else
       "<p>No beneficial owner data available.</p>"

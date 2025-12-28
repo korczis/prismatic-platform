@@ -257,7 +257,8 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
       else
         [
           Finding.new(
-            title: "DNSDumpster: #{domain} - #{length(dns_records)} Record(s), #{length(subdomains)} Subdomain(s)",
+            title:
+              "DNSDumpster: #{domain} - #{length(dns_records)} Record(s), #{length(subdomains)} Subdomain(s)",
             snippet: build_main_snippet(dns_records, subdomains),
             category: :technical,
             risk_level: :low,

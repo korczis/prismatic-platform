@@ -63,7 +63,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 10, files_affected: 1}
       }
 
-      assert {:approved, %ApprovalToken{} = token} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:approved, %ApprovalToken{} = token} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
+
       assert token.approval_type == :automatic
       assert is_binary(token.token_id)
     end
@@ -75,7 +77,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         type: :autoevolve,
         scope: :module,
         target: "MyModule",
-        changes: %{lines_affected: 50, files_affected: 1}  # Keep files_affected low
+        # Keep files_affected low
+        changes: %{lines_affected: 50, files_affected: 1}
       }
 
       result = AutohealAutoevolveSafetyLimits.request_modification(modification)
@@ -83,6 +86,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
       case result do
         {:approved, token} ->
           assert is_struct(token, ApprovalToken)
+
         {:pending_approval, ticket_id} ->
           # May require approval based on impact assessment
           assert is_binary(ticket_id)
@@ -99,7 +103,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 15}
       }
 
-      assert {:approved, token} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:approved, token} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
+
       assert token.approval_type == :automatic
     end
 
@@ -113,7 +119,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 30}
       }
 
-      assert {:approved, token} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:approved, token} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
+
       assert is_binary(token.token_id)
     end
   end
@@ -136,12 +144,18 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         {:pending_approval, ticket_id} ->
           assert is_binary(ticket_id)
           assert String.starts_with?(ticket_id, "ticket_")
+
         {:rejected, {:impact_exceeded, _, _}} ->
-          assert true  # Impact exceeded is also valid
+          # Impact exceeded is also valid
+          assert true
+
         {:rejected, {:lines_exceeded, _, _}} ->
-          assert true  # Lines exceeded is also valid
+          # Lines exceeded is also valid
+          assert true
+
         {:rejected, {:files_exceeded, _, _}} ->
-          assert true  # Files exceeded is also valid
+          # Files exceeded is also valid
+          assert true
       end
     end
 
@@ -151,7 +165,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
       modification = %{
         type: :autoheal,
         scope: :module,
-        target: "Prismatic.Auth.Session",  # Contains "Auth" -> authentication category
+        # Contains "Auth" -> authentication category
+        target: "Prismatic.Auth.Session",
         changes: %{lines_affected: 20}
       }
 
@@ -161,6 +176,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
       case result do
         {:pending_approval, ticket_id} ->
           assert is_binary(ticket_id)
+
         {:approved, _token} ->
           # May be approved if category detection doesn't match
           assert true
@@ -183,12 +199,15 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
       case result do
         {:pending_approval, ticket_id} ->
           assert String.starts_with?(ticket_id, "ticket_")
+
         {:approved, _token} ->
           # May be approved if impact assessment is within limits
           assert true
+
         {:rejected, {:impact_exceeded, score, limit}} ->
           # Impact exceeded is valid - score should be higher than limit
           assert score > limit
+
         {:rejected, reason} ->
           # Other rejection reasons are also valid for high impact
           assert reason != nil
@@ -210,7 +229,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 5}
       }
 
-      assert {:rejected, :emergency_brake_active} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:rejected, :emergency_brake_active} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
     end
 
     test "rejects modifications exceeding line limits" do
@@ -220,10 +240,12 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         type: :autoheal,
         scope: :module,
         target: "HugeModule",
-        changes: %{lines_affected: 1000}  # Exceeds default 500 limit
+        # Exceeds default 500 limit
+        changes: %{lines_affected: 1000}
       }
 
-      assert {:rejected, {:lines_exceeded, _, _}} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:rejected, {:lines_exceeded, _, _}} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
     end
 
     test "rejects modifications exceeding file limits" do
@@ -233,10 +255,12 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         type: :autoheal,
         scope: :system,
         target: "MultiFileChange",
-        changes: %{files_affected: 20}  # Exceeds default 10 limit
+        # Exceeds default 10 limit
+        changes: %{files_affected: 20}
       }
 
-      assert {:rejected, {:files_exceeded, _, _}} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:rejected, {:files_exceeded, _, _}} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
     end
 
     test "rejects modifications targeting immutable safety modules" do
@@ -249,7 +273,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 10}
       }
 
-      assert {:rejected, :immutable_target} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:rejected, :immutable_target} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
     end
 
     test "rejects self-modifying safety limit modifications" do
@@ -262,7 +287,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 5}
       }
 
-      assert {:rejected, :immutable_target} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:rejected, :immutable_target} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
     end
   end
 
@@ -332,7 +358,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 300}
       }
 
-      {:pending_approval, _ticket_id} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      {:pending_approval, _ticket_id} =
+        AutohealAutoevolveSafetyLimits.request_modification(modification)
 
       pending = AutohealAutoevolveSafetyLimits.get_pending_approvals()
       assert is_list(pending)
@@ -347,13 +374,18 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 300}
       }
 
-      {:pending_approval, ticket_id} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      {:pending_approval, ticket_id} =
+        AutohealAutoevolveSafetyLimits.request_modification(modification)
 
-      result = AutohealAutoevolveSafetyLimits.process_human_approval(ticket_id, :approved, %{approver: "admin"})
+      result =
+        AutohealAutoevolveSafetyLimits.process_human_approval(ticket_id, :approved, %{
+          approver: "admin"
+        })
 
       case result do
         {:ok, %ApprovalToken{} = token} ->
           assert token.approval_type == :human
+
         {:rejected, _reason} ->
           # May be rejected if ticket expired or other reasons
           assert true
@@ -369,9 +401,13 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 300}
       }
 
-      {:pending_approval, ticket_id} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      {:pending_approval, ticket_id} =
+        AutohealAutoevolveSafetyLimits.request_modification(modification)
 
-      result = AutohealAutoevolveSafetyLimits.process_human_approval(ticket_id, :rejected, %{reason: "Too risky"})
+      result =
+        AutohealAutoevolveSafetyLimits.process_human_approval(ticket_id, :rejected, %{
+          reason: "Too risky"
+        })
 
       assert {:rejected, :human_rejected} = result
     end
@@ -379,7 +415,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
     test "handles non-existent ticket" do
       start_supervised!(AutohealAutoevolveSafetyLimits)
 
-      result = AutohealAutoevolveSafetyLimits.process_human_approval("invalid_ticket", :approved, %{})
+      result =
+        AutohealAutoevolveSafetyLimits.process_human_approval("invalid_ticket", :approved, %{})
 
       assert {:error, :ticket_not_found} = result
     end
@@ -389,7 +426,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
     test "creates checkpoint" do
       start_supervised!(AutohealAutoevolveSafetyLimits)
 
-      assert {:ok, checkpoint_id} = AutohealAutoevolveSafetyLimits.create_checkpoint("test_checkpoint")
+      assert {:ok, checkpoint_id} =
+               AutohealAutoevolveSafetyLimits.create_checkpoint("test_checkpoint")
+
       assert is_binary(checkpoint_id)
       assert String.starts_with?(checkpoint_id, "chkpt_")
     end
@@ -398,7 +437,10 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
       start_supervised!(AutohealAutoevolveSafetyLimits)
 
       state_snapshot = %{modules: ["ModuleA", "ModuleB"], version: "1.0.0"}
-      assert {:ok, checkpoint_id} = AutohealAutoevolveSafetyLimits.create_checkpoint("with_state", state_snapshot)
+
+      assert {:ok, checkpoint_id} =
+               AutohealAutoevolveSafetyLimits.create_checkpoint("with_state", state_snapshot)
+
       assert is_binary(checkpoint_id)
     end
 
@@ -417,7 +459,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
 
       {:ok, checkpoint_id} = AutohealAutoevolveSafetyLimits.create_checkpoint("rollback_test")
 
-      assert {:ok, rollback_details} = AutohealAutoevolveSafetyLimits.rollback_to_checkpoint(checkpoint_id)
+      assert {:ok, rollback_details} =
+               AutohealAutoevolveSafetyLimits.rollback_to_checkpoint(checkpoint_id)
+
       assert Map.has_key?(rollback_details, :checkpoint_id)
       assert Map.has_key?(rollback_details, :rolled_back_at)
       assert rollback_details.checkpoint_id == checkpoint_id
@@ -426,7 +470,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
     test "fails rollback for non-existent checkpoint" do
       start_supervised!(AutohealAutoevolveSafetyLimits)
 
-      assert {:error, :checkpoint_not_found} = AutohealAutoevolveSafetyLimits.rollback_to_checkpoint("invalid_checkpoint")
+      assert {:error, :checkpoint_not_found} =
+               AutohealAutoevolveSafetyLimits.rollback_to_checkpoint("invalid_checkpoint")
     end
   end
 
@@ -448,7 +493,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
       {:approved, token} = AutohealAutoevolveSafetyLimits.request_modification(modification)
 
       failure_details = %{error: "Compilation failed", line: 42}
-      assert {:ok, _result} = AutohealAutoevolveSafetyLimits.report_failure(token.token_id, failure_details)
+
+      assert {:ok, _result} =
+               AutohealAutoevolveSafetyLimits.report_failure(token.token_id, failure_details)
     end
 
     test "handles invalid token for confirmation" do
@@ -475,7 +522,9 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
       :ok = AutohealAutoevolveSafetyLimits.activate_emergency_brake("Test")
 
       modification = %{type: :autoheal, target: "Any.module", changes: %{lines_affected: 1}}
-      assert {:rejected, :emergency_brake_active} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+
+      assert {:rejected, :emergency_brake_active} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
     end
 
     test "deactivates emergency brake with authorization" do
@@ -612,13 +661,15 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         invalid_key: "invalid_value"
       }
 
-      assert {:error, {:invalid_configuration_keys, _}} = AutohealAutoevolveSafetyLimits.configure(invalid_config)
+      assert {:error, {:invalid_configuration_keys, _}} =
+               AutohealAutoevolveSafetyLimits.configure(invalid_config)
     end
 
     test "rejects non-map configuration" do
       start_supervised!(AutohealAutoevolveSafetyLimits)
 
-      assert {:error, :invalid_configuration_format} = AutohealAutoevolveSafetyLimits.configure("not_a_map")
+      assert {:error, :invalid_configuration_format} =
+               AutohealAutoevolveSafetyLimits.configure("not_a_map")
     end
   end
 
@@ -626,21 +677,24 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
     test "handles concurrent modification requests" do
       start_supervised!(AutohealAutoevolveSafetyLimits)
 
-      tasks = Enum.map(1..10, fn i ->
-        Task.async(fn ->
-          modification = %{
-            type: :autoheal,
-            target: "Module#{i}.func/0",
-            changes: %{lines_affected: 5}
-          }
-          AutohealAutoevolveSafetyLimits.request_modification(modification)
+      tasks =
+        Enum.map(1..10, fn i ->
+          Task.async(fn ->
+            modification = %{
+              type: :autoheal,
+              target: "Module#{i}.func/0",
+              changes: %{lines_affected: 5}
+            }
+
+            AutohealAutoevolveSafetyLimits.request_modification(modification)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       # All should complete without errors
       assert length(results) == 10
+
       Enum.each(results, fn result ->
         case result do
           {:approved, _} -> assert true
@@ -653,11 +707,12 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
     test "handles concurrent checkpoint creation" do
       start_supervised!(AutohealAutoevolveSafetyLimits)
 
-      tasks = Enum.map(1..5, fn i ->
-        Task.async(fn ->
-          AutohealAutoevolveSafetyLimits.create_checkpoint("checkpoint_#{i}")
+      tasks =
+        Enum.map(1..5, fn i ->
+          Task.async(fn ->
+            AutohealAutoevolveSafetyLimits.create_checkpoint("checkpoint_#{i}")
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
@@ -687,7 +742,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
     test "handles modification with missing fields" do
       start_supervised!(AutohealAutoevolveSafetyLimits)
 
-      modification = %{type: :autoheal}  # Missing target and changes
+      # Missing target and changes
+      modification = %{type: :autoheal}
       result = AutohealAutoevolveSafetyLimits.request_modification(modification)
 
       case result do
@@ -710,7 +766,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
       }
 
       # Should be rejected due to magnitude constraints
-      assert {:rejected, _reason} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:rejected, _reason} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
     end
 
     test "maintains state after errors" do
@@ -736,7 +793,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 10}
       }
 
-      assert {:rejected, :immutable_target} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:rejected, :immutable_target} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
     end
 
     test "provides comprehensive audit trail (Auditni Stopa)" do
@@ -762,6 +820,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
 
       Enum.each(modifications, fn modification ->
         result = AutohealAutoevolveSafetyLimits.request_modification(modification)
+
         case result do
           {:approved, _} -> assert true
           {:rejected, _} -> assert true
@@ -803,7 +862,8 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
         changes: %{lines_affected: 5}
       }
 
-      assert {:rejected, :immutable_target} = AutohealAutoevolveSafetyLimits.request_modification(modification)
+      assert {:rejected, :immutable_target} =
+               AutohealAutoevolveSafetyLimits.request_modification(modification)
     end
 
     test "provides health status for monitoring" do
@@ -836,9 +896,10 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimitsTest do
     test "handles multiple requests efficiently" do
       start_supervised!(AutohealAutoevolveSafetyLimits)
 
-      modifications = Enum.map(1..50, fn i ->
-        %{type: :autoheal, target: "Module#{i}.func/0", changes: %{lines_affected: 5}}
-      end)
+      modifications =
+        Enum.map(1..50, fn i ->
+          %{type: :autoheal, target: "Module#{i}.func/0", changes: %{lines_affected: 5}}
+        end)
 
       start_time = System.monotonic_time(:millisecond)
 

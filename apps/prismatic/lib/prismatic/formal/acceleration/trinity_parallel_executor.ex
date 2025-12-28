@@ -18,27 +18,30 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
 
   @type strategy :: :full_parallel | :staged_parallel | :dependency_aware | :adaptive
   @type execution_request :: %{
-    kuzu_queries: [term()],
-    prolog_goals: [term()],
-    lean4_proofs: [term()],
-    strategy: strategy(),
-    timeout: non_neg_integer(),
-    correlation_id: String.t()
-  }
+          kuzu_queries: [term()],
+          prolog_goals: [term()],
+          lean4_proofs: [term()],
+          strategy: strategy(),
+          timeout: non_neg_integer(),
+          correlation_id: String.t()
+        }
 
   @type execution_result :: %{
-    kuzu_results: [term()],
-    prolog_results: [term()],
-    lean4_results: [term()],
-    execution_time: non_neg_integer(),
-    parallel_efficiency: float(),
-    strategy_used: strategy()
-  }
+          kuzu_results: [term()],
+          prolog_results: [term()],
+          lean4_results: [term()],
+          execution_time: non_neg_integer(),
+          parallel_efficiency: float(),
+          strategy_used: strategy()
+        }
 
   # Worker pool sizes optimized for component characteristics
-  @kuzu_workers 20    # Graph operations benefit from high parallelization
-  @prolog_workers 10  # Inference scales moderately
-  @lean4_workers 5    # Theorem proving requires more memory per worker
+  # Graph operations benefit from high parallelization
+  @kuzu_workers 20
+  # Inference scales moderately
+  @prolog_workers 10
+  # Theorem proving requires more memory per worker
+  @lean4_workers 5
 
   @default_timeout 30_000
 
@@ -86,7 +89,9 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
       }
     }
 
-    Logger.info("[TrinityParallelExecutor] Initialized with worker pools: KuzuDB=#{@kuzu_workers}, Prolog=#{@prolog_workers}, Lean4=#{@lean4_workers}")
+    Logger.info(
+      "[TrinityParallelExecutor] Initialized with worker pools: KuzuDB=#{@kuzu_workers}, Prolog=#{@prolog_workers}, Lean4=#{@lean4_workers}"
+    )
 
     {:ok, state}
   end
@@ -100,12 +105,13 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
       strategy = select_strategy(request, state)
 
       # Execute based on strategy
-      results = case strategy do
-        :full_parallel -> execute_full_parallel(request, state)
-        :staged_parallel -> execute_staged_parallel(request, state)
-        :dependency_aware -> execute_dependency_aware(request, state)
-        :adaptive -> execute_adaptive(request, state)
-      end
+      results =
+        case strategy do
+          :full_parallel -> execute_full_parallel(request, state)
+          :staged_parallel -> execute_staged_parallel(request, state)
+          :dependency_aware -> execute_dependency_aware(request, state)
+          :adaptive -> execute_adaptive(request, state)
+        end
 
       execution_time = System.monotonic_time(:millisecond) - start_time
       parallel_efficiency = calculate_efficiency(request, execution_time)
@@ -123,13 +129,16 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
       }
 
       # Emit telemetry
-      :telemetry.execute([:prismatic, :trinity, :parallel_execution], %{
-        execution_time: execution_time,
-        parallel_efficiency: parallel_efficiency
-      }, %{strategy: strategy, correlation_id: request.correlation_id})
+      :telemetry.execute(
+        [:prismatic, :trinity, :parallel_execution],
+        %{
+          execution_time: execution_time,
+          parallel_efficiency: parallel_efficiency
+        },
+        %{strategy: strategy, correlation_id: request.correlation_id}
+      )
 
       {:reply, {:ok, result}, new_state}
-
     rescue
       error ->
         Logger.error("[TrinityParallelExecutor] Execution failed: #{inspect(error)}")
@@ -156,12 +165,16 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
   defp start_worker_pool(type, size) do
     pool_name = :"trinity_#{type}_pool"
 
-    :poolboy.start_link([
-      name: {:local, pool_name},
-      worker_module: worker_module_for(type),
-      size: size,
-      max_overflow: div(size, 2)  # 50% overflow capacity
-    ], [type: type])
+    :poolboy.start_link(
+      [
+        name: {:local, pool_name},
+        worker_module: worker_module_for(type),
+        size: size,
+        # 50% overflow capacity
+        max_overflow: div(size, 2)
+      ],
+      type: type
+    )
 
     pool_name
   end
@@ -179,11 +192,14 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
     total_work = kuzu_count + prolog_count + lean4_count
 
     cond do
-      total_work < 5 -> :full_parallel  # Small workload - just parallel everything
-      kuzu_count > prolog_count + lean4_count -> :staged_parallel  # KuzuDB heavy
+      # Small workload - just parallel everything
+      total_work < 5 -> :full_parallel
+      # KuzuDB heavy
+      kuzu_count > prolog_count + lean4_count -> :staged_parallel
       true -> :full_parallel
     end
   end
+
   defp select_strategy(request, _state), do: request.strategy
 
   defp execute_full_parallel(request, state) do
@@ -209,8 +225,12 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
 
     # Stage 2: Prolog and Lean4 in parallel (using KuzuDB results)
     tasks = [
-      Task.async(fn -> execute_prolog_batch(request.prolog_goals, state.pools.prolog, kuzu_results) end),
-      Task.async(fn -> execute_lean4_batch(request.lean4_proofs, state.pools.lean4, kuzu_results) end)
+      Task.async(fn ->
+        execute_prolog_batch(request.prolog_goals, state.pools.prolog, kuzu_results)
+      end),
+      Task.async(fn ->
+        execute_lean4_batch(request.lean4_proofs, state.pools.lean4, kuzu_results)
+      end)
     ]
 
     [prolog_results, lean4_results] = Task.await_many(tasks, request.timeout)
@@ -228,14 +248,19 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
     execution_order = topological_sort(dep_graph)
 
     # Execute in dependency order with maximum parallelization per level
-    Enum.reduce(execution_order, %{kuzu_results: [], prolog_results: [], lean4_results: []}, fn level, acc ->
-      level_tasks = Enum.map(level, fn {type, item} ->
-        Task.async(fn -> execute_single(type, item, get_pool_for(type, state), acc) end)
-      end)
+    Enum.reduce(
+      execution_order,
+      %{kuzu_results: [], prolog_results: [], lean4_results: []},
+      fn level, acc ->
+        level_tasks =
+          Enum.map(level, fn {type, item} ->
+            Task.async(fn -> execute_single(type, item, get_pool_for(type, state), acc) end)
+          end)
 
-      level_results = Task.await_many(level_tasks, request.timeout)
-      merge_results(acc, level_results)
-    end)
+        level_results = Task.await_many(level_tasks, request.timeout)
+        merge_results(acc, level_results)
+      end
+    )
   end
 
   defp execute_adaptive(request, state) do
@@ -288,16 +313,22 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
 
   defp estimate_serial_time(request) do
     # Rough estimates based on component characteristics
-    kuzu_time = length(request.kuzu_queries) * 50  # 50ms per query
-    prolog_time = length(request.prolog_goals) * 100  # 100ms per goal
-    lean4_time = length(request.lean4_proofs) * 500  # 500ms per proof
+    # 50ms per query
+    kuzu_time = length(request.kuzu_queries) * 50
+    # 100ms per goal
+    prolog_time = length(request.prolog_goals) * 100
+    # 500ms per proof
+    lean4_time = length(request.lean4_proofs) * 500
 
     kuzu_time + prolog_time + lean4_time
   end
 
   defp update_metrics(state, strategy, efficiency) do
     new_total = state.metrics.total_executions + 1
-    new_avg = (state.metrics.parallel_efficiency_avg * state.metrics.total_executions + efficiency) / new_total
+
+    new_avg =
+      (state.metrics.parallel_efficiency_avg * state.metrics.total_executions + efficiency) /
+        new_total
 
     new_strategy_usage = Map.update!(state.metrics.strategy_usage, strategy, &(&1 + 1))
 

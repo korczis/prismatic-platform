@@ -250,9 +250,10 @@ defmodule PrismaticCzechAutocrawler.MeilisearchIndexer do
   def handle_call({:index_entities_batch, entities, opts}, _from, state) do
     case index_entities_batch_internal(entities, opts, state) do
       {:ok, indexed_count, rejected_count} ->
-        new_stats = state.stats
-        |> update_stats_count(:entity_indexed, indexed_count)
-        |> update_stats_count(:quality_rejected, rejected_count)
+        new_stats =
+          state.stats
+          |> update_stats_count(:entity_indexed, indexed_count)
+          |> update_stats_count(:quality_rejected, rejected_count)
 
         new_state = %{state | stats: new_stats}
         {:reply, :ok, new_state}
@@ -292,13 +293,14 @@ defmodule PrismaticCzechAutocrawler.MeilisearchIndexer do
   @impl true
   def handle_call(:get_stats, _from, state) do
     # Enhance stats with live Meilisearch index information
-    enhanced_stats = case get_index_info(state) do
-      {:ok, index_info} ->
-        Map.merge(state.stats, index_info)
+    enhanced_stats =
+      case get_index_info(state) do
+        {:ok, index_info} ->
+          Map.merge(state.stats, index_info)
 
-      {:error, _reason} ->
-        state.stats
-    end
+        {:error, _reason} ->
+          state.stats
+      end
 
     {:reply, {:ok, enhanced_stats}, state}
   end
@@ -356,7 +358,10 @@ defmodule PrismaticCzechAutocrawler.MeilisearchIndexer do
           {:error, reason}
       end
     else
-      Logger.debug("Entity rejected due to low quality score: #{Map.get(entity, :quality_score, "unknown")}")
+      Logger.debug(
+        "Entity rejected due to low quality score: #{Map.get(entity, :quality_score, "unknown")}"
+      )
+
       {:error, :quality_rejected}
     end
   end
@@ -365,11 +370,12 @@ defmodule PrismaticCzechAutocrawler.MeilisearchIndexer do
     force = Keyword.get(opts, :force, false)
 
     # Filter entities by quality unless forced
-    {valid_entities, rejected_count} = if force do
-      {entities, 0}
-    else
-      filter_entities_by_quality(entities, state.quality_threshold)
-    end
+    {valid_entities, rejected_count} =
+      if force do
+        {entities, 0}
+      else
+        filter_entities_by_quality(entities, state.quality_threshold)
+      end
 
     if Enum.empty?(valid_entities) do
       {:ok, 0, rejected_count}
@@ -378,9 +384,10 @@ defmodule PrismaticCzechAutocrawler.MeilisearchIndexer do
       search_entities = Enum.map(valid_entities, &transform_entity_for_search/1)
 
       # Create batch for Meilisearch
-      batch_data = Enum.map(search_entities, fn entity ->
-        {entity.id, entity}
-      end)
+      batch_data =
+        Enum.map(search_entities, fn entity ->
+          {entity.id, entity}
+        end)
 
       case PrismaticStorageMeilisearch.put_batch(state.index_name, batch_data) do
         :ok ->
@@ -452,7 +459,18 @@ defmodule PrismaticCzechAutocrawler.MeilisearchIndexer do
         "vos" => ["v.o.s.", "veřejná obchodní společnost"]
       },
       "stopWords" => [
-        "a", "s", "z", "v", "na", "se", "o", "k", "do", "pro", "od", "za"
+        "a",
+        "s",
+        "z",
+        "v",
+        "na",
+        "se",
+        "o",
+        "k",
+        "do",
+        "pro",
+        "od",
+        "za"
       ]
     }
 
@@ -482,9 +500,16 @@ defmodule PrismaticCzechAutocrawler.MeilisearchIndexer do
       name: Map.get(entity, :name) || Map.get(entity, "name"),
       legal_form: Map.get(entity, :legal_form) || Map.get(entity, "legal_form"),
       registry: Map.get(entity, :registry) || Map.get(entity, "registry"),
-      addresses: normalize_addresses(Map.get(entity, :addresses) || Map.get(entity, "addresses") || []),
-      representatives: normalize_representatives(Map.get(entity, :representatives) || Map.get(entity, "representatives") || []),
-      business_activities: normalize_business_activities(Map.get(entity, :business_activities) || Map.get(entity, "business_activities") || []),
+      addresses:
+        normalize_addresses(Map.get(entity, :addresses) || Map.get(entity, "addresses") || []),
+      representatives:
+        normalize_representatives(
+          Map.get(entity, :representatives) || Map.get(entity, "representatives") || []
+        ),
+      business_activities:
+        normalize_business_activities(
+          Map.get(entity, :business_activities) || Map.get(entity, "business_activities") || []
+        ),
       quality_score: Map.get(entity, :quality_score) || Map.get(entity, "quality_score") || 0.0,
       status: Map.get(entity, :status) || Map.get(entity, "status") || "active",
       created_at: Map.get(entity, :created_at) || Map.get(entity, "created_at"),
@@ -564,7 +589,7 @@ defmodule PrismaticCzechAutocrawler.MeilisearchIndexer do
     ico = Map.get(entity, :ico) || Map.get(entity, "ico") || ""
 
     [name, legal_form, ico]
-    |> Enum.filter(& &1 != "")
+    |> Enum.filter(&(&1 != ""))
     |> Enum.join(" ")
     |> normalize_for_search()
   end
@@ -596,36 +621,37 @@ defmodule PrismaticCzechAutocrawler.MeilisearchIndexer do
 
   defp update_stats(stats, :entity_indexed) do
     stats
-    |> Map.update(:entities_indexed, 1, & &1 + 1)
+    |> Map.update(:entities_indexed, 1, &(&1 + 1))
     |> Map.put(:last_indexed, DateTime.utc_now())
   end
 
   defp update_stats(stats, :quality_rejected) do
-    Map.update(stats, :quality_rejections, 1, & &1 + 1)
+    Map.update(stats, :quality_rejections, 1, &(&1 + 1))
   end
 
   defp update_stats(stats, :index_error) do
-    Map.update(stats, :index_errors, 1, & &1 + 1)
+    Map.update(stats, :index_errors, 1, &(&1 + 1))
   end
 
   defp update_stats_count(stats, :entity_indexed, count) do
     stats
-    |> Map.update(:entities_indexed, count, & &1 + count)
+    |> Map.update(:entities_indexed, count, &(&1 + count))
     |> Map.put(:last_indexed, DateTime.utc_now())
   end
 
   defp update_stats_count(stats, :quality_rejected, count) do
-    Map.update(stats, :quality_rejections, count, & &1 + count)
+    Map.update(stats, :quality_rejections, count, &(&1 + count))
   end
 
   defp get_index_info(state) do
     case PrismaticStorageMeilisearch.get_index_stats(state.index_name) do
       {:ok, index_stats} ->
-        {:ok, %{
-          index_size: index_stats["indexSize"] || "unknown",
-          document_count: index_stats["numberOfDocuments"] || 0,
-          is_indexing: index_stats["isIndexing"] || false
-        }}
+        {:ok,
+         %{
+           index_size: index_stats["indexSize"] || "unknown",
+           document_count: index_stats["numberOfDocuments"] || 0,
+           is_indexing: index_stats["isIndexing"] || false
+         }}
 
       {:error, reason} ->
         {:error, reason}

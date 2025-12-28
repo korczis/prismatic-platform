@@ -489,7 +489,6 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
     Path.join(snapshot_dir, filename)
   end
 
-
   defp extract_snapshot_metadata(file_path) do
     filename = Path.basename(file_path, ".json")
     sequence = extract_sequence_from_filename(file_path)

@@ -204,20 +204,21 @@ defmodule Prismatic.Repo.Migrations.EnhanceLlmConversationMemory do
     # ==========================================================================
 
     execute """
-    CREATE OR REPLACE VIEW llm_cost_summary AS
-    SELECT
-      c.tenant_id,
-      c.provider,
-      c.model,
-      DATE(c.inserted_at) as date,
-      COUNT(*) as request_count,
-      SUM(c.input_tokens) as total_input_tokens,
-      SUM(c.output_tokens) as total_output_tokens,
-      SUM(c.input_tokens + c.output_tokens) as total_tokens,
-      SUM(c.total_cost_usd) as total_cost
-    FROM llm_costs c
-    GROUP BY c.tenant_id, c.provider, c.model, DATE(c.inserted_at)
-    ORDER BY date DESC, total_cost DESC
-    """, "DROP VIEW IF EXISTS llm_cost_summary"
+            CREATE OR REPLACE VIEW llm_cost_summary AS
+            SELECT
+              c.tenant_id,
+              c.provider,
+              c.model,
+              DATE(c.inserted_at) as date,
+              COUNT(*) as request_count,
+              SUM(c.input_tokens) as total_input_tokens,
+              SUM(c.output_tokens) as total_output_tokens,
+              SUM(c.input_tokens + c.output_tokens) as total_tokens,
+              SUM(c.total_cost_usd) as total_cost
+            FROM llm_costs c
+            GROUP BY c.tenant_id, c.provider, c.model, DATE(c.inserted_at)
+            ORDER BY date DESC, total_cost DESC
+            """,
+            "DROP VIEW IF EXISTS llm_cost_summary"
   end
 end

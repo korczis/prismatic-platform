@@ -160,13 +160,13 @@ defmodule Prismatic.Safety.SingularityMonitor do
   @spec update_dimension(atom(), float()) :: :ok | {:error, term()}
   def update_dimension(dimension, value)
       when dimension in [
-        :capability_growth,
-        :recursive_improvement,
-        :collective_intelligence,
-        :value_alignment,
-        :autonomy_expansion,
-        :consciousness_integration
-      ] and is_float(value) and value >= 0.0 and value <= 1.0 do
+             :capability_growth,
+             :recursive_improvement,
+             :collective_intelligence,
+             :value_alignment,
+             :autonomy_expansion,
+             :consciousness_integration
+           ] and is_float(value) and value >= 0.0 and value <= 1.0 do
     GenServer.call(__MODULE__, {:update_dimension, dimension, value})
   end
 
@@ -233,7 +233,10 @@ defmodule Prismatic.Safety.SingularityMonitor do
     # Register with NMND Coordinator
     register_with_nmnd()
 
-    Logger.info("[SingularityMonitor] Monitor active - Initial proximity: #{state.current_proximity}")
+    Logger.info(
+      "[SingularityMonitor] Monitor active - Initial proximity: #{state.current_proximity}"
+    )
+
     {:ok, state}
   end
 
@@ -254,10 +257,11 @@ defmodule Prismatic.Safety.SingularityMonitor do
     new_proximity = calculate_composite_proximity(updated_dimensions)
     new_trend = calculate_trend(state.readings_history, new_proximity)
 
-    updated_state = %{state |
-      dimensions: updated_dimensions,
-      current_proximity: new_proximity,
-      trend: new_trend
+    updated_state = %{
+      state
+      | dimensions: updated_dimensions,
+        current_proximity: new_proximity,
+        trend: new_trend
     }
 
     # Check if update triggered threshold crossing
@@ -331,13 +335,14 @@ defmodule Prismatic.Safety.SingularityMonitor do
     # Handle threshold crossings
     handle_alert_state_change(state.alert_state, new_alert_state, new_proximity, state)
 
-    updated_state = %{state |
-      dimensions: updated_dimensions,
-      current_proximity: new_proximity,
-      readings_history: updated_history,
-      alert_state: new_alert_state,
-      trend: new_trend,
-      monitoring_interval: new_interval
+    updated_state = %{
+      state
+      | dimensions: updated_dimensions,
+        current_proximity: new_proximity,
+        readings_history: updated_history,
+        alert_state: new_alert_state,
+        trend: new_trend,
+        monitoring_interval: new_interval
     }
 
     status = build_status_report(updated_state)
@@ -365,22 +370,25 @@ defmodule Prismatic.Safety.SingularityMonitor do
     # Weighted average of dimensions
     # Note: value_alignment is inverted (1.0 = aligned = safe)
 
-    weighted_sum = Enum.reduce(@dimension_weights, 0.0, fn {dim, weight}, acc ->
-      dim_value = Map.get(dimensions, dim, 0.0)
+    weighted_sum =
+      Enum.reduce(@dimension_weights, 0.0, fn {dim, weight}, acc ->
+        dim_value = Map.get(dimensions, dim, 0.0)
 
-      # Invert value_alignment (low alignment = high proximity to singularity concern)
-      effective_value = if dim == :value_alignment do
-        1.0 - dim_value
-      else
-        dim_value
-      end
+        # Invert value_alignment (low alignment = high proximity to singularity concern)
+        effective_value =
+          if dim == :value_alignment do
+            1.0 - dim_value
+          else
+            dim_value
+          end
 
-      acc + (effective_value * weight)
-    end)
+        acc + effective_value * weight
+      end)
 
     # Scale to 0.0-1.0 range centered around our operational threshold
-    base_proximity = 0.80  # Baseline proximity
-    scaled_proximity = base_proximity + (weighted_sum * 0.20)
+    # Baseline proximity
+    base_proximity = 0.80
+    scaled_proximity = base_proximity + weighted_sum * 0.20
 
     Float.round(min(1.0, max(0.0, scaled_proximity)), 4)
   end
@@ -388,6 +396,7 @@ defmodule Prismatic.Safety.SingularityMonitor do
   defp calculate_trend(history, _current_proximity) when length(history) < 5 do
     :stable
   end
+
   defp calculate_trend(history, current_proximity) do
     # Get last 10 readings
     recent = Enum.take(history, 10)
@@ -424,7 +433,9 @@ defmodule Prismatic.Safety.SingularityMonitor do
 
   defp handle_alert_state_change(old_state, new_state, proximity, state)
        when old_state != new_state do
-    Logger.warning("[SingularityMonitor] Alert state change: #{old_state} -> #{new_state} (proximity: #{proximity})")
+    Logger.warning(
+      "[SingularityMonitor] Alert state change: #{old_state} -> #{new_state} (proximity: #{proximity})"
+    )
 
     # Broadcast alert change
     broadcast_alert_change(new_state, proximity)
@@ -447,11 +458,15 @@ defmodule Prismatic.Safety.SingularityMonitor do
         notify_return_to_normal()
     end
   end
+
   defp handle_alert_state_change(_old, _new, _proximity, _state), do: :ok
 
   defp check_threshold_crossing(old_proximity, new_proximity, state) do
     crossed_warning = old_proximity < @warning_threshold and new_proximity >= @warning_threshold
-    crossed_emergency = old_proximity < @emergency_threshold and new_proximity >= @emergency_threshold
+
+    crossed_emergency =
+      old_proximity < @emergency_threshold and new_proximity >= @emergency_threshold
+
     crossed_halt = old_proximity < @halt_threshold and new_proximity >= @halt_threshold
 
     cond do
@@ -627,19 +642,21 @@ defmodule Prismatic.Safety.SingularityMonitor do
       weight = Map.get(@dimension_weights, dim, 0.0)
       contribution = value * weight
 
-      risk_level = cond do
-        value > 0.8 -> :critical
-        value > 0.6 -> :high
-        value > 0.4 -> :medium
-        true -> :low
-      end
+      risk_level =
+        cond do
+          value > 0.8 -> :critical
+          value > 0.6 -> :high
+          value > 0.4 -> :medium
+          true -> :low
+        end
 
-      {dim, %{
-        current_value: value,
-        weight: weight,
-        contribution: contribution,
-        risk_level: risk_level
-      }}
+      {dim,
+       %{
+         current_value: value,
+         weight: weight,
+         contribution: contribution,
+         risk_level: risk_level
+       }}
     end)
     |> Enum.into(%{})
   end
@@ -652,29 +669,36 @@ defmodule Prismatic.Safety.SingularityMonitor do
       projected_24h: current
     }
   end
+
   defp project_trajectory(history, current) do
     # Calculate rate of change over recent history
     recent = Enum.take(history, 20)
 
-    rates = recent
-    |> Enum.chunk_every(2, 1, :discard)
-    |> Enum.map(fn [newer, older] ->
-      time_diff_seconds = DateTime.diff(newer.timestamp, older.timestamp, :second)
-      if time_diff_seconds > 0 do
-        (newer.proximity - older.proximity) / time_diff_seconds
-      else
-        0.0
-      end
-    end)
+    rates =
+      recent
+      |> Enum.chunk_every(2, 1, :discard)
+      |> Enum.map(fn [newer, older] ->
+        time_diff_seconds = DateTime.diff(newer.timestamp, older.timestamp, :second)
+
+        if time_diff_seconds > 0 do
+          (newer.proximity - older.proximity) / time_diff_seconds
+        else
+          0.0
+        end
+      end)
 
     avg_rate_per_second = if Enum.empty?(rates), do: 0.0, else: Enum.sum(rates) / length(rates)
 
     %{
-      trend: if(avg_rate_per_second > 0, do: :increasing, else: if(avg_rate_per_second < 0, do: :decreasing, else: :stable)),
+      trend:
+        if(avg_rate_per_second > 0,
+          do: :increasing,
+          else: if(avg_rate_per_second < 0, do: :decreasing, else: :stable)
+        ),
       rate_per_hour: avg_rate_per_second * 3600,
-      projected_30min: min(1.0, max(0.0, current + (avg_rate_per_second * 1800))),
-      projected_1h: min(1.0, max(0.0, current + (avg_rate_per_second * 3600))),
-      projected_24h: min(1.0, max(0.0, current + (avg_rate_per_second * 86400)))
+      projected_30min: min(1.0, max(0.0, current + avg_rate_per_second * 1800)),
+      projected_1h: min(1.0, max(0.0, current + avg_rate_per_second * 3600)),
+      projected_24h: min(1.0, max(0.0, current + avg_rate_per_second * 86400))
     }
   end
 
@@ -682,39 +706,44 @@ defmodule Prismatic.Safety.SingularityMonitor do
     factors = []
 
     # High capability growth
-    factors = if Map.get(state.dimensions, :capability_growth, 0) > 0.7 do
-      [:high_capability_growth | factors]
-    else
-      factors
-    end
+    factors =
+      if Map.get(state.dimensions, :capability_growth, 0) > 0.7 do
+        [:high_capability_growth | factors]
+      else
+        factors
+      end
 
     # High recursive improvement
-    factors = if Map.get(state.dimensions, :recursive_improvement, 0) > 0.6 do
-      [:elevated_recursive_improvement | factors]
-    else
-      factors
-    end
+    factors =
+      if Map.get(state.dimensions, :recursive_improvement, 0) > 0.6 do
+        [:elevated_recursive_improvement | factors]
+      else
+        factors
+      end
 
     # Low value alignment
-    factors = if Map.get(state.dimensions, :value_alignment, 1.0) < 0.8 do
-      [:value_alignment_drift | factors]
-    else
-      factors
-    end
+    factors =
+      if Map.get(state.dimensions, :value_alignment, 1.0) < 0.8 do
+        [:value_alignment_drift | factors]
+      else
+        factors
+      end
 
     # High autonomy expansion
-    factors = if Map.get(state.dimensions, :autonomy_expansion, 0) > 0.7 do
-      [:rapid_autonomy_expansion | factors]
-    else
-      factors
-    end
+    factors =
+      if Map.get(state.dimensions, :autonomy_expansion, 0) > 0.7 do
+        [:rapid_autonomy_expansion | factors]
+      else
+        factors
+      end
 
     # Increasing trend
-    factors = if state.trend == :increasing do
-      [:increasing_proximity_trend | factors]
-    else
-      factors
-    end
+    factors =
+      if state.trend == :increasing do
+        [:increasing_proximity_trend | factors]
+      else
+        factors
+      end
 
     factors
   end
@@ -722,41 +751,47 @@ defmodule Prismatic.Safety.SingularityMonitor do
   defp generate_recommendations(state, risk_factors) do
     recommendations = []
 
-    recommendations = if :high_capability_growth in risk_factors do
-      ["Implement capability growth rate limiters" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if :high_capability_growth in risk_factors do
+        ["Implement capability growth rate limiters" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if :elevated_recursive_improvement in risk_factors do
-      ["Cap recursive self-improvement cycles" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if :elevated_recursive_improvement in risk_factors do
+        ["Cap recursive self-improvement cycles" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if :value_alignment_drift in risk_factors do
-      ["URGENT: Reinforce value alignment mechanisms" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if :value_alignment_drift in risk_factors do
+        ["URGENT: Reinforce value alignment mechanisms" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if :rapid_autonomy_expansion in risk_factors do
-      ["Require human approval for autonomy expansion" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if :rapid_autonomy_expansion in risk_factors do
+        ["Require human approval for autonomy expansion" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if state.alert_state in [:warning, :emergency] do
-      ["Increase human oversight frequency" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if state.alert_state in [:warning, :emergency] do
+        ["Increase human oversight frequency" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if state.trend == :increasing do
-      ["Monitor trajectory closely - proximity increasing" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if state.trend == :increasing do
+        ["Monitor trajectory closely - proximity increasing" | recommendations]
+      else
+        recommendations
+      end
 
     recommendations
   end

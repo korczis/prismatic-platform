@@ -360,7 +360,8 @@ defmodule PrismaticVisitorIntelligence.Clients.MultiProviderEnrichment do
 
   defp try_provider(:hunter, _params) do
     # Hunter.io would be implemented similarly
-    {:error, :not_implemented}
+    {:error, {:feature_disabled, :hunter_io_provider,
+      "Hunter.io integration requires API key configuration. See docs/integrations/hunter-io.md"}}
   end
 
   defp try_provider(_, _), do: {:error, :unknown_provider}

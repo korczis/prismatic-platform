@@ -221,13 +221,15 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing do
 
     [
       Finding.new(
-        title: "Safe Browsing: #{truncate(url, 40)} - #{if is_safe, do: "SAFE", else: "THREAT DETECTED"}",
+        title:
+          "Safe Browsing: #{truncate(url, 40)} - #{if is_safe, do: "SAFE", else: "THREAT DETECTED"}",
         snippet: build_snippet(url, is_safe, threat_types, platforms),
         category: :threat_intelligence,
         risk_level: risk_level,
         confidence: 0.98,
         source_type: :tech_analysis,
-        source_ref: "https://transparencyreport.google.com/safe-browsing/search?url=#{URI.encode(url)}",
+        source_ref:
+          "https://transparencyreport.google.com/safe-browsing/search?url=#{URI.encode(url)}",
         metadata: %{
           provider: "google_safebrowsing",
           url: url,

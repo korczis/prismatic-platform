@@ -7,6 +7,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
   """
 
   use ExUnit.Case, async: true
+  use ExUnitProperties
   alias PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper
 
   describe "map_relationships/2" do
@@ -45,28 +46,34 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
       assert {:ok, result} = RelationshipMapper.map_relationships(entity, opts)
 
       assert %{
-        relationships: relationships,
-        network_stats: stats,
-        entity_graph: graph
-      } = result
+               relationships: relationships,
+               network_stats: stats,
+               entity_graph: graph
+             } = result
 
       # Should find ownership relationships
-      ownership_rels = Enum.filter(relationships, & &1.type == :ownership)
+      ownership_rels = Enum.filter(relationships, &(&1.type == :ownership))
       assert length(ownership_rels) >= 2
 
       # Should find shareholder relationship
-      shareholder_rel = Enum.find(ownership_rels, fn rel ->
-        rel.target_entity["name"] == "Subsidiary Holding s.r.o."
-      end)
+      shareholder_rel =
+        Enum.find(ownership_rels, fn rel ->
+          rel.target_entity["name"] == "Subsidiary Holding s.r.o."
+        end)
+
       assert shareholder_rel.direction == :inbound
-      assert shareholder_rel.strength == 0.4  # 40% ownership
+      # 40% ownership
+      assert shareholder_rel.strength == 0.4
 
       # Should find subsidiary relationship
-      subsidiary_rel = Enum.find(ownership_rels, fn rel ->
-        rel.target_entity["name"] == "Child Company s.r.o."
-      end)
+      subsidiary_rel =
+        Enum.find(ownership_rels, fn rel ->
+          rel.target_entity["name"] == "Child Company s.r.o."
+        end)
+
       assert subsidiary_rel.direction == :outbound
-      assert subsidiary_rel.strength == 1.0  # 100% ownership
+      # 100% ownership
+      assert subsidiary_rel.strength == 1.0
 
       # Network stats should be populated
       assert stats.total_entities >= 3
@@ -105,20 +112,24 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
 
       assert {:ok, result} = RelationshipMapper.map_relationships(entity, opts)
 
-      management_rels = Enum.filter(result.relationships, & &1.type == :management)
+      management_rels = Enum.filter(result.relationships, &(&1.type == :management))
       assert length(management_rels) >= 3
 
       # Find executive director relationship
-      exec_rel = Enum.find(management_rels, fn rel ->
-        rel.target_entity["name"] == "Jane Smith" and rel.position == "Executive Director"
-      end)
+      exec_rel =
+        Enum.find(management_rels, fn rel ->
+          rel.target_entity["name"] == "Jane Smith" and rel.position == "Executive Director"
+        end)
+
       assert exec_rel.direction == :inbound
       assert exec_rel.since == "2020-01-01"
 
       # Find corporate manager relationship
-      corp_rel = Enum.find(management_rels, fn rel ->
-        rel.target_entity["name"] == "Corporate Manager a.s."
-      end)
+      corp_rel =
+        Enum.find(management_rels, fn rel ->
+          rel.target_entity["name"] == "Corporate Manager a.s."
+        end)
+
       assert corp_rel.target_entity["ico"] == "99999999"
     end
 
@@ -150,17 +161,22 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
       assert {:ok, result} = RelationshipMapper.map_relationships(entity, opts)
 
       # Should find relationships at both levels
-      level1_rel = Enum.find(result.relationships, fn rel ->
-        rel.target_entity["name"] == "Level 1 Subsidiary"
-      end)
+      level1_rel =
+        Enum.find(result.relationships, fn rel ->
+          rel.target_entity["name"] == "Level 1 Subsidiary"
+        end)
+
       assert level1_rel.depth == 1
       assert level1_rel.strength == 0.75
 
-      level2_rel = Enum.find(result.relationships, fn rel ->
-        rel.target_entity["name"] == "Level 2 Subsidiary"
-      end)
+      level2_rel =
+        Enum.find(result.relationships, fn rel ->
+          rel.target_entity["name"] == "Level 2 Subsidiary"
+        end)
+
       assert level2_rel.depth == 2
-      assert level2_rel.indirect_strength == 0.375  # 75% * 50%
+      # 75% * 50%
+      assert level2_rel.indirect_strength == 0.375
 
       # Network should span multiple levels
       assert result.network_stats.max_depth == 2
@@ -200,17 +216,19 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
       assert {:ok, result} = RelationshipMapper.map_relationships(entity, opts)
 
       # Find partnership relationships
-      partnership_rels = Enum.filter(result.relationships, & &1.type == :partnership)
+      partnership_rels = Enum.filter(result.relationships, &(&1.type == :partnership))
       assert length(partnership_rels) == 2
 
-      strategic_rel = Enum.find(partnership_rels, fn rel ->
-        rel.target_entity["name"] == "Strategic Partner a.s."
-      end)
+      strategic_rel =
+        Enum.find(partnership_rels, fn rel ->
+          rel.target_entity["name"] == "Strategic Partner a.s."
+        end)
+
       assert strategic_rel.subtype == "strategic"
       assert strategic_rel.since == "2020-01-01"
 
       # Find supplier relationships
-      supplier_rels = Enum.filter(result.relationships, & &1.type == :supplier)
+      supplier_rels = Enum.filter(result.relationships, &(&1.type == :supplier))
       assert length(supplier_rels) == 1
 
       supplier_rel = List.first(supplier_rels)
@@ -294,27 +312,35 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
       assert {:ok, result} = RelationshipMapper.map_relationships(entity, opts)
 
       # Major shareholder should have high strength
-      major_rel = Enum.find(result.relationships, fn rel ->
-        rel.target_entity["name"] == "Major Shareholder"
-      end)
+      major_rel =
+        Enum.find(result.relationships, fn rel ->
+          rel.target_entity["name"] == "Major Shareholder"
+        end)
+
       assert major_rel.strength == 0.8
 
       # Minor shareholder should have low strength
-      minor_rel = Enum.find(result.relationships, fn rel ->
-        rel.target_entity["name"] == "Minor Shareholder"
-      end)
+      minor_rel =
+        Enum.find(result.relationships, fn rel ->
+          rel.target_entity["name"] == "Minor Shareholder"
+        end)
+
       assert minor_rel.strength == 0.05
 
       # CEO should have high management strength
-      ceo_rel = Enum.find(result.relationships, fn rel ->
-        rel.target_entity["name"] == "CEO"
-      end)
+      ceo_rel =
+        Enum.find(result.relationships, fn rel ->
+          rel.target_entity["name"] == "CEO"
+        end)
+
       assert ceo_rel.strength >= 0.8
 
       # Assistant should have lower management strength
-      assistant_rel = Enum.find(result.relationships, fn rel ->
-        rel.target_entity["name"] == "Regular Employee"
-      end)
+      assistant_rel =
+        Enum.find(result.relationships, fn rel ->
+          rel.target_entity["name"] == "Regular Employee"
+        end)
+
       assert assistant_rel.strength < 0.4
     end
   end
@@ -413,7 +439,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
       assert patterns.ownership_patterns.majority_control >= 2
       assert patterns.ownership_patterns.full_control == 1
       assert patterns.ownership_patterns.minority_stakes == 1
-      assert patterns.dominance_level == :high  # Due to majority and full control
+      # Due to majority and full control
+      assert patterns.dominance_level == :high
     end
 
     test "detects management concentration" do
@@ -463,10 +490,14 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
         },
         %{
           type: :ownership,
-          source_entity: %{"ico" => "invalid"},  # Invalid IČO
-          target_entity: %{"name" => ""},         # Missing name
-          strength: 1.5,                         # Invalid strength > 1.0
-          direction: :unknown                    # Invalid direction
+          # Invalid IČO
+          source_entity: %{"ico" => "invalid"},
+          # Missing name
+          target_entity: %{"name" => ""},
+          # Invalid strength > 1.0
+          strength: 1.5,
+          # Invalid direction
+          direction: :unknown
         }
       ]
 
@@ -474,7 +505,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
 
       assert result.valid_count == 1
       assert result.invalid_count == 1
-      assert length(result.validation_errors) >= 3  # Multiple errors in second relationship
+      # Multiple errors in second relationship
+      assert length(result.validation_errors) >= 3
 
       error_types = Enum.map(result.validation_errors, & &1.type)
       assert :invalid_ico in error_types
@@ -504,7 +536,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
       result = RelationshipMapper.validate_relationships(relationships)
 
       assert result.consistency_warnings >= 1
-      inconsistency = Enum.find(result.validation_errors, & &1.type == :ownership_sum_exceeded)
+      inconsistency = Enum.find(result.validation_errors, &(&1.type == :ownership_sum_exceeded))
       assert inconsistency.total_ownership == 1.3
     end
   end
@@ -516,21 +548,23 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
     entity = %{
       "ico" => "12345678",
       "name" => "Performance Test Company",
-      "shareholders" => Enum.map(1..100, fn i ->
-        %{
-          "name" => "Shareholder #{i}",
-          "ico" => "#{i}" |> String.pad_leading(8, "0"),
-          "share_percentage" => 1.0,
-          "type" => "legal_entity"
-        }
-      end),
-      "subsidiaries" => Enum.map(1..50, fn i ->
-        %{
-          "name" => "Subsidiary #{i}",
-          "ico" => "SUB#{i}" |> String.pad_leading(8, "0"),
-          "ownership_percentage" => 100.0
-        }
-      end)
+      "shareholders" =>
+        Enum.map(1..100, fn i ->
+          %{
+            "name" => "Shareholder #{i}",
+            "ico" => "#{i}" |> String.pad_leading(8, "0"),
+            "share_percentage" => 1.0,
+            "type" => "legal_entity"
+          }
+        end),
+      "subsidiaries" =>
+        Enum.map(1..50, fn i ->
+          %{
+            "name" => "Subsidiary #{i}",
+            "ico" => "SUB#{i}" |> String.pad_leading(8, "0"),
+            "ownership_percentage" => 100.0
+          }
+        end)
     }
 
     opts = %{depth: 2, types: [:ownership]}
@@ -547,19 +581,22 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
 
   # Property-based tests
   @tag :property
-  test "relationship mapping properties" do
-    import StreamData
+  property "relationship mapping properties" do
+    entity_generator =
+      StreamData.fixed_map(%{
+        "ico" => StreamData.string(:alphanumeric, length: 8),
+        "name" => StreamData.string(:printable, min_length: 5, max_length: 50),
+        "shareholders" =>
+          StreamData.list_of(
+            StreamData.fixed_map(%{
+              "name" => StreamData.string(:printable, min_length: 3, max_length: 30),
+              "share_percentage" => StreamData.float(min: 0.1, max: 99.9)
+            }),
+            max_length: 10
+          )
+      })
 
-    entity_generator = fixed_map(%{
-      "ico" => string(:alphanumeric, length: 8),
-      "name" => string(:printable, min_length: 5, max_length: 50),
-      "shareholders" => list_of(fixed_map(%{
-        "name" => string(:printable, min_length: 3, max_length: 30),
-        "share_percentage" => float(min: 0.1, max: 99.9)
-      }), max_length: 10)
-    })
-
-    check all entity <- entity_generator, max_runs: 20 do
+    check all(entity <- entity_generator, max_runs: 20) do
       opts = %{depth: 1, types: [:ownership]}
       {:ok, result} = RelationshipMapper.map_relationships(entity, opts)
 
@@ -619,10 +656,13 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
         "ico" => "12345678",
         "name" => "Test Company",
         "shareholders" => [
-          %{},  # Empty shareholder
+          # Empty shareholder
+          %{},
           %{"name" => "Valid Shareholder", "share_percentage" => 50.0},
-          nil,  # Nil shareholder
-          "invalid"  # String instead of map
+          # Nil shareholder
+          nil,
+          # String instead of map
+          "invalid"
         ]
       }
 
@@ -642,7 +682,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
         "name" => "Self Referencing Company",
         "subsidiaries" => [
           %{
-            "ico" => "12345678",  # References itself
+            # References itself
+            "ico" => "12345678",
             "name" => "Self Reference",
             "ownership_percentage" => 100.0
           }
@@ -655,7 +696,8 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
 
       # Should detect the cycle and handle gracefully
       assert result.network_stats.cycles_detected >= 1
-      assert length(result.relationships) >= 1  # Should still map the relationship
+      # Should still map the relationship
+      assert length(result.relationships) >= 1
       assert result.network_stats.max_depth <= opts[:depth]
     end
   end

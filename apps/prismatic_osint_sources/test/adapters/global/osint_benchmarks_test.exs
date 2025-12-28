@@ -26,7 +26,8 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
 
   @threat_intelligence [
     {PrismaticOsintSources.Adapters.Global.Shodan, [api_key: "bench-key"]},
-    {PrismaticOsintSources.Adapters.Global.Censys, [api_id: "bench-id", api_secret: "bench-secret"]},
+    {PrismaticOsintSources.Adapters.Global.Censys,
+     [api_id: "bench-id", api_secret: "bench-secret"]},
     {PrismaticOsintSources.Adapters.Global.VirusTotal, [api_key: "bench-key"]},
     {PrismaticOsintSources.Adapters.Global.GreyNoise, [api_key: "bench-key"]},
     {PrismaticOsintSources.Adapters.Global.URLScan, [api_key: "bench-key"]},
@@ -46,7 +47,8 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
     {PrismaticOsintSources.Adapters.Global.DomainBigData, []},
     {PrismaticOsintSources.Adapters.Global.Whoisology, [api_key: "bench-key"]},
     {PrismaticOsintSources.Adapters.Global.BuiltWith, [api_key: "bench-key"]},
-    {PrismaticOsintSources.Adapters.Global.PassiveTotal, [api_key: "bench-key", username: "bench"]},
+    {PrismaticOsintSources.Adapters.Global.PassiveTotal,
+     [api_key: "bench-key", username: "bench"]},
     {PrismaticOsintSources.Adapters.Global.PublicWWW, [api_key: "bench-key"]}
   ]
 
@@ -54,7 +56,8 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
     {PrismaticOsintSources.Adapters.Global.HIBP, [api_key: "bench-key"]},
     {PrismaticOsintSources.Adapters.Global.Hunter, [api_key: "bench-key"]},
     {PrismaticOsintSources.Adapters.Global.EmailRep, []},
-    {PrismaticOsintSources.Adapters.Global.Dehashed, [api_key: "bench-key", email: "bench@example.com"]},
+    {PrismaticOsintSources.Adapters.Global.Dehashed,
+     [api_key: "bench-key", email: "bench@example.com"]},
     {PrismaticOsintSources.Adapters.Global.SocialSearcher, [api_key: "bench-key"]}
   ]
 
@@ -113,13 +116,15 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
 
   @phone_image_search [
     {PrismaticOsintSources.Adapters.Global.Numverify, [api_key: "bench-key"]},
-    {PrismaticOsintSources.Adapters.Global.TwilioLookup, [account_sid: "bench-sid", auth_token: "bench-token"]},
+    {PrismaticOsintSources.Adapters.Global.TwilioLookup,
+     [account_sid: "bench-sid", auth_token: "bench-token"]},
     {PrismaticOsintSources.Adapters.Global.PhoneReputation, []},
     {PrismaticOsintSources.Adapters.Global.GoogleVision, [api_key: "bench-key"]},
     {PrismaticOsintSources.Adapters.Global.TinEye, [api_key: "bench-key"]},
     {PrismaticOsintSources.Adapters.Global.BingVisualSearch, [api_key: "bench-key"]},
     {PrismaticOsintSources.Adapters.Global.ExifTool, []},
-    {PrismaticOsintSources.Adapters.Global.GoogleCustomSearch, [api_key: "bench-key", cx: "bench-cx"]},
+    {PrismaticOsintSources.Adapters.Global.GoogleCustomSearch,
+     [api_key: "bench-key", cx: "bench-cx"]},
     {PrismaticOsintSources.Adapters.Global.DuckDuckGo, []},
     {PrismaticOsintSources.Adapters.Global.SpyOnWeb, [api_key: "bench-key"]}
   ]
@@ -349,6 +354,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
         |> Enum.map(fn {adapter, opts} ->
           {:ok, state} = adapter.init(opts)
           name = adapter.name() |> Atom.to_string()
+
           subject =
             case adapter.name() do
               :etherscan -> "0x742d35Cc6634C0532925a3b844Bc9e7595f6c291"
@@ -356,6 +362,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
               :coingecko -> "bitcoin"
               _ -> "bitcoin"
             end
+
           {name, fn -> adapter.run(subject, state) end}
         end)
         |> Enum.into(%{})
@@ -392,6 +399,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
         |> Enum.map(fn {adapter, opts} ->
           {:ok, state} = adapter.init(opts)
           name = adapter.name() |> Atom.to_string()
+
           subject =
             case adapter.name() do
               :crunchbase -> "stripe"
@@ -401,6 +409,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
               :gdelt -> "Ukraine"
               _ -> "John Smith"
             end
+
           {name, fn -> adapter.run(subject, state) end}
         end)
         |> Enum.into(%{})
@@ -437,20 +446,46 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
           end
         end)
 
-      IO.puts("\n📊 Running comprehensive benchmarks for #{length(initialized)}/#{length(@all_adapters)} adapters\n")
+      IO.puts(
+        "\n📊 Running comprehensive benchmarks for #{length(initialized)}/#{length(@all_adapters)} adapters\n"
+      )
 
       # Group by whether they require real API or can run offline
       {free_adapters, paid_adapters} =
         initialized
         |> Enum.split_with(fn {adapter, _opts} ->
           adapter.name() in [
-            :threatcrowd, :threatfox, :dnsdumpster, :robtex, :crtsh,
-            :domainbigdata, :emailrep, :spamhaus, :team_cymru, :bgpview,
-            :ripestat, :urlhaus, :malware_bazaar, :npm_registry, :pypi,
-            :exploit_db, :nvd, :blockchain_com, :walletexplorer, :coingecko,
-            :bitcoinabuse, :ahmia, :sslmate, :wayback_machine, :common_crawl,
-            :phone_reputation, :exif_tool, :duckduckgo, :gdelt,
-            :beneficial_ownership_registry, :court_records
+            :threatcrowd,
+            :threatfox,
+            :dnsdumpster,
+            :robtex,
+            :crtsh,
+            :domainbigdata,
+            :emailrep,
+            :spamhaus,
+            :team_cymru,
+            :bgpview,
+            :ripestat,
+            :urlhaus,
+            :malware_bazaar,
+            :npm_registry,
+            :pypi,
+            :exploit_db,
+            :nvd,
+            :blockchain_com,
+            :walletexplorer,
+            :coingecko,
+            :bitcoinabuse,
+            :ahmia,
+            :sslmate,
+            :wayback_machine,
+            :common_crawl,
+            :phone_reputation,
+            :exif_tool,
+            :duckduckgo,
+            :gdelt,
+            :beneficial_ownership_registry,
+            :court_records
           ]
         end)
 
@@ -479,7 +514,10 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
 
       # Report paid adapters (require real API keys)
       if length(paid_adapters) > 0 do
-        IO.puts("\n💰 #{length(paid_adapters)} adapters require API keys (benchmark with real credentials):")
+        IO.puts(
+          "\n💰 #{length(paid_adapters)} adapters require API keys (benchmark with real credentials):"
+        )
+
         for {adapter, _opts} <- paid_adapters do
           IO.puts("   • #{adapter.name()}")
         end
@@ -521,7 +559,10 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
       for {name, size} <- memory_profiles do
         size_kb = Float.round(size / 1024, 2)
         bar = String.duplicate("█", min(trunc(size / 100), 50))
-        IO.puts("#{String.pad_trailing(Atom.to_string(name), 30)} #{String.pad_leading("#{size_kb}KB", 10)} #{bar}")
+
+        IO.puts(
+          "#{String.pad_trailing(Atom.to_string(name), 30)} #{String.pad_leading("#{size_kb}KB", 10)} #{bar}"
+        )
       end
 
       total_memory = Enum.sum(Enum.map(memory_profiles, fn {_, size} -> size end))
@@ -544,9 +585,15 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
           case adapter.init(opts) do
             {:ok, _} ->
               adapter.name() in [
-                :threatcrowd, :duckduckgo, :gdelt, :npm_registry, :pypi
+                :threatcrowd,
+                :duckduckgo,
+                :gdelt,
+                :npm_registry,
+                :pypi
               ]
-            _ -> false
+
+            _ ->
+              false
           end
         end)
 

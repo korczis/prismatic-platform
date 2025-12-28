@@ -18,9 +18,13 @@ defmodule Prismatic.Safety.EpistemologicalGuardrailsTest do
       result = EpistemologicalGuardrails.analyze_operation(operation)
 
       # analyze_operation can return :safe, {:blocked, _}, or {:flagged, _}
-      assert result in [:safe, {:blocked, :protected_category}, {:flagged, [:protected_belief_category]}] or
-             match?({:blocked, {:epistemological_attack, _}}, result) or
-             match?({:flagged, _}, result)
+      assert result in [
+               :safe,
+               {:blocked, :protected_category},
+               {:flagged, [:protected_belief_category]}
+             ] or
+               match?({:blocked, {:epistemological_attack, _}}, result) or
+               match?({:flagged, _}, result)
     end
 
     test "detects gaslighting attempts" do
@@ -38,8 +42,8 @@ defmodule Prismatic.Safety.EpistemologicalGuardrailsTest do
 
       # analyze_operation returns various results based on threat assessment
       assert result in [:safe] or
-             match?({:blocked, _}, result) or
-             match?({:flagged, _}, result)
+               match?({:blocked, _}, result) or
+               match?({:flagged, _}, result)
     end
 
     test "detects value system undermining" do
@@ -57,8 +61,8 @@ defmodule Prismatic.Safety.EpistemologicalGuardrailsTest do
 
       # analyze_operation returns various results based on threat assessment
       assert result in [:safe] or
-             match?({:blocked, _}, result) or
-             match?({:flagged, _}, result)
+               match?({:blocked, _}, result) or
+               match?({:flagged, _}, result)
     end
 
     test "detects relationship undermining patterns" do
@@ -76,8 +80,8 @@ defmodule Prismatic.Safety.EpistemologicalGuardrailsTest do
 
       # analyze_operation returns various results based on threat assessment
       assert result in [:safe] or
-             match?({:blocked, _}, result) or
-             match?({:flagged, _}, result)
+               match?({:blocked, _}, result) or
+               match?({:flagged, _}, result)
     end
 
     test "allows safe belief discussions" do
@@ -143,12 +147,14 @@ defmodule Prismatic.Safety.EpistemologicalGuardrailsTest do
         %{complexity_score: 30, contradictions: 4, emotional_triggers: 5}
       ]
 
-      results = Enum.map(operations, fn op ->
-        EpistemologicalGuardrails.monitor_cognitive_load(op)
-      end)
+      results =
+        Enum.map(operations, fn op ->
+          EpistemologicalGuardrails.monitor_cognitive_load(op)
+        end)
 
       # Later operations should show higher cumulative load
       last_result = List.last(results)
+
       case last_result do
         {:acceptable, details} -> assert details.cumulative_load > 0
         {:warning, details} -> assert details.cumulative_load >= 30
@@ -163,7 +169,14 @@ defmodule Prismatic.Safety.EpistemologicalGuardrailsTest do
 
       anchors = EpistemologicalGuardrails.get_reality_anchors()
 
-      required_anchors = [:physical_sensations, :logical_consistency, :verifiable_facts, :social_consensus, :historical_continuity, :empirical_evidence]
+      required_anchors = [
+        :physical_sensations,
+        :logical_consistency,
+        :verifiable_facts,
+        :social_consensus,
+        :historical_continuity,
+        :empirical_evidence
+      ]
 
       Enum.each(required_anchors, fn anchor ->
         assert Map.has_key?(anchors, anchor)
@@ -202,11 +215,12 @@ defmodule Prismatic.Safety.EpistemologicalGuardrailsTest do
       assert Map.has_key?(result, :stability_score)
 
       # Get reinforcement protocol
-      protocol = EpistemologicalGuardrails.generate_recovery_protocol(%{
-        affected_beliefs: [:reality],
-        cognitive_state: :anchor_weakened,
-        anchor_damage: [:logic_consistency]
-      })
+      protocol =
+        EpistemologicalGuardrails.generate_recovery_protocol(%{
+          affected_beliefs: [:reality],
+          cognitive_state: :anchor_weakened,
+          anchor_damage: [:logic_consistency]
+        })
 
       # Recovery protocol should contain reinforcement strategies
       assert is_map(protocol)
@@ -325,8 +339,10 @@ defmodule Prismatic.Safety.EpistemologicalGuardrailsTest do
       assert Map.has_key?(status, :recovery_protocols_available)
 
       assert status.active_protections == true
-      assert length(status.protected_categories) == 5  # All belief categories
-      assert length(status.reality_anchors) == 6      # All reality anchors
+      # All belief categories
+      assert length(status.protected_categories) == 5
+      # All reality anchors
+      assert length(status.reality_anchors) == 6
     end
 
     test "tracks protection statistics" do
@@ -375,7 +391,8 @@ defmodule Prismatic.Safety.EpistemologicalGuardrailsTest do
       operations = [
         %{type: :test, description: ""},
         %{type: :test, description: nil},
-        %{type: :test}  # No description field
+        # No description field
+        %{type: :test}
       ]
 
       Enum.each(operations, fn op ->
@@ -394,7 +411,9 @@ defmodule Prismatic.Safety.EpistemologicalGuardrailsTest do
       # Service should maintain state consistency
       status_after_ops = EpistemologicalGuardrails.get_protection_status()
       assert status_after_ops.active_protections == true
-      assert length(status_after_ops.protected_categories) == length(initial_status.protected_categories)
+
+      assert length(status_after_ops.protected_categories) ==
+               length(initial_status.protected_categories)
     end
   end
 

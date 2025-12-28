@@ -304,7 +304,8 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
           # Handle glob patterns - extract base path and use git ls-tree
           case extract_base_path(dir_pattern) do
             {:ok, base_path} ->
-              {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path])
+              {output, 0} =
+                System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", base_path])
 
               files =
                 output
@@ -318,7 +319,8 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
           end
         else
           # Non-glob directory - list all files recursively using git ls-tree
-          {output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", dir_pattern])
+          {output, 0} =
+            System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", dir_pattern])
 
           output
           |> String.split("\n", trim: true)

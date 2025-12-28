@@ -56,14 +56,15 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [
-        component: :string,
-        verbose: :boolean,
-        report: :string,
-        repair: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [
+          component: :string,
+          verbose: :boolean,
+          report: :string,
+          repair: :boolean
+        ]
+      )
 
     Mix.shell().info("🏆 TRINITY INTEGRATION VALIDATOR")
     Mix.shell().info("================================================================")
@@ -135,17 +136,30 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     Mix.shell().info("🔍 Validating component: #{component}")
     Mix.shell().info("")
 
-    result = case component do
-      "trinity" -> validate_trinity_orchestrator(opts)
-      "gitlab" -> validate_gitlab_coordinator(opts)
-      "aiad" -> validate_aiad_coordinator(opts)
-      "self" -> validate_self_coordinator(opts)
-      "hooks" -> validate_git_hooks(opts)
-      "communication" -> validate_cross_system_communication(opts)
-      _ ->
-        Mix.shell().error("Unknown component: #{component}")
-        System.halt(1)
-    end
+    result =
+      case component do
+        "trinity" ->
+          validate_trinity_orchestrator(opts)
+
+        "gitlab" ->
+          validate_gitlab_coordinator(opts)
+
+        "aiad" ->
+          validate_aiad_coordinator(opts)
+
+        "self" ->
+          validate_self_coordinator(opts)
+
+        "hooks" ->
+          validate_git_hooks(opts)
+
+        "communication" ->
+          validate_cross_system_communication(opts)
+
+        _ ->
+          Mix.shell().error("Unknown component: #{component}")
+          System.halt(1)
+      end
 
     display_component_result(component, result, opts)
 
@@ -287,17 +301,20 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
       "post-applypatch"
     ]
 
-    hook_checks = expected_hooks
-    |> Enum.map(fn hook ->
-      hook_path = Path.join(hooks_dir, hook)
+    hook_checks =
+      expected_hooks
+      |> Enum.map(fn hook ->
+        hook_path = Path.join(hooks_dir, hook)
 
-      {hook, %{
-        exists: File.exists?(hook_path),
-        executable: File.exists?(hook_path) and File.stat!(hook_path).mode |> has_executable_bit?(),
-        trinity_enabled: check_trinity_hook_content(hook_path)
-      }}
-    end)
-    |> Enum.into(%{})
+        {hook,
+         %{
+           exists: File.exists?(hook_path),
+           executable:
+             File.exists?(hook_path) and File.stat!(hook_path).mode |> has_executable_bit?(),
+           trinity_enabled: check_trinity_hook_content(hook_path)
+         }}
+      end)
+      |> Enum.into(%{})
 
     checks = %{
       hooks_directory_exists: File.dir?(hooks_dir),
@@ -359,7 +376,9 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
         # Check if module is loaded and can theoretically start
         module_name = process_name
         Code.ensure_loaded?(module_name)
-      pid when is_pid(pid) -> Process.alive?(pid)
+
+      pid when is_pid(pid) ->
+        Process.alive?(pid)
     end
   end
 
@@ -367,7 +386,8 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     try do
       # In validation mode without running processes, check if module has the function
       case function_exported?(Prismatic.Integration.TrinityOrchestrator, :coordinate_all, 0) do
-        true -> true  # Function exists, would work if process was running
+        # Function exists, would work if process was running
+        true -> true
         false -> false
       end
     catch
@@ -379,7 +399,8 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     try do
       # In validation mode, check if the status function is properly defined
       case function_exported?(Prismatic.Integration.TrinityOrchestrator, :get_status, 0) do
-        true -> true  # Function exists
+        # Function exists
+        true -> true
         false -> false
       end
     catch
@@ -410,7 +431,8 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     try do
       # In validation mode, check if coordination function exists
       case function_exported?(Prismatic.Integration.GitLabSupremeCoordinator, :coordinate_all, 0) do
-        true -> true  # Function exists
+        # Function exists
+        true -> true
         false -> false
       end
     catch
@@ -452,7 +474,8 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     try do
       # In validation mode, check if get_status function exists
       case function_exported?(Prismatic.Integration.AIADSupremeCoordinator, :get_status, 0) do
-        true -> true  # Function exists, assume agent registry would be ready
+        # Function exists, assume agent registry would be ready
+        true -> true
         false -> false
       end
     catch
@@ -604,27 +627,30 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
   # ===========================================================================
 
   defp calculate_overall_rigidity(validation_results) do
-    scores = validation_results
-    |> Map.values()
-    |> Enum.map(fn result -> result.rigidity_score end)
+    scores =
+      validation_results
+      |> Map.values()
+      |> Enum.map(fn result -> result.rigidity_score end)
 
     if Enum.empty?(scores) do
       0
     else
-      Enum.sum(scores) / length(scores)
+      (Enum.sum(scores) / length(scores))
       |> round()
     end
   end
 
   defp calculate_component_rigidity(checks) do
     total_checks = map_size(checks)
-    passed_checks = Enum.count(checks, fn {_check, result} ->
-      case result do
-        true -> true
-        %{} -> Enum.all?(Map.values(result))
-        _ -> false
-      end
-    end)
+
+    passed_checks =
+      Enum.count(checks, fn {_check, result} ->
+        case result do
+          true -> true
+          %{} -> Enum.all?(Map.values(result))
+          _ -> false
+        end
+      end)
 
     if total_checks > 0 do
       round(passed_checks * 10 / total_checks)
@@ -635,25 +661,29 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
 
   defp calculate_git_hooks_rigidity(checks) do
     # Base checks (directory, scripts)
-    base_score = if checks.hooks_directory_exists and
-                    checks.installer_script_exists and
-                    checks.manager_script_exists do
-      3
-    else
-      0
-    end
+    base_score =
+      if checks.hooks_directory_exists and
+           checks.installer_script_exists and
+           checks.manager_script_exists do
+        3
+      else
+        0
+      end
 
     # Hook checks
     total_hooks = map_size(checks.hooks)
-    properly_configured_hooks = Enum.count(checks.hooks, fn {_hook, hook_check} ->
-      hook_check.exists and hook_check.executable and hook_check.trinity_enabled
-    end)
 
-    hook_score = if total_hooks > 0 do
-      round(properly_configured_hooks * 7 / total_hooks)
-    else
-      0
-    end
+    properly_configured_hooks =
+      Enum.count(checks.hooks, fn {_hook, hook_check} ->
+        hook_check.exists and hook_check.executable and hook_check.trinity_enabled
+      end)
+
+    hook_score =
+      if total_hooks > 0 do
+        round(properly_configured_hooks * 7 / total_hooks)
+      else
+        0
+      end
 
     min(base_score + hook_score, 10)
   end
@@ -674,29 +704,33 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
   defp extract_git_hooks_issues(checks) do
     issues = []
 
-    issues = if not checks.hooks_directory_exists do
-      ["hooks_directory_missing" | issues]
-    else
-      issues
-    end
+    issues =
+      if not checks.hooks_directory_exists do
+        ["hooks_directory_missing" | issues]
+      else
+        issues
+      end
 
-    issues = if not checks.installer_script_exists do
-      ["installer_script_missing" | issues]
-    else
-      issues
-    end
+    issues =
+      if not checks.installer_script_exists do
+        ["installer_script_missing" | issues]
+      else
+        issues
+      end
 
-    issues = if not checks.manager_script_exists do
-      ["manager_script_missing" | issues]
-    else
-      issues
-    end
+    issues =
+      if not checks.manager_script_exists do
+        ["manager_script_missing" | issues]
+      else
+        issues
+      end
 
-    hook_issues = checks.hooks
-    |> Enum.filter(fn {_hook, hook_check} ->
-      not (hook_check.exists and hook_check.executable and hook_check.trinity_enabled)
-    end)
-    |> Enum.map(fn {hook, _check} -> "hook_#{hook}_not_configured" end)
+    hook_issues =
+      checks.hooks
+      |> Enum.filter(fn {_hook, hook_check} ->
+        not (hook_check.exists and hook_check.executable and hook_check.trinity_enabled)
+      end)
+      |> Enum.map(fn {hook, _check} -> "hook_#{hook}_not_configured" end)
 
     issues ++ hook_issues
   end
@@ -714,7 +748,9 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
           ["Ensure Trinity Orchestrator module is compiled and loaded"]
 
         :process_running ->
-          ["Start Trinity Orchestrator process: {:ok, _} = Prismatic.Integration.TrinityOrchestrator.start_link()"]
+          [
+            "Start Trinity Orchestrator process: {:ok, _} = Prismatic.Integration.TrinityOrchestrator.start_link()"
+          ]
 
         :coordination_working ->
           ["Debug Trinity coordination: check logs and component status"]
@@ -864,6 +900,7 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
   defp repair_git_hooks(issues) do
     if "installer_script_missing" in issues or "manager_script_missing" in issues do
       Mix.shell().info("   Running Trinity git hooks installer...")
+
       case System.cmd("bash", ["scripts/trinity-git-hooks-installer.sh"], stderr_to_stdout: true) do
         {output, 0} ->
           Mix.shell().info("   ✅ Trinity hooks installed successfully")
@@ -887,7 +924,10 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     validation_results
     |> Enum.each(fn {component, result} ->
       status_emoji = if result.rigidity_score >= @target_rigidity_score, do: "✅", else: "❌"
-      Mix.shell().info("#{status_emoji} #{format_component_name(component)}: #{result.rigidity_score}/10")
+
+      Mix.shell().info(
+        "#{status_emoji} #{format_component_name(component)}: #{result.rigidity_score}/10"
+      )
 
       if opts[:verbose] do
         display_component_details(result)
@@ -901,7 +941,10 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
 
   defp display_component_result(component, result, opts) do
     status_emoji = if result.rigidity_score >= @target_rigidity_score, do: "✅", else: "❌"
-    Mix.shell().info("#{status_emoji} #{format_component_name(component)}: #{result.rigidity_score}/10")
+
+    Mix.shell().info(
+      "#{status_emoji} #{format_component_name(component)}: #{result.rigidity_score}/10"
+    )
 
     if opts[:verbose] do
       display_component_details(result)
@@ -910,6 +953,7 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     unless Enum.empty?(result.issues) do
       Mix.shell().info("")
       Mix.shell().info("❌ Issues found:")
+
       Enum.each(result.issues, fn issue ->
         Mix.shell().info("   • #{issue}")
       end)
@@ -918,6 +962,7 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     unless Enum.empty?(result.repair_actions) do
       Mix.shell().info("")
       Mix.shell().info("🔧 Repair actions:")
+
       Enum.each(result.repair_actions, fn action ->
         Mix.shell().info("   → #{action}")
       end)
@@ -932,6 +977,7 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
       icon = if check_passed?(passed), do: "  ✅", else: "  ❌"
       Mix.shell().info("#{icon} #{check}")
     end)
+
     Mix.shell().info("")
   end
 

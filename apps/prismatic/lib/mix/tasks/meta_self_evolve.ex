@@ -321,12 +321,14 @@ defmodule Mix.Tasks.MetaSelfEvolve do
 
   defp print_status(status, verbose) do
     connection = Map.get(status, :connection_health, :unknown)
-    connection_icon = case connection do
-      :healthy -> "✅ Healthy"
-      :partial -> "⚠️ Partial"
-      :disconnected -> "❌ Disconnected"
-      _ -> "❓ Unknown"
-    end
+
+    connection_icon =
+      case connection do
+        :healthy -> "✅ Healthy"
+        :partial -> "⚠️ Partial"
+        :disconnected -> "❌ Disconnected"
+        _ -> "❓ Unknown"
+      end
 
     bridge_version = Map.get(status, :bridge_version, "unknown")
     last_sync = Map.get(status, :last_sync)
@@ -405,6 +407,7 @@ defmodule Mix.Tasks.MetaSelfEvolve do
     if verbose do
       if bridge_config = Map.get(meta_status, :bridge_config) do
         Mix.shell().info("   Bridge Config:")
+
         for {key, value} <- bridge_config do
           Mix.shell().info("     - #{key}: #{value}")
         end
@@ -479,7 +482,10 @@ defmodule Mix.Tasks.MetaSelfEvolve do
         generation_count = Map.get(preview, :generation_count, 0)
         by_generation = Map.get(preview, :by_generation, %{})
 
-        Mix.shell().info("   Would sync #{trait_count} traits from #{generation_count} generations")
+        Mix.shell().info(
+          "   Would sync #{trait_count} traits from #{generation_count} generations"
+        )
+
         if verbose do
           for {gen, traits} <- by_generation do
             Mix.shell().info("     - #{gen}: #{length(traits)} traits")
@@ -496,12 +502,13 @@ defmodule Mix.Tasks.MetaSelfEvolve do
   end
 
   defp load_genetic_library_preview(min_fitness) do
-    genetic_library_path = Path.join([
-      File.cwd!(),
-      ".aiad",
-      "meta-evolution",
-      "genetic-library"
-    ])
+    genetic_library_path =
+      Path.join([
+        File.cwd!(),
+        ".aiad",
+        "meta-evolution",
+        "genetic-library"
+      ])
 
     if File.dir?(genetic_library_path) do
       files = Path.wildcard(Path.join(genetic_library_path, "*.yaml"))
@@ -512,23 +519,28 @@ defmodule Mix.Tasks.MetaSelfEvolve do
           case YamlElixir.read_from_file(file) do
             {:ok, data} ->
               traits = get_in(data, ["traits"]) || %{}
-              filtered = Enum.filter(traits, fn {_k, v} ->
-                (v["fitness"] || 0) >= min_fitness
-              end)
+
+              filtered =
+                Enum.filter(traits, fn {_k, v} ->
+                  (v["fitness"] || 0) >= min_fitness
+                end)
+
               {Path.basename(file, ".yaml"), filtered}
 
-            _ -> {Path.basename(file, ".yaml"), []}
+            _ ->
+              {Path.basename(file, ".yaml"), []}
           end
         end)
         |> Enum.into(%{})
 
       trait_count = by_generation |> Map.values() |> Enum.map(&length/1) |> Enum.sum()
 
-      {:ok, %{
-        trait_count: trait_count,
-        generation_count: length(files),
-        by_generation: by_generation
-      }}
+      {:ok,
+       %{
+         trait_count: trait_count,
+         generation_count: length(files),
+         by_generation: by_generation
+       }}
     else
       {:error, :genetic_library_not_found}
     end

@@ -152,12 +152,11 @@ defmodule PrismaticWeb.API.VisitorsController do
     # TODO(PLAT-19012): Implement when Ecto schemas are created
     # In production, verify customer owns this session via domain mapping
     # Until implementation, check if we'd have data (always false in stub)
-    case false do
-      true ->
-        # This branch will never execute but signals to Dialyzer that {:ok, ...} is possible
-        {:ok, %{session_id: session_id}}
-      false ->
-        {:error, :not_found}
+    if false do
+      # This branch will never execute but signals to Dialyzer that {:ok, ...} is possible
+      {:ok, %{session_id: session_id}}
+    else
+      {:error, :not_found}
     end
   end
 

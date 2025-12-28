@@ -64,7 +64,10 @@ defmodule Mix.Tasks.Deps.Health do
     end
 
     # Determine which checks to run
-    any_specific = opts[:security] == true || opts[:outdated] == true || opts[:licenses] == true || opts[:unused] == true
+    any_specific =
+      opts[:security] == true || opts[:outdated] == true || opts[:licenses] == true ||
+        opts[:unused] == true
+
     run_all = not any_specific
 
     results = %{
@@ -134,6 +137,7 @@ defmodule Mix.Tasks.Deps.Health do
           end)
           |> Enum.map(fn line ->
             parts = String.split(line)
+
             %{
               name: Enum.at(parts, 0),
               current: Enum.at(parts, 1),
@@ -144,7 +148,12 @@ defmodule Mix.Tasks.Deps.Health do
         if Enum.empty?(outdated) do
           {:ok, %{count: 0, packages: [], message: "All dependencies up to date"}}
         else
-          {:warn, %{count: length(outdated), packages: outdated, message: "#{length(outdated)} outdated packages"}}
+          {:warn,
+           %{
+             count: length(outdated),
+             packages: outdated,
+             message: "#{length(outdated)} outdated packages"
+           }}
         end
     end
   rescue
@@ -170,7 +179,12 @@ defmodule Mix.Tasks.Deps.Health do
           %{name: name, license: license || "unknown", status: status}
         end)
 
-      {:warn, %{issues: length(license_issues), packages: packages, message: "#{length(license_issues)} license issues"}}
+      {:warn,
+       %{
+         issues: length(license_issues),
+         packages: packages,
+         message: "#{length(license_issues)} license issues"
+       }}
     end
   rescue
     _ -> {:skip, %{reason: "License check failed"}}
@@ -194,7 +208,12 @@ defmodule Mix.Tasks.Deps.Health do
         if Enum.empty?(unused) do
           {:ok, %{count: 0, packages: [], message: "No unused dependencies"}}
         else
-          {:warn, %{count: length(unused), packages: unused, message: "#{length(unused)} unused dependencies"}}
+          {:warn,
+           %{
+             count: length(unused),
+             packages: unused,
+             message: "#{length(unused)} unused dependencies"
+           }}
         end
     end
   rescue
@@ -218,7 +237,12 @@ defmodule Mix.Tasks.Deps.Health do
           %{name: name, versions: versions}
         end)
 
-      {:warn, %{count: length(packages), packages: packages, message: "#{length(packages)} packages with multiple versions"}}
+      {:warn,
+       %{
+         count: length(packages),
+         packages: packages,
+         message: "#{length(packages)} packages with multiple versions"
+       }}
     end
   rescue
     _ -> {:skip, %{reason: "Duplicate check failed"}}
@@ -312,7 +336,7 @@ defmodule Mix.Tasks.Deps.Health do
     if Enum.empty?(scores) do
       100
     else
-      Enum.sum(scores) / length(scores)
+      (Enum.sum(scores) / length(scores))
       |> Float.round(1)
     end
   end
@@ -411,7 +435,8 @@ defmodule Mix.Tasks.Deps.Health do
 
     cond do
       has_errors -> System.halt(2)
-      has_warnings -> :ok  # Don't halt for warnings
+      # Don't halt for warnings
+      has_warnings -> :ok
       true -> :ok
     end
   end

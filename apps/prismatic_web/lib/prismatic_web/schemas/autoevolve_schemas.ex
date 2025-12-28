@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Schemas.AutoevolveSchemas do
   """
 
   alias OpenApiSpex.Schema
+
   require OpenApiSpex
 
   # ===========================================================================
@@ -218,7 +219,7 @@ defmodule PrismaticWeb.Schemas.AutoevolveSchemas do
           "fitness_before" => 0.98,
           "fitness_after" => 1.0,
           "mutations_applied" => 3,
-          "duration_ms" => 15000
+          "duration_ms" => 15_000
         },
         "timestamp" => "2025-12-26T10:30:00Z"
       }

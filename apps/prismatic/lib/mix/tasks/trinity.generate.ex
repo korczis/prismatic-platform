@@ -687,7 +687,14 @@ defmodule Mix.Tasks.Trinity.Generate do
     else
       # Determine based on entity ID patterns
       cond do
-        entity_id && String.contains?(entity_id, ["formal", "prolog", "epistemic", "supreme-coordinator", "supreme-commander"]) ->
+        entity_id &&
+            String.contains?(entity_id, [
+              "formal",
+              "prolog",
+              "epistemic",
+              "supreme-coordinator",
+              "supreme-commander"
+            ]) ->
           "critical"
 
         entity_id && String.contains?(entity_id, ["strategic", "commander", "coordinator"]) ->

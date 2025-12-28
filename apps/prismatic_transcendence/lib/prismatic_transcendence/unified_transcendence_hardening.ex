@@ -64,18 +64,18 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
   @type protection_level :: :monitoring | :active | :aggressive | :emergency
 
   @type hardening_state :: %{
-    protection_level: protection_level(),
-    stability_status: stability_status(),
-    protected_systems: map(),
-    stability_metrics: map(),
-    threat_history: list(),
-    recovery_history: list(),
-    last_stability_check: DateTime.t(),
-    emergency_protocols_active: boolean(),
-    auto_recovery_attempts: non_neg_integer(),
-    circuit_breakers: map(),
-    backup_systems: map()
-  }
+          protection_level: protection_level(),
+          stability_status: stability_status(),
+          protected_systems: map(),
+          stability_metrics: map(),
+          threat_history: list(),
+          recovery_history: list(),
+          last_stability_check: DateTime.t(),
+          emergency_protocols_active: boolean(),
+          auto_recovery_attempts: non_neg_integer(),
+          circuit_breakers: map(),
+          backup_systems: map()
+        }
 
   defstruct [
     :protection_level,
@@ -197,11 +197,11 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
       updated_metrics = update_stability_metrics(state.stability_metrics, check_results)
 
       updated_state = %{
-        state |
-        stability_status: new_stability_status,
-        protection_level: new_protection_level,
-        stability_metrics: updated_metrics,
-        last_stability_check: DateTime.utc_now() |> DateTime.truncate(:second)
+        state
+        | stability_status: new_stability_status,
+          protection_level: new_protection_level,
+          stability_metrics: updated_metrics,
+          last_stability_check: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       # Emit telemetry (would use actual TelemetrySupervisor function)
@@ -216,12 +216,14 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
         systems_checked: length(check_results)
       )
 
-      {:reply, {:ok, %{
-        stability_status: new_stability_status,
-        protection_level: new_protection_level,
-        check_results: check_results,
-        metrics: updated_metrics
-      }}, updated_state}
+      {:reply,
+       {:ok,
+        %{
+          stability_status: new_stability_status,
+          protection_level: new_protection_level,
+          check_results: check_results,
+          metrics: updated_metrics
+        }}, updated_state}
     rescue
       e ->
         Logger.error("❌ Force stability check failed: #{inspect(e)}")
@@ -239,18 +241,18 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
 
       # Update state with emergency status
       emergency_state = %{
-        state |
-        emergency_protocols_active: true,
-        protection_level: :emergency,
-        auto_recovery_attempts: state.auto_recovery_attempts + 1,
-        recovery_history: [
-          %{
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-            type: :emergency_stabilization,
-            result: stabilization_result
-          }
-          | state.recovery_history
-        ]
+        state
+        | emergency_protocols_active: true,
+          protection_level: :emergency,
+          auto_recovery_attempts: state.auto_recovery_attempts + 1,
+          recovery_history: [
+            %{
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+              type: :emergency_stabilization,
+              result: stabilization_result
+            }
+            | state.recovery_history
+          ]
       }
 
       Logger.critical("⚡ Emergency stabilization executed",
@@ -271,12 +273,13 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
   def handle_call({:protect_system, system_name, protection_config}, _from, state) do
     Logger.info("🛡️ Adding system to protection: #{system_name}")
 
-    updated_systems = Map.put(state.protected_systems, system_name, %{
-      config: protection_config,
-      added_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      last_check: nil,
-      status: :monitoring
-    })
+    updated_systems =
+      Map.put(state.protected_systems, system_name, %{
+        config: protection_config,
+        added_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        last_check: nil,
+        status: :monitoring
+      })
 
     updated_state = %{state | protected_systems: updated_systems}
 
@@ -290,7 +293,8 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
     updated_systems = Map.delete(state.protected_systems, system_name)
     updated_state = %{state | protected_systems: updated_systems}
 
-    {:reply, {:ok, %{removed_system: system_name, remaining_count: map_size(updated_systems)}}, updated_state}
+    {:reply, {:ok, %{removed_system: system_name, remaining_count: map_size(updated_systems)}},
+     updated_state}
   end
 
   @impl true
@@ -354,21 +358,21 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
         [_ | _] ->
           Logger.warning("⚠️ Stability threats detected: #{length(threats)} threats")
 
-        # Update threat history
-        updated_threats = threats ++ Enum.take(state.threat_history, 50)
+          # Update threat history
+          updated_threats = threats ++ Enum.take(state.threat_history, 50)
 
-        updated_state = %{
-          state |
-          threat_history: updated_threats,
-          last_stability_check: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+          updated_state = %{
+            state
+            | threat_history: updated_threats,
+              last_stability_check: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
 
-        # Trigger auto-recovery if needed
-        if should_trigger_auto_recovery(threats, state) do
-          spawn(fn ->
-            GenServer.cast(__MODULE__, :auto_recovery)
-          end)
-        end
+          # Trigger auto-recovery if needed
+          if should_trigger_auto_recovery(threats, state) do
+            spawn(fn ->
+              GenServer.cast(__MODULE__, :auto_recovery)
+            end)
+          end
 
           {:noreply, updated_state}
 
@@ -376,8 +380,8 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
           Logger.debug("✅ Background stability check: All systems stable")
 
           updated_state = %{
-            state |
-            last_stability_check: DateTime.utc_now() |> DateTime.truncate(:second)
+            state
+            | last_stability_check: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           {:noreply, updated_state}
@@ -397,16 +401,16 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
       recovery_result = attempt_auto_recovery(state)
 
       updated_state = %{
-        state |
-        auto_recovery_attempts: state.auto_recovery_attempts + 1,
-        recovery_history: [
-          %{
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-            type: :auto_recovery,
-            result: recovery_result
-          }
-          | Enum.take(state.recovery_history, 20)
-        ]
+        state
+        | auto_recovery_attempts: state.auto_recovery_attempts + 1,
+          recovery_history: [
+            %{
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+              type: :auto_recovery,
+              result: recovery_result
+            }
+            | Enum.take(state.recovery_history, 20)
+          ]
       }
 
       Logger.info("🔧 Auto-recovery completed",
@@ -484,7 +488,8 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
     Logger.debug("🔍 Comprehensive stability analysis")
 
     # Check all protected systems
-    system_results = state.protected_systems
+    system_results =
+      state.protected_systems
       |> Enum.map(fn {system_name, system_config} ->
         check_system_stability(system_name, system_config)
       end)
@@ -520,6 +525,7 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
           metrics: %{prediction_accuracy: accuracy},
           checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
+
       _ ->
         %{
           system: :anticipation_engine,
@@ -535,7 +541,8 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
     case QualityParadigmEvolver.get_transcendence_status() do
       {:ok, status} ->
         transcendence_level = Map.get(status, :transcendence_level, 0)
-        is_healthy = transcendence_level >= 0  # No regression allowed
+        # No regression allowed
+        is_healthy = transcendence_level >= 0
 
         %{
           system: :quality_paradigm_evolver,
@@ -543,6 +550,7 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
           metrics: %{transcendence_level: transcendence_level},
           checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
+
       _ ->
         %{
           system: :quality_paradigm_evolver,
@@ -565,6 +573,7 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
           metrics: %{coherence_score: coherence_score},
           checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
+
       _ ->
         %{
           system: :temporal_coherence,
@@ -588,6 +597,7 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
           metrics: %{entropy_score: entropy_score, clarity_score: clarity_score},
           checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
+
       _ ->
         %{
           system: :semantic_entropy,
@@ -678,26 +688,28 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
   end
 
   defp analyze_stability_results(check_results) do
-    healthy_count = Enum.count(check_results, &(&1.healthy))
+    healthy_count = Enum.count(check_results, & &1.healthy)
     total_count = length(check_results)
 
     health_ratio = if total_count > 0, do: healthy_count / total_count, else: 1.0
 
-    stability_status = cond do
-      health_ratio >= @quality_floor_threshold / 100.0 -> :stable
-      health_ratio >= @transcendence_stability_threshold -> :at_risk
-      health_ratio >= 0.70 -> :degrading
-      health_ratio >= 0.50 -> :critical
-      true -> :emergency
-    end
+    stability_status =
+      cond do
+        health_ratio >= @quality_floor_threshold / 100.0 -> :stable
+        health_ratio >= @transcendence_stability_threshold -> :at_risk
+        health_ratio >= 0.70 -> :degrading
+        health_ratio >= 0.50 -> :critical
+        true -> :emergency
+      end
 
-    protection_level = case stability_status do
-      :stable -> :monitoring
-      :at_risk -> :active
-      :degrading -> :aggressive
-      :critical -> :aggressive
-      :emergency -> :emergency
-    end
+    protection_level =
+      case stability_status do
+        :stable -> :monitoring
+        :at_risk -> :active
+        :degrading -> :aggressive
+        :critical -> :aggressive
+        :emergency -> :emergency
+      end
 
     {stability_status, protection_level}
   end
@@ -706,8 +718,8 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
     new_metrics = %{
       last_check: DateTime.utc_now() |> DateTime.truncate(:second),
       total_systems: length(check_results),
-      healthy_systems: Enum.count(check_results, &(&1.healthy)),
-      health_ratio: Enum.count(check_results, &(&1.healthy)) / max(1, length(check_results))
+      healthy_systems: Enum.count(check_results, & &1.healthy),
+      health_ratio: Enum.count(check_results, & &1.healthy) / max(1, length(check_results))
     }
 
     Map.merge(current_metrics, new_metrics)
@@ -715,7 +727,7 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
 
   defp detect_stability_threats(check_results) do
     check_results
-    |> Enum.reject(&(&1.healthy))
+    |> Enum.reject(& &1.healthy)
     |> Enum.map(fn unhealthy_result ->
       %{
         threat_type: :system_unhealthy,
@@ -754,10 +766,11 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
       :trigger_self_heal
     ]
 
-    results = recovery_actions
+    results =
+      recovery_actions
       |> Enum.map(&execute_recovery_action/1)
 
-    successful_actions = Enum.count(results, &(&1.success))
+    successful_actions = Enum.count(results, & &1.success)
     total_actions = length(results)
 
     %{
@@ -799,10 +812,11 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
       :notify_emergency_contacts
     ]
 
-    results = emergency_actions
+    results =
+      emergency_actions
       |> Enum.map(&execute_emergency_action/1)
 
-    stabilized_systems = Enum.filter(results, &(&1.success))
+    stabilized_systems = Enum.filter(results, & &1.success)
 
     %{
       status: if(length(stabilized_systems) >= 3, do: :success, else: :partial),

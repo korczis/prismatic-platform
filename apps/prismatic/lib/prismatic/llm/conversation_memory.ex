@@ -402,7 +402,8 @@ defmodule Prismatic.LLM.ConversationMemory do
   - `{:error, reason}` on failure
   """
   @spec extend_session_ttl(session_id(), non_neg_integer()) :: :ok | {:error, term()}
-  def extend_session_ttl(session_id, hours \\ 24) when is_binary(session_id) and is_integer(hours) do
+  def extend_session_ttl(session_id, hours \\ 24)
+      when is_binary(session_id) and is_integer(hours) do
     GenServer.call(__MODULE__, {:extend_ttl, session_id, hours})
   end
 
@@ -462,7 +463,10 @@ defmodule Prismatic.LLM.ConversationMemory do
     max_messages = Keyword.get(opts, :max_messages, @default_max_messages)
     context_window = Keyword.get(opts, :context_window, @default_context_window)
     sync_interval = Keyword.get(opts, :sync_interval, @default_sync_interval)
-    archival_threshold = Keyword.get(opts, :archival_threshold_hours, @default_archival_threshold_hours)
+
+    archival_threshold =
+      Keyword.get(opts, :archival_threshold_hours, @default_archival_threshold_hours)
+
     session_ttl = Keyword.get(opts, :session_ttl_hours, @default_session_ttl_hours)
 
     state = %__MODULE__{
@@ -531,16 +535,21 @@ defmodule Prismatic.LLM.ConversationMemory do
       last_accessed_at: now,
       user_id: user_id
     }
+
     :ets.insert(state.ets_session_index, {session_id, session_index})
 
     # Mark session as dirty for database sync
     dirty_sessions = MapSet.put(state.dirty_sessions, session_id)
 
     # Emit telemetry
-    emit_telemetry(:message_stored, %{message_count: length(updated_messages), tokens: total_tokens}, %{
-      session_id: session_id,
-      role: Map.get(normalized_message, :role, "user")
-    })
+    emit_telemetry(
+      :message_stored,
+      %{message_count: length(updated_messages), tokens: total_tokens},
+      %{
+        session_id: session_id,
+        role: Map.get(normalized_message, :role, "user")
+      }
+    )
 
     {:reply, :ok, %{state | dirty_sessions: dirty_sessions}}
   end
@@ -812,9 +821,7 @@ defmodule Prismatic.LLM.ConversationMemory do
         :ets.insert(state.ets_table, {session_id, messages})
       end)
 
-      Logger.info(
-        "[ConversationMemory] Loaded #{length(sessions)} active sessions from database"
-      )
+      Logger.info("[ConversationMemory] Loaded #{length(sessions)} active sessions from database")
 
       state
     rescue
@@ -881,9 +888,7 @@ defmodule Prismatic.LLM.ConversationMemory do
       Repo.delete_all(from(t in "llm_turns", where: t.thread_id == ^session_id))
     rescue
       e ->
-        Logger.error(
-          "[ConversationMemory] Failed to delete session #{session_id}: #{inspect(e)}"
-        )
+        Logger.error("[ConversationMemory] Failed to delete session #{session_id}: #{inspect(e)}")
     end
   end
 
@@ -1004,6 +1009,7 @@ defmodule Prismatic.LLM.ConversationMemory do
 
           # Update session index
           now = DateTime.utc_now() |> DateTime.truncate(:second)
+
           session_index = %{
             session_id: session_id,
             storage_type: :ets,
@@ -1012,6 +1018,7 @@ defmodule Prismatic.LLM.ConversationMemory do
             total_tokens: estimate_tokens(messages),
             last_accessed_at: now
           }
+
           :ets.insert(state.ets_session_index, {session_id, session_index})
 
           {:ok, messages}
@@ -1040,13 +1047,18 @@ defmodule Prismatic.LLM.ConversationMemory do
 
         archive ->
           # Decompress data
-          messages = decompress_messages(Map.get(archive, :compressed_data), Map.get(archive, :compression_type))
+          messages =
+            decompress_messages(
+              Map.get(archive, :compressed_data),
+              Map.get(archive, :compression_type)
+            )
 
           # Cache in ETS
           :ets.insert(state.ets_table, {session_id, Enum.reverse(messages)})
 
           # Update session index
           now = DateTime.utc_now() |> DateTime.truncate(:second)
+
           session_index = %{
             session_id: session_id,
             storage_type: :ets,
@@ -1055,6 +1067,7 @@ defmodule Prismatic.LLM.ConversationMemory do
             total_tokens: estimate_tokens(messages),
             last_accessed_at: now
           }
+
           :ets.insert(state.ets_session_index, {session_id, session_index})
 
           emit_telemetry(:session_restored, %{message_count: length(messages)}, %{
@@ -1137,7 +1150,10 @@ defmodule Prismatic.LLM.ConversationMemory do
         conflict_target: [:session_id]
       )
 
-      Logger.info("[ConversationMemory] Archived session #{session_id} (#{length(messages)} messages)")
+      Logger.info(
+        "[ConversationMemory] Archived session #{session_id} (#{length(messages)} messages)"
+      )
+
       :ok
     rescue
       e ->
@@ -1233,16 +1249,19 @@ defmodule Prismatic.LLM.ConversationMemory do
   end
 
   defp maybe_filter_by_user(sessions, nil), do: sessions
+
   defp maybe_filter_by_user(sessions, user_id) do
     Enum.filter(sessions, fn s -> Map.get(s, :user_id) == user_id end)
   end
 
   defp maybe_filter_by_storage(sessions, nil), do: sessions
+
   defp maybe_filter_by_storage(sessions, storage_type) do
     Enum.filter(sessions, fn s -> Map.get(s, :storage_type) == storage_type end)
   end
 
   defp maybe_filter_by_active(sessions, nil), do: sessions
+
   defp maybe_filter_by_active(sessions, is_active) do
     Enum.filter(sessions, fn s -> Map.get(s, :is_active) == is_active end)
   end
@@ -1250,15 +1269,18 @@ defmodule Prismatic.LLM.ConversationMemory do
   defp get_sessions_from_database(user_id, storage_type, is_active) do
     try do
       # Get from session index table
-      base_query = from(s in "llm_session_index", select: %{
-        session_id: s.session_id,
-        storage_type: s.storage_type,
-        is_active: s.is_active,
-        message_count: s.message_count,
-        total_tokens: s.total_tokens,
-        last_accessed_at: s.last_accessed_at,
-        user_id: s.user_id
-      })
+      base_query =
+        from(s in "llm_session_index",
+          select: %{
+            session_id: s.session_id,
+            storage_type: s.storage_type,
+            is_active: s.is_active,
+            message_count: s.message_count,
+            total_tokens: s.total_tokens,
+            last_accessed_at: s.last_accessed_at,
+            user_id: s.user_id
+          }
+        )
 
       query =
         base_query
@@ -1284,17 +1306,20 @@ defmodule Prismatic.LLM.ConversationMemory do
   end
 
   defp maybe_add_user_filter(query, nil), do: query
+
   defp maybe_add_user_filter(query, user_id) do
     from(s in query, where: s.user_id == ^user_id)
   end
 
   defp maybe_add_storage_filter(query, nil), do: query
+
   defp maybe_add_storage_filter(query, storage_type) do
     storage_str = Atom.to_string(storage_type)
     from(s in query, where: s.storage_type == ^storage_str)
   end
 
   defp maybe_add_active_filter(query, nil), do: query
+
   defp maybe_add_active_filter(query, is_active) do
     from(s in query, where: s.is_active == ^is_active)
   end
@@ -1316,17 +1341,20 @@ defmodule Prismatic.LLM.ConversationMemory do
         )
 
       case Repo.one(query) do
-        nil -> {:error, :not_found}
+        nil ->
+          {:error, :not_found}
+
         info ->
-          {:ok, %{
-            session_id: Map.get(info, :session_id),
-            storage_type: String.to_existing_atom(Map.get(info, :storage_type) || "database"),
-            is_active: Map.get(info, :is_active),
-            message_count: Map.get(info, :message_count) || 0,
-            total_tokens: Map.get(info, :total_tokens) || 0,
-            last_accessed_at: Map.get(info, :last_accessed_at),
-            user_id: Map.get(info, :user_id)
-          }}
+          {:ok,
+           %{
+             session_id: Map.get(info, :session_id),
+             storage_type: String.to_existing_atom(Map.get(info, :storage_type) || "database"),
+             is_active: Map.get(info, :is_active),
+             message_count: Map.get(info, :message_count) || 0,
+             total_tokens: Map.get(info, :total_tokens) || 0,
+             last_accessed_at: Map.get(info, :last_accessed_at),
+             user_id: Map.get(info, :user_id)
+           }}
       end
     rescue
       _ -> {:error, :database_error}

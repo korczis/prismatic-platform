@@ -1,5 +1,6 @@
 defmodule Prismatic.Transcendence.EmergencyRollbackTest do
-  use ExUnit.Case, async: false  # Performance tests need exclusive access
+  # Performance tests need exclusive access
+  use ExUnit.Case, async: false
 
   alias Prismatic.Transcendence.EmergencyRollback
 
@@ -8,11 +9,16 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
   @moduletag :emergency_rollback
 
   # Performance thresholds
-  @rollback_time_guarantee 100  # milliseconds
-  @checkpoint_creation_threshold 50  # milliseconds
-  @detection_time_limit 10  # milliseconds
-  @decision_time_limit 5  # milliseconds
-  @restoration_time_target 80  # milliseconds
+  # milliseconds
+  @rollback_time_guarantee 100
+  # milliseconds
+  @checkpoint_creation_threshold 50
+  # milliseconds
+  @detection_time_limit 10
+  # milliseconds
+  @decision_time_limit 5
+  # milliseconds
+  @restoration_time_target 80
 
   describe "initialize_emergency_system/1" do
     test "initializes system with default configuration" do
@@ -38,15 +44,16 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
 
     test "handles initialization failure gracefully" do
       # Simulate failure by using invalid configuration
-      with_mock_initialization_failure() do
+      with_mock_initialization_failure do
         assert {:error, _reason} = EmergencyRollback.initialize_emergency_system()
       end
     end
 
     test "logs initialization steps" do
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        {:ok, _ref} = EmergencyRollback.initialize_emergency_system()
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          {:ok, _ref} = EmergencyRollback.initialize_emergency_system()
+        end)
 
       assert log_output =~ "Initializing emergency rollback system"
       assert log_output =~ "Emergency system initialized"
@@ -85,21 +92,23 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
 
     test "handles rapid checkpoint creation (stress test)", %{rollback_ref: _ref} do
       # Create multiple checkpoints rapidly
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          start_time = System.monotonic_time(:millisecond)
-          result = EmergencyRollback.create_checkpoint("stress_test_#{i}")
-          end_time = System.monotonic_time(:millisecond)
-          {result, end_time - start_time}
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            start_time = System.monotonic_time(:millisecond)
+            result = EmergencyRollback.create_checkpoint("stress_test_#{i}")
+            end_time = System.monotonic_time(:millisecond)
+            {result, end_time - start_time}
+          end)
+        end
 
       results = Task.await_many(tasks, :timer.seconds(10))
 
       # Verify all checkpoints created successfully
       Enum.each(results, fn {result, creation_time} ->
         assert {:ok, _checkpoint} = result
-        assert creation_time <= @checkpoint_creation_threshold * 2, # Allow double time for stress test
+        # Allow double time for stress test
+        assert creation_time <= @checkpoint_creation_threshold * 2,
                "Stress test checkpoint creation took #{creation_time}ms"
       end)
 
@@ -109,9 +118,10 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
     end
 
     test "emits telemetry for checkpoint creation", %{rollback_ref: _ref} do
-      events = capture_telemetry_events([:prismatic, :transcendence, :checkpoint_created], fn ->
-        EmergencyRollback.create_checkpoint("telemetry_test")
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :checkpoint_created], fn ->
+          EmergencyRollback.create_checkpoint("telemetry_test")
+        end)
 
       assert [event] = events
       assert is_number(event.measurements.creation_time_ms)
@@ -160,7 +170,8 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
              "Emergency restore took #{restore_time}ms, violates #{@rollback_time_guarantee}ms guarantee"
 
       # Verify telemetry was emitted
-      :timer.sleep(10) # Allow telemetry to be processed
+      # Allow telemetry to be processed
+      :timer.sleep(10)
     end
 
     test "restores from checkpoint ID within guarantee", %{checkpoint: checkpoint} do
@@ -176,20 +187,22 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
 
     test "performs under load (concurrent restore attempts)" do
       # Create multiple checkpoints
-      checkpoints = for i <- 1..5 do
-        {:ok, cp} = EmergencyRollback.create_checkpoint("concurrent_#{i}")
-        cp
-      end
+      checkpoints =
+        for i <- 1..5 do
+          {:ok, cp} = EmergencyRollback.create_checkpoint("concurrent_#{i}")
+          cp
+        end
 
       # Attempt concurrent restores
-      tasks = Enum.map(checkpoints, fn checkpoint ->
-        Task.async(fn ->
-          start_time = System.monotonic_time(:millisecond)
-          result = EmergencyRollback.emergency_restore(checkpoint)
-          end_time = System.monotonic_time(:millisecond)
-          {result, end_time - start_time}
+      tasks =
+        Enum.map(checkpoints, fn checkpoint ->
+          Task.async(fn ->
+            start_time = System.monotonic_time(:millisecond)
+            result = EmergencyRollback.emergency_restore(checkpoint)
+            end_time = System.monotonic_time(:millisecond)
+            {result, end_time - start_time}
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, :timer.seconds(5))
 
@@ -198,15 +211,17 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
         # Allow some tolerance under concurrent load
         load_tolerance = @rollback_time_guarantee * 1.5
         assert {:ok, :restored} = result
+
         assert restore_time <= load_tolerance,
                "Concurrent restore took #{restore_time}ms, exceeds #{load_tolerance}ms under load"
       end)
     end
 
     test "emits success telemetry", %{checkpoint: checkpoint} do
-      events = capture_telemetry_events([:prismatic, :transcendence, :emergency_restore_success], fn ->
-        EmergencyRollback.emergency_restore(checkpoint)
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :emergency_restore_success], fn ->
+          EmergencyRollback.emergency_restore(checkpoint)
+        end)
 
       assert [event] = events
       assert is_number(event.measurements.restoration_time_ms)
@@ -216,10 +231,11 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
 
     test "logs performance guarantee violation warning", %{checkpoint: checkpoint} do
       # Mock slow restoration to trigger warning
-      with_mock_slow_restoration() do
-        log_output = ExUnit.CaptureLog.capture_log(fn ->
-          EmergencyRollback.emergency_restore(checkpoint)
-        end)
+      with_mock_slow_restoration do
+        log_output =
+          ExUnit.CaptureLog.capture_log(fn ->
+            EmergencyRollback.emergency_restore(checkpoint)
+          end)
 
         assert log_output =~ "Performance guarantee exceeded"
       end
@@ -232,18 +248,19 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
     end
 
     test "emits failure telemetry on error" do
-      events = capture_telemetry_events([:prismatic, :transcendence, :emergency_restore_failed], fn ->
-        try do
-          EmergencyRollback.emergency_restore("nonexistent")
-        rescue
-          _ -> :ok
-        end
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :emergency_restore_failed], fn ->
+          try do
+            EmergencyRollback.emergency_restore("nonexistent")
+          rescue
+            _ -> :ok
+          end
+        end)
 
       # Should emit failure telemetry
       assert Enum.any?(events, fn event ->
-        Map.has_key?(event.metadata, :reason)
-      end)
+               Map.has_key?(event.metadata, :reason)
+             end)
     end
   end
 
@@ -254,9 +271,10 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
     end
 
     test "arms auto-rollback with default triggers", %{rollback_ref: rollback_ref} do
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        assert :ok = EmergencyRollback.arm_auto_rollback(rollback_ref)
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert :ok = EmergencyRollback.arm_auto_rollback(rollback_ref)
+        end)
 
       assert log_output =~ "Arming auto-rollback for triggers"
       assert log_output =~ "Auto-rollback armed successfully"
@@ -270,7 +288,7 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
 
     test "subscribes to PubSub topics for triggers", %{rollback_ref: rollback_ref} do
       # Mock PubSub subscription
-      with_mock_pubsub() do
+      with_mock_pubsub do
         EmergencyRollback.arm_auto_rollback(rollback_ref, [:quality_degradation])
 
         # Verify subscription calls were made
@@ -279,9 +297,9 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
     end
 
     test "handles arming failure gracefully", %{rollback_ref: rollback_ref} do
-      with_mock_pubsub_failure() do
+      with_mock_pubsub_failure do
         assert {:error, {:auto_rollback_failed, _}} =
-               EmergencyRollback.arm_auto_rollback(rollback_ref)
+                 EmergencyRollback.arm_auto_rollback(rollback_ref)
       end
     end
   end
@@ -326,9 +344,10 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
       pre_shutdown_checkpoints = :ets.info(:emergency_checkpoints, :size)
       pre_shutdown_cache = :ets.info(:restoration_cache, :size)
 
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        assert :ok = EmergencyRollback.emergency_shutdown()
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert :ok = EmergencyRollback.emergency_shutdown()
+        end)
 
       assert log_output =~ "EMERGENCY SHUTDOWN"
       assert log_output =~ "Emergency shutdown complete"
@@ -343,9 +362,10 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
     end
 
     test "emits shutdown telemetry" do
-      events = capture_telemetry_events([:prismatic, :transcendence, :emergency_shutdown], fn ->
-        EmergencyRollback.emergency_shutdown()
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :emergency_shutdown], fn ->
+          EmergencyRollback.emergency_shutdown()
+        end)
 
       assert [event] = events
       assert is_number(event.measurements.shutdown_time)
@@ -372,10 +392,11 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
       assert :critical = EmergencyRollback.assess_safety(safety_ref, %{quality_score: 85.0})
 
       # Critical emergence status
-      assert :critical = EmergencyRollback.assess_safety(safety_ref, %{
-        quality_score: 100.0,
-        emergence_status: :critical
-      })
+      assert :critical =
+               EmergencyRollback.assess_safety(safety_ref, %{
+                 quality_score: 100.0,
+                 emergence_status: :critical
+               })
     end
   end
 
@@ -393,10 +414,11 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
       start_time = System.monotonic_time(:microsecond)
 
       # Simulate detection logic (loading checkpoint)
-      _loaded = case :ets.lookup(:emergency_checkpoints, checkpoint.id) do
-        [{^checkpoint.id, cp}] -> cp
-        [] -> nil
-      end
+      _loaded =
+        case :ets.lookup(:emergency_checkpoints, checkpoint.id) do
+          [{^checkpoint.id, cp}] -> cp
+          [] -> nil
+        end
 
       detection_time_us = System.monotonic_time(:microsecond) - start_time
       detection_time_ms = detection_time_us / 1000
@@ -432,17 +454,19 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
       {:ok, checkpoint} = EmergencyRollback.create_checkpoint("stress_restore")
 
       # Perform multiple rapid restores
-      restore_times = for _i <- 1..20 do
-        start_time = System.monotonic_time(:millisecond)
-        {:ok, :restored} = EmergencyRollback.emergency_restore(checkpoint)
-        System.monotonic_time(:millisecond) - start_time
-      end
+      restore_times =
+        for _i <- 1..20 do
+          start_time = System.monotonic_time(:millisecond)
+          {:ok, :restored} = EmergencyRollback.emergency_restore(checkpoint)
+          System.monotonic_time(:millisecond) - start_time
+        end
 
       # All restores should meet the guarantee
       max_time = Enum.max(restore_times)
       avg_time = Enum.sum(restore_times) / length(restore_times)
 
-      assert max_time <= @rollback_time_guarantee * 1.2, # Allow 20% tolerance for stress
+      # Allow 20% tolerance for stress
+      assert max_time <= @rollback_time_guarantee * 1.2,
              "Max restore time #{max_time}ms exceeds stress tolerance"
 
       assert avg_time <= @rollback_time_guarantee / 2,
@@ -456,7 +480,7 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
 
   defp with_mock_initialization_failure(fun) do
     # Mock process start failure
-    original_start_link = GenServer.start_link
+    original_start_link = GenServer.start_link()
 
     try do
       fun.()
@@ -505,9 +529,11 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
     # Mock PubSub.subscribe to fail
     try do
       :meck.new(Phoenix.PubSub, [:passthrough])
+
       :meck.expect(Phoenix.PubSub, :subscribe, fn _pubsub, _topic ->
         raise "PubSub failure"
       end)
+
       fun.()
     after
       :meck.unload(Phoenix.PubSub)
@@ -550,6 +576,7 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
           measurements: measurements,
           metadata: metadata
         }
+
         collect_telemetry_events(ref, [event | events], timeout)
     after
       timeout ->

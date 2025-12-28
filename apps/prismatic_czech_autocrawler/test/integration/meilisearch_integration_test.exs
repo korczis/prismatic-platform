@@ -50,7 +50,7 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
         quality_threshold: 0.7,
         czech_language_config: %{
           enable_diacritic_insensitive: true,
-          custom_synonyms: ["s.r.o." => "společnost s ručením omezeným"],
+          custom_synonyms: %{"s.r.o." => "společnost s ručením omezeným"},
           czech_stopwords: ["a", "s", "v", "na", "do", "ze", "od"]
         }
       ]
@@ -105,10 +105,11 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
   describe "entity indexing operations" do
     setup do
-      {:ok, indexer} = MeilisearchIndexer.start_link(
-        index_name: "test_entity_indexing_#{System.unique_integer([:positive])}",
-        quality_threshold: 0.8
-      )
+      {:ok, indexer} =
+        MeilisearchIndexer.start_link(
+          index_name: "test_entity_indexing_#{System.unique_integer([:positive])}",
+          quality_threshold: 0.8
+        )
 
       on_exit(fn ->
         if Process.alive?(indexer) do
@@ -158,24 +159,29 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
     test "filters entities by quality threshold", %{indexer: indexer} do
       # Mix of high and low quality entities
-      mixed_quality_entities = @test_entities ++ [
-        %{
-          "ico" => "12345678",
-          "name" => "Low Quality Company",
-          "quality_score" => 0.5  # Below 0.8 threshold
-        },
-        %{
-          "ico" => "87654321",
-          "name" => "Poor Quality Ltd",
-          "quality_score" => 0.3  # Well below threshold
-        }
-      ]
+      mixed_quality_entities =
+        @test_entities ++
+          [
+            %{
+              "ico" => "12345678",
+              "name" => "Low Quality Company",
+              # Below 0.8 threshold
+              "quality_score" => 0.5
+            },
+            %{
+              "ico" => "87654321",
+              "name" => "Poor Quality Ltd",
+              # Well below threshold
+              "quality_score" => 0.3
+            }
+          ]
 
       assert :ok = MeilisearchIndexer.index_entities_batch(indexer, mixed_quality_entities, %{})
 
       # Only high-quality entities should be indexed
       indexed_entities = MeilisearchIndexer.get_indexed_entities(indexer)
-      assert length(indexed_entities) == 3  # Only the original 3 high-quality entities
+      # Only the original 3 high-quality entities
+      assert length(indexed_entities) == 3
 
       for entity <- indexed_entities do
         assert entity["quality_score"] >= 0.8
@@ -188,10 +194,11 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
       assert :ok = MeilisearchIndexer.index_entity(indexer, entity, %{})
 
       # Index updated version of same entity
-      updated_entity = Map.merge(entity, %{
-        "address" => "Updated Address 123, Praha 1",
-        "last_updated" => "2024-01-01"
-      })
+      updated_entity =
+        Map.merge(entity, %{
+          "address" => "Updated Address 123, Praha 1",
+          "last_updated" => "2024-01-01"
+        })
 
       assert :ok = MeilisearchIndexer.index_entity(indexer, updated_entity, %{update: true})
 
@@ -235,10 +242,11 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
   describe "search functionality" do
     setup do
-      {:ok, indexer} = MeilisearchIndexer.start_link(
-        index_name: "test_search_#{System.unique_integer([:positive])}",
-        quality_threshold: 0.7
-      )
+      {:ok, indexer} =
+        MeilisearchIndexer.start_link(
+          index_name: "test_search_#{System.unique_integer([:positive])}",
+          quality_threshold: 0.7
+        )
 
       # Index test entities
       MeilisearchIndexer.index_entities_batch(indexer, @test_entities, %{})
@@ -249,6 +257,7 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
         filterable_attributes: ["legal_form", "quality_score", "founded"],
         ranking_rules: ["quality_score:desc", "words", "typo", "proximity"]
       }
+
       MeilisearchIndexer.configure_search(indexer, search_config)
 
       on_exit(fn -> GenServer.stop(indexer) end)
@@ -297,7 +306,8 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
       # Should return only s.r.o. entities
       sro_entities = results.hits
-      assert length(sro_entities) == 2  # Google and Microsoft
+      # Google and Microsoft
+      assert length(sro_entities) == 2
 
       for entity <- sro_entities do
         assert entity["legal_form"] == "s.r.o."
@@ -314,9 +324,10 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
     test "performs faceted search with aggregations", %{indexer: indexer} do
       # Search with facet aggregation
-      results = MeilisearchIndexer.search(indexer, "", %{
-        facets: ["legal_form", "founded"]
-      })
+      results =
+        MeilisearchIndexer.search(indexer, "", %{
+          facets: ["legal_form", "founded"]
+        })
 
       # Should include facet distribution
       assert Map.has_key?(results, :facet_distribution)
@@ -324,8 +335,10 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
       legal_form_facets = results.facet_distribution["legal_form"]
       assert Map.has_key?(legal_form_facets, "s.r.o.")
       assert Map.has_key?(legal_form_facets, "a.s.")
-      assert legal_form_facets["s.r.o."] == 2  # Google and Microsoft
-      assert legal_form_facets["a.s."] == 1    # Bohemia Interactive
+      # Google and Microsoft
+      assert legal_form_facets["s.r.o."] == 2
+      # Bohemia Interactive
+      assert legal_form_facets["a.s."] == 1
     end
 
     test "performs geo-location based search", %{indexer: indexer} do
@@ -334,7 +347,8 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
       # Should return entities with Praha in address
       praha_entities = results.hits
-      assert length(praha_entities) >= 2  # Google and Bohemia Interactive
+      # Google and Bohemia Interactive
+      assert length(praha_entities) >= 2
 
       for entity <- praha_entities do
         assert entity["address"] =~ "Praha"
@@ -347,14 +361,16 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
     test "handles typos and fuzzy matching", %{indexer: indexer} do
       # Search with typos
-      typo_results = MeilisearchIndexer.search(indexer, "Googel", %{})  # Missing 'l'
+      # Missing 'l'
+      typo_results = MeilisearchIndexer.search(indexer, "Googel", %{})
       assert length(typo_results.hits) >= 1
 
       google_result = List.first(typo_results.hits)
       assert google_result["name"] =~ "Google"
 
       # Multiple typos
-      multi_typo_results = MeilisearchIndexer.search(indexer, "Microsft", %{})  # Missing 'o'
+      # Missing 'o'
+      multi_typo_results = MeilisearchIndexer.search(indexer, "Microsft", %{})
       assert length(multi_typo_results.hits) >= 1
 
       microsoft_result = List.first(multi_typo_results.hits)
@@ -380,10 +396,11 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
   describe "real-time updates and synchronization" do
     setup do
-      {:ok, indexer} = MeilisearchIndexer.start_link(
-        index_name: "test_realtime_#{System.unique_integer([:positive])}",
-        real_time_updates: true
-      )
+      {:ok, indexer} =
+        MeilisearchIndexer.start_link(
+          index_name: "test_realtime_#{System.unique_integer([:positive])}",
+          real_time_updates: true
+        )
 
       on_exit(fn -> GenServer.stop(indexer) end)
 
@@ -406,11 +423,12 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
       assert length(initial_results.hits) == 1
 
       # Update entity
-      updated_entity = Map.merge(initial_entity, %{
-        "name" => "Updated Company s.r.o.",
-        "status" => "updated",
-        "last_modified" => DateTime.utc_now() |> DateTime.to_iso8601()
-      })
+      updated_entity =
+        Map.merge(initial_entity, %{
+          "name" => "Updated Company s.r.o.",
+          "status" => "updated",
+          "last_modified" => DateTime.utc_now() |> DateTime.to_iso8601()
+        })
 
       MeilisearchIndexer.index_entity(indexer, updated_entity, %{update: true})
 
@@ -428,19 +446,20 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
       # Simulate concurrent updates to same entity
       entity_ico = "99999999"
 
-      update_tasks = for i <- 1..10 do
-        Task.async(fn ->
-          entity = %{
-            "ico" => entity_ico,
-            "name" => "Concurrent Test #{i}",
-            "update_sequence" => i,
-            "quality_score" => 0.8
-          }
+      update_tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            entity = %{
+              "ico" => entity_ico,
+              "name" => "Concurrent Test #{i}",
+              "update_sequence" => i,
+              "quality_score" => 0.8
+            }
 
-          MeilisearchIndexer.index_entity(indexer, entity, %{update: true})
-          i
-        end)
-      end
+            MeilisearchIndexer.index_entity(indexer, entity, %{update: true})
+            i
+          end)
+        end
 
       # Wait for all updates to complete
       completed_updates = Task.await_many(update_tasks, 5000)
@@ -457,11 +476,12 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
     test "synchronizes with external pipeline updates", %{indexer: indexer} do
       # Start pipeline that will feed updates to indexer
-      {:ok, pipeline} = PipelineIntegration.start_link(
-        batch_size: 5,
-        real_time_indexing: true,
-        indexer_pid: indexer
-      )
+      {:ok, pipeline} =
+        PipelineIntegration.start_link(
+          batch_size: 5,
+          real_time_indexing: true,
+          indexer_pid: indexer
+        )
 
       # Process entities through pipeline
       test_entities = [
@@ -469,12 +489,13 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
         %{"ico" => "22222222", "name" => "Pipeline Test 2", "quality_score" => 0.85}
       ]
 
-      {:ok, _result} = PipelineIntegration.process_entities(
-        pipeline,
-        test_entities,
-        :test,
-        real_time_index: true
-      )
+      {:ok, _result} =
+        PipelineIntegration.process_entities(
+          pipeline,
+          test_entities,
+          :test,
+          real_time_index: true
+        )
 
       # Entities should appear in search immediately
       results = MeilisearchIndexer.search(indexer, "Pipeline Test", %{})
@@ -486,19 +507,21 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
   describe "performance and monitoring" do
     test "monitors indexing performance" do
-      {:ok, indexer} = MeilisearchIndexer.start_link(
-        index_name: "test_performance",
-        enable_monitoring: true
-      )
+      {:ok, indexer} =
+        MeilisearchIndexer.start_link(
+          index_name: "test_performance",
+          enable_monitoring: true
+        )
 
       # Index large batch and monitor performance
-      large_batch = for i <- 1..100 do
-        %{
-          "ico" => "#{i}" |> String.pad_leading(8, "0"),
-          "name" => "Performance Test #{i} s.r.o.",
-          "quality_score" => 0.8 + (:rand.uniform() * 0.2)
-        }
-      end
+      large_batch =
+        for i <- 1..100 do
+          %{
+            "ico" => "#{i}" |> String.pad_leading(8, "0"),
+            "name" => "Performance Test #{i} s.r.o.",
+            "quality_score" => 0.8 + :rand.uniform() * 0.2
+          }
+        end
 
       start_time = System.monotonic_time()
       MeilisearchIndexer.index_entities_batch(indexer, large_batch, %{})
@@ -515,31 +538,35 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
       assert metrics.throughput_entities_per_second > 0
 
       # Performance should be reasonable
-      assert indexing_duration < 10_000  # Less than 10 seconds for 100 entities
-      assert metrics.throughput_entities_per_second >= 10  # At least 10 entities/second
+      # Less than 10 seconds for 100 entities
+      assert indexing_duration < 10_000
+      # At least 10 entities/second
+      assert metrics.throughput_entities_per_second >= 10
 
       GenServer.stop(indexer)
     end
 
     test "handles memory usage efficiently during large operations" do
-      {:ok, indexer} = MeilisearchIndexer.start_link(
-        index_name: "test_memory",
-        memory_monitoring: true,
-        max_batch_size: 50
-      )
+      {:ok, indexer} =
+        MeilisearchIndexer.start_link(
+          index_name: "test_memory",
+          memory_monitoring: true,
+          max_batch_size: 50
+        )
 
       initial_memory = :erlang.memory(:total)
 
       # Process very large dataset in batches
-      very_large_batch = for i <- 1..500 do
-        %{
-          "ico" => "#{i}" |> String.pad_leading(8, "0"),
-          "name" => "Memory Test #{i} s.r.o.",
-          "large_description" => String.duplicate("Large text content. ", 100),
-          "metadata" => Enum.into(1..50, %{}, fn j -> {"field_#{j}", "value_#{j}_#{i}"} end),
-          "quality_score" => 0.8
-        }
-      end
+      very_large_batch =
+        for i <- 1..500 do
+          %{
+            "ico" => "#{i}" |> String.pad_leading(8, "0"),
+            "name" => "Memory Test #{i} s.r.o.",
+            "large_description" => String.duplicate("Large text content. ", 100),
+            "metadata" => Enum.into(1..50, %{}, fn j -> {"field_#{j}", "value_#{j}_#{i}"} end),
+            "quality_score" => 0.8
+          }
+        end
 
       MeilisearchIndexer.index_entities_batch(indexer, very_large_batch, %{
         batch_processing: true,
@@ -550,7 +577,8 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
       memory_growth = final_memory - initial_memory
 
       # Memory growth should be bounded
-      assert memory_growth < 150 * 1024 * 1024  # Less than 150MB growth
+      # Less than 150MB growth
+      assert memory_growth < 150 * 1024 * 1024
 
       # All entities should be indexed
       total_count = MeilisearchIndexer.get_index_stats(indexer).total_documents
@@ -563,14 +591,15 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
   describe "error handling and resilience" do
     test "handles Meilisearch server unavailability" do
       # Start indexer with invalid Meilisearch config
-      {:ok, indexer} = MeilisearchIndexer.start_link(
-        index_name: "test_offline",
-        meilisearch_config: %{
-          host: "http://non-existent-server:7700",
-          timeout_ms: 1000
-        },
-        fallback_strategy: :queue_for_retry
-      )
+      {:ok, indexer} =
+        MeilisearchIndexer.start_link(
+          index_name: "test_offline",
+          meilisearch_config: %{
+            host: "http://non-existent-server:7700",
+            timeout_ms: 1000
+          },
+          fallback_strategy: :queue_for_retry
+        )
 
       entity = List.first(@test_entities)
 
@@ -596,11 +625,12 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
     end
 
     test "recovers from index corruption" do
-      {:ok, indexer} = MeilisearchIndexer.start_link(
-        index_name: "test_corruption",
-        corruption_detection: true,
-        auto_recovery: true
-      )
+      {:ok, indexer} =
+        MeilisearchIndexer.start_link(
+          index_name: "test_corruption",
+          corruption_detection: true,
+          auto_recovery: true
+        )
 
       # Index some entities normally
       MeilisearchIndexer.index_entities_batch(indexer, @test_entities, %{})
@@ -621,7 +651,8 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
       assert result in [:ok, {:ok, :recovered}, {:error, :recovery_in_progress}]
 
       # Eventually should be able to index and search
-      Process.sleep(1000)  # Allow recovery time
+      # Allow recovery time
+      Process.sleep(1000)
       final_result = MeilisearchIndexer.index_entity(indexer, recovery_entity, %{force: true})
       assert final_result == :ok
 
@@ -629,10 +660,11 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
     end
 
     test "handles malformed entity data gracefully" do
-      {:ok, indexer} = MeilisearchIndexer.start_link(
-        index_name: "test_malformed",
-        strict_validation: false
-      )
+      {:ok, indexer} =
+        MeilisearchIndexer.start_link(
+          index_name: "test_malformed",
+          strict_validation: false
+        )
 
       malformed_entities = [
         # Valid entity
@@ -642,7 +674,7 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
         %{"ico" => "22222222"},
 
         # Invalid data types
-        %{"ico" => 33333333, "name" => 123, "quality_score" => "invalid"},
+        %{"ico" => 33_333_333, "name" => 123, "quality_score" => "invalid"},
 
         # Completely invalid structure
         "not a map",
@@ -654,17 +686,19 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
         %{"ico" => "44444444", "name" => "Another Valid Company", "quality_score" => 0.85}
       ]
 
-      result = MeilisearchIndexer.index_entities_batch(indexer, malformed_entities, %{
-        skip_invalid: true,
-        validate_before_indexing: true
-      })
+      result =
+        MeilisearchIndexer.index_entities_batch(indexer, malformed_entities, %{
+          skip_invalid: true,
+          validate_before_indexing: true
+        })
 
       # Should process what it can
       assert result == :ok or match?({:ok, _}, result)
 
       # Should index only valid entities
       indexed_entities = MeilisearchIndexer.get_indexed_entities(indexer)
-      assert length(indexed_entities) == 2  # Two valid entities
+      # Two valid entities
+      assert length(indexed_entities) == 2
 
       valid_icos = Enum.map(indexed_entities, & &1["ico"])
       assert "11111111" in valid_icos

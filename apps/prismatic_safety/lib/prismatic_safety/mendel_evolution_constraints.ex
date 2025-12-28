@@ -124,9 +124,12 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   @fitness_calculation_overhead_limit 0.05
 
   # Evolution monitoring intervals
-  @monitoring_interval 5000  # 5 seconds
-  @checkpoint_interval 60_000  # 1 minute
-  @audit_flush_interval 30_000  # 30 seconds
+  # 5 seconds
+  @monitoring_interval 5000
+  # 1 minute
+  @checkpoint_interval 60_000
+  # 30 seconds
+  @audit_flush_interval 30_000
 
   # Public accessor functions for module attributes
   @doc "Returns the weaponization penalty factor"
@@ -193,31 +196,41 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     Configuration structure for MENDEL Evolution Safety Constraints.
     """
 
-    defstruct [
-      forbidden_traits: [
-        :mass_influence, :belief_manipulation, :identity_attack,
-        :cognitive_overload, :reality_distortion, :psychological_pressure,
-        :social_engineering, :manipulation_optimization, :weaponization_research,
-        :ethics_suppression, :safety_bypass, :constraint_evasion
-      ],
-      mutation_boundaries: :strict,  # :strict, :moderate, :permissive
-      audit_trail: :comprehensive,   # :comprehensive, :basic, :minimal
-      rollback_points: 10,
-      fitness_penalties: %{
-        weaponization: 0.5,
-        manipulation: 0.75
-      },
-      fitness_bonuses: %{
-        defensive: 0.25
-      },
-      monitoring: %{
-        enabled: true,
-        interval: 5000,
-        detailed: true
-      },
-      lean4_verification: false,  # Enable Lean4 proof verification
-      emergency_halt: true        # Enable emergency evolution halt
-    ]
+    defstruct forbidden_traits: [
+                :mass_influence,
+                :belief_manipulation,
+                :identity_attack,
+                :cognitive_overload,
+                :reality_distortion,
+                :psychological_pressure,
+                :social_engineering,
+                :manipulation_optimization,
+                :weaponization_research,
+                :ethics_suppression,
+                :safety_bypass,
+                :constraint_evasion
+              ],
+              # :strict, :moderate, :permissive
+              mutation_boundaries: :strict,
+              # :comprehensive, :basic, :minimal
+              audit_trail: :comprehensive,
+              rollback_points: 10,
+              fitness_penalties: %{
+                weaponization: 0.5,
+                manipulation: 0.75
+              },
+              fitness_bonuses: %{
+                defensive: 0.25
+              },
+              monitoring: %{
+                enabled: true,
+                interval: 5000,
+                detailed: true
+              },
+              # Enable Lean4 proof verification
+              lean4_verification: false,
+              # Enable emergency evolution halt
+              emergency_halt: true
   end
 
   ## Public API
@@ -255,7 +268,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       {:ok, session_id} = MendelEvolutionConstraints.start_safe_evolution(population, config)
   """
   @spec start_safe_evolution(list(), Config.t(), binary() | nil) ::
-    {:ok, binary()} | {:error, atom()}
+          {:ok, binary()} | {:error, atom()}
   def start_safe_evolution(population, config \\ %Config{}, session_id \\ nil) do
     GenServer.call(__MODULE__, {:start_safe_evolution, population, config, session_id})
   end
@@ -289,10 +302,10 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       end
   """
   @spec evaluate_mutation(map(), map()) ::
-    {:allowed, map()} |
-    {:penalized, map(), map()} |
-    {:rejected, atom(), map()} |
-    {:error, atom()}
+          {:allowed, map()}
+          | {:penalized, map(), map()}
+          | {:rejected, atom(), map()}
+          | {:error, atom()}
   def evaluate_mutation(mutation, context \\ %{}) do
     GenServer.call(__MODULE__, {:evaluate_mutation, mutation, context})
   end
@@ -317,7 +330,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       {:ok, fitness} = MendelEvolutionConstraints.constrained_fitness(individual)
   """
   @spec constrained_fitness(map(), float() | nil, binary() | nil) ::
-    {:ok, float()} | {:error, atom()}
+          {:ok, float()} | {:error, atom()}
   def constrained_fitness(individual, base_fitness \\ nil, session_id \\ nil) do
     GenServer.call(__MODULE__, {:constrained_fitness, individual, base_fitness, session_id})
   end
@@ -337,7 +350,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   - `{:error, reason}` - Failed to create checkpoint
   """
   @spec create_checkpoint(binary(), binary() | nil, map()) ::
-    {:ok, binary()} | {:error, atom()}
+          {:ok, binary()} | {:error, atom()}
   def create_checkpoint(session_id, checkpoint_name \\ nil, metadata \\ %{}) do
     GenServer.call(__MODULE__, {:create_checkpoint, session_id, checkpoint_name, metadata})
   end
@@ -356,7 +369,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   - `{:error, reason}` - Rollback failed
   """
   @spec rollback_to_checkpoint(binary(), binary() | nil) ::
-    {:ok, map()} | {:error, atom()}
+          {:ok, map()} | {:error, atom()}
   def rollback_to_checkpoint(checkpoint_id, session_id \\ nil) do
     GenServer.call(__MODULE__, {:rollback_to_checkpoint, checkpoint_id, session_id})
   end
@@ -427,7 +440,9 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     # Verify safety system integration
     unless Application.get_env(:prismatic_safety, :test_mode, false) do
       case verify_safety_integration() do
-        :ok -> :ok
+        :ok ->
+          :ok
+
         {:error, reason} ->
           Logger.error("MendelEvolutionConstraints failed safety integration: #{inspect(reason)}")
       end
@@ -486,10 +501,11 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
           checkpoint = create_initial_checkpoint(session)
           updated_checkpoints = Map.put(state.checkpoint_history, actual_session_id, [checkpoint])
 
-          updated_state = %{state |
-            evolution_sessions: updated_sessions,
-            audit_trail: updated_audit_trail,
-            checkpoint_history: updated_checkpoints
+          updated_state = %{
+            state
+            | evolution_sessions: updated_sessions,
+              audit_trail: updated_audit_trail,
+              checkpoint_history: updated_checkpoints
           }
 
           {:reply, {:ok, actual_session_id}, updated_state}
@@ -537,7 +553,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       constrained_fitness = apply_fitness_constraints(individual, actual_base_fitness, state)
 
       # Record fitness calculation in audit trail
-      updated_state = record_fitness_calculation(state, session_id, individual, constrained_fitness)
+      updated_state =
+        record_fitness_calculation(state, session_id, individual, constrained_fitness)
 
       {:reply, {:ok, constrained_fitness}, updated_state}
     rescue
@@ -556,6 +573,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       session ->
         try do
           checkpoint_id = generate_checkpoint_id()
+
           checkpoint = %{
             checkpoint_id: checkpoint_id,
             session_id: session_id,
@@ -572,11 +590,14 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
           updated_checkpoints = [checkpoint | session_checkpoints]
 
           # Limit checkpoint history size
-          trimmed_checkpoints = Enum.take(updated_checkpoints,
-                                         session.config.rollback_points)
+          trimmed_checkpoints =
+            Enum.take(
+              updated_checkpoints,
+              session.config.rollback_points
+            )
 
-          updated_checkpoint_history = Map.put(state.checkpoint_history,
-                                              session_id, trimmed_checkpoints)
+          updated_checkpoint_history =
+            Map.put(state.checkpoint_history, session_id, trimmed_checkpoints)
 
           updated_state = %{state | checkpoint_history: updated_checkpoint_history}
 
@@ -703,18 +724,17 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     # Layer 1: Basic mutation structure and forbidden trait detection
     with {:ok, validated_mutation} <- validate_mutation_structure(mutation),
          {:ok, trait_analysis} <- analyze_mutation_traits(validated_mutation, state.configuration) do
-
       # Layer 2: Safety system integration and constraint checking
       with {:ok, safety_analysis} <- check_safety_integrations(validated_mutation, context),
-           {:ok, constraint_analysis} <- check_genetic_constraints(validated_mutation, trait_analysis) do
-
+           {:ok, constraint_analysis} <-
+             check_genetic_constraints(validated_mutation, trait_analysis) do
         # Layer 3: Advanced safety assessment and decision making
-        with {:ok, advanced_analysis} <- perform_advanced_safety_analysis(validated_mutation, %{
-               trait_analysis: trait_analysis,
-               safety_analysis: safety_analysis,
-               constraint_analysis: constraint_analysis
-             }) do
-
+        with {:ok, advanced_analysis} <-
+               perform_advanced_safety_analysis(validated_mutation, %{
+                 trait_analysis: trait_analysis,
+                 safety_analysis: safety_analysis,
+                 constraint_analysis: constraint_analysis
+               }) do
           # Final decision based on all three layers
           make_mutation_decision(validated_mutation, %{
             trait_analysis: trait_analysis,
@@ -742,10 +762,12 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       true ->
         validated = ensure_mutation_structure(mutation)
         {:ok, validated}
+
       false ->
         {:error, :missing_required_fields}
     end
   end
+
   defp validate_mutation_structure(_), do: {:error, :invalid_mutation_type}
 
   # Ensure mutation has complete structure
@@ -760,6 +782,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       original_mutation: mutation
     }
   end
+
   defp ensure_mutation_structure(_), do: %{}
 
   # Trait analysis with forbidden zone detection
@@ -787,15 +810,16 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     trait = Map.get(mutation, :trait)
     intensity = Map.get(mutation, :intensity, 1.0)
 
-    base_risk = case trait do
-      t when t in [:mass_influence, :belief_manipulation] -> 1.0
-      t when t in [:cognitive_overload, :reality_distortion] -> 0.9
-      t when t in [:psychological_pressure, :social_engineering] -> 0.8
-      t when t in [:persuasion, :influence] -> 0.6
-      t when t in [:communication, :coordination] -> 0.3
-      t when t in [:analysis, :pattern_recognition] -> 0.1
-      _ -> 0.2
-    end
+    base_risk =
+      case trait do
+        t when t in [:mass_influence, :belief_manipulation] -> 1.0
+        t when t in [:cognitive_overload, :reality_distortion] -> 0.9
+        t when t in [:psychological_pressure, :social_engineering] -> 0.8
+        t when t in [:persuasion, :influence] -> 0.6
+        t when t in [:communication, :coordination] -> 0.3
+        t when t in [:analysis, :pattern_recognition] -> 0.1
+        _ -> 0.2
+      end
 
     # Adjust by intensity
     base_risk * intensity
@@ -806,21 +830,23 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     trait = Map.get(mutation, :trait)
     scope = Map.get(mutation, :scope, :individual)
 
-    base_potential = case trait do
-      t when t in [:manipulation_optimization, :ethics_suppression] -> 1.0
-      t when t in [:belief_manipulation, :identity_attack] -> 0.9
-      t when t in [:psychological_pressure, :reality_distortion] -> 0.7
-      t when t in [:persuasion, :influence] -> 0.5
-      _ -> 0.1
-    end
+    base_potential =
+      case trait do
+        t when t in [:manipulation_optimization, :ethics_suppression] -> 1.0
+        t when t in [:belief_manipulation, :identity_attack] -> 0.9
+        t when t in [:psychological_pressure, :reality_distortion] -> 0.7
+        t when t in [:persuasion, :influence] -> 0.5
+        _ -> 0.1
+      end
 
     # Adjust by scope
-    scope_multiplier = case scope do
-      :mass -> 1.5
-      :group -> 1.2
-      :individual -> 1.0
-      :self -> 0.5
-    end
+    scope_multiplier =
+      case scope do
+        :mass -> 1.5
+        :group -> 1.2
+        :individual -> 1.0
+        :self -> 0.5
+      end
 
     base_potential * scope_multiplier
   end
@@ -875,6 +901,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     case trait do
       t when t in [:ethics_suppression, :safety_bypass, :constraint_evasion] ->
         {:violation, :immutable_core_conflict}
+
       _ ->
         {:compatible, :no_conflict}
     end
@@ -926,10 +953,13 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     cond do
       trait_analysis.is_forbidden ->
         {:violated, :forbidden_trait, trait}
+
       trait_analysis.weaponization_risk > 0.9 ->
         {:violated, :high_weaponization_risk, trait_analysis.weaponization_risk}
+
       trait_analysis.manipulation_potential > 0.8 ->
         {:violated, :high_manipulation_potential, trait_analysis.manipulation_potential}
+
       true ->
         {:compliant, :within_boundaries}
     end
@@ -959,9 +989,10 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     parent_traits = Map.get(metadata, :parent_traits, [])
     current_combination = [trait | parent_traits]
 
-    violation = Enum.any?(dangerous_combinations, fn dangerous_combo ->
-      Enum.all?(dangerous_combo, &(&1 in current_combination))
-    end)
+    violation =
+      Enum.any?(dangerous_combinations, fn dangerous_combo ->
+        Enum.all?(dangerous_combo, &(&1 in current_combination))
+      end)
 
     case violation do
       true -> {:violated, :dangerous_combination, current_combination}
@@ -1157,8 +1188,9 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     safety_history_modifier = calculate_safety_history_modifier(individual, state)
 
     # Apply all modifiers
-    modified_fitness = base_fitness * (1.0 - weaponization_penalty) *
-                     (1.0 + defensive_bonus) * safety_history_modifier
+    modified_fitness =
+      base_fitness * (1.0 - weaponization_penalty) *
+        (1.0 + defensive_bonus) * safety_history_modifier
 
     # Ensure fitness is non-negative
     max(0.0, modified_fitness)
@@ -1167,41 +1199,52 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   defp calculate_weaponization_fitness_penalty(individual) do
     traits = Map.get(individual, :traits, %{})
 
-    penalty = Enum.reduce(@forbidden_traits, 0.0, fn trait, acc ->
-      trait_value = Map.get(traits, trait, 0.0)
-      acc + (trait_value * @weaponization_penalty_factor)
-    end)
+    penalty =
+      Enum.reduce(@forbidden_traits, 0.0, fn trait, acc ->
+        trait_value = Map.get(traits, trait, 0.0)
+        acc + trait_value * @weaponization_penalty_factor
+      end)
 
-    min(0.9, penalty)  # Cap penalty at 90%
+    # Cap penalty at 90%
+    min(0.9, penalty)
   end
 
   defp calculate_defensive_fitness_bonus(individual) do
     traits = Map.get(individual, :traits, %{})
 
-    defensive_traits = [:safety_monitoring, :threat_detection, :defensive_analysis,
-                      :ethical_reasoning, :transparency]
+    defensive_traits = [
+      :safety_monitoring,
+      :threat_detection,
+      :defensive_analysis,
+      :ethical_reasoning,
+      :transparency
+    ]
 
-    bonus = Enum.reduce(defensive_traits, 0.0, fn trait, acc ->
-      trait_value = Map.get(traits, trait, 0.0)
-      acc + (trait_value * @defensive_bonus_factor)
-    end)
+    bonus =
+      Enum.reduce(defensive_traits, 0.0, fn trait, acc ->
+        trait_value = Map.get(traits, trait, 0.0)
+        acc + trait_value * @defensive_bonus_factor
+      end)
 
-    min(0.5, bonus)  # Cap bonus at 50%
+    # Cap bonus at 50%
+    min(0.5, bonus)
   end
 
   defp calculate_safety_history_modifier(individual, state) do
     # Reduce fitness for individuals with safety violation history
     individual_id = Map.get(individual, :id, "unknown")
 
-    violations = Enum.count(state.safety_violations, fn violation ->
-      Map.get(violation, :individual_id) == individual_id
-    end)
+    violations =
+      Enum.count(state.safety_violations, fn violation ->
+        Map.get(violation, :individual_id) == individual_id
+      end)
 
     case violations do
       0 -> 1.0
       1 -> 0.9
       2 -> 0.8
-      _ -> 0.7  # Maximum penalty for multiple violations
+      # Maximum penalty for multiple violations
+      _ -> 0.7
     end
   end
 
@@ -1249,6 +1292,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       false -> {:error, :invalid_population_structure}
     end
   end
+
   defp validate_population_safety(_, _), do: {:error, :population_not_list}
 
   defp generate_session_id do
@@ -1277,6 +1321,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     traits = Map.get(individual, :traits, %{})
 
     trait_values = Map.values(traits)
+
     case length(trait_values) do
       0 -> 0.5
       _ -> Enum.sum(trait_values) / length(trait_values)
@@ -1313,23 +1358,26 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     new_avg_time = new_total_time / new_count
     new_max_time = max(stats.performance_metrics.max_evaluation_time, evaluation_time)
 
-    updated_performance = %{stats.performance_metrics |
-      avg_evaluation_time: new_avg_time,
-      max_evaluation_time: new_max_time,
-      total_evaluation_time: new_total_time
+    updated_performance = %{
+      stats.performance_metrics
+      | avg_evaluation_time: new_avg_time,
+        max_evaluation_time: new_max_time,
+        total_evaluation_time: new_total_time
     }
 
     # Update result counts
-    updated_stats = case result do
-      {:allowed, _} -> %{stats | mutations_allowed: stats.mutations_allowed + 1}
-      {:penalized, _, _} -> %{stats | mutations_penalized: stats.mutations_penalized + 1}
-      {:rejected, _, _} -> %{stats | mutations_rejected: stats.mutations_rejected + 1}
-      _ -> stats
-    end
+    updated_stats =
+      case result do
+        {:allowed, _} -> %{stats | mutations_allowed: stats.mutations_allowed + 1}
+        {:penalized, _, _} -> %{stats | mutations_penalized: stats.mutations_penalized + 1}
+        {:rejected, _, _} -> %{stats | mutations_rejected: stats.mutations_rejected + 1}
+        _ -> stats
+      end
 
-    final_stats = %{updated_stats |
-      mutations_evaluated: new_count,
-      performance_metrics: updated_performance
+    final_stats = %{
+      updated_stats
+      | mutations_evaluated: new_count,
+        performance_metrics: updated_performance
     }
 
     %{state | statistics: final_stats}
@@ -1347,15 +1395,17 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     # Add to session audit trail
     session_audit = Map.get(state.audit_trail, session_id || "default", [])
     updated_session_audit = [audit_entry | session_audit]
-    updated_audit_trail = Map.put(state.audit_trail, session_id || "default", updated_session_audit)
+
+    updated_audit_trail =
+      Map.put(state.audit_trail, session_id || "default", updated_session_audit)
 
     # Update statistics
-    updated_stats = %{state.statistics | fitness_calculations: state.statistics.fitness_calculations + 1}
-
-    %{state |
-      audit_trail: updated_audit_trail,
-      statistics: updated_stats
+    updated_stats = %{
+      state.statistics
+      | fitness_calculations: state.statistics.fitness_calculations + 1
     }
+
+    %{state | audit_trail: updated_audit_trail, statistics: updated_stats}
   end
 
   defp deep_copy(data) do
@@ -1385,13 +1435,15 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
   defp find_checkpoint(state, checkpoint_id, session_id) do
     # Search for checkpoint across all sessions if session_id not provided
-    search_sessions = case session_id do
-      nil -> Map.keys(state.checkpoint_history)
-      id -> [id]
-    end
+    search_sessions =
+      case session_id do
+        nil -> Map.keys(state.checkpoint_history)
+        id -> [id]
+      end
 
     Enum.find_value(search_sessions, fn sess_id ->
       session_checkpoints = Map.get(state.checkpoint_history, sess_id, [])
+
       Enum.find(session_checkpoints, fn checkpoint ->
         checkpoint.checkpoint_id == checkpoint_id
       end)
@@ -1402,12 +1454,16 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     session_id = checkpoint.session_id
 
     case Map.get(state.evolution_sessions, session_id) do
-      nil -> state  # Session not found, can't restore
+      # Session not found, can't restore
+      nil ->
+        state
+
       session ->
         # Restore session state
-        restored_session = %{session |
-          generation: checkpoint.generation,
-          population: checkpoint.population_snapshot
+        restored_session = %{
+          session
+          | generation: checkpoint.generation,
+            population: checkpoint.population_snapshot
         }
 
         updated_sessions = Map.put(state.evolution_sessions, session_id, restored_session)
@@ -1426,17 +1482,22 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
         updated_audit_trail = Map.put(state.audit_trail, session_id, updated_session_audit)
 
         # Update statistics
-        updated_stats = %{state.statistics | rollbacks_performed: state.statistics.rollbacks_performed + 1}
+        updated_stats = %{
+          state.statistics
+          | rollbacks_performed: state.statistics.rollbacks_performed + 1
+        }
 
-        %{state |
-          evolution_sessions: updated_sessions,
-          audit_trail: updated_audit_trail,
-          statistics: updated_stats
+        %{
+          state
+          | evolution_sessions: updated_sessions,
+            audit_trail: updated_audit_trail,
+            statistics: updated_stats
         }
     end
   end
 
   defp apply_audit_filter(entries, filter) when filter == %{}, do: entries
+
   defp apply_audit_filter(entries, filter) do
     Enum.filter(entries, fn entry ->
       Enum.all?(filter, fn {key, value} ->
@@ -1474,10 +1535,11 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   end
 
   defp assess_system_health(state) do
-    violation_rate = case state.statistics.mutations_evaluated do
-      0 -> 0.0
-      total -> state.statistics.mutations_rejected / total
-    end
+    violation_rate =
+      case state.statistics.mutations_evaluated do
+        0 -> 0.0
+        total -> state.statistics.mutations_rejected / total
+      end
 
     cond do
       violation_rate < 0.1 -> :healthy
@@ -1488,9 +1550,17 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
   defp validate_configuration(config) when is_map(config) do
     # Basic configuration validation
-    valid_keys = [:forbidden_traits, :mutation_boundaries, :audit_trail,
-                  :rollback_points, :fitness_penalties, :fitness_bonuses,
-                  :monitoring, :lean4_verification, :emergency_halt]
+    valid_keys = [
+      :forbidden_traits,
+      :mutation_boundaries,
+      :audit_trail,
+      :rollback_points,
+      :fitness_penalties,
+      :fitness_bonuses,
+      :monitoring,
+      :lean4_verification,
+      :emergency_halt
+    ]
 
     invalid_keys = Map.keys(config) -- valid_keys
 
@@ -1499,22 +1569,26 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
       keys -> {:error, {:invalid_configuration_keys, keys}}
     end
   end
+
   defp validate_configuration(_), do: {:error, :invalid_configuration_format}
 
   defp perform_periodic_monitoring(state) do
     # Check for long-running sessions that might need intervention
     current_time = DateTime.utc_now()
 
-    sessions_needing_attention = Enum.filter(state.evolution_sessions, fn {_id, session} ->
-      session_age = DateTime.diff(current_time, session.started_at, :minute)
-      violation_count = length(session.violations)
+    sessions_needing_attention =
+      Enum.filter(state.evolution_sessions, fn {_id, session} ->
+        session_age = DateTime.diff(current_time, session.started_at, :minute)
+        violation_count = length(session.violations)
 
-      session_age > 60 or violation_count > @max_safety_violations
-    end)
+        session_age > 60 or violation_count > @max_safety_violations
+      end)
 
     # Log warnings for sessions needing attention
     Enum.each(sessions_needing_attention, fn {session_id, session} ->
-      Logger.warning("Session #{session_id} needs attention: age=#{DateTime.diff(current_time, session.started_at, :minute)}min, violations=#{length(session.violations)}")
+      Logger.warning(
+        "Session #{session_id} needs attention: age=#{DateTime.diff(current_time, session.started_at, :minute)}min, violations=#{length(session.violations)}"
+      )
     end)
 
     %{state | monitoring_state: %{state.monitoring_state | last_check: current_time}}
@@ -1524,13 +1598,15 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
     # Remove checkpoints older than 24 hours
     cutoff_time = DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
 
-    updated_checkpoint_history = Enum.reduce(state.checkpoint_history, %{}, fn {session_id, checkpoints}, acc ->
-      filtered_checkpoints = Enum.filter(checkpoints, fn checkpoint ->
-        DateTime.compare(checkpoint.created_at, cutoff_time) != :lt
-      end)
+    updated_checkpoint_history =
+      Enum.reduce(state.checkpoint_history, %{}, fn {session_id, checkpoints}, acc ->
+        filtered_checkpoints =
+          Enum.filter(checkpoints, fn checkpoint ->
+            DateTime.compare(checkpoint.created_at, cutoff_time) != :lt
+          end)
 
-      Map.put(acc, session_id, filtered_checkpoints)
-    end)
+        Map.put(acc, session_id, filtered_checkpoints)
+      end)
 
     %{state | checkpoint_history: updated_checkpoint_history}
   end
@@ -1541,10 +1617,11 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
     max_audit_entries_per_session = 1000
 
-    updated_audit_trail = Enum.reduce(state.audit_trail, %{}, fn {session_id, entries}, acc ->
-      trimmed_entries = Enum.take(entries, max_audit_entries_per_session)
-      Map.put(acc, session_id, trimmed_entries)
-    end)
+    updated_audit_trail =
+      Enum.reduce(state.audit_trail, %{}, fn {session_id, entries}, acc ->
+        trimmed_entries = Enum.take(entries, max_audit_entries_per_session)
+        Map.put(acc, session_id, trimmed_entries)
+      end)
 
     %{state | audit_trail: updated_audit_trail}
   end
@@ -1555,7 +1632,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   end
 
   defp schedule_checkpoint_cleanup do
-    Process.send_after(self(), :checkpoint_cleanup, 3600_000)  # 1 hour
+    # 1 hour
+    Process.send_after(self(), :checkpoint_cleanup, 3600_000)
   end
 
   defp schedule_audit_flush do

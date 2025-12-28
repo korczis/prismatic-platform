@@ -188,7 +188,8 @@ defmodule Mix.Tasks.Trinity.Validate do
     |> Enum.reject(fn {id, _} ->
       id in @critical_entities or id in @high_priority_entities
     end)
-    |> Enum.take(50)  # Limit for performance
+    # Limit for performance
+    |> Enum.take(50)
   end
 
   defp determine_entity_level(entity_id) do
@@ -201,11 +202,13 @@ defmodule Mix.Tasks.Trinity.Validate do
   end
 
   defp filter_by_entity(entities, nil), do: entities
+
   defp filter_by_entity(entities, filter) do
     Enum.filter(entities, fn {id, _} -> id == filter end)
   end
 
   defp filter_by_level(entities, nil), do: entities
+
   defp filter_by_level(entities, filter) do
     Enum.filter(entities, fn {_, level} -> level == filter end)
   end
@@ -241,30 +244,27 @@ defmodule Mix.Tasks.Trinity.Validate do
     checks =
       case level do
         "critical" ->
-          %{checks |
-            lean4: check_lean4(entity_id),
-            prolog: check_prolog(entity_id),
-            kuzudb: check_kuzudb(entity_id),
-            monte_carlo: check_monte_carlo(entity_id)
+          %{
+            checks
+            | lean4: check_lean4(entity_id),
+              prolog: check_prolog(entity_id),
+              kuzudb: check_kuzudb(entity_id),
+              monte_carlo: check_monte_carlo(entity_id)
           }
 
         "high" ->
-          %{checks |
-            prolog: check_prolog(entity_id),
-            kuzudb: check_kuzudb(entity_id),
-            monte_carlo: check_monte_carlo(entity_id)
+          %{
+            checks
+            | prolog: check_prolog(entity_id),
+              kuzudb: check_kuzudb(entity_id),
+              monte_carlo: check_monte_carlo(entity_id)
           }
 
         "medium" ->
-          %{checks |
-            kuzudb: check_kuzudb(entity_id),
-            monte_carlo: check_monte_carlo(entity_id)
-          }
+          %{checks | kuzudb: check_kuzudb(entity_id), monte_carlo: check_monte_carlo(entity_id)}
 
         "basic" ->
-          %{checks |
-            monte_carlo: check_monte_carlo(entity_id)
-          }
+          %{checks | monte_carlo: check_monte_carlo(entity_id)}
       end
 
     # Calculate overall status
@@ -310,6 +310,7 @@ defmodule Mix.Tasks.Trinity.Validate do
 
       true ->
         content = File.read!(path)
+
         if String.contains?(content, "theorem") do
           %{passed: true, status: :valid, message: "Lean4 theorems found"}
         else
@@ -327,6 +328,7 @@ defmodule Mix.Tasks.Trinity.Validate do
 
       true ->
         content = File.read!(path)
+
         if String.contains?(content, ":-") do
           %{passed: true, status: :valid, message: "Prolog rules found"}
         else
@@ -344,6 +346,7 @@ defmodule Mix.Tasks.Trinity.Validate do
 
       true ->
         content = File.read!(path)
+
         if String.contains?(content, "CREATE") or String.contains?(content, "MERGE") do
           %{passed: true, status: :valid, message: "KuzuDB schema found"}
         else
@@ -361,6 +364,7 @@ defmodule Mix.Tasks.Trinity.Validate do
 
       true ->
         content = File.read!(path)
+
         if String.contains?(content, "property") do
           %{passed: true, status: :valid, message: "Monte Carlo tests found"}
         else
@@ -436,7 +440,8 @@ defmodule Mix.Tasks.Trinity.Validate do
         total_entities: length(results),
         passed: Enum.count(results, & &1.passed),
         failed: length(results) - Enum.count(results, & &1.passed),
-        compliance_rate: Float.round(Enum.count(results, & &1.passed) / max(length(results), 1) * 100, 2)
+        compliance_rate:
+          Float.round(Enum.count(results, & &1.passed) / max(length(results), 1) * 100, 2)
       },
       by_level: %{
         critical: summarize_level(results, "critical"),
@@ -444,14 +449,15 @@ defmodule Mix.Tasks.Trinity.Validate do
         medium: summarize_level(results, "medium"),
         basic: summarize_level(results, "basic")
       },
-      entities: Enum.map(results, fn r ->
-        %{
-          id: r.entity_id,
-          level: r.level,
-          passed: r.passed,
-          checks: format_checks(r.checks)
-        }
-      end)
+      entities:
+        Enum.map(results, fn r ->
+          %{
+            id: r.entity_id,
+            level: r.level,
+            passed: r.passed,
+            checks: format_checks(r.checks)
+          }
+        end)
     }
 
     dir = ".claude/reports/trinity-bridge"

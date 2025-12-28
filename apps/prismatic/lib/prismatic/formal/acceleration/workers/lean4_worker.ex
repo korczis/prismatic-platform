@@ -54,19 +54,23 @@ defmodule Prismatic.Formal.Acceleration.Workers.Lean4Worker do
       execution_time = System.monotonic_time(:microsecond) - start_time
 
       # Update worker stats
-      new_state = %{state |
-        proofs_executed: state.proofs_executed + 1,
-        last_activity: System.monotonic_time(:second)
+      new_state = %{
+        state
+        | proofs_executed: state.proofs_executed + 1,
+          last_activity: System.monotonic_time(:second)
       }
 
       # Emit telemetry
-      :telemetry.execute([:prismatic, :trinity, :worker, :lean4], %{
-        execution_time: execution_time,
-        proof_size: :erlang.external_size(proof_statement)
-      }, %{worker_pid: self()})
+      :telemetry.execute(
+        [:prismatic, :trinity, :worker, :lean4],
+        %{
+          execution_time: execution_time,
+          proof_size: :erlang.external_size(proof_statement)
+        },
+        %{worker_pid: self()}
+      )
 
       {:reply, result, new_state}
-
     rescue
       error ->
         Logger.error("[Lean4Worker] Proof execution failed: #{inspect(error)}")
@@ -104,7 +108,7 @@ defmodule Prismatic.Formal.Acceleration.Workers.Lean4Worker do
         {:ok, proof} ->
           {:ok, process_lean4_proof(proof)}
 
-        # Note: Lean4Engine.prove_theorem/1 always returns {:ok, proof} - error clause removed
+          # Note: Lean4Engine.prove_theorem/1 always returns {:ok, proof} - error clause removed
       end
     else
       Logger.warning("[Lean4Worker] Lean4 ProverEngine not available, returning mock result")

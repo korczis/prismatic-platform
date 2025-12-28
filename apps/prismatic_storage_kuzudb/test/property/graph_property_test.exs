@@ -7,10 +7,16 @@ defmodule PrismaticStorageKuzudb.GraphPropertyTest do
   - Neighborhood traversal
   - Degree calculation
   - Graph structure analysis
+
+  Requires a running KuzuDB instance. Excluded by default.
+  Run with: mix test --include external_db
   """
 
   use ExUnit.Case, async: true
   use ExUnitProperties
+
+  # These tests require a running KuzuDB instance
+  @moduletag :external_db
 
   # Generator for node keys
   defp node_key do

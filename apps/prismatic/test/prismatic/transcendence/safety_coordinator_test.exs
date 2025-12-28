@@ -1,5 +1,6 @@
 defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
-  use ExUnit.Case, async: false  # Safety coordinator needs singleton behavior
+  # Safety coordinator needs singleton behavior
+  use ExUnit.Case, async: false
 
   alias Prismatic.Transcendence.SafetyCoordinator
 
@@ -8,10 +9,14 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
   @moduletag :safety_coordinator
 
   # 4-Layer Decision Framework response times
-  @immediate_response_time 10   # milliseconds
-  @tactical_response_time 100   # milliseconds
-  @strategic_response_time 1000 # milliseconds
-  @recovery_response_time 5000  # milliseconds
+  # milliseconds
+  @immediate_response_time 10
+  # milliseconds
+  @tactical_response_time 100
+  # milliseconds
+  @strategic_response_time 1000
+  # milliseconds
+  @recovery_response_time 5000
 
   describe "initialize_supreme_safety/1" do
     test "initializes with default supreme authority" do
@@ -39,9 +44,10 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
       # Stop any existing coordinator
       if pid = Process.whereis(SafetyCoordinator), do: GenServer.stop(pid)
 
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        {:ok, _pid} = SafetyCoordinator.initialize_supreme_safety()
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          {:ok, _pid} = SafetyCoordinator.initialize_supreme_safety()
+        end)
 
       assert log_output =~ "Initializing supreme safety coordination"
       assert log_output =~ "Supreme safety authority established"
@@ -50,7 +56,7 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
 
     test "subscribes to all safety module alerts" do
       # Mock PubSub to capture subscriptions
-      with_mock_pubsub_subscriptions() do
+      with_mock_pubsub_subscriptions do
         SafetyCoordinator.initialize_supreme_safety()
 
         # Verify all required subscriptions
@@ -63,7 +69,7 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
 
     test "handles initialization failure gracefully" do
       # Force failure by using invalid GenServer options
-      with_mock_genserver_failure() do
+      with_mock_genserver_failure do
         assert {:error, _reason} = SafetyCoordinator.initialize_supreme_safety()
       end
     end
@@ -124,9 +130,10 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
     test "emits telemetry for successful operation", %{coordinator: _coordinator} do
       operation = %{id: "telemetry_test", type: :transcendence}
 
-      events = capture_telemetry_events([:prismatic, :transcendence, :safe_operation_complete], fn ->
-        SafetyCoordinator.coordinate_safe_transcendence(operation)
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :safe_operation_complete], fn ->
+          SafetyCoordinator.coordinate_safe_transcendence(operation)
+        end)
 
       assert [event] = events
       assert is_number(event.measurements.total_time_ms)
@@ -137,9 +144,9 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
       # Mock validation failure
       operation = %{id: "validation_failure", type: :unsafe_operation}
 
-      with_mock_validation_failure() do
+      with_mock_validation_failure do
         assert {:error, {:pre_validation_failed, _reason}} =
-               SafetyCoordinator.coordinate_safe_transcendence(operation)
+                 SafetyCoordinator.coordinate_safe_transcendence(operation)
       end
     end
 
@@ -147,9 +154,9 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
       # Mock exception during coordination
       operation = %{id: "exception_test", type: :transcendence}
 
-      with_mock_coordination_exception() do
+      with_mock_coordination_exception do
         assert {:error, {:coordination_failed, _exception}} =
-               SafetyCoordinator.coordinate_safe_transcendence(operation)
+                 SafetyCoordinator.coordinate_safe_transcendence(operation)
       end
     end
   end
@@ -231,9 +238,10 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
     test "emits telemetry for each response type", %{coordinator: _coordinator} do
       threat_data = %{level: :critical, source: :test}
 
-      events = capture_telemetry_events([:prismatic, :transcendence, :emergency_response], fn ->
-        SafetyCoordinator.emergency_safety_response(:immediate, threat_data)
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :emergency_response], fn ->
+          SafetyCoordinator.emergency_safety_response(:immediate, threat_data)
+        end)
 
       assert [event] = events
       assert is_number(event.measurements.response_time_ms)
@@ -244,9 +252,10 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
     test "logs response type and timing", %{coordinator: _coordinator} do
       threat_data = %{level: :high, source: :test}
 
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        SafetyCoordinator.emergency_safety_response(:tactical, threat_data)
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          SafetyCoordinator.emergency_safety_response(:tactical, threat_data)
+        end)
 
       assert log_output =~ "EMERGENCY SAFETY RESPONSE: tactical"
       assert log_output =~ "TACTICAL RESPONSE - Emergency rollback coordination"
@@ -256,11 +265,12 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
     test "handles response failure gracefully", %{coordinator: _coordinator} do
       threat_data = %{level: :critical}
 
-      with_mock_response_failure() do
-        log_output = ExUnit.CaptureLog.capture_log(fn ->
-          result = SafetyCoordinator.emergency_safety_response(:immediate, threat_data)
-          assert {:error, {:emergency_response_failed, _}} = result
-        end)
+      with_mock_response_failure do
+        log_output =
+          ExUnit.CaptureLog.capture_log(fn ->
+            result = SafetyCoordinator.emergency_safety_response(:immediate, threat_data)
+            assert {:error, {:emergency_response_failed, _}} = result
+          end)
 
         assert log_output =~ "Emergency response failed"
       end
@@ -270,14 +280,21 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
       threat_data = %{level: :medium, source: :stress_test}
 
       # Launch 10 concurrent emergency responses
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          start_time = System.monotonic_time(:millisecond)
-          result = SafetyCoordinator.emergency_safety_response(:immediate, Map.put(threat_data, :id, i))
-          end_time = System.monotonic_time(:millisecond)
-          {result, end_time - start_time}
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            start_time = System.monotonic_time(:millisecond)
+
+            result =
+              SafetyCoordinator.emergency_safety_response(
+                :immediate,
+                Map.put(threat_data, :id, i)
+              )
+
+            end_time = System.monotonic_time(:millisecond)
+            {result, end_time - start_time}
+          end)
+        end
 
       results = Task.await_many(tasks, :timer.seconds(5))
 
@@ -286,6 +303,7 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
         assert :ok = result
         # Allow some tolerance under concurrent load
         load_tolerance = @immediate_response_time * 3
+
         assert response_time <= load_tolerance,
                "Concurrent response took #{response_time}ms, exceeds #{load_tolerance}ms under load"
       end)
@@ -359,9 +377,10 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
     test "performs supreme safety shutdown", %{coordinator: _coordinator} do
       reason = "Critical system compromise detected"
 
-      log_output = ExUnit.CaptureLog.capture_log(fn ->
-        assert :ok = SafetyCoordinator.force_supreme_safety_shutdown(reason)
-      end)
+      log_output =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert :ok = SafetyCoordinator.force_supreme_safety_shutdown(reason)
+        end)
 
       assert log_output =~ "SUPREME SAFETY SHUTDOWN: #{reason}"
       assert log_output =~ "Supreme safety shutdown complete - system secured"
@@ -370,9 +389,10 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
     test "emits supreme shutdown telemetry", %{coordinator: _coordinator} do
       reason = "Emergency test shutdown"
 
-      events = capture_telemetry_events([:prismatic, :transcendence, :supreme_shutdown], fn ->
-        SafetyCoordinator.force_supreme_safety_shutdown(reason)
-      end)
+      events =
+        capture_telemetry_events([:prismatic, :transcendence, :supreme_shutdown], fn ->
+          SafetyCoordinator.force_supreme_safety_shutdown(reason)
+        end)
 
       assert [event] = events
       assert is_number(event.measurements.shutdown_time)
@@ -465,14 +485,15 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
 
     test "handles high-frequency safety assessments", %{coordinator: _coordinator} do
       # Perform 100 rapid safety assessments
-      assessments = for i <- 1..100 do
-        Task.async(fn ->
-          start_time = System.monotonic_time(:millisecond)
-          result = SafetyCoordinator.assess_safety(make_ref(), %{threat_level: :low, id: i})
-          end_time = System.monotonic_time(:millisecond)
-          {result, end_time - start_time}
-        end)
-      end
+      assessments =
+        for i <- 1..100 do
+          Task.async(fn ->
+            start_time = System.monotonic_time(:millisecond)
+            result = SafetyCoordinator.assess_safety(make_ref(), %{threat_level: :low, id: i})
+            end_time = System.monotonic_time(:millisecond)
+            {result, end_time - start_time}
+          end)
+        end
 
       results = Task.await_many(assessments, :timer.seconds(5))
 
@@ -485,11 +506,12 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
 
     test "maintains response time guarantees under load", %{coordinator: _coordinator} do
       # Create load by running multiple operations concurrently
-      background_tasks = for i <- 1..20 do
-        Task.async(fn ->
-          SafetyCoordinator.coordinate_safe_transcendence(%{id: "load_test_#{i}"})
-        end)
-      end
+      background_tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            SafetyCoordinator.coordinate_safe_transcendence(%{id: "load_test_#{i}"})
+          end)
+        end
 
       # While under load, test immediate response time
       start_time = System.monotonic_time(:millisecond)
@@ -498,6 +520,7 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
 
       # Should still meet guarantee under load (allow some tolerance)
       load_tolerance = @immediate_response_time * 2
+
       assert response_time <= load_tolerance,
              "Response under load took #{response_time}ms, exceeds #{load_tolerance}ms tolerance"
 
@@ -535,9 +558,11 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
     # Mock GenServer.start_link to fail
     try do
       :meck.new(GenServer, [:passthrough])
+
       :meck.expect(GenServer, :start_link, fn _module, _opts, _name ->
         {:error, :mock_failure}
       end)
+
       fun.()
     after
       :meck.unload(GenServer)
@@ -616,6 +641,7 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
           measurements: measurements,
           metadata: metadata
         }
+
         collect_telemetry_events(ref, [event | events], timeout)
     after
       timeout ->

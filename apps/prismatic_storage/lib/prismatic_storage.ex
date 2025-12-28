@@ -1576,9 +1576,12 @@ defmodule PrismaticStorage do
     results =
       if parallel do
         adapters
-        |> Task.async_stream(fn adapter_name ->
-          {adapter_name, export(adapter_name, format, opts)}
-        end, timeout: Keyword.get(opts, :timeout, 60_000))
+        |> Task.async_stream(
+          fn adapter_name ->
+            {adapter_name, export(adapter_name, format, opts)}
+          end,
+          timeout: Keyword.get(opts, :timeout, 60_000)
+        )
         |> Enum.map(fn
           {:ok, result} -> result
           {:exit, reason} -> {:error, {:task_failed, reason}}
@@ -1624,12 +1627,16 @@ defmodule PrismaticStorage do
           "version" => "1.0.0",
           "created_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
           "format" => format,
-          "adapters" => Enum.map(exports, fn {name, result} ->
-            case result do
-              {:ok, data} -> %{"name" => to_string(name), "data" => data, "status" => "success"}
-              {:error, reason} -> %{"name" => to_string(name), "error" => inspect(reason), "status" => "failed"}
-            end
-          end)
+          "adapters" =>
+            Enum.map(exports, fn {name, result} ->
+              case result do
+                {:ok, data} ->
+                  %{"name" => to_string(name), "data" => data, "status" => "success"}
+
+                {:error, reason} ->
+                  %{"name" => to_string(name), "error" => inspect(reason), "status" => "failed"}
+              end
+            end)
         }
 
         case Jason.encode(archive) do
@@ -1658,7 +1665,8 @@ defmodule PrismaticStorage do
       # Check if the module has export functions directly
       module = adapter.__struct__
 
-      if function_exported?(module, :export, 3) and function_exported?(module, :supported_formats, 0) do
+      if function_exported?(module, :export, 3) and
+           function_exported?(module, :supported_formats, 0) do
         :ok
       else
         {:error, :export_not_supported}

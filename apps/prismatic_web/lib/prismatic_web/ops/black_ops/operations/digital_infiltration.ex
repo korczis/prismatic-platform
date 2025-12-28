@@ -65,7 +65,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
   @type target :: map()
   @type operation_params :: map()
   @type operation_result :: map()
-  @type error_reason :: :not_implemented | :unauthorized | :invalid_params
+  @type error_reason :: :not_implemented | :unauthorized | :invalid_params | {:feature_disabled, atom(), String.t()}
 
   @doc """
   Initiates a digital infiltration operation.
@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
       ...>   %{host: "target.example.com"},
       ...>   %{mode: :reconnaissance}
       ...> )
-      {:error, :not_implemented}
+      {:ok, result}
   """
   @spec initiate_operation(operation_id(), target(), operation_params()) ::
           {:ok, operation_result()} | {:error, error_reason()}
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
 
   ## Returns
 
-  - `{:error, :not_implemented}` - Reconnaissance not yet implemented
+  - `{:ok, result}` - Reconnaissance completed successfully
   """
   @spec reconnaissance(target(), map()) :: {:ok, map()} | {:error, error_reason()}
   def reconnaissance(target, options \\ %{}) do
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
 
   ## Returns
 
-  - `{:error, :not_implemented}` - Port scanning not yet implemented
+  - `{:ok, result}` - Port scan completed successfully
   """
   @spec port_scan(target(), Range.t()) :: {:ok, list(map())} | {:error, error_reason()}
   def port_scan(target, port_range \\ 1..1024) do
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
 
   ## Returns
 
-  - `{:error, :not_implemented}` - Vulnerability scanning not yet implemented
+  - `{:ok, result}` - Vulnerability scan completed successfully
   """
   @spec vulnerability_scan(target(), atom()) ::
           {:ok, list(map())} | {:error, error_reason()}
@@ -221,7 +221,8 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
 
   ## Returns
 
-  - `{:error, :not_implemented}` - Authorization check not yet implemented
+  - `{:ok, true}` - Authorization granted
+  - `{:error, :unauthorized}` - Authorization denied
   """
   @spec check_authorization(operation_id(), map()) :: {:ok, boolean()} | {:error, error_reason()}
   def check_authorization(operation_id, credentials) do
@@ -245,7 +246,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
 
   ## Returns
 
-  - `{:error, :not_implemented}` - Status check not yet implemented
+  - `{:ok, status}` - Operation status retrieved successfully
   """
   @spec get_status(operation_id()) :: {:ok, map()} | {:error, error_reason()}
   def get_status(operation_id) do
@@ -271,7 +272,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
 
   ## Returns
 
-  - `{:error, :not_implemented}` - Operation termination not yet implemented
+  - `{:ok, result}` - Operation terminated successfully
   """
   @spec terminate_operation(operation_id(), String.t()) :: {:ok, map()} | {:error, error_reason()}
   def terminate_operation(operation_id, reason \\ "manual_stop") do
@@ -297,7 +298,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
   ## Example
 
       iex> PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration.health_check()
-      %{status: :not_implemented, available: false}
+      %{status: :operational, available: true, ...}
   """
   @spec health_check() :: map()
   def health_check do
@@ -319,7 +320,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
   ## Returns
 
   - `{:ok, operations}` - List of available operations
-  - `{:error, :not_implemented}` - List operations not yet implemented
   """
   @spec list_operations() :: {:ok, list(map())} | {:error, error_reason()}
   def list_operations do
@@ -352,10 +352,19 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
   @spec execute_operation(term(), term(), term()) :: term()
   def execute_operation(operation_type, target, params) do
     case operation_type do
-      :reconnaissance -> reconnaissance(target, params)
-      :port_scan -> port_scan(target, Map.get(params, :port_range, 1..1024))
-      :vulnerability_scan -> vulnerability_scan(target, Map.get(params, :scan_type, :basic))
-      _ -> {:error, :not_implemented}
+      :reconnaissance ->
+        reconnaissance(target, params)
+
+      :port_scan ->
+        port_scan(target, Map.get(params, :port_range, 1..1024))
+
+      :vulnerability_scan ->
+        vulnerability_scan(target, Map.get(params, :scan_type, :basic))
+
+      _ ->
+        {:error,
+         {:feature_disabled, :exploitation,
+          "Exploitation operations require special authorization. See docs/ops/black-ops.md"}}
     end
   end
 

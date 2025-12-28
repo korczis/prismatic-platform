@@ -306,7 +306,6 @@ defmodule PrismaticStorage.DistributedSupervisor do
     with {:ok, placement} <- determine_optimal_placement(child_spec),
          {:ok, :valid} <- validate_placement_through_trinity_gate(placement),
          {:ok, pid} <- start_child_on_optimal_node(child_spec, placement) do
-
       # Register with 3NL monitoring
       register_with_3nl_monitoring(pid, child_spec, placement)
 
@@ -349,12 +348,13 @@ defmodule PrismaticStorage.DistributedSupervisor do
       # Generate natural language report
       case ThreeNLCoordinator.generate_cluster_report() do
         {:ok, base_report} ->
-          enhanced_report = enhance_report_with_supervision_data(
-            base_report,
-            supervision_metrics,
-            language,
-            verbosity
-          )
+          enhanced_report =
+            enhance_report_with_supervision_data(
+              base_report,
+              supervision_metrics,
+              language,
+              verbosity
+            )
 
           {:ok, enhanced_report}
 
@@ -384,11 +384,12 @@ defmodule PrismaticStorage.DistributedSupervisor do
       current_distribution = calculate_node_distribution(current_children)
 
       # Get 3NL optimization recommendations
-      {:ok, optimal_topology} = ThreeNLCoordinator.optimize_topology(%{
-        current_processes: current_children,
-        current_distribution: current_distribution,
-        strategy: strategy
-      })
+      {:ok, optimal_topology} =
+        ThreeNLCoordinator.optimize_topology(%{
+          current_processes: current_children,
+          current_distribution: current_distribution,
+          strategy: strategy
+        })
 
       if dry_run do
         Logger.info("🔍 Dry run: Would rebalance according to #{inspect(optimal_topology)}")
@@ -418,26 +419,31 @@ defmodule PrismaticStorage.DistributedSupervisor do
       node_loads = calculate_node_loads(cluster_members)
 
       # Use 3NL neural layer for intelligent placement
-      placement_recommendation = case ThreeNLCoordinator.optimize_topology(%{
-        operation: :place_process,
-        process_spec: child_spec,
-        cluster_members: cluster_members,
-        node_loads: node_loads
-      }) do
-        {:ok, topology} ->
-          extract_placement_from_topology(topology)
+      placement_recommendation =
+        case ThreeNLCoordinator.optimize_topology(%{
+               operation: :place_process,
+               process_spec: child_spec,
+               cluster_members: cluster_members,
+               node_loads: node_loads
+             }) do
+          {:ok, topology} ->
+            extract_placement_from_topology(topology)
 
-        {:error, _reason} ->
-          # Fallback to simple load balancing
-          select_least_loaded_node(node_loads)
-      end
+          {:error, _reason} ->
+            # Fallback to simple load balancing
+            select_least_loaded_node(node_loads)
+        end
 
       {:ok, placement_recommendation}
     rescue
       error ->
-        Logger.warning("⚠️ Optimal placement determination failed, using random: #{inspect(error)}")
+        Logger.warning(
+          "⚠️ Optimal placement determination failed, using random: #{inspect(error)}"
+        )
+
         # Fallback to random placement
         cluster_members = members()
+
         if cluster_members != [] do
           random_node = Enum.random(cluster_members)
           {:ok, %{node: elem(random_node, 0), strategy: :random_fallback}}
@@ -473,7 +479,8 @@ defmodule PrismaticStorage.DistributedSupervisor do
   rescue
     error ->
       Logger.warning("⚠️ Failed to register with 3NL monitoring: #{inspect(error)}")
-      :ok # Don't fail process startup for monitoring issues
+      # Don't fail process startup for monitoring issues
+      :ok
   end
 
   defp calculate_node_distribution(children) do
@@ -528,7 +535,8 @@ defmodule PrismaticStorage.DistributedSupervisor do
         #{format_node_distribution_english(node_distribution)}
         """
 
-      _ -> # English, normal verbosity
+      # English, normal verbosity
+      _ ->
         """
         ## Process Supervision
 
@@ -568,11 +576,12 @@ defmodule PrismaticStorage.DistributedSupervisor do
   defp calculate_node_loads(cluster_members) do
     cluster_members
     |> Enum.map(fn {node, _pid} ->
-      load = case :rpc.call(node, :erlang, :system_info, [:process_count], 1000) do
-        {:badrpc, _} -> 0
-        process_count when is_integer(process_count) -> process_count
-        _ -> 0
-      end
+      load =
+        case :rpc.call(node, :erlang, :system_info, [:process_count], 1000) do
+          {:badrpc, _} -> 0
+          process_count when is_integer(process_count) -> process_count
+          _ -> 0
+        end
 
       {node, load}
     end)
@@ -600,7 +609,9 @@ defmodule PrismaticStorage.DistributedSupervisor do
     cluster_members = members()
 
     case cluster_members do
-      [] -> node()
+      [] ->
+        node()
+
       members ->
         {selected_node, _} = Enum.random(members)
         selected_node
@@ -608,13 +619,16 @@ defmodule PrismaticStorage.DistributedSupervisor do
   end
 
   defp execute_rebalancing(current_distribution, optimal_topology) do
-    Logger.info("🔄 Executing rebalancing from #{inspect(current_distribution)} to #{inspect(optimal_topology)}")
+    Logger.info(
+      "🔄 Executing rebalancing from #{inspect(current_distribution)} to #{inspect(optimal_topology)}"
+    )
 
     %{
       action: :rebalanced,
       from_distribution: current_distribution,
       target_topology: optimal_topology,
-      migrations_executed: 0, # Simplified for demo
+      # Simplified for demo
+      migrations_executed: 0,
       success: true
     }
   end

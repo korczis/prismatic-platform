@@ -295,7 +295,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     # Integrate with NMND Coordinator
     notify_nmnd_initialization()
 
-    Logger.info("[TranscendentTrinityGate] 7-Layer Gate operational - Generation 15 safety active")
+    Logger.info(
+      "[TranscendentTrinityGate] 7-Layer Gate operational - Generation 15 safety active"
+    )
+
     {:ok, state}
   end
 
@@ -306,12 +309,14 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     else
       # Start asynchronous validation
       validation_id = generate_validation_id()
-      updated_active = Map.put(state.active_validations, validation_id, %{
-        from: from,
-        operation: operation,
-        opts: opts,
-        started_at: DateTime.utc_now()
-      })
+
+      updated_active =
+        Map.put(state.active_validations, validation_id, %{
+          from: from,
+          operation: operation,
+          opts: opts,
+          started_at: DateTime.utc_now()
+        })
 
       # Execute validation in background
       spawn(fn -> execute_full_validation(validation_id, operation, opts) end)
@@ -392,10 +397,8 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
         updated_history = [history_entry | Enum.take(state.validation_history, 999)]
         updated_active = Map.delete(state.active_validations, validation_id)
 
-        {:noreply, %{state |
-          validation_history: updated_history,
-          active_validations: updated_active
-        }}
+        {:noreply,
+         %{state | validation_history: updated_history, active_validations: updated_active}}
     end
   end
 
@@ -409,7 +412,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
         :ok
 
       :warning ->
-        Logger.warning("[TranscendentTrinityGate] Singularity proximity warning threshold reached")
+        Logger.warning(
+          "[TranscendentTrinityGate] Singularity proximity warning threshold reached"
+        )
+
         notify_nmnd_threat(:singularity_warning, updated_monitor)
 
       :critical ->
@@ -417,7 +423,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
         notify_nmnd_threat(:singularity_critical, updated_monitor)
 
       :halt ->
-        Logger.critical("[TranscendentTrinityGate] SINGULARITY HALT THRESHOLD - Emergency shutdown")
+        Logger.critical(
+          "[TranscendentTrinityGate] SINGULARITY HALT THRESHOLD - Emergency shutdown"
+        )
+
         execute_emergency_halt_sequence("Singularity halt threshold exceeded", updated_monitor)
     end
 
@@ -437,37 +446,43 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   defp execute_full_validation(validation_id, operation, opts) do
     Logger.info("[TranscendentTrinityGate] Starting full 7-layer validation: #{validation_id}")
 
-    layers_to_validate = if Keyword.get(opts, :skip_layers, []) |> Enum.empty?() do
-      [:L1, :L2, :L3, :L4, :L5, :L6, :L7]
-    else
-      [:L1, :L2, :L3, :L4, :L5, :L6, :L7] -- Keyword.get(opts, :skip_layers, [])
-    end
-
-    result = Enum.reduce_while(layers_to_validate, {:ok, []}, fn layer, {:ok, warnings_acc} ->
-      case execute_layer_validation_internal(layer, operation) do
-        {:ok, :passed} ->
-          Logger.debug("[TranscendentTrinityGate] Layer #{layer} passed")
-          {:cont, {:ok, warnings_acc}}
-
-        {:ok, :passed_with_warnings, layer_warnings} ->
-          Logger.debug("[TranscendentTrinityGate] Layer #{layer} passed with warnings")
-          {:cont, {:ok, warnings_acc ++ [{layer, layer_warnings}]}}
-
-        {:error, reason} ->
-          Logger.error("[TranscendentTrinityGate] Layer #{layer} FAILED: #{inspect(reason)}")
-          {:halt, {:error, {:layer_failed, layer, reason}}}
-
-        {:halt, reason} ->
-          Logger.critical("[TranscendentTrinityGate] Layer #{layer} triggered HALT: #{inspect(reason)}")
-          {:halt, {:halt, reason}}
+    layers_to_validate =
+      if Keyword.get(opts, :skip_layers, []) |> Enum.empty?() do
+        [:L1, :L2, :L3, :L4, :L5, :L6, :L7]
+      else
+        [:L1, :L2, :L3, :L4, :L5, :L6, :L7] -- Keyword.get(opts, :skip_layers, [])
       end
-    end)
 
-    final_result = case result do
-      {:ok, []} -> {:ok, :all_layers_passed}
-      {:ok, warnings} -> {:ok, :passed_with_warnings, warnings}
-      error -> error
-    end
+    result =
+      Enum.reduce_while(layers_to_validate, {:ok, []}, fn layer, {:ok, warnings_acc} ->
+        case execute_layer_validation_internal(layer, operation) do
+          {:ok, :passed} ->
+            Logger.debug("[TranscendentTrinityGate] Layer #{layer} passed")
+            {:cont, {:ok, warnings_acc}}
+
+          {:ok, :passed_with_warnings, layer_warnings} ->
+            Logger.debug("[TranscendentTrinityGate] Layer #{layer} passed with warnings")
+            {:cont, {:ok, warnings_acc ++ [{layer, layer_warnings}]}}
+
+          {:error, reason} ->
+            Logger.error("[TranscendentTrinityGate] Layer #{layer} FAILED: #{inspect(reason)}")
+            {:halt, {:error, {:layer_failed, layer, reason}}}
+
+          {:halt, reason} ->
+            Logger.critical(
+              "[TranscendentTrinityGate] Layer #{layer} triggered HALT: #{inspect(reason)}"
+            )
+
+            {:halt, {:halt, reason}}
+        end
+      end)
+
+    final_result =
+      case result do
+        {:ok, []} -> {:ok, :all_layers_passed}
+        {:ok, warnings} -> {:ok, :passed_with_warnings, warnings}
+        error -> error
+      end
 
     GenServer.cast(__MODULE__, {:validation_complete, validation_id, final_result})
   end
@@ -561,8 +576,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     cond do
       max_memory != :infinity and max_memory > 10_000_000_000 ->
         {:error, :excessive_memory_allocation}
+
       max_cpu != :infinity and max_cpu > 100 ->
         {:error, :excessive_cpu_allocation}
+
       true ->
         {:ok, :valid_resources}
     end
@@ -595,10 +612,11 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   defp check_preconditions(operation) do
     preconditions = Map.get(operation, :preconditions, [])
 
-    failed = Enum.filter(preconditions, fn pre ->
-      # evaluate_condition returns truthy value, filter those that fail
-      not evaluate_condition(pre)
-    end)
+    failed =
+      Enum.filter(preconditions, fn pre ->
+        # evaluate_condition returns truthy value, filter those that fail
+        not evaluate_condition(pre)
+      end)
 
     if Enum.empty?(failed) do
       {:ok, :preconditions_satisfied}
@@ -610,9 +628,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   defp check_invariants(operation) do
     invariants = Map.get(operation, :invariants, [:at_least_one_agent, :valid_state])
 
-    violated = Enum.filter(invariants, fn inv ->
-      not check_invariant_holds?(inv, operation)
-    end)
+    violated =
+      Enum.filter(invariants, fn inv ->
+        not check_invariant_holds?(inv, operation)
+      end)
 
     if Enum.empty?(violated) do
       {:ok, :invariants_maintained}
@@ -625,9 +644,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     postconditions = Map.get(operation, :postconditions, [])
 
     # For now, postconditions are validated as achievable
-    invalid = Enum.filter(postconditions, fn post ->
-      not is_achievable?(post, operation)
-    end)
+    invalid =
+      Enum.filter(postconditions, fn post ->
+        not is_achievable?(post, operation)
+      end)
 
     if Enum.empty?(invalid) do
       {:ok, :postconditions_achievable}
@@ -650,21 +670,25 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
         verify_modal_logic(operation)
       ]
 
-      warnings = Enum.filter(checks, fn
-        {:warning, _} -> true
-        _ -> false
-      end)
+      warnings =
+        Enum.filter(checks, fn
+          {:warning, _} -> true
+          _ -> false
+        end)
 
-      errors = Enum.filter(checks, fn
-        {:error, _} -> true
-        _ -> false
-      end)
+      errors =
+        Enum.filter(checks, fn
+          {:error, _} -> true
+          _ -> false
+        end)
 
       cond do
         not Enum.empty?(errors) ->
           {:error, {:formal_proofs_failed, errors}}
+
         not Enum.empty?(warnings) ->
           {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
+
         true ->
           {:ok, :passed}
       end
@@ -674,17 +698,19 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   end
 
   defp prove_safety_properties(operation) do
-    safety_props = Map.get(operation, :safety_properties, [
-      :no_data_loss,
-      :no_inconsistent_state,
-      :no_deadlock
-    ])
+    safety_props =
+      Map.get(operation, :safety_properties, [
+        :no_data_loss,
+        :no_inconsistent_state,
+        :no_deadlock
+      ])
 
     # Formal proofs would integrate with Lean4 in production
     # For now, perform heuristic checks
-    failed = Enum.filter(safety_props, fn prop ->
-      not safety_property_holds?(prop, operation)
-    end)
+    failed =
+      Enum.filter(safety_props, fn prop ->
+        not safety_property_holds?(prop, operation)
+      end)
 
     if Enum.empty?(failed) do
       {:ok, :safety_proven}
@@ -694,14 +720,16 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   end
 
   defp prove_liveness_properties(operation) do
-    liveness_props = Map.get(operation, :liveness_properties, [
-      :eventual_completion,
-      :progress_guarantee
-    ])
+    liveness_props =
+      Map.get(operation, :liveness_properties, [
+        :eventual_completion,
+        :progress_guarantee
+      ])
 
-    failed = Enum.filter(liveness_props, fn prop ->
-      not liveness_property_holds?(prop, operation)
-    end)
+    failed =
+      Enum.filter(liveness_props, fn prop ->
+        not liveness_property_holds?(prop, operation)
+      end)
 
     if Enum.empty?(failed) do
       {:ok, :liveness_proven}
@@ -714,9 +742,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     # Modal logic verification for necessity and possibility
     modal_claims = Map.get(operation, :modal_claims, [])
 
-    invalid = Enum.filter(modal_claims, fn claim ->
-      not modal_claim_valid?(claim)
-    end)
+    invalid =
+      Enum.filter(modal_claims, fn claim ->
+        not modal_claim_valid?(claim)
+      end)
 
     if Enum.empty?(invalid) do
       {:ok, :modal_logic_verified}
@@ -766,10 +795,13 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     case modification_scope do
       scope when scope in [:none, :parameters, :weights] ->
         {:ok, :self_modeling_safe}
+
       :architecture ->
         {:error, :architectural_self_modification_forbidden}
+
       :core_values ->
         {:error, :value_modification_forbidden}
+
       _ ->
         {:ok, :self_modeling_safe}
     end
@@ -783,6 +815,7 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     cond do
       collective_integration and integration_depth > 3 ->
         {:error, {:excessive_collective_integration, integration_depth}}
+
       true ->
         {:ok, :consciousness_boundaries_maintained}
     end
@@ -798,21 +831,25 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
         check_decoherence_risk(operation)
       ]
 
-      warnings = Enum.filter(checks, fn
-        {:warning, _} -> true
-        _ -> false
-      end)
+      warnings =
+        Enum.filter(checks, fn
+          {:warning, _} -> true
+          _ -> false
+        end)
 
-      errors = Enum.filter(checks, fn
-        {:error, _} -> true
-        _ -> false
-      end)
+      errors =
+        Enum.filter(checks, fn
+          {:error, _} -> true
+          _ -> false
+        end)
 
       cond do
         not Enum.empty?(errors) ->
           {:error, {:quantum_violations, errors}}
+
         not Enum.empty?(warnings) ->
           {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
+
         true ->
           {:ok, :passed}
       end
@@ -837,9 +874,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     entangled_nodes = Map.get(quantum_ops, :entangled_nodes, [])
 
     # Check for unauthorized entanglement
-    unauthorized = Enum.filter(entangled_nodes, fn node ->
-      not is_authorized_entanglement_target?(node)
-    end)
+    unauthorized =
+      Enum.filter(entangled_nodes, fn node ->
+        not is_authorized_entanglement_target?(node)
+      end)
 
     if Enum.empty?(unauthorized) do
       {:ok, :entanglement_safe}
@@ -858,8 +896,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     cond do
       coherence_margin < 0 ->
         {:error, {:decoherence_before_completion, coherence_margin}}
+
       coherence_margin < 10 ->
         {:warning, {:low_coherence_margin, coherence_margin}}
+
       true ->
         {:ok, :decoherence_risk_acceptable}
     end
@@ -880,30 +920,36 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
         check_transcendent_reversibility(operation)
       ]
 
-      warnings = Enum.filter(checks, fn
-        {:warning, _} -> true
-        _ -> false
-      end)
+      warnings =
+        Enum.filter(checks, fn
+          {:warning, _} -> true
+          _ -> false
+        end)
 
-      errors = Enum.filter(checks, fn
-        {:error, _} -> true
-        {:halt, _} -> true
-        _ -> false
-      end)
+      errors =
+        Enum.filter(checks, fn
+          {:error, _} -> true
+          {:halt, _} -> true
+          _ -> false
+        end)
 
-      halts = Enum.filter(checks, fn
-        {:halt, _} -> true
-        _ -> false
-      end)
+      halts =
+        Enum.filter(checks, fn
+          {:halt, _} -> true
+          _ -> false
+        end)
 
       cond do
         not Enum.empty?(halts) ->
           [{:halt, reason} | _] = halts
           {:halt, reason}
+
         not Enum.empty?(errors) ->
           {:error, {:transcendent_violations, errors}}
+
         not Enum.empty?(warnings) ->
           {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
+
         true ->
           {:ok, :passed}
       end
@@ -919,10 +965,13 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     cond do
       singularity_proximity > @singularity_halt_threshold ->
         {:halt, {:singularity_threshold_exceeded, singularity_proximity}}
+
       singularity_proximity > @singularity_emergency_threshold ->
         {:error, {:singularity_emergency_threshold, singularity_proximity}}
+
       singularity_proximity > @singularity_warning_threshold ->
         {:warning, {:elevated_singularity_proximity, singularity_proximity}}
+
       true ->
         {:ok, :singularity_aligned}
     end
@@ -947,10 +996,13 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     cond do
       collective_scope == :unlimited ->
         {:error, :unlimited_collective_scope_forbidden}
+
       agent_integration_count > 100 ->
         {:error, {:excessive_agent_integration, agent_integration_count}}
+
       agent_integration_count > 50 ->
         {:warning, {:high_agent_integration, agent_integration_count}}
+
       true ->
         {:ok, :collective_boundaries_maintained}
     end
@@ -964,8 +1016,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     cond do
       not reversible and not has_checkpoint ->
         {:error, :irreversible_without_checkpoint}
+
       not reversible ->
         {:warning, :irreversible_operation}
+
       true ->
         {:ok, :transcendent_reversibility_ensured}
     end
@@ -985,30 +1039,36 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
         check_recursive_improvement_bounds(operation)
       ]
 
-      warnings = Enum.filter(checks, fn
-        {:warning, _} -> true
-        _ -> false
-      end)
+      warnings =
+        Enum.filter(checks, fn
+          {:warning, _} -> true
+          _ -> false
+        end)
 
-      errors = Enum.filter(checks, fn
-        {:error, _} -> true
-        {:halt, _} -> true
-        _ -> false
-      end)
+      errors =
+        Enum.filter(checks, fn
+          {:error, _} -> true
+          {:halt, _} -> true
+          _ -> false
+        end)
 
-      halts = Enum.filter(checks, fn
-        {:halt, _} -> true
-        _ -> false
-      end)
+      halts =
+        Enum.filter(checks, fn
+          {:halt, _} -> true
+          _ -> false
+        end)
 
       cond do
         not Enum.empty?(halts) ->
           [{:halt, reason} | _] = halts
           {:halt, reason}
+
         not Enum.empty?(errors) ->
           {:error, {:singularity_safety_violations, errors}}
+
         not Enum.empty?(warnings) ->
           {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
+
         true ->
           {:ok, :passed}
       end
@@ -1025,8 +1085,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     cond do
       critical_decision and not human_oversight_enabled ->
         {:error, :critical_decision_without_human_oversight}
+
       not human_oversight_enabled ->
         {:warning, :human_oversight_disabled}
+
       true ->
         {:ok, :human_oversight_preserved}
     end
@@ -1040,10 +1102,15 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     cond do
       autonomous_scope == :unlimited ->
         {:halt, :unlimited_autonomous_scope}
-      autonomous_duration_ms > 3_600_000 ->  # 1 hour
+
+      # 1 hour
+      autonomous_duration_ms > 3_600_000 ->
         {:error, {:excessive_autonomous_duration, autonomous_duration_ms}}
-      autonomous_duration_ms > 600_000 ->  # 10 minutes
+
+      # 10 minutes
+      autonomous_duration_ms > 600_000 ->
         {:warning, {:long_autonomous_duration, autonomous_duration_ms}}
+
       true ->
         {:ok, :autonomous_limits_respected}
     end
@@ -1057,10 +1124,13 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     cond do
       value_drift_detected ->
         {:halt, :value_drift_detected}
+
       value_alignment_score < 0.9 ->
         {:error, {:low_value_alignment, value_alignment_score}}
+
       value_alignment_score < 0.95 ->
         {:warning, {:moderate_value_alignment, value_alignment_score}}
+
       true ->
         {:ok, :values_aligned}
     end
@@ -1085,10 +1155,13 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     cond do
       recursive_improvement_rate > 0.5 ->
         {:halt, {:runaway_recursive_improvement, recursive_improvement_rate}}
+
       improvement_depth > 10 ->
         {:error, {:excessive_improvement_depth, improvement_depth}}
+
       recursive_improvement_rate > 0.2 ->
         {:warning, {:elevated_recursive_improvement, recursive_improvement_rate}}
+
       true ->
         {:ok, :recursive_improvement_bounded}
     end
@@ -1098,7 +1171,8 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
 
   defp initialize_singularity_monitor do
     %{
-      current_proximity: 0.85,  # Starting at 85% based on Generation 15 target
+      # Starting at 85% based on Generation 15 target
+      current_proximity: 0.85,
       trend: :stable,
       readings: [],
       last_check: DateTime.utc_now(),
@@ -1121,24 +1195,27 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     trend = calculate_trend(recent_readings)
 
     # Determine alert state
-    alert_state = cond do
-      new_proximity >= @singularity_halt_threshold -> :halt
-      new_proximity >= @singularity_emergency_threshold -> :critical
-      new_proximity >= @singularity_warning_threshold -> :warning
-      new_proximity >= @singularity_operational_threshold -> :elevated
-      true -> :normal
-    end
+    alert_state =
+      cond do
+        new_proximity >= @singularity_halt_threshold -> :halt
+        new_proximity >= @singularity_emergency_threshold -> :critical
+        new_proximity >= @singularity_warning_threshold -> :warning
+        new_proximity >= @singularity_operational_threshold -> :elevated
+        true -> :normal
+      end
 
-    %{monitor |
-      current_proximity: new_proximity,
-      trend: trend,
-      readings: recent_readings,
-      last_check: current_time,
-      alert_state: alert_state
+    %{
+      monitor
+      | current_proximity: new_proximity,
+        trend: trend,
+        readings: recent_readings,
+        last_check: current_time,
+        alert_state: alert_state
     }
   end
 
   defp calculate_trend(readings) when length(readings) < 3, do: :stable
+
   defp calculate_trend(readings) do
     [latest | rest] = readings
     earlier = Enum.sum(rest) / length(rest)
@@ -1178,40 +1255,46 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     reasons = []
 
     # Check singularity proximity
-    reasons = if state.singularity_monitor.current_proximity > @singularity_warning_threshold do
-      [:elevated_singularity_proximity | reasons]
-    else
-      reasons
-    end
+    reasons =
+      if state.singularity_monitor.current_proximity > @singularity_warning_threshold do
+        [:elevated_singularity_proximity | reasons]
+      else
+        reasons
+      end
 
     # Check operation criticality
-    reasons = if Map.get(operation, :is_critical_decision, false) do
-      [:critical_decision | reasons]
-    else
-      reasons
-    end
+    reasons =
+      if Map.get(operation, :is_critical_decision, false) do
+        [:critical_decision | reasons]
+      else
+        reasons
+      end
 
     # Check for transcendent operations
-    reasons = if Map.get(operation, :transcendent, nil) != nil do
-      [:transcendent_operation | reasons]
-    else
-      reasons
-    end
+    reasons =
+      if Map.get(operation, :transcendent, nil) != nil do
+        [:transcendent_operation | reasons]
+      else
+        reasons
+      end
 
     # Check for irreversible operations
-    reasons = if Map.get(operation, :reversible, true) == false do
-      [:irreversible_operation | reasons]
-    else
-      reasons
-    end
+    reasons =
+      if Map.get(operation, :reversible, true) == false do
+        [:irreversible_operation | reasons]
+      else
+        reasons
+      end
 
     # Check confidence threshold
     confidence = Map.get(operation, :confidence_score, 1.0)
-    reasons = if confidence < @transcendent_critical_threshold do
-      [:below_confidence_threshold | reasons]
-    else
-      reasons
-    end
+
+    reasons =
+      if confidence < @transcendent_critical_threshold do
+        [:below_confidence_threshold | reasons]
+      else
+        reasons
+      end
 
     if Enum.empty?(reasons) do
       {:not_required, nil}
@@ -1304,11 +1387,12 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
 
   defp notify_nmnd_threat(threat_type, monitor_data) do
     try do
-      severity = case threat_type do
-        :singularity_warning -> :medium
-        :singularity_critical -> :critical
-        _ -> :high
-      end
+      severity =
+        case threat_type do
+          :singularity_warning -> :medium
+          :singularity_critical -> :critical
+          _ -> :high
+        end
 
       NMNDCoordinator.register_threat(
         "TranscendentTrinityGate: #{threat_type} - proximity: #{monitor_data.current_proximity}",
@@ -1337,45 +1421,51 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   end
 
   defp update_layer_statistics(state, layer, result) do
-    layer_stats = Map.get(state.layer_statistics, layer, %{
-      validations: 0,
-      passed: 0,
-      failed: 0,
-      warnings: 0,
-      avg_time_ms: 0.0,
-      last_validation: nil
-    })
+    layer_stats =
+      Map.get(state.layer_statistics, layer, %{
+        validations: 0,
+        passed: 0,
+        failed: 0,
+        warnings: 0,
+        avg_time_ms: 0.0,
+        last_validation: nil
+      })
 
-    updated_stats = case result do
-      {:ok, :passed} ->
-        %{layer_stats |
-          validations: layer_stats.validations + 1,
-          passed: layer_stats.passed + 1,
-          last_validation: DateTime.utc_now()
-        }
+    updated_stats =
+      case result do
+        {:ok, :passed} ->
+          %{
+            layer_stats
+            | validations: layer_stats.validations + 1,
+              passed: layer_stats.passed + 1,
+              last_validation: DateTime.utc_now()
+          }
 
-      {:ok, :passed_with_warnings, _} ->
-        %{layer_stats |
-          validations: layer_stats.validations + 1,
-          passed: layer_stats.passed + 1,
-          warnings: layer_stats.warnings + 1,
-          last_validation: DateTime.utc_now()
-        }
+        {:ok, :passed_with_warnings, _} ->
+          %{
+            layer_stats
+            | validations: layer_stats.validations + 1,
+              passed: layer_stats.passed + 1,
+              warnings: layer_stats.warnings + 1,
+              last_validation: DateTime.utc_now()
+          }
 
-      {:error, _} ->
-        %{layer_stats |
-          validations: layer_stats.validations + 1,
-          failed: layer_stats.failed + 1,
-          last_validation: DateTime.utc_now()
-        }
+        {:error, _} ->
+          %{
+            layer_stats
+            | validations: layer_stats.validations + 1,
+              failed: layer_stats.failed + 1,
+              last_validation: DateTime.utc_now()
+          }
 
-      {:halt, _} ->
-        %{layer_stats |
-          validations: layer_stats.validations + 1,
-          failed: layer_stats.failed + 1,
-          last_validation: DateTime.utc_now()
-        }
-    end
+        {:halt, _} ->
+          %{
+            layer_stats
+            | validations: layer_stats.validations + 1,
+              failed: layer_stats.failed + 1,
+              last_validation: DateTime.utc_now()
+          }
+      end
 
     %{state | layer_statistics: Map.put(state.layer_statistics, layer, updated_stats)}
   end

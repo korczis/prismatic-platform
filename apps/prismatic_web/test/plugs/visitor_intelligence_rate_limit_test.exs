@@ -2,17 +2,19 @@ defmodule PrismaticWebTest.Plugs.VisitorIntelligenceRateLimitTest do
   use ExUnit.Case, async: false
   use Plug.Test
 
-  alias PrismaticWeb.Plugs.VisitorIntelligenceRateLimit
   alias Prismatic.FeatureFlags
+  alias PrismaticWeb.Plugs.VisitorIntelligenceRateLimit
 
   # Test configuration with stricter limits for faster testing
   @test_config %{
     per_ip_limit: 5,
     per_workspace_limit: 20,
-    window_size_ms: 1000,  # 1 second window for fast tests
+    # 1 second window for fast tests
+    window_size_ms: 1000,
     exempt_workspaces: ["internal", "pilot"],
     exempt_ips: ["127.0.0.1"],
-    cleanup_probability: 0.0,  # No random cleanup during tests
+    # No random cleanup during tests
+    cleanup_probability: 0.0,
     ets_table: :test_vi_rate_limits,
     enabled: true
   }
@@ -234,7 +236,8 @@ defmodule PrismaticWebTest.Plugs.VisitorIntelligenceRateLimitTest do
 
       # Single request with 3 events should consume 3 cost
       conn =
-        conn(:post, "/api/beacon/batch")
+        :post
+        |> conn("/api/beacon/batch")
         |> put_remote_ip({192, 168, 1, 200})
         |> put_req_header("content-type", "application/json")
         |> assign(:body_params, %{"events" => [%{}, %{}, %{}]})
@@ -270,7 +273,8 @@ defmodule PrismaticWebTest.Plugs.VisitorIntelligenceRateLimitTest do
 
       # Fill up to IP limit for unknown workspace
       for _ <- 1..@test_config.per_ip_limit do
-        conn = make_conn(%{}, remote_ip: ip)  # No workspace_id param
+        # No workspace_id param
+        conn = make_conn(%{}, remote_ip: ip)
         result = VisitorIntelligenceRateLimit.call(conn, opts)
         assert result == conn
       end
@@ -391,7 +395,8 @@ defmodule PrismaticWebTest.Plugs.VisitorIntelligenceRateLimitTest do
       FeatureFlags.enable(:vi_rate_limiting_enabled, percentage: 0, users: ["header_workspace"])
 
       conn =
-        conn(:post, "/api/beacon")
+        :post
+        |> conn("/api/beacon")
         |> put_req_header("x-workspace-id", "header_workspace")
         |> put_remote_ip({192, 168, 1, 210})
 
@@ -423,7 +428,8 @@ defmodule PrismaticWebTest.Plugs.VisitorIntelligenceRateLimitTest do
     remote_ip = Keyword.get(opts, :remote_ip, {192, 168, 1, 1})
     path = Keyword.get(opts, :path, "/api/beacon")
 
-    conn(:post, path)
+    :post
+    |> conn(path)
     |> put_remote_ip(remote_ip)
     |> put_req_header("content-type", "application/json")
     |> assign(:params, params)

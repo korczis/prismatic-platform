@@ -30,33 +30,57 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor do
   """
 
   @type processing_result :: %{
-    language: atom(),
-    confidence: float(),
-    entities: [map()],
-    normalized: String.t(),
-    has_diacritics: boolean(),
-    encoding: atom(),
-    quality_score: float(),
-    word_count: non_neg_integer(),
-    char_count: non_neg_integer(),
-    features: map()
-  }
+          language: atom(),
+          confidence: float(),
+          entities: [map()],
+          normalized: String.t(),
+          has_diacritics: boolean(),
+          encoding: atom(),
+          quality_score: float(),
+          word_count: non_neg_integer(),
+          char_count: non_neg_integer(),
+          features: map()
+        }
 
   @type language_config :: %{
-    normalize_diacritics: boolean(),
-    extract_entities: boolean(),
-    sentiment_analysis: boolean(),
-    language_detection: boolean()
-  }
+          normalize_diacritics: boolean(),
+          extract_entities: boolean(),
+          sentiment_analysis: boolean(),
+          language_detection: boolean()
+        }
 
   # Czech diacritics mapping
   @czech_diacritics %{
-    "á" => "a", "č" => "c", "ď" => "d", "é" => "e", "ě" => "e",
-    "í" => "i", "ň" => "n", "ó" => "o", "ř" => "r", "š" => "s",
-    "ť" => "t", "ú" => "u", "ů" => "u", "ý" => "y", "ž" => "z",
-    "Á" => "A", "Č" => "C", "Ď" => "D", "É" => "E", "Ě" => "E",
-    "Í" => "I", "Ň" => "N", "Ó" => "O", "Ř" => "R", "Š" => "S",
-    "Ť" => "T", "Ú" => "U", "Ů" => "U", "Ý" => "Y", "Ž" => "Z"
+    "á" => "a",
+    "č" => "c",
+    "ď" => "d",
+    "é" => "e",
+    "ě" => "e",
+    "í" => "i",
+    "ň" => "n",
+    "ó" => "o",
+    "ř" => "r",
+    "š" => "s",
+    "ť" => "t",
+    "ú" => "u",
+    "ů" => "u",
+    "ý" => "y",
+    "ž" => "z",
+    "Á" => "A",
+    "Č" => "C",
+    "Ď" => "D",
+    "É" => "E",
+    "Ě" => "E",
+    "Í" => "I",
+    "Ň" => "N",
+    "Ó" => "O",
+    "Ř" => "R",
+    "Š" => "S",
+    "Ť" => "T",
+    "Ú" => "U",
+    "Ů" => "U",
+    "Ý" => "Y",
+    "Ž" => "Z"
   }
 
   # Czech legal forms and their variations
@@ -74,16 +98,53 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor do
 
   # Czech business-related terms
   @czech_business_terms [
-    "společnost", "firma", "podnik", "organizace", "sdružení",
-    "ústav", "institut", "centrum", "agentura", "služby",
-    "obchod", "výroba", "technologie", "consulting", "holding"
+    "společnost",
+    "firma",
+    "podnik",
+    "organizace",
+    "sdružení",
+    "ústav",
+    "institut",
+    "centrum",
+    "agentura",
+    "služby",
+    "obchod",
+    "výroba",
+    "technologie",
+    "consulting",
+    "holding"
   ]
 
   # Czech stop words for business context
   @czech_stop_words [
-    "a", "i", "o", "u", "v", "z", "s", "k", "na", "do", "od", "po",
-    "při", "pro", "bez", "než", "aby", "když", "pokud", "který",
-    "která", "které", "tento", "tato", "toto", "jeho", "její", "jejich"
+    "a",
+    "i",
+    "o",
+    "u",
+    "v",
+    "z",
+    "s",
+    "k",
+    "na",
+    "do",
+    "od",
+    "po",
+    "při",
+    "pro",
+    "bez",
+    "než",
+    "aby",
+    "když",
+    "pokud",
+    "který",
+    "která",
+    "které",
+    "tento",
+    "tato",
+    "toto",
+    "jeho",
+    "její",
+    "jejich"
   ]
 
   ## Public API
@@ -102,7 +163,8 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor do
 
   def process_text(_), do: {:error, :invalid_input}
 
-  @spec process_text(String.t(), language_config()) :: {:ok, processing_result()} | {:error, term()}
+  @spec process_text(String.t(), language_config()) ::
+          {:ok, processing_result()} | {:error, term()}
   def process_text(text, config) when is_binary(text) and is_map(config) do
     try do
       result = %{
@@ -175,25 +237,29 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor do
 
     # Extract IČO patterns
     ico_matches = Regex.scan(~r/IČO?[:\s]*(\d{8})/i, text)
-    ico_identifiers = Enum.map(ico_matches, fn [full_match, ico] ->
-      %{
-        type: :ico,
-        value: ico,
-        full_match: full_match,
-        position: find_position(text, full_match)
-      }
-    end)
+
+    ico_identifiers =
+      Enum.map(ico_matches, fn [full_match, ico] ->
+        %{
+          type: :ico,
+          value: ico,
+          full_match: full_match,
+          position: find_position(text, full_match)
+        }
+      end)
 
     # Extract DIČ patterns
     dic_matches = Regex.scan(~r/DIČ[:\s]*(CZ\d{8,11})/i, text)
-    dic_identifiers = Enum.map(dic_matches, fn [full_match, dic] ->
-      %{
-        type: :dic,
-        value: dic,
-        full_match: full_match,
-        position: find_position(text, full_match)
-      }
-    end)
+
+    dic_identifiers =
+      Enum.map(dic_matches, fn [full_match, dic] ->
+        %{
+          type: :dic,
+          value: dic,
+          full_match: full_match,
+          position: find_position(text, full_match)
+        }
+      end)
 
     identifiers ++ ico_identifiers ++ dic_identifiers
   end
@@ -291,14 +357,16 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor do
   defp extract_entities(text) do
     legal_forms = extract_legal_forms(text)
     identifiers = extract_company_identifiers(text)
-    business_terms = extract_business_terms(text)
-                     |> Enum.map(fn term ->
-                       %{
-                         type: :business_term,
-                         value: term,
-                         position: find_position(String.downcase(text), term)
-                       }
-                     end)
+
+    business_terms =
+      extract_business_terms(text)
+      |> Enum.map(fn term ->
+        %{
+          type: :business_term,
+          value: term,
+          position: find_position(String.downcase(text), term)
+        }
+      end)
 
     legal_forms ++ identifiers ++ business_terms
   end
@@ -322,22 +390,28 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor do
 
     # Length appropriateness (not too short, not too long)
     length = String.length(text)
-    length_score = cond do
-      length == 0 -> 0.0
-      length < 5 -> 0.2
-      length > 500 -> 0.7
-      true -> 1.0
-    end
+
+    length_score =
+      cond do
+        length == 0 -> 0.0
+        length < 5 -> 0.2
+        length > 500 -> 0.7
+        true -> 1.0
+      end
+
     quality_factors = [length_score * 0.2 | quality_factors]
 
     # Character diversity (not just repeated characters)
     unique_chars = text |> String.graphemes() |> Enum.uniq() |> length()
     total_chars = String.length(text)
-    diversity_score = if total_chars > 0 do
-      min(unique_chars / total_chars * 2, 1.0) * 0.2
-    else
-      0.0
-    end
+
+    diversity_score =
+      if total_chars > 0 do
+        min(unique_chars / total_chars * 2, 1.0) * 0.2
+      else
+        0.0
+      end
+
     quality_factors = [diversity_score | quality_factors]
 
     # Word structure (contains proper word boundaries)

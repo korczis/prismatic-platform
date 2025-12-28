@@ -345,15 +345,15 @@ defmodule AIAD.AdaptationEngine do
         90
 
       [_ | _] ->
-      # Count keyword matches in content
-      matches =
-        target_keywords
-        |> Enum.count(fn keyword ->
-          String.contains?(content, keyword)
-        end)
+        # Count keyword matches in content
+        matches =
+          target_keywords
+          |> Enum.count(fn keyword ->
+            String.contains?(content, keyword)
+          end)
 
-      # Calculate match percentage
-      min(100, trunc(matches / length(target_keywords) * 150))
+        # Calculate match percentage
+        min(100, trunc(matches / length(target_keywords) * 150))
     end
   end
 

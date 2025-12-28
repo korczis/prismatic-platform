@@ -235,7 +235,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifTool do
 
     [
       Finding.new(
-        title: "EXIF: #{truncate(subject_str, 40)} - #{camera.make || "Unknown"} #{camera.model || ""}",
+        title:
+          "EXIF: #{truncate(subject_str, 40)} - #{camera.make || "Unknown"} #{camera.model || ""}",
         snippet: build_snippet(camera, gps, dates, software),
         category: :technical,
         risk_level: if(has_gps, do: :medium, else: :low),
@@ -268,7 +269,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifTool do
       iso: Map.get(data, "EXIF:ISO"),
       flash: Map.get(data, "EXIF:Flash"),
       orientation: Map.get(data, "EXIF:Orientation"),
-      serial_number: Map.get(data, "EXIF:SerialNumber") || Map.get(data, "MakerNotes:SerialNumber")
+      serial_number:
+        Map.get(data, "EXIF:SerialNumber") || Map.get(data, "MakerNotes:SerialNumber")
     }
   end
 

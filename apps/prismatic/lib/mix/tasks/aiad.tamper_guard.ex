@@ -245,6 +245,7 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
 
     IO.puts("PSYCHO MODE Protected Paths (L3):")
     IO.puts("")
+
     Enum.each(TamperGuard.protected_paths(), fn path ->
       IO.puts("  #{path}")
     end)
@@ -252,6 +253,7 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
     IO.puts("")
     IO.puts("Critical Files (L3 - Highest Protection):")
     IO.puts("")
+
     Enum.each(TamperGuard.critical_files(), fn path ->
       IO.puts("  #{path}")
     end)
@@ -274,7 +276,11 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
         evidence = Jason.decode!(content)
 
         IO.puts("Last Updated: #{evidence["last_updated"] || "Never"}")
-        IO.puts("Integrity:    #{if TamperGuard.verify_evidence_integrity(), do: "VERIFIED", else: "COMPROMISED"}")
+
+        IO.puts(
+          "Integrity:    #{if TamperGuard.verify_evidence_integrity(), do: "VERIFIED", else: "COMPROMISED"}"
+        )
+
         IO.puts("Entries:      #{length(evidence["entries"] || [])}")
         IO.puts("")
 
@@ -312,7 +318,10 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
     status_icon = if report.status == :clean, do: "[OK]", else: "[ALERT]"
     status_color = if report.status == :clean, do: :green, else: :red
 
-    IO.puts(colorize("Status: #{status_icon} #{String.upcase(to_string(report.status))}", status_color))
+    IO.puts(
+      colorize("Status: #{status_icon} #{String.upcase(to_string(report.status))}", status_color)
+    )
+
     IO.puts("")
 
     # Summary
@@ -337,6 +346,7 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
       IO.puts(colorize("Contract Digest: NOT FOUND", :yellow))
       IO.puts("Run 'mix aiad.tamper_guard --generate' to create initial digest.")
     end
+
     IO.puts("")
 
     # Tampered files
@@ -365,6 +375,7 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
       |> Enum.each(fn result ->
         IO.puts("  #{result.file}")
       end)
+
       IO.puts("")
     end
 
@@ -378,6 +389,7 @@ defmodule Mix.Tasks.Aiad.TamperGuard do
       |> Enum.each(fn result ->
         IO.puts("  [OK] #{result.file}")
       end)
+
       IO.puts("")
     end
   end

@@ -696,7 +696,9 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
   defp analyze_fitness_trend(history) do
     if length(history) >= 3 do
       [recent1, recent2, recent3 | _] = history
-      recent_avg = (average_fitness(recent1) + average_fitness(recent2) + average_fitness(recent3)) / 3
+
+      recent_avg =
+        (average_fitness(recent1) + average_fitness(recent2) + average_fitness(recent3)) / 3
 
       if length(history) >= 6 do
         older = Enum.slice(history, 3, 3)

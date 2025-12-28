@@ -966,7 +966,9 @@ defmodule Prismatic.MCP.Tools.AutonomousTools do
     force = Map.get(args, "force", false)
     skip_phases = Map.get(args, "skip_phases", [])
 
-    Logger.info("[AutonomousTools] MEGA-EVOLVE requested: force=#{force}, skip=#{inspect(skip_phases)}")
+    Logger.info(
+      "[AutonomousTools] MEGA-EVOLVE requested: force=#{force}, skip=#{inspect(skip_phases)}"
+    )
 
     phases = [
       %{id: 1, name: "Analysis & Planning", status: :completed, duration_ms: 500},
@@ -1067,7 +1069,9 @@ defmodule Prismatic.MCP.Tools.AutonomousTools do
     cycles = Map.get(args, "cycles", 5)
     level = Map.get(args, "level", "autonomous")
 
-    Logger.info("[AutonomousTools] Continuous healing requested: #{cycles} cycles, level=#{level}")
+    Logger.info(
+      "[AutonomousTools] Continuous healing requested: #{cycles} cycles, level=#{level}"
+    )
 
     %{
       cycles_executed: 1,

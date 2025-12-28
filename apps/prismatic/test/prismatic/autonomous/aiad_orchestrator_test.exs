@@ -394,9 +394,9 @@ defmodule Prismatic.Autonomous.AIADOrchestratorTest do
 
       # Should have at least the default pipelines
       assert :quality_improvement in pipelines or
-             :evolution_cycle in pipelines or
-             :healing_cycle in pipelines or
-             length(pipelines) >= 0
+               :evolution_cycle in pipelines or
+               :healing_cycle in pipelines or
+               length(pipelines) >= 0
     end
   end
 
@@ -410,7 +410,10 @@ defmodule Prismatic.Autonomous.AIADOrchestratorTest do
       assert {:error, :orchestrator_not_available} = AIADOrchestrator.dispatch_quality_task(%{})
       assert {:error, :orchestrator_not_available} = AIADOrchestrator.execute_command("/test")
       assert {:error, :orchestrator_not_available} = AIADOrchestrator.run_pipeline(:test, %{})
-      assert {:error, :orchestrator_not_available} = AIADOrchestrator.get_available_agents(:healing)
+
+      assert {:error, :orchestrator_not_available} =
+               AIADOrchestrator.get_available_agents(:healing)
+
       assert {:error, :orchestrator_not_available} = AIADOrchestrator.get_available_commands()
       assert {:error, :orchestrator_not_available} = AIADOrchestrator.get_available_pipelines()
     end
@@ -461,7 +464,10 @@ defmodule Prismatic.Autonomous.AIADOrchestratorTest do
 
       results = Task.await_many(tasks, 5_000)
 
-      assert Enum.all?(results, fn {:ok, _} -> true; _ -> false end)
+      assert Enum.all?(results, fn
+               {:ok, _} -> true
+               _ -> false
+             end)
 
       {:ok, status} = AIADOrchestrator.get_status()
       assert status.metrics.tasks_dispatched == 10
@@ -477,7 +483,10 @@ defmodule Prismatic.Autonomous.AIADOrchestratorTest do
 
       results = Task.await_many(commands, 5_000)
 
-      assert Enum.all?(results, fn {:ok, _} -> true; _ -> false end)
+      assert Enum.all?(results, fn
+               {:ok, _} -> true
+               _ -> false
+             end)
 
       {:ok, status} = AIADOrchestrator.get_status()
       assert status.metrics.commands_executed == 5

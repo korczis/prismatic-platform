@@ -123,7 +123,8 @@ defmodule Prismatic.MCP.Background.TaskQueue do
   @impl true
   def init(opts) do
     # Start Task.Supervisor for dynamic task execution
-    {:ok, task_supervisor} = Task.Supervisor.start_link(name: Prismatic.MCP.Background.TaskSupervisor)
+    {:ok, task_supervisor} =
+      Task.Supervisor.start_link(name: Prismatic.MCP.Background.TaskSupervisor)
 
     state = %{
       task_supervisor: task_supervisor,
@@ -187,7 +188,8 @@ defmodule Prismatic.MCP.Background.TaskQueue do
 
     Logger.debug("[MCP.TaskQueue] Enqueued task #{task_id} (#{priority}): #{task.name}")
 
-    {:reply, {:ok, task_id}, %{state | queues: updated_queues, tasks: updated_tasks, stats: updated_stats}}
+    {:reply, {:ok, task_id},
+     %{state | queues: updated_queues, tasks: updated_tasks, stats: updated_stats}}
   end
 
   @impl true
@@ -222,7 +224,8 @@ defmodule Prismatic.MCP.Background.TaskQueue do
 
         Logger.info("[MCP.TaskQueue] Cancelled task #{task_id}")
 
-        {:reply, :ok, %{state | queues: updated_queues, tasks: updated_tasks, stats: updated_stats}}
+        {:reply, :ok,
+         %{state | queues: updated_queues, tasks: updated_tasks, stats: updated_stats}}
 
       _other ->
         {:reply, {:error, :invalid_status}, state}
@@ -237,12 +240,13 @@ defmodule Prismatic.MCP.Background.TaskQueue do
       low: :queue.len(state.queues.low)
     }
 
-    stats = Map.merge(state.stats, %{
-      queue_sizes: queue_sizes,
-      running_count: state.running_count,
-      max_concurrency: state.max_concurrency,
-      total_pending: queue_sizes.high + queue_sizes.normal + queue_sizes.low
-    })
+    stats =
+      Map.merge(state.stats, %{
+        queue_sizes: queue_sizes,
+        running_count: state.running_count,
+        max_concurrency: state.max_concurrency,
+        total_pending: queue_sizes.high + queue_sizes.normal + queue_sizes.low
+      })
 
     {:reply, stats, state}
   end
@@ -299,7 +303,13 @@ defmodule Prismatic.MCP.Background.TaskQueue do
 
         Logger.debug("[MCP.TaskQueue] Task #{task_id} completed in #{duration}ms")
 
-        {:noreply, %{state | tasks: updated_tasks, stats: updated_stats, running_count: state.running_count - 1}}
+        {:noreply,
+         %{
+           state
+           | tasks: updated_tasks,
+             stats: updated_stats,
+             running_count: state.running_count - 1
+         }}
     end
   end
 
@@ -313,23 +323,23 @@ defmodule Prismatic.MCP.Background.TaskQueue do
 
       %{retries_remaining: retries} = task when retries > 0 ->
         # Retry the task
-        updated_task = %{task |
-          status: :pending,
-          retries_remaining: retries - 1,
-          error: error
-        }
+        updated_task = %{task | status: :pending, retries_remaining: retries - 1, error: error}
 
         # Re-enqueue at same priority
         updated_queues = Map.update!(state.queues, task.priority, &:queue.in(task_id, &1))
         updated_tasks = Map.put(state.tasks, task_id, updated_task)
 
-        Logger.warning("[MCP.TaskQueue] Task #{task_id} failed, retrying (#{retries - 1} remaining): #{inspect(error)}")
+        Logger.warning(
+          "[MCP.TaskQueue] Task #{task_id} failed, retrying (#{retries - 1} remaining): #{inspect(error)}"
+        )
 
-        {:noreply, %{state |
-          queues: updated_queues,
-          tasks: updated_tasks,
-          running_count: state.running_count - 1
-        }}
+        {:noreply,
+         %{
+           state
+           | queues: updated_queues,
+             tasks: updated_tasks,
+             running_count: state.running_count - 1
+         }}
 
       task ->
         # No retries remaining, mark as failed
@@ -345,7 +355,13 @@ defmodule Prismatic.MCP.Background.TaskQueue do
 
         Logger.error("[MCP.TaskQueue] Task #{task_id} failed permanently: #{inspect(error)}")
 
-        {:noreply, %{state | tasks: updated_tasks, stats: updated_stats, running_count: state.running_count - 1}}
+        {:noreply,
+         %{
+           state
+           | tasks: updated_tasks,
+             stats: updated_stats,
+             running_count: state.running_count - 1
+         }}
     end
   end
 
@@ -438,10 +454,11 @@ defmodule Prismatic.MCP.Background.TaskQueue do
 
     Logger.debug("[MCP.TaskQueue] Started task #{task_id}: #{task.name}")
 
-    %{state |
-      queues: updated_queues,
-      tasks: updated_tasks,
-      running_count: state.running_count + 1
+    %{
+      state
+      | queues: updated_queues,
+        tasks: updated_tasks,
+        running_count: state.running_count + 1
     }
   end
 

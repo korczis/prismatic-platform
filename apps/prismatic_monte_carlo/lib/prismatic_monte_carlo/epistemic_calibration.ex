@@ -123,7 +123,8 @@ defmodule PrismaticMonteCarlo.EpistemicCalibration do
       iex> result.calibrated_confidence >= 0.0 and result.calibrated_confidence <= 1.0
       true
   """
-  @spec calibrate_confidence(belief_data(), keyword()) :: {:ok, calibration_result()} | {:error, term()}
+  @spec calibrate_confidence(belief_data(), keyword()) ::
+          {:ok, calibration_result()} | {:error, term()}
   def calibrate_confidence(belief_data, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, @default_iterations)
     confidence_level = Keyword.get(opts, :confidence_level, @default_confidence_level)
@@ -482,7 +483,9 @@ defmodule PrismaticMonteCarlo.EpistemicCalibration do
 
     # Calculate posterior statistics
     posterior_mean = new_alpha / (new_alpha + new_beta)
-    posterior_var = (new_alpha * new_beta) / ((new_alpha + new_beta) ** 2 * (new_alpha + new_beta + 1))
+
+    posterior_var =
+      new_alpha * new_beta / ((new_alpha + new_beta) ** 2 * (new_alpha + new_beta + 1))
 
     {:ok,
      %{
@@ -529,7 +532,9 @@ defmodule PrismaticMonteCarlo.EpistemicCalibration do
 
       # Posterior parameters
       posterior_var = 1.0 / (1.0 / prior_var + n / likelihood_var)
-      posterior_mean = posterior_var * (prior_mean / prior_var + n * evidence_mean / likelihood_var)
+
+      posterior_mean =
+        posterior_var * (prior_mean / prior_var + n * evidence_mean / likelihood_var)
 
       {:ok,
        %{

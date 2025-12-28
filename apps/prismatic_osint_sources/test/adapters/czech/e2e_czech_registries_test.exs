@@ -107,9 +107,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.E2ECzechRegistriesTest do
 
           if results != [] do
             # Find Škoda Auto in results
-            skoda = Enum.find(results, fn r ->
-              String.contains?(String.upcase(r.name || ""), "ŠKODA")
-            end)
+            skoda =
+              Enum.find(results, fn r ->
+                String.contains?(String.upcase(r.name || ""), "ŠKODA")
+              end)
 
             if skoda do
               assert is_binary(skoda.ico)
@@ -182,7 +183,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.E2ECzechRegistriesTest do
       case result do
         {:ok, results} ->
           assert is_list(results)
-          # May or may not find results depending on API
+
+        # May or may not find results depending on API
 
         {:error, reason} ->
           # Justice.cz may reject automated requests
@@ -231,7 +233,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.E2ECzechRegistriesTest do
       info = Justice.rate_limit_info()
 
       assert %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{} = info
-      assert info.limit == 20  # Justice has lower limit
+      # Justice has lower limit
+      assert info.limit == 20
       assert is_integer(info.remaining)
     end
 
@@ -343,8 +346,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.E2ECzechRegistriesTest do
       result = CommercialRegisterFallback.health_check()
 
       assert result == :ok or
-             match?({:degraded, _}, result) or
-             match?({:error, _}, result)
+               match?({:degraded, _}, result) or
+               match?({:error, _}, result)
     end
   end
 
@@ -367,6 +370,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.E2ECzechRegistriesTest do
           assert ares_company.ico == ico
 
           justice_company = hd(justice_results)
+
           if Map.has_key?(justice_company.data, :ico) do
             assert justice_company.data.ico == ico
           end
@@ -393,8 +397,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.E2ECzechRegistriesTest do
     end
 
     test "Justice share capital parsing" do
-      assert Decimal.equal?(Decimal.new("200000"), Justice.parse_share_capital_amount("200 000 Kč"))
-      assert Decimal.equal?(Decimal.new("1000000"), Justice.parse_share_capital_amount("1 000 000 CZK"))
+      assert Decimal.equal?(
+               Decimal.new("200000"),
+               Justice.parse_share_capital_amount("200 000 Kč")
+             )
+
+      assert Decimal.equal?(
+               Decimal.new("1000000"),
+               Justice.parse_share_capital_amount("1 000 000 CZK")
+             )
+
       assert Decimal.equal?(Decimal.new("0"), Justice.parse_share_capital_amount(nil))
     end
 
@@ -413,10 +425,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.E2ECzechRegistriesTest do
     end
 
     defp create_mock_cells(texts) do
-      html = texts
+      html =
+        texts
         |> Enum.map(fn text -> "<td>#{text}</td>" end)
         |> Enum.join("")
-        |> then(&("<tr>#{&1}</tr>"))
+        |> then(&"<tr>#{&1}</tr>")
 
       {:ok, doc} = Floki.parse_document(html)
       Floki.find(doc, "td")
@@ -470,22 +483,25 @@ defmodule PrismaticOsintSources.Adapters.Czech.E2ECzechRegistriesTest do
       :ets.insert(:ares_cache, {ico, test_data, DateTime.utc_now()})
 
       # Measure cache lookup time
-      {time_microseconds, result} = :timer.tc(fn ->
-        :ets.lookup(:ares_cache, ico)
-      end)
+      {time_microseconds, result} =
+        :timer.tc(fn ->
+          :ets.lookup(:ares_cache, ico)
+        end)
 
       assert [{^ico, ^test_data, _}] = result
       # Cache lookup should be under 1ms
-      assert time_microseconds < 1000, "Cache lookup took #{time_microseconds}μs, expected <1000μs"
+      assert time_microseconds < 1000,
+             "Cache lookup took #{time_microseconds}μs, expected <1000μs"
 
       # Cleanup
       :ets.delete(:ares_cache, ico)
     end
 
     test "Rate limit check is fast" do
-      {time_microseconds, _result} = :timer.tc(fn ->
-        Ares.rate_limit_info()
-      end)
+      {time_microseconds, _result} =
+        :timer.tc(fn ->
+          Ares.rate_limit_info()
+        end)
 
       # Rate limit check should be under 10ms
       assert time_microseconds < 10_000, "Rate limit check took #{time_microseconds}μs"

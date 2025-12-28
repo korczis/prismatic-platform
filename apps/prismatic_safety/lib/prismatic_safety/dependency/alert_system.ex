@@ -75,50 +75,51 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   # Type Definitions
   @typedoc "Alert configuration for personalization"
   @type alert_config :: %{
-    delivery_channels: [delivery_channel()],
-    message_style: message_style(),
-    frequency_limits: frequency_config(),
-    escalation_rules: escalation_config(),
-    effectiveness_tracking: boolean(),
-    cultural_adaptation: String.t() | nil
-  }
+          delivery_channels: [delivery_channel()],
+          message_style: message_style(),
+          frequency_limits: frequency_config(),
+          escalation_rules: escalation_config(),
+          effectiveness_tracking: boolean(),
+          cultural_adaptation: String.t() | nil
+        }
 
   @typedoc "Alert delivery channels"
-  @type delivery_channel :: :ui_notification | :email | :browser_notification | :session_interruption
+  @type delivery_channel ::
+          :ui_notification | :email | :browser_notification | :session_interruption
 
   @typedoc "Message style preferences"
   @type message_style :: :direct | :gentle | :educational | :motivational | :analytical
 
   @typedoc "Generated alert with metadata"
   @type dependency_alert :: %{
-    id: String.t(),
-    user_id: String.t(),
-    category: alert_category(),
-    severity: alert_severity(),
-    risk_score: float(),
-    confidence: float(),
-    message: %{
-      title: String.t(),
-      content: String.t(),
-      call_to_action: String.t(),
-      educational_context: String.t()
-    },
-    delivery: %{
-      channels: [delivery_channel()],
-      optimal_timing: DateTime.t(),
-      urgency: float()
-    },
-    intervention: %{
-      strategy: intervention_strategy(),
-      expected_effectiveness: float(),
-      follow_up_required: boolean()
-    },
-    metadata: %{
-      generated_at: DateTime.t(),
-      dependency_patterns: [atom()],
-      personalization_factors: map()
-    }
-  }
+          id: String.t(),
+          user_id: String.t(),
+          category: alert_category(),
+          severity: alert_severity(),
+          risk_score: float(),
+          confidence: float(),
+          message: %{
+            title: String.t(),
+            content: String.t(),
+            call_to_action: String.t(),
+            educational_context: String.t()
+          },
+          delivery: %{
+            channels: [delivery_channel()],
+            optimal_timing: DateTime.t(),
+            urgency: float()
+          },
+          intervention: %{
+            strategy: intervention_strategy(),
+            expected_effectiveness: float(),
+            follow_up_required: boolean()
+          },
+          metadata: %{
+            generated_at: DateTime.t(),
+            dependency_patterns: [atom()],
+            personalization_factors: map()
+          }
+        }
 
   @typedoc "Alert categories"
   @type alert_category :: :awareness | :guidance | :intervention | :emergency
@@ -127,22 +128,26 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   @type alert_severity :: :low | :medium | :high | :critical
 
   @typedoc "Intervention strategies"
-  @type intervention_strategy :: :awareness_building | :skill_development | :behavior_modification | :emergency_interruption
+  @type intervention_strategy ::
+          :awareness_building
+          | :skill_development
+          | :behavior_modification
+          | :emergency_interruption
 
   @typedoc "Frequency limiting configuration"
   @type frequency_config :: %{
-    max_per_hour: non_neg_integer(),
-    max_per_day: non_neg_integer(),
-    cooldown_minutes: non_neg_integer(),
-    progressive_delays: boolean()
-  }
+          max_per_hour: non_neg_integer(),
+          max_per_day: non_neg_integer(),
+          cooldown_minutes: non_neg_integer(),
+          progressive_delays: boolean()
+        }
 
   @typedoc "Escalation rules"
   @type escalation_config :: %{
-    time_to_escalate_minutes: non_neg_integer(),
-    escalation_steps: [alert_category()],
-    max_escalation_level: alert_category()
-  }
+          time_to_escalate_minutes: non_neg_integer(),
+          escalation_steps: [alert_category()],
+          max_escalation_level: alert_category()
+        }
 
   # Constants
 
@@ -180,53 +185,62 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
     awareness: %{
       direct: %{
         title: "Independence Opportunity Detected",
-        content_template: "You've been relying on AI assistance for {{pattern_description}}. Consider developing your own expertise in this area.",
+        content_template:
+          "You've been relying on AI assistance for {{pattern_description}}. Consider developing your own expertise in this area.",
         cta_template: "Try solving the next similar question independently first."
       },
       gentle: %{
         title: "Building Your Expertise",
-        content_template: "I noticed you might enjoy exploring {{pattern_description}} more independently. Your capability in this area has great potential.",
+        content_template:
+          "I noticed you might enjoy exploring {{pattern_description}} more independently. Your capability in this area has great potential.",
         cta_template: "Would you like some resources to develop this skill further?"
       },
       educational: %{
         title: "Understanding AI Dependency Patterns",
-        content_template: "Research shows that over-reliance on AI for {{pattern_description}} can limit skill development. Balancing AI assistance with independent practice optimizes learning.",
+        content_template:
+          "Research shows that over-reliance on AI for {{pattern_description}} can limit skill development. Balancing AI assistance with independent practice optimizes learning.",
         cta_template: "Learn more about effective AI collaboration strategies."
       }
     },
     guidance: %{
       direct: %{
         title: "Dependency Alert: Action Recommended",
-        content_template: "Your interaction patterns suggest growing dependency in {{pattern_description}}. Taking action now can preserve your independence.",
+        content_template:
+          "Your interaction patterns suggest growing dependency in {{pattern_description}}. Taking action now can preserve your independence.",
         cta_template: "Set a goal to handle 50% of these tasks independently this week."
       },
       motivational: %{
         title: "Unlock Your Full Potential",
-        content_template: "You have the skills to excel at {{pattern_description}} independently. Breaking the AI dependency pattern will reveal your true capabilities.",
+        content_template:
+          "You have the skills to excel at {{pattern_description}} independently. Breaking the AI dependency pattern will reveal your true capabilities.",
         cta_template: "Challenge yourself: try the next task without assistance."
       },
       analytical: %{
         title: "Dependency Pattern Analysis",
-        content_template: "Data indicates {{confidence_percentage}}% confidence in dependency development for {{pattern_description}}. Intervention now maximizes long-term autonomy.",
+        content_template:
+          "Data indicates {{confidence_percentage}}% confidence in dependency development for {{pattern_description}}. Intervention now maximizes long-term autonomy.",
         cta_template: "Review detailed analysis and personalized recommendations."
       }
     },
     intervention: %{
       direct: %{
         title: "Immediate Action Required: Dependency Risk",
-        content_template: "Critical dependency patterns detected in {{pattern_description}}. Your independent capability is at risk. Immediate behavior change recommended.",
+        content_template:
+          "Critical dependency patterns detected in {{pattern_description}}. Your independent capability is at risk. Immediate behavior change recommended.",
         cta_template: "Access emergency independence restoration protocol."
       },
       educational: %{
         title: "Cognitive Independence Emergency",
-        content_template: "Psychological dependency can reduce cognitive flexibility and problem-solving ability. {{pattern_description}} shows concerning patterns requiring immediate attention.",
+        content_template:
+          "Psychological dependency can reduce cognitive flexibility and problem-solving ability. {{pattern_description}} shows concerning patterns requiring immediate attention.",
         cta_template: "Access structured independence recovery program."
       }
     },
     emergency: %{
       direct: %{
         title: "EMERGENCY: Cognitive Autonomy at Risk",
-        content_template: "Severe dependency detected. Your ability to think independently about {{pattern_description}} may be compromised. Immediate intervention required.",
+        content_template:
+          "Severe dependency detected. Your ability to think independently about {{pattern_description}} may be compromised. Immediate intervention required.",
         cta_template: "Begin emergency autonomy restoration protocol NOW."
       }
     }
@@ -288,7 +302,7 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
       }}
   """
   @spec process_dependency_score(map(), String.t(), map()) ::
-    {:ok, dependency_alert()} | {:ok, :suppressed} | {:error, atom()}
+          {:ok, dependency_alert()} | {:ok, :suppressed} | {:error, atom()}
   def process_dependency_score(score, user_id, context \\ %{}) do
     GenServer.call(__MODULE__, {:process_score, score, user_id, context}, 10_000)
   end
@@ -327,7 +341,7 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   - `{:error, reason}` - Metrics calculation failed
   """
   @spec get_effectiveness_metrics(String.t() | :system, non_neg_integer()) ::
-    {:ok, map()} | {:error, atom()}
+          {:ok, map()} | {:error, atom()}
   def get_effectiveness_metrics(user_id, time_window_hours \\ 24) do
     GenServer.call(__MODULE__, {:get_metrics, user_id, time_window_hours})
   end
@@ -349,9 +363,12 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   - `{:error, reason}` - Alert delivery failed
   """
   @spec trigger_manual_alert(String.t(), alert_category(), map(), boolean()) ::
-    {:ok, dependency_alert()} | {:error, atom()}
+          {:ok, dependency_alert()} | {:error, atom()}
   def trigger_manual_alert(user_id, category, message_override \\ %{}, bypass_limits \\ false) do
-    GenServer.call(__MODULE__, {:trigger_manual, user_id, category, message_override, bypass_limits})
+    GenServer.call(
+      __MODULE__,
+      {:trigger_manual, user_id, category, message_override, bypass_limits}
+    )
   end
 
   @doc """
@@ -377,7 +394,8 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
 
   @impl GenServer
   def init(opts) do
-    alert_retention_hours = Keyword.get(opts, :alert_retention_hours, 168)  # 7 days
+    # 7 days
+    alert_retention_hours = Keyword.get(opts, :alert_retention_hours, 168)
     _effectiveness_window_hours = Keyword.get(opts, :effectiveness_window_hours, 24)
 
     state = %__MODULE__{
@@ -404,16 +422,22 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
         # Attempt delivery
         case deliver_alert(alert) do
           :ok ->
-            Logger.info("Alert delivered successfully: user=#{user_id}, category=#{alert.category}")
+            Logger.info(
+              "Alert delivered successfully: user=#{user_id}, category=#{alert.category}"
+            )
+
             updated_state = record_alert_delivery(alert, new_state)
             {:reply, {:ok, alert}, updated_state}
+
           {:error, reason} ->
             Logger.warning("Alert delivery failed: user=#{user_id}, reason=#{inspect(reason)}")
             {:reply, {:error, reason}, new_state}
         end
+
       {:suppressed, reason} ->
         Logger.debug("Alert suppressed: user=#{user_id}, reason=#{reason}")
         {:reply, {:ok, :suppressed}, state}
+
       {:error, reason} ->
         Logger.warning("Alert generation failed: user=#{user_id}, reason=#{inspect(reason)}")
         {:reply, {:error, reason}, state}
@@ -438,9 +462,14 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   end
 
   @impl GenServer
-  def handle_call({:trigger_manual, user_id, category, message_override, bypass_limits}, _from, state) do
+  def handle_call(
+        {:trigger_manual, user_id, category, message_override, bypass_limits},
+        _from,
+        state
+      ) do
     # generate_manual_alert always returns {:ok, alert, new_state}
-    {:ok, alert, new_state} = generate_manual_alert(user_id, category, message_override, bypass_limits, state)
+    {:ok, alert, new_state} =
+      generate_manual_alert(user_id, category, message_override, bypass_limits, state)
 
     case deliver_alert(alert) do
       :ok ->
@@ -454,7 +483,9 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
 
   @impl GenServer
   def handle_cast({:record_response, alert_id, response, metadata}, state) do
-    updated_metrics = record_response_in_metrics(alert_id, response, metadata, state.effectiveness_metrics)
+    updated_metrics =
+      record_response_in_metrics(alert_id, response, metadata, state.effectiveness_metrics)
+
     new_state = %{state | effectiveness_metrics: updated_metrics}
 
     Logger.debug("Alert response recorded: alert=#{alert_id}, response=#{response}")
@@ -465,7 +496,8 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   @impl GenServer
   def handle_info(:cleanup_old_data, state) do
     cleaned_state = cleanup_old_data(state)
-    schedule_cleanup(24 * 60 * 60 * 1000)  # Next cleanup in 24 hours
+    # Next cleanup in 24 hours
+    schedule_cleanup(24 * 60 * 60 * 1000)
     {:noreply, cleaned_state}
   end
 
@@ -485,9 +517,10 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
          {:ok, _frequency_check} <- check_frequency_limits(user_id, category, user_config, state),
          {:ok, message} <- generate_alert_message(score, category, user_config, context),
          {:ok, delivery_config} <- determine_delivery_config(category, user_config, context),
-         {:ok, intervention_strategy} <- select_intervention_strategy(score, category, user_config) do
-
+         {:ok, intervention_strategy} <-
+           select_intervention_strategy(score, category, user_config) do
       alert_id = generate_alert_id()
+
       alert = %{
         id: alert_id,
         user_id: user_id,
@@ -517,10 +550,11 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   defp determine_alert_category(score) do
     risk = score.overall_risk
 
-    category = Enum.find_value(@alert_categories, fn {cat, config} ->
-      {min_risk, max_risk} = config.risk_range
-      if risk >= min_risk and risk < max_risk, do: cat
-    end) || :emergency
+    category =
+      Enum.find_value(@alert_categories, fn {cat, config} ->
+        {min_risk, max_risk} = config.risk_range
+        if risk >= min_risk and risk < max_risk, do: cat
+      end) || :emergency
 
     {:ok, category}
   end
@@ -555,19 +589,25 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
 
     # Count recent alerts
     recent_alerts = Map.get(tracker, :recent_alerts, [])
-    alerts_last_hour = Enum.count(recent_alerts, fn alert_time ->
-      DateTime.compare(alert_time, hour_ago) == :gt
-    end)
-    alerts_last_day = Enum.count(recent_alerts, fn alert_time ->
-      DateTime.compare(alert_time, day_ago) == :gt
-    end)
+
+    alerts_last_hour =
+      Enum.count(recent_alerts, fn alert_time ->
+        DateTime.compare(alert_time, hour_ago) == :gt
+      end)
+
+    alerts_last_day =
+      Enum.count(recent_alerts, fn alert_time ->
+        DateTime.compare(alert_time, day_ago) == :gt
+      end)
 
     # Check limits
     cond do
       alerts_last_hour >= limits.max_per_hour ->
         {:frequency_limited, :hour_limit_exceeded}
+
       alerts_last_day >= limits.max_per_day ->
         {:frequency_limited, :day_limit_exceeded}
+
       true ->
         {:ok, :frequency_ok}
     end
@@ -584,14 +624,16 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
     # Generate personalized message
     message = %{
       title: style_template.title,
-      content: interpolate_template(style_template.content_template, %{
-        pattern_description: pattern_description,
-        confidence_percentage: confidence_percentage,
-        risk_level: score.classification
-      }),
-      call_to_action: interpolate_template(style_template.cta_template, %{
-        pattern_description: pattern_description
-      }),
+      content:
+        interpolate_template(style_template.content_template, %{
+          pattern_description: pattern_description,
+          confidence_percentage: confidence_percentage,
+          risk_level: score.classification
+        }),
+      call_to_action:
+        interpolate_template(style_template.cta_template, %{
+          pattern_description: pattern_description
+        }),
       educational_context: generate_educational_context(score, category)
     }
 
@@ -601,9 +643,10 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   defp get_pattern_description(score, _context) do
     # Generate human-readable description of detected patterns
     # This would be more sophisticated in production
-    dominant_dimension = score.dimensions
-    |> Enum.max_by(fn {_dim, value} -> value end)
-    |> elem(0)
+    dominant_dimension =
+      score.dimensions
+      |> Enum.max_by(fn {_dim, value} -> value end)
+      |> elem(0)
 
     case dominant_dimension do
       :behavioral_risk -> "decision-making and problem-solving tasks"
@@ -624,10 +667,13 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
     case category do
       :awareness ->
         "Understanding your interaction patterns helps maintain cognitive independence. Balanced AI usage supports skill development while leveraging technology effectively."
+
       :guidance ->
         "Research indicates that over-dependency on AI for routine tasks can lead to skill atrophy. Maintaining independent capability ensures technological resilience."
+
       :intervention ->
         "Psychological dependency on AI systems can reduce confidence in personal abilities and limit creative problem-solving. Active intervention preserves cognitive autonomy."
+
       :emergency ->
         "Severe dependency patterns threaten independent thinking ability. Immediate behavior change is necessary to maintain cognitive flexibility and personal agency."
     end
@@ -638,12 +684,14 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
     channels = user_config.delivery_channels
 
     # Determine optimal timing based on context and urgency
-    optimal_timing = if base_config.urgency >= 0.8 do
-      DateTime.utc_now()  # Immediate delivery for high urgency
-    else
-      # Calculate optimal timing based on user patterns
-      calculate_optimal_timing(user_config, context)
-    end
+    optimal_timing =
+      if base_config.urgency >= 0.8 do
+        # Immediate delivery for high urgency
+        DateTime.utc_now()
+      else
+        # Calculate optimal timing based on user patterns
+        calculate_optimal_timing(user_config, context)
+      end
 
     delivery_config = %{
       channels: channels,
@@ -657,7 +705,8 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   defp calculate_optimal_timing(_user_config, _context) do
     # Placeholder for optimal timing calculation
     # Would analyze user activity patterns for best delivery time
-    DateTime.utc_now() |> DateTime.add(300, :second)  # 5 minute delay
+    # 5 minute delay
+    DateTime.utc_now() |> DateTime.add(300, :second)
   end
 
   defp select_intervention_strategy(score, category, user_config) do
@@ -684,12 +733,13 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   defp calculate_expected_effectiveness(score, category, _user_config) do
     # Placeholder for effectiveness prediction
     # Would use historical data and user response patterns
-    base_effectiveness = case category do
-      :awareness -> 0.60
-      :guidance -> 0.75
-      :intervention -> 0.85
-      :emergency -> 0.90
-    end
+    base_effectiveness =
+      case category do
+        :awareness -> 0.60
+        :guidance -> 0.75
+        :intervention -> 0.85
+        :emergency -> 0.90
+      end
 
     # Adjust for confidence level
     confidence_adjustment = score.confidence * 0.1
@@ -729,8 +779,10 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
     tracker = Map.get(state.frequency_trackers, user_id, %{recent_alerts: []})
 
     # Add current alert to tracker
-    updated_alerts = [current_time | tracker.recent_alerts]
-    |> Enum.take(50)  # Keep only recent 50 alerts
+    updated_alerts =
+      [current_time | tracker.recent_alerts]
+      # Keep only recent 50 alerts
+      |> Enum.take(50)
 
     updated_tracker = %{tracker | recent_alerts: updated_alerts}
     updated_trackers = Map.put(state.frequency_trackers, user_id, updated_tracker)
@@ -740,10 +792,11 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
 
   defp deliver_alert(alert) do
     # Multi-channel alert delivery
-    delivery_results = alert.delivery.channels
-    |> Enum.map(fn channel ->
-      deliver_to_channel(alert, channel)
-    end)
+    delivery_results =
+      alert.delivery.channels
+      |> Enum.map(fn channel ->
+        deliver_to_channel(alert, channel)
+      end)
 
     # Check if at least one channel succeeded
     if Enum.any?(delivery_results, &(&1 == :ok)) do
@@ -758,12 +811,16 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
       case channel do
         :ui_notification ->
           safe_call(PrismaticWeb.AlertsLive, :deliver_alert, [alert.user_id, alert])
+
         :email ->
           safe_call(Prismatic.Notifications, :send_email_alert, [alert.user_id, alert])
+
         :browser_notification ->
           safe_call(Prismatic.Notifications, :send_browser_notification, [alert.user_id, alert])
+
         :session_interruption ->
           safe_call(PrismaticWeb.AlertsLive, :interrupt_session, [alert.user_id, alert])
+
         _ ->
           {:error, :unknown_channel}
       end
@@ -779,14 +836,18 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
     if Code.ensure_loaded?(module) and function_exported?(module, function, length(args)) do
       apply(module, function, args)
     else
-      Logger.debug("Module #{inspect(module)} or function #{function}/#{length(args)} not available")
+      Logger.debug(
+        "Module #{inspect(module)} or function #{function}/#{length(args)} not available"
+      )
+
       {:error, :module_not_available}
     end
   end
 
   defp record_alert_delivery(alert, state) do
     user_history = Map.get(state.alert_history, alert.user_id, [])
-    updated_history = [alert | Enum.take(user_history, 99)]  # Keep last 100 alerts
+    # Keep last 100 alerts
+    updated_history = [alert | Enum.take(user_history, 99)]
     updated_alert_history = Map.put(state.alert_history, alert.user_id, updated_history)
 
     %{state | alert_history: updated_alert_history}
@@ -822,11 +883,12 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
       }
     }
 
-    updated_state = if bypass_limits do
-      state
-    else
-      update_frequency_tracker(user_id, category, state)
-    end
+    updated_state =
+      if bypass_limits do
+        state
+      else
+        update_frequency_tracker(user_id, category, state)
+      end
 
     {:ok, alert, updated_state}
   end
@@ -843,20 +905,22 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   defp calculate_effectiveness_metrics(user_id, time_window_hours, state) do
     cutoff_time = DateTime.utc_now() |> DateTime.add(-time_window_hours * 3600, :second)
 
-    alerts = if user_id == :system do
-      # System-wide metrics
-      state.alert_history
-      |> Map.values()
-      |> List.flatten()
-    else
-      # User-specific metrics
-      Map.get(state.alert_history, user_id, [])
-    end
+    alerts =
+      if user_id == :system do
+        # System-wide metrics
+        state.alert_history
+        |> Map.values()
+        |> List.flatten()
+      else
+        # User-specific metrics
+        Map.get(state.alert_history, user_id, [])
+      end
 
     # Filter to time window
-    recent_alerts = Enum.filter(alerts, fn alert ->
-      DateTime.compare(alert.metadata.generated_at, cutoff_time) == :gt
-    end)
+    recent_alerts =
+      Enum.filter(alerts, fn alert ->
+        DateTime.compare(alert.metadata.generated_at, cutoff_time) == :gt
+      end)
 
     case recent_alerts do
       [_ | _] ->
@@ -866,8 +930,10 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
           category_distribution: calculate_category_distribution(recent_alerts),
           average_risk_score: calculate_average_risk_score(recent_alerts),
           delivery_success_rate: calculate_delivery_success_rate(recent_alerts),
-          user_response_rate: calculate_user_response_rate(recent_alerts, state.effectiveness_metrics),
-          intervention_effectiveness: calculate_intervention_effectiveness(recent_alerts, state.effectiveness_metrics)
+          user_response_rate:
+            calculate_user_response_rate(recent_alerts, state.effectiveness_metrics),
+          intervention_effectiveness:
+            calculate_intervention_effectiveness(recent_alerts, state.effectiveness_metrics)
         }
 
         {:ok, metrics}
@@ -920,7 +986,8 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
     }
 
     responses = Map.get(current_metrics, :responses, [])
-    updated_responses = [response_record | Enum.take(responses, 999)]  # Keep last 1000
+    # Keep last 1000
+    updated_responses = [response_record | Enum.take(responses, 999)]
 
     Map.put(current_metrics, :responses, updated_responses)
   end

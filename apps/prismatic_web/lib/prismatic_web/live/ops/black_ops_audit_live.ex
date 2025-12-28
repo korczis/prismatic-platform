@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
   # Refresh every 30 seconds for audit monitoring
@@ -111,9 +112,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
 
     export_result = export_audit_trail(format, date_range)
 
-    socket =
-      socket
-      |> put_flash(:info, "Audit export generated: #{export_result.filename}")
+    socket = put_flash(socket, :info, "Audit export generated: #{export_result.filename}")
 
     {:noreply, socket}
   end
@@ -157,8 +156,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           Comprehensive audit trail and compliance monitoring
         </p>
       </div>
-
-      <!-- Audit Metrics Overview -->
+      
+    <!-- Audit Metrics Overview -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
         <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
           <div class="text-sm font-medium text-blue-600 dark:text-blue-400">
@@ -196,8 +195,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
       </div>
-
-      <!-- Anomaly Alerts -->
+      
+    <!-- Anomaly Alerts -->
       <%= if length(@anomaly_alerts) > 0 do %>
         <div class="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-6 mb-6">
           <h2 class="text-lg font-semibold text-orange-900 dark:text-orange-100 mb-4">
@@ -222,16 +221,16 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Audit Controls and Filtering -->
+      
+    <!-- Audit Controls and Filtering -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <!-- Search and Filter -->
         <div class="lg:col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Search & Filter
           </h2>
-
-          <!-- Search Input -->
+          
+    <!-- Search Input -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Search Events
@@ -246,14 +245,19 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
               class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
             />
           </div>
-
-          <!-- Filter Buttons -->
+          
+    <!-- Filter Buttons -->
           <div class="space-y-2">
             <button
               phx-click="filter_audit"
               phx-value-filter="all"
-              class={["w-full px-3 py-2 text-sm rounded transition",
-                if(@selected_filter == "all", do: "bg-blue-600 text-white", else: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")
+              class={[
+                "w-full px-3 py-2 text-sm rounded transition",
+                if(@selected_filter == "all",
+                  do: "bg-blue-600 text-white",
+                  else:
+                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                )
               ]}
             >
               All Events
@@ -261,8 +265,13 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
             <button
               phx-click="filter_audit"
               phx-value-filter="critical"
-              class={["w-full px-3 py-2 text-sm rounded transition",
-                if(@selected_filter == "critical", do: "bg-red-600 text-white", else: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")
+              class={[
+                "w-full px-3 py-2 text-sm rounded transition",
+                if(@selected_filter == "critical",
+                  do: "bg-red-600 text-white",
+                  else:
+                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                )
               ]}
             >
               Critical Events
@@ -270,8 +279,13 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
             <button
               phx-click="filter_audit"
               phx-value-filter="violations"
-              class={["w-full px-3 py-2 text-sm rounded transition",
-                if(@selected_filter == "violations", do: "bg-orange-600 text-white", else: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")
+              class={[
+                "w-full px-3 py-2 text-sm rounded transition",
+                if(@selected_filter == "violations",
+                  do: "bg-orange-600 text-white",
+                  else:
+                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                )
               ]}
             >
               Violations
@@ -279,15 +293,20 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
             <button
               phx-click="filter_audit"
               phx-value-filter="authorizations"
-              class={["w-full px-3 py-2 text-sm rounded transition",
-                if(@selected_filter == "authorizations", do: "bg-green-600 text-white", else: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")
+              class={[
+                "w-full px-3 py-2 text-sm rounded transition",
+                if(@selected_filter == "authorizations",
+                  do: "bg-green-600 text-white",
+                  else:
+                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                )
               ]}
             >
               Authorizations
             </button>
           </div>
-
-          <!-- Export Controls -->
+          
+    <!-- Export Controls -->
           <div class="mt-6">
             <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
               Export Audit Trail
@@ -312,8 +331,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
             </div>
           </div>
         </div>
-
-        <!-- Audit Trail Entries -->
+        
+    <!-- Audit Trail Entries -->
         <div class="lg:col-span-3 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Audit Trail Entries
@@ -333,7 +352,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                         "INFO" -> "bg-blue-500"
                         _ -> "bg-gray-500"
                       end
-                    ]}></div>
+                    ]}>
+                    </div>
                     <span class="font-medium text-gray-900 dark:text-white">
                       {entry.event_type}
                     </span>
@@ -360,12 +380,11 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 </div>
 
                 <div class="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                  <strong>User:</strong> {entry.user_id} |
-                  <strong>Source:</strong> {entry.source_system} |
+                  <strong>User:</strong> {entry.user_id} | <strong>Source:</strong> {entry.source_system} |
                   <strong>Session:</strong> {entry.session_id}
                 </div>
-
-                <!-- Action Buttons -->
+                
+    <!-- Action Buttons -->
                 <div class="flex space-x-2">
                   <%= if not entry.reviewed do %>
                     <button
@@ -392,8 +411,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                     </button>
                   <% end %>
                 </div>
-
-                <!-- Chain of Custody -->
+                
+    <!-- Chain of Custody -->
                 <%= if entry.chain_of_custody do %>
                   <div class="mt-2 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700 pt-2">
                     <strong>Chain of Custody:</strong> {entry.chain_of_custody}
@@ -404,8 +423,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
       </div>
-
-      <!-- Compliance Metrics and Timeline -->
+      
+    <!-- Compliance Metrics and Timeline -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Compliance Metrics Chart -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -416,22 +435,24 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
               phx-hook="ChartJS"
               data-chart-type="line"
               data-chart-data={Jason.encode!(@compliance_metrics)}
-              data-chart-options={Jason.encode!(%{
-                title: %{text: "Compliance Score Trend"},
-                scales: %{
-                  y: %{
-                    beginAtZero: true,
-                    max: 100,
-                    title: %{display: true, text: "Compliance %"}
+              data-chart-options={
+                Jason.encode!(%{
+                  title: %{text: "Compliance Score Trend"},
+                  scales: %{
+                    y: %{
+                      beginAtZero: true,
+                      max: 100,
+                      title: %{display: true, text: "Compliance %"}
+                    }
                   }
-                }
-              })}
+                })
+              }
             >
             </canvas>
           </div>
         </div>
-
-        <!-- Regulatory Status -->
+        
+    <!-- Regulatory Status -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Regulatory Compliance Status
@@ -463,8 +484,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
       </div>
-
-      <!-- Critical Events Summary -->
+      
+    <!-- Critical Events Summary -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Critical Events Summary (Last 24h)
@@ -627,22 +648,22 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
   defp get_filtered_audit_entries(filter) do
     case filter do
       "critical" -> Enum.filter(get_audit_entries(), &(&1.severity == "CRITICAL"))
-      "violations" -> Enum.filter(get_audit_entries(), &(&1.is_violation))
+      "violations" -> Enum.filter(get_audit_entries(), & &1.is_violation)
       "authorizations" -> Enum.filter(get_audit_entries(), &String.contains?(&1.event_type, "Authorization"))
       _ -> get_audit_entries()
     end
   end
 
   defp get_searched_audit_entries(query) do
-    get_audit_entries()
-    |> Enum.filter(fn entry ->
+    Enum.filter(get_audit_entries(), fn entry ->
       String.contains?(String.downcase(entry.description), String.downcase(query)) or
-      String.contains?(String.downcase(entry.event_type), String.downcase(query))
+        String.contains?(String.downcase(entry.event_type), String.downcase(query))
     end)
   end
 
   defp export_audit_trail(format, date_range) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.to_unix(DateTime.utc_now())
+
     %{
       filename: "audit_trail_#{date_range}_#{timestamp}.#{format}",
       format: format,

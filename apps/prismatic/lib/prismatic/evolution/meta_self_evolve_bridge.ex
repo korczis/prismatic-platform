@@ -470,10 +470,12 @@ defmodule Prismatic.Evolution.MetaSelfEvolveBridge do
       generation_name:
         extract_yaml_value(lines, "generation_name:", &Function.identity/1) ||
           "Transcendent Unified Robustness",
-      generation_fitness: extract_yaml_value(lines, "generation_fitness:", &parse_float/1) || 0.99,
+      generation_fitness:
+        extract_yaml_value(lines, "generation_fitness:", &parse_float/1) || 0.99,
       mutation_rate: extract_yaml_value(lines, "mutation_rate:", &parse_float/1) || 0.1,
       crossover_rate: extract_yaml_value(lines, "crossover_rate:", &parse_float/1) || 0.7,
-      selection_pressure: extract_yaml_value(lines, "selection_pressure:", &String.to_integer/1) || 3,
+      selection_pressure:
+        extract_yaml_value(lines, "selection_pressure:", &String.to_integer/1) || 3,
       breeding_threshold: extract_yaml_value(lines, "breeding_threshold:", &parse_float/1) || 0.85
     }
   end
@@ -693,7 +695,8 @@ defmodule Prismatic.Evolution.MetaSelfEvolveBridge do
 
   defp extract_mutation_rate(traits, config) do
     # Look for mutation-related traits
-    mutation_trait = Enum.find(traits, fn t -> String.contains?(Map.get(t, :name, ""), "mutation") end)
+    mutation_trait =
+      Enum.find(traits, fn t -> String.contains?(Map.get(t, :name, ""), "mutation") end)
 
     if mutation_trait do
       # Scale trait fitness to mutation rate
@@ -704,7 +707,8 @@ defmodule Prismatic.Evolution.MetaSelfEvolveBridge do
   end
 
   defp extract_crossover_rate(traits, config) do
-    crossover_trait = Enum.find(traits, fn t -> String.contains?(Map.get(t, :name, ""), "crossover") end)
+    crossover_trait =
+      Enum.find(traits, fn t -> String.contains?(Map.get(t, :name, ""), "crossover") end)
 
     if crossover_trait do
       0.5 + Map.get(crossover_trait, :fitness, 0.0) * 0.4
@@ -741,7 +745,9 @@ defmodule Prismatic.Evolution.MetaSelfEvolveBridge do
       0.75
     else
       # Higher heritability = higher crossover rate
-      avg_heritability = Enum.sum(Enum.map(traits, &Map.get(&1, :heritability, 0.9))) / length(traits)
+      avg_heritability =
+        Enum.sum(Enum.map(traits, &Map.get(&1, :heritability, 0.9))) / length(traits)
+
       0.5 + avg_heritability * 0.4
     end
   end

@@ -38,34 +38,38 @@ defmodule Prismatic.OSINT.CzechIntelligence do
   alias Prismatic.Agents.Osint.CzechBusiness
 
   @type czech_intel_request :: %{
-    identifier: String.t(),
-    intel_type: czech_intel_type(),
-    business_ico: String.t() | nil,
-    context: map()
-  }
+          identifier: String.t(),
+          intel_type: czech_intel_type(),
+          business_ico: String.t() | nil,
+          context: map()
+        }
 
   @type czech_intel_type ::
-    :business_verification | :legal_background | :threat_assessment |
-    :regulatory_compliance | :cross_border_check
+          :business_verification
+          | :legal_background
+          | :threat_assessment
+          | :regulatory_compliance
+          | :cross_border_check
 
   @type czech_intel_result :: %{
-    intel_type: czech_intel_type(),
-    data_sources: [String.t()],
-    business_data: map(),
-    legal_data: map(),
-    threat_data: map(),
-    regulatory_data: map(),
-    confidence_score: float(),
-    last_updated: DateTime.t(),
-    metadata: map()
-  }
+          intel_type: czech_intel_type(),
+          data_sources: [String.t()],
+          business_data: map(),
+          legal_data: map(),
+          threat_data: map(),
+          regulatory_data: map(),
+          confidence_score: float(),
+          last_updated: DateTime.t(),
+          metadata: map()
+        }
 
   @doc """
   Gather comprehensive Czech intelligence for the given target.
 
   Performs multi-source intelligence gathering optimized for Czech Republic context.
   """
-  @spec gather_intelligence(czech_intel_request()) :: {:ok, czech_intel_result()} | {:error, term()}
+  @spec gather_intelligence(czech_intel_request()) ::
+          {:ok, czech_intel_result()} | {:error, term()}
   def gather_intelligence(request) do
     Logger.info("🇨🇿 Gathering Czech intelligence: #{request.identifier} (#{request.intel_type})")
 
@@ -75,7 +79,6 @@ defmodule Prismatic.OSINT.CzechIntelligence do
          {:ok, legal_data} <- gather_legal_intelligence(request),
          {:ok, threat_data} <- gather_threat_intelligence(request),
          {:ok, regulatory_data} <- gather_regulatory_intelligence(request) do
-
       execution_time = System.monotonic_time(:millisecond) - start_time
 
       result = %{
@@ -85,7 +88,8 @@ defmodule Prismatic.OSINT.CzechIntelligence do
         legal_data: legal_data,
         threat_data: threat_data,
         regulatory_data: regulatory_data,
-        confidence_score: calculate_czech_confidence_score(business_data, legal_data, threat_data),
+        confidence_score:
+          calculate_czech_confidence_score(business_data, legal_data, threat_data),
         last_updated: DateTime.utc_now() |> DateTime.truncate(:second),
         metadata: %{
           execution_time_ms: execution_time,
@@ -96,7 +100,6 @@ defmodule Prismatic.OSINT.CzechIntelligence do
 
       Logger.info("✅ Czech intelligence gathered (#{execution_time}ms)")
       {:ok, result}
-
     else
       {:error, reason} ->
         Logger.error("❌ Czech intelligence gathering failed: #{inspect(reason)}")
@@ -116,7 +119,6 @@ defmodule Prismatic.OSINT.CzechIntelligence do
     with {:ok, ares_data} <- CzechBusiness.execute(ico, %{}),
          {:ok, justice_data} <- fetch_justice_registry_data(ico),
          {:ok, court_data} <- fetch_court_case_data(ico) do
-
       verification_result = %{
         ico: ico,
         ares_verification: ares_data,
@@ -128,7 +130,6 @@ defmodule Prismatic.OSINT.CzechIntelligence do
       }
 
       {:ok, verification_result}
-
     else
       {:error, reason} -> {:error, {:business_verification_failed, reason}}
     end
@@ -197,6 +198,7 @@ defmodule Prismatic.OSINT.CzechIntelligence do
               regulatory_compliance: check_business_regulatory_status(ico),
               risk_profile: calculate_business_risk_profile(verification)
             }
+
             {:ok, enhanced_data}
 
           {:error, reason} ->
@@ -223,7 +225,6 @@ defmodule Prismatic.OSINT.CzechIntelligence do
   defp gather_threat_intelligence(request) do
     with {:ok, threat_landscape} <- analyze_threat_landscape(request.identifier, :general),
          {:ok, incident_correlation} <- correlate_with_recent_incidents(request.identifier) do
-
       threat_data = %{
         threat_landscape: threat_landscape,
         incident_correlation: incident_correlation,
@@ -256,12 +257,13 @@ defmodule Prismatic.OSINT.CzechIntelligence do
     # In production, this would integrate with Justice.cz API
     Logger.info("Fetching Justice registry data for: #{ico}")
 
-    {:ok, %{
-      justice_registry_available: false,
-      reason: "api_integration_pending",
-      ico: ico,
-      placeholder: true
-    }}
+    {:ok,
+     %{
+       justice_registry_available: false,
+       reason: "api_integration_pending",
+       ico: ico,
+       placeholder: true
+     }}
   end
 
   @spec fetch_court_case_data(String.t()) :: {:ok, map()} | {:error, term()}
@@ -269,13 +271,14 @@ defmodule Prismatic.OSINT.CzechIntelligence do
     # In production, this would search Czech court databases
     Logger.info("Fetching court case data for: #{ico}")
 
-    {:ok, %{
-      court_cases_found: 0,
-      active_cases: [],
-      closed_cases: [],
-      search_performed: true,
-      ico: ico
-    }}
+    {:ok,
+     %{
+       court_cases_found: 0,
+       active_cases: [],
+       closed_cases: [],
+       search_performed: true,
+       ico: ico
+     }}
   end
 
   @spec search_czech_court_cases(String.t()) :: map()
@@ -508,7 +511,9 @@ defmodule Prismatic.OSINT.CzechIntelligence do
   defp determine_data_sources_used(request) do
     sources = ["ARES"]
 
-    sources = if request.business_ico, do: sources ++ ["Justice.cz", "Commercial Register"], else: sources
+    sources =
+      if request.business_ico, do: sources ++ ["Justice.cz", "Commercial Register"], else: sources
+
     sources = sources ++ ["NUKIB Threat Database", "Czech Incident Database"]
 
     sources
@@ -516,7 +521,9 @@ defmodule Prismatic.OSINT.CzechIntelligence do
 
   @spec calculate_czech_confidence_score(map(), map(), map()) :: float()
   defp calculate_czech_confidence_score(business_data, legal_data, threat_data) do
-    business_confidence = if Map.get(business_data, :business_intelligence_available), do: 0.8, else: 0.3
+    business_confidence =
+      if Map.get(business_data, :business_intelligence_available), do: 0.8, else: 0.3
+
     legal_confidence = calculate_legal_data_confidence(legal_data)
     threat_confidence = calculate_threat_data_confidence(threat_data)
 
@@ -552,19 +559,22 @@ defmodule Prismatic.OSINT.CzechIntelligence do
     risk_factors = []
 
     # Analyze ARES data for risk indicators
-    risk_factors = if Map.get(ares_data, :data, %{}) |> map_size() == 0 do
-      ["ares_data_unavailable"] ++ risk_factors
-    else
-      risk_factors
-    end
+    risk_factors =
+      if Map.get(ares_data, :data, %{}) |> map_size() == 0 do
+        ["ares_data_unavailable"] ++ risk_factors
+      else
+        risk_factors
+      end
 
     # Analyze court cases for risk indicators
     court_cases = Map.get(court_data, :cases_found, 0)
-    risk_factors = if court_cases > 0 do
-      ["active_court_cases"] ++ risk_factors
-    else
-      risk_factors
-    end
+
+    risk_factors =
+      if court_cases > 0 do
+        ["active_court_cases"] ++ risk_factors
+      else
+        risk_factors
+      end
 
     %{
       risk_level: calculate_risk_level(risk_factors),
@@ -588,19 +598,33 @@ defmodule Prismatic.OSINT.CzechIntelligence do
   defp get_czech_regulatory_requirements(target_type) do
     base_requirements = [
       %{regulation: "GDPR", applicable: true, description: "General Data Protection Regulation"},
-      %{regulation: "Czech Cybersecurity Act", applicable: true, description: "Act No. 181/2014 Coll."}
+      %{
+        regulation: "Czech Cybersecurity Act",
+        applicable: true,
+        description: "Act No. 181/2014 Coll."
+      }
     ]
 
     case target_type do
       :business ->
-        base_requirements ++ [
-          %{regulation: "NIS Directive", applicable: :conditional, description: "Network and Information Security"}
-        ]
+        base_requirements ++
+          [
+            %{
+              regulation: "NIS Directive",
+              applicable: :conditional,
+              description: "Network and Information Security"
+            }
+          ]
 
       :government ->
-        base_requirements ++ [
-          %{regulation: "Government Regulation 432/2010", applicable: true, description: "Information Security"}
-        ]
+        base_requirements ++
+          [
+            %{
+              regulation: "Government Regulation 432/2010",
+              applicable: true,
+              description: "Information Security"
+            }
+          ]
 
       _ ->
         base_requirements
@@ -626,14 +650,15 @@ defmodule Prismatic.OSINT.CzechIntelligence do
 
     case target_type do
       :business ->
-        base_countermeasures ++ [
-          %{
-            measure: "NUKIB Incident Reporting Procedures",
-            priority: :medium,
-            czech_compliance: ["Cybersecurity Act", "NIS Directive"],
-            implementation_time: "4-6 weeks"
-          }
-        ]
+        base_countermeasures ++
+          [
+            %{
+              measure: "NUKIB Incident Reporting Procedures",
+              priority: :medium,
+              czech_compliance: ["Cybersecurity Act", "NIS Directive"],
+              implementation_time: "4-6 weeks"
+            }
+          ]
 
       _ ->
         base_countermeasures

@@ -219,17 +219,21 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
       :ok ->
         Logger.info("Authorized Weaponization system started - safety oversight active")
 
-        {:ok, %{
-          startup_time: DateTime.utc_now(),
-          active_authorizations: %{},
-          authorization_history: [],
-          emergency_stop_active: false,
-          safety_override_count: 0,
-          opts: opts
-        }}
+        {:ok,
+         %{
+           startup_time: DateTime.utc_now(),
+           active_authorizations: %{},
+           authorization_history: [],
+           emergency_stop_active: false,
+           safety_override_count: 0,
+           opts: opts
+         }}
 
       error ->
-        Logger.error("Cannot start weaponization - immutable core integrity failed: #{inspect(error)}")
+        Logger.error(
+          "Cannot start weaponization - immutable core integrity failed: #{inspect(error)}"
+        )
+
         {:stop, :safety_integrity_failure}
     end
   end
@@ -249,7 +253,11 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
   end
 
   @impl true
-  def handle_call({:execute_authorized, capability_token, operation_details}, {requestor_pid, _}, state) do
+  def handle_call(
+        {:execute_authorized, capability_token, operation_details},
+        {requestor_pid, _},
+        state
+      ) do
     case validate_capability_token(capability_token, requestor_pid, state) do
       {:valid, authorization} ->
         result = execute_with_safety_monitoring(authorization, operation_details, state)
@@ -270,10 +278,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
       terminate_operation(auth, :emergency_stop)
     end)
 
-    new_state = %{state |
-      emergency_stop_active: true,
-      active_authorizations: %{}
-    }
+    new_state = %{state | emergency_stop_active: true, active_authorizations: %{}}
 
     {:reply, :emergency_stop_activated, new_state}
   end
@@ -300,18 +305,20 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
          :ok <- verify_authorization_requirements(request, authorization_level),
          :ok <- check_scope_constraints(request),
          :ok <- verify_safety_constraints(request) do
-
       capability_token = generate_capability_token(request, requestor_pid)
 
-      Logger.info("Authorization granted - #{operation_type}:#{capability} - Token: #{capability_token}")
+      Logger.info(
+        "Authorization granted - #{operation_type}:#{capability} - Token: #{capability_token}"
+      )
 
-      {:authorized, %{
-        token: capability_token,
-        capability: capability,
-        constraints: get_capability_constraints(capability),
-        expires_at: calculate_expiration(request),
-        monitoring_level: get_monitoring_level(operation_type)
-      }}
+      {:authorized,
+       %{
+         token: capability_token,
+         capability: capability,
+         constraints: get_capability_constraints(capability),
+         expires_at: calculate_expiration(request),
+         monitoring_level: get_monitoring_level(operation_type)
+       }}
     else
       {:error, reason} ->
         Logger.warning("Authorization denied: #{inspect(reason)}")
@@ -330,6 +337,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
       {:error, :invalid_operation_type}
     end
   end
+
   defp validate_operation_type(_), do: {:error, :missing_operation_type}
 
   defp validate_capability(%{capability: capability}) when is_atom(capability) do
@@ -339,6 +347,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
       {:error, :invalid_capability}
     end
   end
+
   defp validate_capability(_), do: {:error, :missing_capability}
 
   defp get_authorization_level(operation_type) do
@@ -348,9 +357,10 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
   defp verify_authorization_requirements(request, auth_level) do
     required = auth_level.requires
 
-    missing = Enum.filter(required, fn requirement ->
-      not Map.has_key?(request, requirement)
-    end)
+    missing =
+      Enum.filter(required, fn requirement ->
+        not Map.has_key?(request, requirement)
+      end)
 
     case missing do
       [] -> :ok
@@ -366,6 +376,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
       :ok
     end
   end
+
   defp check_scope_constraints(_), do: {:error, :missing_scope}
 
   defp verify_safety_constraints(request) do
@@ -394,7 +405,8 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
   end
 
   defp calculate_expiration(%{time_window: {_start, end_time}}), do: end_time
-  defp calculate_expiration(_), do: DateTime.add(DateTime.utc_now(), 3600, :second)  # 1 hour default
+  # 1 hour default
+  defp calculate_expiration(_), do: DateTime.add(DateTime.utc_now(), 3600, :second)
 
   defp get_monitoring_level(:penetration_testing), do: :standard
   defp get_monitoring_level(:red_team_operations), do: :enhanced
@@ -443,6 +455,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
 
   defp update_authorization_state({:authorized, capability}, request, requestor_pid, state) do
     token = capability.token
+
     auth_record = %{
       token: token,
       capability: capability.capability,
@@ -452,16 +465,19 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
       expires_at: capability.expires_at
     }
 
-    %{state |
-      active_authorizations: Map.put(state.active_authorizations, token, auth_record),
-      authorization_history: [auth_record | state.authorization_history]
+    %{
+      state
+      | active_authorizations: Map.put(state.active_authorizations, token, auth_record),
+        authorization_history: [auth_record | state.authorization_history]
     }
   end
+
   defp update_authorization_state(_, _, _requestor_pid, state), do: state
 
   defp update_execution_state({:executed, _result}, state) do
     # Update execution statistics
     state
   end
+
   defp update_execution_state(_, state), do: state
 end

@@ -270,54 +270,54 @@ defmodule Prismatic.HolographicRestore do
         {:ok, base_state}
 
       [_ | _] ->
-      # Parallel decompression of all deltas
-      start_time = System.monotonic_time(:millisecond)
+        # Parallel decompression of all deltas
+        start_time = System.monotonic_time(:millisecond)
 
-      decompressed_deltas =
-        delta_snapshots
-        |> Task.async_stream(
-          fn snapshot ->
-            case SessionSnapshot.decompress(snapshot) do
-              {:ok, delta_state} -> {:ok, {snapshot.sequence, delta_state}}
-              {:error, reason} -> {:error, reason}
-            end
-          end,
-          max_concurrency: parallel_workers,
-          timeout: 10_000
+        decompressed_deltas =
+          delta_snapshots
+          |> Task.async_stream(
+            fn snapshot ->
+              case SessionSnapshot.decompress(snapshot) do
+                {:ok, delta_state} -> {:ok, {snapshot.sequence, delta_state}}
+                {:error, reason} -> {:error, reason}
+              end
+            end,
+            max_concurrency: parallel_workers,
+            timeout: 10_000
+          )
+          |> Enum.to_list()
+
+        decompress_latency_ms = System.monotonic_time(:millisecond) - start_time
+
+        Logger.debug(
+          "Parallel decompression complete: count=#{length(delta_snapshots)}, " <>
+            "latency=#{decompress_latency_ms}ms, " <>
+            "workers=#{parallel_workers}"
         )
-        |> Enum.to_list()
 
-      decompress_latency_ms = System.monotonic_time(:millisecond) - start_time
+        # Check for errors
+        errors =
+          Enum.filter(decompressed_deltas, fn
+            {:ok, {:error, _}} -> true
+            _ -> false
+          end)
 
-      Logger.debug(
-        "Parallel decompression complete: count=#{length(delta_snapshots)}, " <>
-          "latency=#{decompress_latency_ms}ms, " <>
-          "workers=#{parallel_workers}"
-      )
+        case errors do
+          [] ->
+            # Extract delta states (ordered by sequence)
+            delta_states =
+              decompressed_deltas
+              |> Enum.map(fn {:ok, {:ok, {_seq, delta}}} -> delta end)
 
-      # Check for errors
-      errors =
-        Enum.filter(decompressed_deltas, fn
-          {:ok, {:error, _}} -> true
-          _ -> false
-        end)
+            # Apply deltas - current implementation uses last delta (simplified approach)
+            # Future enhancement: sequential patch application with bsdiff (see PLAT-1002 in deferred features backlog)
+            final_state = List.last(delta_states) || base_state
 
-      case errors do
-        [] ->
-          # Extract delta states (ordered by sequence)
-          delta_states =
-            decompressed_deltas
-            |> Enum.map(fn {:ok, {:ok, {_seq, delta}}} -> delta end)
+            {:ok, final_state}
 
-          # Apply deltas - current implementation uses last delta (simplified approach)
-          # Future enhancement: sequential patch application with bsdiff (see PLAT-1002 in deferred features backlog)
-          final_state = List.last(delta_states) || base_state
-
-          {:ok, final_state}
-
-        [_ | _] ->
-          {:error, :delta_decompression_failed}
-      end
+          [_ | _] ->
+            {:error, :delta_decompression_failed}
+        end
     end
   end
 

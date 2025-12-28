@@ -1878,7 +1878,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
         # More cached entries relative to requests = higher hit rate
         cache_saturation = min(1.0, cache_entries / max(1, total_requests))
         # Blend with time-based decay factor
-        base_hit_rate = 0.5 + (cache_saturation * 0.4)
+        base_hit_rate = 0.5 + cache_saturation * 0.4
         Float.round(base_hit_rate, 3)
     end
   end

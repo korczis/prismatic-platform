@@ -61,19 +61,24 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
   @agent_coordinator_module :"Elixir.Prismatic.AIAD.AgentCoordinator"
 
   @type evolution_trigger ::
-    :webhook_push | :webhook_mr | :webhook_issue |
-    :scheduled | :quality_degradation | :performance_threshold |
-    :security_alert | :manual_override
+          :webhook_push
+          | :webhook_mr
+          | :webhook_issue
+          | :scheduled
+          | :quality_degradation
+          | :performance_threshold
+          | :security_alert
+          | :manual_override
 
   @type evolution_state :: :idle | :triggered | :analyzing | :deciding | :executing | :completing
 
   @type evolution_context :: %{
-    trigger: evolution_trigger(),
-    gitlab_event: map() | nil,
-    trigger_data: map(),
-    timestamp: DateTime.t(),
-    session_id: String.t()
-  }
+          trigger: evolution_trigger(),
+          gitlab_event: map() | nil,
+          trigger_data: map(),
+          timestamp: DateTime.t(),
+          session_id: String.t()
+        }
 
   defstruct [
     # Evolution State
@@ -98,7 +103,8 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
     # Safety & Monitoring
     safety_enabled: true,
     max_concurrent_evolutions: 3,
-    evolution_timeout: 3_600_000, # 1 hour
+    # 1 hour
+    evolution_timeout: 3_600_000,
 
     # Statistics
     evolutions_total: 0,
@@ -181,6 +187,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
 
     # Initialize GitLab client (optional)
     gitlab_config = get_gitlab_config(opts)
+
     gitlab_client =
       if Code.ensure_loaded?(@gitlab_client_module) do
         {:ok, client} = apply(@gitlab_client_module, :start_link, [gitlab_config])
@@ -193,7 +200,9 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
     # Initialize webhook handler (optional)
     webhook_handler =
       if Code.ensure_loaded?(@gitlab_webhook_module) do
-        {:ok, handler} = apply(@gitlab_webhook_module, :start_link, [[on_webhook: &handle_gitlab_webhook/1]])
+        {:ok, handler} =
+          apply(@gitlab_webhook_module, :start_link, [[on_webhook: &handle_gitlab_webhook/1]])
+
         handler
       else
         Logger.debug("[SelfEvolveOrchestrator] Webhook handler not available")
@@ -239,6 +248,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
           trigger: trigger,
           active_evolutions: length(state.evolution_queue)
         )
+
         {:reply, {:error, :system_at_capacity}, state}
     end
   end
@@ -301,12 +311,13 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
   end
 
   defp handle_gitlab_webhook(webhook_data) do
-    trigger = case webhook_data["object_kind"] do
-      "push" -> :webhook_push
-      "merge_request" -> :webhook_mr
-      "issue" -> :webhook_issue
-      _ -> nil
-    end
+    trigger =
+      case webhook_data["object_kind"] do
+        "push" -> :webhook_push
+        "merge_request" -> :webhook_mr
+        "issue" -> :webhook_issue
+        _ -> nil
+      end
 
     if trigger do
       trigger_evolution(trigger, %{gitlab_event: webhook_data})
@@ -334,9 +345,10 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
     )
 
     # Start async evolution process
-    task = Task.async(fn ->
-      execute_full_evolution_cycle(context, state)
-    end)
+    task =
+      Task.async(fn ->
+        execute_full_evolution_cycle(context, state)
+      end)
 
     evolution = %{
       id: context.session_id,
@@ -345,9 +357,10 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
       started_at: DateTime.utc_now()
     }
 
-    %{state |
-      evolution_queue: [evolution | state.evolution_queue],
-      evolutions_total: state.evolutions_total + 1
+    %{
+      state
+      | evolution_queue: [evolution | state.evolution_queue],
+        evolutions_total: state.evolutions_total + 1
     }
   end
 
@@ -395,7 +408,6 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
       )
 
       complete_result
-
     rescue
       error ->
         Logger.error("❌ Evolution cycle failed",
@@ -442,11 +454,14 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
     agent_results =
       if Code.ensure_loaded?(@agent_coordinator_module) do
         Enum.map(selected_agents, fn agent_id ->
-          apply(@agent_coordinator_module, :execute_agent, [agent_id, %{
-            session_id: context.session_id,
-            gitlab_event: context.gitlab_event,
-            l3nl_context: l3nl_result
-          }])
+          apply(@agent_coordinator_module, :execute_agent, [
+            agent_id,
+            %{
+              session_id: context.session_id,
+              gitlab_event: context.gitlab_event,
+              l3nl_context: l3nl_result
+            }
+          ])
         end)
       else
         # Fallback when coordinator not available
@@ -471,11 +486,12 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
     overall_confidence = (l3nl_confidence + aiad_confidence) / 2
 
     # Apply decision logic
-    decision = cond do
-      overall_confidence >= 0.8 -> :execute
-      overall_confidence >= 0.6 -> :defer
-      true -> :reject
-    end
+    decision =
+      cond do
+        overall_confidence >= 0.8 -> :execute
+        overall_confidence >= 0.6 -> :defer
+        true -> :reject
+      end
 
     %{
       decision: decision,
@@ -510,8 +526,10 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
       commits: extract_commits_from_execution(execution_result),
       pipeline_url: nil,
       evidence_hash: generate_evidence_hash([decision_result, execution_result]),
-      quality_before: 100.0, # TODO: Get from actual quality measurement
-      quality_after: 100.0   # TODO: Get from actual quality measurement
+      # TODO: Get from actual quality measurement
+      quality_before: 100.0,
+      # TODO: Get from actual quality measurement
+      quality_after: 100.0
     }
 
     # Execute writeback with verification
@@ -550,7 +568,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
 
   defp calculate_success_rate(state) do
     if state.evolutions_total > 0 do
-      (state.evolutions_successful / state.evolutions_total) * 100
+      state.evolutions_successful / state.evolutions_total * 100
     else
       0.0
     end
@@ -564,16 +582,14 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
         state.evolutions_successful
       end
 
-    %{state |
-      evolutions_successful: successful_count,
-      last_evolution_at: DateTime.utc_now()
-    }
+    %{state | evolutions_successful: successful_count, last_evolution_at: DateTime.utc_now()}
   end
 
   defp remove_completed_evolution(state, evolution_id) do
-    updated_queue = Enum.reject(state.evolution_queue, fn evo ->
-      evo.id == evolution_id
-    end)
+    updated_queue =
+      Enum.reject(state.evolution_queue, fn evo ->
+        evo.id == evolution_id
+      end)
 
     %{state | evolution_queue: updated_queue}
   end
@@ -620,12 +636,13 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
 
   defp calculate_aiad_score(agent_results) do
     # Calculate average confidence from agent results
-    confidence_scores = Enum.map(agent_results, fn result ->
-      case result do
-        {:ok, %{confidence: confidence}} -> confidence
-        _ -> 0.0
-      end
-    end)
+    confidence_scores =
+      Enum.map(agent_results, fn result ->
+        case result do
+          {:ok, %{confidence: confidence}} -> confidence
+          _ -> 0.0
+        end
+      end)
 
     case confidence_scores do
       [] -> 0.0
@@ -645,8 +662,10 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
     case decision do
       :execute ->
         "High confidence (#{Float.round(confidence, 2)}) - proceeding with autonomous evolution"
+
       :defer ->
         "Medium confidence (#{Float.round(confidence, 2)}) - deferring for human review"
+
       :reject ->
         "Low confidence (#{Float.round(confidence, 2)}) - rejecting evolution request"
     end
@@ -656,6 +675,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
     case context.gitlab_event do
       %{"object_attributes" => %{"iid" => iid, "title" => title}} ->
         %{id: iid, title: title}
+
       _ ->
         %{id: "auto-generated", title: "Autonomous evolution cycle"}
     end

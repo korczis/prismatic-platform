@@ -427,19 +427,21 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
         case validate_genome_preserves_quality(best_genome, state) do
           {:ok, validated_genome} ->
             # Phase 5: Compile results
-            result = compile_transcendence_result(
-              validated_genome,
-              meta_stats,
-              state
-            )
+            result =
+              compile_transcendence_result(
+                validated_genome,
+                meta_stats,
+                state
+              )
 
             # Phase 6: Update state
-            updated_state = update_transcendence_state(
-              state,
-              final_population,
-              validated_genome,
-              result
-            )
+            updated_state =
+              update_transcendence_state(
+                state,
+                final_population,
+                validated_genome,
+                result
+              )
 
             Logger.info(
               "TRANSCENDENCE: Cycle complete - " <>
@@ -450,14 +452,16 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
           {:error, :quality_degraded} ->
             Logger.warning("TRANSCENDENCE: Best genome would degrade quality, keeping current")
-            {:ok, %{
-              best_genome: state.best_genome,
-              genome_improvements: [],
-              solution_improvements: [],
-              meta_generations: meta_generations,
-              quality_preserved: true,
-              transcendence_score: 0.0
-            }, state}
+
+            {:ok,
+             %{
+               best_genome: state.best_genome,
+               genome_improvements: [],
+               solution_improvements: [],
+               meta_generations: meta_generations,
+               quality_preserved: true,
+               transcendence_score: 0.0
+             }, state}
         end
 
       {:error, reason} ->
@@ -486,10 +490,11 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
       elite_genomes = Enum.map(elite, &elem(&1, 0))
 
       # Combine and trim to population size
-      new_pop = Enum.take(
-        Enum.uniq_by(elite_genomes ++ mutated, & &1.id),
-        length(population)
-      )
+      new_pop =
+        Enum.take(
+          Enum.uniq_by(elite_genomes ++ mutated, & &1.id),
+          length(population)
+        )
 
       # Track improvements
       {best_genome, best_fitness} = Enum.max_by(evaluated, &elem(&1, 1))
@@ -529,12 +534,13 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
     test_population = generate_test_population(population_size)
 
     # Run solution evolution with genome parameters
-    evolution_result = run_solution_evolution(
-      test_population,
-      solution_generations,
-      genome,
-      state
-    )
+    evolution_result =
+      run_solution_evolution(
+        test_population,
+        solution_generations,
+        genome,
+        state
+      )
 
     # Calculate meta-fitness based on multiple criteria
     meta_fitness = calculate_meta_fitness(evolution_result, genome, state)
@@ -592,25 +598,27 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
     improvement_score = min(1.0, evolution_result.fitness_improvement * 2)
 
     # Factor 2: Convergence speed - reward faster convergence (25%)
-    speed_factor = 1.0 - (genome.generation_limit / @max_generation_limit)
+    speed_factor = 1.0 - genome.generation_limit / @max_generation_limit
     convergence_score = if evolution_result.success, do: speed_factor, else: 0.0
 
     # Factor 3: Diversity maintenance (20%)
     diversity_score = evolution_result.diversity
 
     # Factor 4: Resource efficiency - smaller populations preferred (15%)
-    efficiency_score = 1.0 - ((genome.population_size - @min_population_size) /
-                              (@max_population_size - @min_population_size))
+    efficiency_score =
+      1.0 -
+        (genome.population_size - @min_population_size) /
+          (@max_population_size - @min_population_size)
 
     # Factor 5: Quality preservation bonus
     quality_bonus = if state.quality_tracker.current >= @quality_baseline, do: 0.1, else: 0.0
 
     # Combined meta-fitness
     0.40 * improvement_score +
-    0.25 * convergence_score +
-    0.20 * diversity_score +
-    0.15 * efficiency_score +
-    quality_bonus
+      0.25 * convergence_score +
+      0.20 * diversity_score +
+      0.15 * efficiency_score +
+      quality_bonus
   end
 
   defp meta_tournament_selection(evaluated, count) do
@@ -682,15 +690,37 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
   end
 
   defp mutate_genome(genome, rate) do
-    %{genome |
-      neural_weight: maybe_mutate(genome.neural_weight, rate, @min_neural_weight, @max_neural_weight),
-      genetic_weight: maybe_mutate(genome.genetic_weight, rate, @min_genetic_weight, @max_genetic_weight),
-      mycelial_weight: maybe_mutate(genome.mycelial_weight, rate, @min_mycelial_weight, @max_mycelial_weight),
-      mutation_rate: maybe_mutate(genome.mutation_rate, rate, @min_mutation_rate, @max_mutation_rate),
-      crossover_rate: maybe_mutate(genome.crossover_rate, rate, @min_crossover_rate, @max_crossover_rate),
-      population_size: round(maybe_mutate(genome.population_size * 1.0, rate, @min_population_size * 1.0, @max_population_size * 1.0)),
-      generation_limit: round(maybe_mutate(genome.generation_limit * 1.0, rate, @min_generation_limit * 1.0, @max_generation_limit * 1.0)),
-      id: generate_genome_id()
+    %{
+      genome
+      | neural_weight:
+          maybe_mutate(genome.neural_weight, rate, @min_neural_weight, @max_neural_weight),
+        genetic_weight:
+          maybe_mutate(genome.genetic_weight, rate, @min_genetic_weight, @max_genetic_weight),
+        mycelial_weight:
+          maybe_mutate(genome.mycelial_weight, rate, @min_mycelial_weight, @max_mycelial_weight),
+        mutation_rate:
+          maybe_mutate(genome.mutation_rate, rate, @min_mutation_rate, @max_mutation_rate),
+        crossover_rate:
+          maybe_mutate(genome.crossover_rate, rate, @min_crossover_rate, @max_crossover_rate),
+        population_size:
+          round(
+            maybe_mutate(
+              genome.population_size * 1.0,
+              rate,
+              @min_population_size * 1.0,
+              @max_population_size * 1.0
+            )
+          ),
+        generation_limit:
+          round(
+            maybe_mutate(
+              genome.generation_limit * 1.0,
+              rate,
+              @min_generation_limit * 1.0,
+              @max_generation_limit * 1.0
+            )
+          ),
+        id: generate_genome_id()
     }
     |> normalize_weights()
     |> enforce_bounds()
@@ -711,10 +741,11 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
     total = genome.neural_weight + genome.genetic_weight + genome.mycelial_weight
 
     if total > 0 do
-      %{genome |
-        neural_weight: genome.neural_weight / total,
-        genetic_weight: genome.genetic_weight / total,
-        mycelial_weight: genome.mycelial_weight / total
+      %{
+        genome
+        | neural_weight: genome.neural_weight / total,
+          genetic_weight: genome.genetic_weight / total,
+          mycelial_weight: genome.mycelial_weight / total
       }
     else
       genome
@@ -722,14 +753,30 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
   end
 
   defp enforce_bounds(genome) do
-    %{genome |
-      neural_weight: clamp(genome.neural_weight, @min_neural_weight, @max_neural_weight),
-      genetic_weight: clamp(genome.genetic_weight, @min_genetic_weight, @max_genetic_weight),
-      mycelial_weight: clamp(genome.mycelial_weight, @min_mycelial_weight, @max_mycelial_weight),
-      mutation_rate: clamp(genome.mutation_rate, @min_mutation_rate, @max_mutation_rate),
-      crossover_rate: clamp(genome.crossover_rate, @min_crossover_rate, @max_crossover_rate),
-      population_size: round(clamp(genome.population_size * 1.0, @min_population_size * 1.0, @max_population_size * 1.0)),
-      generation_limit: round(clamp(genome.generation_limit * 1.0, @min_generation_limit * 1.0, @max_generation_limit * 1.0))
+    %{
+      genome
+      | neural_weight: clamp(genome.neural_weight, @min_neural_weight, @max_neural_weight),
+        genetic_weight: clamp(genome.genetic_weight, @min_genetic_weight, @max_genetic_weight),
+        mycelial_weight:
+          clamp(genome.mycelial_weight, @min_mycelial_weight, @max_mycelial_weight),
+        mutation_rate: clamp(genome.mutation_rate, @min_mutation_rate, @max_mutation_rate),
+        crossover_rate: clamp(genome.crossover_rate, @min_crossover_rate, @max_crossover_rate),
+        population_size:
+          round(
+            clamp(
+              genome.population_size * 1.0,
+              @min_population_size * 1.0,
+              @max_population_size * 1.0
+            )
+          ),
+        generation_limit:
+          round(
+            clamp(
+              genome.generation_limit * 1.0,
+              @min_generation_limit * 1.0,
+              @max_generation_limit * 1.0
+            )
+          )
     }
   end
 
@@ -758,34 +805,56 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
     variations = [
       # Exploration-focused
-      %{base_genome |
-        neural_weight: 0.4, genetic_weight: 0.4, mycelial_weight: 0.2,
-        mutation_rate: 0.2, id: generate_genome_id()
+      %{
+        base_genome
+        | neural_weight: 0.4,
+          genetic_weight: 0.4,
+          mycelial_weight: 0.2,
+          mutation_rate: 0.2,
+          id: generate_genome_id()
       },
       # Exploitation-focused
-      %{base_genome |
-        neural_weight: 0.2, genetic_weight: 0.6, mycelial_weight: 0.2,
-        mutation_rate: 0.05, id: generate_genome_id()
+      %{
+        base_genome
+        | neural_weight: 0.2,
+          genetic_weight: 0.6,
+          mycelial_weight: 0.2,
+          mutation_rate: 0.05,
+          id: generate_genome_id()
       },
       # Balanced
-      %{base_genome |
-        neural_weight: 0.33, genetic_weight: 0.34, mycelial_weight: 0.33,
-        mutation_rate: 0.1, id: generate_genome_id()
+      %{
+        base_genome
+        | neural_weight: 0.33,
+          genetic_weight: 0.34,
+          mycelial_weight: 0.33,
+          mutation_rate: 0.1,
+          id: generate_genome_id()
       },
       # Mycelial-heavy
-      %{base_genome |
-        neural_weight: 0.25, genetic_weight: 0.35, mycelial_weight: 0.4,
-        mutation_rate: 0.08, id: generate_genome_id()
+      %{
+        base_genome
+        | neural_weight: 0.25,
+          genetic_weight: 0.35,
+          mycelial_weight: 0.4,
+          mutation_rate: 0.08,
+          id: generate_genome_id()
       },
       # Fast convergence
-      %{base_genome |
-        population_size: 30, generation_limit: 15,
-        mutation_rate: 0.15, id: generate_genome_id()
+      %{
+        base_genome
+        | population_size: 30,
+          generation_limit: 15,
+          mutation_rate: 0.15,
+          id: generate_genome_id()
       },
       # Thorough exploration
-      %{base_genome |
-        population_size: 100, generation_limit: 50,
-        mutation_rate: 0.05, id: generate_genome_id()
+      %{
+        base_genome
+        | population_size: 100,
+          generation_limit: 50,
+          mutation_rate: 0.05,
+          id: generate_genome_id()
       }
     ]
 
@@ -814,13 +883,22 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
   defp create_random_genome do
     %{
-      neural_weight: @min_neural_weight + :rand.uniform() * (@max_neural_weight - @min_neural_weight),
-      genetic_weight: @min_genetic_weight + :rand.uniform() * (@max_genetic_weight - @min_genetic_weight),
-      mycelial_weight: @min_mycelial_weight + :rand.uniform() * (@max_mycelial_weight - @min_mycelial_weight),
-      mutation_rate: @min_mutation_rate + :rand.uniform() * (@max_mutation_rate - @min_mutation_rate),
-      crossover_rate: @min_crossover_rate + :rand.uniform() * (@max_crossover_rate - @min_crossover_rate),
-      population_size: @min_population_size + round(:rand.uniform() * (@max_population_size - @min_population_size)),
-      generation_limit: @min_generation_limit + round(:rand.uniform() * (@max_generation_limit - @min_generation_limit)),
+      neural_weight:
+        @min_neural_weight + :rand.uniform() * (@max_neural_weight - @min_neural_weight),
+      genetic_weight:
+        @min_genetic_weight + :rand.uniform() * (@max_genetic_weight - @min_genetic_weight),
+      mycelial_weight:
+        @min_mycelial_weight + :rand.uniform() * (@max_mycelial_weight - @min_mycelial_weight),
+      mutation_rate:
+        @min_mutation_rate + :rand.uniform() * (@max_mutation_rate - @min_mutation_rate),
+      crossover_rate:
+        @min_crossover_rate + :rand.uniform() * (@max_crossover_rate - @min_crossover_rate),
+      population_size:
+        @min_population_size +
+          round(:rand.uniform() * (@max_population_size - @min_population_size)),
+      generation_limit:
+        @min_generation_limit +
+          round(:rand.uniform() * (@max_generation_limit - @min_generation_limit)),
       id: generate_genome_id(),
       generation: 0,
       meta_fitness: nil,
@@ -867,7 +945,8 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
       genome.genetic_weight < @min_genetic_weight or genome.genetic_weight > @max_genetic_weight ->
         {:error, :invalid_genetic_weight}
 
-      genome.mycelial_weight < @min_mycelial_weight or genome.mycelial_weight > @max_mycelial_weight ->
+      genome.mycelial_weight < @min_mycelial_weight or
+          genome.mycelial_weight > @max_mycelial_weight ->
         {:error, :invalid_mycelial_weight}
 
       genome.mutation_rate < @min_mutation_rate or genome.mutation_rate > @max_mutation_rate ->
@@ -876,10 +955,12 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
       genome.crossover_rate < @min_crossover_rate or genome.crossover_rate > @max_crossover_rate ->
         {:error, :invalid_crossover_rate}
 
-      genome.population_size < @min_population_size or genome.population_size > @max_population_size ->
+      genome.population_size < @min_population_size or
+          genome.population_size > @max_population_size ->
         {:error, :invalid_population_size}
 
-      genome.generation_limit < @min_generation_limit or genome.generation_limit > @max_generation_limit ->
+      genome.generation_limit < @min_generation_limit or
+          genome.generation_limit > @max_generation_limit ->
         {:error, :invalid_generation_limit}
 
       true ->
@@ -911,19 +992,21 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
   defp compile_transcendence_result(best_genome, meta_stats, state) do
     # Calculate transcendence score
-    fitness_improvement = if Enum.empty?(meta_stats.improvements) do
-      0.0
-    else
-      first = List.last(meta_stats.improvements)
-      last = hd(meta_stats.improvements)
-      last.best_fitness - first.best_fitness
-    end
+    fitness_improvement =
+      if Enum.empty?(meta_stats.improvements) do
+        0.0
+      else
+        first = List.last(meta_stats.improvements)
+        last = hd(meta_stats.improvements)
+        last.best_fitness - first.best_fitness
+      end
 
-    transcendence_score = calculate_transcendence_score(
-      best_genome,
-      fitness_improvement,
-      state
-    )
+    transcendence_score =
+      calculate_transcendence_score(
+        best_genome,
+        fitness_improvement,
+        state
+      )
 
     %{
       best_genome: best_genome,
@@ -953,26 +1036,27 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
     # Combined transcendence score
     0.35 * meta_fitness_score +
-    0.25 * improvement_score +
-    0.25 * quality_score +
-    0.15 * novelty_score
+      0.25 * improvement_score +
+      0.25 * quality_score +
+      0.15 * novelty_score
   end
 
   defp calculate_genome_distance(g1, g2) do
     # Euclidean distance in normalized parameter space
-    diff_neural = (g1.neural_weight - g2.neural_weight)
-    diff_genetic = (g1.genetic_weight - g2.genetic_weight)
-    diff_mycelial = (g1.mycelial_weight - g2.mycelial_weight)
+    diff_neural = g1.neural_weight - g2.neural_weight
+    diff_genetic = g1.genetic_weight - g2.genetic_weight
+    diff_mycelial = g1.mycelial_weight - g2.mycelial_weight
     diff_mutation = (g1.mutation_rate - g2.mutation_rate) / @max_mutation_rate
-    diff_crossover = (g1.crossover_rate - g2.crossover_rate)
+    diff_crossover = g1.crossover_rate - g2.crossover_rate
 
-    distance = :math.sqrt(
-      diff_neural * diff_neural +
-      diff_genetic * diff_genetic +
-      diff_mycelial * diff_mycelial +
-      diff_mutation * diff_mutation +
-      diff_crossover * diff_crossover
-    )
+    distance =
+      :math.sqrt(
+        diff_neural * diff_neural +
+          diff_genetic * diff_genetic +
+          diff_mycelial * diff_mycelial +
+          diff_mutation * diff_mutation +
+          diff_crossover * diff_crossover
+      )
 
     min(1.0, distance)
   end
@@ -987,9 +1071,10 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
       if Enum.empty?(pairs) do
         0.0
       else
-        total_distance = Enum.reduce(pairs, 0.0, fn {g1, g2}, acc ->
-          acc + calculate_genome_distance(g1, g2)
-        end)
+        total_distance =
+          Enum.reduce(pairs, 0.0, fn {g1, g2}, acc ->
+            acc + calculate_genome_distance(g1, g2)
+          end)
 
         total_distance / length(pairs)
       end
@@ -999,22 +1084,22 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
   defp update_transcendence_state(state, new_population, best_genome, result) do
     # Update meta evolution state
     new_meta_state = %{
-      state.meta_evolution_state |
-      generation: state.meta_evolution_state.generation + result.meta_generations,
-      best_meta_fitness: best_genome.meta_fitness || 0.0,
-      fitness_history: [
-        best_genome.meta_fitness
-        | Enum.take(state.meta_evolution_state.fitness_history, 99)
-      ]
+      state.meta_evolution_state
+      | generation: state.meta_evolution_state.generation + result.meta_generations,
+        best_meta_fitness: best_genome.meta_fitness || 0.0,
+        fitness_history: [
+          best_genome.meta_fitness
+          | Enum.take(state.meta_evolution_state.fitness_history, 99)
+        ]
     }
 
     # Update quality tracker
     new_quality = %{
-      state.quality_tracker |
-      history: [
-        state.quality_tracker.current
-        | Enum.take(state.quality_tracker.history, 99)
-      ]
+      state.quality_tracker
+      | history: [
+          state.quality_tracker.current
+          | Enum.take(state.quality_tracker.history, 99)
+        ]
     }
 
     # Update transcendence history
@@ -1026,13 +1111,14 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
       quality_preserved: result.quality_preserved
     }
 
-    %{state |
-      parameter_population: new_population,
-      best_genome: best_genome,
-      meta_evolution_state: new_meta_state,
-      quality_tracker: new_quality,
-      transcendence_history: [history_entry | Enum.take(state.transcendence_history, 99)],
-      last_transcendence: DateTime.utc_now() |> DateTime.truncate(:second)
+    %{
+      state
+      | parameter_population: new_population,
+        best_genome: best_genome,
+        meta_evolution_state: new_meta_state,
+        quality_tracker: new_quality,
+        transcendence_history: [history_entry | Enum.take(state.transcendence_history, 99)],
+        last_transcendence: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -1068,19 +1154,21 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
       else
         gene_length = length(hd(genes_list))
 
-        mean_genes = Enum.map(0..(gene_length - 1), fn i ->
-          values = Enum.map(genes_list, fn genes -> Enum.at(genes, i, 0.0) end)
-          Enum.sum(values) / length(values)
-        end)
+        mean_genes =
+          Enum.map(0..(gene_length - 1), fn i ->
+            values = Enum.map(genes_list, fn genes -> Enum.at(genes, i, 0.0) end)
+            Enum.sum(values) / length(values)
+          end)
 
-        variance = Enum.map(0..(gene_length - 1), fn i ->
-          mean = Enum.at(mean_genes, i, 0.0)
-          values = Enum.map(genes_list, fn genes -> Enum.at(genes, i, 0.0) end)
-          var = Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / length(values)
-          var
-        end)
-        |> Enum.sum()
-        |> Kernel./(gene_length)
+        variance =
+          Enum.map(0..(gene_length - 1), fn i ->
+            mean = Enum.at(mean_genes, i, 0.0)
+            values = Enum.map(genes_list, fn genes -> Enum.at(genes, i, 0.0) end)
+            var = Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / length(values)
+            var
+          end)
+          |> Enum.sum()
+          |> Kernel./(gene_length)
 
         min(variance * 4, 1.0)
       end
@@ -1128,6 +1216,7 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
   defp fitness_converged?(history) do
     recent = Enum.take(history, 5)
+
     if length(recent) < 5 do
       false
     else
@@ -1151,6 +1240,7 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
   defp calculate_variance(values) do
     values = Enum.filter(values, &is_number/1)
+
     if Enum.empty?(values) do
       0.0
     else
@@ -1176,7 +1266,9 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
   """
   @spec plan_transcendence(map()) :: {:ok, map()} | {:error, term()}
   def plan_transcendence(context) do
-    Logger.debug("[MetaEvolutionEngine] Planning transcendence with context: #{inspect(Map.keys(context))}")
+    Logger.debug(
+      "[MetaEvolutionEngine] Planning transcendence with context: #{inspect(Map.keys(context))}"
+    )
 
     # Create evolution-informed transcendence plan
     plan = %{

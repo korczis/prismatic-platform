@@ -360,7 +360,9 @@ defmodule Prismatic.Epistemic.Pipeline do
       "[Epistemic.Pipeline] No handler for #{source_id} with entity type #{entity.type}"
     )
 
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :epistemic_source_handler,
+      "Epistemic source handler for #{source_id}/#{entity.type} not implemented."}}
   end
 
   @doc false

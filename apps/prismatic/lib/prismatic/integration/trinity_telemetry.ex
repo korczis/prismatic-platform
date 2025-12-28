@@ -157,7 +157,7 @@ defmodule Prismatic.Integration.TrinityTelemetry do
       end)
 
   """
-  @spec measure(atom(), (() -> any())) :: any()
+  @spec measure(atom(), (-> any())) :: any()
   def measure(metric_name, fun) when is_function(fun, 0) do
     start_time = System.monotonic_time(:millisecond)
     result = fun.()
@@ -238,7 +238,10 @@ defmodule Prismatic.Integration.TrinityTelemetry do
         %{score: score, threshold: @rigidity_threshold},
         %{}
       )
-      Logger.warning("[TrinityTelemetry] Rigidity degraded: #{score}/10 (threshold: #{@rigidity_threshold})")
+
+      Logger.warning(
+        "[TrinityTelemetry] Rigidity degraded: #{score}/10 (threshold: #{@rigidity_threshold})"
+      )
     end
 
     :ok
@@ -250,7 +253,11 @@ defmodule Prismatic.Integration.TrinityTelemetry do
   @spec handle_event(event_name(), map(), map(), any()) :: :ok
   def handle_event(event, measurements, metadata, _config) do
     event_name = Enum.join(event, ".")
-    Logger.debug("[TrinityTelemetry] Event: #{event_name}, measurements: #{inspect(measurements)}, metadata: #{inspect(metadata)}")
+
+    Logger.debug(
+      "[TrinityTelemetry] Event: #{event_name}, measurements: #{inspect(measurements)}, metadata: #{inspect(metadata)}"
+    )
+
     :ok
   end
 
@@ -354,10 +361,11 @@ defmodule Prismatic.Integration.TrinityTelemetry do
 
   @impl true
   def handle_call({:get_events, limit}, _from, state) do
-    events = :ets.tab2list(@events_table)
-    |> Enum.map(fn {_id, event} -> event end)
-    |> Enum.sort_by(& &1.id, :desc)
-    |> Enum.take(limit)
+    events =
+      :ets.tab2list(@events_table)
+      |> Enum.map(fn {_id, event} -> event end)
+      |> Enum.sort_by(& &1.id, :desc)
+      |> Enum.take(limit)
 
     {:reply, {:ok, events}, state}
   end
@@ -369,10 +377,11 @@ defmodule Prismatic.Integration.TrinityTelemetry do
     [{:timings, timings}] = :ets.lookup(@metrics_table, :timings)
 
     # Get supervisor health
-    supervisor_health = case Prismatic.Integration.TrinitySupervisor.health_check() do
-      {:ok, health} -> health
-      {:error, _} -> %{status: :unknown, components: [], rigidity_score: 0}
-    end
+    supervisor_health =
+      case Prismatic.Integration.TrinitySupervisor.health_check() do
+        {:ok, health} -> health
+        {:error, _} -> %{status: :unknown, components: [], rigidity_score: 0}
+      end
 
     report = %{
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -475,16 +484,17 @@ defmodule Prismatic.Integration.TrinityTelemetry do
 
   defp compute_timing_stats(timings) do
     Map.new(timings, fn {metric, values} ->
-      stats = if Enum.empty?(values) do
-        %{min: 0, max: 0, avg: 0, count: 0}
-      else
-        %{
-          min: Enum.min(values),
-          max: Enum.max(values),
-          avg: round(Enum.sum(values) / length(values)),
-          count: length(values)
-        }
-      end
+      stats =
+        if Enum.empty?(values) do
+          %{min: 0, max: 0, avg: 0, count: 0}
+        else
+          %{
+            min: Enum.min(values),
+            max: Enum.max(values),
+            avg: round(Enum.sum(values) / length(values)),
+            count: length(values)
+          }
+        end
 
       {metric, stats}
     end)

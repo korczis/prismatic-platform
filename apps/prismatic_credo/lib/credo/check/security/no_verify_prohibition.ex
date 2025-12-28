@@ -40,8 +40,10 @@ defmodule Credo.Check.Security.NoVerifyProhibition do
     "GIT_SKIP_HOOKS",
     "HUSKY_SKIP_HOOKS",
     "PRE_COMMIT_ALLOW_NO_CONFIG",
-    "commit.*-n\\s",  # -n flag for commit
-    "no.verify",      # Various forms
+    # -n flag for commit
+    "commit.*-n\\s",
+    # Various forms
+    "no.verify",
     "skip.hooks"
   ]
 

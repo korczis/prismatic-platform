@@ -68,7 +68,8 @@ defmodule Prismatic.Credo.Evolution.SessionPatternAnalyzerTest do
     end
 
     test "extracts multiple patterns from comprehensive content" do
-      {:ok, patterns} = SessionPatternAnalyzer.analyze_file(create_temp_file(@test_session_content))
+      {:ok, patterns} =
+        SessionPatternAnalyzer.analyze_file(create_temp_file(@test_session_content))
 
       # Should find multiple patterns
       pattern_count = Enum.count(patterns, fn {_k, v} -> v.occurrences > 0 end)
@@ -131,7 +132,11 @@ defmodule Prismatic.Credo.Evolution.SessionPatternAnalyzerTest do
   describe "generate_report/1" do
     test "generates markdown report" do
       patterns = %{
-        unsafe_map_access: %{occurrences: 100, sessions: ["a.md", "b.md"], sample_contexts: ["map.key"]},
+        unsafe_map_access: %{
+          occurrences: 100,
+          sessions: ["a.md", "b.md"],
+          sample_contexts: ["map.key"]
+        },
         empty_check: %{occurrences: 50, sessions: ["c.md"], sample_contexts: ["length == 0"]}
       }
 
@@ -155,7 +160,11 @@ defmodule Prismatic.Credo.Evolution.SessionPatternAnalyzerTest do
   describe "patterns_needing_checks/1" do
     test "filters patterns that need new checks" do
       patterns = %{
-        high_freq: %{occurrences: 20, sessions: Enum.map(1..15, &"s#{&1}.md"), sample_contexts: []},
+        high_freq: %{
+          occurrences: 20,
+          sessions: Enum.map(1..15, &"s#{&1}.md"),
+          sample_contexts: []
+        },
         low_freq: %{occurrences: 5, sessions: ["a.md"], sample_contexts: []}
       }
 

@@ -160,7 +160,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Numverify do
 
     [
       Finding.new(
-        title: "Numverify: #{international_format || phone} - #{if valid, do: "Valid", else: "Invalid"}",
+        title:
+          "Numverify: #{international_format || phone} - #{if valid, do: "Valid", else: "Invalid"}",
         snippet: build_snippet(valid, country_name, location, carrier, line_type),
         category: :identity,
         risk_level: :low,
@@ -185,7 +186,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Numverify do
     ]
   end
 
-  @spec build_snippet(boolean(), String.t() | nil, String.t() | nil, String.t() | nil, String.t() | nil) ::
+  @spec build_snippet(
+          boolean(),
+          String.t() | nil,
+          String.t() | nil,
+          String.t() | nil,
+          String.t() | nil
+        ) ::
           String.t()
   defp build_snippet(false, _country, _location, _carrier, _type) do
     "❌ Invalid phone number"

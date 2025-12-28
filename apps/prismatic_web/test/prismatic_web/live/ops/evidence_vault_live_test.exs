@@ -200,9 +200,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLiveTest do
     test "filter_evidence event filters by category", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
 
-      result =
-        view
-        |> render_click("filter_evidence", %{"category" => "classified"})
+      result = render_click(view, "filter_evidence", %{"category" => "classified"})
 
       assert is_binary(result)
     end
@@ -210,9 +208,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLiveTest do
     test "search_evidence event searches evidence", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
 
-      result =
-        view
-        |> render_click("search_evidence", %{"query" => "financial records"})
+      result = render_click(view, "search_evidence", %{"query" => "financial records"})
 
       assert is_binary(result)
     end
@@ -220,9 +216,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLiveTest do
     test "secure_evidence event secures an evidence item", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
 
-      result =
-        view
-        |> render_click("secure_evidence", %{"item_id" => "evidence-123"})
+      result = render_click(view, "secure_evidence", %{"item_id" => "evidence-123"})
 
       assert is_binary(result)
     end
@@ -231,8 +225,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLiveTest do
       {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
 
       result =
-        view
-        |> render_click("quarantine_evidence", %{
+        render_click(view, "quarantine_evidence", %{
           "item_id" => "evidence-123",
           "reason" => "Potential tampering detected"
         })
@@ -243,9 +236,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLiveTest do
     test "verify_integrity event verifies evidence integrity", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
 
-      result =
-        view
-        |> render_click("verify_integrity", %{"item_id" => "evidence-123"})
+      result = render_click(view, "verify_integrity", %{"item_id" => "evidence-123"})
 
       assert is_binary(result)
     end
@@ -253,12 +244,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLiveTest do
     test "export_evidence event exports evidence", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/ops/black/vault")
 
-      result =
-        view
-        |> render_click("export_evidence", %{
-          "item_id" => "evidence-123",
-          "format" => "secure_pdf"
-        })
+      result = render_click(view, "export_evidence", %{"item_id" => "evidence-123", "format" => "secure_pdf"})
 
       assert is_binary(result)
     end

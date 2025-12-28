@@ -68,9 +68,10 @@ defmodule Prismatic.MCP.Tools.IRPipelineTest do
     end
 
     test "ir.execute uses fallback when pipeline not loaded" do
-      result = IRPipeline.execute_tool("ir.execute", %{
-        "description" => "Test workflow execution"
-      })
+      result =
+        IRPipeline.execute_tool("ir.execute", %{
+          "description" => "Test workflow execution"
+        })
 
       case result do
         {:ok, response} ->
@@ -90,16 +91,17 @@ defmodule Prismatic.MCP.Tools.IRPipelineTest do
     end
 
     test "ir.create_workflow works without full pipeline" do
-      {:ok, result} = IRPipeline.execute_tool("ir.create_workflow", %{
-        "goal" => "Test goal",
-        "strategy" => "comprehensive",
-        "inputs" => [
-          %{"name" => "target", "type" => "string", "value" => "test"}
-        ],
-        "outputs" => [
-          %{"name" => "result", "type" => "report"}
-        ]
-      })
+      {:ok, result} =
+        IRPipeline.execute_tool("ir.create_workflow", %{
+          "goal" => "Test goal",
+          "strategy" => "comprehensive",
+          "inputs" => [
+            %{"name" => "target", "type" => "string", "value" => "test"}
+          ],
+          "outputs" => [
+            %{"name" => "result", "type" => "report"}
+          ]
+        })
 
       assert result["success"] == true
       assert result["data"]["status"] == "created"
@@ -108,9 +110,10 @@ defmodule Prismatic.MCP.Tools.IRPipelineTest do
     end
 
     test "ir.workflow_status returns status for unknown workflow" do
-      {:ok, result} = IRPipeline.execute_tool("ir.workflow_status", %{
-        "workflow_id" => "unknown_workflow_123"
-      })
+      {:ok, result} =
+        IRPipeline.execute_tool("ir.workflow_status", %{
+          "workflow_id" => "unknown_workflow_123"
+        })
 
       assert result["success"] == true
       # Either found or not_found depending on blackboard state
@@ -159,34 +162,37 @@ defmodule Prismatic.MCP.Tools.IRPipelineTest do
 
   describe "ir.create_workflow" do
     test "creates workflow with default strategy" do
-      {:ok, result} = IRPipeline.execute_tool("ir.create_workflow", %{
-        "goal" => "Investigate target"
-      })
+      {:ok, result} =
+        IRPipeline.execute_tool("ir.create_workflow", %{
+          "goal" => "Investigate target"
+        })
 
       assert result["success"] == true
       assert result["data"]["workflow"]["strategy"] == "comprehensive"
     end
 
     test "creates workflow with custom strategy" do
-      {:ok, result} = IRPipeline.execute_tool("ir.create_workflow", %{
-        "goal" => "Quick investigation",
-        "strategy" => "quick"
-      })
+      {:ok, result} =
+        IRPipeline.execute_tool("ir.create_workflow", %{
+          "goal" => "Quick investigation",
+          "strategy" => "quick"
+        })
 
       assert result["success"] == true
       assert result["data"]["workflow"]["strategy"] == "quick"
     end
 
     test "creates workflow with inputs and outputs" do
-      {:ok, result} = IRPipeline.execute_tool("ir.create_workflow", %{
-        "goal" => "Email investigation",
-        "inputs" => [
-          %{"name" => "email", "type" => "email_address", "value" => "test@example.com"}
-        ],
-        "outputs" => [
-          %{"name" => "risk_report", "type" => "risk_report"}
-        ]
-      })
+      {:ok, result} =
+        IRPipeline.execute_tool("ir.create_workflow", %{
+          "goal" => "Email investigation",
+          "inputs" => [
+            %{"name" => "email", "type" => "email_address", "value" => "test@example.com"}
+          ],
+          "outputs" => [
+            %{"name" => "risk_report", "type" => "risk_report"}
+          ]
+        })
 
       assert result["success"] == true
       workflow = result["data"]["workflow"]
@@ -200,9 +206,10 @@ defmodule Prismatic.MCP.Tools.IRPipelineTest do
 
   describe "response format" do
     test "successful response has correct structure" do
-      {:ok, result} = IRPipeline.execute_tool("ir.create_workflow", %{
-        "goal" => "Test"
-      })
+      {:ok, result} =
+        IRPipeline.execute_tool("ir.create_workflow", %{
+          "goal" => "Test"
+        })
 
       assert Map.has_key?(result, "success")
       assert Map.has_key?(result, "data")

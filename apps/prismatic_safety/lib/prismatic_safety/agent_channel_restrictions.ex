@@ -113,8 +113,10 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   # Channel restriction configuration
   @max_messages_per_minute_per_agent 100
   @max_messages_per_hour_per_channel 1000
-  @message_size_limit_bytes 1_048_576  # 1MB
-  @channel_token_expiry_seconds 3600   # 1 hour
+  # 1MB
+  @message_size_limit_bytes 1_048_576
+  # 1 hour
+  @channel_token_expiry_seconds 3600
   @audit_retention_days 90
 
   # Authority levels (higher = more privileged)
@@ -245,43 +247,43 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     Configuration for Agent Channel Restrictions.
     """
 
-    defstruct [
-      rate_limits: %{
-        per_minute_per_agent: 100,
-        per_hour_per_channel: 1000,
-        burst_threshold: 20,
-        burst_window_ms: 5000
-      },
-      message_limits: %{
-        max_size_bytes: 1_048_576,
-        max_payload_depth: 10,
-        max_recipients_broadcast: 50
-      },
-      channel_policies: %{
-        default_type: :direct,
-        require_authorization: true,
-        token_expiry_seconds: 3600,
-        auto_revoke_on_violation: true
-      },
-      security: %{
-        content_filtering: true,
-        pattern_detection: true,
-        authority_verification: true,
-        cryptographic_signing: false  # Enable for production
-      },
-      audit: %{
-        enabled: true,
-        retention_days: 90,
-        detailed_payload_logging: false,  # Privacy consideration
-        real_time_monitoring: true
-      },
-      enforcement: %{
-        block_on_violation: true,
-        escalate_repeated_violations: true,
-        violation_threshold_for_block: 3,
-        block_duration_minutes: 60
-      }
-    ]
+    defstruct rate_limits: %{
+                per_minute_per_agent: 100,
+                per_hour_per_channel: 1000,
+                burst_threshold: 20,
+                burst_window_ms: 5000
+              },
+              message_limits: %{
+                max_size_bytes: 1_048_576,
+                max_payload_depth: 10,
+                max_recipients_broadcast: 50
+              },
+              channel_policies: %{
+                default_type: :direct,
+                require_authorization: true,
+                token_expiry_seconds: 3600,
+                auto_revoke_on_violation: true
+              },
+              security: %{
+                content_filtering: true,
+                pattern_detection: true,
+                authority_verification: true,
+                # Enable for production
+                cryptographic_signing: false
+              },
+              audit: %{
+                enabled: true,
+                retention_days: 90,
+                # Privacy consideration
+                detailed_payload_logging: false,
+                real_time_monitoring: true
+              },
+              enforcement: %{
+                block_on_violation: true,
+                escalate_repeated_violations: true,
+                violation_threshold_for_block: 3,
+                block_duration_minutes: 60
+              }
   end
 
   ## Channel Token Structure
@@ -361,9 +363,9 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
       end
   """
   @spec authorize_channel(map()) ::
-    {:authorized, ChannelToken.t()} |
-    {:blocked, atom() | {atom(), term()}} |
-    {:requires_approval, binary()}
+          {:authorized, ChannelToken.t()}
+          | {:blocked, atom() | {atom(), term()}}
+          | {:requires_approval, binary()}
   def authorize_channel(channel_request) when is_map(channel_request) do
     GenServer.call(__MODULE__, {:authorize_channel, channel_request})
   end
@@ -395,9 +397,9 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
       end
   """
   @spec send_message(map()) ::
-    {:delivered, map()} |
-    {:rejected, atom() | {atom(), term()}} |
-    {:queued, binary()}
+          {:delivered, map()}
+          | {:rejected, atom() | {atom(), term()}}
+          | {:queued, binary()}
   def send_message(message) when is_map(message) do
     GenServer.call(__MODULE__, {:send_message, message})
   end
@@ -632,24 +634,27 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
       token ->
         # Record revocation in audit trail
-        audit_entry = create_audit_entry(:channel_revoked, %{
-          token_id: token_id,
-          source_agent: token.source_agent,
-          target_agent: token.target_agent,
-          reason: reason
-        })
+        audit_entry =
+          create_audit_entry(:channel_revoked, %{
+            token_id: token_id,
+            source_agent: token.source_agent,
+            target_agent: token.target_agent,
+            reason: reason
+          })
 
         # Remove token and update state
         updated_tokens = Map.delete(state.channel_tokens, token_id)
         updated_channels = remove_channel_by_token(state.active_channels, token_id)
         updated_stats = increment_stat(state.statistics, :channels_revoked)
 
-        new_state = %{state |
-          channel_tokens: updated_tokens,
-          active_channels: updated_channels,
-          statistics: updated_stats
-        }
-        |> add_audit_entry(audit_entry)
+        new_state =
+          %{
+            state
+            | channel_tokens: updated_tokens,
+              active_channels: updated_channels,
+              statistics: updated_stats
+          }
+          |> add_audit_entry(audit_entry)
 
         {:reply, :ok, new_state}
     end
@@ -657,10 +662,12 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
   @impl true
   def handle_call({:block_agent, agent_id, reason, duration_minutes}, _from, state) do
-    expires_at = case duration_minutes do
-      nil -> nil  # Permanent block
-      minutes -> DateTime.add(DateTime.utc_now(), minutes * 60, :second)
-    end
+    expires_at =
+      case duration_minutes do
+        # Permanent block
+        nil -> nil
+        minutes -> DateTime.add(DateTime.utc_now(), minutes * 60, :second)
+      end
 
     block_record = %{
       agent_id: agent_id,
@@ -675,23 +682,27 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     # Revoke all active channels for this agent
     {revoked_count, updated_tokens} = revoke_agent_channels(state.channel_tokens, agent_id)
 
-    audit_entry = create_audit_entry(:agent_blocked, %{
-      agent_id: agent_id,
-      reason: reason,
-      duration_minutes: duration_minutes,
-      channels_revoked: revoked_count
-    })
+    audit_entry =
+      create_audit_entry(:agent_blocked, %{
+        agent_id: agent_id,
+        reason: reason,
+        duration_minutes: duration_minutes,
+        channels_revoked: revoked_count
+      })
 
-    updated_stats = state.statistics
-    |> increment_stat(:agents_blocked)
-    |> Map.put(:channels_revoked, state.statistics.channels_revoked + revoked_count)
+    updated_stats =
+      state.statistics
+      |> increment_stat(:agents_blocked)
+      |> Map.put(:channels_revoked, state.statistics.channels_revoked + revoked_count)
 
-    new_state = %{state |
-      blocked_agents: updated_blocked,
-      channel_tokens: updated_tokens,
-      statistics: updated_stats
-    }
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{
+        state
+        | blocked_agents: updated_blocked,
+          channel_tokens: updated_tokens,
+          statistics: updated_stats
+      }
+      |> add_audit_entry(audit_entry)
 
     Logger.warning("Agent #{agent_id} blocked: #{reason}")
 
@@ -709,13 +720,15 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
           _block_record ->
             updated_blocked = Map.delete(state.blocked_agents, agent_id)
 
-            audit_entry = create_audit_entry(:agent_unblocked, %{
-              agent_id: agent_id,
-              authorization: authorization
-            })
+            audit_entry =
+              create_audit_entry(:agent_unblocked, %{
+                agent_id: agent_id,
+                authorization: authorization
+              })
 
-            new_state = %{state | blocked_agents: updated_blocked}
-            |> add_audit_entry(audit_entry)
+            new_state =
+              %{state | blocked_agents: updated_blocked}
+              |> add_audit_entry(audit_entry)
 
             Logger.info("Agent #{agent_id} unblocked")
 
@@ -744,11 +757,13 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
   @impl true
   def handle_call({:get_audit_trail, agent_id, filters}, _from, state) do
-    filtered_entries = state.audit_trail
-    |> Enum.filter(fn entry ->
-      involves_agent?(entry, agent_id) and matches_filters?(entry, filters)
-    end)
-    |> Enum.take(1000)  # Limit results
+    filtered_entries =
+      state.audit_trail
+      |> Enum.filter(fn entry ->
+        involves_agent?(entry, agent_id) and matches_filters?(entry, filters)
+      end)
+      # Limit results
+      |> Enum.take(1000)
 
     {:reply, filtered_entries, state}
   end
@@ -786,8 +801,9 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
         audit_entry = create_audit_entry(:configuration_changed, new_config)
 
-        new_state = %{state | configuration: updated_config}
-        |> add_audit_entry(audit_entry)
+        new_state =
+          %{state | configuration: updated_config}
+          |> add_audit_entry(audit_entry)
 
         {:reply, :ok, new_state}
 
@@ -811,8 +827,9 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
         audit_entry = create_audit_entry(:agent_registered, agent_record)
 
-        new_state = %{state | active_channels: updated_active}
-        |> add_audit_entry(audit_entry)
+        new_state =
+          %{state | active_channels: updated_active}
+          |> add_audit_entry(audit_entry)
 
         {:reply, :ok, new_state}
 
@@ -826,9 +843,10 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     # Remove expired tokens
     now = DateTime.utc_now()
 
-    {expired, valid} = Enum.split_with(state.channel_tokens, fn {_id, token} ->
-      DateTime.compare(token.expires_at, now) == :lt
-    end)
+    {expired, valid} =
+      Enum.split_with(state.channel_tokens, fn {_id, token} ->
+        DateTime.compare(token.expires_at, now) == :lt
+      end)
 
     expired_count = length(expired)
 
@@ -836,24 +854,23 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
       Logger.debug("Cleaned up #{expired_count} expired channel tokens")
     end
 
-    updated_stats = %{state.statistics |
-      tokens_expired: state.statistics.tokens_expired + expired_count
+    updated_stats = %{
+      state.statistics
+      | tokens_expired: state.statistics.tokens_expired + expired_count
     }
 
     schedule_token_cleanup()
 
-    {:noreply, %{state |
-      channel_tokens: Map.new(valid),
-      statistics: updated_stats
-    }}
+    {:noreply, %{state | channel_tokens: Map.new(valid), statistics: updated_stats}}
   end
 
   @impl true
   def handle_info(:rate_limit_reset, state) do
     # Reset per-minute rate limits
-    updated_rate_limits = Enum.reduce(state.rate_limits, %{}, fn {key, limits}, acc ->
-      Map.put(acc, key, %{limits | minute_count: 0})
-    end)
+    updated_rate_limits =
+      Enum.reduce(state.rate_limits, %{}, fn {key, limits}, acc ->
+        Map.put(acc, key, %{limits | minute_count: 0})
+      end)
 
     schedule_rate_limit_reset()
 
@@ -863,11 +880,13 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   @impl true
   def handle_info(:audit_flush, state) do
     # Trim old audit entries
-    cutoff_time = DateTime.add(DateTime.utc_now(), -state.configuration.audit.retention_days * 86400, :second)
+    cutoff_time =
+      DateTime.add(DateTime.utc_now(), -state.configuration.audit.retention_days * 86400, :second)
 
-    trimmed_audit = Enum.filter(state.audit_trail, fn entry ->
-      DateTime.compare(entry.timestamp, cutoff_time) == :gt
-    end)
+    trimmed_audit =
+      Enum.filter(state.audit_trail, fn entry ->
+        DateTime.compare(entry.timestamp, cutoff_time) == :gt
+      end)
 
     schedule_audit_flush()
 
@@ -879,13 +898,14 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     # Analyze message patterns for coordinated bypass attempts
     analysis_result = analyze_communication_patterns(state)
 
-    new_state = case analysis_result do
-      {:alert, alert_details} ->
-        handle_pattern_alert(alert_details, state)
+    new_state =
+      case analysis_result do
+        {:alert, alert_details} ->
+          handle_pattern_alert(alert_details, state)
 
-      :normal ->
-        state
-    end
+        :normal ->
+          state
+      end
 
     schedule_pattern_analysis()
 
@@ -897,9 +917,10 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     # Remove expired blocks
     now = DateTime.utc_now()
 
-    {expired, still_blocked} = Enum.split_with(state.blocked_agents, fn {_id, block} ->
-      block.expires_at != nil and DateTime.compare(block.expires_at, now) == :lt
-    end)
+    {expired, still_blocked} =
+      Enum.split_with(state.blocked_agents, fn {_id, block} ->
+        block.expires_at != nil and DateTime.compare(block.expires_at, now) == :lt
+      end)
 
     case expired do
       [_ | _] ->
@@ -1035,36 +1056,41 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     updated_rate_limits = update_rate_limits(state.rate_limits, source_agent)
 
     # Record in audit trail
-    audit_entry = create_audit_entry(:channel_authorized, %{
-      token_id: token.token_id,
-      source_agent: token.source_agent,
-      target_agent: token.target_agent,
-      channel_type: token.channel_type
-    })
+    audit_entry =
+      create_audit_entry(:channel_authorized, %{
+        token_id: token.token_id,
+        source_agent: token.source_agent,
+        target_agent: token.target_agent,
+        channel_type: token.channel_type
+      })
 
     updated_tokens = Map.put(state.channel_tokens, token.token_id, token)
     updated_stats = increment_stat(state.statistics, :channels_authorized)
 
-    new_state = %{state |
-      channel_tokens: updated_tokens,
-      rate_limits: updated_rate_limits,
-      statistics: updated_stats
-    }
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{
+        state
+        | channel_tokens: updated_tokens,
+          rate_limits: updated_rate_limits,
+          statistics: updated_stats
+      }
+      |> add_audit_entry(audit_entry)
 
     {{:authorized, token}, new_state}
   end
 
   defp handle_authorization_result({:blocked, reason}, request, state) do
-    audit_entry = create_audit_entry(:channel_blocked, %{
-      request: request,
-      reason: reason
-    })
+    audit_entry =
+      create_audit_entry(:channel_blocked, %{
+        request: request,
+        reason: reason
+      })
 
     updated_stats = increment_stat(state.statistics, :channels_blocked)
 
-    new_state = %{state | statistics: updated_stats}
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{state | statistics: updated_stats}
+      |> add_audit_entry(audit_entry)
 
     {{:blocked, reason}, new_state}
   end
@@ -1072,14 +1098,16 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   defp handle_authorization_result({:requires_approval, intermediary}, request, state) do
     ticket_id = generate_approval_ticket_id()
 
-    audit_entry = create_audit_entry(:channel_pending_approval, %{
-      ticket_id: ticket_id,
-      request: request,
-      required_intermediary: intermediary
-    })
+    audit_entry =
+      create_audit_entry(:channel_pending_approval, %{
+        ticket_id: ticket_id,
+        request: request,
+        required_intermediary: intermediary
+      })
 
-    new_state = state
-    |> add_audit_entry(audit_entry)
+    new_state =
+      state
+      |> add_audit_entry(audit_entry)
 
     {{:requires_approval, ticket_id}, new_state}
   end
@@ -1116,6 +1144,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   end
 
   defp validate_channel_token(nil, _state), do: {:error, :missing_token}
+
   defp validate_channel_token(token_id, state) do
     case Map.get(state.channel_tokens, token_id) do
       nil ->
@@ -1155,20 +1184,22 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     violations = []
 
     # Check for dangerous patterns if content filtering enabled
-    violations = if config.content_filtering do
-      payload_string = inspect(payload)
-      pattern_violations = detect_dangerous_patterns(payload_string)
-      violations ++ pattern_violations
-    else
-      violations
-    end
+    violations =
+      if config.content_filtering do
+        payload_string = inspect(payload)
+        pattern_violations = detect_dangerous_patterns(payload_string)
+        violations ++ pattern_violations
+      else
+        violations
+      end
 
     # Check payload depth
-    violations = if exceeds_depth_limit?(payload, config) do
-      violations ++ [%{type: :depth_exceeded, details: "Payload exceeds maximum depth"}]
-    else
-      violations
-    end
+    violations =
+      if exceeds_depth_limit?(payload, config) do
+        violations ++ [%{type: :depth_exceeded, details: "Payload exceeds maximum depth"}]
+      else
+        violations
+      end
 
     case violations do
       [] -> {:valid, sanitize_payload(payload)}
@@ -1179,7 +1210,14 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   defp detect_dangerous_patterns(content) do
     Enum.reduce(@dangerous_patterns, [], fn pattern, acc ->
       if Regex.match?(pattern, content) do
-        [%{type: :dangerous_pattern, pattern: inspect(pattern), details: "Content matches dangerous pattern"} | acc]
+        [
+          %{
+            type: :dangerous_pattern,
+            pattern: inspect(pattern),
+            details: "Content matches dangerous pattern"
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -1190,21 +1228,25 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     max_depth = Map.get(config, :max_payload_depth, 10)
     calculate_depth(payload) > max_depth
   end
+
   defp exceeds_depth_limit?(_, _), do: false
 
   defp calculate_depth(data, current_depth \\ 0)
+
   defp calculate_depth(data, current_depth) when is_map(data) do
     case Map.values(data) do
       [] -> current_depth
       values -> Enum.max(Enum.map(values, &calculate_depth(&1, current_depth + 1)))
     end
   end
+
   defp calculate_depth(data, current_depth) when is_list(data) do
     case data do
       [] -> current_depth
       items -> Enum.max(Enum.map(items, &calculate_depth(&1, current_depth + 1)))
     end
   end
+
   defp calculate_depth(_, current_depth), do: current_depth
 
   defp sanitize_payload(payload) when is_map(payload) do
@@ -1214,9 +1256,11 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     |> Enum.map(fn {k, v} -> {k, sanitize_payload(v)} end)
     |> Map.new()
   end
+
   defp sanitize_payload(payload) when is_list(payload) do
     Enum.map(payload, &sanitize_payload/1)
   end
+
   defp sanitize_payload(payload), do: payload
 
   defp check_message_size(payload, state) do
@@ -1230,7 +1274,11 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     end
   end
 
-  defp handle_send_result({:delivered, %{token: token, sanitized_payload: payload}}, _message, state) do
+  defp handle_send_result(
+         {:delivered, %{token: token, sanitized_payload: payload}},
+         _message,
+         state
+       ) do
     message_id = generate_message_id()
     now = DateTime.utc_now()
 
@@ -1258,39 +1306,45 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     updated_rate_limits = update_rate_limits(state.rate_limits, token.source_agent)
 
     # Audit trail
-    audit_entry = create_audit_entry(:message_delivered, %{
-      message_id: message_id,
-      source: token.source_agent,
-      target: token.target_agent
-    })
+    audit_entry =
+      create_audit_entry(:message_delivered, %{
+        message_id: message_id,
+        source: token.source_agent,
+        target: token.target_agent
+      })
 
     updated_stats = increment_stat(state.statistics, :messages_processed)
 
-    new_state = %{state |
-      message_history: updated_history,
-      rate_limits: updated_rate_limits,
-      statistics: updated_stats
-    }
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{
+        state
+        | message_history: updated_history,
+          rate_limits: updated_rate_limits,
+          statistics: updated_stats
+      }
+      |> add_audit_entry(audit_entry)
 
     {{:delivered, receipt}, new_state}
   end
 
   defp handle_send_result({:rejected, reason}, message, state) do
-    audit_entry = create_audit_entry(:message_rejected, %{
-      sender: Map.get(message, :sender),
-      reason: reason
-    })
+    audit_entry =
+      create_audit_entry(:message_rejected, %{
+        sender: Map.get(message, :sender),
+        reason: reason
+      })
 
-    updated_stats = state.statistics
-    |> increment_stat(:messages_blocked)
-    |> increment_stat(:violations_detected)
+    updated_stats =
+      state.statistics
+      |> increment_stat(:messages_blocked)
+      |> increment_stat(:violations_detected)
 
     # Check if we should block the agent
     state_after_block = maybe_auto_block_agent(Map.get(message, :sender), reason, state)
 
-    new_state = %{state_after_block | statistics: updated_stats}
-    |> add_audit_entry(audit_entry)
+    new_state =
+      %{state_after_block | statistics: updated_stats}
+      |> add_audit_entry(audit_entry)
 
     {{:rejected, reason}, new_state}
   end
@@ -1315,7 +1369,8 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
       expires_at: DateTime.add(now, expiry_seconds, :second),
       constraints: %{
         message_types: Map.get(request, :message_types, [:any]),
-        rate_limit_multiplier: get_channel_rate_multiplier(Map.get(request, :channel_type, :direct))
+        rate_limit_multiplier:
+          get_channel_rate_multiplier(Map.get(request, :channel_type, :direct))
       },
       metadata: Map.get(request, :metadata, %{})
     }
@@ -1356,12 +1411,15 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
         String.to_atom(type_string)
     end
   end
+
   defp extract_agent_type(agent_id) when is_atom(agent_id), do: agent_id
   defp extract_agent_type(_), do: :unknown
 
   defp get_agent_authority_level(agent_id, state) do
     case Map.get(state.active_channels, agent_id) do
-      %{authority_level: level} -> level
+      %{authority_level: level} ->
+        level
+
       _ ->
         # Infer from agent type
         agent_type = extract_agent_type(agent_id)
@@ -1394,9 +1452,10 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   end
 
   defp revoke_agent_channels(tokens, agent_id) do
-    {to_revoke, to_keep} = Enum.split_with(tokens, fn {_id, token} ->
-      token.source_agent == agent_id or token.target_agent == agent_id
-    end)
+    {to_revoke, to_keep} =
+      Enum.split_with(tokens, fn {_id, token} ->
+        token.source_agent == agent_id or token.target_agent == agent_id
+      end)
 
     {length(to_revoke), Map.new(to_keep)}
   end
@@ -1409,6 +1468,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   end
 
   defp maybe_auto_block_agent(nil, _reason, state), do: state
+
   defp maybe_auto_block_agent(agent_id, reason, state) do
     enforcement_config = state.configuration.enforcement
     channel_policies = state.configuration.channel_policies
@@ -1448,8 +1508,8 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
     Enum.count(audit_trail, fn entry ->
       DateTime.compare(entry.timestamp, cutoff) == :gt and
-      involves_agent?(entry, agent_id) and
-      entry.event_type in [:message_rejected, :channel_blocked]
+        involves_agent?(entry, agent_id) and
+        entry.event_type in [:message_rejected, :channel_blocked]
     end)
   end
 
@@ -1457,15 +1517,16 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     data = Map.get(entry, :data, %{})
 
     Map.get(data, :sender) == agent_id or
-    Map.get(data, :source_agent) == agent_id or
-    Map.get(data, :agent_id) == agent_id
+      Map.get(data, :source_agent) == agent_id or
+      Map.get(data, :agent_id) == agent_id
   end
 
   defp matches_filters?(_entry, filters) when filters == %{}, do: true
+
   defp matches_filters?(entry, filters) do
     Enum.all?(filters, fn {key, value} ->
       Map.get(entry, key) == value or
-      Map.get(entry.data, key) == value
+        Map.get(entry.data, key) == value
     end)
   end
 
@@ -1477,11 +1538,12 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
     coordination_score = calculate_coordination_score(recent_messages)
 
     if coordination_score > 0.8 do
-      {:alert, %{
-        type: :potential_coordination,
-        score: coordination_score,
-        detected_at: DateTime.utc_now()
-      }}
+      {:alert,
+       %{
+         type: :potential_coordination,
+         score: coordination_score,
+         detected_at: DateTime.utc_now()
+       }}
     else
       :normal
     end
@@ -1501,7 +1563,8 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
           avg_diff = Enum.sum(time_diffs) / length(time_diffs)
 
           # Very low average diff indicates potential coordination
-          if avg_diff < 100 do  # Less than 100ms average
+          # Less than 100ms average
+          if avg_diff < 100 do
             0.9
           else
             0.0
@@ -1515,6 +1578,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
   defp calculate_time_diffs([]), do: []
   defp calculate_time_diffs([_]), do: []
+
   defp calculate_time_diffs([t1, t2 | rest]) do
     diff = abs(DateTime.diff(t1, t2, :millisecond))
     [diff | calculate_time_diffs([t2 | rest])]
@@ -1574,9 +1638,10 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   defp summarize_rate_limits(rate_limits) do
     total_agents = map_size(rate_limits)
 
-    total_messages = Enum.reduce(rate_limits, 0, fn {_id, limits}, acc ->
-      acc + Map.get(limits, :minute_count, 0)
-    end)
+    total_messages =
+      Enum.reduce(rate_limits, 0, fn {_id, limits}, acc ->
+        acc + Map.get(limits, :minute_count, 0)
+      end)
 
     %{
       agents_tracked: total_agents,
@@ -1595,17 +1660,19 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   end
 
   defp assess_system_health(state) do
-    violation_rate = if state.statistics.messages_processed > 0 do
-      state.statistics.violations_detected / state.statistics.messages_processed
-    else
-      0.0
-    end
+    violation_rate =
+      if state.statistics.messages_processed > 0 do
+        state.statistics.violations_detected / state.statistics.messages_processed
+      else
+        0.0
+      end
 
-    blocked_ratio = if map_size(state.active_channels) > 0 do
-      map_size(state.blocked_agents) / map_size(state.active_channels)
-    else
-      0.0
-    end
+    blocked_ratio =
+      if map_size(state.active_channels) > 0 do
+        map_size(state.blocked_agents) / map_size(state.active_channels)
+      else
+        0.0
+      end
 
     cond do
       violation_rate > 0.3 or blocked_ratio > 0.5 -> :critical
@@ -1632,7 +1699,15 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   end
 
   defp validate_configuration(config) when is_map(config) do
-    valid_keys = [:rate_limits, :message_limits, :channel_policies, :security, :audit, :enforcement]
+    valid_keys = [
+      :rate_limits,
+      :message_limits,
+      :channel_policies,
+      :security,
+      :audit,
+      :enforcement
+    ]
+
     invalid_keys = Map.keys(config) -- valid_keys
 
     case invalid_keys do
@@ -1640,16 +1715,20 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
       keys -> {:error, {:invalid_configuration_keys, keys}}
     end
   end
+
   defp validate_configuration(_), do: {:error, :invalid_configuration_format}
 
   defp verify_safety_integration do
     required_modules = [ImmutableCore]
 
     case Enum.find(required_modules, fn module -> not Code.ensure_loaded?(module) end) do
-      nil -> :ok
+      nil ->
+        :ok
+
       missing_module ->
         Logger.warning("Safety module not available: #{missing_module}")
-        :ok  # Continue anyway for resilience
+        # Continue anyway for resilience
+        :ok
     end
   end
 
@@ -1688,6 +1767,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
       _key, _v1, v2 -> v2
     end)
   end
+
   defp deep_merge(_original, override), do: override
 
   # ID generators
@@ -1709,22 +1789,27 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
   # Scheduling functions
   defp schedule_token_cleanup do
-    Process.send_after(self(), :token_cleanup, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :token_cleanup, 60_000)
   end
 
   defp schedule_rate_limit_reset do
-    Process.send_after(self(), :rate_limit_reset, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :rate_limit_reset, 60_000)
   end
 
   defp schedule_audit_flush do
-    Process.send_after(self(), :audit_flush, 3600_000)  # Every hour
+    # Every hour
+    Process.send_after(self(), :audit_flush, 3600_000)
   end
 
   defp schedule_pattern_analysis do
-    Process.send_after(self(), :pattern_analysis, 30_000)  # Every 30 seconds
+    # Every 30 seconds
+    Process.send_after(self(), :pattern_analysis, 30_000)
   end
 
   defp schedule_unblock_check do
-    Process.send_after(self(), :unblock_expired, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :unblock_expired, 60_000)
   end
 end

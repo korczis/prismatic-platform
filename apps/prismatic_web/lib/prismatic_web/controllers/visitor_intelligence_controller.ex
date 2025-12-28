@@ -804,7 +804,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   defp persist_event_to_db(event) do
     # Integration with Prismatic.VisitorIntelligence context using TimescaleDB schema
     if Code.ensure_loaded?(Prismatic.VisitorIntelligence) &&
-       function_exported?(Prismatic.VisitorIntelligence, :create_or_update_session, 1) do
+         function_exported?(Prismatic.VisitorIntelligence, :create_or_update_session, 1) do
       try do
         # Parse user agent to extract device info
         {os, browser, device_type} = parse_user_agent(Map.get(event, :user_agent, ""))
@@ -872,7 +872,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   defp persist_fingerprint_to_db(fingerprint) do
     # Store fingerprint components in session metadata
     if Code.ensure_loaded?(Prismatic.VisitorIntelligence) &&
-       function_exported?(Prismatic.VisitorIntelligence, :create_or_update_session, 1) do
+         function_exported?(Prismatic.VisitorIntelligence, :create_or_update_session, 1) do
       try do
         session_attrs = %{
           fingerprint: Map.get(fingerprint, :hash),

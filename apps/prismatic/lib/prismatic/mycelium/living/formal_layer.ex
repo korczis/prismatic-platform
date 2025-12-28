@@ -64,7 +64,7 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
 
   @type inference_result :: %{
           query: term(),
-          result: :true | :false | :unknown,
+          result: true | false | :unknown,
           bindings: map(),
           derivation: [term()]
         }
@@ -227,12 +227,13 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      lean4_available: state.lean4_available,
-      prolog_available: state.prolog_available,
-      cache_size: map_size(state.verification_cache) + map_size(state.inference_cache),
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        lean4_available: state.lean4_available,
+        prolog_available: state.prolog_available,
+        cache_size: map_size(state.verification_cache) + map_size(state.inference_cache),
+        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+      })
 
     {:reply, stats, state}
   end
@@ -363,8 +364,8 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
     facts = Map.get(knowledge_base, :facts, [])
 
     cond do
-      query in facts -> :true
-      is_map(query) and Map.get(query, :predicate) in Enum.map(facts, & &1) -> :true
+      query in facts -> true
+      is_map(query) and Map.get(query, :predicate) in Enum.map(facts, & &1) -> true
       true -> :unknown
     end
   end
@@ -499,8 +500,10 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
       property_verification: property_results,
       invariant_verification: invariant_results,
       constraint_satisfaction: constraint_results,
-      overall_status: determine_overall_status(property_results, invariant_results, constraint_results),
-      confidence: calculate_overall_confidence(property_results, invariant_results, constraint_results),
+      overall_status:
+        determine_overall_status(property_results, invariant_results, constraint_results),
+      confidence:
+        calculate_overall_confidence(property_results, invariant_results, constraint_results),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
@@ -537,7 +540,9 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
 
   defp check_lean4_availability(path) do
     case System.cmd("which", ["lean4"], stderr_to_stdout: true) do
-      {_, 0} -> true
+      {_, 0} ->
+        true
+
       _ ->
         if File.exists?(path || "") do
           true
@@ -553,7 +558,9 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
 
   defp check_prolog_availability(path) do
     case System.cmd("which", ["swipl"], stderr_to_stdout: true) do
-      {_, 0} -> true
+      {_, 0} ->
+        true
+
       _ ->
         if File.exists?(path || "") do
           true

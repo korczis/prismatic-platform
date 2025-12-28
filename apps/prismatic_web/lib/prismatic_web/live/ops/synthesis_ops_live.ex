@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
   # Refresh every 10 seconds for real-time monitoring
@@ -124,9 +125,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
 
     export_result = export_synthesis_results(synthesis_id, format)
 
-    socket =
-      socket
-      |> put_flash(:info, "Synthesis exported: #{export_result.filename}")
+    socket = put_flash(socket, :info, "Synthesis exported: #{export_result.filename}")
 
     {:noreply, socket}
   end
@@ -144,8 +143,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           Multi-source intelligence synthesis and correlation analysis
         </p>
       </div>
-
-      <!-- Synthesis Metrics Overview -->
+      
+    <!-- Synthesis Metrics Overview -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
         <div class="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6">
           <div class="text-sm font-medium text-purple-600 dark:text-purple-400">
@@ -183,8 +182,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           </div>
         </div>
       </div>
-
-      <!-- Synthesis Operations Control Panel -->
+      
+    <!-- Synthesis Operations Control Panel -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Quick Synthesis Actions -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -226,8 +225,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
             </button>
           </div>
         </div>
-
-        <!-- Synthesis Queue Status -->
+        
+    <!-- Synthesis Queue Status -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Synthesis Queue
@@ -245,7 +244,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
                       "completed" -> "bg-blue-500"
                       _ -> "bg-gray-500"
                     end
-                  ]}></div>
+                  ]}>
+                  </div>
                   <div>
                     <span class="text-sm font-medium text-gray-900 dark:text-white">
                       {job.name}
@@ -277,8 +277,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           </div>
         </div>
       </div>
-
-      <!-- Correlation Matrix Visualization -->
+      
+    <!-- Correlation Matrix Visualization -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Correlation Heatmap -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -288,17 +288,19 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
               id="correlation-heatmap"
               phx-hook="D3Heatmap"
               data-heatmap-data={Jason.encode!(@correlation_matrix)}
-              data-heatmap-config={Jason.encode!(%{
-                title: "Source Correlation Strength",
-                colorScheme: "viridis",
-                showLabels: true
-              })}
+              data-heatmap-config={
+                Jason.encode!(%{
+                  title: "Source Correlation Strength",
+                  colorScheme: "viridis",
+                  showLabels: true
+                })
+              }
             >
             </div>
           </div>
         </div>
-
-        <!-- Confidence Distribution -->
+        
+    <!-- Confidence Distribution -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Confidence Distribution</h3>
           <div class="relative h-64">
@@ -307,19 +309,21 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
               phx-hook="ChartJS"
               data-chart-type="doughnut"
               data-chart-data={Jason.encode!(@confidence_distribution)}
-              data-chart-options={Jason.encode!(%{
-                title: %{text: "Synthesis Confidence Levels"},
-                plugins: %{
-                  legend: %{position: "bottom"}
-                }
-              })}
+              data-chart-options={
+                Jason.encode!(%{
+                  title: %{text: "Synthesis Confidence Levels"},
+                  plugins: %{
+                    legend: %{position: "bottom"}
+                  }
+                })
+              }
             >
             </canvas>
           </div>
         </div>
       </div>
-
-      <!-- Pattern Matches and Cross-References -->
+      
+    <!-- Pattern Matches and Cross-References -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Recent Pattern Matches -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -338,7 +342,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
                       c when c >= 0.4 -> "bg-orange-500"
                       _ -> "bg-red-500"
                     end
-                  ]}></div>
+                  ]}>
+                  </div>
                   <div>
                     <span class="text-sm font-medium text-gray-900 dark:text-white">
                       {pattern.type}
@@ -355,8 +360,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
             <% end %>
           </div>
         </div>
-
-        <!-- Cross-Reference Network -->
+        
+    <!-- Cross-Reference Network -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Cross-Reference Network
@@ -390,8 +395,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           </div>
         </div>
       </div>
-
-      <!-- Performance Metrics -->
+      
+    <!-- Performance Metrics -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Synthesis Performance Metrics
@@ -601,7 +606,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
   end
 
   defp export_synthesis_results(synthesis_id, format) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.to_unix(DateTime.utc_now())
+
     %{
       filename: "synthesis_#{synthesis_id}_#{timestamp}.#{format}",
       format: format,

@@ -91,7 +91,8 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
 
   # Configuration for maximum rigidity
   @rigidity_level 10
-  @sync_interval :timer.seconds(30)  # Aggressive sync
+  # Aggressive sync
+  @sync_interval :timer.seconds(30)
   @gitlab_timeout 15_000
   @max_concurrent_operations 50
 
@@ -402,8 +403,12 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
       coordination_tasks
       |> Enum.map(fn task ->
         case Task.yield(task, 10_000) do
-          {:ok, result} -> result
-          nil -> Task.shutdown(task, :brutal_kill); {:error, :timeout}
+          {:ok, result} ->
+            result
+
+          nil ->
+            Task.shutdown(task, :brutal_kill)
+            {:error, :timeout}
         end
       end)
 
@@ -439,7 +444,6 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
         |> Enum.map(fn violation ->
           case create_or_update_issue_for_violation(violation, state) do
             {:ok, _issue} -> 1
-            {:error, _reason} -> 0
           end
         end)
         |> Enum.sum()
@@ -455,7 +459,8 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
 
     if state.gitlab_client.status == :ready do
       # Get open MRs and apply quality gates
-      mrs_processed = 5  # Simulated
+      # Simulated
+      mrs_processed = 5
       {:ok, %{mrs_processed: mrs_processed}}
     else
       {:error, :gitlab_not_configured}
@@ -467,7 +472,8 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
 
     if state.gitlab_client.status == :ready do
       # Trigger quality pipelines
-      pipelines_triggered = 2  # Simulated
+      # Simulated
+      pipelines_triggered = 2
       {:ok, %{pipelines_triggered: pipelines_triggered}}
     else
       {:error, :gitlab_not_configured}
@@ -478,7 +484,8 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
     Logger.debug("[GitLab Supreme] Coordinating AIAD integration with 10/10 rigidity...")
 
     # Sync AIAD agents with GitLab
-    aiad_actions = 8  # Simulated
+    # Simulated
+    aiad_actions = 8
     {:ok, %{aiad_actions: aiad_actions}}
   end
 
@@ -486,15 +493,19 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
     Logger.debug("[GitLab Supreme] Coordinating self-healing integration with 10/10 rigidity...")
 
     # Trigger self-healing processes
-    healing_triggers = 3  # Simulated
+    # Simulated
+    healing_triggers = 3
     {:ok, %{healing_triggers: healing_triggers}}
   end
 
   defp coordinate_self_evolution_integration(_opts, _state) do
-    Logger.debug("[GitLab Supreme] Coordinating self-evolution integration with 10/10 rigidity...")
+    Logger.debug(
+      "[GitLab Supreme] Coordinating self-evolution integration with 10/10 rigidity..."
+    )
 
     # Trigger evolution processes
-    evolution_triggers = 2  # Simulated
+    # Simulated
+    evolution_triggers = 2
     {:ok, %{evolution_triggers: evolution_triggers}}
   end
 
@@ -748,7 +759,8 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
       metrics
       | issues_created: metrics.issues_created + coordination_result.issues_processed,
         mrs_processed: metrics.mrs_processed + coordination_result.mrs_processed,
-        pipelines_triggered: metrics.pipelines_triggered + coordination_result.pipelines_triggered,
+        pipelines_triggered:
+          metrics.pipelines_triggered + coordination_result.pipelines_triggered,
         aiad_actions: metrics.aiad_actions + coordination_result.aiad_actions,
         healing_triggers: metrics.healing_triggers + coordination_result.healing_triggers,
         evolution_triggers: metrics.evolution_triggers + coordination_result.evolution_triggers,

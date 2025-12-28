@@ -13,7 +13,13 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
   use ExUnit.Case, async: false
   use ExUnitProperties
 
-  alias Prismatic.VisitorIntelligence.Broadway.{Ingest, EventProcessor, WebSocketProducer, TelemetryReporter}
+  alias Prismatic.VisitorIntelligence.Broadway.{
+    Ingest,
+    EventProcessor,
+    WebSocketProducer,
+    TelemetryReporter
+  }
+
   alias Prismatic.VisitorIntelligence.{SafeCandidate, IntentExtractor, FeatureControl, Telemetry}
 
   @max_runs 50
@@ -30,7 +36,8 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
     {:ok, _} = start_supervised(WebSocketProducer)
     {:ok, _} = start_supervised(TelemetryReporter)
 
-    Process.sleep(200)  # Allow initialization
+    # Allow initialization
+    Process.sleep(200)
 
     :ok
   end
@@ -38,13 +45,13 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
   describe "data ingestion properties" do
     property "ingest always returns consistent structure for valid data" do
       check all(
-        workspace_id <- valid_workspace_id(),
-        visitor_id <- valid_visitor_id(),
-        session_id <- valid_session_id(),
-        ip_address <- valid_ip_address(),
-        user_agent <- valid_user_agent(),
-        events <- list_of(valid_event(), max_length: 10)
-      ) do
+              workspace_id <- valid_workspace_id(),
+              visitor_id <- valid_visitor_id(),
+              session_id <- valid_session_id(),
+              ip_address <- valid_ip_address(),
+              user_agent <- valid_user_agent(),
+              events <- list_of(valid_event(), max_length: 10)
+            ) do
         visitor_data = %{
           workspace_id: workspace_id,
           visitor_id: visitor_id,
@@ -97,16 +104,17 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
     property "ingest is deterministic for same input" do
       check all(
-        workspace_id <- string(:alphanumeric, min_length: 10, max_length: 50),
-        visitor_id <- string(:alphanumeric, min_length: 10, max_length: 50)
-      ) do
+              workspace_id <- string(:alphanumeric, min_length: 10, max_length: 50),
+              visitor_id <- string(:alphanumeric, min_length: 10, max_length: 50)
+            ) do
         visitor_data = %{
           workspace_id: workspace_id,
           visitor_id: visitor_id,
           session_id: "deterministic_session",
           ip_address: "192.168.1.100",
           user_agent: "Property Test Agent",
-          timestamp: ~U[2025-01-01 12:00:00Z],  # Fixed timestamp
+          # Fixed timestamp
+          timestamp: ~U[2025-01-01 12:00:00Z],
           events: [
             %{type: "page_view", url: "/test", timestamp: ~U[2025-01-01 12:00:00Z]}
           ]
@@ -124,10 +132,10 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
   describe "safe candidate properties" do
     property "safety validation is consistent" do
       check all(
-        workspace_id <- valid_workspace_id(),
-        visitor_id <- valid_visitor_id(),
-        ip_address <- valid_ip_address()
-      ) do
+              workspace_id <- valid_workspace_id(),
+              visitor_id <- valid_visitor_id(),
+              ip_address <- valid_ip_address()
+            ) do
         # First create valid processed data
         processed_data = %{
           workspace_id: workspace_id,
@@ -222,9 +230,9 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
     property "intent analysis is stable for similar inputs" do
       check all(
-        base_events <- list_of(valid_event(), min_length: 3, max_length: 10),
-        visitor_id <- valid_visitor_id()
-      ) do
+              base_events <- list_of(valid_event(), min_length: 3, max_length: 10),
+              visitor_id <- valid_visitor_id()
+            ) do
         # Create two similar datasets
         safe_data1 = %{
           workspace_id: "stability_test_workspace",
@@ -246,16 +254,15 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
         with {:ok, analysis1} <- IntentExtractor.analyze_intent(safe_data1),
              {:ok, analysis2} <- IntentExtractor.analyze_intent(safe_data2) do
-
           # Intent should be the same for similar data
           assert analysis1.primary_intent == analysis2.primary_intent
 
           # Confidence should be similar (within 0.2)
           confidence_diff = abs(analysis1.confidence_score - analysis2.confidence_score)
           assert confidence_diff <= 0.2
-
         else
-          _ -> true  # If analysis fails for some reason, that's acceptable
+          # If analysis fails for some reason, that's acceptable
+          _ -> true
         end
       end
     end
@@ -264,9 +271,15 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
   describe "feature control properties" do
     property "feature decisions have valid structure" do
       check all(
-        workspace_id <- valid_workspace_id(),
-        feature <- member_of([:visitor_tracking, :rate_limiting, :personalization, :advanced_analytics])
-      ) do
+              workspace_id <- valid_workspace_id(),
+              feature <-
+                member_of([
+                  :visitor_tracking,
+                  :rate_limiting,
+                  :personalization,
+                  :advanced_analytics
+                ])
+            ) do
         case FeatureControl.evaluate_feature(workspace_id, feature) do
           {:ok, decision} ->
             # Decision structure invariants
@@ -295,9 +308,9 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
     property "A/B variant assignment is deterministic" do
       check all(
-        workspace_id <- valid_workspace_id(),
-        variants <- list_of(atom(:alphanumeric), min_length: 2, max_length: 5)
-      ) do
+              workspace_id <- valid_workspace_id(),
+              variants <- list_of(atom(:alphanumeric), min_length: 2, max_length: 5)
+            ) do
         case FeatureControl.assign_ab_variant(workspace_id, :visitor_tracking, variants) do
           {:ok, assignment1} ->
             case FeatureControl.assign_ab_variant(workspace_id, :visitor_tracking, variants) do
@@ -313,10 +326,12 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
                 assert assignment1.expected_lift >= 0.0
                 assert assignment2.expected_lift >= 0.0
 
-              {:error, _} -> true
+              {:error, _} ->
+                true
             end
 
-          {:error, _} -> true
+          {:error, _} ->
+            true
         end
       end
     end
@@ -348,9 +363,10 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
     property "event processing preserves data integrity" do
       check all(
-        event_type <- member_of([:page_view, :click_event, :form_submit, :api_call, :error_event]),
-        event_data <- valid_event_data()
-      ) do
+              event_type <-
+                member_of([:page_view, :click_event, :form_submit, :api_call, :error_event]),
+              event_data <- valid_event_data()
+            ) do
         original_event = %{
           type: event_type,
           data: event_data,
@@ -378,15 +394,19 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
   describe "telemetry properties" do
     property "telemetry emission never crashes system" do
       check all(
-        event_type <- atom(:alphanumeric),
-        event_data <- any_event_data()
-      ) do
+              event_type <- atom(:alphanumeric),
+              event_data <- any_event_data()
+            ) do
         # Should never crash regardless of input
         result = Telemetry.emit_event(event_type, event_data)
 
         case result do
-          :ok -> true
-          {:error, _reason} -> true
+          :ok ->
+            true
+
+          {:error, _reason} ->
+            true
+
           other ->
             # Unexpected return format
             assert false, "Unexpected telemetry result: #{inspect(other)}"
@@ -434,7 +454,9 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
         result = WebSocketProducer.send_stream(stream_data)
 
         case result do
-          :ok -> true
+          :ok ->
+            true
+
           {:error, reason} ->
             # Should provide meaningful error
             assert is_atom(reason) or is_binary(reason)
@@ -446,10 +468,10 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
   describe "pipeline integration properties" do
     property "end-to-end pipeline maintains data lineage" do
       check all(
-        workspace_id <- string(:alphanumeric, min_length: 5, max_length: 20),
-        visitor_id <- string(:alphanumeric, min_length: 5, max_length: 20),
-        event_count <- integer(1..5)
-      ) do
+              workspace_id <- string(:alphanumeric, min_length: 5, max_length: 20),
+              visitor_id <- string(:alphanumeric, min_length: 5, max_length: 20),
+              event_count <- integer(1..5)
+            ) do
         visitor_data = %{
           workspace_id: workspace_id,
           visitor_id: visitor_id,
@@ -457,16 +479,16 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
           ip_address: "203.0.113.42",
           user_agent: "Lineage Test Agent",
           timestamp: DateTime.utc_now(),
-          events: for i <- 1..event_count do
-            %{type: "page_view", url: "/lineage#{i}", timestamp: DateTime.utc_now()}
-          end
+          events:
+            for i <- 1..event_count do
+              %{type: "page_view", url: "/lineage#{i}", timestamp: DateTime.utc_now()}
+            end
         }
 
         # Process through pipeline
         with {:ok, processed} <- Ingest.process_visitor_data(visitor_data),
              {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
              {:ok, intent_analysis} <- IntentExtractor.analyze_intent(safe_data) do
-
           # Data lineage should be maintained
           assert intent_analysis.visitor_id == visitor_id
           assert intent_analysis.workspace_id == workspace_id
@@ -475,40 +497,43 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
           if Map.has_key?(intent_analysis, :event_count) do
             assert intent_analysis.event_count == event_count
           end
-
         else
-          _ -> true  # Some pipelines might reject certain data
+          # Some pipelines might reject certain data
+          _ -> true
         end
       end
     end
 
     property "concurrent pipeline processing is safe" do
       check all(
-        concurrent_count <- integer(5..15),
-        base_workspace <- string(:alphanumeric, min_length: 5, max_length: 15)
-      ) do
+              concurrent_count <- integer(5..15),
+              base_workspace <- string(:alphanumeric, min_length: 5, max_length: 15)
+            ) do
         # Process multiple items concurrently
-        tasks = for i <- 1..concurrent_count do
-          Task.async(fn ->
-            visitor_data = %{
-              workspace_id: "#{base_workspace}_#{i}",
-              visitor_id: "concurrent_visitor_#{i}",
-              session_id: "concurrent_session_#{i}",
-              ip_address: "10.0.0.#{rem(i, 254) + 1}",
-              user_agent: "Concurrent Agent #{i}",
-              timestamp: DateTime.utc_now(),
-              events: [%{type: "page_view", url: "/concurrent#{i}", timestamp: DateTime.utc_now()}]
-            }
+        tasks =
+          for i <- 1..concurrent_count do
+            Task.async(fn ->
+              visitor_data = %{
+                workspace_id: "#{base_workspace}_#{i}",
+                visitor_id: "concurrent_visitor_#{i}",
+                session_id: "concurrent_session_#{i}",
+                ip_address: "10.0.0.#{rem(i, 254) + 1}",
+                user_agent: "Concurrent Agent #{i}",
+                timestamp: DateTime.utc_now(),
+                events: [
+                  %{type: "page_view", url: "/concurrent#{i}", timestamp: DateTime.utc_now()}
+                ]
+              }
 
-            with {:ok, processed} <- Ingest.process_visitor_data(visitor_data),
-                 {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
-                 {:ok, intent} <- IntentExtractor.analyze_intent(safe_data) do
-              {:ok, intent.visitor_id}
-            else
-              error -> error
-            end
-          end)
-        end
+              with {:ok, processed} <- Ingest.process_visitor_data(visitor_data),
+                   {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
+                   {:ok, intent} <- IntentExtractor.analyze_intent(safe_data) do
+                {:ok, intent.visitor_id}
+              else
+                error -> error
+              end
+            end)
+          end
 
         # All should complete without deadlock or corruption
         results = Task.await_many(tasks, 5000)
@@ -544,11 +569,11 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
   defp valid_ip_address do
     gen all(
-      a <- integer(1..254),
-      b <- integer(0..255),
-      c <- integer(0..255),
-      d <- integer(1..254)
-    ) do
+          a <- integer(1..254),
+          b <- integer(0..255),
+          c <- integer(0..255),
+          d <- integer(1..254)
+        ) do
       "#{a}.#{b}.#{c}.#{d}"
     end
   end
@@ -564,10 +589,10 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
   defp valid_event do
     gen all(
-      type <- member_of([:page_view, :click_event, :form_submit, :api_call]),
-      url <- string(:alphanumeric, min_length: 1, max_length: 100),
-      timestamp <- constant(DateTime.utc_now())
-    ) do
+          type <- member_of([:page_view, :click_event, :form_submit, :api_call]),
+          url <- string(:alphanumeric, min_length: 1, max_length: 100),
+          timestamp <- constant(DateTime.utc_now())
+        ) do
       %{
         type: type,
         url: "/#{url}",
@@ -584,7 +609,8 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
       # Invalid types
       map(%{
-        workspace_id: 123,  # Should be string
+        # Should be string
+        workspace_id: 123,
         visitor_id: "test",
         session_id: "test",
         events: "not_a_list"
@@ -616,12 +642,12 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
   defp valid_processed_data do
     gen all(
-      workspace_id <- valid_workspace_id(),
-      visitor_id <- valid_visitor_id(),
-      session_id <- valid_session_id(),
-      ip_address <- valid_ip_address(),
-      events <- list_of(valid_event(), max_length: 5)
-    ) do
+          workspace_id <- valid_workspace_id(),
+          visitor_id <- valid_visitor_id(),
+          session_id <- valid_session_id(),
+          ip_address <- valid_ip_address(),
+          events <- list_of(valid_event(), max_length: 5)
+        ) do
       %{
         workspace_id: workspace_id,
         visitor_id: visitor_id,
@@ -649,9 +675,12 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
   defp any_event_type do
     gen all(
-      type <- atom(:alphanumeric),
-      data <- map_of(atom(:alphanumeric), one_of([string(:printable), integer(), boolean()]), max_length: 5)
-    ) do
+          type <- atom(:alphanumeric),
+          data <-
+            map_of(atom(:alphanumeric), one_of([string(:printable), integer(), boolean()]),
+              max_length: 5
+            )
+        ) do
       %{
         type: type,
         data: data,
@@ -685,10 +714,14 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
 
   defp websocket_stream_data do
     gen all(
-      workspace_id <- valid_workspace_id(),
-      stream_type <- member_of(["real_time_analytics", "visitor_updates", "performance_metrics"]),
-      data <- map_of(atom(:alphanumeric), one_of([string(:printable), integer(), float()]), max_length: 10)
-    ) do
+          workspace_id <- valid_workspace_id(),
+          stream_type <-
+            member_of(["real_time_analytics", "visitor_updates", "performance_metrics"]),
+          data <-
+            map_of(atom(:alphanumeric), one_of([string(:printable), integer(), float()]),
+              max_length: 10
+            )
+        ) do
       %{
         workspace_id: workspace_id,
         stream_type: stream_type,

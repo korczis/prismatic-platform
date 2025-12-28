@@ -677,10 +677,10 @@ defmodule Prismatic.SEADF.Reporter do
       total_innovations: length(innovations),
       total_impact: total_impact,
       average_impact:
-        (case innovations do
-           [] -> 0.0
-           [_ | _] -> total_impact / length(innovations)
-         end),
+        case innovations do
+          [] -> 0.0
+          [_ | _] -> total_impact / length(innovations)
+        end,
       high_impact_count: Enum.count(innovations, &(Map.get(&1, :impact_score, 0.0) > 8.0))
     }
   end
@@ -692,10 +692,10 @@ defmodule Prismatic.SEADF.Reporter do
       total_patterns: length(patterns),
       reusable_patterns: length(reusable_patterns),
       reusability_percentage:
-        (case patterns do
-           [] -> 0.0
-           [_ | _] -> length(reusable_patterns) / length(patterns) * 100.0
-         end)
+        case patterns do
+          [] -> 0.0
+          [_ | _] -> length(reusable_patterns) / length(patterns) * 100.0
+        end
     }
   end
 

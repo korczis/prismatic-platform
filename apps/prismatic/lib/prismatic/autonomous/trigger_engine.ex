@@ -638,7 +638,11 @@ defmodule Prismatic.Autonomous.TriggerEngine do
   defp execute_action(:autoheal_l5, _state, _decision) do
     Logger.info("[TriggerEngine] Executing autoheal L5 (autonomous) action")
 
-    case AIADOrchestrator.dispatch_healing_task(%{type: :healing, level: :autonomous, force: true}) do
+    case AIADOrchestrator.dispatch_healing_task(%{
+           type: :healing,
+           level: :autonomous,
+           force: true
+         }) do
       {:ok, result} -> {:ok, result}
       {:error, reason} -> {:error, reason}
     end

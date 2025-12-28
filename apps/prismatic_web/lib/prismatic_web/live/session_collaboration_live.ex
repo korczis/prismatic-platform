@@ -66,25 +66,29 @@ defmodule PrismaticWeb.SessionCollaborationLive do
       case SessionCollaboration.get_by_session_id(session_id) do
         nil ->
           # Create new collaboration for this session
-          {:ok, collab} = SessionCollaboration.create(%{
-            session_id: session_id,
-            status: "active",
-            participants: [user_id],
-            coordinator_id: user_id,
-            merged_content: load_session_content(session_id),
-            started_at: DateTime.truncate(DateTime.utc_now(), :second)
-          })
+          {:ok, collab} =
+            SessionCollaboration.create(%{
+              session_id: session_id,
+              status: "active",
+              participants: [user_id],
+              coordinator_id: user_id,
+              merged_content: load_session_content(session_id),
+              started_at: DateTime.truncate(DateTime.utc_now(), :second)
+            })
+
           collab
 
         existing_collab ->
           # Add user to existing collaboration if not already a participant
-          if user_id not in existing_collab.participants do
-            {:ok, updated} = SessionCollaboration.update(existing_collab, %{
-              participants: existing_collab.participants ++ [user_id]
-            })
-            updated
-          else
+          if user_id in existing_collab.participants do
             existing_collab
+          else
+            {:ok, updated} =
+              SessionCollaboration.update(existing_collab, %{
+                participants: existing_collab.participants ++ [user_id]
+              })
+
+            updated
           end
       end
 
@@ -538,5 +542,4 @@ defmodule PrismaticWeb.SessionCollaborationLive do
 
     %{collaboration | decisions: updated_decisions}
   end
-
 end

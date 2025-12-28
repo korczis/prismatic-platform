@@ -137,7 +137,15 @@ defmodule Prismatic.MCP.ExternalServerManager do
   def handle_call(:list_servers, _from, state) do
     servers =
       Enum.map(state.servers, fn {_id, server_state} ->
-        Map.take(server_state, [:id, :type, :status, :enabled, :priority, :last_check, :capabilities])
+        Map.take(server_state, [
+          :id,
+          :type,
+          :status,
+          :enabled,
+          :priority,
+          :last_check,
+          :capabilities
+        ])
       end)
 
     {:reply, servers, state}
@@ -164,7 +172,13 @@ defmodule Prismatic.MCP.ExternalServerManager do
         Logger.info("[MCP.ExternalServerManager] Restarting server: #{server_id}")
         updated_server = do_restart_server(server_state)
         updated_servers = Map.put(state.servers, server_id, updated_server)
-        updated_state = %{state | servers: updated_servers, total_restarts: state.total_restarts + 1}
+
+        updated_state = %{
+          state
+          | servers: updated_servers,
+            total_restarts: state.total_restarts + 1
+        }
+
         {:reply, :ok, updated_state}
     end
   end
@@ -192,7 +206,10 @@ defmodule Prismatic.MCP.ExternalServerManager do
     updated_state =
       case load_configuration(state.config_path) do
         {:ok, config} ->
-          Logger.info("[MCP.ExternalServerManager] Configuration loaded: #{map_size(config)} servers")
+          Logger.info(
+            "[MCP.ExternalServerManager] Configuration loaded: #{map_size(config)} servers"
+          )
+
           new_state = update_servers_from_config(state, config)
           schedule_health_check(@startup_delay)
           new_state
@@ -298,10 +315,7 @@ defmodule Prismatic.MCP.ExternalServerManager do
     # Broadcast health status
     broadcast_external_server_health(updated_servers)
 
-    %{state |
-      servers: updated_servers,
-      total_health_checks: state.total_health_checks + 1
-    }
+    %{state | servers: updated_servers, total_health_checks: state.total_health_checks + 1}
   end
 
   defp check_server_health(server_state) do
@@ -327,11 +341,7 @@ defmodule Prismatic.MCP.ExternalServerManager do
           %{server_id: server_state.id}
         )
 
-        %{server_state |
-          status: :online,
-          last_check: now,
-          consecutive_failures: 0
-        }
+        %{server_state | status: :online, last_check: now, consecutive_failures: 0}
 
       {:error, reason} ->
         :telemetry.execute(
@@ -340,10 +350,11 @@ defmodule Prismatic.MCP.ExternalServerManager do
           %{server_id: server_state.id, reason: inspect(reason)}
         )
 
-        updated = %{server_state |
-          status: :offline,
-          last_check: now,
-          consecutive_failures: server_state.consecutive_failures + 1
+        updated = %{
+          server_state
+          | status: :offline,
+            last_check: now,
+            consecutive_failures: server_state.consecutive_failures + 1
         }
 
         # Attempt auto-recovery for autoLoad servers
@@ -396,7 +407,8 @@ defmodule Prismatic.MCP.ExternalServerManager do
   end
 
   defp maybe_auto_recover(server_state) do
-    if server_state.autoLoad && server_state.consecutive_failures >= 2 && server_state.consecutive_failures <= 5 do
+    if server_state.autoLoad && server_state.consecutive_failures >= 2 &&
+         server_state.consecutive_failures <= 5 do
       Logger.warning("[MCP.ExternalServerManager] Auto-recovery triggered for #{server_state.id}")
       do_restart_server(server_state)
     else
@@ -405,7 +417,9 @@ defmodule Prismatic.MCP.ExternalServerManager do
   end
 
   defp do_restart_server(server_state) do
-    Logger.info("[MCP.ExternalServerManager] Restarting #{server_state.type} server: #{server_state.id}")
+    Logger.info(
+      "[MCP.ExternalServerManager] Restarting #{server_state.type} server: #{server_state.id}"
+    )
 
     :telemetry.execute(
       [:mcp, :external_server, :restart, :start],
@@ -415,10 +429,7 @@ defmodule Prismatic.MCP.ExternalServerManager do
 
     # For stdio servers, the restart is typically handled by the caller
     # For http servers, we just mark as pending restart
-    %{server_state |
-      status: :restarting,
-      consecutive_failures: 0
-    }
+    %{server_state | status: :restarting, consecutive_failures: 0}
   end
 
   defp compute_health_summary(state) do

@@ -61,7 +61,10 @@ defmodule Prismatic.Transcendence.QualityFloor do
 
     case get_current_quality_score() do
       {:ok, current_score} when current_score >= @quality_floor ->
-        Logger.info("[QualityFloor] Pre-transcendence validated - quality at #{current_score}/100")
+        Logger.info(
+          "[QualityFloor] Pre-transcendence validated - quality at #{current_score}/100"
+        )
+
         {:ok, :proceed}
 
       {:ok, current_score} when current_score < @quality_floor ->
@@ -86,7 +89,9 @@ defmodule Prismatic.Transcendence.QualityFloor do
 
     case get_current_quality_score() do
       {:ok, new_score} when new_score >= @quality_floor ->
-        Logger.info("[QualityFloor] Post-transcendence verified - quality maintained at #{new_score}/100")
+        Logger.info(
+          "[QualityFloor] Post-transcendence verified - quality maintained at #{new_score}/100"
+        )
 
         # Check for improvement
         old_score = Map.get(transcendence_result, :baseline_quality, @quality_floor)
@@ -98,7 +103,9 @@ defmodule Prismatic.Transcendence.QualityFloor do
         {:ok, :verified}
 
       {:ok, new_score} when new_score < @quality_floor ->
-        Logger.error("[QualityFloor] CRITICAL: Quality degraded to #{new_score}/100 - TRIGGERING ROLLBACK")
+        Logger.error(
+          "[QualityFloor] CRITICAL: Quality degraded to #{new_score}/100 - TRIGGERING ROLLBACK"
+        )
 
         # Emit telemetry for quality degradation
         :telemetry.execute(
@@ -110,7 +117,10 @@ defmodule Prismatic.Transcendence.QualityFloor do
         {:rollback, {:quality_degradation, new_score, @quality_floor, transcendence_result}}
 
       {:error, reason} ->
-        Logger.error("[QualityFloor] CRITICAL: Failed to verify quality - TRIGGERING ROLLBACK: #{inspect(reason)}")
+        Logger.error(
+          "[QualityFloor] CRITICAL: Failed to verify quality - TRIGGERING ROLLBACK: #{inspect(reason)}"
+        )
+
         {:rollback, {:quality_check_failed, reason}}
     end
   end
@@ -128,7 +138,10 @@ defmodule Prismatic.Transcendence.QualityFloor do
         monitor_score(current_score, transcendence_ref)
 
       {:error, reason} ->
-        Logger.error("[QualityFloor] EMERGENCY: Quality check failed during monitoring - #{inspect(reason)}")
+        Logger.error(
+          "[QualityFloor] EMERGENCY: Quality check failed during monitoring - #{inspect(reason)}"
+        )
+
         :abort
     end
   end
@@ -145,20 +158,23 @@ defmodule Prismatic.Transcendence.QualityFloor do
     case get_quality_history(history_size) do
       {:ok, history} when length(history) >= 2 ->
         trend = calculate_quality_trend(history)
-        {:ok, %{
-          current_score: hd(history),
-          trend: trend,
-          history: history,
-          recommendation: get_transcendence_recommendation(trend)
-        }}
+
+        {:ok,
+         %{
+           current_score: hd(history),
+           trend: trend,
+           history: history,
+           recommendation: get_transcendence_recommendation(trend)
+         }}
 
       {:ok, history} ->
-        {:ok, %{
-          current_score: hd(history),
-          trend: :insufficient_data,
-          history: history,
-          recommendation: :proceed_with_caution
-        }}
+        {:ok,
+         %{
+           current_score: hd(history),
+           trend: :insufficient_data,
+           history: history,
+           recommendation: :proceed_with_caution
+         }}
 
       error ->
         error
@@ -205,10 +221,11 @@ defmodule Prismatic.Transcendence.QualityFloor do
       warning_threshold: @warning_threshold,
       critical_threshold: @critical_threshold,
       monitoring_interval_ms: @monitoring_interval_ms,
-      current_quality: case get_current_quality_score() do
-        {:ok, score} -> score
-        {:error, reason} -> {:error, reason}
-      end,
+      current_quality:
+        case get_current_quality_score() do
+          {:ok, score} -> score
+          {:error, reason} -> {:error, reason}
+        end,
       floor_status: determine_floor_status(),
       monitoring_active: true
     }
@@ -248,7 +265,9 @@ defmodule Prismatic.Transcendence.QualityFloor do
   defp monitor_score(current_score, transcendence_ref) do
     cond do
       current_score < @critical_threshold ->
-        Logger.error("[QualityFloor] EMERGENCY: Score #{current_score} below critical threshold (#{@critical_threshold}) - ABORTING")
+        Logger.error(
+          "[QualityFloor] EMERGENCY: Score #{current_score} below critical threshold (#{@critical_threshold}) - ABORTING"
+        )
 
         # Emit emergency telemetry
         :telemetry.execute(
@@ -260,7 +279,9 @@ defmodule Prismatic.Transcendence.QualityFloor do
         :abort
 
       current_score < @warning_threshold ->
-        Logger.warning("[QualityFloor] WARNING: Score #{current_score} below warning threshold (#{@warning_threshold})")
+        Logger.warning(
+          "[QualityFloor] WARNING: Score #{current_score} below warning threshold (#{@warning_threshold})"
+        )
 
         # Emit warning telemetry
         :telemetry.execute(
@@ -272,7 +293,10 @@ defmodule Prismatic.Transcendence.QualityFloor do
         :continue
 
       current_score < @quality_floor ->
-        Logger.info("[QualityFloor] NOTICE: Score #{current_score} below quality floor (#{@quality_floor}) but above warning")
+        Logger.info(
+          "[QualityFloor] NOTICE: Score #{current_score} below quality floor (#{@quality_floor}) but above warning"
+        )
+
         :continue
 
       true ->

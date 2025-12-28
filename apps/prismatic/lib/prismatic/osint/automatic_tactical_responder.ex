@@ -59,43 +59,50 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   alias Prismatic.Agents.Osint.{OsintEngines, CzechBusiness}
 
   @type intelligence_request :: %{
-    identifier: String.t(),
-    intelligence_type: intelligence_type(),
-    priority: priority_level(),
-    czech_context: map(),
-    metadata: map()
-  }
+          identifier: String.t(),
+          intelligence_type: intelligence_type(),
+          priority: priority_level(),
+          czech_context: map(),
+          metadata: map()
+        }
 
   @type intelligence_type ::
-    :email_threat | :domain_threat | :business_threat | :network_threat |
-    :social_engineering | :phishing | :malware | :data_breach
+          :email_threat
+          | :domain_threat
+          | :business_threat
+          | :network_threat
+          | :social_engineering
+          | :phishing
+          | :malware
+          | :data_breach
 
   @type priority_level :: :low | :normal | :high | :critical | :emergency
 
   @type tactical_response :: %{
-    response_id: String.t(),
-    response_type: response_type(),
-    actions_taken: [action()],
-    intelligence_summary: map(),
-    threat_assessment: map(),
-    czech_intelligence: map(),
-    execution_time_ms: integer(),
-    confidence_score: float(),
-    next_steps: [String.t()],
-    metadata: map()
-  }
+          response_id: String.t(),
+          response_type: response_type(),
+          actions_taken: [action()],
+          intelligence_summary: map(),
+          threat_assessment: map(),
+          czech_intelligence: map(),
+          execution_time_ms: integer(),
+          confidence_score: float(),
+          next_steps: [String.t()],
+          metadata: map()
+        }
 
   @type response_type :: :alert_only | :containment | :investigation | :coordination | :emergency
 
   @type action :: %{
-    action_type: String.t(),
-    status: :pending | :in_progress | :completed | :failed,
-    result: map(),
-    timestamp: DateTime.t()
-  }
+          action_type: String.t(),
+          status: :pending | :in_progress | :completed | :failed,
+          result: map(),
+          timestamp: DateTime.t()
+        }
 
   @default_response_timeout 30_000
-  @czech_priority_boost 0.15  # 15% priority boost for Czech-specific threats
+  # 15% priority boost for Czech-specific threats
+  @czech_priority_boost 0.15
 
   defstruct [
     :responder_id,
@@ -107,13 +114,13 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   ]
 
   @type t :: %__MODULE__{
-    responder_id: String.t(),
-    active_responses: map(),
-    czech_intelligence_cache: map(),
-    threat_assessment_cache: map(),
-    response_statistics: map(),
-    configuration: map()
-  }
+          responder_id: String.t(),
+          active_responses: map(),
+          czech_intelligence_cache: map(),
+          threat_assessment_cache: map(),
+          response_statistics: map(),
+          configuration: map()
+        }
 
   # Client API
 
@@ -138,10 +145,16 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
 
   This is the main entry point for the OSINT → Automatic Tactical Response system.
   """
-  @spec process_intelligence(intelligence_request()) :: {:ok, tactical_response()} | {:error, term()}
+  @spec process_intelligence(intelligence_request()) ::
+          {:ok, tactical_response()} | {:error, term()}
   def process_intelligence(request) do
     responder_id = Map.get(request, :responder_id, default_responder_id())
-    GenServer.call(via_registry(responder_id), {:process_intelligence, request}, @default_response_timeout)
+
+    GenServer.call(
+      via_registry(responder_id),
+      {:process_intelligence, request},
+      @default_response_timeout
+    )
   end
 
   @doc """
@@ -197,7 +210,9 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
 
   @impl GenServer
   def handle_call({:process_intelligence, request}, _from, state) do
-    Logger.info("🎯 Processing intelligence: #{inspect(request.identifier)} (#{request.intelligence_type})")
+    Logger.info(
+      "🎯 Processing intelligence: #{inspect(request.identifier)} (#{request.intelligence_type})"
+    )
 
     start_time = System.monotonic_time(:millisecond)
     response_id = generate_response_id()
@@ -250,14 +265,13 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   # Private Functions - Core Response Logic
 
   @spec execute_automatic_response(intelligence_request(), String.t(), t()) ::
-    {:ok, tactical_response(), t()} | {:error, term()}
+          {:ok, tactical_response(), t()} | {:error, term()}
   defp execute_automatic_response(request, response_id, state) do
     with {:ok, intelligence_data} <- gather_intelligence(request),
          {:ok, threat_assessment} <- assess_threat(intelligence_data, request, state),
          {:ok, czech_intelligence} <- gather_czech_intelligence(request, state),
          {:ok, response_plan} <- determine_response(threat_assessment, czech_intelligence),
          {:ok, actions_taken} <- execute_response_actions(response_plan, request) do
-
       tactical_response = %{
         response_id: response_id,
         response_type: response_plan.type,
@@ -289,7 +303,6 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
     # Execute appropriate OSINT engines based on identifier type
     with {:ok, osint_data} <- execute_osint_collection(request),
          {:ok, enriched_data} <- enrich_intelligence_data(osint_data, request) do
-
       intelligence_summary = %{
         identifier: request.identifier,
         intelligence_type: request.intelligence_type,
@@ -335,7 +348,9 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
     Logger.info("⚠️ Assessing threat level for: #{request.identifier}")
 
     threat_indicators = extract_threat_indicators(intelligence_data)
-    czech_context_boost = if state.configuration.czech_optimization, do: @czech_priority_boost, else: 0.0
+
+    czech_context_boost =
+      if state.configuration.czech_optimization, do: @czech_priority_boost, else: 0.0
 
     threat_assessment = %{
       threat_level: calculate_threat_level(threat_indicators, request.priority),
@@ -371,15 +386,18 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
 
   @spec determine_response(map(), map()) :: {:ok, map()} | {:error, term()}
   defp determine_response(threat_assessment, czech_intelligence) do
-    Logger.info("🎯 Determining tactical response based on threat level: #{threat_assessment.threat_level}")
+    Logger.info(
+      "🎯 Determining tactical response based on threat level: #{threat_assessment.threat_level}"
+    )
 
-    response_type = case threat_assessment.threat_level do
-      :low -> :alert_only
-      :medium -> :investigation
-      :high -> :containment
-      :critical -> :coordination
-      :emergency -> :emergency
-    end
+    response_type =
+      case threat_assessment.threat_level do
+        :low -> :alert_only
+        :medium -> :investigation
+        :high -> :containment
+        :critical -> :coordination
+        :emergency -> :emergency
+      end
 
     response_plan = %{
       type: response_type,
@@ -393,35 +411,39 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
     {:ok, response_plan}
   end
 
-  @spec execute_response_actions(map(), intelligence_request()) :: {:ok, [action()]} | {:error, term()}
+  @spec execute_response_actions(map(), intelligence_request()) ::
+          {:ok, [action()]} | {:error, term()}
   defp execute_response_actions(response_plan, request) do
     Logger.info("⚡ Executing tactical response actions: #{response_plan.type}")
 
     actions = response_plan.recommended_actions
-    executed_actions = Enum.map(actions, fn action ->
-      case execute_single_action(action, request) do
-        {:ok, result} ->
-          %{
-            action_type: action,
-            status: :completed,
-            result: result,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
 
-        {:error, reason} ->
-          %{
-            action_type: action,
-            status: :failed,
-            result: %{error: reason},
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
-      end
-    end)
+    executed_actions =
+      Enum.map(actions, fn action ->
+        case execute_single_action(action, request) do
+          {:ok, result} ->
+            %{
+              action_type: action,
+              status: :completed,
+              result: result,
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+
+          {:error, reason} ->
+            %{
+              action_type: action,
+              status: :failed,
+              result: %{error: reason},
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+        end
+      end)
 
     {:ok, executed_actions}
   end
 
-  @spec execute_single_action(String.t(), intelligence_request()) :: {:ok, map()} | {:error, term()}
+  @spec execute_single_action(String.t(), intelligence_request()) ::
+          {:ok, map()} | {:error, term()}
   defp execute_single_action(action, request) do
     case action do
       "create_investigation" ->
@@ -449,21 +471,22 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   @spec create_automatic_investigation(intelligence_request()) :: {:ok, map()} | {:error, term()}
   defp create_automatic_investigation(request) do
     case Investigations.create_case(%{
-      identifier: request.identifier,
-      identifier_type: map_intelligence_type_to_case_type(request.intelligence_type),
-      priority: request.priority,
-      tags: ["automatic_response", "tactical_investigation", "osint"],
-      metadata: %{
-        automatic_response: true,
-        triggered_by: "automatic_tactical_responder",
-        czech_context: request.czech_context
-      }
-    }) do
+           identifier: request.identifier,
+           identifier_type: map_intelligence_type_to_case_type(request.intelligence_type),
+           priority: request.priority,
+           tags: ["automatic_response", "tactical_investigation", "osint"],
+           metadata: %{
+             automatic_response: true,
+             triggered_by: "automatic_tactical_responder",
+             czech_context: request.czech_context
+           }
+         }) do
       {:ok, case} ->
         # Start epistemic run automatically
         case Investigations.start_epistemic_run(case) do
           {:ok, run} ->
             {:ok, %{investigation_created: true, case_id: case.id, run_id: run.id}}
+
           {:error, reason} ->
             {:error, {:investigation_start_failed, reason}}
         end
@@ -507,7 +530,8 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
     {:ok, %{threat_logged: true, log_entry: threat_log}}
   end
 
-  @spec coordinate_multi_agency_response(intelligence_request()) :: {:ok, map()} | {:error, term()}
+  @spec coordinate_multi_agency_response(intelligence_request()) ::
+          {:ok, map()} | {:error, term()}
   defp coordinate_multi_agency_response(request) do
     coordination_data = %{
       incident_id: generate_incident_id(),
@@ -564,17 +588,17 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   defp calculate_threat_level(threat_indicators, priority) do
     indicator_count = length(threat_indicators)
 
-    base_level = case {indicator_count, priority} do
-      {0, :low} -> :low
-      {0, :normal} -> :low
-      {0, :high} -> :medium
-      {0, :critical} -> :high
-      {0, :emergency} -> :critical
-
-      {1, _} -> :medium
-      {2, _} -> :high
-      {n, _} when n >= 3 -> :critical
-    end
+    base_level =
+      case {indicator_count, priority} do
+        {0, :low} -> :low
+        {0, :normal} -> :low
+        {0, :high} -> :medium
+        {0, :critical} -> :high
+        {0, :emergency} -> :critical
+        {1, _} -> :medium
+        {2, _} -> :high
+        {n, _} when n >= 3 -> :critical
+      end
 
     # Emergency priority always elevates threat level
     if priority == :emergency, do: :emergency, else: base_level
@@ -617,7 +641,9 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   @spec gather_czech_business_data(intelligence_request()) :: map()
   defp gather_czech_business_data(request) do
     case Map.get(request.czech_context, :business_ico) do
-      nil -> %{business_data_available: false}
+      nil ->
+        %{business_data_available: false}
+
       ico ->
         case CzechBusiness.execute(ico, %{}) do
           {:ok, business_data} -> business_data
@@ -755,8 +781,15 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
     factors = []
 
     # Check for Czech-specific threat patterns
-    factors = if String.ends_with?(request.identifier, ".cz"), do: ["czech_domain"] ++ factors, else: factors
-    factors = if Map.has_key?(request.czech_context, :business_ico), do: ["czech_business"] ++ factors, else: factors
+    factors =
+      if String.ends_with?(request.identifier, ".cz"),
+        do: ["czech_domain"] ++ factors,
+        else: factors
+
+    factors =
+      if Map.has_key?(request.czech_context, :business_ico),
+        do: ["czech_business"] ++ factors,
+        else: factors
 
     factors
   end
@@ -782,21 +815,34 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   defp extract_response_czech_factors(czech_intelligence) do
     factors = []
 
-    if Map.get(czech_intelligence, :business_registry_data), do: ["business_context"] ++ factors, else: factors
+    if Map.get(czech_intelligence, :business_registry_data),
+      do: ["business_context"] ++ factors,
+      else: factors
   end
 
   @spec determine_recommended_actions(map(), response_type()) :: [String.t()]
   defp determine_recommended_actions(threat_assessment, response_type) do
-    base_actions = case response_type do
-      :alert_only -> ["send_alert", "log_threat"]
-      :investigation -> ["create_investigation", "send_alert", "log_threat"]
-      :containment -> ["create_investigation", "send_alert", "log_threat"]
-      :coordination -> ["coordinate_response", "create_investigation", "send_alert", "log_threat"]
-      :emergency -> ["emergency_notification", "coordinate_response", "create_investigation", "log_threat"]
-    end
+    base_actions =
+      case response_type do
+        :alert_only ->
+          ["send_alert", "log_threat"]
+
+        :investigation ->
+          ["create_investigation", "send_alert", "log_threat"]
+
+        :containment ->
+          ["create_investigation", "send_alert", "log_threat"]
+
+        :coordination ->
+          ["coordinate_response", "create_investigation", "send_alert", "log_threat"]
+
+        :emergency ->
+          ["emergency_notification", "coordinate_response", "create_investigation", "log_threat"]
+      end
 
     # Add Czech-specific actions if applicable
     czech_factors = Map.get(threat_assessment, :czech_threat_factors, [])
+
     if match?([_ | _], czech_factors) do
       base_actions ++ ["czech_agency_notification"]
     else
@@ -820,7 +866,8 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
 
   @spec determine_relevant_agencies(intelligence_request()) :: [String.t()]
   defp determine_relevant_agencies(request) do
-    agencies = ["NUKIB", "Police_CR"]  # Czech cybersecurity and police
+    # Czech cybersecurity and police
+    agencies = ["NUKIB", "Police_CR"]
 
     # Add more agencies based on threat type
     case request.intelligence_type do
@@ -846,7 +893,8 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
 
     case response_plan.type do
       :investigation ->
-        next_steps ++ ["Complete OSINT investigation", "Assess findings", "Determine follow-up actions"]
+        next_steps ++
+          ["Complete OSINT investigation", "Assess findings", "Determine follow-up actions"]
 
       :containment ->
         next_steps ++ ["Verify containment effectiveness", "Plan recovery procedures"]
@@ -855,7 +903,8 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
         next_steps ++ ["Coordinate with agencies", "Share intelligence", "Plan joint response"]
 
       :emergency ->
-        next_steps ++ ["Execute emergency procedures", "Brief leadership", "Coordinate public response"]
+        next_steps ++
+          ["Execute emergency procedures", "Brief leadership", "Coordinate public response"]
 
       _ ->
         next_steps

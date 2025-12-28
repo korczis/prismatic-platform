@@ -319,8 +319,7 @@ defmodule PrismaticWeb.Router do
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
 
-    # HAWKEYE Public Landing Page - Marketing/CTA page (no authentication)
-    get "/hawkeye", HawkeyeLandingController, :index
+    # HAWKEYE Public Landing Page - Marketing/CTA page (moved to LiveView at line 1033)
   end
 
   # Monitoring routes
@@ -389,10 +388,6 @@ defmodule PrismaticWeb.Router do
 
     # EvoStats Dashboard - Monte Carlo + Genetics evolutionary optimization
     live "/evo_stats", EvoStatsLive, :index
-
-    # B2B Visitor Intelligence Dashboard - Real-time visitor identification and analytics
-    live "/visitor-intelligence", VisitorIntelligenceLive, :index
-    live "/visitor-intelligence/:session_id", VisitorIntelligenceLive, :show
 
     # CER Compliance Dashboard - Critical Entity Resilience (Law 266/2025, Law 264/2025)
     live "/cer/dashboard", CerDashboardLive, :index
@@ -1028,6 +1023,33 @@ defmodule PrismaticWeb.Router do
 
     # API DOCUMENTATION routes (redirect to SwaggerUI)
     get "/docs/api", RedirectController, :api_docs
+
+    # =====================================================================
+    # HAWKEYE - Visitor Intelligence Platform (M8 LiveView Dashboard)
+    # =====================================================================
+    # Home/Landing page for HAWKEYE mode - redirect to controller
+    live "/hawkeye", Hawkeye.HomeLive, :index
+
+    # HAWKEYE Analytics Dashboard - Real-time behavioral analytics
+    live "/hawkeye/analytics", Hawkeye.AnalyticsDashboardLive, :index
+    live "/hawkeye/analytics/:tab", Hawkeye.AnalyticsDashboardLive, :tab
+
+    # HAWKEYE Session Replay - Event playback and navigation visualization
+    live "/hawkeye/sessions/:session_id/replay", Hawkeye.SessionReplayLive, :show
+
+    # HAWKEYE GDPR Dashboard - Compliance and data management
+    live "/hawkeye/gdpr", Hawkeye.GDPRDashboardLive, :index
+
+    # HAWKEYE Settings - Billing and configuration
+    live "/hawkeye/settings/billing", Hawkeye.Settings.BillingLive, :index
+
+    # =====================================================================
+    # AutoCrawler Dashboard - ML-Powered Web Intelligence (M8 LiveView)
+    # =====================================================================
+    # Main AutoCrawler dashboard with real-time monitoring
+    live "/autocrawler", AutoCrawlerDashboardLive, :index
+    live "/autocrawler/runs", AutoCrawlerDashboardLive, :runs
+    live "/autocrawler/evidence", AutoCrawlerDashboardLive, :evidence
   end
 
   # Admin routes for deployment management

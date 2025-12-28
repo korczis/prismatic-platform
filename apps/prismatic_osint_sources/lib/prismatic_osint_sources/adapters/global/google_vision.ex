@@ -190,10 +190,11 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleVision do
       |> Enum.map(&Map.get(&1, "description"))
 
     # Extract detected text
-    full_text = case text do
-      [first | _] -> Map.get(first, "description")
-      _ -> nil
-    end
+    full_text =
+      case text do
+        [first | _] -> Map.get(first, "description")
+        _ -> nil
+      end
 
     # Web entities
     web_entities = Map.get(web, "webEntities") || []
@@ -262,11 +263,12 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleVision do
     adult = Map.get(safe_search, "adult", "UNKNOWN")
     violence = Map.get(safe_search, "violence", "UNKNOWN")
 
-    safety_str = if adult in ["LIKELY", "VERY_LIKELY"] or violence in ["LIKELY", "VERY_LIKELY"] do
-      "⚠️ Flagged content"
-    else
-      "✅ Safe"
-    end
+    safety_str =
+      if adult in ["LIKELY", "VERY_LIKELY"] or violence in ["LIKELY", "VERY_LIKELY"] do
+        "⚠️ Flagged content"
+      else
+        "✅ Safe"
+      end
 
     """
     Labels: #{labels_str}

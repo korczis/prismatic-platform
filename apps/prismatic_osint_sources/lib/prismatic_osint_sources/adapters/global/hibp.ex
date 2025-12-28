@@ -118,7 +118,10 @@ defmodule PrismaticOsintSources.Adapters.Global.HIBP do
   end
 
   defp determine_query_type(%{email: email}) when is_binary(email), do: {:email, email}
-  defp determine_query_type(%{password: password}) when is_binary(password), do: {:password, password}
+
+  defp determine_query_type(%{password: password}) when is_binary(password),
+    do: {:password, password}
+
   defp determine_query_type(%{breach: name}) when is_binary(name), do: {:breach, name}
   defp determine_query_type(%{domain: domain}) when is_binary(domain), do: {:domain, domain}
   defp determine_query_type(_), do: {:error, :invalid_subject}
@@ -340,7 +343,8 @@ defmodule PrismaticOsintSources.Adapters.Global.HIBP do
       end
 
     Finding.new(
-      title: if(count > 0, do: "Password Exposed in Breaches", else: "Password Not Found in Breaches"),
+      title:
+        if(count > 0, do: "Password Exposed in Breaches", else: "Password Not Found in Breaches"),
       snippet: snippet,
       category: :identity,
       risk_level: risk_level,

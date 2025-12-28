@@ -140,21 +140,35 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
     result =
       case tool_name do
         # Compilation Tools
-        "pvm.compile" -> execute_compile(args)
-        "pvm.validate" -> execute_validate(args)
+        "pvm.compile" ->
+          execute_compile(args)
+
+        "pvm.validate" ->
+          execute_validate(args)
 
         # Execution Tools
-        "pvm.execute" -> execute_execute(args)
-        "pvm.execute_with_mcp" -> execute_execute_with_mcp(args)
-        "pvm.step" -> execute_step(args)
+        "pvm.execute" ->
+          execute_execute(args)
+
+        "pvm.execute_with_mcp" ->
+          execute_execute_with_mcp(args)
+
+        "pvm.step" ->
+          execute_step(args)
 
         # Status Tools
-        "pvm.status" -> execute_status(args)
-        "pvm.registers" -> execute_registers(args)
-        "pvm.trace" -> execute_trace(args)
+        "pvm.status" ->
+          execute_status(args)
+
+        "pvm.registers" ->
+          execute_registers(args)
+
+        "pvm.trace" ->
+          execute_trace(args)
 
         # Estimation Tools
-        "pvm.estimate" -> execute_estimate(args)
+        "pvm.estimate" ->
+          execute_estimate(args)
 
         _ ->
           {:error, error_unknown_tool(tool_name)}
@@ -189,13 +203,15 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
 
         case pvm_compiler_module().compile(ir_case_struct, compile_opts) do
           {:ok, program} ->
-            {:ok, %{
-              "program_id" => program.id,
-              "instruction_count" => length(program.instructions),
-              "source_ir_id" => program.source_ir_id,
-              "compiled_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-              "program" => serialize_program(program)
-            }}
+            {:ok,
+             %{
+               "program_id" => program.id,
+               "instruction_count" => length(program.instructions),
+               "source_ir_id" => program.source_ir_id,
+               "compiled_at" =>
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+               "program" => serialize_program(program)
+             }}
 
           {:error, reason} ->
             {:error, error_compilation_failed(reason)}
@@ -217,19 +233,23 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
 
         case ir_validator_module().validate(ir_case_struct) do
           {:ok, _validated} ->
-            {:ok, %{
-              "valid" => true,
-              "node_count" => length(ir_case_struct.nodes),
-              "edge_count" => length(ir_case_struct.edges),
-              "validated_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-            }}
+            {:ok,
+             %{
+               "valid" => true,
+               "node_count" => length(ir_case_struct.nodes),
+               "edge_count" => length(ir_case_struct.edges),
+               "validated_at" =>
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+             }}
 
           {:error, errors} ->
-            {:ok, %{
-              "valid" => false,
-              "errors" => Enum.map(List.wrap(errors), &inspect/1),
-              "validated_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-            }}
+            {:ok,
+             %{
+               "valid" => false,
+               "errors" => Enum.map(List.wrap(errors), &inspect/1),
+               "validated_at" =>
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+             }}
         end
       else
         {:error, error_module_not_loaded("IR.Validator")}
@@ -254,12 +274,14 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
 
         case pvm_executor_module().execute(program_struct, exec_opts) do
           {:ok, runtime} ->
-            {:ok, %{
-              "status" => "completed",
-              "registers" => serialize_registers(runtime.registers),
-              "stats" => pvm_runtime_module().stats(runtime),
-              "completed_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-            }}
+            {:ok,
+             %{
+               "status" => "completed",
+               "registers" => serialize_registers(runtime.registers),
+               "stats" => pvm_runtime_module().stats(runtime),
+               "completed_at" =>
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+             }}
 
           {:error, reason} ->
             {:error, error_execution_failed(reason)}
@@ -283,13 +305,15 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
 
         case pvm_executor_module().execute_with_mcp(program_struct, exec_opts) do
           {:ok, runtime} ->
-            {:ok, %{
-              "status" => "completed",
-              "mcp_enabled" => true,
-              "registers" => serialize_registers(runtime.registers),
-              "stats" => pvm_runtime_module().stats(runtime),
-              "completed_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-            }}
+            {:ok,
+             %{
+               "status" => "completed",
+               "mcp_enabled" => true,
+               "registers" => serialize_registers(runtime.registers),
+               "stats" => pvm_runtime_module().stats(runtime),
+               "completed_at" =>
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+             }}
 
           {:error, reason} ->
             {:error, error_execution_failed(reason)}
@@ -313,23 +337,25 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
           {:ok, instruction} ->
             case pvm_executor_module().dispatch_instruction(runtime_struct, instruction, []) do
               {:ok, updated_runtime} ->
-                {:ok, %{
-                  "status" => "stepped",
-                  "instruction_executed" => instruction.id,
-                  "instruction_op" => Atom.to_string(instruction.op),
-                  "registers" => serialize_registers(updated_runtime.registers),
-                  "instruction_pointer" => updated_runtime.instruction_pointer
-                }}
+                {:ok,
+                 %{
+                   "status" => "stepped",
+                   "instruction_executed" => instruction.id,
+                   "instruction_op" => Atom.to_string(instruction.op),
+                   "registers" => serialize_registers(updated_runtime.registers),
+                   "instruction_pointer" => updated_runtime.instruction_pointer
+                 }}
 
               {:error, reason} ->
                 {:error, error_execution_failed(reason)}
             end
 
           {:error, :end_of_program} ->
-            {:ok, %{
-              "status" => "end_of_program",
-              "message" => "No more instructions to execute"
-            }}
+            {:ok,
+             %{
+               "status" => "end_of_program",
+               "message" => "No more instructions to execute"
+             }}
         end
       else
         {:error, error_module_not_loaded("PVM.Runtime")}
@@ -351,14 +377,15 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
         runtime_struct = deserialize_runtime(runtime)
         stats = pvm_runtime_module().stats(runtime_struct)
 
-        {:ok, %{
-          "status" => Atom.to_string(runtime_struct.status),
-          "instruction_pointer" => runtime_struct.instruction_pointer,
-          "total_instructions" => stats.total_instructions,
-          "completed_instructions" => stats.completed_instructions,
-          "progress_percentage" => calculate_progress(stats),
-          "duration_ms" => stats.total_duration_ms
-        }}
+        {:ok,
+         %{
+           "status" => Atom.to_string(runtime_struct.status),
+           "instruction_pointer" => runtime_struct.instruction_pointer,
+           "total_instructions" => stats.total_instructions,
+           "completed_instructions" => stats.completed_instructions,
+           "progress_percentage" => calculate_progress(stats),
+           "duration_ms" => stats.total_duration_ms
+         }}
       else
         {:error, error_module_not_loaded("PVM.Runtime")}
       end
@@ -374,10 +401,11 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
       if ensure_pvm_loaded?() do
         runtime_struct = deserialize_runtime(runtime)
 
-        {:ok, %{
-          "registers" => serialize_registers(runtime_struct.registers),
-          "count" => map_size(runtime_struct.registers)
-        }}
+        {:ok,
+         %{
+           "registers" => serialize_registers(runtime_struct.registers),
+           "count" => map_size(runtime_struct.registers)
+         }}
       else
         {:error, error_module_not_loaded("PVM.Runtime")}
       end
@@ -399,11 +427,12 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
           |> Enum.take(limit)
           |> Enum.map(&serialize_event/1)
 
-        {:ok, %{
-          "events" => events,
-          "total_events" => length(runtime_struct.events),
-          "returned_events" => length(events)
-        }}
+        {:ok,
+         %{
+           "events" => events,
+           "total_events" => length(runtime_struct.events),
+           "returned_events" => length(events)
+         }}
       else
         {:error, error_module_not_loaded("PVM.Runtime")}
       end
@@ -431,14 +460,15 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
       estimated_memory_mb = max(1, div(node_count, 10))
       complexity = estimate_complexity(node_count, edge_count)
 
-      {:ok, %{
-        "estimated_time_ms" => estimated_time_ms,
-        "estimated_memory_mb" => estimated_memory_mb,
-        "complexity" => complexity,
-        "node_count" => node_count,
-        "edge_count" => edge_count,
-        "confidence" => "medium"
-      }}
+      {:ok,
+       %{
+         "estimated_time_ms" => estimated_time_ms,
+         "estimated_memory_mb" => estimated_memory_mb,
+         "complexity" => complexity,
+         "node_count" => node_count,
+         "edge_count" => edge_count,
+         "confidence" => "medium"
+       }}
     end
   end
 
@@ -761,6 +791,7 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
       {k, v} when is_binary(k) ->
         key = String.to_existing_atom(k)
         {key, atomize_keys(v)}
+
       {k, v} ->
         {k, atomize_keys(v)}
     end)
@@ -780,8 +811,17 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
 
   defp normalize_exec_opts(opts) when is_map(opts) do
     opts_list = []
-    opts_list = if Map.has_key?(opts, "timeout"), do: [{:timeout, opts["timeout"]} | opts_list], else: opts_list
-    opts_list = if Map.has_key?(opts, "max_instructions"), do: [{:max_instructions, opts["max_instructions"]} | opts_list], else: opts_list
+
+    opts_list =
+      if Map.has_key?(opts, "timeout"),
+        do: [{:timeout, opts["timeout"]} | opts_list],
+        else: opts_list
+
+    opts_list =
+      if Map.has_key?(opts, "max_instructions"),
+        do: [{:max_instructions, opts["max_instructions"]} | opts_list],
+        else: opts_list
+
     opts_list
   end
 
@@ -805,28 +845,30 @@ defmodule Prismatic.MCP.Tools.PVMExecution do
   # ===========================================================================
 
   defp wrap_response({:ok, data}, tool_name, execution_time_ms) do
-    {:ok, %{
-      "success" => true,
-      "data" => data,
-      "metadata" => %{
-        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        "execution_time_ms" => Float.round(execution_time_ms, 2),
-        "operation" => tool_name,
-        "version" => @vsn
-      }
-    }}
+    {:ok,
+     %{
+       "success" => true,
+       "data" => data,
+       "metadata" => %{
+         "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+         "execution_time_ms" => Float.round(execution_time_ms, 2),
+         "operation" => tool_name,
+         "version" => @vsn
+       }
+     }}
   end
 
   defp wrap_response({:error, error}, tool_name, execution_time_ms) do
-    {:error, %{
-      "success" => false,
-      "error" => error,
-      "metadata" => %{
-        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        "execution_time_ms" => Float.round(execution_time_ms, 2),
-        "operation" => tool_name
-      }
-    }}
+    {:error,
+     %{
+       "success" => false,
+       "error" => error,
+       "metadata" => %{
+         "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+         "execution_time_ms" => Float.round(execution_time_ms, 2),
+         "operation" => tool_name
+       }
+     }}
   end
 
   # ===========================================================================

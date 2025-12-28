@@ -25,8 +25,8 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
       result = WeaponizationIncidentResponse.report_incident(incident_data)
 
       assert match?({:incident_created, _, _}, result) or
-             match?({:auto_contained, _, _}, result) or
-             match?({:escalated, _, _}, result)
+               match?({:auto_contained, _, _}, result) or
+               match?({:escalated, _, _}, result)
     end
 
     test "creates incident with all threat types" do
@@ -44,8 +44,8 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
         result = WeaponizationIncidentResponse.report_incident(incident_data)
 
         assert match?({:incident_created, _, _}, result) or
-               match?({:auto_contained, _, _}, result) or
-               match?({:escalated, _, _}, result),
+                 match?({:auto_contained, _, _}, result) or
+                 match?({:escalated, _, _}, result),
                "Failed for threat type: #{type}"
       end)
     end
@@ -58,7 +58,8 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
         # Missing source and target
       }
 
-      assert {:error, :missing_required_fields} = WeaponizationIncidentResponse.report_incident(incomplete_data)
+      assert {:error, :missing_required_fields} =
+               WeaponizationIncidentResponse.report_incident(incomplete_data)
     end
 
     test "rejects incident with invalid threat type" do
@@ -70,13 +71,16 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
         target: "test_target"
       }
 
-      assert {:error, :invalid_threat_type} = WeaponizationIncidentResponse.report_incident(invalid_data)
+      assert {:error, :invalid_threat_type} =
+               WeaponizationIncidentResponse.report_incident(invalid_data)
     end
 
     test "rejects non-map incident data" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      assert {:error, :invalid_incident_data} = WeaponizationIncidentResponse.report_incident("not a map")
+      assert {:error, :invalid_incident_data} =
+               WeaponizationIncidentResponse.report_incident("not a map")
+
       assert {:error, :invalid_incident_data} = WeaponizationIncidentResponse.report_incident(nil)
     end
 
@@ -116,8 +120,13 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
     test "classifies critical threats correctly" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      critical_threats = [:belief_manipulation, :identity_attack, :safety_bypass,
-                          :constraint_evasion, :unauthorized_weaponization]
+      critical_threats = [
+        :belief_manipulation,
+        :identity_attack,
+        :safety_bypass,
+        :constraint_evasion,
+        :unauthorized_weaponization
+      ]
 
       Enum.each(critical_threats, fn type ->
         incident_data = %{
@@ -132,6 +141,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
           {:auto_contained, incident_id, details} ->
             assert details.severity == :critical,
                    "Expected critical severity for #{type}, got #{details.severity}"
+
             status = WeaponizationIncidentResponse.get_incident_status(incident_id)
             assert status.severity == :critical
 
@@ -147,7 +157,12 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
     test "classifies high severity threats correctly" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      high_threats = [:manipulation_attempt, :evolution_hijack, :mass_targeting, :cognitive_overload]
+      high_threats = [
+        :manipulation_attempt,
+        :evolution_hijack,
+        :mass_targeting,
+        :cognitive_overload
+      ]
 
       Enum.each(high_threats, fn type ->
         incident_data = %{
@@ -233,7 +248,8 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
     test "returns error for non-existent incident" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      assert {:error, :not_found} = WeaponizationIncidentResponse.get_incident_status("non_existent_123")
+      assert {:error, :not_found} =
+               WeaponizationIncidentResponse.get_incident_status("non_existent_123")
     end
 
     test "includes timeline in status" do
@@ -268,9 +284,10 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
       result = WeaponizationIncidentResponse.report_incident(incident_data)
       incident_id = elem(result, 1)
 
-      assert :ok = WeaponizationIncidentResponse.update_incident(incident_id, %{
-        description: "Updated description with more details"
-      })
+      assert :ok =
+               WeaponizationIncidentResponse.update_incident(incident_id, %{
+                 description: "Updated description with more details"
+               })
 
       status = WeaponizationIncidentResponse.get_incident_status(incident_id)
       assert status.description == "Updated description with more details"
@@ -279,10 +296,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
     test "fails to update non-existent incident" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      assert {:error, :not_found} = WeaponizationIncidentResponse.update_incident(
-        "non_existent_123",
-        %{description: "test"}
-      )
+      assert {:error, :not_found} =
+               WeaponizationIncidentResponse.update_incident(
+                 "non_existent_123",
+                 %{description: "test"}
+               )
     end
   end
 
@@ -348,10 +366,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
       result = WeaponizationIncidentResponse.report_incident(incident_data)
       incident_id = elem(result, 1)
 
-      {:ok, containment_details} = WeaponizationIncidentResponse.initiate_containment(
-        incident_id,
-        :capability_restriction
-      )
+      {:ok, containment_details} =
+        WeaponizationIncidentResponse.initiate_containment(
+          incident_id,
+          :capability_restriction
+        )
 
       assert containment_details.action.strategy == :capability_restriction
     end
@@ -359,7 +378,8 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
     test "fails containment for non-existent incident" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      assert {:error, :incident_not_found} = WeaponizationIncidentResponse.initiate_containment("fake_id")
+      assert {:error, :incident_not_found} =
+               WeaponizationIncidentResponse.initiate_containment("fake_id")
     end
 
     test "returns all containment strategies" do
@@ -391,11 +411,12 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
         memory_dump: "memory_snapshot"
       }
 
-      {:ok, evidence_id} = WeaponizationIncidentResponse.preserve_evidence(
-        incident_id,
-        evidence_data,
-        :forensic
-      )
+      {:ok, evidence_id} =
+        WeaponizationIncidentResponse.preserve_evidence(
+          incident_id,
+          evidence_data,
+          :forensic
+        )
 
       assert is_binary(evidence_id)
       assert String.starts_with?(evidence_id, "evidence_")
@@ -419,17 +440,19 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
       evidence = WeaponizationIncidentResponse.get_evidence(incident_id)
 
       assert is_list(evidence)
-      assert length(evidence) >= 1  # Initial evidence + additional
+      # Initial evidence + additional
+      assert length(evidence) >= 1
     end
 
     test "fails evidence preservation for non-existent incident" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      assert {:error, :incident_not_found} = WeaponizationIncidentResponse.preserve_evidence(
-        "fake_id",
-        %{data: "test"},
-        :test
-      )
+      assert {:error, :incident_not_found} =
+               WeaponizationIncidentResponse.preserve_evidence(
+                 "fake_id",
+                 %{data: "test"},
+                 :test
+               )
     end
 
     test "evidence includes hash for integrity" do
@@ -448,7 +471,8 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
 
       Enum.each(evidence, fn e ->
         assert is_binary(e.hash)
-        assert String.length(e.hash) == 64  # SHA256 hex length
+        # SHA256 hex length
+        assert String.length(e.hash) == 64
         assert e.integrity_verified == true
       end)
     end
@@ -467,10 +491,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
       result = WeaponizationIncidentResponse.report_incident(incident_data)
       incident_id = elem(result, 1)
 
-      {:ok, escalation_details} = WeaponizationIncidentResponse.escalate_incident(
-        incident_id,
-        "Requires human review for complex threat"
-      )
+      {:ok, escalation_details} =
+        WeaponizationIncidentResponse.escalate_incident(
+          incident_id,
+          "Requires human review for complex threat"
+        )
 
       assert Map.has_key?(escalation_details, :level)
       assert Map.has_key?(escalation_details, :name)
@@ -499,30 +524,33 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
       status = WeaponizationIncidentResponse.get_incident_status(incident_id)
 
       assert length(status.escalation_history) >= 2
+
       assert Enum.all?(status.escalation_history, fn h ->
-        Map.has_key?(h, :level) and Map.has_key?(h, :reason)
-      end)
+               Map.has_key?(h, :level) and Map.has_key?(h, :reason)
+             end)
     end
 
     test "fails escalation for non-existent incident" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      assert {:error, :incident_not_found} = WeaponizationIncidentResponse.escalate_incident(
-        "fake_id",
-        "test reason"
-      )
+      assert {:error, :incident_not_found} =
+               WeaponizationIncidentResponse.escalate_incident(
+                 "fake_id",
+                 "test reason"
+               )
     end
 
     test "returns all escalation levels" do
       levels = WeaponizationIncidentResponse.escalation_levels()
 
       assert length(levels) >= 5
+
       assert Enum.all?(levels, fn l ->
-        Map.has_key?(l, :level) and
-        Map.has_key?(l, :name) and
-        Map.has_key?(l, :timeout_minutes) and
-        Map.has_key?(l, :human_required)
-      end)
+               Map.has_key?(l, :level) and
+                 Map.has_key?(l, :name) and
+                 Map.has_key?(l, :timeout_minutes) and
+                 Map.has_key?(l, :human_required)
+             end)
     end
   end
 
@@ -596,6 +624,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
         {:ok, _} ->
           # Auto-contained, recovery allowed
           assert true
+
         {:error, :invalid_state_for_recovery} ->
           # Not contained, recovery blocked as expected
           assert true
@@ -605,7 +634,8 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
     test "fails recovery for non-existent incident" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      assert {:error, :incident_not_found} = WeaponizationIncidentResponse.initiate_recovery("fake_id")
+      assert {:error, :incident_not_found} =
+               WeaponizationIncidentResponse.initiate_recovery("fake_id")
     end
   end
 
@@ -625,10 +655,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
       WeaponizationIncidentResponse.initiate_containment(incident_id)
       WeaponizationIncidentResponse.initiate_recovery(incident_id)
 
-      assert :ok = WeaponizationIncidentResponse.resolve_incident(
-        incident_id,
-        "Successfully mitigated and systems hardened"
-      )
+      assert :ok =
+               WeaponizationIncidentResponse.resolve_incident(
+                 incident_id,
+                 "Successfully mitigated and systems hardened"
+               )
     end
 
     test "fails resolution for non-recovering incident" do
@@ -652,7 +683,8 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
     test "fails resolution for non-existent incident" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      assert {:error, :incident_not_found} = WeaponizationIncidentResponse.resolve_incident("fake_id", "test")
+      assert {:error, :incident_not_found} =
+               WeaponizationIncidentResponse.resolve_incident("fake_id", "test")
     end
   end
 
@@ -686,6 +718,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
           source: "source_#{i}",
           target: "target_#{i}"
         }
+
         WeaponizationIncidentResponse.report_incident(incident_data)
       end)
 
@@ -725,6 +758,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
           source: "source_#{i}",
           target: "target_#{i}"
         }
+
         WeaponizationIncidentResponse.report_incident(incident_data)
       end)
 
@@ -750,7 +784,8 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
         target: "t2"
       })
 
-      filtered = WeaponizationIncidentResponse.get_incident_history(%{type: :manipulation_attempt})
+      filtered =
+        WeaponizationIncidentResponse.get_incident_history(%{type: :manipulation_attempt})
 
       Enum.each(filtered, fn incident ->
         assert incident.type == :manipulation_attempt
@@ -762,13 +797,15 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
 
       # Create incidents of different severities
       WeaponizationIncidentResponse.report_incident(%{
-        type: :safety_bypass,  # Critical
+        # Critical
+        type: :safety_bypass,
         source: "s1",
         target: "t1"
       })
 
       WeaponizationIncidentResponse.report_incident(%{
-        type: :agent_infiltration,  # Medium
+        # Medium
+        type: :agent_infiltration,
         source: "s2",
         target: "t2"
       })
@@ -783,10 +820,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
     test "activates emergency protocol" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      {:ok, emergency_id} = WeaponizationIncidentResponse.activate_emergency_protocol(
-        "Critical system-wide threat detected",
-        %{threat_level: :maximum}
-      )
+      {:ok, emergency_id} =
+        WeaponizationIncidentResponse.activate_emergency_protocol(
+          "Critical system-wide threat detected",
+          %{threat_level: :maximum}
+        )
 
       assert is_binary(emergency_id)
       assert String.starts_with?(emergency_id, "emergency_")
@@ -798,38 +836,44 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
     test "deactivates emergency protocol with authorization" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      {:ok, emergency_id} = WeaponizationIncidentResponse.activate_emergency_protocol(
-        "Test emergency",
-        %{}
-      )
+      {:ok, emergency_id} =
+        WeaponizationIncidentResponse.activate_emergency_protocol(
+          "Test emergency",
+          %{}
+        )
 
-      assert :ok = WeaponizationIncidentResponse.deactivate_emergency_protocol(
-        emergency_id,
-        "authorized_user_token_123"
-      )
+      assert :ok =
+               WeaponizationIncidentResponse.deactivate_emergency_protocol(
+                 emergency_id,
+                 "authorized_user_token_123"
+               )
     end
 
     test "fails deactivation without proper authorization" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      {:ok, emergency_id} = WeaponizationIncidentResponse.activate_emergency_protocol(
-        "Test emergency",
-        %{}
-      )
+      {:ok, emergency_id} =
+        WeaponizationIncidentResponse.activate_emergency_protocol(
+          "Test emergency",
+          %{}
+        )
 
-      assert {:error, :invalid_authorization} = WeaponizationIncidentResponse.deactivate_emergency_protocol(
-        emergency_id,
-        "short"  # Too short to be valid
-      )
+      assert {:error, :invalid_authorization} =
+               WeaponizationIncidentResponse.deactivate_emergency_protocol(
+                 emergency_id,
+                 # Too short to be valid
+                 "short"
+               )
     end
 
     test "fails deactivation for non-existent emergency" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      assert {:error, :emergency_not_found} = WeaponizationIncidentResponse.deactivate_emergency_protocol(
-        "fake_emergency_id",
-        "authorized_token_123"
-      )
+      assert {:error, :emergency_not_found} =
+               WeaponizationIncidentResponse.deactivate_emergency_protocol(
+                 "fake_emergency_id",
+                 "authorized_token_123"
+               )
     end
 
     test "tracks emergency statistics" do
@@ -869,13 +913,15 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
         another_invalid: 123
       }
 
-      assert {:error, {:invalid_configuration_keys, _}} = WeaponizationIncidentResponse.configure(invalid_config)
+      assert {:error, {:invalid_configuration_keys, _}} =
+               WeaponizationIncidentResponse.configure(invalid_config)
     end
 
     test "rejects non-map configuration" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      assert {:error, :invalid_configuration_format} = WeaponizationIncidentResponse.configure("not a map")
+      assert {:error, :invalid_configuration_format} =
+               WeaponizationIncidentResponse.configure("not a map")
     end
   end
 
@@ -906,20 +952,23 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
     test "handles concurrent incident reports" do
       start_supervised!(WeaponizationIncidentResponse)
 
-      tasks = Enum.map(1..10, fn i ->
-        Task.async(fn ->
-          incident_data = %{
-            type: :manipulation_attempt,
-            source: "concurrent_source_#{i}",
-            target: "concurrent_target_#{i}"
-          }
-          WeaponizationIncidentResponse.report_incident(incident_data)
+      tasks =
+        Enum.map(1..10, fn i ->
+          Task.async(fn ->
+            incident_data = %{
+              type: :manipulation_attempt,
+              source: "concurrent_source_#{i}",
+              target: "concurrent_target_#{i}"
+            }
+
+            WeaponizationIncidentResponse.report_incident(incident_data)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       assert length(results) == 10
+
       Enum.each(results, fn result ->
         assert match?({_, _, _}, result)
       end)
@@ -937,25 +986,28 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
       result = WeaponizationIncidentResponse.report_incident(incident_data)
       incident_id = elem(result, 1)
 
-      tasks = Enum.map(1..5, fn i ->
-        Task.async(fn ->
-          WeaponizationIncidentResponse.preserve_evidence(
-            incident_id,
-            %{data: "evidence_#{i}"},
-            :concurrent_test
-          )
+      tasks =
+        Enum.map(1..5, fn i ->
+          Task.async(fn ->
+            WeaponizationIncidentResponse.preserve_evidence(
+              incident_id,
+              %{data: "evidence_#{i}"},
+              :concurrent_test
+            )
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       assert length(results) == 5
+
       Enum.each(results, fn result ->
         assert match?({:ok, _}, result)
       end)
 
       evidence = WeaponizationIncidentResponse.get_evidence(incident_id)
-      assert length(evidence) >= 6  # Initial + 5 concurrent
+      # Initial + 5 concurrent
+      assert length(evidence) >= 6
     end
   end
 
@@ -990,6 +1042,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
           source: "load_test_#{i}",
           target: "target_#{i}"
         }
+
         WeaponizationIncidentResponse.report_incident(incident_data)
       end)
 
@@ -1015,7 +1068,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
 
       # Should be auto-contained or escalated (NO MERCY - immediate action)
       assert match?({:auto_contained, _, _}, result) or
-             match?({:escalated, _, _}, result),
+               match?({:escalated, _, _}, result),
              "NMND doctrine requires immediate action for safety bypass"
     end
 

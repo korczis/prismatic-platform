@@ -179,12 +179,41 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
   describe "Provider behaviour compliance" do
     test "all adapters implement name/0 returning an atom" do
       adapters = [
-        Shodan, Censys, VirusTotal, HIBP, SecurityTrails, GreyNoise,
-        Hunter, IntelligenceX, URLScan, Dehashed, AlienVaultOTX, AbuseIPDB,
-        Pulsedive, PhishTank, URLhaus, MalwareBazaar, ThreatFox, Spamhaus,
-        BGPView, ThreatCrowd, IPinfo, CrtSh, BuiltWith, ViewDNS,
-        DNSDumpster, Whoisology, DomainBigData, Robtex, EmailRep, FullContact,
-        Clearbit, Pipl, SocialSearcher, RIPEStat, IPQualityScore
+        Shodan,
+        Censys,
+        VirusTotal,
+        HIBP,
+        SecurityTrails,
+        GreyNoise,
+        Hunter,
+        IntelligenceX,
+        URLScan,
+        Dehashed,
+        AlienVaultOTX,
+        AbuseIPDB,
+        Pulsedive,
+        PhishTank,
+        URLhaus,
+        MalwareBazaar,
+        ThreatFox,
+        Spamhaus,
+        BGPView,
+        ThreatCrowd,
+        IPinfo,
+        CrtSh,
+        BuiltWith,
+        ViewDNS,
+        DNSDumpster,
+        Whoisology,
+        DomainBigData,
+        Robtex,
+        EmailRep,
+        FullContact,
+        Clearbit,
+        Pipl,
+        SocialSearcher,
+        RIPEStat,
+        IPQualityScore
       ]
 
       for adapter <- adapters do
@@ -197,8 +226,10 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
     property "init/1 returns {:ok, state} or {:error, reason}" do
       adapters = [BGPView, ThreatCrowd, CrtSh, Robtex, DNSDumpster, RIPEStat]
 
-      check all adapter <- one_of(Enum.map(adapters, &constant/1)),
-                opts <- list_of(tuple({atom(:alphanumeric), term()}), max_length: 3) do
+      check all(
+              adapter <- one_of(Enum.map(adapters, &constant/1)),
+              opts <- list_of(tuple({atom(:alphanumeric), term()}), max_length: 3)
+            ) do
         result = adapter.init(opts)
 
         assert match?({:ok, _}, result) or match?({:error, _}, result),
@@ -223,8 +254,10 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
     property "invalid subjects return {:error, :invalid_subject} or similar" do
       adapters = [BGPView, ThreatCrowd, CrtSh, Robtex, DNSDumpster, RIPEStat]
 
-      check all adapter <- one_of(Enum.map(adapters, &constant/1)),
-                subject <- invalid_subject() do
+      check all(
+              adapter <- one_of(Enum.map(adapters, &constant/1)),
+              subject <- invalid_subject()
+            ) do
         {:ok, state} = adapter.init([])
         result = adapter.run(subject, state)
 
@@ -281,9 +314,11 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
     @tag :external
     @tag timeout: 60_000
     property "findings from valid queries have required fields" do
-      check all {adapter, _type, subjects} <- one_of(Enum.map(@adapters_no_auth, &constant/1)),
-                subject <- one_of(Enum.map(subjects, &constant/1)),
-                max_runs: 5 do
+      check all(
+              {adapter, _type, subjects} <- one_of(Enum.map(@adapters_no_auth, &constant/1)),
+              subject <- one_of(Enum.map(subjects, &constant/1)),
+              max_runs: 5
+            ) do
         {:ok, state} = adapter.init([])
         result = adapter.run(subject, state)
 
@@ -293,22 +328,30 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
               assert %Finding{} = finding
               assert is_binary(finding.title), "Finding title must be a string"
               assert is_binary(finding.snippet), "Finding snippet must be a string"
+
               assert finding.category in [:technical, :identity, :business, :legal, :financial],
                      "Invalid category: #{inspect(finding.category)}"
+
               assert finding.risk_level in [:low, :medium, :high, :critical],
                      "Invalid risk_level: #{inspect(finding.risk_level)}"
+
               assert is_float(finding.confidence), "Confidence must be a float"
+
               assert finding.confidence >= 0.0 and finding.confidence <= 1.0,
                      "Confidence must be between 0.0 and 1.0"
+
               assert is_map(finding.metadata), "Metadata must be a map"
+
               assert Map.has_key?(finding.metadata, :provider),
                      "Metadata must include :provider"
             end
 
           {:error, reason} ->
-            valid_error = reason in [:rate_limited, :not_found] or
-                          match?({:api_error, _}, reason) or
-                          match?({:http_error, _}, reason)
+            valid_error =
+              reason in [:rate_limited, :not_found] or
+                match?({:api_error, _}, reason) or
+                match?({:http_error, _}, reason)
+
             assert valid_error, "Unexpected error: #{inspect(reason)}"
         end
 
@@ -374,8 +417,10 @@ defmodule PrismaticOsintSources.Adapters.Global.PropertyTests do
 
   describe "state management" do
     property "state is not mutated by run/2" do
-      check all subject <- valid_domain(),
-                max_runs: 3 do
+      check all(
+              subject <- valid_domain(),
+              max_runs: 3
+            ) do
         {:ok, state1} = CrtSh.init([])
         {:ok, state2} = CrtSh.init([])
 

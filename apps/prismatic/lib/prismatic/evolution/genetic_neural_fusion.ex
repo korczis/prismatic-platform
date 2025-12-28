@@ -196,9 +196,7 @@ defmodule Prismatic.Evolution.GeneticNeuralFusion do
 
   @impl true
   def handle_call({:evolve_fused, population, opts}, _from, state) do
-    Logger.info(
-      "🧬⚡ Fusion: Evolving population of #{length(population)} with neural guidance"
-    )
+    Logger.info("🧬⚡ Fusion: Evolving population of #{length(population)} with neural guidance")
 
     generations = Keyword.get(opts, :generations, @default_generations)
     neural_weight = Keyword.get(opts, :neural_weight, @neural_fitness_weight)
@@ -813,9 +811,7 @@ defmodule Prismatic.Evolution.GeneticNeuralFusion do
       success = :rand.uniform() < 0.9
 
       if success do
-        Logger.debug(
-          "🧬⚡ Fusion: Propagated pattern #{pattern.id} to #{domain}"
-        )
+        Logger.debug("🧬⚡ Fusion: Propagated pattern #{pattern.id} to #{domain}")
       end
 
       success
@@ -918,10 +914,18 @@ defmodule Prismatic.Evolution.GeneticNeuralFusion do
     updated_stats =
       state.fusion_statistics
       |> Map.update(:total_evolutions, 1, &(&1 + 1))
-      |> Map.update(:total_propagations, result.patterns_propagated, &(&1 + result.patterns_propagated))
-      |> Map.update(:average_fitness_improvement, result.fitness_improvements.improvement_rate, fn old ->
-        (old + result.fitness_improvements.improvement_rate) / 2
-      end)
+      |> Map.update(
+        :total_propagations,
+        result.patterns_propagated,
+        &(&1 + result.patterns_propagated)
+      )
+      |> Map.update(
+        :average_fitness_improvement,
+        result.fitness_improvements.improvement_rate,
+        fn old ->
+          (old + result.fitness_improvements.improvement_rate) / 2
+        end
+      )
       |> Map.update(:mycelial_success_rate, result.mycelial_coverage, fn old ->
         (old + result.mycelial_coverage) / 2
       end)

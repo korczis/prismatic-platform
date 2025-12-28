@@ -240,7 +240,12 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
       commands: length(Map.get(state, :commands, [])),
       pipelines: length(Map.get(state, :pipelines, [])),
       metrics: Map.get(state, :metrics, %{}),
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), Map.get(state, :started_at, DateTime.utc_now()), :second)
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now(),
+          Map.get(state, :started_at, DateTime.utc_now()),
+          :second
+        )
     }
 
     {:reply, {:ok, status}, state}
@@ -505,7 +510,9 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
 
     if File.exists?(commands_path) do
       # Use Git Trees for O(1) performance instead of File.ls! O(n)
-      {files_output, 0} = System.cmd("git", ["ls-tree", "--name-only", "HEAD", commands_path], cd: ".")
+      {files_output, 0} =
+        System.cmd("git", ["ls-tree", "--name-only", "HEAD", commands_path], cd: ".")
+
       files_output
       |> String.split("\n", trim: true)
       |> Enum.map(&Path.basename/1)
@@ -523,7 +530,9 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
 
     if File.exists?(pipelines_path) do
       # Use Git Trees for O(1) performance instead of File.ls! O(n)
-      {files_output, 0} = System.cmd("git", ["ls-tree", "--name-only", "HEAD", pipelines_path], cd: ".")
+      {files_output, 0} =
+        System.cmd("git", ["ls-tree", "--name-only", "HEAD", pipelines_path], cd: ".")
+
       files_output
       |> String.split("\n", trim: true)
       |> Enum.map(&Path.basename/1)
@@ -542,7 +551,9 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
 
     if File.exists?(agents_path) do
       # Use Git Trees for O(1) performance instead of File.ls! O(n)
-      {files_output, 0} = System.cmd("git", ["ls-tree", "--name-only", "HEAD", agents_path], cd: ".")
+      {files_output, 0} =
+        System.cmd("git", ["ls-tree", "--name-only", "HEAD", agents_path], cd: ".")
+
       all_agents =
         files_output
         |> String.split("\n", trim: true)

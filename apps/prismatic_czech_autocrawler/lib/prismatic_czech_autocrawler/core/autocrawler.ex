@@ -46,38 +46,38 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
   @type crawl_status :: :initializing | :running | :paused | :completed | :failed
 
   @type crawl_config :: %{
-    mode: crawl_mode(),
-    sources: [registry_source()],
-    batch_size: pos_integer(),
-    indexing: :realtime | :batch | :disabled,
-    quality_threshold: float(),
-    rate_limit: pos_integer(),
-    retry_count: non_neg_integer(),
-    timeout: pos_integer()
-  }
+          mode: crawl_mode(),
+          sources: [registry_source()],
+          batch_size: pos_integer(),
+          indexing: :realtime | :batch | :disabled,
+          quality_threshold: float(),
+          rate_limit: pos_integer(),
+          retry_count: non_neg_integer(),
+          timeout: pos_integer()
+        }
 
   @type crawl_stats :: %{
-    entities_discovered: non_neg_integer(),
-    entities_processed: non_neg_integer(),
-    entities_indexed: non_neg_integer(),
-    errors: non_neg_integer(),
-    success_rate: float(),
-    avg_processing_time: float(),
-    quality_score: float()
-  }
+          entities_discovered: non_neg_integer(),
+          entities_processed: non_neg_integer(),
+          entities_indexed: non_neg_integer(),
+          errors: non_neg_integer(),
+          success_rate: float(),
+          avg_processing_time: float(),
+          quality_score: float()
+        }
 
   @type state :: %{
-    crawl_id: crawl_id() | nil,
-    config: crawl_config(),
-    status: crawl_status(),
-    stats: crawl_stats(),
-    started_at: DateTime.t() | nil,
-    completed_at: DateTime.t() | nil,
-    workers: [pid()],
-    l1_engine: pid() | nil,
-    l2_resolver: pid() | nil,
-    l3_optimizer: pid() | nil
-  }
+          crawl_id: crawl_id() | nil,
+          config: crawl_config(),
+          status: crawl_status(),
+          stats: crawl_stats(),
+          started_at: DateTime.t() | nil,
+          completed_at: DateTime.t() | nil,
+          workers: [pid()],
+          l1_engine: pid() | nil,
+          l2_resolver: pid() | nil,
+          l3_optimizer: pid() | nil
+        }
 
   ## Public API
 
@@ -91,7 +91,8 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
     GenServer.call(__MODULE__, {:start_crawl, config})
   end
 
-  @spec get_status(crawl_id()) :: {:ok, %{status: crawl_status(), stats: crawl_stats()}} | {:error, term()}
+  @spec get_status(crawl_id()) ::
+          {:ok, %{status: crawl_status(), stats: crawl_stats()}} | {:error, term()}
   def get_status(crawl_id) do
     GenServer.call(__MODULE__, {:get_status, crawl_id})
   end
@@ -151,12 +152,12 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
     with {:ok, l1_pid} <- PatternEngine.start_link(),
          {:ok, l2_pid} <- EntityResolver.start_link(),
          {:ok, l3_pid} <- StrategyOptimizer.start_link() do
-
-      updated_state = %{state |
-        l1_engine: l1_pid,
-        l2_resolver: l2_pid,
-        l3_optimizer: l3_pid,
-        status: :ready
+      updated_state = %{
+        state
+        | l1_engine: l1_pid,
+          l2_resolver: l2_pid,
+          l3_optimizer: l3_pid,
+          status: :ready
       }
 
       Logger.info("[CzechAutocrawler] 3NL layers initialized successfully")
@@ -175,15 +176,18 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
         crawl_id = generate_crawl_id()
         merged_config = merge_config(state.config, config)
 
-        Logger.info("[CzechAutocrawler] Starting crawl #{crawl_id} with config: #{inspect(merged_config)}")
+        Logger.info(
+          "[CzechAutocrawler] Starting crawl #{crawl_id} with config: #{inspect(merged_config)}"
+        )
 
-        updated_state = %{state |
-          crawl_id: crawl_id,
-          config: merged_config,
-          status: :running,
-          stats: initial_stats(),
-          started_at: DateTime.utc_now(),
-          completed_at: nil
+        updated_state = %{
+          state
+          | crawl_id: crawl_id,
+            config: merged_config,
+            status: :running,
+            stats: initial_stats(),
+            started_at: DateTime.utc_now(),
+            completed_at: nil
         }
 
         # Start crawl process
@@ -206,6 +210,7 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
         completed_at: state.completed_at,
         config: state.config
       }
+
       {:reply, {:ok, status_info}, state}
     else
       {:reply, {:error, :crawl_not_found}, state}
@@ -237,10 +242,7 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
   @impl true
   def handle_call({:stop_crawl, crawl_id}, _from, state) do
     if state.crawl_id == crawl_id and state.status in [:running, :paused] do
-      updated_state = %{state |
-        status: :completed,
-        completed_at: DateTime.utc_now()
-      }
+      updated_state = %{state | status: :completed, completed_at: DateTime.utc_now()}
       Logger.info("[CzechAutocrawler] Stopped crawl #{crawl_id}")
       {:reply, :ok, updated_state}
     else
@@ -272,22 +274,23 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
 
   @impl true
   def handle_info({:crawl_completed, final_stats}, state) do
-    updated_state = %{state |
-      status: :completed,
-      stats: final_stats,
-      completed_at: DateTime.utc_now()
+    updated_state = %{
+      state
+      | status: :completed,
+        stats: final_stats,
+        completed_at: DateTime.utc_now()
     }
 
-    Logger.info("[CzechAutocrawler] Crawl #{state.crawl_id} completed with stats: #{inspect(final_stats)}")
+    Logger.info(
+      "[CzechAutocrawler] Crawl #{state.crawl_id} completed with stats: #{inspect(final_stats)}"
+    )
+
     {:noreply, updated_state}
   end
 
   @impl true
   def handle_info({:crawl_failed, reason}, state) do
-    updated_state = %{state |
-      status: :failed,
-      completed_at: DateTime.utc_now()
-    }
+    updated_state = %{state | status: :failed, completed_at: DateTime.utc_now()}
 
     Logger.error("[CzechAutocrawler] Crawl #{state.crawl_id} failed: #{inspect(reason)}")
     {:noreply, updated_state}
@@ -303,7 +306,8 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
       batch_size: 100,
       indexing: :realtime,
       quality_threshold: 0.8,
-      rate_limit: 2000,  # milliseconds between requests
+      # milliseconds between requests
+      rate_limit: 2000,
       retry_count: 3,
       timeout: 30_000
     }
@@ -378,7 +382,6 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
       }
 
       send(self(), {:crawl_completed, final_stats})
-
     rescue
       error ->
         Logger.error("[CzechAutocrawler] Crawl #{crawl_id} failed: #{inspect(error)}")
@@ -397,9 +400,14 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
       search_terms
       |> Enum.flat_map(fn term ->
         case discover_via_ares(term, Map.get(config, :discovery_limit, 10)) do
-          {:ok, entities} -> entities
+          {:ok, entities} ->
+            entities
+
           {:error, reason} ->
-            Logger.warning("[CzechAutocrawler] ARES discovery failed for '#{term}': #{inspect(reason)}")
+            Logger.warning(
+              "[CzechAutocrawler] ARES discovery failed for '#{term}': #{inspect(reason)}"
+            )
+
             []
         end
       end)
@@ -416,26 +424,40 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
         {:module, ares_module} ->
           case apply(ares_module, :search, [search_term, [limit: limit]]) do
             {:ok, results} ->
-              entities = Enum.map(results, fn result ->
-                %{
-                  ico: Map.get(result, :identifier, ""),
-                  name: Map.get(result, :title, Map.get(result, :name, "")),
-                  source: :ares,
-                  discovered_at: DateTime.utc_now() |> DateTime.truncate(:second),
-                  raw_data: result
-                }
-              end)
+              entities =
+                Enum.map(results, fn result ->
+                  %{
+                    ico: Map.get(result, :identifier, ""),
+                    name: Map.get(result, :title, Map.get(result, :name, "")),
+                    source: :ares,
+                    discovered_at: DateTime.utc_now() |> DateTime.truncate(:second),
+                    raw_data: result
+                  }
+                end)
+
               {:ok, entities}
 
-            {:error, reason} -> {:error, reason}
+            {:error, reason} ->
+              {:error, reason}
           end
 
         {:error, _} ->
           # ARES module not available, return stub for development
-          {:ok, [
-            %{ico: "12345678", name: "#{search_term} Example s.r.o.", source: :stub, discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)},
-            %{ico: "87654321", name: "#{search_term} Test a.s.", source: :stub, discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)}
-          ]}
+          {:ok,
+           [
+             %{
+               ico: "12345678",
+               name: "#{search_term} Example s.r.o.",
+               source: :stub,
+               discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
+             },
+             %{
+               ico: "87654321",
+               name: "#{search_term} Test a.s.",
+               source: :stub,
+               discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
+             }
+           ]}
       end
     rescue
       error ->
@@ -446,7 +468,9 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
 
   @spec process_entities([map()], crawl_config()) :: {:ok, [map()]} | {:error, term()}
   defp process_entities(entities, config) do
-    Logger.info("[CzechAutocrawler] L2 Knowledge Synthesis: Processing #{length(entities)} entities")
+    Logger.info(
+      "[CzechAutocrawler] L2 Knowledge Synthesis: Processing #{length(entities)} entities"
+    )
 
     # PLAT-17003: Entity processing with relationship extraction and quality scoring
     processed =
@@ -490,8 +514,15 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
     required_fields = [:ico, :name, :source]
     optional_fields = [:address, :legal_form, :date_created, :status]
 
-    required_score = required_fields |> Enum.count(fn f -> Map.has_key?(entity, f) and Map.get(entity, f) != "" end) |> Kernel./(length(required_fields))
-    optional_score = optional_fields |> Enum.count(fn f -> Map.has_key?(entity, f) end) |> Kernel./(length(optional_fields))
+    required_score =
+      required_fields
+      |> Enum.count(fn f -> Map.has_key?(entity, f) and Map.get(entity, f) != "" end)
+      |> Kernel./(length(required_fields))
+
+    optional_score =
+      optional_fields
+      |> Enum.count(fn f -> Map.has_key?(entity, f) end)
+      |> Kernel./(length(optional_fields))
 
     # 70% weight for required, 30% for optional
     Float.round(required_score * 0.7 + optional_score * 0.3, 2)
@@ -502,18 +533,20 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
     patterns = []
 
     # Detect holding/group relationships
-    patterns = if String.contains?(String.downcase(name), ["holding", "group", "skupina"]) do
-      [%{type: :parent_company, confidence: 0.7} | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if String.contains?(String.downcase(name), ["holding", "group", "skupina"]) do
+        [%{type: :parent_company, confidence: 0.7} | patterns]
+      else
+        patterns
+      end
 
     # Detect subsidiary patterns
-    patterns = if String.contains?(String.downcase(name), ["dceřiná", "pobočka"]) do
-      [%{type: :subsidiary, confidence: 0.6} | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if String.contains?(String.downcase(name), ["dceřiná", "pobočka"]) do
+        [%{type: :subsidiary, confidence: 0.6} | patterns]
+      else
+        patterns
+      end
 
     patterns
   end
@@ -526,31 +559,41 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
       _ -> false
     end
   end
+
   defp validate_ico(_), do: false
 
   @spec calculate_quality_score([map()]) :: float()
   defp calculate_quality_score([]), do: 0.0
+
   defp calculate_quality_score(entities) when is_list(entities) do
     # Calculate quality score based on entity data completeness and validation
-    scores = Enum.map(entities, fn entity ->
-      base_score = 0.5
+    scores =
+      Enum.map(entities, fn entity ->
+        base_score = 0.5
 
-      # Score for having required fields
-      ico_score = if Map.has_key?(entity, :ico) and is_binary(Map.get(entity, :ico)), do: 0.15, else: 0.0
-      name_score = if Map.has_key?(entity, :name) and is_binary(Map.get(entity, :name)), do: 0.15, else: 0.0
+        # Score for having required fields
+        ico_score =
+          if Map.has_key?(entity, :ico) and is_binary(Map.get(entity, :ico)), do: 0.15, else: 0.0
 
-      # Score for validated IČO
-      validated_ico_score = if Map.get(entity, :ico) && validate_ico(Map.get(entity, :ico, "")), do: 0.1, else: 0.0
+        name_score =
+          if Map.has_key?(entity, :name) and is_binary(Map.get(entity, :name)),
+            do: 0.15,
+            else: 0.0
 
-      # Score for additional data
-      extra_score = cond do
-        Map.has_key?(entity, :address) and Map.has_key?(entity, :legal_form) -> 0.1
-        Map.has_key?(entity, :address) or Map.has_key?(entity, :legal_form) -> 0.05
-        true -> 0.0
-      end
+        # Score for validated IČO
+        validated_ico_score =
+          if Map.get(entity, :ico) && validate_ico(Map.get(entity, :ico, "")), do: 0.1, else: 0.0
 
-      min(1.0, base_score + ico_score + name_score + validated_ico_score + extra_score)
-    end)
+        # Score for additional data
+        extra_score =
+          cond do
+            Map.has_key?(entity, :address) and Map.has_key?(entity, :legal_form) -> 0.1
+            Map.has_key?(entity, :address) or Map.has_key?(entity, :legal_form) -> 0.05
+            true -> 0.0
+          end
+
+        min(1.0, base_score + ico_score + name_score + validated_ico_score + extra_score)
+      end)
 
     Float.round(Enum.sum(scores) / length(scores), 2)
   end
@@ -581,7 +624,10 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
         })
       end)
 
-    Logger.info("[CzechAutocrawler] Optimized to #{length(optimized)} entities after deduplication")
+    Logger.info(
+      "[CzechAutocrawler] Optimized to #{length(optimized)} entities after deduplication"
+    )
+
     {:ok, optimized}
   end
 
@@ -629,8 +675,12 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
               key = "czech_entity:#{Map.get(entity, :ico, System.unique_integer())}"
 
               case apply(PrismaticStorageMeilisearch, :put, [adapter, key, doc]) do
-                :ok -> count + 1
-                {:ok, _} -> count + 1
+                :ok ->
+                  count + 1
+
+                {:ok, _} ->
+                  count + 1
+
                 {:error, reason} ->
                   Logger.warning("[CzechAutocrawler] Failed to index #{key}: #{inspect(reason)}")
                   count
@@ -641,7 +691,10 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
           {:ok, indexed_count}
 
         {:error, reason} ->
-          Logger.warning("[CzechAutocrawler] Meilisearch not available: #{inspect(reason)}, skipping indexing")
+          Logger.warning(
+            "[CzechAutocrawler] Meilisearch not available: #{inspect(reason)}, skipping indexing"
+          )
+
           {:ok, 0}
       end
     rescue
@@ -651,7 +704,8 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
     end
   end
 
-  @spec index_batch([map()], non_neg_integer(), crawl_config()) :: {:ok, non_neg_integer()} | {:error, term()}
+  @spec index_batch([map()], non_neg_integer(), crawl_config()) ::
+          {:ok, non_neg_integer()} | {:error, term()}
   defp index_batch(entities, batch_size, config) do
     try do
       case get_meilisearch_adapter(config) do
@@ -660,26 +714,37 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
             entities
             |> Enum.chunk_every(batch_size)
             |> Enum.reduce(0, fn batch, total_count ->
-              batch_docs = Enum.map(batch, fn entity ->
-                key = "czech_entity:#{Map.get(entity, :ico, System.unique_integer())}"
-                doc = prepare_document(entity)
-                {key, doc}
-              end)
+              batch_docs =
+                Enum.map(batch, fn entity ->
+                  key = "czech_entity:#{Map.get(entity, :ico, System.unique_integer())}"
+                  doc = prepare_document(entity)
+                  {key, doc}
+                end)
 
               case apply(PrismaticStorageMeilisearch, :put_batch, [adapter, batch_docs]) do
-                :ok -> total_count + length(batch)
-                {:ok, _} -> total_count + length(batch)
+                :ok ->
+                  total_count + length(batch)
+
+                {:ok, _} ->
+                  total_count + length(batch)
+
                 {:error, reason} ->
                   Logger.warning("[CzechAutocrawler] Batch indexing failed: #{inspect(reason)}")
                   total_count
               end
             end)
 
-          Logger.info("[CzechAutocrawler] Indexed #{indexed_count} entities in batches of #{batch_size}")
+          Logger.info(
+            "[CzechAutocrawler] Indexed #{indexed_count} entities in batches of #{batch_size}"
+          )
+
           {:ok, indexed_count}
 
         {:error, reason} ->
-          Logger.warning("[CzechAutocrawler] Meilisearch not available: #{inspect(reason)}, skipping batch indexing")
+          Logger.warning(
+            "[CzechAutocrawler] Meilisearch not available: #{inspect(reason)}, skipping batch indexing"
+          )
+
           {:ok, 0}
       end
     rescue
@@ -698,7 +763,9 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
           host = Map.get(meilisearch_config, :host, "http://localhost:7700")
           index_name = Map.get(meilisearch_config, :index_name, "czech_entities")
 
-          adapter = apply(PrismaticStorageMeilisearch, :new, [[host: host, index_name: index_name]])
+          adapter =
+            apply(PrismaticStorageMeilisearch, :new, [[host: host, index_name: index_name]])
+
           {:ok, adapter}
 
         {:error, reason} ->
@@ -724,5 +791,4 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
       indexed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
-
 end

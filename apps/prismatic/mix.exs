@@ -42,6 +42,9 @@ defmodule Prismatic.MixProject do
       # Core shared functionality
       {:prismatic_core, in_umbrella: true},
 
+      # NABLA epistemic framework
+      {:prismatic_nabla, in_umbrella: true},
+
       # Kernel and Web dependencies (required for EventStore, ValidationSession, etc.)
       {:prismatic_kernel, in_umbrella: true},
 
@@ -63,6 +66,9 @@ defmodule Prismatic.MixProject do
 
       # IR/PVM system for reasoning
       {:prismatic_ir_pvm, in_umbrella: true},
+
+      # Quality Intelligence system
+      {:prismatic_quality_intelligence, in_umbrella: true},
 
       # OSINT sources (Czech registries, etc.)
       {:prismatic_osint_sources, in_umbrella: true},

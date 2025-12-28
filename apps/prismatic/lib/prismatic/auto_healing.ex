@@ -534,9 +534,11 @@ defmodule Prismatic.AutoHealing do
     case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD"], stderr_to_stdout: true) do
       {output, 0} ->
         regex = pattern_to_regex(pattern)
+
         output
         |> String.split("\n", trim: true)
         |> Enum.filter(&Regex.match?(regex, &1))
+
       _ ->
         # Fallback for non-git environments - Path.wildcard only used when git unavailable
         apply(Path, :wildcard, [pattern])
@@ -550,6 +552,7 @@ defmodule Prismatic.AutoHealing do
       |> String.replace("**", "GLOBSTAR")
       |> String.replace("*", "[^/]*")
       |> String.replace("GLOBSTAR", ".*")
+
     Regex.compile!("^" <> regex_string <> "$")
   end
 
@@ -676,7 +679,9 @@ defmodule Prismatic.AutoHealing do
 
   defp scan_quality do
     case System.cmd("mix", ["quality.gates", "--quick"], stderr_to_stdout: true) do
-      {_output, 0} -> []
+      {_output, 0} ->
+        []
+
       {output, _} ->
         output
         |> String.split("\n")
@@ -694,7 +699,14 @@ defmodule Prismatic.AutoHealing do
 
       unless String.contains?(content, "mycelial_intelligence:") do
         agent_name = Path.basename(file, ".agent.md")
-        [%{type: :network_issue, message: "Agent #{agent_name} not connected to mycelial network"} | acc]
+
+        [
+          %{
+            type: :network_issue,
+            message: "Agent #{agent_name} not connected to mycelial network"
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -735,15 +747,19 @@ defmodule Prismatic.AutoHealing do
 
         :preventive ->
           if verbose, do: Logger.info("[AutoHealing] Applying preventive healing...")
-          apply_reactive_fixes(analysis) + apply_predictive_fixes(analysis) + apply_preventive_fixes(analysis)
+
+          apply_reactive_fixes(analysis) + apply_predictive_fixes(analysis) +
+            apply_preventive_fixes(analysis)
 
         :evolutionary ->
           if verbose, do: Logger.info("[AutoHealing] Applying evolutionary healing...")
+
           apply_reactive_fixes(analysis) + apply_predictive_fixes(analysis) +
             apply_preventive_fixes(analysis) + apply_evolutionary_fixes(analysis)
 
         :autonomous ->
           if verbose, do: Logger.info("[AutoHealing] Applying autonomous healing...")
+
           apply_reactive_fixes(analysis) + apply_predictive_fixes(analysis) +
             apply_preventive_fixes(analysis) + apply_evolutionary_fixes(analysis) +
             apply_autonomous_fixes(analysis)

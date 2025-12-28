@@ -178,7 +178,9 @@ defmodule Prismatic.LLM.ConversationArchivalWorker do
     # Schedule first archival check
     schedule_timer = schedule_archival(schedule_interval)
 
-    Logger.info("[ArchivalWorker] Started - Batch: #{batch_size}, Schedule: #{div(schedule_interval, 60_000)}min")
+    Logger.info(
+      "[ArchivalWorker] Started - Batch: #{batch_size}, Schedule: #{div(schedule_interval, 60_000)}min"
+    )
 
     {:ok, %{state | schedule_timer: schedule_timer}}
   end
@@ -242,7 +244,9 @@ defmodule Prismatic.LLM.ConversationArchivalWorker do
         candidates: length(candidates)
       })
 
-      Logger.info("[ArchivalWorker] Archival complete - Archived: #{archived}, Failed: #{failed}, Duration: #{duration_ms}ms")
+      Logger.info(
+        "[ArchivalWorker] Archival complete - Archived: #{archived}, Failed: #{failed}, Duration: #{duration_ms}ms"
+      )
 
       {:noreply, update_stats(%{state | processing: false}, archived, failed)}
     end
@@ -314,7 +318,9 @@ defmodule Prismatic.LLM.ConversationArchivalWorker do
         :ok
 
       {:error, reason} ->
-        Logger.warning("[ArchivalWorker] Archive failed for #{session_id}: #{inspect(reason)}, retries left: #{retries_left - 1}")
+        Logger.warning(
+          "[ArchivalWorker] Archive failed for #{session_id}: #{inspect(reason)}, retries left: #{retries_left - 1}"
+        )
 
         # Use send_after for non-blocking retry delay
         Process.send_after(self(), :retry_continue, retry_delay)

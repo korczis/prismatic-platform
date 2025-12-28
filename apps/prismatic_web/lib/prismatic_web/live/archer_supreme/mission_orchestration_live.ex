@@ -19,11 +19,11 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticPatterns.ArcherSupreme.MultiAgentCoordination
-  alias PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis
-  alias PrismaticPatterns.ArcherSupreme.RiskStratifiedOperations
   alias PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocols
+  alias PrismaticPatterns.ArcherSupreme.MultiAgentCoordination
   alias PrismaticPatterns.ArcherSupreme.QualityGateEnforcement
+  alias PrismaticPatterns.ArcherSupreme.RiskStratifiedOperations
+  alias PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis
 
   require Logger
 
@@ -120,15 +120,19 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
     updated_phase_status = update_phase_in_status(socket.assigns.phase_status, phase_name, phase_result)
     phases_completed = count_completed_phases(updated_phase_status)
 
-    updated_mission = case socket.assigns.active_mission do
-      nil -> nil
-      mission ->
-        %{mission |
-          current_phase: get_next_phase(phase_name),
-          phases_completed: phases_completed,
-          status: if(phases_completed == 5, do: :completed, else: :in_progress)
-        }
-    end
+    updated_mission =
+      case socket.assigns.active_mission do
+        nil ->
+          nil
+
+        mission ->
+          %{
+            mission
+            | current_phase: get_next_phase(phase_name),
+              phases_completed: phases_completed,
+              status: if(phases_completed == 5, do: :completed, else: :in_progress)
+          }
+      end
 
     {:noreply,
      socket
@@ -138,10 +142,11 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
   @impl true
   def handle_info({:mission_result, result}, socket) do
-    mission_id = case socket.assigns.active_mission do
-      nil -> "unknown"
-      mission -> mission.id
-    end
+    mission_id =
+      case socket.assigns.active_mission do
+        nil -> "unknown"
+        mission -> mission.id
+      end
 
     # Add to history
     history_entry = %{
@@ -150,8 +155,9 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
       mission_type: get_in(socket.assigns, [:active_mission, :mission_type]) || :unknown,
       status: :completed,
       phases_completed: 5,
-      started_at: get_in(socket.assigns, [:active_mission, :started_at]) || DateTime.utc_now() |> DateTime.truncate(:second),
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      started_at:
+        get_in(socket.assigns, [:active_mission, :started_at]) || DateTime.truncate(DateTime.utc_now(), :second),
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       result: if(result.mission_achieved, do: :impossible_achieved, else: :partial_success)
     }
 
@@ -171,10 +177,11 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
   @impl true
   def handle_info({:mission_failed, reason}, socket) do
-    mission_id = case socket.assigns.active_mission do
-      nil -> "unknown"
-      mission -> mission.id
-    end
+    mission_id =
+      case socket.assigns.active_mission do
+        nil -> "unknown"
+        mission -> mission.id
+      end
 
     {:noreply,
      socket
@@ -206,7 +213,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
       current_phase: :multi_agent_coordination,
       phases_completed: 0,
       total_phases: 5,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       estimated_completion: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(900, :second),
       resource_authority: :unlimited,
       confidence_level: :high
@@ -418,7 +425,6 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
     fetch_phase_status()
   end
 
-
   defp cancel_mission(_mission_id) do
     # Mission cancellation - Task.shutdown could be used for active tasks
     :ok
@@ -494,13 +500,17 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
     # Phase 1: Multi-Agent Coordination
     case MultiAgentCoordination.execute(mission_spec) do
       {:ok, coordination_result} ->
-        send(caller_pid, {:phase_update, :multi_agent_coordination, %{
-          status: :completed,
-          progress: 100,
-          agents_deployed: Map.get(coordination_result, :total_agents, 8),
-          duration_minutes: div(Map.get(coordination_result, :total_time_ms, 120_000), 60_000),
-          confidence_score: Map.get(coordination_result, :overall_confidence, 0.95)
-        }})
+        send(
+          caller_pid,
+          {:phase_update, :multi_agent_coordination,
+           %{
+             status: :completed,
+             progress: 100,
+             agents_deployed: Map.get(coordination_result, :total_agents, 8),
+             duration_minutes: div(Map.get(coordination_result, :total_time_ms, 120_000), 60_000),
+             confidence_score: Map.get(coordination_result, :overall_confidence, 0.95)
+           }}
+        )
 
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
@@ -517,15 +527,22 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
         case StrategicTacticalSynthesis.execute(intelligence_package) do
           {:ok, synthesis_result} ->
-            recommendations = Map.get(synthesis_result, :strategic_assessment, %{})
-                              |> Map.get(:strategic_recommendations, [])
-            send(caller_pid, {:phase_update, :strategic_tactical_synthesis, %{
-              status: :completed,
-              progress: 100,
-              recommendations_generated: length(recommendations),
-              duration_minutes: div(get_in(synthesis_result, [:synthesis_metrics, :duration_ms]) || 120_000, 60_000),
-              confidence_score: 0.90
-            }})
+            recommendations =
+              synthesis_result
+              |> Map.get(:strategic_assessment, %{})
+              |> Map.get(:strategic_recommendations, [])
+
+            send(
+              caller_pid,
+              {:phase_update, :strategic_tactical_synthesis,
+               %{
+                 status: :completed,
+                 progress: 100,
+                 recommendations_generated: length(recommendations),
+                 duration_minutes: div(get_in(synthesis_result, [:synthesis_metrics, :duration_ms]) || 120_000, 60_000),
+                 confidence_score: 0.90
+               }}
+            )
 
             Phoenix.PubSub.broadcast(
               Prismatic.PubSub,
@@ -538,14 +555,18 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
             case RiskStratifiedOperations.execute(tactical_plan) do
               {:ok, operations_result} ->
-                send(caller_pid, {:phase_update, :risk_stratified_operations, %{
-                  status: :completed,
-                  progress: 100,
-                  operations_executed: Map.get(operations_result, :operations_completed, 42),
-                  operations_remaining: 0,
-                  duration_minutes: Map.get(operations_result, :duration_minutes, 3),
-                  confidence_score: Map.get(operations_result, :success_rate, 0.88)
-                }})
+                send(
+                  caller_pid,
+                  {:phase_update, :risk_stratified_operations,
+                   %{
+                     status: :completed,
+                     progress: 100,
+                     operations_executed: Map.get(operations_result, :operations_completed, 42),
+                     operations_remaining: 0,
+                     duration_minutes: Map.get(operations_result, :duration_minutes, 3),
+                     confidence_score: Map.get(operations_result, :success_rate, 0.88)
+                   }}
+                )
 
                 Phoenix.PubSub.broadcast(
                   Prismatic.PubSub,
@@ -556,13 +577,18 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                 # Phase 4: Crisis Recovery Protocols
                 case CrisisRecoveryProtocols.execute(operations_result) do
                   {:ok, recovery_result} ->
-                    send(caller_pid, {:phase_update, :crisis_recovery, %{
-                      status: :completed,
-                      progress: 100,
-                      crises_resolved: Map.get(recovery_result, :crises_resolved, 0),
-                      duration_minutes: Map.get(recovery_result, :duration_minutes, 2),
-                      confidence_score: if(Map.get(recovery_result, :system_health) == :restored, do: 0.92, else: 0.70)
-                    }})
+                    send(
+                      caller_pid,
+                      {:phase_update, :crisis_recovery,
+                       %{
+                         status: :completed,
+                         progress: 100,
+                         crises_resolved: Map.get(recovery_result, :crises_resolved, 0),
+                         duration_minutes: Map.get(recovery_result, :duration_minutes, 2),
+                         confidence_score:
+                           if(Map.get(recovery_result, :system_health) == :restored, do: 0.92, else: 0.70)
+                       }}
+                    )
 
                     Phoenix.PubSub.broadcast(
                       Prismatic.PubSub,
@@ -573,14 +599,19 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                     # Phase 5: Quality Gate Enforcement
                     case QualityGateEnforcement.execute(recovery_result) do
                       {:ok, enforcement_result} ->
-                        send(caller_pid, {:phase_update, :quality_gate_enforcement, %{
-                          status: :completed,
-                          progress: 100,
-                          gates_to_validate: Map.get(enforcement_result, :gates_executed, 7),
-                          gates_passed: Map.get(enforcement_result, :gates_passed, 7),
-                          duration_minutes: Map.get(enforcement_result, :duration_minutes, 2),
-                          confidence_score: if(Map.get(enforcement_result, :confidence) == :absolute, do: 0.96, else: 0.90)
-                        }})
+                        send(
+                          caller_pid,
+                          {:phase_update, :quality_gate_enforcement,
+                           %{
+                             status: :completed,
+                             progress: 100,
+                             gates_to_validate: Map.get(enforcement_result, :gates_executed, 7),
+                             gates_passed: Map.get(enforcement_result, :gates_passed, 7),
+                             duration_minutes: Map.get(enforcement_result, :duration_minutes, 2),
+                             confidence_score:
+                               if(Map.get(enforcement_result, :confidence) == :absolute, do: 0.96, else: 0.90)
+                           }}
+                        )
 
                         # Complete mission
                         result = %{
@@ -622,14 +653,15 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
   end
 
   defp update_phase_in_status(phase_status, phase_name, phase_result) do
-    phase_index = case phase_name do
-      :multi_agent_coordination -> 0
-      :strategic_tactical_synthesis -> 1
-      :risk_stratified_operations -> 2
-      :crisis_recovery -> 3
-      :quality_gate_enforcement -> 4
-      _ -> nil
-    end
+    phase_index =
+      case phase_name do
+        :multi_agent_coordination -> 0
+        :strategic_tactical_synthesis -> 1
+        :risk_stratified_operations -> 2
+        :crisis_recovery -> 3
+        :quality_gate_enforcement -> 4
+        _ -> nil
+      end
 
     if phase_index do
       List.update_at(phase_status, phase_index, fn phase ->

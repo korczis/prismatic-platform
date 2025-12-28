@@ -19,6 +19,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
   # Refresh every 5 seconds for real-time monitoring
@@ -55,7 +56,6 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
 
     {:ok, socket}
   end
-
 
   @impl true
   @spec render(term()) :: term()
@@ -108,8 +108,8 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
       </div>
-
-      <!-- System Alerts Section -->
+      
+    <!-- System Alerts Section -->
       <%= if length(@active_alerts) > 0 do %>
         <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6 mb-6">
           <h2 class="text-lg font-semibold text-red-900 dark:text-red-100 mb-4">
@@ -138,8 +138,8 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Command Execution Section -->
+      
+    <!-- Command Execution Section -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Quick Commands -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -185,8 +185,8 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
             <% end %>
           </div>
         </div>
-
-        <!-- Running Services -->
+        
+    <!-- Running Services -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Running Services
@@ -197,8 +197,9 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
-                    (if service.status == "running", do: "bg-green-500", else: "bg-red-500")
-                  ]}></div>
+                    if(service.status == "running", do: "bg-green-500", else: "bg-red-500")
+                  ]}>
+                  </div>
                   <span class="text-sm font-medium text-gray-900 dark:text-white">
                     {service.name}
                   </span>
@@ -211,8 +212,8 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
           </div>
         </div>
       </div>
-
-      <!-- Real-time Charts -->
+      
+    <!-- Real-time Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- CPU Usage Chart -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -223,22 +224,24 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
               phx-hook="ChartJS"
               data-chart-type="line"
               data-chart-data={Jason.encode!(@cpu_chart_data)}
-              data-chart-options={Jason.encode!(%{
-                title: %{text: "CPU Usage Over Time"},
-                scales: %{
-                  y: %{
-                    beginAtZero: true,
-                    max: 100,
-                    ticks: %{callback: "function(value) { return value + '%'; }"}
+              data-chart-options={
+                Jason.encode!(%{
+                  title: %{text: "CPU Usage Over Time"},
+                  scales: %{
+                    y: %{
+                      beginAtZero: true,
+                      max: 100,
+                      ticks: %{callback: "function(value) { return value + '%'; }"}
+                    }
                   }
-                }
-              })}
+                })
+              }
             >
             </canvas>
           </div>
         </div>
-
-        <!-- Memory Usage Chart -->
+        
+    <!-- Memory Usage Chart -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Memory Usage</h3>
           <div class="relative h-64">
@@ -247,23 +250,25 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
               phx-hook="ChartJS"
               data-chart-type="line"
               data-chart-data={Jason.encode!(@memory_chart_data)}
-              data-chart-options={Jason.encode!(%{
-                title: %{text: "Memory Usage Over Time"},
-                scales: %{
-                  y: %{
-                    beginAtZero: true,
-                    max: 100,
-                    ticks: %{callback: "function(value) { return value + '%'; }"}
+              data-chart-options={
+                Jason.encode!(%{
+                  title: %{text: "Memory Usage Over Time"},
+                  scales: %{
+                    y: %{
+                      beginAtZero: true,
+                      max: 100,
+                      ticks: %{callback: "function(value) { return value + '%'; }"}
+                    }
                   }
-                }
-              })}
+                })
+              }
             >
             </canvas>
           </div>
         </div>
       </div>
-
-      <!-- Recent Command History -->
+      
+    <!-- Recent Command History -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Recent Command History
@@ -274,8 +279,9 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
               <div class="flex items-center">
                 <div class={[
                   "w-2 h-2 rounded-full mr-3",
-                  (if command.status == "success", do: "bg-green-500", else: "bg-red-500")
-                ]}></div>
+                  if(command.status == "success", do: "bg-green-500", else: "bg-red-500")
+                ]}>
+                </div>
                 <span class="text-sm font-mono text-gray-900 dark:text-white">
                   {command.command}
                 </span>
@@ -380,7 +386,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
   defp get_system_status do
     %{
       status: "operational",
-      uptime: :erlang.statistics(:wall_clock) |> elem(0) |> div(1000),
+      uptime: :wall_clock |> :erlang.statistics() |> elem(0) |> div(1000),
       version: Application.spec(:prismatic_web, :vsn) || "unknown",
       environment: Mix.env()
     }
@@ -427,13 +433,15 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
   defp get_cpu_chart_data do
     now = DateTime.utc_now()
 
-    labels = Enum.map(0..9, fn i ->
-      now
-      |> DateTime.add(-i * 30, :second)
-      |> DateTime.to_time()
-      |> Time.to_string()
-    end)
-    |> Enum.reverse()
+    labels =
+      0..9
+      |> Enum.map(fn i ->
+        now
+        |> DateTime.add(-i * 30, :second)
+        |> DateTime.to_time()
+        |> Time.to_string()
+      end)
+      |> Enum.reverse()
 
     data = Enum.map(1..10, fn _ -> :rand.uniform(100) end)
 
@@ -454,13 +462,15 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
   defp get_memory_chart_data do
     now = DateTime.utc_now()
 
-    labels = Enum.map(0..9, fn i ->
-      now
-      |> DateTime.add(-i * 30, :second)
-      |> DateTime.to_time()
-      |> Time.to_string()
-    end)
-    |> Enum.reverse()
+    labels =
+      0..9
+      |> Enum.map(fn i ->
+        now
+        |> DateTime.add(-i * 30, :second)
+        |> DateTime.to_time()
+        |> Time.to_string()
+      end)
+      |> Enum.reverse()
 
     data = Enum.map(1..10, fn _ -> :rand.uniform(100) end)
 
@@ -482,10 +492,13 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
     case command do
       "system_status" ->
         %{status: "success", output: "System operational"}
+
       "memory_cleanup" ->
         %{status: "success", output: "Memory cleanup completed"}
+
       "restart_services" ->
         %{status: "success", output: "Services restarted successfully"}
+
       _ ->
         %{status: "error", output: "Unknown command"}
     end

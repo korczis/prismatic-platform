@@ -29,29 +29,29 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
 
   @type crawl_stats :: map()
   @type optimization_strategy :: %{
-    rate_limit_ms: pos_integer(),
-    retry_count: non_neg_integer(),
-    batch_size: pos_integer(),
-    worker_count: pos_integer(),
-    timeout_ms: pos_integer(),
-    quality_threshold: float(),
-    priority_weights: map()
-  }
+          rate_limit_ms: pos_integer(),
+          retry_count: non_neg_integer(),
+          batch_size: pos_integer(),
+          worker_count: pos_integer(),
+          timeout_ms: pos_integer(),
+          quality_threshold: float(),
+          priority_weights: map()
+        }
 
   @type learning_state :: %{
-    strategy_history: [map()],
-    performance_metrics: %{String.t() => [map()]},
-    optimization_models: %{atom() => map()},
-    adaptive_parameters: map(),
-    anomaly_baselines: map(),
-    prediction_cache: %{String.t() => map()},
-    stats: %{
-      optimizations_performed: non_neg_integer(),
-      strategies_tested: non_neg_integer(),
-      performance_improvements: float(),
-      anomalies_detected: non_neg_integer()
-    }
-  }
+          strategy_history: [map()],
+          performance_metrics: %{String.t() => [map()]},
+          optimization_models: %{atom() => map()},
+          adaptive_parameters: map(),
+          anomaly_baselines: map(),
+          prediction_cache: %{String.t() => map()},
+          stats: %{
+            optimizations_performed: non_neg_integer(),
+            strategies_tested: non_neg_integer(),
+            performance_improvements: float(),
+            anomalies_detected: non_neg_integer()
+          }
+        }
 
   # Default optimization parameters
   @default_strategy %{
@@ -96,13 +96,16 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @spec optimize_strategy(pid(), crawl_stats()) :: {:ok, optimization_strategy()} | {:error, term()}
+  @spec optimize_strategy(pid(), crawl_stats()) ::
+          {:ok, optimization_strategy()} | {:error, term()}
   def optimize_strategy(pid \\ __MODULE__, current_stats) when is_map(current_stats) do
     GenServer.call(pid, {:optimize_strategy, current_stats}, 30_000)
   end
 
-  @spec learn_from_results(pid(), optimization_strategy(), crawl_stats()) :: :ok | {:error, term()}
-  def learn_from_results(pid \\ __MODULE__, strategy, results) when is_map(strategy) and is_map(results) do
+  @spec learn_from_results(pid(), optimization_strategy(), crawl_stats()) ::
+          :ok | {:error, term()}
+  def learn_from_results(pid \\ __MODULE__, strategy, results)
+      when is_map(strategy) and is_map(results) do
     GenServer.cast(pid, {:learn_from_results, strategy, results})
   end
 
@@ -186,7 +189,14 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   def handle_call({:detect_anomalies, current_stats}, _from, state) do
     try do
       anomalies = detect_performance_anomalies(current_stats, state)
-      updated_state = %{state | stats: %{state.stats | anomalies_detected: state.stats.anomalies_detected + length(anomalies)}}
+
+      updated_state = %{
+        state
+        | stats: %{
+            state.stats
+            | anomalies_detected: state.stats.anomalies_detected + length(anomalies)
+          }
+      }
 
       {:reply, {:ok, anomalies}, updated_state}
     rescue
@@ -214,11 +224,12 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   def handle_cast(:reset_learning, state) do
     Logger.info("[StrategyOptimizer] Resetting learning state")
 
-    reset_state = %{state |
-      strategy_history: [],
-      performance_metrics: initialize_metrics_store(),
-      optimization_models: initialize_models(),
-      prediction_cache: %{}
+    reset_state = %{
+      state
+      | strategy_history: [],
+        performance_metrics: initialize_metrics_store(),
+        optimization_models: initialize_models(),
+        prediction_cache: %{}
     }
 
     {:noreply, reset_state}
@@ -246,7 +257,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
 
   ## Private Functions
 
-  @spec perform_strategy_optimization(crawl_stats(), learning_state()) :: {optimization_strategy(), learning_state()}
+  @spec perform_strategy_optimization(crawl_stats(), learning_state()) ::
+          {optimization_strategy(), learning_state()}
   defp perform_strategy_optimization(current_stats, state) do
     # Analyze current performance
     performance_analysis = analyze_current_performance(current_stats, state)
@@ -269,7 +281,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
       timestamp: DateTime.utc_now()
     }
 
-    updated_history = [strategy_record | state.strategy_history] |> Enum.take(100)  # Keep last 100
+    # Keep last 100
+    updated_history = [strategy_record | state.strategy_history] |> Enum.take(100)
     updated_state = %{state | strategy_history: updated_history}
 
     {best_strategy, updated_state}
@@ -278,28 +291,31 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   @spec analyze_current_performance(crawl_stats(), learning_state()) :: map()
   defp analyze_current_performance(current_stats, state) do
     # Calculate performance scores for each metric
-    metric_scores = Enum.into(@performance_metrics, %{}, fn metric ->
-      current_value = Map.get(current_stats, metric, 0.0)
-      historical_values = get_historical_values(metric, state)
+    metric_scores =
+      Enum.into(@performance_metrics, %{}, fn metric ->
+        current_value = Map.get(current_stats, metric, 0.0)
+        historical_values = get_historical_values(metric, state)
 
-      score = case historical_values do
-        [_ | _] ->
-          mean = Enum.sum(historical_values) / length(historical_values)
-          std_dev = calculate_standard_deviation(historical_values, mean)
+        score =
+          case historical_values do
+            [_ | _] ->
+              mean = Enum.sum(historical_values) / length(historical_values)
+              std_dev = calculate_standard_deviation(historical_values, mean)
 
-          # Z-score normalization
-          if std_dev > 0 do
-            (current_value - mean) / std_dev
-          else
-            0.0
+              # Z-score normalization
+              if std_dev > 0 do
+                (current_value - mean) / std_dev
+              else
+                0.0
+              end
+
+            [] ->
+              0.0
           end
 
-        [] ->
-          0.0
-      end
-
-      {metric, %{current: current_value, score: score, trend: calculate_trend(historical_values)}}
-    end)
+        {metric,
+         %{current: current_value, score: score, trend: calculate_trend(historical_values)}}
+      end)
 
     # Identify primary optimization opportunities
     optimization_reason = identify_optimization_opportunities(metric_scores)
@@ -315,12 +331,15 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     }
   end
 
-  @spec generate_optimization_candidates(crawl_stats(), learning_state()) :: [optimization_strategy()]
+  @spec generate_optimization_candidates(crawl_stats(), learning_state()) :: [
+          optimization_strategy()
+        ]
   defp generate_optimization_candidates(current_stats, state) do
     base_strategy = extract_current_strategy(current_stats, state)
 
     # Build candidates using functional accumulation
-    candidates = [base_strategy]  # Include current strategy as baseline
+    # Include current strategy as baseline
+    candidates = [base_strategy]
 
     # Performance-focused optimizations
     candidates =
@@ -382,16 +401,17 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   @spec select_optimal_strategy([map()], map()) :: optimization_strategy()
   defp select_optimal_strategy(evaluated_candidates, _performance_analysis) do
     # Multi-objective optimization: balance improvement vs risk vs confidence
-    scored_candidates = Enum.map(evaluated_candidates, fn candidate ->
-      improvement_score = Map.get(candidate, :expected_improvement, 0.0)
-      confidence_score = Map.get(candidate, :confidence, 0.0)
-      risk_penalty = Map.get(candidate, :risk_score, 0.0)
+    scored_candidates =
+      Enum.map(evaluated_candidates, fn candidate ->
+        improvement_score = Map.get(candidate, :expected_improvement, 0.0)
+        confidence_score = Map.get(candidate, :confidence, 0.0)
+        risk_penalty = Map.get(candidate, :risk_score, 0.0)
 
-      # Weighted scoring
-      composite_score = 0.4 * improvement_score + 0.3 * confidence_score - 0.3 * risk_penalty
+        # Weighted scoring
+        composite_score = 0.4 * improvement_score + 0.3 * confidence_score - 0.3 * risk_penalty
 
-      Map.put(candidate, :composite_score, composite_score)
-    end)
+        Map.put(candidate, :composite_score, composite_score)
+      end)
 
     # Select strategy with highest composite score
     best_candidate = Enum.max_by(scored_candidates, &Map.get(&1, :composite_score, 0.0))
@@ -447,24 +467,26 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     anomalies = []
 
     # Check each metric for anomalies
-    anomalies = Enum.reduce(@performance_metrics, anomalies, fn metric, acc ->
-      current_value = Map.get(current_stats, metric, 0.0)
-      baseline = Map.get(state.anomaly_baselines, metric)
+    anomalies =
+      Enum.reduce(@performance_metrics, anomalies, fn metric, acc ->
+        current_value = Map.get(current_stats, metric, 0.0)
+        baseline = Map.get(state.anomaly_baselines, metric)
 
-      if baseline && is_anomaly?(current_value, baseline) do
-        anomaly = %{
-          metric: metric,
-          current_value: current_value,
-          baseline_mean: baseline.mean,
-          baseline_std: baseline.std,
-          severity: calculate_anomaly_severity(current_value, baseline),
-          detected_at: DateTime.utc_now()
-        }
-        [anomaly | acc]
-      else
-        acc
-      end
-    end)
+        if baseline && is_anomaly?(current_value, baseline) do
+          anomaly = %{
+            metric: metric,
+            current_value: current_value,
+            baseline_mean: baseline.mean,
+            baseline_std: baseline.std,
+            severity: calculate_anomaly_severity(current_value, baseline),
+            detected_at: DateTime.utc_now()
+          }
+
+          [anomaly | acc]
+        else
+          acc
+        end
+      end)
 
     # Update baselines with current values
     _updated_baselines = update_anomaly_baselines(current_stats, state.anomaly_baselines)
@@ -473,7 +495,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     anomalies
   end
 
-  @spec update_learning_models(optimization_strategy(), crawl_stats(), learning_state()) :: learning_state()
+  @spec update_learning_models(optimization_strategy(), crawl_stats(), learning_state()) ::
+          learning_state()
   defp update_learning_models(strategy, results, state) do
     # Record performance data point
     data_point = %{
@@ -491,10 +514,11 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     # Update adaptive parameters
     updated_params = adapt_learning_parameters(results, state.adaptive_parameters)
 
-    %{state |
-      performance_metrics: updated_metrics,
-      optimization_models: updated_models,
-      adaptive_parameters: updated_params
+    %{
+      state
+      | performance_metrics: updated_metrics,
+        optimization_models: updated_models,
+        adaptive_parameters: updated_params
     }
   end
 
@@ -523,9 +547,10 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   defp should_perform_optimization?(state) do
     # Check if we have enough data points and time has passed since last optimization
     recent_strategies = Enum.take(state.strategy_history, 10)
+    # 10 minutes
     match?([_ | _], recent_strategies) and
-    has_sufficient_data?(state) and
-    time_since_last_optimization(state) > 600_000  # 10 minutes
+      has_sufficient_data?(state) and
+      time_since_last_optimization(state) > 600_000
   end
 
   defp has_sufficient_data?(state) do
@@ -538,7 +563,10 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
 
   defp time_since_last_optimization(state) do
     case List.first(state.strategy_history) do
-      nil -> 999_999_999  # Large value if no history
+      # Large value if no history
+      nil ->
+        999_999_999
+
       last_record ->
         DateTime.diff(DateTime.utc_now(), last_record.timestamp, :millisecond)
     end
@@ -548,10 +576,13 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     # Extract latest performance metrics from stored data
     Enum.into(@performance_metrics, %{}, fn metric ->
       data_points = Map.get(state.performance_metrics, metric, [])
-      latest_value = case List.first(data_points) do
-        nil -> 0.0
-        point -> Map.get(point, :value, 0.0)
-      end
+
+      latest_value =
+        case List.first(data_points) do
+          nil -> 0.0
+          point -> Map.get(point, :value, 0.0)
+        end
+
       {metric, latest_value}
     end)
   end
@@ -559,14 +590,16 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   defp get_historical_values(metric, state) do
     Map.get(state.performance_metrics, metric, [])
     |> Enum.map(&Map.get(&1, :value, 0.0))
-    |> Enum.take(50)  # Last 50 values
+    # Last 50 values
+    |> Enum.take(50)
   end
 
   defp calculate_standard_deviation(values, mean) do
     if length(values) > 1 do
-      variance = Enum.reduce(values, 0.0, fn value, acc ->
-        acc + :math.pow(value - mean, 2)
-      end) / (length(values) - 1)
+      variance =
+        Enum.reduce(values, 0.0, fn value, acc ->
+          acc + :math.pow(value - mean, 2)
+        end) / (length(values) - 1)
 
       :math.sqrt(variance)
     else
@@ -602,13 +635,15 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
 
   defp estimate_improvement_potential(metric_scores, _state) do
     # Calculate potential improvement based on metric scores
-    negative_scores = metric_scores
-                      |> Enum.filter(fn {_metric, data} -> data.score < 0 end)
-                      |> Enum.map(fn {_metric, data} -> abs(data.score) end)
+    negative_scores =
+      metric_scores
+      |> Enum.filter(fn {_metric, data} -> data.score < 0 end)
+      |> Enum.map(fn {_metric, data} -> abs(data.score) end)
 
     case negative_scores do
       [_ | _] -> Enum.sum(negative_scores) / length(negative_scores) * 0.1
-      [] -> 0.05  # Small improvement if already performing well
+      # Small improvement if already performing well
+      [] -> 0.05
     end
   end
 
@@ -625,11 +660,12 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     Enum.reduce(metric_scores, 0.0, fn {metric, data}, acc ->
       weight = Map.get(weights, metric, 0.0)
       # Invert score for negative metrics like response time and error rate
-      score = if metric in [:avg_response_time, :error_rate] do
-        -data.score
-      else
-        data.score
-      end
+      score =
+        if metric in [:avg_response_time, :error_rate] do
+          -data.score
+        else
+          data.score
+        end
 
       acc + weight * score
     end)
@@ -641,34 +677,38 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   end
 
   defp optimize_for_response_time(base_strategy) do
-    %{base_strategy |
-      rate_limit_ms: round(base_strategy.rate_limit_ms * 1.5),
-      batch_size: max(round(base_strategy.batch_size * 0.8), 10),
-      timeout_ms: round(base_strategy.timeout_ms * 1.2)
+    %{
+      base_strategy
+      | rate_limit_ms: round(base_strategy.rate_limit_ms * 1.5),
+        batch_size: max(round(base_strategy.batch_size * 0.8), 10),
+        timeout_ms: round(base_strategy.timeout_ms * 1.2)
     }
   end
 
   defp optimize_for_reliability(base_strategy) do
-    %{base_strategy |
-      retry_count: min(base_strategy.retry_count + 2, 10),
-      rate_limit_ms: round(base_strategy.rate_limit_ms * 1.3),
-      timeout_ms: round(base_strategy.timeout_ms * 1.5)
+    %{
+      base_strategy
+      | retry_count: min(base_strategy.retry_count + 2, 10),
+        rate_limit_ms: round(base_strategy.rate_limit_ms * 1.3),
+        timeout_ms: round(base_strategy.timeout_ms * 1.5)
     }
   end
 
   defp optimize_for_quality(base_strategy) do
-    %{base_strategy |
-      quality_threshold: min(base_strategy.quality_threshold + 0.1, 1.0),
-      rate_limit_ms: round(base_strategy.rate_limit_ms * 1.2),
-      batch_size: max(round(base_strategy.batch_size * 0.9), 10)
+    %{
+      base_strategy
+      | quality_threshold: min(base_strategy.quality_threshold + 0.1, 1.0),
+        rate_limit_ms: round(base_strategy.rate_limit_ms * 1.2),
+        batch_size: max(round(base_strategy.batch_size * 0.9), 10)
     }
   end
 
   defp optimize_for_throughput(base_strategy) do
-    %{base_strategy |
-      worker_count: min(base_strategy.worker_count + 1, 8),
-      batch_size: min(round(base_strategy.batch_size * 1.2), 500),
-      rate_limit_ms: max(round(base_strategy.rate_limit_ms * 0.8), 500)
+    %{
+      base_strategy
+      | worker_count: min(base_strategy.worker_count + 1, 8),
+        batch_size: min(round(base_strategy.batch_size * 1.2), 500),
+        rate_limit_ms: max(round(base_strategy.rate_limit_ms * 0.8), 500)
     }
   end
 
@@ -688,10 +728,11 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
 
     Enum.map(variations, fn strategy ->
       # Ensure parameters are within valid ranges
-      %{strategy |
-        rate_limit_ms: max(strategy.rate_limit_ms, 100),
-        batch_size: max(strategy.batch_size, 1),
-        worker_count: max(min(strategy.worker_count, 10), 1)
+      %{
+        strategy
+        | rate_limit_ms: max(strategy.rate_limit_ms, 100),
+          batch_size: max(strategy.batch_size, 1),
+          worker_count: max(min(strategy.worker_count, 10), 1)
       }
     end)
   end
@@ -705,16 +746,17 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     # Compare prediction with current baseline
     baseline = extract_latest_metrics(state)
 
-    improvements = Enum.map(@performance_metrics, fn metric ->
-      predicted_value = Map.get(prediction, metric, 0.0)
-      baseline_value = Map.get(baseline, metric, 0.0)
+    improvements =
+      Enum.map(@performance_metrics, fn metric ->
+        predicted_value = Map.get(prediction, metric, 0.0)
+        baseline_value = Map.get(baseline, metric, 0.0)
 
-      if baseline_value > 0 do
-        (predicted_value - baseline_value) / baseline_value
-      else
-        0.0
-      end
-    end)
+        if baseline_value > 0 do
+          (predicted_value - baseline_value) / baseline_value
+        else
+          0.0
+        end
+      end)
 
     # Weight and average improvements
     Enum.sum(improvements) / length(improvements)
@@ -723,7 +765,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   defp calculate_risk_score(strategy, _state) do
     # Calculate risk based on deviation from default strategy
     deviations = [
-      abs(strategy.rate_limit_ms - @default_strategy.rate_limit_ms) / @default_strategy.rate_limit_ms,
+      abs(strategy.rate_limit_ms - @default_strategy.rate_limit_ms) /
+        @default_strategy.rate_limit_ms,
       abs(strategy.batch_size - @default_strategy.batch_size) / @default_strategy.batch_size,
       abs(strategy.worker_count - @default_strategy.worker_count) / @default_strategy.worker_count
     ]
@@ -735,8 +778,9 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   defp generate_strategy_key(strategy) do
     key_fields = [:rate_limit_ms, :retry_count, :batch_size, :worker_count]
 
-    key_values = Enum.map(key_fields, &Map.get(strategy, &1))
-                 |> Enum.join("-")
+    key_values =
+      Enum.map(key_fields, &Map.get(strategy, &1))
+      |> Enum.join("-")
 
     :crypto.hash(:md5, key_values) |> Base.encode16(case: :lower)
   end
@@ -764,7 +808,9 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     base_error_rate = 0.02
 
     # Lower rate limit typically reduces errors
-    rate_adjustment = (@default_strategy.rate_limit_ms - strategy.rate_limit_ms) / @default_strategy.rate_limit_ms * 0.01
+    rate_adjustment =
+      (@default_strategy.rate_limit_ms - strategy.rate_limit_ms) / @default_strategy.rate_limit_ms *
+        0.01
 
     # More retries reduce error rate
     retry_adjustment = (strategy.retry_count - @default_strategy.retry_count) * 0.005
@@ -793,7 +839,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
 
   defp get_target_throughput(_state) do
     # Target throughput based on system capacity
-    1000  # entities per hour
+    # entities per hour
+    1000
   end
 
   defp is_anomaly?(current_value, baseline) do
@@ -808,6 +855,7 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   defp calculate_anomaly_severity(current_value, baseline) do
     if baseline.std > 0 do
       z_score = abs(current_value - baseline.mean) / baseline.std
+
       cond do
         z_score > 3.0 -> :critical
         z_score > 2.5 -> :high
@@ -822,10 +870,18 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   defp update_anomaly_baselines(current_stats, current_baselines) do
     Enum.reduce(@performance_metrics, current_baselines, fn metric, acc_baselines ->
       current_value = Map.get(current_stats, metric, 0.0)
-      current_baseline = Map.get(acc_baselines, metric, %{mean: current_value, std: 0.0, count: 1, values: [current_value]})
+
+      current_baseline =
+        Map.get(acc_baselines, metric, %{
+          mean: current_value,
+          std: 0.0,
+          count: 1,
+          values: [current_value]
+        })
 
       # Update running statistics
-      new_values = [current_value | current_baseline.values] |> Enum.take(100)  # Keep last 100 values
+      # Keep last 100 values
+      new_values = [current_value | current_baseline.values] |> Enum.take(100)
       new_count = length(new_values)
       new_mean = Enum.sum(new_values) / new_count
       new_std = calculate_standard_deviation(new_values, new_mean)
@@ -852,7 +908,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
       }
 
       current_points = Map.get(acc_metrics, metric, [])
-      updated_points = [metric_point | current_points] |> Enum.take(1000)  # Keep last 1000 points
+      # Keep last 1000 points
+      updated_points = [metric_point | current_points] |> Enum.take(1000)
 
       Map.put(acc_metrics, metric, updated_points)
     end)
@@ -868,11 +925,14 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     # Adapt learning rate based on performance
     performance_score = Map.get(results, :quality_score, 0.5)
 
-    new_learning_rate = if performance_score > 0.8 do
-      current_params.learning_rate * 1.05  # Increase learning rate when performing well
-    else
-      current_params.learning_rate * 0.95  # Decrease when struggling
-    end
+    new_learning_rate =
+      if performance_score > 0.8 do
+        # Increase learning rate when performing well
+        current_params.learning_rate * 1.05
+      else
+        # Decrease when struggling
+        current_params.learning_rate * 0.95
+      end
 
     %{current_params | learning_rate: min(max(new_learning_rate, 0.001), 0.1)}
   end
@@ -881,7 +941,8 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     %{
       total_optimizations: state.stats.optimizations_performed,
       strategies_tested: state.stats.strategies_tested,
-      average_improvement: state.stats.performance_improvements / max(state.stats.strategies_tested, 1),
+      average_improvement:
+        state.stats.performance_improvements / max(state.stats.strategies_tested, 1),
       anomalies_detected: state.stats.anomalies_detected,
       learning_rate: state.adaptive_parameters.learning_rate,
       exploration_rate: state.adaptive_parameters.exploration_rate,
@@ -891,9 +952,10 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
   end
 
   defp update_optimization_stats(state) do
-    updated_stats = %{state.stats |
-      optimizations_performed: state.stats.optimizations_performed + 1,
-      strategies_tested: state.stats.strategies_tested + 1
+    updated_stats = %{
+      state.stats
+      | optimizations_performed: state.stats.optimizations_performed + 1,
+        strategies_tested: state.stats.strategies_tested + 1
     }
 
     %{state | stats: updated_stats}

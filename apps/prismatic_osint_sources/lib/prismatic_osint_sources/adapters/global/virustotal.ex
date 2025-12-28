@@ -278,7 +278,8 @@ defmodule PrismaticOsintSources.Adapters.Global.VirusTotal do
         risk_level: assess_detection_risk(malicious, suspicious, total),
         confidence: calculate_confidence(total),
         source_type: :tech_analysis,
-        source_ref: "https://www.virustotal.com/gui/url/#{Base.url_encode64(url, padding: false)}",
+        source_ref:
+          "https://www.virustotal.com/gui/url/#{Base.url_encode64(url, padding: false)}",
         metadata: %{
           provider: "virustotal",
           url: url,
@@ -563,15 +564,20 @@ defmodule PrismaticOsintSources.Adapters.Global.VirusTotal do
 
   @spec truncate_string(String.t() | nil, integer()) :: String.t()
   defp truncate_string(nil, _), do: ""
+
   defp truncate_string(string, max) when byte_size(string) > max do
     "#{String.slice(string, 0, max)}..."
   end
+
   defp truncate_string(string, _), do: string
 
   @spec format_bytes(integer()) :: String.t()
   defp format_bytes(bytes) when bytes < 1024, do: "#{bytes} B"
   defp format_bytes(bytes) when bytes < 1_048_576, do: "#{Float.round(bytes / 1024, 1)} KB"
-  defp format_bytes(bytes) when bytes < 1_073_741_824, do: "#{Float.round(bytes / 1_048_576, 1)} MB"
+
+  defp format_bytes(bytes) when bytes < 1_073_741_824,
+    do: "#{Float.round(bytes / 1_048_576, 1)} MB"
+
   defp format_bytes(bytes), do: "#{Float.round(bytes / 1_073_741_824, 1)} GB"
 
   @spec valid_hash?(String.t()) :: boolean()

@@ -73,7 +73,6 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     with {:ok, :valid} <- validate_structural_layer(cluster_topology, :cluster_state),
          {:ok, :valid} <- validate_logical_layer(cluster_topology, :cluster_state),
          {:ok, :valid} <- validate_formal_layer(cluster_topology, :cluster_state) do
-
       Logger.debug("✅ Trinity Gate: Cluster state validation passed")
       {:ok, :valid}
     else
@@ -103,7 +102,6 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     with {:ok, :valid} <- validate_structural_layer(change_operation, :topology_change),
          {:ok, :valid} <- validate_logical_layer(change_operation, :topology_change),
          {:ok, :valid} <- validate_formal_layer(change_operation, :topology_change) do
-
       Logger.debug("✅ Trinity Gate: Topology change validation passed")
       {:ok, :valid}
     else
@@ -127,7 +125,6 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     with {:ok, :valid} <- validate_structural_layer(operation, :operation),
          {:ok, :valid} <- validate_logical_layer(operation, :operation),
          {:ok, :valid} <- validate_formal_layer(operation, :operation) do
-
       Logger.debug("✅ Trinity Gate: Operation validation passed")
       {:ok, :valid}
     else
@@ -347,7 +344,8 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
 
     case connectivity do
       conn when conn in [:excellent, :good, :single_node] -> {:ok, :valid}
-      :degraded -> {:ok, :valid} # Still connected but warn
+      # Still connected but warn
+      :degraded -> {:ok, :valid}
       :poor -> {:error, :potential_partition}
       _ -> {:error, :unknown_connectivity_state}
     end
@@ -358,13 +356,15 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     new_nodes = Map.get(new_topology, :total_nodes, 0)
 
     # Check that change is not too drastic
-    node_change_ratio = if old_nodes > 0 do
-      abs(new_nodes - old_nodes) / old_nodes
-    else
-      0
-    end
+    node_change_ratio =
+      if old_nodes > 0 do
+        abs(new_nodes - old_nodes) / old_nodes
+      else
+        0
+      end
 
-    if node_change_ratio <= 0.5 do # Max 50% change at once
+    # Max 50% change at once
+    if node_change_ratio <= 0.5 do
       {:ok, :valid}
     else
       {:error, :drastic_topology_change}
@@ -376,9 +376,11 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     change_type = get_change_type(change_operation)
 
     case change_type do
-      :scale_up -> {:ok, :valid} # Always safe
+      # Always safe
+      :scale_up -> {:ok, :valid}
       :scale_down -> check_scale_down_safety(change_operation)
-      :optimize -> {:ok, :valid} # Internal optimization
+      # Internal optimization
+      :optimize -> {:ok, :valid}
       _ -> {:error, {:unknown_change_type, change_type}}
     end
   end
@@ -386,8 +388,9 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   defp check_operation_completeness(operation) do
     required_fields = [:type, :timestamp]
 
-    missing_fields = required_fields
-    |> Enum.filter(fn field -> not Map.has_key?(operation, field) end)
+    missing_fields =
+      required_fields
+      |> Enum.filter(fn field -> not Map.has_key?(operation, field) end)
 
     case missing_fields do
       [] -> {:ok, :valid}
@@ -399,9 +402,11 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     # Check if operation has reasonable resource requirements
     case Map.get(operation, :type) do
       :add_node -> check_node_addition_resources(operation)
-      :remove_node -> {:ok, :valid} # Removing always frees resources
+      # Removing always frees resources
+      :remove_node -> {:ok, :valid}
       :migrate_data -> check_migration_resources(operation)
-      _ -> {:ok, :valid} # Default: assume valid
+      # Default: assume valid
+      _ -> {:ok, :valid}
     end
   end
 
@@ -424,10 +429,13 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
 
     # Check if consensus can be reached with current topology
     case {total_nodes, connectivity} do
-      {1, _} -> {:ok, :valid} # Single node always reaches consensus
+      # Single node always reaches consensus
+      {1, _} -> {:ok, :valid}
       {n, conn} when n >= 3 and conn in [:excellent, :good] -> {:ok, :valid}
-      {2, conn} when conn in [:excellent, :good] -> {:ok, :valid} # Two nodes can agree
-      {_, :degraded} -> {:ok, :valid} # Degraded but still reachable
+      # Two nodes can agree
+      {2, conn} when conn in [:excellent, :good] -> {:ok, :valid}
+      # Degraded but still reachable
+      {_, :degraded} -> {:ok, :valid}
       {_, :poor} -> {:error, :consensus_unreachable}
       _ -> {:error, :insufficient_connectivity}
     end
@@ -461,8 +469,10 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
 
     # Ensure consensus can still be reached after change
     case {old_nodes, new_nodes} do
-      {0, n} when n > 0 -> {:ok, :valid} # Starting cluster
-      {o, n} when n >= max(1, div(o, 2)) -> {:ok, :valid} # Maintain majority
+      # Starting cluster
+      {0, n} when n > 0 -> {:ok, :valid}
+      # Maintain majority
+      {o, n} when n >= max(1, div(o, 2)) -> {:ok, :valid}
       _ -> {:error, :consensus_lost}
     end
   end
@@ -512,6 +522,7 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
       :remove_node ->
         # Precondition: must maintain minimum nodes
         current_nodes = Map.get(operation, :current_nodes, 0)
+
         if current_nodes > 1 do
           {:ok, :valid}
         else
@@ -519,7 +530,8 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
         end
 
       _ ->
-        {:ok, :valid} # Default: assume preconditions met
+        # Default: assume preconditions met
+        {:ok, :valid}
     end
   end
 
@@ -532,10 +544,11 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
       :data_consistency
     ]
 
-    violated_invariants = invariants
-    |> Enum.filter(fn invariant ->
-      not check_invariant(invariant, operation)
-    end)
+    violated_invariants =
+      invariants
+      |> Enum.filter(fn invariant ->
+        not check_invariant(invariant, operation)
+      end)
 
     case violated_invariants do
       [] -> {:ok, :valid}
@@ -550,6 +563,7 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     case operation_type do
       :add_node ->
         expected_nodes = Map.get(operation, :expected_nodes)
+
         if is_integer(expected_nodes) and expected_nodes > 0 do
           {:ok, :valid}
         else
@@ -557,7 +571,8 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
         end
 
       _ ->
-        {:ok, :valid} # Default: assume postconditions will be met
+        # Default: assume postconditions will be met
+        {:ok, :valid}
     end
   end
 
@@ -572,14 +587,16 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
       :no_deadlock
     ]
 
-    safety_proofs = safety_properties
-    |> Enum.map(fn property ->
-      {property, prove_safety_property(property, cluster_topology)}
-    end)
-    |> Enum.into(%{})
+    safety_proofs =
+      safety_properties
+      |> Enum.map(fn property ->
+        {property, prove_safety_property(property, cluster_topology)}
+      end)
+      |> Enum.into(%{})
 
-    failed_proofs = safety_proofs
-    |> Enum.filter(fn {_prop, proof} -> proof != :proven end)
+    failed_proofs =
+      safety_proofs
+      |> Enum.filter(fn {_prop, proof} -> proof != :proven end)
 
     case failed_proofs do
       [] -> {:ok, :valid}
@@ -595,14 +612,16 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
       :termination_guarantee
     ]
 
-    liveness_proofs = liveness_properties
-    |> Enum.map(fn property ->
-      {property, prove_liveness_property(property, cluster_topology)}
-    end)
-    |> Enum.into(%{})
+    liveness_proofs =
+      liveness_properties
+      |> Enum.map(fn property ->
+        {property, prove_liveness_property(property, cluster_topology)}
+      end)
+      |> Enum.into(%{})
 
-    failed_proofs = liveness_proofs
-    |> Enum.filter(fn {_prop, proof} -> proof != :proven end)
+    failed_proofs =
+      liveness_proofs
+      |> Enum.filter(fn {_prop, proof} -> proof != :proven end)
 
     case failed_proofs do
       [] -> {:ok, :valid}
@@ -629,9 +648,11 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     change_type = get_change_type(change_operation)
 
     case change_type do
-      :scale_up -> {:ok, :valid} # Adding nodes is always safe
+      # Adding nodes is always safe
+      :scale_up -> {:ok, :valid}
       :scale_down -> prove_scale_down_safety(change_operation)
-      :optimize -> {:ok, :valid} # Optimization preserves safety
+      # Optimization preserves safety
+      :optimize -> {:ok, :valid}
       _ -> {:error, {:unproven_change_safety, change_type}}
     end
   end
@@ -641,7 +662,8 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     old_availability = calculate_availability(Map.get(change_operation, :from))
     new_availability = calculate_availability(Map.get(change_operation, :to))
 
-    if new_availability >= old_availability * 0.9 do # Allow up to 10% degradation
+    # Allow up to 10% degradation
+    if new_availability >= old_availability * 0.9 do
       {:ok, :valid}
     else
       {:error, :availability_degradation}
@@ -654,8 +676,10 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
 
     case consistency_model do
       :strong -> check_strong_consistency_preservation(change_operation)
-      :eventual -> {:ok, :valid} # Eventual consistency is more lenient
-      :weak -> {:ok, :valid} # Weak consistency is very lenient
+      # Eventual consistency is more lenient
+      :eventual -> {:ok, :valid}
+      # Weak consistency is very lenient
+      :weak -> {:ok, :valid}
       _ -> {:error, {:unknown_consistency_model, consistency_model}}
     end
   end
@@ -665,7 +689,8 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
     operation_type = Map.get(operation, :type)
 
     case operation_type do
-      :read -> {:ok, :valid} # Reads are always safe
+      # Reads are always safe
+      :read -> {:ok, :valid}
       :write -> prove_write_safety(operation)
       :delete -> prove_delete_safety(operation)
       :migrate -> prove_migration_safety(operation)
@@ -700,9 +725,11 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
 
   # Helper Functions
 
-  defp get_total_validations, do: 1847 # Mock data
+  # Mock data
+  defp get_total_validations, do: 1847
 
-  defp get_success_rate, do: 0.96 # Mock data
+  # Mock data
+  defp get_success_rate, do: 0.96
 
   defp get_common_failures do
     [
@@ -745,17 +772,20 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
 
   defp check_node_addition_resources(_operation) do
     # Check if adding node doesn't exceed resource limits
-    {:ok, :valid} # Simplified
+    # Simplified
+    {:ok, :valid}
   end
 
   defp check_migration_resources(_operation) do
     # Check if migration has sufficient bandwidth/storage
-    {:ok, :valid} # Simplified
+    # Simplified
+    {:ok, :valid}
   end
 
   defp has_circular_dependencies?(_dependencies) do
     # Detect cycles in dependency graph
-    false # Simplified
+    # Simplified
+    false
   end
 
   defp extract_cluster_state(topology) do
@@ -777,10 +807,14 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   defp check_invariant(invariant, _operation) do
     # Check specific cluster invariants
     case invariant do
-      :at_least_one_node -> true # Simplified
-      :network_connectivity -> true # Simplified
-      :resource_availability -> true # Simplified
-      :data_consistency -> true # Simplified
+      # Simplified
+      :at_least_one_node -> true
+      # Simplified
+      :network_connectivity -> true
+      # Simplified
+      :resource_availability -> true
+      # Simplified
+      :data_consistency -> true
       _ -> false
     end
   end
@@ -788,10 +822,14 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   defp prove_safety_property(property, _cluster_topology) do
     # Formal proofs for safety properties
     case property do
-      :no_data_loss -> :proven # Simplified
-      :no_split_brain -> :proven # Simplified
-      :no_inconsistent_state -> :proven # Simplified
-      :no_deadlock -> :proven # Simplified
+      # Simplified
+      :no_data_loss -> :proven
+      # Simplified
+      :no_split_brain -> :proven
+      # Simplified
+      :no_inconsistent_state -> :proven
+      # Simplified
+      :no_deadlock -> :proven
       _ -> :unproven
     end
   end
@@ -799,15 +837,19 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   defp prove_liveness_property(property, _cluster_topology) do
     # Formal proofs for liveness properties
     case property do
-      :eventual_consistency -> :proven # Simplified
-      :progress_guarantee -> :proven # Simplified
-      :termination_guarantee -> :proven # Simplified
+      # Simplified
+      :eventual_consistency -> :proven
+      # Simplified
+      :progress_guarantee -> :proven
+      # Simplified
+      :termination_guarantee -> :proven
       _ -> :unproven
     end
   end
 
   defp prove_scale_down_safety(_change_operation) do
-    {:ok, :valid} # Simplified
+    # Simplified
+    {:ok, :valid}
   end
 
   defp calculate_availability(topology) do
@@ -823,18 +865,22 @@ defmodule PrismaticStorage.Distributed.TrinityGate do
   end
 
   defp check_strong_consistency_preservation(_change_operation) do
-    {:ok, :valid} # Simplified
+    # Simplified
+    {:ok, :valid}
   end
 
   defp prove_write_safety(_operation) do
-    {:ok, :valid} # Simplified
+    # Simplified
+    {:ok, :valid}
   end
 
   defp prove_delete_safety(_operation) do
-    {:ok, :valid} # Simplified
+    # Simplified
+    {:ok, :valid}
   end
 
   defp prove_migration_safety(_operation) do
-    {:ok, :valid} # Simplified
+    # Simplified
+    {:ok, :valid}
   end
 end

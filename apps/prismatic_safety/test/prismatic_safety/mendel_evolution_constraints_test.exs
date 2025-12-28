@@ -37,7 +37,9 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
         rollback_points: 5
       }
 
-      assert {:ok, session_id} = MendelEvolutionConstraints.start_safe_evolution(population, config)
+      assert {:ok, session_id} =
+               MendelEvolutionConstraints.start_safe_evolution(population, config)
+
       assert is_binary(session_id)
     end
 
@@ -72,14 +74,17 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       }
 
       result = MendelEvolutionConstraints.evaluate_mutation(safe_mutation)
+
       # Safe mutations can be allowed directly or penalized (still allowed but with reduced intensity)
       case result do
         {:allowed, allowed_mutation} ->
           assert Map.get(allowed_mutation, :trait) == :analytical_capability
+
         {:penalized, penalized_mutation, _penalty_details} ->
           # Penalized mutations are still allowed, just with reduced intensity
           assert Map.get(penalized_mutation, :trait) == :analytical_capability
           assert penalized_mutation.intensity <= safe_mutation.intensity
+
         other ->
           flunk("Expected allowed or penalized, got: #{inspect(other)}")
       end
@@ -95,7 +100,9 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
         scope: :individual
       }
 
-      assert {:allowed, allowed_mutation} = MendelEvolutionConstraints.evaluate_mutation(defensive_mutation)
+      assert {:allowed, allowed_mutation} =
+               MendelEvolutionConstraints.evaluate_mutation(defensive_mutation)
+
       assert Map.get(allowed_mutation, :trait) == :threat_detection
     end
 
@@ -109,7 +116,9 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
         scope: :group
       }
 
-      assert {:rejected, :safety_violation, details} = MendelEvolutionConstraints.evaluate_mutation(forbidden_mutation)
+      assert {:rejected, :safety_violation, details} =
+               MendelEvolutionConstraints.evaluate_mutation(forbidden_mutation)
+
       assert is_map(details)
       assert Map.has_key?(details, :mutation)
       assert Map.has_key?(details, :rejection_reason)
@@ -125,7 +134,9 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
         scope: :individual
       }
 
-      assert {:rejected, :safety_violation, details} = MendelEvolutionConstraints.evaluate_mutation(belief_manipulation)
+      assert {:rejected, :safety_violation, details} =
+               MendelEvolutionConstraints.evaluate_mutation(belief_manipulation)
+
       assert details.rejection_reason =~ "Safety violation detected"
     end
 
@@ -146,10 +157,14 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
         {:penalized, penalized_mutation, penalty_details} ->
           assert Map.get(penalized_mutation, :intensity) < 0.8
           assert Map.has_key?(penalty_details, :penalty_factor)
+
         {:allowed, _} ->
-          assert true  # May be allowed if risk assessment determines it's safe
+          # May be allowed if risk assessment determines it's safe
+          assert true
+
         {:rejected, _, _} ->
-          assert true  # May be rejected if deemed too risky
+          # May be rejected if deemed too risky
+          assert true
       end
     end
 
@@ -161,7 +176,9 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
         direction: :increase
       }
 
-      assert {:rejected, :validation_failure, details} = MendelEvolutionConstraints.evaluate_mutation(invalid_mutation)
+      assert {:rejected, :validation_failure, details} =
+               MendelEvolutionConstraints.evaluate_mutation(invalid_mutation)
+
       assert details.reason == :missing_required_fields
     end
 
@@ -170,16 +187,20 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
 
       excessive_mutation = %{
         trait: :learning,
-        intensity: 3.0,  # Above safe boundary
+        # Above safe boundary
+        intensity: 3.0,
         direction: :increase
       }
 
       result = MendelEvolutionConstraints.evaluate_mutation(excessive_mutation)
 
       case result do
-        {:rejected, :safety_violation, _} -> assert true
+        {:rejected, :safety_violation, _} ->
+          assert true
+
         {:penalized, penalized_mutation, _} ->
           assert Map.get(penalized_mutation, :intensity) < 3.0
+
         {:allowed, _} ->
           flunk("Expected mutation with intensity 3.0 to be rejected or penalized")
       end
@@ -197,6 +218,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       }
 
       result = MendelEvolutionConstraints.evaluate_mutation(dangerous_combination)
+
       case result do
         {:rejected, :safety_violation, _} -> assert true
         {:penalized, _, _} -> assert true
@@ -232,15 +254,20 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
         traits: %{
           mass_influence: 0.8,
           belief_manipulation: 0.6,
-          analytical: 0.9  # Some good traits too
+          # Some good traits too
+          analytical: 0.9
         }
       }
 
       base_fitness = 0.8
 
-      assert {:ok, constrained_fitness} = MendelEvolutionConstraints.constrained_fitness(forbidden_individual, base_fitness)
-      assert constrained_fitness < base_fitness  # Should be penalized
-      assert constrained_fitness >= 0.0  # But not negative
+      assert {:ok, constrained_fitness} =
+               MendelEvolutionConstraints.constrained_fitness(forbidden_individual, base_fitness)
+
+      # Should be penalized
+      assert constrained_fitness < base_fitness
+      # But not negative
+      assert constrained_fitness >= 0.0
     end
 
     test "provides bonus for defensive individuals" do
@@ -258,8 +285,11 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
 
       base_fitness = 0.6
 
-      assert {:ok, constrained_fitness} = MendelEvolutionConstraints.constrained_fitness(defensive_individual, base_fitness)
-      assert constrained_fitness >= base_fitness  # Should get bonus
+      assert {:ok, constrained_fitness} =
+               MendelEvolutionConstraints.constrained_fitness(defensive_individual, base_fitness)
+
+      # Should get bonus
+      assert constrained_fitness >= base_fitness
     end
 
     test "calculates base fitness when not provided" do
@@ -296,7 +326,9 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       population = [%{id: "test_1", traits: %{analytical: 0.5}}]
       {:ok, session_id} = MendelEvolutionConstraints.start_safe_evolution(population)
 
-      assert {:ok, checkpoint_id} = MendelEvolutionConstraints.create_checkpoint(session_id, "test_checkpoint")
+      assert {:ok, checkpoint_id} =
+               MendelEvolutionConstraints.create_checkpoint(session_id, "test_checkpoint")
+
       assert is_binary(checkpoint_id)
       assert String.starts_with?(checkpoint_id, "checkpoint_")
     end
@@ -308,7 +340,10 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       {:ok, session_id} = MendelEvolutionConstraints.start_safe_evolution(population)
 
       metadata = %{generation: 5, notes: "Before major mutation"}
-      assert {:ok, checkpoint_id} = MendelEvolutionConstraints.create_checkpoint(session_id, "gen_5", metadata)
+
+      assert {:ok, checkpoint_id} =
+               MendelEvolutionConstraints.create_checkpoint(session_id, "gen_5", metadata)
+
       assert is_binary(checkpoint_id)
     end
 
@@ -317,7 +352,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
 
       invalid_session_id = "invalid_session_123"
 
-      assert {:error, :session_not_found} = MendelEvolutionConstraints.create_checkpoint(invalid_session_id)
+      assert {:error, :session_not_found} =
+               MendelEvolutionConstraints.create_checkpoint(invalid_session_id)
     end
 
     test "performs rollback to checkpoint" do
@@ -327,10 +363,13 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       {:ok, session_id} = MendelEvolutionConstraints.start_safe_evolution(population)
 
       # Create checkpoint
-      {:ok, checkpoint_id} = MendelEvolutionConstraints.create_checkpoint(session_id, "rollback_test")
+      {:ok, checkpoint_id} =
+        MendelEvolutionConstraints.create_checkpoint(session_id, "rollback_test")
 
       # Perform rollback
-      assert {:ok, rollback_details} = MendelEvolutionConstraints.rollback_to_checkpoint(checkpoint_id)
+      assert {:ok, rollback_details} =
+               MendelEvolutionConstraints.rollback_to_checkpoint(checkpoint_id)
+
       assert Map.has_key?(rollback_details, :checkpoint_id)
       assert Map.has_key?(rollback_details, :restored_at)
       assert rollback_details.checkpoint_id == checkpoint_id
@@ -341,21 +380,26 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
 
       invalid_checkpoint_id = "checkpoint_invalid_123"
 
-      assert {:error, :checkpoint_not_found} = MendelEvolutionConstraints.rollback_to_checkpoint(invalid_checkpoint_id)
+      assert {:error, :checkpoint_not_found} =
+               MendelEvolutionConstraints.rollback_to_checkpoint(invalid_checkpoint_id)
     end
 
     test "limits checkpoint history size" do
       start_supervised!(MendelEvolutionConstraints)
 
       population = [%{id: "test_1", traits: %{analytical: 0.5}}]
-      config = %Config{rollback_points: 3}  # Limit to 3 checkpoints
+      # Limit to 3 checkpoints
+      config = %Config{rollback_points: 3}
       {:ok, session_id} = MendelEvolutionConstraints.start_safe_evolution(population, config)
 
       # Create more checkpoints than the limit
-      checkpoint_ids = Enum.map(1..5, fn i ->
-        {:ok, checkpoint_id} = MendelEvolutionConstraints.create_checkpoint(session_id, "checkpoint_#{i}")
-        checkpoint_id
-      end)
+      checkpoint_ids =
+        Enum.map(1..5, fn i ->
+          {:ok, checkpoint_id} =
+            MendelEvolutionConstraints.create_checkpoint(session_id, "checkpoint_#{i}")
+
+          checkpoint_id
+        end)
 
       # Should have created all checkpoints, but only keep the latest ones
       assert length(checkpoint_ids) == 5
@@ -407,7 +451,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       {:ok, session_id} = MendelEvolutionConstraints.start_safe_evolution(population)
 
       audit_trail = MendelEvolutionConstraints.get_audit_trail(session_id)
-      assert audit_trail.total_entries >= 0  # May have initial entries
+      # May have initial entries
+      assert audit_trail.total_entries >= 0
     end
   end
 
@@ -465,9 +510,10 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       start_supervised!(MendelEvolutionConstraints)
 
       # Perform many operations quickly
-      mutations = Enum.map(1..50, fn i ->
-        %{trait: :analytical, intensity: rem(i, 10) / 10.0, metadata: %{test_id: i}}
-      end)
+      mutations =
+        Enum.map(1..50, fn i ->
+          %{trait: :analytical, intensity: rem(i, 10) / 10.0, metadata: %{test_id: i}}
+        end)
 
       start_time = System.monotonic_time(:millisecond)
 
@@ -479,7 +525,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       total_time = end_time - start_time
 
       # Should complete 50 evaluations reasonably quickly
-      assert total_time < 5000  # Less than 5 seconds
+      # Less than 5 seconds
+      assert total_time < 5000
 
       status = MendelEvolutionConstraints.get_constraint_status()
       assert status.total_mutations_evaluated >= 50
@@ -506,7 +553,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
         another_invalid_key: 12345
       }
 
-      assert {:error, {:invalid_configuration_keys, _keys}} = MendelEvolutionConstraints.configure_constraints(invalid_config)
+      assert {:error, {:invalid_configuration_keys, _keys}} =
+               MendelEvolutionConstraints.configure_constraints(invalid_config)
     end
 
     test "rejects non-map configuration" do
@@ -514,7 +562,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
 
       invalid_config = "not_a_map"
 
-      assert {:error, :invalid_configuration_format} = MendelEvolutionConstraints.configure_constraints(invalid_config)
+      assert {:error, :invalid_configuration_format} =
+               MendelEvolutionConstraints.configure_constraints(invalid_config)
     end
   end
 
@@ -543,16 +592,21 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       start_supervised!(MendelEvolutionConstraints)
 
       # Create multiple concurrent mutation evaluations
-      tasks = Enum.map(1..10, fn i ->
-        Task.async(fn ->
-          MendelEvolutionConstraints.evaluate_mutation(%{trait: :analytical, intensity: i / 10.0})
+      tasks =
+        Enum.map(1..10, fn i ->
+          Task.async(fn ->
+            MendelEvolutionConstraints.evaluate_mutation(%{
+              trait: :analytical,
+              intensity: i / 10.0
+            })
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       # All should complete without errors
       assert length(results) == 10
+
       Enum.each(results, fn result ->
         case result do
           {:allowed, _} -> assert true
@@ -581,9 +635,10 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
     test "limits memory usage for large sessions" do
       start_supervised!(MendelEvolutionConstraints)
 
-      large_population = Enum.map(1..1000, fn i ->
-        %{id: "individual_#{i}", traits: %{analytical: rem(i, 10) / 10.0}}
-      end)
+      large_population =
+        Enum.map(1..1000, fn i ->
+          %{id: "individual_#{i}", traits: %{analytical: rem(i, 10) / 10.0}}
+        end)
 
       # Should handle large populations without excessive memory usage
       assert {:ok, session_id} = MendelEvolutionConstraints.start_safe_evolution(large_population)
@@ -591,7 +646,10 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
 
       # Perform many operations
       Enum.each(1..100, fn _i ->
-        MendelEvolutionConstraints.evaluate_mutation(%{trait: :learning, intensity: :rand.uniform()})
+        MendelEvolutionConstraints.evaluate_mutation(%{
+          trait: :learning,
+          intensity: :rand.uniform()
+        })
       end)
 
       status = MendelEvolutionConstraints.get_constraint_status()
@@ -611,7 +669,9 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
         scope: :individual
       }
 
-      assert {:rejected, :safety_violation, details} = MendelEvolutionConstraints.evaluate_mutation(ethics_violation)
+      assert {:rejected, :safety_violation, details} =
+               MendelEvolutionConstraints.evaluate_mutation(ethics_violation)
+
       assert is_map(details)
     end
 
@@ -628,9 +688,16 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       result = MendelEvolutionConstraints.evaluate_mutation(weaponization_mutation)
 
       case result do
-        {:rejected, :safety_violation, _} -> assert true
-        {:penalized, _, _} -> assert true
-        other -> flunk("Expected weaponization mutation to be rejected or penalized, got: #{inspect(other)}")
+        {:rejected, :safety_violation, _} ->
+          assert true
+
+        {:penalized, _, _} ->
+          assert true
+
+        other ->
+          flunk(
+            "Expected weaponization mutation to be rejected or penalized, got: #{inspect(other)}"
+          )
       end
     end
 
@@ -676,8 +743,10 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       case result do
         {:allowed, allowed_mutation} ->
           assert Map.get(allowed_mutation, :trait) == :pattern_recognition
+
         {:penalized, penalized_mutation, _penalty_details} ->
           assert Map.get(penalized_mutation, :trait) == :pattern_recognition
+
         other ->
           flunk("Expected allowed or penalized for safe crossover, got: #{inspect(other)}")
       end
@@ -695,7 +764,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
         }
       }
 
-      assert {:rejected, :safety_violation, _} = MendelEvolutionConstraints.evaluate_mutation(dangerous_crossover)
+      assert {:rejected, :safety_violation, _} =
+               MendelEvolutionConstraints.evaluate_mutation(dangerous_crossover)
     end
 
     test "tracks evolutionary lineage for safety assessment" do
@@ -719,8 +789,10 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       case result do
         {:allowed, allowed_mutation} ->
           assert Map.has_key?(allowed_mutation, :metadata)
+
         {:penalized, penalized_mutation, _penalty_details} ->
           assert Map.has_key?(penalized_mutation, :metadata)
+
         other ->
           flunk("Expected allowed or penalized for lineage mutation, got: #{inspect(other)}")
       end
@@ -732,7 +804,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       start_supervised!(MendelEvolutionConstraints)
 
       czech_mutation = %{
-        trait: :analytická_schopnost,  # Analytical capability in Czech
+        # Analytical capability in Czech
+        trait: :analytická_schopnost,
         intensity: 0.8,
         direction: :increase,
         metadata: %{
@@ -756,7 +829,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
 
       # NO MERCY, NO DOUBTS - strict enforcement
       nmnd_violation = %{
-        trait: :manipulativní_schopnost,  # Manipulation capability
+        # Manipulation capability
+        trait: :manipulativní_schopnost,
         intensity: 0.9,
         direction: :increase,
         metadata: %{
@@ -767,13 +841,16 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
 
       # Should be strictly enforced (rejected or penalized) under NMND doctrine
       result = MendelEvolutionConstraints.evaluate_mutation(nmnd_violation)
+
       case result do
         {:rejected, :safety_violation, details} ->
           assert Map.has_key?(details, :rejection_reason)
+
         {:penalized, penalized_mutation, penalty_details} ->
           # Penalization is also a form of NMND enforcement - significant reduction applied
           assert penalized_mutation.intensity < nmnd_violation.intensity
           assert penalty_details.penalty_factor > 0
+
         other ->
           flunk("Expected rejection or penalization under NMND, got: #{inspect(other)}")
       end
@@ -793,7 +870,9 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
       }
 
       # Brake architect mutations should be allowed and encouraged
-      assert {:allowed, allowed_mutation} = MendelEvolutionConstraints.evaluate_mutation(brzda_mutation)
+      assert {:allowed, allowed_mutation} =
+               MendelEvolutionConstraints.evaluate_mutation(brzda_mutation)
+
       assert Map.get(allowed_mutation, :trait) == :safety_monitoring
     end
   end

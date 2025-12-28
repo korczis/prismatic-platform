@@ -181,7 +181,8 @@ defmodule Mix.Tasks.Gitlab.OsintAdapters do
     ],
     universal: [
       {"email_intelligence", "Email Intelligence", "Unified email OSINT"},
-      {"email_intelligence_rate_limited", "Email Intelligence (Rate Limited)", "Rate-limited email OSINT"}
+      {"email_intelligence_rate_limited", "Email Intelligence (Rate Limited)",
+       "Rate-limited email OSINT"}
     ]
   }
 
@@ -333,7 +334,8 @@ defmodule Mix.Tasks.Gitlab.OsintAdapters do
       {:ok, issue} ->
         iid = issue["iid"]
         Mix.shell().info("  Created ##{iid}: #{name}")
-        Process.sleep(delay_ms)
+        # Safe: Rate limiting for GitLab API
+        :timer.sleep(delay_ms)
         {:ok, iid}
 
       {:error, reason} ->
@@ -569,7 +571,9 @@ defmodule Mix.Tasks.Gitlab.OsintAdapters do
     Enum.each(@adapter_categories, fn {category, adapters} ->
       category_path = Path.join(base_path, Atom.to_string(category))
 
-      Mix.shell().info("\n#{get_category_flag(category)} #{String.upcase(Atom.to_string(category))}")
+      Mix.shell().info(
+        "\n#{get_category_flag(category)} #{String.upcase(Atom.to_string(category))}"
+      )
 
       Enum.each(adapters, fn {file, name, _desc} ->
         file_path = Path.join(category_path, "#{file}.ex")

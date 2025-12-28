@@ -65,26 +65,31 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
   describe "full 3NL pipeline integration" do
     test "processes real company data through complete pipeline" do
       # Start the complete pipeline
-      assert {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline(
-        batch_size: 10,
-        quality_threshold: 0.7,
-        enable_l3_optimization: true
-      )
+      assert {:ok, pipeline} =
+               PrismaticCzechAutocrawler.start_pipeline(
+                 batch_size: 10,
+                 quality_threshold: 0.7,
+                 enable_l3_optimization: true
+               )
 
       # Process real company data through pipeline
-      assert {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        @real_company_data,
-        :ares,
-        timeout: 30_000
-      )
+      assert {:ok, result} =
+               PrismaticCzechAutocrawler.process_entities_full(
+                 pipeline,
+                 @real_company_data,
+                 :ares,
+                 timeout: 30_000
+               )
 
       # Validate overall processing results
       assert result.processed == 3
-      assert result.indexed >= 2  # At least 2 should meet quality threshold
+      # At least 2 should meet quality threshold
+      assert result.indexed >= 2
       assert result.l1_validated == 3
-      assert result.l2_resolved >= 1  # Should detect some relationships
-      assert result.l3_optimized == 1  # Should generate optimization insights
+      # Should detect some relationships
+      assert result.l2_resolved >= 1
+      # Should generate optimization insights
+      assert result.l3_optimized == 1
       assert result.duration_ms < 30_000
 
       # Validate detailed results structure
@@ -116,42 +121,46 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
     end
 
     test "handles mixed quality data appropriately" do
-      mixed_quality_data = @real_company_data ++ [
-        # Poor quality entity
-        %{
-          "ico" => "invalid",
-          "name" => "Bad Company",
-          "registry" => "unknown"
-        },
-        # Incomplete entity
-        %{
-          "ico" => "12345678",
-          "name" => "Incomplete Ltd"
-          # Missing required fields
-        },
-        # High quality entity
-        %{
-          "ico" => "00551023",
-          "name" => "JetBrains s.r.o.",
-          "dic" => "CZ00551023",
-          "legal_form" => "s.r.o.",
-          "address" => "Na hřebenech II 1718/10, Nusle, 140 00 Praha 4",
-          "registry" => "ares",
-          "founded" => "2000"
-        }
-      ]
+      mixed_quality_data =
+        @real_company_data ++
+          [
+            # Poor quality entity
+            %{
+              "ico" => "invalid",
+              "name" => "Bad Company",
+              "registry" => "unknown"
+            },
+            # Incomplete entity
+            %{
+              "ico" => "12345678",
+              "name" => "Incomplete Ltd"
+              # Missing required fields
+            },
+            # High quality entity
+            %{
+              "ico" => "00551023",
+              "name" => "JetBrains s.r.o.",
+              "dic" => "CZ00551023",
+              "legal_form" => "s.r.o.",
+              "address" => "Na hřebenech II 1718/10, Nusle, 140 00 Praha 4",
+              "registry" => "ares",
+              "founded" => "2000"
+            }
+          ]
 
       {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline(quality_threshold: 0.8)
 
-      {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        mixed_quality_data,
-        :mixed
-      )
+      {:ok, result} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          mixed_quality_data,
+          :mixed
+        )
 
       # Should process all but index only high quality
       assert result.processed == 6
-      assert result.indexed < result.processed  # Quality filtering should occur
+      # Quality filtering should occur
+      assert result.indexed < result.processed
       assert result.quality_distribution.poor >= 1
       assert result.quality_distribution.excellent >= 1
 
@@ -174,21 +183,24 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
       }
 
       # Simulate processing with initial performance
-      {:ok, strategy1} = PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.optimize_strategy(
-        Process.whereis(:"strategy_optimizer_#{:erlang.phash2(pipeline)}"),
-        initial_performance
-      )
+      {:ok, strategy1} =
+        PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.optimize_strategy(
+          Process.whereis(:"strategy_optimizer_#{:erlang.phash2(pipeline)}"),
+          initial_performance
+        )
 
       # Apply optimizations and process improved batch
-      improved_data = Enum.map(@real_company_data, fn entity ->
-        Map.put(entity, "processing_strategy", "optimized")
-      end)
+      improved_data =
+        Enum.map(@real_company_data, fn entity ->
+          Map.put(entity, "processing_strategy", "optimized")
+        end)
 
-      {:ok, result2} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        improved_data,
-        :ares
-      )
+      {:ok, result2} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          improved_data,
+          :ares
+        )
 
       # Should show learning and adaptation
       assert result2.l3_optimized >= 1
@@ -218,11 +230,12 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
 
       {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline()
 
-      {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        ares_entities,
-        :ares
-      )
+      {:ok, result} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          ares_entities,
+          :ares
+        )
 
       # Should correctly parse ARES HTML
       entity = List.first(result.entities)
@@ -254,20 +267,24 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
 
       {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline()
 
-      {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        justice_entities,
-        :justice
-      )
+      {:ok, result} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          justice_entities,
+          :justice
+        )
 
       # Should process management relationships
       entity = List.first(result.entities)
-      assert entity.l2_results.relationships >= 2  # Two management relationships
+      # Two management relationships
+      assert entity.l2_results.relationships >= 2
 
       # Should identify management patterns
-      management_rels = Enum.filter(entity.l2_results.relationship_details, fn rel ->
-        rel.type == :management
-      end)
+      management_rels =
+        Enum.filter(entity.l2_results.relationship_details, fn rel ->
+          rel.type == :management
+        end)
+
       assert length(management_rels) == 2
 
       GenServer.stop(pipeline)
@@ -288,11 +305,12 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
 
       {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline()
 
-      {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        cuzk_entities,
-        :cuzk
-      )
+      {:ok, result} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          cuzk_entities,
+          :cuzk
+        )
 
       # Should process property relationships
       entity = List.first(result.entities)
@@ -307,45 +325,52 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
   describe "performance and scalability integration" do
     test "handles batch processing efficiently" do
       # Create larger dataset for performance testing
-      large_dataset = for i <- 1..50 do
-        %{
-          "ico" => "#{i}" |> String.pad_leading(8, "0"),
-          "name" => "Test Company #{i} s.r.o.",
-          "dic" => "CZ#{i}" |> String.pad_leading(10, "0"),
-          "legal_form" => "s.r.o.",
-          "registry" => Enum.random(["ares", "justice", "cuzk"])
-        }
-      end ++ @real_company_data
+      large_dataset =
+        for i <- 1..50 do
+          %{
+            "ico" => "#{i}" |> String.pad_leading(8, "0"),
+            "name" => "Test Company #{i} s.r.o.",
+            "dic" => "CZ#{i}" |> String.pad_leading(10, "0"),
+            "legal_form" => "s.r.o.",
+            "registry" => Enum.random(["ares", "justice", "cuzk"])
+          }
+        end ++ @real_company_data
 
-      {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline(
-        batch_size: 20,
-        enable_l3_optimization: true
-      )
+      {:ok, pipeline} =
+        PrismaticCzechAutocrawler.start_pipeline(
+          batch_size: 20,
+          enable_l3_optimization: true
+        )
 
       start_time = System.monotonic_time()
 
-      {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        large_dataset,
-        :mixed,
-        timeout: 60_000
-      )
+      {:ok, result} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          large_dataset,
+          :mixed,
+          timeout: 60_000
+        )
 
       end_time = System.monotonic_time()
       duration_ms = System.convert_time_unit(end_time - start_time, :native, :millisecond)
 
       # Performance assertions
-      assert result.processed == 53  # 50 generated + 3 real
-      assert duration_ms < 60_000  # Should complete within timeout
+      # 50 generated + 3 real
+      assert result.processed == 53
+      # Should complete within timeout
+      assert duration_ms < 60_000
       assert result.duration_ms < 60_000
 
       # Throughput should be reasonable
       throughput = result.processed / (duration_ms / 1000.0)
-      assert throughput >= 1.0  # At least 1 entity per second
+      # At least 1 entity per second
+      assert throughput >= 1.0
 
       # Should maintain quality with large dataset
       quality_ratio = result.indexed / result.processed
-      assert quality_ratio >= 0.6  # At least 60% should pass quality threshold
+      # At least 60% should pass quality threshold
+      assert quality_ratio >= 0.6
 
       GenServer.stop(pipeline)
     end
@@ -354,26 +379,28 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
       # Monitor memory usage during processing
       initial_memory = :erlang.memory(:total)
 
-      large_dataset = for i <- 1..100 do
-        # Add some larger data to stress test memory
-        %{
-          "ico" => "#{i}" |> String.pad_leading(8, "0"),
-          "name" => "Large Company #{i} s.r.o.",
-          "description" => String.duplicate("Large description text. ", 100),
-          "large_metadata" => Enum.into(1..100, %{}, fn j -> {"field_#{j}", "value_#{j}"} end),
-          "registry" => "ares"
-        }
-      end
+      large_dataset =
+        for i <- 1..100 do
+          # Add some larger data to stress test memory
+          %{
+            "ico" => "#{i}" |> String.pad_leading(8, "0"),
+            "name" => "Large Company #{i} s.r.o.",
+            "description" => String.duplicate("Large description text. ", 100),
+            "large_metadata" => Enum.into(1..100, %{}, fn j -> {"field_#{j}", "value_#{j}"} end),
+            "registry" => "ares"
+          }
+        end
 
       {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline(batch_size: 10)
 
-      {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        large_dataset,
-        :ares,
-        stream: true,
-        timeout: 120_000
-      )
+      {:ok, result} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          large_dataset,
+          :ares,
+          stream: true,
+          timeout: 120_000
+        )
 
       final_memory = :erlang.memory(:total)
       memory_growth = final_memory - initial_memory
@@ -394,36 +421,43 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
 
   describe "error handling and resilience integration" do
     test "recovers from processing errors gracefully" do
-      problematic_data = @real_company_data ++ [
-        # Data that will cause L1 validation errors
-        %{"ico" => "invalid_ico", "name" => nil},
-        # Data that will cause L2 resolution errors
-        %{"ico" => "12345678", "name" => "Error Company", "circular_ref" => true},
-        # Data that will timeout
-        %{"ico" => "99999999", "name" => "Timeout Company", "force_timeout" => true}
-      ]
+      problematic_data =
+        @real_company_data ++
+          [
+            # Data that will cause L1 validation errors
+            %{"ico" => "invalid_ico", "name" => nil},
+            # Data that will cause L2 resolution errors
+            %{"ico" => "12345678", "name" => "Error Company", "circular_ref" => true},
+            # Data that will timeout
+            %{"ico" => "99999999", "name" => "Timeout Company", "force_timeout" => true}
+          ]
 
-      {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline(
-        error_strategy: :continue_on_error,
-        timeout: 10_000
-      )
+      {:ok, pipeline} =
+        PrismaticCzechAutocrawler.start_pipeline(
+          error_strategy: :continue_on_error,
+          timeout: 10_000
+        )
 
-      {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        problematic_data,
-        :mixed
-      )
+      {:ok, result} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          problematic_data,
+          :mixed
+        )
 
       # Should process what it can
-      assert result.processed >= 3  # At least the real companies
-      assert result.errors >= 1  # Should report errors
+      # At least the real companies
+      assert result.processed >= 3
+      # Should report errors
+      assert result.errors >= 1
 
       # Should have error details
       assert Map.has_key?(result, :error_details)
       assert Map.has_key?(result, :recovery_actions)
 
       # Should continue processing despite errors
-      assert result.success_rate >= 0.5  # At least 50% success rate
+      # At least 50% success rate
+      assert result.success_rate >= 0.5
 
       GenServer.stop(pipeline)
     end
@@ -439,16 +473,18 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
         }
       ]
 
-      {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline(
-        retry_attempts: 3,
-        fallback_strategy: :cached_data
-      )
+      {:ok, pipeline} =
+        PrismaticCzechAutocrawler.start_pipeline(
+          retry_attempts: 3,
+          fallback_strategy: :cached_data
+        )
 
-      {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        registry_down_data,
-        :ares
-      )
+      {:ok, result} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          registry_down_data,
+          :ares
+        )
 
       # Should attempt retries and fallback
       assert Map.has_key?(result, :retry_stats)
@@ -462,34 +498,37 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
   describe "command interface integration" do
     test "executes commands through AIAD interface" do
       # Test discovery command
-      assert {:ok, discovery_result} = PrismaticCzechAutocrawler.execute_command(%{
-        "mode" => "discovery",
-        "sources" => ["ares"],
-        "batch_size" => 5,
-        "test_data" => @real_company_data
-      })
+      assert {:ok, discovery_result} =
+               PrismaticCzechAutocrawler.execute_command(%{
+                 "mode" => "discovery",
+                 "sources" => ["ares"],
+                 "batch_size" => 5,
+                 "test_data" => @real_company_data
+               })
 
       assert discovery_result.mode == "discovery"
       assert discovery_result.entities_discovered >= 3
       assert discovery_result.processing_time_ms < 30_000
 
       # Test validation command
-      assert {:ok, validation_result} = PrismaticCzechAutocrawler.execute_command(%{
-        "mode" => "validation",
-        "entities" => @real_company_data,
-        "quality_threshold" => 0.8
-      })
+      assert {:ok, validation_result} =
+               PrismaticCzechAutocrawler.execute_command(%{
+                 "mode" => "validation",
+                 "entities" => @real_company_data,
+                 "quality_threshold" => 0.8
+               })
 
       assert validation_result.mode == "validation"
       assert validation_result.entities_validated == 3
       assert validation_result.quality_summary.average_score >= 0.7
 
       # Test enrichment command
-      assert {:ok, enrichment_result} = PrismaticCzechAutocrawler.execute_command(%{
-        "mode" => "enrichment",
-        "target_entities" => ["25596641", "27082440"],
-        "enrichment_sources" => ["all"]
-      })
+      assert {:ok, enrichment_result} =
+               PrismaticCzechAutocrawler.execute_command(%{
+                 "mode" => "enrichment",
+                 "target_entities" => ["25596641", "27082440"],
+                 "enrichment_sources" => ["all"]
+               })
 
       assert enrichment_result.mode == "enrichment"
       assert enrichment_result.entities_enriched >= 2
@@ -498,46 +537,55 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
 
     test "handles invalid command parameters" do
       # Test invalid mode
-      assert {:error, error_msg} = PrismaticCzechAutocrawler.execute_command(%{
-        "mode" => "invalid_mode"
-      })
+      assert {:error, error_msg} =
+               PrismaticCzechAutocrawler.execute_command(%{
+                 "mode" => "invalid_mode"
+               })
+
       assert error_msg =~ "Invalid mode"
 
       # Test missing required parameters
-      assert {:error, error_msg} = PrismaticCzechAutocrawler.execute_command(%{
-        "mode" => "discovery"
-        # Missing sources
-      })
+      assert {:error, error_msg} =
+               PrismaticCzechAutocrawler.execute_command(%{
+                 "mode" => "discovery"
+                 # Missing sources
+               })
+
       assert error_msg =~ "Missing required parameter"
 
       # Test invalid batch size
-      assert {:error, error_msg} = PrismaticCzechAutocrawler.execute_command(%{
-        "mode" => "discovery",
-        "sources" => ["ares"],
-        "batch_size" => -1
-      })
+      assert {:error, error_msg} =
+               PrismaticCzechAutocrawler.execute_command(%{
+                 "mode" => "discovery",
+                 "sources" => ["ares"],
+                 "batch_size" => -1
+               })
+
       assert error_msg =~ "Invalid batch_size"
     end
   end
 
   describe "data consistency and integrity" do
     test "maintains data integrity throughout pipeline" do
-      {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline(
-        enable_integrity_checks: true,
-        checksum_validation: true
-      )
+      {:ok, pipeline} =
+        PrismaticCzechAutocrawler.start_pipeline(
+          enable_integrity_checks: true,
+          checksum_validation: true
+        )
 
       # Add checksums to test data
-      test_data_with_checksums = Enum.map(@real_company_data, fn entity ->
-        checksum = :erlang.phash2(entity) |> to_string()
-        Map.put(entity, "checksum", checksum)
-      end)
+      test_data_with_checksums =
+        Enum.map(@real_company_data, fn entity ->
+          checksum = :erlang.phash2(entity) |> to_string()
+          Map.put(entity, "checksum", checksum)
+        end)
 
-      {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        test_data_with_checksums,
-        :ares
-      )
+      {:ok, result} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          test_data_with_checksums,
+          :ares
+        )
 
       # Verify data integrity
       assert result.integrity_check.passed == true
@@ -562,11 +610,12 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
     test "validates cross-layer data consistency" do
       {:ok, pipeline} = PrismaticCzechAutocrawler.start_pipeline()
 
-      {:ok, result} = PrismaticCzechAutocrawler.process_entities_full(
-        pipeline,
-        @real_company_data,
-        :ares
-      )
+      {:ok, result} =
+        PrismaticCzechAutocrawler.process_entities_full(
+          pipeline,
+          @real_company_data,
+          :ares
+        )
 
       # Check consistency between layers
       for entity <- result.entities do
@@ -582,7 +631,8 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
         final_quality = entity.quality_assessment.overall_score
 
         # Final quality should consider all layers
-        assert final_quality <= l1_quality + 0.1  # Allow small improvements
+        # Allow small improvements
+        assert final_quality <= l1_quality + 0.1
       end
 
       GenServer.stop(pipeline)

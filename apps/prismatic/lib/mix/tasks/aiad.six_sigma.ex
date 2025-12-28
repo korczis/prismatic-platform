@@ -209,7 +209,10 @@ defmodule Mix.Tasks.Aiad.SixSigma do
     Mix.shell().info("  Gates: #{QualityGuards.gates_for_mode(mode) |> length()}")
 
     if verbose do
-      Mix.shell().info("  Timestamp: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}")
+      Mix.shell().info(
+        "  Timestamp: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}"
+      )
+
       Mix.shell().info("  Git Branch: #{get_git_branch()}")
     end
 
@@ -494,7 +497,8 @@ defmodule Mix.Tasks.Aiad.SixSigma do
                 lines: %{begin: 1}
               },
               severity: gitlab_severity(result.status, gate),
-              fingerprint: :crypto.hash(:md5, "#{gate}-#{result.message}") |> Base.encode16(case: :lower)
+              fingerprint:
+                :crypto.hash(:md5, "#{gate}-#{result.message}") |> Base.encode16(case: :lower)
             }
           ]
       end

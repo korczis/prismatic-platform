@@ -366,7 +366,8 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
         nil -> {:reply, {:error, :no_leader}, state}
         _leader_id ->
           # See module-level TODO(CLAUDE-23000) for leader forwarding implementation
-          {:reply, {:error, :not_implemented}, state}
+          {:reply, {:error, {:feature_disabled, :leader_forwarding,
+            "Leader forwarding requires distributed cluster setup. See docs/architecture/cluster-coordination.md"}}, state}
       end
     end
   end

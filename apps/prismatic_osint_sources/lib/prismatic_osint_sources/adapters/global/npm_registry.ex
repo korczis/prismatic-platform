@@ -127,7 +127,9 @@ defmodule PrismaticOsintSources.Adapters.Global.NPMRegistry do
   """
   @spec get_downloads(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
   def get_downloads(name, period, state) do
-    url = "https://api.npmjs.org/downloads/point/#{period}/#{URI.encode(name, &URI.char_unreserved?/1)}"
+    url =
+      "https://api.npmjs.org/downloads/point/#{period}/#{URI.encode(name, &URI.char_unreserved?/1)}"
+
     get_request(url, state)
   end
 

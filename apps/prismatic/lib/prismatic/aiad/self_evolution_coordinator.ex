@@ -72,10 +72,12 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   use GenServer
   require Logger
 
-  @vsn "2.0.0"  # ENHANCED VERSION
+  # ENHANCED VERSION
+  @vsn "2.0.0"
 
   # Evolution configuration
-  @evolution_check_interval_ms 60_000  # 1 minute
+  # 1 minute
+  @evolution_check_interval_ms 60_000
   @agent_fitness_threshold 0.7
   @pattern_propagation_threshold 0.8
   @quality_baseline 100.0
@@ -98,25 +100,36 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   # ENHANCED: Species Configuration
   @agent_species [
-    :coordinator,      # Orchestration and coordination agents
-    :specialist,       # Domain-specific experts
-    :explorer,         # Innovation and discovery agents
-    :optimizer,        # Performance optimization agents
-    :guardian          # Quality and safety agents
+    # Orchestration and coordination agents
+    :coordinator,
+    # Domain-specific experts
+    :specialist,
+    # Innovation and discovery agents
+    :explorer,
+    # Performance optimization agents
+    :optimizer,
+    # Quality and safety agents
+    :guardian
   ]
 
   # ENHANCED: Island Model Configuration
   @island_count 4
-  @migration_rate 0.1        # 10% of population migrates
-  @migration_interval 3      # Every 3 generations
+  # 10% of population migrates
+  @migration_rate 0.1
+  # Every 3 generations
+  @migration_interval 3
 
   # ENHANCED: Symbiotic Evolution Configuration
   @symbiotic_pairs [
-    {:coordinator, :specialist},   # Coordinators need specialists
-    {:explorer, :optimizer},       # Explorers find, optimizers refine
-    {:guardian, :coordinator}      # Guardians protect coordinators
+    # Coordinators need specialists
+    {:coordinator, :specialist},
+    # Explorers find, optimizers refine
+    {:explorer, :optimizer},
+    # Guardians protect coordinators
+    {:guardian, :coordinator}
   ]
-  @symbiotic_bonus 0.15     # Fitness bonus for symbiotic relationships
+  # Fitness bonus for symbiotic relationships
+  @symbiotic_bonus 0.15
 
   # Accessor functions for module attributes
   def base_mutation_rate, do: @base_mutation_rate
@@ -151,24 +164,24 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   ]
 
   @type agent_genome :: %{
-    id: String.t(),
-    capabilities: list(atom()),
-    parameters: map(),
-    fitness: float() | nil,
-    generation: non_neg_integer(),
-    parent_ids: list(String.t()),
-    mutations: list(map()),
-    created_at: DateTime.t()
-  }
+          id: String.t(),
+          capabilities: list(atom()),
+          parameters: map(),
+          fitness: float() | nil,
+          generation: non_neg_integer(),
+          parent_ids: list(String.t()),
+          mutations: list(map()),
+          created_at: DateTime.t()
+        }
 
   @type evolution_result :: %{
-    success: boolean(),
-    agents_evolved: non_neg_integer(),
-    patterns_propagated: non_neg_integer(),
-    quality_preserved: boolean(),
-    improvements: list(map()),
-    mycelial_stats: map()
-  }
+          success: boolean(),
+          agents_evolved: non_neg_integer(),
+          patterns_propagated: non_neg_integer(),
+          quality_preserved: boolean(),
+          improvements: list(map()),
+          mycelial_stats: map()
+        }
 
   # ============================================================================
   # Public API
@@ -584,7 +597,10 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     )
 
     Logger.info("[AIAD SelfEvolution] Initialized with #{map_size(state.agent_registry)} agents")
-    Logger.info("[AIAD SelfEvolution] Enhanced features: adaptive mutation, #{length(@agent_species)} species, #{@island_count} islands, #{length(@symbiotic_pairs)} symbiotic pairs")
+
+    Logger.info(
+      "[AIAD SelfEvolution] Enhanced features: adaptive mutation, #{length(@agent_species)} species, #{@island_count} islands, #{length(@symbiotic_pairs)} symbiotic pairs"
+    )
 
     {:ok, state}
   end
@@ -594,7 +610,11 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     Logger.info("[AIAD SelfEvolution] Starting ecosystem evolution cycle")
 
     {:ok, result, updated_state} = execute_ecosystem_evolution(state, opts)
-    Logger.info("[AIAD SelfEvolution] Ecosystem evolution complete: #{result.agents_evolved} agents evolved")
+
+    Logger.info(
+      "[AIAD SelfEvolution] Ecosystem evolution complete: #{result.agents_evolved} agents evolved"
+    )
+
     {:reply, {:ok, result}, updated_state}
   end
 
@@ -638,12 +658,15 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   @impl true
   def handle_call({:inject_patterns, patterns}, _from, state) do
-    Logger.info("[AIAD SelfEvolution] Injecting #{length(patterns)} patterns into mycelial network")
+    Logger.info(
+      "[AIAD SelfEvolution] Injecting #{length(patterns)} patterns into mycelial network"
+    )
 
     # Propagate all injected patterns
-    propagation_results = Enum.map(patterns, fn pattern ->
-      propagate_single_pattern(pattern, state.mycelial_network_state)
-    end)
+    propagation_results =
+      Enum.map(patterns, fn pattern ->
+        propagate_single_pattern(pattern, state.mycelial_network_state)
+      end)
 
     # Update mycelial network state
     updated_mycelial = update_mycelial_network(state.mycelial_network_state, propagation_results)
@@ -656,7 +679,9 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
       propagation_results: propagation_results
     }
 
-    Logger.info("[AIAD SelfEvolution] Pattern injection complete: #{successful_count}/#{length(patterns)} successful")
+    Logger.info(
+      "[AIAD SelfEvolution] Pattern injection complete: #{successful_count}/#{length(patterns)} successful"
+    )
 
     {:reply, {:ok, result}, %{state | mycelial_network_state: updated_mycelial}}
   end
@@ -664,7 +689,10 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   @impl true
   def handle_call({:set_auto_evolve, enabled}, _from, state) do
     updated_config = Map.put(state.config, :auto_evolve, enabled)
-    Logger.info("[AIAD SelfEvolution] Auto-evolution #{if enabled, do: "ENABLED", else: "DISABLED"}")
+
+    Logger.info(
+      "[AIAD SelfEvolution] Auto-evolution #{if enabled, do: "ENABLED", else: "DISABLED"}"
+    )
 
     # Emit telemetry
     :telemetry.execute(
@@ -678,9 +706,10 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   @impl true
   def handle_call({:configure_triggers, opts}, _from, state) do
-    updated_config = Enum.reduce(opts, state.config, fn {key, value}, config ->
-      Map.put(config, key, value)
-    end)
+    updated_config =
+      Enum.reduce(opts, state.config, fn {key, value}, config ->
+        Map.put(config, key, value)
+      end)
 
     Logger.info("[AIAD SelfEvolution] Trigger configuration updated: #{inspect(opts)}")
 
@@ -703,17 +732,19 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
       fitness_trigger: agent_fitness_decline_trigger(state),
       pattern_trigger: pattern_discovery_trigger(state),
       mycelial_trigger: mycelial_network_pressure_trigger(state),
-      configuration: Map.take(state.config, [
-        :min_evolution_interval_ms,
-        :quality_degradation_threshold,
-        :enable_time_trigger,
-        :enable_quality_trigger,
-        :enable_fitness_trigger,
-        :enable_pattern_trigger,
-        :enable_mycelial_trigger
-      ]),
+      configuration:
+        Map.take(state.config, [
+          :min_evolution_interval_ms,
+          :quality_degradation_threshold,
+          :enable_time_trigger,
+          :enable_quality_trigger,
+          :enable_fitness_trigger,
+          :enable_pattern_trigger,
+          :enable_mycelial_trigger
+        ]),
       last_evolution: state.last_evolution,
-      time_since_last_evolution_ms: DateTime.diff(DateTime.utc_now(), state.last_evolution, :millisecond)
+      time_since_last_evolution_ms:
+        DateTime.diff(DateTime.utc_now(), state.last_evolution, :millisecond)
     }
 
     {:reply, trigger_status, state}
@@ -722,7 +753,9 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   # ENHANCED: Handle calls for advanced evolution features
   @impl true
   def handle_call(:get_adaptive_mutation_status, _from, state) do
-    status = compile_adaptive_mutation_status(state.adaptive_mutation_state, state.evolution_history)
+    status =
+      compile_adaptive_mutation_status(state.adaptive_mutation_state, state.evolution_history)
+
     {:reply, status, state}
   end
 
@@ -740,7 +773,9 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   @impl true
   def handle_call(:trigger_island_migration, _from, state) do
-    {result, updated_islands} = execute_island_migration(state.island_populations, state.agent_registry)
+    {result, updated_islands} =
+      execute_island_migration(state.island_populations, state.agent_registry)
+
     {:reply, {:ok, result}, %{state | island_populations: updated_islands}}
   end
 
@@ -758,7 +793,9 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   @impl true
   def handle_call(:train_evolution_model, _from, state) do
-    {result, updated_model} = train_evolution_learning_model(state.evolution_learning_model, state.evolution_history)
+    {result, updated_model} =
+      train_evolution_learning_model(state.evolution_learning_model, state.evolution_history)
+
     {:reply, {:ok, result}, %{state | evolution_learning_model: updated_model}}
   end
 
@@ -819,7 +856,10 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
         MetaSelfEvolveBridge.bidirectional_cycle()
       rescue
         e ->
-          Logger.warning("[AIAD SelfEvolution] Bidirectional cycle failed: #{Exception.message(e)}")
+          Logger.warning(
+            "[AIAD SelfEvolution] Bidirectional cycle failed: #{Exception.message(e)}"
+          )
+
           {:error, :cycle_failed}
       end
 
@@ -870,7 +910,11 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
       if should_auto_evolve?(state) do
         Logger.info("[AIAD SelfEvolution] Conditions met - executing forced evolution")
         {:ok, result, new_state} = execute_ecosystem_evolution(state, force: true)
-        Logger.info("[AIAD SelfEvolution] Forced evolution completed: #{result.agents_evolved} agents evolved")
+
+        Logger.info(
+          "[AIAD SelfEvolution] Forced evolution completed: #{result.agents_evolved} agents evolved"
+        )
+
         new_state
       else
         Logger.info("[AIAD SelfEvolution] Evolution conditions not met - skipping forced check")
@@ -924,32 +968,36 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
         evolving_agents = select_evolving_agents(evaluated_agents)
 
         # Phase 4: Execute Evolution Generations
-        {evolved_agents, evolution_stats} = run_evolution_generations(
-          evolving_agents,
-          generations,
-          state
-        )
+        {evolved_agents, evolution_stats} =
+          run_evolution_generations(
+            evolving_agents,
+            generations,
+            state
+          )
 
         # Phase 5: Pattern Propagation
-        {propagation_results, propagation_stats} = propagate_evolved_patterns(
-          evolved_agents,
-          state
-        )
+        {propagation_results, propagation_stats} =
+          propagate_evolved_patterns(
+            evolved_agents,
+            state
+          )
 
         # Phase 6: Update Genealogy
-        updated_genealogy = update_agent_genealogy(
-          state.agent_genealogy,
-          evolved_agents
-        )
+        updated_genealogy =
+          update_agent_genealogy(
+            state.agent_genealogy,
+            evolved_agents
+          )
 
         # Phase 7: Sync Registries
         {:ok, sync_result, _} = sync_aiad_registries(state)
 
         # Phase 8: Mycelial Network Update
-        updated_mycelial = update_mycelial_network(
-          state.mycelial_network_state,
-          propagation_results
-        )
+        updated_mycelial =
+          update_mycelial_network(
+            state.mycelial_network_state,
+            propagation_results
+          )
 
         # Compile results
         result = %{
@@ -971,17 +1019,21 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
         }
 
         # Update state
-        updated_state = %{state |
-          agent_registry: update_agent_registry(state.agent_registry, evolved_agents),
-          agent_genealogy: updated_genealogy,
-          mycelial_network_state: updated_mycelial,
-          evolution_state: :ready,
-          last_evolution: DateTime.utc_now() |> DateTime.truncate(:second),
-          evolution_history: [%{
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-            result: result,
-            generation: state.config.current_generation + 1
-          } | Enum.take(state.evolution_history, 99)]
+        updated_state = %{
+          state
+          | agent_registry: update_agent_registry(state.agent_registry, evolved_agents),
+            agent_genealogy: updated_genealogy,
+            mycelial_network_state: updated_mycelial,
+            evolution_state: :ready,
+            last_evolution: DateTime.utc_now() |> DateTime.truncate(:second),
+            evolution_history: [
+              %{
+                timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+                result: result,
+                generation: state.config.current_generation + 1
+              }
+              | Enum.take(state.evolution_history, 99)
+            ]
         }
 
         {:ok, result, updated_state}
@@ -992,11 +1044,14 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     force = Keyword.get(opts, :force, false)
     target_agents = Keyword.get(opts, :agents, :all)
 
-    agents_to_evolve = case target_agents do
-      :all -> Map.values(state.agent_registry)
-      ids when is_list(ids) ->
-        Enum.filter(Map.values(state.agent_registry), &(&1.id in ids))
-    end
+    agents_to_evolve =
+      case target_agents do
+        :all ->
+          Map.values(state.agent_registry)
+
+        ids when is_list(ids) ->
+          Enum.filter(Map.values(state.agent_registry), &(&1.id in ids))
+      end
 
     if force or Enum.any?(agents_to_evolve, &needs_evolution?/1) do
       evaluated = Enum.map(agents_to_evolve, &evaluate_agent_fitness/1)
@@ -1019,28 +1074,34 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     threshold = Keyword.get(opts, :threshold, @pattern_propagation_threshold)
 
     # Get high-fitness patterns
-    high_fitness_patterns = state.pattern_library
-    |> Enum.filter(fn {_id, pattern} ->
-      Map.get(pattern, :fitness, 0) >= threshold
-    end)
-    |> Enum.map(fn {id, pattern} -> Map.put(pattern, :id, id) end)
+    high_fitness_patterns =
+      state.pattern_library
+      |> Enum.filter(fn {_id, pattern} ->
+        Map.get(pattern, :fitness, 0) >= threshold
+      end)
+      |> Enum.map(fn {id, pattern} -> Map.put(pattern, :id, id) end)
 
     # Propagate through mycelial network
-    propagation_results = Enum.map(high_fitness_patterns, fn pattern ->
-      propagate_single_pattern(pattern, state.mycelial_network_state)
-    end)
+    propagation_results =
+      Enum.map(high_fitness_patterns, fn pattern ->
+        propagate_single_pattern(pattern, state.mycelial_network_state)
+      end)
 
     successful = Enum.count(propagation_results, &match?({:ok, _}, &1))
 
     result = %{
       patterns_evaluated: length(high_fitness_patterns),
       patterns_propagated: successful,
-      propagation_rate: if(not Enum.empty?(high_fitness_patterns),
-        do: successful / length(high_fitness_patterns), else: 0.0)
+      propagation_rate:
+        if(not Enum.empty?(high_fitness_patterns),
+          do: successful / length(high_fitness_patterns),
+          else: 0.0
+        )
     }
 
-    updated_mycelial = %{state.mycelial_network_state |
-      propagations: Map.get(state.mycelial_network_state, :propagations, 0) + successful
+    updated_mycelial = %{
+      state.mycelial_network_state
+      | propagations: Map.get(state.mycelial_network_state, :propagations, 0) + successful
     }
 
     {:ok, result, %{state | mycelial_network_state: updated_mycelial}}
@@ -1058,12 +1119,13 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   defp evaluate_agent_fitness(agent) do
     # Calculate weighted fitness score
-    fitness = @fitness_weights
-    |> Enum.map(fn {metric, weight} ->
-      score = get_agent_metric(agent, metric)
-      weight * score
-    end)
-    |> Enum.sum()
+    fitness =
+      @fitness_weights
+      |> Enum.map(fn {metric, weight} ->
+        score = get_agent_metric(agent, metric)
+        weight * score
+      end)
+      |> Enum.sum()
 
     %{agent | fitness: fitness}
   end
@@ -1074,14 +1136,19 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     case metric do
       :execution_success_rate ->
         Map.get(metrics, :success_rate, 0.8)
+
       :response_quality ->
         Map.get(metrics, :quality_score, 0.75)
+
       :resource_efficiency ->
         Map.get(metrics, :efficiency, 0.7)
+
       :collaboration_score ->
         Map.get(metrics, :collaboration, 0.8)
+
       :pattern_adoption_rate ->
         Map.get(metrics, :pattern_adoption, 0.6)
+
       _ ->
         0.5
     end
@@ -1089,31 +1156,35 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   defp select_evolving_agents(evaluated_agents) do
     # Select agents below fitness threshold for evolution
-    below_threshold = Enum.filter(evaluated_agents, fn agent ->
-      (agent.fitness || 0) < @agent_fitness_threshold
-    end)
+    below_threshold =
+      Enum.filter(evaluated_agents, fn agent ->
+        (agent.fitness || 0) < @agent_fitness_threshold
+      end)
 
     # Also include some top performers for breeding
-    top_performers = evaluated_agents
-    |> Enum.sort_by(& &1.fitness, :desc)
-    |> Enum.take(5)
+    top_performers =
+      evaluated_agents
+      |> Enum.sort_by(& &1.fitness, :desc)
+      |> Enum.take(5)
 
     Enum.uniq_by(below_threshold ++ top_performers, & &1.id)
   end
 
   defp run_evolution_generations([], _generations, _state) do
     # Handle empty agent list - return empty result
-    {[], %{
-      improvements: [],
-      generations_run: 0,
-      average_improvement: 0.0,
-      peak_fitness: 0.0
-    }}
+    {[],
+     %{
+       improvements: [],
+       generations_run: 0,
+       average_improvement: 0.0,
+       peak_fitness: 0.0
+     }}
   end
 
   defp run_evolution_generations(agents, generations, _state) do
-    {final_agents, stats} = Enum.reduce(1..generations, {agents, %{improvements: []}},
-      fn gen, {current_agents, acc_stats} ->
+    {final_agents, stats} =
+      Enum.reduce(1..generations, {agents, %{improvements: []}}, fn gen,
+                                                                    {current_agents, acc_stats} ->
         # Guard against empty list
         if Enum.empty?(current_agents) do
           {[], acc_stats}
@@ -1128,21 +1199,26 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
           mutated = apply_mutation(offspring, gen, generations)
 
           # Elitism - keep best from previous generation
-          elite = current_agents
-          |> Enum.sort_by(& &1.fitness, :desc)
-          |> Enum.take(2)
+          elite =
+            current_agents
+            |> Enum.sort_by(& &1.fitness, :desc)
+            |> Enum.take(2)
 
           # Combine and evaluate
-          new_generation = (elite ++ mutated)
-          |> Enum.take(max(length(current_agents), 1))
-          |> Enum.map(&evaluate_agent_fitness/1)
+          new_generation =
+            (elite ++ mutated)
+            |> Enum.take(max(length(current_agents), 1))
+            |> Enum.map(&evaluate_agent_fitness/1)
 
           # Track improvement
           if Enum.empty?(new_generation) do
             {[], acc_stats}
           else
-            avg_fitness = Enum.sum(Enum.map(new_generation, & &1.fitness || 0)) / length(new_generation)
-            best_agent = Enum.max_by(new_generation, & &1.fitness || 0, fn -> %{fitness: 0} end)
+            avg_fitness =
+              Enum.sum(Enum.map(new_generation, &(&1.fitness || 0))) / length(new_generation)
+
+            best_agent = Enum.max_by(new_generation, &(&1.fitness || 0), fn -> %{fitness: 0} end)
+
             improvement = %{
               generation: gen,
               average_fitness: avg_fitness,
@@ -1154,13 +1230,14 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
         end
       end)
 
-    avg_improvement = if Enum.empty?(stats.improvements) do
-      0.0
-    else
-      first = List.last(stats.improvements)
-      last = hd(stats.improvements)
-      last.average_fitness - first.average_fitness
-    end
+    avg_improvement =
+      if Enum.empty?(stats.improvements) do
+        0.0
+      else
+        first = List.last(stats.improvements)
+        last = hd(stats.improvements)
+        last.average_fitness - first.average_fitness
+      end
 
     {final_agents, Map.put(stats, :average_improvement, avg_improvement)}
   end
@@ -1171,7 +1248,7 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     Enum.map(1..count, fn _ ->
       tournament = Enum.take_random(agents, min(3, length(agents)))
       # Use default value to handle empty tournament case
-      Enum.max_by(tournament, & &1.fitness || 0, fn -> hd(agents) end)
+      Enum.max_by(tournament, &(&1.fitness || 0), fn -> hd(agents) end)
     end)
   end
 
@@ -1233,45 +1310,58 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   defp mutate_agent(agent) do
     # Capability mutation
-    {capabilities, cap_mutations} = if :rand.uniform() < 0.3 do
-      new_cap = generate_random_capability()
-      {[new_cap | agent.capabilities] |> Enum.uniq(), [%{type: :capability_added, value: new_cap}]}
-    else
-      {agent.capabilities, []}
-    end
+    {capabilities, cap_mutations} =
+      if :rand.uniform() < 0.3 do
+        new_cap = generate_random_capability()
+
+        {[new_cap | agent.capabilities] |> Enum.uniq(),
+         [%{type: :capability_added, value: new_cap}]}
+      else
+        {agent.capabilities, []}
+      end
 
     # Parameter mutation
     {parameters, param_mutations} = mutate_parameters(agent.parameters)
 
-    %{agent |
-      capabilities: capabilities,
-      parameters: parameters,
-      mutations: agent.mutations ++ cap_mutations ++ param_mutations,
-      id: generate_agent_id()
+    %{
+      agent
+      | capabilities: capabilities,
+        parameters: parameters,
+        mutations: agent.mutations ++ cap_mutations ++ param_mutations,
+        id: generate_agent_id()
     }
   end
 
   defp mutate_parameters(params) do
-    mutated = Enum.reduce(params, {%{}, []}, fn {key, value}, {acc_params, acc_mutations} ->
-      if is_number(value) and :rand.uniform() < 0.2 do
-        mutation = (:rand.uniform() - 0.5) * 0.2 * value
-        new_value = value + mutation
-        {Map.put(acc_params, key, new_value),
-         [%{type: :parameter_mutated, key: key, delta: mutation} | acc_mutations]}
-      else
-        {Map.put(acc_params, key, value), acc_mutations}
-      end
-    end)
+    mutated =
+      Enum.reduce(params, {%{}, []}, fn {key, value}, {acc_params, acc_mutations} ->
+        if is_number(value) and :rand.uniform() < 0.2 do
+          mutation = (:rand.uniform() - 0.5) * 0.2 * value
+          new_value = value + mutation
+
+          {Map.put(acc_params, key, new_value),
+           [%{type: :parameter_mutated, key: key, delta: mutation} | acc_mutations]}
+        else
+          {Map.put(acc_params, key, value), acc_mutations}
+        end
+      end)
 
     mutated
   end
 
   defp generate_random_capability do
     capabilities = [
-      :advanced_reasoning, :pattern_recognition, :multi_domain_synthesis,
-      :adaptive_learning, :parallel_processing, :context_awareness,
-      :temporal_reasoning, :causal_inference, :meta_cognition
+      :advanced_reasoning,
+      :pattern_recognition,
+      :multi_domain_synthesis,
+      :adaptive_learning,
+      :parallel_processing,
+      :context_awareness,
+      :temporal_reasoning,
+      :causal_inference,
+      :meta_cognition
     ]
+
     Enum.random(capabilities)
   end
 
@@ -1285,16 +1375,18 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   defp propagate_evolved_patterns(evolved_agents, state) do
     # Extract successful patterns from evolved agents
-    patterns = evolved_agents
-    |> Enum.filter(fn agent -> (agent.fitness || 0) >= @pattern_propagation_threshold end)
-    |> Enum.flat_map(fn agent ->
-      extract_agent_patterns(agent)
-    end)
+    patterns =
+      evolved_agents
+      |> Enum.filter(fn agent -> (agent.fitness || 0) >= @pattern_propagation_threshold end)
+      |> Enum.flat_map(fn agent ->
+        extract_agent_patterns(agent)
+      end)
 
     # Propagate through mycelial network and collect detailed results
-    propagation_results = Enum.map(patterns, fn pattern ->
-      propagate_single_pattern(pattern, state.mycelial_network_state)
-    end)
+    propagation_results =
+      Enum.map(patterns, fn pattern ->
+        propagate_single_pattern(pattern, state.mycelial_network_state)
+      end)
 
     successful_count = Enum.count(propagation_results, &match?({:ok, _}, &1))
 
@@ -1302,11 +1394,13 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
       patterns_extracted: length(patterns),
       patterns_propagated: successful_count,
       propagation_results: propagation_results,
-      total_nodes_reached: propagation_results
+      total_nodes_reached:
+        propagation_results
         |> Enum.filter(&match?({:ok, _}, &1))
         |> Enum.map(fn {:ok, result} -> result.nodes_reached end)
         |> Enum.sum(),
-      cross_domain_spread: propagation_results
+      cross_domain_spread:
+        propagation_results
         |> Enum.filter(&match?({:ok, _}, &1))
         |> Enum.flat_map(fn {:ok, result} -> result.cross_domain_domains end)
         |> Enum.uniq()
@@ -1358,26 +1452,33 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
         propagation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      Logger.debug("[AIAD SelfEvolution] Enhanced pattern propagated: #{pattern.type} -> #{nodes_reached} nodes, #{length(cross_domain_spread)} domains")
+      Logger.debug(
+        "[AIAD SelfEvolution] Enhanced pattern propagated: #{pattern.type} -> #{nodes_reached} nodes, #{length(cross_domain_spread)} domains"
+      )
 
       {:ok, propagation_result}
     else
-      Logger.debug("[AIAD SelfEvolution] Pattern propagation failed: #{pattern.type} (prob: #{Float.round(propagation_probability, 3)})")
+      Logger.debug(
+        "[AIAD SelfEvolution] Pattern propagation failed: #{pattern.type} (prob: #{Float.round(propagation_probability, 3)})"
+      )
+
       {:error, :propagation_failed}
     end
   end
 
   defp calculate_nodes_reached(pattern, network_density) do
     # Network effect calculation - higher density = more nodes reached
-    base_reach = :rand.uniform(5) + 2  # 3-7 base nodes
-    density_multiplier = 1 + (network_density * 0.5)
+    # 3-7 base nodes
+    base_reach = :rand.uniform(5) + 2
+    density_multiplier = 1 + network_density * 0.5
 
-    pattern_multiplier = case pattern.type do
-      :capability_pattern -> 1.2
-      :parameter_pattern -> 1.0
-      :high_value_pattern -> 1.5
-      _ -> 1.0
-    end
+    pattern_multiplier =
+      case pattern.type do
+        :capability_pattern -> 1.2
+        :parameter_pattern -> 1.0
+        :high_value_pattern -> 1.5
+        _ -> 1.0
+      end
 
     round(base_reach * density_multiplier * pattern_multiplier)
   end
@@ -1385,9 +1486,14 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   defp calculate_cross_domain_spread(pattern) do
     # Determine which domains this pattern can spread to
     available_domains = [
-      :agent_coordination, :llm_optimization, :storage_efficiency,
-      :osint_intelligence, :investigation_workflows, :pattern_recognition,
-      :quality_monitoring, :resource_allocation
+      :agent_coordination,
+      :llm_optimization,
+      :storage_efficiency,
+      :osint_intelligence,
+      :investigation_workflows,
+      :pattern_recognition,
+      :quality_monitoring,
+      :resource_allocation
     ]
 
     # Higher fitness patterns spread to more domains
@@ -1416,14 +1522,15 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
       }
 
       # Trim old genealogy entries beyond depth limit
-      trimmed_acc = if map_size(acc) > 1000 do
-        acc
-        |> Enum.sort_by(fn {_id, entry} -> entry.created_at end, {:desc, DateTime})
-        |> Enum.take(900)
-        |> Map.new()
-      else
-        acc
-      end
+      trimmed_acc =
+        if map_size(acc) > 1000 do
+          acc
+          |> Enum.sort_by(fn {_id, entry} -> entry.created_at end, {:desc, DateTime})
+          |> Enum.take(900)
+          |> Map.new()
+        else
+          acc
+        end
 
       Map.put(trimmed_acc, agent.id, entry)
     end)
@@ -1437,19 +1544,20 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     Logger.info("[AIAD SelfEvolution] Synchronizing AIAD registries")
 
     # Run AIAD indexer
-    result = try do
-      # This would normally call the AIAD indexer
-      %{
-        agents_indexed: map_size(state.agent_registry),
-        patterns_indexed: map_size(state.pattern_library),
-        sync_time_ms: 150,
-        status: :success
-      }
-    rescue
-      e ->
-        Logger.error("[AIAD SelfEvolution] Registry sync failed: #{inspect(e)}")
-        %{status: :error, reason: e}
-    end
+    result =
+      try do
+        # This would normally call the AIAD indexer
+        %{
+          agents_indexed: map_size(state.agent_registry),
+          patterns_indexed: map_size(state.pattern_library),
+          sync_time_ms: 150,
+          status: :success
+        }
+      rescue
+        e ->
+          Logger.error("[AIAD SelfEvolution] Registry sync failed: #{inspect(e)}")
+          %{status: :error, reason: e}
+      end
 
     {:ok, result, state}
   end
@@ -1458,15 +1566,19 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   # Mycelial Network Functions
   # ============================================================================
 
-  defp update_mycelial_network(mycelial_state, propagation_results) when is_list(propagation_results) do
+  defp update_mycelial_network(mycelial_state, propagation_results)
+       when is_list(propagation_results) do
     # Calculate network statistics from propagation results
     successful_propagations = Enum.count(propagation_results, &match?({:ok, _}, &1))
-    total_nodes_reached = propagation_results
+
+    total_nodes_reached =
+      propagation_results
       |> Enum.filter(&match?({:ok, _}, &1))
       |> Enum.map(fn {:ok, result} -> result.nodes_reached end)
       |> Enum.sum()
 
-    total_domain_spread = propagation_results
+    total_domain_spread =
+      propagation_results
       |> Enum.filter(&match?({:ok, _}, &1))
       |> Enum.flat_map(fn {:ok, result} -> result.cross_domain_domains end)
       |> Enum.uniq()
@@ -1474,35 +1586,51 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
     # Calculate network density increase
     base_density = Map.get(mycelial_state, :network_density, 0.7)
-    density_increase = successful_propagations * 0.005  # 0.5% per successful propagation
+    # 0.5% per successful propagation
+    density_increase = successful_propagations * 0.005
     new_density = min(1.0, base_density + density_increase)
 
     # Update network state
-    %{mycelial_state |
-      propagations: Map.get(mycelial_state, :propagations, 0) + successful_propagations,
-      nodes: Map.get(mycelial_state, :nodes, 100) + total_nodes_reached,
-      active_domains: Map.get(mycelial_state, :active_domains, MapSet.new())
-        |> MapSet.union(MapSet.new(Enum.flat_map(propagation_results,
-          fn {:ok, result} -> result.cross_domain_domains; _ -> [] end))),
-      network_density: new_density,
-      propagation_strength: calculate_propagation_strength(mycelial_state, successful_propagations),
-      network_health: calculate_network_health(mycelial_state, successful_propagations),
-      last_propagation: DateTime.utc_now() |> DateTime.truncate(:second),
-      propagation_history: add_to_propagation_history(mycelial_state, %{
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        successful: successful_propagations,
-        nodes_reached: total_nodes_reached,
-        domains_spread: total_domain_spread
-      })
+    %{
+      mycelial_state
+      | propagations: Map.get(mycelial_state, :propagations, 0) + successful_propagations,
+        nodes: Map.get(mycelial_state, :nodes, 100) + total_nodes_reached,
+        active_domains:
+          Map.get(mycelial_state, :active_domains, MapSet.new())
+          |> MapSet.union(
+            MapSet.new(
+              Enum.flat_map(
+                propagation_results,
+                fn
+                  {:ok, result} -> result.cross_domain_domains
+                  _ -> []
+                end
+              )
+            )
+          ),
+        network_density: new_density,
+        propagation_strength:
+          calculate_propagation_strength(mycelial_state, successful_propagations),
+        network_health: calculate_network_health(mycelial_state, successful_propagations),
+        last_propagation: DateTime.utc_now() |> DateTime.truncate(:second),
+        propagation_history:
+          add_to_propagation_history(mycelial_state, %{
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+            successful: successful_propagations,
+            nodes_reached: total_nodes_reached,
+            domains_spread: total_domain_spread
+          })
     }
   end
 
-  defp update_mycelial_network(mycelial_state, propagated_count) when is_integer(propagated_count) do
+  defp update_mycelial_network(mycelial_state, propagated_count)
+       when is_integer(propagated_count) do
     # Fallback for integer input (backward compatibility)
-    %{mycelial_state |
-      propagations: Map.get(mycelial_state, :propagations, 0) + propagated_count,
-      last_propagation: DateTime.utc_now() |> DateTime.truncate(:second),
-      network_health: calculate_network_health(mycelial_state, propagated_count)
+    %{
+      mycelial_state
+      | propagations: Map.get(mycelial_state, :propagations, 0) + propagated_count,
+        last_propagation: DateTime.utc_now() |> DateTime.truncate(:second),
+        network_health: calculate_network_health(mycelial_state, propagated_count)
     }
   end
 
@@ -1514,7 +1642,7 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
     # Apply network density multiplier
     network_density = Map.get(mycelial_state, :network_density, 0.7)
-    density_multiplier = 0.9 + (network_density * 0.1)
+    density_multiplier = 0.9 + network_density * 0.1
 
     min(0.98, (base_strength + strength_boost) * density_multiplier)
   end
@@ -1528,10 +1656,11 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     domain_diversity = MapSet.size(Map.get(mycelial_state, :active_domains, MapSet.new())) * 0.01
 
     # Time decay factor - health decays if no recent activity
-    time_since_last = case Map.get(mycelial_state, :last_propagation) do
-      nil -> 0
-      last_time -> DateTime.diff(DateTime.utc_now(), last_time, :minute)
-    end
+    time_since_last =
+      case Map.get(mycelial_state, :last_propagation) do
+        nil -> 0
+        last_time -> DateTime.diff(DateTime.utc_now(), last_time, :minute)
+      end
 
     time_decay = if time_since_last > 60, do: -0.05, else: 0
 
@@ -1575,8 +1704,10 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
         connection_strength: calculate_connection_strength(mycelial_state),
         bottlenecks: identify_network_bottlenecks(mycelial_state)
       },
-      propagation_history: Map.get(mycelial_state, :propagation_history, [])
-        |> Enum.take(10)  # Last 10 for visualization
+      propagation_history:
+        Map.get(mycelial_state, :propagation_history, [])
+        # Last 10 for visualization
+        |> Enum.take(10)
         |> Enum.map(&format_propagation_entry/1)
     }
   end
@@ -1605,12 +1736,13 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
       total_propagations = Enum.sum(Enum.map(recent_entries, & &1.successful))
       avg_propagations = total_propagations / length(recent_entries)
 
-      activity_level = cond do
-        avg_propagations >= 5 -> :high
-        avg_propagations >= 2 -> :medium
-        avg_propagations >= 1 -> :low
-        true -> :minimal
-      end
+      activity_level =
+        cond do
+          avg_propagations >= 5 -> :high
+          avg_propagations >= 2 -> :medium
+          avg_propagations >= 1 -> :low
+          true -> :minimal
+        end
 
       %{
         activity_level: activity_level,
@@ -1626,9 +1758,12 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     if Enum.empty?(history) do
       0.0
     else
-      total_attempts = Enum.sum(Enum.map(history, fn entry ->
-        entry.successful + Map.get(entry, :failed, 0)
-      end))
+      total_attempts =
+        Enum.sum(
+          Enum.map(history, fn entry ->
+            entry.successful + Map.get(entry, :failed, 0)
+          end)
+        )
 
       total_successful = Enum.sum(Enum.map(history, & &1.successful))
 
@@ -1663,6 +1798,7 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
     if active_domains > 0 do
       nodes_per_domain = round(total_nodes / active_domains)
+
       %{
         total_nodes: total_nodes,
         active_domains: active_domains,
@@ -1670,7 +1806,12 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
         distribution_evenness: calculate_distribution_evenness(mycelial_state)
       }
     else
-      %{total_nodes: total_nodes, active_domains: 0, average_nodes_per_domain: 0, distribution_evenness: 0.0}
+      %{
+        total_nodes: total_nodes,
+        active_domains: 0,
+        average_nodes_per_domain: 0,
+        distribution_evenness: 0.0
+      }
     end
   end
 
@@ -1680,13 +1821,14 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     propagation_strength = Map.get(mycelial_state, :propagation_strength, 0.85)
 
     # Weighted average of network metrics
-    (density * 0.4) + (health * 0.3) + (propagation_strength * 0.3)
+    density * 0.4 + health * 0.3 + propagation_strength * 0.3
   end
 
   defp calculate_distribution_evenness(_mycelial_state) do
     # Simulate how evenly nodes are distributed across domains
     # In reality, this would analyze actual node distribution
-    :rand.uniform() * 0.3 + 0.7  # 0.7-1.0 range for good distribution
+    # 0.7-1.0 range for good distribution
+    :rand.uniform() * 0.3 + 0.7
   end
 
   defp identify_network_bottlenecks(mycelial_state) do
@@ -1816,7 +1958,8 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   # Trigger if enough time has passed since last evolution
   defp time_since_last_evolution_trigger(state) do
-    min_interval_ms = state.config.min_evolution_interval_ms || 300_000  # 5 min default
+    # 5 min default
+    min_interval_ms = state.config.min_evolution_interval_ms || 300_000
     elapsed = DateTime.diff(DateTime.utc_now(), state.last_evolution, :millisecond)
     elapsed >= min_interval_ms
   end
@@ -1833,9 +1976,10 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   # Trigger if average agent fitness has declined
   defp agent_fitness_decline_trigger(state) do
     if map_size(state.agent_registry) > 0 do
-      avg_fitness = state.agent_registry
+      avg_fitness =
+        state.agent_registry
         |> Map.values()
-        |> Enum.map(& Map.get(&1, :fitness, 0.5))
+        |> Enum.map(&Map.get(&1, :fitness, 0.5))
         |> Enum.sum()
         |> Kernel./(map_size(state.agent_registry))
 
@@ -1847,7 +1991,8 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   # Trigger if new high-value patterns are discovered
   defp pattern_discovery_trigger(state) do
-    recent_patterns = state.pattern_library
+    recent_patterns =
+      state.pattern_library
       |> Enum.filter(fn {_id, pattern} ->
         created_at = Map.get(pattern, :created_at)
         created_at && DateTime.diff(DateTime.utc_now(), created_at, :minute) < 30
@@ -1897,9 +2042,10 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     %{
       total_species: species_count,
       total_agents: agent_count,
-      species_distribution: Enum.map(species_populations, fn {species, population} ->
-        %{species: species, population: length(population), fitness_avg: 0.7}
-      end),
+      species_distribution:
+        Enum.map(species_populations, fn {species, population} ->
+          %{species: species, population: length(population), fitness_avg: 0.7}
+        end),
       diversity_index: calculate_diversity_index(species_populations),
       dominant_species: identify_dominant_species(species_populations)
     }
@@ -1911,14 +2057,15 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     %{
       total_islands: island_count,
       migration_enabled: true,
-      islands: Enum.map(island_populations, fn {island_id, population} ->
-        %{
-          id: island_id,
-          population_size: length(population),
-          fitness_avg: 0.75,
-          last_migration: nil
-        }
-      end),
+      islands:
+        Enum.map(island_populations, fn {island_id, population} ->
+          %{
+            id: island_id,
+            population_size: length(population),
+            fitness_avg: 0.75,
+            last_migration: nil
+          }
+        end),
       total_migrations: 0,
       migration_strategy: :ring_topology
     }
@@ -1988,13 +2135,15 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
   defp calculate_diversity_index(species_populations) do
     # Shannon diversity index calculation stub
-    total = species_populations
+    total =
+      species_populations
       |> Map.values()
       |> Enum.map(&length/1)
       |> Enum.sum()
 
     if total > 0 do
-      proportions = species_populations
+      proportions =
+        species_populations
         |> Map.values()
         |> Enum.map(fn pop -> length(pop) / total end)
         |> Enum.filter(&(&1 > 0))
@@ -2018,7 +2167,8 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
     # Train the evolution learning model based on history
     history_length = length(evolution_history)
 
-    updated_model = evolution_learning_model
+    updated_model =
+      evolution_learning_model
       |> Map.put(:iterations, Map.get(evolution_learning_model, :iterations, 0) + 1)
       |> Map.put(:last_training, DateTime.utc_now())
       |> Map.put(:accuracy, min(0.95, 0.5 + history_length * 0.01))
@@ -2031,5 +2181,4 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
 
     {result, updated_model}
   end
-
 end

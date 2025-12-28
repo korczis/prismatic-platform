@@ -364,7 +364,7 @@ defmodule Prismatic.Mycelium.LivingTest do
       assert is_map(result)
       assert Map.has_key?(result, :query)
       assert Map.has_key?(result, :result)
-      assert result.result in [:true, :false, :unknown]
+      assert result.result in [true, false, :unknown]
     end
 
     test "generate_specification extracts formal spec" do

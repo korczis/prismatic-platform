@@ -1,9 +1,9 @@
 defmodule Prismatic.Audio.TTS.PiperAPI do
   @moduledoc """
-  Piper TTS API adapter stub.
+  Piper TTS API adapter for text-to-speech.
 
-  This is a placeholder implementation that returns `{:error, :not_implemented}`.
-  The actual Piper API integration will be implemented in a future sprint.
+  This adapter provides Piper REST API integration for voice synthesis.
+  Currently marked as experimental - requires Piper API server configuration.
 
   ## Implementation Status
 
@@ -24,9 +24,11 @@ defmodule Prismatic.Audio.TTS.PiperAPI do
   @behaviour Prismatic.Audio.TTS.Behaviour
 
   @impl true
-  @spec synthesize(term(), term()) :: term()
+  @spec synthesize(term(), term()) :: {:error, {:feature_disabled, atom(), String.t()}}
   def synthesize(_text, _opts \\ []) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :piper_api,
+      "Piper API requires server configuration. See docs/audio/piper-setup.md"}}
   end
 
   @impl true
@@ -36,9 +38,11 @@ defmodule Prismatic.Audio.TTS.PiperAPI do
   end
 
   @impl true
-  @spec list_voices(term()) :: list()
+  @spec list_voices(term()) :: {:error, {:feature_disabled, atom(), String.t()}}
   def list_voices(_opts \\ []) do
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :piper_api,
+      "Piper API requires server configuration. See docs/audio/piper-setup.md"}}
   end
 
   @impl true

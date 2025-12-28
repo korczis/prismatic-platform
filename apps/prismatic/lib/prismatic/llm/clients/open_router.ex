@@ -133,8 +133,12 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
               case make_streaming_request(api_key, %{request_body | stream: true}, stream_fun) do
                 {:ok, streamed_text, stream_usage} ->
                   {:ok, streamed_text, stream_usage}
+
                 {:error, reason} ->
-                  Logger.warning("OpenRouter streaming failed, fallback to complete response: #{inspect(reason)}")
+                  Logger.warning(
+                    "OpenRouter streaming failed, fallback to complete response: #{inspect(reason)}"
+                  )
+
                   stream_response(response_text || "", stream_fun)
                   {:ok, response_text || "No response received", usage}
               end
@@ -308,9 +312,10 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
       {parsed_chunks, remaining_buffer} = parse_sse_buffer(buffer)
 
       # Process each complete chunk
-      updated_state = Enum.reduce(parsed_chunks, %{state | buffer: remaining_buffer}, fn chunk, acc ->
-        process_sse_chunk(chunk, acc, stream_fun)
-      end)
+      updated_state =
+        Enum.reduce(parsed_chunks, %{state | buffer: remaining_buffer}, fn chunk, acc ->
+          process_sse_chunk(chunk, acc, stream_fun)
+        end)
 
       updated_state
     end
@@ -324,6 +329,7 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
       [complete_buffer] ->
         # No complete events yet
         {[], complete_buffer}
+
       events ->
         # Last element might be incomplete
         {complete_events, incomplete} = Enum.split(events, -1)
@@ -351,6 +357,7 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
     case Jason.decode(json_str) do
       {:ok, data} ->
         process_openrouter_data(data, state, stream_fun)
+
       {:error, reason} ->
         Logger.warning("OpenRouter SSE: JSON decode error: #{inspect(reason)}")
         state
@@ -362,6 +369,7 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
     unless String.trim(line) == "" do
       Logger.debug("OpenRouter SSE: Skipping line: #{line}")
     end
+
     state
   end
 
@@ -373,11 +381,12 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
     usage_info = get_in(data, ["usage"])
 
     # Update accumulated text
-    new_accumulated = if content_delta do
-      state.accumulated_text <> content_delta
-    else
-      state.accumulated_text
-    end
+    new_accumulated =
+      if content_delta do
+        state.accumulated_text <> content_delta
+      else
+        state.accumulated_text
+      end
 
     # Stream the delta if present
     if content_delta && byte_size(content_delta) > 0 do
@@ -385,29 +394,28 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
     end
 
     # Update usage if present
-    new_usage = if usage_info do
-      %{
-        input_tokens: get_in(usage_info, ["prompt_tokens"]) || state.usage.input_tokens,
-        output_tokens: get_in(usage_info, ["completion_tokens"]) || state.usage.output_tokens,
-        total_tokens: get_in(usage_info, ["total_tokens"]) || state.usage.total_tokens
-      }
-    else
-      state.usage
-    end
+    new_usage =
+      if usage_info do
+        %{
+          input_tokens: get_in(usage_info, ["prompt_tokens"]) || state.usage.input_tokens,
+          output_tokens: get_in(usage_info, ["completion_tokens"]) || state.usage.output_tokens,
+          total_tokens: get_in(usage_info, ["total_tokens"]) || state.usage.total_tokens
+        }
+      else
+        state.usage
+      end
 
     # Check for errors
     error_info = get_in(data, ["error"])
-    new_error = if error_info do
-      {:api_error, error_info}
-    else
-      state.error
-    end
 
-    %{state |
-      accumulated_text: new_accumulated,
-      usage: new_usage,
-      error: new_error
-    }
+    new_error =
+      if error_info do
+        {:api_error, error_info}
+      else
+        state.error
+      end
+
+    %{state | accumulated_text: new_accumulated, usage: new_usage, error: new_error}
   end
 
   defp finalize_stream(state) do
@@ -420,7 +428,10 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
         {:error, "No content received"}
 
       true ->
-        Logger.debug("OpenRouter SSE: Stream finalized with #{byte_size(state.accumulated_text)} chars")
+        Logger.debug(
+          "OpenRouter SSE: Stream finalized with #{byte_size(state.accumulated_text)} chars"
+        )
+
         {:ok, state.accumulated_text, state.usage}
     end
   end

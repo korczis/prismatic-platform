@@ -50,7 +50,8 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
     end
 
     test "create_alert/1 with missing required fields" do
-      alert_data = %{level: :warning}  # Missing component and message
+      # Missing component and message
+      alert_data = %{level: :warning}
 
       assert {:error, :missing_required_fields} = Alerting.create_alert(alert_data)
     end
@@ -100,8 +101,12 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
     test "list_active_alerts/0 returns only active alerts" do
       # Create multiple alerts with different statuses
-      {:ok, alert1} = Alerting.create_alert(%{level: :critical, component: "comp1", message: "Msg1"})
-      {:ok, alert2} = Alerting.create_alert(%{level: :warning, component: "comp2", message: "Msg2"})
+      {:ok, alert1} =
+        Alerting.create_alert(%{level: :critical, component: "comp1", message: "Msg1"})
+
+      {:ok, alert2} =
+        Alerting.create_alert(%{level: :warning, component: "comp2", message: "Msg2"})
+
       {:ok, alert3} = Alerting.create_alert(%{level: :info, component: "comp3", message: "Msg3"})
 
       # Resolve one alert
@@ -119,9 +124,14 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
     test "list_alerts_by_component/1 filters by component" do
       # Create alerts for different components
-      {:ok, alert1} = Alerting.create_alert(%{level: :critical, component: "safety_bridge", message: "Msg1"})
-      {:ok, alert2} = Alerting.create_alert(%{level: :warning, component: "safety_bridge", message: "Msg2"})
-      {:ok, _alert3} = Alerting.create_alert(%{level: :info, component: "orchestrator", message: "Msg3"})
+      {:ok, alert1} =
+        Alerting.create_alert(%{level: :critical, component: "safety_bridge", message: "Msg1"})
+
+      {:ok, alert2} =
+        Alerting.create_alert(%{level: :warning, component: "safety_bridge", message: "Msg2"})
+
+      {:ok, _alert3} =
+        Alerting.create_alert(%{level: :info, component: "orchestrator", message: "Msg3"})
 
       # Get alerts for safety_bridge
       {:ok, bridge_alerts} = Alerting.list_alerts_by_component("safety_bridge")
@@ -134,9 +144,14 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
     test "list_alerts_by_level/1 filters by alert level" do
       # Create alerts with different levels
-      {:ok, critical1} = Alerting.create_alert(%{level: :critical, component: "comp1", message: "Critical 1"})
-      {:ok, critical2} = Alerting.create_alert(%{level: :critical, component: "comp2", message: "Critical 2"})
-      {:ok, _warning} = Alerting.create_alert(%{level: :warning, component: "comp3", message: "Warning"})
+      {:ok, critical1} =
+        Alerting.create_alert(%{level: :critical, component: "comp1", message: "Critical 1"})
+
+      {:ok, critical2} =
+        Alerting.create_alert(%{level: :critical, component: "comp2", message: "Critical 2"})
+
+      {:ok, _warning} =
+        Alerting.create_alert(%{level: :warning, component: "comp3", message: "Warning"})
 
       # Get critical alerts
       {:ok, critical_alerts} = Alerting.list_alerts_by_level(:critical)
@@ -218,14 +233,17 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
     test "list_escalation_policies/0 returns all policies" do
       # Create multiple policies
-      {:ok, _policy1} = Alerting.create_escalation_policy(%{
-        name: "policy1",
-        rules: [%{level: :critical, delay_minutes: 0, channels: [:slack]}]
-      })
-      {:ok, _policy2} = Alerting.create_escalation_policy(%{
-        name: "policy2",
-        rules: [%{level: :warning, delay_minutes: 5, channels: [:email]}]
-      })
+      {:ok, _policy1} =
+        Alerting.create_escalation_policy(%{
+          name: "policy1",
+          rules: [%{level: :critical, delay_minutes: 0, channels: [:slack]}]
+        })
+
+      {:ok, _policy2} =
+        Alerting.create_escalation_policy(%{
+          name: "policy2",
+          rules: [%{level: :warning, delay_minutes: 5, channels: [:email]}]
+        })
 
       {:ok, policies} = Alerting.list_escalation_policies()
 
@@ -249,7 +267,8 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
         active: true
       }
 
-      assert {:ok, %NotificationChannel{} = channel} = Alerting.create_notification_channel(channel_data)
+      assert {:ok, %NotificationChannel{} = channel} =
+               Alerting.create_notification_channel(channel_data)
 
       assert channel.name == "slack_critical_alerts"
       assert channel.type == :slack
@@ -287,16 +306,19 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
     end
 
     test "list_notification_channels/0 returns all channels" do
-      {:ok, _channel1} = Alerting.create_notification_channel(%{
-        name: "test_slack",
-        type: :slack,
-        config: %{webhook_url: "http://test"}
-      })
-      {:ok, _channel2} = Alerting.create_notification_channel(%{
-        name: "test_email",
-        type: :email,
-        config: %{recipients: ["test@example.com"]}
-      })
+      {:ok, _channel1} =
+        Alerting.create_notification_channel(%{
+          name: "test_slack",
+          type: :slack,
+          config: %{webhook_url: "http://test"}
+        })
+
+      {:ok, _channel2} =
+        Alerting.create_notification_channel(%{
+          name: "test_email",
+          type: :email,
+          config: %{recipients: ["test@example.com"]}
+        })
 
       {:ok, channels} = Alerting.list_notification_channels()
 
@@ -321,11 +343,12 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
     end
 
     test "update_notification_channel/2 modifies existing channel" do
-      {:ok, channel} = Alerting.create_notification_channel(%{
-        name: "update_test_channel",
-        type: :email,
-        config: %{recipients: ["old@example.com"]}
-      })
+      {:ok, channel} =
+        Alerting.create_notification_channel(%{
+          name: "update_test_channel",
+          type: :email,
+          config: %{recipients: ["old@example.com"]}
+        })
 
       updates = %{
         config: %{recipients: ["new@example.com", "admin@example.com"]},
@@ -341,32 +364,37 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
   describe "alert processing and escalation" do
     test "process_alert/1 triggers appropriate escalation" do
       # Create escalation policy
-      {:ok, _policy} = Alerting.create_escalation_policy(%{
-        name: "test_escalation",
-        rules: [
-          %{level: :critical, delay_minutes: 0, channels: [:slack, :email]},
-          %{level: :warning, delay_minutes: 5, channels: [:email]}
-        ]
-      })
+      {:ok, _policy} =
+        Alerting.create_escalation_policy(%{
+          name: "test_escalation",
+          rules: [
+            %{level: :critical, delay_minutes: 0, channels: [:slack, :email]},
+            %{level: :warning, delay_minutes: 5, channels: [:email]}
+          ]
+        })
 
       # Create notification channels
-      {:ok, _slack} = Alerting.create_notification_channel(%{
-        name: "slack_test",
-        type: :slack,
-        config: %{webhook_url: "http://test"}
-      })
-      {:ok, _email} = Alerting.create_notification_channel(%{
-        name: "email_test",
-        type: :email,
-        config: %{recipients: ["test@example.com"]}
-      })
+      {:ok, _slack} =
+        Alerting.create_notification_channel(%{
+          name: "slack_test",
+          type: :slack,
+          config: %{webhook_url: "http://test"}
+        })
+
+      {:ok, _email} =
+        Alerting.create_notification_channel(%{
+          name: "email_test",
+          type: :email,
+          config: %{recipients: ["test@example.com"]}
+        })
 
       # Create and process critical alert
-      {:ok, alert} = Alerting.create_alert(%{
-        level: :critical,
-        component: "safety_bridge",
-        message: "Critical safety violation"
-      })
+      {:ok, alert} =
+        Alerting.create_alert(%{
+          level: :critical,
+          component: "safety_bridge",
+          message: "Critical safety violation"
+        })
 
       assert {:ok, processing_result} = Alerting.process_alert(alert.id)
 
@@ -378,20 +406,22 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
     end
 
     test "send_notification/2 with Slack channel" do
-      {:ok, channel} = Alerting.create_notification_channel(%{
-        name: "test_slack_notification",
-        type: :slack,
-        config: %{
-          webhook_url: "https://hooks.slack.com/services/mock",
-          channel: "#alerts"
-        }
-      })
+      {:ok, channel} =
+        Alerting.create_notification_channel(%{
+          name: "test_slack_notification",
+          type: :slack,
+          config: %{
+            webhook_url: "https://hooks.slack.com/services/mock",
+            channel: "#alerts"
+          }
+        })
 
-      {:ok, alert} = Alerting.create_alert(%{
-        level: :critical,
-        component: "orchestrator",
-        message: "Orchestrator failure detected"
-      })
+      {:ok, alert} =
+        Alerting.create_alert(%{
+          level: :critical,
+          component: "orchestrator",
+          message: "Orchestrator failure detected"
+        })
 
       # This would normally send to Slack, but in tests it should return success
       assert {:ok, notification_result} = Alerting.send_notification(alert, channel)
@@ -405,17 +435,19 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
     end
 
     test "send_notification/2 with email channel" do
-      {:ok, channel} = Alerting.create_notification_channel(%{
-        name: "test_email_notification",
-        type: :email,
-        config: %{recipients: ["admin@test.com"]}
-      })
+      {:ok, channel} =
+        Alerting.create_notification_channel(%{
+          name: "test_email_notification",
+          type: :email,
+          config: %{recipients: ["admin@test.com"]}
+        })
 
-      {:ok, alert} = Alerting.create_alert(%{
-        level: :warning,
-        component: "meta_evolution_engine",
-        message: "Performance degradation detected"
-      })
+      {:ok, alert} =
+        Alerting.create_alert(%{
+          level: :warning,
+          component: "meta_evolution_engine",
+          message: "Performance degradation detected"
+        })
 
       assert {:ok, notification_result} = Alerting.send_notification(alert, channel)
       assert notification_result.channel_type == :email
@@ -447,9 +479,22 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
     test "group_related_alerts/1 groups alerts by component" do
       # Create alerts for the same component
-      {:ok, alert1} = Alerting.create_alert(%{level: :warning, component: "orchestrator", message: "High latency"})
-      {:ok, alert2} = Alerting.create_alert(%{level: :critical, component: "orchestrator", message: "Connection timeout"})
-      {:ok, _alert3} = Alerting.create_alert(%{level: :info, component: "monitoring", message: "Stats updated"})
+      {:ok, alert1} =
+        Alerting.create_alert(%{
+          level: :warning,
+          component: "orchestrator",
+          message: "High latency"
+        })
+
+      {:ok, alert2} =
+        Alerting.create_alert(%{
+          level: :critical,
+          component: "orchestrator",
+          message: "Connection timeout"
+        })
+
+      {:ok, _alert3} =
+        Alerting.create_alert(%{level: :info, component: "monitoring", message: "Stats updated"})
 
       alert_ids = [alert1.id, alert2.id]
 
@@ -485,10 +530,11 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
     test "disable_maintenance_mode/0 restores normal alerting" do
       # First enable maintenance mode
-      {:ok, _} = Alerting.enable_maintenance_mode(%{
-        enabled: true,
-        suppress_levels: [:warning]
-      })
+      {:ok, _} =
+        Alerting.enable_maintenance_mode(%{
+          enabled: true,
+          suppress_levels: [:warning]
+        })
 
       # Then disable it
       assert {:ok, result} = Alerting.disable_maintenance_mode()
@@ -500,22 +546,25 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
     test "alerts are suppressed during maintenance mode" do
       # Enable maintenance mode to suppress warnings
-      {:ok, _} = Alerting.enable_maintenance_mode(%{
-        enabled: true,
-        suppress_levels: [:warning]
-      })
+      {:ok, _} =
+        Alerting.enable_maintenance_mode(%{
+          enabled: true,
+          suppress_levels: [:warning]
+        })
 
       # Create warning alert during maintenance
-      {:ok, alert} = Alerting.create_alert(%{
-        level: :warning,
-        component: "test_component",
-        message: "Test warning during maintenance"
-      })
+      {:ok, alert} =
+        Alerting.create_alert(%{
+          level: :warning,
+          component: "test_component",
+          message: "Test warning during maintenance"
+        })
 
       # Process alert - should be suppressed
       {:ok, result} = Alerting.process_alert(alert.id)
 
       assert Map.has_key!(result, :suppressed)
+
       if Map.get(result, :suppressed, false) do
         assert Map.has_key!(result, :suppression_reason)
         assert result.suppression_reason == "maintenance_mode"
@@ -572,11 +621,12 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
     test "handles missing escalation policies" do
       # Try to process alert without escalation policy
-      {:ok, alert} = Alerting.create_alert(%{
-        level: :critical,
-        component: "orphan_component",
-        message: "No escalation policy"
-      })
+      {:ok, alert} =
+        Alerting.create_alert(%{
+          level: :critical,
+          component: "orphan_component",
+          message: "No escalation policy"
+        })
 
       # Should handle gracefully, possibly with default behavior
       result = Alerting.process_alert(alert.id)
@@ -585,17 +635,19 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
     test "handles notification channel failures" do
       # Create channel with invalid configuration
-      {:ok, broken_channel} = Alerting.create_notification_channel(%{
-        name: "broken_slack",
-        type: :slack,
-        config: %{webhook_url: "invalid_url"}
-      })
+      {:ok, broken_channel} =
+        Alerting.create_notification_channel(%{
+          name: "broken_slack",
+          type: :slack,
+          config: %{webhook_url: "invalid_url"}
+        })
 
-      {:ok, alert} = Alerting.create_alert(%{
-        level: :info,
-        component: "test",
-        message: "Test notification failure"
-      })
+      {:ok, alert} =
+        Alerting.create_alert(%{
+          level: :info,
+          component: "test",
+          message: "Test notification failure"
+        })
 
       # Should handle notification failure gracefully
       result = Alerting.send_notification(alert, broken_channel)
@@ -606,33 +658,37 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
   describe "integration tests" do
     test "complete alerting workflow" do
       # Step 1: Set up escalation policy
-      {:ok, _policy} = Alerting.create_escalation_policy(%{
-        name: "integration_test_policy",
-        rules: [
-          %{level: :critical, delay_minutes: 0, channels: [:slack]},
-          %{level: :warning, delay_minutes: 5, channels: [:email]}
-        ]
-      })
+      {:ok, _policy} =
+        Alerting.create_escalation_policy(%{
+          name: "integration_test_policy",
+          rules: [
+            %{level: :critical, delay_minutes: 0, channels: [:slack]},
+            %{level: :warning, delay_minutes: 5, channels: [:email]}
+          ]
+        })
 
       # Step 2: Set up notification channels
-      {:ok, _slack_channel} = Alerting.create_notification_channel(%{
-        name: "integration_slack",
-        type: :slack,
-        config: %{webhook_url: "https://test.slack.com/hook"}
-      })
+      {:ok, _slack_channel} =
+        Alerting.create_notification_channel(%{
+          name: "integration_slack",
+          type: :slack,
+          config: %{webhook_url: "https://test.slack.com/hook"}
+        })
 
-      {:ok, _email_channel} = Alerting.create_notification_channel(%{
-        name: "integration_email",
-        type: :email,
-        config: %{recipients: ["test@integration.com"]}
-      })
+      {:ok, _email_channel} =
+        Alerting.create_notification_channel(%{
+          name: "integration_email",
+          type: :email,
+          config: %{recipients: ["test@integration.com"]}
+        })
 
       # Step 3: Create critical alert
-      {:ok, alert} = Alerting.create_alert(%{
-        level: :critical,
-        component: "integration_test_component",
-        message: "Integration test critical alert"
-      })
+      {:ok, alert} =
+        Alerting.create_alert(%{
+          level: :critical,
+          component: "integration_test_component",
+          message: "Integration test critical alert"
+        })
 
       # Step 4: Process alert through escalation
       {:ok, processing_result} = Alerting.process_alert(alert.id)
@@ -648,15 +704,16 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
     test "stress test: multiple concurrent alerts" do
       # Create multiple alerts concurrently
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          Alerting.create_alert(%{
-            level: :warning,
-            component: "stress_test_#{i}",
-            message: "Concurrent alert #{i}"
-          })
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            Alerting.create_alert(%{
+              level: :warning,
+              component: "stress_test_#{i}",
+              message: "Concurrent alert #{i}"
+            })
+          end)
+        end
 
       results = Task.await_many(tasks, 5_000)
 
@@ -666,9 +723,11 @@ defmodule Prismatic.Transcendence.Production.AlertingTest do
 
       # Verify all alerts exist
       {:ok, all_alerts} = Alerting.list_active_alerts()
-      stress_test_alerts = Enum.filter(all_alerts, fn alert ->
-        String.contains?(alert.component, "stress_test_")
-      end)
+
+      stress_test_alerts =
+        Enum.filter(all_alerts, fn alert ->
+          String.contains?(alert.component, "stress_test_")
+        end)
 
       assert length(stress_test_alerts) == 10
     end

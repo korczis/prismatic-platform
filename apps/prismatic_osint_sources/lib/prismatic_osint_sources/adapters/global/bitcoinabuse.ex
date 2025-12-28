@@ -41,7 +41,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinAbuse do
   @default_base_url "https://www.bitcoinabuse.com/api"
   @default_timeout 30_000
 
-
   # ============================================================================
   # Provider Callbacks
   # ============================================================================
@@ -167,7 +166,7 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinAbuse do
     # Aggregate by abuse type
     abuse_types =
       reports
-      |> Enum.map(&Map.get(&1, "abuse_type_other") || Map.get(&1, "abuse_type"))
+      |> Enum.map(&(Map.get(&1, "abuse_type_other") || Map.get(&1, "abuse_type")))
       |> Enum.filter(& &1)
       |> Enum.frequencies()
 
@@ -247,13 +246,15 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinAbuse do
     critical_types = ["ransomware", "darknet market"]
     high_types = ["blackmail scam", "sextortion", "bitcoin tumbler"]
 
-    has_critical = Enum.any?(Map.keys(types), fn t ->
-      Enum.any?(critical_types, &String.contains?(String.downcase(t), &1))
-    end)
+    has_critical =
+      Enum.any?(Map.keys(types), fn t ->
+        Enum.any?(critical_types, &String.contains?(String.downcase(t), &1))
+      end)
 
-    has_high = Enum.any?(Map.keys(types), fn t ->
-      Enum.any?(high_types, &String.contains?(String.downcase(t), &1))
-    end)
+    has_high =
+      Enum.any?(Map.keys(types), fn t ->
+        Enum.any?(high_types, &String.contains?(String.downcase(t), &1))
+      end)
 
     cond do
       has_critical -> :critical

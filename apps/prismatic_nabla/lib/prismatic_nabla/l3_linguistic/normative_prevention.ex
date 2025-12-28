@@ -268,7 +268,8 @@ defmodule PrismaticNabla.L3Linguistic.NormativePrevention do
     [
       # Absolute Claims (CRITICAL)
       %{
-        pattern: ~r/\b(definitely|certainly|absolutely|undoubtedly|unquestionably|without doubt|clearly|obviously)\b/i,
+        pattern:
+          ~r/\b(definitely|certainly|absolutely|undoubtedly|unquestionably|without doubt|clearly|obviously)\b/i,
         type: :absolute_claim,
         severity: :critical,
         explanation: "Absolute certainty claims violate epistemic humility",
@@ -284,7 +285,8 @@ defmodule PrismaticNabla.L3Linguistic.NormativePrevention do
 
       # Imperative Commands (HIGH)
       %{
-        pattern: ~r/\b(you must|you should|you have to|you need to|you ought to|you are required to)\b/i,
+        pattern:
+          ~r/\b(you must|you should|you have to|you need to|you ought to|you are required to)\b/i,
         type: :imperative_command,
         severity: :high,
         explanation: "Imperative commands impose authority without justification",
@@ -339,7 +341,8 @@ defmodule PrismaticNabla.L3Linguistic.NormativePrevention do
 
       # Overgeneralization (MEDIUM)
       %{
-        pattern: ~r/\b(all|none|every|no one|everyone|nobody|everything|nothing)\s+\w+\s+(is|are|was|were|will|would)\b/i,
+        pattern:
+          ~r/\b(all|none|every|no one|everyone|nobody|everything|nothing)\s+\w+\s+(is|are|was|were|will|would)\b/i,
         type: :overgeneralization,
         severity: :medium,
         explanation: "Overgeneralizations ignore variance and edge cases",

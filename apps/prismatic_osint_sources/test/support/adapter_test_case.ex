@@ -97,7 +97,7 @@ defmodule PrismaticOsintSources.AdapterTestCase do
           assert {:rate_limit_info, 0} in exports,
                  "#{inspect(@adapter)} must implement rate_limit_info/0"
 
-          assert ({:get_details, 1} in exports) or ({:get_details, 2} in exports),
+          assert {:get_details, 1} in exports or {:get_details, 2} in exports,
                  "#{inspect(@adapter)} must implement get_details/1 or get_details/2"
         end
 

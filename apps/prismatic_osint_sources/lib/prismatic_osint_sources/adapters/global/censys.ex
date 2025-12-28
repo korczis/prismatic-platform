@@ -309,7 +309,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Censys do
         risk_level: assess_cert_risk(data),
         confidence: 0.95,
         source_type: :tech_analysis,
-        source_ref: "https://search.censys.io/certificates/#{String.replace(fingerprint, "SHA256:", "")}",
+        source_ref:
+          "https://search.censys.io/certificates/#{String.replace(fingerprint, "SHA256:", "")}",
         metadata: %{
           provider: "censys",
           fingerprint: fingerprint,

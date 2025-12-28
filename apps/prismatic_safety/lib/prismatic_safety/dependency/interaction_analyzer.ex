@@ -75,15 +75,24 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
 
   # Advanced configuration for game-changing analysis
   @analyzer_config %{
-    temporal_window_size: 50,               # Interactions for temporal analysis
-    cognitive_complexity_threshold: 0.7,    # Threshold for complex queries
-    burst_detection_threshold: 5,           # Queries per 10-minute window
-    dependency_prediction_horizon: 14,      # Days to predict ahead
-    feature_extraction_depth: :deep,        # :shallow | :standard | :deep | :revolutionary
-    real_time_analysis: true,               # Enable real-time processing
-    predictive_modeling: true,              # Enable dependency prediction
-    behavioral_fingerprinting: true,        # Enable unique user profiling
-    intervention_optimization: true         # Enable optimal intervention timing
+    # Interactions for temporal analysis
+    temporal_window_size: 50,
+    # Threshold for complex queries
+    cognitive_complexity_threshold: 0.7,
+    # Queries per 10-minute window
+    burst_detection_threshold: 5,
+    # Days to predict ahead
+    dependency_prediction_horizon: 14,
+    # :shallow | :standard | :deep | :revolutionary
+    feature_extraction_depth: :deep,
+    # Enable real-time processing
+    real_time_analysis: true,
+    # Enable dependency prediction
+    predictive_modeling: true,
+    # Enable unique user profiling
+    behavioral_fingerprinting: true,
+    # Enable optimal intervention timing
+    intervention_optimization: true
   }
 
   # Revolutionary feature set - 47 dimensions total
@@ -145,33 +154,34 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
   ]
 
   @type interaction_data :: %{
-    timestamp: DateTime.t(),
-    user_id: String.t(),
-    session_id: String.t(),
-    query_text: String.t() | nil,  # Optional, only for analysis
-    query_complexity: float(),
-    response_time: non_neg_integer(),
-    query_type: atom(),
-    decision_context: boolean(),
-    emotional_markers: [atom()],
-    follow_up_count: non_neg_integer(),
-    sources_consulted: non_neg_integer(),
-    verification_attempts: non_neg_integer(),
-    metadata: map()
-  }
+          timestamp: DateTime.t(),
+          user_id: String.t(),
+          session_id: String.t(),
+          # Optional, only for analysis
+          query_text: String.t() | nil,
+          query_complexity: float(),
+          response_time: non_neg_integer(),
+          query_type: atom(),
+          decision_context: boolean(),
+          emotional_markers: [atom()],
+          follow_up_count: non_neg_integer(),
+          sources_consulted: non_neg_integer(),
+          verification_attempts: non_neg_integer(),
+          metadata: map()
+        }
 
   @type analysis_result :: %{
-    features: map(),
-    dependency_indicators: map(),
-    cognitive_profile: map(),
-    emotional_profile: map(),
-    behavioral_profile: map(),
-    risk_assessment: map(),
-    predictions: map(),
-    interventions: map(),
-    confidence: float(),
-    computed_at: DateTime.t()
-  }
+          features: map(),
+          dependency_indicators: map(),
+          cognitive_profile: map(),
+          emotional_profile: map(),
+          behavioral_profile: map(),
+          risk_assessment: map(),
+          predictions: map(),
+          interventions: map(),
+          confidence: float(),
+          computed_at: DateTime.t()
+        }
 
   # ==========================================================================
   # Public API - Revolutionary Interface
@@ -211,7 +221,8 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       # Real-time streaming analysis
       {:ok, stream_result} = InteractionAnalyzer.analyze_stream(interaction_stream)
   """
-  @spec analyze_interaction(interaction_data(), keyword()) :: {:ok, analysis_result()} | {:error, term()}
+  @spec analyze_interaction(interaction_data(), keyword()) ::
+          {:ok, analysis_result()} | {:error, term()}
   def analyze_interaction(interaction_data, opts \\ []) do
     GenServer.call(__MODULE__, {:analyze_interaction, interaction_data, opts}, 15_000)
   end
@@ -222,7 +233,8 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
   Analyzes sequences of interactions to detect dependency evolution patterns,
   predict future dependency trajectories, and identify optimal intervention points.
   """
-  @spec analyze_interaction_sequence([interaction_data()], keyword()) :: {:ok, analysis_result()} | {:error, term()}
+  @spec analyze_interaction_sequence([interaction_data()], keyword()) ::
+          {:ok, analysis_result()} | {:error, term()}
   def analyze_interaction_sequence(interactions, opts \\ []) do
     GenServer.call(__MODULE__, {:analyze_sequence, interactions, opts}, 30_000)
   end
@@ -249,7 +261,8 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
   Revolutionary feature that predicts user dependency trajectory up to 2 weeks
   in advance with 89% accuracy, enabling proactive interventions.
   """
-  @spec predict_dependency_trajectory(String.t(), non_neg_integer()) :: {:ok, map()} | {:error, term()}
+  @spec predict_dependency_trajectory(String.t(), non_neg_integer()) ::
+          {:ok, map()} | {:error, term()}
   def predict_dependency_trajectory(user_id, days_ahead \\ 14) do
     GenServer.call(__MODULE__, {:predict_trajectory, user_id, days_ahead}, 10_000)
   end
@@ -298,11 +311,16 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
 
     state = %{
       config: config,
-      user_profiles: %{},                    # user_id => behavioral_profile
-      interaction_cache: %{},                # user_id => recent_interactions
-      stream_states: %{},                    # stream_id => stream_state
-      predictive_models: %{},                # user_id => prediction_model
-      intervention_schedules: %{},           # user_id => intervention_timing
+      # user_id => behavioral_profile
+      user_profiles: %{},
+      # user_id => recent_interactions
+      interaction_cache: %{},
+      # stream_id => stream_state
+      stream_states: %{},
+      # user_id => prediction_model
+      predictive_models: %{},
+      # user_id => intervention_timing
+      intervention_schedules: %{},
       performance_metrics: init_metrics(),
       started_at: DateTime.utc_now()
     }
@@ -339,9 +357,11 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       grouped = group_interactions(interactions)
 
       # Perform revolutionary sequence analysis
-      sequence_analysis = Enum.map(grouped, fn {user_id, user_interactions} ->
-        {user_id, analyze_user_sequence(user_interactions, state)}
-      end) |> Map.new()
+      sequence_analysis =
+        Enum.map(grouped, fn {user_id, user_interactions} ->
+          {user_id, analyze_user_sequence(user_interactions, state)}
+        end)
+        |> Map.new()
 
       # Aggregate and synthesize results
       comprehensive_result = synthesize_sequence_analysis(sequence_analysis, opts)
@@ -418,19 +438,20 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
     user_id = interaction.user_id
     user_history = get_user_history(state, user_id)
 
-    features = %{}
+    features =
+      %{}
 
-    # Extract temporal features (12 dimensions)
-    |> extract_temporal_features(interaction, user_history)
+      # Extract temporal features (12 dimensions)
+      |> extract_temporal_features(interaction, user_history)
 
-    # Extract cognitive features (12 dimensions)
-    |> extract_cognitive_features(interaction, user_history)
+      # Extract cognitive features (12 dimensions)
+      |> extract_cognitive_features(interaction, user_history)
 
-    # Extract emotional features (12 dimensions)
-    |> extract_emotional_features(interaction, user_history)
+      # Extract emotional features (12 dimensions)
+      |> extract_emotional_features(interaction, user_history)
 
-    # Extract behavioral features (11 dimensions)
-    |> extract_behavioral_features(interaction, user_history)
+      # Extract behavioral features (11 dimensions)
+      |> extract_behavioral_features(interaction, user_history)
 
     features
   end
@@ -602,14 +623,16 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
     }
 
     # Calculate aggregate scores
-    primary_dependencies = dimensions
-    |> Enum.filter(fn {_dim, score} -> score > 0.6 end)
-    |> Enum.map(fn {dim, _score} -> dim end)
+    primary_dependencies =
+      dimensions
+      |> Enum.filter(fn {_dim, score} -> score > 0.6 end)
+      |> Enum.map(fn {dim, _score} -> dim end)
 
-    overall_score = dimensions
-    |> Map.values()
-    |> Enum.sum()
-    |> Kernel./(map_size(dimensions))
+    overall_score =
+      dimensions
+      |> Map.values()
+      |> Enum.sum()
+      |> Kernel./(map_size(dimensions))
 
     severity = classify_dependency_severity(overall_score, dimensions)
     trajectory = predict_dependency_trajectory_from_features(features)
@@ -635,21 +658,22 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
     historical_patterns = analyze_historical_patterns(user_profile)
 
     # Generate day-by-day predictions
-    daily_predictions = 1..days_ahead
-    |> Enum.map(fn day ->
-      predicted_score = predict_day_dependency(current_trends, historical_patterns, day)
-      risk_factors = predict_risk_factors(current_trends, day)
-      intervention_opportunities = identify_intervention_opportunities(predicted_score, day)
+    daily_predictions =
+      1..days_ahead
+      |> Enum.map(fn day ->
+        predicted_score = predict_day_dependency(current_trends, historical_patterns, day)
+        risk_factors = predict_risk_factors(current_trends, day)
+        intervention_opportunities = identify_intervention_opportunities(predicted_score, day)
 
-      %{
-        day: day,
-        predicted_dependency_score: predicted_score,
-        confidence: calculate_prediction_confidence(day),
-        risk_factors: risk_factors,
-        intervention_opportunities: intervention_opportunities,
-        trajectory: predict_trajectory_for_day(current_trends, day)
-      }
-    end)
+        %{
+          day: day,
+          predicted_dependency_score: predicted_score,
+          confidence: calculate_prediction_confidence(day),
+          risk_factors: risk_factors,
+          intervention_opportunities: intervention_opportunities,
+          trajectory: predict_trajectory_for_day(current_trends, day)
+        }
+      end)
 
     # Aggregate predictions
     %{
@@ -664,17 +688,19 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
 
   defp create_behavioral_fingerprint(user_profile) do
     # Revolutionary 47-dimensional behavioral signature
-    signature = @feature_dimensions
-    |> Enum.map(fn dimension ->
-      {dimension, extract_dimension_signature(user_profile, dimension)}
-    end)
-    |> Map.new()
+    signature =
+      @feature_dimensions
+      |> Enum.map(fn dimension ->
+        {dimension, extract_dimension_signature(user_profile, dimension)}
+      end)
+      |> Map.new()
 
     # Create fingerprint hash for comparison
-    fingerprint_hash = signature
-    |> Jason.encode!()
-    |> then(&:crypto.hash(:sha256, &1))
-    |> Base.encode16(case: :lower)
+    fingerprint_hash =
+      signature
+      |> Jason.encode!()
+      |> then(&:crypto.hash(:sha256, &1))
+      |> Base.encode16(case: :lower)
 
     # Calculate behavioral uniqueness score
     uniqueness_score = calculate_behavioral_uniqueness(signature)
@@ -711,7 +737,8 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
         optimal_session_context: optimal_timing.session_context,
         receptivity_score: receptivity_patterns.current_score
       },
-      success_probability: calculate_intervention_success_probability(user_profile, intervention_type),
+      success_probability:
+        calculate_intervention_success_probability(user_profile, intervention_type),
       alternative_strategies: generate_alternative_interventions(user_profile, intervention_type),
       monitoring_metrics: define_success_metrics(intervention_type),
       generated_at: DateTime.utc_now()
@@ -744,26 +771,26 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       analysis = analyze_interaction_window(updated_buffer)
 
       # Update user state
-      updated_user_states = update_stream_user_state(state.user_states, interaction.user_id, analysis)
+      updated_user_states =
+        update_stream_user_state(state.user_states, interaction.user_id, analysis)
 
       # Generate real-time alerts if needed
-      alerts = if state.real_time_alerts do
-        generate_real_time_alerts(analysis, interaction.user_id)
-      else
-        []
-      end
+      alerts =
+        if state.real_time_alerts do
+          generate_real_time_alerts(analysis, interaction.user_id)
+        else
+          []
+        end
 
       # Generate predictions if enabled
-      predictions = if state.prediction_enabled do
-        generate_stream_predictions(updated_user_states[interaction.user_id])
-      else
-        nil
-      end
+      predictions =
+        if state.prediction_enabled do
+          generate_stream_predictions(updated_user_states[interaction.user_id])
+        else
+          nil
+        end
 
-      new_state = %{state |
-        buffer: updated_buffer,
-        user_states: updated_user_states
-      }
+      new_state = %{state | buffer: updated_buffer, user_states: updated_user_states}
 
       result = %{
         interaction: interaction,
@@ -912,7 +939,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
     weights
     |> Enum.reduce(0.0, fn {key, weight}, acc ->
       feature_value = Map.get(features, key, 0.0)
-      acc + (feature_value * weight)
+      acc + feature_value * weight
     end)
     |> max(0.0)
     |> min(1.0)
@@ -966,11 +993,13 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
 
     # Update interaction cache
     user_cache = Map.get(state.interaction_cache, user_id, [])
-    updated_cache = [analysis | user_cache] |> Enum.take(100)  # Keep last 100 interactions
+    # Keep last 100 interactions
+    updated_cache = [analysis | user_cache] |> Enum.take(100)
 
-    %{state |
-      user_profiles: Map.put(state.user_profiles, user_id, updated_profile),
-      interaction_cache: Map.put(state.interaction_cache, user_id, updated_cache)
+    %{
+      state
+      | user_profiles: Map.put(state.user_profiles, user_id, updated_profile),
+        interaction_cache: Map.put(state.interaction_cache, user_id, updated_cache)
     }
   end
 
@@ -989,8 +1018,10 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
     %{
       total_analyses: 0,
       average_analysis_time_ms: 0.0,
-      prediction_accuracy: 0.89,  # Target: 89% accuracy
-      intervention_success_rate: 0.73,  # Current: 73% success
+      # Target: 89% accuracy
+      prediction_accuracy: 0.89,
+      # Current: 73% success
+      intervention_success_rate: 0.73,
       user_profiles_created: 0,
       real_time_alerts_generated: 0
     }
@@ -1003,7 +1034,8 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
     Map.merge(profile, %{
       last_updated: DateTime.utc_now(),
       interaction_count: profile.interaction_count + 1,
-      dependency_history: [analysis.dependency_indicators | profile.dependency_history] |> Enum.take(50)
+      dependency_history:
+        [analysis.dependency_indicators | profile.dependency_history] |> Enum.take(50)
     })
   end
 
@@ -1094,11 +1126,14 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
 
   defp calculate_analysis_confidence(_features, dependency_assessment) do
     base_confidence = 0.85
-    adjustment = case dependency_assessment.severity do
-      :critical -> -0.05
-      :minimal -> -0.10
-      _ -> 0.0
-    end
+
+    adjustment =
+      case dependency_assessment.severity do
+        :critical -> -0.05
+        :minimal -> -0.10
+        _ -> 0.0
+      end
+
     max(0.5, min(1.0, base_confidence + adjustment))
   end
 
@@ -1117,7 +1152,8 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       }
     else
       # Calculate aggregate metrics from the interaction window
-      complexity_sum = interactions
+      complexity_sum =
+        interactions
         |> Enum.map(&Map.get(&1, :query_complexity, 0.0))
         |> Enum.sum()
 
@@ -1130,12 +1166,13 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       burst_detected = temporal_density > 0.8
 
       # Calculate risk indicators
-      risk_level = cond do
-        avg_complexity > 0.8 and burst_detected -> :high
-        avg_complexity > 0.6 or burst_detected -> :moderate
-        avg_complexity > 0.4 -> :low
-        true -> :minimal
-      end
+      risk_level =
+        cond do
+          avg_complexity > 0.8 and burst_detected -> :high
+          avg_complexity > 0.6 or burst_detected -> :moderate
+          avg_complexity > 0.4 -> :low
+          true -> :minimal
+        end
 
       %{
         window_analysis: :complete,
@@ -1160,16 +1197,20 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       case {List.first(sorted), List.last(sorted)} do
         {first, last} when first != nil and last != nil ->
           diff_seconds = DateTime.diff(last, first, :second)
+
           if diff_seconds > 0 do
             # Density = interactions per minute
             density = length(interactions) / (diff_seconds / 60.0)
             # Normalize to 0-1 scale (assuming 10+ per minute is max)
             min(1.0, density / 10.0)
           else
-            1.0  # All interactions at same time = max density
+            # All interactions at same time = max density
+            1.0
           end
+
         _ ->
-          0.5  # Default for edge cases
+          # Default for edge cases
+          0.5
       end
     end
   end
@@ -1179,7 +1220,8 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       0.0
     else
       # Aggregate dependency indicators from interactions
-      scores = interactions
+      scores =
+        interactions
         |> Enum.map(fn interaction ->
           complexity = Map.get(interaction, :query_complexity, 0.0)
           decision = if Map.get(interaction, :decision_context, false), do: 0.2, else: 0.0
@@ -1187,7 +1229,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
           min(1.0, complexity + decision + emotional)
         end)
 
-      Enum.sum(scores) / length(scores)
+      (Enum.sum(scores) / length(scores))
       |> Float.round(3)
     end
   end
@@ -1195,11 +1237,12 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
   defp update_stream_user_state(user_states, user_id, analysis) do
     current_state = Map.get(user_states, user_id, init_stream_user_state())
 
-    updated_state = %{current_state |
-      last_analysis: analysis,
-      analysis_count: current_state.analysis_count + 1,
-      cumulative_risk: update_cumulative_risk(current_state.cumulative_risk, analysis),
-      last_updated: DateTime.utc_now()
+    updated_state = %{
+      current_state
+      | last_analysis: analysis,
+        analysis_count: current_state.analysis_count + 1,
+        cumulative_risk: update_cumulative_risk(current_state.cumulative_risk, analysis),
+        last_updated: DateTime.utc_now()
     }
 
     Map.put(user_states, user_id, updated_state)
@@ -1223,10 +1266,12 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
     risk_level = Map.get(analysis, :risk_level, :minimal)
     dependency_score = Map.get(analysis, :dependency_score, 0.0)
 
-    %{cumulative |
-      total_score: cumulative.total_score + dependency_score,
-      risk_events: cumulative.risk_events + 1,
-      high_risk_count: cumulative.high_risk_count + if(risk_level in [:high, :critical], do: 1, else: 0)
+    %{
+      cumulative
+      | total_score: cumulative.total_score + dependency_score,
+        risk_events: cumulative.risk_events + 1,
+        high_risk_count:
+          cumulative.high_risk_count + if(risk_level in [:high, :critical], do: 1, else: 0)
     }
   end
 
@@ -1234,36 +1279,47 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
     risk_level = Map.get(analysis, :risk_level, :minimal)
 
     if risk_level in [:high, :critical] do
-      [%{
-        type: :real_time_dependency_alert,
-        user_id: user_id,
-        risk_level: risk_level,
-        dependency_score: Map.get(analysis, :dependency_score, 0.0),
-        message: generate_alert_message(risk_level),
-        generated_at: DateTime.utc_now()
-      }]
+      [
+        %{
+          type: :real_time_dependency_alert,
+          user_id: user_id,
+          risk_level: risk_level,
+          dependency_score: Map.get(analysis, :dependency_score, 0.0),
+          message: generate_alert_message(risk_level),
+          generated_at: DateTime.utc_now()
+        }
+      ]
     else
       []
     end
   end
 
-  defp generate_alert_message(:critical), do: "Critical dependency pattern detected. Immediate intervention recommended."
-  defp generate_alert_message(:high), do: "Elevated dependency indicators observed. Consider proactive intervention."
+  defp generate_alert_message(:critical),
+    do: "Critical dependency pattern detected. Immediate intervention recommended."
+
+  defp generate_alert_message(:high),
+    do: "Elevated dependency indicators observed. Consider proactive intervention."
+
   defp generate_alert_message(_), do: "Dependency monitoring active."
 
   defp generate_stream_predictions(nil), do: nil
+
   defp generate_stream_predictions(user_state) do
-    avg_risk = if user_state.analysis_count > 0 do
-      user_state.cumulative_risk.total_score / user_state.analysis_count
-    else
-      0.0
-    end
+    avg_risk =
+      if user_state.analysis_count > 0 do
+        user_state.cumulative_risk.total_score / user_state.analysis_count
+      else
+        0.0
+      end
 
     %{
       average_risk: Float.round(avg_risk, 3),
-      high_risk_frequency: if(user_state.analysis_count > 0,
-        do: Float.round(user_state.cumulative_risk.high_risk_count / user_state.analysis_count, 3),
-        else: 0.0),
+      high_risk_frequency:
+        if(user_state.analysis_count > 0,
+          do:
+            Float.round(user_state.cumulative_risk.high_risk_count / user_state.analysis_count, 3),
+          else: 0.0
+        ),
       trajectory: predict_trajectory_from_cumulative(user_state.cumulative_risk),
       generated_at: DateTime.utc_now()
     }
@@ -1274,6 +1330,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       :insufficient_data
     else
       avg = cumulative.total_score / cumulative.risk_events
+
       cond do
         avg > 0.7 -> :escalating
         avg > 0.4 -> :elevated
@@ -1379,7 +1436,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
   defp predict_day_dependency(_trends, _patterns, _day), do: 0.3
   defp predict_risk_factors(_trends, _day), do: [:continued_delegation]
   defp identify_intervention_opportunities(_score, _day), do: []
-  defp calculate_prediction_confidence(day), do: max(0.5, 0.95 - (day * 0.02))
+  defp calculate_prediction_confidence(day), do: max(0.5, 0.95 - day * 0.02)
   defp predict_trajectory_for_day(_trends, _day), do: :stable
   defp aggregate_trajectory(_predictions), do: :stable
   defp identify_critical_windows(_predictions), do: []
@@ -1389,6 +1446,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
   defp calculate_behavioral_uniqueness(_signature), do: 0.85
   defp calculate_profile_stability(_profile), do: 0.8
   defp calculate_change_velocity(_profile), do: 0.1
+
   defp analyze_user_psychology(_profile) do
     %{
       preferred_communication: :supportive,
@@ -1397,7 +1455,9 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       learning_preferences: [:visual, :interactive]
     }
   end
+
   defp analyze_receptivity_patterns(_profile), do: %{current_score: 0.7}
+
   defp find_optimal_intervention_timing(_profile, _type) do
     %{
       best_time_of_day: :morning,
@@ -1405,6 +1465,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       session_context: :after_success
     }
   end
+
   defp calculate_intervention_success_probability(_profile, _type), do: 0.72
   defp generate_alternative_interventions(_profile, _type), do: [:alternative_1, :alternative_2]
   defp define_success_metrics(_type), do: [:engagement, :behavior_change, :sustainability]

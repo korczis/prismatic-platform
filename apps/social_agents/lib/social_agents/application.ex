@@ -108,14 +108,14 @@ defmodule SocialAgents.Application do
       Supervisor.start_link([], strategy: :one_for_one, name: SocialAgents.Supervisor)
     else
       children = [
-      # Starts a worker by calling: SocialAgents.Worker.start_link(arg)
-      # {SocialAgents.Worker, arg}
-    ]
+        # Starts a worker by calling: SocialAgents.Worker.start_link(arg)
+        # {SocialAgents.Worker, arg}
+      ]
 
-    # See https://hexdocs.pm/elixir/Supervisor.html
-    # for other strategies and supported options
-    opts = [strategy: :one_for_one, name: SocialAgents.Supervisor]
-    Supervisor.start_link(children, opts)
+      # See https://hexdocs.pm/elixir/Supervisor.html
+      # for other strategies and supported options
+      opts = [strategy: :one_for_one, name: SocialAgents.Supervisor]
+      Supervisor.start_link(children, opts)
     end
   end
 end

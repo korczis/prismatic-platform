@@ -250,7 +250,8 @@ defmodule Mix.Tasks.Cache.Smart do
   end
 
   defp is_stale?(path, age_hours) do
-    File.exists?(path) && age_hours > 168  # Older than 1 week
+    # Older than 1 week
+    File.exists?(path) && age_hours > 168
   end
 
   defp should_clean?(target, size, stale, opts) do
@@ -278,7 +279,7 @@ defmodule Mix.Tasks.Cache.Smart do
 
     analysis.targets
     |> Enum.filter(& &1.exists)
-    |> Enum.sort_by(& -&1.size_bytes)
+    |> Enum.sort_by(&(-&1.size_bytes))
     |> Enum.each(fn target ->
       status =
         cond do
@@ -389,9 +390,13 @@ defmodule Mix.Tasks.Cache.Smart do
       IO.puts("  Would free: #{format_size(cleaned_size)}")
     else
       if failed > 0 do
-        IO.puts("  \e[33m#{successful} cleaned, #{failed} failed\e[0m - Freed #{format_size(cleaned_size)}")
+        IO.puts(
+          "  \e[33m#{successful} cleaned, #{failed} failed\e[0m - Freed #{format_size(cleaned_size)}"
+        )
       else
-        IO.puts("  \e[32m✅ #{successful} targets cleaned\e[0m - Freed #{format_size(cleaned_size)}")
+        IO.puts(
+          "  \e[32m✅ #{successful} targets cleaned\e[0m - Freed #{format_size(cleaned_size)}"
+        )
       end
     end
 
@@ -429,6 +434,9 @@ defmodule Mix.Tasks.Cache.Smart do
 
   defp format_size(bytes) when bytes < 1024, do: "#{bytes} B"
   defp format_size(bytes) when bytes < 1_048_576, do: "#{Float.round(bytes / 1024, 1)} KB"
-  defp format_size(bytes) when bytes < 1_073_741_824, do: "#{Float.round(bytes / 1_048_576, 1)} MB"
+
+  defp format_size(bytes) when bytes < 1_073_741_824,
+    do: "#{Float.round(bytes / 1_048_576, 1)} MB"
+
   defp format_size(bytes), do: "#{Float.round(bytes / 1_073_741_824, 2)} GB"
 end

@@ -117,7 +117,9 @@ defmodule Mix.Tasks.Quality.Parallel do
       end
 
     case System.cmd("mix", args, stderr_to_stdout: true) do
-      {_output, 0} -> {:ok, "No warnings"}
+      {_output, 0} ->
+        {:ok, "No warnings"}
+
       {output, _} ->
         warnings =
           output
@@ -140,7 +142,9 @@ defmodule Mix.Tasks.Quality.Parallel do
       end
 
     case System.cmd("mix", args, stderr_to_stdout: true) do
-      {_output, 0} -> {:ok, "No issues"}
+      {_output, 0} ->
+        {:ok, "No issues"}
+
       {output, _} ->
         issues =
           output
@@ -167,7 +171,9 @@ defmodule Mix.Tasks.Quality.Parallel do
       end
 
     case System.cmd("mix", args, stderr_to_stdout: true) do
-      {_output, 0} -> {:ok, "Properly formatted"}
+      {_output, 0} ->
+        {:ok, "Properly formatted"}
+
       {_output, _} ->
         if opts[:fix] do
           {:ok, "Fixed formatting"}
@@ -181,7 +187,9 @@ defmodule Mix.Tasks.Quality.Parallel do
 
   defp run_unused_deps do
     case System.cmd("mix", ["deps.unlock", "--check-unused"], stderr_to_stdout: true) do
-      {_output, 0} -> {:ok, "No unused deps"}
+      {_output, 0} ->
+        {:ok, "No unused deps"}
+
       {output, _} ->
         if String.contains?(output, "unused") do
           {:warn, "Has unused deps"}
@@ -195,7 +203,9 @@ defmodule Mix.Tasks.Quality.Parallel do
 
   defp run_dialyzer do
     case System.cmd("mix", ["dialyzer", "--format", "short"], stderr_to_stdout: true) do
-      {_output, 0} -> {:ok, "No type errors"}
+      {_output, 0} ->
+        {:ok, "No type errors"}
+
       {output, _} ->
         errors =
           output
@@ -211,7 +221,9 @@ defmodule Mix.Tasks.Quality.Parallel do
 
   defp run_sobelow do
     case System.cmd("mix", ["sobelow", "--exit", "--skip"], stderr_to_stdout: true) do
-      {_output, 0} -> {:ok, "No security issues"}
+      {_output, 0} ->
+        {:ok, "No security issues"}
+
       {output, _} ->
         if String.contains?(output, "Vulnerability") do
           {:error, "Security vulnerabilities found"}

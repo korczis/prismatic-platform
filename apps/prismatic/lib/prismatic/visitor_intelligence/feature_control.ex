@@ -50,6 +50,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   use GenServer
   require Logger
   alias Prismatic.VisitorIntelligence.FeatureControl.MLEngine
+
   # ConfigStore and AnalyticsTracker are used for config caching and analytics tracking in production
 
   # GenServer state
@@ -63,27 +64,33 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   ]
 
   # Feature flag types
-  @type feature_flag :: :visitor_tracking | :rate_limiting | :advanced_analytics |
-                       :real_time_enrichment | :predictive_intent | :ab_testing
+  @type feature_flag ::
+          :visitor_tracking
+          | :rate_limiting
+          | :advanced_analytics
+          | :real_time_enrichment
+          | :predictive_intent
+          | :ab_testing
 
-  @type confidence_level :: float() # 0.0 - 1.0
+  # 0.0 - 1.0
+  @type confidence_level :: float()
   @type reasoning :: String.t()
 
   @type feature_result :: %{
-    enabled: boolean(),
-    confidence: confidence_level(),
-    reasoning: reasoning(),
-    metadata: map()
-  }
+          enabled: boolean(),
+          confidence: confidence_level(),
+          reasoning: reasoning(),
+          metadata: map()
+        }
 
   @type ab_variant :: :control | :treatment_a | :treatment_b | :treatment_c
 
   @type ab_assignment :: %{
-    variant: ab_variant(),
-    confidence: confidence_level(),
-    expected_lift: float(),
-    assigned_at: DateTime.t()
-  }
+          variant: ab_variant(),
+          confidence: confidence_level(),
+          expected_lift: float(),
+          assigned_at: DateTime.t()
+        }
 
   # Configuration constants
   @ml_model_update_interval :timer.hours(1)
@@ -182,10 +189,13 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
     - {:ok, feature_result()} | {:error, term()}
   """
   @spec get_feature_config_with_confidence(String.t() | nil, feature_flag()) ::
-    {:ok, feature_result()} | {:error, term()}
+          {:ok, feature_result()} | {:error, term()}
   def get_feature_config_with_confidence(workspace_id, feature)
       when is_binary(workspace_id) and is_atom(feature) do
-    GenServer.call(__MODULE__, {:evaluate_feature, workspace_id, feature, %{include_reasoning: true}})
+    GenServer.call(
+      __MODULE__,
+      {:evaluate_feature, workspace_id, feature, %{include_reasoning: true}}
+    )
   end
 
   def get_feature_config_with_confidence(_, _), do: {:error, :invalid_parameters}
@@ -194,7 +204,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   Legacy compatibility - simple feature config without ML insights.
   """
   @spec get_feature_config(String.t() | nil, atom()) :: map() | nil
-  def get_feature_config(workspace_id, feature) when is_binary(workspace_id) and is_atom(feature) do
+  def get_feature_config(workspace_id, feature)
+      when is_binary(workspace_id) and is_atom(feature) do
     case get_feature_config_with_confidence(workspace_id, feature) do
       {:ok, %{enabled: enabled, confidence: confidence}} ->
         %{
@@ -203,7 +214,9 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
           config: %{},
           updated_at: DateTime.utc_now()
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -273,18 +286,20 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   """
   @spec get_workspace_profile(String.t()) :: {:ok, map()} | {:error, term()}
   def get_workspace_profile(workspace_id) when is_binary(workspace_id) do
-    {:ok, %{
-      workspace_id: workspace_id,
-      tier: :standard,
-      features_enabled: [],
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       workspace_id: workspace_id,
+       tier: :standard,
+       features_enabled: [],
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @doc """
   Assign A/B variant with visitor ID (3-arity version).
   """
-  @spec assign_ab_variant(String.t(), String.t(), String.t()) :: {:ok, ab_assignment()} | {:error, term()}
+  @spec assign_ab_variant(String.t(), String.t(), String.t()) ::
+          {:ok, ab_assignment()} | {:error, term()}
   def assign_ab_variant(workspace_id, experiment_id, _visitor_id)
       when is_binary(workspace_id) and is_binary(experiment_id) do
     assign_ab_variant(workspace_id, experiment_id)
@@ -296,36 +311,40 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   def handle_call({:evaluate_feature, workspace_id, feature, opts}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
-    result = try do
-      # 3NL Feature Evaluation Pipeline
-      with {:ok, logic_result} <- evaluate_logic_layer(workspace_id, feature, state),
-           {:ok, neural_result} <- evaluate_neural_layer(workspace_id, feature, state),
-           {:ok, linguistic_result} <- evaluate_linguistic_layer(workspace_id, feature, opts, state),
-           {:ok, fused_result} <- fuse_3nl_results(logic_result, neural_result, linguistic_result, state) do
+    result =
+      try do
+        # 3NL Feature Evaluation Pipeline
+        with {:ok, logic_result} <- evaluate_logic_layer(workspace_id, feature, state),
+             {:ok, neural_result} <- evaluate_neural_layer(workspace_id, feature, state),
+             {:ok, linguistic_result} <-
+               evaluate_linguistic_layer(workspace_id, feature, opts, state),
+             {:ok, fused_result} <-
+               fuse_3nl_results(logic_result, neural_result, linguistic_result, state) do
+          # Record evaluation metrics
+          evaluation_time = System.monotonic_time(:millisecond) - start_time
+          record_evaluation_metrics(workspace_id, feature, evaluation_time, fused_result)
 
-        # Record evaluation metrics
-        evaluation_time = System.monotonic_time(:millisecond) - start_time
-        record_evaluation_metrics(workspace_id, feature, evaluation_time, fused_result)
+          {:ok, fused_result}
+        else
+          {:error, reason} ->
+            Logger.warning("Feature evaluation failed",
+              workspace_id: workspace_id,
+              feature: feature,
+              reason: reason
+            )
 
-        {:ok, fused_result}
-      else
-        {:error, reason} ->
-          Logger.warning("Feature evaluation failed",
+            {:error, reason}
+        end
+      rescue
+        e ->
+          Logger.error("Feature evaluation exception",
             workspace_id: workspace_id,
             feature: feature,
-            reason: reason
+            error: Exception.format(:error, e, __STACKTRACE__)
           )
-          {:error, reason}
+
+          {:error, :evaluation_failed}
       end
-    rescue
-      e ->
-        Logger.error("Feature evaluation exception",
-          workspace_id: workspace_id,
-          feature: feature,
-          error: Exception.format(:error, e, __STACKTRACE__)
-        )
-        {:error, :evaluation_failed}
-    end
 
     {:reply, result, state}
   end
@@ -352,7 +371,6 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
         updated_state = cache_ab_assignment(workspace_id, experiment_id, assignment, state)
 
         {:reply, {:ok, assignment}, updated_state}
-
     end
   end
 
@@ -399,13 +417,14 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
     training_data = collect_training_data(state.analytics_buffer)
 
     # Retrain model if sufficient data available
-    updated_model = if length(training_data) > 1000 do
-      {:ok, new_model} = MLEngine.retrain_model(state.ml_model, training_data)
-      Logger.info("ML model successfully updated", training_samples: length(training_data))
-      new_model
-    else
-      state.ml_model
-    end
+    updated_model =
+      if length(training_data) > 1000 do
+        {:ok, new_model} = MLEngine.retrain_model(state.ml_model, training_data)
+        Logger.info("ML model successfully updated", training_samples: length(training_data))
+        new_model
+      else
+        state.ml_model
+      end
 
     # Schedule next update
     schedule_ml_model_update()
@@ -417,7 +436,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   @impl true
   def handle_info(:flush_analytics, state) do
     # Flush analytics buffer to persistent storage (optional - for now just clear old entries)
-    cutoff_time = DateTime.add(DateTime.utc_now(), -3600, :second) # Keep last hour
+    # Keep last hour
+    cutoff_time = DateTime.add(DateTime.utc_now(), -3600, :second)
 
     :ets.select_delete(state.analytics_buffer, [
       {{:"$1", :"$2"}, [{:<, :"$1", cutoff_time}], [true]}
@@ -441,31 +461,33 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   # 3NL Layer 1: Logic-based evaluation
   defp evaluate_logic_layer(workspace_id, feature, _state) do
     # Rule-based feature evaluation
-    result = case feature do
-      :visitor_tracking ->
-        # Basic workspace validation
-        if String.length(workspace_id) > 8 do
-          %{enabled: true, confidence: 0.90, reasoning: "Valid workspace ID format"}
-        else
-          %{enabled: false, confidence: 0.95, reasoning: "Invalid workspace ID"}
-        end
+    result =
+      case feature do
+        :visitor_tracking ->
+          # Basic workspace validation
+          if String.length(workspace_id) > 8 do
+            %{enabled: true, confidence: 0.90, reasoning: "Valid workspace ID format"}
+          else
+            %{enabled: false, confidence: 0.95, reasoning: "Invalid workspace ID"}
+          end
 
-      :rate_limiting ->
-        # Default enabled for security
-        %{enabled: true, confidence: 1.00, reasoning: "Security default"}
+        :rate_limiting ->
+          # Default enabled for security
+          %{enabled: true, confidence: 1.00, reasoning: "Security default"}
 
-      :advanced_analytics ->
-        # Gradual rollout based on workspace hash
-        workspace_hash = :erlang.phash2(workspace_id, 100)
-        if workspace_hash < 50 do
-          %{enabled: true, confidence: 0.85, reasoning: "Gradual rollout - selected"}
-        else
-          %{enabled: false, confidence: 0.85, reasoning: "Gradual rollout - not selected"}
-        end
+        :advanced_analytics ->
+          # Gradual rollout based on workspace hash
+          workspace_hash = :erlang.phash2(workspace_id, 100)
 
-      _ ->
-        %{enabled: false, confidence: 0.60, reasoning: "Unknown feature - default disabled"}
-    end
+          if workspace_hash < 50 do
+            %{enabled: true, confidence: 0.85, reasoning: "Gradual rollout - selected"}
+          else
+            %{enabled: false, confidence: 0.85, reasoning: "Gradual rollout - not selected"}
+          end
+
+        _ ->
+          %{enabled: false, confidence: 0.60, reasoning: "Unknown feature - default disabled"}
+      end
 
     {:ok, result}
   end
@@ -496,29 +518,32 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
     reasoning_parts = []
 
     # Check if additional context provided in opts
-    reasoning_parts = if Map.get(opts, :include_reasoning, false) do
-      ["Comprehensive evaluation requested" | reasoning_parts]
-    else
-      reasoning_parts
-    end
+    reasoning_parts =
+      if Map.get(opts, :include_reasoning, false) do
+        ["Comprehensive evaluation requested" | reasoning_parts]
+      else
+        reasoning_parts
+      end
 
     # Analyze workspace_id linguistic patterns
-    reasoning_parts = if String.contains?(workspace_id, "test") do
-      ["Test workspace detected" | reasoning_parts]
-    else
-      reasoning_parts
-    end
+    reasoning_parts =
+      if String.contains?(workspace_id, "test") do
+        ["Test workspace detected" | reasoning_parts]
+      else
+        reasoning_parts
+      end
 
     # Feature-specific linguistic analysis
-    feature_reasoning = case feature do
-      :visitor_tracking -> "Core visitor intelligence capability"
-      :rate_limiting -> "Essential security protection"
-      :advanced_analytics -> "Enhanced insights feature"
-      :real_time_enrichment -> "Live data enhancement"
-      :predictive_intent -> "AI-powered intent prediction"
-      :ab_testing -> "Experimentation platform"
-      _ -> "Standard feature evaluation"
-    end
+    feature_reasoning =
+      case feature do
+        :visitor_tracking -> "Core visitor intelligence capability"
+        :rate_limiting -> "Essential security protection"
+        :advanced_analytics -> "Enhanced insights feature"
+        :real_time_enrichment -> "Live data enhancement"
+        :predictive_intent -> "AI-powered intent prediction"
+        :ab_testing -> "Experimentation platform"
+        _ -> "Standard feature evaluation"
+      end
 
     reasoning_parts = [feature_reasoning | reasoning_parts]
 
@@ -543,38 +568,43 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
       {linguistic_result.enabled, linguistic_result.confidence * weights.linguistic}
     ]
 
-    total_enabled_weight = enabled_votes
-    |> Enum.filter(fn {enabled, _weight} -> enabled end)
-    |> Enum.map(fn {_enabled, weight} -> weight end)
-    |> Enum.sum()
+    total_enabled_weight =
+      enabled_votes
+      |> Enum.filter(fn {enabled, _weight} -> enabled end)
+      |> Enum.map(fn {_enabled, weight} -> weight end)
+      |> Enum.sum()
 
-    total_disabled_weight = enabled_votes
-    |> Enum.filter(fn {enabled, _weight} -> !enabled end)
-    |> Enum.map(fn {_enabled, weight} -> weight end)
-    |> Enum.sum()
+    total_disabled_weight =
+      enabled_votes
+      |> Enum.filter(fn {enabled, _weight} -> !enabled end)
+      |> Enum.map(fn {_enabled, weight} -> weight end)
+      |> Enum.sum()
 
     final_enabled = total_enabled_weight > total_disabled_weight
 
     # Combine confidence scores (weighted average)
-    final_confidence = (
+    final_confidence =
       logic_result.confidence * weights.logic +
-      neural_result.confidence * weights.neural +
-      linguistic_result.confidence * weights.linguistic
-    )
+        neural_result.confidence * weights.neural +
+        linguistic_result.confidence * weights.linguistic
 
     # Apply epistemic honesty - reduce confidence if uncertainty is high
-    epistemic_confidence = if final_confidence < @epistemic_uncertainty_threshold do
-      final_confidence * 0.8  # Reduce confidence when uncertain
-    else
-      final_confidence
-    end
+    epistemic_confidence =
+      if final_confidence < @epistemic_uncertainty_threshold do
+        # Reduce confidence when uncertain
+        final_confidence * 0.8
+      else
+        final_confidence
+      end
 
     # Combine reasoning
-    combined_reasoning = [
-      "Logic: #{logic_result.reasoning}",
-      "Neural: #{neural_result.reasoning}",
-      "Linguistic: #{linguistic_result.reasoning}"
-    ] |> Enum.join(" | ")
+    combined_reasoning =
+      [
+        "Logic: #{logic_result.reasoning}",
+        "Neural: #{neural_result.reasoning}",
+        "Linguistic: #{linguistic_result.reasoning}"
+      ]
+      |> Enum.join(" | ")
 
     fused_result = %{
       enabled: final_enabled,
@@ -604,7 +634,9 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
           performance_metrics: %{},
           created_at: DateTime.utc_now()
         }
+
         {:ok, profile}
+
       profile ->
         {:ok, profile}
     end
@@ -617,15 +649,16 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
     workspace_age_days = DateTime.diff(DateTime.utc_now(), profile.created_at) / (24 * 3600)
 
     # Create input tensor [usage_count, workspace_age, feature_index]
-    feature_index = case feature do
-      :visitor_tracking -> 0.1
-      :rate_limiting -> 0.2
-      :advanced_analytics -> 0.3
-      :real_time_enrichment -> 0.4
-      :predictive_intent -> 0.5
-      :ab_testing -> 0.6
-      _ -> 0.0
-    end
+    feature_index =
+      case feature do
+        :visitor_tracking -> 0.1
+        :rate_limiting -> 0.2
+        :advanced_analytics -> 0.3
+        :real_time_enrichment -> 0.4
+        :predictive_intent -> 0.5
+        :ab_testing -> 0.6
+        _ -> 0.0
+      end
 
     Nx.tensor([feature_usage_count / 100.0, workspace_age_days / 365.0, feature_index])
   end
@@ -639,12 +672,13 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
     variants = [:control, :treatment_a, :treatment_b, :treatment_c]
 
     Enum.map(variants, fn variant ->
-      variant_index = case variant do
-        :control -> 0.0
-        :treatment_a -> 0.25
-        :treatment_b -> 0.50
-        :treatment_c -> 0.75
-      end
+      variant_index =
+        case variant do
+          :control -> 0.0
+          :treatment_a -> 0.25
+          :treatment_b -> 0.50
+          :treatment_c -> 0.75
+        end
 
       input = Nx.concatenate([base_input, Nx.tensor([experiment_hash, variant_index])])
       # Axon.predict requires params from training - using simplified prediction for stub
@@ -656,7 +690,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   defp select_optimal_variant(variant_scores) do
     {best_variant, best_score} = Enum.max_by(variant_scores, fn {_variant, score} -> score end)
     confidence = best_score
-    expected_lift = (best_score - 0.5) * 2  # Convert to lift percentage
+    # Convert to lift percentage
+    expected_lift = (best_score - 0.5) * 2
 
     {best_variant, confidence, expected_lift}
   end
@@ -670,24 +705,27 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   defp update_workspace_profile(workspace_id, feature, usage_data, state) do
     current_profiles = state.workspace_profiles
 
-    updated_profile = case Map.get(current_profiles, workspace_id) do
-      nil ->
-        %{
-          workspace_id: workspace_id,
-          feature_usage: %{feature => 1},
-          performance_metrics: usage_data,
-          created_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
-        }
+    updated_profile =
+      case Map.get(current_profiles, workspace_id) do
+        nil ->
+          %{
+            workspace_id: workspace_id,
+            feature_usage: %{feature => 1},
+            performance_metrics: usage_data,
+            created_at: DateTime.utc_now(),
+            updated_at: DateTime.utc_now()
+          }
 
-      existing_profile ->
-        updated_usage = Map.update(existing_profile.feature_usage, feature, 1, &(&1 + 1))
-        %{existing_profile |
-          feature_usage: updated_usage,
-          performance_metrics: Map.merge(existing_profile.performance_metrics, usage_data),
-          updated_at: DateTime.utc_now()
-        }
-    end
+        existing_profile ->
+          updated_usage = Map.update(existing_profile.feature_usage, feature, 1, &(&1 + 1))
+
+          %{
+            existing_profile
+            | feature_usage: updated_usage,
+              performance_metrics: Map.merge(existing_profile.performance_metrics, usage_data),
+              updated_at: DateTime.utc_now()
+          }
+      end
 
     updated_profiles = Map.put(current_profiles, workspace_id, updated_profile)
     %{state | workspace_profiles: updated_profiles}

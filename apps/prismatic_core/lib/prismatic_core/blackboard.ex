@@ -475,7 +475,8 @@ defmodule Prismatic.Blackboard do
 
   @impl true
   def handle_call(_request, _from, state) do
-    {:reply, {:error, :not_implemented}, state}
+    {:reply, {:error, {:feature_disabled, :unknown_blackboard_call,
+      "Unknown Blackboard GenServer call. Use Blackboard.put/3, get/2, query/2, etc."}}, state}
   end
 
   @impl true

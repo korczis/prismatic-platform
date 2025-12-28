@@ -212,6 +212,7 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
   @impl true
   def handle_call(:status, _from, state) do
     event_history = state.event_history
+
     status = %{
       instance_id: state.instance_id,
       started_at: state.started_at,
@@ -238,6 +239,7 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
   @impl true
   def handle_call({:get_history, event_type, limit}, _from, state) do
     event_history = Map.get(state, :event_history, %{})
+
     history =
       event_history
       |> Map.get(event_type, :queue.new())
@@ -289,6 +291,7 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
           else
             queue
           end
+
         {type, trimmed}
       end)
       |> Map.new()
@@ -305,11 +308,12 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
     event_hash = hash_event(event)
 
     # Enrich event with metadata
-    enriched_event = Map.merge(event, %{
-      from_instance: state.instance_id,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-      event_id: generate_event_id()
-    })
+    enriched_event =
+      Map.merge(event, %{
+        from_instance: state.instance_id,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        event_id: generate_event_id()
+      })
 
     # Broadcast via PubSub
     topic = topic_for(event_type)
@@ -343,7 +347,9 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
 
   defp is_duplicate?(cache, hash) do
     case Map.get(cache, hash) do
-      nil -> false
+      nil ->
+        false
+
       timestamp ->
         now = System.monotonic_time(:millisecond)
         now - timestamp < @dedup_window_ms
@@ -366,7 +372,9 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
     # Conflict resolution placeholder - would compare with local state
     # and use registered resolver if conflict detected
     case Map.get(state.conflict_resolvers, event_type) do
-      nil -> state
+      nil ->
+        state
+
       _resolver ->
         # In full implementation, would detect conflicts and resolve
         state

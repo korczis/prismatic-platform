@@ -341,9 +341,11 @@ defmodule Mix.Tasks.Autoevolve do
     end
   end
 
-  defp format_fitness_improvement(%{fitness_improvement: improvement}) when is_number(improvement) do
+  defp format_fitness_improvement(%{fitness_improvement: improvement})
+       when is_number(improvement) do
     "#{Float.round(improvement * 100, 2)}%"
   end
+
   defp format_fitness_improvement(_), do: "N/A"
 
   defp run_mycelialize(opts) do
@@ -419,7 +421,6 @@ defmodule Mix.Tasks.Autoevolve do
                 Mix.shell().info("")
                 Mix.shell().info("  Updated network: #{inspect(updated_network, pretty: true)}")
               end
-
           end
         end
 
@@ -483,7 +484,8 @@ defmodule Mix.Tasks.Autoevolve do
         ])
 
         UI.panel("Propagation Phase", [
-          {"Patterns Propagated", to_string(Map.get(result.propagate_result, :patterns_propagated, 0))}
+          {"Patterns Propagated",
+           to_string(Map.get(result.propagate_result, :patterns_propagated, 0))}
         ])
 
         UI.panel("Summary", [
@@ -500,7 +502,6 @@ defmodule Mix.Tasks.Autoevolve do
         end
 
         {:ok, :complete}
-
     end
   end
 
@@ -585,7 +586,10 @@ defmodule Mix.Tasks.Autoevolve do
   defp format_coordinator_status(_), do: "ACTIVE"
 
   defp get_agent_count(%{agents: count}), do: to_string(count)
-  defp get_agent_count(%{agent_registry: registry}) when is_map(registry), do: to_string(map_size(registry))
+
+  defp get_agent_count(%{agent_registry: registry}) when is_map(registry),
+    do: to_string(map_size(registry))
+
   defp get_agent_count(_), do: "N/A"
 
   defp get_evolution_state(%{evolution_state: state}), do: to_string(state)
@@ -611,7 +615,9 @@ defmodule Mix.Tasks.Autoevolve do
   defp get_mycelial_health(%{network_health: health}), do: "#{Float.round(health * 100, 1)}%"
   defp get_mycelial_health(_), do: "N/A"
 
-  defp format_mutation_rate(%{adaptive_mutation: %{current_rate: rate}}), do: Float.to_string(Float.round(rate, 3))
+  defp format_mutation_rate(%{adaptive_mutation: %{current_rate: rate}}),
+    do: Float.to_string(Float.round(rate, 3))
+
   defp format_mutation_rate(_), do: to_string(@default_mutation_rate)
 
   defp format_species(%{species_populations: species}) when is_map(species) do
@@ -619,16 +625,19 @@ defmodule Mix.Tasks.Autoevolve do
     |> Enum.map(fn {k, v} -> "#{k}: #{length(v)}" end)
     |> Enum.join(", ")
   end
+
   defp format_species(_), do: "N/A"
 
   defp format_islands(%{island_populations: islands}) when is_map(islands) do
     "#{map_size(islands)} islands active"
   end
+
   defp format_islands(_), do: "N/A"
 
   defp format_symbiotic(%{symbiotic_relationships: rels}) when is_list(rels) do
     "#{length(rels)} active pairs"
   end
+
   defp format_symbiotic(_), do: "N/A"
 
   ## Metric Gathering Functions
@@ -682,9 +691,13 @@ defmodule Mix.Tasks.Autoevolve do
 
   defp count_agents do
     # Count AIAD agents (using Git Trees for O(1) performance)
-    {agent_files_output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", ".aiad/agents/"], cd: ".")
-    agent_files = String.split(agent_files_output, "\n", trim: true)
+    {agent_files_output, 0} =
+      System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", ".aiad/agents/"], cd: ".")
+
+    agent_files =
+      String.split(agent_files_output, "\n", trim: true)
       |> Enum.filter(&String.ends_with?(&1, ".agent.md"))
+
     total = length(agent_files)
 
     # Count mycelial connected
@@ -699,9 +712,13 @@ defmodule Mix.Tasks.Autoevolve do
 
   defp count_patterns do
     # Count patterns using Git Trees for O(1) performance
-    {pattern_files_output, 0} = System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", ".aiad/patterns/"], cd: ".")
-    pattern_files = String.split(pattern_files_output, "\n", trim: true)
+    {pattern_files_output, 0} =
+      System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", ".aiad/patterns/"], cd: ".")
+
+    pattern_files =
+      String.split(pattern_files_output, "\n", trim: true)
       |> Enum.filter(&String.ends_with?(&1, ".pattern.md"))
+
     %{total: length(pattern_files), optimized: 0}
   end
 
@@ -849,12 +866,16 @@ defmodule Mix.Tasks.Autoevolve do
 
   defp parse_mode(args) do
     case args do
-      [mode | _] when mode in @valid_modes -> mode
+      [mode | _] when mode in @valid_modes ->
+        mode
+
       [invalid | _] ->
         Mix.shell().error("Invalid mode: #{invalid}")
         Mix.shell().info("Valid modes: #{Enum.join(@valid_modes, ", ")}")
         System.halt(1)
-      [] -> "evolve"
+
+      [] ->
+        "evolve"
     end
   end
 
@@ -883,5 +904,4 @@ defmodule Mix.Tasks.Autoevolve do
         :ok
     end
   end
-
 end

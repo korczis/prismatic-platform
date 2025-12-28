@@ -133,7 +133,11 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
   """
   @spec get_project(integer() | String.t(), state()) :: {:ok, map()} | {:error, term()}
   def get_project(project_id, state) do
-    encoded_id = if is_binary(project_id), do: URI.encode(project_id, &URI.char_unreserved?/1), else: project_id
+    encoded_id =
+      if is_binary(project_id),
+        do: URI.encode(project_id, &URI.char_unreserved?/1),
+        else: project_id
+
     get_request("projects/#{encoded_id}", state)
   end
 

@@ -216,14 +216,20 @@ defmodule Prismatic.MCP.Background.StateStore do
 
     # Try to open DETS for persistence (optional)
     dets_table =
-      case :dets.open_file(:mcp_state_persist, [file: String.to_charlist(persist_path), auto_save: 60_000]) do
+      case :dets.open_file(:mcp_state_persist,
+             file: String.to_charlist(persist_path),
+             auto_save: 60_000
+           ) do
         {:ok, dets} ->
           # Recover state from DETS
           recover_from_dets(dets, table)
           dets
 
         {:error, reason} ->
-          Logger.warning("[MCP.StateStore] Could not open DETS: #{inspect(reason)}, running without persistence")
+          Logger.warning(
+            "[MCP.StateStore] Could not open DETS: #{inspect(reason)}, running without persistence"
+          )
+
           nil
       end
 
@@ -260,7 +266,8 @@ defmodule Prismatic.MCP.Background.StateStore do
 
     # Check version if provided
     case :ets.lookup(@table_name, full_key) do
-      [{^full_key, existing}] when expected_version != nil and existing.version != expected_version ->
+      [{^full_key, existing}]
+      when expected_version != nil and existing.version != expected_version ->
         {:reply, {:error, :version_conflict}, state}
 
       existing_entries ->
@@ -273,10 +280,11 @@ defmodule Prismatic.MCP.Background.StateStore do
         entry = %{
           value: value,
           version: current_version + 1,
-          created_at: case existing_entries do
-            [{^full_key, e}] -> e.created_at
-            [] -> now
-          end,
+          created_at:
+            case existing_entries do
+              [{^full_key, e}] -> e.created_at
+              [] -> now
+            end,
           updated_at: now,
           expires_at: if(ttl, do: DateTime.add(now, ttl, :second), else: nil),
           namespace: namespace,
@@ -315,10 +323,11 @@ defmodule Prismatic.MCP.Background.StateStore do
             new_value = update_fun.(entry.value)
             now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-            updated_entry = %{entry |
-              value: new_value,
-              version: entry.version + 1,
-              updated_at: now
+            updated_entry = %{
+              entry
+              | value: new_value,
+                version: entry.version + 1,
+                updated_at: now
             }
 
             :ets.insert(@table_name, {full_key, updated_entry})
@@ -373,12 +382,13 @@ defmodule Prismatic.MCP.Background.StateStore do
       |> Enum.map(fn ns -> {ns, length(list_keys(ns))} end)
       |> Map.new()
 
-    stats = Map.merge(state.stats, %{
-      total_entries: ets_size,
-      dirty_count: MapSet.size(state.dirty_keys),
-      namespace_counts: namespace_counts,
-      persistence_enabled: state.dets != nil
-    })
+    stats =
+      Map.merge(state.stats, %{
+        total_entries: ets_size,
+        dirty_count: MapSet.size(state.dirty_keys),
+        namespace_counts: namespace_counts,
+        persistence_enabled: state.dets != nil
+      })
 
     {:reply, stats, state}
   end
@@ -514,6 +524,7 @@ defmodule Prismatic.MCP.Background.StateStore do
           unless expired?(entry) do
             :ets.insert(ets_table, {full_key, entry})
           end
+
           acc + 1
         end,
         0,

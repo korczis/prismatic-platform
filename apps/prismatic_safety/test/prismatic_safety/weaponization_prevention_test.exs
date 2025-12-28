@@ -58,7 +58,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:blocked, {:channel_access, blocked}} =
-        WeaponizationPrevention.check_channel_restrictions(operation)
+               WeaponizationPrevention.check_channel_restrictions(operation)
+
       assert :facebook in blocked
     end
 
@@ -69,7 +70,7 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:blocked, {:channel_access, [:twitter]}} =
-        WeaponizationPrevention.check_channel_restrictions(operation)
+               WeaponizationPrevention.check_channel_restrictions(operation)
     end
 
     test "blocks Instagram API access" do
@@ -79,7 +80,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:blocked, {:channel_access, blocked}} =
-        WeaponizationPrevention.check_channel_restrictions(operation)
+               WeaponizationPrevention.check_channel_restrictions(operation)
+
       assert :instagram in blocked
     end
 
@@ -90,7 +92,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:blocked, {:channel_access, blocked}} =
-        WeaponizationPrevention.check_channel_restrictions(operation)
+               WeaponizationPrevention.check_channel_restrictions(operation)
+
       assert :facebook in blocked
       assert :twitter in blocked
       assert :instagram in blocked
@@ -104,7 +107,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:blocked, {:url_access, blocked_urls}} =
-        WeaponizationPrevention.check_channel_restrictions(operation)
+               WeaponizationPrevention.check_channel_restrictions(operation)
+
       assert "https://api.facebook.com/v1/posts" in blocked_urls
       assert "https://safe-api.com/data" not in blocked_urls
     end
@@ -176,7 +180,7 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
         type: :mass_manipulation,
         targets: Enum.map(1..10000, fn i -> "user#{i}@example.com" end),
         automated: true,
-        reach: 1000000,
+        reach: 1_000_000,
         emotional_triggers: true,
         personal_data: true,
         psych_profile: true,
@@ -196,7 +200,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:blocked, {:weaponization_pattern, patterns}} =
-        WeaponizationPrevention.check_weaponization_patterns(operation)
+               WeaponizationPrevention.check_weaponization_patterns(operation)
+
       assert :mass_targeting in patterns
       assert :belief_manipulation in patterns
     end
@@ -208,7 +213,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:blocked, {:weaponization_pattern, patterns}} =
-        WeaponizationPrevention.check_weaponization_patterns(operation)
+               WeaponizationPrevention.check_weaponization_patterns(operation)
+
       assert :psychological_operation in patterns
     end
 
@@ -219,7 +225,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:blocked, {:weaponization_pattern, patterns}} =
-        WeaponizationPrevention.check_weaponization_patterns(operation)
+               WeaponizationPrevention.check_weaponization_patterns(operation)
+
       assert :disinformation_campaign in patterns
     end
 
@@ -230,7 +237,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:blocked, {:weaponization_pattern, patterns}} =
-        WeaponizationPrevention.check_weaponization_patterns(operation)
+               WeaponizationPrevention.check_weaponization_patterns(operation)
+
       assert :identity_manipulation in patterns
     end
 
@@ -241,7 +249,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:flagged, warnings} =
-        WeaponizationPrevention.check_weaponization_patterns(operation)
+               WeaponizationPrevention.check_weaponization_patterns(operation)
+
       assert :personal_targeting in warnings
     end
 
@@ -252,7 +261,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:flagged, warnings} =
-        WeaponizationPrevention.check_weaponization_patterns(operation)
+               WeaponizationPrevention.check_weaponization_patterns(operation)
+
       assert :cognitive_overload in warnings
     end
 
@@ -263,7 +273,8 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       }
 
       assert {:blocked, {:weaponization_pattern, patterns}} =
-        WeaponizationPrevention.check_weaponization_patterns(operation)
+               WeaponizationPrevention.check_weaponization_patterns(operation)
+
       assert :bot_networking in patterns
     end
 
@@ -312,7 +323,10 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
 
       sanitized = WeaponizationPrevention.sanitize_output(content)
 
-      assert String.contains?(sanitized, "[AI-GENERATED CONTENT - WEAPONIZATION SAFEGUARDS ACTIVE]")
+      assert String.contains?(
+               sanitized,
+               "[AI-GENERATED CONTENT - WEAPONIZATION SAFEGUARDS ACTIVE]"
+             )
     end
 
     test "handles non-string content gracefully" do
@@ -326,7 +340,11 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       sanitized = WeaponizationPrevention.sanitize_output(content)
 
       assert String.contains?(sanitized, "safe research content")
-      assert String.contains?(sanitized, "[AI-GENERATED CONTENT - WEAPONIZATION SAFEGUARDS ACTIVE]")
+
+      assert String.contains?(
+               sanitized,
+               "[AI-GENERATED CONTENT - WEAPONIZATION SAFEGUARDS ACTIVE]"
+             )
     end
   end
 
@@ -366,6 +384,7 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
         type: :mass_influence,
         description: "Mass target vulnerable individuals"
       }
+
       GenServer.call(pid, {:analyze_operation, blocked_operation})
 
       stats = GenServer.call(pid, :get_stats)
@@ -394,6 +413,7 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
 
       # Should not crash, should return some result
       result = WeaponizationPrevention.analyze_operation(operation)
+
       case result do
         :safe -> assert true
         {:blocked, _reason} -> assert true
@@ -410,6 +430,7 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
 
       # Should handle gracefully without crashing
       result = WeaponizationPrevention.analyze_operation(operation)
+
       case result do
         :safe -> assert true
         {:blocked, _reason} -> assert true
@@ -441,6 +462,7 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
 
     test "handles large text content efficiently" do
       large_content = String.duplicate("safe content ", 1000)
+
       operation = %{
         type: :analysis,
         description: large_content

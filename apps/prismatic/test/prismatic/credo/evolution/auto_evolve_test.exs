@@ -50,7 +50,11 @@ defmodule Prismatic.Credo.Evolution.AutoEvolveTest do
   describe "identify_gaps/1" do
     test "returns list of patterns needing checks" do
       patterns = %{
-        high_freq: %{occurrences: 20, sessions: Enum.map(1..12, &"s#{&1}.md"), sample_contexts: []},
+        high_freq: %{
+          occurrences: 20,
+          sessions: Enum.map(1..12, &"s#{&1}.md"),
+          sample_contexts: []
+        },
         low_freq: %{occurrences: 3, sessions: ["a.md"], sample_contexts: []}
       }
 

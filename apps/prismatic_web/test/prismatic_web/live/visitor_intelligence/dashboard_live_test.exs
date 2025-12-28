@@ -2,50 +2,55 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLiveTest do
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
-  alias Prismatic.VisitorIntelligence.VisitorSession
+
   alias Prismatic.Repo
+  alias Prismatic.VisitorIntelligence.VisitorSession
 
   describe "Dashboard LiveView" do
     setup %{conn: conn} do
       # Create test workspace and sessions
-      workspace_id = "test-workspace-#{:rand.uniform(10000)}"
+      workspace_id = "test-workspace-#{:rand.uniform(10_000)}"
 
       # Insert test sessions with companies
-      session_1 = insert_visitor_session(%{
-        metadata: %{workspace_id: workspace_id},
-        company_name: "Acme Corp",
-        company_domain: "acme.com",
-        intent_classification: "hot",
-        engagement_score: 0.85,
-        last_activity_at: DateTime.add(DateTime.utc_now(), -300, :second)
-      })
+      session_1 =
+        insert_visitor_session(%{
+          metadata: %{workspace_id: workspace_id},
+          company_name: "Acme Corp",
+          company_domain: "acme.com",
+          intent_classification: "hot",
+          engagement_score: 0.85,
+          last_activity_at: DateTime.add(DateTime.utc_now(), -300, :second)
+        })
 
-      session_2 = insert_visitor_session(%{
-        metadata: %{workspace_id: workspace_id},
-        company_name: "Tech Solutions",
-        company_domain: "techsolutions.io",
-        intent_classification: "warm",
-        engagement_score: 0.65,
-        last_activity_at: DateTime.add(DateTime.utc_now(), -600, :second)
-      })
+      session_2 =
+        insert_visitor_session(%{
+          metadata: %{workspace_id: workspace_id},
+          company_name: "Tech Solutions",
+          company_domain: "techsolutions.io",
+          intent_classification: "warm",
+          engagement_score: 0.65,
+          last_activity_at: DateTime.add(DateTime.utc_now(), -600, :second)
+        })
 
       # Session without company (should not appear in panel)
-      _session_3 = insert_visitor_session(%{
-        metadata: %{workspace_id: workspace_id},
-        company_name: nil,
-        company_domain: nil,
-        last_activity_at: DateTime.add(DateTime.utc_now(), -900, :second)
-      })
+      _session_3 =
+        insert_visitor_session(%{
+          metadata: %{workspace_id: workspace_id},
+          company_name: nil,
+          company_domain: nil,
+          last_activity_at: DateTime.add(DateTime.utc_now(), -900, :second)
+        })
 
       # Session for different workspace (should not appear)
-      _session_4 = insert_visitor_session(%{
-        metadata: %{workspace_id: "other-workspace"},
-        company_name: "Other Company",
-        company_domain: "other.com",
-        last_activity_at: DateTime.add(DateTime.utc_now(), -100, :second)
-      })
+      _session_4 =
+        insert_visitor_session(%{
+          metadata: %{workspace_id: "other-workspace"},
+          company_name: "Other Company",
+          company_domain: "other.com",
+          last_activity_at: DateTime.add(DateTime.utc_now(), -100, :second)
+        })
 
-      conn = conn |> init_test_session(%{workspace_id: workspace_id})
+      conn = init_test_session(conn, %{workspace_id: workspace_id})
 
       {:ok, conn: conn, workspace_id: workspace_id, session_1: session_1, session_2: session_2}
     end
@@ -80,7 +85,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLiveTest do
 
     test "shows empty state when no company visitors", %{conn: conn} do
       # Create a new workspace with no sessions
-      empty_workspace_id = "empty-workspace-#{:rand.uniform(10000)}"
+      empty_workspace_id = "empty-workspace-#{:rand.uniform(10_000)}"
       conn = conn |> recycle() |> init_test_session(%{workspace_id: empty_workspace_id})
 
       {:ok, view, html} = live(conn, ~p"/visitor-intelligence")
@@ -116,7 +121,8 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLiveTest do
 
       html = render(view)
       assert html =~ "w-12"
-      refute html =~ "Recent Company Visitors" # Title hidden when collapsed
+      # Title hidden when collapsed
+      refute html =~ "Recent Company Visitors"
 
       # Click again to expand
       view
@@ -142,7 +148,8 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLiveTest do
 
     test "respects workspace isolation - no data leakage", %{conn: conn} do
       # Insert a session for a different workspace that should NOT appear
-      other_workspace_id = "other-workspace-#{:rand.uniform(10000)}"
+      other_workspace_id = "other-workspace-#{:rand.uniform(10_000)}"
+
       insert_visitor_session(%{
         metadata: %{workspace_id: other_workspace_id},
         company_name: "Should Not Appear Inc",
@@ -213,13 +220,13 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLiveTest do
   defp insert_visitor_session(attrs) do
     defaults = %{
       session_id: Ecto.UUID.generate(),
-      fingerprint: "test-fingerprint-#{:rand.uniform(10000)}",
+      fingerprint: "test-fingerprint-#{:rand.uniform(10_000)}",
       ip_address: %Postgrex.INET{address: {192, 168, 1, :rand.uniform(255)}},
-      first_seen_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      last_activity_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      first_seen_at: DateTime.truncate(DateTime.utc_now(), :second),
+      last_activity_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: %{},
       page_views: :rand.uniform(10),
-      total_duration_ms: :rand.uniform(60000),
+      total_duration_ms: :rand.uniform(60_000),
       engagement_score: 0.5,
       intent_score: 0.5
     }

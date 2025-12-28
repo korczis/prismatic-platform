@@ -1059,7 +1059,7 @@ defmodule Prismatic.Agents.Validation.NablaEngineTest do
 
       # All should complete (some might timeout or error, but system should remain stable)
       assert length(results) == 50
-      assert Enum.all?(results, &match?({:ok, _}, &1) or match?({:error, _}, &1))
+      assert Enum.all?(results, &(match?({:ok, _}, &1) or match?({:error, _}, &1)))
     end
   end
 

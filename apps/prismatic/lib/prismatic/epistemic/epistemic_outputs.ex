@@ -235,26 +235,26 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
 
       [_ | _] ->
         # Calculate internal consistency
-      internal = calculate_internal_consistency(hypotheses)
+        internal = calculate_internal_consistency(hypotheses)
 
-      # Calculate cross-hypothesis consistency
-      cross = calculate_cross_hypothesis_consistency(hypotheses)
+        # Calculate cross-hypothesis consistency
+        cross = calculate_cross_hypothesis_consistency(hypotheses)
 
-      # Calculate temporal consistency
-      temporal = calculate_temporal_consistency(hypotheses)
+        # Calculate temporal consistency
+        temporal = calculate_temporal_consistency(hypotheses)
 
-      # Combined score
-      combined = (internal.score + cross.score + temporal.score) / 3
+        # Combined score
+        combined = (internal.score + cross.score + temporal.score) / 3
 
-      %{
-        status: :complete,
-        overall_score: Float.round(combined, 3),
-        overall_assessment: score_to_assessment(combined),
-        internal_consistency: internal,
-        cross_hypothesis_consistency: cross,
-        temporal_consistency: temporal,
-        issues: identify_consistency_issues(internal, cross, temporal)
-      }
+        %{
+          status: :complete,
+          overall_score: Float.round(combined, 3),
+          overall_assessment: score_to_assessment(combined),
+          internal_consistency: internal,
+          cross_hypothesis_consistency: cross,
+          temporal_consistency: temporal,
+          issues: identify_consistency_issues(internal, cross, temporal)
+        }
     end
   end
 
@@ -579,15 +579,15 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
       [_ | _] ->
         confidences = Enum.map(hypotheses, & &1.current_confidence)
 
-      %{
-        status: :complete,
-        average: Float.round(Enum.sum(confidences) / length(confidences), 3),
-        median: Float.round(median(confidences), 3),
-        min: Float.round(Enum.min(confidences), 3),
-        max: Float.round(Enum.max(confidences), 3),
-        high_confidence_ratio: Enum.count(confidences, &(&1 >= 0.7)) / length(confidences),
-        assessment: overall_confidence_assessment(confidences)
-      }
+        %{
+          status: :complete,
+          average: Float.round(Enum.sum(confidences) / length(confidences), 3),
+          median: Float.round(median(confidences), 3),
+          min: Float.round(Enum.min(confidences), 3),
+          max: Float.round(Enum.max(confidences), 3),
+          high_confidence_ratio: Enum.count(confidences, &(&1 >= 0.7)) / length(confidences),
+          assessment: overall_confidence_assessment(confidences)
+        }
     end
   end
 

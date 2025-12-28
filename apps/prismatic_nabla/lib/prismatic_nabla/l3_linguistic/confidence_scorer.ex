@@ -212,7 +212,8 @@ defmodule PrismaticNabla.L3Linguistic.ConfidenceScorer do
   end
 
   defp apply_hypothesis_dampener(multiplier, surrounding) do
-    hypothesis_markers = ~r/\b(hypothesis|theory|proposition|speculation|conjecture|assuming|if we assume|supposing)\b/i
+    hypothesis_markers =
+      ~r/\b(hypothesis|theory|proposition|speculation|conjecture|assuming|if we assume|supposing)\b/i
 
     if Regex.match?(hypothesis_markers, surrounding) do
       multiplier * 0.5
@@ -222,7 +223,8 @@ defmodule PrismaticNabla.L3Linguistic.ConfidenceScorer do
   end
 
   defp apply_confidence_marker_dampener(multiplier, surrounding) do
-    confidence_markers = ~r/\b(with\s+\d+%\s+confidence|probability|likelihood|estimate|approximately|roughly)\b/i
+    confidence_markers =
+      ~r/\b(with\s+\d+%\s+confidence|probability|likelihood|estimate|approximately|roughly)\b/i
 
     if Regex.match?(confidence_markers, surrounding) do
       multiplier * 0.6

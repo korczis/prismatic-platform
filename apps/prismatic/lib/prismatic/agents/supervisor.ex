@@ -356,7 +356,9 @@ defmodule Prismatic.Agents.Supervisor do
   defp get_agent_registry_info(_agent_id) do
     # In production, load from Ecto agent_registry table
     # For now, return error
-    {:error, :not_implemented}
+    {:error,
+     {:feature_disabled, :agent_registry_ecto,
+      "Agent registry lookup requires Ecto integration. See apps/prismatic_agents/lib/prismatic_agents/registry.ex"}}
   end
 
   defp get_max_children do
