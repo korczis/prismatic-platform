@@ -86,7 +86,7 @@ defmodule Prismatic.AIAD.SixSigma.GateExecutor do
 
     # Execute gates based on strategy
     result =
-      if opts[:parallel] do
+      if Keyword.get(opts, :parallel, false) do
         execute_parallel(gates, progress, opts)
       else
         execute_sequential(gates, progress, opts)
@@ -155,11 +155,11 @@ defmodule Prismatic.AIAD.SixSigma.GateExecutor do
   # ===========================================================================
 
   defp execute_parallel(gates, progress, opts) do
-    on_progress = opts[:on_progress]
-    on_gate_complete = opts[:on_gate_complete]
-    timeout = opts[:timeout]
-    max_concurrency = opts[:max_concurrency]
-    fail_fast = opts[:fail_fast]
+    on_progress = Keyword.get(opts, :on_progress)
+    on_gate_complete = Keyword.get(opts, :on_gate_complete)
+    timeout = Keyword.get(opts, :timeout, 300_000)
+    max_concurrency = Keyword.get(opts, :max_concurrency, System.schedulers_online())
+    fail_fast = Keyword.get(opts, :fail_fast, false)
 
     # Notify start
     if on_progress, do: on_progress.(progress)
@@ -246,9 +246,9 @@ defmodule Prismatic.AIAD.SixSigma.GateExecutor do
   # ===========================================================================
 
   defp execute_sequential(gates, progress, opts) do
-    on_progress = opts[:on_progress]
-    on_gate_complete = opts[:on_gate_complete]
-    fail_fast = opts[:fail_fast]
+    on_progress = Keyword.get(opts, :on_progress)
+    on_gate_complete = Keyword.get(opts, :on_gate_complete)
+    fail_fast = Keyword.get(opts, :fail_fast, false)
 
     # Notify start
     if on_progress, do: on_progress.(progress)

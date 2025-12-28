@@ -118,7 +118,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
   """
   @spec execute(action(), String.t() | nil, opts()) :: result()
   def execute(action, prompt \\ nil, opts \\ []) do
-    trace_id = opts[:trace_id] || generate_trace_id()
+    trace_id = Keyword.get(opts, :trace_id) || generate_trace_id()
 
     Logger.info("LLM Unified: Starting #{action} with trace_id=#{trace_id}")
 
@@ -440,7 +440,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
     @moduledoc "List available models across all providers"
 
     def execute(opts, trace_id) do
-      provider_filter = opts[:provider]
+      provider_filter = Keyword.get(opts, :provider)
 
       all_models = get_all_models()
 
@@ -525,7 +525,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
     @moduledoc "Provider health monitoring"
 
     def execute(opts, trace_id) do
-      verbose = opts[:verbose] || false
+      verbose = Keyword.get(opts, :verbose, false)
 
       health_results = check_all_providers(verbose)
       overall_status = calculate_overall_status(health_results)
@@ -685,7 +685,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
     require Logger
 
     def execute(prompt, opts, trace_id) do
-      providers = opts[:providers] || [:claude, :openai, :openrouter]
+      providers = Keyword.get(opts, :providers, [:claude, :openai, :openrouter])
       task = prompt
 
       Logger.info(
@@ -805,8 +805,8 @@ defmodule Prismatic.LLM.UnifiedCommand do
     require Logger
 
     def execute(opts, trace_id) do
-      providers = opts[:providers] || [:claude, :openai, :openrouter, :local]
-      iterations = opts[:iterations] || 10
+      providers = Keyword.get(opts, :providers, [:claude, :openai, :openrouter, :local])
+      iterations = Keyword.get(opts, :iterations, 10)
       test_prompt = "Explain the benefits of functional programming in 2 paragraphs."
 
       Logger.info(
@@ -911,9 +911,9 @@ defmodule Prismatic.LLM.UnifiedCommand do
   # ============================================================================
 
   def select_provider_and_model(opts, trace_id) do
-    provider = opts[:provider] || :auto
-    profile = opts[:profile] || :default
-    model_override = opts[:model]
+    provider = Keyword.get(opts, :provider, :auto)
+    profile = Keyword.get(opts, :profile, :default)
+    model_override = Keyword.get(opts, :model)
 
     Logger.debug(
       "LLM Unified: Selecting provider=#{provider}, profile=#{profile}, model=#{model_override} (#{trace_id})"
@@ -1125,14 +1125,14 @@ defmodule Prismatic.LLM.UnifiedCommand do
       model: response.model,
       usage: response.usage,
       cost: response.cost || 0.0,
-      user_id: opts[:user_id],
+      user_id: Keyword.get(opts, :user_id),
       trace_id: response.trace_id
     })
   end
 
   def store_conversation_if_needed(_prompt, _response, opts) do
     # Store conversation for persistence if session_id provided
-    case opts[:session_id] do
+    case Keyword.get(opts, :session_id) do
       nil ->
         :ok
 

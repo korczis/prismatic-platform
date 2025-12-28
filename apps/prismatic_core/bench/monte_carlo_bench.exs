@@ -36,13 +36,13 @@ IO.puts("\n=== Distribution Sampling Performance ===\n")
 
 Benchee.run(
   %{
-    "uniform" => fn -> MonteCarlo.sample(:uniform, min: 0, max: 100) end,
-    "normal" => fn -> MonteCarlo.sample(:normal, mean: 0, std: 1) end,
-    "beta" => fn -> MonteCarlo.sample(:beta, alpha: 2, beta: 5) end,
-    "exponential" => fn -> MonteCarlo.sample(:exponential, lambda: 1) end,
-    "poisson (small λ)" => fn -> MonteCarlo.sample(:poisson, lambda: 5) end,
-    "poisson (large λ)" => fn -> MonteCarlo.sample(:poisson, lambda: 100) end,
-    "bernoulli" => fn -> MonteCarlo.sample(:bernoulli, p: 0.5) end
+    "prismatic_core/MonteCarlo.sample/uniform" => fn -> MonteCarlo.sample(:uniform, min: 0, max: 100) end,
+    "prismatic_core/MonteCarlo.sample/normal" => fn -> MonteCarlo.sample(:normal, mean: 0, std: 1) end,
+    "prismatic_core/MonteCarlo.sample/beta" => fn -> MonteCarlo.sample(:beta, alpha: 2, beta: 5) end,
+    "prismatic_core/MonteCarlo.sample/exponential" => fn -> MonteCarlo.sample(:exponential, lambda: 1) end,
+    "prismatic_core/MonteCarlo.sample/poisson_small" => fn -> MonteCarlo.sample(:poisson, lambda: 5) end,
+    "prismatic_core/MonteCarlo.sample/poisson_large" => fn -> MonteCarlo.sample(:poisson, lambda: 100) end,
+    "prismatic_core/MonteCarlo.sample/bernoulli" => fn -> MonteCarlo.sample(:bernoulli, p: 0.5) end
   },
   warmup: 2,
   time: 5,
@@ -60,10 +60,10 @@ IO.puts("\n=== Batch Sampling Performance ===\n")
 
 Benchee.run(
   %{
-    "100 samples" => fn -> MonteCarlo.sample_n(:normal, 100, mean: 0, std: 1) end,
-    "1,000 samples" => fn -> MonteCarlo.sample_n(:normal, 1_000, mean: 0, std: 1) end,
-    "10,000 samples" => fn -> MonteCarlo.sample_n(:normal, 10_000, mean: 0, std: 1) end,
-    "100,000 samples" => fn -> MonteCarlo.sample_n(:normal, 100_000, mean: 0, std: 1) end
+    "prismatic_core/MonteCarlo.sample_n/100" => fn -> MonteCarlo.sample_n(:normal, 100, mean: 0, std: 1) end,
+    "prismatic_core/MonteCarlo.sample_n/1000" => fn -> MonteCarlo.sample_n(:normal, 1_000, mean: 0, std: 1) end,
+    "prismatic_core/MonteCarlo.sample_n/10000" => fn -> MonteCarlo.sample_n(:normal, 10_000, mean: 0, std: 1) end,
+    "prismatic_core/MonteCarlo.sample_n/100000" => fn -> MonteCarlo.sample_n(:normal, 100_000, mean: 0, std: 1) end
   },
   warmup: 2,
   time: 5,
@@ -93,22 +93,22 @@ params = %{base: 1_000_000}
 
 Benchee.run(
   %{
-    "sequential (1K iter, simple)" => fn ->
+    "prismatic_core/MonteCarlo.simulate/sequential_1k_simple" => fn ->
       MonteCarlo.simulate(simple_simulation, %{}, iterations: 1_000, parallel: false)
     end,
-    "parallel (1K iter, simple)" => fn ->
+    "prismatic_core/MonteCarlo.simulate/parallel_1k_simple" => fn ->
       MonteCarlo.simulate(simple_simulation, %{}, iterations: 1_000, parallel: true)
     end,
-    "sequential (10K iter, simple)" => fn ->
+    "prismatic_core/MonteCarlo.simulate/sequential_10k_simple" => fn ->
       MonteCarlo.simulate(simple_simulation, %{}, iterations: 10_000, parallel: false)
     end,
-    "parallel (10K iter, simple)" => fn ->
+    "prismatic_core/MonteCarlo.simulate/parallel_10k_simple" => fn ->
       MonteCarlo.simulate(simple_simulation, %{}, iterations: 10_000, parallel: true)
     end,
-    "sequential (1K iter, complex)" => fn ->
+    "prismatic_core/MonteCarlo.simulate/sequential_1k_complex" => fn ->
       MonteCarlo.simulate(complex_simulation, params, iterations: 1_000, parallel: false)
     end,
-    "parallel (1K iter, complex)" => fn ->
+    "prismatic_core/MonteCarlo.simulate/parallel_1k_complex" => fn ->
       MonteCarlo.simulate(complex_simulation, params, iterations: 1_000, parallel: true)
     end
   },
@@ -129,13 +129,13 @@ samples_100k = MonteCarlo.sample_n(:normal, 100_000, mean: 100, std: 15)
 
 Benchee.run(
   %{
-    "stats (1K samples)" => fn -> MonteCarlo.compute_statistics(samples_1k) end,
-    "stats (10K samples)" => fn -> MonteCarlo.compute_statistics(samples_10k) end,
-    "stats (100K samples)" => fn -> MonteCarlo.compute_statistics(samples_100k) end,
-    "histogram (10K, 20 bins)" => fn -> MonteCarlo.histogram(samples_10k, 20) end,
-    "histogram (10K, 100 bins)" => fn -> MonteCarlo.histogram(samples_10k, 100) end,
-    "VaR 95% (10K)" => fn -> MonteCarlo.value_at_risk(samples_10k, 0.95) end,
-    "CVaR 95% (10K)" => fn -> MonteCarlo.expected_shortfall(samples_10k, 0.95) end
+    "prismatic_core/MonteCarlo.compute_statistics/1k" => fn -> MonteCarlo.compute_statistics(samples_1k) end,
+    "prismatic_core/MonteCarlo.compute_statistics/10k" => fn -> MonteCarlo.compute_statistics(samples_10k) end,
+    "prismatic_core/MonteCarlo.compute_statistics/100k" => fn -> MonteCarlo.compute_statistics(samples_100k) end,
+    "prismatic_core/MonteCarlo.histogram/10k_20bins" => fn -> MonteCarlo.histogram(samples_10k, 20) end,
+    "prismatic_core/MonteCarlo.histogram/10k_100bins" => fn -> MonteCarlo.histogram(samples_10k, 100) end,
+    "prismatic_core/MonteCarlo.value_at_risk/95pct_10k" => fn -> MonteCarlo.value_at_risk(samples_10k, 0.95) end,
+    "prismatic_core/MonteCarlo.expected_shortfall/95pct_10k" => fn -> MonteCarlo.expected_shortfall(samples_10k, 0.95) end
   },
   warmup: 2,
   time: 5,
@@ -156,7 +156,7 @@ variable_fn = fn _i, _params -> MonteCarlo.sample(:normal, mean: 100, std: 50) e
 
 Benchee.run(
   %{
-    "converge (fast, tight)" => fn ->
+    "prismatic_core/MonteCarlo.simulate_until_converged/fast_tight" => fn ->
       MonteCarlo.simulate_until_converged(
         constant_fn,
         %{},
@@ -166,7 +166,7 @@ Benchee.run(
         batch_size: 100
       )
     end,
-    "converge (slow, loose)" => fn ->
+    "prismatic_core/MonteCarlo.simulate_until_converged/slow_loose" => fn ->
       MonteCarlo.simulate_until_converged(
         variable_fn,
         %{},
@@ -176,7 +176,7 @@ Benchee.run(
         batch_size: 100
       )
     end,
-    "converge (slow, tight)" => fn ->
+    "prismatic_core/MonteCarlo.simulate_until_converged/slow_tight" => fn ->
       MonteCarlo.simulate_until_converged(
         variable_fn,
         %{},
@@ -206,7 +206,7 @@ end
 
 Benchee.run(
   %{
-    "sensitivity (5 points, 1K iter)" => fn ->
+    "prismatic_core/MonteCarlo.sensitivity_analysis/5pts_1k" => fn ->
       MonteCarlo.sensitivity_analysis(
         sensitivity_fn,
         %{base: 100, volatility: 0.1, multiplier: 1.0},
@@ -215,7 +215,7 @@ Benchee.run(
         iterations: 1_000
       )
     end,
-    "sensitivity (10 points, 1K iter)" => fn ->
+    "prismatic_core/MonteCarlo.sensitivity_analysis/10pts_1k" => fn ->
       MonteCarlo.sensitivity_analysis(
         sensitivity_fn,
         %{base: 100, volatility: 0.1, multiplier: 1.0},
@@ -224,7 +224,7 @@ Benchee.run(
         iterations: 1_000
       )
     end,
-    "sensitivity (5 points, 5K iter)" => fn ->
+    "prismatic_core/MonteCarlo.sensitivity_analysis/5pts_5k" => fn ->
       MonteCarlo.sensitivity_analysis(
         sensitivity_fn,
         %{base: 100, volatility: 0.1, multiplier: 1.0},
@@ -290,16 +290,16 @@ portfolio_params = %{stocks: 0.5, bonds: 0.3, real_estate: 0.15, commodities: 0.
 
 Benchee.run(
   %{
-    "risk assessment (10K)" => fn ->
+    "prismatic_core/MonteCarlo.simulate/risk_assessment_10k" => fn ->
       MonteCarlo.simulate(risk_assessment, risk_params, iterations: 10_000)
     end,
-    "portfolio sim (10K)" => fn ->
+    "prismatic_core/MonteCarlo.simulate/portfolio_10k" => fn ->
       MonteCarlo.simulate(portfolio_sim, portfolio_params, iterations: 10_000)
     end,
-    "risk assessment (50K)" => fn ->
+    "prismatic_core/MonteCarlo.simulate/risk_assessment_50k" => fn ->
       MonteCarlo.simulate(risk_assessment, risk_params, iterations: 50_000)
     end,
-    "portfolio sim (50K)" => fn ->
+    "prismatic_core/MonteCarlo.simulate/portfolio_50k" => fn ->
       MonteCarlo.simulate(portfolio_sim, portfolio_params, iterations: 50_000)
     end
   },

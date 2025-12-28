@@ -1,8 +1,10 @@
 # Performance Benchmark Command
 
 **Created**: 2025-11-16 (Evolution based on Wave 3 Performance Squad success)
+**Updated**: 2025-12-28 (REVOLUTIONARY Benchee AIAD Integration)
 **Pattern Source**: Comprehensive benchmarking with 95-99.8% validated improvements
 **Success Rate**: 100% budget compliance on all 11 critical operations
+**Doctrine**: **NO MERCY, NO DOUBTS** - Zero tolerance for performance regressions
 
 ## Command Specification
 
@@ -10,18 +12,23 @@
 command-spec:
   id: "benchmark"
   name: "/benchmark"
-  agent: "performance-benchmarking-specialist"
+  agent: "performance-benchmarking-agent.v1"
   category: "performance"
+  version: "2.0.0"
 
-  purpose: "Comprehensive performance validation with budget compliance and statistical rigor"
-  description: "Advanced benchmarking based on Wave 3 Performance Squad innovations"
+  purpose: "AIAD-integrated Benchee performance validation with budget compliance and statistical rigor"
+  description: "Advanced benchmarking with full Benchee integration, quality gate enforcement, and regression detection"
 
   capabilities:
-    - "CLI-based benchmark execution with statistical analysis"
-    - "Budget compliance checking and violation detection"
-    - "P95/P99 percentile analysis for production accuracy"
+    - "Benchee-powered benchmark execution with statistical analysis"
+    - "Performance budget validation with NO MERCY enforcement"
+    - "P50/P95/P99/P999 percentile analysis for production accuracy"
+    - "Memory profiling and allocation tracking"
+    - "Regression detection against baseline measurements"
+    - "HTML/Markdown/JSON report generation via Benchee formatters"
+    - "Quality gate integration for CI/CD pipelines"
+    - "Baseline management and comparison"
     - "Real-world scenario testing with realistic data volumes"
-    - "Regression prevention through baseline comparison"
     - "Performance certification for production deployment"
 
   parameters:
@@ -29,8 +36,15 @@ command-spec:
       type: "string"
       required: false
       default: "all"
-      options: ["cases", "runs", "ir-results", "batch", "all"]
+      options: ["cases", "runs", "ir-results", "batch", "api", "database", "storage", "all"]
       description: "Scope of operations to benchmark"
+
+    - name: "category"
+      type: "string"
+      required: false
+      default: "all"
+      options: ["critical", "standard", "exploratory", "all"]
+      description: "Benchmark category for budget enforcement level"
 
     - name: "iterations"
       type: "integer"
@@ -38,45 +52,105 @@ command-spec:
       default: 100
       description: "Number of iterations for statistical accuracy"
 
-    - name: "check-budget"
+    - name: "time"
+      type: "integer"
+      required: false
+      default: 10
+      description: "Benchee time in seconds per scenario"
+
+    - name: "warmup"
+      type: "integer"
+      required: false
+      default: 2
+      description: "Warmup time in seconds"
+
+    - name: "parallel"
+      type: "integer"
+      required: false
+      default: 4
+      description: "Number of parallel processes"
+
+    - name: "memory"
       type: "boolean"
       required: false
       default: true
-      description: "Enable budget compliance checking"
+      description: "Enable memory profiling"
 
-    - name: "output"
-      type: "string"
+    - name: "gate"
+      type: "boolean"
       required: false
-      default: "console"
-      options: ["console", "json", "csv"]
-      description: "Output format for results"
+      default: false
+      description: "Run as quality gate (blocking on failure)"
+
+    - name: "compare"
+      type: "boolean"
+      required: false
+      default: false
+      description: "Compare against baseline"
 
     - name: "baseline"
       type: "string"
       required: false
+      default: "latest"
       description: "Baseline file for regression analysis"
 
+    - name: "save-baseline"
+      type: "boolean"
+      required: false
+      default: false
+      description: "Save results as new baseline"
+
+    - name: "output"
+      type: "string"
+      required: false
+      default: "all"
+      options: ["console", "html", "markdown", "json", "all"]
+      description: "Output format for results"
+
+    - name: "strict"
+      type: "boolean"
+      required: false
+      default: true
+      description: "Strict budget enforcement (fail on any violation)"
+
+    - name: "regression-threshold"
+      type: "float"
+      required: false
+      default: 0.05
+      description: "Regression threshold (5% default)"
+
   workflow:
+    - "Load Benchee configuration and performance budgets"
     - "Initialize benchmark environment with realistic data"
-    - "Execute multiple iterations for statistical accuracy"
-    - "Calculate percentiles (P95, P99) for production insights"
-    - "Check budget compliance for all operations"
-    - "Compare against baseline for regression detection"
-    - "Generate CLI tools for ongoing monitoring"
-    - "Certify performance readiness"
+    - "Execute warmup phase for JIT stabilization"
+    - "Run Benchee scenarios with timing and memory measurement"
+    - "Calculate percentiles (P50, P95, P99, P999)"
+    - "Validate against performance budgets (NO MERCY)"
+    - "Detect regressions against baseline (NO DOUBTS)"
+    - "Generate reports (HTML, Markdown, JSON)"
+    - "Update baseline if requested"
+    - "Return quality gate decision"
 
   success_criteria:
-    - "100% budget compliance on all operations"
-    - "Statistical accuracy through multiple iterations"
-    - "P95 performance within production budgets"
-    - "Regression analysis shows no degradation"
-    - "Performance claims validated with evidence"
+    - "All critical budgets met (P95 within limits)"
+    - "No significant regressions (< threshold)"
+    - "Statistical validity (std_dev_ratio < 25%)"
+    - "Memory constraints satisfied"
+    - "All reports generated successfully"
 
   validation:
-    - "Performance improvements >= claimed percentages"
-    - "Budget violations = 0"
+    - "Benchee execution completed without errors"
+    - "Budget violations = 0 for critical paths"
+    - "Regression percentage < threshold"
     - "Statistical significance achieved"
-    - "Production scenarios tested"
+    - "Output files generated"
+
+  enforcement:
+    doctrine: "no-mercy-no-doubts"
+    version: "2.0.0"
+    compliance: mandatory
+    policy: "benchee-performance-gates-v1"
+    fragment: "benchee-integration.standard"
 ```
 
 ## Usage Examples

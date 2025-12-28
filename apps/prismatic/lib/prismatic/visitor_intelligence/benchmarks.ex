@@ -21,7 +21,7 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   """
   def benchmark_3nl_layers(opts \\ []) do
     complexity_levels = [:simple, :moderate, :complex, :extreme]
-    sample_sizes = opts[:sample_sizes] || [1, 10, 50, 100]
+    sample_sizes = Keyword.get(opts, :sample_sizes, [1, 10, 50, 100])
 
     results =
       for complexity <- complexity_levels do
@@ -48,16 +48,15 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   Benchmark ML model inference performance across different model configurations.
   """
   def benchmark_ml_models(opts \\ []) do
-    model_configs =
-      opts[:model_configs] ||
-        [
-          %{type: :lightweight, layers: 2, neurons: 32},
-          %{type: :standard, layers: 3, neurons: 64},
-          %{type: :heavy, layers: 4, neurons: 128},
-          %{type: :deep, layers: 6, neurons: 256}
-        ]
+    default_model_configs = [
+      %{type: :lightweight, layers: 2, neurons: 32},
+      %{type: :standard, layers: 3, neurons: 64},
+      %{type: :heavy, layers: 4, neurons: 128},
+      %{type: :deep, layers: 6, neurons: 256}
+    ]
 
-    batch_sizes = opts[:batch_sizes] || [1, 10, 50, 100]
+    model_configs = Keyword.get(opts, :model_configs, default_model_configs)
+    batch_sizes = Keyword.get(opts, :batch_sizes, [1, 10, 50, 100])
 
     results =
       for config <- model_configs do
@@ -125,9 +124,9 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   Benchmark concurrent processing capabilities with various worker counts.
   """
   def benchmark_concurrency(opts \\ []) do
-    worker_counts = opts[:worker_counts] || [1, 2, 5, 10, 20, 50]
-    operations_per_worker = opts[:operations_per_worker] || 100
-    timeout_ms = opts[:timeout_ms] || 30_000
+    worker_counts = Keyword.get(opts, :worker_counts, [1, 2, 5, 10, 20, 50])
+    operations_per_worker = Keyword.get(opts, :operations_per_worker, 100)
+    timeout_ms = Keyword.get(opts, :timeout_ms, 30_000)
 
     results =
       for worker_count <- worker_counts do
@@ -175,18 +174,17 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   Run comprehensive feature flag performance analysis.
   """
   def benchmark_feature_flags(opts \\ []) do
-    workspace_counts = opts[:workspace_counts] || [1, 10, 100, 1_000]
+    workspace_counts = Keyword.get(opts, :workspace_counts, [1, 10, 100, 1_000])
 
-    feature_sets =
-      opts[:feature_sets] ||
-        [
-          [:visitor_tracking],
-          [:visitor_tracking, :rate_limiting],
-          [:visitor_tracking, :rate_limiting, :personalization],
-          [:visitor_tracking, :rate_limiting, :personalization, :advanced_analytics]
-        ]
+    default_feature_sets = [
+      [:visitor_tracking],
+      [:visitor_tracking, :rate_limiting],
+      [:visitor_tracking, :rate_limiting, :personalization],
+      [:visitor_tracking, :rate_limiting, :personalization, :advanced_analytics]
+    ]
 
-    cache_scenarios = opts[:cache_scenarios] || [:cold_cache, :warm_cache, :hot_cache]
+    feature_sets = Keyword.get(opts, :feature_sets, default_feature_sets)
+    cache_scenarios = Keyword.get(opts, :cache_scenarios, [:cold_cache, :warm_cache, :hot_cache])
 
     results =
       for cache_scenario <- cache_scenarios do

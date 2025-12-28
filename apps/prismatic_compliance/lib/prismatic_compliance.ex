@@ -259,9 +259,9 @@ defmodule PrismaticCompliance do
         # Apply filters
         filtered =
           findings
-          |> maybe_filter_by_status(Map.get(opts, :status))
-          |> maybe_filter_by_category(opts[:category], evaluation.assessment.framework)
-          |> maybe_filter_by_priority(opts[:priority], evaluation.assessment.framework)
+          |> maybe_filter_by_status(Keyword.get(opts, :status))
+          |> maybe_filter_by_category(Keyword.get(opts, :category), evaluation.assessment.framework)
+          |> maybe_filter_by_priority(Keyword.get(opts, :priority), evaluation.assessment.framework)
 
         {:ok, filtered}
       end
