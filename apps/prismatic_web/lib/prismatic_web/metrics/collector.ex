@@ -199,6 +199,14 @@ defmodule PrismaticWeb.Metrics.Collector do
   def handle_cast({:record_latency, operation, duration_ms, metadata}, state) do
     timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
+    # Record in HistoryManager for persistent storage with 3NL + AIAD integration
+    metric_name = :"latency_#{operation}"
+    PrismaticWeb.Metrics.HistoryManager.record_metric(
+      metric_name,
+      duration_ms,
+      Map.merge(metadata, %{operation: operation, type: :latency})
+    )
+
     updated_metrics =
       Map.update(state.latency_metrics, operation, [], fn measurements ->
         measurement = %{
@@ -221,6 +229,14 @@ defmodule PrismaticWeb.Metrics.Collector do
   def handle_cast({:record_throughput, operation, count, metadata}, state) do
     timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
+    # Record in HistoryManager for persistent storage with 3NL + AIAD integration
+    metric_name = :"throughput_#{operation}"
+    PrismaticWeb.Metrics.HistoryManager.record_metric(
+      metric_name,
+      count,
+      Map.merge(metadata, %{operation: operation, type: :throughput})
+    )
+
     updated_metrics =
       Map.update(state.throughput_metrics, operation, [], fn measurements ->
         measurement = %{
@@ -242,6 +258,14 @@ defmodule PrismaticWeb.Metrics.Collector do
   @impl true
   def handle_cast({:record_error, operation, error_type, metadata}, state) do
     timestamp = DateTime.truncate(DateTime.utc_now(), :second)
+
+    # Record in HistoryManager for persistent storage with 3NL + AIAD integration
+    metric_name = :"error_#{operation}_#{error_type}"
+    PrismaticWeb.Metrics.HistoryManager.record_metric(
+      metric_name,
+      1,  # Error count
+      Map.merge(metadata, %{operation: operation, error_type: error_type, type: :error})
+    )
 
     updated_metrics =
       Map.update(state.error_metrics, operation, [], fn measurements ->
@@ -308,12 +332,18 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   @impl true
   def handle_info({:threshold_violation, metric_name, threshold, actual_value, context}, state) do
+    # Get persistent recent history from HistoryManager instead of temporary context
+    recent_history = case PrismaticWeb.Metrics.HistoryManager.get_recent_history(metric_name, limit: 5) do
+      {:ok, history} -> Enum.map(history, & &1.value)
+      {:error, _} -> []
+    end
+
     # Handle threshold violation messages from telemetry events
     Logger.warning("""
     [ALERT] Threshold violation detected: #{metric_name}
       - Current value: #{actual_value}
       - Threshold: #{threshold}
-      - Recent history: #{inspect(Map.get(context, :recent_history) || Map.get(context, :history) || [])}
+      - Recent history: #{inspect(recent_history)}
       - Required consecutive violations: #{Map.get(context, :required_consecutive) || "N/A"}
       - Actual consecutive violations: #{Map.get(context, :actual_consecutive) || "N/A"}
       - Additional context: #{inspect(Map.drop(context, [:recent_history, :history, :required_consecutive, :actual_consecutive]))}

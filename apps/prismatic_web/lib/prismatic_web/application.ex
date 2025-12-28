@@ -138,6 +138,8 @@ defmodule PrismaticWeb.Application do
             # Link Analysis Case Store
             Prismatic.LinkAnalysis.CaseStore.DevImpl,
             # Block B - Observability/Telemetry/Alerts
+            # HistoryManager for persistent metrics with 3NL + AIAD integration
+            PrismaticWeb.Metrics.HistoryManager,
             PrismaticWeb.Metrics.Collector,
             PrismaticWeb.Alerts.Engine,
             # Dashboard metrics tracker (peak ops, best latency)
