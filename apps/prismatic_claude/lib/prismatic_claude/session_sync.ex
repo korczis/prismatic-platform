@@ -531,7 +531,7 @@ defmodule PrismaticClaude.SessionSync do
   defp find_previous_session(session_dir) do
     case list_session_files(session_dir, 2, false) do
       {:ok, [_current, previous | _]} ->
-        previous[:file_path]
+        Map.get(previous, :file_path)
 
       {:ok, _} ->
         nil

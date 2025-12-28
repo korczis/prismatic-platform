@@ -1121,7 +1121,7 @@ defmodule PrismaticQualityIntelligence do
   end
 
   defp filter_violations(rules_checked) do
-    Enum.filter(rules_checked, & &1[:violated])
+    Enum.filter(rules_checked, fn rule -> Map.get(rule, :violated) end)
   end
 
   defp detect_degradation_patterns(_state) do

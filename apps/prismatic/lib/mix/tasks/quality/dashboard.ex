@@ -177,11 +177,11 @@ defmodule Mix.Tasks.Quality.Dashboard do
   end
 
   defp output_brief(metrics) do
-    score = metrics[:quality_score] || 100
-    level = metrics[:enforcement_level] || "optimal"
-    ceiling = metrics[:quality_ceiling] || 163
-    violations = metrics[:last_violation_count] || 0
-    risk = metrics[:regression_risk_score] || 0.0
+    score = Map.get(metrics, :quality_score, 100)
+    level = Map.get(metrics, :enforcement_level, "optimal")
+    ceiling = Map.get(metrics, :quality_ceiling, 163)
+    violations = Map.get(metrics, :last_violation_count, 0)
+    risk = Map.get(metrics, :regression_risk_score, 0.0)
 
     status_icon =
       case level do
@@ -198,16 +198,16 @@ defmodule Mix.Tasks.Quality.Dashboard do
   end
 
   defp output_full_dashboard(metrics) do
-    score = metrics[:quality_score] || 100
-    level = metrics[:enforcement_level] || "optimal"
-    ceiling = metrics[:quality_ceiling] || 163
-    violations = metrics[:last_violation_count] || 0
-    risk = Float.round((metrics[:regression_risk_score] || 0.0) * 100, 1)
-    trend = metrics[:trend_direction] || "stable"
-    checks = metrics[:check_count] || 0
-    evolutions = metrics[:auto_evolution_count] || 0
-    emergency = metrics[:emergency_blocks_active] || false
-    alerts = metrics[:predictive_alerts] || []
+    score = Map.get(metrics, :quality_score, 100)
+    level = Map.get(metrics, :enforcement_level, "optimal")
+    ceiling = Map.get(metrics, :quality_ceiling, 163)
+    violations = Map.get(metrics, :last_violation_count, 0)
+    risk = Float.round(Map.get(metrics, :regression_risk_score, 0.0) * 100, 1)
+    trend = Map.get(metrics, :trend_direction, "stable")
+    checks = Map.get(metrics, :check_count, 0)
+    evolutions = Map.get(metrics, :auto_evolution_count, 0)
+    emergency = Map.get(metrics, :emergency_blocks_active, false)
+    alerts = Map.get(metrics, :predictive_alerts, [])
 
     # Header
     IO.puts("")
@@ -298,8 +298,8 @@ defmodule Mix.Tasks.Quality.Dashboard do
         IO.puts("PREDICTIVE ALERTS")
 
         Enum.each(Enum.take(alerts, 5), fn alert ->
-          severity = alert[:severity] || alert["severity"] || "unknown"
-          message = alert[:message] || alert["message"] || "No message"
+          severity = Map.get(alert, :severity) || Map.get(alert, "severity", "unknown")
+          message = Map.get(alert, :message) || Map.get(alert, "message", "No message")
 
           severity_icon =
             case severity do
@@ -322,7 +322,7 @@ defmodule Mix.Tasks.Quality.Dashboard do
     end
 
     # Trend Visualization (ASCII chart)
-    violation_trend = metrics[:violation_trend] || []
+    violation_trend = Map.get(metrics, :violation_trend, [])
 
     case violation_trend do
       [_ | _] ->
@@ -390,10 +390,10 @@ defmodule Mix.Tasks.Quality.Dashboard do
   end
 
   defp generate_recommendation(metrics) do
-    level = metrics[:enforcement_level]
-    risk = metrics[:regression_risk_score] || 0.0
-    trend = metrics[:trend_direction]
-    emergency = metrics[:emergency_blocks_active] || false
+    level = Map.get(metrics, :enforcement_level)
+    risk = Map.get(metrics, :regression_risk_score, 0.0)
+    trend = Map.get(metrics, :trend_direction)
+    emergency = Map.get(metrics, :emergency_blocks_active, false)
 
     cond do
       emergency ->

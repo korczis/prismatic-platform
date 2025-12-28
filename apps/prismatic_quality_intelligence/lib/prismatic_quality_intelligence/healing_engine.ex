@@ -767,7 +767,7 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
           f.(violation.file, violation.line)
 
         f when is_function(f, 3) ->
-          matches = if violation.details[:matches], do: violation.details.matches, else: []
+          matches = Map.get(violation.details, :matches, [])
           f.(violation.file, violation.line, matches)
 
         _ ->

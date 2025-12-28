@@ -869,12 +869,12 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
       %{
         type: type,
         value: value,
-        sources: Enum.flat_map(matches, & &1[:sources]) |> Enum.uniq(),
-        first_seen: matches |> Enum.map(& &1[:first_seen]) |> Enum.min(DateTime),
-        last_seen: matches |> Enum.map(& &1[:last_seen]) |> Enum.max(DateTime),
+        sources: Enum.flat_map(matches, fn m -> Map.get(m, :sources, []) end) |> Enum.uniq(),
+        first_seen: matches |> Enum.map(fn m -> Map.get(m, :first_seen) end) |> Enum.min(DateTime),
+        last_seen: matches |> Enum.map(fn m -> Map.get(m, :last_seen) end) |> Enum.max(DateTime),
         confidence: calculate_ioc_confidence(matches),
         severity: calculate_ioc_severity(matches),
-        tags: matches |> Enum.flat_map(& &1[:tags]) |> Enum.uniq()
+        tags: matches |> Enum.flat_map(fn m -> Map.get(m, :tags, []) end) |> Enum.uniq()
       }
     end)
   end
@@ -886,12 +886,12 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
 
   defp calculate_ioc_confidence(matches) do
     # More sources = higher confidence
-    source_count = matches |> Enum.flat_map(& &1[:sources]) |> Enum.uniq() |> length()
+    source_count = matches |> Enum.flat_map(fn m -> Map.get(m, :sources, []) end) |> Enum.uniq() |> length()
     min(1.0, source_count * 0.2 + 0.3)
   end
 
   defp calculate_ioc_severity(matches) do
-    severities = Enum.map(matches, & &1[:severity])
+    severities = Enum.map(matches, fn m -> Map.get(m, :severity) end)
 
     cond do
       :critical in severities -> :critical
@@ -945,7 +945,7 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
       critical_iocs: Enum.count(iocs, &(&1.severity == :critical)),
       high_iocs: Enum.count(iocs, &(&1.severity == :high)),
       vulnerability_count: length(vulnerabilities),
-      critical_vulns: Enum.count(vulnerabilities, &(&1[:severity] == :critical)),
+      critical_vulns: Enum.count(vulnerabilities, fn v -> Map.get(v, :severity) == :critical end),
       reputation_score: Map.get(reputation, :combined_score, 0),
       risk_level: Map.get(reputation, :risk_level, :unknown)
     }

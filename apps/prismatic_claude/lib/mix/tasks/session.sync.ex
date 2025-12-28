@@ -133,11 +133,11 @@ defmodule Mix.Tasks.Session.Sync do
     case PrismaticClaude.SessionSync.start_link(start_opts) do
       {:ok, _pid} ->
         Mix.shell().info("  Status: STARTED")
-        Mix.shell().info("  Auto-save interval: #{div(start_opts[:interval_ms], 60_000)} minutes")
+        Mix.shell().info("  Auto-save interval: #{div(Keyword.get(start_opts, :interval_ms, 0), 60_000)} minutes")
         Mix.shell().info("  Session directory: .claude/session-context/")
 
-        if start_opts[:description] do
-          Mix.shell().info("  Description: #{start_opts[:description]}")
+        if Keyword.get(start_opts, :description) do
+          Mix.shell().info("  Description: #{Keyword.get(start_opts, :description)}")
         end
 
         Mix.shell().info("")

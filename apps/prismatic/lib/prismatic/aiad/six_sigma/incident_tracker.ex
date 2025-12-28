@@ -606,11 +606,11 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
   defp truncate_output(other), do: inspect(other)
 
   defp calculate_regression_delta(details) do
-    current = details[:current] || %{}
-    previous = details[:previous] || %{}
+    current = Map.get(details, :current, %{})
+    previous = Map.get(details, :previous, %{})
 
-    current_violations = current[:violation_count] || length(current[:violations] || [])
-    previous_violations = previous[:violation_count] || length(previous[:violations] || [])
+    current_violations = Map.get(current, :violation_count) || length(Map.get(current, :violations, []))
+    previous_violations = Map.get(previous, :violation_count) || length(Map.get(previous, :violations, []))
 
     %{
       violation_delta: current_violations - previous_violations,

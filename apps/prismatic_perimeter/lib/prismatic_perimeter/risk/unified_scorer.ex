@@ -675,7 +675,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
       %{
         id: generate_evidence_id(),
         source: :attack_surface_scan,
-        finding: "Service #{service[:protocol]} on port #{service[:port]}",
+        finding: "Service #{Map.get(service, :protocol)} on port #{Map.get(service, :port)}",
         severity: :medium,
         confidence: 0.95,
         timestamp: timestamp,
@@ -707,8 +707,8 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
       %{
         id: generate_evidence_id(),
         source: :compliance_assessment,
-        finding: gap[:description] || "Compliance gap",
-        severity: gap[:severity] || :medium,
+        finding: Map.get(gap, :description, "Compliance gap"),
+        severity: Map.get(gap, :severity, :medium),
         confidence: 0.90,
         timestamp: timestamp,
         corroborating_sources: [:internal_audit]

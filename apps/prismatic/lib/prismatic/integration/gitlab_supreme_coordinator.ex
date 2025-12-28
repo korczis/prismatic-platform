@@ -539,7 +539,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
       # Update MR with integration data
       updated_mr = %{
         iid: mr_iid,
-        quality_score: updates[:quality_score] || 95,
+        quality_score: Map.get(updates, :quality_score, 95),
         integration_status: %{
           aiad: :active,
           self_healing: :monitored,
@@ -563,7 +563,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
     if state.gitlab_client.status == :ready do
       pipeline = %{
         id: "pipeline_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}",
-        ref: opts[:ref] || "main",
+        ref: Map.get(opts, :ref, "main"),
         variables: build_integrated_variables(opts),
         triggered_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
@@ -653,7 +653,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
   end
 
   defp build_integrated_labels(issue_data, _opts) do
-    base_labels = issue_data[:labels] || []
+    base_labels = Map.get(issue_data, :labels, [])
     integration_labels = ["aiad-integrated", "self-healing", "self-evolution", "quality-managed"]
     Enum.join(base_labels ++ integration_labels, ",")
   end
@@ -663,7 +663,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
   end
 
   defp build_integrated_variables(opts) do
-    base_vars = opts[:variables] || []
+    base_vars = Map.get(opts, :variables, [])
 
     integration_vars = [
       %{key: "AIAD_INTEGRATION", value: "enabled"},

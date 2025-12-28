@@ -406,7 +406,7 @@ defmodule Mix.Tasks.Aiad.Gates.Explain do
     stats = result.metadata
 
     """
-    **Test Stats**: #{stats[:total] || 0} total, #{stats[:failures] || 0} failures
+    **Test Stats**: #{Map.get(stats, :total, 0)} total, #{Map.get(stats, :failures, 0)} failures
 
     Common causes:
     1. **Assertion Failures**: Expected vs actual value mismatches

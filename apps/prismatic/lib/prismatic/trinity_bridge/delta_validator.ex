@@ -430,7 +430,7 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
 
     # Check for required spec fields
     spec = entity.spec || %{}
-    violations = if spec["id"] == nil and spec[:id] == nil do
+    violations = if spec["id"] == nil and Map.get(spec, :id) == nil do
       [%{
         entity_id: Path.basename(entity_path, ".md"),
         verification_type: :spec_validation,
