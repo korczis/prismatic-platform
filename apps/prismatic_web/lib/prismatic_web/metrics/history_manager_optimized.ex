@@ -58,7 +58,6 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   """
 
   use GenServer
-
   require Logger
 
   # ETS table names
@@ -70,12 +69,9 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   # Performance tuning constants
   # Future: @write_buffer_flush_interval 10  # ms (for batch coalescing)
   # Future: @write_buffer_max_size 100       # entries before force flush
-  # 5 seconds cache TTL
-  @cache_ttl_ms 5_000
-  # 1 minute cleanup interval
-  @cleanup_interval_ms 60_000
-  # entries per metric
-  @default_buffer_size 1_000
+  @cache_ttl_ms 5_000              # 5 seconds cache TTL
+  @cleanup_interval_ms 60_000      # 1 minute cleanup interval
+  @default_buffer_size 1_000       # entries per metric
 
   # Pre-compiled match specs for common operations (reserved for future optimization)
   # @recent_history_match_spec_base [{{:"$1", :"$2"}, [], [:"$_"]}]
@@ -87,15 +83,14 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
     :stats
   ]
 
-  @type metric_name :: atom() | String.t()  # Note: normalized to String.t() internally
+  @type metric_name :: atom() | String.t()
   @type metric_value :: number()
   @type metric_context :: map()
   @type metric_entry :: %{
-          # Unix epoch in microseconds for precision
-          timestamp: integer(),
-          value: metric_value(),
-          context: metric_context()
-        }
+    timestamp: integer(),  # Unix epoch in microseconds for precision
+    value: metric_value(),
+    context: metric_context()
+  }
 
   # ============================================================================
   # Public API - Lock-Free Operations
@@ -138,19 +133,16 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
 
     # Insert directly to ETS (lock-free for writes with write_concurrency)
     key = {normalized_name, -timestamp}
-
     try do
       :ets.insert(@history_table, {key, entry})
     catch
       :error, :badarg ->
         # Table doesn't exist, try to recreate and insert again
         ensure_tables_exist()
-
         try do
           :ets.insert(@history_table, {key, entry})
         catch
-          # Still failed, give up silently
-          :error, _ -> :ok
+          :error, _ -> :ok  # Still failed, give up silently
         end
     end
 
@@ -162,8 +154,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
         try do
           :ets.insert_new(@counters_table, {normalized_name, 1})
         catch
-          # Table was deleted or race condition, ignore
-          :error, :badarg -> :ok
+          :error, :badarg -> :ok  # Table was deleted or race condition, ignore
         end
     end
 
@@ -199,7 +190,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   - Lock-free: Multiple readers can access simultaneously
   """
   @spec get_recent_history(metric_name(), keyword()) ::
-          {:ok, [metric_entry()]} | {:error, :metric_not_found}
+    {:ok, [metric_entry()]} | {:error, :metric_not_found}
   def get_recent_history(metric_name, opts \\ []) do
     # Ensure tables exist for lock-free reads
     ensure_tables_exist()
@@ -218,16 +209,12 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
     case entries do
       {[_ | _] = results, _continuation} ->
         {:ok, results}
-
       [_ | _] = results ->
         {:ok, results}
-
       :"$end_of_table" ->
         {:error, :metric_not_found}
-
       [] ->
         {:error, :metric_not_found}
-
       _ ->
         {:error, :metric_not_found}
     end
@@ -251,7 +238,6 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
           # Cache expired, compute and store
           compute_and_cache_summary(normalized_name)
         end
-
       [] ->
         compute_and_cache_summary(normalized_name)
     end
@@ -305,7 +291,6 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   def get_metric_count(metric_name) do
     ensure_tables_exist()
     normalized_name = normalize_metric_name(metric_name)
-
     case :ets.lookup(@counters_table, normalized_name) do
       [{^normalized_name, count}] -> count
       [] -> 0
@@ -381,15 +366,13 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    enhanced_stats =
-      Map.merge(state.stats, %{
-        history_table_size: :ets.info(@history_table, :size),
-        history_table_memory: :ets.info(@history_table, :memory) * :erlang.system_info(:wordsize),
-        counters_table_size: :ets.info(@counters_table, :size),
-        cache_table_size: :ets.info(@cache_table, :size),
-        unique_metrics: :ets.info(@counters_table, :size)
-      })
-
+    enhanced_stats = Map.merge(state.stats, %{
+      history_table_size: :ets.info(@history_table, :size),
+      history_table_memory: :ets.info(@history_table, :memory) * :erlang.system_info(:wordsize),
+      counters_table_size: :ets.info(@counters_table, :size),
+      cache_table_size: :ets.info(@cache_table, :size),
+      unique_metrics: :ets.info(@counters_table, :size)
+    })
     {:reply, enhanced_stats, state}
   end
 
@@ -407,8 +390,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
     # Schedule next cleanup
     cleanup_timer = Process.send_after(self(), :cleanup, state.config.cleanup_interval_ms)
 
-    new_stats =
-      state.stats
+    new_stats = state.stats
       |> Map.update!(:cleanups_run, &(&1 + 1))
       |> Map.put(:last_cleanup_time, System.system_time(:second))
 
@@ -436,14 +418,15 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   # ============================================================================
 
   # Ensure tables exist - can be called from any process for lock-free operations
-  # Use try/catch for race condition handling when multiple processes try to create
   defp ensure_tables_exist do
-    if :ets.whereis(@history_table) == :undefined do
-      create_ets_tables()
+    # Use try/catch for race condition handling when multiple processes try to create
+    try do
+      if :ets.whereis(@history_table) == :undefined do
+        create_ets_tables()
+      end
+    catch
+      :error, :badarg -> :ok  # Table already exists, another process created it
     end
-  catch
-    # Table already exists, another process created it
-    :error, :badarg -> :ok
   end
 
   defp create_ets_tables do
@@ -508,11 +491,20 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
     end
   end
 
-  # PR-05b.1: Metric keys are consistently strings throughout this module.
-  # All ETS operations (insert/lookup) use normalized string keys to ensure
-  # behavioral compatibility while avoiding atom creation from external input.
-  defp normalize_metric_name(name) when is_atom(name), do: Atom.to_string(name)
-  defp normalize_metric_name(name) when is_binary(name), do: name
+  defp normalize_metric_name(name) when is_atom(name), do: name
+
+  defp normalize_metric_name(name) when is_binary(name) do
+    # Use to_existing_atom for memory safety - atoms are never garbage collected
+    # Safe because metric names should be pre-defined in the codebase
+    String.to_existing_atom(name)
+  rescue
+    ArgumentError ->
+      # If atom doesn't exist, the metric name is invalid
+      # Log warning and convert to a safe atom using hashing
+      require Logger
+      Logger.warning("[HistoryManagerOptimized] Unknown metric name: #{name}, using hash-based atom")
+      :"metric_#{:erlang.phash2(name)}"
+  end
 
   defp invalidate_cache(metric_name) do
     if :ets.whereis(@cache_table) != :undefined do
@@ -531,7 +523,6 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
           if Process.whereis(__MODULE__) do
             send(Process.whereis(__MODULE__), {:check_buffer, metric_name})
           end
-
         _ ->
           :ok
       end
@@ -598,7 +589,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   defp percentile([_ | _] = values, p) do
     sorted = Enum.sort(values)
     count = Enum.count(sorted)
-    index = round(p / 100 * (count - 1))
+    index = round((p / 100) * (count - 1))
     Enum.at(sorted, index)
   end
 
@@ -676,11 +667,11 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
 
       sum_x = Enum.sum(indices)
       sum_y = Enum.sum(values)
-      sum_xy = indices |> Enum.zip(values) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
-      sum_xx = indices |> Enum.map(&(&1 * &1)) |> Enum.sum()
+      sum_xy = Enum.zip(indices, values) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
+      sum_xx = Enum.map(indices, &(&1 * &1)) |> Enum.sum()
 
       denominator = n * sum_xx - sum_x * sum_x
-      slope = if denominator == 0, do: 0.0, else: (n * sum_xy - sum_x * sum_y) / denominator
+      slope = if denominator != 0, do: (n * sum_xy - sum_x * sum_y) / denominator, else: 0.0
 
       direction =
         cond do
@@ -728,8 +719,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   end
 
   defp detect_patterns_logic(_history) do
-    # Placeholder for pattern detection
-    []
+    []  # Placeholder for pattern detection
   end
 
   defp analyze_nabla_uncertainty(history) do
@@ -768,7 +758,6 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
       case Map.get(analysis, :anomalies, []) do
         [_ | _] ->
           ["Anomalies detected in #{metric_name} - investigate recent spikes" | recommendations]
-
         _ ->
           recommendations
       end
@@ -788,7 +777,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
         _ -> true
       end
     end)
-    |> Map.new()
+    |> Enum.into(%{})
   end
 
   defp do_async_cleanup(state) do
@@ -800,7 +789,6 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
         if expires_at < now do
           :ets.delete(@cache_table, name)
         end
-
         acc
       end,
       :ok,

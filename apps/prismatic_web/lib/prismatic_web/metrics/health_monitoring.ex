@@ -650,7 +650,8 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
 
   defp check_memory_usage do
     memory = :erlang.memory()
-    total_mb = memory[:total] / 1_048_576
+    # Keyword.get/2 is safe for keyword lists returned by :erlang.memory()
+    total_mb = Keyword.get(memory, :total, 0) / 1_048_576
 
     if total_mb > 1024 do
       {:degraded, %{total_mb: round(total_mb), warning: "High memory usage"}}

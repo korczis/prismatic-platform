@@ -56,7 +56,22 @@ defmodule PrismaticPerimeter.Application do
       PrismaticPerimeter.Compliance.Assessor,
 
       # Risk Scoring
-      PrismaticPerimeter.Risk.UnifiedScorer
+      PrismaticPerimeter.Risk.UnifiedScorer,
+
+      # MVP-03: Exposure & Configuration Analysis
+      PrismaticPerimeter.Exposure.Analyzer,
+
+      # MVP-04: Passive CVE Inference
+      PrismaticPerimeter.CVE.Inference,
+
+      # MVP-06: Breach & Credential Exposure Detection
+      PrismaticPerimeter.Breach.Detector,
+
+      # MVP-08: Deterministic Remediation Recommendations
+      PrismaticPerimeter.Remediation.Recommender,
+
+      # MVP-10: Audit Export & Deterministic Replay
+      PrismaticPerimeter.Audit.Exporter
     ]
 
     opts = [strategy: :rest_for_one, name: PrismaticPerimeter.Supervisor]
@@ -89,7 +104,12 @@ defmodule PrismaticPerimeter.Application do
       monitor_supervisor: check_supervisor(PrismaticPerimeter.AttackSurface.MonitorSupervisor),
       threat_intelligence: check_genserver(PrismaticPerimeter.ThreatIntelligence.Aggregator),
       compliance: check_genserver(PrismaticPerimeter.Compliance.Assessor),
-      risk_scorer: check_genserver(PrismaticPerimeter.Risk.UnifiedScorer)
+      risk_scorer: check_genserver(PrismaticPerimeter.Risk.UnifiedScorer),
+      exposure_analyzer: check_genserver(PrismaticPerimeter.Exposure.Analyzer),
+      cve_inference: check_genserver(PrismaticPerimeter.CVE.Inference),
+      breach_detector: check_genserver(PrismaticPerimeter.Breach.Detector),
+      remediation_recommender: check_genserver(PrismaticPerimeter.Remediation.Recommender),
+      audit_exporter: check_genserver(PrismaticPerimeter.Audit.Exporter)
     }
 
     all_healthy = Enum.all?(checks, fn {_k, v} -> v == :healthy end)

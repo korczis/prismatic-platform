@@ -59,7 +59,9 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
     # Exclude healing fix strategies (meta-tools that fix this pattern in other files)
     ~r{lib/prismatic/healing/fix_strategies/},
     # Exclude SEADF pipeline (meta-tool that applies code transformations)
-    ~r{lib/prismatic/seadf/pipeline\.ex$}
+    ~r{lib/prismatic/seadf/pipeline\.ex$},
+    # Exclude health_check mix task (CLI monitoring tool with intentional sleep interval)
+    ~r{lib/mix/tasks/health_check\.ex$}
   ]
 
   @whitelist_content_patterns [

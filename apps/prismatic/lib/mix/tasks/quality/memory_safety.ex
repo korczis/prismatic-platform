@@ -93,6 +93,9 @@ defmodule Mix.Tasks.Quality.MemorySafety do
     # Exclude AIAD quality tools (meta-level pattern detection, not runtime usage)
     ~r{lib/prismatic/aiad/},
     ~r{^lib/aiad/},
+    # Exclude AIAD parser/validator (YAML parsing with finite controlled AIAD spec keys)
+    ~r{lib/prismatic/evolution/aiad_parser\.ex$},
+    ~r{lib/prismatic/evolution/aiad_validator\.ex$},
     # Exclude command interfaces (CLI with controlled finite mode sets)
     ~r{command_interface\.ex$},
     # Exclude API controllers (controlled parameter handling with validation)
