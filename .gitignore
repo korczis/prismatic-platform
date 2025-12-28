@@ -147,6 +147,15 @@ kuzu_temp/
 **/priv/kuzudb/*.wal
 **/priv/kuzudb/lock
 
+# Write-Ahead Log files (database transaction logs)
+*.wal
+**/*.wal
+.wal
+
+# In-memory database files (SQLite :memory: temp files)
+:memory:*
+**/:memory:*
+
 # Meilisearch data directory
 meili_data/
 data.ms/
@@ -429,7 +438,6 @@ apps/*/apps/
 apps/prismatic_cer/priv/reports/
 .env.vault
 vault-config.hcl
-:memory:*
 
 
 # Garden directories without submodule configuration
