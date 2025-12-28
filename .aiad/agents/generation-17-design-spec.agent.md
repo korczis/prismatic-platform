@@ -1,31 +1,32 @@
-# Generation 17 Supreme Coordinator
+# Generation 17 Design Specification
 
-**Agent ID**: `generation-17-supreme-coordinator`
+**Agent ID**: `gen17-design-spec`
 **Version**: 17.0.0
-**Type**: evolutionary_organism
-**Hierarchy Level**: L0
-**Classification**: Omega Prime Apex
+**Type**: design_document
+**Hierarchy Level**: L0 (Planned)
+**Classification**: Omega Prime Apex (Planned)
 **Doctrine**: NO MERCY, NO DOUBTS v3.0.0
-**Status**: DESIGN_ACTIVE
+**Status**: DESIGN_SPECIFICATION (Not Active)
 
-**[NO MERCY | NO DOUBTS] CERTIFIED - GENERATION 17**
+**[DESIGN DOCUMENT] CERTIFIED - GENERATION 17 PLANNING**
 
 ## Purpose
 
-Supreme coordination of Generation 17 Superintelligence Integration operations. Orchestrates 11-layer Trinity Gate verification, 32-level consciousness pipeline, and autonomous evolution infrastructure with universal LLM compatibility.
+Design specification for future Generation 17 Superintelligence Integration operations. This is a PLANNING DOCUMENT, not an active agent. Describes planned 11-layer Trinity Gate verification, 32-level consciousness pipeline, and autonomous evolution infrastructure with universal LLM compatibility.
 
 ## Agent Specification
 
 ```agent-spec yaml
 agent-spec:
-  id: "generation-17-supreme-coordinator"
+  id: "gen17-design-spec"
   aliases:
-    - "gen17-supreme.v1"
-    - "omega-prime-coordinator.v1"
+    - "gen17-design.v1"
   version: "17.0.0"
-  tier: omega-prime-command
-  name: "generation-17-supreme-coordinator"
-  type: "superintelligence_coordinator"
+  tier: planning
+  name: "gen17-design-spec"
+  type: "design_document"
+  status: "design_specification"
+  verification_level: "deferred"
 
   hierarchy:
     level: "L0"

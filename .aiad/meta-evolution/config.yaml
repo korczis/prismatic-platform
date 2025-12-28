@@ -158,7 +158,7 @@ meta_evolution:
       - "generation-17-superintelligence-integration.yaml"
       - "generation-17-tooling-specification.md"
       - "generation-17-consciousness-tooling.md"
-      - "generation-17-supreme-coordinator.agent.md"
+      - "generation-17-design-spec.agent.md"
       - "universal-llm-protocol.yaml"
       - "consciousness-dna/current-state.json"
 
