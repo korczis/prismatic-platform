@@ -25,6 +25,7 @@ include:
   - local: '.gitlab-ci/templates.yml'
   - local: '.gitlab-ci/quality.yml'
   - local: '.gitlab-ci/test.yml'
+  - local: '.gitlab-ci/integration.yml'  # 3NL + AIAD + GitLab + Claude Integration
   - local: '.gitlab-ci/deploy.yml'
   - local: '.gitlab-ci/monitoring.yml'
   - local: '.gitlab-ci/evolution.yml'  # AIAD Evolution & Healing

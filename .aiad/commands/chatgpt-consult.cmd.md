@@ -1,17 +1,19 @@
 # /chatgpt-consult - ChatGPT Consultation Command
 
 **Command Type**: AI Integration
-**Domain**: Consultation Workflows
+**Domain**: Consultation Workflows + GitLab Integration
 **Authority**: Strategic Execution
 **Created**: 2025-12-05
+**Updated**: 2025-12-28
 **AIAD Compliance**: v1.0
+**GitLab Integration**: v1.0
 
 ## Command Specification
 
 ```yaml
 command-spec:
   name: chatgpt-consult
-  version: "1.0.0"
+  version: "2.0.0"
   type: strategic-execution
   domain: consultation-workflows
 
@@ -53,12 +55,48 @@ command-spec:
       type: string
       required: false
       default: "session"
-      options: ["session", "summary", "action-items", "full-report"]
+      options: ["session", "summary", "action-items", "full-report", "gitlab-issues"]
       description: "Output format"
+
+    # GitLab Integration Parameters
+    - name: gitlab-sync
+      type: boolean
+      required: false
+      default: true
+      description: "Sync consultation outcomes to GitLab issues"
+
+    - name: gitlab-milestone
+      type: string
+      required: false
+      description: "GitLab milestone to assign created issues"
+
+    - name: gitlab-labels
+      type: array
+      required: false
+      default: ["ai-generated", "chatgpt-consultation"]
+      description: "Additional labels for GitLab issues"
+
+    - name: gitlab-assignee
+      type: string
+      required: false
+      description: "Username to assign GitLab issues to"
+
+    - name: auto-create-issues
+      type: boolean
+      required: false
+      default: true
+      description: "Automatically create GitLab issues from action items"
+
+    - name: session-tracking
+      type: boolean
+      required: false
+      default: true
+      description: "Create session tracker issue in GitLab"
 
   interfaces:
     mcp: "chatgpt:consultation:start"
     agent: "chatgpt-consultation-coordinator"
+    gitlab: "Prismatic.Issues.ChatGPTGitLabBridge"
 ```
 
 ## Usage Patterns
@@ -103,6 +141,48 @@ command-spec:
 ```bash
 # Full platform analysis
 /chatgpt-consult "Comprehensive platform architecture review and optimization recommendations" --type architecture --context comprehensive --mode deep --output full-report
+```
+
+### 🔗 GitLab Integration Patterns
+
+```bash
+# Consultation with automatic GitLab issue creation
+/chatgpt-consult "Plan Q1 2026 feature implementation" --type planning --gitlab-sync --auto-create-issues
+
+# Assign issues to specific milestone
+/chatgpt-consult "Review storage layer performance" --type code-review --gitlab-milestone "v2.0.0"
+
+# Custom labels and assignee
+/chatgpt-consult "Security audit recommendations" --type architecture --gitlab-labels "security,audit" --gitlab-assignee "korczis"
+
+# Output directly as GitLab issues
+/chatgpt-consult "Break down OSINT integration tasks" --type planning --output gitlab-issues
+
+# Session tracking without auto-issue creation
+/chatgpt-consult "Brainstorm ideas for new features" --type general --session-tracking --auto-create-issues=false
+
+# Full GitLab workflow
+/chatgpt-consult "Comprehensive performance optimization plan" \
+  --type architecture \
+  --context comprehensive \
+  --mode collaborative \
+  --gitlab-sync \
+  --gitlab-milestone "performance-q1" \
+  --gitlab-labels "performance,optimization,priority::high" \
+  --output gitlab-issues
+```
+
+### 🔄 Bi-directional Sync Patterns
+
+```bash
+# Sync consultation to existing milestone
+/chatgpt-consult "Detailed implementation steps for issue #42" --gitlab-milestone "sprint-15"
+
+# Update existing issue with AI insights
+/chatgpt-consult "Additional recommendations for #123" --type problem-solving --update-issue 123
+
+# Link consultation session to epic
+/chatgpt-consult "Epic breakdown: Real-time Analytics" --type planning --gitlab-epic 5
 ```
 
 ## Consultation Types
@@ -330,11 +410,90 @@ end
 - **Post-Consultation**: Outcome processing and action item creation
 - **Follow-up**: Automatic scheduling of follow-up consultations
 
+## GitLab Integration
+
+### 🔗 ChatGPT → GitLab Bridge
+
+The command integrates with GitLab via `Prismatic.Issues.ChatGPTGitLabBridge`:
+
+```elixir
+# Process consultation and create GitLab issues
+def process_with_gitlab(consultation_result, opts) do
+  alias Prismatic.Issues.ChatGPTGitLabBridge
+
+  ChatGPTGitLabBridge.process_consultation(consultation_result, [
+    auto_create: Keyword.get(opts, :auto_create_issues, true),
+    session_tracking: Keyword.get(opts, :session_tracking, true),
+    labels: Keyword.get(opts, :gitlab_labels, ["ai-generated"]),
+    milestone: Keyword.get(opts, :gitlab_milestone),
+    assignee: Keyword.get(opts, :gitlab_assignee)
+  ])
+end
+```
+
+### 📋 GitLab Output Format
+
+When `--output gitlab-issues` is specified:
+
+| Field | Description |
+|-------|-------------|
+| `session_issue` | Parent issue tracking the consultation session |
+| `action_items` | List of extracted action items with priorities |
+| `issues_created` | Array of created GitLab issue IDs |
+| `issue_links` | Web URLs to created issues |
+
+### 🔄 Automatic Action Item Extraction
+
+The bridge automatically extracts action items from consultation responses using:
+
+- **Pattern Matching**: TODO, FIXME, ACTION, TASK markers
+- **Checklist Items**: Markdown checkbox patterns `[ ]`
+- **Imperative Statements**: "should", "must", "need to", "implement"
+- **Bullet Points**: Markdown list items
+
+### 📊 Priority Detection
+
+Action items are automatically classified:
+
+| Priority | Keywords |
+|----------|----------|
+| P0 (Critical) | critical, urgent, blocker, immediately |
+| P1 (High) | high priority, important, major |
+| P2 (Medium) | medium, moderate, recommended |
+| P3 (Low) | low priority, nice to have, minor |
+
+### 🏷️ Type Classification
+
+Issues are labeled by type:
+
+| Type | Keywords |
+|------|----------|
+| Bug | fix, bug, error, broken |
+| Feature | implement, add, new feature, create |
+| Enhancement | improve, optimize, enhance, refactor |
+| Documentation | document, docs, readme, guide |
+| Testing | test, spec, coverage, validation |
+
+### 🔧 Configuration
+
+```elixir
+# config/config.exs
+config :prismatic, Prismatic.Issues.ChatGPTGitLabBridge,
+  auto_create_issues: true,
+  default_labels: ["ai-generated", "chatgpt-consultation"],
+  session_tracking: true
+
+config :prismatic, Prismatic.Issues.Adapters.GitLab,
+  token: System.get_env("GITLAB_TOKEN"),
+  project_id: "korczis/prismatic-platform"
+```
+
 ## ARCHER SUPREME AUTHORIZATION
 
 **Consultation Authority**: STRATEGIC SUPREME
 **AI Coordination License**: UNLIMITED
 **Innovation Authority**: ENABLED
+**GitLab Integration**: COMPLETE
 **Outcome Guarantee**: ARCHER LEVEL EXCELLENCE
 
 This command operates with supreme strategic authority for ChatGPT consultation workflows, ensuring maximum value extraction from AI interactions while maintaining platform security and knowledge integration excellence.
