@@ -810,7 +810,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     else
       # Simple linear regression
       n = length(values)
-      indices = Enum.to_list(0..(n-1))
+      indices = Enum.to_list(0..(n - 1))
 
       sum_x = Enum.sum(indices)
       sum_y = Enum.sum(values)
