@@ -295,6 +295,39 @@ if is_prod do
   config :prismatic_ir_pvm, PrismaticIrPvm.Repo, db_config
 
   # ============================================================================
+  # HAWKEYE REPO CONFIGURATION
+  # ============================================================================
+  # Hawkeye uses dedicated database for hard isolation
+  hawkeye_db_config =
+    if db_host do
+      # Use explicit configuration for IPv6 support (same as main repos but different DB)
+      [
+        hostname: db_host,
+        port: String.to_integer(db_port || "5432"),
+        username: db_user || "postgres",
+        password: db_pass,
+        database: System.get_env("HAWKEYE_DB_NAME", "hawkeye_prod"),
+        pool_size: String.to_integer(System.get_env("HAWKEYE_DB_POOL_SIZE") || "10"),
+        # IPv6 socket options for Fly.io private networking
+        socket_options: [:inet6]
+      ]
+    else
+      # Fall back to URL-based config with Hawkeye database
+      hawkeye_url = System.get_env("HAWKEYE_DATABASE_URL") ||
+                   (if database_url do
+                      String.replace(database_url, ~r/\/[^\/]*$/, "/hawkeye_prod")
+                    else
+                      "ecto://postgres:postgres@localhost/hawkeye_prod"
+                    end)
+      [
+        url: hawkeye_url,
+        pool_size: String.to_integer(System.get_env("HAWKEYE_DB_POOL_SIZE") || "10")
+      ]
+    end
+
+  config :prismatic_hawkeye, PrismaticHawkeye.Repo, hawkeye_db_config
+
+  # ============================================================================
   # OSINT SOURCES API KEYS CONFIGURATION
   # ============================================================================
   # Hlídač státu (Czech State Watchdog) - Public contracts and transparency data

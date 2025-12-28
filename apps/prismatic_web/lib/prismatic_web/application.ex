@@ -266,8 +266,58 @@ defmodule PrismaticWeb.Application do
       raise "HAWKEYE_MODE ABORT: Phoenix.PubSub not available - PubSub required for dashboard real-time updates"
     end
 
+    # HARD INVARIANT: Database guardrail for HAWKEYE mode in development
+    validate_hawkeye_database!()
+
     Logger.info("HAWKEYE SAFETY: ✅ All requirements validated - safe to start")
     :ok
+  end
+
+  # HARD DATABASE GUARDRAIL: Enforce hawkeye_dev database in HAWKEYE mode + development
+  defp validate_hawkeye_database! do
+    mix_env = System.get_env("MIX_ENV", "dev")
+
+    # Only enforce in development (production uses different database names)
+    if mix_env == "dev" do
+      repo_config = Application.get_env(:prismatic_web, PrismaticWeb.Repo, [])
+
+      # Get the configured database name (either from config or DATABASE_URL)
+      database_name = case repo_config[:url] do
+        nil ->
+          # No URL override, use configured database name
+          repo_config[:database]
+        url when is_binary(url) ->
+          # Extract database name from URL
+          uri = URI.parse(url)
+          String.trim_leading(uri.path || "", "/")
+      end
+
+      Logger.info("HAWKEYE DATABASE CHECK: Current database = #{inspect(database_name)}")
+
+      # HARD INVARIANT: Must be hawkeye_dev in HAWKEYE mode + development
+      if database_name != "hawkeye_dev" do
+        raise """
+        HAWKEYE_MODE ABORT: WRONG DATABASE DETECTED!
+
+        Expected: hawkeye_dev
+        Actual:   #{inspect(database_name)}
+
+        In development with PRISMATIC_MODE=hawkeye, the database MUST be 'hawkeye_dev'.
+
+        Fix by setting DATABASE_URL:
+          export DATABASE_URL="postgres://postgres:postgres@localhost:5432/hawkeye_dev"
+
+        Or start with:
+          DATABASE_URL="postgres://postgres:postgres@localhost:5432/hawkeye_dev" PRISMATIC_MODE=hawkeye PORT=4001 MIX_ENV=dev mix phx.server
+
+        This guardrail prevents HAWKEYE from accidentally using prismatic_web_dev.
+        """
+      end
+
+      Logger.info("HAWKEYE DATABASE CHECK: ✅ Using correct database (hawkeye_dev)")
+    else
+      Logger.info("HAWKEYE DATABASE CHECK: Skipping in #{mix_env} environment")
+    end
   end
 
   @doc """

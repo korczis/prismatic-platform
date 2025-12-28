@@ -101,3 +101,45 @@ test:stale:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   script:
     - mix test --stale --max-failures 5
+
+# -----------------------------------------------------------------------------
+# Hawkeye Isolation Verification
+# -----------------------------------------------------------------------------
+# Verify Hawkeye (Visitor Intelligence) isolation and independence
+# Runs only when Hawkeye-related files are modified
+# -----------------------------------------------------------------------------
+hawkeye:isolation:
+  stage: test
+  extends:
+    - .elixir_base
+    - .cache_deps
+  script:
+    - echo "🎯 HAWKEYE Isolation Verification"
+    - echo "Verifying Visitor Intelligence isolation boundaries..."
+    - mix hawkeye.isolation.verify
+    - echo "✅ Isolation verification complete"
+  rules:
+    # Run on main branch when Hawkeye files change
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - "apps/prismatic_hawkeye*/**/*"
+        - "apps/prismatic_web/lib/prismatic_web/controllers/legacy_redirect_controller.ex"
+        - "apps/prismatic_web/lib/prismatic_web/router.ex"
+        - "scripts/hawkeye/*"
+        - "config/*"
+    # Run on merge requests when Hawkeye files change
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/prismatic_hawkeye*/**/*"
+        - "apps/prismatic_web/lib/prismatic_web/controllers/legacy_redirect_controller.ex"
+        - "apps/prismatic_web/lib/prismatic_web/router.ex"
+        - "scripts/hawkeye/*"
+        - "config/*"
+  artifacts:
+    reports:
+      junit: _build/test/hawkeye-isolation-results.xml
+    paths:
+      - _build/test/hawkeye-isolation-report.txt
+    expire_in: 1 week
+    when: always
+  allow_failure: false  # This MUST pass for Hawkeye changes

@@ -19,6 +19,76 @@ defmodule PrismaticWeb.AuthController do
     render(conn, "register.html")
   end
 
+  @doc """
+  Renders the login page.
+  Controller-based authentication for HAWKEYE.
+  """
+  @spec new_session(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def new_session(conn, _params) do
+    render(conn, "login.html")
+  end
+
+  @doc """
+  Renders the registration page.
+  Controller-based registration for HAWKEYE.
+  """
+  @spec new_register(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def new_register(conn, _params) do
+    render(conn, "register.html")
+  end
+
+  @doc """
+  Handles user registration form submission.
+  Creates a new user account and sends confirmation email.
+  """
+  @spec register_user(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def register_user(conn, %{"user" => user_params}) do
+    case Accounts.register_user(user_params) do
+      {:ok, user} ->
+        {:ok, _} =
+          Accounts.deliver_user_confirmation_instructions(
+            user,
+            &url(~p"/users/confirm/#{&1}")
+          )
+
+        conn
+        |> put_flash(
+          :info,
+          "User created successfully. Please check your email to confirm your account."
+        )
+        |> redirect(to: ~p"/users/log_in")
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        conn
+        |> put_flash(:error, "Please fix the errors below.")
+        |> render("register.html", changeset: changeset)
+    end
+  end
+
+  @doc """
+  Confirms a user's email address.
+  Marks the user as confirmed and allows login.
+  """
+  @spec confirm_user(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def confirm_user(conn, %{"token" => token}) do
+    case Accounts.confirm_user(token) do
+      {:ok, _user} ->
+        conn
+        |> put_flash(:success, "User confirmed successfully. You can now log in.")
+        |> redirect(to: ~p"/users/log_in")
+
+      {:error, :invalid_token} ->
+        conn
+        |> put_flash(:error, "User confirmation link is invalid or it has expired.")
+        |> redirect(to: ~p"/")
+
+      {:error, :already_confirmed} ->
+        conn
+        |> put_flash(:info, "User was already confirmed. Please log in.")
+        |> redirect(to: ~p"/users/log_in")
+    end
+  end
+
   plug Ueberauth
 
   @doc """
@@ -103,10 +173,29 @@ defmodule PrismaticWeb.AuthController do
 
   @doc """
   Handles traditional email/password login.
-  Called from the login LiveView form submission.
+  Called from the login form submission.
+  Supports both nested user params and flat params for flexibility.
   """
   @spec login(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def login(conn, %{"user" => %{"email" => email, "password" => password}}) do
+    # Delegate to the actual login logic
+    do_login(conn, email, password)
+  end
+
   def login(conn, %{"email" => email, "password" => password}) do
+    # Support flat params as fallback
+    do_login(conn, email, password)
+  end
+
+  def login(conn, _params) do
+    # Invalid params structure
+    conn
+    |> put_flash(:error, "Invalid login parameters")
+    |> redirect(to: ~p"/users/log_in")
+  end
+
+  # Private helper for actual login logic
+  defp do_login(conn, email, password) do
     case Accounts.authenticate_user(email, password) do
       {:ok, user} ->
         # Generate session token and complete login
@@ -117,12 +206,20 @@ defmodule PrismaticWeb.AuthController do
         |> put_session(:user_id, user.id)
         |> put_session(:user_email, user.email)
         |> configure_session(renew: true)
-        |> put_flash(:info, "Úspěšně jste se přihlásili!")
+        |> put_flash(:info, "Successfully logged in!")
         |> redirect(to: ~p"/dashboard")
 
       {:error, :invalid_credentials} ->
         conn
-        |> put_flash(:error, "Neplatný email nebo heslo")
+        |> put_flash(:error, "Invalid email or password")
+        |> redirect(to: ~p"/users/log_in")
+
+      {:error, :account_locked} ->
+        conn
+        |> put_flash(
+          :error,
+          "Your account has been locked due to too many failed login attempts. Please try again later."
+        )
         |> redirect(to: ~p"/users/log_in")
     end
   end

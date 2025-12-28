@@ -412,6 +412,22 @@ config :prismatic_web, :groq,
   max_retries: 3,
   base_url: "https://api.groq.com/openai/v1"
 
+# ============================================================================
+# LANDING PAGE GUARDIAN CONFIGURATION
+# ============================================================================
+# Protect landing pages from unauthorized changes and server conflicts
+config :prismatic_web, :landing_page_guardian,
+  # Enable protection
+  enabled: true,
+  # :strict blocks, :moderate warns, :development logs only
+  level: :moderate,
+  protected_routes: ["/", "/home", "/hawkeye"],
+  # Enable in production for tamper detection
+  checksum_validation: false,
+  # Alert configuration
+  alert_on_violation: true,
+  alert_channels: [:logger, :telemetry]
+
 # LLM Health Check Configuration
 config :prismatic_web, :llm_health,
   check_interval: 30_000,
@@ -529,3 +545,42 @@ config :telemetry_poller, :default,
   # Poll VM metrics every 5 seconds for monitoring
   vm_measurements: [:total_run_queue_lengths],
   period: 5_000
+
+# ============================================================================
+# HAWKEYE WEB ENDPOINT CONFIGURATION (DEVELOPMENT)
+# ============================================================================
+config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint,
+  http: [
+    ip: {127, 0, 0, 1},
+    port: String.to_integer(System.get_env("PORT") || "4001")
+  ],
+  check_origin: false,
+  code_reloader: true,
+  debug_errors: true,
+  secret_key_base: "hawkeye_dev_secret_base_***REMOVED***",
+  server: true,
+  watchers: []
+
+# ============================================================================
+# HAWKEYE DATABASE CONFIGURATION (DEVELOPMENT)
+# ============================================================================
+config :prismatic_hawkeye, PrismaticHawkeye.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "hawkeye_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  log: false,
+  pool_size: 10,
+  queue_target: 500,
+  queue_interval: 5000,
+  timeout: 30_000,
+  ownership_timeout: 60_000,
+  prepare: :named,
+  parameters: [
+    application_name: "hawkeye_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]

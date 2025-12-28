@@ -286,9 +286,6 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :secure_browser
 
-    # Authentication routes (public access) - Controller-based for deterministic auth
-    get "/users/register", AuthController, :new_register
-    get "/users/log_in", AuthController, :new_session
     # Handle form submissions
     post "/users/register", AuthController, :register_user
     post "/users/log_in", AuthController, :login
@@ -304,8 +301,8 @@ defmodule PrismaticWeb.Router do
     live "/auth/mfa/verify", Auth.MfaVerifyLive, :index
     get "/auth/mfa/complete", AuthController, :mfa_complete
 
-    # HAWKEYE mode root routes - redirect to login for unauthenticated users
-    get "/", PageController, :index
+    # HAWKEYE mode root routes - show landing page with CTA buttons
+    get "/", HawkeyeLandingController, :index
     get "/visitors", PageController, :visitors_redirect
 
     # HAWKEYE registration page - Controller-based
