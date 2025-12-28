@@ -458,15 +458,7 @@ end
 # ============================================================================
 # HUNTER.IO ENRICHMENT CONFIGURATION
 # ============================================================================
-# Hunter.io API for domain-to-company enrichment and email intelligence
-# Used in HAWKEYE visitor intelligence pipeline for B2B lead identification
-
-config :prismatic, :hunter_io,
-  api_key: System.get_env("HUNTER_IO_API_KEY"),
-  base_url: "https://api.hunter.io/v2",
-  timeout: 10_000,
-  # Feature flag for gradual rollout
-  enabled: System.get_env("HUNTER_IO_ENABLED") == "true"
+# [DELETED] Hunter.io configuration removed - orphaned code deleted in Issue #1190
 
 if is_prod do
   config :prismatic_dark, PrismaticDarkWeb.Endpoint,
