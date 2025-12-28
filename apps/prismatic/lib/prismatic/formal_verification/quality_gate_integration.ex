@@ -27,9 +27,9 @@ defmodule Prismatic.FormalVerification.QualityGateIntegration do
   require Logger
 
   alias Prismatic.FormalVerification.Engine
+  alias PrismaticCore.GitTrees
 
   @cache_ttl_ms :timer.minutes(5)
-  @verification_timeout 30_000
 
   # ═══════════════════════════════════════════════════════════════════════════
   # Public API
@@ -136,7 +136,6 @@ defmodule Prismatic.FormalVerification.QualityGateIntegration do
       {:ok, %{passed: true}} -> 100
       {:ok, %{status: :passed}} -> 100
       {:ok, _} -> 0
-      {:error, _} -> 0
     end
   end
 
@@ -148,8 +147,7 @@ defmodule Prismatic.FormalVerification.QualityGateIntegration do
     case check() do
       {:ok, %{issues: issues}} when is_list(issues) -> issues
       {:ok, %{errors: errors}} when is_list(errors) -> errors
-      {:error, reason} -> [%{type: :error, message: reason}]
-      _ -> []
+      {:ok, _} -> []
     end
   end
 
@@ -185,15 +183,6 @@ defmodule Prismatic.FormalVerification.QualityGateIntegration do
            message: "Formal verification failed"
          }}
 
-      {:error, reason} ->
-        {:error,
-         %{
-           domain: :formal_verification,
-           status: :error,
-           score: 0,
-           violations: 1,
-           message: reason
-         }}
     end
   end
 
@@ -221,13 +210,6 @@ defmodule Prismatic.FormalVerification.QualityGateIntegration do
            message: "NMND violation: Formal verification failed"
          }}
 
-      {:error, reason} ->
-        {:error,
-         %{
-           compliant: false,
-           enforcement: :error,
-           message: "NMND check failed: #{reason}"
-         }}
     end
   end
 
@@ -271,7 +253,12 @@ defmodule Prismatic.FormalVerification.QualityGateIntegration do
     path = Enum.find(paths, &File.exists?/1)
 
     if path do
-      files = path |> File.ls!() |> Enum.filter(&String.ends_with?(&1, ".lean"))
+      # Use GitTrees O(1) indexed lookup instead of File.ls! O(n) traversal
+      files =
+        case GitTrees.list_dir(path, extensions: [".lean"]) do
+          {:ok, entries} -> Enum.filter(entries, &String.ends_with?(&1, ".lean"))
+          {:error, _} -> []
+        end
 
       results =
         Enum.map(files, fn file ->
@@ -295,7 +282,12 @@ defmodule Prismatic.FormalVerification.QualityGateIntegration do
     path = Enum.find(paths, &File.exists?/1)
 
     if path do
-      files = path |> File.ls!() |> Enum.filter(&String.ends_with?(&1, ".pl"))
+      # Use GitTrees O(1) indexed lookup instead of File.ls! O(n) traversal
+      files =
+        case GitTrees.list_dir(path, extensions: [".pl"]) do
+          {:ok, entries} -> Enum.filter(entries, &String.ends_with?(&1, ".pl"))
+          {:error, _} -> []
+        end
 
       results =
         Enum.map(files, fn file ->

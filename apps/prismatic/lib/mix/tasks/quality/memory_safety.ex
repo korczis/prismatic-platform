@@ -116,6 +116,16 @@ defmodule Mix.Tasks.Quality.MemorySafety do
   defp scan_for_violations do
     elixir_files = Path.wildcard("**/*.{ex,exs}", match_dot: false)
 
+    # Filter out directories (e.g., garden/github/gauc.ex is a directory named with .ex extension)
+    # and whitelisted paths before reading files
+    elixir_files = elixir_files
+    |> Enum.filter(&File.regular?/1)
+    |> Enum.reject(fn file ->
+      Enum.any?(@whitelist_patterns, fn pattern ->
+        Regex.match?(pattern, file)
+      end)
+    end)
+
     Enum.flat_map(elixir_files, fn file ->
       lines = file |> File.read!() |> String.split("\n")
 

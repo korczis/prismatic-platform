@@ -194,6 +194,7 @@ defmodule Prismatic.AIAD.ComplianceStamper do
   def cleanup_expired_stamps do
     File.mkdir_p!(@stamp_history_path)
 
+    # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
     stamp_files = Path.wildcard(Path.join(@stamp_history_path, "*.json"))
     now = DateTime.utc_now()
 

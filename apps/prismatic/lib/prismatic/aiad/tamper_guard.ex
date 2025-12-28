@@ -48,6 +48,8 @@ defmodule Prismatic.AIAD.TamperGuard do
 
   require Logger
 
+  alias PrismaticCore.GitTrees
+
   @type verification_result :: %{
           file: String.t(),
           status: :verified | :tampered | :missing | :new,
@@ -410,18 +412,21 @@ defmodule Prismatic.AIAD.TamperGuard do
   ]
 
   defp list_protected_files do
+    # Use GitTrees O(1) indexed lookup instead of Path.wildcard O(n) traversal
+    # Note: GitTrees.list_files always returns {:ok, _} due to internal fallback
     @protected_paths
     |> Enum.flat_map(fn pattern ->
       cond do
         String.ends_with?(pattern, "/") ->
-          # Directory pattern
-          Path.wildcard(pattern <> "**/*")
-          |> Enum.filter(&File.regular?/1)
+          # Directory pattern - use GitTrees for O(1) performance
+          {:ok, files} = GitTrees.list_files(pattern)
+          Enum.filter(files, &File.regular?/1)
 
         String.contains?(pattern, ".") && !String.ends_with?(pattern, "/") ->
-          # Glob pattern for files
-          Path.wildcard(pattern <> "*")
-          |> Enum.filter(&File.regular?/1)
+          # Glob pattern for files - use GitTrees for O(1) performance
+          {:ok, files} = GitTrees.list_files(Path.dirname(pattern))
+          ext = Path.extname(pattern)
+          files |> Enum.filter(&(String.ends_with?(&1, ext) and File.regular?(&1)))
 
         true ->
           # Exact file

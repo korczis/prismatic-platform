@@ -71,6 +71,10 @@ defmodule Prismatic.AIAD.SixSigma.EvidenceEmitter do
 
   require Logger
 
+  # Note: File.ls! is used intentionally in this module for listing evidence history
+  # directories which are NOT tracked by git. GitTrees O(1) lookup doesn't apply
+  # to dynamically generated evidence artifacts in .aiad/evidence/
+
   @evidence_root ".aiad/evidence"
   @latest_dir "latest"
   @history_dir "history"
@@ -226,6 +230,7 @@ defmodule Prismatic.AIAD.SixSigma.EvidenceEmitter do
     if File.exists?(history_path) do
       runs =
         history_path
+        # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
         |> File.ls!()
         |> Enum.sort()
         |> then(fn runs ->
@@ -250,7 +255,8 @@ defmodule Prismatic.AIAD.SixSigma.EvidenceEmitter do
   @spec initialized?() :: boolean()
   def initialized? do
     history_path = Path.join([@evidence_root, @history_dir])
-    File.exists?(history_path) && length(File.ls!(history_path)) > 0
+    # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
+    File.exists?(history_path) && match?([_ | _], File.ls!(history_path))
   end
 
   @doc """
@@ -601,11 +607,11 @@ defmodule Prismatic.AIAD.SixSigma.EvidenceEmitter do
   defp get_previous_run do
     # Get all runs and find the first complete one (has chain.json)
     case list_runs(limit: 10, order: :desc) do
-      {:ok, run_ids} ->
-        find_first_complete_run(run_ids)
-
       {:ok, []} ->
         {:error, :no_evidence}
+
+      {:ok, run_ids} ->
+        find_first_complete_run(run_ids)
 
       error ->
         error

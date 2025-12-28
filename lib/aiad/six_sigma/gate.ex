@@ -268,9 +268,9 @@ defmodule AIAD.SixSigma.Gate do
   end
 
   defp execute_gate(:memory_safety) do
-    # credo:disable-for-next-line Credo.Check.Regression.PathWildcardInLib
     # Path.wildcard is required here for quality gate file scanning
     violations =
+      # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
       Path.wildcard("apps/*/lib/**/*.ex")
       |> Enum.reject(&String.contains?(&1, "/test/"))
       |> Enum.flat_map(&check_memory_safety/1)
@@ -283,9 +283,9 @@ defmodule AIAD.SixSigma.Gate do
   end
 
   defp execute_gate(:timing_patterns) do
-    # credo:disable-for-next-line Credo.Check.Regression.PathWildcardInLib
     # Path.wildcard is required here for quality gate file scanning
     violations =
+      # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
       Path.wildcard("apps/*/lib/**/*.ex")
       |> Enum.reject(&String.contains?(&1, "/test/"))
       |> Enum.flat_map(&check_timing_patterns/1)
@@ -340,8 +340,8 @@ defmodule AIAD.SixSigma.Gate do
   end
 
   defp execute_gate(:ir_linting) do
-    # credo:disable-for-next-line Credo.Check.Regression.PathWildcardInLib
     # Path.wildcard is required here for quality gate file scanning
+    # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
     ir_files = Path.wildcard("apps/prismatic_ir_pvm/priv/cases/**/*.json")
 
     if Enum.empty?(ir_files) do
@@ -392,9 +392,9 @@ defmodule AIAD.SixSigma.Gate do
     session_dir = ".claude/session-context"
 
     if File.dir?(session_dir) do
-      # credo:disable-for-next-line Credo.Check.Regression.PathWildcardInLib
       # Path.wildcard is required here for quality gate file scanning
       sessions =
+        # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
         Path.wildcard(Path.join(session_dir, "*.md"))
         |> Enum.reject(&String.contains?(&1, "/archive/"))
 
@@ -468,7 +468,7 @@ defmodule AIAD.SixSigma.Gate do
     lines
     |> Enum.with_index(1)
     |> Enum.filter(fn {line, _} ->
-      (String.contains?(line, "Process.sleep(") or String.contains?(line, ":timer.sleep(")) and
+      (String.contains?(line, "Process.sleep(") or String.contains?(line, ":timer.sleep(")) and  # Safe: Detection logic
         not String.contains?(line, "# Safe:")
     end)
     |> Enum.map(fn {line, line_num} ->

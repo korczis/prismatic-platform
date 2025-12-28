@@ -44,6 +44,7 @@ defmodule Prismatic.AIAD.QualityGuards do
   require Logger
 
   alias Prismatic.AIAD.SixSigma.IncidentTracker
+  alias PrismaticCore.GitTrees
 
   @type gate_name ::
           :compile_warnings
@@ -588,7 +589,11 @@ defmodule Prismatic.AIAD.QualityGuards do
       ~r/secret\s*[:=]\s*["'][^"']{10,}["']/i
     ]
 
-    Path.wildcard("apps/*/lib/**/*.ex")
+    # Use GitTrees O(1) indexed lookup instead of Path.wildcard O(n) traversal
+    {:ok, files} = GitTrees.list_files("apps/", extensions: [".ex"])
+
+    files
+    |> Enum.filter(&String.contains?(&1, "/lib/"))
     |> Enum.flat_map(fn file ->
       case File.read(file) do
         {:ok, content} ->
@@ -607,7 +612,11 @@ defmodule Prismatic.AIAD.QualityGuards do
   end
 
   defp check_unsafe_atoms do
-    Path.wildcard("apps/*/lib/**/*.ex")
+    # Use GitTrees O(1) indexed lookup instead of Path.wildcard O(n) traversal
+    {:ok, files} = GitTrees.list_files("apps/", extensions: [".ex"])
+
+    files
+    |> Enum.filter(&String.contains?(&1, "/lib/"))
     |> Enum.flat_map(fn file ->
       case File.read(file) do
         {:ok, content} ->
@@ -625,7 +634,11 @@ defmodule Prismatic.AIAD.QualityGuards do
 
   defp check_sql_injection_patterns do
     # Check for raw SQL with string interpolation
-    Path.wildcard("apps/*/lib/**/*.ex")
+    # Use GitTrees O(1) indexed lookup instead of Path.wildcard O(n) traversal
+    {:ok, files} = GitTrees.list_files("apps/", extensions: [".ex"])
+
+    files
+    |> Enum.filter(&String.contains?(&1, "/lib/"))
     |> Enum.flat_map(fn file ->
       case File.read(file) do
         {:ok, content} ->
