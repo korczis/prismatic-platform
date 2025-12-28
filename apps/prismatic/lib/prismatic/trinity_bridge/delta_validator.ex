@@ -514,7 +514,7 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
 
       {_error, _exit_code} ->
         # Fallback to Path.wildcard when git ls-tree is unavailable
-        # credo:disable-for-next-line Credo.Check.Warning.ExpensivePathWildcard
+        # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
         Path.wildcard(Path.join(base_path, pattern))
     end
   end

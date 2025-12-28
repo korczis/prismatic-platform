@@ -420,7 +420,7 @@ defmodule PrismaticAgents.Versioning.SpecVersioner do
     ]
 
     # Agent files are searched across multiple umbrella app locations
-    # credo:disable-for-lines:4 Credo.Check.Warning.ExpensivePathWildcard
+    # credo:disable-for-lines:4 Prismatic.Credo.Check.PathWildcardInLib
     found =
       search_paths
       |> Enum.flat_map(&Path.wildcard/1)
@@ -576,8 +576,8 @@ defmodule PrismaticAgents.Versioning.SpecVersioner do
   end
 
   defp list_all_agents do
-    # credo:disable-for-next-line Credo.Check.Warning.ExpensivePathWildcard
     # AIAD agent files are dynamic configuration, not git-tracked source
+    # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
     agent_files = Path.wildcard(Path.join(@agents_dir, "**/*.agent.md"))
 
     agents =

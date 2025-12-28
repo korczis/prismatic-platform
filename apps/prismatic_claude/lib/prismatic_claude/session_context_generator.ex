@@ -331,7 +331,7 @@ defmodule PrismaticClaude.SessionContextGenerator do
 
     # Try to read from .claude/todos
     # Todo files are dynamic user content, not git-tracked source code
-    # credo:disable-for-next-line Credo.Check.Warning.ExpensivePathWildcard
+    # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
     todo_files = Path.wildcard(".claude/todos/**/*.md")
 
     todo_objectives =

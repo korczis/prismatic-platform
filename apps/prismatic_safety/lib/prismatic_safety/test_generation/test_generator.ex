@@ -586,8 +586,8 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
       "apps/*/lib/#{file_path}.ex"
     ]
 
-    # credo:disable-for-next-line Credo.Check.Warning.ExpensivePathWildcard
     # Pattern matching across umbrella apps requires wildcard for dynamic resolution
+    # credo:disable-for-lines:4 Prismatic.Credo.Check.PathWildcardInLib
     found =
       possible_paths
       |> Enum.flat_map(&Path.wildcard/1)

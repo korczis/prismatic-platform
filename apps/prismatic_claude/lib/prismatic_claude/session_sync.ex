@@ -549,8 +549,8 @@ defmodule PrismaticClaude.SessionSync do
     end
 
     try do
-      # credo:disable-for-next-line Credo.Check.Warning.ExpensivePathWildcard
       # Session context files are dynamic, user-specific, and not git-tracked
+      # credo:disable-for-lines:4 Prismatic.Credo.Check.PathWildcardInLib
       files =
         Path.join(session_dir, pattern)
         |> Path.wildcard()
@@ -580,8 +580,8 @@ defmodule PrismaticClaude.SessionSync do
     threshold_date = Date.utc_today() |> Date.add(-days_threshold)
 
     try do
-      # credo:disable-for-next-line Credo.Check.Warning.ExpensivePathWildcard
       # Session files are dynamic and not git-tracked, Path.wildcard is appropriate here
+      # credo:disable-for-lines:4 Prismatic.Credo.Check.PathWildcardInLib
       compressed_count =
         Path.join(session_dir, "*-session.md")
         |> Path.wildcard()
