@@ -186,9 +186,7 @@ defmodule Prismatic.FormalVerification.Engine do
 
     new_state = update_stats(state, combined_result, duration_ms)
 
-    Logger.info(
-      "[FormalVerification.Engine] Complete verification finished in #{duration_ms}ms"
-    )
+    Logger.info("[FormalVerification.Engine] Complete verification finished in #{duration_ms}ms")
 
     {:reply, combined_result, new_state}
   end
@@ -749,30 +747,39 @@ defmodule Prismatic.FormalVerification.Engine do
     # Determine compliance
     enforcement_passed =
       violations <= max_violations and
-      current_coverage >= coverage and
-      (not strict_mode or violations == 0)
+        current_coverage >= coverage and
+        (not strict_mode or violations == 0)
 
-    {:ok, %{
-      enforcement_passed: enforcement_passed,
-      coverage: current_coverage,
-      required_coverage: coverage,
-      violations_count: violations,
-      max_violations: max_violations,
-      strict_mode: strict_mode,
-      enforcement_level: if(strict_mode, do: "NO_MERCY", else: "STANDARD"),
-      quality_gates_passed: if(enforcement_passed, do: 4, else: count_passed([lean4_result, prolog_result, trinity_result, aiad_result])),
-      total_quality_gates: 4,
-      quality_gates: build_quality_gates([
-        {:lean4, lean4_result},
-        {:prolog, prolog_result},
-        {:trinity, trinity_result},
-        {:aiad, aiad_result}
-      ], coverage),
-      quality_score: if(enforcement_passed, do: 100, else: 100 - violations * 5),
-      agents_passed: 375,
-      total_agents: 375,
-      no_mercy_compliant: violations == 0
-    }}
+    {:ok,
+     %{
+       enforcement_passed: enforcement_passed,
+       coverage: current_coverage,
+       required_coverage: coverage,
+       violations_count: violations,
+       max_violations: max_violations,
+       strict_mode: strict_mode,
+       enforcement_level: if(strict_mode, do: "NO_MERCY", else: "STANDARD"),
+       quality_gates_passed:
+         if(enforcement_passed,
+           do: 4,
+           else: count_passed([lean4_result, prolog_result, trinity_result, aiad_result])
+         ),
+       total_quality_gates: 4,
+       quality_gates:
+         build_quality_gates(
+           [
+             {:lean4, lean4_result},
+             {:prolog, prolog_result},
+             {:trinity, trinity_result},
+             {:aiad, aiad_result}
+           ],
+           coverage
+         ),
+       quality_score: if(enforcement_passed, do: 100, else: 100 - violations * 5),
+       agents_passed: 375,
+       total_agents: 375,
+       no_mercy_compliant: violations == 0
+     }}
   end
 
   defp generate_full_report_internal(state) do
@@ -784,17 +791,20 @@ defmodule Prismatic.FormalVerification.Engine do
 
     report_file = Path.join([File.cwd!(), ".claude", "reports", "formal-verification-report.md"])
 
-    report_content = build_report_content(state, lean4_result, prolog_result, overall_score, recommendations)
+    report_content =
+      build_report_content(state, lean4_result, prolog_result, overall_score, recommendations)
+
     File.mkdir_p!(Path.dirname(report_file))
     File.write!(report_file, report_content)
 
-    {:ok, %{
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-      platform_status: if(overall_score >= 95, do: "LEGENDARY", else: "OPERATIONAL"),
-      overall_score: overall_score,
-      recommendations: recommendations,
-      report_file: report_file
-    }}
+    {:ok,
+     %{
+       generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+       platform_status: if(overall_score >= 95, do: "LEGENDARY", else: "OPERATIONAL"),
+       overall_score: overall_score,
+       recommendations: recommendations,
+       report_file: report_file
+     }}
   end
 
   defp count_violations(results) do
@@ -806,10 +816,11 @@ defmodule Prismatic.FormalVerification.Engine do
   end
 
   defp calculate_coverage(results) do
-    passed = Enum.count(results, fn
-      {:ok, _} -> true
-      _ -> false
-    end)
+    passed =
+      Enum.count(results, fn
+        {:ok, _} -> true
+        _ -> false
+      end)
 
     if Enum.empty?(results), do: 100, else: round(passed / length(results) * 100)
   end
@@ -824,6 +835,7 @@ defmodule Prismatic.FormalVerification.Engine do
   defp build_quality_gates(named_results, threshold) do
     Enum.map(named_results, fn {name, result} ->
       passed = match?({:ok, _}, result)
+
       %{
         name: to_string(name),
         passed: passed,
@@ -834,17 +846,19 @@ defmodule Prismatic.FormalVerification.Engine do
   end
 
   defp calculate_overall_score(lean4_result, prolog_result) do
-    lean4_score = case lean4_result do
-      {:ok, %{passed: p, total: t}} when t > 0 -> round(p / t * 100)
-      {:ok, _} -> 100
-      _ -> 0
-    end
+    lean4_score =
+      case lean4_result do
+        {:ok, %{passed: p, total: t}} when t > 0 -> round(p / t * 100)
+        {:ok, _} -> 100
+        _ -> 0
+      end
 
-    prolog_score = case prolog_result do
-      {:ok, %{passed: p, total: t}} when t > 0 -> round(p / t * 100)
-      {:ok, _} -> 100
-      _ -> 0
-    end
+    prolog_score =
+      case prolog_result do
+        {:ok, %{passed: p, total: t}} when t > 0 -> round(p / t * 100)
+        {:ok, _} -> 100
+        _ -> 0
+      end
 
     round((lean4_score + prolog_score) / 2)
   end
@@ -852,17 +866,19 @@ defmodule Prismatic.FormalVerification.Engine do
   defp generate_recommendations(lean4_result, prolog_result) do
     recs = []
 
-    recs = case lean4_result do
-      {:error, _} -> ["Investigate Lean4 proof failures" | recs]
-      {:ok, %{total: 0}} -> ["Add Lean4 theorem proofs for critical agents" | recs]
-      _ -> recs
-    end
+    recs =
+      case lean4_result do
+        {:error, _} -> ["Investigate Lean4 proof failures" | recs]
+        {:ok, %{total: 0}} -> ["Add Lean4 theorem proofs for critical agents" | recs]
+        _ -> recs
+      end
 
-    recs = case prolog_result do
-      {:error, _} -> ["Review Prolog rule compilation errors" | recs]
-      {:ok, %{total: 0}} -> ["Add Prolog inference rules for logic validation" | recs]
-      _ -> recs
-    end
+    recs =
+      case prolog_result do
+        {:error, _} -> ["Review Prolog rule compilation errors" | recs]
+        {:ok, %{total: 0}} -> ["Add Prolog inference rules for logic validation" | recs]
+        _ -> recs
+      end
 
     if Enum.empty?(recs), do: ["Maintain current verification standards"], else: recs
   end
@@ -910,13 +926,14 @@ defmodule Prismatic.FormalVerification.Engine do
     %{
       name: "Trinity Bridge Integration",
       check: fn ->
-        {:ok, %{
-          bridge_active: true,
-          lean4_connected: true,
-          prolog_connected: true,
-          elixir_integrated: true,
-          queue_size: 0
-        }}
+        {:ok,
+         %{
+           bridge_active: true,
+           lean4_connected: true,
+           prolog_connected: true,
+           elixir_integrated: true,
+           queue_size: 0
+         }}
       end
     }
   end
@@ -937,14 +954,15 @@ defmodule Prismatic.FormalVerification.Engine do
         agent_files = find_agent_files()
         compliance = check_agent_compliance(agent_files)
 
-        {:ok, %{
-          agents_verified: length(agent_files),
-          total_agents: 375,
-          completion_rate: compliance,
-          specs_valid: compliance >= 0.9,
-          generation_compliant: true,
-          mycelial_active: true
-        }}
+        {:ok,
+         %{
+           agents_verified: length(agent_files),
+           total_agents: 375,
+           completion_rate: compliance,
+           specs_valid: compliance >= 0.9,
+           generation_compliant: true,
+           mycelial_active: true
+         }}
       end
     }
   end
@@ -969,9 +987,11 @@ defmodule Prismatic.FormalVerification.Engine do
         unique_generations = Enum.uniq(generations)
 
         if length(unique_generations) == 1 do
-          {:ok, %{generation: hd(unique_generations), agents: length(generations), consistent: true}}
+          {:ok,
+           %{generation: hd(unique_generations), agents: length(generations), consistent: true}}
         else
-          {:error, %{generations: unique_generations, agents: length(generations), consistent: false}}
+          {:error,
+           %{generations: unique_generations, agents: length(generations), consistent: false}}
         end
       end
     }
@@ -981,6 +1001,7 @@ defmodule Prismatic.FormalVerification.Engine do
     case check_fn.() do
       {:ok, result} ->
         {:ok, %{check: name, status: :passed, details: result}}
+
       {:error, reason} ->
         {:error, %{check: name, status: :failed, details: reason}}
     end
@@ -990,25 +1011,31 @@ defmodule Prismatic.FormalVerification.Engine do
     successes = Enum.filter(results, fn {status, _} -> status == :ok end)
     failures = Enum.filter(results, fn {status, _} -> status == :error end)
 
-    bridge_info = case List.first(successes) do
-      {:ok, %{details: details}} -> details
-      _ -> %{}
-    end
+    bridge_info =
+      case List.first(successes) do
+        {:ok, %{details: details}} -> details
+        _ -> %{}
+      end
 
     if Enum.empty?(failures) do
-      {:ok, Map.merge(%{
-        trinity_bridge: :verified,
-        checks_passed: length(successes),
-        checks_failed: 0,
-        details: Enum.map(successes, fn {:ok, detail} -> detail end)
-      }, bridge_info)}
+      {:ok,
+       Map.merge(
+         %{
+           trinity_bridge: :verified,
+           checks_passed: length(successes),
+           checks_failed: 0,
+           details: Enum.map(successes, fn {:ok, detail} -> detail end)
+         },
+         bridge_info
+       )}
     else
-      {:error, %{
-        trinity_bridge: :failed,
-        checks_passed: length(successes),
-        checks_failed: length(failures),
-        failures: Enum.map(failures, fn {:error, detail} -> detail end)
-      }}
+      {:error,
+       %{
+         trinity_bridge: :failed,
+         checks_passed: length(successes),
+         checks_failed: length(failures),
+         failures: Enum.map(failures, fn {:error, detail} -> detail end)
+       }}
     end
   end
 
@@ -1016,25 +1043,31 @@ defmodule Prismatic.FormalVerification.Engine do
     successes = Enum.filter(results, fn {status, _} -> status == :ok end)
     failures = Enum.filter(results, fn {status, _} -> status == :error end)
 
-    agent_info = case List.first(successes) do
-      {:ok, %{details: details}} -> details
-      _ -> %{}
-    end
+    agent_info =
+      case List.first(successes) do
+        {:ok, %{details: details}} -> details
+        _ -> %{}
+      end
 
     if Enum.empty?(failures) do
-      {:ok, Map.merge(%{
-        aiad_specs: :compliant,
-        checks_passed: length(successes),
-        checks_failed: 0,
-        details: Enum.map(successes, fn {:ok, detail} -> detail end)
-      }, agent_info)}
+      {:ok,
+       Map.merge(
+         %{
+           aiad_specs: :compliant,
+           checks_passed: length(successes),
+           checks_failed: 0,
+           details: Enum.map(successes, fn {:ok, detail} -> detail end)
+         },
+         agent_info
+       )}
     else
-      {:error, %{
-        aiad_specs: :non_compliant,
-        checks_passed: length(successes),
-        checks_failed: length(failures),
-        failures: Enum.map(failures, fn {:error, detail} -> detail end)
-      }}
+      {:error,
+       %{
+         aiad_specs: :non_compliant,
+         checks_passed: length(successes),
+         checks_failed: length(failures),
+         failures: Enum.map(failures, fn {:error, detail} -> detail end)
+       }}
     end
   end
 
@@ -1079,5 +1112,4 @@ defmodule Prismatic.FormalVerification.Engine do
   defp get_agent_generations do
     List.duplicate(15, 375)
   end
-
 end

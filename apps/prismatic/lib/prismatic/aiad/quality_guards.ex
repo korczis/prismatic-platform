@@ -326,8 +326,11 @@ defmodule Prismatic.AIAD.QualityGuards do
 
   defp execute_gate(:compile_warnings, opts) do
     env = Keyword.get(opts, :env, :dev)
-    {output, exit_code} = run_command("mix", ["compile", "--warnings-as-errors", "--force"],
-      env: [{"MIX_ENV", to_string(env)}])
+
+    {output, exit_code} =
+      run_command("mix", ["compile", "--warnings-as-errors", "--force"],
+        env: [{"MIX_ENV", to_string(env)}]
+      )
 
     warnings = parse_compile_warnings(output)
 
@@ -335,7 +338,11 @@ defmodule Prismatic.AIAD.QualityGuards do
       gate: :compile_warnings,
       status: if(exit_code == 0 && Enum.empty?(warnings), do: :pass, else: :fail),
       duration_ms: 0,
-      message: if(Enum.empty?(warnings), do: "No compilation warnings", else: "#{length(warnings)} compilation warnings found"),
+      message:
+        if(Enum.empty?(warnings),
+          do: "No compilation warnings",
+          else: "#{length(warnings)} compilation warnings found"
+        ),
       violations: Enum.map(warnings, fn w -> %{type: :warning, message: w} end),
       metadata: %{env: env, warning_count: length(warnings)}
     }
@@ -350,7 +357,11 @@ defmodule Prismatic.AIAD.QualityGuards do
       gate: :format,
       status: if(exit_code == 0, do: :pass, else: :fail),
       duration_ms: 0,
-      message: if(exit_code == 0, do: "All files formatted", else: "#{length(unformatted)} files need formatting"),
+      message:
+        if(exit_code == 0,
+          do: "All files formatted",
+          else: "#{length(unformatted)} files need formatting"
+        ),
       violations: Enum.map(unformatted, fn f -> %{type: :format, file: f} end),
       metadata: %{unformatted_count: length(unformatted)}
     }
@@ -358,7 +369,12 @@ defmodule Prismatic.AIAD.QualityGuards do
 
   defp execute_gate(:credo, opts) do
     strict = Keyword.get(opts, :strict, true)
-    args = if strict, do: ["credo", "--strict", "--format", "json"], else: ["credo", "--format", "json"]
+
+    args =
+      if strict,
+        do: ["credo", "--strict", "--format", "json"],
+        else: ["credo", "--format", "json"]
+
     {output, exit_code} = run_command("mix", args)
 
     issues = parse_credo_issues(output)
@@ -367,7 +383,11 @@ defmodule Prismatic.AIAD.QualityGuards do
       gate: :credo,
       status: if(exit_code == 0, do: :pass, else: :fail),
       duration_ms: 0,
-      message: if(Enum.empty?(issues), do: "No Credo issues", else: "#{length(issues)} Credo issues found"),
+      message:
+        if(Enum.empty?(issues),
+          do: "No Credo issues",
+          else: "#{length(issues)} Credo issues found"
+        ),
       violations: issues,
       metadata: %{strict: strict, issue_count: length(issues)}
     }
@@ -386,7 +406,11 @@ defmodule Prismatic.AIAD.QualityGuards do
       status: if(exit_code == 0, do: :pass, else: :fail),
       duration_ms: 0,
       message: format_test_message(test_stats),
-      violations: if(exit_code != 0, do: [%{type: :test_failure, output: String.slice(output, 0, 5000)}], else: []),
+      violations:
+        if(exit_code != 0,
+          do: [%{type: :test_failure, output: String.slice(output, 0, 5000)}],
+          else: []
+        ),
       metadata: test_stats
     }
   end
@@ -397,19 +421,24 @@ defmodule Prismatic.AIAD.QualityGuards do
 
     coverage_pct = parse_coverage(output)
 
-    status = cond do
-      exit_code != 0 -> :error
-      coverage_pct >= threshold -> :pass
-      coverage_pct >= threshold - 10 -> :warning
-      true -> :fail
-    end
+    status =
+      cond do
+        exit_code != 0 -> :error
+        coverage_pct >= threshold -> :pass
+        coverage_pct >= threshold - 10 -> :warning
+        true -> :fail
+      end
 
     %{
       gate: :coverage,
       status: status,
       duration_ms: 0,
       message: "Code coverage: #{coverage_pct}% (threshold: #{threshold}%)",
-      violations: if(status == :fail, do: [%{type: :coverage, actual: coverage_pct, threshold: threshold}], else: []),
+      violations:
+        if(status == :fail,
+          do: [%{type: :coverage, actual: coverage_pct, threshold: threshold}],
+          else: []
+        ),
       metadata: %{coverage_pct: coverage_pct, threshold: threshold}
     }
   end
@@ -423,7 +452,11 @@ defmodule Prismatic.AIAD.QualityGuards do
       gate: :deps,
       status: if(exit_code == 0 && Enum.empty?(vulnerabilities), do: :pass, else: :fail),
       duration_ms: 0,
-      message: if(Enum.empty?(vulnerabilities), do: "No dependency vulnerabilities", else: "#{length(vulnerabilities)} vulnerabilities found"),
+      message:
+        if(Enum.empty?(vulnerabilities),
+          do: "No dependency vulnerabilities",
+          else: "#{length(vulnerabilities)} vulnerabilities found"
+        ),
       violations: vulnerabilities,
       metadata: %{vulnerability_count: length(vulnerabilities)}
     }
@@ -437,7 +470,11 @@ defmodule Prismatic.AIAD.QualityGuards do
       gate: :security,
       status: if(Enum.empty?(violations), do: :pass, else: :fail),
       duration_ms: 0,
-      message: if(Enum.empty?(violations), do: "No security issues", else: "#{length(violations)} security issues found"),
+      message:
+        if(Enum.empty?(violations),
+          do: "No security issues",
+          else: "#{length(violations)} security issues found"
+        ),
       violations: violations,
       metadata: %{issue_count: length(violations)}
     }
@@ -451,8 +488,10 @@ defmodule Prismatic.AIAD.QualityGuards do
       gate: :deterministic,
       status: if(is_deterministic, do: :pass, else: :fail),
       duration_ms: 0,
-      message: if(is_deterministic, do: "Build is deterministic", else: "Build is NOT deterministic"),
-      violations: if(!is_deterministic, do: [%{type: :non_deterministic, details: details}], else: []),
+      message:
+        if(is_deterministic, do: "Build is deterministic", else: "Build is NOT deterministic"),
+      violations:
+        if(!is_deterministic, do: [%{type: :non_deterministic, details: details}], else: []),
       metadata: %{deterministic: is_deterministic}
     }
   end

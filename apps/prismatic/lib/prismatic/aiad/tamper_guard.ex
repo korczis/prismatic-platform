@@ -514,6 +514,7 @@ defmodule Prismatic.AIAD.TamperGuard do
       {:ok, content} ->
         # Decode with atoms for main keys, but keep file paths as strings
         decoded = Jason.decode!(content)
+
         %{
           version: decoded["version"],
           generated_at: decoded["generated_at"],

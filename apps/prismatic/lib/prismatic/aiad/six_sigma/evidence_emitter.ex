@@ -658,7 +658,9 @@ defmodule Prismatic.AIAD.SixSigma.EvidenceEmitter do
               # Recurse to verify rest of chain
               verify_chain_from(prev_evidence)
             else
-              {:error, {:chain_broken, %{run_id: prev_id, expected: prev_digest, actual: prev_evidence.digest}}}
+              {:error,
+               {:chain_broken,
+                %{run_id: prev_id, expected: prev_digest, actual: prev_evidence.digest}}}
             end
 
           {:error, :not_found} ->
@@ -840,26 +842,26 @@ defmodule Prismatic.AIAD.SixSigma.EvidenceEmitter do
 
   defp get_git_branch do
     git_cmd(["rev-parse", "--abbrev-ref", "HEAD"])
-    |> List.first()
-    || "unknown"
+    |> List.first() ||
+      "unknown"
   end
 
   defp get_git_commit do
     git_cmd(["rev-parse", "HEAD"])
-    |> List.first()
-    || "unknown"
+    |> List.first() ||
+      "unknown"
   end
 
   defp get_git_commit_short do
     git_cmd(["rev-parse", "--short", "HEAD"])
-    |> List.first()
-    || "0000000"
+    |> List.first() ||
+      "0000000"
   end
 
   defp get_git_remote do
     git_cmd(["config", "--get", "remote.origin.url"])
-    |> List.first()
-    || "unknown"
+    |> List.first() ||
+      "unknown"
   end
 
   defp git_cmd(args) do

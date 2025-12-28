@@ -73,7 +73,6 @@ defmodule Prismatic.AIAD.ComplianceStamper do
          {:ok, gate_results} <- load_gate_results(),
          :ok <- validate_gate_results(gate_results, validate_gates),
          {:ok, kpi_summary} <- extract_kpi_summary(gate_results) do
-
       stamp = %{
         version: "2.0.0",
         timestamp: DateTime.utc_now(),
@@ -133,7 +132,6 @@ defmodule Prismatic.AIAD.ComplianceStamper do
          :ok <- verify_git_sha_match(stamp, expected_git_sha),
          :ok <- verify_evidence_binding(stamp),
          :ok <- verify_contract_binding(stamp) do
-
       Logger.info("Compliance stamp verification: PASSED")
       {:ok, :valid}
     else
@@ -198,26 +196,34 @@ defmodule Prismatic.AIAD.ComplianceStamper do
     stamp_files = Path.wildcard(Path.join(@stamp_history_path, "*.json"))
     now = DateTime.utc_now()
 
-    {expired, valid} = Enum.split_with(stamp_files, fn file ->
-      case load_stamp(file) do
-        {:ok, stamp} ->
-          case DateTime.from_iso8601(stamp.expires_at) do
-            {:ok, expires_at, _} -> DateTime.after?(now, expires_at)
-            _ -> true  # Consider invalid dates as expired
-          end
-        _ -> true  # Consider corrupted stamps as expired
-      end
-    end)
+    {expired, valid} =
+      Enum.split_with(stamp_files, fn file ->
+        case load_stamp(file) do
+          {:ok, stamp} ->
+            case DateTime.from_iso8601(stamp.expires_at) do
+              {:ok, expires_at, _} -> DateTime.after?(now, expires_at)
+              # Consider invalid dates as expired
+              _ -> true
+            end
+
+          # Consider corrupted stamps as expired
+          _ ->
+            true
+        end
+      end)
 
     # Remove expired stamps
     Enum.each(expired, &File.rm/1)
 
-    Logger.info("Cleaned up #{length(expired)} expired stamps, #{length(valid)} valid stamps remain")
+    Logger.info(
+      "Cleaned up #{length(expired)} expired stamps, #{length(valid)} valid stamps remain"
+    )
 
-    {:ok, %{
-      expired_removed: length(expired),
-      valid_remaining: length(valid)
-    }}
+    {:ok,
+     %{
+       expired_removed: length(expired),
+       valid_remaining: length(valid)
+     }}
   end
 
   # Private Functions
@@ -250,10 +256,12 @@ defmodule Prismatic.AIAD.ComplianceStamper do
     case System.cmd("git", ["branch", "--show-current"]) do
       {branch, 0} ->
         branch = String.trim(branch)
+
         if branch in ["main", "master", "production"] do
           :ok
         else
-          {:error, "Compliance stamps can only be generated on main/master/production branches, current: #{branch}"}
+          {:error,
+           "Compliance stamps can only be generated on main/master/production branches, current: #{branch}"}
         end
 
       {_, _} ->
@@ -271,6 +279,7 @@ defmodule Prismatic.AIAD.ComplianceStamper do
           job_id: get_job_id(attestation),
           ci_details: attestation.ci_details
         }
+
         {:ok, environment}
 
       {:error, reason} ->
@@ -280,16 +289,16 @@ defmodule Prismatic.AIAD.ComplianceStamper do
 
   defp get_pipeline_id(attestation) do
     attestation.ci_details["pipeline_id"] ||
-    System.get_env("CI_PIPELINE_ID") ||
-    System.get_env("GITHUB_RUN_ID") ||
-    "unknown"
+      System.get_env("CI_PIPELINE_ID") ||
+      System.get_env("GITHUB_RUN_ID") ||
+      "unknown"
   end
 
   defp get_job_id(attestation) do
     attestation.ci_details["job_id"] ||
-    System.get_env("CI_JOB_ID") ||
-    System.get_env("GITHUB_JOB") ||
-    "unknown"
+      System.get_env("CI_JOB_ID") ||
+      System.get_env("GITHUB_JOB") ||
+      "unknown"
   end
 
   defp get_current_evidence_digest do
@@ -307,10 +316,11 @@ defmodule Prismatic.AIAD.ComplianceStamper do
     case File.read(contract_digest_path) do
       {:ok, content} ->
         # Extract just the hash part (before the filename)
-        digest = content
-        |> String.trim()
-        |> String.split()
-        |> List.first()
+        digest =
+          content
+          |> String.trim()
+          |> String.split()
+          |> List.first()
 
         {:ok, digest}
 
@@ -329,7 +339,8 @@ defmodule Prismatic.AIAD.ComplianceStamper do
           {:error, reason} -> {:error, "Cannot decode gate results: #{reason}"}
         end
 
-      {:error, reason} -> {:error, "Cannot read gate results: #{reason}"}
+      {:error, reason} ->
+        {:error, "Cannot read gate results: #{reason}"}
     end
   end
 
@@ -367,14 +378,16 @@ defmodule Prismatic.AIAD.ComplianceStamper do
   defp summarize_gate_results(gate_results) do
     gates = get_in(gate_results, ["gates"]) || %{}
 
-    gate_summary = Enum.map(gates, fn {gate_name, gate_data} ->
-      {gate_name, %{
-        status: gate_data["status"],
-        duration_ms: gate_data["duration_ms"],
-        critical: gate_data["critical"]
-      }}
-    end)
-    |> Enum.into(%{})
+    gate_summary =
+      Enum.map(gates, fn {gate_name, gate_data} ->
+        {gate_name,
+         %{
+           status: gate_data["status"],
+           duration_ms: gate_data["duration_ms"],
+           critical: gate_data["critical"]
+         }}
+      end)
+      |> Enum.into(%{})
 
     %{
       summary: gate_results["summary"],
@@ -413,16 +426,21 @@ defmodule Prismatic.AIAD.ComplianceStamper do
           {:error, reason} -> {:error, "Failed to decode stamp: #{reason}"}
         end
 
-      {:error, :enoent} -> {:error, :enoent}
-      {:error, reason} -> {:error, "Failed to read stamp: #{reason}"}
+      {:error, :enoent} ->
+        {:error, :enoent}
+
+      {:error, reason} ->
+        {:error, "Failed to read stamp: #{reason}"}
     end
   end
 
   defp verify_stamp_integrity(stamp) do
     stored_digest = stamp.stamp_digest
-    computed_digest = stamp
-    |> Map.delete(:stamp_digest)
-    |> compute_stamp_digest()
+
+    computed_digest =
+      stamp
+      |> Map.delete(:stamp_digest)
+      |> compute_stamp_digest()
 
     if stored_digest == computed_digest do
       :ok
@@ -483,10 +501,11 @@ defmodule Prismatic.AIAD.ComplianceStamper do
 
   defp compute_stamp_digest(stamp) do
     # Create canonical representation for hashing
-    canonical = stamp
-    |> Map.delete(:stamp_digest)
-    |> Jason.encode!()
-    |> String.replace(~r/\s+/, "")
+    canonical =
+      stamp
+      |> Map.delete(:stamp_digest)
+      |> Jason.encode!()
+      |> String.replace(~r/\s+/, "")
 
     :crypto.hash(:sha256, canonical) |> Base.encode16(case: :lower)
   end

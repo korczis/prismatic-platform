@@ -182,7 +182,6 @@ defmodule Prismatic.FormalVerification.QualityGateIntegration do
            details: result,
            message: "Formal verification failed"
          }}
-
     end
   end
 
@@ -209,7 +208,6 @@ defmodule Prismatic.FormalVerification.QualityGateIntegration do
            verification_status: result.status,
            message: "NMND violation: Formal verification failed"
          }}
-
     end
   end
 
