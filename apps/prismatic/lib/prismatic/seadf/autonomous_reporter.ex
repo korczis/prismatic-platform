@@ -1502,7 +1502,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   defp has_relevant_changes?(_target, _state) do
     # Check if there have been recent changes
     case System.cmd("git", ["log", "--oneline", "--since='1 hour ago'"], stderr_to_stdout: true) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length() > 0
+      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.any?()
       _ -> false
     end
   end
@@ -1531,7 +1531,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     case System.cmd("git", ["log", "--oneline", "--since='1 hour ago'", "--", ".aiad/agents/"],
            stderr_to_stdout: true
          ) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length() > 0
+      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.any?()
       _ -> false
     end
   end
@@ -1541,7 +1541,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     case System.cmd("git", ["log", "--oneline", "--since='1 hour ago'", "--", ".aiad/commands/"],
            stderr_to_stdout: true
          ) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length() > 0
+      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.any?()
       _ -> false
     end
   end

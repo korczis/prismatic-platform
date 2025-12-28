@@ -550,7 +550,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
     factors = [
       if(Map.get(result, :user_explicit_choice, false), do: 0.5, else: 0.0),
       if(Map.get(result, :context), do: 0.3, else: 0.0),
-      if(Map.get(result, :interaction_history, []) |> length() > 0, do: 0.2, else: 0.0)
+      if(Map.get(result, :interaction_history, []) != [], do: 0.2, else: 0.0)
     ]
 
     Enum.sum(factors)
