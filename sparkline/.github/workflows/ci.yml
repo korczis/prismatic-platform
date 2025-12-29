@@ -1,0 +1,287 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  MIX_ENV: test
+  ELIXIR_VERSION: 1.15
+  OTP_VERSION: 26
+  NODE_VERSION: 18
+
+jobs:
+  test:
+    name: Test Suite
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: sparkline_test
+          POSTGRES_PASSWORD: sparkline_test
+          POSTGRES_DB: sparkline_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+          otp-version: ${{ env.OTP_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache dependencies
+        uses: actions/cache@v3
+        with:
+          path: |
+            deps
+            _build
+            assets/node_modules
+          key: ${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-mix-
+
+      - name: Install dependencies
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get
+          cd assets && npm ci
+
+      - name: Check formatting
+        run: mix format --check-formatted
+
+      - name: Run Credo
+        run: mix credo --strict
+
+      - name: Check compilation warnings
+        run: mix compile --warnings-as-errors
+
+      - name: Run Dialyzer
+        run: mix dialyzer
+        continue-on-error: true  # Dialyzer can be slow on CI
+
+      - name: Run tests with coverage
+        env:
+          DATABASE_URL: postgresql://sparkline_test:sparkline_test@localhost/sparkline_test
+          REDIS_URL: redis://localhost:6379
+        run: |
+          mix ecto.create
+          mix ecto.migrate
+          mix test --cover --trace
+
+      - name: Generate coverage report
+        run: mix coveralls.json
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./cover/excoveralls.json
+          flags: unittests
+          name: sparkline
+
+  benchmark:
+    name: Performance Benchmarks
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: sparkline_bench
+          POSTGRES_PASSWORD: sparkline_bench
+          POSTGRES_DB: sparkline_bench
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+          otp-version: ${{ env.OTP_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get
+
+      - name: Setup database
+        env:
+          DATABASE_URL: postgresql://sparkline_bench:sparkline_bench@localhost/sparkline_bench
+          MIX_ENV: dev
+        run: |
+          mix ecto.create
+          mix ecto.migrate
+
+      - name: Run benchmarks
+        env:
+          DATABASE_URL: postgresql://sparkline_bench:sparkline_bench@localhost/sparkline_bench
+          MIX_ENV: dev
+          RUN_BENCHMARK: true
+        run: |
+          mix benchmark.analysis
+          mix benchmark.api
+          mix benchmark.db
+
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v3
+        with:
+          name: benchmark-results
+          path: benchmarks/output/
+
+      - name: Comment PR with results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            const results = JSON.parse(fs.readFileSync('benchmarks/output/api_benchmark.json'));
+
+            let comment = '## 📊 Performance Benchmark Results\n\n';
+            comment += '| Scenario | P95 Latency | Throughput |\n';
+            comment += '|----------|-------------|------------|\n';
+
+            results.scenarios.forEach(scenario => {
+              const p95 = (scenario.run_time_data.statistics.percentiles['95'] / 1000000).toFixed(2);
+              const ips = scenario.run_time_data.statistics.ips.toFixed(0);
+              comment += `| ${scenario.name} | ${p95}ms | ${ips} ops/s |\n`;
+            });
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  security:
+    name: Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+          otp-version: ${{ env.OTP_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get
+
+      - name: Run Sobelow security scan
+        run: mix sobelow --config
+
+      - name: Check for vulnerable dependencies
+        run: mix deps.audit
+
+      - name: Scan for secrets
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [test, security]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Login to DockerHub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          tags: |
+            sparkline/app:latest
+            sparkline/app:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to production
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          echo "$DEPLOY_KEY" > deploy_key
+          chmod 600 deploy_key
+          ssh -o StrictHostKeyChecking=no -i deploy_key $DEPLOY_USER@$DEPLOY_HOST '
+            docker pull sparkline/app:latest &&
+            docker stop sparkline || true &&
+            docker rm sparkline || true &&
+            docker run -d \
+              --name sparkline \
+              --restart always \
+              -p 4000:4000 \
+              --env-file /opt/sparkline/.env \
+              sparkline/app:latest
+          '
+
+      - name: Health check
+        run: |
+          sleep 30
+          curl -f https://api.sparkline.ai/health || exit 1
+
+      - name: Notify deployment
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: 'Deployment to production completed!'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        if: always()

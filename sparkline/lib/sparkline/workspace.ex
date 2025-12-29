@@ -1,0 +1,200 @@
+defmodule Sparkline.Workspace do
+  @moduledoc """
+  The Workspace context for multi-tenant management.
+  """
+
+  import Ecto.Query, warn: false
+  alias Sparkline.Repo
+  alias Sparkline.Workspace.{Workspace, Membership}
+  alias Sparkline.Auth.User
+
+  @doc """
+  Returns the list of workspaces for a user.
+  """
+  def list_user_workspaces(%User{id: user_id}) do
+    from(w in Workspace,
+      join: m in Membership,
+      on: m.workspace_id == w.id,
+      where: m.user_id == ^user_id and is_nil(m.revoked_at),
+      where: w.is_active == true,
+      select: {w, m.role}
+    )
+    |> Repo.all()
+  end
+
+  @doc """
+  Gets a single workspace.
+  """
+  def get_workspace!(id), do: Repo.get!(Workspace, id)
+  def get_workspace(id), do: Repo.get(Workspace, id)
+
+  @doc """
+  Gets a workspace by slug.
+  """
+  def get_workspace_by_slug(slug) when is_binary(slug) do
+    Repo.get_by(Workspace, slug: slug, is_active: true)
+  end
+
+  @doc """
+  Creates a workspace with an owner.
+  """
+  def create_workspace(%User{} = owner, attrs \\ %{}) do
+    Repo.transaction(fn ->
+      with {:ok, workspace} <- create_workspace_only(attrs),
+           {:ok, _membership} <- create_membership(workspace, owner, "owner") do
+        workspace
+      else
+        {:error, changeset} -> Repo.rollback(changeset)
+      end
+    end)
+  end
+
+  defp create_workspace_only(attrs) do
+    %Workspace{}
+    |> Workspace.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a workspace.
+  """
+  def update_workspace(%Workspace{} = workspace, attrs) do
+    workspace
+    |> Workspace.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a workspace (soft delete).
+  """
+  def delete_workspace(%Workspace{} = workspace) do
+    workspace
+    |> Ecto.Changeset.change(is_active: false)
+    |> Repo.update()
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking workspace changes.
+  """
+  def change_workspace(%Workspace{} = workspace, attrs \\ %{}) do
+    Workspace.changeset(workspace, attrs)
+  end
+
+  ## Memberships
+
+  @doc """
+  Gets a user's membership in a workspace.
+  """
+  def get_membership(%User{id: user_id}, %Workspace{id: workspace_id}) do
+    Repo.get_by(Membership, user_id: user_id, workspace_id: workspace_id)
+    |> maybe_active_membership()
+  end
+
+  defp maybe_active_membership(nil), do: nil
+  defp maybe_active_membership(%Membership{revoked_at: nil} = membership), do: membership
+  defp maybe_active_membership(_), do: nil
+
+  @doc """
+  Creates a membership.
+  """
+  def create_membership(%Workspace{} = workspace, %User{} = user, role, invited_by \\ nil) do
+    attrs = %{
+      workspace_id: workspace.id,
+      user_id: user.id,
+      role: role,
+      invited_by_id: invited_by && invited_by.id,
+      invited_at: DateTime.utc_now()
+    }
+
+    %Membership{}
+    |> Membership.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a membership.
+  """
+  def update_membership(%Membership{} = membership, attrs) do
+    membership
+    |> Membership.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Accepts a membership invitation.
+  """
+  def accept_membership(%Membership{} = membership) do
+    membership
+    |> Ecto.Changeset.change(accepted_at: DateTime.utc_now())
+    |> Repo.update()
+  end
+
+  @doc """
+  Revokes a membership.
+  """
+  def revoke_membership(%Membership{} = membership, %User{} = revoked_by) do
+    membership
+    |> Ecto.Changeset.change(%{
+      revoked_at: DateTime.utc_now(),
+      revoked_by_id: revoked_by.id
+    })
+    |> Repo.update()
+  end
+
+  @doc """
+  Lists workspace members.
+  """
+  def list_members(%Workspace{id: workspace_id}) do
+    from(m in Membership,
+      join: u in User,
+      on: m.user_id == u.id,
+      where: m.workspace_id == ^workspace_id and is_nil(m.revoked_at),
+      preload: [:user],
+      order_by: [asc: m.role, asc: m.inserted_at]
+    )
+    |> Repo.all()
+  end
+
+  @doc """
+  Checks if a user has permission in a workspace.
+  """
+  def has_permission?(%User{} = user, %Workspace{} = workspace, permission) do
+    case get_membership(user, workspace) do
+      nil -> false
+      membership -> Membership.has_permission?(membership, permission)
+    end
+  end
+
+  @doc """
+  Checks if a user has any of the given permissions in a workspace.
+  """
+  def has_any_permission?(%User{} = user, %Workspace{} = workspace, permissions) do
+    case get_membership(user, workspace) do
+      nil -> false
+      membership -> Membership.has_any_permission?(membership, permissions)
+    end
+  end
+
+  @doc """
+  Checks if a user has all of the given permissions in a workspace.
+  """
+  def has_all_permissions?(%User{} = user, %Workspace{} = workspace, permissions) do
+    case get_membership(user, workspace) do
+      nil -> false
+      membership -> Membership.has_all_permissions?(membership, permissions)
+    end
+  end
+
+  @doc """
+  Checks workspace usage against limits.
+  """
+  def check_usage_limits(%Workspace{} = workspace) do
+    # This would typically check against usage_events table
+    # For now, returning dummy data
+    %{
+      api_calls: %{used: 0, limit: workspace.api_calls_limit},
+      analyses: %{used: 0, limit: workspace.analyses_limit},
+      storage_mb: %{used: 0, limit: workspace.storage_limit_mb}
+    }
+  end
+end

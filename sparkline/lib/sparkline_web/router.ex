@@ -1,0 +1,153 @@
+defmodule SparklineWeb.Router do
+  use SparklineWeb, :router
+
+  pipeline :browser do
+    plug :accepts, ["html"]
+    plug :fetch_session
+    plug :fetch_live_flash
+    plug :put_root_layout, html: {SparklineWeb.Layouts, :root}
+    plug :protect_from_forgery
+    plug :put_secure_browser_headers
+  end
+
+  pipeline :api do
+    plug :accepts, ["json"]
+  end
+
+  pipeline :api_auth do
+    plug SparklineWeb.Plugs.ApiAuth
+  end
+
+  pipeline :jwt_auth do
+    plug SparklineWeb.Plugs.JwtAuth
+  end
+
+  pipeline :security do
+    plug SparklineWeb.Plugs.RateLimiterPlug
+    plug SparklineWeb.Plugs.RequestValidator
+    plug SparklineWeb.Plugs.AuditLogger
+  end
+
+  # Health check endpoints (no auth required)
+  scope "/health", SparklineWeb do
+    pipe_through :api
+
+    get "/", HealthController, :health
+    get "/ready", HealthController, :ready
+    get "/live", HealthController, :liveness
+    get "/metrics", HealthController, :metrics
+    get "/version", HealthController, :version
+  end
+
+  # Webhook endpoints (no auth, signature verification in controller)
+  scope "/webhooks", SparklineWeb do
+    pipe_through :api
+
+    post "/dodo", WebhookController, :dodo
+    post "/aiad", WebhookController, :aiad
+    get "/health", WebhookController, :health
+  end
+
+  scope "/", SparklineWeb do
+    pipe_through :browser
+
+    get "/", PageController, :home
+  end
+
+  # API endpoints - Public
+  scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
+    pipe_through [:api, :security]
+
+    # Authentication endpoints (no auth required)
+    scope "/auth" do
+      post "/register", AuthController, :register
+      post "/login", AuthController, :login
+      post "/refresh", AuthController, :refresh
+      post "/forgot_password", AuthController, :forgot_password
+      post "/reset_password", AuthController, :reset_password
+      post "/request_confirmation", AuthController, :request_confirmation
+      get "/confirm", AuthController, :confirm_email
+    end
+  end
+
+  # Authenticated endpoints with JWT
+  scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
+    pipe_through [:api, :security, :jwt_auth]
+
+    # Auth endpoints requiring authentication
+    post "/auth/logout", AuthController, :logout
+
+    # User profile management
+    get "/me", UserController, :me
+    put "/me", UserController, :update
+    put "/me/password", UserController, :change_password
+    delete "/me", UserController, :delete
+
+    # Workspace management
+    resources "/workspaces", WorkspaceController do
+      resources "/members", WorkspaceMemberController
+      resources "/api_keys", ApiKeyController
+    end
+
+    # Billing management
+    scope "/billing" do
+      get "/subscription", BillingController, :subscription
+      put "/subscription", BillingController, :update_subscription
+      delete "/subscription", BillingController, :cancel_subscription
+      get "/usage", BillingController, :usage
+      get "/quota/:event_type", BillingController, :check_quota
+      get "/invoices", BillingController, :invoices
+      get "/invoices/:id", BillingController, :invoice
+      get "/reconciliation", BillingController, :reconciliation_report
+
+      # Payment methods
+      get "/payment_methods", BillingController, :payment_methods
+      post "/payment_methods", BillingController, :add_payment_method
+      delete "/payment_methods/:id", BillingController, :remove_payment_method
+      put "/payment_methods/:id/default", BillingController, :set_default_payment_method
+
+      # Checkout and portal
+      post "/checkout", BillingController, :create_checkout_session
+      post "/portal", BillingController, :create_portal_session
+      get "/plans", BillingController, :plans
+    end
+  end
+
+  # Authenticated API endpoints
+  scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
+    pipe_through [:api, :api_auth]
+
+    # Main analysis endpoint
+    post "/analyze", AnalysisController, :create
+
+    # Analysis management
+    resources "/analyses", AnalysisController, only: [:index, :show, :delete] do
+      post "/retry", AnalysisController, :retry, as: :retry
+    end
+
+    # Analysis statistics
+    get "/analyses/stats", AnalysisController, :stats
+
+    # TODO: Future endpoints
+    # resources "/workspaces", WorkspaceController
+    # get "/usage", UsageController, :index
+    # get "/billing/subscription", BillingController, :subscription
+  end
+
+  # Enable LiveDashboard and Swoosh mailbox preview in development
+  if Application.compile_env(:sparkline, :dev_routes) do
+    # If you want to use the LiveDashboard in production, you should put
+    # it behind authentication and allow only admins to access it.
+    # If your application does not have an admins-only section yet,
+    # you can use Plug.BasicAuth to set up some basic authentication
+    # as long as you are also using SSL (which you should anyway).
+    import Phoenix.LiveDashboard.Router
+
+    scope "/dev" do
+      pipe_through :browser
+
+      live_dashboard "/dashboard", metrics: SparklineWeb.Telemetry
+      forward "/mailbox", Plug.Swoosh.MailboxPreview
+    end
+  end
+end

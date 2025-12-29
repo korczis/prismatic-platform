@@ -1,0 +1,272 @@
+defmodule Sparkline.Analysis.PlatformAdapter do
+  @moduledoc """
+  Adapts analysis results to platform-specific requirements and best practices.
+  """
+
+  @platform_limits %{
+    "x" => %{char_limit: 280, hashtag_limit: 3, media_recommended: true},
+    "twitter" => %{char_limit: 280, hashtag_limit: 3, media_recommended: true},
+    "instagram" => %{char_limit: 2200, hashtag_limit: 30, media_required: true},
+    "tiktok" => %{char_limit: 2200, hashtag_limit: 100, video_required: true},
+    "linkedin" => %{char_limit: 3000, hashtag_limit: 5, professional_tone: true},
+    "facebook" => %{char_limit: 63206, hashtag_limit: 10, media_recommended: true},
+    "threads" => %{char_limit: 500, hashtag_limit: 5, media_recommended: true}
+  }
+
+  @doc """
+  Adapts analysis results to a specific platform's requirements.
+  """
+  def adapt(platform, epistemic_result, content) do
+    platform_key = String.downcase(platform)
+    limits = Map.get(@platform_limits, platform_key, %{})
+
+    %{
+      platform: platform,
+      limits: limits,
+      optimization_suggestions: get_optimization_suggestions(platform_key, content, epistemic_result),
+      content_edits: suggest_edits(platform_key, content, limits),
+      best_practices: get_best_practices(platform_key),
+      predicted_performance: predict_platform_performance(platform_key, epistemic_result)
+    }
+  end
+
+  defp get_optimization_suggestions("x", content, epistemic_result) do
+    suggestions = []
+
+    # Character count optimization
+    char_count = String.length(content)
+    suggestions = if char_count > 280 do
+      suggestions ++ ["Shorten content to fit 280 character limit"]
+    else
+      suggestions
+    end
+
+    # Thread suggestion
+    suggestions = if char_count > 500 do
+      suggestions ++ ["Consider breaking into a thread for better engagement"]
+    else
+      suggestions
+    end
+
+    # Media suggestion
+    suggestions = if epistemic_result.confidence < 0.7 do
+      suggestions ++ ["Add an image or video to increase engagement by 30-50%"]
+    else
+      suggestions
+    end
+
+    # Timing
+    suggestions ++ ["Post during peak hours (9-10am or 7-9pm local time)"]
+  end
+
+  defp get_optimization_suggestions("twitter", content, epistemic_result) do
+    get_optimization_suggestions("x", content, epistemic_result)
+  end
+
+  defp get_optimization_suggestions("instagram", content, _epistemic_result) do
+    suggestions = []
+
+    # Hashtag optimization
+    hashtag_count = length(Regex.scan(~r/#\w+/, content))
+    suggestions = cond do
+      hashtag_count < 5 ->
+        suggestions ++ ["Add 5-10 relevant hashtags for better discovery"]
+      hashtag_count > 30 ->
+        suggestions ++ ["Reduce hashtags to 30 or fewer"]
+      true ->
+        suggestions
+    end
+
+    # Caption structure
+    suggestions = if not String.contains?(content, "\n") do
+      suggestions ++ ["Add line breaks for better readability"]
+    else
+      suggestions
+    end
+
+    # Call-to-action
+    suggestions = if not Regex.match?(~r/\b(link|bio|comment|share|save|follow)\b/i, content) do
+      suggestions ++ ["Add a clear call-to-action"]
+    else
+      suggestions
+    end
+
+    # Carousel suggestion
+    suggestions ++ ["Consider carousel posts for 3x higher engagement"]
+  end
+
+  defp get_optimization_suggestions("tiktok", content, epistemic_result) do
+    suggestions = []
+
+    # Hook optimization
+    suggestions = suggestions ++ ["Place your hook in the first 3 seconds"]
+
+    # Trend participation
+    suggestions = if epistemic_result.signals_strength != :strong do
+      suggestions ++ ["Participate in trending sounds or challenges"]
+    else
+      suggestions
+    end
+
+    # Caption brevity
+    suggestions = if String.length(content) > 150 do
+      suggestions ++ ["Keep caption brief - let the video tell the story"]
+    else
+      suggestions
+    end
+
+    suggestions ++ ["Use trending audio for 20% more reach"]
+  end
+
+  defp get_optimization_suggestions("linkedin", content, _epistemic_result) do
+    suggestions = []
+
+    # Professional tone
+    suggestions = if not Regex.match?(~r/\b(professional|industry|business|career)\b/i, content) do
+      suggestions ++ ["Add professional context or industry insights"]
+    else
+      suggestions
+    end
+
+    # Format suggestion
+    suggestions = if String.length(content) > 500 do
+      suggestions ++ ["Break into paragraphs with clear headers"]
+    else
+      suggestions
+    end
+
+    # Engagement prompt
+    suggestions = if not String.contains?(content, "?") do
+      suggestions ++ ["End with a question to encourage discussion"]
+    else
+      suggestions
+    end
+
+    suggestions ++ ["Post Tuesday-Thursday for highest B2B engagement"]
+  end
+
+  defp get_optimization_suggestions(_, _content, _epistemic_result) do
+    ["Optimize content for your target platform"]
+  end
+
+  defp suggest_edits(_platform, content, limits) do
+    edits = []
+
+    # Character limit check
+    char_limit = limits[:char_limit] || 5000
+    edits = if String.length(content) > char_limit do
+      edits ++ [%{
+        type: :trim,
+        reason: "Exceeds platform character limit",
+        suggestion: "Trim to #{char_limit} characters",
+        preview: String.slice(content, 0, char_limit - 3) <> "..."
+      }]
+    else
+      edits
+    end
+
+    # Hashtag optimization
+    hashtag_limit = limits[:hashtag_limit] || 30
+    hashtags = Regex.scan(~r/#\w+/, content) |> List.flatten()
+    if length(hashtags) > hashtag_limit do
+      edits ++ [%{
+        type: :hashtags,
+        reason: "Too many hashtags",
+        suggestion: "Reduce to #{hashtag_limit} most relevant hashtags",
+        current_count: length(hashtags)
+      }]
+    else
+      edits
+    end
+  end
+
+  defp get_best_practices("x") do
+    [
+      "Use 1-2 hashtags maximum for optimal reach",
+      "Include media (images/videos) for 30-50% more engagement",
+      "Post threads for complex topics",
+      "Engage with replies within first hour",
+      "Optimal posting times: 9-10am, 7-9pm"
+    ]
+  end
+
+  defp get_best_practices("instagram") do
+    [
+      "Use 8-15 relevant hashtags",
+      "Write engaging captions with clear CTAs",
+      "Post Reels for 67% more engagement",
+      "Use Stories to maintain daily presence",
+      "Optimal posting times: 11am-1pm, 7-9pm"
+    ]
+  end
+
+  defp get_best_practices("tiktok") do
+    [
+      "Hook viewers in first 3 seconds",
+      "Use trending sounds and effects",
+      "Keep videos under 30 seconds for completion rate",
+      "Post 1-4 times daily for growth",
+      "Optimal posting times: 3-5pm, 6-10pm"
+    ]
+  end
+
+  defp get_best_practices("linkedin") do
+    [
+      "Share industry insights and thought leadership",
+      "Use 3-5 professional hashtags",
+      "Include data and statistics",
+      "Post on weekday mornings",
+      "Optimal posting times: Tuesday-Thursday, 8-10am"
+    ]
+  end
+
+  defp get_best_practices(_) do
+    ["Know your audience", "Post consistently", "Engage authentically"]
+  end
+
+  defp predict_platform_performance(platform, epistemic_result) do
+    base_score = epistemic_result.confidence
+
+    # Platform-specific adjustments
+    platform_multiplier = case platform do
+      "instagram" when epistemic_result.signals_strength == :strong -> 1.2
+      "tiktok" when epistemic_result.signals_strength == :strong -> 1.3
+      "linkedin" when epistemic_result.confidence > 0.7 -> 1.1
+      _ -> 1.0
+    end
+
+    performance_score = (base_score * platform_multiplier) |> min(1.0)
+
+    %{
+      score: performance_score,
+      level: categorize_performance(performance_score),
+      expected_reach: estimate_reach(performance_score),
+      engagement_prediction: estimate_engagement(performance_score)
+    }
+  end
+
+  defp categorize_performance(score) do
+    cond do
+      score >= 0.8 -> :excellent
+      score >= 0.6 -> :good
+      score >= 0.4 -> :moderate
+      true -> :low
+    end
+  end
+
+  defp estimate_reach(score) do
+    cond do
+      score >= 0.8 -> "High (top 10% of content)"
+      score >= 0.6 -> "Above average"
+      score >= 0.4 -> "Average"
+      true -> "Below average"
+    end
+  end
+
+  defp estimate_engagement(score) do
+    base_rate = 3.0  # 3% average engagement rate
+
+    engagement_rate = base_rate * (0.5 + score)
+    "~#{Float.round(engagement_rate, 1)}% engagement rate"
+  end
+end

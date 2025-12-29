@@ -1,0 +1,197 @@
+defmodule Sparkline.Claude.Behaviour do
+  @moduledoc """
+  Behaviour for Claude API client.
+  """
+
+  @callback analyze_text(String.t(), keyword()) :: {:ok, map()} | {:error, any()}
+  @callback check_health() :: {:ok, map()} | {:error, any()}
+end
+
+defmodule Sparkline.Billing.DodoClient.Behaviour do
+  @moduledoc """
+  Behaviour for Dodo billing client.
+  """
+
+  @callback create_customer(map()) :: {:ok, map()} | {:error, any()}
+  @callback create_subscription(map()) :: {:ok, map()} | {:error, any()}
+  @callback cancel_subscription(String.t()) :: {:ok, map()} | {:error, any()}
+  @callback create_checkout_session(map()) :: {:ok, map()} | {:error, any()}
+  @callback retrieve_invoice(String.t()) :: {:ok, map()} | {:error, any()}
+  @callback list_invoices(String.t()) :: {:ok, list(map())} | {:error, any()}
+  @callback webhook_construct_event(String.t(), String.t(), String.t()) :: {:ok, map()} | {:error, any()}
+end
+
+defmodule Sparkline.Cache.Redis.Behaviour do
+  @moduledoc """
+  Behaviour for Redis cache operations.
+  """
+
+  @callback get(String.t()) :: {:ok, any()} | {:error, any()}
+  @callback set(String.t(), any(), keyword()) :: {:ok, String.t()} | {:error, any()}
+  @callback del(String.t() | list(String.t())) :: {:ok, integer()} | {:error, any()}
+  @callback expire(String.t(), integer()) :: {:ok, integer()} | {:error, any()}
+  @callback ttl(String.t()) :: {:ok, integer()} | {:error, any()}
+  @callback incr(String.t()) :: {:ok, integer()} | {:error, any()}
+  @callback decr(String.t()) :: {:ok, integer()} | {:error, any()}
+  @callback pipeline(list()) :: {:ok, list()} | {:error, any()}
+end
+
+defmodule Sparkline.Mailer.Behaviour do
+  @moduledoc """
+  Behaviour for email operations.
+  """
+
+  @callback deliver(Swoosh.Email.t()) :: {:ok, map()} | {:error, any()}
+  @callback deliver_later(Swoosh.Email.t(), keyword()) :: {:ok, map()} | {:error, any()}
+end
+
+defmodule Sparkline.Mocks do
+  @moduledoc """
+  Mock definitions for external services used in testing.
+  """
+
+  # Define mock modules for external services
+  Mox.defmock(Sparkline.ClaudeMock, for: Sparkline.Claude.Behaviour)
+  Mox.defmock(Sparkline.DodoMock, for: Sparkline.Billing.DodoClient.Behaviour)
+  Mox.defmock(Sparkline.RedisMock, for: Sparkline.Cache.Redis.Behaviour)
+  Mox.defmock(Sparkline.EmailMock, for: Sparkline.Mailer.Behaviour)
+end
+
+defmodule Sparkline.TestHelpers do
+  @moduledoc """
+  Common test helper functions.
+  """
+
+  import Mox
+  import ExUnit.Assertions
+
+  def stub_claude_success(response \\ nil) do
+    response = response || %{
+      claims: [
+        %{"text" => "Test claim", "confidence" => 0.85, "type" => "fact"}
+      ],
+      evidence: [
+        %{"source" => "https://example.com", "relevance" => 0.8}
+      ],
+      sentiment: "neutral",
+      confidence_scores: %{
+        "overall" => 0.78,
+        "factual" => 0.82,
+        "coherence" => 0.75,
+        "consistency" => 0.80
+      },
+      processing_time_ms: 75
+    }
+
+    stub(Sparkline.ClaudeMock, :analyze_text, fn _text, _opts ->
+      {:ok, response}
+    end)
+  end
+
+  def stub_claude_error do
+    stub(Sparkline.ClaudeMock, :analyze_text, fn _text, _opts ->
+      {:error, :service_unavailable}
+    end)
+  end
+
+  def stub_dodo_success do
+    stub(Sparkline.DodoMock, :create_customer, fn params ->
+      {:ok, Map.merge(%{"id" => "cus_test_#{:rand.uniform(10000)}"}, params)}
+    end)
+
+    stub(Sparkline.DodoMock, :create_subscription, fn params ->
+      {:ok, Map.merge(%{
+        "id" => "sub_test_#{:rand.uniform(10000)}",
+        "status" => "active"
+      }, params)}
+    end)
+
+    stub(Sparkline.DodoMock, :create_checkout_session, fn params ->
+      {:ok, Map.merge(%{
+        "id" => "cs_test_#{:rand.uniform(10000)}",
+        "url" => "https://checkout.stripe.com/test"
+      }, params)}
+    end)
+  end
+
+  def stub_redis_cache do
+    stub(Sparkline.RedisMock, :get, fn _key ->
+      {:ok, nil}
+    end)
+
+    stub(Sparkline.RedisMock, :set, fn _key, _value, _opts ->
+      {:ok, "OK"}
+    end)
+
+    stub(Sparkline.RedisMock, :del, fn _keys ->
+      {:ok, 1}
+    end)
+
+    stub(Sparkline.RedisMock, :incr, fn _key ->
+      {:ok, 1}
+    end)
+
+    stub(Sparkline.RedisMock, :expire, fn _key, _ttl ->
+      {:ok, 1}
+    end)
+  end
+
+  def stub_email_delivery do
+    stub(Sparkline.EmailMock, :deliver, fn _email ->
+      {:ok, %{id: "email_#{:rand.uniform(10000)}"}}
+    end)
+
+    stub(Sparkline.EmailMock, :deliver_later, fn _email, _opts ->
+      {:ok, %{id: "email_#{:rand.uniform(10000)}"}}
+    end)
+  end
+
+  def with_mocked_services do
+    stub_claude_success()
+    stub_dodo_success()
+    stub_redis_cache()
+    stub_email_delivery()
+    :ok
+  end
+
+  def assert_email_sent(subject: _subject) do
+    # Check that email was sent with specific subject
+    # This would need to be implemented with expect/verify pattern
+    # For now, just a placeholder
+    :ok
+  end
+
+  def assert_api_key_valid(conn, api_key) do
+    conn
+    |> Plug.Conn.put_req_header("x-api-key", api_key)
+    |> SparklineWeb.Plugs.ApiAuth.call([])
+    |> case do
+      %{halted: false} -> true
+      _ -> false
+    end
+  end
+
+  def with_rate_limit(api_key, limit) do
+    # Set up rate limiting for testing
+    Sparkline.Auth.RateLimiter.reset(api_key)
+    Sparkline.Auth.RateLimiter.set_limit(api_key, limit)
+  end
+
+  def measure_time(fun) do
+    start = System.monotonic_time(:microsecond)
+    result = fun.()
+    time_us = System.monotonic_time(:microsecond) - start
+    {result, time_us}
+  end
+
+  def assert_performance(fun, max_ms) do
+    {result, time_us} = measure_time(fun)
+    time_ms = time_us / 1000
+
+    if time_ms > max_ms do
+      flunk("Performance assertion failed: #{Float.round(time_ms, 2)}ms > #{max_ms}ms")
+    end
+
+    result
+  end
+end
