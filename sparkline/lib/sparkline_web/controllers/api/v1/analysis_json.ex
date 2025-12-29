@@ -65,6 +65,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       top_signals: render_top_signals(result),
       recommendations: result["recommendations"],
       epistemic_analysis: render_epistemic(result["epistemic"]),
+      epistemic_split: render_epistemic_split(result["epistemic_split"]),
       platform_optimization: result["platform_recommendations"],
       categories: analysis.result_categories,
       entities: analysis.result_entities,
@@ -121,6 +122,22 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     }
   end
   defp render_epistemic(_), do: nil
+
+  defp render_epistemic_split(nil), do: nil
+  defp render_epistemic_split(epistemic_split) when is_map(epistemic_split) do
+    %{
+      content_confidence: epistemic_split["content_confidence"] || epistemic_split[:content_confidence],
+      model_confidence: epistemic_split["model_confidence"] || epistemic_split[:model_confidence],
+      total_confidence: epistemic_split["total_confidence"] || epistemic_split[:total_confidence],
+      epistemic_warnings: epistemic_split["epistemic_warnings"] || epistemic_split[:epistemic_warnings] || [],
+      confidence_factors: %{
+        content: epistemic_split["confidence_factors"]["content"] || get_in(epistemic_split, [:confidence_factors, :content]) || %{},
+        model: epistemic_split["confidence_factors"]["model"] || get_in(epistemic_split, [:confidence_factors, :model]) || %{}
+      },
+      recommendations: epistemic_split["recommendations"] || epistemic_split[:recommendations] || []
+    }
+  end
+  defp render_epistemic_split(_), do: nil
 
   defp truncate_content(nil), do: nil
   defp truncate_content(content) when byte_size(content) <= 500, do: content

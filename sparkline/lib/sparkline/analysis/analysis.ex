@@ -10,7 +10,7 @@ defmodule Sparkline.Analysis.Analysis do
   @foreign_key_type :binary_id
 
   @valid_statuses ~w(pending processing completed failed cancelled)
-  @valid_analysis_types ~w(auto lite pro)
+  @valid_analysis_types ~w(auto lite core pro)
   @valid_input_types ~w(text image url)
 
   schema "analyses" do

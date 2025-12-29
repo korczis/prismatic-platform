@@ -9,7 +9,9 @@ defmodule Sparkline.Analysis.Analyzer do
     PlatformAdapter,
     WeakSignalDetector,
     EpistemicFramework,
-    ClaudeIntegration
+    ClaudeIntegration,
+    CoreContract,
+    CoreEngine
   }
 
   require Logger
@@ -26,6 +28,7 @@ defmodule Sparkline.Analysis.Analyzer do
       result =
         case analysis.analysis_type do
           "lite" -> analyze_lite(analysis)
+          "core" -> analyze_core(analysis)
           "pro" -> analyze_pro(analysis)
           "auto" -> analyze_auto(analysis)
         end
@@ -90,6 +93,59 @@ defmodule Sparkline.Analysis.Analyzer do
         confidence_score: 0.3,
         top_reasons: ["Content analyzed with basic heuristics"]
       }}
+  end
+
+  @doc """
+  Core mode: Deterministic advanced analysis with Monte Carlo simulations.
+  """
+  def analyze_core(%Analysis{} = analysis) do
+    # Build CORE input from analysis
+    core_input = %CoreContract.CoreAnalysisInput{
+      content: analysis.input_content || "",
+      platform: analysis.input_metadata["platform"] || "x",
+      analysis_type: "core",
+      deterministic_seed: generate_deterministic_seed(analysis),
+      target_audience: analysis.input_metadata["target_audience"] || "general",
+      content_goal: analysis.input_metadata["content_goal"] || "engagement",
+      simulation_iterations: analysis.input_metadata["simulation_iterations"] || 1000,
+      counterfactual_depth: analysis.input_metadata["counterfactual_depth"] || 2,
+      audience_archetypes: analysis.input_metadata["audience_archetypes"] || [],
+      platform_priorities: analysis.input_metadata["platform_priorities"] || %{},
+      time_constraints: analysis.input_metadata["time_constraints"] || %{},
+      workspace_id: analysis.workspace_id,
+      input_metadata: analysis.input_metadata
+    }
+
+    # Validate input
+    case CoreContract.validate_input(Map.from_struct(core_input)) do
+      {:ok, validated_input} ->
+        # Extract features (reuse from LITE)
+        features = extract_features(analysis.input_content)
+
+        # Detect weak signals
+        weak_signals = WeakSignalDetector.detect(analysis.input_content, features)
+
+        # Run CORE engine with timeout
+        task = Task.async(fn ->
+          CoreEngine.analyze(validated_input, features, weak_signals)
+        end)
+
+        try do
+          result = Task.await(task, 8000)  # 8 second timeout for CORE mode
+          {:ok, result}
+        catch
+          :exit, {:timeout, _} ->
+            {:error, "CORE analysis timeout (8s limit)"}
+        end
+
+      {:error, validation_errors} ->
+        {:error, "Invalid CORE input: #{inspect(validation_errors)}"}
+    end
+  rescue
+    error ->
+      Logger.error("CORE analysis failed: #{Exception.message(error)}")
+      # Fallback to LITE mode
+      analyze_lite(analysis)
   end
 
   @doc """
@@ -228,5 +284,15 @@ defmodule Sparkline.Analysis.Analyzer do
     {:ok, result}
   rescue
     error -> {:error, Exception.message(error)}
+  end
+
+  defp generate_deterministic_seed(%Analysis{} = analysis) do
+    # Generate a deterministic seed from analysis ID and content
+    # This ensures same analysis always gets same seed
+    content_hash = :erlang.phash2(analysis.input_content || "")
+    id_hash = :erlang.phash2(analysis.id || "")
+
+    # Combine hashes to create seed
+    rem(content_hash + id_hash, 2_147_483_647)
   end
 end
