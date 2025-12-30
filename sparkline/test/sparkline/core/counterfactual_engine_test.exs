@@ -30,35 +30,41 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
         hashtags: [],
         mentions: [],
         urls: [],
-        emojis: []
+        emojis: [],
+        has_images: false,
+        has_video: false
       }
 
       {:ok, base_distribution: base_distribution, content_features: content_features}
     end
 
-    test "generates top 2 counterfactual scenarios", %{base_distribution: base, content_features: features} do
+    test "generates top 5 counterfactual scenarios", %{base_distribution: base, content_features: features} do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      assert result.processing_time_ms < 150
-      assert length(result.counterfactual_scenarios) <= 2
+      assert result.processing_time_ms < 200
+      assert length(result.counterfactuals) <= 5
       assert result.base_scenario
-      assert result.distribution_comparison
-      assert result.actionable_insights
+      assert result.combined_impact
+      assert result.implementation_roadmap
+      assert result.total_potential_improvement > 0
+      assert result.confidence_level > 0
     end
 
-    test "identifies headline optimization opportunity", %{base_distribution: base, content_features: features} do
+    test "identifies headline optimization opportunities", %{base_distribution: base, content_features: features} do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      headline_scenario = Enum.find(result.counterfactual_scenarios, fn s ->
-        s.scenario_type == "headline_optimization"
+      headline_scenarios = Enum.filter(result.counterfactuals, fn s ->
+        String.starts_with?(s.change, "headline_")
       end)
 
-      if headline_scenario do
-        assert headline_scenario.impact_multiplier > 1.0
-        assert headline_scenario.expected_improvement_pct > 0
-        assert headline_scenario.new_distribution.p50 > base.engagement_distribution.p50
-        assert length(headline_scenario.specific_changes) > 0
-        assert headline_scenario.implementation_effort in ["low", "trivial"]
+      if length(headline_scenarios) > 0 do
+        scenario = List.first(headline_scenarios)
+        assert scenario.delta > 0
+        assert scenario.confidence > 0
+        assert scenario.implementation[:before]
+        assert scenario.implementation[:after]
+        assert scenario.implementation[:effort]
+        assert scenario.implementation[:cost]
       end
     end
 
@@ -66,92 +72,190 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       # Test with non-peak hour (9am for Instagram)
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      timing_scenario = Enum.find(result.counterfactual_scenarios, fn s ->
-        s.scenario_type == "timing_optimization"
+      timing_scenario = Enum.find(result.counterfactuals, fn s ->
+        s.change == "timing_optimization"
       end)
 
       if timing_scenario do
-        assert timing_scenario.impact_multiplier >= 1.1
-        assert timing_scenario.expected_improvement_pct > 0
-        assert timing_scenario.implementation_effort == "trivial"
-        assert timing_scenario.time_to_implement_minutes == 1
+        assert timing_scenario.delta > 0
+        assert timing_scenario.confidence > 0
+        assert String.contains?(timing_scenario.explanation, "peak time")
       end
     end
 
-    test "calculates combined scenario when both optimizations apply", %{base_distribution: base, content_features: features} do
+    test "identifies platform optimization opportunities", %{base_distribution: base, content_features: features} do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      if length(result.counterfactual_scenarios) == 2 && result.combined_scenario do
-        combined = result.combined_scenario
+      platform_scenario = Enum.find(result.counterfactuals, fn s ->
+        s.change == "platform_switch"
+      end)
 
-        # Combined multiplier should be product of individual multipliers
-        individual_multipliers = Enum.map(result.counterfactual_scenarios, & &1.impact_multiplier)
-        expected_combined = Enum.reduce(individual_multipliers, 1.0, &*/2)
+      if platform_scenario do
+        assert platform_scenario.delta > 0
+        assert platform_scenario.confidence > 0
+        assert platform_scenario.implementation[:before]
+        assert platform_scenario.implementation[:after]
+      end
+    end
 
-        assert_in_delta combined.combined_multiplier, expected_combined, 0.01
+    test "identifies hashtag optimization opportunities", %{base_distribution: base, content_features: features} do
+      result = CounterfactualEngine.analyze(base, features, "instagram", 9)
+
+      hashtag_scenario = Enum.find(result.counterfactuals, fn s ->
+        s.change == "hashtag_optimization"
+      end)
+
+      if hashtag_scenario do
+        assert hashtag_scenario.delta > 0
+        assert hashtag_scenario.confidence > 0
+        assert String.contains?(hashtag_scenario.explanation, "hashtag")
+      end
+    end
+
+    test "identifies format optimization opportunities", %{base_distribution: base, content_features: features} do
+      result = CounterfactualEngine.analyze(base, features, "instagram", 9)
+
+      format_scenarios = Enum.filter(result.counterfactuals, fn s ->
+        String.starts_with?(s.change, "format_")
+      end)
+
+      if length(format_scenarios) > 0 do
+        scenario = List.first(format_scenarios)
+        assert scenario.delta > 0
+        assert scenario.confidence > 0
+        assert scenario.implementation[:cost]
+      end
+    end
+
+    test "identifies tone adjustment opportunities", %{base_distribution: base, content_features: features} do
+      result = CounterfactualEngine.analyze(base, features, "linkedin", 9)
+
+      tone_scenario = Enum.find(result.counterfactuals, fn s ->
+        String.starts_with?(s.change, "tone_")
+      end)
+
+      if tone_scenario do
+        assert tone_scenario.delta > 0
+        assert tone_scenario.confidence > 0
+        assert String.contains?(tone_scenario.explanation, "tone")
+      end
+    end
+
+    test "identifies CTA optimization opportunities", %{base_distribution: base, content_features: features} do
+      result = CounterfactualEngine.analyze(base, features, "instagram", 9)
+
+      cta_scenario = Enum.find(result.counterfactuals, fn s ->
+        s.change == "cta_optimization"
+      end)
+
+      if cta_scenario do
+        assert cta_scenario.delta > 0
+        assert cta_scenario.confidence > 0
+        assert String.contains?(cta_scenario.explanation, "call-to-action")
+      end
+    end
+
+    test "calculates combined impact with diminishing returns", %{base_distribution: base, content_features: features} do
+      result = CounterfactualEngine.analyze(base, features, "instagram", 9)
+
+      if result.combined_impact && length(result.counterfactuals) > 1 do
+        combined = result.combined_impact
+
+        # Combined impact should be less than sum of individual impacts (diminishing returns)
+        individual_sum = result.counterfactuals
+        |> Enum.map(fn s -> s.delta end)
+        |> Enum.sum()
+
+        assert combined.total_delta < individual_sum
         assert combined.expected_improvement_pct > 0
         assert combined.new_distribution.p50 > base.engagement_distribution.p50
+        assert combined.implementation_time_hours > 0
+        assert combined.combined_confidence > 0
       end
     end
 
-    test "provides distribution comparison with percentile improvements", %{base_distribution: base, content_features: features} do
+    test "generates implementation roadmap", %{base_distribution: base, content_features: features} do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      assert result.distribution_comparison.individual_scenarios
+      assert is_list(result.implementation_roadmap)
+      assert length(result.implementation_roadmap) == length(result.counterfactuals)
 
-      if result.distribution_comparison.best_single_scenario do
-        best = result.distribution_comparison.best_single_scenario
-        assert best.improvements.p50_increase_pct >= 0
-        assert best.improvements.p75_increase_pct >= 0
-        assert best.improvements.p90_increase_pct >= 0
+      if length(result.implementation_roadmap) > 0 do
+        first_step = List.first(result.implementation_roadmap)
+        assert first_step.step == 1
+        assert first_step.action
+        assert first_step.impact
+        assert first_step.effort
+        assert first_step.implementation_details
       end
     end
 
-    test "generates actionable insights", %{base_distribution: base, content_features: features} do
+    test "prioritizes scenarios by impact, confidence, and effort", %{base_distribution: base, content_features: features} do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      assert is_list(result.actionable_insights)
-      assert length(result.actionable_insights) > 0
+      if length(result.counterfactuals) >= 2 do
+        [first, second | _] = result.counterfactuals
 
-      # Check for quick win recommendation
-      quick_win = Enum.find(result.actionable_insights, &String.contains?(&1, "Quick win"))
-      assert quick_win
-    end
+        # First should have higher or equal priority (based on impact * confidence / effort)
+        first_priority = calculate_priority(first)
+        second_priority = calculate_priority(second)
 
-    test "assesses implementation difficulty", %{base_distribution: base, content_features: features} do
-      result = CounterfactualEngine.analyze(base, features, "instagram", 9)
-
-      assert result.implementation_difficulty in ["trivial", "easy", "moderate", "complex"]
+        assert first_priority >= second_priority
+      end
     end
 
     test "handles content with good headline (fewer improvements)", %{base_distribution: base} do
       good_features = %{
-        content: "5 Amazing Ways to Boost Your Engagement Today!",
+        content: "5 Amazing Ways to Boost Your Engagement Today! #marketing #growth",
         word_count: 8,
         sentences: 1,
         hashtags: ["#marketing", "#growth"],
         mentions: [],
         urls: [],
-        emojis: []
+        emojis: [],
+        has_images: false,
+        has_video: false
       }
 
       result = CounterfactualEngine.analyze(base, good_features, "instagram", 11)
 
-      # With a good headline, might only get timing optimization
-      assert length(result.counterfactual_scenarios) >= 0
-      assert length(result.counterfactual_scenarios) <= 2
+      # Should have fewer improvements due to optimized content
+      assert length(result.counterfactuals) >= 0
+      assert length(result.counterfactuals) <= 5
+
+      # Should not suggest headline improvements if already optimized
+      headline_scenarios = Enum.filter(result.counterfactuals, fn s ->
+        String.starts_with?(s.change, "headline_")
+      end)
+
+      assert length(headline_scenarios) <= 1
     end
 
     test "handles peak time posting (no timing optimization)", %{base_distribution: base, content_features: features} do
       # 11am is a peak hour for Instagram
       result = CounterfactualEngine.analyze(base, features, "instagram", 11)
 
-      timing_scenario = Enum.find(result.counterfactual_scenarios, fn s ->
-        s.scenario_type == "timing_optimization"
+      timing_scenario = Enum.find(result.counterfactuals, fn s ->
+        s.change == "timing_optimization"
       end)
 
       # Should not suggest timing optimization if already at peak
       refute timing_scenario
+    end
+
+    test "provides deterministic results", %{base_distribution: base, content_features: features} do
+      # Run analysis multiple times with same inputs
+      result1 = CounterfactualEngine.analyze(base, features, "instagram", 9)
+      result2 = CounterfactualEngine.analyze(base, features, "instagram", 9)
+
+      # Should get same counterfactuals
+      assert length(result1.counterfactuals) == length(result2.counterfactuals)
+
+      # Should get same deltas
+      deltas1 = Enum.map(result1.counterfactuals, & &1.delta) |> Enum.sort()
+      deltas2 = Enum.map(result2.counterfactuals, & &1.delta) |> Enum.sort()
+
+      assert deltas1 == deltas2
     end
 
     test "respects performance budget", %{base_distribution: base, content_features: features} do
@@ -160,80 +264,56 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       end
 
       # Most analyses should complete under budget
-      under_budget = Enum.count(results, fn r -> r.processing_time_ms < 150 end)
+      under_budget = Enum.count(results, fn r -> r.processing_time_ms < 200 end)
       assert under_budget >= 8  # At least 80% under budget
     end
-  end
 
-  describe "generate_headline_scenario/2" do
-    test "identifies missing question hook" do
-      base = %{engagement_distribution: %{p50: 500, p75: 750, p90: 1000}}
-      features = %{content: "Our new product is here"}
+    test "handles different platforms correctly", %{base_distribution: base, content_features: features} do
+      # Test different platforms
+      platforms = ["instagram", "tiktok", "linkedin", "x", "threads"]
 
-      scenario = CounterfactualEngine.generate_headline_scenario(base, features)
-
-      assert scenario
-      assert scenario.scenario_type == "headline_optimization"
-      assert scenario.impact_multiplier > 1.0
-    end
-
-    test "identifies missing power words" do
-      base = %{engagement_distribution: %{p50: 500, p75: 750, p90: 1000}}
-      features = %{content: "Here's what we learned this week"}
-
-      scenario = CounterfactualEngine.generate_headline_scenario(base, features)
-
-      assert scenario
-      assert scenario.scenario_type == "headline_optimization"
-    end
-
-    test "returns nil for already optimized headline" do
-      base = %{engagement_distribution: %{p50: 500, p75: 750, p90: 1000}}
-      features = %{content: "5 Amazing Ways to Transform Your Life - Proven Methods Inside!"}
-
-      scenario = CounterfactualEngine.generate_headline_scenario(base, features)
-
-      # May return nil or a minor improvement
-      if scenario do
-        assert scenario.impact_multiplier <= 1.3
+      results = for platform <- platforms do
+        CounterfactualEngine.analyze(base, features, platform, 9)
       end
+
+      # Each platform should have different recommendations
+      assert length(Enum.uniq(results)) == length(results)
+
+      # TikTok should prioritize video format
+      tiktok_result = Enum.find(results, fn r ->
+        Enum.any?(r.counterfactuals, fn c -> c.change == "format_video" end)
+      end)
+      assert tiktok_result
+
+      # LinkedIn should suggest professional tone
+      linkedin_result = Enum.find(results, fn r ->
+        Enum.any?(r.counterfactuals, fn c -> c.change == "tone_professional" end)
+      end)
+      assert linkedin_result
     end
   end
 
-  describe "generate_timing_scenario/3" do
-    test "suggests peak time for off-peak posting" do
+  describe "generate_all_scenarios/4" do
+    test "generates scenarios across all 9 counterfactual types" do
       base = %{engagement_distribution: %{p50: 500, p75: 750, p90: 1000}}
+      features = %{
+        content: "Our new product is here",
+        hashtags: [],
+        urls: [],
+        word_count: 5,
+        has_images: false,
+        has_video: false
+      }
 
-      scenario = CounterfactualEngine.generate_timing_scenario(base, "instagram", 3)  # 3am is off-peak
+      scenarios = CounterfactualEngine.generate_all_scenarios(base, features, "instagram", 9)
 
-      assert scenario
-      assert scenario.scenario_type == "timing_optimization"
-      assert scenario.impact_multiplier >= 1.25  # Instagram has 1.25x multiplier
-      assert scenario.implementation_effort == "trivial"
-    end
+      # Should generate multiple scenario types
+      assert length(scenarios) > 0
 
-    test "returns nil for peak time posting" do
-      base = %{engagement_distribution: %{p50: 500, p75: 750, p90: 1000}}
+      change_types = scenarios |> Enum.map(& &1.change) |> Enum.uniq()
 
-      scenario = CounterfactualEngine.generate_timing_scenario(base, "instagram", 11)  # 11am is peak
-
-      refute scenario
-    end
-
-    test "handles different platforms with different peak times" do
-      base = %{engagement_distribution: %{p50: 500, p75: 750, p90: 1000}}
-
-      # Test LinkedIn morning peak
-      linkedin_scenario = CounterfactualEngine.generate_timing_scenario(base, "linkedin", 14)
-      if linkedin_scenario do
-        assert linkedin_scenario.impact_multiplier == 1.18
-      end
-
-      # Test TikTok evening peak
-      tiktok_scenario = CounterfactualEngine.generate_timing_scenario(base, "tiktok", 10)
-      if tiktok_scenario do
-        assert tiktok_scenario.impact_multiplier == 1.30
-      end
+      # Should have scenarios from multiple categories (including new structure and audience types)
+      assert length(change_types) >= 3
     end
   end
 
@@ -261,5 +341,17 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
 
       assert {:error, _} = CounterfactualEngine.validate_inputs(base, features, platform)
     end
+  end
+
+  # Helper function for priority calculation
+  defp calculate_priority(scenario) do
+    effort_weight = case scenario.implementation[:effort] do
+      "low" -> 1.0
+      "medium" -> 0.7
+      "high" -> 0.4
+      _ -> 0.5
+    end
+
+    (scenario.delta + 1) * scenario.confidence * effort_weight
   end
 end

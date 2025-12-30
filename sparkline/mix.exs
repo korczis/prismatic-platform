@@ -62,7 +62,7 @@ defmodule Sparkline.MixProject do
       {:req, "~> 0.5"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
-      {:gettext, "~> 1.0"},
+      {:gettext, ">= 0.20.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
@@ -100,7 +100,10 @@ defmodule Sparkline.MixProject do
       {:distillery, "~> 2.1", runtime: false},
       {:prometheus_ex, "~> 3.1"},
       {:prometheus_plugs, "~> 1.1"},
-      {:prometheus_ecto, "~> 1.4"}
+      {:prometheus_ecto, "~> 1.4"},
+
+      # OpenAPI Documentation
+      {:open_api_spex, "~> 3.12"}
     ]
   end
 

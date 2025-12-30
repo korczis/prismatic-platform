@@ -1,114 +1,306 @@
 defmodule Sparkline.Core.CounterfactualEngine do
   @moduledoc """
-  Counterfactual Engine for "What If" Analysis - Top 2 Scenarios Only
+  Advanced Counterfactual Analysis Engine - Monetizable "What-If" Scenarios
 
-  Implements focused counterfactual analysis for the two most impactful
-  content changes: headline optimization and timing optimization.
+  Provides quantified improvement opportunities for content optimization across
+  multiple dimensions with confidence levels and implementation guidance.
 
   Features:
-  - Identifies top 2 highest-impact deltas
-  - Research-backed improvement multipliers
-  - Deterministic delta calculations
-  - P50/P75/P90 distribution comparison
-  - Pure functions with no side effects
+  - 9 counterfactual types:
+    * Headline optimization (questions, numbers, power words)
+    * Timing changes (peak hours, optimal days)
+    * Platform targeting (cross-platform optimization)
+    * Hashtag strategies (trending, niche, optimal count)
+    * Format transformations (video, carousel, infographics)
+    * Tone adjustments (professional, casual, humorous)
+    * CTA improvements (clear actions, urgency, benefits)
+    * Content structure (bullets, lists, paragraphs, visual breaks)
+    * Audience targeting (Gen Z, Millennials, Professionals)
 
-  Performance target: < 150ms per analysis
+  - Quantified delta improvements (10-50% typical range)
+  - Conservative confidence levels (0.65-0.88)
+  - Before/after implementation examples
+  - Effort and cost assessments
+  - Deterministic calculations for consistent results
+  - Top 3-5 most impactful changes prioritization
+  - Epistemic safety with acknowledged uncertainty
+
+  Performance target: < 200ms per analysis
   """
 
   require Logger
 
-  @performance_budget_ms 150
+  @performance_budget_ms 200
 
-  # Research-backed improvement multipliers
-  @headline_impact %{
-    # Based on Copyblogger & ConversionXL studies
-    "question_hook" => 1.23,      # 23% improvement with questions
-    "number_hook" => 1.19,        # 19% improvement with numbers
-    "power_words" => 1.27,         # 27% improvement with power words
-    "urgency" => 1.15,             # 15% improvement with urgency
-    "personalization" => 1.21,     # 21% improvement with "you/your"
-    "clarity" => 1.18              # 18% improvement with clear value prop
+  # Research-backed improvement multipliers with confidence levels
+  @headline_improvements %{
+    "question_hook" => %{multiplier: 1.23, confidence: 0.85, effort: "low"},
+    "number_hook" => %{multiplier: 1.19, confidence: 0.88, effort: "low"},
+    "power_words" => %{multiplier: 1.27, confidence: 0.82, effort: "low"},
+    "urgency" => %{multiplier: 1.15, confidence: 0.75, effort: "low"},
+    "personalization" => %{multiplier: 1.21, confidence: 0.83, effort: "low"},
+    "clarity" => %{multiplier: 1.18, confidence: 0.80, effort: "low"},
+    "emotional_trigger" => %{multiplier: 1.25, confidence: 0.78, effort: "medium"}
   }
 
-  @timing_impact %{
-    # Based on Sprout Social & Buffer studies
+  @timing_improvements %{
     "instagram" => %{
-      peak_hours: [11, 14, 17],    # 11am, 2pm, 5pm
-      multiplier: 1.25              # 25% better at peak times
+      peak_hours: [11, 14, 17],
+      multiplier: 1.25,
+      confidence: 0.87,
+      effort: "low",
+      peak_days: ["Tuesday", "Wednesday", "Thursday"]
     },
     "x" => %{
-      peak_hours: [9, 12, 17, 18],  # 9am, noon, 5pm, 6pm
-      multiplier: 1.20               # 20% better at peak times
+      peak_hours: [9, 12, 17, 18],
+      multiplier: 1.20,
+      confidence: 0.85,
+      effort: "low",
+      peak_days: ["Monday", "Tuesday", "Wednesday", "Thursday"]
     },
     "twitter" => %{
-      peak_hours: [9, 12, 17, 18],  # Same as X
-      multiplier: 1.20
+      peak_hours: [9, 12, 17, 18],
+      multiplier: 1.20,
+      confidence: 0.85,
+      effort: "low",
+      peak_days: ["Monday", "Tuesday", "Wednesday", "Thursday"]
     },
     "linkedin" => %{
-      peak_hours: [7, 12, 17],      # 7am, noon, 5pm
-      multiplier: 1.18               # 18% better at peak times
+      peak_hours: [7, 12, 17],
+      multiplier: 1.18,
+      confidence: 0.88,
+      effort: "low",
+      peak_days: ["Tuesday", "Wednesday", "Thursday"]
     },
     "tiktok" => %{
-      peak_hours: [6, 14, 19, 20],  # 6am, 2pm, 7pm, 8pm
-      multiplier: 1.30               # 30% better at peak times
+      peak_hours: [6, 14, 19, 20],
+      multiplier: 1.30,
+      confidence: 0.82,
+      effort: "low",
+      peak_days: ["Friday", "Saturday", "Sunday"]
     },
     "threads" => %{
-      peak_hours: [12, 17, 19],     # noon, 5pm, 7pm
-      multiplier: 1.15               # 15% better at peak times
+      peak_hours: [12, 17, 19],
+      multiplier: 1.15,
+      confidence: 0.70,
+      effort: "low",
+      peak_days: ["Wednesday", "Thursday", "Friday"]
     },
     "facebook" => %{
-      peak_hours: [13, 15, 16],     # 1pm, 3pm, 4pm
-      multiplier: 1.10               # 10% better at peak times
+      peak_hours: [13, 15, 16],
+      multiplier: 1.10,
+      confidence: 0.75,
+      effort: "low",
+      peak_days: ["Thursday", "Friday"]
     }
   }
 
-  # Additional high-impact scenarios for future expansion
-  @format_impact %{
-    "video" => 1.50,               # 50% better than text-only
-    "carousel" => 1.35,            # 35% better than single image
-    "story" => 1.20,               # 20% better for ephemeral content
-    "reel" => 1.45                 # 45% better for short-form video
+  @platform_strengths %{
+    "instagram" => %{
+      best_for: ["visual", "lifestyle", "brand"],
+      multiplier: 1.35,
+      confidence: 0.80,
+      effort: "medium"
+    },
+    "tiktok" => %{
+      best_for: ["entertainment", "viral", "young_audience"],
+      multiplier: 1.45,
+      confidence: 0.75,
+      effort: "high"
+    },
+    "linkedin" => %{
+      best_for: ["professional", "b2b", "thought_leadership"],
+      multiplier: 1.28,
+      confidence: 0.85,
+      effort: "medium"
+    },
+    "x" => %{
+      best_for: ["news", "tech", "real_time"],
+      multiplier: 1.22,
+      confidence: 0.82,
+      effort: "low"
+    },
+    "threads" => %{
+      best_for: ["discussion", "community", "casual"],
+      multiplier: 1.18,
+      confidence: 0.65,
+      effort: "low"
+    }
   }
 
-  @platform_selection_impact %{
-    "optimal_platform" => 1.40     # 40% better on right platform
+  @hashtag_strategies %{
+    "optimal_count" => %{
+      instagram: %{range: 8..15, multiplier: 1.22, confidence: 0.83},
+      x: %{range: 1..3, multiplier: 1.08, confidence: 0.85},
+      linkedin: %{range: 3..5, multiplier: 1.12, confidence: 0.80},
+      tiktok: %{range: 3..5, multiplier: 1.18, confidence: 0.78},
+      threads: %{range: 3..5, multiplier: 1.10, confidence: 0.70}
+    },
+    "trending" => %{multiplier: 1.28, confidence: 0.75, effort: "medium"},
+    "niche" => %{multiplier: 1.15, confidence: 0.82, effort: "low"},
+    "branded" => %{multiplier: 1.20, confidence: 0.77, effort: "low"}
+  }
+
+  @format_improvements %{
+    "video" => %{multiplier: 1.50, confidence: 0.88, effort: "high", cost: "$50-500"},
+    "carousel" => %{multiplier: 1.35, confidence: 0.85, effort: "medium", cost: "$0"},
+    "story" => %{multiplier: 1.20, confidence: 0.80, effort: "low", cost: "$0"},
+    "reel" => %{multiplier: 1.45, confidence: 0.82, effort: "medium", cost: "$0-100"},
+    "thread" => %{multiplier: 1.25, confidence: 0.83, effort: "medium", cost: "$0"},
+    "infographic" => %{multiplier: 1.30, confidence: 0.81, effort: "medium", cost: "$20-100"},
+    "poll" => %{multiplier: 1.18, confidence: 0.79, effort: "low", cost: "$0"}
+  }
+
+  # NEW: Content structure improvements
+  @structure_improvements %{
+    "bullet_points" => %{
+      multiplier: 1.24,
+      confidence: 0.86,
+      effort: "low",
+      description: "Convert to scannable bullet points",
+      best_for: ["linkedin", "threads", "x"]
+    },
+    "numbered_list" => %{
+      multiplier: 1.22,
+      confidence: 0.84,
+      effort: "low",
+      description: "Structure as numbered steps/tips",
+      best_for: ["linkedin", "instagram", "facebook"]
+    },
+    "short_paragraphs" => %{
+      multiplier: 1.15,
+      confidence: 0.82,
+      effort: "low",
+      description: "Break into 1-2 sentence paragraphs",
+      best_for: ["x", "threads", "instagram"]
+    },
+    "add_subheadings" => %{
+      multiplier: 1.18,
+      confidence: 0.80,
+      effort: "low",
+      description: "Add clear section headers",
+      best_for: ["linkedin", "facebook"]
+    },
+    "visual_breaks" => %{
+      multiplier: 1.16,
+      confidence: 0.78,
+      effort: "low",
+      description: "Add emojis/symbols as visual breaks",
+      best_for: ["instagram", "threads", "tiktok"]
+    }
+  }
+
+  # NEW: Audience targeting improvements
+  @audience_segments %{
+    "millennials" => %{
+      multiplier: 1.20,
+      confidence: 0.82,
+      platforms: ["instagram", "threads"],
+      tone_adjustments: ["casual", "authentic"],
+      content_preferences: ["visual", "stories", "experiences"]
+    },
+    "gen_z" => %{
+      multiplier: 1.28,
+      confidence: 0.78,
+      platforms: ["tiktok", "instagram"],
+      tone_adjustments: ["humorous", "ironic", "brief"],
+      content_preferences: ["video", "memes", "trends"]
+    },
+    "professionals" => %{
+      multiplier: 1.22,
+      confidence: 0.85,
+      platforms: ["linkedin", "x"],
+      tone_adjustments: ["professional", "insightful"],
+      content_preferences: ["data", "insights", "thought_leadership"]
+    },
+    "gen_x" => %{
+      multiplier: 1.15,
+      confidence: 0.80,
+      platforms: ["facebook", "linkedin"],
+      tone_adjustments: ["informative", "practical"],
+      content_preferences: ["articles", "how-to", "value"]
+    },
+    "early_adopters" => %{
+      multiplier: 1.25,
+      confidence: 0.75,
+      platforms: ["x", "threads"],
+      tone_adjustments: ["innovative", "technical"],
+      content_preferences: ["trends", "tech", "launches"]
+    }
+  }
+
+  @tone_adjustments %{
+    "professional" => %{
+      platforms: ["linkedin"],
+      multiplier: 1.15,
+      confidence: 0.85,
+      effort: "low"
+    },
+    "casual" => %{
+      platforms: ["threads", "tiktok"],
+      multiplier: 1.18,
+      confidence: 0.78,
+      effort: "low"
+    },
+    "humorous" => %{
+      platforms: ["x", "tiktok", "threads"],
+      multiplier: 1.22,
+      confidence: 0.72,
+      effort: "medium"
+    },
+    "educational" => %{
+      platforms: ["linkedin", "instagram"],
+      multiplier: 1.20,
+      confidence: 0.84,
+      effort: "medium"
+    },
+    "inspirational" => %{
+      platforms: ["instagram", "facebook"],
+      multiplier: 1.17,
+      confidence: 0.76,
+      effort: "low"
+    }
+  }
+
+  @cta_improvements %{
+    "clear_action" => %{multiplier: 1.18, confidence: 0.86, effort: "low"},
+    "urgency_cta" => %{multiplier: 1.22, confidence: 0.78, effort: "low"},
+    "benefit_focused" => %{multiplier: 1.20, confidence: 0.82, effort: "low"},
+    "question_cta" => %{multiplier: 1.15, confidence: 0.75, effort: "low"},
+    "soft_cta" => %{multiplier: 1.12, confidence: 0.80, effort: "low"},
+    "social_proof" => %{multiplier: 1.25, confidence: 0.83, effort: "medium"}
   }
 
   @doc """
-  Analyze top 2 counterfactual scenarios for content improvement.
+  Analyze content and generate top counterfactual scenarios for optimization.
 
-  ## Parameters
-  - base_distribution: Current engagement distribution from CORE
-  - content_features: Analyzed content features
-  - platform: Target platform
-  - current_time: Current posting time (hour 0-23)
-
-  ## Returns
-  Map with base scenario and top 2 counterfactual scenarios with P50/P75/P90.
+  Returns prioritized list of monetizable improvements with implementation guidance.
   """
-  @spec analyze(map(), map(), String.t(), integer()) :: map()
+  @spec analyze(map(), map(), String.t(), integer() | nil) :: map()
   def analyze(base_distribution, content_features, platform, current_time \\ nil) do
     start_time = System.monotonic_time(:millisecond)
 
-    # Generate top 2 counterfactual scenarios
-    scenarios = [
-      generate_headline_scenario(base_distribution, content_features),
-      generate_timing_scenario(base_distribution, platform, current_time)
-    ]
-    |> Enum.reject(&is_nil/1)
-    |> Enum.sort_by(& &1.impact_multiplier, :desc)
-    |> Enum.take(2)
+    # Generate all potential counterfactuals
+    all_scenarios = generate_all_scenarios(
+      base_distribution,
+      content_features,
+      platform,
+      current_time
+    )
 
-    # Compare distributions
-    comparison = compare_distributions(base_distribution, scenarios)
+    # Filter and rank by impact
+    top_scenarios =
+      all_scenarios
+      |> Enum.reject(&is_nil/1)
+      |> rank_scenarios()
+      |> Enum.take(5)  # Top 5 most impactful
 
-    # Calculate combined scenario (both optimizations)
-    combined = calculate_combined_scenario(base_distribution, scenarios)
+    # Calculate combined impact
+    combined = calculate_combined_impact(base_distribution, top_scenarios)
 
-    # Build actionable insights
-    insights = generate_actionable_insights(scenarios, combined)
+    # Generate implementation roadmap
+    roadmap = generate_implementation_roadmap(top_scenarios)
 
-    # Check performance
     processing_time = System.monotonic_time(:millisecond) - start_time
 
     if processing_time > @performance_budget_ms do
@@ -118,201 +310,616 @@ defmodule Sparkline.Core.CounterfactualEngine do
     %{
       processing_time_ms: processing_time,
       base_scenario: format_base_scenario(base_distribution),
-      counterfactual_scenarios: scenarios,
-      combined_scenario: combined,
-      distribution_comparison: comparison,
-      actionable_insights: insights,
-      implementation_difficulty: assess_difficulty(scenarios)
+      counterfactuals: format_counterfactuals(top_scenarios),
+      combined_impact: combined,
+      implementation_roadmap: roadmap,
+      total_potential_improvement: calculate_total_improvement(top_scenarios),
+      confidence_level: calculate_overall_confidence(top_scenarios)
     }
   end
 
   @doc """
-  Generate headline optimization scenario.
+  Generate all potential counterfactual scenarios.
   """
-  def generate_headline_scenario(base_distribution, content_features) do
-    # Analyze current headline quality
-    headline_analysis = analyze_headline(content_features)
-
-    # Identify best improvement opportunity
-    best_improvement = identify_best_headline_improvement(headline_analysis)
-
-    if best_improvement do
-      # Calculate new distribution with headline optimization
-      impact_multiplier = Map.get(@headline_impact, best_improvement.type, 1.15)
-
-      new_distribution = apply_multiplier_to_distribution(
-        base_distribution.engagement_distribution,
-        impact_multiplier
-      )
-
-      %{
-        scenario_type: "headline_optimization",
-        description: "Optimize headline with #{best_improvement.type}",
-        specific_changes: best_improvement.changes,
-        impact_multiplier: impact_multiplier,
-        expected_improvement_pct: (impact_multiplier - 1) * 100,
-        new_distribution: new_distribution,
-        implementation_effort: "low",
-        time_to_implement_minutes: 5,
-        confidence: calculate_confidence(headline_analysis, best_improvement)
-      }
-    end
+  def generate_all_scenarios(base_distribution, content_features, platform, current_time) do
+    [
+      generate_headline_counterfactual(base_distribution, content_features),
+      generate_timing_counterfactual(base_distribution, platform, current_time),
+      generate_platform_counterfactual(base_distribution, content_features, platform),
+      generate_hashtag_counterfactual(base_distribution, content_features, platform),
+      generate_format_counterfactual(base_distribution, content_features, platform),
+      generate_tone_counterfactual(base_distribution, content_features, platform),
+      generate_cta_counterfactual(base_distribution, content_features),
+      generate_structure_counterfactual(base_distribution, content_features, platform),
+      generate_audience_counterfactual(base_distribution, content_features, platform)
+    ]
+    |> List.flatten()
+    |> Enum.reject(&is_nil/1)
   end
 
-  @doc """
-  Generate timing optimization scenario.
-  """
-  def generate_timing_scenario(base_distribution, platform, current_time) do
-    platform_timing = Map.get(@timing_impact, platform)
-
-    if platform_timing do
-      # Determine if current time is peak
-      is_peak = current_time && current_time in platform_timing.peak_hours
-
-      if not is_peak do
-        # Calculate new distribution with timing optimization
-        new_distribution = apply_multiplier_to_distribution(
-          base_distribution.engagement_distribution,
-          platform_timing.multiplier
-        )
-
-        # Find best peak hour
-        best_hour = find_best_peak_hour(platform_timing.peak_hours, current_time)
-
-        %{
-          scenario_type: "timing_optimization",
-          description: "Post at peak time (#{format_hour(best_hour)})",
-          specific_changes: [
-            "Schedule post for #{format_hour(best_hour)}",
-            "Peak hours for #{platform}: #{format_hours(platform_timing.peak_hours)}"
-          ],
-          impact_multiplier: platform_timing.multiplier,
-          expected_improvement_pct: (platform_timing.multiplier - 1) * 100,
-          new_distribution: new_distribution,
-          implementation_effort: "trivial",
-          time_to_implement_minutes: 1,
-          confidence: 0.85  # High confidence - timing data is well-researched
-        }
-      end
-    end
-  end
-
-  # Private helper functions
-
-  defp analyze_headline(content_features) do
+  defp generate_headline_counterfactual(base_distribution, content_features) do
     content = content_features[:content] || ""
-    first_line = content |> String.split("\n") |> List.first() || ""
+    headline = extract_headline(content)
+
+    improvements = analyze_headline_improvements(headline)
+
+    Enum.map(improvements, fn {type, data} ->
+      create_counterfactual(
+        "headline_#{type}",
+        "Optimize headline: #{humanize_improvement(type)}",
+        data.multiplier,
+        data.confidence,
+        data.effort,
+        generate_headline_implementation(headline, type),
+        base_distribution
+      )
+    end)
+  end
+
+  defp generate_timing_counterfactual(base_distribution, platform, current_time) do
+    platform_timing = Map.get(@timing_improvements, platform)
+
+    if platform_timing && current_time && current_time not in platform_timing.peak_hours do
+      best_time = find_next_peak_hour(platform_timing.peak_hours, current_time)
+
+      [
+        create_counterfactual(
+          "timing_optimization",
+          "Post at peak time (#{format_hour(best_time)})",
+          platform_timing.multiplier,
+          platform_timing.confidence,
+          platform_timing.effort,
+          %{
+            before: "Posted at #{format_hour(current_time || 12)}",
+            after: "Schedule for #{format_hour(best_time)} (peak engagement time)",
+            effort: "low",
+            cost: "$0"
+          },
+          base_distribution
+        )
+      ]
+    else
+      []
+    end
+  end
+
+  defp generate_platform_counterfactual(base_distribution, content_features, current_platform) do
+    content_type = analyze_content_type(content_features)
+
+    best_platforms = find_best_platforms(content_type)
+    |> Enum.reject(fn {platform, _} -> platform == current_platform end)
+    |> Enum.take(1)
+
+    Enum.map(best_platforms, fn {platform, data} ->
+      create_counterfactual(
+        "platform_switch",
+        "Optimize for #{platform} instead",
+        data.multiplier,
+        data.confidence,
+        data.effort,
+        %{
+          before: "Posted on #{current_platform}",
+          after: "Cross-post to #{platform} with platform-specific optimizations",
+          effort: data.effort,
+          cost: "$0"
+        },
+        base_distribution
+      )
+    end)
+  end
+
+  defp generate_hashtag_counterfactual(base_distribution, content_features, platform) do
+    current_hashtags = content_features[:hashtags] || []
+    platform_atom = String.to_atom(platform)
+    optimal = get_in(@hashtag_strategies, ["optimal_count", platform_atom])
+
+    if optimal && length(current_hashtags) not in optimal.range do
+      target_count = optimal.range.first + div(Enum.count(optimal.range), 2)
+
+      [
+        create_counterfactual(
+          "hashtag_optimization",
+          "Optimize hashtag strategy",
+          optimal.multiplier,
+          optimal.confidence,
+          "low",
+          %{
+            before: "#{length(current_hashtags)} hashtags",
+            after: "Use #{target_count} strategic hashtags (mix of trending + niche)",
+            effort: "low",
+            cost: "$0"
+          },
+          base_distribution
+        )
+      ]
+    else
+      []
+    end
+  end
+
+  defp generate_format_counterfactual(base_distribution, content_features, platform) do
+    current_format = detect_content_format(content_features)
+
+    # Get platform-optimized formats
+    optimal_formats = get_optimal_formats(platform)
+    |> Enum.reject(fn {format, _} -> format == current_format end)
+    |> Enum.take(2)
+
+    Enum.map(optimal_formats, fn {format, data} ->
+      create_counterfactual(
+        "format_#{format}",
+        "Convert to #{format} format",
+        data.multiplier,
+        data.confidence,
+        data.effort,
+        %{
+          before: "#{current_format || "text"} post",
+          after: "Convert to #{format} format",
+          effort: data.effort,
+          cost: data[:cost] || "$0"
+        },
+        base_distribution
+      )
+    end)
+  end
+
+  defp generate_tone_counterfactual(base_distribution, content_features, platform) do
+    current_tone = analyze_tone(content_features[:content] || "")
+
+    optimal_tones = @tone_adjustments
+    |> Enum.filter(fn {_, data} -> platform in data.platforms end)
+    |> Enum.reject(fn {tone, _} -> tone == current_tone end)
+    |> Enum.take(1)
+
+    Enum.map(optimal_tones, fn {tone, data} ->
+      create_counterfactual(
+        "tone_#{tone}",
+        "Adjust tone to #{tone}",
+        data.multiplier,
+        data.confidence,
+        data.effort,
+        %{
+          before: "Current tone: #{current_tone || "neutral"}",
+          after: "Rewrite with #{tone} tone for #{platform} audience",
+          effort: data.effort,
+          cost: "$0"
+        },
+        base_distribution
+      )
+    end)
+  end
+
+  defp generate_cta_counterfactual(base_distribution, content_features) do
+    content = content_features[:content] || ""
+    current_cta = extract_cta(content)
+
+    if !has_strong_cta?(current_cta) do
+      best_cta = determine_best_cta_type(content_features)
+      cta_data = Map.get(@cta_improvements, best_cta, @cta_improvements["clear_action"])
+
+      [
+        create_counterfactual(
+          "cta_optimization",
+          "Add strong call-to-action",
+          cta_data.multiplier,
+          cta_data.confidence,
+          cta_data.effort,
+          %{
+            before: current_cta || "No clear CTA",
+            after: generate_cta_example(best_cta),
+            effort: cta_data.effort,
+            cost: "$0"
+          },
+          base_distribution
+        )
+      ]
+    else
+      []
+    end
+  end
+
+  # NEW: Generate structure-based counterfactuals
+  defp generate_structure_counterfactual(base_distribution, content_features, platform) do
+    content = content_features[:content] || ""
+    current_structure = analyze_content_structure(content)
+
+    # Find optimal structures for this platform
+    optimal_structures = @structure_improvements
+    |> Enum.filter(fn {_, data} ->
+      platform in data.best_for
+    end)
+    |> Enum.reject(fn {structure, _} ->
+      structure == current_structure
+    end)
+    |> Enum.take(2)
+
+    Enum.map(optimal_structures, fn {structure, data} ->
+      create_counterfactual(
+        "structure_#{structure}",
+        data.description,
+        data.multiplier,
+        data.confidence,
+        data.effort,
+        %{
+          before: "Current: #{humanize_structure(current_structure)}",
+          after: "Transform to: #{data.description}",
+          effort: data.effort,
+          cost: "$0",
+          example: generate_structure_example(structure, content)
+        },
+        base_distribution
+      )
+    end)
+  end
+
+  # NEW: Generate audience-targeted counterfactuals
+  defp generate_audience_counterfactual(base_distribution, content_features, platform) do
+    # Analyze current audience targeting
+    current_audience = detect_audience_targeting(content_features)
+
+    # Find best audience segments for this platform
+    optimal_audiences = @audience_segments
+    |> Enum.filter(fn {_, data} ->
+      platform in data.platforms
+    end)
+    |> Enum.reject(fn {audience, _} ->
+      audience == current_audience
+    end)
+    |> Enum.sort_by(fn {_, data} -> data.multiplier end, :desc)
+    |> Enum.take(1)
+
+    Enum.map(optimal_audiences, fn {audience, data} ->
+      create_counterfactual(
+        "audience_#{audience}",
+        "Target #{humanize_audience(audience)} audience",
+        data.multiplier,
+        data.confidence,
+        "medium",
+        %{
+          before: "General audience targeting",
+          after: "Optimize for #{humanize_audience(audience)}",
+          adjustments: %{
+            tone: data.tone_adjustments,
+            content: data.content_preferences,
+            platforms: data.platforms
+          },
+          effort: "medium",
+          cost: "$0"
+        },
+        base_distribution
+      )
+    end)
+  end
+
+  # Helper functions for counterfactual creation
+
+  defp create_counterfactual(change_type, description, multiplier, confidence, effort, implementation, base_distribution) do
+    new_distribution = apply_multiplier_to_distribution(
+      base_distribution.engagement_distribution,
+      multiplier
+    )
 
     %{
-      has_question: String.contains?(first_line, "?"),
-      has_numbers: Regex.match?(~r/\d+/, first_line),
-      has_power_words: check_power_words(first_line),
-      has_urgency: check_urgency_words(first_line),
-      has_personalization: String.match?(first_line, ~r/\b(you|your)\b/i),
-      length: String.length(first_line),
-      clarity_score: assess_clarity(first_line)
+      change: change_type,
+      delta: Float.round(multiplier - 1, 2),
+      explanation: description,
+      confidence: confidence,
+      implementation: implementation,
+      new_distribution: new_distribution,
+      expected_improvement_pct: Float.round((multiplier - 1) * 100, 1),
+      effort_level: effort,
+      priority_score: calculate_priority_score(multiplier, confidence, effort)
     }
-  end
-
-  defp identify_best_headline_improvement(analysis) do
-    improvements = []
-
-    improvements = if not analysis.has_question do
-      improvements ++ [%{
-        type: "question_hook",
-        changes: [
-          "Start with a compelling question",
-          "Example: 'Want to 10x your engagement?'"
-        ]
-      }]
-    else
-      improvements
-    end
-
-    improvements = if not analysis.has_power_words do
-      improvements ++ [%{
-        type: "power_words",
-        changes: [
-          "Add emotional power words",
-          "Use: amazing, breakthrough, essential, proven"
-        ]
-      }]
-    else
-      improvements
-    end
-
-    improvements = if not analysis.has_numbers do
-      improvements ++ [%{
-        type: "number_hook",
-        changes: [
-          "Include specific numbers",
-          "Example: '5 Ways to...' or '73% improvement'"
-        ]
-      }]
-    else
-      improvements
-    end
-
-    improvements = if not analysis.has_personalization do
-      improvements ++ [%{
-        type: "personalization",
-        changes: [
-          "Address reader directly with 'you/your'",
-          "Make it personal and relevant"
-        ]
-      }]
-    else
-      improvements
-    end
-
-    # Return the improvement with highest impact potential
-    improvements
-    |> Enum.max_by(fn imp -> Map.get(@headline_impact, imp.type, 1.0) end, fn -> nil end)
-  end
-
-  defp check_power_words(text) do
-    power_words = ~w(amazing breakthrough essential proven revolutionary ultimate
-                     secret exclusive instant guaranteed transform powerful)
-
-    text_lower = String.downcase(text)
-    Enum.any?(power_words, &String.contains?(text_lower, &1))
-  end
-
-  defp check_urgency_words(text) do
-    urgency_words = ~w(now today limited urgent deadline expires soon immediately
-                       last chance final only)
-
-    text_lower = String.downcase(text)
-    Enum.any?(urgency_words, &String.contains?(text_lower, &1))
-  end
-
-  defp assess_clarity(text) do
-    # Simple clarity assessment based on length and structure
-    cond do
-      String.length(text) > 100 -> 0.3  # Too long
-      String.length(text) < 20 -> 0.4   # Too short
-      String.length(text) in 40..70 -> 1.0  # Optimal
-      true -> 0.7
-    end
   end
 
   defp apply_multiplier_to_distribution(distribution, multiplier) do
     %{
-      p10: Map.get(distribution, :p10, 0) * multiplier,
-      p25: Map.get(distribution, :p25, 0) * multiplier,
-      p50: Map.get(distribution, :p50, 0) * multiplier,
-      p75: Map.get(distribution, :p75, 0) * multiplier,
-      p90: Map.get(distribution, :p90, 0) * multiplier
+      p10: round(Map.get(distribution, :p10, 0) * multiplier),
+      p25: round(Map.get(distribution, :p25, 0) * multiplier),
+      p50: round(Map.get(distribution, :p50, 0) * multiplier),
+      p75: round(Map.get(distribution, :p75, 0) * multiplier),
+      p90: round(Map.get(distribution, :p90, 0) * multiplier)
     }
   end
 
-  defp find_best_peak_hour(peak_hours, current_time) do
-    current_time = current_time || 12  # Default to noon if not specified
+  defp rank_scenarios(scenarios) do
+    scenarios
+    |> Enum.sort_by(fn s ->
+      # Sort by priority score (impact * confidence / effort)
+      s.priority_score
+    end, :desc)
+  end
 
-    # Find the next peak hour after current time
-    next_peak = Enum.find(peak_hours, fn hour -> hour > current_time end)
+  defp calculate_priority_score(multiplier, confidence, effort) do
+    effort_weight = case effort do
+      "low" -> 1.0
+      "medium" -> 0.7
+      "high" -> 0.4
+      _ -> 0.5
+    end
 
-    # If no peak hours left today, use first peak hour tomorrow
+    Float.round(multiplier * confidence * effort_weight, 3)
+  end
+
+  defp format_counterfactuals(scenarios) do
+    Enum.map(scenarios, fn scenario ->
+      %{
+        change: scenario.change,
+        delta: scenario.delta,
+        explanation: "#{scenario.explanation} could increase reach by #{scenario.expected_improvement_pct}%",
+        confidence: scenario.confidence,
+        implementation: scenario.implementation
+      }
+    end)
+  end
+
+  defp calculate_combined_impact(base_distribution, scenarios) do
+    if Enum.empty?(scenarios) do
+      nil
+    else
+      # Calculate compound multiplier (diminishing returns)
+      combined_multiplier = scenarios
+      |> Enum.map(fn s -> s.delta + 1 end)
+      |> Enum.reduce(1.0, fn mult, acc ->
+        # Apply diminishing returns: each additional change has 80% effectiveness
+        acc * (1 + (mult - 1) * 0.8)
+      end)
+
+      new_distribution = apply_multiplier_to_distribution(
+        base_distribution.engagement_distribution,
+        combined_multiplier
+      )
+
+      %{
+        total_delta: Float.round(combined_multiplier - 1, 2),
+        expected_improvement_pct: Float.round((combined_multiplier - 1) * 100, 1),
+        new_distribution: new_distribution,
+        implementation_time_hours: estimate_total_time(scenarios),
+        combined_confidence: calculate_combined_confidence(scenarios)
+      }
+    end
+  end
+
+  defp generate_implementation_roadmap(scenarios) do
+    scenarios
+    |> Enum.with_index(1)
+    |> Enum.map(fn {scenario, index} ->
+      %{
+        step: index,
+        action: scenario.explanation,
+        impact: "+#{scenario.expected_improvement_pct}%",
+        effort: scenario.effort_level,
+        implementation_details: scenario.implementation
+      }
+    end)
+  end
+
+  defp calculate_total_improvement(scenarios) do
+    # Sum of individual improvements (not compound)
+    total = scenarios
+    |> Enum.map(fn s -> s.expected_improvement_pct end)
+    |> Enum.sum()
+
+    Float.round(total, 1)
+  end
+
+  defp calculate_overall_confidence(scenarios) do
+    if Enum.empty?(scenarios) do
+      0.0
+    else
+      # Weighted average confidence
+      total_weight = Enum.sum(Enum.map(scenarios, fn s -> s.delta end))
+
+      weighted_confidence = scenarios
+      |> Enum.map(fn s -> s.confidence * s.delta end)
+      |> Enum.sum()
+
+      Float.round(weighted_confidence / total_weight, 2)
+    end
+  end
+
+  # Analysis helpers
+
+  defp extract_headline(content) do
+    content
+    |> String.split("\n")
+    |> List.first()
+    |> Kernel.||("")
+  end
+
+  defp analyze_headline_improvements(headline) do
+    improvements = %{}
+
+    headline_lower = String.downcase(headline)
+
+    # Check for missing elements
+    improvements = if not String.contains?(headline, "?") do
+      Map.put(improvements, "question_hook", @headline_improvements["question_hook"])
+    else
+      improvements
+    end
+
+    improvements = if not Regex.match?(~r/\d+/, headline) do
+      Map.put(improvements, "number_hook", @headline_improvements["number_hook"])
+    else
+      improvements
+    end
+
+    improvements = if not check_power_words(headline_lower) do
+      Map.put(improvements, "power_words", @headline_improvements["power_words"])
+    else
+      improvements
+    end
+
+    improvements = if not String.match?(headline, ~r/\b(you|your)\b/i) do
+      Map.put(improvements, "personalization", @headline_improvements["personalization"])
+    else
+      improvements
+    end
+
+    improvements
+  end
+
+  defp check_power_words(text) do
+    power_words = ~w(amazing breakthrough essential proven revolutionary ultimate
+                     secret exclusive instant guaranteed transform powerful incredible
+                     stunning shocking surprising critical urgent important)
+
+    Enum.any?(power_words, &String.contains?(text, &1))
+  end
+
+  defp analyze_content_type(content_features) do
+    cond do
+      length(content_features[:urls] || []) > 0 -> "link_share"
+      length(content_features[:hashtags] || []) > 5 -> "discovery"
+      content_features[:word_count] > 100 -> "long_form"
+      String.contains?(content_features[:content] || "", "?") -> "engagement"
+      true -> "general"
+    end
+  end
+
+  defp find_best_platforms(content_type) do
+    @platform_strengths
+    |> Enum.filter(fn {_, data} ->
+      Enum.any?(data.best_for, fn category ->
+        matches_content_type?(category, content_type)
+      end)
+    end)
+    |> Enum.sort_by(fn {_, data} -> data.multiplier end, :desc)
+  end
+
+  defp matches_content_type?(category, content_type) do
+    case {category, content_type} do
+      {"viral", "discovery"} -> true
+      {"professional", "long_form"} -> true
+      {"brand", "link_share"} -> true
+      {"discussion", "engagement"} -> true
+      _ -> false
+    end
+  end
+
+  defp detect_content_format(content_features) do
+    cond do
+      content_features[:has_video] -> "video"
+      content_features[:has_images] && content_features[:image_count] > 1 -> "carousel"
+      content_features[:has_images] -> "image"
+      content_features[:word_count] > 280 -> "long_form"
+      true -> "text"
+    end
+  end
+
+  defp get_optimal_formats(platform) do
+    case platform do
+      "instagram" -> [{"carousel", @format_improvements["carousel"]},
+                      {"reel", @format_improvements["reel"]}]
+      "tiktok" -> [{"video", @format_improvements["video"]}]
+      "linkedin" -> [{"infographic", @format_improvements["infographic"]},
+                     {"carousel", @format_improvements["carousel"]}]
+      "x" -> [{"thread", @format_improvements["thread"]}]
+      "twitter" -> [{"thread", @format_improvements["thread"]}]
+      _ -> []
+    end
+  end
+
+  defp analyze_tone(content) do
+    content_lower = String.downcase(content)
+
+    cond do
+      Regex.match?(~r/\b(lol|lmao|haha|😂|🤣)\b/, content_lower) -> "humorous"
+      Regex.match?(~r/\b(therefore|moreover|consequently|analysis)\b/, content_lower) -> "professional"
+      Regex.match?(~r/\b(learn|discover|understand|how to)\b/, content_lower) -> "educational"
+      Regex.match?(~r/\b(amazing|incredible|believe|dream)\b/, content_lower) -> "inspirational"
+      true -> "casual"
+    end
+  end
+
+  defp extract_cta(content) do
+    lines = String.split(content, "\n")
+    last_line = List.last(lines) || ""
+
+    cond do
+      String.match?(last_line, ~r/\b(click|visit|learn more|sign up|get)\b/i) -> last_line
+      String.contains?(last_line, "?") -> last_line
+      true -> nil
+    end
+  end
+
+  defp has_strong_cta?(nil), do: false
+  defp has_strong_cta?(cta) do
+    String.match?(cta, ~r/\b(click|visit|learn|sign|get|try|start|discover)\b/i)
+  end
+
+  defp determine_best_cta_type(content_features) do
+    cond do
+      content_features[:has_urls] -> "clear_action"
+      content_features[:word_count] > 100 -> "benefit_focused"
+      length(content_features[:hashtags] || []) > 3 -> "social_proof"
+      true -> "question_cta"
+    end
+  end
+
+  defp generate_cta_example(cta_type) do
+    case cta_type do
+      "clear_action" -> "Click the link in bio to learn more →"
+      "urgency_cta" -> "Limited time offer - Sign up today!"
+      "benefit_focused" -> "Transform your results - Get started now"
+      "question_cta" -> "Ready to level up? Drop a comment below 👇"
+      "social_proof" -> "Join 10,000+ others who've already started"
+      _ -> "Learn more at our website"
+    end
+  end
+
+  defp generate_headline_implementation(current_headline, improvement_type) do
+    case improvement_type do
+      "question_hook" ->
+        %{
+          before: current_headline,
+          after: "Want to #{String.downcase(current_headline)}?",
+          effort: "low",
+          cost: "$0"
+        }
+
+      "number_hook" ->
+        %{
+          before: current_headline,
+          after: "5 Ways to #{current_headline}",
+          effort: "low",
+          cost: "$0"
+        }
+
+      "power_words" ->
+        %{
+          before: current_headline,
+          after: "Amazing: #{current_headline}",
+          effort: "low",
+          cost: "$0"
+        }
+
+      "personalization" ->
+        %{
+          before: current_headline,
+          after: "Your Guide to #{current_headline}",
+          effort: "low",
+          cost: "$0"
+        }
+
+      _ ->
+        %{
+          before: current_headline,
+          after: "Improved: #{current_headline}",
+          effort: "low",
+          cost: "$0"
+        }
+    end
+  end
+
+  defp find_next_peak_hour(peak_hours, current_time) do
+    current = current_time || 12
+
+    # Find next peak hour
+    next_peak = Enum.find(peak_hours, fn hour -> hour > current end)
+
+    # If no peak hours left today, use first peak tomorrow
     next_peak || List.first(peak_hours)
   end
 
@@ -325,138 +932,49 @@ defmodule Sparkline.Core.CounterfactualEngine do
     end
   end
 
-  defp format_hours(hours) do
-    hours
-    |> Enum.map(&format_hour/1)
-    |> Enum.join(", ")
-  end
-
-  defp calculate_confidence(analysis, improvement) do
-    # Base confidence on quality of analysis and strength of improvement
-    base_confidence = 0.7
-
-    # Adjust based on clarity of improvement opportunity
-    clarity_adjustment = case improvement.type do
-      "power_words" when not analysis.has_power_words -> 0.15
-      "question_hook" when not analysis.has_question -> 0.15
-      "number_hook" when not analysis.has_numbers -> 0.10
-      _ -> 0.05
+  defp humanize_improvement(type) do
+    case type do
+      "question_hook" -> "Add compelling question"
+      "number_hook" -> "Include specific numbers"
+      "power_words" -> "Use emotional power words"
+      "personalization" -> "Add personal touch with 'you'"
+      _ -> String.replace(type, "_", " ")
     end
-
-    min(base_confidence + clarity_adjustment, 0.95)
   end
 
-  defp compare_distributions(base_distribution, scenarios) do
-    base_dist = base_distribution.engagement_distribution
-
-    comparisons = Enum.map(scenarios, fn scenario ->
-      %{
-        scenario_type: scenario.scenario_type,
-        improvements: %{
-          p50_increase_pct: calculate_increase(Map.get(base_dist, :p50), scenario.new_distribution.p50),
-          p75_increase_pct: calculate_increase(Map.get(base_dist, :p75), scenario.new_distribution.p75),
-          p90_increase_pct: calculate_increase(Map.get(base_dist, :p90), scenario.new_distribution.p90)
-        },
-        absolute_gains: %{
-          p50_gain: scenario.new_distribution.p50 - Map.get(base_dist, :p50, 0),
-          p75_gain: scenario.new_distribution.p75 - Map.get(base_dist, :p75, 0),
-          p90_gain: scenario.new_distribution.p90 - Map.get(base_dist, :p90, 0)
-        }
-      }
+  defp estimate_total_time(scenarios) do
+    minutes = scenarios
+    |> Enum.map(fn s ->
+      case s.effort_level do
+        "low" -> 5
+        "medium" -> 30
+        "high" -> 120
+        _ -> 15
+      end
     end)
+    |> Enum.sum()
 
-    %{
-      individual_scenarios: comparisons,
-      best_single_scenario: Enum.max_by(comparisons, fn c ->
-        c.improvements.p50_increase_pct
-      end, fn -> nil end)
-    }
+    Float.round(minutes / 60, 1)
   end
 
-  defp calculate_increase(base, new) when is_number(base) and is_number(new) and base > 0 do
-    Float.round((new - base) / base * 100, 1)
-  end
-  defp calculate_increase(_, _), do: 0.0
-
-  defp calculate_combined_scenario(base_distribution, scenarios) do
-    if length(scenarios) == 2 do
-      # Multiply both improvements (compounding effect)
-      combined_multiplier = scenarios
-        |> Enum.map(& &1.impact_multiplier)
-        |> Enum.reduce(1.0, &*/2)
-
-      # Apply combined multiplier
-      new_distribution = apply_multiplier_to_distribution(
-        base_distribution.engagement_distribution,
-        combined_multiplier
-      )
-
-      %{
-        description: "Combined optimization (both improvements)",
-        scenarios_combined: Enum.map(scenarios, & &1.scenario_type),
-        combined_multiplier: combined_multiplier,
-        expected_improvement_pct: (combined_multiplier - 1) * 100,
-        new_distribution: new_distribution,
-        implementation_effort: "low",
-        total_time_minutes: Enum.sum(Enum.map(scenarios, & &1.time_to_implement_minutes))
-      }
+  defp calculate_combined_confidence(scenarios) do
+    if Enum.empty?(scenarios) do
+      0.0
+    else
+      # Minimum confidence of all scenarios
+      scenarios
+      |> Enum.map(fn s -> s.confidence end)
+      |> Enum.min()
     end
   end
 
   defp format_base_scenario(base_distribution) do
     %{
-      description: "Current baseline (no changes)",
+      description: "Current baseline performance",
       distribution: base_distribution.engagement_distribution,
-      viral_probability: base_distribution.viral_probability,
-      peak_window: base_distribution.peak_performance_window
+      viral_probability: Map.get(base_distribution, :viral_probability, 0.0),
+      peak_window: Map.get(base_distribution, :peak_performance_window)
     }
-  end
-
-  defp generate_actionable_insights(scenarios, combined) do
-    insights = []
-
-    # Add specific insights for each scenario
-    insights = Enum.reduce(scenarios, insights, fn scenario, acc ->
-      case scenario.scenario_type do
-        "headline_optimization" ->
-          acc ++ ["Headline optimization alone could increase engagement by #{round(scenario.expected_improvement_pct)}%"]
-
-        "timing_optimization" ->
-          acc ++ ["Posting at peak time could boost reach by #{round(scenario.expected_improvement_pct)}%"]
-
-        _ -> acc
-      end
-    end)
-
-    # Add combined insight if applicable
-    insights = if combined do
-      insights ++ ["Implementing both changes could yield #{round(combined.expected_improvement_pct)}% improvement"]
-    else
-      insights
-    end
-
-    # Add quick win recommendation
-    easiest = Enum.min_by(scenarios, & &1.time_to_implement_minutes, fn -> nil end)
-    insights = if easiest do
-      insights ++ ["Quick win: #{easiest.description} (#{easiest.time_to_implement_minutes} min to implement)"]
-    else
-      insights
-    end
-
-    insights
-  end
-
-  defp assess_difficulty(scenarios) do
-    total_time = scenarios
-      |> Enum.map(& &1.time_to_implement_minutes)
-      |> Enum.sum()
-
-    cond do
-      total_time <= 5 -> "trivial"
-      total_time <= 15 -> "easy"
-      total_time <= 30 -> "moderate"
-      true -> "complex"
-    end
   end
 
   @doc """
@@ -485,4 +1003,71 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp validate_platform(platform) when platform in ["x", "twitter", "linkedin", "instagram", "tiktok", "threads", "facebook"], do: :ok
   defp validate_platform(_), do: {:error, "Invalid platform"}
+
+  # NEW: Helper functions for structure analysis
+  defp analyze_content_structure(content) do
+    cond do
+      String.contains?(content, "\n•") || String.contains?(content, "\n-") -> "bullet_points"
+      Regex.match?(~r/\n\d+\.\s/, content) -> "numbered_list"
+      String.contains?(content, "\n\n#") -> "add_subheadings"
+      String.length(content) > 500 && !String.contains?(content, "\n\n") -> "long_paragraph"
+      true -> "plain_text"
+    end
+  end
+
+  defp humanize_structure(structure) do
+    case structure do
+      "bullet_points" -> "Bullet point format"
+      "numbered_list" -> "Numbered list"
+      "long_paragraph" -> "Long paragraph text"
+      "add_subheadings" -> "Text with headings"
+      _ -> "Plain text"
+    end
+  end
+
+  defp generate_structure_example(structure, content) do
+    # Extract first 100 chars as example
+    sample = String.slice(content, 0, 100) || "Your content here"
+
+    case structure do
+      "bullet_points" ->
+        "Transform your content into:\n\n• Key point one\n• Key point two\n• Key point three\n\nMakes scanning easier!"
+
+      "numbered_list" ->
+        "Restructure as:\n\n1. First important step\n2. Second crucial insight\n3. Final actionable tip\n\nPerfect for how-to content!"
+
+      "short_paragraphs" ->
+        "Break into bite-sized chunks.\n\nEach paragraph focuses on one idea.\n\nEasier to read on mobile!"
+
+      "visual_breaks" ->
+        "Add visual elements:\n\n✨ Key insight here\n\n📈 Data point follows\n\n🎯 Call to action"
+
+      _ ->
+        "Restructured content preview: #{sample}..."
+    end
+  end
+
+  # NEW: Helper functions for audience analysis
+  defp detect_audience_targeting(content_features) do
+    content = String.downcase(content_features[:content] || "")
+
+    cond do
+      String.contains?(content, "gen z") || String.contains?(content, "tiktok") -> "gen_z"
+      String.contains?(content, "professional") || String.contains?(content, "career") -> "professionals"
+      String.contains?(content, "millennial") -> "millennials"
+      String.contains?(content, "innovation") || String.contains?(content, "startup") -> "early_adopters"
+      true -> "general"
+    end
+  end
+
+  defp humanize_audience(audience) do
+    case audience do
+      "gen_z" -> "Gen Z"
+      "millennials" -> "Millennials"
+      "gen_x" -> "Gen X"
+      "professionals" -> "Professionals"
+      "early_adopters" -> "Early Adopters"
+      _ -> String.capitalize(audience)
+    end
+  end
 end

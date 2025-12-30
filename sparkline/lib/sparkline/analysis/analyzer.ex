@@ -1,7 +1,9 @@
 defmodule Sparkline.Analysis.Analyzer do
   @moduledoc """
   Core epistemic analysis engine for SPARKLINE.
-  Implements Lite (deterministic) and Pro (AI-powered) analysis modes.
+
+  IMPORTANT: LITE mode is INTERNAL ONLY - used as baseline validation for CORE.
+  External API only exposes CORE and PRO modes.
   """
 
   alias Sparkline.Analysis.{
@@ -19,18 +21,24 @@ defmodule Sparkline.Analysis.Analyzer do
   @lite_mode_timeout 100  # 100ms for Lite mode
 
   @doc """
-  Analyzes content using the appropriate mode (lite/pro/auto).
+  Analyzes content using the appropriate mode (core/pro/auto).
+
+  NOTE: "lite" mode is no longer publicly accessible. It's used internally by CORE.
+  Any "lite" requests are automatically upgraded to "core".
   """
   def analyze(%Analysis{} = analysis) do
     start_time = System.monotonic_time(:millisecond)
 
     try do
+      # Auto-upgrade lite to core (lite is internal-only)
+      analysis_type = if analysis.analysis_type == "lite", do: "core", else: analysis.analysis_type
+
       result =
-        case analysis.analysis_type do
-          "lite" -> analyze_lite(analysis)
+        case analysis_type do
           "core" -> analyze_core(analysis)
           "pro" -> analyze_pro(analysis)
           "auto" -> analyze_auto(analysis)
+          _ -> analyze_core(analysis)  # Default to core for unknown types
         end
 
       processing_time = System.monotonic_time(:millisecond) - start_time
@@ -49,10 +57,11 @@ defmodule Sparkline.Analysis.Analyzer do
     end
   end
 
-  @doc """
-  Lite mode: Deterministic analysis with <100ms response time.
-  """
-  def analyze_lite(%Analysis{} = analysis) do
+  @doc false  # Internal use only - not part of public API
+  # INTERNAL ONLY: Used as baseline/validation for CORE analysis.
+  # Provides deterministic epistemic analysis with <100ms response.
+  # This function should NEVER be called directly from external APIs.
+  defp analyze_lite_internal(%Analysis{} = analysis) do
     Task.async(fn ->
       # Extract basic features
       features = extract_features(analysis.input_content)
@@ -97,8 +106,17 @@ defmodule Sparkline.Analysis.Analyzer do
 
   @doc """
   Core mode: Deterministic advanced analysis with Monte Carlo simulations.
+  Internally uses LITE as a baseline for epistemic validation.
   """
   def analyze_core(%Analysis{} = analysis) do
+    # First, run LITE internally as baseline (for validation/sanity check)
+    # This is invisible to external users but ensures epistemic discipline
+    lite_baseline = try do
+      analyze_lite_internal(analysis)
+    rescue
+      _ -> {:ok, %{mode: "lite_baseline", fallback: true}}
+    end
+
     # Build CORE input from analysis
     core_input = %CoreContract.CoreAnalysisInput{
       content: analysis.input_content || "",
@@ -119,7 +137,7 @@ defmodule Sparkline.Analysis.Analyzer do
     # Validate input
     case CoreContract.validate_input(Map.from_struct(core_input)) do
       {:ok, validated_input} ->
-        # Extract features (reuse from LITE)
+        # Extract features (reuse from LITE baseline)
         features = extract_features(analysis.input_content)
 
         # Detect weak signals
@@ -127,7 +145,16 @@ defmodule Sparkline.Analysis.Analyzer do
 
         # Run CORE engine with timeout
         task = Task.async(fn ->
-          CoreEngine.analyze(validated_input, features, weak_signals)
+          result = CoreEngine.analyze(validated_input, features, weak_signals)
+
+          # Optionally enhance CORE result with LITE baseline validation
+          # (This is internal cross-validation, not exposed externally)
+          case lite_baseline do
+            {:ok, lite_data} when is_map(lite_data) ->
+              Map.put(result, :_internal_baseline_confidence, lite_data[:confidence_score] || 0.3)
+            _ ->
+              result
+          end
         end)
 
         try do
@@ -144,8 +171,8 @@ defmodule Sparkline.Analysis.Analyzer do
   rescue
     error ->
       Logger.error("CORE analysis failed: #{Exception.message(error)}")
-      # Fallback to LITE mode
-      analyze_lite(analysis)
+      # Return minimal CORE-mode error response (no fallback to LITE)
+      {:error, "CORE analysis failed - please retry"}
   end
 
   @doc """
@@ -180,14 +207,15 @@ defmodule Sparkline.Analysis.Analyzer do
         }}
 
       {:error, _reason} ->
-        # Fallback to Lite mode
-        Logger.warning("Claude integration failed, falling back to Lite mode")
-        analyze_lite(analysis)
+        # Fallback to CORE mode (LITE is internal-only)
+        Logger.warning("Claude integration failed, falling back to CORE mode")
+        analyze_core(analysis)
     end
   end
 
   @doc """
   Auto mode: Selects optimal mode based on content characteristics.
+  LITE is no longer available - uses CORE as minimum baseline.
   """
   def analyze_auto(%Analysis{} = analysis) do
     content_length = String.length(analysis.input_content || "")
@@ -199,9 +227,9 @@ defmodule Sparkline.Analysis.Analyzer do
       content_length > 500 or has_image ->
         analyze_pro(analysis)
 
-      # Use Lite for simple text
+      # Use CORE for simple text (LITE is internal-only)
       true ->
-        analyze_lite(analysis)
+        analyze_core(analysis)
     end
   end
 
@@ -287,12 +315,12 @@ defmodule Sparkline.Analysis.Analyzer do
   end
 
   defp generate_deterministic_seed(%Analysis{} = analysis) do
-    # Generate a deterministic seed from analysis ID and content
-    # This ensures same analysis always gets same seed
-    content_hash = :erlang.phash2(analysis.input_content || "")
-    id_hash = :erlang.phash2(analysis.id || "")
+    # Use EpistemicSafety module for consistent deterministic seeding
+    alias Sparkline.Core.EpistemicSafety
 
-    # Combine hashes to create seed
-    rem(content_hash + id_hash, 2_147_483_647)
+    EpistemicSafety.generate_deterministic_seed(
+      analysis.input_content || "",
+      analysis.input_metadata || %{}
+    )
   end
 end

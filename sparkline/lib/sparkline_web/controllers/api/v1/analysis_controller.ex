@@ -139,7 +139,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       "input_type" => get_input_type(params),
       "input_content" => params["content"],
       "input_metadata" => build_metadata(params),
-      "analysis_type" => normalize_mode(params["mode"]),
+      "analysis_type" => "core",  # ALWAYS use CORE (LITE is internal only)
       "external_id" => params["external_id"],
       "title" => params["title"]
     }
@@ -161,10 +161,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     |> Map.put("request_time", DateTime.utc_now() |> DateTime.to_iso8601())
   end
 
-  defp normalize_mode(nil), do: "auto"
-  defp normalize_mode("lite"), do: "lite"
-  defp normalize_mode("pro"), do: "pro"
-  defp normalize_mode(_), do: "auto"
+  # REMOVED: Mode switching eliminated - CORE is the only public mode
+  # LITE exists only internally as baseline validator
 
   defp normalize_platform(nil), do: nil
   defp normalize_platform(platform) when is_binary(platform) do

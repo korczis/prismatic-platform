@@ -2,10 +2,11 @@
 
 ## Overview
 
-SPARKLINE provides an epistemic content analysis API that evaluates social media content for viral potential and engagement quality. The API offers two modes:
+SPARKLINE provides a production-ready epistemic content analysis API that evaluates social media content for viral potential and engagement quality. The API uses the CORE engine exclusively for all analysis.
 
-- **Lite Mode**: Deterministic analysis with <100ms response time
-- **Pro Mode**: AI-powered analysis with Claude integration
+- **CORE Engine**: Full epistemic analysis with Monte Carlo simulations, platform gates, and counterfactual scenarios (~8s processing)
+- **No Mode Switching**: All requests use CORE - there are no mode parameters or fallback options
+- **Internal Baseline**: LITE exists only internally for validation (not exposed via API)
 
 ## Authentication
 
@@ -30,14 +31,14 @@ curl -H "Authorization: Bearer ***REMOVED***" \
 
 ### POST /api/v1/analyze
 
-Main analysis endpoint for content evaluation.
+Main analysis endpoint for content evaluation using CORE engine.
 
 **Request:**
 ```json
 {
   "content": "Your social media content here",
-  "platform": "x",  // Options: x, instagram, tiktok, linkedin, facebook, threads
-  "mode": "lite"    // Options: lite, pro, auto
+  "platform": "x"  // Options: x, instagram, tiktok, linkedin, facebook, threads
+  // Note: No mode field - always uses CORE engine
 }
 ```
 
@@ -47,7 +48,6 @@ Main analysis endpoint for content evaluation.
   "data": {
     "id": "uuid",
     "status": "pending",
-    "mode": "lite",
     "platform": "x",
     "input": {
       "type": "text",
@@ -55,7 +55,8 @@ Main analysis endpoint for content evaluation.
       "character_count": 150,
       "word_count": 25
     },
-    "created_at": "2024-01-01T00:00:00Z"
+    "created_at": "2024-01-01T00:00:00Z",
+    "engine": "core"  // Always CORE - informational only
   }
 }
 ```
@@ -73,7 +74,7 @@ Retrieve analysis results.
     "result": {
       "confidence_score": 0.75,
       "viral_potential": 0.65,
-      "mode": "lite",
+      "engine": "core",
       "top_signals": [
         {
           "type": "positive",
@@ -247,14 +248,13 @@ mix phx.server
 # Get API key from .test_api_key
 export API_KEY=$(cat .test_api_key)
 
-# Test analysis
+# Test analysis (always uses CORE engine)
 curl -X POST http://localhost:4000/api/v1/analyze \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "content": "Amazing new product launch! 🚀 #startup",
-    "platform": "x",
-    "mode": "lite"
+    "platform": "x"
   }' | jq .
 ```
 

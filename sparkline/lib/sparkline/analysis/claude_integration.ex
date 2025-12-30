@@ -17,8 +17,8 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
   @claude_model "claude-3-haiku-20240307"  # Fast, cost-effective model
   @max_retries 0  # STRICTLY 1 call max - no retries allowed
   @timeout 5000  # 5 seconds
-  @circuit_breaker_threshold 5  # Open circuit after 5 failures
-  @circuit_breaker_timeout :timer.minutes(5)  # Reset after 5 minutes
+  # @circuit_breaker_threshold 5  # Open circuit after 5 failures
+  # @circuit_breaker_timeout :timer.minutes(5)  # Reset after 5 minutes
 
   @doc """
   Analyzes content using Claude AI with a single API call.

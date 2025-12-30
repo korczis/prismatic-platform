@@ -65,7 +65,7 @@ defmodule Sparkline.Core.EpistemicConfidence do
   - processing_time_ms: Performance metric
   """
   @spec split_confidence(map(), map(), keyword()) :: map()
-  def split_confidence(features, context, options \\ []) do
+  def split_confidence(features, context, _options \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
     # Calculate content confidence (intrinsic quality)

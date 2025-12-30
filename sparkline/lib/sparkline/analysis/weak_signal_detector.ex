@@ -1,8 +1,27 @@
 defmodule Sparkline.Analysis.WeakSignalDetector do
   @moduledoc """
+  LITE Weak Signal Detector - Platform-Neutral Epistemic Baseline
+
+  Version: sparkline_lite_epistemic_v1
+
   Detects weak signals and emerging patterns in content that may indicate
   viral potential or engagement issues.
+
+  GOVERNANCE: This module is FROZEN as epistemic baseline. Any changes to:
+  - Evidence wording
+  - Confidence scoring
+  - Signal detection logic
+  - Output ordering
+
+  ...require explicit governance approval and version bump.
+
+  LITE serves as:
+  - Internal baseline for CORE validation
+  - Regression reference for testing
+  - Platform-neutral evidence layer (NO platform-specific claims)
   """
+
+  @vsn "sparkline_lite_epistemic_v1"
 
   @doc """
   Detects weak signals in content based on features.
@@ -145,7 +164,7 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
     signals = []
 
     # Collaboration mentions
-    mention_count = length(features.mentions || [])
+    mention_count = length(Map.get(features, :mentions, []))
 
     signals = if mention_count > 2 do
       signals ++ [%{
@@ -174,49 +193,49 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
   defp detect_platform_signals(content, features) do
     signals = []
 
-    # Instagram-specific
+    # Call-to-action patterns
     signals = if String.contains?(content, "Link in bio") or String.contains?(content, "Swipe up") do
       signals ++ [%{
         type: :platform,
         impact: :positive,
         confidence: 0.7,
-        description: "Instagram-optimized call-to-action"
+        description: "Contains clear call-to-action directives"
       }]
     else
       signals
     end
 
-    # X/Twitter-specific
-    signals = if String.length(content) <= 280 and features.hashtags != [] do
+    # Concise hashtag-optimized content
+    signals = if String.length(content) <= 280 and Map.get(features, :hashtags, []) != [] do
       signals ++ [%{
         type: :platform,
         impact: :positive,
         confidence: 0.75,
-        description: "Optimized for X/Twitter format"
+        description: "Content is concise and hashtag-optimized"
       }]
     else
       signals
     end
 
-    # TikTok-specific
+    # Storytelling and multimedia indicators
     signals = if Regex.match?(~r/\b(POV|storytime|sound|audio|trend)\b/i, content) do
       signals ++ [%{
         type: :platform,
         impact: :positive,
         confidence: 0.7,
-        description: "TikTok-native content indicators"
+        description: "Contains storytelling and multimedia content indicators"
       }]
     else
       signals
     end
 
-    # LinkedIn-specific
+    # Professional tone content
     if Regex.match?(~r/\b(professional|career|leadership|business|industry)\b/i, content) do
       signals ++ [%{
         type: :platform,
         impact: :positive,
         confidence: 0.65,
-        description: "Professional tone suitable for LinkedIn"
+        description: "Professional and business-oriented tone detected"
       }]
     else
       signals

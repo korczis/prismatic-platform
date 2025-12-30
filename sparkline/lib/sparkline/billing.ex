@@ -3,16 +3,33 @@ defmodule Sparkline.Billing do
   The Billing context - complete financial crimes detection-grade billing system.
 
   Features:
-  - Provider-agnostic payment processing (Dodo implementation)
+  - Provider-agnostic payment processing (Stripe, LemonSqueezy, Dodo)
+  - Runtime provider selection based on workspace preferences
   - Usage tracking and quota enforcement
   - Comprehensive audit trails for compliance
   - Revenue analytics and reconciliation
   - AIAD contract schemas for integration
+
+  ## Provider Abstraction
+
+  The billing system supports multiple payment providers through a unified interface:
+  - Stripe: Full-featured payment processing
+  - LemonSqueezy: Merchant of record with global tax handling
+  - Dodo: Alternative payment provider
+
+  Providers are selected automatically based on workspace configuration.
   """
 
   import Ecto.Query, warn: false
   alias Sparkline.Repo
-  alias Sparkline.Billing.{Subscription, UsageEvent, PaymentMethod, Invoice, BillingAudit}
+  alias Sparkline.Billing.{
+    Subscription,
+    UsageEvent,
+    PaymentMethod,
+    Invoice,
+    BillingAudit,
+    ProviderManager
+  }
   alias Sparkline.Workspace.Workspace
 
   require Logger
@@ -68,7 +85,8 @@ defmodule Sparkline.Billing do
   Creates a paid subscription through payment provider.
   """
   def create_subscription(%Workspace{} = workspace, plan_id, payment_method_id) do
-    with {:ok, subscription} <- provider().create_subscription(workspace, plan_id, payment_method_id),
+    with {:ok, provider} <- ProviderManager.get_provider(workspace),
+         {:ok, subscription} <- provider.create_subscription(workspace, plan_id, payment_method_id),
          {:ok, _audit} <- create_audit_log(workspace, "subscription.created", subscription) do
       {:ok, subscription}
     end
@@ -78,8 +96,10 @@ defmodule Sparkline.Billing do
   Updates a subscription (upgrade/downgrade).
   """
   def update_subscription(%Subscription{} = subscription, new_plan_id) do
-    with {:ok, updated} <- provider().update_subscription(subscription, new_plan_id),
-         {:ok, _audit} <- create_audit_log(subscription.workspace, "subscription.updated", updated) do
+    workspace = get_workspace_for_subscription(subscription)
+    with {:ok, provider} <- ProviderManager.get_provider(workspace),
+         {:ok, updated} <- provider.update_subscription(subscription, new_plan_id),
+         {:ok, _audit} <- create_audit_log(workspace, "subscription.updated", updated) do
       {:ok, updated}
     end
   end
@@ -90,9 +110,11 @@ defmodule Sparkline.Billing do
   def cancel_subscription(%Subscription{} = subscription, opts \\ []) do
     immediate = Keyword.get(opts, :immediate, false)
     reason = Keyword.get(opts, :reason, nil)
+    workspace = get_workspace_for_subscription(subscription)
 
-    with {:ok, canceled} <- provider().cancel_subscription(subscription, immediate),
-         {:ok, _audit} <- create_audit_log(subscription.workspace, "subscription.canceled", %{
+    with {:ok, provider} <- ProviderManager.get_provider(workspace),
+         {:ok, canceled} <- provider.cancel_subscription(subscription, immediate),
+         {:ok, _audit} <- create_audit_log(workspace, "subscription.canceled", %{
            reason: reason,
            immediate: immediate
          }) do
@@ -104,8 +126,10 @@ defmodule Sparkline.Billing do
   Reactivates a canceled subscription.
   """
   def reactivate_subscription(%Subscription{} = subscription) do
-    with {:ok, reactivated} <- provider().reactivate_subscription(subscription),
-         {:ok, _audit} <- create_audit_log(subscription.workspace, "subscription.reactivated", reactivated) do
+    workspace = get_workspace_for_subscription(subscription)
+    with {:ok, provider} <- ProviderManager.get_provider(workspace),
+         {:ok, reactivated} <- provider.reactivate_subscription(subscription),
+         {:ok, _audit} <- create_audit_log(workspace, "subscription.reactivated", reactivated) do
       {:ok, reactivated}
     end
   end
@@ -356,7 +380,9 @@ defmodule Sparkline.Billing do
   Lists payments for a workspace.
   """
   def list_payments(%Workspace{} = workspace, start_date, end_date) do
-    provider().list_payments(workspace, start_date, end_date)
+    with {:ok, provider} <- ProviderManager.get_provider(workspace) do
+      provider.list_payments(workspace, start_date, end_date)
+    end
   end
 
   @doc """
@@ -392,7 +418,8 @@ defmodule Sparkline.Billing do
   Adds a payment method to a workspace.
   """
   def add_payment_method(%Workspace{} = workspace, payment_details) do
-    with {:ok, method} <- provider().create_payment_method(workspace, payment_details),
+    with {:ok, provider} <- ProviderManager.get_provider(workspace),
+         {:ok, method} <- provider.create_payment_method(workspace, payment_details),
          {:ok, _audit} <- create_audit_log(workspace, "payment_method.added", method) do
       {:ok, method}
     end
@@ -402,9 +429,11 @@ defmodule Sparkline.Billing do
   Removes a payment method.
   """
   def remove_payment_method(%PaymentMethod{} = payment_method) do
-    with {:ok, _} <- provider().delete_payment_method(payment_method),
+    workspace = get_workspace_for_payment_method(payment_method)
+    with {:ok, provider} <- ProviderManager.get_provider(workspace),
+         {:ok, _} <- provider.delete_payment_method(payment_method),
          {:ok, _audit} <- create_audit_log(
-           payment_method.workspace,
+           workspace,
            "payment_method.removed",
            %{id: payment_method.id}
          ) do
@@ -416,16 +445,53 @@ defmodule Sparkline.Billing do
   Sets default payment method for a workspace.
   """
   def set_default_payment_method(%Workspace{} = workspace, %PaymentMethod{} = payment_method) do
-    with {:ok, updated} <- provider().set_default_payment_method(workspace, payment_method),
+    with {:ok, provider} <- ProviderManager.get_provider(workspace),
+         {:ok, updated} <- provider.set_default_payment_method(workspace, payment_method),
          {:ok, _audit} <- create_audit_log(workspace, "payment_method.default_changed", updated) do
       {:ok, updated}
     end
   end
 
-  # Provider Configuration
+  # Provider Management
 
-  defp provider do
-    Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+  @doc """
+  Gets the current provider for a workspace.
+  """
+  def get_provider(%Workspace{} = workspace) do
+    ProviderManager.get_provider(workspace)
+  end
+
+  @doc """
+  Sets the provider for a workspace.
+  """
+  def set_provider(%Workspace{} = workspace, provider_key) when is_atom(provider_key) do
+    ProviderManager.set_workspace_provider(workspace, provider_key)
+  end
+
+  @doc """
+  Lists all available providers.
+  """
+  def list_providers do
+    ProviderManager.list_providers()
+  end
+
+  @doc """
+  Processes webhook from payment providers.
+  """
+  def process_webhook(headers, payload) do
+    with {:ok, provider_key, provider_module} <- ProviderManager.route_webhook(headers, payload),
+         signature <- headers["#{provider_key}-signature"] || headers["x-signature"],
+         {:ok, result} <- provider_module.process_webhook(payload, signature) do
+      Logger.info("Webhook processed",
+        provider: provider_key,
+        event_type: result[:event_type]
+      )
+      {:ok, result}
+    else
+      error ->
+        Logger.error("Webhook processing failed", error: inspect(error))
+        error
+    end
   end
 
   defp calculate_unit_cost(event_type, subscription) do
@@ -461,8 +527,19 @@ defmodule Sparkline.Billing do
   Lists payment methods for a workspace.
   """
   def list_payment_methods(%Workspace{} = workspace) do
-    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
-    provider.list_payment_methods(workspace)
+    with {:ok, provider} <- ProviderManager.get_provider(workspace) do
+      provider.list_payment_methods(workspace)
+    end
+  end
+
+  # Helper functions for getting workspace from related entities
+
+  defp get_workspace_for_subscription(%Subscription{workspace_id: workspace_id}) do
+    Repo.get!(Workspace, workspace_id)
+  end
+
+  defp get_workspace_for_payment_method(%PaymentMethod{workspace_id: workspace_id}) do
+    Repo.get!(Workspace, workspace_id)
   end
 end
 

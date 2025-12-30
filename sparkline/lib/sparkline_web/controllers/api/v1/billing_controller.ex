@@ -122,7 +122,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
   def invoice(conn, %{"id" => invoice_id}) do
     workspace = conn.assigns[:current_workspace]
 
-    with {:ok, invoice} <- Billing.retrieve_invoice(invoice_id),
+    with {:ok, invoice} <- Sparkline.Billing.retrieve_invoice(invoice_id),
          true <- invoice.workspace_id == workspace.id do
       render(conn, "invoice.json", invoice: invoice)
     else

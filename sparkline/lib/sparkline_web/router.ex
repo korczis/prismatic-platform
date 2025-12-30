@@ -1,6 +1,10 @@
 defmodule SparklineWeb.Router do
   use SparklineWeb, :router
 
+  pipeline :api_spec do
+    plug OpenApiSpex.Plug.PutApiSpec, module: SparklineWeb.ApiSpec
+  end
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -39,6 +43,15 @@ defmodule SparklineWeb.Router do
     get "/version", HealthController, :version
   end
 
+  # Version discovery endpoints (no auth required)
+  scope "/api/sparkline", SparklineWeb do
+    pipe_through :api
+
+    get "/versions", VersionController, :versions
+    get "/versions/:version", VersionController, :show
+    get "/versions/:from/migrate/:to", VersionController, :migration
+  end
+
   # Webhook endpoints (no auth, signature verification in controller)
   scope "/webhooks", SparklineWeb do
     pipe_through :api
@@ -53,6 +66,32 @@ defmodule SparklineWeb.Router do
 
     get "/", PageController, :home
   end
+
+  # OpenAPI documentation endpoints (no auth required for testing)
+  scope "/api" do
+    pipe_through [:api, :api_spec]
+
+    get "/openapi", OpenApiSpex.Plug.RenderSpec, []
+    get "/swaggerui", OpenApiSpex.Plug.SwaggerUI, path: "/api/openapi"
+  end
+
+  # =========================================================================
+  # Sparkline API v1 - FROZEN as of v1.0.0
+  # =========================================================================
+  # CRITICAL: This API is contract-protected. Any breaking changes MUST
+  # result in a new version (v2). See docs/api-versioning.md for policy.
+
+  scope "/api/sparkline/v1", SparklineWeb do
+    pipe_through [:api, :api_spec]
+
+    post "/analyze", SparklineAnalyzeController, :analyze
+  end
+
+  # Future v2 support (when breaking changes are needed)
+  # scope "/api/sparkline/v2", SparklineWeb.Api.V2 do
+  #   pipe_through [:api, :api_spec]
+  #   # New v2 endpoints here
+  # end
 
   # API endpoints - Public
   scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
