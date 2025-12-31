@@ -112,9 +112,9 @@ defmodule Sparkline.Services.Telemetry do
   end
 
   defp handler_id(event) do
-    event
-    |> Enum.join("_")
-    |> String.to_atom()
+    # Build handler ID as a string to avoid runtime atom creation
+    # The handler ID is used as a unique identifier for telemetry.attach
+    "sparkline_telemetry_handler_" <> Enum.join(event, "_")
   end
 
   defp handle_event(event, measurements, metadata, _config) do
