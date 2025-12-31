@@ -11,8 +11,19 @@ defmodule PrismaticHawkeye.Application do
     # Supervision tree for Hawkeye domain
     children = [
       # Database repository for Hawkeye hard isolation
-      PrismaticHawkeye.Repo
-      # TODO: Add domain-specific GenServers and workers
+      PrismaticHawkeye.Repo,
+
+      # Process registry for named processes
+      {Registry, keys: :unique, name: PrismaticHawkeye.Registry},
+
+      # Billing integration for enrichments
+      {Hawkeye.Billing.EnrichmentUsage, []},
+
+      # Enrichment services
+      {PrismaticHawkeye.Enrichment.IPInfoServer, []},
+
+      # Enrichment monitor
+      {PrismaticHawkeye.Enrichment.Monitor, [interval: 5000]}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticHawkeye.Supervisor]

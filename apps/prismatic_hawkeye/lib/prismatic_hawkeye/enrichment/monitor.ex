@@ -5,7 +5,18 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
   Provides health checks and observability for the enrichment supervision tree.
   """
 
+  use GenServer
   require Logger
+
+  # Client API
+
+  @doc """
+  Starts the monitor process.
+  """
+  @spec start_link(keyword()) :: GenServer.on_start()
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
 
   @doc """
   Checks the health of all enrichment services.
@@ -83,16 +94,43 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
 
   @doc """
   Monitors enrichment services and logs any issues.
+
+  For backward compatibility, this now ensures the monitor GenServer is running.
   """
   @spec monitor(interval: non_neg_integer()) :: :ok
   def monitor(opts \\ [interval: 5000]) do
+    case Process.whereis(__MODULE__) do
+      nil ->
+        # Start the monitor if not already running
+        {:ok, _pid} = start_link(opts)
+        :ok
+      _pid ->
+        # Already running
+        :ok
+    end
+  end
+
+  # GenServer callbacks
+
+  @impl true
+  def init(opts) do
     interval = Keyword.get(opts, :interval, 5000)
 
-    spawn(fn ->
-      monitor_loop(interval)
-    end)
+    # Schedule the first tick
+    Process.send_after(self(), :tick, interval)
 
-    :ok
+    {:ok, %{interval: interval}}
+  end
+
+  @impl true
+  def handle_info(:tick, %{interval: interval} = state) do
+    # Perform the monitoring work
+    perform_health_check()
+
+    # Schedule the next tick
+    Process.send_after(self(), :tick, interval)
+
+    {:noreply, state}
   end
 
   # Private functions
@@ -103,7 +141,7 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
     end)
   end
 
-  defp monitor_loop(interval) do
+  defp perform_health_check do
     health = check_all()
 
     Enum.each(health, fn {service, status} ->
@@ -114,8 +152,5 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
           Logger.warning("[Monitor] #{service} is unhealthy", reason: reason)
       end
     end)
-
-    Process.sleep(interval)
-    monitor_loop(interval)
   end
 end
