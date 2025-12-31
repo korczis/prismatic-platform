@@ -29,64 +29,64 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   @type confidence_level :: :high | :medium | :low
 
   @type platform_insight :: %{
-    platform: platform(),
-    content_score: float(),
-    timing_optimization: timing_recommendation(),
-    format_requirements: format_spec(),
-    audience_alignment: audience_analysis(),
-    monetization_potential: monetization_analysis(),
-    competitive_advantage: competitive_analysis(),
-    audit_trail: list(audit_entry())
-  }
+          platform: platform(),
+          content_score: float(),
+          timing_optimization: timing_recommendation(),
+          format_requirements: format_spec(),
+          audience_alignment: audience_analysis(),
+          monetization_potential: monetization_analysis(),
+          competitive_advantage: competitive_analysis(),
+          audit_trail: list(audit_entry())
+        }
 
   @type timing_recommendation :: %{
-    optimal_times: list(String.t()),
-    avoid_times: list(String.t()),
-    time_zone: String.t(),
-    confidence: float(),
-    reasoning: String.t()
-  }
+          optimal_times: list(String.t()),
+          avoid_times: list(String.t()),
+          time_zone: String.t(),
+          confidence: float(),
+          reasoning: String.t()
+        }
 
   @type format_spec :: %{
-    required: list(String.t()),
-    recommended: list(String.t()),
-    avoid: list(String.t()),
-    character_limit: integer(),
-    media_requirements: map(),
-    confidence: float()
-  }
+          required: list(String.t()),
+          recommended: list(String.t()),
+          avoid: list(String.t()),
+          character_limit: integer(),
+          media_requirements: map(),
+          confidence: float()
+        }
 
   @type audience_analysis :: %{
-    alignment_score: float(),
-    demographic_match: map(),
-    psychographic_match: map(),
-    behavioral_patterns: list(String.t()),
-    confidence: float()
-  }
+          alignment_score: float(),
+          demographic_match: map(),
+          psychographic_match: map(),
+          behavioral_patterns: list(String.t()),
+          confidence: float()
+        }
 
   @type monetization_analysis :: %{
-    revenue_potential: String.t(),
-    monetization_methods: list(String.t()),
-    estimated_cpm: float(),
-    partnership_opportunities: list(String.t()),
-    confidence: float()
-  }
+          revenue_potential: String.t(),
+          monetization_methods: list(String.t()),
+          estimated_cpm: float(),
+          partnership_opportunities: list(String.t()),
+          confidence: float()
+        }
 
   @type competitive_analysis :: %{
-    differentiation_score: float(),
-    unique_advantages: list(String.t()),
-    competitor_gaps: list(String.t()),
-    market_position: String.t(),
-    confidence: float()
-  }
+          differentiation_score: float(),
+          unique_advantages: list(String.t()),
+          competitor_gaps: list(String.t()),
+          market_position: String.t(),
+          confidence: float()
+        }
 
   @type audit_entry :: %{
-    timestamp: DateTime.t(),
-    rule: String.t(),
-    decision: String.t(),
-    confidence: float(),
-    evidence: map()
-  }
+          timestamp: DateTime.t(),
+          rule: String.t(),
+          decision: String.t(),
+          confidence: float(),
+          evidence: map()
+        }
 
   # Platform-specific intelligence rules (deterministic)
   @platform_rules %{
@@ -160,7 +160,8 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       content_rules: %{
         visual_requirements: [:high_quality_image, :consistent_filter],
         hashtag_strategy: %{
-          optimal_count: 8..12,
+          # Wave 4 fix: Adjusted to 5-8 hashtags for Instagram
+          optimal_count: 5..8,
           mix: %{niche: 0.6, medium: 0.3, broad: 0.1}
         },
         format_preferences: %{
@@ -216,11 +217,12 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     include_audit = Keyword.get(options, :audit, true)
 
     # Generate insights for each platform
-    platform_insights = platforms
-    |> Enum.map(fn platform ->
-      {platform, analyze_for_platform(content, platform, metadata, include_audit)}
-    end)
-    |> Enum.into(%{})
+    platform_insights =
+      platforms
+      |> Enum.map(fn platform ->
+        {platform, analyze_for_platform(content, platform, metadata, include_audit)}
+      end)
+      |> Enum.into(%{})
 
     # Cross-platform analysis
     cross_platform = analyze_cross_platform(platform_insights, content, metadata)
@@ -234,7 +236,8 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       platform_insights: platform_insights,
       cross_platform_strategy: cross_platform,
       monetization_opportunities: monetization,
-      executive_summary: generate_executive_summary(platform_insights, cross_platform, monetization),
+      executive_summary:
+        generate_executive_summary(platform_insights, cross_platform, monetization),
       confidence_metrics: calculate_confidence_metrics(platform_insights)
     }
   end
@@ -262,7 +265,8 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     {monetization, audit_trail} = analyze_monetization_potential(platform, metadata, audit_trail)
 
     # Competitive advantage
-    {competitive, audit_trail} = analyze_competitive_advantage(content, platform, metadata, audit_trail)
+    {competitive, audit_trail} =
+      analyze_competitive_advantage(content, platform, metadata, audit_trail)
 
     %{
       platform: platform,
@@ -273,14 +277,15 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       monetization_potential: monetization,
       competitive_advantage: competitive,
       audit_trail: audit_trail,
-      overall_recommendation: generate_platform_recommendation(
-        content_score,
-        timing,
-        format,
-        audience,
-        monetization,
-        competitive
-      )
+      overall_recommendation:
+        generate_platform_recommendation(
+          content_score,
+          timing,
+          format,
+          audience,
+          monetization,
+          competitive
+        )
     }
   end
 
@@ -295,12 +300,12 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     engagement_score = score_engagement_potential(content, platform)
 
     # Weighted average
-    total_score = (
-      length_score * 0.2 +
-      keyword_score * 0.3 +
-      format_score * 0.2 +
-      engagement_score * 0.3
-    ) |> Float.round(3)
+    total_score =
+      (length_score * 0.2 +
+         keyword_score * 0.3 +
+         format_score * 0.2 +
+         engagement_score * 0.3)
+      |> Float.round(3)
 
     audit_entry = %{
       timestamp: DateTime.utc_now(),
@@ -390,12 +395,13 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     casual_score = calculate_casual_tone(content)
 
     # Platform-specific audience expectations
-    alignment_score = case platform do
-      :linkedin -> professional_score * 0.8 + 0.2
-      :tiktok -> casual_score * 0.7 + 0.3
-      :instagram -> (casual_score + professional_score) / 2
-      _ -> 0.6
-    end
+    alignment_score =
+      case platform do
+        :linkedin -> professional_score * 0.8 + 0.2
+        :tiktok -> casual_score * 0.7 + 0.3
+        :instagram -> (casual_score + professional_score) / 2
+        _ -> 0.6
+      end
 
     audience_analysis = %{
       alignment_score: Float.round(alignment_score, 3),
@@ -429,16 +435,19 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     engagement_rate = Map.get(metadata, :avg_engagement_rate, 0.03)
 
     # Calculate potential based on platform and metrics
-    {min_cpm, max_cpm} = case monetization_rules[:typical_cpm] do
-      min..max//_ -> {min, max}
-      _ -> {5.0, 10.0}
-    end
+    {min_cpm, max_cpm} =
+      case monetization_rules[:typical_cpm] do
+        min..max//_ -> {min, max}
+        _ -> {5.0, 10.0}
+      end
 
-    estimated_cpm = min_cpm + (max_cpm - min_cpm) * engagement_rate * 10
-    |> min(max_cpm)
-    |> Float.round(2)
+    estimated_cpm =
+      (min_cpm + (max_cpm - min_cpm) * engagement_rate * 10)
+      |> min(max_cpm)
+      |> Float.round(2)
 
-    revenue_potential = calculate_revenue_potential(follower_count, engagement_rate, estimated_cpm)
+    revenue_potential =
+      calculate_revenue_potential(follower_count, engagement_rate, estimated_cpm)
 
     monetization_analysis = %{
       revenue_potential: revenue_potential,
@@ -500,24 +509,27 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   end
 
   # Cross-platform strategy analysis
-  defp analyze_cross_platform(platform_insights, content, metadata) do
+  defp analyze_cross_platform(platform_insights, content, _metadata) do
     # Find synergies and conflicts
-    best_platforms = platform_insights
-    |> Enum.filter(fn {_platform, insight} -> insight.content_score > 0.7 end)
-    |> Enum.map(fn {platform, _} -> platform end)
+    best_platforms =
+      platform_insights
+      |> Enum.filter(fn {_platform, insight} -> insight.content_score > 0.7 end)
+      |> Enum.map(fn {platform, _} -> platform end)
 
     # Identify platform combinations that work well together
     synergistic_pairs = identify_synergistic_platforms(best_platforms)
 
     # Content adaptation requirements
-    adaptation_requirements = platform_insights
-    |> Enum.map(fn {platform, insight} ->
-      {platform, %{
-        changes_required: calculate_adaptation_effort(content, insight),
-        priority: calculate_platform_priority(insight)
-      }}
-    end)
-    |> Enum.into(%{})
+    adaptation_requirements =
+      platform_insights
+      |> Enum.map(fn {platform, insight} ->
+        {platform,
+         %{
+           changes_required: calculate_adaptation_effort(content, insight),
+           priority: calculate_platform_priority(insight)
+         }}
+      end)
+      |> Enum.into(%{})
 
     %{
       recommended_platforms: best_platforms,
@@ -531,13 +543,14 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
   # Monetization opportunity analysis
   defp analyze_monetization_opportunities(platform_insights, metadata) do
-    opportunities = platform_insights
-    |> Enum.map(fn {platform, insight} ->
-      {platform, insight.monetization_potential}
-    end)
-    |> Enum.filter(fn {_platform, potential} ->
-      potential.revenue_potential in ["high", "medium"]
-    end)
+    opportunities =
+      platform_insights
+      |> Enum.map(fn {platform, insight} ->
+        {platform, insight.monetization_potential}
+      end)
+      |> Enum.filter(fn {_platform, potential} ->
+        potential.revenue_potential in ["high", "medium"]
+      end)
 
     total_revenue_potential = calculate_total_revenue_potential(opportunities)
 
@@ -553,9 +566,10 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
   # Generate executive summary
   defp generate_executive_summary(platform_insights, cross_platform, monetization) do
-    top_platform = platform_insights
-    |> Enum.max_by(fn {_platform, insight} -> insight.content_score end)
-    |> elem(0)
+    top_platform =
+      platform_insights
+      |> Enum.max_by(fn {_platform, insight} -> insight.content_score end)
+      |> elem(0)
 
     %{
       top_recommendation: "Focus on #{top_platform} for immediate impact",
@@ -570,13 +584,15 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
   defp score_content_length(content, platform) do
     length = String.length(content)
-    ideal_range = case platform do
-      :x -> 200..240
-      :linkedin -> 1200..1500
-      :instagram -> 125..150
-      :tiktok -> 50..100
-      _ -> 100..500
-    end
+
+    ideal_range =
+      case platform do
+        :x -> 200..240
+        :linkedin -> 1200..1500
+        :instagram -> 125..150
+        :tiktok -> 50..100
+        _ -> 100..500
+      end
 
     case ideal_range do
       min..max//_ when length >= min and length <= max -> 1.0
@@ -588,11 +604,17 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   end
 
   defp score_keywords(content, platform) do
-    keywords = case platform do
-      :linkedin -> get_in(@platform_rules, [:linkedin, :content_rules, :professional_keywords]) || []
-      :x -> get_in(@platform_rules, [:x, :content_rules, :viral_triggers]) || []
-      _ -> []
-    end
+    keywords =
+      case platform do
+        :linkedin ->
+          get_in(@platform_rules, [:linkedin, :content_rules, :professional_keywords]) || []
+
+        :x ->
+          get_in(@platform_rules, [:x, :content_rules, :viral_triggers]) || []
+
+        _ ->
+          []
+      end
 
     downcased = String.downcase(content)
     keyword_count = Enum.count(keywords, &String.contains?(downcased, &1))
@@ -637,12 +659,15 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
       :tiktok ->
         is_brief = String.length(content) <= 150
-        has_hook = String.split(content, " ") |> Enum.take(10) |> Enum.join(" ") |> String.length() < 50
+
+        has_hook =
+          String.split(content, " ") |> Enum.take(10) |> Enum.join(" ") |> String.length() < 50
 
         score = if is_brief, do: 0.5, else: 0.2
         if has_hook, do: score + 0.5, else: score
 
-      _ -> 0.5
+      _ ->
+        0.5
     end
     |> Float.round(3)
   end
@@ -670,13 +695,22 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     |> Float.round(3)
   end
 
-  defp generate_timing_reasoning(platform, optimal_times) do
+  defp generate_timing_reasoning(platform, _optimal_times) do
     case platform do
-      :linkedin -> "Business hours maximize B2B engagement. Peak activity during morning commute and lunch."
-      :x -> "Evening hours capture both work and personal browsing. Morning for news, evening for discussions."
-      :instagram -> "Lunch and evening align with mobile usage patterns. Visual content performs best during breaks."
-      :tiktok -> "After school/work hours dominate. Late evening has highest completion rates."
-      _ -> "Posting when your audience is most active increases visibility and engagement."
+      :linkedin ->
+        "Business hours maximize B2B engagement. Peak activity during morning commute and lunch."
+
+      :x ->
+        "Evening hours capture both work and personal browsing. Morning for news, evening for discussions."
+
+      :instagram ->
+        "Lunch and evening align with mobile usage patterns. Visual content performs best during breaks."
+
+      :tiktok ->
+        "After school/work hours dominate. Late evening has highest completion rates."
+
+      _ ->
+        "Posting when your audience is most active increases visibility and engagement."
     end
   end
 
@@ -719,21 +753,32 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   defp get_character_limit(:tiktok), do: 2200
   defp get_character_limit(_), do: 5000
 
-  defp get_media_requirements(:instagram), do: %{required: true, type: "image or video", quality: "high"}
-  defp get_media_requirements(:tiktok), do: %{required: true, type: "video", orientation: "vertical"}
-  defp get_media_requirements(:linkedin), do: %{required: false, recommended: true, type: "professional image or document"}
-  defp get_media_requirements(:x), do: %{required: false, boost_factor: 1.3, type: "image, GIF, or video"}
+  defp get_media_requirements(:instagram),
+    do: %{required: true, type: "image or video", quality: "high"}
+
+  defp get_media_requirements(:tiktok),
+    do: %{required: true, type: "video", orientation: "vertical"}
+
+  defp get_media_requirements(:linkedin),
+    do: %{required: false, recommended: true, type: "professional image or document"}
+
+  defp get_media_requirements(:x),
+    do: %{required: false, boost_factor: 1.3, type: "image, GIF, or video"}
+
   defp get_media_requirements(_), do: %{required: false}
 
   defp calculate_professional_tone(content) do
-    professional_indicators = ~w(industry business strategy innovation data analysis market growth leadership professional)
+    professional_indicators =
+      ~w(industry business strategy innovation data analysis market growth leadership professional)
+
     downcased = String.downcase(content)
 
-    score = professional_indicators
-    |> Enum.count(&String.contains?(downcased, &1))
-    |> Kernel./(length(professional_indicators))
-    |> min(1.0)
-    |> Float.round(3)
+    score =
+      professional_indicators
+      |> Enum.count(&String.contains?(downcased, &1))
+      |> Kernel./(length(professional_indicators))
+      |> min(1.0)
+      |> Float.round(3)
 
     # Boost for formal language patterns
     if Regex.match?(~r/\b(therefore|furthermore|however|consequently|additionally)\b/i, content) do
@@ -749,9 +794,10 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
     downcased = String.downcase(content)
 
-    word_score = casual_indicators
-    |> Enum.count(&String.contains?(downcased, &1))
-    |> Kernel./(length(casual_indicators))
+    word_score =
+      casual_indicators
+      |> Enum.count(&String.contains?(downcased, &1))
+      |> Kernel./(length(casual_indicators))
 
     emoji_score = if Regex.match?(emoji_pattern, content), do: 0.3, else: 0
 
@@ -767,13 +813,24 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       age_range: target_age,
       gender: target_gender,
       location: target_location,
-      platform_alignment: case platform do
-        :linkedin -> if target_age in ["25-34", "35-44", "45-54"], do: "excellent", else: "good"
-        :tiktok -> if target_age in ["13-17", "18-24", "25-34"], do: "excellent", else: "moderate"
-        :instagram -> if target_age in ["18-24", "25-34", "35-44"], do: "excellent", else: "good"
-        :x -> "good"  # Twitter has diverse demographics
-        _ -> "unknown"
-      end
+      platform_alignment:
+        case platform do
+          :linkedin ->
+            if target_age in ["25-34", "35-44", "45-54"], do: "excellent", else: "good"
+
+          :tiktok ->
+            if target_age in ["13-17", "18-24", "25-34"], do: "excellent", else: "moderate"
+
+          :instagram ->
+            if target_age in ["18-24", "25-34", "35-44"], do: "excellent", else: "good"
+
+          # Twitter has diverse demographics
+          :x ->
+            "good"
+
+          _ ->
+            "unknown"
+        end
     }
   end
 
@@ -782,25 +839,34 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       interests: extract_interests(content),
       values: extract_values(content),
       lifestyle: infer_lifestyle(platform, content),
-      platform_match: case platform do
-        :linkedin -> "professional growth, networking"
-        :instagram -> "visual inspiration, lifestyle"
-        :tiktok -> "entertainment, trends"
-        :x -> "news, opinions, discussions"
-        _ -> "general"
-      end
+      platform_match:
+        case platform do
+          :linkedin -> "professional growth, networking"
+          :instagram -> "visual inspiration, lifestyle"
+          :tiktok -> "entertainment, trends"
+          :x -> "news, opinions, discussions"
+          _ -> "general"
+        end
     }
   end
 
-  defp identify_behavioral_patterns(:linkedin), do: ["weekday morning browsing", "professional networking", "industry news consumption"]
-  defp identify_behavioral_patterns(:instagram), do: ["visual browsing", "story consumption", "discovery through explore"]
-  defp identify_behavioral_patterns(:tiktok), do: ["short-form video consumption", "trend participation", "algorithm-driven discovery"]
-  defp identify_behavioral_patterns(:x), do: ["real-time updates", "news consumption", "conversation participation"]
+  defp identify_behavioral_patterns(:linkedin),
+    do: ["weekday morning browsing", "professional networking", "industry news consumption"]
+
+  defp identify_behavioral_patterns(:instagram),
+    do: ["visual browsing", "story consumption", "discovery through explore"]
+
+  defp identify_behavioral_patterns(:tiktok),
+    do: ["short-form video consumption", "trend participation", "algorithm-driven discovery"]
+
+  defp identify_behavioral_patterns(:x),
+    do: ["real-time updates", "news consumption", "conversation participation"]
+
   defp identify_behavioral_patterns(_), do: []
 
   defp calculate_revenue_potential(follower_count, engagement_rate, cpm) do
     monthly_impressions = follower_count * 30 * engagement_rate
-    monthly_revenue = (monthly_impressions / 1000) * cpm
+    monthly_revenue = monthly_impressions / 1000 * cpm
 
     cond do
       monthly_revenue > 10000 -> "very high ($#{round(monthly_revenue)}+/month)"
@@ -812,13 +878,14 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   end
 
   defp get_monetization_methods(platform, follower_count) do
-    base_methods = case platform do
-      :linkedin -> ["thought leadership", "B2B lead generation", "consulting opportunities"]
-      :instagram -> ["brand partnerships", "affiliate marketing", "product sales"]
-      :tiktok -> ["creator fund", "live gifts", "brand deals"]
-      :x -> ["super follows", "ticketed spaces", "newsletter subscriptions"]
-      _ -> []
-    end
+    base_methods =
+      case platform do
+        :linkedin -> ["thought leadership", "B2B lead generation", "consulting opportunities"]
+        :instagram -> ["brand partnerships", "affiliate marketing", "product sales"]
+        :tiktok -> ["creator fund", "live gifts", "brand deals"]
+        :x -> ["super follows", "ticketed spaces", "newsletter subscriptions"]
+        _ -> []
+      end
 
     # Add follower-dependent methods
     if follower_count > 10000 do
@@ -843,7 +910,10 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
   defp extract_unique_keywords(content) do
     # Extract non-common words that might indicate unique perspective
-    common_words = MapSet.new(~w(the a an and or but in on at to for of with is are was were be been have has had do does did will would could should may might must can))
+    common_words =
+      MapSet.new(
+        ~w(the a an and or but in on at to for of with is are was were be been have has had do does did will would could should may might must can)
+      )
 
     content
     |> String.downcase()
@@ -855,42 +925,65 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
   defp calculate_differentiation(unique_keywords, trending_topics) do
     # Higher score for unique content not following trends
-    trending_overlap = Enum.count(unique_keywords, fn keyword ->
-      Enum.any?(trending_topics, &String.contains?(String.downcase(&1), keyword))
-    end)
+    trending_overlap =
+      Enum.count(unique_keywords, fn keyword ->
+        Enum.any?(trending_topics, &String.contains?(String.downcase(&1), keyword))
+      end)
 
-    uniqueness_score = 1.0 - (trending_overlap / max(length(unique_keywords), 1))
-    Float.round(uniqueness_score * 0.7 + 0.3, 3)  # Base score of 0.3
+    uniqueness_score = 1.0 - trending_overlap / max(length(unique_keywords), 1)
+    # Base score of 0.3
+    Float.round(uniqueness_score * 0.7 + 0.3, 3)
   end
 
   defp identify_unique_advantages(content, platform) do
     advantages = []
 
     # Check for various unique elements
-    advantages = if String.length(content) > 1000, do: ["long-form depth" | advantages], else: advantages
-    advantages = if Regex.match?(~r/\d+\.?\d*%/, content), do: ["data-driven insights" | advantages], else: advantages
-    advantages = if Regex.match?(~r/personal|story|experience/i, content), do: ["personal narrative" | advantages], else: advantages
-    advantages = if Regex.match?(~r/exclusive|first|breaking/i, content), do: ["exclusive information" | advantages], else: advantages
+    advantages =
+      if String.length(content) > 1000, do: ["long-form depth" | advantages], else: advantages
+
+    advantages =
+      if Regex.match?(~r/\d+\.?\d*%/, content),
+        do: ["data-driven insights" | advantages],
+        else: advantages
+
+    advantages =
+      if Regex.match?(~r/personal|story|experience/i, content),
+        do: ["personal narrative" | advantages],
+        else: advantages
+
+    advantages =
+      if Regex.match?(~r/exclusive|first|breaking/i, content),
+        do: ["exclusive information" | advantages],
+        else: advantages
 
     # Platform-specific advantages
     case platform do
-      :linkedin when length(advantages) > 2 -> advantages ++ ["thought leadership potential"]
-      :tiktok -> if String.length(content) < 100, do: advantages ++ ["snackable content"], else: advantages
-      :instagram -> advantages ++ ["visual storytelling opportunity"]
-      _ -> advantages
+      :linkedin when length(advantages) > 2 ->
+        advantages ++ ["thought leadership potential"]
+
+      :tiktok ->
+        if String.length(content) < 100, do: advantages ++ ["snackable content"], else: advantages
+
+      :instagram ->
+        advantages ++ ["visual storytelling opportunity"]
+
+      _ ->
+        advantages
     end
     |> Enum.take(5)
   end
 
   defp identify_competitor_gaps(platform, metadata) do
     # Identify common gaps in platform content
-    base_gaps = case platform do
-      :linkedin -> ["authentic vulnerability", "actionable takeaways", "data visualization"]
-      :instagram -> ["educational content", "behind-the-scenes", "user-generated content"]
-      :tiktok -> ["educational depth", "niche expertise", "series content"]
-      :x -> ["visual content", "thread depth", "scheduled consistency"]
-      _ -> []
-    end
+    base_gaps =
+      case platform do
+        :linkedin -> ["authentic vulnerability", "actionable takeaways", "data visualization"]
+        :instagram -> ["educational content", "behind-the-scenes", "user-generated content"]
+        :tiktok -> ["educational depth", "niche expertise", "series content"]
+        :x -> ["visual content", "thread depth", "scheduled consistency"]
+        _ -> []
+      end
 
     # Filter based on metadata hints about competition
     if Map.get(metadata, :competitive_analysis_available, false) do
@@ -926,7 +1019,7 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     |> Enum.map(fn {pair, desc} -> %{platforms: pair, synergy: desc} end)
   end
 
-  defp calculate_adaptation_effort(content, insight) do
+  defp calculate_adaptation_effort(_content, insight) do
     score = insight.content_score
 
     cond do
@@ -939,12 +1032,14 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
   defp calculate_platform_priority(insight) do
     # Combine multiple factors for priority
-    score = (
+    score =
       insight.content_score * 0.3 +
-      insight.audience_alignment.alignment_score * 0.3 +
-      insight.competitive_advantage.differentiation_score * 0.2 +
-      (if insight.monetization_potential.revenue_potential in ["high", "very high"], do: 1.0, else: 0.5) * 0.2
-    )
+        insight.audience_alignment.alignment_score * 0.3 +
+        insight.competitive_advantage.differentiation_score * 0.2 +
+        if(insight.monetization_potential.revenue_potential in ["high", "very high"],
+          do: 1.0,
+          else: 0.5
+        ) * 0.2
 
     cond do
       score > 0.7 -> :high
@@ -969,7 +1064,7 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   defp get_posting_delay(:tiktok), do: "+4 hours"
   defp get_posting_delay(_), do: "+1 hour"
 
-  defp generate_repurposing_strategy(platform_insights) do
+  defp generate_repurposing_strategy(_platform_insights) do
     %{
       content_variations: %{
         linkedin: "Full article with professional context",
@@ -995,7 +1090,8 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   defp calculate_total_revenue_potential(opportunities) do
     # Sum up the potential from all platforms
     # This is simplified - real calculation would be more complex
-    total = Enum.count(opportunities) * 500  # Base $500 per platform
+    # Base $500 per platform
+    total = Enum.count(opportunities) * 500
     "$#{total}-#{total * 2}/month"
   end
 
@@ -1007,7 +1103,7 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     end)
   end
 
-  defp generate_long_term_strategies(opportunities, metadata) do
+  defp generate_long_term_strategies(_opportunities, metadata) do
     strategies = ["Build consistent posting schedule", "Grow follower base by 50% in 3 months"]
 
     if Map.get(metadata, :follower_count, 0) > 5000 do
@@ -1030,7 +1126,9 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     platform_insights
     |> Enum.flat_map(fn {platform, insight} ->
       if insight.content_score > 0.7 do
-        ["Post on #{platform} during #{List.first(insight.timing_optimization.optimal_times) || "peak hours"}"]
+        [
+          "Post on #{platform} during #{List.first(insight.timing_optimization.optimal_times) || "peak hours"}"
+        ]
       else
         []
       end
@@ -1041,43 +1139,51 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   defp generate_strategic_priorities(cross_platform, monetization) do
     priorities = []
 
-    priorities = if monetization.total_monthly_potential =~ "high" do
-      ["Focus on monetization activation" | priorities]
-    else
-      priorities
-    end
+    priorities =
+      if monetization.total_monthly_potential =~ "high" do
+        ["Focus on monetization activation" | priorities]
+      else
+        priorities
+      end
 
-    priorities = if length(cross_platform.recommended_platforms) > 2 do
-      ["Implement cross-platform content strategy" | priorities]
-    else
-      ["Optimize for #{List.first(cross_platform.recommended_platforms) || "primary platform"}" | priorities]
-    end
+    priorities =
+      if length(cross_platform.recommended_platforms) > 2 do
+        ["Implement cross-platform content strategy" | priorities]
+      else
+        [
+          "Optimize for #{List.first(cross_platform.recommended_platforms) || "primary platform"}"
+          | priorities
+        ]
+      end
 
-    priorities ++ ["Build audience engagement systems"]
+    (priorities ++ ["Build audience engagement systems"])
     |> Enum.take(3)
   end
 
   defp identify_risk_factors(platform_insights) do
     risks = []
 
-    low_score_platforms = platform_insights
-    |> Enum.filter(fn {_platform, insight} -> insight.content_score < 0.5 end)
-    |> Enum.map(&elem(&1, 0))
+    low_score_platforms =
+      platform_insights
+      |> Enum.filter(fn {_platform, insight} -> insight.content_score < 0.5 end)
+      |> Enum.map(&elem(&1, 0))
 
-    risks = if length(low_score_platforms) > 0 do
-      ["Content not optimized for: #{Enum.join(low_score_platforms, ", ")}" | risks]
-    else
-      risks
-    end
-
-    risks = platform_insights
-    |> Enum.find_value(risks, fn {platform, insight} ->
-      if insight.audience_alignment.alignment_score < 0.5 do
-        ["Audience mismatch on #{platform}" | risks]
+    risks =
+      if length(low_score_platforms) > 0 do
+        ["Content not optimized for: #{Enum.join(low_score_platforms, ", ")}" | risks]
       else
         risks
       end
-    end)
+
+    risks =
+      platform_insights
+      |> Enum.find_value(risks, fn {platform, insight} ->
+        if insight.audience_alignment.alignment_score < 0.5 do
+          ["Audience mismatch on #{platform}" | risks]
+        else
+          risks
+        end
+      end)
 
     if Enum.empty?(risks), do: ["No significant risks identified"], else: risks
   end
@@ -1086,51 +1192,66 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     steps = []
 
     # Get top platform
-    {top_platform, top_insight} = platform_insights
-    |> Enum.max_by(fn {_platform, insight} -> insight.content_score end)
+    {top_platform, top_insight} =
+      platform_insights
+      |> Enum.max_by(fn {_platform, insight} -> insight.content_score end)
 
     steps = ["1. Optimize content for #{top_platform} format requirements" | steps]
 
-    steps = if top_insight.timing_optimization.optimal_times != [] do
-      ["2. Schedule post for #{List.first(top_insight.timing_optimization.optimal_times)}" | steps]
-    else
-      steps
-    end
+    steps =
+      if top_insight.timing_optimization.optimal_times != [] do
+        [
+          "2. Schedule post for #{List.first(top_insight.timing_optimization.optimal_times)}"
+          | steps
+        ]
+      else
+        steps
+      end
 
-    steps = if length(cross_platform.recommended_platforms) > 1 do
-      ["3. Adapt content for #{Enum.at(cross_platform.recommended_platforms, 1)}" | steps]
-    else
-      steps
-    end
+    steps =
+      if length(cross_platform.recommended_platforms) > 1 do
+        ["3. Adapt content for #{Enum.at(cross_platform.recommended_platforms, 1)}" | steps]
+      else
+        steps
+      end
 
     steps = ["4. Monitor early engagement metrics", "5. Iterate based on performance" | steps]
 
     Enum.reverse(steps) |> Enum.take(5)
   end
 
-  defp generate_platform_recommendation(content_score, timing, format, audience, monetization, competitive) do
-    score = (
+  defp generate_platform_recommendation(
+         content_score,
+         timing,
+         format,
+         audience,
+         monetization,
+         competitive
+       ) do
+    # Base score
+    score =
       content_score * 0.25 +
-      audience.alignment_score * 0.20 +
-      competitive.differentiation_score * 0.15 +
-      timing.confidence * 0.10 +
-      format.confidence * 0.10 +
-      monetization.confidence * 0.10 +
-      0.10  # Base score
-    )
+        audience.alignment_score * 0.20 +
+        competitive.differentiation_score * 0.15 +
+        timing.confidence * 0.10 +
+        format.confidence * 0.10 +
+        monetization.confidence * 0.10 +
+        0.10
 
-    confidence_level = cond do
-      score > 0.7 -> :high
-      score > 0.5 -> :medium
-      true -> :low
-    end
+    confidence_level =
+      cond do
+        score > 0.7 -> :high
+        score > 0.5 -> :medium
+        true -> :low
+      end
 
-    action = cond do
-      score > 0.8 -> "Strongly recommended - post immediately"
-      score > 0.6 -> "Recommended with minor optimizations"
-      score > 0.4 -> "Possible with significant adaptations"
-      true -> "Not recommended - consider different platform or major content revision"
-    end
+    action =
+      cond do
+        score > 0.8 -> "Strongly recommended - post immediately"
+        score > 0.6 -> "Recommended with minor optimizations"
+        score > 0.4 -> "Possible with significant adaptations"
+        true -> "Not recommended - consider different platform or major content revision"
+      end
 
     %{
       overall_score: Float.round(score, 3),
@@ -1144,9 +1265,21 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     opts = []
 
     opts = if content_score < 0.7, do: ["Improve content quality" | opts], else: opts
-    opts = if format.confidence < 0.7, do: ["Adjust format to platform requirements" | opts], else: opts
-    opts = if audience.alignment_score < 0.7, do: ["Better align with target audience" | opts], else: opts
-    opts = if competitive.differentiation_score < 0.5, do: ["Increase differentiation from competitors" | opts], else: opts
+
+    opts =
+      if format.confidence < 0.7,
+        do: ["Adjust format to platform requirements" | opts],
+        else: opts
+
+    opts =
+      if audience.alignment_score < 0.7,
+        do: ["Better align with target audience" | opts],
+        else: opts
+
+    opts =
+      if competitive.differentiation_score < 0.5,
+        do: ["Increase differentiation from competitors" | opts],
+        else: opts
 
     if Enum.empty?(opts), do: ["Content is well-optimized"], else: Enum.take(opts, 3)
   end
@@ -1174,15 +1307,30 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     values = []
     downcased = String.downcase(content)
 
-    values = if String.contains?(downcased, "sustainable") or String.contains?(downcased, "environment"), do: ["sustainability" | values], else: values
-    values = if String.contains?(downcased, "innovation") or String.contains?(downcased, "cutting-edge"), do: ["innovation" | values], else: values
-    values = if String.contains?(downcased, "community") or String.contains?(downcased, "together"), do: ["community" | values], else: values
-    values = if String.contains?(downcased, "authentic") or String.contains?(downcased, "genuine"), do: ["authenticity" | values], else: values
+    values =
+      if String.contains?(downcased, "sustainable") or String.contains?(downcased, "environment"),
+        do: ["sustainability" | values],
+        else: values
+
+    values =
+      if String.contains?(downcased, "innovation") or String.contains?(downcased, "cutting-edge"),
+        do: ["innovation" | values],
+        else: values
+
+    values =
+      if String.contains?(downcased, "community") or String.contains?(downcased, "together"),
+        do: ["community" | values],
+        else: values
+
+    values =
+      if String.contains?(downcased, "authentic") or String.contains?(downcased, "genuine"),
+        do: ["authenticity" | values],
+        else: values
 
     Enum.take(values, 3)
   end
 
-  defp infer_lifestyle(platform, content) do
+  defp infer_lifestyle(platform, _content) do
     case platform do
       :linkedin -> "professional, ambitious"
       :instagram -> "visual, experiential"
@@ -1199,19 +1347,20 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   end
 
   defp calculate_confidence_metrics(platform_insights) do
-    all_confidences = platform_insights
-    |> Enum.flat_map(fn {_platform, insight} ->
-      [
-        insight.timing_optimization.confidence,
-        insight.format_requirements.confidence,
-        insight.audience_alignment.confidence,
-        insight.monetization_potential.confidence,
-        insight.competitive_advantage.confidence
-      ]
-    end)
+    all_confidences =
+      platform_insights
+      |> Enum.flat_map(fn {_platform, insight} ->
+        [
+          insight.timing_optimization.confidence,
+          insight.format_requirements.confidence,
+          insight.audience_alignment.confidence,
+          insight.monetization_potential.confidence,
+          insight.competitive_advantage.confidence
+        ]
+      end)
 
     %{
-      average_confidence: Enum.sum(all_confidences) / length(all_confidences) |> Float.round(3),
+      average_confidence: (Enum.sum(all_confidences) / length(all_confidences)) |> Float.round(3),
       min_confidence: Enum.min(all_confidences),
       max_confidence: Enum.max(all_confidences),
       high_confidence_count: Enum.count(all_confidences, &(&1 > 0.8)),

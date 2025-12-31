@@ -85,7 +85,6 @@ defmodule Prismatic.MCP.Auth do
     {:error, :forbidden}
   end
 
-  @spec authorize_exec(term()) :: term()
   def authorize_exec(user_info) do
     # Extract user ID from claims or use the user field
     user_id = get_user_id(user_info)
@@ -131,7 +130,6 @@ defmodule Prismatic.MCP.Auth do
   """
   @spec validate_jwt_token(String.t()) ::
           {:ok, user_info()} | {:error, :invalid_token | :token_expired | :invalid_signature}
-  @spec validate_jwt_token(term()) :: :ok | {:error, term()}
   def validate_jwt_token(token) do
     case JWT.verify_token(token) do
       {:ok, claims} ->

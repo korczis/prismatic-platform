@@ -41,14 +41,15 @@ defmodule Mix.Tasks.Api.Version.Check do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [
-        spec: :string,
-        against: :string,
-        strict: :boolean,
-        format: :string
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [
+          spec: :string,
+          against: :string,
+          strict: :boolean,
+          format: :string
+        ]
+      )
 
     version = Keyword.get(opts, :against, "v1")
     strict_mode = Keyword.get(opts, :strict, false)
@@ -101,6 +102,7 @@ defmodule Mix.Tasks.Api.Version.Check do
         "counterfactuals" => %{type: :list}
       }
     }
+
     {:ok, spec}
   end
 
@@ -129,6 +131,7 @@ defmodule Mix.Tasks.Api.Version.Check do
       fields: extract_current_fields(),
       response_fields: extract_current_response_fields()
     }
+
     {:ok, spec}
   end
 
@@ -167,9 +170,11 @@ defmodule Mix.Tasks.Api.Version.Check do
         case Jason.decode(content) do
           {:ok, spec} ->
             {:ok, spec}
+
           {:error, _} ->
             {:error, "Invalid JSON in spec file"}
         end
+
       {:error, _} ->
         {:error, "Spec file not found: #{path}"}
     end
@@ -191,9 +196,6 @@ defmodule Mix.Tasks.Api.Version.Check do
           end
         end
 
-      {:error, reason} ->
-        Mix.shell().error("Analysis failed: #{inspect(reason)}")
-        System.halt(2)
     end
   end
 
@@ -206,6 +208,7 @@ defmodule Mix.Tasks.Api.Version.Check do
 
     if length(analysis.breaking_changes) > 0 do
       Mix.shell().info("\nBreaking Changes:")
+
       Enum.each(analysis.breaking_changes, fn change ->
         Mix.shell().info("  • #{change.description}")
       end)
@@ -213,6 +216,7 @@ defmodule Mix.Tasks.Api.Version.Check do
 
     if length(analysis.non_breaking_changes) > 0 do
       Mix.shell().info("\nNon-Breaking Changes:")
+
       Enum.each(analysis.non_breaking_changes, fn change ->
         Mix.shell().info("  • #{change.description}")
       end)
