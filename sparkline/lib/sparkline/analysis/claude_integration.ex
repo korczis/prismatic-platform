@@ -14,9 +14,12 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
   require Logger
 
   @claude_api_url "https://api.anthropic.com/v1/messages"
-  @claude_model "claude-3-haiku-20240307"  # Fast, cost-effective model
-  @max_retries 0  # STRICTLY 1 call max - no retries allowed
-  @timeout 5000  # 5 seconds
+  # Fast, cost-effective model
+  @claude_model "claude-3-haiku-20240307"
+  # STRICTLY 1 call max - no retries allowed
+  @max_retries 0
+  # 5 seconds
+  @timeout 5000
   # @circuit_breaker_threshold 5  # Open circuit after 5 failures
   # @circuit_breaker_timeout :timer.minutes(5)  # Reset after 5 minutes
 
@@ -84,7 +87,8 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
       body = %{
         model: @claude_model,
         max_tokens: 500,
-        temperature: 0.3,  # Lower temperature for consistent analysis
+        # Lower temperature for consistent analysis
+        temperature: 0.3,
         messages: [
           %{
             role: "user",
@@ -99,7 +103,10 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
 
         {:ok, %{status: 429}} when retry_count < @max_retries ->
           # Rate limit - wait and retry
-          Process.sleep(1000 * (retry_count + 1))
+          receive do
+          after
+            1000 * (retry_count + 1) -> :ok
+          end
           make_claude_request(prompt, retry_count + 1)
 
         {:ok, %{status: status, body: body}} ->
@@ -107,7 +114,10 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
 
         {:error, reason} ->
           if retry_count < @max_retries do
-            Process.sleep(500)
+            receive do
+            after
+              500 -> :ok
+            end
             make_claude_request(prompt, retry_count + 1)
           else
             {:error, reason}
@@ -160,39 +170,58 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
   end
 
   defp parse_evidence(nil), do: []
+
   defp parse_evidence(evidence) when is_list(evidence) do
     Enum.map(evidence, fn e ->
       %{
-        type: String.to_atom(e["type"] || "neutral"),
+        type: safe_type_to_atom(e["type"]),
         confidence: get_float(e["confidence"], 0.5),
         reason: e["reason"] || "AI-detected pattern"
       }
     end)
   end
+
   defp parse_evidence(_), do: []
+
+  # Safe conversion of type strings to atoms with strict whitelist
+  # Only known types are converted to atoms; unknown values become :unknown
+  @type_whitelist %{
+    "positive" => :positive,
+    "negative" => :negative,
+    "neutral" => :neutral
+  }
+
+  defp safe_type_to_atom(nil), do: :neutral
+  defp safe_type_to_atom(type) when is_binary(type) do
+    Map.get(@type_whitelist, type, :unknown)
+  end
+  defp safe_type_to_atom(_), do: :unknown
 
   defp get_float(nil, default), do: default
   defp get_float(value, _default) when is_float(value), do: value
   defp get_float(value, _default) when is_integer(value), do: value / 1
+
   defp get_float(value, default) when is_binary(value) do
     case Float.parse(value) do
       {float, _} -> float
       :error -> default
     end
   end
+
   defp get_float(_, default), do: default
 
   defp extract_fallback_analysis(text) do
     # Basic text analysis fallback when JSON parsing fails
     text_lower = String.downcase(text)
 
-    confidence = cond do
-      String.contains?(text_lower, "high") -> 0.75
-      String.contains?(text_lower, "good") -> 0.65
-      String.contains?(text_lower, "moderate") -> 0.5
-      String.contains?(text_lower, "low") -> 0.35
-      true -> 0.5
-    end
+    confidence =
+      cond do
+        String.contains?(text_lower, "high") -> 0.75
+        String.contains?(text_lower, "good") -> 0.65
+        String.contains?(text_lower, "moderate") -> 0.5
+        String.contains?(text_lower, "low") -> 0.35
+        true -> 0.5
+      end
 
     %{
       confidence: confidence,
