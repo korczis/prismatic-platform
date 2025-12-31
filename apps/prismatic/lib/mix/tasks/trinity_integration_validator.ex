@@ -424,7 +424,7 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     token = System.get_env("GITLAB_TOKEN")
     project_id = System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform"
 
-    not is_nil(token) and String.length(token) > 0 and String.length(project_id) > 0
+    not is_nil(token) and token != "" and project_id != ""
   end
 
   defp check_gitlab_coordination do

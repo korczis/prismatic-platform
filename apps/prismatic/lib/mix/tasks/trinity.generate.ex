@@ -533,7 +533,7 @@ defmodule Mix.Tasks.Trinity.Generate do
         property "entity ID is always non-empty" do
           check all id <- string(:alphanumeric, min_length: 1, max_length: 100) do
             entity = %{id: id, type: @entity_type}
-            assert String.length(entity.id) > 0
+            assert entity.id != ""
           end
         end
 

@@ -313,7 +313,7 @@ defmodule Mix.Tasks.Aiad.SixSigma do
     # Show explanation
     explanation = QualityGuards.explain_failures(results)
 
-    if String.length(explanation) > 0 do
+    if explanation != "" do
       Mix.shell().info(explanation)
     end
 
