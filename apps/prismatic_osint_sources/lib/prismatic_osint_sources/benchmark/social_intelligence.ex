@@ -113,125 +113,135 @@ defmodule PrismaticOsintSources.Benchmark.SocialIntelligence do
 
     [
       # Suite 1: Initialization
-      {"#{name}_01_init", fn ->
-        try do
-          adapter.init([])
-        rescue
-          _ -> {:error, :init_failed}
-        catch
-          _, _ -> {:error, :init_failed}
-        end
-      end},
+      {"#{name}_01_init",
+       fn ->
+         try do
+           adapter.init([])
+         rescue
+           _ -> {:error, :init_failed}
+         catch
+           _, _ -> {:error, :init_failed}
+         end
+       end},
 
       # Suite 2: Profile Lookup
-      {"#{name}_02_profile_lookup", fn ->
-        username = Enum.random(@sample_usernames)
+      {"#{name}_02_profile_lookup",
+       fn ->
+         username = Enum.random(@sample_usernames)
 
-        %{
-          username: username,
-          found: true,
-          display_name: "Test User #{:rand.uniform(1000)}",
-          followers: :rand.uniform(10000),
-          following: :rand.uniform(1000),
-          posts_count: :rand.uniform(5000),
-          verified: Enum.random([true, false]),
-          created_at: DateTime.utc_now() |> DateTime.add(-365 * :rand.uniform(10), :day),
-          bio: "Sample bio for benchmark testing"
-        }
-      end},
+         %{
+           username: username,
+           found: true,
+           display_name: "Test User #{:rand.uniform(1000)}",
+           followers: :rand.uniform(10000),
+           following: :rand.uniform(1000),
+           posts_count: :rand.uniform(5000),
+           verified: Enum.random([true, false]),
+           created_at: DateTime.utc_now() |> DateTime.add(-365 * :rand.uniform(10), :day),
+           bio: "Sample bio for benchmark testing"
+         }
+       end},
 
       # Suite 3: Content Search
-      {"#{name}_03_content_search", fn ->
-        query = Enum.random(@sample_hashtags)
+      {"#{name}_03_content_search",
+       fn ->
+         query = Enum.random(@sample_hashtags)
 
-        %{
-          query: query,
-          results: Enum.map(1..10, fn i ->
-            %{
-              id: "post_#{:rand.uniform(1_000_000)}",
-              content: "Sample content #{i} with #{query}",
-              author: Enum.random(@sample_usernames),
-              likes: :rand.uniform(10000),
-              shares: :rand.uniform(1000),
-              timestamp: DateTime.utc_now() |> DateTime.add(-:rand.uniform(30), :day)
-            }
-          end),
-          total_count: :rand.uniform(10000)
-        }
-      end},
+         %{
+           query: query,
+           results:
+             Enum.map(1..10, fn i ->
+               %{
+                 id: "post_#{:rand.uniform(1_000_000)}",
+                 content: "Sample content #{i} with #{query}",
+                 author: Enum.random(@sample_usernames),
+                 likes: :rand.uniform(10000),
+                 shares: :rand.uniform(1000),
+                 timestamp: DateTime.utc_now() |> DateTime.add(-:rand.uniform(30), :day)
+               }
+             end),
+           total_count: :rand.uniform(10000)
+         }
+       end},
 
       # Suite 4: Network Analysis
-      {"#{name}_04_network_analysis", fn ->
-        username = Enum.random(@sample_usernames)
+      {"#{name}_04_network_analysis",
+       fn ->
+         username = Enum.random(@sample_usernames)
 
-        %{
-          username: username,
-          connections: Enum.map(1..20, fn i ->
-            %{
-              username: "connection_#{i}",
-              relationship: Enum.random([:follower, :following, :mutual]),
-              interaction_score: :rand.uniform() * 100
-            }
-          end),
-          clusters: :rand.uniform(5),
-          influence_score: :rand.uniform() * 100,
-          reach: :rand.uniform(100000)
-        }
-      end},
+         %{
+           username: username,
+           connections:
+             Enum.map(1..20, fn i ->
+               %{
+                 username: "connection_#{i}",
+                 relationship: Enum.random([:follower, :following, :mutual]),
+                 interaction_score: :rand.uniform() * 100
+               }
+             end),
+           clusters: :rand.uniform(5),
+           influence_score: :rand.uniform() * 100,
+           reach: :rand.uniform(100_000)
+         }
+       end},
 
       # Suite 5: Mention Monitoring
-      {"#{name}_05_mention_monitor", fn ->
-        username = Enum.random(@sample_usernames)
+      {"#{name}_05_mention_monitor",
+       fn ->
+         username = Enum.random(@sample_usernames)
 
-        %{
-          target: username,
-          mentions: Enum.map(1..5, fn i ->
-            %{
-              id: "mention_#{i}",
-              author: "user_#{:rand.uniform(1000)}",
-              content: "Mentioning @#{username} in this post",
-              sentiment: Enum.random([:positive, :negative, :neutral]),
-              timestamp: DateTime.utc_now() |> DateTime.add(-:rand.uniform(24), :hour)
-            }
-          end),
-          sentiment_summary: %{
-            positive: :rand.uniform(50),
-            negative: :rand.uniform(20),
-            neutral: :rand.uniform(30)
-          }
-        }
-      end},
+         %{
+           target: username,
+           mentions:
+             Enum.map(1..5, fn i ->
+               %{
+                 id: "mention_#{i}",
+                 author: "user_#{:rand.uniform(1000)}",
+                 content: "Mentioning @#{username} in this post",
+                 sentiment: Enum.random([:positive, :negative, :neutral]),
+                 timestamp: DateTime.utc_now() |> DateTime.add(-:rand.uniform(24), :hour)
+               }
+             end),
+           sentiment_summary: %{
+             positive: :rand.uniform(50),
+             negative: :rand.uniform(20),
+             neutral: :rand.uniform(30)
+           }
+         }
+       end},
 
       # Suite 6: Rate Limit Check
-      {"#{name}_06_rate_limit", fn ->
-        %{
-          limit: 450,
-          remaining: 400 + :rand.uniform(50),
-          reset_at: DateTime.utc_now() |> DateTime.add(15 * 60, :second),
-          window: "15m"
-        }
-      end},
+      {"#{name}_06_rate_limit",
+       fn ->
+         %{
+           limit: 450,
+           remaining: 400 + :rand.uniform(50),
+           reset_at: DateTime.utc_now() |> DateTime.add(15 * 60, :second),
+           window: "15m"
+         }
+       end},
 
       # Suite 7: Error Handling
-      {"#{name}_07_error_handling", fn ->
-        try do
-          case adapter.init(api_key: "") do
-            {:error, _} -> :ok
-            {:ok, _} -> {:error, :should_have_failed}
-          end
-        rescue
-          _ -> :ok
-        catch
-          _, _ -> :ok
-        end
-      end}
+      {"#{name}_07_error_handling",
+       fn ->
+         try do
+           case adapter.init(api_key: "") do
+             {:error, _} -> :ok
+             {:ok, _} -> {:error, :should_have_failed}
+           end
+         rescue
+           _ -> :ok
+         catch
+           _, _ -> :ok
+         end
+       end}
     ]
   end
 
   defp analyze_results(_benchee_result) do
     %{
       category: :social_intelligence,
-      adapters: @adapters |> Enum.map(&Module.split(&1) |> List.last()),
+      adapters: @adapters |> Enum.map(&(Module.split(&1) |> List.last())),
       suites_per_adapter: 7,
       total_benchmarks: length(@adapters) * 7,
       timestamp: DateTime.utc_now(),

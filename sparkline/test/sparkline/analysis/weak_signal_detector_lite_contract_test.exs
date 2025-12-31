@@ -38,14 +38,19 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteContractTest do
         for evidence <- result.evidence do
           refute String.contains?(String.downcase(evidence.reason), "linkedin"),
                  "Evidence contains LinkedIn reference: #{evidence.reason}"
+
           refute String.contains?(String.downcase(evidence.reason), "instagram"),
                  "Evidence contains Instagram reference: #{evidence.reason}"
+
           refute String.contains?(String.downcase(evidence.reason), "twitter"),
                  "Evidence contains Twitter reference: #{evidence.reason}"
+
           refute String.contains?(String.downcase(evidence.reason), "tiktok"),
                  "Evidence contains TikTok reference: #{evidence.reason}"
+
           refute String.contains?(String.downcase(evidence.reason), "facebook"),
                  "Evidence contains Facebook reference: #{evidence.reason}"
+
           refute String.contains?(String.downcase(evidence.reason), " x "),
                  "Evidence contains X platform reference: #{evidence.reason}"
         end
@@ -75,8 +80,9 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteContractTest do
 
         # Must contain at least one valid content-based keyword
         assert Enum.any?(valid_evidence_types, fn type ->
-          String.contains?(reason_lower, type)
-        end), "Evidence not content-based: #{evidence.reason}"
+                 String.contains?(reason_lower, type)
+               end),
+               "Evidence not content-based: #{evidence.reason}"
       end
     end
 
@@ -101,11 +107,12 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteContractTest do
       content = "Exciting news about our project! #tech #innovation"
 
       # Run 100 times and collect results
-      results = for _ <- 1..100 do
-        features = extract_features(content)
-        weak_signals = WeakSignalDetector.detect(content, features)
-        EpistemicFramework.evaluate_lite(features, weak_signals)
-      end
+      results =
+        for _ <- 1..100 do
+          features = extract_features(content)
+          weak_signals = WeakSignalDetector.detect(content, features)
+          EpistemicFramework.evaluate_lite(features, weak_signals)
+        end
 
       # All results must be identical
       first_result = hd(results)
@@ -117,10 +124,13 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteContractTest do
         # Extra checks on specific fields
         assert result.confidence == first_result.confidence,
                "Confidence differs at iteration #{index + 1}: #{result.confidence} != #{first_result.confidence}"
+
         assert result.uncertainty == first_result.uncertainty,
                "Uncertainty differs at iteration #{index + 1}"
+
         assert result.signals_strength == first_result.signals_strength,
                "Signal strength differs at iteration #{index + 1}"
+
         assert length(result.evidence) == length(first_result.evidence),
                "Evidence count differs at iteration #{index + 1}"
       end
@@ -130,12 +140,14 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteContractTest do
       content = "Test content with #hashtags and @mentions https://example.com 🚀"
 
       # Extract features 50 times
-      features_list = for _ <- 1..50 do
-        extract_features(content)
-      end
+      features_list =
+        for _ <- 1..50 do
+          extract_features(content)
+        end
 
       # All should be identical
       first_features = hd(features_list)
+
       for features <- tl(features_list) do
         assert features == first_features, "Feature extraction is non-deterministic"
       end
@@ -146,12 +158,14 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteContractTest do
       features = extract_features(content)
 
       # Detect weak signals multiple times
-      signal_lists = for _ <- 1..20 do
-        WeakSignalDetector.detect(content, features)
-      end
+      signal_lists =
+        for _ <- 1..20 do
+          WeakSignalDetector.detect(content, features)
+        end
 
       # All should have same order
       first_signals = hd(signal_lists)
+
       for signals <- tl(signal_lists) do
         assert length(signals) == length(first_signals)
 
@@ -178,8 +192,10 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteContractTest do
         result = EpistemicFramework.evaluate_lite(features, weak_signals)
 
         # Allow small floating point differences
-        assert_in_delta result.confidence, expected_confidence, 0.1,
-                       "Confidence for '#{content}' should be ~#{expected_confidence}, got #{result.confidence}"
+        assert_in_delta result.confidence,
+                        expected_confidence,
+                        0.1,
+                        "Confidence for '#{content}' should be ~#{expected_confidence}, got #{result.confidence}"
       end
     end
 
@@ -304,7 +320,8 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteContractTest do
   defp detect_engagement_triggers(content) do
     triggers = %{
       question: String.contains?(content, "?"),
-      call_to_action: Regex.match?(~r/\b(click|tap|swipe|comment|share|follow|subscribe|buy|get)\b/i, content),
+      call_to_action:
+        Regex.match?(~r/\b(click|tap|swipe|comment|share|follow|subscribe|buy|get)\b/i, content),
       urgency: Regex.match?(~r/\b(now|today|limited|hurry|fast|quick|last chance)\b/i, content),
       social_proof: Regex.match?(~r/\b(everyone|trending|viral|million|thousand)\b/i, content)
     }

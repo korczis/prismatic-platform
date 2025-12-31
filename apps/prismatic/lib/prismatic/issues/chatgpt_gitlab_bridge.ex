@@ -97,7 +97,8 @@ defmodule Prismatic.Issues.ChatGPTGitLabBridge do
     with {:ok, action_items} <- extract_action_items(consultation_result),
          {:ok, classified_items} <- classify_action_items(action_items),
          {:ok, issues} <- maybe_create_issues(classified_items, auto_create, opts),
-         {:ok, session_issue} <- maybe_create_session_tracker(consultation_result, issues, session_tracking, opts) do
+         {:ok, session_issue} <-
+           maybe_create_session_tracker(consultation_result, issues, session_tracking, opts) do
       result = %{
         action_items_found: length(action_items),
         issues_created: length(issues),
@@ -106,7 +107,9 @@ defmodule Prismatic.Issues.ChatGPTGitLabBridge do
         consultation_id: Map.get(consultation_result, :id)
       }
 
-      Logger.info("[ChatGPT→GitLab] Processed consultation: #{result.action_items_found} items, #{result.issues_created} issues created")
+      Logger.info(
+        "[ChatGPT→GitLab] Processed consultation: #{result.action_items_found} items, #{result.issues_created} issues created"
+      )
 
       {:ok, result}
     else
@@ -207,7 +210,11 @@ defmodule Prismatic.Issues.ChatGPTGitLabBridge do
     case GitLabAdapter.create(issue, opts) do
       {:ok, external_info} ->
         merged_issue = Map.merge(issue, external_info)
-        Logger.info("[ChatGPT→GitLab] Created issue ##{external_info.external_id}: #{issue.title}")
+
+        Logger.info(
+          "[ChatGPT→GitLab] Created issue ##{external_info.external_id}: #{issue.title}"
+        )
+
         {:ok, merged_issue}
 
       {:error, reason} = error ->
@@ -265,12 +272,14 @@ defmodule Prismatic.Issues.ChatGPTGitLabBridge do
 
   Useful for updating existing issues with new AI recommendations.
   """
-  @spec add_consultation_comment(map() | String.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec add_consultation_comment(map() | String.t(), String.t(), keyword()) ::
+          {:ok, map()} | {:error, term()}
   def add_consultation_comment(issue_or_id, comment_content, opts \\ []) do
-    issue = case issue_or_id do
-      %{external_id: _} = issue -> issue
-      id when is_binary(id) -> %{external_id: id}
-    end
+    issue =
+      case issue_or_id do
+        %{external_id: _} = issue -> issue
+        id when is_binary(id) -> %{external_id: id}
+      end
 
     formatted_comment = """
     ## ChatGPT Consultation Insight
@@ -329,7 +338,8 @@ defmodule Prismatic.Issues.ChatGPTGitLabBridge do
       Map.has_key?(consultation_result, :insights) ->
         Enum.join(consultation_result.insights, "\n")
 
-      Map.has_key?(consultation_result, :action_items) and is_list(Map.get(consultation_result, :action_items)) ->
+      Map.has_key?(consultation_result, :action_items) and
+          is_list(Map.get(consultation_result, :action_items)) ->
         Enum.join(consultation_result.action_items, "\n")
 
       is_binary(consultation_result) ->
@@ -402,15 +412,18 @@ defmodule Prismatic.Issues.ChatGPTGitLabBridge do
     consultation_type = Map.get(consultation_result, :type, "general")
     session_id = Map.get(consultation_result, :session_id, "N/A")
 
-    issue_links = case created_issues do
-      [] -> "*No issues created*"
-      issues ->
-        issues
-        |> Enum.map(fn issue ->
-          "- ##{issue.external_id}: #{issue.title}"
-        end)
-        |> Enum.join("\n")
-    end
+    issue_links =
+      case created_issues do
+        [] ->
+          "*No issues created*"
+
+        issues ->
+          issues
+          |> Enum.map(fn issue ->
+            "- ##{issue.external_id}: #{issue.title}"
+          end)
+          |> Enum.join("\n")
+      end
 
     summary = extract_summary(consultation_result)
 

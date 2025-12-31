@@ -108,6 +108,7 @@ defmodule Mix.Tasks.Hawkeye.Dev.Reset do
     # Add more HAWKEYE-specific tables as they're created
   ]
 
+  @impl Mix.Task
   def run(_args) do
     # Safety check - only run in dev environment
     unless Mix.env() == :dev do

@@ -31,17 +31,6 @@ This is a minimal OTP web application skeleton created as the foundation for Haw
 - `PrismaticHawkeyeWeb.CoreComponents` - Placeholder UI components
 - `PrismaticHawkeyeWeb.Layouts` - Placeholder HTML layouts
 
-### Future Implementation (Separate Issues)
-
-- **Endpoint Configuration**: Port binding (likely 4002), session management with `_hawkeye_session` cookie
-- **Route Migration**: Move Hawkeye routes from `PrismaticWeb.Router`:
-  - `GET /` (Landing page)
-  - `GET /hawkeye/register` (Registration)
-  - `live "/hawkeye/*"` (Analytics dashboards)
-  - Session replay routes
-- **Authentication**: Dedicated auth pipeline and user management
-- **UI Components**: TailwindCSS + Flowbite components
-- **Assets**: CSS/JS build pipeline
 
 ## NO Runtime Impact
 
@@ -56,10 +45,6 @@ Minimal Phoenix dependencies consistent with umbrella:
 - `jason` ~> 1.2
 - `prismatic_hawkeye` (domain app dependency)
 
-To be added in future issues:
-- `plug_cowboy` (when endpoint implemented)
-- `phoenix_ecto` (when database integration needed)
-- `gettext` (when internationalization needed)
 
 ## Usage
 
@@ -78,13 +63,6 @@ Tests verify:
 - Placeholder function responses
 - Basic application structure
 
-## Future Migration Plan
-
-1. **Issue 2**: Implement endpoint with port binding and session config
-2. **Issue 3**: Migrate router and routes from `prismatic_web`
-3. **Issue 4**: Move authentication and user management
-4. **Issue 5**: Implement UI components and layouts
-5. **Issue 6**: Set up assets pipeline and build tools
 
 ## Related Apps
 

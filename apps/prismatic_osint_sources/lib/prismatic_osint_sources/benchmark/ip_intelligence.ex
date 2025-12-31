@@ -118,114 +118,123 @@ defmodule PrismaticOsintSources.Benchmark.IpIntelligence do
 
     [
       # Suite 1: Initialization
-      {"#{name}_01_init", fn ->
-        try do
-          adapter.init([])
-        rescue
-          _ -> {:error, :init_failed}
-        catch
-          _, _ -> {:error, :init_failed}
-        end
-      end},
+      {"#{name}_01_init",
+       fn ->
+         try do
+           adapter.init([])
+         rescue
+           _ -> {:error, :init_failed}
+         catch
+           _, _ -> {:error, :init_failed}
+         end
+       end},
 
       # Suite 2: IP Lookup
-      {"#{name}_02_ip_lookup", fn ->
-        ip = Enum.random(@sample_ips)
+      {"#{name}_02_ip_lookup",
+       fn ->
+         ip = Enum.random(@sample_ips)
 
-        %{
-          ip: ip,
-          found: true,
-          type: Enum.random([:residential, :datacenter, :mobile, :proxy]),
-          country: Enum.random(["US", "DE", "NL", "GB", "FR"]),
-          city: "Sample City",
-          isp: "Sample ISP",
-          asn: Enum.random(@sample_asns)
-        }
-      end},
+         %{
+           ip: ip,
+           found: true,
+           type: Enum.random([:residential, :datacenter, :mobile, :proxy]),
+           country: Enum.random(["US", "DE", "NL", "GB", "FR"]),
+           city: "Sample City",
+           isp: "Sample ISP",
+           asn: Enum.random(@sample_asns)
+         }
+       end},
 
       # Suite 3: ASN Query
-      {"#{name}_03_asn_query", fn ->
-        asn = Enum.random(@sample_asns)
+      {"#{name}_03_asn_query",
+       fn ->
+         asn = Enum.random(@sample_asns)
 
-        %{
-          asn: asn,
-          name: "Sample Organization",
-          country: Enum.random(["US", "DE", "NL"]),
-          prefixes: Enum.map(1..5, fn i -> "192.168.#{i}.0/24" end),
-          peers: Enum.map(1..3, fn _ -> "AS#{:rand.uniform(65535)}" end),
-          allocated: DateTime.utc_now() |> DateTime.add(-365 * 10, :day)
-        }
-      end},
+         %{
+           asn: asn,
+           name: "Sample Organization",
+           country: Enum.random(["US", "DE", "NL"]),
+           prefixes: Enum.map(1..5, fn i -> "192.168.#{i}.0/24" end),
+           peers: Enum.map(1..3, fn _ -> "AS#{:rand.uniform(65535)}" end),
+           allocated: DateTime.utc_now() |> DateTime.add(-365 * 10, :day)
+         }
+       end},
 
       # Suite 4: Geolocation
-      {"#{name}_04_geolocation", fn ->
-        ip = Enum.random(@sample_ips)
+      {"#{name}_04_geolocation",
+       fn ->
+         ip = Enum.random(@sample_ips)
 
-        %{
-          ip: ip,
-          latitude: 37.7749 + :rand.uniform() * 10,
-          longitude: -122.4194 + :rand.uniform() * 10,
-          accuracy_radius: 10 + :rand.uniform(50),
-          timezone: "America/Los_Angeles",
-          postal_code: "9#{:rand.uniform(9999)}"
-        }
-      end},
+         %{
+           ip: ip,
+           latitude: 37.7749 + :rand.uniform() * 10,
+           longitude: -122.4194 + :rand.uniform() * 10,
+           accuracy_radius: 10 + :rand.uniform(50),
+           timezone: "America/Los_Angeles",
+           postal_code: "9#{:rand.uniform(9999)}"
+         }
+       end},
 
       # Suite 5: Reputation Check
-      {"#{name}_05_reputation", fn ->
-        ip = Enum.random(@sample_ips)
+      {"#{name}_05_reputation",
+       fn ->
+         ip = Enum.random(@sample_ips)
 
-        %{
-          ip: ip,
-          reputation_score: :rand.uniform() * 100,
-          classification: Enum.random([:benign, :malicious, :suspicious, :noise]),
-          tags: Enum.take_random([:scanner, :bot, :tor, :vpn, :proxy, :crawler], :rand.uniform(3)),
-          last_seen: DateTime.utc_now() |> DateTime.add(-:rand.uniform(30), :day),
-          first_seen: DateTime.utc_now() |> DateTime.add(-365, :day)
-        }
-      end},
+         %{
+           ip: ip,
+           reputation_score: :rand.uniform() * 100,
+           classification: Enum.random([:benign, :malicious, :suspicious, :noise]),
+           tags:
+             Enum.take_random([:scanner, :bot, :tor, :vpn, :proxy, :crawler], :rand.uniform(3)),
+           last_seen: DateTime.utc_now() |> DateTime.add(-:rand.uniform(30), :day),
+           first_seen: DateTime.utc_now() |> DateTime.add(-365, :day)
+         }
+       end},
 
       # Suite 6: Rate Limit Check
-      {"#{name}_06_rate_limit", fn ->
-        %{
-          limit: 1000,
-          remaining: 900 + :rand.uniform(100),
-          reset_at: DateTime.utc_now() |> DateTime.add(3600, :second)
-        }
-      end},
+      {"#{name}_06_rate_limit",
+       fn ->
+         %{
+           limit: 1000,
+           remaining: 900 + :rand.uniform(100),
+           reset_at: DateTime.utc_now() |> DateTime.add(3600, :second)
+         }
+       end},
 
       # Suite 7: Batch IP Processing
-      {"#{name}_07_batch_ips", fn ->
-        Enum.map(@sample_ips, fn ip ->
-          %{
-            ip: ip,
-            status: :resolved,
-            country: Enum.random(["US", "DE", "NL", "GB"]),
-            threat_level: Enum.random([:low, :medium, :high])
-          }
-        end)
-      end},
+      {"#{name}_07_batch_ips",
+       fn ->
+         Enum.map(@sample_ips, fn ip ->
+           %{
+             ip: ip,
+             status: :resolved,
+             country: Enum.random(["US", "DE", "NL", "GB"]),
+             threat_level: Enum.random([:low, :medium, :high])
+           }
+         end)
+       end},
 
       # Suite 8: Error Handling
-      {"#{name}_08_error_handling", fn ->
-        try do
-          case adapter.init(api_key: "") do
-            {:error, _} -> :ok
-            {:ok, _} -> {:error, :should_have_failed}
-          end
-        rescue
-          _ -> :ok
-        catch
-          _, _ -> :ok
-        end
-      end}
+      {"#{name}_08_error_handling",
+       fn ->
+         try do
+           case adapter.init(api_key: "") do
+             {:error, _} -> :ok
+             {:ok, _} -> {:error, :should_have_failed}
+           end
+         rescue
+           _ -> :ok
+         catch
+           _, _ -> :ok
+         end
+       end}
     ]
   end
 
   defp analyze_results(_benchee_result) do
     %{
       category: :ip_intelligence,
-      adapters: @adapters |> Enum.map(&Module.split(&1) |> List.last()),
+      adapters: @adapters |> Enum.map(&(Module.split(&1) |> List.last())),
       suites_per_adapter: 8,
       total_benchmarks: length(@adapters) * 8,
       timestamp: DateTime.utc_now(),

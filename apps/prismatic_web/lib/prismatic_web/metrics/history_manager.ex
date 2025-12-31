@@ -114,6 +114,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   """
 
   use GenServer
+
   require Logger
 
   @ets_table :metrics_history
@@ -123,7 +124,8 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   @default_config %{
     buffer_size: 1_000,
     retention_hours: 24,
-    session_save_interval: 300_000,  # 5 minutes in ms
+    # 5 minutes in ms
+    session_save_interval: 300_000,
     enable_3nl: true,
     enable_nabla: true
   }
@@ -140,10 +142,10 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   @type metric_value :: number()
   @type metric_context :: map()
   @type metric_entry :: %{
-    timestamp: DateTime.t(),
-    value: metric_value(),
-    context: metric_context()
-  }
+          timestamp: DateTime.t(),
+          value: metric_value(),
+          context: metric_context()
+        }
 
   ## Public API
 
@@ -209,7 +211,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   `{:ok, [metric_entry()]}` or `{:error, :metric_not_found}`
   """
   @spec get_recent_history(metric_name(), keyword()) ::
-    {:ok, [metric_entry()]} | {:error, :metric_not_found}
+          {:ok, [metric_entry()]} | {:error, :metric_not_found}
   def get_recent_history(metric_name, opts \\ []) do
     GenServer.call(__MODULE__, {:get_recent_history, metric_name, opts})
   end
@@ -305,15 +307,18 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     # Merge config with defaults
     config =
       @default_config
-      |> Map.merge(Enum.into(opts, %{}))
+      |> Map.merge(Map.new(opts))
       |> Map.merge(Application.get_env(:prismatic_web, __MODULE__, %{}))
 
     # Create ETS table
-    ets_table = :ets.new(@ets_table, [
-      :set, :named_table, :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    ets_table =
+      :ets.new(@ets_table, [
+        :set,
+        :named_table,
+        :public,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     state = %__MODULE__{
       config: config,
@@ -456,7 +461,8 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     guards = build_time_guards(since, until_dt)
 
     entries =
-      :ets.select(state.ets_table, [{pattern, guards, [:"$2"]}])
+      state.ets_table
+      |> :ets.select([{pattern, guards, [:"$2"]}])
       |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
       |> Enum.take(limit)
 
@@ -551,8 +557,9 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     metrics_summary =
       all_entries
       |> Enum.group_by(fn {{metric_name, _timestamp}, _entry} -> metric_name end)
-      |> Enum.into(%{}, fn {metric_name, entries} ->
+      |> Map.new(fn {metric_name, entries} ->
         values = Enum.map(entries, fn {_key, entry} -> entry.value end)
+
         recent_values =
           entries
           |> Enum.sort_by(fn {_key, entry} -> entry.timestamp end, {:desc, DateTime})
@@ -564,7 +571,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
           count: length(values),
           min: Enum.min(values, fn -> 0 end),
           max: Enum.max(values, fn -> 0 end),
-          avg: if(values != [], do: Enum.sum(values) / length(values), else: 0),
+          avg: if(values == [], do: 0, else: Enum.sum(values) / length(values)),
           recent_history: recent_values
         }
 
@@ -579,86 +586,80 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   end
 
   defp do_save_to_session_context(state) do
-    try do
-      # Export all metrics data
-      all_data = :ets.tab2list(state.ets_table)
+    # Export all metrics data
+    all_data = :ets.tab2list(state.ets_table)
 
-      # Compress data for storage
-      compressed_data = %{
-        metrics: all_data,
-        config: state.config,
-        exported_at: DateTime.truncate(DateTime.utc_now(), :second),
-        version: "1.0.0"
-      }
+    # Compress data for storage
+    compressed_data = %{
+      metrics: all_data,
+      config: state.config,
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second),
+      version: "1.0.0"
+    }
 
-      # Generate filename with timestamp
-      timestamp = DateTime.truncate(DateTime.utc_now(), :second)
-      filename = "#{@session_context_prefix}-#{DateTime.to_iso8601(timestamp, :basic)}.json"
+    # Generate filename with timestamp
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
+    filename = "#{@session_context_prefix}-#{DateTime.to_iso8601(timestamp, :basic)}.json"
 
-      # Save to session context directory
-      session_dir = ".claude/session-context"
-      File.mkdir_p!(session_dir)
+    # Save to session context directory
+    session_dir = ".claude/session-context"
+    File.mkdir_p!(session_dir)
 
-      filepath = Path.join(session_dir, filename)
-      json_data = Jason.encode!(compressed_data, pretty: true)
+    filepath = Path.join(session_dir, filename)
+    json_data = Jason.encode!(compressed_data, pretty: true)
 
-      File.write!(filepath, json_data)
+    File.write!(filepath, json_data)
 
-      Logger.info("[HistoryManager] Saved #{length(all_data)} entries to #{filename}")
-      :ok
-
-    rescue
-      error ->
-        Logger.error("[HistoryManager] Session save failed: #{inspect(error)}")
-        {:error, error}
-    end
+    Logger.info("[HistoryManager] Saved #{length(all_data)} entries to #{filename}")
+    :ok
+  rescue
+    error ->
+      Logger.error("[HistoryManager] Session save failed: #{inspect(error)}")
+      {:error, error}
   end
 
   defp do_load_from_session_context(state) do
-    try do
-      session_dir = ".claude/session-context"
+    session_dir = ".claude/session-context"
 
-      # Find the most recent metrics history file
-      case File.ls(session_dir) do
-        {:ok, files} ->
-          history_files =
-            files
-            |> Enum.filter(&String.starts_with?(&1, @session_context_prefix))
-            |> Enum.sort(:desc)
+    # Find the most recent metrics history file
+    case File.ls(session_dir) do
+      {:ok, files} ->
+        history_files =
+          files
+          |> Enum.filter(&String.starts_with?(&1, @session_context_prefix))
+          |> Enum.sort(:desc)
 
-          case history_files do
-            [latest_file | _] ->
-              filepath = Path.join(session_dir, latest_file)
-              json_data = File.read!(filepath)
-              data = Jason.decode!(json_data)
+        case history_files do
+          [latest_file | _] ->
+            filepath = Path.join(session_dir, latest_file)
+            json_data = File.read!(filepath)
+            data = Jason.decode!(json_data)
 
-              # Restore metrics to ETS
-              metrics = Map.get(data, "metrics", [])
+            # Restore metrics to ETS
+            metrics = Map.get(data, "metrics", [])
 
-              Enum.each(metrics, fn {key, entry} ->
-                :ets.insert(state.ets_table, {key, entry})
-              end)
+            Enum.each(metrics, fn {key, entry} ->
+              :ets.insert(state.ets_table, {key, entry})
+            end)
 
-              restored_count = length(metrics)
-              Logger.info("[HistoryManager] Restored #{restored_count} entries from #{latest_file}")
+            restored_count = length(metrics)
+            Logger.info("[HistoryManager] Restored #{restored_count} entries from #{latest_file}")
 
-              {:ok, restored_count}
+            {:ok, restored_count}
 
-            [] ->
-              Logger.info("[HistoryManager] No previous session data found")
-              {:ok, 0}
-          end
+          [] ->
+            Logger.info("[HistoryManager] No previous session data found")
+            {:ok, 0}
+        end
 
-        {:error, :enoent} ->
-          Logger.info("[HistoryManager] Session context directory not found")
-          {:ok, 0}
-      end
-
-    rescue
-      error ->
-        Logger.warning("[HistoryManager] Session load failed, starting fresh: #{inspect(error)}")
+      {:error, :enoent} ->
+        Logger.info("[HistoryManager] Session context directory not found")
         {:ok, 0}
     end
+  rescue
+    error ->
+      Logger.warning("[HistoryManager] Session load failed, starting fresh: #{inspect(error)}")
+      {:ok, 0}
   end
 
   # Helper functions
@@ -711,7 +712,8 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
       entries_to_remove = current_count - buffer_size
 
       oldest_entries =
-        :ets.select(state.ets_table, [{pattern, [], [:"$$"]}])
+        state.ets_table
+        |> :ets.select([{pattern, [], [:"$$"]}])
         |> Enum.sort_by(fn [{_key, entry}] -> entry.timestamp end, {:asc, DateTime})
         |> Enum.take(entries_to_remove)
 
@@ -731,6 +733,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
 
     # Remove entries older than retention period
     pattern = {:"$1", :"$2"}
+
     old_entries =
       :ets.select(state.ets_table, [
         {pattern, [{:<, {:map_get, :timestamp, :"$2"}, cutoff_time}], [:"$1"]}
@@ -794,6 +797,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   end
 
   defp calculate_variance(values) when length(values) < 2, do: 0.0
+
   defp calculate_variance(values) do
     mean = Enum.sum(values) / length(values)
     sum_of_squares = values |> Enum.map(&:math.pow(&1 - mean, 2)) |> Enum.sum()
@@ -814,8 +818,8 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
 
       sum_x = Enum.sum(indices)
       sum_y = Enum.sum(values)
-      sum_xy = Enum.zip(indices, values) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
-      sum_xx = Enum.map(indices, &(&1 * &1)) |> Enum.sum()
+      sum_xy = indices |> Enum.zip(values) |> Enum.map(fn {x, y} -> x * y end) |> Enum.sum()
+      sum_xx = indices |> Enum.map(&(&1 * &1)) |> Enum.sum()
 
       slope = (n * sum_xy - sum_x * sum_y) / (n * sum_xx - sum_x * sum_x)
 
@@ -847,7 +851,8 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
       variance = calculate_variance(values)
       std_dev = :math.sqrt(variance)
 
-      threshold = std_dev * 2.0  # 2 standard deviations
+      # 2 standard deviations
+      threshold = std_dev * 2.0
 
       history
       |> Enum.filter(fn entry ->
@@ -881,9 +886,10 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     |> Enum.filter(fn {_key, value} ->
       case value do
         %{confidence: conf} when is_number(conf) -> conf >= threshold
-        _ -> true  # Keep non-confidence items
+        # Keep non-confidence items
+        _ -> true
       end
     end)
-    |> Enum.into(%{})
+    |> Map.new()
   end
 end

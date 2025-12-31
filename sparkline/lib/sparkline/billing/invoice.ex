@@ -11,9 +11,11 @@ defmodule Sparkline.Billing.Invoice do
   @foreign_key_type :binary_id
 
   schema "invoices" do
-    field :external_id, :string  # Provider's invoice ID
+    # Provider's invoice ID
+    field :external_id, :string
     field :invoice_number, :string
-    field :status, :string  # draft, open, paid, void, uncollectible
+    # draft, open, paid, void, uncollectible
+    field :status, :string
     field :amount_due, :decimal
     field :amount_paid, :decimal
     field :amount_remaining, :decimal

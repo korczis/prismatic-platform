@@ -113,6 +113,7 @@ defmodule Mix.Tasks.Hawkeye.Simulate do
     "blog" => %{intent_weight: 0.1, urls: ["/blog", "/resources", "/insights"]}
   }
 
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")
 

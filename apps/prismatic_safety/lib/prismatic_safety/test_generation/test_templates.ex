@@ -62,7 +62,8 @@ defmodule PrismaticSafety.TestGeneration.TestTemplates do
         %{params: [%{type: :integer}, %{type: :integer}], return: %{type: :integer}}
       )
   """
-  @spec unit_test_template(module(), atom(), non_neg_integer(), map() | nil, template_opts()) :: String.t()
+  @spec unit_test_template(module(), atom(), non_neg_integer(), map() | nil, template_opts()) ::
+          String.t()
   def unit_test_template(module, function, arity, spec, opts \\ []) do
     async = Keyword.get(opts, :async, true)
     edge_cases = Keyword.get(opts, :edge_cases, true)
@@ -292,7 +293,12 @@ defmodule PrismaticSafety.TestGeneration.TestTemplates do
 
   defp generate_test_cases(nil, _edge_cases) do
     [
-      %{name: "basic functionality", inputs: [], expected: :any, description: "tests basic function behavior"}
+      %{
+        name: "basic functionality",
+        inputs: [],
+        expected: :any,
+        description: "tests basic function behavior"
+      }
     ]
   end
 
@@ -329,7 +335,12 @@ defmodule PrismaticSafety.TestGeneration.TestTemplates do
   defp generate_edge_cases(%{params: params}) do
     Enum.flat_map(params, &edge_cases_for_type/1)
     |> Enum.map(fn inputs ->
-      %{inputs: List.wrap(inputs), expected: :any, name: "edge case", description: "edge case test"}
+      %{
+        inputs: List.wrap(inputs),
+        expected: :any,
+        name: "edge case",
+        description: "edge case test"
+      }
     end)
   end
 
@@ -492,7 +503,7 @@ defmodule PrismaticSafety.TestGeneration.TestTemplates do
 
   defp type_to_generator(%{type: :atom}), do: "atom(:alphanumeric)"
   defp type_to_generator(%{type: :boolean}), do: "boolean()"
-  defp type_to_generator(%{type: :nil}), do: "constant(nil)"
+  defp type_to_generator(%{type: nil}), do: "constant(nil)"
 
   defp type_to_generator(%{type: :list, params: [inner]}) do
     "list_of(#{type_to_generator(inner)})"

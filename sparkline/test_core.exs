@@ -2,8 +2,9 @@
 alias Sparkline.Analysis.CoreContract
 
 input = %{
-  content: "Excited to announce our new AI-powered content analysis platform! 🚀 #innovation #tech #startup",
-  platform: "linkedin", 
+  content:
+    "Excited to announce our new AI-powered content analysis platform! 🚀 #innovation #tech #startup",
+  platform: "linkedin",
   deterministic_seed: 42,
   target_audience: "professional",
   content_goal: "engagement"

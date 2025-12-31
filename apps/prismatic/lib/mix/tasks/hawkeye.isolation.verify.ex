@@ -29,6 +29,7 @@ defmodule Mix.Tasks.Hawkeye.Isolation.Verify do
     "apps/prismatic_hawkeye_web/test/prismatic_hawkeye_web/coupling_guard_test.exs"
   ]
 
+  @impl Mix.Task
   def run(_args) do
     IO.puts("🎯 HAWKEYE GREENFIELD ISOLATION VERIFICATION")
     IO.puts("═══════════════════════════════════")
@@ -51,10 +52,11 @@ defmodule Mix.Tasks.Hawkeye.Isolation.Verify do
   defp run_test_file(file) do
     IO.puts("🧪 Running #{file}...")
 
-    {output, exit_code} = System.cmd("mix", ["test", file],
-      env: [{"MIX_ENV", "test"}],
-      stderr_to_stdout: true
-    )
+    {output, exit_code} =
+      System.cmd("mix", ["test", file],
+        env: [{"MIX_ENV", "test"}],
+        stderr_to_stdout: true
+      )
 
     passed = exit_code == 0
     test_counts = extract_test_counts(output)
@@ -71,6 +73,7 @@ defmodule Mix.Tasks.Hawkeye.Isolation.Verify do
     case Regex.run(~r/(\d+) tests?, (\d+) failures?/, output) do
       [_, total, failures] ->
         %{total: String.to_integer(total), failures: String.to_integer(failures)}
+
       _ ->
         %{total: 0, failures: 0}
     end
@@ -109,8 +112,10 @@ defmodule Mix.Tasks.Hawkeye.Isolation.Verify do
     cond do
       String.contains?(file, "router_invariants_test.exs") ->
         "Hawkeye Greenfield Router Tests (Port 4001)"
+
       String.contains?(file, "coupling_guard_test.exs") ->
         "Hawkeye Coupling Guard Tests (Hard Isolation)"
+
       true ->
         Path.basename(file, ".exs")
     end

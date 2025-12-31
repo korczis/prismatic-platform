@@ -14,8 +14,12 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   alias Sparkline.Analysis.{
     EpistemicFramework,
-    PlatformAdapter
+    PlatformAdapter,
+    EmojiInterpreter,
+    DecisionBrief,
+    AlgorithmicLens
   }
+
   alias Sparkline.Core.{
     CounterfactualEngine,
     DistributionSimulator,
@@ -25,6 +29,9 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   require Logger
 
+  # Platform coherence thresholds - ensures consistent messaging
+  @poor_platform_threshold 0.35  # Below this score = "poor fit" / "consider different platform"
+
   @doc """
   Performs CORE analysis on content with deterministic guarantees and epistemic safety.
   """
@@ -32,8 +39,16 @@ defmodule Sparkline.Analysis.CoreEngine do
     # Initialize epistemic safety tracking
     epistemic_chain = EpistemicSafety.init_chain()
 
-    # Check for insufficient signal first
-    {insufficient, message} = EpistemicSafety.check_insufficient_signal(features, weak_signals)
+    # Build analysis context for epistemic checks (Wave 4 fix)
+    analysis_context = %{
+      input_content: input.content,
+      input_metadata: input.input_metadata || %{},
+      metadata: %{"platform" => input.platform}  # Backward compatibility
+    }
+
+    # Check for insufficient signal first (with context for platform/content)
+    {insufficient, message} =
+      EpistemicSafety.check_insufficient_signal(features, weak_signals, analysis_context)
 
     if insufficient do
       # Return early with insufficient signal response
@@ -46,19 +61,22 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   defp analyze_with_safety(input, features, weak_signals, epistemic_chain) do
     # Initialize deterministic random number generator with validated seed
-    deterministic_seed = EpistemicSafety.generate_deterministic_seed(
-      input.content || "",
-      input.input_metadata || %{}
-    )
+    deterministic_seed =
+      EpistemicSafety.generate_deterministic_seed(
+        input.content || "",
+        input.input_metadata || %{}
+      )
+
     :rand.seed(:exsss, {deterministic_seed, deterministic_seed, deterministic_seed})
 
     # Track assumption: using parallel processing
-    epistemic_chain = EpistemicSafety.track_assumption(
-      epistemic_chain,
-      :parallel_processing,
-      "Assuming components can be analyzed independently",
-      %{component_count: 5}
-    )
+    epistemic_chain =
+      EpistemicSafety.track_assumption(
+        epistemic_chain,
+        :parallel_processing,
+        "Assuming components can be analyzed independently",
+        %{component_count: 5}
+      )
 
     # Run all CORE components in parallel for performance
     tasks = [
@@ -80,39 +98,114 @@ defmodule Sparkline.Analysis.CoreEngine do
     epistemic_result = EpistemicFramework.evaluate_lite(features, weak_signals)
 
     # Apply epistemic safety to confidence scores
-    raw_confidence = calculate_total_confidence(
-      epistemic_result.confidence,
-      distribution.viral_probability,
-      epistemic_split.total_confidence
-    )
+    raw_confidence =
+      calculate_total_confidence(
+        epistemic_result.confidence,
+        distribution.viral_probability,
+        epistemic_split.total_confidence
+      )
 
     # Apply epistemic safety rules
-    {adjusted_confidence, epistemic_warnings} = EpistemicSafety.apply_safety_rules(
-      raw_confidence,
-      epistemic_chain
-    )
+    {adjusted_confidence, epistemic_warnings} =
+      EpistemicSafety.apply_safety_rules(
+        raw_confidence,
+        epistemic_chain
+      )
+
+    # Detect and interpret emojis (Phase 1)
+    emoji_signal =
+      EmojiInterpreter.detect_and_interpret(
+        input.content || "",
+        input.platform
+      )
 
     # Track epistemic state in result
-    result_with_safety = %{
+    base_result = %{
       api_version: "1.0.0",
       analysis_mode: "core",
-      processing_time_ms: nil,  # Will be set by caller
-      deterministic_seed: deterministic_seed,  # Use the generated deterministic seed
+      # Will be set by caller
+      processing_time_ms: nil,
+      # Use the generated deterministic seed
+      deterministic_seed: deterministic_seed,
       timestamp: DateTime.utc_now(),
       # LITE-compatible fields
       confidence_score: adjusted_confidence,
+      confidence_metrics: %{
+        overall_confidence: adjusted_confidence,
+        epistemic_confidence: epistemic_result.confidence,
+        content_confidence: epistemic_split.content_confidence || adjusted_confidence,
+        model_confidence: epistemic_split.model_confidence || 0.5,
+        definitions: %{
+          overall: "Combined confidence from all analysis components",
+          epistemic: "Confidence in truth claims and evidence quality",
+          content: "Confidence based on content features and structure",
+          model: "Confidence in the analysis model's predictions"
+        }
+      },
       epistemic_warnings: epistemic_warnings,
       top_reasons: generate_top_reasons(distribution, platform_gates, counterfactuals),
       weak_signals: format_weak_signals(weak_signals),
       epistemic: epistemic_result,
-      recommendations: generate_recommendations(platform_gates, counterfactuals),
+      recommendations:
+        generate_recommendations(platform_gates, counterfactuals, adjusted_confidence),
       # CORE-specific fields
       distribution_simulation: distribution,
       platform_gates: platform_gates,
       counterfactuals: counterfactuals,
       audience_resonance: audience,
-      epistemic_split: epistemic_split
+      epistemic_split: epistemic_split,
+      # Features for decision brief
+      features: features
     }
+
+    # Add emoji signal only if detected
+    result_with_emoji =
+      if emoji_signal do
+        Map.put(base_result, :emoji_signal, emoji_signal)
+      else
+        base_result
+      end
+
+    # Generate decision brief (Phase 2)
+    decision_brief = DecisionBrief.generate_structured(result_with_emoji)
+    result_with_brief =
+      Map.put(
+        result_with_emoji,
+        :decision_brief,
+        decision_brief
+      )
+
+    # Generate algorithmic lens (Phase 3)
+    # Extract verdict from decision brief or recommendations
+    verdict = decision_brief[:verdict] || result_with_brief[:recommendations][:should_post] || false
+
+    algorithmic_lens =
+      try do
+        AlgorithmicLens.build(
+          features,
+          platform_gates,
+          epistemic_result,
+          adjusted_confidence,
+          verdict
+        )
+      rescue
+        error ->
+          Logger.warning("AlgorithmicLens build failed: #{inspect(error)}")
+          Logger.warning("Platform gates structure: #{inspect(Map.keys(platform_gates))}")
+          %{
+            summary: %{
+              overall_reach_probability: 0.5,
+              disclaimer: "Analysis unavailable"
+            },
+            platform_lens: %{}
+          }
+      end
+
+    # Add algorithmic_lens to result
+    result_with_lens = Map.put(result_with_brief, :algorithmic_lens, algorithmic_lens)
+
+    # Keep the result variable name for compatibility
+    result_with_safety = result_with_lens
 
     # Add epistemic audit trail
     EpistemicSafety.track_epistemic_state(result_with_safety, epistemic_chain)
@@ -149,7 +242,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     platforms = ["x", "linkedin", "instagram", "tiktok", "threads"]
 
     # Score content for each platform with detailed reasoning
-    platform_analyses = platforms
+    platform_analyses =
+      platforms
       |> Enum.map(fn platform ->
         analysis = analyze_platform_fit(platform, features, weak_signals, input)
         {platform, analysis}
@@ -157,27 +251,60 @@ defmodule Sparkline.Analysis.CoreEngine do
       |> Map.new()
 
     # Extract scores for compatibility
-    platform_scores = platform_analyses
+    platform_scores =
+      platform_analyses
       |> Enum.map(fn {platform, analysis} -> {platform, analysis.total_score} end)
       |> Map.new()
 
-    # Determine optimal platform
-    {primary_platform, _primary_analysis} = Enum.max_by(platform_analyses, fn {_p, a} -> a.total_score end)
+    # Respect user's platform choice as primary, but identify optimal alternative
+    user_platform = input.platform || "x"
+
+    {optimal_platform, _optimal_analysis} =
+      Enum.max_by(platform_analyses, fn {_p, a} -> a.total_score end)
+
+    # Use user's platform as primary unless it scores very poorly
+    user_platform_score = platform_scores[user_platform] || 0.5
+
+    primary_platform =
+      if user_platform_score < 0.3 and optimal_platform != user_platform do
+        # Only override if user's platform is terrible AND we have a better option
+        optimal_platform
+      else
+        # Respect user's choice
+        user_platform
+      end
 
     # Generate cross-posting strategy with timing recommendations
-    cross_posting = generate_intelligent_cross_posting_strategy(primary_platform, platform_analyses)
+    cross_posting =
+      generate_intelligent_cross_posting_strategy(primary_platform, platform_analyses)
 
     # Platform-specific optimization suggestions
-    optimizations = platforms
+    optimizations =
+      platforms
       |> Enum.map(fn platform ->
-        {platform, generate_platform_optimizations(platform, input.content, features, platform_analyses[platform])}
+        {platform,
+         generate_platform_optimizations(
+           platform,
+           input.content,
+           features,
+           platform_analyses[platform]
+         )}
       end)
       |> Map.new()
 
     %{
       primary_platform: primary_platform,
+      user_requested_platform: user_platform,
+      optimal_platform: optimal_platform,
+      platform_override_reason:
+        if primary_platform != user_platform do
+          "User's platform (#{user_platform}) scored poorly (#{Float.round(user_platform_score, 2)}). Recommending #{primary_platform} instead."
+        else
+          nil
+        end,
       platform_scores: platform_scores,
-      platform_analyses: platform_analyses,  # NEW: Detailed reasoning per platform
+      # NEW: Detailed reasoning per platform
+      platform_analyses: platform_analyses,
       cross_posting_strategy: cross_posting,
       platform_specific_edits: optimizations,
       optimal_sequence: determine_optimal_posting_sequence(platform_analyses),
@@ -197,12 +324,13 @@ defmodule Sparkline.Analysis.CoreEngine do
     current_time = Map.get(input.input_metadata || %{}, "current_hour", DateTime.utc_now().hour)
 
     # Use the new CounterfactualEngine for focused analysis
-    counterfactual_result = CounterfactualEngine.analyze(
-      distribution,
-      features,
-      input.platform,
-      current_time
-    )
+    counterfactual_result =
+      CounterfactualEngine.analyze(
+        distribution,
+        features,
+        input.platform,
+        current_time
+      )
 
     # Format for backward compatibility with existing contract
     %{
@@ -220,7 +348,9 @@ defmodule Sparkline.Analysis.CoreEngine do
         description: scenario.explanation || scenario.description || "",
         modification_type: scenario.change || "optimization",
         specific_changes: extract_specific_changes(scenario),
-        predicted_improvement: (scenario.delta || 0) * 100,  # Convert to percentage
+        # Delta is already a decimal (e.g., 0.24 for 24% improvement)
+        # Do NOT multiply by 100 here - let the display layer handle formatting
+        predicted_improvement: scenario.delta || 0,
         confidence: scenario.confidence || 0.7
       }
     end)
@@ -253,7 +383,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     archetypes = ["innovator", "pragmatist", "skeptic", "enthusiast", "minimalist"]
 
     # Score content for each archetype
-    archetype_scores = archetypes
+    archetype_scores =
+      archetypes
       |> Enum.map(fn archetype ->
         score = score_for_archetype(archetype, features, input)
         {archetype, score}
@@ -316,30 +447,41 @@ defmodule Sparkline.Analysis.CoreEngine do
     base_score = adapter_result.predicted_performance.score
 
     # Adjust for weak signals
-    signal_adjustment = weak_signals
-      |> Enum.filter(& &1.type == :platform and String.contains?(&1.description, Atom.to_string(platform)))
+    signal_adjustment =
+      weak_signals
+      |> Enum.filter(
+        &(&1.type == :platform and String.contains?(&1.description, Atom.to_string(platform)))
+      )
       |> Enum.map(& &1.confidence)
       |> Enum.sum()
 
     # Feature-based adjustments
-    feature_adjustment = case platform do
-      "instagram" ->
-        hashtag_bonus = min(length(features.hashtags || []) * 0.05, 0.3)
-        emoji_bonus = if features.emojis != [], do: 0.1, else: 0
-        hashtag_bonus + emoji_bonus
+    feature_adjustment =
+      case platform do
+        "instagram" ->
+          hashtag_bonus = min(length(features.hashtags || []) * 0.05, 0.3)
+          emoji_bonus = if features.emojis != [], do: 0.1, else: 0
+          hashtag_bonus + emoji_bonus
 
-      "linkedin" ->
-        professional_bonus = if String.match?(input.content || "", ~r/professional|business|career/i), do: 0.2, else: 0
-        length_bonus = if features.word_count > 200, do: 0.1, else: 0
-        professional_bonus + length_bonus
+        "linkedin" ->
+          professional_bonus =
+            if String.match?(input.content || "", ~r/professional|business|career/i),
+              do: 0.2,
+              else: 0
 
-      "tiktok" ->
-        trend_bonus = if String.match?(input.content || "", ~r/trend|challenge|viral/i), do: 0.3, else: 0
-        short_bonus = if features.word_count < 150, do: 0.1, else: 0
-        trend_bonus + short_bonus
+          length_bonus = if features.word_count > 200, do: 0.1, else: 0
+          professional_bonus + length_bonus
 
-      _ -> 0
-    end
+        "tiktok" ->
+          trend_bonus =
+            if String.match?(input.content || "", ~r/trend|challenge|viral/i), do: 0.3, else: 0
+
+          short_bonus = if features.word_count < 150, do: 0.1, else: 0
+          trend_bonus + short_bonus
+
+        _ ->
+          0
+      end
 
     min(base_score + signal_adjustment + feature_adjustment, 1.0)
   end
@@ -366,6 +508,7 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   defp calculate_platform_base_score(platform, features, input) do
     content = input.content || ""
+
     case platform do
       "instagram" ->
         visual_score = if length(features.hashtags || []) > 0, do: 0.3, else: 0
@@ -374,7 +517,9 @@ defmodule Sparkline.Analysis.CoreEngine do
         visual_score + length_score + emoji_score + 0.2
 
       "linkedin" ->
-        professional_score = if String.match?(content, ~r/professional|business|career/i), do: 0.5, else: 0.1
+        professional_score =
+          if String.match?(content, ~r/professional|business|career/i), do: 0.5, else: 0.1
+
         length_score = if features.word_count > 100, do: 0.3, else: 0.1
         professional_score + length_score + 0.2
 
@@ -394,13 +539,15 @@ defmodule Sparkline.Analysis.CoreEngine do
         community_score = if String.match?(content, ~r/we|us|our|community/i), do: 0.3, else: 0.1
         discussion_score + community_score + 0.2
 
-      _ -> 0.5
+      _ ->
+        0.5
     end
   end
 
   defp calculate_signal_boost(platform, weak_signals) do
-    relevant_signals = weak_signals
-      |> Enum.filter(& &1.type == :platform and String.contains?(&1.description, platform))
+    relevant_signals =
+      weak_signals
+      |> Enum.filter(&(&1.type == :platform and String.contains?(&1.description, platform)))
 
     if Enum.empty?(relevant_signals) do
       0.0
@@ -430,29 +577,40 @@ defmodule Sparkline.Analysis.CoreEngine do
   end
 
   defp generate_platform_reasoning(platform, score, features) do
-    base_reasoning = cond do
-      score > 0.7 -> "Strong fit for #{platform}"
-      score > 0.5 -> "Moderate fit for #{platform}"
-      true -> "Weak fit for #{platform}"
-    end
+    base_reasoning =
+      cond do
+        score > 0.7 -> "Strong fit for #{platform}"
+        score > 0.5 -> "Moderate fit for #{platform}"
+        # Wave 4 fix: Consistent 0.35 threshold - never label as weak if >= 0.35
+        score >= 0.35 -> "Reasonable fit for #{platform}"
+        true -> "Weak fit for #{platform}"
+      end
 
     hashtags = features.hashtags || []
 
-    feature_notes = case platform do
-      "instagram" ->
-        if length(hashtags) > 0, do: " - Good hashtag usage", else: ""
-      "linkedin" ->
-        if features.word_count > 100, do: " - Appropriate length for professional content", else: ""
-      "x" ->
-        if features.word_count < 280, do: " - Fits within character limit", else: ""
-      _ -> ""
-    end
+    feature_notes =
+      case platform do
+        "instagram" ->
+          if length(hashtags) > 0, do: " - Good hashtag usage", else: ""
+
+        "linkedin" ->
+          if features.word_count > 100,
+            do: " - Appropriate length for professional content",
+            else: ""
+
+        "x" ->
+          if features.word_count < 280, do: " - Fits within character limit", else: ""
+
+        _ ->
+          ""
+      end
 
     base_reasoning <> feature_notes
   end
 
   defp generate_intelligent_cross_posting_strategy(primary_platform, platform_analyses) do
-    sorted_platforms = platform_analyses
+    sorted_platforms =
+      platform_analyses
       |> Enum.sort_by(fn {_p, analysis} -> analysis.total_score end, :desc)
       |> Enum.map(fn {p, _} -> p end)
 
@@ -473,70 +631,82 @@ defmodule Sparkline.Analysis.CoreEngine do
   defp generate_platform_optimizations(platform, content, features, analysis) do
     base_optimizations = []
 
-    platform_specific = case platform do
-      "instagram" ->
-        hashtag_opt = if length(features.hashtags || []) < 5 do
-          ["Add 5-10 relevant hashtags"]
-        else
+    platform_specific =
+      case platform do
+        "instagram" ->
+          hashtag_opt =
+            if length(features.hashtags || []) < 5 do
+              # Wave 4 fix: Recommend 5-8 hashtags for Instagram (not 12)
+              ["Add 5-8 relevant hashtags"]
+            else
+              []
+            end
+
+          cta_opt =
+            if not String.match?(content, ~r/link in bio|swipe up/i) do
+              ["Include clear CTA"]
+            else
+              []
+            end
+
+          hashtag_opt ++ cta_opt
+
+        "linkedin" ->
+          length_opt =
+            if features.word_count < 100 do
+              ["Expand to 100-300 words for better engagement"]
+            else
+              []
+            end
+
+          professional_opt =
+            if not String.match?(content, ~r/professional|business|industry/i) do
+              ["Add professional context"]
+            else
+              []
+            end
+
+          length_opt ++ professional_opt
+
+        "x" ->
+          brevity_opt =
+            if features.word_count > 280 do
+              ["Shorten to fit 280 character limit"]
+            else
+              []
+            end
+
+          thread_opt =
+            if features.word_count > 500 do
+              ["Consider thread format"]
+            else
+              []
+            end
+
+          brevity_opt ++ thread_opt
+
+        "tiktok" ->
+          hook_opt = ["Front-load with strong hook"]
+
+          trend_opt =
+            if not String.match?(content, ~r/trend|challenge|viral/i) do
+              ["Reference trending topics"]
+            else
+              []
+            end
+
+          hook_opt ++ trend_opt
+
+        _ ->
           []
-        end
+      end
 
-        cta_opt = if not String.match?(content, ~r/link in bio|swipe up/i) do
-          ["Include clear CTA"]
-        else
-          []
-        end
-
-        hashtag_opt ++ cta_opt
-
-      "linkedin" ->
-        length_opt = if features.word_count < 100 do
-          ["Expand to 100-300 words for better engagement"]
-        else
-          []
-        end
-
-        professional_opt = if not String.match?(content, ~r/professional|business|industry/i) do
-          ["Add professional context"]
-        else
-          []
-        end
-
-        length_opt ++ professional_opt
-
-      "x" ->
-        brevity_opt = if features.word_count > 280 do
-          ["Shorten to fit 280 character limit"]
-        else
-          []
-        end
-
-        thread_opt = if features.word_count > 500 do
-          ["Consider thread format"]
-        else
-          []
-        end
-
-        brevity_opt ++ thread_opt
-
-      "tiktok" ->
-        hook_opt = ["Front-load with strong hook"]
-        trend_opt = if not String.match?(content, ~r/trend|challenge|viral/i) do
-          ["Reference trending topics"]
-        else
-          []
-        end
-
-        hook_opt ++ trend_opt
-
-      _ -> []
-    end
-
-    confidence_note = if analysis.total_score < 0.5 do
-      ["Consider different platform - low compatibility score"]
-    else
-      []
-    end
+    confidence_note =
+      if analysis.total_score < @poor_platform_threshold do
+        ["Consider different platform - low compatibility score"]
+      else
+        []
+      end
 
     base_optimizations ++ platform_specific ++ confidence_note
   end
@@ -551,24 +721,27 @@ defmodule Sparkline.Analysis.CoreEngine do
   defp generate_performance_predictions(platform_analyses) do
     platform_analyses
     |> Enum.map(fn {platform, analysis} ->
-      prediction = cond do
-        analysis.total_score > 0.8 -> "High"
-        analysis.total_score > 0.6 -> "Moderate"
-        analysis.total_score > 0.4 -> "Low"
-        true -> "Very Low"
-      end
+      prediction =
+        cond do
+          analysis.total_score > 0.8 -> "High"
+          analysis.total_score > 0.6 -> "Moderate"
+          analysis.total_score > 0.4 -> "Low"
+          true -> "Very Low"
+        end
 
-      {platform, %{
-        expected_performance: prediction,
-        confidence: Float.round(analysis.total_score, 2)
-      }}
+      {platform,
+       %{
+         expected_performance: prediction,
+         confidence: Float.round(analysis.total_score, 2)
+       }}
     end)
     |> Map.new()
   end
 
   defp generate_cross_posting_strategy(primary_platform, platform_scores) do
     # Sort platforms by score
-    sorted_platforms = platform_scores
+    sorted_platforms =
+      platform_scores
       |> Enum.sort_by(fn {_p, score} -> score end, :desc)
       |> Enum.map(fn {p, _} -> p end)
 
@@ -578,8 +751,10 @@ defmodule Sparkline.Analysis.CoreEngine do
       tertiary: Enum.at(sorted_platforms, 2),
       timing: %{
         primary_delay: 0,
-        secondary_delay: 60,  # 1 hour
-        tertiary_delay: 240   # 4 hours
+        # 1 hour
+        secondary_delay: 60,
+        # 4 hours
+        tertiary_delay: 240
       },
       adaptations_needed: sorted_platforms != [primary_platform]
     }
@@ -590,21 +765,28 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     base_edits = []
 
-    platform_specific = case platform do
-      "x" when content_length > 280 ->
-        ["Shorten to 280 characters", "Consider thread format"]
+    platform_specific =
+      case platform do
+        "x" when content_length > 280 ->
+          ["Shorten to 280 characters", "Consider thread format"]
 
-      "instagram" ->
-        ["Add 5-10 relevant hashtags", "Include call-to-action", "Break into paragraphs"]
+        "instagram" ->
+          # Wave 4 fix: Adjusted hashtag recommendation
+          ["Add 5-8 relevant hashtags", "Include call-to-action", "Break into paragraphs"]
 
-      "linkedin" ->
-        ["Add professional context", "Include industry insights", "End with discussion question"]
+        "linkedin" ->
+          [
+            "Add professional context",
+            "Include industry insights",
+            "End with discussion question"
+          ]
 
-      "tiktok" ->
-        ["Keep caption under 150 chars", "Front-load the hook", "Use trending hashtags"]
+        "tiktok" ->
+          ["Keep caption under 150 chars", "Front-load the hook", "Use trending hashtags"]
 
-      _ -> []
-    end
+        _ ->
+          []
+      end
 
     base_edits ++ platform_specific
   end
@@ -616,38 +798,58 @@ defmodule Sparkline.Analysis.CoreEngine do
     |> Enum.take(3)
   end
 
-
   defp score_for_archetype(archetype, features, input) do
     base = 0.5
 
-    adjustments = case archetype do
-      "innovator" ->
-        trend_bonus = if String.match?(input.content || "", ~r/new|innovative|breakthrough/i), do: 0.3, else: 0
-        hashtag_bonus = if length(features.hashtags || []) > 5, do: 0.1, else: 0
-        trend_bonus + hashtag_bonus
+    adjustments =
+      case archetype do
+        "innovator" ->
+          trend_bonus =
+            if String.match?(input.content || "", ~r/new|innovative|breakthrough/i),
+              do: 0.3,
+              else: 0
 
-      "pragmatist" ->
-        practical_bonus = if String.match?(input.content || "", ~r/practical|useful|tips|how.to/i), do: 0.3, else: 0
-        structure_bonus = if String.contains?(input.content || "", ["1.", "2.", "•"]), do: 0.2, else: 0
-        practical_bonus + structure_bonus
+          hashtag_bonus = if length(features.hashtags || []) > 5, do: 0.1, else: 0
+          trend_bonus + hashtag_bonus
 
-      "skeptic" ->
-        evidence_bonus = if String.match?(input.content || "", ~r/research|study|data|proven/i), do: 0.3, else: 0
-        question_bonus = if String.contains?(input.content || "", "?"), do: 0.1, else: 0
-        evidence_bonus + question_bonus
+        "pragmatist" ->
+          practical_bonus =
+            if String.match?(input.content || "", ~r/practical|useful|tips|how.to/i),
+              do: 0.3,
+              else: 0
 
-      "enthusiast" ->
-        emotion_bonus = if length(features.emojis || []) > 0, do: 0.2, else: 0
-        excitement_bonus = if String.match?(input.content || "", ~r/amazing|awesome|incredible/i), do: 0.2, else: 0
-        emotion_bonus + excitement_bonus
+          structure_bonus =
+            if String.contains?(input.content || "", ["1.", "2.", "•"]), do: 0.2, else: 0
 
-      "minimalist" ->
-        brevity_bonus = if features.word_count < 100, do: 0.3, else: 0
-        simplicity_bonus = if length(features.hashtags || []) < 3, do: 0.1, else: 0
-        brevity_bonus + simplicity_bonus
+          practical_bonus + structure_bonus
 
-      _ -> 0
-    end
+        "skeptic" ->
+          evidence_bonus =
+            if String.match?(input.content || "", ~r/research|study|data|proven/i),
+              do: 0.3,
+              else: 0
+
+          question_bonus = if String.contains?(input.content || "", "?"), do: 0.1, else: 0
+          evidence_bonus + question_bonus
+
+        "enthusiast" ->
+          emotion_bonus = if length(features.emojis || []) > 0, do: 0.2, else: 0
+
+          excitement_bonus =
+            if String.match?(input.content || "", ~r/amazing|awesome|incredible/i),
+              do: 0.2,
+              else: 0
+
+          emotion_bonus + excitement_bonus
+
+        "minimalist" ->
+          brevity_bonus = if features.word_count < 100, do: 0.3, else: 0
+          simplicity_bonus = if length(features.hashtags || []) < 3, do: 0.1, else: 0
+          brevity_bonus + simplicity_bonus
+
+        _ ->
+          0
+      end
 
     min(base + adjustments, 1.0)
   end
@@ -655,10 +857,20 @@ defmodule Sparkline.Analysis.CoreEngine do
   defp detect_resonance_factors(features, content) do
     factors = []
 
-    factors = if features.engagement_triggers != [], do: factors ++ ["engagement_triggers"], else: factors
-    factors = if String.match?(content, ~r/story|journey|experience/i), do: factors ++ ["personal_narrative"], else: factors
-    factors = if String.match?(content, ~r/you|your/i), do: factors ++ ["direct_address"], else: factors
-    factors = if length(features.emojis || []) > 0, do: factors ++ ["visual_elements"], else: factors
+    factors =
+      if features.engagement_triggers != [], do: factors ++ ["engagement_triggers"], else: factors
+
+    factors =
+      if String.match?(content, ~r/story|journey|experience/i),
+        do: factors ++ ["personal_narrative"],
+        else: factors
+
+    factors =
+      if String.match?(content, ~r/you|your/i), do: factors ++ ["direct_address"], else: factors
+
+    factors =
+      if length(features.emojis || []) > 0, do: factors ++ ["visual_elements"], else: factors
+
     factors = if String.contains?(content, "?"), do: factors ++ ["questions"], else: factors
 
     factors
@@ -667,10 +879,25 @@ defmodule Sparkline.Analysis.CoreEngine do
   defp detect_cultural_signals(content) do
     signals = []
 
-    signals = if String.match?(content, ~r/trending|viral|challenge/i), do: signals ++ ["trend_aware"], else: signals
-    signals = if String.match?(content, ~r/community|together|we/i), do: signals ++ ["community_focused"], else: signals
-    signals = if String.match?(content, ~r/sustainable|eco|green/i), do: signals ++ ["environmental_conscious"], else: signals
-    signals = if String.match?(content, ~r/diverse|inclusive|equity/i), do: signals ++ ["diversity_aware"], else: signals
+    signals =
+      if String.match?(content, ~r/trending|viral|challenge/i),
+        do: signals ++ ["trend_aware"],
+        else: signals
+
+    signals =
+      if String.match?(content, ~r/community|together|we/i),
+        do: signals ++ ["community_focused"],
+        else: signals
+
+    signals =
+      if String.match?(content, ~r/sustainable|eco|green/i),
+        do: signals ++ ["environmental_conscious"],
+        else: signals
+
+    signals =
+      if String.match?(content, ~r/diverse|inclusive|equity/i),
+        do: signals ++ ["diversity_aware"],
+        else: signals
 
     signals
   end
@@ -678,27 +905,29 @@ defmodule Sparkline.Analysis.CoreEngine do
   defp calculate_gen_alignment(generation, features) do
     base = 0.5
 
-    adjustment = case generation do
-      "gen_z" ->
-        emoji_bonus = if length(features.emojis || []) > 2, do: 0.2, else: 0
-        brevity_bonus = if features.word_count < 100, do: 0.1, else: 0
-        emoji_bonus + brevity_bonus
+    adjustment =
+      case generation do
+        "gen_z" ->
+          emoji_bonus = if length(features.emojis || []) > 2, do: 0.2, else: 0
+          brevity_bonus = if features.word_count < 100, do: 0.1, else: 0
+          emoji_bonus + brevity_bonus
 
-      "millennial" ->
-        hashtag_bonus = if length(features.hashtags || []) in 3..7, do: 0.2, else: 0
-        nostalgia_bonus = if features[:mentions] != [], do: 0.1, else: 0
-        hashtag_bonus + nostalgia_bonus
+        "millennial" ->
+          hashtag_bonus = if length(features.hashtags || []) in 3..7, do: 0.2, else: 0
+          nostalgia_bonus = if features[:mentions] != [], do: 0.1, else: 0
+          hashtag_bonus + nostalgia_bonus
 
-      "gen_x" ->
-        balance_bonus = if features.word_count in 100..300, do: 0.2, else: 0
-        balance_bonus
+        "gen_x" ->
+          balance_bonus = if features.word_count in 100..300, do: 0.2, else: 0
+          balance_bonus
 
-      "boomer" ->
-        formal_bonus = if features.word_count > 200, do: 0.1, else: 0
-        formal_bonus
+        "boomer" ->
+          formal_bonus = if features.word_count > 200, do: 0.1, else: 0
+          formal_bonus
 
-      _ -> 0
-    end
+        _ ->
+          0
+      end
 
     min(base + adjustment, 1.0)
   end
@@ -714,15 +943,16 @@ defmodule Sparkline.Analysis.CoreEngine do
   end
 
   defp score_feature_richness(features) do
-    feature_count = [
-      features.hashtags || [],
-      features.mentions || [],
-      features.urls || [],
-      features.emojis || [],
-      features.engagement_triggers || []
-    ]
-    |> Enum.map(&length/1)
-    |> Enum.sum()
+    feature_count =
+      [
+        features.hashtags || [],
+        features.mentions || [],
+        features.urls || [],
+        features.emojis || [],
+        features.engagement_triggers || []
+      ]
+      |> Enum.map(&length/1)
+      |> Enum.sum()
 
     min(feature_count * 0.1, 1.0)
   end
@@ -759,7 +989,11 @@ defmodule Sparkline.Analysis.CoreEngine do
     sources = if features.word_count < 50, do: sources ++ ["insufficient_content"], else: sources
     sources = if Enum.empty?(weak_signals), do: sources ++ ["no_weak_signals"], else: sources
     sources = if features.hashtags == [], do: sources ++ ["missing_hashtags"], else: sources
-    sources = if not Map.has_key?(features, :sentiment_indicators), do: sources ++ ["sentiment_unknown"], else: sources
+
+    sources =
+      if not Map.has_key?(features, :sentiment_indicators),
+        do: sources ++ ["sentiment_unknown"],
+        else: sources
 
     sources
   end
@@ -768,7 +1002,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     if Enum.empty?(weak_signals) do
       0.0
     else
-      avg_confidence = weak_signals
+      avg_confidence =
+        weak_signals
         |> Enum.map(& &1.confidence)
         |> Enum.sum()
         |> Kernel./(length(weak_signals))
@@ -781,7 +1016,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     if Enum.empty?(weak_signals) do
       :none
     else
-      avg_confidence = weak_signals
+      avg_confidence =
+        weak_signals
         |> Enum.map(& &1.confidence)
         |> Enum.sum()
         |> Kernel./(length(weak_signals))
@@ -796,8 +1032,14 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   defp calculate_feature_completeness(features) do
     expected_features = [
-      :word_count, :sentences, :hashtags, :mentions,
-      :urls, :emojis, :sentiment_indicators, :engagement_triggers
+      :word_count,
+      :sentences,
+      :hashtags,
+      :mentions,
+      :urls,
+      :emojis,
+      :sentiment_indicators,
+      :engagement_triggers
     ]
 
     present = Enum.count(expected_features, &Map.has_key?(features, &1))
@@ -810,7 +1052,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     has_structure = features.sentences > 1
     has_triggers = length(features.engagement_triggers || []) > 0
 
-    clarity_score = [has_hashtags, has_structure, has_triggers]
+    clarity_score =
+      [has_hashtags, has_structure, has_triggers]
       |> Enum.count(& &1)
       |> Kernel./(3)
 
@@ -821,10 +1064,11 @@ defmodule Sparkline.Analysis.CoreEngine do
     # Weighted average of different confidence measures
     weighted_sum =
       epistemic_conf * 0.4 +
-      viral_prob * 0.3 +
-      split_conf * 0.3
+        viral_prob * 0.3 +
+        split_conf * 0.3
 
-    min(weighted_sum, 0.95)  # Cap at 0.95 for epistemic honesty
+    # Cap at 0.95 for epistemic honesty
+    min(weighted_sum, 0.95)
   end
 
   defp return_insufficient_signal_result(message, input) do
@@ -832,12 +1076,26 @@ defmodule Sparkline.Analysis.CoreEngine do
       api_version: "1.0.0",
       analysis_mode: "core",
       processing_time_ms: 0,
-      deterministic_seed: EpistemicSafety.generate_deterministic_seed(
-        input.content || "",
-        input.input_metadata || %{}
-      ),
+      deterministic_seed:
+        EpistemicSafety.generate_deterministic_seed(
+          input.content || "",
+          input.input_metadata || %{}
+        ),
       timestamp: DateTime.utc_now(),
-      confidence_score: 0.2,  # Minimum confidence floor
+      # Minimum confidence floor
+      confidence_score: 0.2,
+      confidence_metrics: %{
+        overall_confidence: 0.2,
+        epistemic_confidence: 0.2,
+        content_confidence: 0.2,
+        model_confidence: 0.2,
+        definitions: %{
+          overall: "Combined confidence from all analysis components",
+          epistemic: "Confidence in truth claims and evidence quality",
+          content: "Confidence based on content features and structure",
+          model: "Confidence in the analysis model's predictions"
+        }
+      },
       epistemic_warnings: [message, "INSUFFICIENT SIGNAL - Cannot perform reliable analysis"],
       top_reasons: ["Insufficient data for analysis"],
       weak_signals: [],
@@ -847,6 +1105,8 @@ defmodule Sparkline.Analysis.CoreEngine do
         evidence: ["Insufficient signal detected"]
       },
       recommendations: %{
+        should_post: false,
+        confidence_level: :very_low,
         immediate_actions: ["Provide more content for analysis", "Specify platform and audience"],
         platform_strategy: nil,
         improvement_opportunities: []
@@ -896,6 +1156,7 @@ defmodule Sparkline.Analysis.CoreEngine do
       end
     end)
   end
+
   defp detect_pairwise_conflicts([], chain), do: chain
 
   defp conflicts?(signal1, signal2) do
@@ -918,22 +1179,34 @@ defmodule Sparkline.Analysis.CoreEngine do
     reasons = []
 
     # Add distribution-based reasons
-    reasons = if distribution.viral_probability > 0.3 do
-      reasons ++ ["High viral potential (#{Float.round(distribution.viral_probability * 100, 1)}% probability)"]
-    else
-      reasons
-    end
+    reasons =
+      if distribution.viral_probability > 0.3 do
+        reasons ++
+          [
+            "High viral potential (#{Float.round(distribution.viral_probability * 100, 1)}% probability)"
+          ]
+      else
+        reasons
+      end
 
     # Add platform-based reasons
     best_platform = platform_gates.primary_platform
     best_score = platform_gates.platform_scores[best_platform]
-    reasons = reasons ++ ["Optimized for #{best_platform} (score: #{Float.round(best_score, 2)})"]
+    reasons = if best_score do
+      reasons ++ ["Optimized for #{best_platform} (score: #{Float.round(best_score, 2)})"]
+    else
+      reasons ++ ["Optimized for #{best_platform}"]
+    end
 
     # Add counterfactual-based reasons
     if counterfactuals.scenario_count > 0 do
       best_scenario = List.first(counterfactuals.scenarios)
+
       if best_scenario do
-        reasons ++ ["#{best_scenario.description} could improve by #{Float.round(best_scenario.predicted_improvement * 100, 0)}%"]
+        reasons ++
+          [
+            "#{best_scenario.description} could improve by #{Float.round(best_scenario.predicted_improvement * 100, 1)}%"
+          ]
       else
         reasons
       end
@@ -953,23 +1226,34 @@ defmodule Sparkline.Analysis.CoreEngine do
     end)
   end
 
-  defp generate_recommendations(platform_gates, counterfactuals) do
+  defp generate_recommendations(platform_gates, counterfactuals, confidence) do
+    # Determine should_post based on confidence threshold
+    should_post = confidence > 0.6
+
     %{
-      immediate_actions: generate_immediate_actions(platform_gates, counterfactuals),
+      should_post: should_post,
+      confidence_level: categorize_confidence(confidence),
+      immediate_actions: generate_immediate_actions(platform_gates, counterfactuals, should_post),
       platform_strategy: platform_gates.cross_posting_strategy,
       improvement_opportunities: extract_improvements(counterfactuals)
     }
   end
 
-  defp generate_immediate_actions(platform_gates, counterfactuals) do
+  defp generate_immediate_actions(platform_gates, counterfactuals, should_post) do
     actions = []
 
-    # Platform action
-    actions = actions ++ ["Post first on #{platform_gates.primary_platform}"]
+    # Platform action - only if should_post is true
+    actions =
+      if should_post do
+        actions ++ ["Post first on #{platform_gates.primary_platform}"]
+      else
+        actions ++ ["Content needs improvement before posting (confidence too low)"]
+      end
 
     # Top counterfactual action
     if counterfactuals.scenario_count > 0 do
       top_scenario = List.first(counterfactuals.scenarios)
+
       if top_scenario && length(top_scenario.specific_changes) > 0 do
         actions ++ [List.first(top_scenario.specific_changes)]
       else
@@ -977,6 +1261,15 @@ defmodule Sparkline.Analysis.CoreEngine do
       end
     else
       actions
+    end
+  end
+
+  defp categorize_confidence(confidence) do
+    cond do
+      confidence >= 0.8 -> :high
+      confidence >= 0.5 -> :moderate
+      confidence >= 0.3 -> :low
+      true -> :very_low
     end
   end
 

@@ -42,25 +42,35 @@ defmodule WarningFixer do
       "calculate_content_confidence"
     ]
 
-    new_content = Enum.reduce(unused_functions, content, fn func, acc ->
-      # Comment out the function definition
-      String.replace(acc, ~r/(\n\s+defp #{func}\([^)]*\) do)/, "\n  # Unused function - commented for now\n  # \\1")
-    end)
+    new_content =
+      Enum.reduce(unused_functions, content, fn func, acc ->
+        # Comment out the function definition
+        String.replace(
+          acc,
+          ~r/(\n\s+defp #{func}\([^)]*\) do)/,
+          "\n  # Unused function - commented for now\n  # \\1"
+        )
+      end)
 
     File.write!(file, new_content)
   end
 
   defp fix_module_attributes do
     files = [
-      {"lib/sparkline/analysis/claude_integration.ex", ["@circuit_breaker_timeout", "@circuit_breaker_threshold"]},
-      {"lib/sparkline/api/breaking_change_detector.ex", ["@non_breaking_change_types", "@breaking_change_types"]}
+      {"lib/sparkline/analysis/claude_integration.ex",
+       ["@circuit_breaker_timeout", "@circuit_breaker_threshold"]},
+      {"lib/sparkline/api/breaking_change_detector.ex",
+       ["@non_breaking_change_types", "@breaking_change_types"]}
     ]
 
     Enum.each(files, fn {file, attrs} ->
       content = File.read!(file)
-      new_content = Enum.reduce(attrs, content, fn attr, acc ->
-        String.replace(acc, ~r/(#{Regex.escape(attr)}[^\n]+)/, "# \\1")
-      end)
+
+      new_content =
+        Enum.reduce(attrs, content, fn attr, acc ->
+          String.replace(acc, ~r/(#{Regex.escape(attr)}[^\n]+)/, "# \\1")
+        end)
+
       File.write!(file, new_content)
     end)
   end
@@ -68,15 +78,20 @@ defmodule WarningFixer do
   defp fix_unused_aliases do
     files = [
       {"lib/sparkline/intelligence/cross_platform_strategy.ex", ["PlatformGates"]},
-      {"lib/sparkline/intelligence/platform_intelligence.ex", ["PlatformAdapter", "PlatformGates"]},
-      {"lib/sparkline/intelligence/platform_optimizer.ex", ["PlatformAdapter", "PlatformGates", "PlatformIntelligence"]}
+      {"lib/sparkline/intelligence/platform_intelligence.ex",
+       ["PlatformAdapter", "PlatformGates"]},
+      {"lib/sparkline/intelligence/platform_optimizer.ex",
+       ["PlatformAdapter", "PlatformGates", "PlatformIntelligence"]}
     ]
 
     Enum.each(files, fn {file, aliases} ->
       content = File.read!(file)
-      new_content = Enum.reduce(aliases, content, fn alias_name, acc ->
-        String.replace(acc, ~r/(alias [^\n]*#{alias_name})/, "# \\1")
-      end)
+
+      new_content =
+        Enum.reduce(aliases, content, fn alias_name, acc ->
+          String.replace(acc, ~r/(alias [^\n]*#{alias_name})/, "# \\1")
+        end)
+
       File.write!(file, new_content)
     end)
   end

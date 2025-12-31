@@ -49,7 +49,8 @@ defmodule Prismatic.Accounts.TrackingKeys do
   @doc """
   Creates a new tracking key for a workspace.
   """
-  @spec create_tracking_key(map()) :: {:ok, WorkspaceTrackingKey.t()} | {:error, Ecto.Changeset.t()}
+  @spec create_tracking_key(map()) ::
+          {:ok, WorkspaceTrackingKey.t()} | {:error, Ecto.Changeset.t()}
   def create_tracking_key(attrs \\ %{}) do
     attrs_with_key =
       if Map.has_key?(attrs, :tracking_key) do
@@ -78,7 +79,8 @@ defmodule Prismatic.Accounts.TrackingKeys do
   @doc """
   Deactivates a tracking key.
   """
-  @spec deactivate_key(integer()) :: {:ok, WorkspaceTrackingKey.t()} | {:error, Ecto.Changeset.t()}
+  @spec deactivate_key(integer()) ::
+          {:ok, WorkspaceTrackingKey.t()} | {:error, Ecto.Changeset.t()}
   def deactivate_key(key_id) do
     case Repo.get(WorkspaceTrackingKey, key_id) do
       nil ->
@@ -102,9 +104,10 @@ defmodule Prismatic.Accounts.TrackingKeys do
       total_keys: length(keys),
       active_keys: Enum.count(keys, & &1.active),
       inactive_keys: Enum.count(keys, &(not &1.active)),
-      recently_used: Enum.count(keys, fn k ->
-        k.last_used_at && DateTime.diff(DateTime.utc_now(), k.last_used_at, :hour) < 24
-      end)
+      recently_used:
+        Enum.count(keys, fn k ->
+          k.last_used_at && DateTime.diff(DateTime.utc_now(), k.last_used_at, :hour) < 24
+        end)
     }
   end
 
@@ -114,10 +117,11 @@ defmodule Prismatic.Accounts.TrackingKeys do
   @spec rotate_key(integer(), boolean()) :: {:ok, WorkspaceTrackingKey.t()} | {:error, term()}
   def rotate_key(old_key_id, deactivate_old \\ true) do
     with {:ok, old_key} <- get_key(old_key_id),
-         {:ok, new_key} <- create_tracking_key(%{
-           workspace_id: old_key.workspace_id,
-           name: "Rotated from #{old_key.name || "key-#{old_key.id}"}"
-         }),
+         {:ok, new_key} <-
+           create_tracking_key(%{
+             workspace_id: old_key.workspace_id,
+             name: "Rotated from #{old_key.name || "key-#{old_key.id}"}"
+           }),
          {:ok, _} <- if(deactivate_old, do: deactivate_key(old_key_id), else: {:ok, old_key}) do
       {:ok, new_key}
     end

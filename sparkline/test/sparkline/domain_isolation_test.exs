@@ -151,25 +151,27 @@ defmodule Sparkline.DomainIsolationTest do
     test "domains use appropriate naming conventions" do
       # Accounts domain modules
       assert String.starts_with?(
-        to_string(Sparkline.Accounts.User),
-        "Elixir.Sparkline.Accounts"
-      )
+               to_string(Sparkline.Accounts.User),
+               "Elixir.Sparkline.Accounts"
+             )
+
       assert String.starts_with?(
-        to_string(Sparkline.Accounts.Workspace),
-        "Elixir.Sparkline.Accounts"
-      )
+               to_string(Sparkline.Accounts.Workspace),
+               "Elixir.Sparkline.Accounts"
+             )
 
       # Billing domain modules
       assert String.starts_with?(
-        to_string(Sparkline.Billing.Plan),
-        "Elixir.Sparkline.Billing"
-      )
+               to_string(Sparkline.Billing.Plan),
+               "Elixir.Sparkline.Billing"
+             )
     end
 
     test "helper functions respect domain boundaries" do
       # Accounts helpers work without other domains
       user = Sparkline.Accounts.new_user(%{email: "test@example.com"})
-      assert Sparkline.Accounts.valid_user?(user) == false  # Missing id
+      # Missing id
+      assert Sparkline.Accounts.valid_user?(user) == false
 
       user_with_id = %{user | id: "123"}
       assert Sparkline.Accounts.valid_user?(user_with_id) == true
@@ -177,7 +179,8 @@ defmodule Sparkline.DomainIsolationTest do
       # Billing helpers work without other domains
       plan = Sparkline.BillingDomain.new_plan(%{tier: :starter})
       assert plan.tier == :starter
-      assert plan.analysis_quota == 10  # Default value
+      # Default value
+      assert plan.analysis_quota == 10
     end
 
     test "no cross-domain struct references" do
@@ -201,16 +204,18 @@ defmodule Sparkline.DomainIsolationTest do
   describe "performance requirements" do
     test "module loading is fast" do
       # Test that domains load quickly (< 10ms requirement)
-      {time_accounts, _} = :timer.tc(fn ->
-        Code.ensure_loaded!(Sparkline.Accounts)
-        Code.ensure_loaded!(Sparkline.Accounts.User)
-        Code.ensure_loaded!(Sparkline.Accounts.Workspace)
-      end)
+      {time_accounts, _} =
+        :timer.tc(fn ->
+          Code.ensure_loaded!(Sparkline.Accounts)
+          Code.ensure_loaded!(Sparkline.Accounts.User)
+          Code.ensure_loaded!(Sparkline.Accounts.Workspace)
+        end)
 
-      {time_billing, _} = :timer.tc(fn ->
-        Code.ensure_loaded!(Sparkline.BillingDomain)
-        Code.ensure_loaded!(Sparkline.Billing.Plan)
-      end)
+      {time_billing, _} =
+        :timer.tc(fn ->
+          Code.ensure_loaded!(Sparkline.BillingDomain)
+          Code.ensure_loaded!(Sparkline.Billing.Plan)
+        end)
 
       # Convert microseconds to milliseconds
       assert time_accounts / 1000 < 10
@@ -218,14 +223,15 @@ defmodule Sparkline.DomainIsolationTest do
     end
 
     test "struct creation is fast" do
-      {time, _} = :timer.tc(fn ->
-        for _ <- 1..1000 do
-          %Sparkline.Accounts.User{
-            id: "user_#{System.unique_integer()}",
-            email: "test@example.com"
-          }
-        end
-      end)
+      {time, _} =
+        :timer.tc(fn ->
+          for _ <- 1..1000 do
+            %Sparkline.Accounts.User{
+              id: "user_#{System.unique_integer()}",
+              email: "test@example.com"
+            }
+          end
+        end)
 
       # 1000 structs should be created in well under 10ms
       assert time / 1000 < 10

@@ -725,7 +725,9 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
         l3.confidence * @l3_confidence_weight
 
     # Combine violations and findings
-    all_violations = l1.violations ++ Enum.filter(l2.anomalies, fn a -> Map.get(a, :is_violation) end)
+    all_violations =
+      l1.violations ++ Enum.filter(l2.anomalies, fn a -> Map.get(a, :is_violation) end)
+
     all_patterns = l2.degradation_patterns
     all_signals = l3.quality_signals
 

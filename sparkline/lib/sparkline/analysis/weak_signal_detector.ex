@@ -58,12 +58,15 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
 
     # Check for time-sensitive content
     if Regex.match?(~r/\b(breaking|just|now|happening|urgent|update)\b/i, content) do
-      signals ++ [%{
-        type: :timing,
-        impact: :positive,
-        confidence: 0.7,
-        description: "Time-sensitive content may drive immediate engagement"
-      }]
+      signals ++
+        [
+          %{
+            type: :timing,
+            impact: :positive,
+            confidence: 0.7,
+            description: "Time-sensitive content may drive immediate engagement"
+          }
+        ]
     else
       signals
     end
@@ -73,28 +76,37 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
     signals = []
 
     # Emotional intensity
-    emotional_words = ~r/\b(amazing|incredible|shocking|unbelievable|mind-blowing|heartbreaking|inspiring)\b/i
+    emotional_words =
+      ~r/\b(amazing|incredible|shocking|unbelievable|mind-blowing|heartbreaking|inspiring)\b/i
+
     matches = Regex.scan(emotional_words, content) |> length()
 
-    signals = if matches > 2 do
-      signals ++ [%{
-        type: :emotional,
-        impact: :positive,
-        confidence: min(0.4 + matches * 0.1, 0.9),
-        description: "High emotional intensity detected"
-      }]
-    else
-      signals
-    end
+    signals =
+      if matches > 2 do
+        signals ++
+          [
+            %{
+              type: :emotional,
+              impact: :positive,
+              confidence: min(0.4 + matches * 0.1, 0.9),
+              description: "High emotional intensity detected"
+            }
+          ]
+      else
+        signals
+      end
 
     # Check for personal story indicators
     if Regex.match?(~r/\b(my|I|me|personally|story|journey|experience)\b/i, content) do
-      signals ++ [%{
-        type: :emotional,
-        impact: :positive,
-        confidence: 0.6,
-        description: "Personal narrative increases relatability"
-      }]
+      signals ++
+        [
+          %{
+            type: :emotional,
+            impact: :positive,
+            confidence: 0.6,
+            description: "Personal narrative increases relatability"
+          }
+        ]
     else
       signals
     end
@@ -107,12 +119,15 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
     trending_indicators = ~r/\b(viral|trending|challenge|trend)\b/i
 
     if Regex.match?(trending_indicators, content) do
-      signals ++ [%{
-        type: :trend,
-        impact: :positive,
-        confidence: 0.65,
-        description: "References trending topics or challenges"
-      }]
+      signals ++
+        [
+          %{
+            type: :trend,
+            impact: :positive,
+            confidence: 0.65,
+            description: "References trending topics or challenges"
+          }
+        ]
     else
       signals
     end
@@ -122,39 +137,50 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
     signals = []
 
     # List format detection
-    signals = if Regex.match?(~r/\d+\.|•|→|✓|📌/m, content) do
-      signals ++ [%{
-        type: :format,
-        impact: :positive,
-        confidence: 0.7,
-        description: "List format improves readability and engagement"
-      }]
-    else
-      signals
-    end
+    signals =
+      if Regex.match?(~r/\d+\.|•|→|✓|📌/m, content) do
+        signals ++
+          [
+            %{
+              type: :format,
+              impact: :positive,
+              confidence: 0.7,
+              description: "List format improves readability and engagement"
+            }
+          ]
+      else
+        signals
+      end
 
     # Hook detection (strong opening)
     first_sentence = content |> String.split(~r/[.!?]/) |> List.first() || ""
 
-    signals = if String.length(first_sentence) < 100 and Regex.match?(~r/\?|!/, first_sentence) do
-      signals ++ [%{
-        type: :format,
-        impact: :positive,
-        confidence: 0.75,
-        description: "Strong hook in opening sentence"
-      }]
-    else
-      signals
-    end
+    signals =
+      if String.length(first_sentence) < 100 and Regex.match?(~r/\?|!/, first_sentence) do
+        signals ++
+          [
+            %{
+              type: :format,
+              impact: :positive,
+              confidence: 0.75,
+              description: "Strong hook in opening sentence"
+            }
+          ]
+      else
+        signals
+      end
 
     # Thread potential
     if String.contains?(content, "Thread:") or String.contains?(content, "1/") do
-      signals ++ [%{
-        type: :format,
-        impact: :positive,
-        confidence: 0.8,
-        description: "Thread format encourages continued reading"
-      }]
+      signals ++
+        [
+          %{
+            type: :format,
+            impact: :positive,
+            confidence: 0.8,
+            description: "Thread format encourages continued reading"
+          }
+        ]
     else
       signals
     end
@@ -166,25 +192,32 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
     # Collaboration mentions
     mention_count = length(Map.get(features, :mentions, []))
 
-    signals = if mention_count > 2 do
-      signals ++ [%{
-        type: :network,
-        impact: :positive,
-        confidence: min(0.5 + mention_count * 0.1, 0.85),
-        description: "Multiple mentions may trigger network effects"
-      }]
-    else
-      signals
-    end
+    signals =
+      if mention_count > 2 do
+        signals ++
+          [
+            %{
+              type: :network,
+              impact: :positive,
+              confidence: min(0.5 + mention_count * 0.1, 0.85),
+              description: "Multiple mentions may trigger network effects"
+            }
+          ]
+      else
+        signals
+      end
 
     # Community references
     if Regex.match?(~r/\b(community|together|join|we|us|our)\b/i, content) do
-      signals ++ [%{
-        type: :network,
-        impact: :positive,
-        confidence: 0.6,
-        description: "Community-building language detected"
-      }]
+      signals ++
+        [
+          %{
+            type: :network,
+            impact: :positive,
+            confidence: 0.6,
+            description: "Community-building language detected"
+          }
+        ]
     else
       signals
     end
@@ -194,49 +227,64 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
     signals = []
 
     # Call-to-action patterns
-    signals = if String.contains?(content, "Link in bio") or String.contains?(content, "Swipe up") do
-      signals ++ [%{
-        type: :platform,
-        impact: :positive,
-        confidence: 0.7,
-        description: "Contains clear call-to-action directives"
-      }]
-    else
-      signals
-    end
+    signals =
+      if String.contains?(content, "Link in bio") or String.contains?(content, "Swipe up") do
+        signals ++
+          [
+            %{
+              type: :platform,
+              impact: :positive,
+              confidence: 0.7,
+              description: "Contains clear call-to-action directives"
+            }
+          ]
+      else
+        signals
+      end
 
     # Concise hashtag-optimized content
-    signals = if String.length(content) <= 280 and Map.get(features, :hashtags, []) != [] do
-      signals ++ [%{
-        type: :platform,
-        impact: :positive,
-        confidence: 0.75,
-        description: "Content is concise and hashtag-optimized"
-      }]
-    else
-      signals
-    end
+    signals =
+      if String.length(content) <= 280 and Map.get(features, :hashtags, []) != [] do
+        signals ++
+          [
+            %{
+              type: :platform,
+              impact: :positive,
+              confidence: 0.75,
+              description: "Content is concise and hashtag-optimized"
+            }
+          ]
+      else
+        signals
+      end
 
     # Storytelling and multimedia indicators
-    signals = if Regex.match?(~r/\b(POV|storytime|sound|audio|trend)\b/i, content) do
-      signals ++ [%{
-        type: :platform,
-        impact: :positive,
-        confidence: 0.7,
-        description: "Contains storytelling and multimedia content indicators"
-      }]
-    else
-      signals
-    end
+    signals =
+      if Regex.match?(~r/\b(POV|storytime|sound|audio|trend)\b/i, content) do
+        signals ++
+          [
+            %{
+              type: :platform,
+              impact: :positive,
+              confidence: 0.7,
+              description: "Contains storytelling and multimedia content indicators"
+            }
+          ]
+      else
+        signals
+      end
 
     # Professional tone content
     if Regex.match?(~r/\b(professional|career|leadership|business|industry)\b/i, content) do
-      signals ++ [%{
-        type: :platform,
-        impact: :positive,
-        confidence: 0.65,
-        description: "Professional and business-oriented tone detected"
-      }]
+      signals ++
+        [
+          %{
+            type: :platform,
+            impact: :positive,
+            confidence: 0.65,
+            description: "Professional and business-oriented tone detected"
+          }
+        ]
     else
       signals
     end

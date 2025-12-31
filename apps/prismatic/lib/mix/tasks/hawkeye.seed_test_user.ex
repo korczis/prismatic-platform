@@ -31,6 +31,7 @@ defmodule Mix.Tasks.Hawkeye.SeedTestUser do
   @test_password "Test123!"
   @test_name "Test User"
 
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")
 
@@ -134,8 +135,8 @@ defmodule Mix.Tasks.Hawkeye.SeedTestUser do
             :error -> {:error, "Failed to confirm user"}
           end
 
-        error ->
-          {:error, error}
+        _error ->
+          {:error, "Failed to generate confirmation token"}
       end
     end
   end

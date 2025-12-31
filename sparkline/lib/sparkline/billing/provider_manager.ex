@@ -62,14 +62,16 @@ defmodule Sparkline.Billing.ProviderManager do
   def get_provider(%Workspace{} = workspace) do
     start_time = System.monotonic_time(:microsecond)
 
-    provider_module = with {:ok, provider_key} <- determine_provider_key(workspace),
-                           {:ok, module} <- get_provider_module(provider_key) do
-      module
-    else
-      _ -> get_default_provider()
-    end
+    provider_module =
+      with {:ok, provider_key} <- determine_provider_key(workspace),
+           {:ok, module} <- get_provider_module(provider_key) do
+        module
+      else
+        _ -> get_default_provider()
+      end
 
     elapsed = System.monotonic_time(:microsecond) - start_time
+
     if elapsed > 1000 do
       Logger.warning("Provider selection took #{elapsed}μs (target: <1000μs)")
     end
@@ -138,14 +140,11 @@ defmodule Sparkline.Billing.ProviderManager do
     case {provider_key, country_code} do
       # Stripe is available in most countries
       {:stripe, _} -> true
-
       # Lemon Squeezy is globally available (merchant of record)
       {:lemon_squeezy, _} -> true
-
       # Dodo might have regional restrictions (placeholder logic)
       {:dodo, code} when code in ["US", "EU", "UK", "CA", "AU"] -> true
       {:dodo, _} -> false
-
       # Unknown provider
       _ -> false
     end
@@ -162,7 +161,8 @@ defmodule Sparkline.Billing.ProviderManager do
   @spec set_workspace_provider(Workspace.t(), atom()) :: {:ok, Workspace.t()} | {:error, term()}
   def set_workspace_provider(%Workspace{} = workspace, provider_key) when is_atom(provider_key) do
     with {:ok, _module} <- get_provider_module(provider_key) do
-      updated_metadata = Map.put(workspace.metadata || %{}, "billing_provider", to_string(provider_key))
+      updated_metadata =
+        Map.put(workspace.metadata || %{}, "billing_provider", to_string(provider_key))
 
       workspace
       |> Workspace.changeset(%{metadata: updated_metadata})
@@ -191,6 +191,7 @@ defmodule Sparkline.Billing.ProviderManager do
     config = Application.get_env(:sparkline, provider_key, %{})
 
     elapsed = System.monotonic_time(:microsecond) - start_time
+
     if elapsed > 5000 do
       Logger.warning("Config loading took #{elapsed}μs (target: <5000μs)")
     end
@@ -253,7 +254,8 @@ defmodule Sparkline.Billing.ProviderManager do
       iex> ProviderManager.route_webhook(%{"stripe_signature" => "..."}, payload)
       {:ok, :stripe, Sparkline.Billing.Providers.Stripe}
   """
-  @spec route_webhook(map(), map()) :: {:ok, atom(), module()} | {:error, :unable_to_determine_provider}
+  @spec route_webhook(map(), map()) ::
+          {:ok, atom(), module()} | {:error, :unable_to_determine_provider}
   def route_webhook(headers, payload) do
     cond do
       # Stripe webhook
@@ -290,10 +292,24 @@ defmodule Sparkline.Billing.ProviderManager do
   @spec provider_supports?(atom(), atom()) :: boolean()
   def provider_supports?(provider_key, capability) do
     capabilities = %{
-      stripe: [:subscriptions, :one_time_payments, :usage_based_billing, :customer_portal,
-                :multiple_currencies, :tax_calculation, :invoicing, :payment_methods],
-      lemon_squeezy: [:subscriptions, :one_time_payments, :customer_portal,
-                      :merchant_of_record, :global_tax_compliance, :multiple_currencies],
+      stripe: [
+        :subscriptions,
+        :one_time_payments,
+        :usage_based_billing,
+        :customer_portal,
+        :multiple_currencies,
+        :tax_calculation,
+        :invoicing,
+        :payment_methods
+      ],
+      lemon_squeezy: [
+        :subscriptions,
+        :one_time_payments,
+        :customer_portal,
+        :merchant_of_record,
+        :global_tax_compliance,
+        :multiple_currencies
+      ],
       dodo: [:subscriptions, :basic_payments]
     }
 
@@ -343,7 +359,9 @@ defmodule Sparkline.Billing.ProviderManager do
 
   defp get_provider_module(provider_key) do
     case Map.get(@available_providers, provider_key) do
-      nil -> {:error, :provider_not_found}
+      nil ->
+        {:error, :provider_not_found}
+
       module ->
         if provider_available?(provider_key) do
           {:ok, module}

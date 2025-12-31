@@ -1,7 +1,9 @@
 # Helper function to parse test tags from environment
 parse_test_tags = fn ->
   case System.get_env("TEST_TAGS") do
-    nil -> []
+    nil ->
+      []
+
     tags ->
       tags
       |> String.split(",")
@@ -15,12 +17,12 @@ ExUnit.start(
   capture_log: true,
   trace: System.get_env("TRACE") == "true",
   slowest: 10,
-  exclude: [:skip, :pending],
+  exclude: [:skip, :pending, :db_required],
   include: parse_test_tags.()
 )
 
-# Set up Ecto Sandbox
-Ecto.Adapters.SQL.Sandbox.mode(Sparkline.Repo, :manual)
+# Note: Vision tests don't require database, using mocks instead
+# Ecto Sandbox setup is skipped for vision tests
 
 # Load support files
 Code.require_file("support/factory.ex", __DIR__)

@@ -567,7 +567,9 @@ defmodule Mix.Tasks.Formal.Verify do
       Mix.shell().info("\n  Lean4 Details:")
 
       for detail <- result.lean4.details do
-        Mix.shell().info("    - #{detail.file}: #{length(Map.get(detail, :theorems, []))} theorems")
+        Mix.shell().info(
+          "    - #{detail.file}: #{length(Map.get(detail, :theorems, []))} theorems"
+        )
       end
     end
 
@@ -575,7 +577,9 @@ defmodule Mix.Tasks.Formal.Verify do
       Mix.shell().info("\n  Prolog Details:")
 
       for detail <- result.prolog.details do
-        Mix.shell().info("    - #{detail.file}: #{length(Map.get(detail, :predicates, []))} predicates")
+        Mix.shell().info(
+          "    - #{detail.file}: #{length(Map.get(detail, :predicates, []))} predicates"
+        )
       end
     end
   end

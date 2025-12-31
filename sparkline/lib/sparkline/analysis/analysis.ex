@@ -11,7 +11,7 @@ defmodule Sparkline.Analysis.Analysis do
 
   @valid_statuses ~w(pending processing completed failed cancelled)
   @valid_analysis_types ~w(auto lite core pro)
-  @valid_input_types ~w(text image url)
+  @valid_input_types ~w(text image url combined)
 
   schema "analyses" do
     field :workspace_id, :binary_id
@@ -99,10 +99,16 @@ defmodule Sparkline.Analysis.Analysis do
         validate_required(changeset, [:input_content])
 
       "image" ->
+        # Image URL will be in input_metadata
         validate_required(changeset, [:input_metadata])
 
       "url" ->
         validate_format(changeset, :input_content, ~r/^https?:\/\//)
+
+      "combined" ->
+        # Both text and image are present
+        changeset
+        |> validate_required([:input_content, :input_metadata])
 
       _ ->
         changeset

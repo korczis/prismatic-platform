@@ -96,11 +96,12 @@ defmodule Sparkline.Billing.Providers.Stripe do
     #   Stripe.Subscription.update(subscription.external_id, %{cancel_at_period_end: true})
     # end
 
-    attrs = if immediate do
-      %{status: "canceled", canceled_at: DateTime.utc_now()}
-    else
-      %{cancel_at_period_end: true, canceled_at: DateTime.utc_now()}
-    end
+    attrs =
+      if immediate do
+        %{status: "canceled", canceled_at: DateTime.utc_now()}
+      else
+        %{cancel_at_period_end: true, canceled_at: DateTime.utc_now()}
+      end
 
     subscription
     |> Subscription.changeset(attrs)
@@ -221,12 +222,13 @@ defmodule Sparkline.Billing.Providers.Stripe do
     # TODO: Replace with actual Stripe call
     # Stripe.PaymentMethod.list(%{customer: workspace.external_customer_id})
 
-    payment_methods = Repo.all(
-      from pm in PaymentMethod,
-        where: pm.workspace_id == ^workspace.id,
-        where: pm.status == "active",
-        order_by: [desc: pm.is_default, desc: pm.inserted_at]
-    )
+    payment_methods =
+      Repo.all(
+        from pm in PaymentMethod,
+          where: pm.workspace_id == ^workspace.id,
+          where: pm.status == "active",
+          order_by: [desc: pm.is_default, desc: pm.inserted_at]
+      )
 
     {:ok, payment_methods}
   end
@@ -243,13 +245,14 @@ defmodule Sparkline.Billing.Providers.Stripe do
     #   Stripe.InvoiceItem.create(Map.put(item, :invoice, invoice.id))
     # end)
 
-    {:ok, %{
-      id: "inv_stripe_#{generate_id()}",
-      workspace_id: workspace.id,
-      line_items: line_items,
-      status: "draft",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "inv_stripe_#{generate_id()}",
+       workspace_id: workspace.id,
+       line_items: line_items,
+       status: "draft",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -275,13 +278,14 @@ defmodule Sparkline.Billing.Providers.Stripe do
     #   created: %{gte: DateTime.to_unix(start_date), lte: DateTime.to_unix(end_date)}
     # })
 
-    invoices = Repo.all(
-      from i in Invoice,
-        where: i.workspace_id == ^workspace.id,
-        where: i.created_at >= ^start_date,
-        where: i.created_at <= ^end_date,
-        order_by: [desc: i.created_at]
-    )
+    invoices =
+      Repo.all(
+        from i in Invoice,
+          where: i.workspace_id == ^workspace.id,
+          where: i.created_at >= ^start_date,
+          where: i.created_at <= ^end_date,
+          order_by: [desc: i.created_at]
+      )
 
     {:ok, invoices}
   end
@@ -294,11 +298,14 @@ defmodule Sparkline.Billing.Providers.Stripe do
     # Stripe.Invoice.void_invoice(invoice_id)
 
     case Repo.get(Invoice, invoice_id) do
-      nil -> {:error, :not_found}
+      nil ->
+        {:error, :not_found}
+
       invoice ->
-        {:ok, updated} = invoice
-        |> Invoice.changeset(%{status: "void", voided_at: DateTime.utc_now()})
-        |> Repo.update()
+        {:ok, updated} =
+          invoice
+          |> Invoice.changeset(%{status: "void", voided_at: DateTime.utc_now()})
+          |> Repo.update()
 
         {:ok, Map.from_struct(updated)}
     end
@@ -319,15 +326,16 @@ defmodule Sparkline.Billing.Providers.Stripe do
     #   confirm: true
     # })
 
-    {:ok, %{
-      id: "ch_stripe_#{generate_id()}",
-      payment_method_id: payment_method.id,
-      amount: amount,
-      currency: currency,
-      description: description,
-      status: "succeeded",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "ch_stripe_#{generate_id()}",
+       payment_method_id: payment_method.id,
+       amount: amount,
+       currency: currency,
+       description: description,
+       status: "succeeded",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -341,14 +349,15 @@ defmodule Sparkline.Billing.Providers.Stripe do
     #   reason: reason
     # })
 
-    {:ok, %{
-      id: "re_stripe_#{generate_id()}",
-      charge_id: charge_id,
-      amount: amount,
-      reason: reason,
-      status: "succeeded",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "re_stripe_#{generate_id()}",
+       charge_id: charge_id,
+       amount: amount,
+       reason: reason,
+       status: "succeeded",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -380,7 +389,8 @@ defmodule Sparkline.Billing.Providers.Stripe do
     # TODO: Replace with actual Stripe signature verification
     # Stripe.Webhook.construct_event(payload, signature, webhook_secret)
 
-    :ok  # Stub - always valid
+    # Stub - always valid
+    :ok
   end
 
   # Customer Management
@@ -395,12 +405,13 @@ defmodule Sparkline.Billing.Providers.Stripe do
     #   metadata: %{workspace_id: workspace.id}
     # })
 
-    {:ok, %{
-      id: "cus_stripe_#{generate_id()}",
-      workspace_id: workspace.id,
-      email: workspace.metadata["contact_email"],
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "cus_stripe_#{generate_id()}",
+       workspace_id: workspace.id,
+       email: workspace.metadata["contact_email"],
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -435,11 +446,12 @@ defmodule Sparkline.Billing.Providers.Stripe do
     #   timestamp: DateTime.to_unix(DateTime.utc_now())
     # })
 
-    {:ok, %{
-      subscription_id: subscription.id,
-      usage_data: usage_data,
-      reported_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       subscription_id: subscription.id,
+       usage_data: usage_data,
+       reported_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -461,36 +473,37 @@ defmodule Sparkline.Billing.Providers.Stripe do
     # TODO: Replace with actual Stripe call
     # Stripe.Price.list(%{active: true})
 
-    {:ok, [
-      %{
-        id: "price_free",
-        name: "Free Plan",
-        amount: Decimal.new("0"),
-        currency: "USD",
-        interval: "month"
-      },
-      %{
-        id: "price_starter",
-        name: "Starter Plan",
-        amount: Decimal.new("29"),
-        currency: "USD",
-        interval: "month"
-      },
-      %{
-        id: "price_professional",
-        name: "Professional Plan",
-        amount: Decimal.new("99"),
-        currency: "USD",
-        interval: "month"
-      },
-      %{
-        id: "price_enterprise",
-        name: "Enterprise Plan",
-        amount: Decimal.new("299"),
-        currency: "USD",
-        interval: "month"
-      }
-    ]}
+    {:ok,
+     [
+       %{
+         id: "price_free",
+         name: "Free Plan",
+         amount: Decimal.new("0"),
+         currency: "USD",
+         interval: "month"
+       },
+       %{
+         id: "price_starter",
+         name: "Starter Plan",
+         amount: Decimal.new("29"),
+         currency: "USD",
+         interval: "month"
+       },
+       %{
+         id: "price_professional",
+         name: "Professional Plan",
+         amount: Decimal.new("99"),
+         currency: "USD",
+         interval: "month"
+       },
+       %{
+         id: "price_enterprise",
+         name: "Enterprise Plan",
+         amount: Decimal.new("299"),
+         currency: "USD",
+         interval: "month"
+       }
+     ]}
   end
 
   @impl true
@@ -501,6 +514,7 @@ defmodule Sparkline.Billing.Providers.Stripe do
     # Stripe.Price.retrieve(plan_id)
 
     {:ok, plans} = list_plans()
+
     case Enum.find(plans, &(&1.id == plan_id)) do
       nil -> {:error, :not_found}
       plan -> {:ok, plan}
@@ -522,15 +536,16 @@ defmodule Sparkline.Billing.Providers.Stripe do
     #   cancel_url: cancel_url
     # })
 
-    {:ok, %{
-      id: "cs_stripe_#{generate_id()}",
-      workspace_id: workspace.id,
-      plan_id: plan_id,
-      success_url: success_url,
-      cancel_url: cancel_url,
-      url: "https://checkout.stripe.com/c/pay/#{generate_id()}",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "cs_stripe_#{generate_id()}",
+       workspace_id: workspace.id,
+       plan_id: plan_id,
+       success_url: success_url,
+       cancel_url: cancel_url,
+       url: "https://checkout.stripe.com/c/pay/#{generate_id()}",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -540,10 +555,11 @@ defmodule Sparkline.Billing.Providers.Stripe do
     # TODO: Replace with actual Stripe call
     # Stripe.Session.retrieve(session_id)
 
-    {:ok, %{
-      id: session_id,
-      status: "complete"
-    }}
+    {:ok,
+     %{
+       id: session_id,
+       status: "complete"
+     }}
   end
 
   # Portal Sessions
@@ -558,13 +574,14 @@ defmodule Sparkline.Billing.Providers.Stripe do
     #   return_url: return_url
     # })
 
-    {:ok, %{
-      id: "bps_stripe_#{generate_id()}",
-      workspace_id: workspace.id,
-      return_url: return_url,
-      url: "https://billing.stripe.com/p/session/#{generate_id()}",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "bps_stripe_#{generate_id()}",
+       workspace_id: workspace.id,
+       return_url: return_url,
+       url: "https://billing.stripe.com/p/session/#{generate_id()}",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   # Helper Functions

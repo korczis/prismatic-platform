@@ -38,7 +38,10 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       {:ok, base_distribution: base_distribution, content_features: content_features}
     end
 
-    test "generates top 5 counterfactual scenarios", %{base_distribution: base, content_features: features} do
+    test "generates top 5 counterfactual scenarios", %{
+      base_distribution: base,
+      content_features: features
+    } do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
       assert result.processing_time_ms < 200
@@ -50,12 +53,16 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       assert result.confidence_level > 0
     end
 
-    test "identifies headline optimization opportunities", %{base_distribution: base, content_features: features} do
+    test "identifies headline optimization opportunities", %{
+      base_distribution: base,
+      content_features: features
+    } do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      headline_scenarios = Enum.filter(result.counterfactuals, fn s ->
-        String.starts_with?(s.change, "headline_")
-      end)
+      headline_scenarios =
+        Enum.filter(result.counterfactuals, fn s ->
+          String.starts_with?(s.change, "headline_")
+        end)
 
       if length(headline_scenarios) > 0 do
         scenario = List.first(headline_scenarios)
@@ -68,13 +75,17 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       end
     end
 
-    test "identifies timing optimization opportunity", %{base_distribution: base, content_features: features} do
+    test "identifies timing optimization opportunity", %{
+      base_distribution: base,
+      content_features: features
+    } do
       # Test with non-peak hour (9am for Instagram)
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      timing_scenario = Enum.find(result.counterfactuals, fn s ->
-        s.change == "timing_optimization"
-      end)
+      timing_scenario =
+        Enum.find(result.counterfactuals, fn s ->
+          s.change == "timing_optimization"
+        end)
 
       if timing_scenario do
         assert timing_scenario.delta > 0
@@ -83,12 +94,16 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       end
     end
 
-    test "identifies platform optimization opportunities", %{base_distribution: base, content_features: features} do
+    test "identifies platform optimization opportunities", %{
+      base_distribution: base,
+      content_features: features
+    } do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      platform_scenario = Enum.find(result.counterfactuals, fn s ->
-        s.change == "platform_switch"
-      end)
+      platform_scenario =
+        Enum.find(result.counterfactuals, fn s ->
+          s.change == "platform_switch"
+        end)
 
       if platform_scenario do
         assert platform_scenario.delta > 0
@@ -98,12 +113,16 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       end
     end
 
-    test "identifies hashtag optimization opportunities", %{base_distribution: base, content_features: features} do
+    test "identifies hashtag optimization opportunities", %{
+      base_distribution: base,
+      content_features: features
+    } do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      hashtag_scenario = Enum.find(result.counterfactuals, fn s ->
-        s.change == "hashtag_optimization"
-      end)
+      hashtag_scenario =
+        Enum.find(result.counterfactuals, fn s ->
+          s.change == "hashtag_optimization"
+        end)
 
       if hashtag_scenario do
         assert hashtag_scenario.delta > 0
@@ -112,12 +131,16 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       end
     end
 
-    test "identifies format optimization opportunities", %{base_distribution: base, content_features: features} do
+    test "identifies format optimization opportunities", %{
+      base_distribution: base,
+      content_features: features
+    } do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      format_scenarios = Enum.filter(result.counterfactuals, fn s ->
-        String.starts_with?(s.change, "format_")
-      end)
+      format_scenarios =
+        Enum.filter(result.counterfactuals, fn s ->
+          String.starts_with?(s.change, "format_")
+        end)
 
       if length(format_scenarios) > 0 do
         scenario = List.first(format_scenarios)
@@ -127,12 +150,16 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       end
     end
 
-    test "identifies tone adjustment opportunities", %{base_distribution: base, content_features: features} do
+    test "identifies tone adjustment opportunities", %{
+      base_distribution: base,
+      content_features: features
+    } do
       result = CounterfactualEngine.analyze(base, features, "linkedin", 9)
 
-      tone_scenario = Enum.find(result.counterfactuals, fn s ->
-        String.starts_with?(s.change, "tone_")
-      end)
+      tone_scenario =
+        Enum.find(result.counterfactuals, fn s ->
+          String.starts_with?(s.change, "tone_")
+        end)
 
       if tone_scenario do
         assert tone_scenario.delta > 0
@@ -141,12 +168,16 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       end
     end
 
-    test "identifies CTA optimization opportunities", %{base_distribution: base, content_features: features} do
+    test "identifies CTA optimization opportunities", %{
+      base_distribution: base,
+      content_features: features
+    } do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
-      cta_scenario = Enum.find(result.counterfactuals, fn s ->
-        s.change == "cta_optimization"
-      end)
+      cta_scenario =
+        Enum.find(result.counterfactuals, fn s ->
+          s.change == "cta_optimization"
+        end)
 
       if cta_scenario do
         assert cta_scenario.delta > 0
@@ -155,16 +186,20 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       end
     end
 
-    test "calculates combined impact with diminishing returns", %{base_distribution: base, content_features: features} do
+    test "calculates combined impact with diminishing returns", %{
+      base_distribution: base,
+      content_features: features
+    } do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
       if result.combined_impact && length(result.counterfactuals) > 1 do
         combined = result.combined_impact
 
         # Combined impact should be less than sum of individual impacts (diminishing returns)
-        individual_sum = result.counterfactuals
-        |> Enum.map(fn s -> s.delta end)
-        |> Enum.sum()
+        individual_sum =
+          result.counterfactuals
+          |> Enum.map(fn s -> s.delta end)
+          |> Enum.sum()
 
         assert combined.total_delta < individual_sum
         assert combined.expected_improvement_pct > 0
@@ -174,7 +209,10 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       end
     end
 
-    test "generates implementation roadmap", %{base_distribution: base, content_features: features} do
+    test "generates implementation roadmap", %{
+      base_distribution: base,
+      content_features: features
+    } do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
       assert is_list(result.implementation_roadmap)
@@ -190,7 +228,10 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       end
     end
 
-    test "prioritizes scenarios by impact, confidence, and effort", %{base_distribution: base, content_features: features} do
+    test "prioritizes scenarios by impact, confidence, and effort", %{
+      base_distribution: base,
+      content_features: features
+    } do
       result = CounterfactualEngine.analyze(base, features, "instagram", 9)
 
       if length(result.counterfactuals) >= 2 do
@@ -224,20 +265,25 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       assert length(result.counterfactuals) <= 5
 
       # Should not suggest headline improvements if already optimized
-      headline_scenarios = Enum.filter(result.counterfactuals, fn s ->
-        String.starts_with?(s.change, "headline_")
-      end)
+      headline_scenarios =
+        Enum.filter(result.counterfactuals, fn s ->
+          String.starts_with?(s.change, "headline_")
+        end)
 
       assert length(headline_scenarios) <= 1
     end
 
-    test "handles peak time posting (no timing optimization)", %{base_distribution: base, content_features: features} do
+    test "handles peak time posting (no timing optimization)", %{
+      base_distribution: base,
+      content_features: features
+    } do
       # 11am is a peak hour for Instagram
       result = CounterfactualEngine.analyze(base, features, "instagram", 11)
 
-      timing_scenario = Enum.find(result.counterfactuals, fn s ->
-        s.change == "timing_optimization"
-      end)
+      timing_scenario =
+        Enum.find(result.counterfactuals, fn s ->
+          s.change == "timing_optimization"
+        end)
 
       # Should not suggest timing optimization if already at peak
       refute timing_scenario
@@ -259,36 +305,46 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
     end
 
     test "respects performance budget", %{base_distribution: base, content_features: features} do
-      results = for _ <- 1..10 do
-        CounterfactualEngine.analyze(base, features, "instagram", 9)
-      end
+      results =
+        for _ <- 1..10 do
+          CounterfactualEngine.analyze(base, features, "instagram", 9)
+        end
 
       # Most analyses should complete under budget
       under_budget = Enum.count(results, fn r -> r.processing_time_ms < 200 end)
-      assert under_budget >= 8  # At least 80% under budget
+      # At least 80% under budget
+      assert under_budget >= 8
     end
 
-    test "handles different platforms correctly", %{base_distribution: base, content_features: features} do
+    test "handles different platforms correctly", %{
+      base_distribution: base,
+      content_features: features
+    } do
       # Test different platforms
       platforms = ["instagram", "tiktok", "linkedin", "x", "threads"]
 
-      results = for platform <- platforms do
-        CounterfactualEngine.analyze(base, features, platform, 9)
-      end
+      results =
+        for platform <- platforms do
+          CounterfactualEngine.analyze(base, features, platform, 9)
+        end
 
       # Each platform should have different recommendations
       assert length(Enum.uniq(results)) == length(results)
 
       # TikTok should prioritize video format
-      tiktok_result = Enum.find(results, fn r ->
-        Enum.any?(r.counterfactuals, fn c -> c.change == "format_video" end)
-      end)
+      tiktok_result =
+        Enum.find(results, fn r ->
+          Enum.any?(r.counterfactuals, fn c -> c.change == "format_video" end)
+        end)
+
       assert tiktok_result
 
       # LinkedIn should suggest professional tone
-      linkedin_result = Enum.find(results, fn r ->
-        Enum.any?(r.counterfactuals, fn c -> c.change == "tone_professional" end)
-      end)
+      linkedin_result =
+        Enum.find(results, fn r ->
+          Enum.any?(r.counterfactuals, fn c -> c.change == "tone_professional" end)
+        end)
+
       assert linkedin_result
     end
   end
@@ -296,6 +352,7 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
   describe "generate_all_scenarios/4" do
     test "generates scenarios across all 9 counterfactual types" do
       base = %{engagement_distribution: %{p50: 500, p75: 750, p90: 1000}}
+
       features = %{
         content: "Our new product is here",
         hashtags: [],
@@ -327,7 +384,8 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
     end
 
     test "rejects invalid distribution" do
-      base = %{engagement_distribution: %{p50: 500}}  # Missing p75, p90
+      # Missing p75, p90
+      base = %{engagement_distribution: %{p50: 500}}
       features = %{content: "Test"}
       platform = "instagram"
 
@@ -345,12 +403,13 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
 
   # Helper function for priority calculation
   defp calculate_priority(scenario) do
-    effort_weight = case scenario.implementation[:effort] do
-      "low" -> 1.0
-      "medium" -> 0.7
-      "high" -> 0.4
-      _ -> 0.5
-    end
+    effort_weight =
+      case scenario.implementation[:effort] do
+        "low" -> 1.0
+        "medium" -> 0.7
+        "high" -> 0.4
+        _ -> 0.5
+      end
 
     (scenario.delta + 1) * scenario.confidence * effort_weight
   end

@@ -48,8 +48,12 @@ defmodule Sparkline.Billing.ProviderManagerTest do
 
   describe "get_provider_by_key/1" do
     test "returns correct provider for valid key" do
-      assert {:ok, Sparkline.Billing.Providers.Stripe} = ProviderManager.get_provider_by_key(:stripe)
-      assert {:ok, Sparkline.Billing.Providers.LemonSqueezy} = ProviderManager.get_provider_by_key(:lemon_squeezy)
+      assert {:ok, Sparkline.Billing.Providers.Stripe} =
+               ProviderManager.get_provider_by_key(:stripe)
+
+      assert {:ok, Sparkline.Billing.Providers.LemonSqueezy} =
+               ProviderManager.get_provider_by_key(:lemon_squeezy)
+
       assert {:ok, Sparkline.Billing.Providers.Dodo} = ProviderManager.get_provider_by_key(:dodo)
     end
 
@@ -103,7 +107,7 @@ defmodule Sparkline.Billing.ProviderManagerTest do
       payload = %{"type" => "invoice.paid"}
 
       assert {:ok, :stripe, Sparkline.Billing.Providers.Stripe} =
-        ProviderManager.route_webhook(headers, payload)
+               ProviderManager.route_webhook(headers, payload)
     end
 
     test "identifies lemon squeezy webhook from headers" do
@@ -111,7 +115,7 @@ defmodule Sparkline.Billing.ProviderManagerTest do
       payload = %{"meta" => %{"event_name" => "subscription_created"}}
 
       assert {:ok, :lemon_squeezy, Sparkline.Billing.Providers.LemonSqueezy} =
-        ProviderManager.route_webhook(headers, payload)
+               ProviderManager.route_webhook(headers, payload)
     end
 
     test "identifies lemon squeezy webhook from payload" do
@@ -119,7 +123,7 @@ defmodule Sparkline.Billing.ProviderManagerTest do
       payload = %{"meta" => %{"event_name" => "order_created"}}
 
       assert {:ok, :lemon_squeezy, Sparkline.Billing.Providers.LemonSqueezy} =
-        ProviderManager.route_webhook(headers, payload)
+               ProviderManager.route_webhook(headers, payload)
     end
 
     test "identifies dodo webhook" do
@@ -127,7 +131,7 @@ defmodule Sparkline.Billing.ProviderManagerTest do
       payload = %{}
 
       assert {:ok, :dodo, Sparkline.Billing.Providers.Dodo} =
-        ProviderManager.route_webhook(headers, payload)
+               ProviderManager.route_webhook(headers, payload)
     end
 
     test "returns error when unable to determine provider" do
@@ -135,7 +139,7 @@ defmodule Sparkline.Billing.ProviderManagerTest do
       payload = %{}
 
       assert {:error, :unable_to_determine_provider} =
-        ProviderManager.route_webhook(headers, payload)
+               ProviderManager.route_webhook(headers, payload)
     end
   end
 
@@ -180,29 +184,36 @@ defmodule Sparkline.Billing.ProviderManagerTest do
     test "validates stripe configuration" do
       # Without config
       Application.delete_env(:sparkline, :stripe)
-      assert {:error, :missing_stripe_credentials} = ProviderManager.validate_provider_config(:stripe)
+
+      assert {:error, :missing_stripe_credentials} =
+               ProviderManager.validate_provider_config(:stripe)
 
       # With partial config
       Application.put_env(:sparkline, :stripe, %{api_key: "sk_test"})
-      assert {:error, :missing_stripe_credentials} = ProviderManager.validate_provider_config(:stripe)
+
+      assert {:error, :missing_stripe_credentials} =
+               ProviderManager.validate_provider_config(:stripe)
 
       # With full config
       Application.put_env(:sparkline, :stripe, %{
         api_key: "sk_test",
         webhook_secret: "whsec_test"
       })
+
       assert :ok = ProviderManager.validate_provider_config(:stripe)
     end
 
     test "validates lemon squeezy configuration" do
       Application.delete_env(:sparkline, :lemon_squeezy)
+
       assert {:error, :missing_lemon_squeezy_credentials} =
-        ProviderManager.validate_provider_config(:lemon_squeezy)
+               ProviderManager.validate_provider_config(:lemon_squeezy)
 
       Application.put_env(:sparkline, :lemon_squeezy, %{
         api_key: "ls_test",
         store_id: "store_123"
       })
+
       assert :ok = ProviderManager.validate_provider_config(:lemon_squeezy)
     end
 

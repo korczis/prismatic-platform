@@ -93,103 +93,111 @@ defmodule PrismaticOsintSources.Benchmark.EmailIntelligence do
 
     [
       # Suite 1: Initialization
-      {"#{name}_01_init", fn ->
-        try do
-          adapter.init([])
-        rescue
-          _ -> {:error, :init_failed}
-        catch
-          _, _ -> {:error, :init_failed}
-        end
-      end},
+      {"#{name}_01_init",
+       fn ->
+         try do
+           adapter.init([])
+         rescue
+           _ -> {:error, :init_failed}
+         catch
+           _, _ -> {:error, :init_failed}
+         end
+       end},
 
       # Suite 2: Email Lookup
-      {"#{name}_02_email_lookup", fn ->
-        email = Enum.random(@sample_emails)
+      {"#{name}_02_email_lookup",
+       fn ->
+         email = Enum.random(@sample_emails)
 
-        %{
-          email: email,
-          found: true,
-          reputation: :good,
-          score: 0.85 + :rand.uniform() * 0.15,
-          disposable: false,
-          valid_mx: true
-        }
-      end},
+         %{
+           email: email,
+           found: true,
+           reputation: :good,
+           score: 0.85 + :rand.uniform() * 0.15,
+           disposable: false,
+           valid_mx: true
+         }
+       end},
 
       # Suite 3: Breach Check
-      {"#{name}_03_breach_check", fn ->
-        email = Enum.random(@sample_emails)
+      {"#{name}_03_breach_check",
+       fn ->
+         email = Enum.random(@sample_emails)
 
-        %{
-          email: email,
-          breached: Enum.random([true, false]),
-          breach_count: :rand.uniform(5),
-          breaches: Enum.map(1..3, fn i ->
-            %{
-              name: "Breach #{i}",
-              date: DateTime.utc_now() |> DateTime.add(-i * 365, :day),
-              data_classes: ["email", "password"]
-            }
-          end)
-        }
-      end},
+         %{
+           email: email,
+           breached: Enum.random([true, false]),
+           breach_count: :rand.uniform(5),
+           breaches:
+             Enum.map(1..3, fn i ->
+               %{
+                 name: "Breach #{i}",
+                 date: DateTime.utc_now() |> DateTime.add(-i * 365, :day),
+                 data_classes: ["email", "password"]
+               }
+             end)
+         }
+       end},
 
       # Suite 4: Domain Verification
-      {"#{name}_04_domain_verify", fn ->
-        email = Enum.random(@sample_emails)
-        [_, domain] = String.split(email, "@")
+      {"#{name}_04_domain_verify",
+       fn ->
+         email = Enum.random(@sample_emails)
+         [_, domain] = String.split(email, "@")
 
-        %{
-          domain: domain,
-          valid: true,
-          mx_records: ["mx1.#{domain}", "mx2.#{domain}"],
-          spf: true,
-          dkim: true,
-          dmarc: true
-        }
-      end},
+         %{
+           domain: domain,
+           valid: true,
+           mx_records: ["mx1.#{domain}", "mx2.#{domain}"],
+           spf: true,
+           dkim: true,
+           dmarc: true
+         }
+       end},
 
       # Suite 5: Rate Limit Check
-      {"#{name}_05_rate_limit", fn ->
-        %{
-          limit: 50,
-          remaining: 45 + :rand.uniform(5),
-          reset_at: DateTime.utc_now() |> DateTime.add(60, :second)
-        }
-      end},
+      {"#{name}_05_rate_limit",
+       fn ->
+         %{
+           limit: 50,
+           remaining: 45 + :rand.uniform(5),
+           reset_at: DateTime.utc_now() |> DateTime.add(60, :second)
+         }
+       end},
 
       # Suite 6: Batch Email Processing
-      {"#{name}_06_batch_emails", fn ->
-        Enum.map(@sample_emails, fn email ->
-          %{
-            email: email,
-            status: :verified,
-            score: 0.7 + :rand.uniform() * 0.3
-          }
-        end)
-      end},
+      {"#{name}_06_batch_emails",
+       fn ->
+         Enum.map(@sample_emails, fn email ->
+           %{
+             email: email,
+             status: :verified,
+             score: 0.7 + :rand.uniform() * 0.3
+           }
+         end)
+       end},
 
       # Suite 7: Error Handling
-      {"#{name}_07_error_handling", fn ->
-        try do
-          case adapter.init(api_key: "") do
-            {:error, _} -> :ok
-            {:ok, _} -> {:error, :should_have_failed}
-          end
-        rescue
-          _ -> :ok
-        catch
-          _, _ -> :ok
-        end
-      end}
+      {"#{name}_07_error_handling",
+       fn ->
+         try do
+           case adapter.init(api_key: "") do
+             {:error, _} -> :ok
+             {:ok, _} -> {:error, :should_have_failed}
+           end
+         rescue
+           _ -> :ok
+         catch
+           _, _ -> :ok
+         end
+       end}
     ]
   end
 
   defp analyze_results(_benchee_result) do
     %{
       category: :email_intelligence,
-      adapters: @adapters |> Enum.map(&Module.split(&1) |> List.last()),
+      adapters: @adapters |> Enum.map(&(Module.split(&1) |> List.last())),
       suites_per_adapter: 7,
       total_benchmarks: length(@adapters) * 7,
       timestamp: DateTime.utc_now(),

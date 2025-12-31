@@ -198,6 +198,45 @@ config :prismatic_core, :rate_limiter,
   cleanup_interval_ms: 60_000,
   enabled: true
 
+# ============================================================================
+# HAWKEYE DATABASE CONFIGURATION (DEVELOPMENT)
+# ============================================================================
+config :prismatic_hawkeye, PrismaticHawkeye.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "hawkeye_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  log: false,
+  pool_size: 10,
+  queue_target: 500,
+  queue_interval: 5000,
+  timeout: 30_000,
+  ownership_timeout: 60_000,
+  prepare: :named,
+  parameters: [
+    application_name: "hawkeye_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]
+
+# ============================================================================
+# HAWKEYE WEB ENDPOINT CONFIGURATION (DEVELOPMENT)
+# ============================================================================
+config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint,
+  http: [
+    ip: {127, 0, 0, 1},
+    port: String.to_integer(System.get_env("PORT") || "4001")
+  ],
+  check_origin: false,
+  code_reloader: true,
+  debug_errors: true,
+  secret_key_base: "hawkeye_dev_secret_base_***REMOVED***",
+  server: true,
+  watchers: []
+
 # IR/PVM database configuration
 config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   username: "postgres",
@@ -278,6 +317,14 @@ config :prismatic_kernel,
     log_level: :info,
     metrics_window_seconds: 600
   ]
+
+# IPInfo configuration for IP enrichment (Hawkeye/Visitor Intelligence)
+config :prismatic_visitor_intelligence, :ipinfo,
+  api_key: System.get_env("IPINFO_API_KEY"),
+  # 1 hour cache in dev
+  cache_ttl: 3600,
+  # Free tier limit
+  rate_limit: 1000
 
 # ============================================================================
 # EPISTEMIC ASSERTIONS - DEVELOPMENT (STRICT MODE)
@@ -545,42 +592,3 @@ config :telemetry_poller, :default,
   # Poll VM metrics every 5 seconds for monitoring
   vm_measurements: [:total_run_queue_lengths],
   period: 5_000
-
-# ============================================================================
-# HAWKEYE WEB ENDPOINT CONFIGURATION (DEVELOPMENT)
-# ============================================================================
-config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint,
-  http: [
-    ip: {127, 0, 0, 1},
-    port: String.to_integer(System.get_env("PORT") || "4001")
-  ],
-  check_origin: false,
-  code_reloader: true,
-  debug_errors: true,
-  secret_key_base: "hawkeye_dev_secret_base_***REMOVED***",
-  server: true,
-  watchers: []
-
-# ============================================================================
-# HAWKEYE DATABASE CONFIGURATION (DEVELOPMENT)
-# ============================================================================
-config :prismatic_hawkeye, PrismaticHawkeye.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "hawkeye_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  log: false,
-  pool_size: 10,
-  queue_target: 500,
-  queue_interval: 5000,
-  timeout: 30_000,
-  ownership_timeout: 60_000,
-  prepare: :named,
-  parameters: [
-    application_name: "hawkeye_dev",
-    tcp_keepalives_idle: "600",
-    tcp_keepalives_interval: "30",
-    tcp_keepalives_count: "3"
-  ]

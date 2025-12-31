@@ -14,12 +14,13 @@ defmodule PrismaticWeb.Plugs.EntitlementCheck do
       plug PrismaticWeb.Plugs.EntitlementCheck when action in [:enrich_ip, :enrich_email]
   """
 
+  @behaviour Plug
+
   import Plug.Conn
-  require Logger
 
   alias Hawkeye.Billing.EntitlementEnforcer
 
-  @behaviour Plug
+  require Logger
 
   @impl true
   def init(opts), do: opts
@@ -87,13 +88,13 @@ defmodule PrismaticWeb.Plugs.EntitlementCheck do
 
   defp get_workspace_id(conn) do
     # Try multiple sources for workspace ID
+    # 1. From authenticated user's workspace
+    # 2. From request params
+    # 3. From headers (API key based auth)
     workspace_id =
-      # 1. From authenticated user's workspace
       get_workspace_from_auth(conn) ||
-      # 2. From request params
-      get_workspace_from_params(conn) ||
-      # 3. From headers (API key based auth)
-      get_workspace_from_headers(conn)
+        get_workspace_from_params(conn) ||
+        get_workspace_from_headers(conn)
 
     if is_nil(workspace_id) do
       Logger.warning("[EntitlementCheck] No workspace_id found in request",
@@ -124,16 +125,18 @@ defmodule PrismaticWeb.Plugs.EntitlementCheck do
 
     # Check various parameter names
     params["workspace_id"] ||
-    params["tenant_id"] ||
-    params["organization_id"] ||
-    get_in(params, ["data", "workspace_id"]) ||
-    get_in(params, ["data", "tenant_id"])
+      params["tenant_id"] ||
+      params["organization_id"] ||
+      get_in(params, ["data", "workspace_id"]) ||
+      get_in(params, ["data", "tenant_id"])
   end
 
   defp get_workspace_from_headers(conn) do
     # Check for workspace ID in headers (for API key auth)
     case get_req_header(conn, "x-workspace-id") do
-      [workspace_id | _] -> workspace_id
+      [workspace_id | _] ->
+        workspace_id
+
       [] ->
         # Try tenant ID header
         case get_req_header(conn, "x-tenant-id") do

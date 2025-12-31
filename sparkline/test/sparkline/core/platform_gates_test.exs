@@ -133,10 +133,11 @@ defmodule Sparkline.Core.PlatformGatesTest do
     end
 
     test "handles low engagement scenario", %{simulation_results: sim_results} do
-      low_engagement_sim = sim_results
-      |> put_in([:engagement_distribution, :p50], 50)
-      |> put_in([:early_hours_performance, :hour_0_1], 10)
-      |> put_in([:confidence_factors, :base_confidence], 0.3)
+      low_engagement_sim =
+        sim_results
+        |> put_in([:engagement_distribution, :p50], 50)
+        |> put_in([:early_hours_performance, :hour_0_1], 10)
+        |> put_in([:confidence_factors, :base_confidence], 0.3)
 
       results = PlatformGates.evaluate_gates(low_engagement_sim, follower_count: 1000)
 
@@ -148,10 +149,11 @@ defmodule Sparkline.Core.PlatformGatesTest do
     end
 
     test "handles high engagement scenario", %{simulation_results: sim_results} do
-      high_engagement_sim = sim_results
-      |> put_in([:engagement_distribution, :p50], 5000)
-      |> put_in([:early_hours_performance, :hour_0_1], 3000)
-      |> put_in([:confidence_factors, :base_confidence], 0.95)
+      high_engagement_sim =
+        sim_results
+        |> put_in([:engagement_distribution, :p50], 5000)
+        |> put_in([:early_hours_performance, :hour_0_1], 3000)
+        |> put_in([:confidence_factors, :base_confidence], 0.95)
 
       results = PlatformGates.evaluate_gates(high_engagement_sim, follower_count: 1000)
 
@@ -165,6 +167,7 @@ defmodule Sparkline.Core.PlatformGatesTest do
         results.platforms.instagram.passes_gate,
         results.platforms.tiktok.passes_view_gate
       ]
+
       assert Enum.count(passing_platforms, & &1) >= 2
     end
 
@@ -287,7 +290,10 @@ defmodule Sparkline.Core.PlatformGatesTest do
       strategies = PlatformGates.suggest_posting_strategy(high_prob_results)
       assert is_list(strategies.general_recommendations)
       assert length(strategies.general_recommendations) > 0
-      assert strategies.general_recommendations |> Enum.at(0) |> String.contains?("viral potential")
+
+      assert strategies.general_recommendations
+             |> Enum.at(0)
+             |> String.contains?("viral potential")
 
       low_prob_results = %{
         platforms: %{},
@@ -298,7 +304,10 @@ defmodule Sparkline.Core.PlatformGatesTest do
       }
 
       low_strategies = PlatformGates.suggest_posting_strategy(low_prob_results)
-      assert low_strategies.general_recommendations |> Enum.at(0) |> String.contains?("quality improvements")
+
+      assert low_strategies.general_recommendations
+             |> Enum.at(0)
+             |> String.contains?("quality improvements")
     end
   end
 
@@ -311,15 +320,17 @@ defmodule Sparkline.Core.PlatformGatesTest do
         early_hours_performance: %{hour_0_1: 300},
         viral_probability: 0.15
       }
+
       # Warm up
       PlatformGates.evaluate_gates(sim_results)
 
       # Measure
-      times = for _ <- 1..100 do
-        start = System.monotonic_time(:microsecond)
-        PlatformGates.evaluate_gates(sim_results, follower_count: 5000)
-        System.monotonic_time(:microsecond) - start
-      end
+      times =
+        for _ <- 1..100 do
+          start = System.monotonic_time(:microsecond)
+          PlatformGates.evaluate_gates(sim_results, follower_count: 5000)
+          System.monotonic_time(:microsecond) - start
+        end
 
       avg_time = Enum.sum(times) / length(times)
 

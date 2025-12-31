@@ -25,47 +25,49 @@ defmodule Sparkline.Core.EpistemicSafety do
   require Logger
 
   @performance_budget_ms 10
-  @base_assumption_penalty 0.1  # 10% confidence reduction per assumption
-  @signal_conflict_penalty 0.15 # 15% confidence reduction per conflict
-  @min_confidence_floor 0.2     # Never claim confidence below 20%
-  @insufficient_signal_threshold 0.3  # Below this, declare insufficient signal
+  # 10% confidence reduction per assumption
+  @base_assumption_penalty 0.1
+  # 15% confidence reduction per conflict
+  @signal_conflict_penalty 0.15
+  # Never claim confidence below 20%
+  @min_confidence_floor 0.2
+  # Below this, declare insufficient signal (Wave 4: lowered from 0.3 to 0.15 for pragmatic use)
+  @insufficient_signal_threshold 0.15
 
   defmodule AssumptionChain do
     @moduledoc """
     Tracks the chain of assumptions made during analysis.
     """
-    defstruct [
-      assumptions: [],
-      total_count: 0,
-      confidence_multiplier: 1.0,
-      uncertainty_additions: 0.0,
-      signal_conflicts: [],
-      traceable_path: []
-    ]
+    defstruct assumptions: [],
+              total_count: 0,
+              confidence_multiplier: 1.0,
+              uncertainty_additions: 0.0,
+              signal_conflicts: [],
+              traceable_path: []
 
     @type t :: %__MODULE__{
-      assumptions: [assumption()],
-      total_count: non_neg_integer(),
-      confidence_multiplier: float(),
-      uncertainty_additions: float(),
-      signal_conflicts: [conflict()],
-      traceable_path: [String.t()]
-    }
+            assumptions: [assumption()],
+            total_count: non_neg_integer(),
+            confidence_multiplier: float(),
+            uncertainty_additions: float(),
+            signal_conflicts: [conflict()],
+            traceable_path: [String.t()]
+          }
 
     @type assumption :: %{
-      type: atom(),
-      description: String.t(),
-      confidence_impact: float(),
-      timestamp: DateTime.t(),
-      context: map()
-    }
+            type: atom(),
+            description: String.t(),
+            confidence_impact: float(),
+            timestamp: DateTime.t(),
+            context: map()
+          }
 
     @type conflict :: %{
-      signal1: map(),
-      signal2: map(),
-      conflict_type: atom(),
-      resolution: String.t()
-    }
+            signal1: map(),
+            signal2: map(),
+            conflict_type: atom(),
+            resolution: String.t()
+          }
   end
 
   @doc """
@@ -96,11 +98,12 @@ defmodule Sparkline.Core.EpistemicSafety do
       context: context
     }
 
-    %{chain |
-      assumptions: [assumption | chain.assumptions],
-      total_count: chain.total_count + 1,
-      confidence_multiplier: chain.confidence_multiplier * (1 - @base_assumption_penalty),
-      traceable_path: [description | chain.traceable_path]
+    %{
+      chain
+      | assumptions: [assumption | chain.assumptions],
+        total_count: chain.total_count + 1,
+        confidence_multiplier: chain.confidence_multiplier * (1 - @base_assumption_penalty),
+        traceable_path: [description | chain.traceable_path]
     }
   end
 
@@ -116,10 +119,11 @@ defmodule Sparkline.Core.EpistemicSafety do
       resolution: determine_conflict_resolution(conflict_type)
     }
 
-    %{chain |
-      signal_conflicts: [conflict | chain.signal_conflicts],
-      uncertainty_additions: chain.uncertainty_additions + @signal_conflict_penalty,
-      traceable_path: ["Signal conflict: #{conflict_type}" | chain.traceable_path]
+    %{
+      chain
+      | signal_conflicts: [conflict | chain.signal_conflicts],
+        uncertainty_additions: chain.uncertainty_additions + @signal_conflict_penalty,
+        traceable_path: ["Signal conflict: #{conflict_type}" | chain.traceable_path]
     }
   end
 
@@ -146,13 +150,28 @@ defmodule Sparkline.Core.EpistemicSafety do
 
   @doc """
   Check if we have insufficient signal for reliable analysis.
+
+  Extended in Wave 4 to accept optional analysis context for backward compatibility.
   """
   @spec check_insufficient_signal(map(), list()) :: {boolean(), String.t() | nil}
-  def check_insufficient_signal(features, weak_signals) do
-    signal_score = calculate_signal_strength(features, weak_signals)
+  @spec check_insufficient_signal(map(), list(), map() | nil) :: {boolean(), String.t() | nil}
+  def check_insufficient_signal(features, weak_signals, analysis_context \\ nil) do
+    # Enhanced features with analysis context if provided
+    enhanced_features =
+      if analysis_context != nil do
+        features
+        |> Map.put(:content, analysis_context[:input_content] || "")
+        |> Map.put(:platform, get_in(analysis_context, [:input_metadata, "platform"]) ||
+                              get_in(analysis_context, [:metadata, "platform"]) ||
+                              "unknown")
+      else
+        features
+      end
+
+    signal_score = calculate_signal_strength(enhanced_features, weak_signals)
 
     if signal_score < @insufficient_signal_threshold do
-      {true, generate_insufficient_signal_message(signal_score, features)}
+      {true, generate_insufficient_signal_message(signal_score, enhanced_features)}
     else
       {false, nil}
     end
@@ -237,78 +256,130 @@ defmodule Sparkline.Core.EpistemicSafety do
     warnings = []
 
     # Warning for too many assumptions
-    warnings = if chain.total_count > 3 do
-      ["Multiple assumptions stacked (#{chain.total_count}) - confidence degraded" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if chain.total_count > 3 do
+        ["Multiple assumptions stacked (#{chain.total_count}) - confidence degraded" | warnings]
+      else
+        warnings
+      end
 
     # Warning for signal conflicts
-    warnings = if length(chain.signal_conflicts) > 0 do
-      ["#{length(chain.signal_conflicts)} signal conflicts detected - uncertainty increased" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if length(chain.signal_conflicts) > 0 do
+        [
+          "#{length(chain.signal_conflicts)} signal conflicts detected - uncertainty increased"
+          | warnings
+        ]
+      else
+        warnings
+      end
 
     # Warning for low confidence
-    warnings = if confidence < 0.4 do
-      ["Low confidence (#{Float.round(confidence * 100, 1)}%) - results may be unreliable" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if confidence < 0.4 do
+        [
+          "Low confidence (#{Float.round(confidence * 100, 1)}%) - results may be unreliable"
+          | warnings
+        ]
+      else
+        warnings
+      end
 
     # Warning for insufficient signal
-    warnings = if confidence <= @insufficient_signal_threshold do
-      ["INSUFFICIENT SIGNAL - Additional data required for reliable analysis" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if confidence <= @insufficient_signal_threshold do
+        ["INSUFFICIENT SIGNAL - Additional data required for reliable analysis" | warnings]
+      else
+        warnings
+      end
 
     Enum.reverse(warnings)
   end
 
   defp calculate_signal_strength(features, weak_signals) do
-    # Calculate feature completeness
-    expected_features = [:content, :platform, :hashtags, :mentions, :urls, :engagement_triggers]
-    present_features = Enum.count(expected_features, &Map.has_key?(features, &1))
-    feature_score = present_features / length(expected_features)
+    # Wave 4: More pragmatic signal calculation
 
-    # Calculate weak signal strength
-    signal_score = if Enum.empty?(weak_signals) do
+    # Fast path: If we have content and platform, that's usually sufficient
+    has_content = Map.get(features, :content, "") != ""
+    has_platform = Map.get(features, :platform, "unknown") != "unknown"
+
+    # Special case: truly empty content is always insufficient
+    if Map.get(features, :content, "") == "" and Map.get(features, :length, 0) == 0 do
+      # No content at all - definitely insufficient
       0.0
     else
-      avg_confidence = weak_signals
-        |> Enum.map(& &1.confidence)
-        |> Enum.sum()
-        |> Kernel./(length(weak_signals))
+      if has_content and has_platform do
+        # We have the essentials - start with good baseline
+        base_signal = 0.5
 
-      avg_confidence
+        # Bonus for additional features
+        bonus_features = [:hashtags, :mentions, :emojis, :engagement_triggers]
+        feature_bonus = Enum.count(bonus_features, &Map.has_key?(features, &1)) * 0.1
+
+        # Weak signal bonus (if present)
+        signal_bonus =
+          if not Enum.empty?(weak_signals) do
+            avg_confidence =
+              weak_signals
+              |> Enum.map(& &1.confidence)
+              |> Enum.sum()
+              |> Kernel./(length(weak_signals))
+
+            avg_confidence * 0.2
+          else
+            0.0
+          end
+
+        min(base_signal + feature_bonus + signal_bonus, 1.0)
+      else
+        # Missing essentials - use strict calculation
+        expected_features = [:content, :platform, :hashtags, :mentions, :urls, :engagement_triggers]
+        present_features = Enum.count(expected_features, &Map.has_key?(features, &1))
+        feature_score = present_features / length(expected_features)
+
+        # Calculate weak signal strength
+        signal_score =
+          if Enum.empty?(weak_signals) do
+            0.0
+          else
+            avg_confidence =
+              weak_signals
+              |> Enum.map(& &1.confidence)
+              |> Enum.sum()
+              |> Kernel./(length(weak_signals))
+
+            avg_confidence
+          end
+
+        # Weighted average (less weight on weak signals when essentials missing)
+        feature_score * 0.7 + signal_score * 0.3
+      end
     end
-
-    # Weighted average
-    feature_score * 0.4 + signal_score * 0.6
   end
 
   defp generate_insufficient_signal_message(signal_score, features) do
     missing_components = []
 
-    missing_components = if not Map.has_key?(features, :content) or features.content == "" do
-      ["content text" | missing_components]
-    else
-      missing_components
-    end
+    missing_components =
+      if not Map.has_key?(features, :content) or features.content == "" do
+        ["content text" | missing_components]
+      else
+        missing_components
+      end
 
-    missing_components = if not Map.has_key?(features, :platform) do
-      ["platform specification" | missing_components]
-    else
-      missing_components
-    end
+    missing_components =
+      if not Map.has_key?(features, :platform) do
+        ["platform specification" | missing_components]
+      else
+        missing_components
+      end
 
-    missing_components = if Map.get(features, :word_count, 0) < 10 do
-      ["sufficient text length" | missing_components]
-    else
-      missing_components
-    end
+    missing_components =
+      if Map.get(features, :word_count, 0) < 10 do
+        ["sufficient text length" | missing_components]
+      else
+        missing_components
+      end
 
     if Enum.empty?(missing_components) do
       "Insufficient signal strength (#{Float.round(signal_score * 100, 1)}%) for reliable analysis"
@@ -331,19 +402,24 @@ defmodule Sparkline.Core.EpistemicSafety do
     |> Enum.sort()
     |> Map.new()
   end
+
   defp deep_sort_maps(value) when is_list(value) do
     Enum.map(value, &deep_sort_maps/1)
   end
+
   defp deep_sort_maps(value), do: value
 
   defp determine_epistemic_status(%AssumptionChain{} = chain) do
     cond do
       chain.total_count == 0 and length(chain.signal_conflicts) == 0 ->
         :high_confidence
+
       chain.total_count <= 2 and length(chain.signal_conflicts) == 0 ->
         :moderate_confidence
+
       chain.total_count <= 4 or length(chain.signal_conflicts) <= 2 ->
         :low_confidence
+
       true ->
         :insufficient_signal
     end
@@ -364,7 +440,8 @@ defmodule Sparkline.Core.EpistemicSafety do
       %{
         type: c.conflict_type,
         resolution: c.resolution,
-        uncertainty_impact: "#{Float.round(@signal_conflict_penalty * 100, 1)}% uncertainty increase"
+        uncertainty_impact:
+          "#{Float.round(@signal_conflict_penalty * 100, 1)}% uncertainty increase"
       }
     end)
   end

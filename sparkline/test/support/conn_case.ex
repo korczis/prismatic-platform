@@ -31,8 +31,8 @@ defmodule SparklineWeb.ConnCase do
     end
   end
 
-  setup tags do
-    Sparkline.DataCase.setup_sandbox(tags)
+  setup _tags do
+    # No database setup needed for vision tests
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
 end

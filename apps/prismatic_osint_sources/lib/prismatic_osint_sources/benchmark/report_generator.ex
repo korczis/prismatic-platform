@@ -237,7 +237,8 @@ defmodule PrismaticOsintSources.Benchmark.ReportGenerator do
       {"Czech Intelligence", 8, 9, 72}
     ]
 
-    header = "| Category | Adapters | Suites | Benchmarks |\n|----------|----------|--------|------------|\n"
+    header =
+      "| Category | Adapters | Suites | Benchmarks |\n|----------|----------|--------|------------|\n"
 
     rows =
       categories

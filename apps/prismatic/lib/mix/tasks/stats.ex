@@ -155,7 +155,9 @@ defmodule Mix.Tasks.Stats do
           "-not",
           "-path",
           "./deps/*"
-        ], stderr_to_stdout: true)
+        ],
+        stderr_to_stdout: true
+      )
 
     files =
       output

@@ -57,9 +57,10 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
   end
 
   defp parse_args(["create" | rest]) do
-    {opts, _, _} = OptionParser.parse(rest,
-      strict: [workspace_id: :string, name: :string]
-    )
+    {opts, _, _} =
+      OptionParser.parse(rest,
+        strict: [workspace_id: :string, name: :string]
+      )
 
     case Keyword.get(opts, :workspace_id) do
       nil -> {:error, "Error: --workspace-id is required for create"}
@@ -68,9 +69,10 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
   end
 
   defp parse_args(["list" | rest]) do
-    {opts, _, _} = OptionParser.parse(rest,
-      strict: [workspace_id: :string]
-    )
+    {opts, _, _} =
+      OptionParser.parse(rest,
+        strict: [workspace_id: :string]
+      )
 
     case Keyword.get(opts, :workspace_id) do
       nil -> {:error, "Error: --workspace-id is required for list"}
@@ -79,9 +81,10 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
   end
 
   defp parse_args(["deactivate" | rest]) do
-    {opts, _, _} = OptionParser.parse(rest,
-      strict: [key_id: :integer]
-    )
+    {opts, _, _} =
+      OptionParser.parse(rest,
+        strict: [key_id: :integer]
+      )
 
     case Keyword.get(opts, :key_id) do
       nil -> {:error, "Error: --key-id is required for deactivate"}
@@ -90,9 +93,10 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
   end
 
   defp parse_args(["rotate" | rest]) do
-    {opts, _, _} = OptionParser.parse(rest,
-      strict: [key_id: :integer, keep_old: :boolean]
-    )
+    {opts, _, _} =
+      OptionParser.parse(rest,
+        strict: [key_id: :integer, keep_old: :boolean]
+      )
 
     case Keyword.get(opts, :key_id) do
       nil -> {:error, "Error: --key-id is required for rotate"}
@@ -101,9 +105,10 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
   end
 
   defp parse_args(["stats" | rest]) do
-    {opts, _, _} = OptionParser.parse(rest,
-      strict: [workspace_id: :string]
-    )
+    {opts, _, _} =
+      OptionParser.parse(rest,
+        strict: [workspace_id: :string]
+      )
 
     case Keyword.get(opts, :workspace_id) do
       nil -> {:error, "Error: --workspace-id is required for stats"}
@@ -112,9 +117,10 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
   end
 
   defp parse_args(["cleanup" | rest]) do
-    {opts, _, _} = OptionParser.parse(rest,
-      strict: [days: :integer]
-    )
+    {opts, _, _} =
+      OptionParser.parse(rest,
+        strict: [days: :integer]
+      )
 
     {:cleanup, opts}
   end
@@ -149,6 +155,7 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
 
       {:error, changeset} ->
         Mix.shell().error("Failed to create tracking key:")
+
         Enum.each(changeset.errors, fn {field, {msg, _}} ->
           Mix.shell().error("  #{field}: #{msg}")
         end)
@@ -202,6 +209,7 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
 
       {:error, changeset} ->
         Mix.shell().error("Failed to deactivate tracking key:")
+
         Enum.each(changeset.errors, fn {field, {msg, _}} ->
           Mix.shell().error("  #{field}: #{msg}")
         end)
@@ -267,6 +275,7 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
   defp format_datetime(dt), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M:%S UTC")
 
   defp format_last_used(nil), do: "Never"
+
   defp format_last_used(dt) do
     diff_seconds = DateTime.diff(DateTime.utc_now(), dt, :second)
 

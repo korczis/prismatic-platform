@@ -48,7 +48,13 @@ defmodule Sparkline.Billing.AIADContracts do
         },
         "analysis_type" => %{
           "type" => "string",
-          "enum" => ["visitor_profile", "behavioral_pattern", "fraud_detection", "enrichment", "risk_assessment"],
+          "enum" => [
+            "visitor_profile",
+            "behavioral_pattern",
+            "fraud_detection",
+            "enrichment",
+            "risk_assessment"
+          ],
           "description" => "Type of analysis performed"
         },
         "input" => %{

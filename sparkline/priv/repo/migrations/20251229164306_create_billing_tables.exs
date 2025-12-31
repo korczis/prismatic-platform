@@ -5,8 +5,12 @@ defmodule Sparkline.Repo.Migrations.CreateBillingTables do
     # Subscriptions table
     create table(:subscriptions, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :workspace_id, references(:workspaces, type: :binary_id, on_delete: :delete_all), null: false
-      add :external_id, :string  # Provider's subscription ID
+
+      add :workspace_id, references(:workspaces, type: :binary_id, on_delete: :delete_all),
+        null: false
+
+      # Provider's subscription ID
+      add :external_id, :string
       add :plan_id, :string, null: false
       add :status, :string, null: false
       add :trial_ends_at, :utc_datetime
@@ -31,7 +35,10 @@ defmodule Sparkline.Repo.Migrations.CreateBillingTables do
     # Usage events table
     create table(:usage_events, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :workspace_id, references(:workspaces, type: :binary_id, on_delete: :delete_all), null: false
+
+      add :workspace_id, references(:workspaces, type: :binary_id, on_delete: :delete_all),
+        null: false
+
       add :subscription_id, references(:subscriptions, type: :binary_id, on_delete: :nilify_all)
       add :event_type, :string, null: false
       add :quantity, :integer, default: 1, null: false
@@ -57,11 +64,17 @@ defmodule Sparkline.Repo.Migrations.CreateBillingTables do
     # Payment methods table
     create table(:payment_methods, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :workspace_id, references(:workspaces, type: :binary_id, on_delete: :delete_all), null: false
-      add :external_id, :string  # Provider's payment method ID
-      add :type, :string, null: false  # card, bank_account, etc.
+
+      add :workspace_id, references(:workspaces, type: :binary_id, on_delete: :delete_all),
+        null: false
+
+      # Provider's payment method ID
+      add :external_id, :string
+      # card, bank_account, etc.
+      add :type, :string, null: false
       add :is_default, :boolean, default: false
-      add :status, :string, null: false  # active, requires_action, processing, canceled
+      # active, requires_action, processing, canceled
+      add :status, :string, null: false
 
       # Card details (masked)
       add :card_brand, :string
@@ -88,16 +101,24 @@ defmodule Sparkline.Repo.Migrations.CreateBillingTables do
 
     create index(:payment_methods, [:workspace_id])
     create index(:payment_methods, [:external_id])
-    create unique_index(:payment_methods, [:workspace_id, :is_default], where: "is_default = true")
+
+    create unique_index(:payment_methods, [:workspace_id, :is_default],
+             where: "is_default = true"
+           )
 
     # Invoices table
     create table(:invoices, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :workspace_id, references(:workspaces, type: :binary_id, on_delete: :delete_all), null: false
+
+      add :workspace_id, references(:workspaces, type: :binary_id, on_delete: :delete_all),
+        null: false
+
       add :subscription_id, references(:subscriptions, type: :binary_id, on_delete: :nilify_all)
-      add :external_id, :string  # Provider's invoice ID
+      # Provider's invoice ID
+      add :external_id, :string
       add :invoice_number, :string
-      add :status, :string, null: false  # draft, open, paid, void, uncollectible
+      # draft, open, paid, void, uncollectible
+      add :status, :string, null: false
       add :amount_due, :decimal, null: false
       add :amount_paid, :decimal
       add :amount_remaining, :decimal

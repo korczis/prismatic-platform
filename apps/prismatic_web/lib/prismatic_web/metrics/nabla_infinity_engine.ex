@@ -71,6 +71,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   """
 
   use GenServer
+
   require Logger
 
   @default_config %{
@@ -94,22 +95,22 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   @type metric_name :: atom() | String.t()
   @type metric_entry :: %{timestamp: DateTime.t(), value: number(), context: map()}
   @type uncertainty :: %{
-    epistemic: float(),
-    aleatoric: float(),
-    total: float()
-  }
+          epistemic: float(),
+          aleatoric: float(),
+          total: float()
+        }
   @type confidence_interval :: %{
-    lower: number(),
-    upper: number(),
-    confidence_level: float()
-  }
+          lower: number(),
+          upper: number(),
+          confidence_level: float()
+        }
   @type belief :: %{
-    claim: String.t(),
-    confidence: float(),
-    evidence_count: non_neg_integer(),
-    last_updated: DateTime.t(),
-    provenance: list(map())
-  }
+          claim: String.t(),
+          confidence: float(),
+          evidence_count: non_neg_integer(),
+          last_updated: DateTime.t(),
+          provenance: list(map())
+        }
 
   ## Public API
 
@@ -143,7 +144,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
       # }
   """
   @spec analyze_with_uncertainty(metric_name(), list(metric_entry()), keyword()) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def analyze_with_uncertainty(metric_name, history, opts \\ []) when is_list(history) do
     GenServer.call(__MODULE__, {:analyze_with_uncertainty, metric_name, history, opts}, 30_000)
   end
@@ -155,7 +156,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   calibrated confidence intervals.
   """
   @spec get_confidence_intervals(metric_name(), float()) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def get_confidence_intervals(metric_name, confidence_level \\ 0.95) do
     GenServer.call(__MODULE__, {:get_confidence_intervals, metric_name, confidence_level})
   end
@@ -268,6 +269,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
     case do_register_evidence(metric_name, evidence, state) do
       {:ok, new_state} ->
         {:reply, :ok, new_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -299,6 +301,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
       belief_count: state.belief_store |> Map.values() |> Enum.map(&length/1) |> Enum.sum(),
       evidence_count: state.evidence_store |> Map.values() |> Enum.map(&length/1) |> Enum.sum()
     }
+
     {:reply, {:ok, stats}, state}
   end
 
@@ -310,12 +313,14 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
     confidence_level = Keyword.get(opts, :confidence_level, state.config.confidence_level)
 
     if length(values) < state.config.min_samples_for_belief do
-      {:ok, %{
-        epistemic_state: :unknown,
-        reason: "Insufficient samples for belief formation (need #{state.config.min_samples_for_belief}, have #{length(values)})",
-        uncertainty: %{epistemic: 1.0, aleatoric: 1.0, total: 1.0},
-        axiom_compliance: %{unknown_valid: :compliant}
-      }}
+      {:ok,
+       %{
+         epistemic_state: :unknown,
+         reason:
+           "Insufficient samples for belief formation (need #{state.config.min_samples_for_belief}, have #{length(values)})",
+         uncertainty: %{epistemic: 1.0, aleatoric: 1.0, total: 1.0},
+         axiom_compliance: %{unknown_valid: :compliant}
+       }}
     else
       # Calculate basic statistics
       stats = calculate_statistics(values)
@@ -338,22 +343,23 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
       # Validate axiom compliance
       axiom_compliance = validate_axiom_compliance(normalized_name, beliefs, state)
 
-      {:ok, %{
-        mean: %{
-          value: stats.mean,
-          ci_lower: confidence_intervals.mean.lower,
-          ci_upper: confidence_intervals.mean.upper
-        },
-        median: stats.median,
-        std_dev: stats.std_dev,
-        uncertainty: uncertainty,
-        confidence_intervals: confidence_intervals,
-        beliefs: beliefs,
-        gradient: gradient,
-        epistemic_state: epistemic_state,
-        axiom_compliance: axiom_compliance,
-        sample_size: length(values)
-      }}
+      {:ok,
+       %{
+         mean: %{
+           value: stats.mean,
+           ci_lower: confidence_intervals.mean.lower,
+           ci_upper: confidence_intervals.mean.upper
+         },
+         median: stats.median,
+         std_dev: stats.std_dev,
+         uncertainty: uncertainty,
+         confidence_intervals: confidence_intervals,
+         beliefs: beliefs,
+         gradient: gradient,
+         epistemic_state: epistemic_state,
+         axiom_compliance: axiom_compliance,
+         sample_size: length(values)
+       }}
     end
   end
 
@@ -361,18 +367,20 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
     case Map.get(state.uncertainty_cache, normalize_name(metric_name)) do
       nil ->
         {:error, :no_data}
+
       cached ->
         _alpha = 1 - confidence_level
         z = z_score_for_confidence(confidence_level)
 
-        {:ok, %{
-          mean: %{
-            lower: cached.mean - z * cached.std_error,
-            upper: cached.mean + z * cached.std_error,
-            confidence_level: confidence_level
-          },
-          trend: cached.trend_interval
-        }}
+        {:ok,
+         %{
+           mean: %{
+             lower: cached.mean - z * cached.std_error,
+             upper: cached.mean + z * cached.std_error,
+             confidence_level: confidence_level
+           },
+           trend: cached.trend_interval
+         }}
     end
   end
 
@@ -385,10 +393,13 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
       cond do
         beliefs == [] and evidence == [] ->
           :unknown
+
         has_contradictions?(beliefs) ->
           :conflicted
+
         average_belief_confidence(beliefs) >= 0.8 ->
           :confident
+
         true ->
           :uncertain
       end
@@ -400,38 +411,40 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
     normalized_name = normalize_name(metric_name)
 
     # Validate evidence structure
-    unless Map.has_key?(evidence, :type) and Map.has_key?(evidence, :value) do
-      {:error, :invalid_evidence_structure}
-    else
+    if Map.has_key?(evidence, :type) and Map.has_key?(evidence, :value) do
       # Add timestamp and provenance
-      evidence_entry = evidence
+      evidence_entry =
+        evidence
         |> Map.put(:timestamp, DateTime.utc_now())
-        |> Map.put(:id, :crypto.strong_rand_bytes(8) |> Base.encode16())
+        |> Map.put(:id, 8 |> :crypto.strong_rand_bytes() |> Base.encode16())
 
       # Add to evidence store
-      new_evidence_store = Map.update(
-        state.evidence_store,
-        normalized_name,
-        [evidence_entry],
-        &[evidence_entry | &1]
-      )
+      new_evidence_store =
+        Map.update(
+          state.evidence_store,
+          normalized_name,
+          [evidence_entry],
+          &[evidence_entry | &1]
+        )
 
       # Update beliefs based on new evidence
-      new_belief_store = update_beliefs_with_evidence(
-        state.belief_store,
-        normalized_name,
-        evidence_entry
-      )
+      new_belief_store =
+        update_beliefs_with_evidence(
+          state.belief_store,
+          normalized_name,
+          evidence_entry
+        )
 
-      new_state = %{state |
-        evidence_store: new_evidence_store,
-        belief_store: new_belief_store,
-        metrics: %{state.metrics |
-          evidence_registered: state.metrics.evidence_registered + 1
-        }
+      new_state = %{
+        state
+        | evidence_store: new_evidence_store,
+          belief_store: new_belief_store,
+          metrics: %{state.metrics | evidence_registered: state.metrics.evidence_registered + 1}
       }
 
       {:ok, new_state}
+    else
+      {:error, :invalid_evidence_structure}
     end
   end
 
@@ -470,30 +483,36 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
       end
 
     # Axiom 4: Time Decay (check for stale beliefs)
-    stale_beliefs = Enum.filter(beliefs, fn b ->
-      hours_old = DateTime.diff(DateTime.utc_now(), b.last_updated, :hour)
-      hours_old > state.config.time_decay_halflife_hours * 2
-    end)
+    stale_beliefs =
+      Enum.filter(beliefs, fn b ->
+        hours_old = DateTime.diff(DateTime.utc_now(), b.last_updated, :hour)
+        hours_old > state.config.time_decay_halflife_hours * 2
+      end)
 
     stale_count = length(stale_beliefs)
+
     violations =
       case stale_beliefs do
         [_ | _] ->
           [{:time_decay, "#{stale_count} stale beliefs detected"} | violations]
+
         _ ->
           violations
       end
 
     # Axiom 7: Provenance Mandatory
-    unprovenanced = Enum.filter(beliefs, fn b ->
-      is_nil(b.provenance) or b.provenance == []
-    end)
+    unprovenanced =
+      Enum.filter(beliefs, fn b ->
+        is_nil(b.provenance) or b.provenance == []
+      end)
 
     unprov_count = length(unprovenanced)
+
     violations =
       case unprovenanced do
         [_ | _] ->
           [{:provenance_mandatory, "#{unprov_count} beliefs without provenance"} | violations]
+
         _ ->
           violations
       end
@@ -521,10 +540,10 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
     # Aleatoric uncertainty: inherent data variability (irreducible)
     # Based on coefficient of variation
     aleatoric =
-      if stats.mean != 0 do
-        min(stats.std_dev / abs(stats.mean), 1.0)
-      else
+      if stats.mean == 0 do
         0.5
+      else
+        min(stats.std_dev / abs(stats.mean), 1.0)
       end
 
     # Total uncertainty: combined (not simply additive)
@@ -603,6 +622,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
       if n >= 5 do
         {slope, _} = linear_regression(values)
         slope_se = stats.std_dev / :math.sqrt(n)
+
         %{
           lower: Float.round(slope - z * slope_se, 6),
           upper: Float.round(slope + z * slope_se, 6),
@@ -628,6 +648,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   defp bootstrap_ci(values, confidence_level, statistic_fn, n_bootstrap) do
     # Simple bootstrap implementation
     n = length(values)
+
     bootstrap_samples =
       1..n_bootstrap
       |> Enum.map(fn _ ->
@@ -650,6 +671,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   defp median(values) do
     sorted = Enum.sort(values)
     n = length(sorted)
+
     if rem(n, 2) == 0 do
       mid = div(n, 2)
       (Enum.at(sorted, mid - 1) + Enum.at(sorted, mid)) / 2
@@ -666,11 +688,13 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
 
     # Trend belief
     {slope, r_squared} = linear_regression(values)
-    trend_direction = cond do
-      slope > 0.01 -> "increasing"
-      slope < -0.01 -> "decreasing"
-      true -> "stable"
-    end
+
+    trend_direction =
+      cond do
+        slope > 0.01 -> "increasing"
+        slope < -0.01 -> "decreasing"
+        true -> "stable"
+      end
 
     beliefs = [
       %{
@@ -684,13 +708,15 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
     ]
 
     # Stability belief
-    cv = if stats.mean != 0, do: stats.std_dev / abs(stats.mean), else: 0
-    stability = cond do
-      cv < 0.1 -> "highly stable"
-      cv < 0.3 -> "moderately stable"
-      cv < 0.5 -> "variable"
-      true -> "highly variable"
-    end
+    cv = if stats.mean == 0, do: 0, else: stats.std_dev / abs(stats.mean)
+
+    stability =
+      cond do
+        cv < 0.1 -> "highly stable"
+        cv < 0.3 -> "moderately stable"
+        cv < 0.5 -> "variable"
+        true -> "highly variable"
+      end
 
     beliefs = [
       %{
@@ -706,12 +732,13 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
     # Performance belief (if metric seems latency-related)
     beliefs =
       if String.contains?(to_string(metric_name), "latency") or String.contains?(to_string(metric_name), "response") do
-        perf_status = cond do
-          stats.mean < 100 -> "excellent"
-          stats.mean < 500 -> "good"
-          stats.mean < 1000 -> "acceptable"
-          true -> "poor"
-        end
+        perf_status =
+          cond do
+            stats.mean < 100 -> "excellent"
+            stats.mean < 500 -> "good"
+            stats.mean < 1000 -> "acceptable"
+            true -> "poor"
+          end
 
         [
           %{
@@ -734,27 +761,33 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
     existing_beliefs = Map.get(belief_store, metric_name, [])
 
     # Bayesian belief update (simplified)
-    updated_beliefs = Enum.map(existing_beliefs, fn belief ->
-      # Adjust confidence based on new evidence
-      new_confidence =
-        case evidence.type do
-          :confirming ->
-            min(1.0, belief.confidence + 0.1 * (1 - belief.confidence))
-          :contradicting ->
-            max(0.0, belief.confidence - 0.15)
-          :neutral ->
-            belief.confidence * 0.99  # Slight decay
-          _ ->
-            belief.confidence
-        end
+    updated_beliefs =
+      Enum.map(existing_beliefs, fn belief ->
+        # Adjust confidence based on new evidence
+        new_confidence =
+          case evidence.type do
+            :confirming ->
+              min(1.0, belief.confidence + 0.1 * (1 - belief.confidence))
 
-      %{belief |
-        confidence: Float.round(new_confidence, 3),
-        evidence_count: belief.evidence_count + 1,
-        last_updated: DateTime.utc_now(),
-        provenance: [%{evidence_id: evidence.id} | Enum.take(belief.provenance, 9)]
-      }
-    end)
+            :contradicting ->
+              max(0.0, belief.confidence - 0.15)
+
+            :neutral ->
+              # Slight decay
+              belief.confidence * 0.99
+
+            _ ->
+              belief.confidence
+          end
+
+        %{
+          belief
+          | confidence: Float.round(new_confidence, 3),
+            evidence_count: belief.evidence_count + 1,
+            last_updated: DateTime.utc_now(),
+            provenance: [%{evidence_id: evidence.id} | Enum.take(belief.provenance, 9)]
+        }
+      end)
 
     Map.put(belief_store, metric_name, updated_beliefs)
   end
@@ -790,6 +823,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   end
 
   defp average_belief_confidence([]), do: 0.0
+
   defp average_belief_confidence(beliefs) do
     Enum.sum(Enum.map(beliefs, & &1.confidence)) / length(beliefs)
   end
@@ -826,15 +860,19 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   defp recommend_action(:concerning_increase, magnitude) when magnitude > 0.5 do
     "Immediate action required: investigate root cause of rapid increase"
   end
+
   defp recommend_action(:concerning_increase, _) do
     "Monitor closely: metric showing concerning upward trend"
   end
+
   defp recommend_action(:improving_decrease, _) do
     "Continue current approach: positive trend observed"
   end
+
   defp recommend_action(:stable, _) do
     "No action required: metric is stable"
   end
+
   defp recommend_action(_, _) do
     "Continue monitoring"
   end
@@ -845,9 +883,13 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
 
     cond do
       Enum.any?(trend_beliefs, &String.contains?(&1.claim, "increasing")) ->
-        :decrease  # If increasing, we want to decrease (for latency-type metrics)
+        # If increasing, we want to decrease (for latency-type metrics)
+        :decrease
+
       Enum.any?(trend_beliefs, &String.contains?(&1.claim, "decreasing")) ->
-        :maintain  # Already improving
+        # Already improving
+        :maintain
+
       true ->
         :stable
     end
@@ -862,7 +904,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   defp identify_improvement_targets(beliefs) do
     beliefs
     |> Enum.filter(&(&1.confidence < 0.7))
-    |> Enum.map(&String.split(&1.claim) |> List.first())
+    |> Enum.map(&(&1.claim |> String.split() |> List.first()))
     |> Enum.uniq()
   end
 
@@ -881,6 +923,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   end
 
   defp calculate_std(values, _mean) when length(values) < 2, do: 0.0
+
   defp calculate_std(values, mean) do
     variance = Enum.sum(Enum.map(values, fn v -> :math.pow(v - mean, 2) end)) / length(values)
     :math.sqrt(variance)
@@ -893,13 +936,16 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
 
     %{
       signal_plurality: length(evidence) >= 2,
-      time_decay: Enum.all?(beliefs, fn b ->
-        DateTime.diff(DateTime.utc_now(), b.last_updated, :hour) <= state.config.time_decay_halflife_hours * 2
-      end),
-      provenance_mandatory: Enum.all?(beliefs, fn b ->
-        match?([_ | _], b.provenance)
-      end),
-      unknown_valid: true  # Always compliant (we accept "I don't know")
+      time_decay:
+        Enum.all?(beliefs, fn b ->
+          DateTime.diff(DateTime.utc_now(), b.last_updated, :hour) <= state.config.time_decay_halflife_hours * 2
+        end),
+      provenance_mandatory:
+        Enum.all?(beliefs, fn b ->
+          match?([_ | _], b.provenance)
+        end),
+      # Always compliant (we accept "I don't know")
+      unknown_valid: true
     }
   end
 
@@ -909,6 +955,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   defp normalize_name(name) when is_binary(name), do: String.to_atom(name)
 
   defp linear_regression(values) when length(values) < 2, do: {0.0, 0.0}
+
   defp linear_regression(values) do
     n = length(values)
     x = Enum.to_list(0..(n - 1))
@@ -916,9 +963,9 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
 
     sum_x = Enum.sum(x)
     sum_y = Enum.sum(y)
-    sum_xy = Enum.zip(x, y) |> Enum.map(fn {xi, yi} -> xi * yi end) |> Enum.sum()
-    sum_xx = Enum.map(x, &(&1 * &1)) |> Enum.sum()
-    sum_yy = Enum.map(y, &(&1 * &1)) |> Enum.sum()
+    sum_xy = x |> Enum.zip(y) |> Enum.map(fn {xi, yi} -> xi * yi end) |> Enum.sum()
+    sum_xx = x |> Enum.map(&(&1 * &1)) |> Enum.sum()
+    sum_yy = y |> Enum.map(&(&1 * &1)) |> Enum.sum()
 
     denom = n * sum_xx - sum_x * sum_x
     slope = if denom == 0, do: 0.0, else: (n * sum_xy - sum_x * sum_y) / denom
@@ -927,7 +974,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
     ss_tot = sum_yy - sum_y * sum_y / n
     intercept = (sum_y - slope * sum_x) / n
     predicted = Enum.map(x, fn xi -> slope * xi + intercept end)
-    ss_res = Enum.zip(y, predicted) |> Enum.map(fn {yi, pi} -> :math.pow(yi - pi, 2) end) |> Enum.sum()
+    ss_res = y |> Enum.zip(predicted) |> Enum.map(fn {yi, pi} -> :math.pow(yi - pi, 2) end) |> Enum.sum()
     r_squared = if ss_tot == 0, do: 0.0, else: max(0.0, 1.0 - ss_res / ss_tot)
 
     {slope, r_squared}

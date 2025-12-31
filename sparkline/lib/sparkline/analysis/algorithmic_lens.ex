@@ -74,6 +74,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
             _ -> :unknown
           end
         atom when is_atom(atom) -> atom
+        _ -> :unknown  # Catchall for any other type (integers, etc.)
       end
       reach_score = Map.get(platform_probabilities, platform_atom, 0.0)
 
@@ -427,8 +428,10 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
     # Check for nuance (questions, qualifiers)
     qualifiers = ["might", "could", "perhaps", "possibly", "some", "often"]
     has_nuance = qualifiers |> Enum.any?(&String.contains?(String.downcase(text), &1))
-    tensions = if has_nuance and reach_score > 0.7 do
-      [{:nuance, 0.6} | tensions]
+    tensions = if has_nuance do
+      # Higher tension score when reach is high (algorithmic pressure vs epistemic nuance)
+      nuance_score = if reach_score > 0.7, do: 0.8, else: 0.6
+      [{:nuance, nuance_score} | tensions]
     else
       tensions
     end

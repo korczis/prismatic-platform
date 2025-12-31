@@ -47,7 +47,8 @@ defmodule SparklineWeb.Api.V1.UserController do
   def change_password(conn, %{"current_password" => current, "new_password" => new_password}) do
     user = Guardian.Plug.current_resource(conn)
 
-    with {:ok, updated_user} <- Auth.update_user_password(user, current, %{password: new_password}) do
+    with {:ok, updated_user} <-
+           Auth.update_user_password(user, current, %{password: new_password}) do
       # Generate new tokens
       {:ok, access_token, refresh_token} = Guardian.generate_tokens(updated_user)
 

@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   use GenServer
 
   alias Phoenix.PubSub
+  alias PrismaticWeb.Metrics.HistoryManager
   alias PrismaticWeb.Telemetry.Observability
 
   require Logger
@@ -201,7 +202,8 @@ defmodule PrismaticWeb.Metrics.Collector do
 
     # Record in HistoryManager for persistent storage with 3NL + AIAD integration
     metric_name = :"latency_#{operation}"
-    PrismaticWeb.Metrics.HistoryManager.record_metric(
+
+    HistoryManager.record_metric(
       metric_name,
       duration_ms,
       Map.merge(metadata, %{operation: operation, type: :latency})
@@ -231,7 +233,8 @@ defmodule PrismaticWeb.Metrics.Collector do
 
     # Record in HistoryManager for persistent storage with 3NL + AIAD integration
     metric_name = :"throughput_#{operation}"
-    PrismaticWeb.Metrics.HistoryManager.record_metric(
+
+    HistoryManager.record_metric(
       metric_name,
       count,
       Map.merge(metadata, %{operation: operation, type: :throughput})
@@ -261,9 +264,11 @@ defmodule PrismaticWeb.Metrics.Collector do
 
     # Record in HistoryManager for persistent storage with 3NL + AIAD integration
     metric_name = :"error_#{operation}_#{error_type}"
-    PrismaticWeb.Metrics.HistoryManager.record_metric(
+
+    HistoryManager.record_metric(
       metric_name,
-      1,  # Error count
+      # Error count
+      1,
       Map.merge(metadata, %{operation: operation, error_type: error_type, type: :error})
     )
 
@@ -333,10 +338,11 @@ defmodule PrismaticWeb.Metrics.Collector do
   @impl true
   def handle_info({:threshold_violation, metric_name, threshold, actual_value, context}, state) do
     # Get persistent recent history from HistoryManager instead of temporary context
-    recent_history = case PrismaticWeb.Metrics.HistoryManager.get_recent_history(metric_name, limit: 5) do
-      {:ok, history} -> Enum.map(history, & &1.value)
-      {:error, _} -> []
-    end
+    recent_history =
+      case HistoryManager.get_recent_history(metric_name, limit: 5) do
+        {:ok, history} -> Enum.map(history, & &1.value)
+        {:error, _} -> []
+      end
 
     # Handle threshold violation messages from telemetry events
     Logger.warning("""

@@ -35,7 +35,10 @@ defmodule PrismaticHawkeye.MixProject do
       {:jason, "~> 1.2"},
 
       # Authentication
-      {:bcrypt_elixir, "~> 3.0"}
+      {:bcrypt_elixir, "~> 3.0"},
+
+      # Umbrella dependencies
+      {:prismatic, in_umbrella: true}
     ]
   end
 

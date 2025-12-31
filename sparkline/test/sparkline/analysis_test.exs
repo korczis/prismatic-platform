@@ -1,8 +1,105 @@
 defmodule Sparkline.AnalysisTest do
   use Sparkline.DataCase
+  import Sparkline.Factory
 
   alias Sparkline.Analysis
-  alias Sparkline.Analysis.{Analysis, Analyzer, EpistemicFramework, WeakSignalDetector}
+  alias Sparkline.Analysis.Analysis, as: AnalysisStruct
+  alias Sparkline.Analysis.{Analyzer, EpistemicFramework, WeakSignalDetector}
+
+  describe "JSON normalization" do
+    test "normalizes tuples to lists in result_data" do
+      # Create a user and workspace
+      user = insert(:user)
+      workspace = insert(:workspace, owner_id: user.id)
+
+      attrs = %{
+        "workspace_id" => workspace.id,
+        "input_type" => "text",
+        "input_content" => "Test content",
+        "analysis_type" => "core"
+      }
+
+      # Create an analysis
+      {:ok, analysis} = Analysis.create_analysis(attrs)
+
+      # Simulate a result with tuples (like what DecisionBrief used to generate)
+      result_with_tuples = %{
+        mode: "core",
+        confidence_score: 0.75,
+        decision_brief: %{
+          improvements: [
+            {"Convert to scannable bullet points could increase reach by 24.0%", "+24%"},
+            {"Add more emojis", "+15%"}
+          ],
+          nested: %{
+            data: {"tuple", "in", "map"}
+          }
+        }
+      }
+
+      # Update the analysis with the result (this should normalize tuples)
+      {:ok, updated} =
+        Analysis.update_analysis(analysis, %{
+          status: "completed",
+          result_data: result_with_tuples,
+          completed_at: DateTime.utc_now()
+        })
+
+      # Verify tuples were converted to lists
+      improvements = get_in(updated.result_data, ["decision_brief", "improvements"])
+      assert is_list(improvements)
+      assert Enum.all?(improvements, &is_list/1)
+
+      nested_data = get_in(updated.result_data, ["decision_brief", "nested", "data"])
+      assert is_list(nested_data)
+      assert nested_data == ["tuple", "in", "map"]
+
+      # Verify JSON encoding works
+      assert {:ok, _json} = Jason.encode(updated.result_data)
+    end
+
+    test "preserves maps and lists in result_data" do
+      # Create a user and workspace
+      user = insert(:user)
+      workspace = insert(:workspace, owner_id: user.id)
+
+      attrs = %{
+        "workspace_id" => workspace.id,
+        "input_type" => "text",
+        "input_content" => "Test content",
+        "analysis_type" => "core"
+      }
+
+      {:ok, analysis} = Analysis.create_analysis(attrs)
+
+      # Result with proper maps (new format from DecisionBrief)
+      result_with_maps = %{
+        mode: "core",
+        confidence_score: 0.75,
+        decision_brief: %{
+          improvements: [
+            %{text: "Convert to bullet points", uplift: "+24%"},
+            %{text: "Add emojis", uplift: "+15%"}
+          ]
+        }
+      }
+
+      {:ok, updated} =
+        Analysis.update_analysis(analysis, %{
+          status: "completed",
+          result_data: result_with_maps,
+          completed_at: DateTime.utc_now()
+        })
+
+      # Verify maps are preserved
+      improvements = get_in(updated.result_data, ["decision_brief", "improvements"])
+      assert is_list(improvements)
+      assert Enum.all?(improvements, &is_map/1)
+
+      # Verify JSON encoding works
+      assert {:ok, _json} = Jason.encode(updated.result_data)
+    end
+  end
 
   describe "Analysis context" do
     test "create_analysis/1 creates an analysis with valid data" do
@@ -30,11 +127,12 @@ defmodule Sparkline.AnalysisTest do
 
   describe "Analyzer" do
     setup do
-      analysis = %Analysis{
+      analysis = %AnalysisStruct{
         id: Ecto.UUID.generate(),
         workspace_id: Ecto.UUID.generate(),
         input_type: "text",
-        input_content: "Just launched our new AI-powered analytics platform! 🚀 Early bird discount for the first 100 users. Join the revolution! #AI #StartUp #Innovation",
+        input_content:
+          "Just launched our new AI-powered analytics platform! 🚀 Early bird discount for the first 100 users. Join the revolution! #AI #StartUp #Innovation",
         analysis_type: "lite",
         input_metadata: %{"platform" => "x"}
       }
@@ -71,7 +169,7 @@ defmodule Sparkline.AnalysisTest do
 
       signals = WeakSignalDetector.detect(content, features)
 
-      timing_signal = Enum.find(signals, & &1.type == :timing)
+      timing_signal = Enum.find(signals, &(&1.type == :timing))
       assert timing_signal
       assert timing_signal.impact == :positive
       assert timing_signal.confidence >= 0.5
@@ -83,7 +181,7 @@ defmodule Sparkline.AnalysisTest do
 
       signals = WeakSignalDetector.detect(content, features)
 
-      emotional_signal = Enum.find(signals, & &1.type == :emotional)
+      emotional_signal = Enum.find(signals, &(&1.type == :emotional))
       assert emotional_signal
       assert emotional_signal.impact == :positive
     end
@@ -94,7 +192,7 @@ defmodule Sparkline.AnalysisTest do
 
       signals = WeakSignalDetector.detect(content, features)
 
-      platform_signal = Enum.find(signals, & &1.type == :platform)
+      platform_signal = Enum.find(signals, &(&1.type == :platform))
       assert platform_signal
       assert String.contains?(platform_signal.description, "Instagram")
     end

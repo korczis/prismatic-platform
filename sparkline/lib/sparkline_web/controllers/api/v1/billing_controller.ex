@@ -17,6 +17,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     case Billing.get_or_create_subscription(workspace) do
       {:ok, subscription} ->
         render(conn, "subscription.json", subscription: subscription)
+
       {:error, changeset} ->
         {:error, changeset}
     end
@@ -46,10 +47,11 @@ defmodule SparklineWeb.Api.V1.BillingController do
     reason = params["reason"]
 
     with subscription when not is_nil(subscription) <- Billing.get_active_subscription(workspace),
-         {:ok, canceled} <- Billing.cancel_subscription(subscription,
-           immediate: immediate,
-           reason: reason
-         ) do
+         {:ok, canceled} <-
+           Billing.cancel_subscription(subscription,
+             immediate: immediate,
+             reason: reason
+           ) do
       render(conn, "subscription.json", subscription: canceled)
     else
       nil -> {:error, :not_found}
@@ -152,7 +154,9 @@ defmodule SparklineWeb.Api.V1.BillingController do
     case Billing.list_payment_methods(workspace) do
       {:ok, methods} ->
         render(conn, "payment_methods.json", payment_methods: methods)
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -205,7 +209,8 @@ defmodule SparklineWeb.Api.V1.BillingController do
     success_url = params["success_url"] || "#{base_url()}/billing/success"
     cancel_url = params["cancel_url"] || "#{base_url()}/billing/cancel"
 
-    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+    provider =
+      Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
 
     case provider.create_checkout_session(workspace, plan_id, success_url, cancel_url) do
       {:ok, session} ->
@@ -213,7 +218,9 @@ defmodule SparklineWeb.Api.V1.BillingController do
           session_id: session.id,
           url: session.url
         })
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -224,7 +231,8 @@ defmodule SparklineWeb.Api.V1.BillingController do
     workspace = conn.assigns[:current_workspace]
     return_url = params["return_url"] || "#{base_url()}/dashboard"
 
-    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+    provider =
+      Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
 
     case provider.create_portal_session(workspace, return_url) do
       {:ok, session} ->
@@ -232,7 +240,9 @@ defmodule SparklineWeb.Api.V1.BillingController do
           session_id: session.id,
           url: session.url
         })
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -240,35 +250,44 @@ defmodule SparklineWeb.Api.V1.BillingController do
   Get available plans.
   """
   def plans(conn, _params) do
-    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+    provider =
+      Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
 
     case provider.list_plans() do
       {:ok, plans} ->
         json(conn, %{plans: plans})
-      error -> error
+
+      error ->
+        error
     end
   end
 
   # Private functions
 
   defp get_date_range(params) do
-    end_date = case params["end_date"] do
-      nil -> DateTime.utc_now()
-      date_str ->
-        case DateTime.from_iso8601(date_str) do
-          {:ok, dt, _} -> dt
-          _ -> DateTime.utc_now()
-        end
-    end
+    end_date =
+      case params["end_date"] do
+        nil ->
+          DateTime.utc_now()
 
-    start_date = case params["start_date"] do
-      nil -> DateTime.add(end_date, -30, :day)
-      date_str ->
-        case DateTime.from_iso8601(date_str) do
-          {:ok, dt, _} -> dt
-          _ -> DateTime.add(end_date, -30, :day)
-        end
-    end
+        date_str ->
+          case DateTime.from_iso8601(date_str) do
+            {:ok, dt, _} -> dt
+            _ -> DateTime.utc_now()
+          end
+      end
+
+    start_date =
+      case params["start_date"] do
+        nil ->
+          DateTime.add(end_date, -30, :day)
+
+        date_str ->
+          case DateTime.from_iso8601(date_str) do
+            {:ok, dt, _} -> dt
+            _ -> DateTime.add(end_date, -30, :day)
+          end
+      end
 
     {start_date, end_date}
   end

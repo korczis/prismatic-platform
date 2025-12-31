@@ -111,11 +111,8 @@ defmodule Prismatic.AIAD.BencheeIntegration do
 
     formatters = [
       Benchee.Formatters.Console,
-      {Benchee.Formatters.HTML,
-       file: output_path("index.html"),
-       auto_open: false},
-      {Benchee.Formatters.Markdown,
-       file: output_path("results.md")}
+      {Benchee.Formatters.HTML, file: output_path("index.html"), auto_open: false},
+      {Benchee.Formatters.Markdown, file: output_path("results.md")}
     ]
 
     Keyword.merge(base, formatters: formatters)
@@ -276,7 +273,7 @@ defmodule Prismatic.AIAD.BencheeIntegration do
 
           baseline_median ->
             current_median = scenario.run_time_data.statistics.median
-            regression_pct = (current_median / baseline_median - 1)
+            regression_pct = current_median / baseline_median - 1
 
             if regression_pct > threshold do
               [%{scenario: scenario.name, regression_pct: regression_pct} | acc]

@@ -21,9 +21,10 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
     test "meets performance target (<5ms)" do
       workspace = insert(:workspace)
 
-      {time, _result} = :timer.tc(fn ->
-        PostgresWorkspaceRepository.get(workspace.id)
-      end)
+      {time, _result} =
+        :timer.tc(fn ->
+          PostgresWorkspaceRepository.get(workspace.id)
+        end)
 
       assert time < 5000, "Query took #{time}μs, expected <5000μs (5ms)"
     end
@@ -72,7 +73,12 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
       inactive_ws = insert(:workspace)
 
       insert(:membership, workspace_id: active_ws.id, user_id: user.id)
-      insert(:membership, workspace_id: inactive_ws.id, user_id: user.id, deactivated_at: DateTime.utc_now())
+
+      insert(:membership,
+        workspace_id: inactive_ws.id,
+        user_id: user.id,
+        deactivated_at: DateTime.utc_now()
+      )
 
       assert {:ok, workspaces} = PostgresWorkspaceRepository.get_by_member(user.id)
       assert length(workspaces) == 1
@@ -83,6 +89,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
   describe "create/1" do
     test "creates workspace with owner membership" do
       owner = insert(:user)
+
       attrs = %{
         name: "Test Workspace",
         owner_id: owner.id
@@ -108,14 +115,16 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
 
     test "meets performance target (<15ms)" do
       owner = insert(:user)
+
       attrs = %{
         name: "Performance Test",
         owner_id: owner.id
       }
 
-      {time, _result} = :timer.tc(fn ->
-        PostgresWorkspaceRepository.create(attrs)
-      end)
+      {time, _result} =
+        :timer.tc(fn ->
+          PostgresWorkspaceRepository.create(attrs)
+        end)
 
       assert time < 15000, "Query took #{time}μs, expected <15000μs (15ms)"
     end
@@ -135,12 +144,15 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
       user = insert(:user)
       insert(:membership, workspace_id: workspace.id, user_id: user.id)
 
-      assert {:error, :already_member} = PostgresWorkspaceRepository.add_member(workspace.id, user.id)
+      assert {:error, :already_member} =
+               PostgresWorkspaceRepository.add_member(workspace.id, user.id)
     end
 
     test "returns error if workspace not found" do
       user = insert(:user)
-      assert {:error, :not_found} = PostgresWorkspaceRepository.add_member(Ecto.UUID.generate(), user.id)
+
+      assert {:error, :not_found} =
+               PostgresWorkspaceRepository.add_member(Ecto.UUID.generate(), user.id)
     end
   end
 
@@ -158,19 +170,23 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
       owner = insert(:user)
       workspace = insert(:workspace, owner_id: owner.id)
 
-      assert {:error, :cannot_remove_owner} = PostgresWorkspaceRepository.remove_member(workspace.id, owner.id)
+      assert {:error, :cannot_remove_owner} =
+               PostgresWorkspaceRepository.remove_member(workspace.id, owner.id)
     end
 
     test "returns error if user not a member" do
       workspace = insert(:workspace)
       user = insert(:user)
 
-      assert {:error, :not_member} = PostgresWorkspaceRepository.remove_member(workspace.id, user.id)
+      assert {:error, :not_member} =
+               PostgresWorkspaceRepository.remove_member(workspace.id, user.id)
     end
   end
 
   # Helper functions
-  defp insert(:user, attrs \\ %{}) do
+  defp insert(type, attrs \\ %{})
+
+  defp insert(:user, attrs) do
     defaults = %{
       email: "user_#{System.unique_integer([:positive])}@example.com",
       hashed_password: Argon2.hash_pwd_salt("password123")
@@ -181,7 +197,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
     |> Repo.insert!()
   end
 
-  defp insert(:workspace, attrs \\ %{}) do
+  defp insert(:workspace, attrs) do
     owner = attrs[:owner_id] || insert(:user).id
 
     defaults = %{
@@ -202,7 +218,13 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
     }
 
     %MembershipSchema{}
-    |> Ecto.Changeset.cast(Map.merge(defaults, attrs), [:workspace_id, :user_id, :role, :accepted_at, :deactivated_at])
+    |> Ecto.Changeset.cast(Map.merge(defaults, attrs), [
+      :workspace_id,
+      :user_id,
+      :role,
+      :accepted_at,
+      :deactivated_at
+    ])
     |> Repo.insert!()
   end
 end

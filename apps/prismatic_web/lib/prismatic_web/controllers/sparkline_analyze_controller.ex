@@ -28,14 +28,14 @@ defmodule PrismaticWeb.SparklineAnalyzeController do
   use OpenApiSpex.ControllerSpecs
 
   alias OpenApiSpex.Schema
-  alias Sparkline.Core.Orchestrator
   alias PrismaticWeb.Schemas.SparklineAnalyzeApi
+  alias Sparkline.Core.Orchestrator
 
   require Logger
 
-  tags ["Sparkline CORE Testing"]
+  tags(["Sparkline CORE Testing"])
 
-  operation :analyze,
+  operation(:analyze,
     summary: "Analyze content using Sparkline CORE engine",
     description: """
     Analyze content using Sparkline LITE or CORE mode for epistemic and engagement analysis.
@@ -68,12 +68,12 @@ defmodule PrismaticWeb.SparklineAnalyzeController do
       422 => {"Validation error", "application/json", SparklineAnalyzeApi.ErrorResponse},
       500 => {"Analysis failed", "application/json", SparklineAnalyzeApi.ErrorResponse}
     }
+  )
 
   def analyze(conn, params) do
     with {:ok, validated_params} <- validate_request(params),
-         request <- build_core_request(validated_params),
+         request = build_core_request(validated_params),
          {:ok, core_result} <- Orchestrator.analyze(request) do
-
       response = format_response(core_result, validated_params)
 
       conn
@@ -135,40 +135,49 @@ defmodule PrismaticWeb.SparklineAnalyzeController do
          {:ok, platform} <- validate_platform(params["platform"]),
          {:ok, timing} <- validate_timing(params["timing"]),
          {:ok, mode} <- validate_mode(params["mode"]) do
-      {:ok, %{
-        content: content,
-        platform: platform,
-        timing: timing,
-        mode: mode
-      }}
+      {:ok,
+       %{
+         content: content,
+         platform: platform,
+         timing: timing,
+         mode: mode
+       }}
     end
   end
 
   defp validate_content(content) when is_binary(content) do
     trimmed = String.trim(content)
+
     cond do
       trimmed == "" -> {:error, :invalid_content}
       String.length(trimmed) > 10_000 -> {:error, :invalid_content}
       true -> {:ok, trimmed}
     end
   end
+
   defp validate_content(_), do: {:error, :invalid_content}
 
   defp validate_platform(platform) when platform in ["linkedin", "x", "instagram", "tiktok"] do
     {:ok, platform}
   end
-  defp validate_platform(nil), do: {:ok, "x"}  # Default platform
+
+  # Default platform
+  defp validate_platform(nil), do: {:ok, "x"}
   defp validate_platform(_), do: {:error, :invalid_platform}
 
   defp validate_timing(timing) when timing in ["now", "morning", "evening"] do
     {:ok, timing_to_hour(timing)}
   end
-  defp validate_timing(nil), do: {:ok, 14}  # Default to 2pm
-  defp validate_timing(_), do: {:ok, 14}   # Fallback to default
+
+  # Default to 2pm
+  defp validate_timing(nil), do: {:ok, 14}
+  # Fallback to default
+  defp validate_timing(_), do: {:ok, 14}
 
   defp validate_mode("lite"), do: {:ok, :lite}
   defp validate_mode("core"), do: {:ok, :core}
-  defp validate_mode(nil), do: {:ok, :core}     # Default to CORE for testing
+  # Default to CORE for testing
+  defp validate_mode(nil), do: {:ok, :core}
   defp validate_mode(_), do: {:error, :invalid_mode}
 
   defp timing_to_hour("morning"), do: 9
@@ -231,34 +240,42 @@ defmodule PrismaticWeb.SparklineAnalyzeController do
   defp extract_confidence(%{lite_results: lite_results}) when is_map(lite_results) do
     Map.get(lite_results, :confidence_score, 0.0)
   end
+
   defp extract_confidence(%{summary: summary}) when is_map(summary) do
     Map.get(summary, :confidence_score, 0.0)
   end
+
   defp extract_confidence(_), do: 0.0
 
   defp extract_warnings(core_result) do
     warnings = []
 
     # Check for epistemic warnings
-    warnings = case get_in(core_result, [:lite_results, :uncertainty_markers]) do
-      markers when is_list(markers) and length(markers) > 0 ->
-        warnings ++ ["High uncertainty detected: #{length(markers)} uncertainty markers"]
-      _ -> warnings
-    end
+    warnings =
+      case get_in(core_result, [:lite_results, :uncertainty_markers]) do
+        markers when is_list(markers) and length(markers) > 0 ->
+          warnings ++ ["High uncertainty detected: #{length(markers)} uncertainty markers"]
+
+        _ ->
+          warnings
+      end
 
     # Check for low confidence
     confidence = extract_confidence(core_result)
-    warnings = if confidence < 0.5 do
-      warnings ++ ["Low confidence: #{Float.round(confidence, 2)} - results may be unreliable"]
-    else
-      warnings
-    end
+
+    warnings =
+      if confidence < 0.5 do
+        warnings ++ ["Low confidence: #{Float.round(confidence, 2)} - results may be unreliable"]
+      else
+        warnings
+      end
 
     # Check for errors
-    warnings = case Map.get(core_result, :errors, []) do
-      [] -> warnings
-      errors -> warnings ++ ["Analysis errors: #{length(errors)} issues encountered"]
-    end
+    warnings =
+      case Map.get(core_result, :errors, []) do
+        [] -> warnings
+        errors -> warnings ++ ["Analysis errors: #{length(errors)} issues encountered"]
+      end
 
     warnings
   end
@@ -271,7 +288,8 @@ defmodule PrismaticWeb.SparklineAnalyzeController do
         improvement = Map.get(scenario, :expected_improvement_pct, 0)
         "#{type}: +#{Float.round(improvement, 1)}% improvement"
 
-      _ -> "No counterfactual scenarios available"
+      _ ->
+        "No counterfactual scenarios available"
     end
   end
 
@@ -279,12 +297,16 @@ defmodule PrismaticWeb.SparklineAnalyzeController do
     case get_in(core_result, [:core_results, :platform, :gate_analysis]) do
       gate_analysis when is_map(gate_analysis) ->
         gates = Map.keys(gate_analysis)
-        passed = Enum.count(gates, fn gate ->
-          get_in(gate_analysis, [gate, :passed]) == true
-        end)
+
+        passed =
+          Enum.count(gates, fn gate ->
+            get_in(gate_analysis, [gate, :passed]) == true
+          end)
+
         "#{passed}/#{length(gates)} gates passed"
 
-      _ -> "Platform gate analysis unavailable"
+      _ ->
+        "Platform gate analysis unavailable"
     end
   end
 end

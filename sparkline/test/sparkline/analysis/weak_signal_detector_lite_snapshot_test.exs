@@ -55,11 +55,11 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteSnapshotTest do
 
       # Exact recommendation structure
       assert result.recommendation == %{
-        should_post: false,
-        confidence_level: :very_low,
-        improvements: ["Content too short for engagement"],
-        strengths: []
-      }
+               should_post: false,
+               confidence_level: :very_low,
+               improvements: ["Content too short for engagement"],
+               strengths: []
+             }
     end
 
     test "long post (>500 chars) produces exact deterministic output" do
@@ -139,14 +139,16 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteSnapshotTest do
 
     test "deterministic behavior - same input produces same output repeatedly" do
       # Run the same analysis 10 times
-      results = for _ <- 1..10 do
-        features = extract_features(@hashtag_post)
-        weak_signals = WeakSignalDetector.detect(@hashtag_post, features)
-        EpistemicFramework.evaluate_lite(features, weak_signals)
-      end
+      results =
+        for _ <- 1..10 do
+          features = extract_features(@hashtag_post)
+          weak_signals = WeakSignalDetector.detect(@hashtag_post, features)
+          EpistemicFramework.evaluate_lite(features, weak_signals)
+        end
 
       # All results must be identical
       first_result = hd(results)
+
       for result <- tl(results) do
         assert result == first_result, "Non-deterministic behavior detected!"
       end
@@ -188,26 +190,41 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteSnapshotTest do
       features = extract_features(@long_post)
 
       # Snapshot exact feature keys
-      expected_keys = [:length, :word_count, :sentences, :hashtags, :mentions,
-                      :urls, :emojis, :sentiment_indicators, :engagement_triggers]
+      expected_keys = [
+        :length,
+        :word_count,
+        :sentences,
+        :hashtags,
+        :mentions,
+        :urls,
+        :emojis,
+        :sentiment_indicators,
+        :engagement_triggers
+      ]
+
       assert Map.keys(features) -- expected_keys == []
 
       # Verify exact counts
       assert features.length == String.length(@long_post)
       assert features.word_count == length(String.split(@long_post))
       assert features.sentences == length(String.split(@long_post, ~r/[.!?]/))
-      assert features.hashtags == []  # No hashtags in long post
-      assert features.mentions == []  # No mentions
-      assert features.urls == []      # No URLs
-      assert features.emojis == []    # No emojis in this text
+      # No hashtags in long post
+      assert features.hashtags == []
+      # No mentions
+      assert features.mentions == []
+      # No URLs
+      assert features.urls == []
+      # No emojis in this text
+      assert features.emojis == []
     end
   end
 
   describe "epistemic integrity constraints" do
     test "confidence never exceeds 0.95 (epistemic humility)" do
       # Test with extremely positive content
-      super_positive = "Amazing incredible fantastic wonderful best awesome love it! " <>
-                      "#viral #trending #mustsee #amazing #incredible @everyone"
+      super_positive =
+        "Amazing incredible fantastic wonderful best awesome love it! " <>
+          "#viral #trending #mustsee #amazing #incredible @everyone"
 
       features = extract_features(super_positive)
       weak_signals = WeakSignalDetector.detect(super_positive, features)
@@ -306,7 +323,8 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteSnapshotTest do
   defp detect_engagement_triggers(content) do
     triggers = %{
       question: String.contains?(content, "?"),
-      call_to_action: Regex.match?(~r/\b(click|tap|swipe|comment|share|follow|subscribe|buy|get)\b/i, content),
+      call_to_action:
+        Regex.match?(~r/\b(click|tap|swipe|comment|share|follow|subscribe|buy|get)\b/i, content),
       urgency: Regex.match?(~r/\b(now|today|limited|hurry|fast|quick|last chance)\b/i, content),
       social_proof: Regex.match?(~r/\b(everyone|trending|viral|million|thousand)\b/i, content)
     }
@@ -327,8 +345,10 @@ defmodule Sparkline.Analysis.WeakSignalDetectorLiteSnapshotTest do
     |> Enum.each(fn {actual, expected} ->
       assert actual.type == expected.type,
              "Evidence type mismatch: #{actual.type} != #{expected.type}"
+
       assert actual.strength == expected.strength,
              "Evidence strength mismatch: #{actual.strength} != #{expected.strength}"
+
       assert actual.reason == expected.reason,
              "Evidence reason mismatch: #{actual.reason} != #{expected.reason}"
     end)

@@ -11,25 +11,28 @@ defmodule Sparkline.Core.PlatformGatesIntegrationTest do
       followers = 5000
 
       # Run distribution simulation
-      sim_result = DistributionSimulator.simulate(
-        confidence,
-        platform,
-        seed,
-        target_audience: "creative",
-        content_goal: "engagement"
-      )
+      sim_result =
+        DistributionSimulator.simulate(
+          confidence,
+          platform,
+          seed,
+          target_audience: "creative",
+          content_goal: "engagement"
+        )
 
       # Convergence may not always be achieved with small sample sizes
       assert is_boolean(sim_result.convergence_achieved)
       assert sim_result.processing_time_ms < 100
 
       # Evaluate platform gates
-      gate_result = PlatformGates.evaluate_gates(
-        sim_result,
-        follower_count: followers
-      )
+      gate_result =
+        PlatformGates.evaluate_gates(
+          sim_result,
+          follower_count: followers
+        )
 
-      assert gate_result.metadata.processing_time_us < 1000  # Under 1ms
+      # Under 1ms
+      assert gate_result.metadata.processing_time_us < 1000
       assert Map.has_key?(gate_result.platforms, :instagram)
       assert is_float(gate_result.platforms.instagram.gate_pass_probability)
 
@@ -49,7 +52,7 @@ defmodule Sparkline.Core.PlatformGatesIntegrationTest do
           p25: 10000,
           p50: 25000,
           p75: 50000,
-          p90: 100000
+          p90: 100_000
         },
         early_hours_performance: %{
           hour_0_1: 20000,
@@ -104,7 +107,8 @@ defmodule Sparkline.Core.PlatformGatesIntegrationTest do
       # Verify they're different (platforms have unique algorithms)
       probs = [linkedin_prob, x_prob, instagram_prob, tiktok_prob]
       unique_probs = Enum.uniq(probs)
-      assert length(unique_probs) > 2  # At least 3 different values
+      # At least 3 different values
+      assert length(unique_probs) > 2
 
       # Best platform should be identified
       assert gate_result.summary.best_platform in [:linkedin, :x, :instagram, :tiktok]
@@ -127,7 +131,7 @@ defmodule Sparkline.Core.PlatformGatesIntegrationTest do
 
       # Should not recommend many platforms
       assert gate_result.summary.recommended_platforms == [:none] or
-             length(gate_result.summary.recommended_platforms) <= 1
+               length(gate_result.summary.recommended_platforms) <= 1
 
       # Strategy should suggest improvements
       strategy = PlatformGates.suggest_posting_strategy(gate_result)
@@ -141,20 +145,22 @@ defmodule Sparkline.Core.PlatformGatesIntegrationTest do
 
     test "performance benchmarks for full pipeline" do
       # Measure combined simulation + gate evaluation time
-      times = for _ <- 1..10 do
-        start = System.monotonic_time(:millisecond)
+      times =
+        for _ <- 1..10 do
+          start = System.monotonic_time(:millisecond)
 
-        sim_result = DistributionSimulator.simulate(
-          0.75,
-          "x",
-          :erlang.phash2(:os.system_time()),
-          iterations: 1000
-        )
+          sim_result =
+            DistributionSimulator.simulate(
+              0.75,
+              "x",
+              :erlang.phash2(:os.system_time()),
+              iterations: 1000
+            )
 
-        PlatformGates.evaluate_gates(sim_result, follower_count: 5000)
+          PlatformGates.evaluate_gates(sim_result, follower_count: 5000)
 
-        System.monotonic_time(:millisecond) - start
-      end
+          System.monotonic_time(:millisecond) - start
+        end
 
       avg_time = Enum.sum(times) / length(times)
       max_time = Enum.max(times)

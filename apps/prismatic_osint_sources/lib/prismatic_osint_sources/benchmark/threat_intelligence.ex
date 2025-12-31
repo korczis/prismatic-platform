@@ -109,115 +109,123 @@ defmodule PrismaticOsintSources.Benchmark.ThreatIntelligence do
 
     [
       # Suite 1: Default Initialization
-      {"#{name}_01_init_default", fn ->
-        try do
-          adapter.init([])
-        rescue
-          _ -> {:error, :init_failed}
-        catch
-          _, _ -> {:error, :init_failed}
-        end
-      end},
+      {"#{name}_01_init_default",
+       fn ->
+         try do
+           adapter.init([])
+         rescue
+           _ -> {:error, :init_failed}
+         catch
+           _, _ -> {:error, :init_failed}
+         end
+       end},
 
       # Suite 2: Configured Initialization
-      {"#{name}_02_init_configured", fn ->
-        try do
-          adapter.init(api_key: "benchmark_test_key_#{:rand.uniform(1000)}")
-        rescue
-          _ -> {:error, :init_failed}
-        catch
-          _, _ -> {:error, :init_failed}
-        end
-      end},
+      {"#{name}_02_init_configured",
+       fn ->
+         try do
+           adapter.init(api_key: "benchmark_test_key_#{:rand.uniform(1000)}")
+         rescue
+           _ -> {:error, :init_failed}
+         catch
+           _, _ -> {:error, :init_failed}
+         end
+       end},
 
       # Suite 3: Cached Run Simulation
-      {"#{name}_03_run_cached", fn ->
-        try do
-          case adapter.init(api_key: "benchmark_test") do
-            {:ok, _state} ->
-              # Simulate cached run (no actual network call)
-              {:ok, %{cached: true, input: "test"}}
+      {"#{name}_03_run_cached",
+       fn ->
+         try do
+           case adapter.init(api_key: "benchmark_test") do
+             {:ok, _state} ->
+               # Simulate cached run (no actual network call)
+               {:ok, %{cached: true, input: "test"}}
 
-            error ->
-              error
-          end
-        rescue
-          _ -> {:error, :run_failed}
-        catch
-          _, _ -> {:error, :run_failed}
-        end
-      end},
+             error ->
+               error
+           end
+         rescue
+           _ -> {:error, :run_failed}
+         catch
+           _, _ -> {:error, :run_failed}
+         end
+       end},
 
       # Suite 4: Response Parsing
-      {"#{name}_04_parse_response", fn ->
-        sample_response = %{
-          "data" => %{
-            "id" => "sample_#{:rand.uniform(10000)}",
-            "type" => "threat",
-            "attributes" => %{
-              "severity" => "high",
-              "confidence" => 0.95,
-              "indicators" => Enum.map(1..10, &"indicator_#{&1}")
-            }
-          },
-          "meta" => %{
-            "count" => 10,
-            "page" => 1
-          }
-        }
+      {"#{name}_04_parse_response",
+       fn ->
+         sample_response = %{
+           "data" => %{
+             "id" => "sample_#{:rand.uniform(10000)}",
+             "type" => "threat",
+             "attributes" => %{
+               "severity" => "high",
+               "confidence" => 0.95,
+               "indicators" => Enum.map(1..10, &"indicator_#{&1}")
+             }
+           },
+           "meta" => %{
+             "count" => 10,
+             "page" => 1
+           }
+         }
 
-        # Parse the response (simulated)
-        Jason.encode!(sample_response)
-        |> Jason.decode!()
-      end},
+         # Parse the response (simulated)
+         Jason.encode!(sample_response)
+         |> Jason.decode!()
+       end},
 
       # Suite 5: Health Check
-      {"#{name}_05_health_check", fn ->
-        try do
-          # Simulated health check
-          :ok
-        rescue
-          _ -> {:error, :health_failed}
-        catch
-          _, _ -> {:error, :health_failed}
-        end
-      end},
+      {"#{name}_05_health_check",
+       fn ->
+         try do
+           # Simulated health check
+           :ok
+         rescue
+           _ -> {:error, :health_failed}
+         catch
+           _, _ -> {:error, :health_failed}
+         end
+       end},
 
       # Suite 6: Rate Limit Check
-      {"#{name}_06_rate_limit", fn ->
-        # Simulated rate limit check
-        %{
-          limit: 100,
-          remaining: 95 + :rand.uniform(5),
-          reset_at: DateTime.utc_now() |> DateTime.add(60, :second)
-        }
-      end},
+      {"#{name}_06_rate_limit",
+       fn ->
+         # Simulated rate limit check
+         %{
+           limit: 100,
+           remaining: 95 + :rand.uniform(5),
+           reset_at: DateTime.utc_now() |> DateTime.add(60, :second)
+         }
+       end},
 
       # Suite 7: Batch Processing (10 items)
-      {"#{name}_07_batch_10", fn ->
-        Enum.map(1..10, fn i ->
-          %{
-            id: "batch_item_#{i}",
-            result: :ok,
-            data: %{value: :rand.uniform(100)}
-          }
-        end)
-      end},
+      {"#{name}_07_batch_10",
+       fn ->
+         Enum.map(1..10, fn i ->
+           %{
+             id: "batch_item_#{i}",
+             result: :ok,
+             data: %{value: :rand.uniform(100)}
+           }
+         end)
+       end},
 
       # Suite 8: Error Handling
-      {"#{name}_08_error_handling", fn ->
-        try do
-          case adapter.init(api_key: "") do
-            {:error, :missing_api_key} -> :ok
-            {:error, _} -> :ok
-            {:ok, _} -> {:error, :should_have_failed}
-          end
-        rescue
-          _ -> :ok
-        catch
-          _, _ -> :ok
-        end
-      end}
+      {"#{name}_08_error_handling",
+       fn ->
+         try do
+           case adapter.init(api_key: "") do
+             {:error, :missing_api_key} -> :ok
+             {:error, _} -> :ok
+             {:ok, _} -> {:error, :should_have_failed}
+           end
+         rescue
+           _ -> :ok
+         catch
+           _, _ -> :ok
+         end
+       end}
     ]
   end
 
@@ -226,7 +234,7 @@ defmodule PrismaticOsintSources.Benchmark.ThreatIntelligence do
   defp analyze_results(_benchee_result) do
     %{
       category: :threat_intelligence,
-      adapters: @adapters |> Enum.map(&Module.split(&1) |> List.last()),
+      adapters: @adapters |> Enum.map(&(Module.split(&1) |> List.last())),
       suites_per_adapter: 8,
       total_benchmarks: length(@adapters) * 8,
       timestamp: DateTime.utc_now(),

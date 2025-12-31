@@ -117,4 +117,39 @@ if config_env() == :prod do
   #     config :swoosh, :api_client, Swoosh.ApiClient.Req
   #
   # See https://hexdocs.pm/swoosh/Swoosh.html#module-installation for details.
+
+  # ## Vision Analysis Configuration
+  #
+  # Configuration for production vision analysis with OCR and LLM integration.
+  # Supports both OpenAI GPT-4V and Anthropic Claude Vision models.
+  config :sparkline, Sparkline.Vision,
+    enabled: System.get_env("VISION_ANALYSIS_ENABLED") == "true",
+    default_provider: System.get_env("VISION_PROVIDER", "openai"),
+    max_cost_per_analysis: System.get_env("VISION_MAX_COST", "0.30") |> Decimal.new(),
+
+    # OpenAI Configuration
+    openai_api_key: System.get_env("OPENAI_API_KEY"),
+    openai_model: System.get_env("OPENAI_VISION_MODEL", "gpt-4-vision-preview"),
+    openai_max_tokens: String.to_integer(System.get_env("OPENAI_MAX_TOKENS", "1000")),
+
+    # Anthropic Configuration
+    anthropic_api_key: System.get_env("ANTHROPIC_API_KEY"),
+    anthropic_model: System.get_env("ANTHROPIC_VISION_MODEL", "claude-3-opus-20240229"),
+    anthropic_max_tokens: String.to_integer(System.get_env("ANTHROPIC_MAX_TOKENS", "1000")),
+
+    # OCR Configuration
+    tesseract_path: System.get_env("TESSERACT_PATH", "/usr/bin/tesseract"),
+    tesseract_lang: System.get_env("TESSERACT_LANG", "eng"),
+
+    # Safety Thresholds
+    ocr_confidence_threshold: String.to_float(System.get_env("OCR_CONFIDENCE_THRESHOLD", "0.70")),
+    truth_laundering_critical_gap: String.to_float(System.get_env("TRUTH_LAUNDERING_THRESHOLD", "0.50")),
+
+    # Rate Limiting
+    max_analyses_per_hour: String.to_integer(System.get_env("VISION_RATE_LIMIT", "100")),
+    max_concurrent_analyses: String.to_integer(System.get_env("VISION_MAX_CONCURRENT", "5")),
+
+    # Cost Control
+    daily_cost_limit: System.get_env("VISION_DAILY_COST_LIMIT", "100.00") |> Decimal.new(),
+    alert_at_cost_percentage: String.to_float(System.get_env("VISION_COST_ALERT_PERCENTAGE", "0.80"))
 end

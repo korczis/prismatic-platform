@@ -165,8 +165,12 @@ defmodule Sparkline.Api.BreakingChangeDetector do
 
     Enum.reduce(old_types, [], fn {field, old_type}, acc ->
       case Map.get(new_types, field) do
-        nil -> acc
-        ^old_type -> acc
+        nil ->
+          acc
+
+        ^old_type ->
+          acc
+
         new_type ->
           change = %{
             type: :type_changed,
@@ -176,6 +180,7 @@ defmodule Sparkline.Api.BreakingChangeDetector do
             new_type: new_type,
             description: "Field '#{field}' type changed from #{old_type} to #{new_type}"
           }
+
           [change | acc]
       end
     end)
@@ -251,6 +256,7 @@ defmodule Sparkline.Api.BreakingChangeDetector do
     |> Map.keys()
     |> MapSet.new()
   end
+
   defp extract_fields(_), do: MapSet.new()
 
   defp extract_field_types(spec) when is_map(spec) do
@@ -259,6 +265,7 @@ defmodule Sparkline.Api.BreakingChangeDetector do
     |> Enum.map(fn {key, value} -> {key, value[:type]} end)
     |> Map.new()
   end
+
   defp extract_field_types(_), do: %{}
 
   defp extract_endpoints(spec) when is_map(spec) do
@@ -266,6 +273,7 @@ defmodule Sparkline.Api.BreakingChangeDetector do
     |> Map.get(:endpoints, [])
     |> MapSet.new()
   end
+
   defp extract_endpoints(_), do: MapSet.new()
 
   defp analyze_changes(changes, _version) do

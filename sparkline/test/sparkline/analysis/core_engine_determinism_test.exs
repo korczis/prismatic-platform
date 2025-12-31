@@ -92,7 +92,8 @@ defmodule Sparkline.Analysis.CoreEngineDeterminismTest do
 
       result = CoreEngine.analyze(input, features, weak_signals)
 
-      assert result.confidence_score == 0.2  # Minimum floor
+      # Minimum floor
+      assert result.confidence_score == 0.2
       assert "INSUFFICIENT SIGNAL" in Enum.join(result.epistemic_warnings, " ")
       assert result.epistemic_metadata.epistemic_status == :insufficient_signal
     end
@@ -156,10 +157,11 @@ defmodule Sparkline.Analysis.CoreEngineDeterminismTest do
     test "uses EpistemicSafety module for seed generation" do
       input = build_test_input()
 
-      expected_seed = EpistemicSafety.generate_deterministic_seed(
-        input.content,
-        input.input_metadata
-      )
+      expected_seed =
+        EpistemicSafety.generate_deterministic_seed(
+          input.content,
+          input.input_metadata
+        )
 
       # The analyze function should use the same seed
       features = extract_test_features()
@@ -190,13 +192,15 @@ defmodule Sparkline.Analysis.CoreEngineDeterminismTest do
       weak_signals = generate_test_weak_signals()
 
       # Run multiple times to check for race conditions
-      results = for _ <- 1..5 do
-        result = CoreEngine.analyze(input, features, weak_signals)
-        clean_result(result)
-      end
+      results =
+        for _ <- 1..5 do
+          result = CoreEngine.analyze(input, features, weak_signals)
+          clean_result(result)
+        end
 
       # All results should be identical
       first = hd(results)
+
       Enum.each(results, fn result ->
         assert result == first
       end)
@@ -213,10 +217,12 @@ defmodule Sparkline.Analysis.CoreEngineDeterminismTest do
       content: content,
       platform: metadata["platform"] || "x",
       analysis_type: "core",
-      deterministic_seed: 12345,  # Will be overridden by safety module
+      # Will be overridden by safety module
+      deterministic_seed: 12345,
       target_audience: metadata["target_audience"] || "general",
       content_goal: metadata["content_goal"] || "engagement",
-      simulation_iterations: 100,  # Reduced for testing
+      # Reduced for testing
+      simulation_iterations: 100,
       counterfactual_depth: 2,
       audience_archetypes: [],
       platform_priorities: %{},
@@ -263,15 +269,30 @@ defmodule Sparkline.Analysis.CoreEngineDeterminismTest do
   defp generate_test_weak_signals do
     [
       %{type: :timing, impact: :positive, confidence: 0.7, description: "Good posting time"},
-      %{type: :trending, impact: :positive, confidence: 0.6, description: "Related to trending topic"}
+      %{
+        type: :trending,
+        impact: :positive,
+        confidence: 0.6,
+        description: "Related to trending topic"
+      }
     ]
   end
 
   defp generate_strong_signals do
     [
       %{type: :timing, impact: :positive, confidence: 0.9, description: "Peak engagement hour"},
-      %{type: :trending, impact: :positive, confidence: 0.95, description: "Highly trending topic"},
-      %{type: :audience, impact: :positive, confidence: 0.85, description: "Perfect audience match"},
+      %{
+        type: :trending,
+        impact: :positive,
+        confidence: 0.95,
+        description: "Highly trending topic"
+      },
+      %{
+        type: :audience,
+        impact: :positive,
+        confidence: 0.85,
+        description: "Perfect audience match"
+      },
       %{type: :platform, impact: :positive, confidence: 0.9, description: "Optimal for platform"}
     ]
   end
@@ -293,8 +314,10 @@ defmodule Sparkline.Analysis.CoreEngineDeterminismTest do
     end)
     |> Map.new()
   end
+
   defp deep_clean_timestamps(value) when is_list(value) do
     Enum.map(value, &deep_clean_timestamps/1)
   end
+
   defp deep_clean_timestamps(value), do: value
 end

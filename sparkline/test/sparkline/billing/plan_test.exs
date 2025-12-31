@@ -141,8 +141,10 @@ defmodule Sparkline.Billing.PlanTest do
       pro_price = Enum.find(plans, &(&1.tier == :professional)).price_cents
 
       assert free_price == 0
-      assert starter_price == 999  # $9.99
-      assert pro_price == 4999  # $49.99
+      # $9.99
+      assert starter_price == 999
+      # $49.99
+      assert pro_price == 4999
       assert pro_price > starter_price
     end
   end

@@ -304,7 +304,11 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
       end
       """
 
-      output_path = Path.join(System.tmp_dir!(), "test_output_#{:erlang.unique_integer([:positive])}_test.exs")
+      output_path =
+        Path.join(
+          System.tmp_dir!(),
+          "test_output_#{:erlang.unique_integer([:positive])}_test.exs"
+        )
 
       with_temp_file(code, fn path ->
         try do
@@ -331,7 +335,8 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
       end
       """
 
-      output_path = Path.join(System.tmp_dir!(), "existing_#{:erlang.unique_integer([:positive])}_test.exs")
+      output_path =
+        Path.join(System.tmp_dir!(), "existing_#{:erlang.unique_integer([:positive])}_test.exs")
 
       try do
         File.write!(output_path, "existing content")

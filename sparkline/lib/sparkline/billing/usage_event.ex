@@ -11,7 +11,8 @@ defmodule Sparkline.Billing.UsageEvent do
   @foreign_key_type :binary_id
 
   schema "usage_events" do
-    field :event_type, :string  # analysis, api_call, enrichment, storage, etc.
+    # analysis, api_call, enrichment, storage, etc.
+    field :event_type, :string
     field :quantity, :integer, default: 1
     field :unit_cost, :decimal
     field :timestamp, :utc_datetime

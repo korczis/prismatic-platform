@@ -171,7 +171,7 @@ defmodule Mix.Tasks.Benchmark.Compare do
           }
 
         baseline_median ->
-          change_pct = (current_median / baseline_median - 1)
+          change_pct = current_median / baseline_median - 1
 
           status =
             cond do

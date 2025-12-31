@@ -19,9 +19,10 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
     test "meets performance target (<5ms)" do
       user = insert(:user)
 
-      {time, _result} = :timer.tc(fn ->
-        PostgresUserRepository.get(user.id)
-      end)
+      {time, _result} =
+        :timer.tc(fn ->
+          PostgresUserRepository.get(user.id)
+        end)
 
       assert time < 5000, "Query took #{time}μs, expected <5000μs (5ms)"
     end
@@ -70,9 +71,10 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
         password: "SuperSecret123!"
       }
 
-      {time, _result} = :timer.tc(fn ->
-        PostgresUserRepository.create(attrs)
-      end)
+      {time, _result} =
+        :timer.tc(fn ->
+          PostgresUserRepository.create(attrs)
+        end)
 
       assert time < 10000, "Query took #{time}μs, expected <10000μs (10ms)"
     end
@@ -87,7 +89,8 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
     end
 
     test "returns error when user not found" do
-      assert {:error, :not_found} = PostgresUserRepository.update(Ecto.UUID.generate(), %{email: "test@example.com"})
+      assert {:error, :not_found} =
+               PostgresUserRepository.update(Ecto.UUID.generate(), %{email: "test@example.com"})
     end
   end
 
@@ -135,16 +138,17 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
       _locked_user = insert(:user, locked_at: DateTime.utc_now())
 
       assert {:ok, active_users} = PostgresUserRepository.list(status: :active)
-      assert Enum.any?(active_users, & &1.id == active_user.id)
+      assert Enum.any?(active_users, &(&1.id == active_user.id))
     end
 
     test "meets performance target (<10ms for 100 records)" do
       # Insert more users to test with ~100 records
       for i <- 1..95, do: insert(:user, email: "bulk#{i}@example.com")
 
-      {time, _result} = :timer.tc(fn ->
-        PostgresUserRepository.list(limit: 100)
-      end)
+      {time, _result} =
+        :timer.tc(fn ->
+          PostgresUserRepository.list(limit: 100)
+        end)
 
       assert time < 10000, "Query took #{time}μs, expected <10000μs (10ms)"
     end
@@ -159,7 +163,12 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
 
     {:ok, user} =
       %UserSchema{}
-      |> Ecto.Changeset.cast(Map.merge(defaults, attrs), [:email, :hashed_password, :confirmed_at, :locked_at])
+      |> Ecto.Changeset.cast(Map.merge(defaults, attrs), [
+        :email,
+        :hashed_password,
+        :confirmed_at,
+        :locked_at
+      ])
       |> Ecto.Changeset.validate_required([:email, :hashed_password])
       |> Repo.insert()
 

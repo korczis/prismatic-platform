@@ -49,9 +49,9 @@ defmodule PrismaticWeb.HawkeyeLandingRegressionTest do
       assert response =~ "max-w-6xl"
 
       # Logo constraint (one of these patterns)
-      assert (response =~ "max-h-" or
-              response =~ "w-12 h-12" or
-              response =~ "max-h-20 max-w-20")
+      assert response =~ "max-h-" or
+               response =~ "w-12 h-12" or
+               response =~ "max-h-20 max-w-20"
     end
 
     test "contains required HAWKEYE branding", %{conn: conn} do
@@ -123,6 +123,7 @@ defmodule PrismaticWeb.HawkeyeLandingRegressionTest do
 
       # Check LiveView template if exists (should be unused)
       live_template_path = "lib/prismatic_web/live/hawkeye_landing_live.html.heex"
+
       if File.exists?(live_template_path) do
         live_template_content = File.read!(live_template_path)
 

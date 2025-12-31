@@ -35,7 +35,8 @@ config :sparkline, :dodo,
 # Provider Feature Flags
 config :sparkline, :billing_features,
   multi_provider_enabled: true,
-  provider_selection_strategy: :workspace_preference,  # :workspace_preference | :region_based | :load_balanced
+  # :workspace_preference | :region_based | :load_balanced
+  provider_selection_strategy: :workspace_preference,
   fallback_provider: :stripe,
   webhook_retry_enabled: true,
   webhook_max_retries: 3

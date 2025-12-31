@@ -196,7 +196,9 @@ defmodule Mix.Tasks.Trinity.Delta do
     case ValidationCache.invalidate() do
       :ok ->
         if json_output do
-          Mix.shell().info(Jason.encode!(%{status: "invalidated", message: "Cache cleared successfully"}))
+          Mix.shell().info(
+            Jason.encode!(%{status: "invalidated", message: "Cache cleared successfully"})
+          )
         else
           UI.header("TRINITY BRIDGE CACHE", :trinity)
           Mix.shell().info("")
@@ -303,7 +305,10 @@ defmodule Mix.Tasks.Trinity.Delta do
       |> Enum.sort_by(fn {severity, _} -> severity_order(severity) end)
       |> Enum.each(fn {severity, violations} ->
         Mix.shell().info("")
-        Mix.shell().info("  #{severity_icon(severity)} #{String.upcase(to_string(severity))} (#{length(violations)})")
+
+        Mix.shell().info(
+          "  #{severity_icon(severity)} #{String.upcase(to_string(severity))} (#{length(violations)})"
+        )
 
         Enum.each(violations, fn v ->
           Mix.shell().info("    - #{v.entity_id}: #{v.reason}")

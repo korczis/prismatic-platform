@@ -128,127 +128,142 @@ defmodule PrismaticOsintSources.Benchmark.BreachIntelligence do
 
     [
       # Suite 1: Initialization
-      {"#{name}_01_init", fn ->
-        try do
-          adapter.init([])
-        rescue
-          _ -> {:error, :init_failed}
-        catch
-          _, _ -> {:error, :init_failed}
-        end
-      end},
+      {"#{name}_01_init",
+       fn ->
+         try do
+           adapter.init([])
+         rescue
+           _ -> {:error, :init_failed}
+         catch
+           _, _ -> {:error, :init_failed}
+         end
+       end},
 
       # Suite 2: Email Breach Check
-      {"#{name}_02_email_breach", fn ->
-        email = Enum.random(@sample_emails)
+      {"#{name}_02_email_breach",
+       fn ->
+         email = Enum.random(@sample_emails)
 
-        %{
-          email: email,
-          breached: Enum.random([true, false]),
-          breach_count: :rand.uniform(10),
-          breaches: Enum.map(1..3, fn i ->
-            %{
-              name: "Breach #{i}",
-              date: DateTime.utc_now() |> DateTime.add(-i * 180, :day),
-              records_count: :rand.uniform(1_000_000),
-              data_classes: Enum.take_random(["email", "password", "username", "phone", "address"], :rand.uniform(3))
-            }
-          end)
-        }
-      end},
+         %{
+           email: email,
+           breached: Enum.random([true, false]),
+           breach_count: :rand.uniform(10),
+           breaches:
+             Enum.map(1..3, fn i ->
+               %{
+                 name: "Breach #{i}",
+                 date: DateTime.utc_now() |> DateTime.add(-i * 180, :day),
+                 records_count: :rand.uniform(1_000_000),
+                 data_classes:
+                   Enum.take_random(
+                     ["email", "password", "username", "phone", "address"],
+                     :rand.uniform(3)
+                   )
+               }
+             end)
+         }
+       end},
 
       # Suite 3: Domain Breach Check
-      {"#{name}_03_domain_breach", fn ->
-        domain = Enum.random(@sample_domains)
+      {"#{name}_03_domain_breach",
+       fn ->
+         domain = Enum.random(@sample_domains)
 
-        %{
-          domain: domain,
-          affected_emails: :rand.uniform(100),
-          breaches: Enum.map(1..2, fn i ->
-            %{
-              name: "Breach #{i}",
-              date: DateTime.utc_now() |> DateTime.add(-i * 365, :day),
-              severity: Enum.random([:low, :medium, :high, :critical])
-            }
-          end),
-          exposure_score: :rand.uniform() * 100
-        }
-      end},
+         %{
+           domain: domain,
+           affected_emails: :rand.uniform(100),
+           breaches:
+             Enum.map(1..2, fn i ->
+               %{
+                 name: "Breach #{i}",
+                 date: DateTime.utc_now() |> DateTime.add(-i * 365, :day),
+                 severity: Enum.random([:low, :medium, :high, :critical])
+               }
+             end),
+           exposure_score: :rand.uniform() * 100
+         }
+       end},
 
       # Suite 4: Password Hash Lookup
-      {"#{name}_04_hash_lookup", fn ->
-        hash = Enum.random(@sample_hashes)
+      {"#{name}_04_hash_lookup",
+       fn ->
+         hash = Enum.random(@sample_hashes)
 
-        %{
-          hash: hash,
-          hash_type: :sha1,
-          found: Enum.random([true, false]),
-          occurrences: :rand.uniform(1000),
-          first_seen: DateTime.utc_now() |> DateTime.add(-365 * 3, :day),
-          sources: :rand.uniform(5)
-        }
-      end},
+         %{
+           hash: hash,
+           hash_type: :sha1,
+           found: Enum.random([true, false]),
+           occurrences: :rand.uniform(1000),
+           first_seen: DateTime.utc_now() |> DateTime.add(-365 * 3, :day),
+           sources: :rand.uniform(5)
+         }
+       end},
 
       # Suite 5: Credential Search
-      {"#{name}_05_credential_search", fn ->
-        query = Enum.random(@sample_emails)
+      {"#{name}_05_credential_search",
+       fn ->
+         query = Enum.random(@sample_emails)
 
-        %{
-          query: query,
-          results: Enum.map(1..5, fn i ->
-            %{
-              source: "Breach #{i}",
-              email: "user#{i}@#{Enum.random(@sample_domains)}",
-              password_type: Enum.random([:plaintext, :hashed, :encrypted]),
-              date: DateTime.utc_now() |> DateTime.add(-i * 90, :day)
-            }
-          end),
-          total_results: :rand.uniform(50)
-        }
-      end},
+         %{
+           query: query,
+           results:
+             Enum.map(1..5, fn i ->
+               %{
+                 source: "Breach #{i}",
+                 email: "user#{i}@#{Enum.random(@sample_domains)}",
+                 password_type: Enum.random([:plaintext, :hashed, :encrypted]),
+                 date: DateTime.utc_now() |> DateTime.add(-i * 90, :day)
+               }
+             end),
+           total_results: :rand.uniform(50)
+         }
+       end},
 
       # Suite 6: Rate Limit Check
-      {"#{name}_06_rate_limit", fn ->
-        %{
-          limit: 10,
-          remaining: :rand.uniform(10),
-          reset_at: DateTime.utc_now() |> DateTime.add(60, :second),
-          cost_per_query: 1
-        }
-      end},
+      {"#{name}_06_rate_limit",
+       fn ->
+         %{
+           limit: 10,
+           remaining: :rand.uniform(10),
+           reset_at: DateTime.utc_now() |> DateTime.add(60, :second),
+           cost_per_query: 1
+         }
+       end},
 
       # Suite 7: Batch Breach Processing
-      {"#{name}_07_batch_breach", fn ->
-        Enum.map(@sample_emails, fn email ->
-          %{
-            email: email,
-            status: :checked,
-            breached: Enum.random([true, false]),
-            breach_count: :rand.uniform(5)
-          }
-        end)
-      end},
+      {"#{name}_07_batch_breach",
+       fn ->
+         Enum.map(@sample_emails, fn email ->
+           %{
+             email: email,
+             status: :checked,
+             breached: Enum.random([true, false]),
+             breach_count: :rand.uniform(5)
+           }
+         end)
+       end},
 
       # Suite 8: Error Handling
-      {"#{name}_08_error_handling", fn ->
-        try do
-          case adapter.init(api_key: "") do
-            {:error, _} -> :ok
-            {:ok, _} -> {:error, :should_have_failed}
-          end
-        rescue
-          _ -> :ok
-        catch
-          _, _ -> :ok
-        end
-      end}
+      {"#{name}_08_error_handling",
+       fn ->
+         try do
+           case adapter.init(api_key: "") do
+             {:error, _} -> :ok
+             {:ok, _} -> {:error, :should_have_failed}
+           end
+         rescue
+           _ -> :ok
+         catch
+           _, _ -> :ok
+         end
+       end}
     ]
   end
 
   defp analyze_results(_benchee_result) do
     %{
       category: :breach_intelligence,
-      adapters: @adapters |> Enum.map(&Module.split(&1) |> List.last()),
+      adapters: @adapters |> Enum.map(&(Module.split(&1) |> List.last())),
       suites_per_adapter: 8,
       total_benchmarks: length(@adapters) * 8,
       timestamp: DateTime.utc_now(),

@@ -55,17 +55,23 @@ defmodule Sparkline.Jobs.UsageAggregator do
   end
 
   defp aggregate_usage do
-    today = Date.utc_today()
-    start_of_month = Date.beginning_of_month(today)
+    # Check if usage aggregation is enabled (disabled in dev by default)
+    if Application.get_env(:sparkline, :usage_aggregation_enabled, true) != true do
+      Logger.info("Usage aggregation is disabled")
+      :ok
+    else
+      today = Date.utc_today()
+      start_of_month = Date.beginning_of_month(today)
 
-    # Get all workspaces that need aggregation
-    workspaces = get_active_workspaces()
+      # Get all workspaces that need aggregation
+      workspaces = get_active_workspaces()
 
-    Enum.each(workspaces, fn workspace ->
-      aggregate_workspace_usage(workspace, start_of_month)
-    end)
+      Enum.each(workspaces, fn workspace ->
+        aggregate_workspace_usage(workspace, start_of_month)
+      end)
 
-    Logger.info("Usage aggregation completed for #{length(workspaces)} workspaces")
+      Logger.info("Usage aggregation completed for #{length(workspaces)} workspaces")
+    end
   end
 
   defp get_active_workspaces do
@@ -103,7 +109,10 @@ defmodule Sparkline.Jobs.UsageAggregator do
         where: e.workspace_id == ^workspace_id,
         where: e.event_type == ^event_type,
         where: fragment("DATE(?)", e.inserted_at) >= ^billing_period,
-        where: fragment("DATE(?)", e.inserted_at) < fragment("? + interval '1 month'", ^billing_period),
+        # Fix Postgres operator error: cast billing_period to date before adding interval
+        where:
+          fragment("?", e.inserted_at) <
+            fragment("(?::date + interval '1 month')", ^billing_period),
         select: %{
           total_quantity: sum(e.quantity),
           event_count: count(e.id),

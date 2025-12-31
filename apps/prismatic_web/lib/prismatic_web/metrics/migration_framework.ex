@@ -66,6 +66,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
   """
 
   use GenServer
+
   require Logger
 
   @current_version "1.0.0"
@@ -87,7 +88,8 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
     },
     "2.0.0" => %{
       forward: [],
-      backward: ["1.2.0"]  # Breaking change, limited backward compat
+      # Breaking change, limited backward compat
+      backward: ["1.2.0"]
     }
   }
 
@@ -121,13 +123,13 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
 
   @type version :: String.t()
   @type migration_report :: %{
-    from_version: version(),
-    to_version: version(),
-    status: :success | :failed | :partial,
-    entries_migrated: non_neg_integer(),
-    duration_ms: non_neg_integer(),
-    errors: list()
-  }
+          from_version: version(),
+          to_version: version(),
+          status: :success | :failed | :partial,
+          entries_migrated: non_neg_integer(),
+          duration_ms: non_neg_integer(),
+          errors: list()
+        }
 
   ## Public API
 
@@ -271,10 +273,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
     case result do
       {:ok, report} ->
         new_history = [report | state.migration_history]
-        new_state = %{state |
-          current_version: target_version,
-          migration_history: Enum.take(new_history, 100)
-        }
+        new_state = %{state | current_version: target_version, migration_history: Enum.take(new_history, 100)}
         {:reply, {:ok, report}, new_state}
 
       {:error, reason} ->
@@ -287,10 +286,12 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
     case find_checkpoint(target_version, state.checkpoints) do
       {:ok, checkpoint} ->
         result = do_rollback(checkpoint, state)
+
         case result do
           {:ok, report} ->
             new_state = %{state | current_version: target_version}
             {:reply, {:ok, report}, new_state}
+
           error ->
             {:reply, error, state}
         end
@@ -305,6 +306,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
     case do_create_checkpoint(label, state) do
       {:ok, checkpoint_id, new_state} ->
         {:reply, {:ok, checkpoint_id}, new_state}
+
       error ->
         {:reply, error, state}
     end
@@ -312,15 +314,17 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
 
   @impl GenServer
   def handle_call(:list_checkpoints, _from, state) do
-    checkpoints = Enum.map(state.checkpoints, fn cp ->
-      %{
-        id: cp.id,
-        label: cp.label,
-        version: cp.version,
-        created_at: cp.created_at,
-        entry_count: cp.entry_count
-      }
-    end)
+    checkpoints =
+      Enum.map(state.checkpoints, fn cp ->
+        %{
+          id: cp.id,
+          label: cp.label,
+          version: cp.version,
+          created_at: cp.created_at,
+          entry_count: cp.entry_count
+        }
+      end)
+
     {:reply, {:ok, checkpoints}, state}
   end
 
@@ -345,15 +349,16 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
 
   defp do_migrate(from_version, to_version, opts, state) do
     if from_version == to_version do
-      {:ok, %{
-        from_version: from_version,
-        to_version: to_version,
-        status: :success,
-        entries_migrated: 0,
-        duration_ms: 0,
-        errors: [],
-        message: "Already at target version"
-      }}
+      {:ok,
+       %{
+         from_version: from_version,
+         to_version: to_version,
+         status: :success,
+         entries_migrated: 0,
+         duration_ms: 0,
+         errors: [],
+         message: "Already at target version"
+       }}
     else
       start_time = System.monotonic_time(:millisecond)
       dry_run = Keyword.get(opts, :dry_run, false)
@@ -379,15 +384,16 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
 
           case result do
             {:ok, entries_migrated, errors} ->
-              {:ok, %{
-                from_version: from_version,
-                to_version: to_version,
-                status: if(errors == [], do: :success, else: :partial),
-                entries_migrated: entries_migrated,
-                duration_ms: duration,
-                errors: errors,
-                dry_run: dry_run
-              }}
+              {:ok,
+               %{
+                 from_version: from_version,
+                 to_version: to_version,
+                 status: if(errors == [], do: :success, else: :partial),
+                 entries_migrated: entries_migrated,
+                 duration_ms: duration,
+                 errors: errors,
+                 dry_run: dry_run
+               }}
 
             {:error, reason} ->
               {:error, reason}
@@ -404,15 +410,17 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
     cond do
       from_idx == nil or to_idx == nil ->
         []
+
       from_idx < to_idx ->
         # Forward migration
-        @supported_versions
-        |> Enum.slice((from_idx + 1)..to_idx)
+        Enum.slice(@supported_versions, (from_idx + 1)..to_idx)
+
       from_idx > to_idx ->
         # Backward migration (rollback)
         @supported_versions
         |> Enum.slice(to_idx..(from_idx - 1))
         |> Enum.reverse()
+
       true ->
         []
     end
@@ -431,6 +439,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
       case apply_version_migration(target_version, batch_size, dry_run) do
         {:ok, count, step_errors} ->
           {:cont, {:ok, total_count + count, errors ++ step_errors}}
+
         {:error, reason} ->
           {:halt, {:error, reason}}
       end
@@ -462,14 +471,18 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
     case version do
       "1.1.0" ->
         fn
-          :validate -> :ok
+          :validate ->
+            :ok
+
           {:transform, entry} ->
             Map.put(entry, :three_nl_processed, false)
         end
 
       "1.2.0" ->
         fn
-          :validate -> :ok
+          :validate ->
+            :ok
+
           {:transform, entry} ->
             entry
             |> Map.put(:three_nl_processed, Map.get(entry, :three_nl_processed, false))
@@ -478,10 +491,13 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
 
       "2.0.0" ->
         fn
-          :validate -> :ok
+          :validate ->
+            :ok
+
           {:transform, entry} ->
             # Convert timestamp to microseconds
             timestamp = Map.get(entry, :timestamp)
+
             timestamp_us =
               case timestamp do
                 %DateTime{} -> DateTime.to_unix(timestamp, :microsecond)
@@ -504,32 +520,33 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
     Logger.info("[MigrationFramework] Rolling back to checkpoint #{checkpoint.id}")
 
     # In production, this would restore from checkpoint data
-    {:ok, %{
-      from_version: checkpoint.version,
-      to_version: checkpoint.version,
-      status: :success,
-      entries_migrated: checkpoint.entry_count,
-      duration_ms: 0,
-      errors: [],
-      message: "Rolled back to checkpoint #{checkpoint.id}"
-    }}
+    {:ok,
+     %{
+       from_version: checkpoint.version,
+       to_version: checkpoint.version,
+       status: :success,
+       entries_migrated: checkpoint.entry_count,
+       duration_ms: 0,
+       errors: [],
+       message: "Rolled back to checkpoint #{checkpoint.id}"
+     }}
   end
 
   defp do_create_checkpoint(label, state) do
-    checkpoint_id = "cp_#{System.system_time(:second)}_#{:rand.uniform(10000)}"
+    checkpoint_id = "cp_#{System.system_time(:second)}_#{:rand.uniform(10_000)}"
 
     checkpoint = %{
       id: checkpoint_id,
       label: label,
       version: state.current_version,
       created_at: DateTime.utc_now(),
-      entry_count: 0,  # Would be actual count in production
-      data_snapshot: nil  # Would be actual data reference in production
+      # Would be actual count in production
+      entry_count: 0,
+      # Would be actual data reference in production
+      data_snapshot: nil
     }
 
-    new_checkpoints =
-      [checkpoint | state.checkpoints]
-      |> Enum.take(state.config.max_checkpoints)
+    new_checkpoints = Enum.take([checkpoint | state.checkpoints], state.config.max_checkpoints)
 
     new_state = %{state | checkpoints: new_checkpoints}
 
@@ -565,8 +582,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
     required_fields = Map.get(schema, :metric_entry, [])
 
     missing_fields =
-      required_fields
-      |> Enum.filter(fn field ->
+      Enum.filter(required_fields, fn field ->
         not Map.has_key?(data, field) and not Map.has_key?(data, to_string(field))
       end)
 

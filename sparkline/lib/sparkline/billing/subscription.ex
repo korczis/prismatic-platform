@@ -11,9 +11,11 @@ defmodule Sparkline.Billing.Subscription do
   @foreign_key_type :binary_id
 
   schema "subscriptions" do
-    field :external_id, :string  # Provider's subscription ID
+    # Provider's subscription ID
+    field :external_id, :string
     field :plan_id, :string
-    field :status, :string  # active, trialing, past_due, canceled, unpaid
+    # active, trialing, past_due, canceled, unpaid
+    field :status, :string
     field :trial_ends_at, :utc_datetime
     field :current_period_start, :utc_datetime
     field :current_period_end, :utc_datetime
@@ -24,7 +26,8 @@ defmodule Sparkline.Billing.Subscription do
     # Billing details
     field :amount, :decimal
     field :currency, :string, default: "USD"
-    field :interval, :string  # month, year
+    # month, year
+    field :interval, :string
     field :interval_count, :integer, default: 1
 
     belongs_to :workspace, Sparkline.Workspace.Workspace
@@ -54,7 +57,14 @@ defmodule Sparkline.Billing.Subscription do
       :interval_count
     ])
     |> validate_required([:workspace_id, :plan_id, :status])
-    |> validate_inclusion(:status, ["active", "trialing", "past_due", "canceled", "unpaid", "incomplete"])
+    |> validate_inclusion(:status, [
+      "active",
+      "trialing",
+      "past_due",
+      "canceled",
+      "unpaid",
+      "incomplete"
+    ])
     |> validate_inclusion(:interval, ["month", "year"])
     |> validate_inclusion(:plan_id, ["free", "starter", "professional", "enterprise"])
     |> foreign_key_constraint(:workspace_id)

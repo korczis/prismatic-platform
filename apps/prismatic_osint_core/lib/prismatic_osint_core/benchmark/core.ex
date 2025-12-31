@@ -62,7 +62,7 @@ defmodule PrismaticOsintCore.Benchmark.Core do
   @doc """
   Safe execution wrapper for benchmarks.
   """
-  @spec safe_execute((() -> any())) :: {:ok, any()} | {:error, term()}
+  @spec safe_execute((-> any())) :: {:ok, any()} | {:error, term()}
   def safe_execute(fun) do
     try do
       {:ok, fun.()}
@@ -88,7 +88,8 @@ defmodule PrismaticOsintCore.Benchmark.Core do
       parallel: Keyword.get(opts, :parallel, 1),
       formatters: [
         Benchee.Formatters.Console,
-        {Benchee.Formatters.HTML, file: Path.join(output_path, "core_benchmark.html"), auto_open: true},
+        {Benchee.Formatters.HTML,
+         file: Path.join(output_path, "core_benchmark.html"), auto_open: true},
         {Benchee.Formatters.JSON, file: Path.join(output_path, "core_benchmark.json")}
       ]
     ]

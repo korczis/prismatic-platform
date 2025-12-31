@@ -13,9 +13,10 @@ defmodule SparklineWeb.Api.V1.UserJSON do
     %{
       data: %{
         user: user_data(user),
-        workspaces: Enum.map(workspaces, fn {workspace, role} ->
-          workspace_data(workspace, role)
-        end)
+        workspaces:
+          Enum.map(workspaces, fn {workspace, role} ->
+            workspace_data(workspace, role)
+          end)
       }
     }
   end
@@ -63,8 +64,7 @@ defmodule SparklineWeb.Api.V1.UserJSON do
       slug: workspace.slug,
       role: role,
       subscription_plan: workspace.subscription_plan,
-      trial_ends_at: workspace.trial_ends_at,
-      is_active: workspace.is_active
+      trial_ends_at: workspace.trial_expires_at
     }
   end
 end

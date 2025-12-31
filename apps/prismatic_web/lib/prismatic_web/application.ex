@@ -282,15 +282,17 @@ defmodule PrismaticWeb.Application do
       repo_config = Application.get_env(:prismatic_web, PrismaticWeb.Repo, [])
 
       # Get the configured database name (either from config or DATABASE_URL)
-      database_name = case repo_config[:url] do
-        nil ->
-          # No URL override, use configured database name
-          repo_config[:database]
-        url when is_binary(url) ->
-          # Extract database name from URL
-          uri = URI.parse(url)
-          String.trim_leading(uri.path || "", "/")
-      end
+      database_name =
+        case repo_config[:url] do
+          nil ->
+            # No URL override, use configured database name
+            repo_config[:database]
+
+          url when is_binary(url) ->
+            # Extract database name from URL
+            uri = URI.parse(url)
+            String.trim_leading(uri.path || "", "/")
+        end
 
       Logger.info("HAWKEYE DATABASE CHECK: Current database = #{inspect(database_name)}")
 

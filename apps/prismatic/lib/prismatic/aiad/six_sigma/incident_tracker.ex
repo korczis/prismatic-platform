@@ -609,8 +609,11 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
     current = Map.get(details, :current, %{})
     previous = Map.get(details, :previous, %{})
 
-    current_violations = Map.get(current, :violation_count) || length(Map.get(current, :violations, []))
-    previous_violations = Map.get(previous, :violation_count) || length(Map.get(previous, :violations, []))
+    current_violations =
+      Map.get(current, :violation_count) || length(Map.get(current, :violations, []))
+
+    previous_violations =
+      Map.get(previous, :violation_count) || length(Map.get(previous, :violations, []))
 
     %{
       violation_delta: current_violations - previous_violations,

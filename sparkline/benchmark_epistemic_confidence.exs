@@ -23,7 +23,11 @@ defmodule EpistemicConfidenceBenchmark do
     }
 
     complex_features = %{
-      content: String.duplicate("This is a comprehensive guide to social media marketing strategies. ", 20),
+      content:
+        String.duplicate(
+          "This is a comprehensive guide to social media marketing strategies. ",
+          20
+        ),
       length: 1400,
       hashtags: ["marketing", "socialmedia", "growth", "strategy", "business"],
       has_call_to_action: true,
@@ -68,13 +72,15 @@ defmodule EpistemicConfidenceBenchmark do
           EpistemicConfidence.split_confidence(edge_case_features, context)
         end,
         "batch_10_items" => fn ->
-          features_list = Enum.map(1..10, fn i ->
-            %{
-              content: "Batch content item #{i}",
-              length: 50 * i,
-              hashtags: ["batch#{i}"]
-            }
-          end)
+          features_list =
+            Enum.map(1..10, fn i ->
+              %{
+                content: "Batch content item #{i}",
+                length: 50 * i,
+                hashtags: ["batch#{i}"]
+              }
+            end)
+
           EpistemicConfidence.batch_split_confidence(features_list, context)
         end
       },
@@ -96,17 +102,20 @@ defmodule EpistemicConfidenceBenchmark do
     IO.puts("Processing Time: #{result.processing_time_ms}ms")
 
     IO.puts("\nConfidence Factors (Content):")
+
     for {key, value} <- result.confidence_factors.content do
       IO.puts("  #{key}: #{Float.round(value, 3)}")
     end
 
     IO.puts("\nConfidence Factors (Model):")
+
     for {key, value} <- result.confidence_factors.model do
       IO.puts("  #{key}: #{Float.round(value, 3)}")
     end
 
     if length(result.epistemic_warnings) > 0 do
       IO.puts("\nEpistemic Warnings:")
+
       for warning <- result.epistemic_warnings do
         IO.puts("  - #{warning}")
       end
@@ -114,6 +123,7 @@ defmodule EpistemicConfidenceBenchmark do
 
     if length(result.recommendations) > 0 do
       IO.puts("\nRecommendations:")
+
       for rec <- result.recommendations do
         IO.puts("  - #{rec}")
       end
@@ -123,7 +133,8 @@ defmodule EpistemicConfidenceBenchmark do
     IO.puts("\n=== Epistemic Honesty Test (Low Model Confidence) ===\n")
 
     unknown_domain_features = %{
-      content: "Обсуждение квантовой хромодинамики и кварк-глюонной плазмы при сверхвысоких энергиях в контексте экспериментов на БАК",
+      content:
+        "Обсуждение квантовой хромодинамики и кварк-глюонной плазмы при сверхвысоких энергиях в контексте экспериментов на БАК",
       length: 120,
       hashtags: ["physics", "quantum"],
       platform: "academic_journal"
@@ -131,7 +142,8 @@ defmodule EpistemicConfidenceBenchmark do
 
     unknown_context = %{platform: "academic_journal"}
 
-    low_conf_result = EpistemicConfidence.split_confidence(unknown_domain_features, unknown_context)
+    low_conf_result =
+      EpistemicConfidence.split_confidence(unknown_domain_features, unknown_context)
 
     IO.puts("Content Confidence: #{Float.round(low_conf_result.content_confidence, 3)}")
     IO.puts("Model Confidence: #{Float.round(low_conf_result.model_confidence, 3)} (LOW)")
@@ -139,6 +151,7 @@ defmodule EpistemicConfidenceBenchmark do
 
     if length(low_conf_result.epistemic_warnings) > 0 do
       IO.puts("\nEpistemic Honesty Warnings:")
+
       for warning <- low_conf_result.epistemic_warnings do
         IO.puts("  ⚠️  #{warning}")
       end

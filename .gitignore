@@ -462,3 +462,6 @@ garden/gists/
 garden/gists-by-language/
 garden/github/
 .env.maxmind
+
+# Hawkeye development logs and temporary files
+.hawkeye/

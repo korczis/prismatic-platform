@@ -43,8 +43,9 @@ defmodule Sparkline.Accounts.PostgresUserRepository do
   """
   @impl true
   def get_by_email(email) do
-    query = from u in UserSchema,
-            where: fragment("lower(?)", u.email) == fragment("lower(?)", ^email)
+    query =
+      from u in UserSchema,
+        where: fragment("lower(?)", u.email) == fragment("lower(?)", ^email)
 
     case Repo.one(query) do
       nil -> {:error, :not_found}
@@ -120,12 +121,15 @@ defmodule Sparkline.Accounts.PostgresUserRepository do
   def delete(user_id) do
     now = DateTime.utc_now()
 
-    query = from u in UserSchema,
-            where: u.id == ^user_id,
-            update: [set: [locked_at: ^now]]
+    query =
+      from u in UserSchema,
+        where: u.id == ^user_id,
+        update: [set: [locked_at: ^now]]
 
     case Repo.update_all(query, []) do
-      {0, _} -> {:error, :not_found}
+      {0, _} ->
+        {:error, :not_found}
+
       {1, _} ->
         # Fetch the updated user
         get(user_id)
@@ -141,10 +145,11 @@ defmodule Sparkline.Accounts.PostgresUserRepository do
   """
   @impl true
   def list(opts \\ []) do
-    query = UserSchema
-            |> apply_filters(opts)
-            |> apply_ordering(opts)
-            |> apply_pagination(opts)
+    query =
+      UserSchema
+      |> apply_filters(opts)
+      |> apply_ordering(opts)
+      |> apply_pagination(opts)
 
     users = Repo.all(query)
     {:ok, Enum.map(users, &to_domain_struct/1)}
@@ -167,7 +172,8 @@ defmodule Sparkline.Accounts.PostgresUserRepository do
       {:confirmed, false}, q ->
         where(q, [u], is_nil(u.confirmed_at))
 
-      _, q -> q
+      _, q ->
+        q
     end)
   end
 

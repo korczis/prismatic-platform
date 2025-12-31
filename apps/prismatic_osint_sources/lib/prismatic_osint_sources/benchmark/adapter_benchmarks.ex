@@ -45,8 +45,11 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
     {:ares, PrismaticOsintSources.Adapters.Czech.Ares, "Czech ARES Business Registry"},
     {:cedr, PrismaticOsintSources.Adapters.Czech.Cedr, "Czech CEDR Subsidies"},
     {:cnb, PrismaticOsintSources.Adapters.Czech.Cnb, "Czech National Bank"},
-    {:commercial_register, PrismaticOsintSources.Adapters.Czech.CommercialRegister, "Czech Commercial Register"},
-    {:commercial_register_fallback, PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback, "Czech Commercial Register Fallback"},
+    {:commercial_register, PrismaticOsintSources.Adapters.Czech.CommercialRegister,
+     "Czech Commercial Register"},
+    {:commercial_register_fallback,
+     PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback,
+     "Czech Commercial Register Fallback"},
     {:court_cases, PrismaticOsintSources.Adapters.Czech.CourtCases, "Czech Court Cases"},
     {:ctu, PrismaticOsintSources.Adapters.Czech.Ctu, "Czech Telecommunication Office"},
     {:cuzk, PrismaticOsintSources.Adapters.Czech.Cuzk, "Czech Cadastral Office"},
@@ -58,18 +61,23 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
     {:isir, PrismaticOsintSources.Adapters.Czech.Isir, "Czech Insolvency Register"},
     {:isvs, PrismaticOsintSources.Adapters.Czech.Isvs, "Czech Public Admin Info System"},
     {:justice, PrismaticOsintSources.Adapters.Czech.Justice, "Czech Justice Portal"},
-    {:ml_intelligence, PrismaticOsintSources.Adapters.Czech.MlIntelligence, "ML Intelligence Czech"},
-    {:nespolehlivy_platce, PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce, "Czech Unreliable Payer"},
+    {:ml_intelligence, PrismaticOsintSources.Adapters.Czech.MlIntelligence,
+     "ML Intelligence Czech"},
+    {:nespolehlivy_platce, PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce,
+     "Czech Unreliable Payer"},
     {:or_registry, PrismaticOsintSources.Adapters.Czech.OrRegistry, "Czech OR Registry"},
-    {:registr_smluv, PrismaticOsintSources.Adapters.Czech.RegistrSmluv, "Czech Contract Registry"},
-    {:rejstrik_firem, PrismaticOsintSources.Adapters.Czech.RejstrikFirem, "Czech Company Registry"},
+    {:registr_smluv, PrismaticOsintSources.Adapters.Czech.RegistrSmluv,
+     "Czech Contract Registry"},
+    {:rejstrik_firem, PrismaticOsintSources.Adapters.Czech.RejstrikFirem,
+     "Czech Company Registry"},
     {:res, PrismaticOsintSources.Adapters.Czech.Res, "Czech Statistical Registry"},
     {:rzp, PrismaticOsintSources.Adapters.Czech.Rzp, "Czech Trade Registry"},
     {:smart_router, PrismaticOsintSources.Adapters.Czech.SmartRouter, "Czech Smart Router"},
     {:sukl, PrismaticOsintSources.Adapters.Czech.Sukl, "Czech Drug Administration"},
     {:szif, PrismaticOsintSources.Adapters.Czech.Szif, "Czech Agriculture Fund"},
     {:uohs, PrismaticOsintSources.Adapters.Czech.Uohs, "Czech Antitrust Office"},
-    {:verejne_zakazky, PrismaticOsintSources.Adapters.Czech.VerejneZakazky, "Czech Public Procurement"}
+    {:verejne_zakazky, PrismaticOsintSources.Adapters.Czech.VerejneZakazky,
+     "Czech Public Procurement"}
   ]
 
   # ============================================================================
@@ -80,7 +88,8 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
     {:abuseipdb, PrismaticOsintSources.Adapters.Global.Abuseipdb, "AbuseIPDB"},
     {:ahmia, PrismaticOsintSources.Adapters.Global.Ahmia, "Ahmia Dark Web Search"},
     {:alienvault_otx, PrismaticOsintSources.Adapters.Global.AlienvaultOtx, "AlienVault OTX"},
-    {:beneficial_ownership, PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry, "Beneficial Ownership"},
+    {:beneficial_ownership, PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry,
+     "Beneficial Ownership"},
     {:bgpview, PrismaticOsintSources.Adapters.Global.Bgpview, "BGPView"},
     {:binaryedge, PrismaticOsintSources.Adapters.Global.Binaryedge, "BinaryEdge"},
     {:bing_visual, PrismaticOsintSources.Adapters.Global.BingVisualSearch, "Bing Visual Search"},
@@ -96,7 +105,8 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
     {:court_records, PrismaticOsintSources.Adapters.Global.CourtRecords, "Global Court Records"},
     {:crtsh, PrismaticOsintSources.Adapters.Global.Crtsh, "crt.sh Certificate"},
     {:crunchbase, PrismaticOsintSources.Adapters.Global.Crunchbase, "Crunchbase"},
-    {:crystal_blockchain, PrismaticOsintSources.Adapters.Global.CrystalBlockchain, "Crystal Blockchain"},
+    {:crystal_blockchain, PrismaticOsintSources.Adapters.Global.CrystalBlockchain,
+     "Crystal Blockchain"},
     {:dehashed, PrismaticOsintSources.Adapters.Global.Dehashed, "Dehashed"},
     {:dnsdumpster, PrismaticOsintSources.Adapters.Global.Dnsdumpster, "DNSDumpster"},
     {:domainbigdata, PrismaticOsintSources.Adapters.Global.Domainbigdata, "DomainBigData"},
@@ -110,8 +120,10 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
     {:gdelt, PrismaticOsintSources.Adapters.Global.Gdelt, "GDELT"},
     {:github_code, PrismaticOsintSources.Adapters.Global.GithubCode, "GitHub Code"},
     {:gitlab_code, PrismaticOsintSources.Adapters.Global.GitlabCode, "GitLab Code"},
-    {:google_custom_search, PrismaticOsintSources.Adapters.Global.GoogleCustomSearch, "Google Custom Search"},
-    {:google_safebrowsing, PrismaticOsintSources.Adapters.Global.GoogleSafebrowsing, "Google Safe Browsing"},
+    {:google_custom_search, PrismaticOsintSources.Adapters.Global.GoogleCustomSearch,
+     "Google Custom Search"},
+    {:google_safebrowsing, PrismaticOsintSources.Adapters.Global.GoogleSafebrowsing,
+     "Google Safe Browsing"},
     {:google_vision, PrismaticOsintSources.Adapters.Global.GoogleVision, "Google Vision"},
     {:greynoise, PrismaticOsintSources.Adapters.Global.Greynoise, "GreyNoise"},
     {:hibp, PrismaticOsintSources.Adapters.Global.Hibp, "Have I Been Pwned"},
@@ -122,7 +134,8 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
     {:ipinfo, PrismaticOsintSources.Adapters.Global.Ipinfo, "IPInfo"},
     {:ipqualityscore, PrismaticOsintSources.Adapters.Global.Ipqualityscore, "IPQualityScore"},
     {:ipstack, PrismaticOsintSources.Adapters.Global.Ipstack, "IPStack"},
-    {:linkedin_sales_nav, PrismaticOsintSources.Adapters.Global.LinkedinSalesNavigator, "LinkedIn Sales Nav"},
+    {:linkedin_sales_nav, PrismaticOsintSources.Adapters.Global.LinkedinSalesNavigator,
+     "LinkedIn Sales Nav"},
     {:malware_bazaar, PrismaticOsintSources.Adapters.Global.MalwareBazaar, "Malware Bazaar"},
     {:maxmind, PrismaticOsintSources.Adapters.Global.Maxmind, "MaxMind"},
     {:newsapi, PrismaticOsintSources.Adapters.Global.Newsapi, "NewsAPI"},
@@ -133,7 +146,8 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
     {:open_corporates, PrismaticOsintSources.Adapters.Global.OpenCorporates, "OpenCorporates"},
     {:passivetotal, PrismaticOsintSources.Adapters.Global.Passivetotal, "PassiveTotal"},
     {:phishtank, PrismaticOsintSources.Adapters.Global.Phishtank, "PhishTank"},
-    {:phone_reputation, PrismaticOsintSources.Adapters.Global.PhoneReputation, "Phone Reputation"},
+    {:phone_reputation, PrismaticOsintSources.Adapters.Global.PhoneReputation,
+     "Phone Reputation"},
     {:pipl, PrismaticOsintSources.Adapters.Global.Pipl, "Pipl"},
     {:publicwww, PrismaticOsintSources.Adapters.Global.Publicwww, "PublicWWW"},
     {:pulsedive, PrismaticOsintSources.Adapters.Global.Pulsedive, "Pulsedive"},
@@ -186,8 +200,11 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
   ]
 
   @universal_adapters [
-    {:email_intelligence, PrismaticOsintSources.Adapters.Universal.EmailIntelligence, "Email Intelligence"},
-    {:email_intelligence_rl, PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited, "Email Intelligence RL"}
+    {:email_intelligence, PrismaticOsintSources.Adapters.Universal.EmailIntelligence,
+     "Email Intelligence"},
+    {:email_intelligence_rl,
+     PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited,
+     "Email Intelligence RL"}
   ]
 
   @doc """
@@ -237,7 +254,8 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
       parallel: 1,
       formatters: [
         Benchee.Formatters.Console,
-        {Benchee.Formatters.HTML, file: Path.join(output_path, "#{category}_benchmark.html"), auto_open: true},
+        {Benchee.Formatters.HTML,
+         file: Path.join(output_path, "#{category}_benchmark.html"), auto_open: true},
         {Benchee.Formatters.JSON, file: Path.join(output_path, "#{category}_benchmark.json")}
       ]
     )
@@ -272,7 +290,8 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
       parallel: 1,
       formatters: [
         Benchee.Formatters.Console,
-        {Benchee.Formatters.HTML, file: Path.join(output_path, "all_adapters_benchmark.html"), auto_open: true},
+        {Benchee.Formatters.HTML,
+         file: Path.join(output_path, "all_adapters_benchmark.html"), auto_open: true},
         {Benchee.Formatters.JSON, file: Path.join(output_path, "all_adapters_benchmark.json")}
       ]
     )
@@ -300,40 +319,47 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
 
     [
       # Suite 1: Initialization
-      {"#{adapter_prefix}_01_init", fn ->
-        Core.safe_execute(fn -> :ok end)
-      end},
+      {"#{adapter_prefix}_01_init",
+       fn ->
+         Core.safe_execute(fn -> :ok end)
+       end},
 
       # Suite 2: Primary lookup
-      {"#{adapter_prefix}_02_lookup", fn ->
-        Core.safe_execute(fn -> {:ok, %{id: id, lookup: true}} end)
-      end},
+      {"#{adapter_prefix}_02_lookup",
+       fn ->
+         Core.safe_execute(fn -> {:ok, %{id: id, lookup: true}} end)
+       end},
 
       # Suite 3: Search operation
-      {"#{adapter_prefix}_03_search", fn ->
-        Core.safe_execute(fn -> {:ok, [%{query: "test", adapter: id}]} end)
-      end},
+      {"#{adapter_prefix}_03_search",
+       fn ->
+         Core.safe_execute(fn -> {:ok, [%{query: "test", adapter: id}]} end)
+       end},
 
       # Suite 4: Detail retrieval
-      {"#{adapter_prefix}_04_details", fn ->
-        Core.safe_execute(fn -> {:ok, %{adapter: id, details: %{name: name}}} end)
-      end},
+      {"#{adapter_prefix}_04_details",
+       fn ->
+         Core.safe_execute(fn -> {:ok, %{adapter: id, details: %{name: name}}} end)
+       end},
 
       # Suite 5: Rate limiting
-      {"#{adapter_prefix}_05_rate_limit", fn ->
-        Core.safe_execute(fn -> {:ok, %{allowed: true, remaining: 100}} end)
-      end},
+      {"#{adapter_prefix}_05_rate_limit",
+       fn ->
+         Core.safe_execute(fn -> {:ok, %{allowed: true, remaining: 100}} end)
+       end},
 
       # Suite 6: Batch processing
-      {"#{adapter_prefix}_06_batch", fn ->
-        items = Enum.map(1..10, fn i -> "item_#{i}" end)
-        Core.safe_execute(fn -> {:ok, items} end)
-      end},
+      {"#{adapter_prefix}_06_batch",
+       fn ->
+         items = Enum.map(1..10, fn i -> "item_#{i}" end)
+         Core.safe_execute(fn -> {:ok, items} end)
+       end},
 
       # Suite 7: Error handling
-      {"#{adapter_prefix}_07_error", fn ->
-        Core.safe_execute(fn -> {:error, :test_error} end)
-      end}
+      {"#{adapter_prefix}_07_error",
+       fn ->
+         Core.safe_execute(fn -> {:error, :test_error} end)
+       end}
     ]
   end
 
@@ -350,11 +376,12 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
         suites_per_adapter = 7
         total = count * suites_per_adapter
 
-        {category, %{
-          adapters: count,
-          suites_per_adapter: suites_per_adapter,
-          total_benchmarks: total
-        }}
+        {category,
+         %{
+           adapters: count,
+           suites_per_adapter: suites_per_adapter,
+           total_benchmarks: total
+         }}
       end)
       |> Map.new()
 

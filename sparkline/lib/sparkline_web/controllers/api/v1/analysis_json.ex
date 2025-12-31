@@ -57,7 +57,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp render_result(%{status: "completed"} = analysis) do
     result = analysis.result_data || %{}
 
-    %{
+    base_result = %{
       summary: analysis.result_summary,
       confidence_score: analysis.confidence_score || result["confidence_score"],
       viral_potential: result["viral_potential"],
@@ -70,8 +70,18 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       categories: analysis.result_categories,
       entities: analysis.result_entities,
       keywords: analysis.result_keywords,
-      language: analysis.language
+      language: analysis.language,
+      # New fields for enhanced UX
+      emoji_signal: render_emoji_signal(result["emoji_signal"]),
+      decision_brief: render_decision_brief(result["decision_brief"])
     }
+
+    # Add vision analysis if present
+    if result["has_vision"] || result["vision_analysis"] do
+      Map.put(base_result, :vision_analysis, render_vision_analysis(result["vision_analysis"]))
+    else
+      base_result
+    end
   end
 
   defp render_result(_), do: nil
@@ -87,7 +97,9 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   defp render_top_signals(result) do
     case result["top_reasons"] || result["weak_signals"] do
-      nil -> []
+      nil ->
+        []
+
       signals when is_list(signals) ->
         Enum.map(signals, fn signal ->
           case signal do
@@ -107,11 +119,13 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         end)
         |> Enum.filter(& &1)
 
-      _ -> []
+      _ ->
+        []
     end
   end
 
   defp render_epistemic(nil), do: nil
+
   defp render_epistemic(epistemic) when is_map(epistemic) do
     %{
       confidence: epistemic["confidence"],
@@ -121,26 +135,37 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       recommendation: epistemic["recommendation"]
     }
   end
+
   defp render_epistemic(_), do: nil
 
   defp render_epistemic_split(nil), do: nil
+
   defp render_epistemic_split(epistemic_split) when is_map(epistemic_split) do
     %{
-      content_confidence: epistemic_split["content_confidence"] || epistemic_split[:content_confidence],
+      content_confidence:
+        epistemic_split["content_confidence"] || epistemic_split[:content_confidence],
       model_confidence: epistemic_split["model_confidence"] || epistemic_split[:model_confidence],
       total_confidence: epistemic_split["total_confidence"] || epistemic_split[:total_confidence],
-      epistemic_warnings: epistemic_split["epistemic_warnings"] || epistemic_split[:epistemic_warnings] || [],
+      epistemic_warnings:
+        epistemic_split["epistemic_warnings"] || epistemic_split[:epistemic_warnings] || [],
       confidence_factors: %{
-        content: epistemic_split["confidence_factors"]["content"] || get_in(epistemic_split, [:confidence_factors, :content]) || %{},
-        model: epistemic_split["confidence_factors"]["model"] || get_in(epistemic_split, [:confidence_factors, :model]) || %{}
+        content:
+          epistemic_split["confidence_factors"]["content"] ||
+            get_in(epistemic_split, [:confidence_factors, :content]) || %{},
+        model:
+          epistemic_split["confidence_factors"]["model"] ||
+            get_in(epistemic_split, [:confidence_factors, :model]) || %{}
       },
-      recommendations: epistemic_split["recommendations"] || epistemic_split[:recommendations] || []
+      recommendations:
+        epistemic_split["recommendations"] || epistemic_split[:recommendations] || []
     }
   end
+
   defp render_epistemic_split(_), do: nil
 
   defp truncate_content(nil), do: nil
   defp truncate_content(content) when byte_size(content) <= 500, do: content
+
   defp truncate_content(content) do
     String.slice(content, 0, 497) <> "..."
   end
@@ -153,4 +178,107 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       total_entries: metadata.total_entries
     }
   end
+
+  defp render_emoji_signal(nil), do: nil
+
+  defp render_emoji_signal(emoji_signal) when is_map(emoji_signal) do
+    # Only return if emojis were detected
+    if emoji_signal["detected"] || emoji_signal[:detected] do
+      %{
+        detected: true,
+        count: emoji_signal["count"] || emoji_signal[:count],
+        density: emoji_signal["density"] || emoji_signal[:density],
+        emojis: emoji_signal["emojis"] || emoji_signal[:emojis] || [],
+        effect_summary: emoji_signal["effect_summary"] || emoji_signal[:effect_summary],
+        platform_impact: emoji_signal["platform_impact"] || emoji_signal[:platform_impact]
+      }
+    else
+      nil
+    end
+  end
+
+  defp render_emoji_signal(_), do: nil
+
+  defp render_decision_brief(nil), do: nil
+
+  defp render_decision_brief(brief) when is_map(brief) do
+    %{
+      confidence: brief["confidence"] || brief[:confidence],
+      verdict: brief["verdict"] || brief[:verdict],
+      platform: brief["platform"] || brief[:platform],
+      strengths: brief["strengths"] || brief[:strengths] || [],
+      limitations: brief["limitations"] || brief[:limitations] || [],
+      improvements: brief["improvements"] || brief[:improvements] || [],
+      viral_odds: brief["viral_odds"] || brief[:viral_odds],
+      emoji_note: brief["emoji_note"] || brief[:emoji_note]
+    }
+  end
+
+  defp render_decision_brief(_), do: nil
+
+  defp render_vision_analysis(nil), do: nil
+
+  defp render_vision_analysis(vision_data) when is_map(vision_data) do
+    %{
+      confidence: vision_data["confidence"] || vision_data["vision_confidence"],
+      cost: vision_data["cost"],
+      warnings: vision_data["warnings"] || [],
+      perception: render_perception_data(vision_data["vision_results"]),
+      truth_laundering: render_truth_laundering(vision_data["vision_results"]),
+      epistemic_assessment: render_epistemic_assessment(vision_data["vision_results"]),
+      metadata: vision_data["metadata"]
+    }
+  end
+
+  defp render_vision_analysis(_), do: nil
+
+  defp render_perception_data(nil), do: nil
+
+  defp render_perception_data(vision_results) when is_map(vision_results) do
+    perception = vision_results["perception"] || %{}
+    extracted = vision_results["extracted_content"] || %{}
+
+    %{
+      visible_text: extracted["visible_text"],
+      visual_elements: extracted["visual_elements"],
+      persuasion_cues: extracted["persuasion_cues"],
+      image_type: get_in(extracted, ["metadata", "image_type"]),
+      confidence: perception["confidence"]
+    }
+  end
+
+  defp render_perception_data(_), do: nil
+
+  defp render_truth_laundering(nil), do: nil
+
+  defp render_truth_laundering(vision_results) when is_map(vision_results) do
+    assessment = vision_results["epistemic_assessment"] || %{}
+
+    if assessment["truth_laundering_detected"] do
+      %{
+        detected: true,
+        score: assessment["truth_laundering_score"],
+        evidence_quality: assessment["evidence_quality"],
+        specific_issues: assessment["specific_issues"] || []
+      }
+    else
+      nil
+    end
+  end
+
+  defp render_truth_laundering(_), do: nil
+
+  defp render_epistemic_assessment(nil), do: nil
+
+  defp render_epistemic_assessment(vision_results) when is_map(vision_results) do
+    assessment = vision_results["epistemic_assessment"] || %{}
+
+    %{
+      confidence: assessment["confidence"],
+      warnings: assessment["epistemic_warnings"] || [],
+      coherence: vision_results["coherence_result"]
+    }
+  end
+
+  defp render_epistemic_assessment(_), do: nil
 end

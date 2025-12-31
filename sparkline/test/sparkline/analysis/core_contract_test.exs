@@ -52,8 +52,10 @@ defmodule Sparkline.Analysis.CoreContractTest do
         content: "Test",
         platform: "x",
         deterministic_seed: 123,
-        simulation_iterations: 50,  # Too low
-        counterfactual_depth: 10    # Too high
+        # Too low
+        simulation_iterations: 50,
+        # Too high
+        counterfactual_depth: 10
       }
 
       assert {:error, errors} = CoreContract.validate_input(input)
@@ -150,10 +152,11 @@ defmodule Sparkline.Analysis.CoreContractTest do
 
   describe "Determinism property tests" do
     property "same input always produces same seed calculation" do
-      check all content <- string(:alphanumeric, min_length: 1, max_length: 1000),
-                platform <- member_of(["x", "linkedin", "instagram", "tiktok"]),
-                seed <- positive_integer() do
-
+      check all(
+              content <- string(:alphanumeric, min_length: 1, max_length: 1000),
+              platform <- member_of(["x", "linkedin", "instagram", "tiktok"]),
+              seed <- positive_integer()
+            ) do
         input1 = %CoreContract.CoreAnalysisInput{
           content: content,
           platform: platform,
@@ -188,12 +191,14 @@ defmodule Sparkline.Analysis.CoreContractTest do
     end
 
     property "different seeds produce different results" do
-      check all content <- string(:alphanumeric, min_length: 50, max_length: 200),
-                platform <- member_of(["x", "linkedin"]),
-                seed1 <- integer(1..1000),
-                offset <- integer(1..1000) do
-
-        seed2 = seed1 + offset  # Ensure different seeds
+      check all(
+              content <- string(:alphanumeric, min_length: 50, max_length: 200),
+              platform <- member_of(["x", "linkedin"]),
+              seed1 <- integer(1..1000),
+              offset <- integer(1..1000)
+            ) do
+        # Ensure different seeds
+        seed2 = seed1 + offset
 
         input1 = build_test_input(content, platform, seed1)
         input2 = build_test_input(content, platform, seed2)
@@ -210,28 +215,31 @@ defmodule Sparkline.Analysis.CoreContractTest do
         # (checking multiple metrics because with small samples some might coincide)
         different =
           result1.viral_probability != result2.viral_probability or
-          result1.engagement_distribution.p50 != result2.engagement_distribution.p50 or
-          result1.peak_performance_window != result2.peak_performance_window
+            result1.engagement_distribution.p50 != result2.engagement_distribution.p50 or
+            result1.peak_performance_window != result2.peak_performance_window
 
         assert different, "Results should differ with different seeds"
       end
     end
 
     property "platform gates are deterministic" do
-      check all content <- string(:alphanumeric, min_length: 10, max_length: 500),
-                seed <- positive_integer() do
-
+      check all(
+              content <- string(:alphanumeric, min_length: 10, max_length: 500),
+              seed <- positive_integer()
+            ) do
         input = build_test_input(content, "x", seed)
         features = extract_test_features(content)
         weak_signals = []
 
         # Run multiple times with same input
-        results = for _ <- 1..3 do
-          CoreEngine.evaluate_platform_gates(input, features, weak_signals)
-        end
+        results =
+          for _ <- 1..3 do
+            CoreEngine.evaluate_platform_gates(input, features, weak_signals)
+          end
 
         # All results should be identical
         first = hd(results)
+
         for result <- tl(results) do
           assert result.primary_platform == first.primary_platform
           assert result.platform_scores == first.platform_scores
@@ -241,10 +249,11 @@ defmodule Sparkline.Analysis.CoreContractTest do
     end
 
     property "counterfactuals generation is deterministic" do
-      check all content <- string(:alphanumeric, min_length: 50, max_length: 200),
-                depth <- integer(1..5),
-                seed <- positive_integer() do
-
+      check all(
+              content <- string(:alphanumeric, min_length: 50, max_length: 200),
+              depth <- integer(1..5),
+              seed <- positive_integer()
+            ) do
         input_map = %{
           content: content,
           platform: "instagram",
@@ -258,12 +267,14 @@ defmodule Sparkline.Analysis.CoreContractTest do
         features = extract_test_features(content)
 
         # Generate counterfactuals multiple times
-        results = for _ <- 1..3 do
-          CoreEngine.generate_counterfactuals(input, features)
-        end
+        results =
+          for _ <- 1..3 do
+            CoreEngine.generate_counterfactuals(input, features)
+          end
 
         # All should be identical
         first = hd(results)
+
         for result <- tl(results) do
           assert result.scenario_count == first.scenario_count
           assert length(result.scenarios) == length(first.scenarios)
@@ -283,7 +294,8 @@ defmodule Sparkline.Analysis.CoreContractTest do
   describe "Performance requirements" do
     test "CORE analysis completes within 10 seconds for typical input" do
       input_map = %{
-        content: "This is a test post about #technology and #innovation. Check out our latest breakthrough!",
+        content:
+          "This is a test post about #technology and #innovation. Check out our latest breakthrough!",
         platform: "linkedin",
         deterministic_seed: 42,
         simulation_iterations: 1000,
@@ -302,7 +314,8 @@ defmodule Sparkline.Analysis.CoreContractTest do
       result = CoreEngine.analyze(input, features, weak_signals)
       duration = System.monotonic_time(:millisecond) - start
 
-      assert duration < 10000  # Must be under 10 seconds
+      # Must be under 10 seconds
+      assert duration < 10000
       assert result.api_version == "1.0.0"
       assert result.analysis_mode == "core"
       assert result.deterministic_seed == 42
@@ -314,8 +327,10 @@ defmodule Sparkline.Analysis.CoreContractTest do
         content: String.duplicate("Test content ", 100),
         platform: "x",
         deterministic_seed: 999,
-        simulation_iterations: 10000,  # Maximum allowed
-        counterfactual_depth: 5,       # Maximum allowed
+        # Maximum allowed
+        simulation_iterations: 10000,
+        # Maximum allowed
+        counterfactual_depth: 5,
         target_audience: "general",
         content_goal: "engagement"
       }
@@ -331,7 +346,8 @@ defmodule Sparkline.Analysis.CoreContractTest do
       duration = System.monotonic_time(:millisecond) - start
 
       # Even with max parameters, should complete reasonably
-      assert duration < 15000  # 15 seconds grace for max load
+      # 15 seconds grace for max load
+      assert duration < 15000
     end
   end
 
@@ -358,7 +374,8 @@ defmodule Sparkline.Analysis.CoreContractTest do
       deterministic_seed: seed,
       target_audience: "general",
       content_goal: "engagement",
-      simulation_iterations: 100  # Small for testing
+      # Small for testing
+      simulation_iterations: 100
     }
 
     {:ok, input} = CoreContract.validate_input(input_map)

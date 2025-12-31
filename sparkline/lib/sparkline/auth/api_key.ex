@@ -11,7 +11,6 @@ defmodule Sparkline.Auth.ApiKey do
 
   schema "api_keys" do
     field :workspace_id, :binary_id
-    field :user_id, :binary_id # Add user_id field for association
     field :created_by_id, :binary_id
     field :name, :string
     field :description, :string

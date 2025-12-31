@@ -6,7 +6,8 @@ defmodule Sparkline.Core.PlatformIntelligenceTest do
   describe "platform intelligence validation" do
     test "provides explicit, auditable reasoning for each platform" do
       input = %{
-        content: "Just launched our new AI-powered analytics dashboard! 🚀 It provides real-time insights and predictive metrics for business growth. Check it out and let me know what you think! #AI #Analytics #Innovation",
+        content:
+          "Just launched our new AI-powered analytics dashboard! 🚀 It provides real-time insights and predictive metrics for business growth. Check it out and let me know what you think! #AI #Analytics #Innovation",
         platform: "multi",
         target_audience: "professional",
         content_goal: "product_launch"
@@ -48,8 +49,11 @@ defmodule Sparkline.Core.PlatformIntelligenceTest do
       IO.inspect(x_analysis, label: "X Analysis")
 
       # Adjusted assertion - X has good scoring for this content
-      assert x_analysis.total_score >= 0.45  # Relaxed slightly to allow for calculation variations
-      assert x_analysis.reasoning =~ "Fits within character limit" or x_analysis.reasoning =~ "fit for x"
+      # Relaxed slightly to allow for calculation variations
+      assert x_analysis.total_score >= 0.45
+
+      assert x_analysis.reasoning =~ "Fits within character limit" or
+               x_analysis.reasoning =~ "fit for x"
 
       # Verify cross-posting strategy
       assert Map.has_key?(result, :cross_posting_strategy)
@@ -108,7 +112,8 @@ defmodule Sparkline.Core.PlatformIntelligenceTest do
 
     test "generates intelligent cross-posting strategy with timing" do
       input = %{
-        content: "Breaking news: Our startup just secured $10M in Series A funding! This will help us expand our AI research team and accelerate product development. Grateful for the support from our investors and community! 🎉 #StartupLife #AI #Funding",
+        content:
+          "Breaking news: Our startup just secured $10M in Series A funding! This will help us expand our AI research team and accelerate product development. Grateful for the support from our investors and community! 🎉 #StartupLife #AI #Funding",
         platform: "multi",
         target_audience: "tech",
         content_goal: "announcement"
@@ -149,7 +154,8 @@ defmodule Sparkline.Core.PlatformIntelligenceTest do
     test "accurately predicts platform performance with confidence scores" do
       # Test with TikTok-optimized content
       input = %{
-        content: "POV: You're trying to explain Web3 to your parents 😂 #Web3 #CryptoHumor #TechTok",
+        content:
+          "POV: You're trying to explain Web3 to your parents 😂 #Web3 #CryptoHumor #TechTok",
         platform: "multi",
         target_audience: "gen_z",
         content_goal: "entertainment"
@@ -173,7 +179,8 @@ defmodule Sparkline.Core.PlatformIntelligenceTest do
       # TikTok should score highest
       tiktok_analysis = result.platform_analyses["tiktok"]
       assert tiktok_analysis.total_score > 0.6
-      assert tiktok_analysis.audience_fit == 0.9  # gen_z target
+      # gen_z target
+      assert tiktok_analysis.audience_fit == 0.9
 
       # Performance predictions should reflect scores
       tiktok_pred = result.performance_predictions["tiktok"]
@@ -190,7 +197,8 @@ defmodule Sparkline.Core.PlatformIntelligenceTest do
 
     test "explains reasoning transparently for each platform decision" do
       input = %{
-        content: "Here's a comprehensive analysis of Q4 market trends with actionable insights for portfolio optimization. Our research indicates significant opportunities in emerging markets... [500+ word professional article]",
+        content:
+          "Here's a comprehensive analysis of Q4 market trends with actionable insights for portfolio optimization. Our research indicates significant opportunities in emerging markets... [500+ word professional article]",
         platform: "multi",
         target_audience: "professional",
         content_goal: "thought_leadership"
@@ -227,6 +235,7 @@ defmodule Sparkline.Core.PlatformIntelligenceTest do
 
       # X should mention character limit issues
       x_analysis = result.platform_analyses["x"]
+
       if features.word_count > 280 do
         x_edits = result.platform_specific_edits["x"]
         assert Enum.any?(x_edits, &(&1 =~ "280" or &1 =~ "thread"))

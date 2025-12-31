@@ -33,8 +33,10 @@ defmodule Sparkline.Auth.Guardian do
   """
   @spec generate_tokens(User.t()) :: {:ok, String.t(), String.t()} | {:error, any()}
   def generate_tokens(%User{} = user) do
-    with {:ok, access_token, _claims} <- encode_and_sign(user, %{}, token_type: "access", ttl: {15, :minute}),
-         {:ok, refresh_token, _claims} <- encode_and_sign(user, %{}, token_type: "refresh", ttl: {7, :day}) do
+    with {:ok, access_token, _claims} <-
+           encode_and_sign(user, %{}, token_type: "access", ttl: {15, :minute}),
+         {:ok, refresh_token, _claims} <-
+           encode_and_sign(user, %{}, token_type: "refresh", ttl: {7, :day}) do
       {:ok, access_token, refresh_token}
     end
   end
@@ -44,7 +46,8 @@ defmodule Sparkline.Auth.Guardian do
   """
   @spec refresh_access_token(String.t()) :: {:ok, String.t()} | {:error, any()}
   def refresh_access_token(refresh_token) do
-    with {:ok, _old_stuff, {new_token, _new_claims}} <- exchange(refresh_token, "refresh", "access") do
+    with {:ok, _old_stuff, {new_token, _new_claims}} <-
+           exchange(refresh_token, "refresh", "access") do
       {:ok, new_token}
     end
   end

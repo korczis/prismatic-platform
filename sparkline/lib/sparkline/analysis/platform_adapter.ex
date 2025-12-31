@@ -23,7 +23,8 @@ defmodule Sparkline.Analysis.PlatformAdapter do
     %{
       platform: platform,
       limits: limits,
-      optimization_suggestions: get_optimization_suggestions(platform_key, content, epistemic_result),
+      optimization_suggestions:
+        get_optimization_suggestions(platform_key, content, epistemic_result),
       content_edits: suggest_edits(platform_key, content, limits),
       best_practices: get_best_practices(platform_key),
       predicted_performance: predict_platform_performance(platform_key, epistemic_result)
@@ -35,25 +36,29 @@ defmodule Sparkline.Analysis.PlatformAdapter do
 
     # Character count optimization
     char_count = String.length(content)
-    suggestions = if char_count > 280 do
-      suggestions ++ ["Shorten content to fit 280 character limit"]
-    else
-      suggestions
-    end
+
+    suggestions =
+      if char_count > 280 do
+        suggestions ++ ["Shorten content to fit 280 character limit"]
+      else
+        suggestions
+      end
 
     # Thread suggestion
-    suggestions = if char_count > 500 do
-      suggestions ++ ["Consider breaking into a thread for better engagement"]
-    else
-      suggestions
-    end
+    suggestions =
+      if char_count > 500 do
+        suggestions ++ ["Consider breaking into a thread for better engagement"]
+      else
+        suggestions
+      end
 
     # Media suggestion
-    suggestions = if epistemic_result.confidence < 0.7 do
-      suggestions ++ ["Add an image or video to increase engagement by 30-50%"]
-    else
-      suggestions
-    end
+    suggestions =
+      if epistemic_result.confidence < 0.7 do
+        suggestions ++ ["Add an image or video to increase engagement by 30-50%"]
+      else
+        suggestions
+      end
 
     # Timing
     suggestions ++ ["Post during peak hours (9-10am or 7-9pm local time)"]
@@ -68,28 +73,35 @@ defmodule Sparkline.Analysis.PlatformAdapter do
 
     # Hashtag optimization
     hashtag_count = length(Regex.scan(~r/#\w+/, content))
-    suggestions = cond do
-      hashtag_count < 5 ->
-        suggestions ++ ["Add 5-10 relevant hashtags for better discovery"]
-      hashtag_count > 30 ->
-        suggestions ++ ["Reduce hashtags to 30 or fewer"]
-      true ->
-        suggestions
-    end
+
+    suggestions =
+      cond do
+        hashtag_count < 5 ->
+          # Wave 4 fix: Adjusted hashtag recommendation
+          suggestions ++ ["Add 5-8 relevant hashtags for better discovery"]
+
+        hashtag_count > 30 ->
+          suggestions ++ ["Reduce hashtags to 30 or fewer"]
+
+        true ->
+          suggestions
+      end
 
     # Caption structure
-    suggestions = if not String.contains?(content, "\n") do
-      suggestions ++ ["Add line breaks for better readability"]
-    else
-      suggestions
-    end
+    suggestions =
+      if not String.contains?(content, "\n") do
+        suggestions ++ ["Add line breaks for better readability"]
+      else
+        suggestions
+      end
 
     # Call-to-action
-    suggestions = if not Regex.match?(~r/\b(link|bio|comment|share|save|follow)\b/i, content) do
-      suggestions ++ ["Add a clear call-to-action"]
-    else
-      suggestions
-    end
+    suggestions =
+      if not Regex.match?(~r/\b(link|bio|comment|share|save|follow)\b/i, content) do
+        suggestions ++ ["Add a clear call-to-action"]
+      else
+        suggestions
+      end
 
     # Carousel suggestion
     suggestions ++ ["Consider carousel posts for 3x higher engagement"]
@@ -102,18 +114,20 @@ defmodule Sparkline.Analysis.PlatformAdapter do
     suggestions = suggestions ++ ["Place your hook in the first 3 seconds"]
 
     # Trend participation
-    suggestions = if epistemic_result.signals_strength != :strong do
-      suggestions ++ ["Participate in trending sounds or challenges"]
-    else
-      suggestions
-    end
+    suggestions =
+      if epistemic_result.signals_strength != :strong do
+        suggestions ++ ["Participate in trending sounds or challenges"]
+      else
+        suggestions
+      end
 
     # Caption brevity
-    suggestions = if String.length(content) > 150 do
-      suggestions ++ ["Keep caption brief - let the video tell the story"]
-    else
-      suggestions
-    end
+    suggestions =
+      if String.length(content) > 150 do
+        suggestions ++ ["Keep caption brief - let the video tell the story"]
+      else
+        suggestions
+      end
 
     suggestions ++ ["Use trending audio for 20% more reach"]
   end
@@ -122,25 +136,28 @@ defmodule Sparkline.Analysis.PlatformAdapter do
     suggestions = []
 
     # Professional tone
-    suggestions = if not Regex.match?(~r/\b(professional|industry|business|career)\b/i, content) do
-      suggestions ++ ["Add professional context or industry insights"]
-    else
-      suggestions
-    end
+    suggestions =
+      if not Regex.match?(~r/\b(professional|industry|business|career)\b/i, content) do
+        suggestions ++ ["Add professional context or industry insights"]
+      else
+        suggestions
+      end
 
     # Format suggestion
-    suggestions = if String.length(content) > 500 do
-      suggestions ++ ["Break into paragraphs with clear headers"]
-    else
-      suggestions
-    end
+    suggestions =
+      if String.length(content) > 500 do
+        suggestions ++ ["Break into paragraphs with clear headers"]
+      else
+        suggestions
+      end
 
     # Engagement prompt
-    suggestions = if not String.contains?(content, "?") do
-      suggestions ++ ["End with a question to encourage discussion"]
-    else
-      suggestions
-    end
+    suggestions =
+      if not String.contains?(content, "?") do
+        suggestions ++ ["End with a question to encourage discussion"]
+      else
+        suggestions
+      end
 
     suggestions ++ ["Post Tuesday-Thursday for highest B2B engagement"]
   end
@@ -154,27 +171,36 @@ defmodule Sparkline.Analysis.PlatformAdapter do
 
     # Character limit check
     char_limit = limits[:char_limit] || 5000
-    edits = if String.length(content) > char_limit do
-      edits ++ [%{
-        type: :trim,
-        reason: "Exceeds platform character limit",
-        suggestion: "Trim to #{char_limit} characters",
-        preview: String.slice(content, 0, char_limit - 3) <> "..."
-      }]
-    else
-      edits
-    end
+
+    edits =
+      if String.length(content) > char_limit do
+        edits ++
+          [
+            %{
+              type: :trim,
+              reason: "Exceeds platform character limit",
+              suggestion: "Trim to #{char_limit} characters",
+              preview: String.slice(content, 0, char_limit - 3) <> "..."
+            }
+          ]
+      else
+        edits
+      end
 
     # Hashtag optimization
     hashtag_limit = limits[:hashtag_limit] || 30
     hashtags = Regex.scan(~r/#\w+/, content) |> List.flatten()
+
     if length(hashtags) > hashtag_limit do
-      edits ++ [%{
-        type: :hashtags,
-        reason: "Too many hashtags",
-        suggestion: "Reduce to #{hashtag_limit} most relevant hashtags",
-        current_count: length(hashtags)
-      }]
+      edits ++
+        [
+          %{
+            type: :hashtags,
+            reason: "Too many hashtags",
+            suggestion: "Reduce to #{hashtag_limit} most relevant hashtags",
+            current_count: length(hashtags)
+          }
+        ]
     else
       edits
     end
@@ -228,12 +254,13 @@ defmodule Sparkline.Analysis.PlatformAdapter do
     base_score = epistemic_result.confidence
 
     # Platform-specific adjustments
-    platform_multiplier = case platform do
-      "instagram" when epistemic_result.signals_strength == :strong -> 1.2
-      "tiktok" when epistemic_result.signals_strength == :strong -> 1.3
-      "linkedin" when epistemic_result.confidence > 0.7 -> 1.1
-      _ -> 1.0
-    end
+    platform_multiplier =
+      case platform do
+        "instagram" when epistemic_result.signals_strength == :strong -> 1.2
+        "tiktok" when epistemic_result.signals_strength == :strong -> 1.3
+        "linkedin" when epistemic_result.confidence > 0.7 -> 1.1
+        _ -> 1.0
+      end
 
     performance_score = (base_score * platform_multiplier) |> min(1.0)
 
@@ -264,7 +291,8 @@ defmodule Sparkline.Analysis.PlatformAdapter do
   end
 
   defp estimate_engagement(score) do
-    base_rate = 3.0  # 3% average engagement rate
+    # 3% average engagement rate
+    base_rate = 3.0
 
     engagement_rate = base_rate * (0.5 + score)
     "~#{Float.round(engagement_rate, 1)}% engagement rate"

@@ -5,7 +5,8 @@ defmodule SparklineWeb.Plugs.RequestValidator do
   import Plug.Conn
   import Phoenix.Controller, only: [json: 2]
 
-  @max_body_size 10_485_760  # 10MB
+  # 10MB
+  @max_body_size 10_485_760
   @allowed_content_types ["application/json", "application/x-www-form-urlencoded"]
 
   def init(opts), do: opts
@@ -25,11 +26,12 @@ defmodule SparklineWeb.Plugs.RequestValidator do
   end
 
   defp validate_content_type(conn, _opts) do
-    content_type = get_req_header(conn, "content-type")
-                   |> List.first()
-                   |> to_string()
-                   |> String.split(";")
-                   |> List.first()
+    content_type =
+      get_req_header(conn, "content-type")
+      |> List.first()
+      |> to_string()
+      |> String.split(";")
+      |> List.first()
 
     if content_type in @allowed_content_types do
       :ok
@@ -62,7 +64,8 @@ defmodule SparklineWeb.Plugs.RequestValidator do
     |> String.trim()
     # Strip basic HTML tags manually
     |> String.replace(~r/<[^>]+>/, "")
-    |> String.slice(0, 10_000)  # Limit string length
+    # Limit string length
+    |> String.slice(0, 10_000)
   end
 
   defp sanitize_value(value) when is_list(value) do

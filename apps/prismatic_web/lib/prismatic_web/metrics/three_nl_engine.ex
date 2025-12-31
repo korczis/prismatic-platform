@@ -66,9 +66,13 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticWeb.Metrics.ThreeNLEngine.{LogicLayer, NeuralLayer, LinguisticLayer, FusionLayer}
+  alias PrismaticWeb.Metrics.ThreeNLEngine.FusionLayer
+  alias PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer
+  alias PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer
+  alias PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer
+
+  require Logger
 
   @default_config %{
     l1_enabled: true,
@@ -93,18 +97,18 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine do
   @type metric_name :: atom() | String.t()
   @type metric_entry :: %{timestamp: DateTime.t(), value: number(), context: map()}
   @type layer_result :: %{
-    layer: :l1_logic | :l2_neural | :l3_linguistic,
-    confidence: float(),
-    findings: list(map()),
-    processing_time_us: non_neg_integer()
-  }
+          layer: :l1_logic | :l2_neural | :l3_linguistic,
+          confidence: float(),
+          findings: list(map()),
+          processing_time_us: non_neg_integer()
+        }
   @type fusion_result :: %{
-    overall_confidence: float(),
-    layer_results: list(layer_result()),
-    synthesis: map(),
-    recommendations: list(String.t()),
-    processing_time_us: non_neg_integer()
-  }
+          overall_confidence: float(),
+          layer_results: list(layer_result()),
+          synthesis: map(),
+          recommendations: list(String.t()),
+          processing_time_us: non_neg_integer()
+        }
 
   ## Public API
 
@@ -148,7 +152,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine do
       # }
   """
   @spec analyze(metric_name(), list(metric_entry()), keyword()) ::
-    {:ok, fusion_result()} | {:error, term()}
+          {:ok, fusion_result()} | {:error, term()}
   def analyze(metric_name, history, opts \\ []) when is_list(history) do
     GenServer.call(__MODULE__, {:analyze, metric_name, history, opts}, 30_000)
   end
@@ -234,6 +238,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine do
 
     # Check cache
     cache_key = {metric_name, length(history), List.last(history)}
+
     case check_cache(state.cache, cache_key, state.config.cache_ttl_seconds) do
       {:hit, result} ->
         state = update_metrics(state, :cache_hits)
@@ -283,6 +288,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine do
     case NeuralLayer.train(metric_name, history, opts, state.neural_state) do
       {:ok, new_neural_state} ->
         {:reply, :ok, %{state | neural_state: new_neural_state}}
+
       error ->
         {:reply, error, state}
     end
@@ -298,6 +304,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine do
       neural_layer: NeuralLayer.get_stats(state.neural_state),
       linguistic_layer: LinguisticLayer.get_stats(state.linguistic_state)
     }
+
     {:reply, {:ok, stats}, state}
   end
 
@@ -342,9 +349,12 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine do
 
   defp check_cache(cache, key, ttl_seconds) do
     case Map.get(cache, key) do
-      nil -> :miss
+      nil ->
+        :miss
+
       {timestamp, result} ->
         age_seconds = DateTime.diff(DateTime.utc_now(), timestamp, :second)
+
         if age_seconds < ttl_seconds do
           {:hit, result}
         else
@@ -463,6 +473,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
         case apply_matcher(matcher, values, state.config) do
           {:match, confidence, details} ->
             %{pattern: pattern_name, confidence: confidence, details: details}
+
           :no_match ->
             nil
         end
@@ -477,11 +488,10 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
           case evaluate_rule(values, op, threshold) do
             {:triggered, confidence} ->
               %{rule: rule_name, confidence: confidence, message: message, threshold: threshold}
+
             :not_triggered ->
               nil
           end
-        else
-          nil
         end
       end)
       |> Enum.reject(&is_nil/1)
@@ -529,6 +539,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
           spike_count = length(spikes)
           confidence = min(spike_count / length(values) * 10, 1.0)
           {:match, confidence, %{spike_count: spike_count, threshold: threshold * std_dev}}
+
         [] ->
           :no_match
       end
@@ -587,7 +598,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
     else
       mean = Enum.sum(values) / length(values)
       std_dev = calculate_std_dev(values, mean)
-      cv = if mean != 0, do: std_dev / abs(mean), else: 0
+      cv = if mean == 0, do: 0, else: std_dev / abs(mean)
 
       if cv < 0.1 do
         {:match, 1.0 - cv, %{coefficient_of_variation: Float.round(cv, 4)}}
@@ -610,7 +621,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
       last_avg = Enum.sum(last_quarter) / length(last_quarter)
 
       # Check for significant degradation (last quarter worse than first)
-      degradation_ratio = if first_avg != 0, do: (last_avg - first_avg) / abs(first_avg), else: 0
+      degradation_ratio = if first_avg == 0, do: 0, else: (last_avg - first_avg) / abs(first_avg)
 
       if degradation_ratio > 0.2 do
         {:match, min(degradation_ratio, 1.0), %{degradation_percent: Float.round(degradation_ratio * 100, 2)}}
@@ -623,11 +634,9 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
   ## Private Functions
 
   defp apply_matcher(matcher, values, config) do
-    try do
-      matcher.(values, config)
-    rescue
-      _ -> :no_match
-    end
+    matcher.(values, config)
+  rescue
+    _ -> :no_match
   end
 
   defp metric_matches?(metric_name, pattern) when is_atom(metric_name) and is_atom(pattern) do
@@ -678,10 +687,16 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
         case pattern.pattern do
           :spike ->
             [%{type: :causal, from: :spike_detected, to: :potential_anomaly, confidence: pattern.confidence} | acc]
+
           :trend_increasing ->
             [%{type: :causal, from: :increasing_trend, to: :capacity_concern, confidence: pattern.confidence} | acc]
+
           :degradation ->
-            [%{type: :causal, from: :degradation_detected, to: :performance_issue, confidence: pattern.confidence} | acc]
+            [
+              %{type: :causal, from: :degradation_detected, to: :performance_issue, confidence: pattern.confidence}
+              | acc
+            ]
+
           _ ->
             acc
         end
@@ -690,7 +705,10 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
     # Infer from rules
     inferences =
       Enum.reduce(rules, inferences, fn rule, acc ->
-        [%{type: :rule_triggered, rule: rule.rule, severity: infer_severity(rule.confidence), message: rule.message} | acc]
+        [
+          %{type: :rule_triggered, rule: rule.rule, severity: infer_severity(rule.confidence), message: rule.message}
+          | acc
+        ]
       end)
 
     # Add metric-specific inferences
@@ -708,10 +726,13 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
     cond do
       String.contains?(metric_str, "latency") ->
         [%{type: :domain_knowledge, insight: "Latency metrics indicate response time performance"} | inferences]
+
       String.contains?(metric_str, "throughput") ->
         [%{type: :domain_knowledge, insight: "Throughput metrics indicate system capacity utilization"} | inferences]
+
       String.contains?(metric_str, "error") ->
         [%{type: :domain_knowledge, insight: "Error metrics indicate reliability and stability"} | inferences]
+
       true ->
         inferences
     end
@@ -723,8 +744,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
     inference_count_factor = min(length(inferences) / 5, 1.0)
 
     # Weighted combination
-    (pattern_confidence * 0.4 + rule_confidence * 0.4 + inference_count_factor * 0.2)
-    |> Float.round(3)
+    Float.round(pattern_confidence * 0.4 + rule_confidence * 0.4 + inference_count_factor * 0.2, 3)
   end
 
   defp calculate_std_dev(values, mean) do
@@ -737,6 +757,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
   end
 
   defp linear_regression(values) when length(values) < 2, do: {0.0, 0.0}
+
   defp linear_regression(values) do
     n = length(values)
     x = Enum.to_list(0..(n - 1))
@@ -744,9 +765,9 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
 
     sum_x = Enum.sum(x)
     sum_y = Enum.sum(y)
-    sum_xy = Enum.zip(x, y) |> Enum.map(fn {xi, yi} -> xi * yi end) |> Enum.sum()
-    sum_xx = Enum.map(x, &(&1 * &1)) |> Enum.sum()
-    sum_yy = Enum.map(y, &(&1 * &1)) |> Enum.sum()
+    sum_xy = x |> Enum.zip(y) |> Enum.map(fn {xi, yi} -> xi * yi end) |> Enum.sum()
+    sum_xx = x |> Enum.map(&(&1 * &1)) |> Enum.sum()
+    sum_yy = y |> Enum.map(&(&1 * &1)) |> Enum.sum()
 
     slope = (n * sum_xy - sum_x * sum_y) / (n * sum_xx - sum_x * sum_x + 0.0001)
 
@@ -754,7 +775,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer do
     ss_tot = sum_yy - sum_y * sum_y / n
     intercept = (sum_y - slope * sum_x) / n
     predicted = Enum.map(x, fn xi -> slope * xi + intercept end)
-    ss_res = Enum.zip(y, predicted) |> Enum.map(fn {yi, pi} -> :math.pow(yi - pi, 2) end) |> Enum.sum()
+    ss_res = y |> Enum.zip(predicted) |> Enum.map(fn {yi, pi} -> :math.pow(yi - pi, 2) end) |> Enum.sum()
     r_squared = if ss_tot == 0, do: 0.0, else: max(0.0, 1.0 - ss_res / ss_tot)
 
     {slope, r_squared}
@@ -853,6 +874,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
 
     # Learn optimal thresholds
     stats = calculate_statistical_features(values)
+
     learned_threshold = %{
       low: stats.mean - 2 * stats.std_dev,
       high: stats.mean + 2 * stats.std_dev,
@@ -865,9 +887,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
     new_history = [{metric_name, DateTime.utc_now(), length(values)} | Enum.take(state.training_history, 99)]
 
     # Update stats
-    new_stats = %{state.stats |
-      training_sessions: state.stats.training_sessions + 1
-    }
+    new_stats = %{state.stats | training_sessions: state.stats.training_sessions + 1}
 
     {:ok, %{state | learned_thresholds: new_thresholds, training_history: new_history, stats: new_stats}}
   end
@@ -876,7 +896,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
   Gets statistics for the Neural Layer.
   """
   @spec get_stats(state()) :: map()
-  def get_stats(state), do: Map.merge(state.stats, %{learned_thresholds_count: map_size(state.learned_thresholds)})
+  def get_stats(state), do: Map.put(state.stats, :learned_thresholds_count, map_size(state.learned_thresholds))
 
   ## Private Functions
 
@@ -925,6 +945,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
     index = max(0, round(length(sorted_list) * p / 100) - 1)
     Enum.at(sorted_list, index, 0)
   end
+
   defp percentile(_, _), do: 0.0
 
   defp calculate_skewness(values, mean, std_dev) when std_dev > 0 and length(values) > 2 do
@@ -932,16 +953,20 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
     sum_cubed = Enum.sum(Enum.map(values, fn v -> :math.pow((v - mean) / std_dev, 3) end))
     sum_cubed / n
   end
+
   defp calculate_skewness(_, _, _), do: 0.0
 
   defp calculate_kurtosis(values, mean, std_dev) when std_dev > 0 and length(values) > 3 do
     n = length(values)
     sum_fourth = Enum.sum(Enum.map(values, fn v -> :math.pow((v - mean) / std_dev, 4) end))
-    sum_fourth / n - 3  # Excess kurtosis
+    # Excess kurtosis
+    sum_fourth / n - 3
   end
+
   defp calculate_kurtosis(_, _, _), do: 0.0
 
   defp detect_anomalies(values, _stats) when length(values) < 5, do: []
+
   defp detect_anomalies(values, stats) do
     sorted = Enum.sort(values)
     q1 = percentile(sorted, 25)
@@ -968,14 +993,13 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
           index: index,
           value: value,
           z_score: Float.round(z_score, 2),
-          type: cond do
-            iqr_anomaly and z_anomaly -> :severe
-            z_anomaly -> :moderate
-            true -> :mild
-          end
+          type:
+            cond do
+              iqr_anomaly and z_anomaly -> :severe
+              z_anomaly -> :moderate
+              true -> :mild
+            end
         }
-      else
-        nil
       end
     end)
     |> Enum.reject(&is_nil/1)
@@ -1012,6 +1036,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
   end
 
   defp calculate_forecast_variance(values, _alpha) when length(values) < 2, do: 0.0
+
   defp calculate_forecast_variance(values, _alpha) do
     mean = Enum.sum(values) / length(values)
     Enum.sum(Enum.map(values, fn v -> :math.pow(v - mean, 2) end)) / length(values)
@@ -1019,7 +1044,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
 
   defp recommend_threshold(_values, stats, state) do
     # Check for learned thresholds first
-    learned = Map.values(state.learned_thresholds) |> List.first()
+    learned = state.learned_thresholds |> Map.values() |> List.first()
 
     if learned do
       %{
@@ -1040,6 +1065,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
   end
 
   defp recognize_patterns(values, _state) when length(values) < 10, do: []
+
   defp recognize_patterns(values, _state) do
     patterns = []
 
@@ -1064,11 +1090,13 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
     if variance == 0 do
       []
     else
-      1..max_lag
-      |> Enum.map(fn lag ->
+      Enum.map(1..max_lag, fn lag ->
         n = length(values) - lag
+
         covariance =
-          Enum.zip(Enum.take(values, n), Enum.drop(values, lag))
+          values
+          |> Enum.take(n)
+          |> Enum.zip(Enum.drop(values, lag))
           |> Enum.map(fn {v1, v2} -> (v1 - mean) * (v2 - mean) end)
           |> Enum.sum()
           |> Kernel./(n)
@@ -1077,6 +1105,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
       end)
     end
   end
+
   defp calculate_autocorrelation(_, _), do: []
 
   defp calculate_neural_confidence(stats, anomalies, forecast) do
@@ -1087,9 +1116,10 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer do
     anomaly_factor = max(0.5, 1.0 - length(anomalies) * 0.05)
 
     # Forecast confidence
-    forecast_confidence = if forecast == [], do: 0.5, else: Enum.sum(Enum.map(forecast, & &1.confidence)) / length(forecast)
+    forecast_confidence =
+      if forecast == [], do: 0.5, else: Enum.sum(Enum.map(forecast, & &1.confidence)) / length(forecast)
 
-    Float.round((data_quality * 0.4 + anomaly_factor * 0.3 + forecast_confidence * 0.3), 3)
+    Float.round(data_quality * 0.4 + anomaly_factor * 0.3 + forecast_confidence * 0.3, 3)
   end
 end
 
@@ -1212,13 +1242,15 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
     metric_str = humanize_metric_name(metric_name)
 
     # Extract findings from L1 and L2
-    l1_findings = Enum.find_value(layer_results, %{}, fn r ->
-      if r.layer == :l1_logic, do: r.findings, else: nil
-    end) || %{}
+    l1_findings =
+      Enum.find_value(layer_results, %{}, fn r ->
+        if r.layer == :l1_logic, do: r.findings
+      end) || %{}
 
-    l2_findings = Enum.find_value(layer_results, %{}, fn r ->
-      if r.layer == :l2_neural, do: r.findings, else: nil
-    end) || %{}
+    l2_findings =
+      Enum.find_value(layer_results, %{}, fn r ->
+        if r.layer == :l2_neural, do: r.findings
+      end) || %{}
 
     # Generate trend insight
     insights =
@@ -1228,17 +1260,32 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
             patterns
             |> Enum.map(fn p ->
               case p.pattern do
-                :trend_increasing -> "#{metric_str} is showing an increasing trend with #{round(p.confidence * 100)}% confidence."
-                :trend_decreasing -> "#{metric_str} is showing a decreasing trend with #{round(p.confidence * 100)}% confidence."
-                :spike -> "Spike activity detected in #{metric_str}."
-                :plateau -> "#{metric_str} has stabilized at a consistent level."
-                :degradation -> "Performance degradation detected in #{metric_str}."
-                :oscillation -> "#{metric_str} is oscillating, possibly indicating periodic behavior."
-                _ -> nil
+                :trend_increasing ->
+                  "#{metric_str} is showing an increasing trend with #{round(p.confidence * 100)}% confidence."
+
+                :trend_decreasing ->
+                  "#{metric_str} is showing a decreasing trend with #{round(p.confidence * 100)}% confidence."
+
+                :spike ->
+                  "Spike activity detected in #{metric_str}."
+
+                :plateau ->
+                  "#{metric_str} has stabilized at a consistent level."
+
+                :degradation ->
+                  "Performance degradation detected in #{metric_str}."
+
+                :oscillation ->
+                  "#{metric_str} is oscillating, possibly indicating periodic behavior."
+
+                _ ->
+                  nil
               end
             end)
             |> Enum.reject(&is_nil/1)
+
           pattern_insights ++ insights
+
         _ ->
           insights
       end
@@ -1248,14 +1295,17 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
       case get_in(l2_findings, [:anomalies]) do
         [_ | _] = anomalies ->
           anomaly_count = length(anomalies)
-          severe_count = Enum.count(anomalies, & &1.type == :severe)
+          severe_count = Enum.count(anomalies, &(&1.type == :severe))
+
           insight =
             if severe_count > 0 do
               "#{anomaly_count} anomalies detected in #{metric_str}, including #{severe_count} severe outliers requiring immediate attention."
             else
               "#{anomaly_count} mild anomalies detected in #{metric_str}. Consider monitoring for patterns."
             end
+
           [insight | insights]
+
         _ ->
           insights
       end
@@ -1265,7 +1315,12 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
       case get_in(l2_findings, [:forecast]) do
         [_ | _] = forecast ->
           first_forecast = List.first(forecast)
-          ["Based on current trends, #{metric_str} is predicted to be approximately #{first_forecast.predicted} in the next period." | insights]
+
+          [
+            "Based on current trends, #{metric_str} is predicted to be approximately #{first_forecast.predicted} in the next period."
+            | insights
+          ]
+
         _ ->
           insights
       end
@@ -1278,13 +1333,15 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
     metric_str = humanize_metric_name(metric_name)
 
     # Extract findings
-    l1_findings = Enum.find_value(layer_results, %{}, fn r ->
-      if r.layer == :l1_logic, do: r.findings, else: nil
-    end) || %{}
+    l1_findings =
+      Enum.find_value(layer_results, %{}, fn r ->
+        if r.layer == :l1_logic, do: r.findings
+      end) || %{}
 
-    l2_findings = Enum.find_value(layer_results, %{}, fn r ->
-      if r.layer == :l2_neural, do: r.findings, else: nil
-    end) || %{}
+    l2_findings =
+      Enum.find_value(layer_results, %{}, fn r ->
+        if r.layer == :l2_neural, do: r.findings
+      end) || %{}
 
     # Pattern-based recommendations
     recommendations =
@@ -1294,14 +1351,24 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
             case p.pattern do
               :trend_increasing ->
                 ["Consider setting up capacity alerts for #{metric_str} as it continues to increase." | acc]
+
               :degradation ->
-                ["Investigate root cause of #{metric_str} degradation. Check recent deployments or configuration changes." | acc]
+                [
+                  "Investigate root cause of #{metric_str} degradation. Check recent deployments or configuration changes."
+                  | acc
+                ]
+
               :spike ->
-                ["Review spike patterns in #{metric_str}. Consider implementing rate limiting or circuit breakers." | acc]
+                [
+                  "Review spike patterns in #{metric_str}. Consider implementing rate limiting or circuit breakers."
+                  | acc
+                ]
+
               _ ->
                 acc
             end
           end)
+
         _ ->
           recommendations
       end
@@ -1313,6 +1380,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
           Enum.reduce(rules, recommendations, fn rule, acc ->
             [rule.message | acc]
           end)
+
         _ ->
           recommendations
       end
@@ -1322,6 +1390,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
       case get_in(l2_findings, [:threshold_recommendation]) do
         %{source: :statistical, low: low, high: high} ->
           ["Consider setting thresholds for #{metric_str}: low=#{low}, high=#{high}" | recommendations]
+
         _ ->
           recommendations
       end
@@ -1333,9 +1402,10 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
     metric_str = humanize_metric_name(metric_name)
 
     # Get statistics
-    l2_findings = Enum.find_value(layer_results, %{}, fn r ->
-      if r.layer == :l2_neural, do: r.findings, else: nil
-    end) || %{}
+    l2_findings =
+      Enum.find_value(layer_results, %{}, fn r ->
+        if r.layer == :l2_neural, do: r.findings
+      end) || %{}
 
     stats = get_in(l2_findings, [:statistics]) || %{}
 
@@ -1372,8 +1442,10 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
     question_lower = String.downcase(question)
 
     metrics =
-      ["latency", "throughput", "error", "memory", "cpu", "response"]
-      |> Enum.filter(&String.contains?(question_lower, &1))
+      Enum.filter(
+        ["latency", "throughput", "error", "memory", "cpu", "response"],
+        &String.contains?(question_lower, &1)
+      )
 
     time_references =
       cond do
@@ -1395,15 +1467,21 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
       case intent do
         :causal ->
           metrics_str = Enum.join(entities.metrics, ", ")
+
           "To determine the cause of #{metrics_str} issues, I recommend checking: 1) Recent deployments, 2) Infrastructure changes, 3) Traffic patterns, 4) Dependency health."
+
         :status ->
           "Current metrics are being analyzed. Please use the analyze function for detailed real-time status."
+
         :forecast ->
           "Based on historical patterns, I can provide forecasts using the analyze function with time-series data."
+
         :recommendation ->
           "For improvement recommendations, run a full analysis on your metrics. Common optimizations include: caching, connection pooling, and horizontal scaling."
+
         :comparison ->
           "For metric comparisons, please provide specific metrics to compare using the analyze function."
+
         :general ->
           "I can help analyze your metrics. Try asking about specific metrics like latency, throughput, or error rates."
       end
@@ -1415,19 +1493,24 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer do
     }
   end
 
-  defp suggest_actions(:causal), do: ["Run root cause analysis", "Check deployment logs", "Review infrastructure metrics"]
+  defp suggest_actions(:causal),
+    do: ["Run root cause analysis", "Check deployment logs", "Review infrastructure metrics"]
+
   defp suggest_actions(:status), do: ["View real-time dashboard", "Export current metrics", "Set up alerts"]
   defp suggest_actions(:forecast), do: ["Run trend analysis", "Configure forecasting", "Set capacity alerts"]
-  defp suggest_actions(:recommendation), do: ["Run optimization analysis", "Review best practices", "Schedule performance review"]
+
+  defp suggest_actions(:recommendation),
+    do: ["Run optimization analysis", "Review best practices", "Schedule performance review"]
+
   defp suggest_actions(_), do: ["Explore metrics dashboard", "Run full analysis"]
 
   defp humanize_metric_name(name) when is_atom(name), do: name |> Atom.to_string() |> humanize_metric_name()
+
   defp humanize_metric_name(name) when is_binary(name) do
     name
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp calculate_linguistic_confidence(insights, recommendations) do
@@ -1456,6 +1539,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.FusionLayer do
   def synthesize(layer_results, confidence_threshold, _state) do
     # Calculate overall confidence as weighted average
     total_weight = length(layer_results)
+
     weighted_confidence =
       if total_weight > 0 do
         Enum.sum(Enum.map(layer_results, & &1.confidence)) / total_weight
@@ -1498,10 +1582,13 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngine.FusionLayer do
     cond do
       String.contains?(metric_str, "latency") ->
         ["Optimize database queries and connection pooling for better latency." | base_recommendations]
+
       String.contains?(metric_str, "throughput") ->
         ["Consider horizontal scaling if throughput demands increase." | base_recommendations]
+
       String.contains?(metric_str, "error") ->
         ["Implement circuit breakers to prevent cascade failures." | base_recommendations]
+
       true ->
         base_recommendations
     end

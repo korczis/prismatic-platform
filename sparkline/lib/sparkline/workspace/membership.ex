@@ -15,12 +15,13 @@ defmodule Sparkline.Workspace.Membership do
     field :permissions, {:array, :string}, default: []
     field :invited_at, :utc_datetime
     field :accepted_at, :utc_datetime
-    field :revoked_at, :utc_datetime
+    # Map to the actual database column name
+    field :revoked_at, :utc_datetime, source: :deactivated_at
 
     belongs_to :user, Sparkline.Auth.User
     belongs_to :workspace, Sparkline.Workspace.Workspace
     belongs_to :invited_by, Sparkline.Auth.User
-    belongs_to :revoked_by, Sparkline.Auth.User
+    # Note: No revoked_by_id column in the database migration
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -48,8 +49,7 @@ defmodule Sparkline.Workspace.Membership do
       :invited_by_id,
       :invited_at,
       :accepted_at,
-      :revoked_at,
-      :revoked_by_id
+      :revoked_at
     ])
     |> validate_required([:role, :user_id, :workspace_id])
     |> validate_inclusion(:role, @roles)
@@ -63,26 +63,36 @@ defmodule Sparkline.Workspace.Membership do
   defp set_default_permissions(changeset) do
     role = get_field(changeset, :role)
 
-    default_perms = case role do
-      "owner" -> @permissions
-      "admin" -> [
-        "members.manage",
-        "api_keys.manage",
-        "analyses.create",
-        "analyses.view",
-        "analyses.delete",
-        "settings.manage"
-      ]
-      "member" -> [
-        "analyses.create",
-        "analyses.view",
-        "analyses.delete"
-      ]
-      "viewer" -> [
-        "analyses.view"
-      ]
-      _ -> []
-    end
+    default_perms =
+      case role do
+        "owner" ->
+          @permissions
+
+        "admin" ->
+          [
+            "members.manage",
+            "api_keys.manage",
+            "analyses.create",
+            "analyses.view",
+            "analyses.delete",
+            "settings.manage"
+          ]
+
+        "member" ->
+          [
+            "analyses.create",
+            "analyses.view",
+            "analyses.delete"
+          ]
+
+        "viewer" ->
+          [
+            "analyses.view"
+          ]
+
+        _ ->
+          []
+      end
 
     case get_change(changeset, :permissions) do
       nil -> put_change(changeset, :permissions, default_perms)
@@ -103,7 +113,7 @@ defmodule Sparkline.Workspace.Membership do
   """
   @spec has_any_permission?(t(), list(String.t())) :: boolean()
   def has_any_permission?(%__MODULE__{permissions: perms}, permissions) do
-    Enum.any?(permissions, & &1 in perms)
+    Enum.any?(permissions, &(&1 in perms))
   end
 
   @doc """
@@ -111,6 +121,6 @@ defmodule Sparkline.Workspace.Membership do
   """
   @spec has_all_permissions?(t(), list(String.t())) :: boolean()
   def has_all_permissions?(%__MODULE__{permissions: perms}, permissions) do
-    Enum.all?(permissions, & &1 in perms)
+    Enum.all?(permissions, &(&1 in perms))
   end
 end

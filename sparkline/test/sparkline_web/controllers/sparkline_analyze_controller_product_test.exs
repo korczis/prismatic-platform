@@ -13,7 +13,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
     test "returns complete product response contract", %{conn: conn} do
       # Test content for analysis
       request_body = %{
-        "content" => "Excited to announce our new AI platform! It leverages cutting-edge ML to deliver 10x performance improvements. #AI #Innovation #TechLeadership",
+        "content" =>
+          "Excited to announce our new AI platform! It leverages cutting-edge ML to deliver 10x performance improvements. #AI #Innovation #TechLeadership",
         "platform" => "linkedin",
         "timing" => "morning"
       }
@@ -50,6 +51,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
 
       # Verify counterfactuals
       assert is_list(response["counterfactuals"])
+
       if length(response["counterfactuals"]) > 0 do
         counterfactual = hd(response["counterfactuals"])
         assert counterfactual["change"]
@@ -73,7 +75,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
     test "makes correct posting decision based on confidence and uncertainty", %{conn: conn} do
       # Test with high-confidence content
       strong_content = %{
-        "content" => "Revolutionary breakthrough: Our quantum computing system achieved 1000-qubit coherence! This changes everything for cryptography and drug discovery. Peer-reviewed results: [link] #QuantumComputing #Science",
+        "content" =>
+          "Revolutionary breakthrough: Our quantum computing system achieved 1000-qubit coherence! This changes everything for cryptography and drug discovery. Peer-reviewed results: [link] #QuantumComputing #Science",
         "platform" => "x"
       }
 
@@ -163,7 +166,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
 
     test "provides epistemic explanations", %{conn: conn} do
       request_body = %{
-        "content" => "AI is transforming everything! Machine learning will solve all problems by 2025. Get ready for the singularity! #AI #Future",
+        "content" =>
+          "AI is transforming everything! Machine learning will solve all problems by 2025. Get ready for the singularity! #AI #Future",
         "platform" => "linkedin"
       }
 
@@ -185,7 +189,10 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
       end)
 
       # Limits should acknowledge epistemic boundaries
-      assert Enum.any?(response["explanations"]["limits"], &(String.contains?(&1, ["predict", "limited", "Cannot"])))
+      assert Enum.any?(
+               response["explanations"]["limits"],
+               &String.contains?(&1, ["predict", "limited", "Cannot"])
+             )
     end
 
     test "maintains determinism across identical requests", %{conn: conn} do
@@ -215,7 +222,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
 
       # Platform intelligence should be consistent
       assert response1["platform_intelligence"]["optimal_platform"] ==
-             response2["platform_intelligence"]["optimal_platform"]
+               response2["platform_intelligence"]["optimal_platform"]
     end
   end
 end

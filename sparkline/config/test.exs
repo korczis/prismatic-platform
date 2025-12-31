@@ -42,3 +42,7 @@ config :phoenix,
 
 # SECURITY: Ensure dev bypass is NEVER enabled in test
 config :sparkline, :dev_api_bypass, false
+
+# Run analysis processing synchronously in test environment
+# This prevents DBConnection.OwnershipError with SQL Sandbox
+config :sparkline, :analysis_async, false

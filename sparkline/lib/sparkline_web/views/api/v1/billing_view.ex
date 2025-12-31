@@ -98,7 +98,8 @@ defmodule SparklineWeb.Api.V1.BillingView do
           bank_last4: method.bank_last4
         })
 
-      _ -> base
+      _ ->
+        base
     end
   end
 end

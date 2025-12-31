@@ -300,7 +300,11 @@ defmodule Sparkline.Auth do
     else
       {encoded_token, user_token} = UserToken.build_email_token(user, "confirm")
       Repo.insert!(user_token)
-      Sparkline.Mailer.deliver_confirmation_instructions(user, confirmation_url_fun.(encoded_token))
+
+      Sparkline.Mailer.deliver_confirmation_instructions(
+        user,
+        confirmation_url_fun.(encoded_token)
+      )
     end
   end
 
@@ -332,7 +336,11 @@ defmodule Sparkline.Auth do
       when is_function(reset_password_url_fun, 1) do
     {encoded_token, user_token} = UserToken.build_email_token(user, "reset_password")
     Repo.insert!(user_token)
-    Sparkline.Mailer.deliver_reset_password_instructions(user, reset_password_url_fun.(encoded_token))
+
+    Sparkline.Mailer.deliver_reset_password_instructions(
+      user,
+      reset_password_url_fun.(encoded_token)
+    )
   end
 
   @doc """
@@ -394,7 +402,8 @@ defmodule Sparkline.Auth do
       "+" -> "-"
       "/" -> "_"
     end)
-    |> then(&"sk_#{&1}")  # Prefix with "sk_" for secret key
+    # Prefix with "sk_" for secret key
+    |> then(&"sk_#{&1}")
   end
 
   defp hash_api_key(api_key) do

@@ -17,23 +17,33 @@ defmodule Sparkline.Analysis do
     |> Repo.insert()
     |> case do
       {:ok, analysis} ->
-        # Start supervised async processing
-        task_spec = %{
-          id: "analysis_#{analysis.id}",
-          start: {Task, :start_link, [fn -> execute_analysis_safe(analysis) end]},
-          restart: :temporary
-        }
+        # Check config for sync vs async processing
+        if Application.get_env(:sparkline, :analysis_async, true) do
+          # Async mode (dev/prod): Start supervised async processing
+          task_spec = %{
+            id: "analysis_#{analysis.id}",
+            start: {Task, :start_link, [fn -> execute_analysis_safe(analysis) end]},
+            restart: :temporary
+          }
 
-        case DynamicSupervisor.start_child(Sparkline.AnalysisSupervisor, task_spec) do
-          {:ok, _pid} -> {:ok, analysis}
-          {:error, reason} ->
-            # Fallback: mark as failed immediately
-            update_analysis(analysis, %{
-              status: "failed",
-              error_message: "Failed to start analysis: #{inspect(reason)}",
-              failed_at: DateTime.utc_now()
-            })
-            {:ok, analysis}
+          case DynamicSupervisor.start_child(Sparkline.AnalysisSupervisor, task_spec) do
+            {:ok, _pid} ->
+              {:ok, analysis}
+
+            {:error, reason} ->
+              # Fallback: mark as failed immediately
+              update_analysis(analysis, %{
+                status: "failed",
+                error_message: "Failed to start analysis: #{inspect(reason)}",
+                failed_at: DateTime.utc_now()
+              })
+
+              {:ok, analysis}
+          end
+        else
+          # Sync mode (test): Run processing inline
+          execute_analysis_safe(analysis)
+          {:ok, analysis}
         end
 
       error ->
@@ -49,40 +59,47 @@ defmodule Sparkline.Analysis do
       # Update to processing with started_at timestamp
       analysis =
         case update_analysis(analysis, %{
-          status: "processing",
-          started_at: DateTime.utc_now()
-        }) do
+               status: "processing",
+               started_at: DateTime.utc_now()
+             }) do
           {:ok, updated_analysis} -> updated_analysis
-          {:error, _} -> analysis  # Continue with original if update fails
+          # Continue with original if update fails
+          {:error, _} -> analysis
         end
 
       # Execute analysis with timeout for lite mode
-      result = case analysis.analysis_type do
-        "lite" ->
-          # 2 second timeout for lite mode (user requirement)
-          task = Task.async(fn -> Analyzer.analyze(analysis) end)
-          try do
-            Task.await(task, 2000)
-          catch
-            :exit, {:timeout, _} -> {:error, "timeout"}
-          end
+      result =
+        case analysis.analysis_type do
+          "lite" ->
+            # 2 second timeout for lite mode (user requirement)
+            task = Task.async(fn -> Analyzer.analyze(analysis) end)
 
-        _ ->
-          # No timeout for pro/auto modes
-          Analyzer.analyze(analysis)
-      end
+            try do
+              Task.await(task, 2000)
+            catch
+              :exit, {:timeout, _} -> {:error, "timeout"}
+            end
+
+          _ ->
+            # No timeout for pro/auto modes
+            Analyzer.analyze(analysis)
+        end
 
       # Handle result
       case result do
         {:ok, analysis_result} ->
-          processing_time = case analysis.started_at do
-            nil -> nil
-            started -> DateTime.diff(DateTime.utc_now(), started, :millisecond)
-          end
+          processing_time =
+            case analysis.started_at do
+              nil -> nil
+              started -> DateTime.diff(DateTime.utc_now(), started, :millisecond)
+            end
+
+          # Normalize the result data to ensure it's JSON-safe
+          normalized_result = normalize_json_term(analysis_result)
 
           update_analysis(analysis, %{
             status: "completed",
-            result_data: analysis_result,
+            result_data: normalized_result,
             processing_time_ms: processing_time,
             completed_at: DateTime.utc_now()
           })
@@ -101,7 +118,6 @@ defmodule Sparkline.Analysis do
             failed_at: DateTime.utc_now()
           })
       end
-
     rescue
       e ->
         update_analysis(analysis, %{
@@ -161,8 +177,16 @@ defmodule Sparkline.Analysis do
   Updates an analysis.
   """
   def update_analysis(%Analysis{} = analysis, attrs) do
+    # Normalize result_data if present to ensure JSON safety
+    normalized_attrs =
+      if Map.has_key?(attrs, :result_data) do
+        Map.put(attrs, :result_data, normalize_json_term(attrs.result_data))
+      else
+        attrs
+      end
+
     analysis
-    |> Analysis.changeset(attrs)
+    |> Analysis.changeset(normalized_attrs)
     |> Repo.update()
   end
 
@@ -204,4 +228,35 @@ defmodule Sparkline.Analysis do
 
     Repo.one(query)
   end
+
+  # Helper function to normalize data structures for JSON encoding
+  defp normalize_json_term(term) do
+    cond do
+      # Convert tuples to lists recursively
+      is_tuple(term) ->
+        term |> Tuple.to_list() |> Enum.map(&normalize_json_term/1)
+
+      # Process lists recursively
+      is_list(term) ->
+        Enum.map(term, &normalize_json_term/1)
+
+      # Process maps recursively, converting atom keys to strings
+      is_map(term) and not is_struct(term) ->
+        term
+        |> Enum.into(%{}, fn {k, v} ->
+          {normalize_key(k), normalize_json_term(v)}
+        end)
+
+      # Preserve structs like DateTime and Decimal as-is
+      is_struct(term) ->
+        term
+
+      # Pass through primitive types
+      true ->
+        term
+    end
+  end
+
+  defp normalize_key(key) when is_atom(key), do: Atom.to_string(key)
+  defp normalize_key(key), do: key
 end

@@ -236,7 +236,9 @@ defmodule Mix.Tasks.NoMercy do
             "--include=*.ex",
             "--include=*.exs",
             "apps/"
-          ], stderr_to_stdout: true)
+          ],
+          stderr_to_stdout: true
+        )
 
       # Filter out safe usages
       unsafe_lines =

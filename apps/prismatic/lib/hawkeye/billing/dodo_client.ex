@@ -26,6 +26,11 @@ defmodule Hawkeye.Billing.DodoClient do
           checkout_id: String.t()
         }
 
+  @type usage_report :: %{
+          type: String.t(),
+          data: map()
+        }
+
   # Client API
 
   @doc """
@@ -112,6 +117,65 @@ defmodule Hawkeye.Billing.DodoClient do
         Logger.error("[DodoClient] HTTP request failed",
           error: inspect(reason),
           user_id: params.user_id
+        )
+
+        error
+    end
+  end
+
+  @doc """
+  Reports usage data to Dodo Payments for billing purposes.
+
+  ## Parameters
+  - usage_report: Usage data including type and details
+
+  ## Returns
+  - {:ok, response} on successful reporting
+  - {:error, term()} on failure
+
+  ## Examples
+
+      iex> usage_report = %{
+      ...>   type: "usage.enrichment",
+      ...>   data: %{
+      ...>     workspace_id: "ws_123",
+      ...>     enrichment_type: :ip_info,
+      ...>     usage: %{used: 15, limit: 100, remaining: 85},
+      ...>     timestamp: "2025-12-28T10:00:00Z",
+      ...>     unit_cost: 0.01
+      ...>   }
+      ...> }
+      iex> DodoClient.report_usage(usage_report)
+      {:ok, %{status: "received"}}
+  """
+  @spec report_usage(usage_report()) :: {:ok, map()} | {:error, term()}
+  def report_usage(usage_report) do
+    Logger.debug("[DodoClient] Reporting usage to Dodo",
+      type: usage_report.type,
+      workspace_id: get_in(usage_report, [:data, :workspace_id])
+    )
+
+    case make_request(:post, "/usage/report", usage_report) do
+      {:ok, %{status: status, body: body}} when status in 200..299 ->
+        Logger.debug("[DodoClient] Usage reported successfully",
+          response: inspect(body)
+        )
+
+        {:ok, body}
+
+      {:ok, %{status: status, body: body}} ->
+        error = normalize_api_error(status, body)
+
+        Logger.warning("[DodoClient] Usage reporting failed",
+          status: status,
+          error: inspect(error)
+        )
+
+        {:error, error}
+
+      {:error, reason} = error ->
+        Logger.error("[DodoClient] HTTP request failed for usage reporting",
+          error: inspect(reason)
         )
 
         error

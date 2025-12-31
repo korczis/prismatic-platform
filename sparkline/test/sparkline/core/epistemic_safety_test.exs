@@ -16,20 +16,27 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
     end
 
     test "tracks assumptions and degrades confidence" do
-      chain = EpistemicSafety.init_chain()
+      chain =
+        EpistemicSafety.init_chain()
         |> EpistemicSafety.track_assumption(:data_completeness, "Assuming data is complete", %{})
-        |> EpistemicSafety.track_assumption(:platform_behavior, "Assuming standard platform behavior", %{})
+        |> EpistemicSafety.track_assumption(
+          :platform_behavior,
+          "Assuming standard platform behavior",
+          %{}
+        )
 
       assert chain.total_count == 2
-      assert_in_delta chain.confidence_multiplier, 0.81, 0.01  # 0.9 * 0.9
+      # 0.9 * 0.9
+      assert_in_delta chain.confidence_multiplier, 0.81, 0.01
       assert length(chain.assumptions) == 2
       assert "Assuming data is complete" in chain.traceable_path
     end
 
     test "stacked assumptions compound confidence degradation" do
-      chain = Enum.reduce(1..5, EpistemicSafety.init_chain(), fn i, acc ->
-        EpistemicSafety.track_assumption(acc, :assumption, "Assumption #{i}", %{})
-      end)
+      chain =
+        Enum.reduce(1..5, EpistemicSafety.init_chain(), fn i, acc ->
+          EpistemicSafety.track_assumption(acc, :assumption, "Assumption #{i}", %{})
+        end)
 
       assert chain.total_count == 5
       # 0.9^5 = 0.59049
@@ -39,7 +46,8 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
 
   describe "conflict tracking" do
     test "tracks signal conflicts and increases uncertainty" do
-      chain = EpistemicSafety.init_chain()
+      chain =
+        EpistemicSafety.init_chain()
         |> EpistemicSafety.track_conflict(
           %{type: :engagement, value: "high"},
           %{type: :engagement, value: "low"},
@@ -52,22 +60,25 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
     end
 
     test "multiple conflicts accumulate uncertainty" do
-      chain = EpistemicSafety.init_chain()
+      chain =
+        EpistemicSafety.init_chain()
         |> EpistemicSafety.track_conflict(%{}, %{}, :temporal)
         |> EpistemicSafety.track_conflict(%{}, %{}, :magnitude)
         |> EpistemicSafety.track_conflict(%{}, %{}, :categorical)
 
       assert length(chain.signal_conflicts) == 3
-      assert_in_delta chain.uncertainty_additions, 0.45, 0.01  # 3 * 0.15
+      # 3 * 0.15
+      assert_in_delta chain.uncertainty_additions, 0.45, 0.01
     end
   end
 
   describe "epistemic safety rules" do
     test "applies confidence floor" do
       # Create chain with many assumptions
-      chain = Enum.reduce(1..10, EpistemicSafety.init_chain(), fn i, acc ->
-        EpistemicSafety.track_assumption(acc, :assumption, "Assumption #{i}", %{})
-      end)
+      chain =
+        Enum.reduce(1..10, EpistemicSafety.init_chain(), fn i, acc ->
+          EpistemicSafety.track_assumption(acc, :assumption, "Assumption #{i}", %{})
+        end)
 
       {adjusted, warnings} = EpistemicSafety.apply_safety_rules(1.0, chain)
 
@@ -79,7 +90,8 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
     end
 
     test "generates appropriate warnings based on epistemic state" do
-      chain = EpistemicSafety.init_chain()
+      chain =
+        EpistemicSafety.init_chain()
         |> EpistemicSafety.track_assumption(:test1, "Test assumption 1", %{})
         |> EpistemicSafety.track_assumption(:test2, "Test assumption 2", %{})
         |> EpistemicSafety.track_assumption(:test3, "Test assumption 3", %{})
@@ -90,7 +102,8 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
 
       assert "Multiple assumptions stacked (4) - confidence degraded" in warnings
       assert "1 signal conflicts detected - uncertainty increased" in warnings
-      assert adjusted < 0.4  # Should trigger low confidence warning
+      # Should trigger low confidence warning
+      assert adjusted < 0.4
     end
 
     test "identifies insufficient signal conditions" do
@@ -112,6 +125,7 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
         mentions: ["@user"],
         engagement_triggers: [:question]
       }
+
       weak_signals = [
         %{confidence: 0.7, type: :trending},
         %{confidence: 0.6, type: :timing}
@@ -184,7 +198,8 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
       }
 
       result2 = %{
-        confidence: 0.80,  # Different confidence
+        # Different confidence
+        confidence: 0.80,
         data: [1, 2, 3]
       }
 
@@ -194,7 +209,8 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
 
   describe "epistemic state tracking" do
     test "adds comprehensive epistemic metadata to analysis" do
-      chain = EpistemicSafety.init_chain()
+      chain =
+        EpistemicSafety.init_chain()
         |> EpistemicSafety.track_assumption(:test, "Test assumption", %{})
         |> EpistemicSafety.track_conflict(%{}, %{}, :directional)
 
@@ -211,8 +227,11 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
 
   describe "audit trail generation" do
     test "generates complete audit trail" do
-      chain = EpistemicSafety.init_chain()
-        |> EpistemicSafety.track_assumption(:completeness, "Assuming complete data", %{source: "test"})
+      chain =
+        EpistemicSafety.init_chain()
+        |> EpistemicSafety.track_assumption(:completeness, "Assuming complete data", %{
+          source: "test"
+        })
         |> EpistemicSafety.track_assumption(:accuracy, "Assuming accurate input", %{})
         |> EpistemicSafety.track_conflict(%{id: 1}, %{id: 2}, :temporal)
 
@@ -263,18 +282,21 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
       base_confidence = 0.8
 
       # Get raw confidence multipliers without floor application
-      multipliers = for i <- 0..5 do
-        if i == 0 do
-          # No assumptions, multiplier should be 1.0
-          1.0
-        else
-          chain = Enum.reduce(1..i, EpistemicSafety.init_chain(), fn j, acc ->
-            EpistemicSafety.track_assumption(acc, :test, "Assumption #{j}", %{})
-          end)
-          # Calculate the multiplier directly
-          chain.confidence_multiplier
+      multipliers =
+        for i <- 0..5 do
+          if i == 0 do
+            # No assumptions, multiplier should be 1.0
+            1.0
+          else
+            chain =
+              Enum.reduce(1..i, EpistemicSafety.init_chain(), fn j, acc ->
+                EpistemicSafety.track_assumption(acc, :test, "Assumption #{j}", %{})
+              end)
+
+            # Calculate the multiplier directly
+            chain.confidence_multiplier
+          end
         end
-      end
 
       # Each multiplier should be less than or equal to the previous
       multipliers
@@ -284,13 +306,16 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
       end)
 
       # Also verify that applied confidence with floor still makes sense
-      confidences = for i <- 0..5 do
-        chain = Enum.reduce(1..i, EpistemicSafety.init_chain(), fn j, acc ->
-          EpistemicSafety.track_assumption(acc, :test, "Assumption #{j}", %{})
-        end)
-        {conf, _} = EpistemicSafety.apply_safety_rules(base_confidence, chain)
-        conf
-      end
+      confidences =
+        for i <- 0..5 do
+          chain =
+            Enum.reduce(1..i, EpistemicSafety.init_chain(), fn j, acc ->
+              EpistemicSafety.track_assumption(acc, :test, "Assumption #{j}", %{})
+            end)
+
+          {conf, _} = EpistemicSafety.apply_safety_rules(base_confidence, chain)
+          conf
+        end
 
       # Verify floor is properly applied (confidence should never go below 0.2)
       Enum.each(confidences, fn conf ->

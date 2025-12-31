@@ -22,30 +22,38 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
 
   describe "Entity Structure Properties" do
     property "entity ID is always non-empty" do
-      check all id <- string(:alphanumeric, min_length: 1, max_length: 100) do
+      check all(id <- string(:alphanumeric, min_length: 1, max_length: 100)) do
         entity = %{id: id, type: @entity_type}
         assert String.length(entity.id) > 0
       end
     end
 
     property "entity ID matches expected format" do
-      check all segments <- list_of(string(:alphanumeric, min_length: 1, max_length: 20), min_length: 1, max_length: 5) do
+      check all(
+              segments <-
+                list_of(string(:alphanumeric, min_length: 1, max_length: 20),
+                  min_length: 1,
+                  max_length: 5
+                )
+            ) do
         id = Enum.join(segments, "-")
         assert String.match?(id, ~r/^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$/)
       end
     end
 
     property "version follows semantic versioning" do
-      check all major <- integer(0..99),
-                minor <- integer(0..99),
-                patch <- integer(0..999) do
+      check all(
+              major <- integer(0..99),
+              minor <- integer(0..99),
+              patch <- integer(0..999)
+            ) do
         version = "#{major}.#{minor}.#{patch}"
         assert Regex.match?(~r/^\d+\.\d+\.\d+$/, version)
       end
     end
 
     property "authority level is bounded 0-10" do
-      check all level <- integer(0..10) do
+      check all(level <- integer(0..10)) do
         entity = %{id: @entity_id, authority_level: level}
         assert entity.authority_level >= 0
         assert entity.authority_level <= 10
@@ -53,7 +61,7 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
     end
 
     property "entity type is valid atom" do
-      check all type <- member_of([:agent, :command, :pipeline, :policy, :fragment]) do
+      check all(type <- member_of([:agent, :command, :pipeline, :policy, :fragment])) do
         entity = %{id: @entity_id, type: type}
         assert is_atom(entity.type)
         assert entity.type in [:agent, :command, :pipeline, :policy, :fragment]
@@ -65,7 +73,7 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
     @valid_levels ["critical", "high", "medium", "basic"]
 
     property "verification level is valid" do
-      check all level <- member_of(@valid_levels) do
+      check all(level <- member_of(@valid_levels)) do
         entity = %{id: @entity_id, verification_level: level}
         assert entity.verification_level in @valid_levels
       end
@@ -88,7 +96,7 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
     end
 
     property "verification level determines required proofs" do
-      check all level <- member_of(@valid_levels) do
+      check all(level <- member_of(@valid_levels)) do
         entity = %{id: @entity_id, verification_level: level}
         proofs = required_proofs(entity)
         assert is_list(proofs)
@@ -99,14 +107,14 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
 
   describe "Capability Properties" do
     property "capabilities list is never nil" do
-      check all caps <- list_of(string(:alphanumeric, min_length: 1), max_length: 20) do
+      check all(caps <- list_of(string(:alphanumeric, min_length: 1), max_length: 20)) do
         entity = %{id: @entity_id, capabilities: caps}
         assert is_list(entity.capabilities)
       end
     end
 
     property "capabilities are unique" do
-      check all caps <- list_of(string(:alphanumeric, min_length: 1), max_length: 20) do
+      check all(caps <- list_of(string(:alphanumeric, min_length: 1), max_length: 20)) do
         unique_caps = Enum.uniq(caps)
         entity = %{id: @entity_id, capabilities: unique_caps}
         assert entity.capabilities == Enum.uniq(entity.capabilities)
@@ -114,16 +122,23 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
     end
 
     property "capability names are non-empty strings" do
-      check all caps <- list_of(string(:alphanumeric, min_length: 1, max_length: 50), min_length: 0, max_length: 30) do
+      check all(
+              caps <-
+                list_of(string(:alphanumeric, min_length: 1, max_length: 50),
+                  min_length: 0,
+                  max_length: 30
+                )
+            ) do
         entity = %{id: @entity_id, capabilities: caps}
+
         assert Enum.all?(entity.capabilities, fn cap ->
-          is_binary(cap) and String.length(cap) > 0
-        end)
+                 is_binary(cap) and String.length(cap) > 0
+               end)
       end
     end
 
     property "capability count is bounded" do
-      check all caps <- list_of(string(:alphanumeric, min_length: 1), max_length: 100) do
+      check all(caps <- list_of(string(:alphanumeric, min_length: 1), max_length: 100)) do
         entity = %{id: @entity_id, capabilities: caps}
         assert length(entity.capabilities) <= 100
       end
@@ -132,9 +147,11 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
 
   describe "Trinity Bridge Invariants" do
     property "trinity bridge validation is consistent" do
-      check all id <- string(:alphanumeric, min_length: 1, max_length: 50),
-                level <- member_of(@valid_levels),
-                auth <- integer(0..10) do
+      check all(
+              id <- string(:alphanumeric, min_length: 1, max_length: 50),
+              level <- member_of(@valid_levels),
+              auth <- integer(0..10)
+            ) do
         entity = %{
           id: id,
           verification_level: level,
@@ -148,9 +165,11 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
     end
 
     property "cross-system references are bidirectional" do
-      check all id1 <- string(:alphanumeric, min_length: 1, max_length: 30),
-                id2 <- string(:alphanumeric, min_length: 1, max_length: 30),
-                id1 != id2 do
+      check all(
+              id1 <- string(:alphanumeric, min_length: 1, max_length: 30),
+              id2 <- string(:alphanumeric, min_length: 1, max_length: 30),
+              id1 != id2
+            ) do
         e1 = %{id: id1, references: [id2]}
         e2 = %{id: id2, references: [id1]}
 
@@ -161,9 +180,12 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
     end
 
     property "entity metadata is complete" do
-      check all id <- string(:alphanumeric, min_length: 1, max_length: 50),
-                version <- tuple({integer(0..99), integer(0..99), integer(0..999)}) do
+      check all(
+              id <- string(:alphanumeric, min_length: 1, max_length: 50),
+              version <- tuple({integer(0..99), integer(0..99), integer(0..999)})
+            ) do
         {major, minor, patch} = version
+
         entity = %{
           id: id,
           type: @entity_type,
@@ -178,8 +200,10 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
     end
 
     property "authority level respects hierarchy" do
-      check all parent_auth <- integer(5..10),
-                child_auth <- integer(0..4) do
+      check all(
+              parent_auth <- integer(5..10),
+              child_auth <- integer(0..4)
+            ) do
         parent = %{id: "parent", authority_level: parent_auth}
         child = %{id: "child", authority_level: child_auth, parent_id: "parent"}
 
@@ -193,7 +217,7 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
     @generations 1..13
 
     property "generation number is valid" do
-      check all gen <- integer(@generations) do
+      check all(gen <- integer(@generations)) do
         entity = %{id: @entity_id, generation: gen}
         assert entity.generation >= 1
         assert entity.generation <= 13
@@ -201,7 +225,7 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
     end
 
     property "fitness score is bounded" do
-      check all fitness <- float(min: 0.0, max: 1.0) do
+      check all(fitness <- float(min: 0.0, max: 1.0)) do
         entity = %{id: @entity_id, fitness: fitness}
         assert entity.fitness >= 0.0
         assert entity.fitness <= 1.0
@@ -209,8 +233,10 @@ defmodule TrinityBridge.MonteCarlo.Generation17SupremeCoordinatorPropertyTest do
     end
 
     property "evolved entities have higher or equal fitness" do
-      check all fitness1 <- float(min: 0.0, max: 0.9),
-                delta <- float(min: 0.0, max: 0.1) do
+      check all(
+              fitness1 <- float(min: 0.0, max: 0.9),
+              delta <- float(min: 0.0, max: 0.1)
+            ) do
         fitness2 = min(fitness1 + delta, 1.0)
         parent = %{id: "parent", fitness: fitness1, generation: 1}
         child = %{id: "child", fitness: fitness2, generation: 2}

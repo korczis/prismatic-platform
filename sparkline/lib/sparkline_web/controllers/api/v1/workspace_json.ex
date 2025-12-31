@@ -11,9 +11,10 @@ defmodule SparklineWeb.Api.V1.WorkspaceJSON do
   """
   def index(%{workspaces: workspaces}) do
     %{
-      data: Enum.map(workspaces, fn {workspace, role} ->
-        workspace_summary(workspace, role)
-      end)
+      data:
+        Enum.map(workspaces, fn {workspace, role} ->
+          workspace_summary(workspace, role)
+        end)
     }
   end
 
@@ -50,8 +51,7 @@ defmodule SparklineWeb.Api.V1.WorkspaceJSON do
       name: workspace.name,
       slug: workspace.slug,
       role: role,
-      subscription_plan: workspace.subscription_plan,
-      is_active: workspace.is_active
+      subscription_plan: workspace.subscription_plan
     }
   end
 
@@ -61,13 +61,14 @@ defmodule SparklineWeb.Api.V1.WorkspaceJSON do
       name: workspace.name,
       slug: workspace.slug,
       subscription_plan: workspace.subscription_plan,
-      trial_ends_at: workspace.trial_ends_at,
-      is_active: workspace.is_active,
+      # Use new field name
+      trial_ends_at: workspace.trial_expires_at,
       settings: workspace.settings,
       limits: %{
-        api_calls: workspace.api_calls_limit,
-        analyses: workspace.analyses_limit,
-        storage_mb: workspace.storage_limit_mb
+        api_calls: workspace.max_api_calls_per_month,
+        analyses: workspace.max_analyses_per_month,
+        # Default since field doesn't exist
+        storage_mb: 1000
       },
       created_at: workspace.inserted_at,
       updated_at: workspace.updated_at
@@ -113,8 +114,10 @@ defmodule SparklineWeb.Api.V1.WorkspaceJSON do
   end
 
   defp calculate_percentage(_used, nil), do: 0
+
   defp calculate_percentage(used, limit) when limit > 0 do
     Float.round(used / limit * 100, 2)
   end
+
   defp calculate_percentage(_, _), do: 0
 end

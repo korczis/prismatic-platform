@@ -11,13 +11,17 @@ defmodule Sparkline.Billing.PaymentMethod do
   @foreign_key_type :binary_id
 
   schema "payment_methods" do
-    field :external_id, :string  # Provider's payment method ID
-    field :type, :string  # card, bank_account, etc.
+    # Provider's payment method ID
+    field :external_id, :string
+    # card, bank_account, etc.
+    field :type, :string
     field :is_default, :boolean, default: false
-    field :status, :string  # active, requires_action, processing, canceled
+    # active, requires_action, processing, canceled
+    field :status, :string
 
     # Card details (masked)
-    field :card_brand, :string  # visa, mastercard, amex, etc.
+    # visa, mastercard, amex, etc.
+    field :card_brand, :string
     field :card_last4, :string
     field :card_exp_month, :integer
     field :card_exp_year, :integer
@@ -26,7 +30,8 @@ defmodule Sparkline.Billing.PaymentMethod do
     # Bank account details (masked)
     field :bank_name, :string
     field :bank_last4, :string
-    field :bank_routing_number, :string  # Masked except last 4
+    # Masked except last 4
+    field :bank_routing_number, :string
 
     # Billing address
     field :billing_name, :string
@@ -76,7 +81,14 @@ defmodule Sparkline.Billing.PaymentMethod do
     if get_field(changeset, :type) == "card" do
       changeset
       |> validate_required([:card_brand, :card_last4, :card_exp_month, :card_exp_year])
-      |> validate_inclusion(:card_brand, ["visa", "mastercard", "amex", "discover", "diners", "jcb"])
+      |> validate_inclusion(:card_brand, [
+        "visa",
+        "mastercard",
+        "amex",
+        "discover",
+        "diners",
+        "jcb"
+      ])
       |> validate_number(:card_exp_month, greater_than_or_equal_to: 1, less_than_or_equal_to: 12)
       |> validate_number(:card_exp_year, greater_than_or_equal_to: DateTime.utc_now().year)
     else

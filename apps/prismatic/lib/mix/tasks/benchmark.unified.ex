@@ -203,10 +203,17 @@ defmodule Mix.Tasks.Benchmark.Unified do
     end)
 
     total = length(benchmarks)
-    Mix.shell().info("\n───────────────────────────────────────────────────────────────────────────────")
+
+    Mix.shell().info(
+      "\n───────────────────────────────────────────────────────────────────────────────"
+    )
+
     Mix.shell().info("Total Benchmark Files: #{total}")
     Mix.shell().info("Categories: #{map_size(Enum.group_by(benchmarks, & &1.category))}")
-    Mix.shell().info("───────────────────────────────────────────────────────────────────────────────\n")
+
+    Mix.shell().info(
+      "───────────────────────────────────────────────────────────────────────────────\n"
+    )
   end
 
   defp run_benchmarks(opts) do
@@ -234,7 +241,12 @@ defmodule Mix.Tasks.Benchmark.Unified do
     end
 
     # Create results directory
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.slice(0..18) |> String.replace(~r/[^0-9]/, "-")
+    timestamp =
+      DateTime.utc_now()
+      |> DateTime.to_iso8601()
+      |> String.slice(0..18)
+      |> String.replace(~r/[^0-9]/, "-")
+
     output_dir = opts[:output] || "benchmarks/results/#{timestamp}"
     File.mkdir_p!(output_dir)
 
@@ -416,7 +428,9 @@ defmodule Mix.Tasks.Benchmark.Unified do
       total_count = length(cat_results)
       status_icon = if success_count == total_count, do: "✅", else: "⚠️"
 
-      Mix.shell().info("#{status_icon} #{String.upcase(category)}: #{success_count}/#{total_count} passed")
+      Mix.shell().info(
+        "#{status_icon} #{String.upcase(category)}: #{success_count}/#{total_count} passed"
+      )
     end)
 
     if failed > 0 do

@@ -9,9 +9,11 @@ defmodule Sparkline.Services.HealthCheckTest do
     case Process.whereis(HealthCheck) do
       nil ->
         {:ok, _pid} = start_supervised(HealthCheck)
+
       _pid ->
         :ok
     end
+
     :ok
   end
 
@@ -20,11 +22,11 @@ defmodule Sparkline.Services.HealthCheckTest do
       status = HealthCheck.status()
 
       assert %{
-        status: _,
-        checks: _,
-        failures: _,
-        uptime: uptime
-      } = status
+               status: _,
+               checks: _,
+               failures: _,
+               uptime: uptime
+             } = status
 
       # Uptime should be non-negative
       assert uptime >= 0, "Uptime should be non-negative, got: #{uptime}"
@@ -32,7 +34,8 @@ defmodule Sparkline.Services.HealthCheckTest do
 
     test "uptime increases over time" do
       status1 = HealthCheck.status()
-      Process.sleep(1100)  # Sleep for just over 1 second
+      # Sleep for just over 1 second
+      Process.sleep(1100)
       status2 = HealthCheck.status()
 
       assert status2.uptime > status1.uptime,
@@ -71,7 +74,8 @@ defmodule Sparkline.Services.HealthCheckTest do
     test "checks redis when enabled" do
       # Enable redis for this test
       Application.put_env(:sparkline, :redis_enabled, true)
-      Application.put_env(:sparkline, :redis, [])  # Empty config means skip
+      # Empty config means skip
+      Application.put_env(:sparkline, :redis, [])
 
       # Force a health check
       _result = HealthCheck.check_health()

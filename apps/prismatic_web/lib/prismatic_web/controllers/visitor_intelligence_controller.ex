@@ -111,8 +111,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
         user_agent: get_user_agent(conn)
       }
 
-      # Store event (now synchronous for ETS consistency)
-      safe_store_event(event)
+      # Store event (now synchronous for ETS consistency) - returns real DB IDs
+      event_result = safe_store_event(event)
 
       # Update session activity (now synchronous for ETS consistency)
       safe_update_session_activity(visitor_id, session_id)
@@ -120,15 +120,28 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
       # Broadcast to real-time subscribers (still async)
       safe_broadcast_event(event)
 
-      # Return JSON response
-      conn
-      |> put_cors_headers()
-      |> json(%{
+      # Return JSON response with real database IDs
+      response_data = %{
         status: "ok",
         visitor_id: visitor_id,
         event_type: event_type,
         timestamp: DateTime.to_iso8601(DateTime.utc_now())
-      })
+      }
+
+      # Add database IDs if available
+      response_data =
+        if is_map(event_result) do
+          response_data
+          |> Map.put(:session_id, event_result[:session_id] || session_id)
+          |> Map.put(:event_id, event_result[:event_id])
+          |> Map.put(:workspace_id, event_result[:workspace_id] || "default")
+        else
+          response_data
+        end
+
+      conn
+      |> put_cors_headers()
+      |> json(response_data)
     else
       {:error, reason} ->
         Logger.warning("Beacon validation failed: #{reason}")
@@ -597,7 +610,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     conn
     |> put_resp_header("access-control-allow-origin", "*")
     |> put_resp_header("access-control-allow-methods", "GET, POST, OPTIONS")
-    |> put_resp_header("access-control-allow-headers", "content-type, authorization")
+    |> put_resp_header("access-control-allow-headers", "content-type, authorization, x-hawkeye-key")
     |> put_resp_header("access-control-max-age", "86400")
   end
 
@@ -708,10 +721,20 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
 
     :ets.insert(table, {{event.visitor_id, event_id}, event})
 
-    # Also persist to database if available
-    persist_event_to_db(event)
+    # Also persist to database if available and return real DB IDs
+    db_result = persist_event_to_db(event)
 
-    event_id
+    # Return both ETS event_id and database IDs if available
+    case db_result do
+      {:ok, %{session_id: session_id, event_id: db_event_id, workspace_id: workspace_id}} ->
+        %{event_id: db_event_id || event_id, session_id: session_id, workspace_id: workspace_id, ets_event_id: event_id}
+
+      {:ok, %{session_id: session_id, event_id: db_event_id}} ->
+        %{event_id: db_event_id || event_id, session_id: session_id, workspace_id: "default", ets_event_id: event_id}
+
+      _ ->
+        %{event_id: event_id, session_id: nil, workspace_id: "default", ets_event_id: event_id}
+    end
   end
 
   defp store_fingerprint(fingerprint) do
@@ -804,10 +827,13 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   defp persist_event_to_db(event) do
     # Integration with Prismatic.VisitorIntelligence context using TimescaleDB schema
     if Code.ensure_loaded?(Prismatic.VisitorIntelligence) &&
-         function_exported?(Prismatic.VisitorIntelligence, :create_or_update_session, 1) do
+         function_exported?(Prismatic.VisitorIntelligence, :upsert_session, 1) do
       try do
         # Parse user agent to extract device info
         {os, browser, device_type} = parse_user_agent(Map.get(event, :user_agent, ""))
+
+        # Extract workspace_id from event data (could be passed as parameter)
+        workspace_id = get_in(event, [:data, :workspace_id]) || "default"
 
         # Create or update session
         session_attrs = %{
@@ -818,18 +844,37 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
           device_type: device_type,
           os: os,
           browser: browser,
-          referrer: get_in(event, [:data, :referrer])
+          referrer: get_in(event, [:data, :referrer]),
+          metadata: %{workspace_id: workspace_id}
         }
 
-        case apply(Prismatic.VisitorIntelligence, :create_or_update_session, [session_attrs]) do
+        case apply(Prismatic.VisitorIntelligence, :upsert_session, [session_attrs]) do
           {:ok, session} ->
-            # Record the event
+            # Record the event using create_session_event
             event_attrs = build_event_attrs(event, session.session_id)
-            record_visitor_event(event, session.session_id, event_attrs)
 
-          _error ->
-            Logger.debug("Failed to create/update session")
-            :ok
+            # Use create_session_event if available
+            if function_exported?(Prismatic.VisitorIntelligence, :create_session_event, 1) do
+              case apply(Prismatic.VisitorIntelligence, :create_session_event, [event_attrs]) do
+                {:ok, event_record} ->
+                  Logger.debug(
+                    "Event persisted to DB - session_id: #{session.session_id}, event_id: #{event_record.id}"
+                  )
+
+                  {:ok, %{session_id: session.session_id, event_id: event_record.id, workspace_id: workspace_id}}
+
+                {:error, reason} ->
+                  Logger.debug("Failed to create session event: #{inspect(reason)}")
+                  {:ok, %{session_id: session.session_id, event_id: nil, workspace_id: workspace_id}}
+              end
+            else
+              Logger.debug("create_session_event not available, event not persisted")
+              {:ok, %{session_id: session.session_id, event_id: nil, workspace_id: workspace_id}}
+            end
+
+          {:error, reason} ->
+            Logger.debug("Failed to create/update session: #{inspect(reason)}")
+            {:error, reason}
         end
       rescue
         _e ->
@@ -872,7 +917,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
   defp persist_fingerprint_to_db(fingerprint) do
     # Store fingerprint components in session metadata
     if Code.ensure_loaded?(Prismatic.VisitorIntelligence) &&
-         function_exported?(Prismatic.VisitorIntelligence, :create_or_update_session, 1) do
+         function_exported?(Prismatic.VisitorIntelligence, :upsert_session, 1) do
       try do
         session_attrs = %{
           fingerprint: Map.get(fingerprint, :hash),
@@ -886,7 +931,7 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
           }
         }
 
-        apply(Prismatic.VisitorIntelligence, :create_or_update_session, [session_attrs])
+        apply(Prismatic.VisitorIntelligence, :upsert_session, [session_attrs])
       rescue
         _e ->
           Logger.debug("Error persisting fingerprint to DB")

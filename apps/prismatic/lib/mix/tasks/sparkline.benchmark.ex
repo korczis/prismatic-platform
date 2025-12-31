@@ -15,6 +15,9 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
   use Mix.Task
   require Logger
 
+  # Note: This module references Sparkline.Core.Orchestrator which should exist
+  # in the sparkline app (sparkline/lib/sparkline/core/orchestrator.ex)
+  # If compilation fails, ensure sparkline is properly configured as a dependency
   alias Sparkline.Core.Orchestrator
 
   @shortdoc "Benchmark Sparkline orchestration performance"
@@ -32,9 +35,16 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
 
     opts = parse_args(args)
 
-    IO.puts("\n" <> IO.ANSI.cyan() <> "═══════════════════════════════════════════════" <> IO.ANSI.reset())
+    IO.puts(
+      "\n" <>
+        IO.ANSI.cyan() <> "═══════════════════════════════════════════════" <> IO.ANSI.reset()
+    )
+
     IO.puts(IO.ANSI.bright() <> "  SPARKLINE ORCHESTRATION BENCHMARK" <> IO.ANSI.reset())
-    IO.puts(IO.ANSI.cyan() <> "═══════════════════════════════════════════════" <> IO.ANSI.reset())
+
+    IO.puts(
+      IO.ANSI.cyan() <> "═══════════════════════════════════════════════" <> IO.ANSI.reset()
+    )
 
     modes = determine_modes(opts)
 
@@ -46,14 +56,15 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
   end
 
   defp parse_args(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        lite: :boolean,
-        core: :boolean,
-        verbose: :boolean,
-        iterations: :integer
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          lite: :boolean,
+          core: :boolean,
+          verbose: :boolean,
+          iterations: :integer
+        ]
+      )
 
     Map.new(opts)
   end
@@ -70,10 +81,16 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
     iterations = opts[:iterations] || 100
     verbose = opts[:verbose] || false
 
-    IO.puts("\n" <> IO.ANSI.yellow() <> "▶ Benchmarking #{String.upcase(to_string(mode))} mode (#{iterations} iterations)..." <> IO.ANSI.reset())
+    IO.puts(
+      "\n" <>
+        IO.ANSI.yellow() <>
+        "▶ Benchmarking #{String.upcase(to_string(mode))} mode (#{iterations} iterations)..." <>
+        IO.ANSI.reset()
+    )
 
     # Warmup
     IO.puts("  Warming up...")
+
     Enum.each(1..10, fn _ ->
       text = Enum.random(@sample_texts)
       Orchestrator.analyze(%{text: text, mode: mode})
@@ -82,25 +99,26 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
     # Actual benchmark
     IO.puts("  Running benchmark...")
 
-    results = Enum.map(1..iterations, fn i ->
-      text = Enum.random(@sample_texts)
+    results =
+      Enum.map(1..iterations, fn i ->
+        text = Enum.random(@sample_texts)
 
-      start = System.monotonic_time(:microsecond)
-      {:ok, result} = Orchestrator.analyze(%{text: text, mode: mode})
-      total_time = System.monotonic_time(:microsecond) - start
+        start = System.monotonic_time(:microsecond)
+        {:ok, result} = Orchestrator.analyze(%{text: text, mode: mode})
+        total_time = System.monotonic_time(:microsecond) - start
 
-      orchestration_time = result.orchestration_time_ms
+        orchestration_time = result.orchestration_time_ms
 
-      if verbose and rem(i, 10) == 0 do
-        IO.write(".")
-      end
+        if verbose and rem(i, 10) == 0 do
+          IO.write(".")
+        end
 
-      %{
-        total_time_us: total_time,
-        orchestration_time_ms: orchestration_time,
-        has_errors: length(result.errors || []) > 0
-      }
-    end)
+        %{
+          total_time_us: total_time,
+          orchestration_time_ms: orchestration_time,
+          has_errors: length(result.errors || []) > 0
+        }
+      end)
 
     if verbose, do: IO.puts("")
 
@@ -137,7 +155,12 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
   end
 
   defp display_results(mode, stats, iterations) do
-    IO.puts("\n  " <> IO.ANSI.bright() <> "Results for #{String.upcase(to_string(mode))} mode:" <> IO.ANSI.reset())
+    IO.puts(
+      "\n  " <>
+        IO.ANSI.bright() <>
+        "Results for #{String.upcase(to_string(mode))} mode:" <> IO.ANSI.reset()
+    )
+
     IO.puts("  ─────────────────────────────────────")
 
     IO.puts("  " <> IO.ANSI.cyan() <> "Orchestration Time (ms):" <> IO.ANSI.reset())
@@ -153,7 +176,10 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
     IO.puts("    P95:    #{format_time(stats.total.p95)}")
 
     if stats.error_rate > 0 do
-      IO.puts("\n  " <> IO.ANSI.red() <> "Error Rate: #{Float.round(stats.error_rate, 2)}%" <> IO.ANSI.reset())
+      IO.puts(
+        "\n  " <>
+          IO.ANSI.red() <> "Error Rate: #{Float.round(stats.error_rate, 2)}%" <> IO.ANSI.reset()
+      )
     end
   end
 
@@ -165,31 +191,61 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
     orchestration_ok = stats.orchestration.p95 < 10
 
     if orchestration_ok do
-      IO.puts("  " <> IO.ANSI.green() <> "✅ Orchestration overhead: P95 = #{format_time(stats.orchestration.p95)} ms (< 10ms requirement)" <> IO.ANSI.reset())
+      IO.puts(
+        "  " <>
+          IO.ANSI.green() <>
+          "✅ Orchestration overhead: P95 = #{format_time(stats.orchestration.p95)} ms (< 10ms requirement)" <>
+          IO.ANSI.reset()
+      )
     else
-      IO.puts("  " <> IO.ANSI.red() <> "❌ Orchestration overhead: P95 = #{format_time(stats.orchestration.p95)} ms (EXCEEDS 10ms requirement)" <> IO.ANSI.reset())
+      IO.puts(
+        "  " <>
+          IO.ANSI.red() <>
+          "❌ Orchestration overhead: P95 = #{format_time(stats.orchestration.p95)} ms (EXCEEDS 10ms requirement)" <>
+          IO.ANSI.reset()
+      )
     end
 
     # Check mode-specific requirements
     case mode do
       :lite ->
-        lite_ok = stats.total.p95 < 2000  # 2 seconds
+        # 2 seconds
+        lite_ok = stats.total.p95 < 2000
+
         if lite_ok do
-          IO.puts("  " <> IO.ANSI.green() <> "✅ LITE mode total: P95 = #{format_time(stats.total.p95)} ms (< 2000ms requirement)" <> IO.ANSI.reset())
+          IO.puts(
+            "  " <>
+              IO.ANSI.green() <>
+              "✅ LITE mode total: P95 = #{format_time(stats.total.p95)} ms (< 2000ms requirement)" <>
+              IO.ANSI.reset()
+          )
         else
-          IO.puts("  " <> IO.ANSI.yellow() <> "⚠️  LITE mode total: P95 = #{format_time(stats.total.p95)} ms (target < 2000ms)" <> IO.ANSI.reset())
+          IO.puts(
+            "  " <>
+              IO.ANSI.yellow() <>
+              "⚠️  LITE mode total: P95 = #{format_time(stats.total.p95)} ms (target < 2000ms)" <>
+              IO.ANSI.reset()
+          )
         end
 
       :core ->
         # CORE mode doesn't have strict time requirement, just report
-        IO.puts("  " <> IO.ANSI.blue() <> "ℹ️  CORE mode total: P95 = #{format_time(stats.total.p95)} ms" <> IO.ANSI.reset())
+        IO.puts(
+          "  " <>
+            IO.ANSI.blue() <>
+            "ℹ️  CORE mode total: P95 = #{format_time(stats.total.p95)} ms" <> IO.ANSI.reset()
+        )
     end
 
     # Check error rate
     if stats.error_rate == 0 do
       IO.puts("  " <> IO.ANSI.green() <> "✅ No errors detected" <> IO.ANSI.reset())
     else
-      IO.puts("  " <> IO.ANSI.yellow() <> "⚠️  Error rate: #{Float.round(stats.error_rate, 2)}%" <> IO.ANSI.reset())
+      IO.puts(
+        "  " <>
+          IO.ANSI.yellow() <>
+          "⚠️  Error rate: #{Float.round(stats.error_rate, 2)}%" <> IO.ANSI.reset()
+      )
     end
   end
 

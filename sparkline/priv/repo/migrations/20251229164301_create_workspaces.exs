@@ -51,20 +51,22 @@ defmodule Sparkline.Repo.Migrations.CreateWorkspaces do
 
     # Add trigger to validate role
     execute """
-    CREATE OR REPLACE FUNCTION validate_membership_role() RETURNS trigger AS $$
-    BEGIN
-      IF NEW.role NOT IN ('owner', 'admin', 'member', 'viewer') THEN
-        RAISE EXCEPTION 'Invalid role: %', NEW.role;
-      END IF;
-      RETURN NEW;
-    END;
-    $$ LANGUAGE plpgsql;
-    """, "DROP FUNCTION IF EXISTS validate_membership_role()"
+            CREATE OR REPLACE FUNCTION validate_membership_role() RETURNS trigger AS $$
+            BEGIN
+              IF NEW.role NOT IN ('owner', 'admin', 'member', 'viewer') THEN
+                RAISE EXCEPTION 'Invalid role: %', NEW.role;
+              END IF;
+              RETURN NEW;
+            END;
+            $$ LANGUAGE plpgsql;
+            """,
+            "DROP FUNCTION IF EXISTS validate_membership_role()"
 
     execute """
-    CREATE TRIGGER validate_membership_role_trigger
-    BEFORE INSERT OR UPDATE ON workspace_memberships
-    FOR EACH ROW EXECUTE FUNCTION validate_membership_role();
-    """, "DROP TRIGGER IF EXISTS validate_membership_role_trigger ON workspace_memberships"
+            CREATE TRIGGER validate_membership_role_trigger
+            BEFORE INSERT OR UPDATE ON workspace_memberships
+            FOR EACH ROW EXECUTE FUNCTION validate_membership_role();
+            """,
+            "DROP TRIGGER IF EXISTS validate_membership_role_trigger ON workspace_memberships"
   end
 end

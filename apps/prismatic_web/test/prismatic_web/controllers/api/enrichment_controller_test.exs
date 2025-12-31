@@ -3,6 +3,8 @@ defmodule PrismaticWeb.Api.EnrichmentControllerTest do
 
   import Mox
 
+  alias PrismaticWeb.Api.EnrichmentController
+
   setup :verify_on_exit!
 
   describe "POST /api/enrichment/ip" do
@@ -186,7 +188,7 @@ defmodule PrismaticWeb.Api.EnrichmentControllerTest do
 
       # This would need proper mocking
       # The test verifies the structure is in place
-      assert is_function(&PrismaticWeb.Api.EnrichmentController.enrich_ip/2)
+      assert is_function(&EnrichmentController.enrich_ip/2)
     end
 
     test "allows enrichment for trial subscriptions" do
@@ -198,7 +200,7 @@ defmodule PrismaticWeb.Api.EnrichmentControllerTest do
 
       # This would need proper mocking
       # The test verifies the structure is in place
-      assert is_function(&PrismaticWeb.Api.EnrichmentController.enrich_ip/2)
+      assert is_function(&EnrichmentController.enrich_ip/2)
     end
 
     test "fails closed when subscription check fails" do
@@ -210,7 +212,7 @@ defmodule PrismaticWeb.Api.EnrichmentControllerTest do
 
       # This would need proper mocking to simulate service failure
       # The test verifies the structure is in place
-      assert is_function(&PrismaticWeb.Api.EnrichmentController.enrich_ip/2)
+      assert is_function(&EnrichmentController.enrich_ip/2)
     end
   end
 end

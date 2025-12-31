@@ -9,7 +9,12 @@ defmodule SparklineWeb.Api.V1.AuthJSON do
   @doc """
   Renders registration response.
   """
-  def register(%{user: user, workspace: workspace, access_token: access_token, refresh_token: refresh_token}) do
+  def register(%{
+        user: user,
+        workspace: workspace,
+        access_token: access_token,
+        refresh_token: refresh_token
+      }) do
     %{
       data: %{
         user: user_data(user),
@@ -18,7 +23,8 @@ defmodule SparklineWeb.Api.V1.AuthJSON do
           access_token: access_token,
           refresh_token: refresh_token,
           token_type: "Bearer",
-          expires_in: 900  # 15 minutes in seconds
+          # 15 minutes in seconds
+          expires_in: 900
         }
       }
     }
@@ -69,7 +75,7 @@ defmodule SparklineWeb.Api.V1.AuthJSON do
       name: workspace.name,
       slug: workspace.slug,
       subscription_plan: workspace.subscription_plan,
-      trial_ends_at: workspace.trial_ends_at
+      trial_ends_at: workspace.trial_expires_at
     }
   end
 end

@@ -204,7 +204,9 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
       }
 
       # Metrics should be normalizable for 3NL input
-      assert quality_metrics.pipeline_success_rate >= 0 and quality_metrics.pipeline_success_rate <= 1
+      assert quality_metrics.pipeline_success_rate >= 0 and
+               quality_metrics.pipeline_success_rate <= 1
+
       assert quality_metrics.test_coverage >= 0 and quality_metrics.test_coverage <= 1
       assert quality_metrics.code_quality_score >= 0 and quality_metrics.code_quality_score <= 100
     end
@@ -222,7 +224,10 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
       assert {:process_consultation, 1} in exports or {:process_consultation, 2} in exports
       assert {:extract_action_items, 1} in exports
       assert {:classify_action_items, 1} in exports
-      assert {:create_issue_from_action_item, 1} in exports or {:create_issue_from_action_item, 2} in exports
+
+      assert {:create_issue_from_action_item, 1} in exports or
+               {:create_issue_from_action_item, 2} in exports
+
       assert {:create_session_tracker, 2} in exports or {:create_session_tracker, 3} in exports
     end
 

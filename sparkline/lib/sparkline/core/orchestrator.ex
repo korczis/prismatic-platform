@@ -33,23 +33,23 @@ defmodule Sparkline.Core.Orchestrator do
   # Type definitions
   @type mode :: :lite | :core
   @type analysis_request :: %{
-    required(:text) => String.t(),
-    optional(:mode) => mode(),
-    optional(:author) => String.t(),
-    optional(:context) => map(),
-    optional(:options) => keyword()
-  }
+          required(:text) => String.t(),
+          optional(:mode) => mode(),
+          optional(:author) => String.t(),
+          optional(:context) => map(),
+          optional(:options) => keyword()
+        }
 
   @type analysis_result :: %{
-    mode: mode(),
-    request_id: String.t(),
-    timestamp: DateTime.t(),
-    orchestration_time_ms: float(),
-    lite_results: map(),
-    core_results: map() | nil,
-    summary: map(),
-    errors: list()
-  }
+          mode: mode(),
+          request_id: String.t(),
+          timestamp: DateTime.t(),
+          orchestration_time_ms: float(),
+          lite_results: map(),
+          core_results: map() | nil,
+          summary: map(),
+          errors: list()
+        }
 
   @default_mode :lite
   @max_text_length 10_000
@@ -83,16 +83,16 @@ defmodule Sparkline.Core.Orchestrator do
          {:ok, mode} <- detect_mode(validated_request),
          {:ok, request_id} <- generate_request_id(),
          {:ok, results} <- execute_analysis(mode, validated_request, request_id) do
-
       orchestration_time = System.monotonic_time(:millisecond) - start_time
 
-      response = build_response(
-        mode,
-        request_id,
-        results,
-        orchestration_time,
-        validated_request
-      )
+      response =
+        build_response(
+          mode,
+          request_id,
+          results,
+          orchestration_time,
+          validated_request
+        )
 
       log_analysis_metrics(response)
 
@@ -178,22 +178,23 @@ defmodule Sparkline.Core.Orchestrator do
     # Wait for all tasks with timeout
     timeout = get_timeout(request, :core)
 
-    results = Task.yield_many(tasks, timeout)
-    |> Enum.map(fn {task, result} ->
-      case result do
-        {:ok, {component, {:ok, data}}} ->
-          {component, data}
+    results =
+      Task.yield_many(tasks, timeout)
+      |> Enum.map(fn {task, result} ->
+        case result do
+          {:ok, {component, {:ok, data}}} ->
+            {component, data}
 
-        {:ok, {component, {:error, error}}} ->
-          Logger.warning("Component #{component} failed: #{inspect(error)}")
-          {component, %{error: error}}
+          {:ok, {component, {:error, error}}} ->
+            Logger.warning("Component #{component} failed: #{inspect(error)}")
+            {component, %{error: error}}
 
-        nil ->
-          Task.shutdown(task, :brutal_kill)
-          {:unknown, %{error: :timeout}}
-      end
-    end)
-    |> Enum.into(%{})
+          nil ->
+            Task.shutdown(task, :brutal_kill)
+            {:unknown, %{error: :timeout}}
+        end
+      end)
+      |> Enum.into(%{})
 
     # Separate epistemic (LITE) from CORE results
     epistemic = Map.get(results, :epistemic, %{})
@@ -322,7 +323,8 @@ defmodule Sparkline.Core.Orchestrator do
     platform = Map.get(request.context, :platform, "x")
     current_time = Map.get(request.context, :current_hour, 12)
 
-    result = CounterfactualEngine.analyze(base_distribution, content_features, platform, current_time)
+    result =
+      CounterfactualEngine.analyze(base_distribution, content_features, platform, current_time)
 
     execution_time = System.monotonic_time(:millisecond) - start_time
 
@@ -338,7 +340,13 @@ defmodule Sparkline.Core.Orchestrator do
     platform = Map.get(request.context, :platform, "x")
 
     options = [
-      target_archetypes: Map.get(request.context, :target_archetypes, ["builders", "managers", "skeptics", "lurkers"]),
+      target_archetypes:
+        Map.get(request.context, :target_archetypes, [
+          "builders",
+          "managers",
+          "skeptics",
+          "lurkers"
+        ]),
       time_of_day: Map.get(request.context, :time_of_day, :afternoon),
       content_type: Map.get(request.context, :content_type, nil)
     ]
@@ -463,10 +471,11 @@ defmodule Sparkline.Core.Orchestrator do
     errors = []
 
     # Check LITE errors
-    errors = case results.lite do
-      %{error: error} -> [{:epistemic, error} | errors]
-      _ -> errors
-    end
+    errors =
+      case results.lite do
+        %{error: error} -> [{:epistemic, error} | errors]
+        _ -> errors
+      end
 
     # Check CORE component errors
     if results.core do
@@ -503,10 +512,11 @@ defmodule Sparkline.Core.Orchestrator do
   end
 
   defp get_timeout(request, mode) do
-    default_timeout = case mode do
-      :lite -> 5_000
-      :core -> 30_000
-    end
+    default_timeout =
+      case mode do
+        :lite -> 5_000
+        :core -> 30_000
+      end
 
     Keyword.get(request.options || [], :timeout, default_timeout)
   end

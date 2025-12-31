@@ -58,16 +58,18 @@ defmodule PrismaticWeb.Api.HawkeyeApiContractTest do
 
     test "handles batch beacon events", %{conn: conn} do
       session_id = Ecto.UUID.generate()
-      events = for i <- 1..5 do
-        %{
-          "session_id" => session_id,
-          "visitor_id" => "batch_visitor",
-          "event_type" => "click",
-          "page_url" => "/page-#{i}",
-          "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
-          "element_id" => "button-#{i}"
-        }
-      end
+
+      events =
+        for i <- 1..5 do
+          %{
+            "session_id" => session_id,
+            "visitor_id" => "batch_visitor",
+            "event_type" => "click",
+            "page_url" => "/page-#{i}",
+            "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
+            "element_id" => "button-#{i}"
+          }
+        end
 
       conn =
         conn
@@ -87,20 +89,21 @@ defmodule PrismaticWeb.Api.HawkeyeApiContractTest do
       visitor_id = "rate_test_visitor"
 
       # Send many rapid requests
-      results = for _ <- 1..30 do
-        conn
-        |> put_req_header("content-type", "application/json")
-        |> post("/api/beacon", %{
-          "session_id" => Ecto.UUID.generate(),
-          "visitor_id" => visitor_id,
-          "event_type" => "click",
-          "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
-        })
-        |> Map.get(:status)
-      end
+      results =
+        for _ <- 1..30 do
+          conn
+          |> put_req_header("content-type", "application/json")
+          |> post("/api/beacon", %{
+            "session_id" => Ecto.UUID.generate(),
+            "visitor_id" => visitor_id,
+            "event_type" => "click",
+            "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
+          })
+          |> Map.get(:status)
+        end
 
       # At least one should be rate limited (429) or all succeed
-      assert 429 in results or Enum.all?(results, & &1 in [200, 201, 202])
+      assert 429 in results or Enum.all?(results, &(&1 in [200, 201, 202]))
     end
   end
 
@@ -316,8 +319,8 @@ defmodule PrismaticWeb.Api.HawkeyeApiContractTest do
           # If denied, should include helpful URLs
           if data["status"] == "denied" do
             assert Map.has_key?(data, "upgrade_url") or
-                   Map.has_key?(data, "subscribe_url") or
-                   Map.has_key?(data, "plans_url")
+                     Map.has_key?(data, "subscribe_url") or
+                     Map.has_key?(data, "plans_url")
           end
         end
       end
@@ -429,8 +432,8 @@ defmodule PrismaticWeb.Api.HawkeyeApiContractTest do
 
         # Should have message or description
         assert Map.has_key?(response, "message") or
-               Map.has_key?(response, "description") or
-               Map.has_key?(response, "detail")
+                 Map.has_key?(response, "description") or
+                 Map.has_key?(response, "detail")
       end
     end
   end

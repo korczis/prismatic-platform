@@ -61,11 +61,12 @@ defmodule Sparkline.Services.HealthCheck do
 
   @impl true
   def handle_call(:status, _from, state) do
-    uptime_seconds = if state.started_at do
-      DateTime.diff(DateTime.utc_now(), state.started_at, :second)
-    else
-      0
-    end
+    uptime_seconds =
+      if state.started_at do
+        DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+      else
+        0
+      end
 
     response = %{
       status: state.status,
@@ -154,7 +155,8 @@ defmodule Sparkline.Services.HealthCheck do
     redis_config = Application.get_env(:sparkline, :redis, [])
 
     if redis_config == [] do
-      "skipped"  # Redis not configured, return "skipped" not ":ok"
+      # Redis not configured, return "skipped" not ":ok"
+      "skipped"
     else
       case Redix.command(:sparkline_redis, ["PING"]) do
         {:ok, "PONG"} -> :ok

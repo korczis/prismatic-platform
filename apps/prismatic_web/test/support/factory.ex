@@ -7,7 +7,8 @@ defmodule PrismaticWeb.Factory do
   use ExMachina.Ecto, repo: Prismatic.Repo
 
   alias Prismatic.Accounts.WorkspaceTrackingKey
-  alias Prismatic.VisitorIntelligence.Schemas.{VisitorSession, SessionEvent}
+  alias Prismatic.VisitorIntelligence.Schemas.SessionEvent
+  alias Prismatic.VisitorIntelligence.Schemas.VisitorSession
 
   @doc """
   Factory for workspace tracking keys.
@@ -30,12 +31,13 @@ defmodule PrismaticWeb.Factory do
 
     %VisitorSession{
       session_id: session_id,
-      fingerprint: sequence(:fingerprint, &"fp_#{&1}_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"),
+      fingerprint:
+        sequence(:fingerprint, &"fp_#{&1}_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"),
       ip_address: Faker.Internet.ip_v4_address(),
       user_agent: Faker.Internet.user_agent(),
       device_type: Enum.random(["desktop", "mobile", "tablet"]),
       first_seen_at: DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second),
-      last_activity_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_activity_at: DateTime.truncate(DateTime.utc_now(), :second),
       page_views: Enum.random(1..20),
       total_duration_ms: Enum.random(10_000..300_000),
       engagement_score: Enum.random(0..100) / 100.0,
@@ -58,9 +60,7 @@ defmodule PrismaticWeb.Factory do
   def visitor_session_with_workspace_factory do
     session = build(:visitor_session)
 
-    Map.merge(session, %{
-      metadata: Map.put(session.metadata, "workspace_id", sequence(:workspace_id, &"workspace-#{&1}"))
-    })
+    Map.put(session, :metadata, Map.put(session.metadata, "workspace_id", sequence(:workspace_id, &"workspace-#{&1}")))
   end
 
   @doc """
@@ -74,9 +74,9 @@ defmodule PrismaticWeb.Factory do
       page_url: Faker.Internet.url(),
       page_title: Faker.Lorem.sentence(3),
       referrer_url: nil,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       scroll_depth: Enum.random(0..100),
-      time_on_page_ms: Enum.random(1000..60000),
+      time_on_page_ms: Enum.random(1000..60_000),
       event_data: %{
         "element_id" => sequence(:element_id, &"btn-#{&1}"),
         "element_class" => "btn btn-primary",
@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Factory do
       "path" => "/" <> Faker.Internet.slug(),
       "title" => Faker.Lorem.sentence(3),
       "referrer" => Enum.random([nil, Faker.Internet.url()]),
-      "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
     }
   end
 
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Factory do
     %{
       "visitor_id" => sequence(:visitor_id, &"v_batch_#{&1}"),
       "session_id" => Ecto.UUID.generate(),
-      "fingerprint_hash" => :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower),
+      "fingerprint_hash" => 16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower),
       "events" => build_list(5, :single_event)
     }
   end
@@ -125,7 +125,7 @@ defmodule PrismaticWeb.Factory do
       "type" => Enum.random(["pageview", "click", "scroll", "heartbeat"]),
       "data" => %{
         "url" => Faker.Internet.url(),
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
         "element" => sequence(:element, &"element_#{&1}")
       }
     }
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Factory do
     %{
       "visitor_id" => sequence(:visitor_id, &"v_fp_#{&1}"),
       "session_id" => Ecto.UUID.generate(),
-      "hash" => :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower),
+      "hash" => 16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower),
       "components" => %{
         "screenResolution" => "1920x1080",
         "timezone" => "UTC",
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Factory do
       "session_id" => Ecto.UUID.generate(),
       "visitor_id" => sequence(:visitor_id, &"v_#{&1}"),
       "first_seen_at" => DateTime.utc_now() |> DateTime.add(-7200, :second) |> DateTime.to_iso8601(),
-      "last_activity_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "last_activity_at" => DateTime.to_iso8601(DateTime.utc_now()),
       "page_views" => Enum.random(1..50),
       "engagement_score" => Enum.random(0..100) / 100.0,
       "device_info" => %{
@@ -191,11 +191,12 @@ defmodule PrismaticWeb.Factory do
   def create_workspace_with_key(attrs \\ %{}) do
     workspace_id = Map.get(attrs, :workspace_id, "test-workspace-#{System.unique_integer([:positive])}")
 
-    key = insert(:workspace_tracking_key, %{
-      workspace_id: workspace_id,
-      active: Map.get(attrs, :active, true),
-      name: Map.get(attrs, :name, "Test API Key")
-    })
+    key =
+      insert(:workspace_tracking_key, %{
+        workspace_id: workspace_id,
+        active: Map.get(attrs, :active, true),
+        name: Map.get(attrs, :name, "Test API Key")
+      })
 
     {workspace_id, key}
   end
@@ -206,9 +207,10 @@ defmodule PrismaticWeb.Factory do
   def create_session_with_events(num_events \\ 5, session_attrs \\ %{}) do
     session = insert(:visitor_session, session_attrs)
 
-    events = Enum.map(1..num_events, fn _ ->
-      insert(:session_event, session_id: session.session_id)
-    end)
+    events =
+      Enum.map(1..num_events, fn _ ->
+        insert(:session_event, session_id: session.session_id)
+      end)
 
     {session, events}
   end

@@ -30,11 +30,12 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
   """
   @impl true
   def get(workspace_id) do
-    query = from w in WorkspaceSchema,
-            where: w.id == ^workspace_id,
-            left_join: m in MembershipSchema,
-            on: m.workspace_id == w.id,
-            preload: [memberships: m]
+    query =
+      from w in WorkspaceSchema,
+        where: w.id == ^workspace_id,
+        left_join: m in MembershipSchema,
+        on: m.workspace_id == w.id,
+        preload: [memberships: m]
 
     case Repo.one(query) do
       nil -> {:error, :not_found}
@@ -51,10 +52,11 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
   """
   @impl true
   def get_by_owner(owner_id) do
-    query = from w in WorkspaceSchema,
-            where: w.owner_id == ^owner_id,
-            where: is_nil(w.archived_at),
-            order_by: [desc: w.inserted_at]
+    query =
+      from w in WorkspaceSchema,
+        where: w.owner_id == ^owner_id,
+        where: is_nil(w.archived_at),
+        order_by: [desc: w.inserted_at]
 
     workspaces = Repo.all(query)
     {:ok, Enum.map(workspaces, &to_domain_struct/1)}
@@ -69,13 +71,14 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
   """
   @impl true
   def get_by_member(user_id) do
-    query = from w in WorkspaceSchema,
-            join: m in MembershipSchema,
-            on: m.workspace_id == w.id,
-            where: m.user_id == ^user_id,
-            where: is_nil(m.deactivated_at),
-            where: is_nil(w.archived_at),
-            order_by: [desc: w.inserted_at]
+    query =
+      from w in WorkspaceSchema,
+        join: m in MembershipSchema,
+        on: m.workspace_id == w.id,
+        where: m.user_id == ^user_id,
+        where: is_nil(m.deactivated_at),
+        where: is_nil(w.archived_at),
+        order_by: [desc: w.inserted_at]
 
     workspaces = Repo.all(query)
     {:ok, Enum.map(workspaces, &to_domain_struct/1)}
@@ -96,9 +99,10 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
 
     Repo.transaction(fn ->
       # Create workspace
-      workspace = %WorkspaceSchema{}
-                  |> workspace_changeset(attrs)
-                  |> Repo.insert!()
+      workspace =
+        %WorkspaceSchema{}
+        |> workspace_changeset(attrs)
+        |> Repo.insert!()
 
       # Create owner membership
       %MembershipSchema{}
@@ -106,7 +110,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
         workspace_id: workspace.id,
         user_id: workspace.owner_id,
         role: "owner",
-        accepted_at: DateTime.utc_now()
+        accepted_at: DateTime.utc_now() |> DateTime.truncate(:microsecond)
       })
       |> Repo.insert!()
 
@@ -164,11 +168,13 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
   """
   @impl true
   def delete(workspace_id) do
-    now = DateTime.utc_now()
+    # Use truncated timestamp for consistency with schema's utc_datetime_usec type
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
-    query = from w in WorkspaceSchema,
-            where: w.id == ^workspace_id,
-            update: [set: [archived_at: ^now]]
+    query =
+      from w in WorkspaceSchema,
+        where: w.id == ^workspace_id,
+        update: [set: [archived_at: ^now]]
 
     case Repo.update_all(query, []) do
       {0, _} -> {:error, :not_found}
@@ -191,9 +197,11 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
       workspace = Repo.get!(WorkspaceSchema, workspace_id)
 
       # Check if already a member
-      existing = Repo.get_by(MembershipSchema,
-                             workspace_id: workspace_id,
-                             user_id: user_id)
+      existing =
+        Repo.get_by(MembershipSchema,
+          workspace_id: workspace_id,
+          user_id: user_id
+        )
 
       if existing do
         Repo.rollback(:already_member)
@@ -204,7 +212,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
           workspace_id: workspace_id,
           user_id: user_id,
           role: "member",
-          invited_at: DateTime.utc_now()
+          invited_at: DateTime.utc_now() |> DateTime.truncate(:microsecond)
         })
         |> Repo.insert!()
 
@@ -242,9 +250,11 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
       end
 
       # Find membership
-      membership = Repo.get_by(MembershipSchema,
-                               workspace_id: workspace_id,
-                               user_id: user_id)
+      membership =
+        Repo.get_by(MembershipSchema,
+          workspace_id: workspace_id,
+          user_id: user_id
+        )
 
       case membership do
         nil ->
@@ -253,7 +263,9 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
         member ->
           # Soft delete by setting deactivated_at
           member
-          |> membership_changeset(%{deactivated_at: DateTime.utc_now()})
+          |> membership_changeset(%{
+            deactivated_at: DateTime.utc_now() |> DateTime.truncate(:microsecond)
+          })
           |> Repo.update!()
 
           # Return updated workspace
@@ -320,11 +332,12 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
   end
 
   defp generate_slug(name) when is_binary(name) do
-    base_slug = name
-                |> String.downcase()
-                |> String.replace(~r/[^a-z0-9-]/, "-")
-                |> String.replace(~r/-+/, "-")
-                |> String.trim("-")
+    base_slug =
+      name
+      |> String.downcase()
+      |> String.replace(~r/[^a-z0-9-]/, "-")
+      |> String.replace(~r/-+/, "-")
+      |> String.trim("-")
 
     # Add random suffix to ensure uniqueness
     suffix = :crypto.strong_rand_bytes(3) |> Base.encode16(case: :lower)
@@ -357,7 +370,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
 
   defp extract_member_ids(%{memberships: memberships}) when is_list(memberships) do
     memberships
-    |> Enum.filter(&(is_nil(&1.deactivated_at)))
+    |> Enum.filter(&is_nil(&1.deactivated_at))
     |> Enum.map(& &1.user_id)
   end
 

@@ -14,9 +14,13 @@ defmodule Hawkeye.BackendFlowIntegrationTest do
   import Ecto.Query
   import Swoosh.TestAssertions
 
-  alias Hawkeye.Billing.{MonthlyUniqueVisitor, EnrichmentUsage}
-  alias PrismaticVisitorIntelligence.Cache
+  alias Hawkeye.Billing.DodoClient
+  alias Hawkeye.Billing.EnrichmentUsage
+  alias Hawkeye.Billing.MonthlyUniqueVisitor
   alias Prismatic.Repo
+  alias Prismatic.VisitorIntelligence.FeatureControl
+  alias PrismaticVisitorIntelligence.Cache
+  alias PrismaticVisitorIntelligence.Notifications.EmailNotifier
 
   @endpoint PrismaticWeb.Endpoint
 
@@ -77,7 +81,8 @@ defmodule Hawkeye.BackendFlowIntegrationTest do
       assert json_response(conn, 200)
       response = json_response(conn, 200)
       assert response["status"] == "ok"
-      assert response["event_id"]  # BeaconController returns event_id, not visitor_id
+      # BeaconController returns event_id, not visitor_id
+      assert response["event_id"]
 
       IO.puts("\n✅ STEP 1: API call successful - beacon received")
 
@@ -91,6 +96,7 @@ defmodule Hawkeye.BackendFlowIntegrationTest do
 
       # Check IPInfo enrichment was called and cached
       cache_key = "ip:#{@test_ip}"
+
       case Cache.get(:visitor_enrichment_cache, cache_key) do
         {:ok, ip_data} ->
           # Verify enrichment data structure
@@ -126,8 +132,8 @@ defmodule Hawkeye.BackendFlowIntegrationTest do
       # Verify billing event would be sent to Dodo webhook
       # In production, DodoClient.report_usage would be called
       # Here we verify the billing infrastructure is in place
-      assert Code.ensure_loaded?(Hawkeye.Billing.DodoClient)
-      assert function_exported?(Hawkeye.Billing.DodoClient, :report_usage, 1)
+      assert Code.ensure_loaded?(DodoClient)
+      assert function_exported?(DodoClient, :report_usage, 1)
 
       # ========================================================================
       # STEP 4: Verify email notification was sent
@@ -142,8 +148,8 @@ defmodule Hawkeye.BackendFlowIntegrationTest do
 
       # In test mode with Swoosh.Adapters.Local, we can check if email was queued
       # For this test, we verify the email infrastructure is in place
-      assert Code.ensure_loaded?(PrismaticVisitorIntelligence.Notifications.EmailNotifier)
-      assert function_exported?(PrismaticVisitorIntelligence.Notifications.EmailNotifier, :send_enrichment_complete, 3)
+      assert Code.ensure_loaded?(EmailNotifier)
+      assert function_exported?(EmailNotifier, :send_enrichment_complete, 3)
 
       IO.puts("✅ STEP 4: Email notification infrastructure verified")
 
@@ -176,18 +182,20 @@ defmodule Hawkeye.BackendFlowIntegrationTest do
         # In test environment, might use ETS instead of database
         # Check ETS table as fallback
         table = :ets.whereis(:visitor_sessions)
-        if table != :undefined do
+
+        if table == :undefined do
+          IO.puts("⚠️  STEP 5: Persistence layer not fully initialized (test environment)")
+        else
           case :ets.lookup(table, @test_visitor_id) do
             [{_, session_data}] ->
               assert session_data.visitor_id == @test_visitor_id
               assert session_data.session_id == @test_session_id
               assert session_data.last_seen_at
               IO.puts("✅ STEP 5: Data persisted in ETS cache - session found")
+
             [] ->
               IO.puts("⚠️  STEP 5: Data persistence in memory only (test mode)")
           end
-        else
-          IO.puts("⚠️  STEP 5: Persistence layer not fully initialized (test environment)")
         end
       end
 
@@ -221,10 +229,11 @@ defmodule Hawkeye.BackendFlowIntegrationTest do
     # These might already be running from application supervision tree
 
     # Start FeatureControl if not running
-    case Process.whereis(Prismatic.VisitorIntelligence.FeatureControl) do
+    case Process.whereis(FeatureControl) do
       nil ->
-        {:ok, _pid} = Prismatic.VisitorIntelligence.FeatureControl.start_link([])
+        {:ok, _pid} = FeatureControl.start_link([])
         IO.puts("Started FeatureControl for test")
+
       _pid ->
         IO.puts("FeatureControl already running")
     end
@@ -240,6 +249,7 @@ defmodule Hawkeye.BackendFlowIntegrationTest do
       nil ->
         {:ok, _pid} = EnrichmentUsage.start_link(name: :enrichment_usage_tracker)
         IO.puts("Started EnrichmentUsage tracker for test")
+
       _pid ->
         IO.puts("EnrichmentUsage tracker already running")
     end
@@ -265,9 +275,10 @@ defmodule Hawkeye.BackendFlowIntegrationTest do
     # Delete from database if exists
     Repo.delete_all(
       from(m in MonthlyUniqueVisitor,
-        where: m.workspace_id == ^@test_workspace_id and
-               m.year_month == ^year_month and
-               m.visitor_hash == ^visitor_hash
+        where:
+          m.workspace_id == ^@test_workspace_id and
+            m.year_month == ^year_month and
+            m.visitor_hash == ^visitor_hash
       )
     )
 

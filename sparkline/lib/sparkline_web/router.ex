@@ -65,6 +65,12 @@ defmodule SparklineWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+
+    # Vision Analysis LiveView
+    live "/vision", VisionUploadLive, :index
+
+    # Vision Results Demo (Progressive Disclosure UI)
+    live "/vision/demo", VisionDemoLive, :index
   end
 
   # OpenAPI documentation endpoints (no auth required for testing)
@@ -182,10 +188,25 @@ defmodule SparklineWeb.Router do
     # as long as you are also using SSL (which you should anyway).
     import Phoenix.LiveDashboard.Router
 
-    scope "/dev" do
+    scope "/dev", SparklineWeb do
       pipe_through :browser
 
       live_dashboard "/dashboard", metrics: SparklineWeb.Telemetry
+
+      # Sparkline Test Console - DEV ONLY
+      # Controller-based interface (no LiveView) for simple click-only testing
+      # Protection is enforced by the controller itself (DevSparklineConsoleController.enforce_dev_gates/2)
+      get "/sparkline_console", DevSparklineConsoleController, :index
+      post "/sparkline_console/register", DevSparklineConsoleController, :register
+      post "/sparkline_console/login", DevSparklineConsoleController, :login
+      post "/sparkline_console/logout", DevSparklineConsoleController, :logout
+      post "/sparkline_console/grant_100", DevSparklineConsoleController, :grant_100
+      post "/sparkline_console/analyze", DevSparklineConsoleController, :analyze
+    end
+
+    # Mailbox Preview needs to be in separate scope without the SparklineWeb alias
+    scope "/dev" do
+      pipe_through :browser
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end

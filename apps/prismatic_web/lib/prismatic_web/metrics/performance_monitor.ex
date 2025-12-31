@@ -51,6 +51,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
   """
 
   use GenServer
+
   require Logger
 
   @sliding_window_size 1000
@@ -59,11 +60,14 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
 
   # Performance thresholds (NO MERCY standards)
   @thresholds %{
-    p99_latency_us: 5_000,      # 5ms
-    p95_latency_us: 2_000,      # 2ms
+    # 5ms
+    p99_latency_us: 5_000,
+    # 2ms
+    p95_latency_us: 2_000,
     min_throughput_per_sec: 1_000,
     max_memory_growth_mb_per_min: 10,
-    max_error_rate: 0.001       # 0.1%
+    # 0.1%
+    max_error_rate: 0.001
   }
 
   defstruct [
@@ -197,7 +201,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
   @impl GenServer
   def handle_cast({:record_latency, operation, latency_us}, state) do
     samples = Map.get(state.latency_samples, operation, [])
-    updated_samples = [latency_us | samples] |> Enum.take(@sliding_window_size)
+    updated_samples = Enum.take([latency_us | samples], @sliding_window_size)
 
     new_latency_samples = Map.put(state.latency_samples, operation, updated_samples)
     new_total = state.total_operations + 1
@@ -223,7 +227,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
 
   @impl GenServer
   def handle_cast({:subscribe, pid}, state) do
-    subscribers = [pid | state.subscribers] |> Enum.uniq()
+    subscribers = Enum.uniq([pid | state.subscribers])
     {:noreply, %{state | subscribers: subscribers}}
   end
 
@@ -265,6 +269,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
       memory_timer: Process.send_after(self(), :sample_memory, @memory_sample_interval_ms),
       broadcast_timer: Process.send_after(self(), :broadcast_stats, @stats_broadcast_interval_ms)
     }
+
     {:reply, :ok, new_state}
   end
 
@@ -275,7 +280,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
 
     sample = {timestamp, memory_mb}
     # Keep last 60 samples (10 minutes at 10s intervals)
-    new_samples = [sample | state.memory_samples] |> Enum.take(60)
+    new_samples = Enum.take([sample | state.memory_samples], 60)
 
     # Schedule next sample
     timer = Process.send_after(self(), :sample_memory, @memory_sample_interval_ms)
@@ -302,7 +307,13 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
       # Schedule next broadcast
       timer = Process.send_after(self(), :broadcast_stats, @stats_broadcast_interval_ms)
 
-      {:noreply, %{state | broadcast_timer: timer, last_stats_broadcast: System.monotonic_time(:millisecond), subscribers: live_subscribers}}
+      {:noreply,
+       %{
+         state
+         | broadcast_timer: timer,
+           last_stats_broadcast: System.monotonic_time(:millisecond),
+           subscribers: live_subscribers
+       }}
     else
       # No subscribers, just schedule next broadcast
       timer = Process.send_after(self(), :broadcast_stats, @stats_broadcast_interval_ms)
@@ -318,25 +329,28 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
   defp compute_stats(state) do
     uptime_ms = System.monotonic_time(:millisecond) - state.start_time
 
-    latency_stats = Enum.map(state.latency_samples, fn {operation, samples} ->
-      {operation, compute_latency_percentiles(samples)}
-    end) |> Enum.into(%{})
+    latency_stats =
+      Map.new(state.latency_samples, fn {operation, samples} ->
+        {operation, compute_latency_percentiles(samples)}
+      end)
 
     current_second = System.system_time(:second)
     throughput = compute_throughput(state.throughput_counters, current_second)
 
-    memory_current = case state.memory_samples do
-      [{_, mb} | _] -> mb
-      [] -> :erlang.memory(:total) / 1_000_000
-    end
+    memory_current =
+      case state.memory_samples do
+        [{_, mb} | _] -> mb
+        [] -> :erlang.memory(:total) / 1_000_000
+      end
 
     memory_growth = compute_memory_growth(state.memory_samples)
 
-    error_rate = if state.total_operations > 0 do
-      state.error_count / state.total_operations
-    else
-      0.0
-    end
+    error_rate =
+      if state.total_operations > 0 do
+        state.error_count / state.total_operations
+      else
+        0.0
+      end
 
     %{
       uptime_ms: uptime_ms,
@@ -364,23 +378,25 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
         total_ops: format_number(stats.total_operations),
         error_rate: "#{stats.error_rate}%"
       },
-      latency: Enum.map(stats.latency, fn {op, percentiles} ->
-        %{
-          operation: op,
-          p50: format_latency(percentiles.p50),
-          p90: format_latency(percentiles.p90),
-          p95: format_latency(percentiles.p95),
-          p99: format_latency(percentiles.p99),
-          status: latency_status(percentiles.p99)
-        }
-      end),
-      throughput: Enum.map(stats.throughput, fn {op, ops_per_sec} ->
-        %{
-          operation: op,
-          rate: format_number(ops_per_sec),
-          status: throughput_status(ops_per_sec)
-        }
-      end),
+      latency:
+        Enum.map(stats.latency, fn {op, percentiles} ->
+          %{
+            operation: op,
+            p50: format_latency(percentiles.p50),
+            p90: format_latency(percentiles.p90),
+            p95: format_latency(percentiles.p95),
+            p99: format_latency(percentiles.p99),
+            status: latency_status(percentiles.p99)
+          }
+        end),
+      throughput:
+        Enum.map(stats.throughput, fn {op, ops_per_sec} ->
+          %{
+            operation: op,
+            rate: format_number(ops_per_sec),
+            status: throughput_status(ops_per_sec)
+          }
+        end),
       memory: %{
         current: "#{stats.memory.current_mb}MB",
         growth: "#{stats.memory.growth_mb_per_min}MB/min",
@@ -394,40 +410,50 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
     issues = []
 
     # Check latency
-    issues = Enum.reduce(state.latency_samples, issues, fn {operation, samples}, acc ->
-      case samples do
-        [_ | _] ->
-          p99 = percentile(samples, 99)
-          if p99 > @thresholds.p99_latency_us do
-            ["#{operation} P99 latency #{p99}us exceeds #{@thresholds.p99_latency_us}us threshold" | acc]
-          else
+    issues =
+      Enum.reduce(state.latency_samples, issues, fn {operation, samples}, acc ->
+        case samples do
+          [_ | _] ->
+            p99 = percentile(samples, 99)
+
+            if p99 > @thresholds.p99_latency_us do
+              ["#{operation} P99 latency #{p99}us exceeds #{@thresholds.p99_latency_us}us threshold" | acc]
+            else
+              acc
+            end
+
+          _ ->
             acc
-          end
-        _ ->
-          acc
-      end
-    end)
+        end
+      end)
 
     # Check memory growth
     memory_growth = compute_memory_growth(state.memory_samples)
-    issues = if memory_growth > @thresholds.max_memory_growth_mb_per_min do
-      ["Memory growth #{Float.round(memory_growth, 2)}MB/min exceeds threshold" | issues]
-    else
-      issues
-    end
+
+    issues =
+      if memory_growth > @thresholds.max_memory_growth_mb_per_min do
+        ["Memory growth #{Float.round(memory_growth, 2)}MB/min exceeds threshold" | issues]
+      else
+        issues
+      end
 
     # Check error rate
-    error_rate = if state.total_operations > 0 do
-      state.error_count / state.total_operations
-    else
-      0.0
-    end
+    error_rate =
+      if state.total_operations > 0 do
+        state.error_count / state.total_operations
+      else
+        0.0
+      end
 
-    issues = if error_rate > @thresholds.max_error_rate do
-      ["Error rate #{Float.round(error_rate * 100, 2)}% exceeds #{@thresholds.max_error_rate * 100}% threshold" | issues]
-    else
-      issues
-    end
+    issues =
+      if error_rate > @thresholds.max_error_rate do
+        [
+          "Error rate #{Float.round(error_rate * 100, 2)}% exceeds #{@thresholds.max_error_rate * 100}% threshold"
+          | issues
+        ]
+      else
+        issues
+      end
 
     issues_count = Enum.count(issues)
 
@@ -460,7 +486,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
   defp percentile([_ | _] = samples, p) do
     sorted = Enum.sort(samples)
     sorted_count = Enum.count(sorted)
-    index = round((p / 100) * (sorted_count - 1))
+    index = round(p / 100 * (sorted_count - 1))
     Enum.at(sorted, index)
   end
 
@@ -477,6 +503,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
 
   defp compute_memory_growth([]), do: 0.0
   defp compute_memory_growth([_]), do: 0.0
+
   defp compute_memory_growth(samples) do
     [{latest_ts, latest_mb} | rest] = samples
     oldest = List.last(rest)
@@ -497,12 +524,13 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
 
   defp compute_histogram([_ | _] = samples) do
     # Buckets in microseconds
-    bucket_boundaries = [10, 50, 100, 250, 500, 1000, 2500, 5000, 10000]
+    bucket_boundaries = [10, 50, 100, 250, 500, 1000, 2500, 5000, 10_000]
 
-    buckets = Enum.map(bucket_boundaries, fn boundary ->
-      count = Enum.count(samples, &(&1 <= boundary))
-      %{le: boundary, count: count, label: format_latency(boundary)}
-    end)
+    buckets =
+      Enum.map(bucket_boundaries, fn boundary ->
+        count = Enum.count(samples, &(&1 <= boundary))
+        %{le: boundary, count: count, label: format_latency(boundary)}
+      end)
 
     %{
       buckets: buckets,

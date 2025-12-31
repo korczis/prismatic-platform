@@ -137,7 +137,10 @@ defmodule Mix.Tasks.Benchmark.Osint do
     {:ok, summary} = Runner.run_all(opts)
     print_summary(summary)
     maybe_generate_report(summary, opts)
-    Mix.shell().info("\n#{IO.ANSI.green()}Benchmark suite completed successfully!#{IO.ANSI.reset()}")
+
+    Mix.shell().info(
+      "\n#{IO.ANSI.green()}Benchmark suite completed successfully!#{IO.ANSI.reset()}"
+    )
   end
 
   defp run_quick(opts) do
@@ -148,7 +151,9 @@ defmodule Mix.Tasks.Benchmark.Osint do
   end
 
   defp run_comprehensive(opts) do
-    Mix.shell().info("#{IO.ANSI.cyan()}Running comprehensive benchmarks (this may take a while)...#{IO.ANSI.reset()}")
+    Mix.shell().info(
+      "#{IO.ANSI.cyan()}Running comprehensive benchmarks (this may take a while)...#{IO.ANSI.reset()}"
+    )
 
     {:ok, summary} = Runner.run_comprehensive(opts)
     print_summary(summary)
@@ -172,10 +177,15 @@ defmodule Mix.Tasks.Benchmark.Osint do
   defp run_adapter_category(category_string, opts) do
     category = String.to_existing_atom(category_string)
 
-    Mix.shell().info("#{IO.ANSI.cyan()}Running #{category} adapter benchmarks (7 suites each)...#{IO.ANSI.reset()}")
+    Mix.shell().info(
+      "#{IO.ANSI.cyan()}Running #{category} adapter benchmarks (7 suites each)...#{IO.ANSI.reset()}"
+    )
 
     :ok = Runner.run_adapter_category(category, opts)
-    Mix.shell().info("\n#{IO.ANSI.green()}Category #{category} adapters completed!#{IO.ANSI.reset()}")
+
+    Mix.shell().info(
+      "\n#{IO.ANSI.green()}Category #{category} adapters completed!#{IO.ANSI.reset()}"
+    )
   rescue
     ArgumentError ->
       Mix.shell().error("Invalid adapter category: #{category_string}")

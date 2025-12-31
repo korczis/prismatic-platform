@@ -1,25 +1,28 @@
 defmodule Sparkline.Billing.Providers.StripeTest do
   use Sparkline.DataCase, async: true
+  import Sparkline.Factory
 
   alias Sparkline.Billing.Providers.Stripe
   alias Sparkline.Workspace.Workspace
   alias Sparkline.Billing.{Subscription, PaymentMethod}
 
   setup do
-    workspace = insert(:workspace, %{
-      external_customer_id: "cus_stripe_test",
-      metadata: %{
-        "contact_email" => "test@example.com",
-        "billing_provider" => "stripe"
-      }
-    })
+    workspace =
+      insert(:workspace, %{
+        external_customer_id: "cus_stripe_test",
+        metadata: %{
+          "contact_email" => "test@example.com",
+          "billing_provider" => "stripe"
+        }
+      })
 
     {:ok, workspace: workspace}
   end
 
   describe "create_subscription/3" do
     test "creates subscription with Stripe stub", %{workspace: workspace} do
-      assert {:ok, subscription} = Stripe.create_subscription(workspace, "price_starter", "pm_test")
+      assert {:ok, subscription} =
+               Stripe.create_subscription(workspace, "price_starter", "pm_test")
 
       assert subscription.workspace_id == workspace.id
       assert subscription.plan_id == "price_starter"
@@ -140,12 +143,13 @@ defmodule Sparkline.Billing.Providers.StripeTest do
 
   describe "checkout and portal sessions" do
     test "creates checkout session", %{workspace: workspace} do
-      assert {:ok, session} = Stripe.create_checkout_session(
-        workspace,
-        "price_professional",
-        "https://example.com/success",
-        "https://example.com/cancel"
-      )
+      assert {:ok, session} =
+               Stripe.create_checkout_session(
+                 workspace,
+                 "price_professional",
+                 "https://example.com/success",
+                 "https://example.com/cancel"
+               )
 
       assert session.id =~ "cs_stripe_"
       assert session.plan_id == "price_professional"
@@ -153,10 +157,11 @@ defmodule Sparkline.Billing.Providers.StripeTest do
     end
 
     test "creates portal session", %{workspace: workspace} do
-      assert {:ok, session} = Stripe.create_portal_session(
-        workspace,
-        "https://example.com/return"
-      )
+      assert {:ok, session} =
+               Stripe.create_portal_session(
+                 workspace,
+                 "https://example.com/return"
+               )
 
       assert session.id =~ "bps_stripe_"
       assert session.url =~ "https://billing.stripe.com/"
@@ -246,12 +251,13 @@ defmodule Sparkline.Billing.Providers.StripeTest do
     test "charges payment method", %{workspace: workspace} do
       {:ok, payment_method} = Stripe.create_payment_method(workspace, %{"type" => "card"})
 
-      assert {:ok, charge} = Stripe.charge_payment_method(
-        payment_method,
-        Decimal.new("50.00"),
-        "USD",
-        "Test charge"
-      )
+      assert {:ok, charge} =
+               Stripe.charge_payment_method(
+                 payment_method,
+                 Decimal.new("50.00"),
+                 "USD",
+                 "Test charge"
+               )
 
       assert charge.id =~ "ch_stripe_"
       assert charge.amount == Decimal.new("50.00")
@@ -259,7 +265,8 @@ defmodule Sparkline.Billing.Providers.StripeTest do
     end
 
     test "refunds charge" do
-      assert {:ok, refund} = Stripe.refund_charge("ch_test", Decimal.new("25.00"), "Customer request")
+      assert {:ok, refund} =
+               Stripe.refund_charge("ch_test", Decimal.new("25.00"), "Customer request")
 
       assert refund.id =~ "re_stripe_"
       assert refund.charge_id == "ch_test"

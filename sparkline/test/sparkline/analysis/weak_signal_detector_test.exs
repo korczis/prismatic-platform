@@ -23,8 +23,10 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
       for signal <- signals do
         refute String.contains?(signal.description, "Twitter"),
                "LinkedIn content should not reference Twitter in evidence: #{signal.description}"
+
         refute String.contains?(signal.description, " X "),
                "LinkedIn content should not reference X in evidence: #{signal.description}"
+
         refute String.contains?(signal.description, "tweet"),
                "LinkedIn content should not reference tweets in evidence: #{signal.description}"
       end
@@ -49,13 +51,19 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
       signals = WeakSignalDetector.detect(content, features)
 
       # Find list format signal
-      list_signal = Enum.find(signals, &(&1.type == :format &&
-                                         String.contains?(&1.description, "List format")))
+      list_signal =
+        Enum.find(
+          signals,
+          &(&1.type == :format &&
+              String.contains?(&1.description, "List format"))
+        )
+
       assert list_signal, "Should detect list format"
       assert list_signal.description == "List format improves readability and engagement"
 
       # Find network signal
       network_signal = Enum.find(signals, &(&1.type == :network))
+
       if network_signal do
         assert network_signal.description == "Multiple mentions may trigger network effects"
       end
@@ -83,6 +91,7 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
       for signal <- signals do
         refute String.contains?(signal.description, "LinkedIn"),
                "X content should not reference LinkedIn in evidence: #{signal.description}"
+
         refute String.contains?(signal.description, "professional network"),
                "X content should not reference professional networks in evidence: #{signal.description}"
       end
@@ -100,8 +109,13 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
       signals = WeakSignalDetector.detect(content, features)
 
       # Find thread format signal
-      thread_signal = Enum.find(signals, &(&1.type == :format &&
-                                           String.contains?(&1.description, "Thread")))
+      thread_signal =
+        Enum.find(
+          signals,
+          &(&1.type == :format &&
+              String.contains?(&1.description, "Thread"))
+        )
+
       assert thread_signal, "Should detect thread format"
       assert thread_signal.description == "Thread format encourages continued reading"
       refute String.contains?(thread_signal.description, "Twitter")
@@ -138,7 +152,9 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
 
         timing_signal = Enum.find(signals, &(&1.type == :timing))
         assert timing_signal, "Should detect timing signal for #{platform}"
-        assert timing_signal.description == "Time-sensitive content may drive immediate engagement"
+
+        assert timing_signal.description ==
+                 "Time-sensitive content may drive immediate engagement"
       end
     end
 
@@ -151,10 +167,19 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
       signals_linkedin = WeakSignalDetector.detect(content, features_linkedin)
       signals_x = WeakSignalDetector.detect(content, features_x)
 
-      personal_linkedin = Enum.find(signals_linkedin, &(&1.type == :emotional &&
-                                                         String.contains?(&1.description, "Personal")))
-      personal_x = Enum.find(signals_x, &(&1.type == :emotional &&
-                                          String.contains?(&1.description, "Personal")))
+      personal_linkedin =
+        Enum.find(
+          signals_linkedin,
+          &(&1.type == :emotional &&
+              String.contains?(&1.description, "Personal"))
+        )
+
+      personal_x =
+        Enum.find(
+          signals_x,
+          &(&1.type == :emotional &&
+              String.contains?(&1.description, "Personal"))
+        )
 
       assert personal_linkedin
       assert personal_x
@@ -168,8 +193,13 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
       features = %{hashtags: [], mentions: [], platform: :linkedin}
       signals = WeakSignalDetector.detect(content, features)
 
-      community_signal = Enum.find(signals, &(&1.type == :network &&
-                                              String.contains?(&1.description, "Community")))
+      community_signal =
+        Enum.find(
+          signals,
+          &(&1.type == :network &&
+              String.contains?(&1.description, "Community"))
+        )
+
       assert community_signal
       assert community_signal.description == "Community-building language detected"
       refute String.contains?(community_signal.description, "LinkedIn")
@@ -196,12 +226,14 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
       }
 
       # Run detection multiple times
-      results = for _ <- 1..10 do
-        WeakSignalDetector.detect(content, features)
-      end
+      results =
+        for _ <- 1..10 do
+          WeakSignalDetector.detect(content, features)
+        end
 
       # All results should be identical
       first_result = hd(results)
+
       for result <- tl(results) do
         assert length(result) == length(first_result)
 
@@ -245,6 +277,7 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
   describe "regression tests - existing functionality" do
     test "hashtag optimization detection still works" do
       content = "Short and sweet #innovation #tech"
+
       features = %{
         hashtags: ["innovation", "tech"],
         mentions: [],
@@ -253,8 +286,13 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
 
       signals = WeakSignalDetector.detect(content, features)
 
-      hashtag_signal = Enum.find(signals, &(&1.type == :platform &&
-                                            String.contains?(&1.description, "hashtag")))
+      hashtag_signal =
+        Enum.find(
+          signals,
+          &(&1.type == :platform &&
+              String.contains?(&1.description, "hashtag"))
+        )
+
       assert hashtag_signal
       assert hashtag_signal.description == "Content is concise and hashtag-optimized"
     end
@@ -265,8 +303,13 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
 
       signals = WeakSignalDetector.detect(content, features)
 
-      cta_signal = Enum.find(signals, &(&1.type == :platform &&
-                                        String.contains?(&1.description, "call-to-action")))
+      cta_signal =
+        Enum.find(
+          signals,
+          &(&1.type == :platform &&
+              String.contains?(&1.description, "call-to-action"))
+        )
+
       assert cta_signal
       assert cta_signal.description == "Contains clear call-to-action directives"
     end
@@ -277,8 +320,13 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
 
       signals = WeakSignalDetector.detect(content, features)
 
-      prof_signal = Enum.find(signals, &(&1.type == :platform &&
-                                         String.contains?(&1.description, "Professional")))
+      prof_signal =
+        Enum.find(
+          signals,
+          &(&1.type == :platform &&
+              String.contains?(&1.description, "Professional"))
+        )
+
       assert prof_signal
       assert prof_signal.description == "Professional and business-oriented tone detected"
     end
@@ -289,10 +337,17 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
 
       signals = WeakSignalDetector.detect(content, features)
 
-      multimedia_signal = Enum.find(signals, &(&1.type == :platform &&
-                                               String.contains?(&1.description, "multimedia")))
+      multimedia_signal =
+        Enum.find(
+          signals,
+          &(&1.type == :platform &&
+              String.contains?(&1.description, "multimedia"))
+        )
+
       assert multimedia_signal
-      assert multimedia_signal.description == "Contains storytelling and multimedia content indicators"
+
+      assert multimedia_signal.description ==
+               "Contains storytelling and multimedia content indicators"
     end
 
     test "maximum of 10 signals returned" do
@@ -343,7 +398,8 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
       # Should detect high emotional intensity
       emotional_signal = Enum.find(signals, &(&1.type == :emotional))
       assert emotional_signal
-      assert emotional_signal.confidence >= 0.9  # Should be at max due to many "amazing"
+      # Should be at max due to many "amazing"
+      assert emotional_signal.confidence >= 0.9
     end
 
     test "handles special characters and emojis" do

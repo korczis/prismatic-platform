@@ -339,7 +339,9 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
         verification_history: [],
         corruption_detector: initialize_corruption_detector(),
         baseline_state: capture_baseline_state()
-      }, name: __MODULE__)
+      },
+      name: __MODULE__
+    )
   end
 
   defp register_default_protected_resources(monitor_pid) do

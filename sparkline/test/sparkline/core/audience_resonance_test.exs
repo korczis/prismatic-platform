@@ -61,7 +61,8 @@ defmodule Sparkline.Core.AudienceResonanceTest do
       result = AudienceResonance.analyze(@how_to_content, "linkedin")
 
       assert result.primary_archetype == "builders"
-      assert result.archetype_scores["builders"] > 0.15  # Adjusted for realistic scores
+      # Adjusted for realistic scores
+      assert result.archetype_scores["builders"] > 0.15
     end
 
     test "identifies managers as primary for ROI content" do
@@ -106,9 +107,10 @@ defmodule Sparkline.Core.AudienceResonanceTest do
     end
 
     test "can target specific archetypes" do
-      result = AudienceResonance.analyze(@technical_content, "linkedin",
-        target_archetypes: ["builders", "skeptics"]
-      )
+      result =
+        AudienceResonance.analyze(@technical_content, "linkedin",
+          target_archetypes: ["builders", "skeptics"]
+        )
 
       assert Map.has_key?(result.archetype_scores, "builders")
       assert Map.has_key?(result.archetype_scores, "skeptics")
@@ -124,7 +126,7 @@ defmodule Sparkline.Core.AudienceResonanceTest do
 
       # Managers should score higher on LinkedIn for ROI content
       assert linkedin_result.archetype_scores["managers"] >
-             twitter_result.archetype_scores["managers"]
+               twitter_result.archetype_scores["managers"]
     end
 
     test "TikTok shows higher lurker engagement" do
@@ -133,18 +135,14 @@ defmodule Sparkline.Core.AudienceResonanceTest do
 
       # Platform weights should show different scores (TikTok may not always be higher for short content)
       refute tiktok_result.overall_resonance_score ==
-             linkedin_result.overall_resonance_score
+               linkedin_result.overall_resonance_score
     end
   end
 
   describe "time of day effects" do
     test "morning boosts manager engagement" do
-      morning_result = AudienceResonance.analyze(@roi_content, "linkedin",
-        time_of_day: :morning
-      )
-      night_result = AudienceResonance.analyze(@roi_content, "linkedin",
-        time_of_day: :night
-      )
+      morning_result = AudienceResonance.analyze(@roi_content, "linkedin", time_of_day: :morning)
+      night_result = AudienceResonance.analyze(@roi_content, "linkedin", time_of_day: :night)
 
       morning_predictions = morning_result.engagement_predictions["managers"]
       night_predictions = night_result.engagement_predictions["managers"]
@@ -153,12 +151,11 @@ defmodule Sparkline.Core.AudienceResonanceTest do
     end
 
     test "evening boosts lurker activity" do
-      evening_result = AudienceResonance.analyze(@casual_content, "instagram",
-        time_of_day: :evening
-      )
-      morning_result = AudienceResonance.analyze(@casual_content, "instagram",
-        time_of_day: :morning
-      )
+      evening_result =
+        AudienceResonance.analyze(@casual_content, "instagram", time_of_day: :evening)
+
+      morning_result =
+        AudienceResonance.analyze(@casual_content, "instagram", time_of_day: :morning)
 
       evening_predictions = evening_result.engagement_predictions["lurkers"]
       morning_predictions = morning_result.engagement_predictions["lurkers"]
@@ -187,9 +184,8 @@ defmodule Sparkline.Core.AudienceResonanceTest do
     end
 
     test "accepts content type hint" do
-      result = AudienceResonance.analyze(@technical_content, "linkedin",
-        content_type: "technical"
-      )
+      result =
+        AudienceResonance.analyze(@technical_content, "linkedin", content_type: "technical")
 
       assert result.content_classification.type == "technical"
     end
@@ -246,8 +242,9 @@ defmodule Sparkline.Core.AudienceResonanceTest do
 
       # Should mention evidence for skeptics
       factors_text = Enum.join(result.resonance_factors, " ")
+
       assert String.contains?(String.downcase(factors_text), "evidence") or
-             String.contains?(String.downcase(factors_text), "data")
+               String.contains?(String.downcase(factors_text), "data")
     end
   end
 
@@ -305,7 +302,7 @@ defmodule Sparkline.Core.AudienceResonanceTest do
       technical_result = AudienceResonance.analyze(@technical_content, "linkedin")
 
       assert casual_result.generational_alignment["gen_z"] >
-             technical_result.generational_alignment["gen_z"]
+               technical_result.generational_alignment["gen_z"]
     end
 
     test "Boomers prefer evidence-based content" do
@@ -313,13 +310,15 @@ defmodule Sparkline.Core.AudienceResonanceTest do
       casual_result = AudienceResonance.analyze(@casual_content, "instagram")
 
       assert evidence_result.generational_alignment["boomers"] >
-             casual_result.generational_alignment["boomers"]
+               casual_result.generational_alignment["boomers"]
     end
   end
 
   describe "cultural signals" do
     test "detects innovation language" do
-      innovation_content = "Let's disrupt the market with innovative solutions that transform industries"
+      innovation_content =
+        "Let's disrupt the market with innovative solutions that transform industries"
+
       result = AudienceResonance.analyze(innovation_content, "linkedin")
 
       assert length(result.cultural_signals) > 0
@@ -342,6 +341,7 @@ defmodule Sparkline.Core.AudienceResonanceTest do
       We're disrupting traditional models with ethical, responsible approaches.
       This viral trend is popular across all demographics.
       """
+
       result = AudienceResonance.analyze(all_signals_content, "linkedin")
 
       assert length(result.cultural_signals) <= 3
@@ -364,15 +364,15 @@ defmodule Sparkline.Core.AudienceResonanceTest do
 
       # Should recommend adding evidence or data for LinkedIn
       assert String.contains?(String.downcase(recommendations_text), "evidence") or
-             String.contains?(String.downcase(recommendations_text), "data") or
-             String.contains?(String.downcase(recommendations_text), "professional")
+               String.contains?(String.downcase(recommendations_text), "data") or
+               String.contains?(String.downcase(recommendations_text), "professional")
     end
 
     test "recommends action steps for builders" do
       no_action_content = "This is an interesting observation about technology trends."
-      result = AudienceResonance.analyze(no_action_content, "linkedin",
-        target_archetypes: ["builders"]
-      )
+
+      result =
+        AudienceResonance.analyze(no_action_content, "linkedin", target_archetypes: ["builders"])
 
       recommendations_text = Enum.join(result.recommendations, " ")
       assert String.contains?(String.downcase(recommendations_text), "action")
@@ -389,7 +389,7 @@ defmodule Sparkline.Core.AudienceResonanceTest do
 
       # Same content should have different overall scores due to platform weights
       refute linkedin_result.overall_resonance_score ==
-             instagram_result.overall_resonance_score
+               instagram_result.overall_resonance_score
     end
 
     test "overall score is between 0 and 1" do
@@ -417,10 +417,13 @@ defmodule Sparkline.Core.AudienceResonanceTest do
     end
 
     test "Instagram favors visual/emotional content" do
-      visual_content = "Check out this amazing infographic! 📊 The data visualization shows incredible growth trends."
+      visual_content =
+        "Check out this amazing infographic! 📊 The data visualization shows incredible growth trends."
+
       result = AudienceResonance.analyze(visual_content, "instagram")
 
-      assert result.content_classification.platform_fit > 0.3  # Adjusted for realistic scores
+      # Adjusted for realistic scores
+      assert result.content_classification.platform_fit > 0.3
     end
   end
 
@@ -439,17 +442,17 @@ defmodule Sparkline.Core.AudienceResonanceTest do
     end
 
     test "validates options" do
-      assert :ok = AudienceResonance.validate_params("content", "linkedin",
-        time_of_day: :morning
-      )
+      assert :ok = AudienceResonance.validate_params("content", "linkedin", time_of_day: :morning)
 
-      assert {:error, _} = AudienceResonance.validate_params("content", "linkedin",
-        time_of_day: :invalid_time
-      )
+      assert {:error, _} =
+               AudienceResonance.validate_params("content", "linkedin",
+                 time_of_day: :invalid_time
+               )
 
-      assert {:error, _} = AudienceResonance.validate_params("content", "linkedin",
-        target_archetypes: ["invalid_archetype"]
-      )
+      assert {:error, _} =
+               AudienceResonance.validate_params("content", "linkedin",
+                 target_archetypes: ["invalid_archetype"]
+               )
     end
   end
 

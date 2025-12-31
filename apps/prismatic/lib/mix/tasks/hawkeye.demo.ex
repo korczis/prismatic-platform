@@ -104,6 +104,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
     }
   ]
 
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")
 

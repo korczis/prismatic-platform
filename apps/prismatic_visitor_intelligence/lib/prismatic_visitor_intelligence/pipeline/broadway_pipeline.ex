@@ -506,21 +506,18 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
       |> Enum.uniq()
       |> Enum.filter(&is_binary/1)
 
-    # Batch lookup with IP intelligence service
-    ip_enrichments = if Code.ensure_loaded?(IPIntelligence) do
+    # Batch lookup with IPInfo enrichment service
+    ip_enrichments =
       unique_ips
       |> Enum.reduce(%{}, fn ip, acc ->
-        case IPIntelligence.lookup(ip) do
+        case Prismatic.VisitorIntelligence.Enrichment.IpinfoClient.enrich_ip(ip) do
           {:ok, ip_data} ->
             Map.put(acc, ip, ip_data)
-          {:error, _reason} ->
+          {:error, reason} ->
+            Logger.debug("[BroadwayPipeline] Failed to enrich IP #{ip}: #{inspect(reason)}")
             acc
         end
       end)
-    else
-      Logger.warning("[BroadwayPipeline] IPIntelligence not loaded")
-      %{}
-    end
 
     # Enrich each message with IP data and deep features
     Enum.map(messages, fn message ->

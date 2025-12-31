@@ -44,13 +44,13 @@ defmodule PrismaticWeb.Hawkeye.RouterInvariantsTest do
       # LiveView routes serve HTML
       conn = get(conn, "/login")
       assert conn.status == 200
-      assert get_resp_header(conn, "content-type") |> hd() =~ "text/html"
+      assert conn |> get_resp_header("content-type") |> hd() =~ "text/html"
     end
 
     test "health route provides JSON response", %{conn: conn} do
       conn = get(conn, "/health")
       assert conn.status == 200
-      assert get_resp_header(conn, "content-type") |> hd() =~ "application/json"
+      assert conn |> get_resp_header("content-type") |> hd() =~ "application/json"
     end
   end
 end

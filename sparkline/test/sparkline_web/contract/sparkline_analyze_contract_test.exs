@@ -40,13 +40,15 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
     %{
       name: "short_business_linkedin",
       input: %{
-        "content" => "Excited to announce our new AI product launch! After months of development, we're ready to transform how businesses approach data analytics. #Innovation #AI #ProductLaunch",
+        "content" =>
+          "Excited to announce our new AI product launch! After months of development, we're ready to transform how businesses approach data analytics. #Innovation #AI #ProductLaunch",
         "platform" => "linkedin"
       },
       expected_snapshot: %{
         # Current behavior - frozen for contract testing
         decision: "weak_post",
-        score_range: {0.25, 0.35},  # Adjusted to match actual output
+        # Adjusted to match actual output
+        score_range: {0.25, 0.35},
         confidence_range: {0.4, 0.6},
         platform: "linkedin"
       }
@@ -70,7 +72,8 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
         "platform" => "linkedin"
       },
       expected_snapshot: %{
-        decision: "weak_post",  # Adjusted to match actual behavior
+        # Adjusted to match actual behavior
+        decision: "weak_post",
         score_range: {0.25, 0.35},
         confidence_range: {0.4, 0.6},
         platform: "linkedin"
@@ -79,13 +82,16 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
     %{
       name: "hashtag_heavy_instagram",
       input: %{
-        "content" => "Morning vibes ☕ #coffee #morningmotivation #hustle #grind #success #entrepreneur #lifestyle #blessed #instagood #motivation #inspiration #businessowner #ceo",
+        "content" =>
+          "Morning vibes ☕ #coffee #morningmotivation #hustle #grind #success #entrepreneur #lifestyle #blessed #instagood #motivation #inspiration #businessowner #ceo",
         "platform" => "instagram"
       },
       expected_snapshot: %{
-        decision: "do_not_post",  # Adjusted to match actual behavior
+        # Adjusted to match actual behavior
+        decision: "do_not_post",
         score_range: {0.15, 0.25},
-        confidence_range: {0.25, 0.5},  # Slightly wider range to handle edge cases
+        # Slightly wider range to handle edge cases
+        confidence_range: {0.25, 0.5},
         platform: "instagram"
       }
     },
@@ -108,7 +114,8 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
         "platform" => "linkedin"
       },
       expected_snapshot: %{
-        decision: "do_not_post",  # Adjusted to match actual behavior for corporate content
+        # Adjusted to match actual behavior for corporate content
+        decision: "do_not_post",
         score_range: {0.15, 0.25},
         confidence_range: {0.25, 0.5},
         platform: "linkedin"
@@ -135,7 +142,8 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
         "platform" => "x"
       },
       expected_snapshot: %{
-        decision: "weak_post",  # Adjusted to match actual behavior
+        # Adjusted to match actual behavior
+        decision: "weak_post",
         score_range: {0.25, 0.35},
         confidence_range: {0.4, 0.6},
         platform: "x"
@@ -146,9 +154,10 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
   describe "API Contract v1.0.0 Enforcement" do
     test "validates response schema structure for all canonical scenarios" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
 
@@ -159,78 +168,86 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
 
     test "enforces engine version remains constant" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
 
         assert response["meta"]["engine_version"] == @engine_version,
-          "Engine version mismatch for #{scenario.name}: expected #{@engine_version}, got #{response["meta"]["engine_version"]}"
+               "Engine version mismatch for #{scenario.name}: expected #{@engine_version}, got #{response["meta"]["engine_version"]}"
       end
     end
 
     test "validates deterministic flag is always true" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
 
         assert response["meta"]["deterministic"] == true,
-          "Deterministic flag must be true for #{scenario.name}"
+               "Deterministic flag must be true for #{scenario.name}"
       end
     end
 
     test "validates score and confidence ranges" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
         analysis = response["analysis"]
 
         # Validate score is in [0.0, 1.0]
         assert is_float(analysis["score"]) or is_integer(analysis["score"]),
-          "Score must be numeric for #{scenario.name}"
+               "Score must be numeric for #{scenario.name}"
+
         assert analysis["score"] >= 0.0 and analysis["score"] <= 1.0,
-          "Score #{analysis["score"]} out of range [0.0, 1.0] for #{scenario.name}"
+               "Score #{analysis["score"]} out of range [0.0, 1.0] for #{scenario.name}"
 
         # Validate confidence is in [0.0, 1.0]
         assert is_float(analysis["confidence"]) or is_integer(analysis["confidence"]),
-          "Confidence must be numeric for #{scenario.name}"
+               "Confidence must be numeric for #{scenario.name}"
+
         assert analysis["confidence"] >= 0.0 and analysis["confidence"] <= 1.0,
-          "Confidence #{analysis["confidence"]} out of range [0.0, 1.0] for #{scenario.name}"
+               "Confidence #{analysis["confidence"]} out of range [0.0, 1.0] for #{scenario.name}"
 
         # Validate uncertainty is in [0.0, 1.0]
         assert is_float(analysis["uncertainty"]) or is_integer(analysis["uncertainty"]),
-          "Uncertainty must be numeric for #{scenario.name}"
+               "Uncertainty must be numeric for #{scenario.name}"
+
         assert analysis["uncertainty"] >= 0.0 and analysis["uncertainty"] <= 1.0,
-          "Uncertainty #{analysis["uncertainty"]} out of range [0.0, 1.0] for #{scenario.name}"
+               "Uncertainty #{analysis["uncertainty"]} out of range [0.0, 1.0] for #{scenario.name}"
       end
     end
 
     test "enforces decision enum values" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
         decision = response["analysis"]["decision"]
 
         assert decision in @allowed_decisions,
-          "Invalid decision '#{decision}' for #{scenario.name}. Allowed: #{inspect(@allowed_decisions)}"
+               "Invalid decision '#{decision}' for #{scenario.name}. Allowed: #{inspect(@allowed_decisions)}"
       end
     end
 
     test "validates snapshot consistency for canonical inputs" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
         analysis = response["analysis"]
@@ -238,100 +255,118 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
 
         # Validate decision matches snapshot
         assert analysis["decision"] == snapshot.decision,
-          "Decision mismatch for #{scenario.name}: expected #{snapshot.decision}, got #{analysis["decision"]}"
+               "Decision mismatch for #{scenario.name}: expected #{snapshot.decision}, got #{analysis["decision"]}"
 
         # Validate score is within expected range
         {min_score, max_score} = snapshot.score_range
+
         assert analysis["score"] >= min_score and analysis["score"] <= max_score,
-          "Score #{analysis["score"]} outside expected range #{inspect(snapshot.score_range)} for #{scenario.name}"
+               "Score #{analysis["score"]} outside expected range #{inspect(snapshot.score_range)} for #{scenario.name}"
 
         # Validate confidence is within expected range
         {min_conf, max_conf} = snapshot.confidence_range
+
         assert analysis["confidence"] >= min_conf and analysis["confidence"] <= max_conf,
-          "Confidence #{analysis["confidence"]} outside expected range #{inspect(snapshot.confidence_range)} for #{scenario.name}"
+               "Confidence #{analysis["confidence"]} outside expected range #{inspect(snapshot.confidence_range)} for #{scenario.name}"
 
         # Validate platform
         assert response["platform_intelligence"]["platform"] == snapshot.platform,
-          "Platform mismatch for #{scenario.name}"
+               "Platform mismatch for #{scenario.name}"
       end
     end
 
     test "validates platform_intelligence structure" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
         platform_intel = response["platform_intelligence"]
 
         # Required fields
         assert is_binary(platform_intel["platform"]),
-          "platform must be a string for #{scenario.name}"
+               "platform must be a string for #{scenario.name}"
+
         assert is_list(platform_intel["rules_applied"]),
-          "rules_applied must be a list for #{scenario.name}"
+               "rules_applied must be a list for #{scenario.name}"
+
         assert is_list(platform_intel["gates_passed"]),
-          "gates_passed must be a list for #{scenario.name}"
+               "gates_passed must be a list for #{scenario.name}"
+
         assert is_binary(platform_intel["optimal_platform"]),
-          "optimal_platform must be a string for #{scenario.name}"
+               "optimal_platform must be a string for #{scenario.name}"
+
         assert is_map(platform_intel["platform_scores"]),
-          "platform_scores must be a map for #{scenario.name}"
+               "platform_scores must be a map for #{scenario.name}"
+
         assert is_map(platform_intel["cross_posting_strategy"]),
-          "cross_posting_strategy must be a map for #{scenario.name}"
+               "cross_posting_strategy must be a map for #{scenario.name}"
+
         assert is_list(platform_intel["platform_specific_edits"]),
-          "platform_specific_edits must be a list for #{scenario.name}"
+               "platform_specific_edits must be a list for #{scenario.name}"
       end
     end
 
     test "validates counterfactuals structure" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
         counterfactuals = response["counterfactuals"]
 
         assert is_list(counterfactuals),
-          "counterfactuals must be a list for #{scenario.name}"
+               "counterfactuals must be a list for #{scenario.name}"
 
         # Validate each counterfactual
         for cf <- counterfactuals do
           assert is_binary(cf["change"]),
-            "counterfactual.change must be a string for #{scenario.name}"
+                 "counterfactual.change must be a string for #{scenario.name}"
+
           assert is_number(cf["delta"]),
-            "counterfactual.delta must be numeric for #{scenario.name}"
+                 "counterfactual.delta must be numeric for #{scenario.name}"
+
           assert is_binary(cf["explanation"]),
-            "counterfactual.explanation must be a string for #{scenario.name}"
+                 "counterfactual.explanation must be a string for #{scenario.name}"
+
           assert is_number(cf["confidence"]),
-            "counterfactual.confidence must be numeric for #{scenario.name}"
+                 "counterfactual.confidence must be numeric for #{scenario.name}"
         end
       end
     end
 
     test "validates explanations structure" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
         explanations = response["explanations"]
 
         assert is_list(explanations["why"]),
-          "explanations.why must be a list for #{scenario.name}"
+               "explanations.why must be a list for #{scenario.name}"
+
         assert is_list(explanations["assumptions"]),
-          "explanations.assumptions must be a list for #{scenario.name}"
+               "explanations.assumptions must be a list for #{scenario.name}"
+
         assert is_list(explanations["limits"]),
-          "explanations.limits must be a list for #{scenario.name}"
+               "explanations.limits must be a list for #{scenario.name}"
 
         # Each explanation should be a string
         for why <- explanations["why"] do
           assert is_binary(why), "why explanation must be a string for #{scenario.name}"
         end
+
         for assumption <- explanations["assumptions"] do
           assert is_binary(assumption), "assumption must be a string for #{scenario.name}"
         end
+
         for limit <- explanations["limits"] do
           assert is_binary(limit), "limit must be a string for #{scenario.name}"
         end
@@ -340,64 +375,78 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
 
     test "validates meta fields are present and correct types" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
         meta = response["meta"]
 
         assert is_binary(meta["engine_version"]),
-          "meta.engine_version must be a string for #{scenario.name}"
+               "meta.engine_version must be a string for #{scenario.name}"
+
         assert is_binary(meta["request_id"]),
-          "meta.request_id must be a string for #{scenario.name}"
+               "meta.request_id must be a string for #{scenario.name}"
+
         assert meta["deterministic"] == true,
-          "meta.deterministic must be true for #{scenario.name}"
+               "meta.deterministic must be true for #{scenario.name}"
+
         assert is_binary(meta["timestamp"]),
-          "meta.timestamp must be a string for #{scenario.name}"
+               "meta.timestamp must be a string for #{scenario.name}"
+
         assert is_integer(meta["processing_time_ms"]),
-          "meta.processing_time_ms must be an integer for #{scenario.name}"
+               "meta.processing_time_ms must be an integer for #{scenario.name}"
       end
     end
 
     test "validates epistemic_status field" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
         epistemic_status = response["analysis"]["epistemic_status"]
 
-        allowed_statuses = ["insufficient_signal", "low_confidence", "moderate_confidence", "high_confidence"]
+        allowed_statuses = [
+          "insufficient_signal",
+          "low_confidence",
+          "moderate_confidence",
+          "high_confidence"
+        ]
+
         assert is_binary(epistemic_status),
-          "epistemic_status must be string for #{scenario.name}"
+               "epistemic_status must be string for #{scenario.name}"
 
         assert epistemic_status in allowed_statuses,
-          "Invalid epistemic_status '#{epistemic_status}' for #{scenario.name}"
+               "Invalid epistemic_status '#{epistemic_status}' for #{scenario.name}"
       end
     end
 
     test "ensures processing time is reasonable" do
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         response = json_response(conn, 200)
         processing_time = response["meta"]["processing_time_ms"]
 
         # Should complete within 30 seconds as per requirement
         assert processing_time < 30_000,
-          "Processing time #{processing_time}ms exceeds 30s limit for #{scenario.name}"
+               "Processing time #{processing_time}ms exceeds 30s limit for #{scenario.name}"
       end
     end
 
     test "validates error response schema" do
       # Test with invalid input
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
-      |> post(@api_path, %{"content" => ""})
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
+        |> post(@api_path, %{"content" => ""})
 
       response = json_response(conn, 400)
 
@@ -411,36 +460,37 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
       platforms = ["linkedin", "x", "instagram", "tiktok"]
 
       for platform <- platforms do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, %{
-          "content" => "Test content for platform validation",
-          "platform" => platform
-        })
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, %{
+            "content" => "Test content for platform validation",
+            "platform" => platform
+          })
 
         response = json_response(conn, 200)
         rules = response["platform_intelligence"]["rules_applied"]
 
         assert length(rules) > 0,
-          "Platform #{platform} must have specific rules applied"
+               "Platform #{platform} must have specific rules applied"
 
         # Validate platform-specific rules
         case platform do
           "linkedin" ->
             assert "professional_tone_check" in rules,
-              "LinkedIn must include professional_tone_check"
+                   "LinkedIn must include professional_tone_check"
 
           "x" ->
             assert "character_limit_280" in rules,
-              "X/Twitter must include character_limit_280"
+                   "X/Twitter must include character_limit_280"
 
           "instagram" ->
             assert "visual_appeal_check" in rules,
-              "Instagram must include visual_appeal_check"
+                   "Instagram must include visual_appeal_check"
 
           "tiktok" ->
             assert "trend_alignment" in rules,
-              "TikTok must include trend_alignment"
+                   "TikTok must include trend_alignment"
         end
       end
     end
@@ -451,9 +501,10 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
       start_time = System.monotonic_time(:millisecond)
 
       for scenario <- @canonical_scenarios do
-        conn = build_conn()
-        |> put_req_header("content-type", "application/json")
-        |> post(@api_path, scenario.input)
+        conn =
+          build_conn()
+          |> put_req_header("content-type", "application/json")
+          |> post(@api_path, scenario.input)
 
         assert conn.status == 200
       end
@@ -461,28 +512,42 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
       total_time = System.monotonic_time(:millisecond) - start_time
 
       assert total_time < 30_000,
-        "Total test execution time #{total_time}ms exceeds 30s limit"
+             "Total test execution time #{total_time}ms exceeds 30s limit"
     end
   end
 
   # Helper function to assert complete schema structure
   defp assert_schema_structure(response, scenario_name) do
     # Top-level keys
-    required_keys = ["meta", "analysis", "platform_intelligence", "counterfactuals", "explanations"]
+    required_keys = [
+      "meta",
+      "analysis",
+      "platform_intelligence",
+      "counterfactuals",
+      "explanations"
+    ]
+
     actual_keys = Map.keys(response)
 
     for key <- required_keys do
       assert key in actual_keys,
-        "Missing required top-level key '#{key}' in response for #{scenario_name}"
+             "Missing required top-level key '#{key}' in response for #{scenario_name}"
     end
 
     # Meta structure
-    meta_keys = ["engine_version", "request_id", "deterministic", "timestamp", "processing_time_ms"]
+    meta_keys = [
+      "engine_version",
+      "request_id",
+      "deterministic",
+      "timestamp",
+      "processing_time_ms"
+    ]
+
     actual_meta_keys = Map.keys(response["meta"])
 
     for key <- meta_keys do
       assert key in actual_meta_keys,
-        "Missing required meta key '#{key}' in response for #{scenario_name}"
+             "Missing required meta key '#{key}' in response for #{scenario_name}"
     end
 
     # Analysis structure
@@ -491,17 +556,25 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
 
     for key <- analysis_keys do
       assert key in actual_analysis_keys,
-        "Missing required analysis key '#{key}' in response for #{scenario_name}"
+             "Missing required analysis key '#{key}' in response for #{scenario_name}"
     end
 
     # Platform intelligence structure
-    platform_keys = ["platform", "rules_applied", "gates_passed", "optimal_platform",
-                    "platform_scores", "cross_posting_strategy", "platform_specific_edits"]
+    platform_keys = [
+      "platform",
+      "rules_applied",
+      "gates_passed",
+      "optimal_platform",
+      "platform_scores",
+      "cross_posting_strategy",
+      "platform_specific_edits"
+    ]
+
     actual_platform_keys = Map.keys(response["platform_intelligence"])
 
     for key <- platform_keys do
       assert key in actual_platform_keys,
-        "Missing required platform_intelligence key '#{key}' in response for #{scenario_name}"
+             "Missing required platform_intelligence key '#{key}' in response for #{scenario_name}"
     end
 
     # Explanations structure
@@ -510,7 +583,7 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
 
     for key <- explanation_keys do
       assert key in actual_explanation_keys,
-        "Missing required explanations key '#{key}' in response for #{scenario_name}"
+             "Missing required explanations key '#{key}' in response for #{scenario_name}"
     end
   end
 end

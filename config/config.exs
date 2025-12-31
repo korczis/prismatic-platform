@@ -54,6 +54,36 @@ config :esbuild,
     env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)}
   ]
 
+# ============================================================================
+# HAWKEYE HEADLESS CONFIGURATION
+# ============================================================================
+# Hawkeye is configured as a backend-only API service with no UI components
+# See HAWKEYE_HEADLESS_ARCHITECTURE.md for complete architecture details
+config :hawkeye,
+  # Enforce API-only mode
+  api_only: true,
+  headless: true,
+
+  # Disable all UI features
+  render_views: false,
+  serve_static: false,
+  compile_templates: false,
+  enable_ui: false,
+
+  # API configuration
+  api_version: "v1",
+  response_format: :json,
+
+  # Authentication methods (no browser auth)
+  auth_methods: [:bearer_token, :api_key, :hmac],
+  disable_browser_auth: true,
+
+  # CORS configuration for API access
+  cors_enabled: true,
+  cors_origins: ["*"],
+  cors_methods: ["GET", "POST", "OPTIONS"],
+  cors_headers: ["Authorization", "Content-Type", "X-API-Key", "X-Signature"]
+
 # Configure Horde for distributed registry and supervisor
 config :horde,
   # Use delta-CRDTs for distributed state
@@ -678,6 +708,11 @@ config :prismatic_web, :calendar,
     days: [1, 2, 3, 4, 5]
     # Monday-Friday
   }
+
+# Disable Phoenix.HTML for Hawkeye routes
+config :prismatic_web, :hawkeye,
+  disable_html_pipeline: true,
+  api_only_routes: true
 
 config :prismatic_web, :llm,
   # Enable/disable streaming globally

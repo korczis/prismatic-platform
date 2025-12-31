@@ -176,7 +176,8 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
   - `{:ok, test_code}` on success
   - `{:error, reason}` on failure
   """
-  @spec generate_property_tests(String.t(), generate_opts()) :: {:ok, String.t()} | {:error, term()}
+  @spec generate_property_tests(String.t(), generate_opts()) ::
+          {:ok, String.t()} | {:error, term()}
   def generate_property_tests(module_path, opts \\ []) do
     with {:ok, pure_functions} <- AstAnalyzer.detect_pure_functions(module_path),
          {:ok, analysis} <- AstAnalyzer.analyze_file(module_path) do
@@ -221,7 +222,8 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
               function: "#{func.name}/#{func.arity}",
               priority: calculate_priority(func),
               spec_available: func.spec != nil,
-              test_cases: if(func.spec, do: AstAnalyzer.infer_test_cases_from_spec(func.spec), else: []),
+              test_cases:
+                if(func.spec, do: AstAnalyzer.infer_test_cases_from_spec(func.spec), else: []),
               suggested_assertions: suggest_assertions(func)
             }
           end),
@@ -277,7 +279,9 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
           {:ok, :all_covered}
 
         functions ->
-          test_code = generate_tests_for_functions(analysis.module, functions, analysis.specs, opts)
+          test_code =
+            generate_tests_for_functions(analysis.module, functions, analysis.specs, opts)
+
           handle_output(test_code, module_path, Keyword.put(opts, :suffix, "_missing"))
       end
     end
@@ -472,7 +476,14 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
               end)
 
             if relevant_functions != [] do
-              test_code = generate_tests_for_functions(analysis.module, relevant_functions, analysis.specs, opts)
+              test_code =
+                generate_tests_for_functions(
+                  analysis.module,
+                  relevant_functions,
+                  analysis.specs,
+                  opts
+                )
+
               [{file, test_code}]
             else
               []
@@ -495,7 +506,9 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
 
   defp run_coverage_analysis do
     # Run mix test with coverage and parse output
-    case System.cmd("mix", ["test", "--cover", "--export-coverage", "default"], stderr_to_stdout: true) do
+    case System.cmd("mix", ["test", "--cover", "--export-coverage", "default"],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         coverage = parse_coverage_output(output)
         {:ok, coverage}
@@ -690,12 +703,23 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
 
     type_assertions =
       case func.spec do
-        %{return: %{type: :integer}} -> ["assert is_integer(result)"]
-        %{return: %{type: :binary}} -> ["assert is_binary(result)"]
-        %{return: %{type: :boolean}} -> ["assert is_boolean(result)"]
-        %{return: %{type: :tuple, params: [%{type: :literal, params: [:ok]} | _]}} -> ["assert {:ok, _} = result"]
-        %{return: %{type: :tuple, params: [%{type: :literal, params: [:error]} | _]}} -> ["assert {:error, _} = result"]
-        _ -> []
+        %{return: %{type: :integer}} ->
+          ["assert is_integer(result)"]
+
+        %{return: %{type: :binary}} ->
+          ["assert is_binary(result)"]
+
+        %{return: %{type: :boolean}} ->
+          ["assert is_boolean(result)"]
+
+        %{return: %{type: :tuple, params: [%{type: :literal, params: [:ok]} | _]}} ->
+          ["assert {:ok, _} = result"]
+
+        %{return: %{type: :tuple, params: [%{type: :literal, params: [:error]} | _]}} ->
+          ["assert {:error, _} = result"]
+
+        _ ->
+          []
       end
 
     guard_assertions =
@@ -729,11 +753,29 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
         %{params: params} ->
           Enum.flat_map(params, fn param ->
             case param.type do
-              :binary -> ["#{func.name}/#{func.arity}: empty string", "#{func.name}/#{func.arity}: unicode string"]
-              :list -> ["#{func.name}/#{func.arity}: empty list", "#{func.name}/#{func.arity}: large list"]
-              :map -> ["#{func.name}/#{func.arity}: empty map", "#{func.name}/#{func.arity}: nested map"]
-              :integer -> ["#{func.name}/#{func.arity}: zero", "#{func.name}/#{func.arity}: negative"]
-              _ -> []
+              :binary ->
+                [
+                  "#{func.name}/#{func.arity}: empty string",
+                  "#{func.name}/#{func.arity}: unicode string"
+                ]
+
+              :list ->
+                [
+                  "#{func.name}/#{func.arity}: empty list",
+                  "#{func.name}/#{func.arity}: large list"
+                ]
+
+              :map ->
+                [
+                  "#{func.name}/#{func.arity}: empty map",
+                  "#{func.name}/#{func.arity}: nested map"
+                ]
+
+              :integer ->
+                ["#{func.name}/#{func.arity}: zero", "#{func.name}/#{func.arity}: negative"]
+
+              _ ->
+                []
             end
           end)
 
@@ -763,7 +805,9 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
     total_functions = length(analysis.public_functions)
 
     if total_functions > 0 do
-      testable = Enum.count(analysis.public_functions, fn func -> func.spec != nil or func.pure end)
+      testable =
+        Enum.count(analysis.public_functions, fn func -> func.spec != nil or func.pure end)
+
       testable / total_functions * 100
     else
       100.0

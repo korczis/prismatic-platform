@@ -66,20 +66,6 @@ Replace:
 - `YOUR_BEACON_ID` with your beacon script ID
 - `YOUR_API_KEY` with your API key
 
-### Method 2: NPM Package (Coming Soon)
-
-```bash
-npm install @hawkeye/beacon
-```
-
-```javascript
-import Beacon from '@hawkeye/beacon';
-
-Beacon.init({
-  apiKey: 'YOUR_API_KEY',
-  domain: window.location.hostname
-});
-```
 
 ### Configuration Options
 

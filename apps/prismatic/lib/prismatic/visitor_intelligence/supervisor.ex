@@ -18,8 +18,12 @@ defmodule Prismatic.VisitorIntelligence.Supervisor do
   @impl true
   def init(_opts) do
     children = [
-      # Visitor Intelligence children can be added here as needed
-      # For now, this is a placeholder supervisor that can be extended
+      # IPInfo enrichment client for IP geolocation
+      {Prismatic.VisitorIntelligence.Enrichment.IpinfoClient, []}
+
+      # Additional enrichment providers can be added here
+      # {Prismatic.VisitorIntelligence.Enrichment.ClearbitClient, []},
+      # {Prismatic.VisitorIntelligence.Enrichment.HunterClient, []},
     ]
 
     Supervisor.init(children, strategy: :one_for_one)

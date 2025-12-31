@@ -6,11 +6,13 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
   setup %{conn: conn} do
     # Create test workspace and API key
     workspace_id = Ecto.UUID.generate()
-    {:ok, _api_key, raw_key} = Auth.create_api_key(workspace_id, %{
-      name: "Test API Key",
-      rate_limit_per_minute: 100,
-      rate_limit_per_hour: 1000
-    })
+
+    {:ok, _api_key, raw_key} =
+      Auth.create_api_key(workspace_id, %{
+        name: "Test API Key",
+        rate_limit_per_minute: 100,
+        rate_limit_per_hour: 1000
+      })
 
     conn =
       conn
@@ -23,7 +25,8 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
   describe "POST /api/v1/analyze" do
     test "creates analysis with valid text content", %{conn: conn} do
       payload = %{
-        content: "Check out our new product launch! 🚀 Limited time offer for early adopters. #startup #innovation",
+        content:
+          "Check out our new product launch! 🚀 Limited time offer for early adopters. #startup #innovation",
         platform: "x",
         mode: "lite"
       }
@@ -31,18 +34,18 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
       conn = post(conn, ~p"/api/v1/analyze", payload)
 
       assert %{
-        "data" => %{
-          "id" => id,
-          "status" => "pending",
-          "mode" => "lite",
-          "platform" => "x",
-          "input" => %{
-            "type" => "text",
-            "character_count" => 97,
-            "word_count" => 13
-          }
-        }
-      } = json_response(conn, 202)
+               "data" => %{
+                 "id" => id,
+                 "status" => "pending",
+                 "mode" => "lite",
+                 "platform" => "x",
+                 "input" => %{
+                   "type" => "text",
+                   "character_count" => 97,
+                   "word_count" => 13
+                 }
+               }
+             } = json_response(conn, 202)
 
       assert id
     end
@@ -64,28 +67,30 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
       ]
 
       for {input, expected} <- test_cases do
-        conn = post(conn, ~p"/api/v1/analyze", %{
-          content: "Test content",
-          platform: input
-        })
+        conn =
+          post(conn, ~p"/api/v1/analyze", %{
+            content: "Test content",
+            platform: input
+          })
 
         assert %{
-          "data" => %{
-            "platform" => ^expected
-          }
-        } = json_response(conn, 202)
+                 "data" => %{
+                   "platform" => ^expected
+                 }
+               } = json_response(conn, 202)
       end
     end
   end
 
   describe "GET /api/v1/analyses/:id" do
     setup %{workspace_id: workspace_id} do
-      {:ok, analysis} = Sparkline.Analysis.create_analysis(%{
-        "workspace_id" => workspace_id,
-        "input_type" => "text",
-        "input_content" => "Test content",
-        "analysis_type" => "lite"
-      })
+      {:ok, analysis} =
+        Sparkline.Analysis.create_analysis(%{
+          "workspace_id" => workspace_id,
+          "input_type" => "text",
+          "input_content" => "Test content",
+          "analysis_type" => "lite"
+        })
 
       {:ok, analysis: analysis}
     end
@@ -94,11 +99,11 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
       conn = get(conn, ~p"/api/v1/analyses/#{analysis.id}")
 
       assert %{
-        "data" => %{
-          "id" => id,
-          "status" => _status
-        }
-      } = json_response(conn, 200)
+               "data" => %{
+                 "id" => id,
+                 "status" => _status
+               }
+             } = json_response(conn, 200)
 
       assert id == analysis.id
     end
@@ -137,13 +142,13 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
       conn = get(conn, ~p"/api/v1/analyses", %{page: 1, per_page: 2})
 
       assert %{
-        "data" => analyses,
-        "metadata" => %{
-          "page" => 1,
-          "per_page" => 2,
-          "total_entries" => total
-        }
-      } = json_response(conn, 200)
+               "data" => analyses,
+               "metadata" => %{
+                 "page" => 1,
+                 "per_page" => 2,
+                 "total_entries" => total
+               }
+             } = json_response(conn, 200)
 
       assert length(analyses) == 2
       assert total >= 5
@@ -154,21 +159,23 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
       conn = get(conn, ~p"/api/v1/analyses", %{per_page: 200})
 
       assert %{
-        "metadata" => %{
-          "per_page" => 100  # Max limit
-        }
-      } = json_response(conn, 200)
+               "metadata" => %{
+                 # Max limit
+                 "per_page" => 100
+               }
+             } = json_response(conn, 200)
     end
   end
 
   describe "DELETE /api/v1/analyses/:id" do
     setup %{workspace_id: workspace_id} do
-      {:ok, analysis} = Sparkline.Analysis.create_analysis(%{
-        "workspace_id" => workspace_id,
-        "input_type" => "text",
-        "input_content" => "Test content",
-        "analysis_type" => "lite"
-      })
+      {:ok, analysis} =
+        Sparkline.Analysis.create_analysis(%{
+          "workspace_id" => workspace_id,
+          "input_type" => "text",
+          "input_content" => "Test content",
+          "analysis_type" => "lite"
+        })
 
       {:ok, analysis: analysis}
     end
@@ -186,13 +193,14 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
 
   describe "POST /api/v1/analyses/:id/retry" do
     setup %{workspace_id: workspace_id} do
-      {:ok, analysis} = Sparkline.Analysis.create_analysis(%{
-        "workspace_id" => workspace_id,
-        "input_type" => "text",
-        "input_content" => "Test content",
-        "analysis_type" => "lite",
-        "status" => "failed"
-      })
+      {:ok, analysis} =
+        Sparkline.Analysis.create_analysis(%{
+          "workspace_id" => workspace_id,
+          "input_type" => "text",
+          "input_content" => "Test content",
+          "analysis_type" => "lite",
+          "status" => "failed"
+        })
 
       # Manually set to failed status
       Sparkline.Analysis.update_analysis(analysis, %{status: "failed"})
@@ -204,22 +212,23 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
       conn = post(conn, ~p"/api/v1/analyses/#{analysis.id}/retry")
 
       assert %{
-        "data" => %{
-          "id" => id,
-          "status" => "pending"
-        }
-      } = json_response(conn, 202)
+               "data" => %{
+                 "id" => id,
+                 "status" => "pending"
+               }
+             } = json_response(conn, 202)
 
       assert id == analysis.id
     end
 
     test "cannot retry completed analysis", %{conn: conn, workspace_id: workspace_id} do
-      {:ok, analysis} = Sparkline.Analysis.create_analysis(%{
-        "workspace_id" => workspace_id,
-        "input_type" => "text",
-        "input_content" => "Test content",
-        "analysis_type" => "lite"
-      })
+      {:ok, analysis} =
+        Sparkline.Analysis.create_analysis(%{
+          "workspace_id" => workspace_id,
+          "input_type" => "text",
+          "input_content" => "Test content",
+          "analysis_type" => "lite"
+        })
 
       Sparkline.Analysis.update_analysis(analysis, %{status: "completed"})
 
@@ -251,9 +260,11 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
 
     test "accepts API key in query params as fallback" do
       workspace_id = Ecto.UUID.generate()
-      {:ok, _api_key, raw_key} = Auth.create_api_key(workspace_id, %{
-        name: "Query Param Key"
-      })
+
+      {:ok, _api_key, raw_key} =
+        Auth.create_api_key(workspace_id, %{
+          name: "Query Param Key"
+        })
 
       conn =
         build_conn()
@@ -268,10 +279,12 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
     test "enforces rate limits", %{conn: conn} do
       # Create API key with very low rate limit
       workspace_id = Ecto.UUID.generate()
-      {:ok, _api_key, raw_key} = Auth.create_api_key(workspace_id, %{
-        name: "Limited Key",
-        rate_limit_per_minute: 2
-      })
+
+      {:ok, _api_key, raw_key} =
+        Auth.create_api_key(workspace_id, %{
+          name: "Limited Key",
+          rate_limit_per_minute: 2
+        })
 
       conn =
         conn

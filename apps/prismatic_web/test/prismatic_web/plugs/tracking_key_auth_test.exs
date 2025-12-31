@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
   use PrismaticWeb.ConnCase
+
   import PrismaticWeb.Factory
 
   alias Prismatic.Accounts.TrackingKeys
@@ -8,10 +9,11 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
   describe "TrackingKeyAuth plug - authentication" do
     setup do
       # Create a test workspace and tracking key
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "test-workspace-123",
-        name: "Test Key"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "test-workspace-123",
+          name: "Test Key"
+        })
 
       %{tracking_key: key}
     end
@@ -108,7 +110,7 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
       # Verify last_used_at was updated
       updated_key = TrackingKeys.get_key(key.id)
       assert {:ok, key_after} = updated_key
-      assert key_after.last_used_at != nil
+      assert key_after.last_used_at
     end
 
     test "bypass authentication in dev mode when configured", %{conn: conn} do
@@ -139,15 +141,17 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
 
   describe "workspace isolation" do
     test "ensures correct workspace_id for different keys", %{conn: conn} do
-      {:ok, key_a} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "workspace-alpha",
-        name: "Alpha Key"
-      })
+      {:ok, key_a} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "workspace-alpha",
+          name: "Alpha Key"
+        })
 
-      {:ok, key_b} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "workspace-beta",
-        name: "Beta Key"
-      })
+      {:ok, key_b} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "workspace-beta",
+          name: "Beta Key"
+        })
 
       # Test workspace Alpha key
       conn_a =
@@ -173,10 +177,11 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
 
     test "prevents cross-workspace data access", %{conn: conn} do
       # Create workspace with tracking key
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "isolated-workspace",
-        name: "Isolated Key"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "isolated-workspace",
+          name: "Isolated Key"
+        })
 
       conn =
         conn
@@ -211,10 +216,11 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
     end
 
     test "trims whitespace from valid tracking key", %{conn: conn} do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "trim-test",
-        name: "Trim Test"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "trim-test",
+          name: "Trim Test"
+        })
 
       conn =
         conn
@@ -226,10 +232,11 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
     end
 
     test "handles case-insensitive header names", %{conn: conn} do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "case-test",
-        name: "Case Test"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "case-test",
+          name: "Case Test"
+        })
 
       # Test various case combinations
       for header_name <- ["X-Hawkeye-Key", "X-HAWKEYE-KEY", "x-HawkEye-KeY"] do
@@ -259,21 +266,23 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
 
   describe "performance and concurrency" do
     test "handles concurrent requests with same key", %{conn: _conn} do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "concurrent-test",
-        name: "Concurrent Test"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "concurrent-test",
+          name: "Concurrent Test"
+        })
 
-      tasks = Enum.map(1..20, fn _ ->
-        Task.async(fn ->
-          conn =
-            build_conn()
-            |> put_req_header("x-hawkeye-key", key.tracking_key)
-            |> TrackingKeyAuth.call([])
+      tasks =
+        Enum.map(1..20, fn _ ->
+          Task.async(fn ->
+            conn =
+              build_conn()
+              |> put_req_header("x-hawkeye-key", key.tracking_key)
+              |> TrackingKeyAuth.call([])
 
-          conn.assigns.workspace_id
+            conn.assigns.workspace_id
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks)
 
@@ -282,10 +291,11 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
     end
 
     test "handles rapid key rotation", %{conn: _conn} do
-      {:ok, old_key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "rotation-test",
-        name: "Old Key"
-      })
+      {:ok, old_key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "rotation-test",
+          name: "Old Key"
+        })
 
       # Verify old key works
       conn1 =
@@ -320,10 +330,11 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
 
   describe "rate limiting and usage tracking" do
     test "updates last_used_at asynchronously", %{conn: conn} do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "usage-test",
-        name: "Usage Test"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "usage-test",
+          name: "Usage Test"
+        })
 
       # Initial last_used_at should be nil
       assert is_nil(key.last_used_at)
@@ -338,15 +349,16 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuthTest do
 
       # Verify timestamp was updated
       {:ok, updated_key} = TrackingKeys.get_key(key.id)
-      refute is_nil(updated_key.last_used_at)
+      assert updated_key.last_used_at
       assert DateTime.diff(DateTime.utc_now(), updated_key.last_used_at, :second) < 5
     end
 
     test "handles database errors gracefully during usage tracking", %{conn: conn} do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "error-test",
-        name: "Error Test"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "error-test",
+          name: "Error Test"
+        })
 
       # Even if usage tracking fails, authentication should succeed
       conn =

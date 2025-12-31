@@ -106,11 +106,12 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # TODO: Replace with actual Lemon Squeezy API call
     # DELETE https://api.lemonsqueezy.com/v1/subscriptions/{id}
 
-    attrs = if immediate do
-      %{status: "canceled", canceled_at: DateTime.utc_now()}
-    else
-      %{cancel_at_period_end: true, canceled_at: DateTime.utc_now()}
-    end
+    attrs =
+      if immediate do
+        %{status: "canceled", canceled_at: DateTime.utc_now()}
+      else
+        %{cancel_at_period_end: true, canceled_at: DateTime.utc_now()}
+      end
 
     subscription
     |> Subscription.changeset(attrs)
@@ -245,12 +246,13 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     Logger.info("LemonSqueezy.list_payment_methods - STUB implementation")
 
     # Lemon Squeezy manages payment methods internally
-    payment_methods = Repo.all(
-      from pm in PaymentMethod,
-        where: pm.workspace_id == ^workspace.id,
-        where: pm.status == "active",
-        order_by: [desc: pm.is_default, desc: pm.inserted_at]
-    )
+    payment_methods =
+      Repo.all(
+        from pm in PaymentMethod,
+          where: pm.workspace_id == ^workspace.id,
+          where: pm.status == "active",
+          order_by: [desc: pm.is_default, desc: pm.inserted_at]
+      )
 
     {:ok, payment_methods}
   end
@@ -264,13 +266,14 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # TODO: Lemon Squeezy may handle invoices differently as merchant of record
     # May need to use Orders API instead
 
-    {:ok, %{
-      id: "inv_ls_#{generate_id()}",
-      workspace_id: workspace.id,
-      line_items: line_items,
-      status: "draft",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "inv_ls_#{generate_id()}",
+       workspace_id: workspace.id,
+       line_items: line_items,
+       status: "draft",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -293,13 +296,14 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # TODO: Replace with actual Lemon Squeezy API call
     # GET https://api.lemonsqueezy.com/v1/invoices
 
-    invoices = Repo.all(
-      from i in Invoice,
-        where: i.workspace_id == ^workspace.id,
-        where: i.created_at >= ^start_date,
-        where: i.created_at <= ^end_date,
-        order_by: [desc: i.created_at]
-    )
+    invoices =
+      Repo.all(
+        from i in Invoice,
+          where: i.workspace_id == ^workspace.id,
+          where: i.created_at >= ^start_date,
+          where: i.created_at <= ^end_date,
+          order_by: [desc: i.created_at]
+      )
 
     {:ok, invoices}
   end
@@ -309,11 +313,14 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     Logger.info("LemonSqueezy.void_invoice - STUB implementation")
 
     case Repo.get(Invoice, invoice_id) do
-      nil -> {:error, :not_found}
+      nil ->
+        {:error, :not_found}
+
       invoice ->
-        {:ok, updated} = invoice
-        |> Invoice.changeset(%{status: "void", voided_at: DateTime.utc_now()})
-        |> Repo.update()
+        {:ok, updated} =
+          invoice
+          |> Invoice.changeset(%{status: "void", voided_at: DateTime.utc_now()})
+          |> Repo.update()
 
         {:ok, Map.from_struct(updated)}
     end
@@ -328,15 +335,16 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # Lemon Squeezy handles payment processing as merchant of record
     # One-time charges may use Orders API
 
-    {:ok, %{
-      id: "ch_ls_#{generate_id()}",
-      payment_method_id: payment_method.id,
-      amount: amount,
-      currency: currency,
-      description: description,
-      status: "succeeded",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "ch_ls_#{generate_id()}",
+       payment_method_id: payment_method.id,
+       amount: amount,
+       currency: currency,
+       description: description,
+       status: "succeeded",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -346,14 +354,15 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # TODO: Replace with actual Lemon Squeezy API call
     # POST https://api.lemonsqueezy.com/v1/orders/{order_id}/refund
 
-    {:ok, %{
-      id: "re_ls_#{generate_id()}",
-      charge_id: charge_id,
-      amount: amount,
-      reason: reason,
-      status: "succeeded",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "re_ls_#{generate_id()}",
+       charge_id: charge_id,
+       amount: amount,
+       reason: reason,
+       status: "succeeded",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -384,7 +393,8 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # TODO: Implement actual Lemon Squeezy signature verification
     # Uses X-Signature header with HMAC-SHA256
 
-    :ok  # Stub - always valid
+    # Stub - always valid
+    :ok
   end
 
   # Customer Management
@@ -396,12 +406,13 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # TODO: Replace with actual Lemon Squeezy API call
     # POST https://api.lemonsqueezy.com/v1/customers
 
-    {:ok, %{
-      id: "cus_ls_#{generate_id()}",
-      workspace_id: workspace.id,
-      email: workspace.metadata["contact_email"],
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "cus_ls_#{generate_id()}",
+       workspace_id: workspace.id,
+       email: workspace.metadata["contact_email"],
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -431,11 +442,12 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # TODO: Replace with actual Lemon Squeezy API call
     # POST https://api.lemonsqueezy.com/v1/usage-records
 
-    {:ok, %{
-      subscription_id: subscription.id,
-      usage_data: usage_data,
-      reported_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       subscription_id: subscription.id,
+       usage_data: usage_data,
+       reported_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -457,36 +469,37 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # TODO: Replace with actual Lemon Squeezy API call
     # GET https://api.lemonsqueezy.com/v1/products
 
-    {:ok, [
-      %{
-        id: "prod_free",
-        name: "Free Plan",
-        amount: Decimal.new("0"),
-        currency: "USD",
-        interval: "month"
-      },
-      %{
-        id: "prod_starter",
-        name: "Starter Plan",
-        amount: Decimal.new("29"),
-        currency: "USD",
-        interval: "month"
-      },
-      %{
-        id: "prod_professional",
-        name: "Professional Plan",
-        amount: Decimal.new("99"),
-        currency: "USD",
-        interval: "month"
-      },
-      %{
-        id: "prod_enterprise",
-        name: "Enterprise Plan",
-        amount: Decimal.new("299"),
-        currency: "USD",
-        interval: "month"
-      }
-    ]}
+    {:ok,
+     [
+       %{
+         id: "prod_free",
+         name: "Free Plan",
+         amount: Decimal.new("0"),
+         currency: "USD",
+         interval: "month"
+       },
+       %{
+         id: "prod_starter",
+         name: "Starter Plan",
+         amount: Decimal.new("29"),
+         currency: "USD",
+         interval: "month"
+       },
+       %{
+         id: "prod_professional",
+         name: "Professional Plan",
+         amount: Decimal.new("99"),
+         currency: "USD",
+         interval: "month"
+       },
+       %{
+         id: "prod_enterprise",
+         name: "Enterprise Plan",
+         amount: Decimal.new("299"),
+         currency: "USD",
+         interval: "month"
+       }
+     ]}
   end
 
   @impl true
@@ -497,6 +510,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # GET https://api.lemonsqueezy.com/v1/products/{id}
 
     {:ok, plans} = list_plans()
+
     case Enum.find(plans, &(&1.id == plan_id)) do
       nil -> {:error, :not_found}
       plan -> {:ok, plan}
@@ -512,15 +526,16 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # TODO: Replace with actual Lemon Squeezy API call
     # POST https://api.lemonsqueezy.com/v1/checkouts
 
-    {:ok, %{
-      id: "co_ls_#{generate_id()}",
-      workspace_id: workspace.id,
-      plan_id: plan_id,
-      success_url: success_url,
-      cancel_url: cancel_url,
-      url: "https://#{store_id()}.lemonsqueezy.com/checkout/buy/#{generate_id()}",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "co_ls_#{generate_id()}",
+       workspace_id: workspace.id,
+       plan_id: plan_id,
+       success_url: success_url,
+       cancel_url: cancel_url,
+       url: "https://#{store_id()}.lemonsqueezy.com/checkout/buy/#{generate_id()}",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -530,10 +545,11 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # TODO: Replace with actual Lemon Squeezy API call
     # GET https://api.lemonsqueezy.com/v1/checkouts/{id}
 
-    {:ok, %{
-      id: session_id,
-      status: "complete"
-    }}
+    {:ok,
+     %{
+       id: session_id,
+       status: "complete"
+     }}
   end
 
   # Portal Sessions
@@ -545,13 +561,14 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
     # Lemon Squeezy provides customer portal URLs
     # TODO: Replace with actual customer portal URL generation
 
-    {:ok, %{
-      id: "portal_ls_#{generate_id()}",
-      workspace_id: workspace.id,
-      return_url: return_url,
-      url: "https://#{store_id()}.lemonsqueezy.com/billing/#{generate_id()}",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "portal_ls_#{generate_id()}",
+       workspace_id: workspace.id,
+       return_url: return_url,
+       url: "https://#{store_id()}.lemonsqueezy.com/billing/#{generate_id()}",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   # Helper Functions
@@ -578,13 +595,27 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
 
   defp process_webhook_event(%{"meta" => %{"event_name" => event_type}} = payload) do
     case event_type do
-      "subscription_created" -> handle_subscription_created(payload)
-      "subscription_updated" -> handle_subscription_updated(payload)
-      "subscription_cancelled" -> handle_subscription_cancelled(payload)
-      "subscription_payment_success" -> handle_payment_success(payload)
-      "subscription_payment_failed" -> handle_payment_failed(payload)
-      "order_created" -> handle_order_created(payload)
-      "order_refunded" -> handle_order_refunded(payload)
+      "subscription_created" ->
+        handle_subscription_created(payload)
+
+      "subscription_updated" ->
+        handle_subscription_updated(payload)
+
+      "subscription_cancelled" ->
+        handle_subscription_cancelled(payload)
+
+      "subscription_payment_success" ->
+        handle_payment_success(payload)
+
+      "subscription_payment_failed" ->
+        handle_payment_failed(payload)
+
+      "order_created" ->
+        handle_order_created(payload)
+
+      "order_refunded" ->
+        handle_order_refunded(payload)
+
       _ ->
         Logger.info("Unhandled webhook event type: #{event_type}")
         {:ok, %{processed: false, event_type: event_type}}

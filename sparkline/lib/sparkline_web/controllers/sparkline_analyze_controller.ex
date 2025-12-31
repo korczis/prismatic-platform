@@ -34,9 +34,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
   require Logger
 
-  tags ["Sparkline CORE Analysis"]
+  tags(["Sparkline CORE Analysis"])
 
-  operation :analyze,
+  operation(:analyze,
     summary: "Analyze content using Sparkline CORE engine",
     description: """
     Production-ready content analysis using Sparkline CORE engine for strategic insights
@@ -65,19 +65,22 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     - A/B testing scenarios with counterfactual analysis
     """,
     parameters: [],
-    request_body: {"Content analysis request", "application/json", SparklineAnalyzeApi.AnalyzeRequest},
+    request_body:
+      {"Content analysis request", "application/json", SparklineAnalyzeApi.AnalyzeRequest},
     responses: %{
-      200 => {"Analysis completed successfully", "application/json", SparklineAnalyzeApi.AnalyzeResponse},
+      200 =>
+        {"Analysis completed successfully", "application/json",
+         SparklineAnalyzeApi.AnalyzeResponse},
       400 => {"Invalid request", "application/json", SparklineAnalyzeApi.ErrorResponse},
       422 => {"Validation error", "application/json", SparklineAnalyzeApi.ErrorResponse},
       500 => {"Analysis failed", "application/json", SparklineAnalyzeApi.ErrorResponse}
     }
+  )
 
   def analyze(conn, params) do
     with {:ok, validated_params} <- validate_request(params),
          analysis <- build_analysis(validated_params),
          {:ok, result} <- execute_analysis(analysis) do
-
       response = format_response(result, validated_params)
 
       conn
@@ -101,7 +104,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         |> json(%{
           error: %{
             code: "invalid_platform",
-            message: "Platform must be one of: linkedin, x, instagram, tiktok",
+            message: "Platform must be one of: linkedin, x, instagram, tiktok, threads",
             details: "Use a supported social media platform identifier"
           }
         })
@@ -127,36 +130,44 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     with {:ok, content} <- validate_content(params["content"]),
          {:ok, platform} <- validate_platform(params["platform"]),
          {:ok, timing} <- validate_timing(params["timing"]) do
-      {:ok, %{
-        content: content,
-        platform: platform,
-        timing: timing
-      }}
+      {:ok,
+       %{
+         content: content,
+         platform: platform,
+         timing: timing
+       }}
     end
   end
 
   defp validate_content(content) when is_binary(content) do
     trimmed = String.trim(content)
+
     cond do
       trimmed == "" -> {:error, :invalid_content}
       String.length(trimmed) > 10_000 -> {:error, :invalid_content}
       true -> {:ok, trimmed}
     end
   end
+
   defp validate_content(_), do: {:error, :invalid_content}
 
-  defp validate_platform(platform) when platform in ["linkedin", "x", "instagram", "tiktok"] do
+  defp validate_platform(platform)
+       when platform in ["linkedin", "x", "instagram", "tiktok", "threads"] do
     {:ok, platform}
   end
-  defp validate_platform(nil), do: {:ok, "x"}  # Default platform
+
+  # Default platform
+  defp validate_platform(nil), do: {:ok, "x"}
   defp validate_platform(_), do: {:error, :invalid_platform}
 
   defp validate_timing(timing) when timing in ["now", "morning", "evening"] do
     {:ok, timing_to_hour(timing)}
   end
-  defp validate_timing(nil), do: {:ok, 14}  # Default to 2pm
-  defp validate_timing(_), do: {:ok, 14}   # Fallback to default
 
+  # Default to 2pm
+  defp validate_timing(nil), do: {:ok, 14}
+  # Fallback to default
+  defp validate_timing(_), do: {:ok, 14}
 
   defp timing_to_hour("morning"), do: 9
   defp timing_to_hour("evening"), do: 18
@@ -168,7 +179,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     %Analysis{
       input_content: content,
       input_type: "text",
-      analysis_type: "core",  # Always use CORE mode
+      # Always use CORE mode
+      analysis_type: "core",
       input_metadata: %{
         "platform" => platform,
         "current_hour" => hour,
@@ -177,7 +189,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         "simulation_iterations" => 1000,
         "target_archetypes" => ["builders", "managers"]
       },
-      workspace_id: nil  # No workspace for API testing
+      # No workspace for API testing
+      workspace_id: nil
     }
   end
 
@@ -193,6 +206,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       {:ok, analysis_result} ->
         processing_time = System.monotonic_time(:millisecond) - start_time
         {:ok, Map.put(analysis_result, :processing_time_ms, processing_time)}
+
       error ->
         error
     end
@@ -208,9 +222,11 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     %{
       meta: %{
-        engine_version: "1.1.0",  # Updated for enhanced contract
+        # Updated for enhanced contract
+        engine_version: "1.1.0",
         request_id: request_id,
-        deterministic: true,  # CORE is deterministic with seeded Monte Carlo
+        # CORE is deterministic with seeded Monte Carlo
+        deterministic: true,
         timestamp: DateTime.utc_now(),
         processing_time_ms: Map.get(analysis_result, :processing_time_ms, 0),
         deterministic_seed: Map.get(analysis_result, :deterministic_seed)
@@ -249,30 +265,33 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     epistemic_conf = extract_confidence(analysis_result)
 
     # Apply epistemic limits to score calculation
-    score = case epistemic_status do
-      :insufficient_signal ->
-        # Severely limit score when insufficient signal
-        min(viral_prob * 0.2 + platform_score * 0.2 + epistemic_conf * 0.1, 0.3)
+    score =
+      case epistemic_status do
+        :insufficient_signal ->
+          # Severely limit score when insufficient signal
+          min(viral_prob * 0.2 + platform_score * 0.2 + epistemic_conf * 0.1, 0.3)
 
-      :low_confidence ->
-        # Moderate limits on low confidence
-        (viral_prob * 0.3 + platform_score * 0.3 + epistemic_conf * 0.2)
+        :low_confidence ->
+          # Moderate limits on low confidence
+          viral_prob * 0.3 + platform_score * 0.3 + epistemic_conf * 0.2
 
-      _ ->
-        # Normal weighted average for moderate/high confidence
-        (viral_prob * 0.4 + platform_score * 0.3 + epistemic_conf * 0.3)
-    end
+        _ ->
+          # Normal weighted average for moderate/high confidence
+          viral_prob * 0.4 + platform_score * 0.3 + epistemic_conf * 0.3
+      end
 
     Float.round(score, 2)
   end
 
   defp calculate_uncertainty(analysis_result) do
     # Extract from epistemic split or calculate from weak signals
-    epistemic_uncertainty = get_in(analysis_result, [:epistemic_split, :uncertainty_sources]) || []
+    epistemic_uncertainty =
+      get_in(analysis_result, [:epistemic_split, :uncertainty_sources]) || []
+
     weak_signals = get_in(analysis_result, [:weak_signals]) || []
 
     # Base uncertainty on count of uncertainty sources and weak signals
-    uncertainty = (length(epistemic_uncertainty) * 0.1 + length(weak_signals) * 0.05)
+    uncertainty = length(epistemic_uncertainty) * 0.1 + length(weak_signals) * 0.05
     min(Float.round(uncertainty, 2), 1.0)
   end
 
@@ -330,6 +349,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   end
 
   defp extract_passed_gates(nil), do: []
+
   defp extract_passed_gates(platform_gates) do
     platform_scores = Map.get(platform_gates, :platform_scores, %{})
 
@@ -344,7 +364,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     scenarios = get_in(analysis_result, [:counterfactuals, :scenarios]) || []
 
     scenarios
-    |> Enum.take(3)  # Limit to top 3 most impactful
+    # Limit to top 3 most impactful
+    |> Enum.take(3)
     |> Enum.map(fn scenario ->
       %{
         change: scenario[:modification_type] || scenario[:description] || "unknown_change",
@@ -359,10 +380,14 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     changes = Map.get(scenario, :specific_changes, [])
     improvement = Map.get(scenario, :predicted_improvement, 0)
 
+    # predicted_improvement is already a decimal (e.g., 0.24 for 24%)
+    # Format it properly as a percentage
+    improvement_pct = Float.round(improvement * 100, 1)
+
     if length(changes) > 0 do
-      "#{List.first(changes)} could improve engagement by #{Float.round(improvement * 100, 0)}%"
+      "#{List.first(changes)} could improve engagement by #{improvement_pct}%"
     else
-      "This modification shows #{Float.round(improvement * 100, 0)}% potential improvement"
+      "This modification shows #{improvement_pct}% potential improvement"
     end
   end
 
@@ -371,36 +396,50 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     # Viral probability explanation
     viral_prob = get_in(analysis_result, [:distribution_simulation, :viral_probability]) || 0
-    reasons = if viral_prob > 0.3 do
-      reasons ++ ["Content has #{Float.round(viral_prob * 100, 0)}% viral probability based on Monte Carlo simulation"]
-    else
-      reasons ++ ["Limited viral potential detected (#{Float.round(viral_prob * 100, 0)}%)"]
-    end
+
+    reasons =
+      if viral_prob > 0.3 do
+        reasons ++
+          [
+            "Content has #{Float.round(viral_prob * 100, 0)}% viral probability based on Monte Carlo simulation"
+          ]
+      else
+        reasons ++ ["Limited viral potential detected (#{Float.round(viral_prob * 100, 0)}%)"]
+      end
 
     # Platform optimization explanation
     primary_platform = get_in(analysis_result, [:platform_gates, :primary_platform])
-    reasons = if primary_platform do
-      reasons ++ ["Content optimized for #{primary_platform} based on platform-specific signals"]
-    else
-      reasons
-    end
+
+    reasons =
+      if primary_platform do
+        reasons ++
+          ["Content optimized for #{primary_platform} based on platform-specific signals"]
+      else
+        reasons
+      end
 
     # Audience resonance explanation
     primary_archetype = get_in(analysis_result, [:audience_resonance, :primary_archetype])
-    reasons = if primary_archetype do
-      reasons ++ ["Strong resonance with #{primary_archetype} audience archetype"]
-    else
-      reasons
-    end
+
+    reasons =
+      if primary_archetype do
+        reasons ++ ["Strong resonance with #{primary_archetype} audience archetype"]
+      else
+        reasons
+      end
 
     # Top weak signals
     weak_signals = get_in(analysis_result, [:weak_signals]) || []
-    reasons = if length(weak_signals) > 0 do
-      top_signal = List.first(weak_signals)
-      reasons ++ ["Weak signal detected: #{Map.get(top_signal, :description, "uncertainty marker")}"]
-    else
-      reasons
-    end
+
+    reasons =
+      if length(weak_signals) > 0 do
+        top_signal = List.first(weak_signals)
+
+        reasons ++
+          ["Weak signal detected: #{Map.get(top_signal, :description, "uncertainty marker")}"]
+      else
+        reasons
+      end
 
     # Top reasons from analysis
     top_reasons = Map.get(analysis_result, :top_reasons, [])
@@ -425,22 +464,27 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     # Add uncertainty-based limits
     uncertainty_sources = get_in(analysis_result, [:epistemic_split, :uncertainty_sources]) || []
-    limits = if "insufficient_content" in uncertainty_sources do
-      limits ++ ["Content too brief for comprehensive analysis"]
-    else
-      limits
-    end
+
+    limits =
+      if "insufficient_content" in uncertainty_sources do
+        limits ++ ["Content too brief for comprehensive analysis"]
+      else
+        limits
+      end
 
     # Add weak signal limits
     weak_signals = get_in(analysis_result, [:weak_signals]) || []
-    limits = if length(weak_signals) > 5 do
-      limits ++ ["High uncertainty: #{length(weak_signals)} weak signals detected"]
-    else
-      limits
-    end
+
+    limits =
+      if length(weak_signals) > 5 do
+        limits ++ ["High uncertainty: #{length(weak_signals)} weak signals detected"]
+      else
+        limits
+      end
 
     # Add confidence-based limits
     confidence = extract_confidence(analysis_result)
+
     if confidence < 0.6 do
       limits ++ ["Low confidence (#{Float.round(confidence, 2)}) limits prediction accuracy"]
     else
@@ -452,7 +496,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     platform_scores = get_in(analysis_result, [:platform_gates, :platform_scores]) || %{}
 
     if map_size(platform_scores) > 0 do
-      {_platform, score} = Enum.max_by(platform_scores, fn {_p, s} -> s end, fn -> {"unknown", 0.5} end)
+      {_platform, score} =
+        Enum.max_by(platform_scores, fn {_p, s} -> s end, fn -> {"unknown", 0.5} end)
+
       Float.round(score, 2)
     else
       0.5
@@ -462,13 +508,16 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   defp extract_confidence(%{confidence_score: confidence}) when is_number(confidence) do
     confidence
   end
+
   defp extract_confidence(%{epistemic: %{confidence: confidence}}) when is_number(confidence) do
     confidence
   end
+
   defp extract_confidence(_), do: 0.0
 
   defp get_epistemic_status(analysis_result) do
-    status = get_in(analysis_result, [:epistemic_metadata, :epistemic_status]) || :moderate_confidence
+    status =
+      get_in(analysis_result, [:epistemic_metadata, :epistemic_status]) || :moderate_confidence
 
     # Convert atom to string for API response
     case status do
@@ -486,6 +535,6 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
   defp generate_request_id do
     "sparkline_" <>
-    (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+      (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
   end
 end

@@ -72,7 +72,7 @@ defmodule PlatformGatesDemo do
     )
 
     # Display results
-    platform_key = String.to_atom(scenario.platform)
+    platform_key = String.to_existing_atom(scenario.platform)
     platform_result = gate_result.platforms[platform_key]
 
     IO.puts "\n📊 Distribution Forecast:"

@@ -1,554 +1,503 @@
 defmodule PrismaticWeb.Api.VisitorsControllerTest do
-  @moduledoc """
-  Comprehensive unit tests for VisitorsController.
-  Tests customer API endpoints, filtering, pagination, and response formatting.
-  """
+  use PrismaticWeb.ConnCase
 
-  use PrismaticWeb.ConnCase, async: true
+  import PrismaticWeb.Factory
 
-  import Mox
-  import Phoenix.ConnTest
+  alias Prismatic.VisitorIntelligence
 
-  alias PrismaticVisitorIntelligence.Schemas.VisitorCandidate
-  alias PrismaticVisitorIntelligence.Schemas.VisitorSession
+  describe "GET /api/visitors/sessions - workspace isolation" do
+    setup [:register_and_log_in_user]
 
-  setup :verify_on_exit!
+    test "returns only sessions for authenticated user's workspace", %{conn: conn, user: user} do
+      # Create sessions for user's workspace
+      my_session1 = insert(:visitor_session, metadata: %{"workspace_id" => user.workspace_id})
+      my_session2 = insert(:visitor_session, metadata: %{"workspace_id" => user.workspace_id})
 
-  setup %{conn: conn} do
-    # Setup authentication for protected endpoints
-    conn =
-      conn
-      |> put_req_header("accept", "application/json")
-      |> put_req_header("x-api-key", "test-api-key")
+      # Create sessions for other workspace (should not be visible)
+      _other_session = insert(:visitor_session, metadata: %{"workspace_id" => "other-workspace"})
 
-    expect(AuthMock, :validate_api_key, fn "test-api-key" ->
-      {:ok, %{account_id: "acc_test", permissions: [:read_visitors]}}
-    end)
+      conn = get(conn, "/api/visitors/sessions")
+      response = json_response(conn, 200)
 
-    {:ok, conn: conn}
-  end
+      assert is_list(response["sessions"])
+      session_ids = Enum.map(response["sessions"], & &1["session_id"])
 
-  describe "GET /api/visitors" do
-    test "returns paginated list of visitors", %{conn: conn} do
-      expect(VisitorContextMock, :list_visitors, fn params ->
-        assert params.page == 1
-        assert params.page_size == 25
+      # Should include user's sessions
+      assert my_session1.session_id in session_ids
+      assert my_session2.session_id in session_ids
 
-        {:ok,
-         %{
-           data: [
-             %{
-               session_id: Ecto.UUID.generate(),
-               visitor_id: "visitor_1",
-               first_seen: ~U[2024-01-15 10:00:00Z],
-               last_seen: ~U[2024-01-15 11:00:00Z],
-               page_views: 5,
-               company: "TechCorp",
-               inferred_role: "Engineering Manager"
-             },
-             %{
-               session_id: Ecto.UUID.generate(),
-               visitor_id: "visitor_2",
-               first_seen: ~U[2024-01-15 09:00:00Z],
-               last_seen: ~U[2024-01-15 09:30:00Z],
-               page_views: 3,
-               company: nil,
-               inferred_role: nil
-             }
-           ],
-           meta: %{
-             total: 2,
-             page: 1,
-             page_size: 25,
-             total_pages: 1
-           }
-         }}
+      # Should not include other workspace's sessions
+      assert length(session_ids) == 2
+    end
+
+    test "returns empty list when no sessions exist for workspace", %{conn: conn, user: user} do
+      # Create session for different workspace
+      _other_session = insert(:visitor_session, metadata: %{"workspace_id" => "other-workspace"})
+
+      conn = get(conn, "/api/visitors/sessions")
+      response = json_response(conn, 200)
+
+      assert response["sessions"] == []
+      assert response["total"] == 0
+    end
+
+    test "supports pagination", %{conn: conn, user: user} do
+      # Create 15 sessions
+      Enum.each(1..15, fn i ->
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          visitor_id: "v_#{i}"
+        )
       end)
 
-      conn = get(conn, "/api/visitors")
+      # First page
+      conn1 = get(conn, "/api/visitors/sessions", %{"page" => 1, "page_size" => 10})
+      response1 = json_response(conn1, 200)
 
-      assert response = json_response(conn, 200)
-      assert length(response["data"]) == 2
-      assert response["meta"]["total"] == 2
-      assert response["meta"]["page"] == 1
+      assert length(response1["sessions"]) == 10
+      assert response1["total"] == 15
+      assert response1["page"] == 1
+      assert response1["page_size"] == 10
+
+      # Second page
+      conn2 = get(conn, "/api/visitors/sessions", %{"page" => 2, "page_size" => 10})
+      response2 = json_response(conn2, 200)
+
+      assert length(response2["sessions"]) == 5
+      assert response2["page"] == 2
     end
 
-    test "filters visitors by date range", %{conn: conn} do
-      expect(VisitorContextMock, :list_visitors, fn params ->
-        assert params.from == ~U[2024-01-01 00:00:00Z]
-        assert params.to == ~U[2024-01-31 23:59:59Z]
+    test "supports filtering by date range", %{conn: conn, user: user} do
+      # Create sessions with different timestamps
+      recent_session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          first_seen_at: DateTime.truncate(DateTime.utc_now(), :second)
+        )
 
-        {:ok,
-         %{
-           data: [],
-           meta: %{total: 0, page: 1, page_size: 25, total_pages: 0}
-         }}
-      end)
+      old_session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          first_seen_at: DateTime.utc_now() |> DateTime.add(-30, :day) |> DateTime.truncate(:second)
+        )
 
-      conn =
-        get(conn, "/api/visitors", %{
-          "from" => "2024-01-01",
-          "to" => "2024-01-31"
-        })
+      # Filter for recent sessions (last 7 days)
+      from_date = DateTime.utc_now() |> DateTime.add(-7, :day) |> DateTime.to_iso8601()
+      conn = get(conn, "/api/visitors/sessions", %{"from" => from_date})
+      response = json_response(conn, 200)
 
-      assert json_response(conn, 200)
+      session_ids = Enum.map(response["sessions"], & &1["session_id"])
+
+      assert recent_session.session_id in session_ids
+      refute old_session.session_id in session_ids
     end
 
-    test "filters visitors by company", %{conn: conn} do
-      expect(VisitorContextMock, :list_visitors, fn params ->
-        assert params.company == "TechCorp"
+    test "supports filtering by active status", %{conn: conn, user: user} do
+      active_session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          is_active: true
+        )
 
-        {:ok,
-         %{
-           data: [
-             %{
-               session_id: Ecto.UUID.generate(),
-               visitor_id: "visitor_techcorp",
-               company: "TechCorp"
-             }
-           ],
-           meta: %{total: 1, page: 1, page_size: 25, total_pages: 1}
-         }}
-      end)
+      inactive_session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          is_active: false
+        )
 
-      conn = get(conn, "/api/visitors", %{"company" => "TechCorp"})
+      # Filter for active sessions only
+      conn = get(conn, "/api/visitors/sessions", %{"active" => "true"})
+      response = json_response(conn, 200)
 
-      assert response = json_response(conn, 200)
-      assert length(response["data"]) == 1
-      assert hd(response["data"])["company"] == "TechCorp"
+      session_ids = Enum.map(response["sessions"], & &1["session_id"])
+
+      assert active_session.session_id in session_ids
+      refute inactive_session.session_id in session_ids
     end
 
-    test "filters by identified status", %{conn: conn} do
-      expect(VisitorContextMock, :list_visitors, fn params ->
-        assert params.identified == true
+    test "sorts sessions by last_activity_at desc by default", %{conn: conn, user: user} do
+      session1 =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          last_activity_at: DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second),
+          visitor_id: "v_older"
+        )
 
-        {:ok,
-         %{
-           data: [
-             %{
-               session_id: Ecto.UUID.generate(),
-               visitor_id: "visitor_identified",
-               email: "john@techcorp.com",
-               name: "John Doe",
-               identified: true
-             }
-           ],
-           meta: %{total: 1, page: 1, page_size: 25, total_pages: 1}
-         }}
-      end)
+      session2 =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          last_activity_at: DateTime.truncate(DateTime.utc_now(), :second),
+          visitor_id: "v_newer"
+        )
 
-      conn = get(conn, "/api/visitors", %{"identified" => "true"})
+      conn = get(conn, "/api/visitors/sessions")
+      response = json_response(conn, 200)
 
-      assert response = json_response(conn, 200)
-      assert hd(response["data"])["identified"] == true
+      session_ids = Enum.map(response["sessions"], & &1["session_id"])
+
+      # Newer session should come first
+      assert session_ids == [session2.session_id, session1.session_id]
     end
 
-    test "sorts visitors by various fields", %{conn: conn} do
-      test_cases = [
-        {"last_seen", "desc"},
-        {"page_views", "desc"},
-        {"company", "asc"},
-        {"first_seen", "asc"}
-      ]
+    test "requires authentication", %{conn: conn} do
+      # Create unauthenticated connection
+      conn = build_conn()
+      conn = get(conn, "/api/visitors/sessions")
 
-      for {sort_by, order} <- test_cases do
-        expect(VisitorContextMock, :list_visitors, fn params ->
-          assert params.sort_by == String.to_atom(sort_by)
-          assert params.order == String.to_atom(order)
-
-          {:ok, %{data: [], meta: %{total: 0, page: 1, page_size: 25, total_pages: 0}}}
-        end)
-
-        conn =
-          build_conn()
-          |> put_req_header("x-api-key", "test-api-key")
-          |> get("/api/visitors", %{"sort_by" => sort_by, "order" => order})
-
-        assert json_response(conn, 200)
-      end
-    end
-
-    test "handles invalid parameters gracefully", %{conn: conn} do
-      conn =
-        get(conn, "/api/visitors", %{
-          "page" => "not-a-number",
-          "from" => "invalid-date"
-        })
-
-      assert response = json_response(conn, 422)
-      assert response["error"] == "validation_error"
-      assert response["errors"]["page"]
-      assert response["errors"]["from"]
+      assert conn.status == 401
     end
   end
 
-  describe "GET /api/visitors/:id" do
-    test "returns detailed visitor information", %{conn: conn} do
-      session_id = Ecto.UUID.generate()
+  describe "GET /api/visitors/sessions/:id" do
+    setup [:register_and_log_in_user]
 
-      expect(VisitorContextMock, :get_visitor, fn ^session_id ->
-        {:ok,
-         %{
-           session_id: session_id,
-           visitor_id: "visitor_123",
-           first_seen: ~U[2024-01-15 10:00:00Z],
-           last_seen: ~U[2024-01-15 11:30:00Z],
-           page_views: 12,
-           # seconds
-           total_duration: 5400,
-           company: %{
-             name: "TechCorp",
-             domain: "techcorp.com",
-             industry: "Technology",
-             size: "1000-5000"
-           },
-           candidates: [
-             %{
-               email: "john.doe@techcorp.com",
-               name: "John Doe",
-               title: "VP Engineering",
-               confidence: 0.85,
-               provider: "hunter"
-             }
-           ],
-           inferences: %{
-             role: "Technical Decision Maker",
-             intent: "Product Evaluation",
-             stage: "Consideration"
-           },
-           events: [
-             %{
-               type: "page_view",
-               url: "/pricing",
-               timestamp: ~U[2024-01-15 10:05:00Z],
-               duration: 120
-             },
-             %{
-               type: "download",
-               url: "/whitepapers/roi-guide.pdf",
-               timestamp: ~U[2024-01-15 10:15:00Z]
-             }
-           ]
-         }}
-      end)
+    test "returns session details with events", %{conn: conn, user: user} do
+      session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          visitor_id: "v_detail_test"
+        )
 
-      conn = get(conn, "/api/visitors/#{session_id}")
+      # Create events for session
+      event1 = insert(:session_event, session_id: session.session_id, event_type: "pageview")
+      event2 = insert(:session_event, session_id: session.session_id, event_type: "click")
 
-      assert response = json_response(conn, 200)
-      assert response["session_id"] == session_id
-      assert response["page_views"] == 12
-      assert response["company"]["name"] == "TechCorp"
-      assert length(response["candidates"]) == 1
-      assert response["inferences"]["role"] == "Technical Decision Maker"
+      conn = get(conn, "/api/visitors/sessions/#{session.session_id}")
+      response = json_response(conn, 200)
+
+      assert response["session"]["session_id"] == session.session_id
+      assert response["session"]["visitor_id"] == "v_detail_test"
+      assert is_list(response["events"])
+      assert length(response["events"]) == 2
+
+      event_types = Enum.map(response["events"], & &1["event_type"])
+      assert "pageview" in event_types
+      assert "click" in event_types
     end
 
-    test "returns 404 for non-existent visitor", %{conn: conn} do
-      session_id = Ecto.UUID.generate()
+    test "returns 404 for session from different workspace", %{conn: conn, user: user} do
+      # Create session for different workspace
+      other_session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => "other-workspace"}
+        )
 
-      expect(VisitorContextMock, :get_visitor, fn ^session_id ->
-        {:error, :not_found}
-      end)
+      conn = get(conn, "/api/visitors/sessions/#{other_session.session_id}")
 
-      conn = get(conn, "/api/visitors/#{session_id}")
-
-      assert response = json_response(conn, 404)
-      assert response["error"] == "not_found"
+      assert json_response(conn, 404)
     end
 
-    test "validates UUID format", %{conn: conn} do
-      conn = get(conn, "/api/visitors/not-a-uuid")
+    test "returns 404 for non-existent session", %{conn: conn} do
+      fake_id = Ecto.UUID.generate()
+      conn = get(conn, "/api/visitors/sessions/#{fake_id}")
 
-      assert response = json_response(conn, 400)
-      assert response["error"] == "invalid_id"
+      assert json_response(conn, 404)
     end
-  end
 
-  describe "GET /api/visitors/:id/timeline" do
-    test "returns visitor activity timeline", %{conn: conn} do
-      session_id = Ecto.UUID.generate()
+    test "includes engagement metrics", %{conn: conn, user: user} do
+      session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          page_views: 10,
+          total_duration_ms: 300_000,
+          engagement_score: 0.75,
+          intent_score: 0.85,
+          intent_classification: "high"
+        )
 
-      expect(VisitorContextMock, :get_visitor_timeline, fn ^session_id ->
-        {:ok,
-         [
-           %{
-             timestamp: ~U[2024-01-15 10:00:00Z],
-             type: "session_start",
-             details: %{referrer: "google.com"}
-           },
-           %{
-             timestamp: ~U[2024-01-15 10:01:00Z],
-             type: "page_view",
-             details: %{url: "/", duration: 30}
-           },
-           %{
-             timestamp: ~U[2024-01-15 10:05:00Z],
-             type: "enrichment",
-             details: %{company: "TechCorp", confidence: 0.9}
-           },
-           %{
-             timestamp: ~U[2024-01-15 10:10:00Z],
-             type: "identification",
-             details: %{email: "john@techcorp.com", confidence: 0.85}
-           }
-         ]}
-      end)
+      conn = get(conn, "/api/visitors/sessions/#{session.session_id}")
+      response = json_response(conn, 200)
 
-      conn = get(conn, "/api/visitors/#{session_id}/timeline")
+      assert response["session"]["page_views"] == 10
+      assert response["session"]["total_duration_ms"] == 300_000
+      assert response["session"]["engagement_score"] == 0.75
+      assert response["session"]["intent_score"] == 0.85
+      assert response["session"]["intent_classification"] == "high"
+    end
 
-      assert response = json_response(conn, 200)
-      assert length(response["timeline"]) == 4
-      assert hd(response["timeline"])["type"] == "session_start"
+    test "includes company and person identification if available", %{conn: conn, user: user} do
+      session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          company_name: "Example Corp",
+          company_domain: "example.com",
+          person_email: "john@example.com",
+          person_name: "John Doe"
+        )
+
+      conn = get(conn, "/api/visitors/sessions/#{session.session_id}")
+      response = json_response(conn, 200)
+
+      assert response["session"]["company_name"] == "Example Corp"
+      assert response["session"]["company_domain"] == "example.com"
+      assert response["session"]["person_email"] == "john@example.com"
+      assert response["session"]["person_name"] == "John Doe"
     end
   end
 
-  describe "POST /api/visitors/export" do
-    test "exports visitors data in CSV format", %{conn: conn} do
-      expect(VisitorContextMock, :export_visitors, fn params ->
-        assert params.format == :csv
-        assert params.fields == [:session_id, :visitor_id, :company, :email, :page_views]
+  describe "GET /api/visitors/events" do
+    setup [:register_and_log_in_user]
 
-        csv_data = """
-        session_id,visitor_id,company,email,page_views
-        #{Ecto.UUID.generate()},visitor_1,TechCorp,john@techcorp.com,12
-        #{Ecto.UUID.generate()},visitor_2,StartupInc,jane@startup.com,8
-        """
+    test "returns events for workspace", %{conn: conn, user: user} do
+      # Create session and events for user's workspace
+      session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id}
+        )
 
-        {:ok, csv_data}
-      end)
+      event1 = insert(:session_event, session_id: session.session_id)
+      event2 = insert(:session_event, session_id: session.session_id)
 
-      conn =
-        conn
-        |> put_req_header("content-type", "application/json")
-        |> post("/api/visitors/export", %{
-          "format" => "csv",
-          "fields" => ["session_id", "visitor_id", "company", "email", "page_views"]
-        })
+      # Create event for different workspace (should not appear)
+      other_session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => "other-workspace"}
+        )
 
-      assert conn.status == 200
-      assert get_resp_header(conn, "content-type") == ["text/csv"]
-      assert get_resp_header(conn, "content-disposition") != []
+      _other_event = insert(:session_event, session_id: other_session.session_id)
 
-      assert conn.resp_body =~ "session_id,visitor_id,company,email,page_views"
+      conn = get(conn, "/api/visitors/events")
+      response = json_response(conn, 200)
+
+      assert is_list(response["events"])
+      assert length(response["events"]) == 2
     end
 
-    test "exports visitors data in JSON format", %{conn: conn} do
-      expect(VisitorContextMock, :export_visitors, fn params ->
-        assert params.format == :json
+    test "supports filtering by session_id", %{conn: conn, user: user} do
+      session1 =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id}
+        )
 
-        {:ok,
-         [
-           %{
-             session_id: Ecto.UUID.generate(),
-             visitor_id: "visitor_1",
-             company: "TechCorp"
-           }
-         ]}
-      end)
+      session2 =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id}
+        )
 
-      conn =
-        conn
-        |> put_req_header("content-type", "application/json")
-        |> post("/api/visitors/export", %{"format" => "json"})
+      event1 = insert(:session_event, session_id: session1.session_id)
+      _event2 = insert(:session_event, session_id: session2.session_id)
 
-      assert response = json_response(conn, 200)
-      assert is_list(response)
+      conn = get(conn, "/api/visitors/events", %{"session_id" => session1.session_id})
+      response = json_response(conn, 200)
+
+      assert length(response["events"]) == 1
+      assert hd(response["events"])["id"] == event1.id
     end
 
-    test "limits export size to prevent abuse", %{conn: conn} do
-      expect(VisitorContextMock, :count_visitors, fn _params ->
-        # Over limit
-        100_001
-      end)
+    test "supports filtering by event type", %{conn: conn, user: user} do
+      session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id}
+        )
 
-      conn =
-        conn
-        |> put_req_header("content-type", "application/json")
-        |> post("/api/visitors/export", %{"format" => "csv"})
+      _pageview = insert(:session_event, session_id: session.session_id, event_type: "pageview")
+      click = insert(:session_event, session_id: session.session_id, event_type: "click")
 
-      assert response = json_response(conn, 400)
-      assert response["error"] == "export_limit_exceeded"
-      assert response["limit"] == 100_000
+      conn = get(conn, "/api/visitors/events", %{"event_type" => "click"})
+      response = json_response(conn, 200)
+
+      assert length(response["events"]) == 1
+      assert hd(response["events"])["event_type"] == "click"
     end
   end
 
   describe "GET /api/visitors/stats" do
-    test "returns aggregated visitor statistics", %{conn: conn} do
-      expect(VisitorContextMock, :get_visitor_stats, fn params ->
-        assert params.from
-        assert params.to
+    setup [:register_and_log_in_user]
 
-        {:ok,
-         %{
-           summary: %{
-             total_visitors: 1523,
-             identified_visitors: 342,
-             total_page_views: 8745,
-             # seconds
-             average_session_duration: 245.7,
-             bounce_rate: 0.32
-           },
-           top_companies: [
-             %{name: "TechCorp", visitors: 45, page_views: 523},
-             %{name: "StartupInc", visitors: 32, page_views: 287},
-             %{name: "Enterprise Co", visitors: 28, page_views: 412}
-           ],
-           top_pages: [
-             %{url: "/pricing", views: 823, avg_duration: 145},
-             %{url: "/features", views: 687, avg_duration: 98},
-             %{url: "/", views: 1245, avg_duration: 32}
-           ],
-           visitor_trends: [
-             %{date: ~D[2024-01-01], visitors: 52, page_views: 287},
-             %{date: ~D[2024-01-02], visitors: 48, page_views: 312},
-             %{date: ~D[2024-01-03], visitors: 61, page_views: 398}
-           ]
-         }}
+    test "returns workspace statistics", %{conn: conn, user: user} do
+      # Create test data for workspace
+      Enum.each(1..5, fn i ->
+        session =
+          insert(:visitor_session,
+            metadata: %{"workspace_id" => user.workspace_id},
+            page_views: i * 2,
+            is_active: i <= 3
+          )
+
+        Enum.each(1..3, fn j ->
+          insert(:session_event, session_id: session.session_id)
+        end)
       end)
 
-      conn =
-        get(conn, "/api/visitors/stats", %{
-          "from" => "2024-01-01",
-          "to" => "2024-01-31"
-        })
+      conn = get(conn, "/api/visitors/stats")
+      response = json_response(conn, 200)
 
-      assert response = json_response(conn, 200)
-      assert response["summary"]["total_visitors"] == 1523
-      assert length(response["top_companies"]) == 3
-      assert length(response["visitor_trends"]) == 3
+      assert response["total_sessions"] == 5
+      assert response["active_sessions"] == 3
+      assert response["total_events"] == 15
+      # 2+4+6+8+10
+      assert response["total_page_views"] == 30
+      assert response["avg_page_views_per_session"] == 6.0
     end
 
-    test "calculates conversion funnel", %{conn: conn} do
-      expect(VisitorContextMock, :get_conversion_funnel, fn _params ->
-        {:ok,
-         %{
-           steps: [
-             %{name: "Landing Page", visitors: 1000, conversion_rate: 1.0},
-             %{name: "Product Page", visitors: 650, conversion_rate: 0.65},
-             %{name: "Pricing Page", visitors: 320, conversion_rate: 0.32},
-             %{name: "Contact/Demo", visitors: 85, conversion_rate: 0.085}
-           ],
-           overall_conversion: 0.085
-         }}
-      end)
+    test "returns zero stats for workspace without data", %{conn: conn} do
+      conn = get(conn, "/api/visitors/stats")
+      response = json_response(conn, 200)
 
-      conn = get(conn, "/api/visitors/funnel")
+      assert response["total_sessions"] == 0
+      assert response["active_sessions"] == 0
+      assert response["total_events"] == 0
+      assert response["total_page_views"] == 0
+      assert response["avg_page_views_per_session"] == 0
+    end
 
-      assert response = json_response(conn, 200)
-      assert length(response["steps"]) == 4
-      assert response["overall_conversion"] == 0.085
+    test "includes time range stats when requested", %{conn: conn, user: user} do
+      # Create sessions with different timestamps
+      recent =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          first_seen_at: DateTime.truncate(DateTime.utc_now(), :second)
+        )
+
+      old =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          first_seen_at: DateTime.utc_now() |> DateTime.add(-30, :day) |> DateTime.truncate(:second)
+        )
+
+      # Request stats for last 7 days
+      from_date = DateTime.utc_now() |> DateTime.add(-7, :day) |> DateTime.to_iso8601()
+      conn = get(conn, "/api/visitors/stats", %{"from" => from_date})
+      response = json_response(conn, 200)
+
+      # Only recent session
+      assert response["total_sessions"] == 1
+      assert response["time_range"]["from"] == from_date
+      assert response["time_range"]["to"]
     end
   end
 
-  describe "authentication and authorization" do
-    test "requires valid API key", %{conn: _conn} do
-      conn =
-        build_conn()
-        |> put_req_header("accept", "application/json")
-        |> get("/api/visitors")
+  describe "GET /api/visitors/export" do
+    setup [:register_and_log_in_user]
 
-      assert json_response(conn, 401)["error"] == "unauthorized"
+    test "exports sessions as CSV", %{conn: conn, user: user} do
+      # Create test sessions
+      insert(:visitor_session,
+        metadata: %{"workspace_id" => user.workspace_id},
+        visitor_id: "v_export_1",
+        page_views: 5
+      )
+
+      insert(:visitor_session,
+        metadata: %{"workspace_id" => user.workspace_id},
+        visitor_id: "v_export_2",
+        page_views: 10
+      )
+
+      conn = get(conn, "/api/visitors/export", %{"format" => "csv"})
+
+      assert conn.status == 200
+      assert get_resp_header(conn, "content-type") == ["text/csv"]
+      assert get_resp_header(conn, "content-disposition")
+
+      # Verify CSV content
+      csv_content = conn.resp_body
+      assert csv_content =~ "session_id"
+      assert csv_content =~ "visitor_id"
+      assert csv_content =~ "v_export_1"
+      assert csv_content =~ "v_export_2"
     end
 
-    test "validates API key permissions", %{conn: _conn} do
-      conn = put_req_header(build_conn(), "x-api-key", "limited-key")
+    test "exports sessions as JSON", %{conn: conn, user: user} do
+      insert(:visitor_session,
+        metadata: %{"workspace_id" => user.workspace_id},
+        visitor_id: "v_json_export"
+      )
 
-      expect(AuthMock, :validate_api_key, fn "limited-key" ->
-        # No permissions
-        {:ok, %{account_id: "acc_limited", permissions: []}}
-      end)
+      conn = get(conn, "/api/visitors/export", %{"format" => "json"})
 
-      conn = get(conn, "/api/visitors")
-
-      assert json_response(conn, 403)["error"] == "insufficient_permissions"
+      assert conn.status == 200
+      data = json_response(conn, 200)
+      assert is_list(data["sessions"])
+      assert length(data["sessions"]) == 1
     end
 
-    test "enforces account-level data isolation", %{conn: _conn} do
-      conn = put_req_header(build_conn(), "x-api-key", "account-a-key")
+    test "only exports data for authenticated workspace", %{conn: conn, user: user} do
+      # User's session
+      my_session =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          visitor_id: "my_visitor"
+        )
 
-      expect(AuthMock, :validate_api_key, fn "account-a-key" ->
-        {:ok, %{account_id: "acc_a", permissions: [:read_visitors]}}
-      end)
+      # Other workspace's session
+      _other =
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => "other-workspace"},
+          visitor_id: "other_visitor"
+        )
 
-      expect(VisitorContextMock, :list_visitors, fn params ->
-        # Should automatically filter by account
-        assert params.account_id == "acc_a"
+      conn = get(conn, "/api/visitors/export", %{"format" => "json"})
+      data = json_response(conn, 200)
 
-        {:ok, %{data: [], meta: %{total: 0, page: 1, page_size: 25, total_pages: 0}}}
-      end)
-
-      conn = get(conn, "/api/visitors")
-      assert json_response(conn, 200)
-    end
-  end
-
-  describe "response caching" do
-    test "caches frequently accessed data", %{conn: conn} do
-      session_id = Ecto.UUID.generate()
-
-      expect(VisitorContextMock, :get_visitor, 1, fn ^session_id ->
-        {:ok,
-         %{
-           session_id: session_id,
-           visitor_id: "cached_visitor",
-           cache_key: "visitor:#{session_id}",
-           # 5 minutes
-           ttl: 300
-         }}
-      end)
-
-      # First request - hits database
-      conn = get(conn, "/api/visitors/#{session_id}")
-      assert json_response(conn, 200)
-
-      # Second request - should use cache (mock expects only 1 call)
-      conn =
-        build_conn()
-        |> put_req_header("x-api-key", "test-api-key")
-        |> get("/api/visitors/#{session_id}")
-
-      assert json_response(conn, 200)
-      assert get_resp_header(conn, "x-cache") == ["HIT"]
-    end
-
-    test "respects cache control headers", %{conn: conn} do
-      expect(VisitorContextMock, :list_visitors, fn _params ->
-        {:ok, %{data: [], meta: %{total: 0, page: 1, page_size: 25, total_pages: 0}}}
-      end)
-
-      conn =
-        conn
-        |> put_req_header("cache-control", "no-cache")
-        |> get("/api/visitors")
-
-      assert json_response(conn, 200)
-      assert get_resp_header(conn, "x-cache") == ["BYPASS"]
+      visitor_ids = Enum.map(data["sessions"], & &1["visitor_id"])
+      assert "my_visitor" in visitor_ids
+      refute "other_visitor" in visitor_ids
     end
   end
 
-  describe "error handling" do
-    test "handles database errors gracefully", %{conn: conn} do
-      expect(VisitorContextMock, :list_visitors, fn _params ->
-        {:error, :database_error}
+  describe "authentication requirements" do
+    test "all endpoints require authentication" do
+      # Test each endpoint without auth
+      endpoints = [
+        {"/api/visitors/sessions", :get},
+        {"/api/visitors/sessions/#{Ecto.UUID.generate()}", :get},
+        {"/api/visitors/events", :get},
+        {"/api/visitors/stats", :get},
+        {"/api/visitors/export", :get}
+      ]
+
+      for {path, method} <- endpoints do
+        conn = build_conn()
+
+        conn =
+          case method do
+            :get -> get(conn, path)
+            :post -> post(conn, path, %{})
+          end
+
+        assert conn.status == 401,
+               "Expected 401 for unauthenticated #{method} #{path}, got #{conn.status}"
+      end
+    end
+  end
+
+  describe "performance and pagination" do
+    setup [:register_and_log_in_user]
+
+    test "handles large datasets efficiently", %{conn: conn, user: user} do
+      # Create 100 sessions
+      Enum.each(1..100, fn i ->
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id},
+          visitor_id: "v_perf_#{i}"
+        )
       end)
 
-      conn = get(conn, "/api/visitors")
+      # Should default to reasonable page size
+      conn = get(conn, "/api/visitors/sessions")
+      response = json_response(conn, 200)
 
-      assert response = json_response(conn, 500)
-      assert response["error"] == "internal_server_error"
-      # Don't leak internal details
-      refute response["details"]
+      # Default page size should be reasonable (e.g., 20 or 50)
+      assert length(response["sessions"]) <= 50
+      assert response["total"] == 100
+      assert response["page"] == 1
     end
 
-    test "validates query parameters", %{conn: conn} do
-      conn =
-        get(conn, "/api/visitors", %{
-          "page" => -1,
-          "page_size" => 1001
-        })
+    test "respects max page size limit", %{conn: conn, user: user} do
+      # Create some sessions
+      Enum.each(1..10, fn i ->
+        insert(:visitor_session,
+          metadata: %{"workspace_id" => user.workspace_id}
+        )
+      end)
 
-      assert response = json_response(conn, 422)
-      assert response["errors"]["page"] =~ "must be greater than 0"
-      assert response["errors"]["page_size"] =~ "maximum is 1000"
+      # Request huge page size
+      conn = get(conn, "/api/visitors/sessions", %{"page_size" => "10000"})
+      response = json_response(conn, 200)
+
+      # Should cap at reasonable max (e.g., 100)
+      assert length(response["sessions"]) <= 100
     end
   end
 end

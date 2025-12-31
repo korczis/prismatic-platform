@@ -78,17 +78,34 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
   # Patterns that indicate impure/side-effecting code
   @impure_patterns [
     # IO operations
-    :IO, :File, :Path,
+    :IO,
+    :File,
+    :Path,
     # Process operations
-    :spawn, :spawn_link, :spawn_monitor, :send, :receive,
+    :spawn,
+    :spawn_link,
+    :spawn_monitor,
+    :send,
+    :receive,
     # State operations
-    :Agent, :GenServer, :GenStage, :Task, :Registry,
+    :Agent,
+    :GenServer,
+    :GenStage,
+    :Task,
+    :Registry,
     # Database
-    :Repo, :Ecto, :Mnesia,
+    :Repo,
+    :Ecto,
+    :Mnesia,
     # ETS/DETS
-    :ets, :dets,
+    :ets,
+    :dets,
     # HTTP
-    :HTTPoison, :Req, :Finch, :Tesla, :Mint,
+    :HTTPoison,
+    :Req,
+    :Finch,
+    :Tesla,
+    :Mint,
     # Logging (sometimes acceptable)
     :Logger
   ]
@@ -190,7 +207,8 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
 
   Map from {function_name, arity} to spec info.
   """
-  @spec extract_specs(String.t()) :: {:ok, %{optional({atom(), non_neg_integer()}) => spec_info()}} | {:error, term()}
+  @spec extract_specs(String.t()) ::
+          {:ok, %{optional({atom(), non_neg_integer()}) => spec_info()}} | {:error, term()}
   def extract_specs(module_path) do
     case analyze_file(module_path) do
       {:ok, analysis} -> {:ok, analysis.specs}
@@ -318,7 +336,15 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
 
     case extract_function_signature(spec_ast) do
       {name, arity} ->
-        %{state | specs: Map.put(state.specs, {name, arity}, Map.put(spec_info, :line, Keyword.get(meta, :line, 0)))}
+        %{
+          state
+          | specs:
+              Map.put(
+                state.specs,
+                {name, arity},
+                Map.put(spec_info, :line, Keyword.get(meta, :line, 0))
+              )
+        }
 
       _ ->
         state
@@ -553,11 +579,12 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
 
   defp is_pure_function?(body) do
     # Flatten body to list of statements
-    statements = case body do
-      [[do: {:__block__, _, stmts}]] -> stmts
-      [[do: stmt]] -> [stmt]
-      _ -> [body]
-    end
+    statements =
+      case body do
+        [[do: {:__block__, _, stmts}]] -> stmts
+        [[do: stmt]] -> [stmt]
+        _ -> [body]
+      end
 
     # Check for impure patterns
     not Enum.any?(statements, &has_side_effect?/1)
@@ -620,11 +647,17 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
   defp generate_test_values_for_type(%{type: :float}), do: [0.0, 1.0, -1.0, 3.14159]
   defp generate_test_values_for_type(%{type: :number}), do: [0, 1, -1, 3.14]
   defp generate_test_values_for_type(%{type: :binary}), do: ["", "test", "hello world"]
-  defp generate_test_values_for_type(%{type: :String, params: [{:type, :t}]}), do: ["", "test", "hello"]
+
+  defp generate_test_values_for_type(%{type: :String, params: [{:type, :t}]}),
+    do: ["", "test", "hello"]
+
   defp generate_test_values_for_type(%{type: :atom}), do: [:ok, :error, :test]
   defp generate_test_values_for_type(%{type: :boolean}), do: [true, false]
-  defp generate_test_values_for_type(%{type: :nil}), do: [nil]
-  defp generate_test_values_for_type(%{type: :list, params: [inner]}), do: [[], generate_test_values_for_type(inner)]
+  defp generate_test_values_for_type(%{type: nil}), do: [nil]
+
+  defp generate_test_values_for_type(%{type: :list, params: [inner]}),
+    do: [[], generate_test_values_for_type(inner)]
+
   defp generate_test_values_for_type(%{type: :map}), do: [%{}, %{key: "value"}]
   defp generate_test_values_for_type(%{type: :keyword}), do: [[], [key: "value"]]
   defp generate_test_values_for_type(%{type: :term}), do: [nil, 42, "test", %{}]
@@ -637,9 +670,11 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
   end
 
   defp generate_test_values_for_type(%{type: :tuple, params: element_types}) do
-    elements = Enum.map(element_types, fn type ->
-      generate_test_values_for_type(type) |> List.first()
-    end)
+    elements =
+      Enum.map(element_types, fn type ->
+        generate_test_values_for_type(type) |> List.first()
+      end)
+
     [List.to_tuple(elements)]
   end
 
@@ -649,11 +684,17 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
   defp infer_expected_from_return_type(%{type: :ok}), do: {:exact, :ok}
   defp infer_expected_from_return_type(%{type: :error}), do: {:exact, :error}
 
-  defp infer_expected_from_return_type(%{type: :tuple, params: [%{type: :literal, params: [:ok]} | _rest]}) do
+  defp infer_expected_from_return_type(%{
+         type: :tuple,
+         params: [%{type: :literal, params: [:ok]} | _rest]
+       }) do
     {:pattern, {:ok, :_}}
   end
 
-  defp infer_expected_from_return_type(%{type: :tuple, params: [%{type: :literal, params: [:error]} | _rest]}) do
+  defp infer_expected_from_return_type(%{
+         type: :tuple,
+         params: [%{type: :literal, params: [:error]} | _rest]
+       }) do
     {:pattern, {:error, :_}}
   end
 

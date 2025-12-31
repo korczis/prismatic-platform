@@ -23,13 +23,15 @@ defmodule PrismaticWeb.Api.SparklineController do
   """
 
   use PrismaticWeb, :controller
-  require Logger
 
   alias Sparkline.Core.Orchestrator
 
+  require Logger
+
   action_fallback PrismaticWeb.FallbackController
 
-  @max_request_size 50_000  # 50KB max request size
+  # 50KB max request size
+  @max_request_size 50_000
 
   @doc """
   Main analysis endpoint with automatic mode detection.
@@ -61,9 +63,8 @@ defmodule PrismaticWeb.Api.SparklineController do
   def analyze(conn, params) do
     with {:ok, mode} <- extract_mode(conn, params),
          {:ok, validated} <- validate_request(params),
-         request <- build_request(validated, mode),
+         request = build_request(validated, mode),
          {:ok, result} <- Orchestrator.analyze(request) do
-
       # Track API metrics
       track_api_metrics(conn, result)
 
@@ -135,10 +136,11 @@ defmodule PrismaticWeb.Api.SparklineController do
 
   defp extract_mode(conn, params) do
     # Priority: Query param > Header > Body > Default
-    mode = get_mode_from_query(conn) ||
-           get_mode_from_header(conn) ||
-           get_mode_from_body(params) ||
-           "lite"
+    mode =
+      get_mode_from_query(conn) ||
+        get_mode_from_header(conn) ||
+        get_mode_from_body(params) ||
+        "lite"
 
     case mode do
       "lite" -> {:ok, :lite}
@@ -214,6 +216,7 @@ defmodule PrismaticWeb.Api.SparklineController do
   end
 
   defp format_lite_results(nil), do: nil
+
   defp format_lite_results(results) do
     # Ensure consistent format for LITE results
     Map.take(results, [
@@ -227,6 +230,7 @@ defmodule PrismaticWeb.Api.SparklineController do
   end
 
   defp format_core_results(nil), do: nil
+
   defp format_core_results(results) do
     # Format CORE component results
     %{
@@ -291,6 +295,7 @@ defmodule PrismaticWeb.Api.SparklineController do
 
   defp get_error_rate do
     # In production, calculate from error tracking
-    :rand.uniform() * 0.05  # 0-5% error rate
+    # 0-5% error rate
+    :rand.uniform() * 0.05
   end
 end

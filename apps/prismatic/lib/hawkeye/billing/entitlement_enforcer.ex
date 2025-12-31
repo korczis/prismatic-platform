@@ -60,6 +60,7 @@ defmodule Hawkeye.Billing.EntitlementEnforcer do
         workspace_id: workspace_id,
         enrichment_type: enrichment_type
       )
+
       :allowed
     else
       {:error, reason, http_status} ->
@@ -69,6 +70,7 @@ defmodule Hawkeye.Billing.EntitlementEnforcer do
           reason: reason,
           http_status: http_status
         )
+
         {:denied, reason, http_status}
     end
   end
@@ -96,7 +98,7 @@ defmodule Hawkeye.Billing.EntitlementEnforcer do
       }}
   """
   @spec enforce_with_response(workspace_id(), enrichment_type()) ::
-    {:ok, :proceed} | {:error, map()}
+          {:ok, :proceed} | {:error, map()}
   def enforce_with_response(workspace_id, enrichment_type) do
     case check_enrichment_entitlement(workspace_id, enrichment_type) do
       :allowed ->
@@ -139,6 +141,7 @@ defmodule Hawkeye.Billing.EntitlementEnforcer do
         Logger.error("[EntitlementEnforcer] Failed to verify subscription status",
           workspace_id: workspace_id
         )
+
         {:error, :subscription_check_failed, 503}
     end
   end
@@ -159,6 +162,7 @@ defmodule Hawkeye.Billing.EntitlementEnforcer do
           limit: metadata.limit,
           exceeded_by: metadata.exceeded_by
         )
+
         {:error, :limit_exceeded, 403}
 
       {:error, reason} ->
@@ -167,6 +171,7 @@ defmodule Hawkeye.Billing.EntitlementEnforcer do
           workspace_id: workspace_id,
           error: inspect(reason)
         )
+
         {:error, :usage_check_failed, 503}
     end
   end
@@ -234,22 +239,34 @@ defmodule Hawkeye.Billing.EntitlementEnforcer do
     # Add context-specific details
     case reason do
       :limit_exceeded ->
-        Map.put(base_response, :details, Map.merge(base_response.details, %{
-          upgrade_url: "#{base_url()}/billing/upgrade",
-          support_email: "support@hawkeye.io"
-        }))
+        Map.put(
+          base_response,
+          :details,
+          Map.merge(base_response.details, %{
+            upgrade_url: "#{base_url()}/billing/upgrade",
+            support_email: "support@hawkeye.io"
+          })
+        )
 
       reason when reason in [:no_subscription, :subscription_expired, :subscription_cancelled] ->
-        Map.put(base_response, :details, Map.merge(base_response.details, %{
-          subscribe_url: "#{base_url()}/billing/subscribe",
-          plans_url: "#{base_url()}/pricing"
-        }))
+        Map.put(
+          base_response,
+          :details,
+          Map.merge(base_response.details, %{
+            subscribe_url: "#{base_url()}/billing/subscribe",
+            plans_url: "#{base_url()}/pricing"
+          })
+        )
 
       :subscription_suspended ->
-        Map.put(base_response, :details, Map.merge(base_response.details, %{
-          billing_url: "#{base_url()}/billing",
-          support_email: "billing@hawkeye.io"
-        }))
+        Map.put(
+          base_response,
+          :details,
+          Map.merge(base_response.details, %{
+            billing_url: "#{base_url()}/billing",
+            support_email: "billing@hawkeye.io"
+          })
+        )
 
       _ ->
         base_response
@@ -268,8 +285,13 @@ defmodule Hawkeye.Billing.EntitlementEnforcer do
   defp error_message(:no_subscription), do: "Active subscription required for enrichment services"
   defp error_message(:subscription_expired), do: "Subscription expired - please renew to continue"
   defp error_message(:subscription_cancelled), do: "Subscription cancelled - please resubscribe"
-  defp error_message(:limit_exceeded), do: "Monthly usage limit exceeded - please upgrade your plan"
-  defp error_message(:subscription_suspended), do: "Subscription suspended - please update payment method"
+
+  defp error_message(:limit_exceeded),
+    do: "Monthly usage limit exceeded - please upgrade your plan"
+
+  defp error_message(:subscription_suspended),
+    do: "Subscription suspended - please update payment method"
+
   defp error_message(:subscription_check_failed), do: "Unable to verify subscription status"
   defp error_message(:usage_check_failed), do: "Unable to verify usage limits"
   defp error_message(_), do: "Entitlement check failed"

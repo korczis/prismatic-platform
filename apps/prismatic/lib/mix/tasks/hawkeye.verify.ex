@@ -69,6 +69,7 @@ defmodule Mix.Tasks.Hawkeye.Verify do
   @performance_event_count 1000
   @timeout 30_000
 
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")
 

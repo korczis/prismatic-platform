@@ -37,11 +37,13 @@ defmodule Sparkline.Core.DistributionSimulatorTest do
       confidence = 0.65
       platform = "x"
       seed = 42
-      options = [iterations: 1000]  # Default iteration count
+      # Default iteration count
+      options = [iterations: 1000]
 
-      {time_micros, result} = :timer.tc(fn ->
-        DistributionSimulator.simulate(confidence, platform, seed, options)
-      end)
+      {time_micros, result} =
+        :timer.tc(fn ->
+          DistributionSimulator.simulate(confidence, platform, seed, options)
+        end)
 
       time_ms = time_micros / 1000
 
@@ -90,11 +92,13 @@ defmodule Sparkline.Core.DistributionSimulatorTest do
       ]
 
       assert Enum.count(decreasing_hours, & &1) >= 2,
-        "Expected generally decreasing engagement over time"
+             "Expected generally decreasing engagement over time"
 
       # Cumulative should be sum of individual hours
-      expected_sum = early.hour_0_1 + early.hour_1_2 + early.hour_2_3 +
-                    early.hour_3_4 + early.hour_4_5 + early.hour_5_6
+      expected_sum =
+        early.hour_0_1 + early.hour_1_2 + early.hour_2_3 +
+          early.hour_3_4 + early.hour_4_5 + early.hour_5_6
+
       assert_in_delta early.cumulative_6h, expected_sum, 0.1
     end
 
@@ -111,7 +115,7 @@ defmodule Sparkline.Core.DistributionSimulatorTest do
 
       # TikTok should generally have higher engagement
       assert tiktok_result.engagement_distribution.p50 >
-             linkedin_result.engagement_distribution.p50
+               linkedin_result.engagement_distribution.p50
 
       assert tiktok_result.confidence_factors.platform_amplifier == 1.5
       assert linkedin_result.confidence_factors.platform_amplifier == 0.8
@@ -122,19 +126,27 @@ defmodule Sparkline.Core.DistributionSimulatorTest do
       platform = "instagram"
       seed = 888
 
-      creative_result = DistributionSimulator.simulate(
-        confidence, platform, seed,
-        [target_audience: "creative", iterations: 200]
-      )
+      creative_result =
+        DistributionSimulator.simulate(
+          confidence,
+          platform,
+          seed,
+          target_audience: "creative",
+          iterations: 200
+        )
 
-      technical_result = DistributionSimulator.simulate(
-        confidence, platform, seed,
-        [target_audience: "technical", iterations: 200]
-      )
+      technical_result =
+        DistributionSimulator.simulate(
+          confidence,
+          platform,
+          seed,
+          target_audience: "technical",
+          iterations: 200
+        )
 
       # Creative audience should have higher engagement
       assert creative_result.engagement_distribution.p50 >
-             technical_result.engagement_distribution.p50
+               technical_result.engagement_distribution.p50
 
       assert creative_result.confidence_factors.audience_modifier == 1.3
       assert technical_result.confidence_factors.audience_modifier == 0.75
@@ -200,14 +212,22 @@ defmodule Sparkline.Core.DistributionSimulatorTest do
       seed = 444
 
       # High iteration count should converge
-      high_iter_result = DistributionSimulator.simulate(
-        confidence, platform, seed, [iterations: 5000]
-      )
+      high_iter_result =
+        DistributionSimulator.simulate(
+          confidence,
+          platform,
+          seed,
+          iterations: 5000
+        )
 
       # Low iteration count might not converge
-      low_iter_result = DistributionSimulator.simulate(
-        confidence, platform, seed, [iterations: 100]
-      )
+      low_iter_result =
+        DistributionSimulator.simulate(
+          confidence,
+          platform,
+          seed,
+          iterations: 100
+        )
 
       # Higher iterations more likely to converge
       # (Note: Not guaranteed due to random variation, but likely)
@@ -220,15 +240,23 @@ defmodule Sparkline.Core.DistributionSimulatorTest do
       platform = "instagram"
       seed = 666
 
-      engagement_result = DistributionSimulator.simulate(
-        confidence, platform, seed,
-        [content_goal: "engagement", iterations: 300]
-      )
+      engagement_result =
+        DistributionSimulator.simulate(
+          confidence,
+          platform,
+          seed,
+          content_goal: "engagement",
+          iterations: 300
+        )
 
-      education_result = DistributionSimulator.simulate(
-        confidence, platform, seed,
-        [content_goal: "education", iterations: 300]
-      )
+      education_result =
+        DistributionSimulator.simulate(
+          confidence,
+          platform,
+          seed,
+          content_goal: "education",
+          iterations: 300
+        )
 
       # Engagement content should have higher early spike
       # Education content should have more sustained engagement
@@ -246,17 +274,18 @@ defmodule Sparkline.Core.DistributionSimulatorTest do
 
     test "handles edge cases gracefully" do
       # Very low confidence
-      result1 = DistributionSimulator.simulate(0.01, "x", 1, [iterations: 100])
+      result1 = DistributionSimulator.simulate(0.01, "x", 1, iterations: 100)
       assert result1.viral_probability >= 0.0
       assert result1.engagement_distribution.p50 > 0
 
       # Very high confidence
-      result2 = DistributionSimulator.simulate(0.99, "tiktok", 2, [iterations: 100])
-      assert result2.viral_probability <= 0.5  # Capped
+      result2 = DistributionSimulator.simulate(0.99, "tiktok", 2, iterations: 100)
+      # Capped
+      assert result2.viral_probability <= 0.5
       assert result2.engagement_distribution.p90 > result2.engagement_distribution.p10
 
       # Minimum iterations
-      result3 = DistributionSimulator.simulate(0.5, "linkedin", 3, [iterations: 100])
+      result3 = DistributionSimulator.simulate(0.5, "linkedin", 3, iterations: 100)
       assert result3.iterations_run == 100
     end
   end
@@ -286,7 +315,7 @@ defmodule Sparkline.Core.DistributionSimulatorTest do
 
     test "validates seed values" do
       assert :ok == DistributionSimulator.validate_params(0.5, "x", 0, [])
-      assert :ok == DistributionSimulator.validate_params(0.5, "x", 999999, [])
+      assert :ok == DistributionSimulator.validate_params(0.5, "x", 999_999, [])
 
       assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", -1, [])
       assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", "123", [])
@@ -295,25 +324,29 @@ defmodule Sparkline.Core.DistributionSimulatorTest do
 
     test "validates options" do
       assert :ok == DistributionSimulator.validate_params(0.5, "x", 123, [])
-      assert :ok == DistributionSimulator.validate_params(0.5, "x", 123, [iterations: 1000])
-      assert :ok == DistributionSimulator.validate_params(0.5, "x", 123, [
-        iterations: 500,
-        target_audience: "creative",
-        content_goal: "engagement"
-      ])
+      assert :ok == DistributionSimulator.validate_params(0.5, "x", 123, iterations: 1000)
+
+      assert :ok ==
+               DistributionSimulator.validate_params(0.5, "x", 123,
+                 iterations: 500,
+                 target_audience: "creative",
+                 content_goal: "engagement"
+               )
 
       # Invalid iteration count
-      assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", 123, [iterations: 50])
-      assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", 123, [iterations: 20000])
+      assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", 123, iterations: 50)
+      assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", 123, iterations: 20000)
 
       # Invalid audience
-      assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", 123, [target_audience: "invalid"])
+      assert {:error, _} =
+               DistributionSimulator.validate_params(0.5, "x", 123, target_audience: "invalid")
 
       # Invalid goal
-      assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", 123, [content_goal: "invalid"])
+      assert {:error, _} =
+               DistributionSimulator.validate_params(0.5, "x", 123, content_goal: "invalid")
 
       # Unknown option
-      assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", 123, [unknown: "value"])
+      assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", 123, unknown: "value")
     end
   end
 end

@@ -98,7 +98,10 @@ defmodule Prismatic.TrinityBridge.ValidationCache do
             {:ok, cache}
 
           {:error, reason} ->
-            Logger.warning("[TrinityCache] Failed to parse cache: #{inspect(reason)}, creating new cache")
+            Logger.warning(
+              "[TrinityCache] Failed to parse cache: #{inspect(reason)}, creating new cache"
+            )
+
             {:ok, new_cache()}
         end
 

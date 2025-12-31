@@ -13,9 +13,10 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuth do
   """
 
   import Plug.Conn
-  require Logger
 
   alias Prismatic.Accounts.TrackingKeys
+
+  require Logger
 
   @header_name "x-hawkeye-key"
 
@@ -75,11 +76,14 @@ defmodule PrismaticWeb.Plugs.TrackingKeyAuth do
     conn
     |> put_status(401)
     |> put_resp_header("content-type", "application/json")
-    |> send_resp(401, Jason.encode!(%{
-      error: "Unauthorized",
-      message: "Valid tracking key required. Please include X-Hawkeye-Key header.",
-      status: 401
-    }))
+    |> send_resp(
+      401,
+      Jason.encode!(%{
+        error: "Unauthorized",
+        message: "Valid tracking key required. Please include X-Hawkeye-Key header.",
+        status: 401
+      })
+    )
     |> halt()
   end
 end

@@ -11,7 +11,8 @@ defmodule Sparkline.Analysis.MonteCarloEngine do
 
   require Logger
 
-  @default_samples 256  # Balance between accuracy and performance
+  # Balance between accuracy and performance
+  @default_samples 256
   @min_samples 128
   @max_samples 512
 
@@ -87,6 +88,7 @@ defmodule Sparkline.Analysis.MonteCarloEngine do
   defp bound_samples(n) when is_integer(n) do
     n |> max(@min_samples) |> min(@max_samples)
   end
+
   defp bound_samples(_), do: @default_samples
 
   defp single_simulation(features) do
@@ -94,7 +96,8 @@ defmodule Sparkline.Analysis.MonteCarloEngine do
     base_viral_prob = calculate_base_probability(features)
 
     # Add noise to simulate real-world variability
-    noise = :rand.uniform() * 0.1 - 0.05  # ±5% noise
+    # ±5% noise
+    noise = :rand.uniform() * 0.1 - 0.05
     adjusted_prob = (base_viral_prob + noise) |> max(0.0) |> min(1.0)
 
     # Determine outcome
@@ -103,10 +106,13 @@ defmodule Sparkline.Analysis.MonteCarloEngine do
     cond do
       random_value < adjusted_prob * 0.1 ->
         %{went_viral: true, failed: false, category: :mega_viral}
+
       random_value < adjusted_prob ->
         %{went_viral: true, failed: false, category: :viral}
+
       random_value > 0.95 ->
         %{went_viral: false, failed: true, category: :failed}
+
       true ->
         %{went_viral: false, failed: false, category: :normal}
     end
@@ -116,23 +122,28 @@ defmodule Sparkline.Analysis.MonteCarloEngine do
     weights = %{
       hashtag_count: 0.15,
       mention_count: 0.10,
-      url_count: -0.05,  # URLs typically reduce virality
+      # URLs typically reduce virality
+      url_count: -0.05,
       media_count: 0.20,
       emoji_count: 0.10,
-      caps_ratio: -0.10,  # Too many caps is negative
+      # Too many caps is negative
+      caps_ratio: -0.10,
       question_marks: 0.15,
       exclamation_marks: 0.05,
-      word_count: 0.00  # Neutral, depends on platform
+      # Neutral, depends on platform
+      word_count: 0.00
     }
 
     # Calculate weighted probability
-    base = 0.3  # Base virality probability
+    # Base virality probability
+    base = 0.3
 
-    adjustments = Enum.reduce(features, 0.0, fn {key, value}, acc ->
-      weight = Map.get(weights, key, 0.0)
-      normalized_value = normalize_feature(key, value)
-      acc + (weight * normalized_value)
-    end)
+    adjustments =
+      Enum.reduce(features, 0.0, fn {key, value}, acc ->
+        weight = Map.get(weights, key, 0.0)
+        normalized_value = normalize_feature(key, value)
+        acc + weight * normalized_value
+      end)
 
     # Ensure result is bounded [0, 1]
     (base + adjustments) |> max(0.0) |> min(1.0)
@@ -158,7 +169,7 @@ defmodule Sparkline.Analysis.MonteCarloEngine do
     denominator = 1 + z2 / n
     center = (p + z2 / (2 * n)) / denominator
 
-    margin = z / denominator * :math.sqrt((p * (1 - p) / n) + z2 / (4 * n * n))
+    margin = z / denominator * :math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))
 
     lower = Float.round(max(center - margin, 0.0), 4)
     upper = Float.round(min(center + margin, 1.0), 4)

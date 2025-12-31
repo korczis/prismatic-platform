@@ -16,9 +16,12 @@ defmodule Sparkline.Analysis.Analyzer do
     CoreEngine
   }
 
+  alias Sparkline.Vision
+
   require Logger
 
-  @lite_mode_timeout 100  # 100ms for Lite mode
+  # 100ms for Lite mode
+  @lite_mode_timeout 100
 
   @doc """
   Analyzes content using the appropriate mode (core/pro/auto).
@@ -31,14 +34,16 @@ defmodule Sparkline.Analysis.Analyzer do
 
     try do
       # Auto-upgrade lite to core (lite is internal-only)
-      analysis_type = if analysis.analysis_type == "lite", do: "core", else: analysis.analysis_type
+      analysis_type =
+        if analysis.analysis_type == "lite", do: "core", else: analysis.analysis_type
 
       result =
         case analysis_type do
           "core" -> analyze_core(analysis)
           "pro" -> analyze_pro(analysis)
           "auto" -> analyze_auto(analysis)
-          _ -> analyze_core(analysis)  # Default to core for unknown types
+          # Default to core for unknown types
+          _ -> analyze_core(analysis)
         end
 
       processing_time = System.monotonic_time(:millisecond) - start_time
@@ -57,7 +62,8 @@ defmodule Sparkline.Analysis.Analyzer do
     end
   end
 
-  @doc false  # Internal use only - not part of public API
+  # Internal use only - not part of public API
+  @doc false
   # INTERNAL ONLY: Used as baseline/validation for CORE analysis.
   # Provides deterministic epistemic analysis with <100ms response.
   # This function should NEVER be called directly from external APIs.
@@ -95,13 +101,14 @@ defmodule Sparkline.Analysis.Analyzer do
   rescue
     _ ->
       # Timeout or error, return basic analysis
-      {:ok, %{
-        mode: "lite",
-        error: "Analysis timeout",
-        fallback: true,
-        confidence_score: 0.3,
-        top_reasons: ["Content analyzed with basic heuristics"]
-      }}
+      {:ok,
+       %{
+         mode: "lite",
+         error: "Analysis timeout",
+         fallback: true,
+         confidence_score: 0.3,
+         top_reasons: ["Content analyzed with basic heuristics"]
+       }}
   end
 
   @doc """
@@ -109,13 +116,36 @@ defmodule Sparkline.Analysis.Analyzer do
   Internally uses LITE as a baseline for epistemic validation.
   """
   def analyze_core(%Analysis{} = analysis) do
+    # Check if vision analysis is needed
+    vision_result =
+      if analysis.input_type in ["image", "combined"] and analysis.input_metadata["image_url"] do
+        try do
+          # Run vision analysis with base epistemic confidence from text
+          base_confidence = if analysis.input_content, do: 0.65, else: 0.5
+
+          Vision.Analyzer.analyze(
+            analysis.input_metadata["image_url"],
+            base_epistemic_confidence: base_confidence,
+            caption: analysis.input_metadata["vision_caption"],
+            platform: analysis.input_metadata["platform"]
+          )
+        rescue
+          e ->
+            Logger.warning("Vision analysis failed: #{Exception.message(e)}")
+            {:error, :vision_failed}
+        end
+      else
+        nil
+      end
+
     # First, run LITE internally as baseline (for validation/sanity check)
     # This is invisible to external users but ensures epistemic discipline
-    lite_baseline = try do
-      analyze_lite_internal(analysis)
-    rescue
-      _ -> {:ok, %{mode: "lite_baseline", fallback: true}}
-    end
+    lite_baseline =
+      try do
+        analyze_lite_internal(analysis)
+      rescue
+        _ -> {:ok, %{mode: "lite_baseline", fallback: true}}
+      end
 
     # Build CORE input from analysis
     core_input = %CoreContract.CoreAnalysisInput{
@@ -138,27 +168,50 @@ defmodule Sparkline.Analysis.Analyzer do
     case CoreContract.validate_input(Map.from_struct(core_input)) do
       {:ok, validated_input} ->
         # Extract features (reuse from LITE baseline)
+        # Wave 4 fix: Include content and platform for epistemic checks
         features = extract_features(analysis.input_content)
+        |> Map.put(:content, analysis.input_content || "")
+        |> Map.put(:platform, get_in(analysis.input_metadata, ["platform"]) || "unknown")
 
         # Detect weak signals
         weak_signals = WeakSignalDetector.detect(analysis.input_content, features)
 
         # Run CORE engine with timeout
-        task = Task.async(fn ->
-          result = CoreEngine.analyze(validated_input, features, weak_signals)
+        task =
+          Task.async(fn ->
+            result = CoreEngine.analyze(validated_input, features, weak_signals)
 
-          # Optionally enhance CORE result with LITE baseline validation
-          # (This is internal cross-validation, not exposed externally)
-          case lite_baseline do
-            {:ok, lite_data} when is_map(lite_data) ->
-              Map.put(result, :_internal_baseline_confidence, lite_data[:confidence_score] || 0.3)
-            _ ->
-              result
-          end
-        end)
+            # Add vision analysis results if present
+            result =
+              case vision_result do
+                {:ok, vision_data} when is_map(vision_data) ->
+                  result
+                  |> Map.put(:vision_analysis, vision_data)
+                  |> Map.put(:has_vision, true)
+                  |> update_confidence_with_vision(vision_data)
+
+                _ ->
+                  result
+              end
+
+            # Optionally enhance CORE result with LITE baseline validation
+            # (This is internal cross-validation, not exposed externally)
+            case lite_baseline do
+              {:ok, lite_data} when is_map(lite_data) ->
+                Map.put(
+                  result,
+                  :_internal_baseline_confidence,
+                  lite_data[:confidence_score] || 0.3
+                )
+
+              _ ->
+                result
+            end
+          end)
 
         try do
-          result = Task.await(task, 8000)  # 8 second timeout for CORE mode
+          # 8 second timeout for CORE mode
+          result = Task.await(task, 8000)
           {:ok, result}
         catch
           :exit, {:timeout, _} ->
@@ -190,21 +243,24 @@ defmodule Sparkline.Analysis.Analyzer do
         # Get platform-specific adaptations
         platform_recommendations =
           case analysis.input_metadata["platform"] do
-            nil -> %{}
+            nil ->
+              %{}
+
             platform ->
               PlatformAdapter.adapt(platform, epistemic_result, analysis.input_content)
           end
 
-        {:ok, %{
-          mode: "pro",
-          ai_insights: claude_result,
-          features: features,
-          weak_signals: weak_signals,
-          epistemic: epistemic_result,
-          recommendations: platform_recommendations,
-          confidence_score: epistemic_result.confidence,
-          top_reasons: epistemic_result.top_evidence
-        }}
+        {:ok,
+         %{
+           mode: "pro",
+           ai_insights: claude_result,
+           features: features,
+           weak_signals: weak_signals,
+           epistemic: epistemic_result,
+           recommendations: platform_recommendations,
+           confidence_score: epistemic_result.confidence,
+           top_reasons: epistemic_result.top_evidence
+         }}
 
       {:error, _reason} ->
         # Fallback to CORE mode (LITE is internal-only)
@@ -219,11 +275,11 @@ defmodule Sparkline.Analysis.Analyzer do
   """
   def analyze_auto(%Analysis{} = analysis) do
     content_length = String.length(analysis.input_content || "")
-    has_image = analysis.input_type == "image"
+    has_image = analysis.input_type in ["image", "combined"]
 
     # Decision logic for mode selection
     cond do
-      # Use Pro for complex content
+      # Use Pro for complex content or vision
       content_length > 500 or has_image ->
         analyze_pro(analysis)
 
@@ -275,10 +331,14 @@ defmodule Sparkline.Analysis.Analyzer do
     |> String.codepoints()
     |> Enum.filter(fn char ->
       case String.to_charlist(char) do
-        [cp] when cp >= 0x1F600 and cp <= 0x1F64F -> true  # Emoticons
-        [cp] when cp >= 0x1F300 and cp <= 0x1F5FF -> true  # Misc symbols
-        [cp] when cp >= 0x1F680 and cp <= 0x1F6FF -> true  # Transport
-        [cp] when cp >= 0x2600 and cp <= 0x26FF -> true    # Misc symbols
+        # Emoticons
+        [cp] when cp >= 0x1F600 and cp <= 0x1F64F -> true
+        # Misc symbols
+        [cp] when cp >= 0x1F300 and cp <= 0x1F5FF -> true
+        # Transport
+        [cp] when cp >= 0x1F680 and cp <= 0x1F6FF -> true
+        # Misc symbols
+        [cp] when cp >= 0x2600 and cp <= 0x26FF -> true
         _ -> false
       end
     end)
@@ -298,8 +358,10 @@ defmodule Sparkline.Analysis.Analyzer do
 
   defp detect_engagement_triggers(content) do
     triggers = %{
+      # Wave 4 fix: Only trigger on literal '?' to prevent false positives
       question: String.contains?(content, "?"),
-      call_to_action: Regex.match?(~r/\b(click|tap|swipe|comment|share|follow|subscribe|buy|get)\b/i, content),
+      call_to_action:
+        Regex.match?(~r/\b(click|tap|swipe|comment|share|follow|subscribe|buy|get)\b/i, content),
       urgency: Regex.match?(~r/\b(now|today|limited|hurry|fast|quick|last chance)\b/i, content),
       social_proof: Regex.match?(~r/\b(everyone|trending|viral|million|thousand)\b/i, content)
     }
@@ -322,5 +384,36 @@ defmodule Sparkline.Analysis.Analyzer do
       analysis.input_content || "",
       analysis.input_metadata || %{}
     )
+  end
+
+  # Merge vision analysis confidence with text analysis confidence
+  defp update_confidence_with_vision(result, vision_data) do
+    # Extract confidence from vision analysis
+    vision_confidence = get_in(vision_data, [:confidence]) ||
+                       get_in(vision_data, [:confidence, :final_confidence]) ||
+                       0.5
+
+    # Get existing confidence from text analysis
+    text_confidence = result[:confidence_score] || 0.5
+
+    # For combined analysis, use weighted average
+    # Vision tends to be less reliable than text, so weight text higher
+    combined_confidence =
+      if result[:input_type] == "combined" do
+        # 70% text, 30% vision for combined analysis
+        text_confidence * 0.7 + vision_confidence * 0.3
+      else
+        # Pure vision analysis
+        vision_confidence
+      end
+
+    # Add vision warnings if any
+    vision_warnings = get_in(vision_data, [:warnings]) || []
+    existing_warnings = result[:epistemic_warnings] || []
+
+    result
+    |> Map.put(:confidence_score, Float.round(combined_confidence, 3))
+    |> Map.put(:vision_confidence, Float.round(vision_confidence, 3))
+    |> Map.put(:epistemic_warnings, existing_warnings ++ vision_warnings)
   end
 end

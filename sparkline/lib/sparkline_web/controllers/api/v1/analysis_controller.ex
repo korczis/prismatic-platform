@@ -14,14 +14,19 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   @doc """
   POST /api/v1/analyze
-  Main analysis endpoint.
+  Main analysis endpoint with vision support.
+
+  Accepts:
+  - Standard text analysis: {"content": "text to analyze"}
+  - Vision analysis: {"image_url": "https://...", "caption": "optional context"}
+  - Combined analysis: {"content": "text", "image_url": "https://..."}
   """
   def create(conn, params) do
     workspace_id = conn.assigns.current_workspace_id
 
     analysis_params =
       params
-      |> Map.take(["content", "platform", "mode", "metadata", "external_id", "title"])
+      |> Map.take(["content", "image_url", "caption", "platform", "mode", "metadata", "external_id", "title"])
       |> normalize_params()
       |> Map.put("workspace_id", workspace_id)
       |> Map.put("api_key_id", conn.assigns.current_api_key.id)
@@ -41,7 +46,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     workspace_id = conn.assigns.current_workspace_id
 
     with {:ok, uuid} <- Ecto.UUID.cast(id),
-         analysis when not is_nil(analysis) <- Analysis.get_analysis_for_workspace(uuid, workspace_id) do
+         analysis when not is_nil(analysis) <-
+           Analysis.get_analysis_for_workspace(uuid, workspace_id) do
       render(conn, :show, analysis: analysis)
     else
       nil -> {:error, :not_found}
@@ -80,7 +86,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     workspace_id = conn.assigns.current_workspace_id
 
     with {:ok, uuid} <- Ecto.UUID.cast(id),
-         analysis when not is_nil(analysis) <- Analysis.get_analysis_for_workspace(uuid, workspace_id),
+         analysis when not is_nil(analysis) <-
+           Analysis.get_analysis_for_workspace(uuid, workspace_id),
          {:ok, _} <- Analysis.archive_analysis(analysis) do
       send_resp(conn, :no_content, "")
     else
@@ -97,9 +104,14 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     workspace_id = conn.assigns.current_workspace_id
 
     with {:ok, uuid} <- Ecto.UUID.cast(id),
-         analysis when not is_nil(analysis) <- Analysis.get_analysis_for_workspace(uuid, workspace_id),
+         analysis when not is_nil(analysis) <-
+           Analysis.get_analysis_for_workspace(uuid, workspace_id),
          true <- analysis.status in ["failed", "cancelled"],
-         {:ok, updated} <- Analysis.update_analysis(analysis, %{status: "pending", retry_count: analysis.retry_count + 1}) do
+         {:ok, updated} <-
+           Analysis.update_analysis(analysis, %{
+             status: "pending",
+             retry_count: analysis.retry_count + 1
+           }) do
       # Restart analysis
       Task.start(fn -> Analysis.execute_analysis(updated) end)
 
@@ -139,14 +151,19 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       "input_type" => get_input_type(params),
       "input_content" => params["content"],
       "input_metadata" => build_metadata(params),
-      "analysis_type" => "core",  # ALWAYS use CORE (LITE is internal only)
+      # ALWAYS use CORE (LITE is internal only)
+      "analysis_type" => "core",
       "external_id" => params["external_id"],
-      "title" => params["title"]
+      "title" => params["title"],
+      "image_url" => params["image_url"],
+      "caption" => params["caption"]
     }
   end
 
   defp get_input_type(params) do
     cond do
+      params["image_url"] && params["content"] -> "combined"
+      params["image_url"] -> "image"
       params["image"] -> "image"
       params["url"] -> "url"
       true -> "text"
@@ -156,15 +173,29 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   defp build_metadata(params) do
     base_metadata = params["metadata"] || %{}
 
-    base_metadata
-    |> Map.put("platform", normalize_platform(params["platform"]))
-    |> Map.put("request_time", DateTime.utc_now() |> DateTime.to_iso8601())
+    metadata =
+      base_metadata
+      |> Map.put("platform", normalize_platform(params["platform"]))
+      |> Map.put("request_time", DateTime.utc_now() |> DateTime.to_iso8601())
+
+    # Add vision-specific metadata
+    metadata =
+      if params["image_url"] do
+        metadata
+        |> Map.put("has_vision", true)
+        |> Map.put("vision_caption", params["caption"])
+      else
+        metadata
+      end
+
+    metadata
   end
 
   # REMOVED: Mode switching eliminated - CORE is the only public mode
   # LITE exists only internally as baseline validator
 
   defp normalize_platform(nil), do: nil
+
   defp normalize_platform(platform) when is_binary(platform) do
     platform
     |> String.downcase()

@@ -39,8 +39,10 @@ defmodule Sparkline.Analysis.CoreContract do
 
       # CORE-specific required fields
       field :deterministic_seed, :integer
-      field :target_audience, :string  # "general", "professional", "technical", "creative"
-      field :content_goal, :string     # "engagement", "education", "conversion", "awareness"
+      # "general", "professional", "technical", "creative"
+      field :target_audience, :string
+      # "engagement", "education", "conversion", "awareness"
+      field :content_goal, :string
 
       # CORE-specific optional fields
       field :simulation_iterations, :integer, default: 1000
@@ -53,25 +55,50 @@ defmodule Sparkline.Analysis.CoreContract do
     def changeset(input, attrs) do
       input
       |> cast(attrs, [
-        :content, :platform, :analysis_type, :input_metadata,
-        :workspace_id, :deterministic_seed, :target_audience,
-        :content_goal, :simulation_iterations, :counterfactual_depth,
-        :audience_archetypes, :platform_priorities, :time_constraints
+        :content,
+        :platform,
+        :analysis_type,
+        :input_metadata,
+        :workspace_id,
+        :deterministic_seed,
+        :target_audience,
+        :content_goal,
+        :simulation_iterations,
+        :counterfactual_depth,
+        :audience_archetypes,
+        :platform_priorities,
+        :time_constraints
       ])
       |> validate_required([:content, :platform, :deterministic_seed])
-      |> validate_inclusion(:platform, ["x", "twitter", "linkedin", "instagram", "tiktok", "threads", "facebook"])
+      |> validate_inclusion(:platform, [
+        "x",
+        "twitter",
+        "linkedin",
+        "instagram",
+        "tiktok",
+        "threads",
+        "facebook"
+      ])
       |> validate_inclusion(:analysis_type, ["lite", "core", "pro"])
       |> validate_inclusion(:target_audience, ["general", "professional", "technical", "creative"])
       |> validate_inclusion(:content_goal, ["engagement", "education", "conversion", "awareness"])
-      |> validate_number(:simulation_iterations, greater_than_or_equal_to: 100, less_than_or_equal_to: 10000)
-      |> validate_number(:counterfactual_depth, greater_than_or_equal_to: 1, less_than_or_equal_to: 5)
+      |> validate_number(:simulation_iterations,
+        greater_than_or_equal_to: 100,
+        less_than_or_equal_to: 10000
+      )
+      |> validate_number(:counterfactual_depth,
+        greater_than_or_equal_to: 1,
+        less_than_or_equal_to: 5
+      )
       |> validate_number(:deterministic_seed, greater_than_or_equal_to: 0)
       |> validate_content_length()
     end
 
     defp validate_content_length(changeset) do
       case get_field(changeset, :content) do
-        nil -> changeset
+        nil ->
+          changeset
+
         content ->
           if String.length(content) > 10000 do
             add_error(changeset, :content, "content too long (max 10000 chars)")
@@ -108,16 +135,20 @@ defmodule Sparkline.Analysis.CoreContract do
       embeds_one :distribution_simulation, DistributionSimulation, on_replace: :delete do
         field :iterations_run, :integer
         field :convergence_achieved, :boolean
-        field :early_hours_performance, :map  # 0-6 hours metrics
-        field :peak_performance_window, :map  # optimal posting time
+        # 0-6 hours metrics
+        field :early_hours_performance, :map
+        # optimal posting time
+        field :peak_performance_window, :map
         field :viral_probability, :float
-        field :engagement_distribution, :map  # percentiles: p10, p25, p50, p75, p90
+        # percentiles: p10, p25, p50, p75, p90
+        field :engagement_distribution, :map
         field :reach_forecast, :map
       end
 
       embeds_one :platform_gates, PlatformGates, on_replace: :delete do
         field :primary_platform, :string
-        field :platform_scores, :map  # platform => score mapping
+        # platform => score mapping
+        field :platform_scores, :map
         field :cross_posting_strategy, :map
         field :platform_specific_edits, :map
         field :optimal_sequence, {:array, :string}
@@ -125,6 +156,7 @@ defmodule Sparkline.Analysis.CoreContract do
 
       embeds_one :counterfactuals, Counterfactuals, on_replace: :delete do
         field :scenario_count, :integer
+
         embeds_many :scenarios, Scenario, on_replace: :delete do
           field :description, :string
           field :modification_type, :string
@@ -143,9 +175,12 @@ defmodule Sparkline.Analysis.CoreContract do
       end
 
       embeds_one :epistemic_split, EpistemicSplit, on_replace: :delete do
-        field :content_confidence, :float  # confidence in content quality
-        field :model_confidence, :float    # confidence in model predictions
-        field :total_confidence, :float    # weighted combination
+        # confidence in content quality
+        field :content_confidence, :float
+        # confidence in model predictions
+        field :model_confidence, :float
+        # weighted combination
+        field :total_confidence, :float
         field :uncertainty_sources, {:array, :string}
         field :confidence_factors, :map
       end
@@ -500,11 +535,13 @@ defmodule Sparkline.Analysis.CoreContract do
     if changeset.valid? do
       {:ok, Ecto.Changeset.apply_changes(changeset)}
     else
-      errors = Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
-        Enum.reduce(opts, msg, fn {key, value}, acc ->
-          String.replace(acc, "%{#{key}}", to_string(value))
+      errors =
+        Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
+          Enum.reduce(opts, msg, fn {key, value}, acc ->
+            String.replace(acc, "%{#{key}}", to_string(value))
+          end)
         end)
-      end)
+
       {:error, errors}
     end
   end

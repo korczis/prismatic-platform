@@ -1,10 +1,21 @@
 # 🎯 HAWKEYE - Visitor Intelligence Platform
 
 **Version**: MVP 2.0
-**Status**: ✅ Production Ready
+**Status**: ✅ Production Ready | **⚠️ FEATURE FREEZE ACTIVE**
 **App**: `prismatic_visitor_intelligence`
 **Author**: Prismatic Platform Team
-**Last Updated**: 2025-12-17
+**Last Updated**: 2025-12-28
+
+---
+
+## ⚠️ CRITICAL NOTICE: FEATURE FREEZE
+
+**As of 2025-12-28, Hawkeye is under MANDATORY FEATURE FREEZE for backend productionization.**
+
+- **NO new features permitted**
+- **NO UI changes allowed**
+- **ONLY bug fixes and stability improvements**
+- See [HAWKEYE_SCOPE.md](/HAWKEYE_SCOPE.md) for complete governance
 
 ---
 
@@ -31,7 +42,6 @@
 ✅ **25 Behavioral Features** - Deep visitor behavior analysis
 ✅ **15+ OSINT Sources** - Multi-source intelligence fusion
 ✅ **Multi-Region Testing** - Extensible testing framework
-✅ **Dark Mode Dashboard** - Modern LiveView interface
 ✅ **Real-time Analytics** - Session tracking and match scoring
 
 ---
@@ -47,8 +57,7 @@ HAWKEYE Platform
 ├── RoleInference - 5 role categories (C-Level, Manager, Engineer, etc.)
 ├── CandidateScorer - Match algorithm with confidence scoring
 ├── SafeCandidate - PII protection with epistemic guardrails
-├── EpistemicGuard - Confidence-based redaction
-└── Dashboard - Real-time LiveView interface
+└── EpistemicGuard - Confidence-based redaction
 ```
 
 ### Data Flow
@@ -60,7 +69,6 @@ HAWKEYE Platform
 4. Role inference → Job title/seniority prediction
 5. Candidate scoring → Person matching
 6. Epistemic filtering → PII redaction
-7. Dashboard display → Real-time updates
 ```
 
 ---
@@ -87,14 +95,11 @@ HAWKEYE Platform
 
 ## ⚡ Quick Start
 
-### Run HAWKEYE Dashboard
+### Start HAWKEYE Backend
 
 ```bash
 # Start Phoenix server
 mix phx.server
-
-# Visit dashboard
-open http://localhost:4000/hawkeye
 ```
 
 ### Generate Test Scenario
@@ -214,16 +219,12 @@ mix test test/hawkeye_test_e2e_example_test.exs --trace
 ### Production URLs
 
 - **Main Platform**: https://prismatic-prod.fly.dev
-- **HAWKEYE Dashboard**: https://hawkeye-prod.fly.dev
 
 ### Deploy to Fly.io
 
 ```bash
 # Deploy main platform
 fly deploy --app prismatic-prod
-
-# Deploy HAWKEYE standalone
-fly deploy --config fly.hawkeye.toml --app hawkeye-prod
 ```
 
 ---

@@ -16,4 +16,27 @@ defmodule PrismaticWeb.RedirectController do
   def api_docs(conn, _params) do
     redirect(conn, to: "/swaggerui")
   end
+
+  @doc """
+  Redirects legacy beacon endpoints to the canonical visitor intelligence beacon.
+
+  Consolidation strategy (307 Temporary Redirect):
+  - /api/beacon → /api/v1/visitor-intelligence/beacon
+  - /api/v1/beacon → /api/v1/visitor-intelligence/beacon
+
+  Uses 307 status code to preserve POST method and request body.
+  """
+  @spec beacon_redirect(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def beacon_redirect(conn, _params) do
+    # Log the redirect for monitoring
+    require Logger
+
+    Logger.info("Beacon redirect: #{conn.request_path} → /api/v1/visitor-intelligence/beacon")
+
+    # Use 307 Temporary Redirect to preserve POST method
+    conn
+    |> put_status(307)
+    |> put_resp_header("location", "/api/v1/visitor-intelligence/beacon")
+    |> send_resp(307, "")
+  end
 end

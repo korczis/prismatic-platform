@@ -119,137 +119,149 @@ defmodule PrismaticOsintSources.Benchmark.CzechIntelligence do
 
     [
       # Suite 1: Initialization
-      {"#{name}_01_init", fn ->
-        try do
-          adapter.init([])
-        rescue
-          _ -> {:error, :init_failed}
-        catch
-          _, _ -> {:error, :init_failed}
-        end
-      end},
+      {"#{name}_01_init",
+       fn ->
+         try do
+           adapter.init([])
+         rescue
+           _ -> {:error, :init_failed}
+         catch
+           _, _ -> {:error, :init_failed}
+         end
+       end},
 
       # Suite 2: IČO Lookup
-      {"#{name}_02_ico_lookup", fn ->
-        ico = Enum.random(@sample_icos)
+      {"#{name}_02_ico_lookup",
+       fn ->
+         ico = Enum.random(@sample_icos)
 
-        %{
-          ico: ico,
-          found: true,
-          company: %{
-            name: "Test Company s.r.o.",
-            ico: ico,
-            dic: "CZ#{ico}",
-            address: "Praha 1, Václavské náměstí 1",
-            legal_form: "s.r.o.",
-            status: :active
-          }
-        }
-      end},
+         %{
+           ico: ico,
+           found: true,
+           company: %{
+             name: "Test Company s.r.o.",
+             ico: ico,
+             dic: "CZ#{ico}",
+             address: "Praha 1, Václavské náměstí 1",
+             legal_form: "s.r.o.",
+             status: :active
+           }
+         }
+       end},
 
       # Suite 3: Company Search
-      {"#{name}_03_company_search", fn ->
-        query = Enum.random(@sample_companies)
+      {"#{name}_03_company_search",
+       fn ->
+         query = Enum.random(@sample_companies)
 
-        %{
-          query: query,
-          results: Enum.map(1..5, fn i ->
-            %{
-              ico: "#{:rand.uniform(99999999)}",
-              name: "#{query} #{i}",
-              score: 0.9 - i * 0.1
-            }
-          end)
-        }
-      end},
+         %{
+           query: query,
+           results:
+             Enum.map(1..5, fn i ->
+               %{
+                 ico: "#{:rand.uniform(99_999_999)}",
+                 name: "#{query} #{i}",
+                 score: 0.9 - i * 0.1
+               }
+             end)
+         }
+       end},
 
       # Suite 4: Document Retrieval Simulation
-      {"#{name}_04_document_get", fn ->
-        %{
-          document_id: "DOC-#{:rand.uniform(100000)}",
-          type: :extract,
-          format: :pdf,
-          size_bytes: 50_000 + :rand.uniform(100_000),
-          retrieved: true
-        }
-      end},
+      {"#{name}_04_document_get",
+       fn ->
+         %{
+           document_id: "DOC-#{:rand.uniform(100_000)}",
+           type: :extract,
+           format: :pdf,
+           size_bytes: 50_000 + :rand.uniform(100_000),
+           retrieved: true
+         }
+       end},
 
       # Suite 5: History Query
-      {"#{name}_05_history_query", fn ->
-        ico = Enum.random(@sample_icos)
+      {"#{name}_05_history_query",
+       fn ->
+         ico = Enum.random(@sample_icos)
 
-        %{
-          ico: ico,
-          events: Enum.map(1..10, fn i ->
-            %{
-              date: DateTime.utc_now() |> DateTime.add(-i * 30, :day),
-              type: Enum.random([:change, :filing, :update]),
-              description: "Event #{i}"
-            }
-          end)
-        }
-      end},
+         %{
+           ico: ico,
+           events:
+             Enum.map(1..10, fn i ->
+               %{
+                 date: DateTime.utc_now() |> DateTime.add(-i * 30, :day),
+                 type: Enum.random([:change, :filing, :update]),
+                 description: "Event #{i}"
+               }
+             end)
+         }
+       end},
 
       # Suite 6: Rate Limit Check
-      {"#{name}_06_rate_limit", fn ->
-        %{
-          limit: 100,
-          remaining: 90 + :rand.uniform(10),
-          reset_at: DateTime.utc_now() |> DateTime.add(60, :second)
-        }
-      end},
+      {"#{name}_06_rate_limit",
+       fn ->
+         %{
+           limit: 100,
+           remaining: 90 + :rand.uniform(10),
+           reset_at: DateTime.utc_now() |> DateTime.add(60, :second)
+         }
+       end},
 
       # Suite 7: Batch IČO Processing
-      {"#{name}_07_batch_icos", fn ->
-        Enum.map(@sample_icos, fn ico ->
-          %{
-            ico: ico,
-            status: :resolved,
-            company_name: "Company #{ico}"
-          }
-        end)
-      end},
+      {"#{name}_07_batch_icos",
+       fn ->
+         Enum.map(@sample_icos, fn ico ->
+           %{
+             ico: ico,
+             status: :resolved,
+             company_name: "Company #{ico}"
+           }
+         end)
+       end},
 
       # Suite 8: Error Handling
-      {"#{name}_08_error_handling", fn ->
-        try do
-          case adapter.init(invalid_config: true) do
-            {:error, _} -> :ok
-            {:ok, _} -> :ok
-          end
-        rescue
-          _ -> :ok
-        catch
-          _, _ -> :ok
-        end
-      end},
+      {"#{name}_08_error_handling",
+       fn ->
+         try do
+           case adapter.init(invalid_config: true) do
+             {:error, _} -> :ok
+             {:ok, _} -> :ok
+           end
+         rescue
+           _ -> :ok
+         catch
+           _, _ -> :ok
+         end
+       end},
 
       # Suite 9: Czech Character Handling
-      {"#{name}_09_czech_chars", fn ->
-        czech_strings = [
-          "Škoda",
-          "Žďár",
-          "Čeština",
-          "Řeřicha",
-          "Ďáblice"
-        ]
+      {"#{name}_09_czech_chars",
+       fn ->
+         czech_strings = [
+           "Škoda",
+           "Žďár",
+           "Čeština",
+           "Řeřicha",
+           "Ďáblice"
+         ]
 
-        Enum.map(czech_strings, fn str ->
-          %{
-            input: str,
-            normalized: String.downcase(str),
-            ascii: str |> :unicode.characters_to_nfd_binary() |> String.replace(~r/[^\x00-\x7F]/, ""),
-            valid: true
-          }
-        end)
-      end}
+         Enum.map(czech_strings, fn str ->
+           %{
+             input: str,
+             normalized: String.downcase(str),
+             ascii:
+               str |> :unicode.characters_to_nfd_binary() |> String.replace(~r/[^\x00-\x7F]/, ""),
+             valid: true
+           }
+         end)
+       end}
     ]
   end
 
   defp analyze_results(_benchee_result) do
     %{
       category: :czech_intelligence,
-      adapters: @adapters |> Enum.map(&Module.split(&1) |> List.last()),
+      adapters: @adapters |> Enum.map(&(Module.split(&1) |> List.last())),
       suites_per_adapter: 9,
       total_benchmarks: length(@adapters) * 9,
       timestamp: DateTime.utc_now(),

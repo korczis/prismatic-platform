@@ -7,7 +7,8 @@ defmodule Sparkline.Analysis.EpistemicSplitIntegrationTest do
   describe "epistemic confidence split integration" do
     test "CORE engine includes epistemic split in analysis result" do
       input = %{
-        content: "5 proven social media strategies: 1) Post consistently 2) Engage with followers 3) Use trending hashtags 4) Share visual content 5) Track analytics. Studies show 47% higher engagement. #marketing #socialmedia",
+        content:
+          "5 proven social media strategies: 1) Post consistently 2) Engage with followers 3) Use trending hashtags 4) Share visual content 5) Track analytics. Studies show 47% higher engagement. #marketing #socialmedia",
         platform: "linkedin",
         deterministic_seed: 12345,
         target_audience: "professional",
@@ -79,7 +80,8 @@ defmodule Sparkline.Analysis.EpistemicSplitIntegrationTest do
 
     test "epistemic warnings appear for unfamiliar content domains" do
       input = %{
-        content: "Квантовые вычисления революционизируют криптографию через топологические кубиты",
+        content:
+          "Квантовые вычисления революционизируют криптографию через топологические кубиты",
         platform: "academic_platform_xyz",
         deterministic_seed: 99999,
         target_audience: "general",
@@ -113,14 +115,16 @@ defmodule Sparkline.Analysis.EpistemicSplitIntegrationTest do
 
       # Warnings should mention platform or model confidence
       warnings_text = Enum.join(split.epistemic_warnings, " ")
+
       assert String.contains?(warnings_text, "Platform") or
-             String.contains?(warnings_text, "Model confidence") or
-             String.contains?(warnings_text, "training")
+               String.contains?(warnings_text, "Model confidence") or
+               String.contains?(warnings_text, "training")
     end
 
     test "high-quality familiar content has high confidence and no warnings" do
       input = %{
-        content: "Boost your Instagram engagement with these proven strategies: Post during peak hours (7-9am, 5-7pm), use 5-7 relevant hashtags, engage with comments within the first hour, and share behind-the-scenes content. Our data shows 67% higher reach. #instagram #socialmedia #marketing #engagement #growth",
+        content:
+          "Boost your Instagram engagement with these proven strategies: Post during peak hours (7-9am, 5-7pm), use 5-7 relevant hashtags, engage with comments within the first hour, and share behind-the-scenes content. Our data shows 67% higher reach. #instagram #socialmedia #marketing #engagement #growth",
         platform: "instagram",
         deterministic_seed: 55555,
         target_audience: "creative",

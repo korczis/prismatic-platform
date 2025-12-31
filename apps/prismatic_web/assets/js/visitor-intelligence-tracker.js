@@ -27,6 +27,14 @@ const PrismaticVisitorTracker = (function() {
     cookieMaxAge: 365 * 24 * 60 * 60, // 1 year in seconds
   };
 
+  // Authentication key detection
+  const getAuthKey = function() {
+    return window.HAWKEYE_KEY ||
+           window.hawkeyeKey ||
+           document.querySelector('meta[name="hawkeye-key"]')?.content ||
+           null;
+  };
+
   // Internal state
   let visitorId = null;
   let sessionId = null;
@@ -808,14 +816,25 @@ const PrismaticVisitorTracker = (function() {
         timestamp: new Date().toISOString()
       });
 
+      const authKey = getAuthKey();
+
+      // Warning if no auth key configured
+      if (!authKey) {
+        console.warn('[PrismaticVisitorTracker] No authentication key configured. Set window.HAWKEYE_KEY or add meta tag.');
+        return;
+      }
+
       // Use sendBeacon for reliability
+      // Note: sendBeacon doesn't support custom headers, so we use query param for auth
       if (navigator.sendBeacon) {
-        navigator.sendBeacon(CONFIG.beaconEndpoint, payload);
+        const urlWithAuth = CONFIG.beaconEndpoint + '?hawkeye_key=' + encodeURIComponent(authKey);
+        navigator.sendBeacon(urlWithAuth, payload);
       } else {
-        // Fallback to sync XHR
+        // Fallback to sync XHR with proper headers
         const xhr = new XMLHttpRequest();
         xhr.open('POST', CONFIG.beaconEndpoint, false); // Synchronous
         xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.setRequestHeader('X-Hawkeye-Key', authKey);
         xhr.send(payload);
       }
     },
@@ -1144,11 +1163,18 @@ const PrismaticVisitorTracker = (function() {
     const eventsToSend = [...eventQueue];
     eventQueue = [];
 
+    const authKey = getAuthKey();
+    if (!authKey) {
+      console.warn('[PrismaticVisitorTracker] No authentication key for batch send');
+      return;
+    }
+
     try {
       const response = await fetch(`${CONFIG.apiEndpoint}/events`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'X-Hawkeye-Key': authKey
         },
         body: JSON.stringify({
           visitor_id: visitorId,
@@ -1172,11 +1198,17 @@ const PrismaticVisitorTracker = (function() {
    * Send heartbeat
    */
   async function sendHeartbeat() {
+    const authKey = getAuthKey();
+    if (!authKey) {
+      return; // Skip heartbeat if no auth key
+    }
+
     try {
       await fetch(`${CONFIG.apiEndpoint}/heartbeat`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'X-Hawkeye-Key': authKey
         },
         body: JSON.stringify({
           visitor_id: visitorId,

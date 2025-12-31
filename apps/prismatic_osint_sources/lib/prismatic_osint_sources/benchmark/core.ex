@@ -220,7 +220,7 @@ defmodule PrismaticOsintSources.Benchmark.Core do
   Safe execution wrapper for benchmarks.
   Catches all errors and returns structured result.
   """
-  @spec safe_execute((() -> any())) :: {:ok, any()} | {:error, term()}
+  @spec safe_execute((-> any())) :: {:ok, any()} | {:error, term()}
   def safe_execute(fun) when is_function(fun, 0) do
     try do
       {:ok, fun.()}

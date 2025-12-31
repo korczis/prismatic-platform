@@ -24,29 +24,44 @@ defmodule Sparkline.Core.DistributionSimulator do
 
   # Platform amplification factors
   @platform_amplifiers %{
-    "tiktok" => 1.5,      # High viral potential
-    "instagram" => 1.3,    # Strong visual engagement
-    "x" => 1.2,           # Real-time engagement
-    "twitter" => 1.2,     # Real-time engagement
-    "linkedin" => 0.8,    # Professional, slower spread
-    "threads" => 1.1,     # Moderate engagement
-    "facebook" => 0.9     # Declining organic reach
+    # High viral potential
+    "tiktok" => 1.5,
+    # Strong visual engagement
+    "instagram" => 1.3,
+    # Real-time engagement
+    "x" => 1.2,
+    # Real-time engagement
+    "twitter" => 1.2,
+    # Professional, slower spread
+    "linkedin" => 0.8,
+    # Moderate engagement
+    "threads" => 1.1,
+    # Declining organic reach
+    "facebook" => 0.9
   }
 
   # Audience type modifiers
   @audience_modifiers %{
-    "creative" => 1.3,      # Higher engagement
-    "general" => 1.0,       # Baseline
-    "professional" => 0.85, # More selective engagement
-    "technical" => 0.75     # Niche audience
+    # Higher engagement
+    "creative" => 1.3,
+    # Baseline
+    "general" => 1.0,
+    # More selective engagement
+    "professional" => 0.85,
+    # Niche audience
+    "technical" => 0.75
   }
 
   # Content goal impact on engagement curves
   @goal_curves %{
-    "engagement" => :steep,     # Quick peak, fast decay
-    "awareness" => :sustained,  # Gradual build, slower decay
-    "education" => :gradual,    # Slow build, long tail
-    "conversion" => :targeted   # Moderate peak, focused audience
+    # Quick peak, fast decay
+    "engagement" => :steep,
+    # Gradual build, slower decay
+    "awareness" => :sustained,
+    # Slow build, long tail
+    "education" => :gradual,
+    # Moderate peak, focused audience
+    "conversion" => :targeted
   }
 
   @doc """
@@ -77,23 +92,32 @@ defmodule Sparkline.Core.DistributionSimulator do
     :rand.seed(:exsss, {deterministic_seed, deterministic_seed, deterministic_seed})
 
     # Run parallel simulations for performance
-    chunk_size = div(iterations, System.schedulers_online())
+    # Ensure chunk_size is at least 1
+    chunk_size = max(1, div(iterations, System.schedulers_online()))
 
     samples =
       1..iterations
       |> Enum.chunk_every(chunk_size)
-      |> Task.async_stream(fn chunk ->
-        # Each task needs its own RNG state
-        :rand.seed(:exsss, {deterministic_seed + Enum.at(chunk, 0), deterministic_seed, deterministic_seed})
-        Enum.map(chunk, fn _i ->
-          simulate_single_engagement(
-            confidence_score,
-            platform,
-            target_audience,
-            content_goal
+      |> Task.async_stream(
+        fn chunk ->
+          # Each task needs its own RNG state
+          :rand.seed(
+            :exsss,
+            {deterministic_seed + Enum.at(chunk, 0), deterministic_seed, deterministic_seed}
           )
-        end)
-      end, max_concurrency: System.schedulers_online(), timeout: 5000)
+
+          Enum.map(chunk, fn _i ->
+            simulate_single_engagement(
+              confidence_score,
+              platform,
+              target_audience,
+              content_goal
+            )
+          end)
+        end,
+        max_concurrency: System.schedulers_online(),
+        timeout: 5000
+      )
       |> Enum.flat_map(fn {:ok, results} -> results end)
 
     # Calculate statistics
@@ -101,11 +125,12 @@ defmodule Sparkline.Core.DistributionSimulator do
     percentiles = calculate_percentiles(sorted_samples)
 
     # Model hourly engagement with exponential decay
-    hourly_engagement = model_hourly_engagement(
-      percentiles.p50,
-      platform,
-      content_goal
-    )
+    hourly_engagement =
+      model_hourly_engagement(
+        percentiles.p50,
+        platform,
+        content_goal
+      )
 
     # Calculate early metrics
     early_metrics = calculate_early_metrics(hourly_engagement)
@@ -117,11 +142,12 @@ defmodule Sparkline.Core.DistributionSimulator do
     peak_window = find_peak_performance_window(hourly_engagement)
 
     # Generate reach forecast
-    reach_forecast = generate_reach_forecast(
-      percentiles,
-      hourly_engagement,
-      platform
-    )
+    reach_forecast =
+      generate_reach_forecast(
+        percentiles,
+        hourly_engagement,
+        platform
+      )
 
     # Check performance budget
     processing_time = System.monotonic_time(:millisecond) - start_time
@@ -150,7 +176,8 @@ defmodule Sparkline.Core.DistributionSimulator do
   # Simulate a single engagement outcome
   defp simulate_single_engagement(confidence, platform, audience, goal) do
     # Base engagement from confidence score
-    base = confidence * 1000  # Scale to realistic engagement numbers
+    # Scale to realistic engagement numbers
+    base = confidence * 1000
 
     # Apply platform amplification
     platform_factor = Map.get(@platform_amplifiers, platform, 1.0)
@@ -165,18 +192,25 @@ defmodule Sparkline.Core.DistributionSimulator do
     normal = :math.sqrt(-2 * :math.log(u1)) * :math.cos(2 * :math.pi() * u2)
 
     # Log-normal parameters tuned for realistic engagement distribution
-    mu = 0.0  # Mean of underlying normal
-    sigma = 0.5  # Std dev of underlying normal (controls spread)
+    # Mean of underlying normal
+    mu = 0.0
+    # Std dev of underlying normal (controls spread)
+    sigma = 0.5
 
     random_factor = :math.exp(mu + sigma * normal)
 
     # Goal-based adjustment
-    goal_factor = case Map.get(@goal_curves, goal, :steep) do
-      :steep -> 1.2      # Higher peak engagement
-      :sustained -> 1.0   # Balanced engagement
-      :gradual -> 0.9    # Lower initial, longer tail
-      :targeted -> 0.95  # Focused audience
-    end
+    goal_factor =
+      case Map.get(@goal_curves, goal, :steep) do
+        # Higher peak engagement
+        :steep -> 1.2
+        # Balanced engagement
+        :sustained -> 1.0
+        # Lower initial, longer tail
+        :gradual -> 0.9
+        # Focused audience
+        :targeted -> 0.95
+      end
 
     # Calculate final engagement
     engagement = base * platform_factor * audience_factor * goal_factor * random_factor
@@ -206,21 +240,32 @@ defmodule Sparkline.Core.DistributionSimulator do
   # Model hourly engagement with exponential decay
   defp model_hourly_engagement(median_engagement, platform, goal) do
     # Decay parameters based on platform
-    {alpha, beta} = case platform do
-      "tiktok" -> {2.0, 0.15}     # Sharp peak, fast decay
-      "instagram" -> {1.8, 0.12}   # High peak, moderate decay
-      p when p in ["x", "twitter"] -> {1.5, 0.10}  # Moderate peak, slower decay
-      "linkedin" -> {1.2, 0.08}    # Lower peak, slow decay
-      _ -> {1.5, 0.10}             # Default
-    end
+    {alpha, beta} =
+      case platform do
+        # Sharp peak, fast decay
+        "tiktok" -> {2.0, 0.15}
+        # High peak, moderate decay
+        "instagram" -> {1.8, 0.12}
+        # Moderate peak, slower decay
+        p when p in ["x", "twitter"] -> {1.5, 0.10}
+        # Lower peak, slow decay
+        "linkedin" -> {1.2, 0.08}
+        # Default
+        _ -> {1.5, 0.10}
+      end
 
     # Adjust for content goal
-    {alpha, beta} = case Map.get(@goal_curves, goal, :steep) do
-      :steep -> {alpha * 1.2, beta * 1.3}        # Faster rise and fall
-      :sustained -> {alpha * 0.9, beta * 0.8}    # Slower decay
-      :gradual -> {alpha * 0.7, beta * 0.6}      # Very gradual
-      :targeted -> {alpha, beta}                 # No change
-    end
+    {alpha, beta} =
+      case Map.get(@goal_curves, goal, :steep) do
+        # Faster rise and fall
+        :steep -> {alpha * 1.2, beta * 1.3}
+        # Slower decay
+        :sustained -> {alpha * 0.9, beta * 0.8}
+        # Very gradual
+        :gradual -> {alpha * 0.7, beta * 0.6}
+        # No change
+        :targeted -> {alpha, beta}
+      end
 
     # Generate 24-hour engagement curve using modified exponential decay
     for hour <- 0..23 do
@@ -271,28 +316,36 @@ defmodule Sparkline.Core.DistributionSimulator do
       viral_threshold = mean * @viral_threshold_multiplier
 
       # Count samples exceeding viral threshold
-      viral_count = Enum.count(samples, & &1 > viral_threshold)
+      viral_count = Enum.count(samples, &(&1 > viral_threshold))
       raw_probability = viral_count / length(samples)
 
       # Adjust by base confidence (viral content needs good base quality)
       adjusted_probability = raw_probability * (0.5 + base_confidence * 0.5)
 
+      # Add minimum baseline - all content has some viral potential
+      # Use confidence as a factor for baseline (higher confidence = higher baseline)
+      baseline = 0.02 + base_confidence * 0.03
+
+      # Take the maximum of calculated probability and baseline
+      viral_prob = max(adjusted_probability, baseline)
+
       # Cap at realistic maximum (very rare for >50% viral probability)
-      min(adjusted_probability, 0.5)
+      min(viral_prob, 0.5)
     end
   end
 
   # Find the optimal 3-hour posting window
   defp find_peak_performance_window(hourly_engagement) do
     # Find best consecutive 3-hour window
-    windows = for start_hour <- 0..21 do
-      window_engagement =
-        hourly_engagement
-        |> Enum.slice(start_hour, 3)
-        |> Enum.sum()
+    windows =
+      for start_hour <- 0..21 do
+        window_engagement =
+          hourly_engagement
+          |> Enum.slice(start_hour, 3)
+          |> Enum.sum()
 
-      {start_hour, window_engagement}
-    end
+        {start_hour, window_engagement}
+      end
 
     {best_start, best_engagement} = Enum.max_by(windows, fn {_, engagement} -> engagement end)
 
@@ -306,6 +359,7 @@ defmodule Sparkline.Core.DistributionSimulator do
 
   defp calculate_window_percentage(window_sum, all_hours) do
     total = Enum.sum(all_hours)
+
     if total > 0 do
       Float.round(window_sum / total * 100, 1)
     else
@@ -319,13 +373,18 @@ defmodule Sparkline.Core.DistributionSimulator do
     hour_24_total = Enum.sum(hourly_engagement)
 
     # Platform-specific decay factors for multi-day reach
-    decay_factor = case platform do
-      "tiktok" -> 0.3      # Algorithm can revive content
-      "instagram" -> 0.2   # Stories + feed longevity
-      p when p in ["x", "twitter"] -> 0.1  # Very short lifespan
-      "linkedin" -> 0.4    # Professional content has legs
-      _ -> 0.2
-    end
+    decay_factor =
+      case platform do
+        # Algorithm can revive content
+        "tiktok" -> 0.3
+        # Stories + feed longevity
+        "instagram" -> 0.2
+        # Very short lifespan
+        p when p in ["x", "twitter"] -> 0.1
+        # Professional content has legs
+        "linkedin" -> 0.4
+        _ -> 0.2
+      end
 
     %{
       hour_1: Enum.at(hourly_engagement, 0, 0),
@@ -381,10 +440,15 @@ defmodule Sparkline.Core.DistributionSimulator do
     end
   end
 
-  defp validate_confidence(confidence) when is_float(confidence) and confidence >= 0.0 and confidence <= 1.0, do: :ok
+  defp validate_confidence(confidence)
+       when is_float(confidence) and confidence >= 0.0 and confidence <= 1.0, do: :ok
+
   defp validate_confidence(_), do: {:error, "Confidence must be float between 0.0 and 1.0"}
 
-  defp validate_platform(platform) when platform in ["x", "twitter", "linkedin", "instagram", "tiktok", "threads", "facebook"], do: :ok
+  defp validate_platform(platform)
+       when platform in ["x", "twitter", "linkedin", "instagram", "tiktok", "threads", "facebook"],
+       do: :ok
+
   defp validate_platform(_), do: {:error, "Invalid platform"}
 
   defp validate_seed(seed) when is_integer(seed) and seed >= 0, do: :ok
@@ -394,15 +458,20 @@ defmodule Sparkline.Core.DistributionSimulator do
     Enum.reduce_while(options, :ok, fn
       {:iterations, n}, :ok when is_integer(n) and n >= 100 and n <= 10000 ->
         {:cont, :ok}
+
       {:target_audience, a}, :ok when a in ["general", "professional", "technical", "creative"] ->
         {:cont, :ok}
+
       {:content_goal, g}, :ok when g in ["engagement", "education", "conversion", "awareness"] ->
         {:cont, :ok}
+
       {key, _}, :ok when key in [:iterations, :target_audience, :content_goal] ->
         {:halt, {:error, "Invalid value for option: #{key}"}}
+
       {key, _}, :ok ->
         {:halt, {:error, "Unknown option: #{key}"}}
     end)
   end
+
   defp validate_options(_), do: {:error, "Options must be a keyword list"}
 end

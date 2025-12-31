@@ -21,22 +21,22 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   @type platform :: :linkedin | :x | :twitter | :instagram | :tiktok
 
   @type optimization_result :: %{
-    original_content: String.t(),
-    optimized_versions: map(),
-    transformations_applied: list(transformation()),
-    expected_improvement: float(),
-    confidence: float(),
-    audit_trail: list(map())
-  }
+          original_content: String.t(),
+          optimized_versions: map(),
+          transformations_applied: list(transformation()),
+          expected_improvement: float(),
+          confidence: float(),
+          audit_trail: list(map())
+        }
 
   @type transformation :: %{
-    type: atom(),
-    description: String.t(),
-    before: String.t(),
-    after: String.t(),
-    impact: float(),
-    reasoning: String.t()
-  }
+          type: atom(),
+          description: String.t(),
+          before: String.t(),
+          after: String.t(),
+          impact: float(),
+          reasoning: String.t()
+        }
 
   # Platform-specific optimization rules
   @optimization_rules %{
@@ -48,7 +48,8 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
         "Here's what nobody tells you about",
         "The biggest mistake I see"
       ],
-      structure: :pyramid,  # Start with conclusion
+      # Start with conclusion
+      structure: :pyramid,
       cta_templates: [
         "What's your experience with this?",
         "I'd love to hear your thoughts below.",
@@ -64,8 +65,10 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
         "Hot take:",
         "PSA:"
       ],
-      structure: :punchy,  # Short, impactful sentences
-      thread_triggers: 280,  # Auto-suggest thread if over this
+      # Short, impactful sentences
+      structure: :punchy,
+      # Auto-suggest thread if over this
+      thread_triggers: 280,
       viral_patterns: [
         "RT if you agree",
         "Like if you've experienced this",
@@ -73,24 +76,34 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
       ]
     },
     instagram: %{
-      caption_structure: :story_arc,  # Beginning, middle, end
+      # Beginning, middle, end
+      caption_structure: :story_arc,
       hashtag_strategy: %{
-        placement: :end,  # Or :first_comment
+        # Or :first_comment
+        placement: :end,
         mix: %{
-          high_volume: 3,    # 1M+ posts
-          medium_volume: 5,  # 100k-1M posts
-          niche: 7,         # <100k posts
-          branded: 2        # Custom hashtags
+          # 1M+ posts
+          high_volume: 3,
+          # 100k-1M posts
+          medium_volume: 5,
+          # <100k posts
+          niche: 7,
+          # Custom hashtags
+          branded: 2
         }
       },
-      emoji_density: 0.05,  # 5% of words should have emojis
-      line_break_frequency: 25  # Words per paragraph
+      # 5% of words should have emojis
+      emoji_density: 0.05,
+      # Words per paragraph
+      line_break_frequency: 25
     },
     tiktok: %{
-      hook_window: 3,  # Seconds to capture attention
+      # Seconds to capture attention
+      hook_window: 3,
       caption_style: :casual_brief,
       trend_integration: :required,
-      optimal_length: 15..30,  # Seconds
+      # Seconds
+      optimal_length: 15..30,
       text_overlay_style: [
         "question_reveal",
         "countdown",
@@ -109,21 +122,23 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     metadata = Keyword.get(options, :metadata, %{})
 
     # Generate optimized version for each platform
-    optimized_versions = platforms
-    |> Enum.map(fn platform ->
-      {platform, optimize_for_platform(content, platform, metadata, include_audit)}
-    end)
-    |> Enum.into(%{})
+    optimized_versions =
+      platforms
+      |> Enum.map(fn platform ->
+        {platform, optimize_for_platform(content, platform, metadata, include_audit)}
+      end)
+      |> Enum.into(%{})
 
     # Calculate expected improvements
     improvements = calculate_improvements(content, optimized_versions)
 
     # Generate consolidated audit trail
-    audit_trail = if include_audit do
-      consolidate_audit_trails(optimized_versions)
-    else
-      []
-    end
+    audit_trail =
+      if include_audit do
+        consolidate_audit_trails(optimized_versions)
+      else
+        []
+      end
 
     %{
       original_content: content,
@@ -185,25 +200,27 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   end
 
   defp generate_hashtags(platform, content, metadata, audit_trail) do
-    hashtags = case platform do
-      :linkedin -> generate_linkedin_hashtags(content, metadata)
-      :instagram -> generate_instagram_hashtags(content, metadata)
-      :tiktok -> generate_tiktok_hashtags(content, metadata)
-      :x -> generate_twitter_hashtags(content, metadata)
-      _ -> []
-    end
+    hashtags =
+      case platform do
+        :linkedin -> generate_linkedin_hashtags(content, metadata)
+        :instagram -> generate_instagram_hashtags(content, metadata)
+        :tiktok -> generate_tiktok_hashtags(content, metadata)
+        :x -> generate_twitter_hashtags(content, metadata)
+        _ -> []
+      end
 
-    audit_entry = if audit_trail do
-      %{
-        timestamp: DateTime.utc_now(),
-        operation: "hashtag_generation",
-        platform: platform,
-        generated_count: length(hashtags),
-        strategy: "platform_optimized"
-      }
-    else
-      nil
-    end
+    audit_entry =
+      if audit_trail do
+        %{
+          timestamp: DateTime.utc_now(),
+          operation: "hashtag_generation",
+          platform: platform,
+          generated_count: length(hashtags),
+          strategy: "platform_optimized"
+        }
+      else
+        nil
+      end
 
     audit_trail = if audit_trail, do: [audit_entry | audit_trail], else: nil
 
@@ -218,13 +235,14 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     num_variations = Keyword.get(options, :variations, 3)
 
     # Generate different test variations
-    variations = case platform do
-      :linkedin -> generate_linkedin_ab_tests(content, num_variations)
-      :x -> generate_twitter_ab_tests(content, num_variations)
-      :instagram -> generate_instagram_ab_tests(content, num_variations)
-      :tiktok -> generate_tiktok_ab_tests(content, num_variations)
-      _ -> []
-    end
+    variations =
+      case platform do
+        :linkedin -> generate_linkedin_ab_tests(content, num_variations)
+        :x -> generate_twitter_ab_tests(content, num_variations)
+        :instagram -> generate_instagram_ab_tests(content, num_variations)
+        :tiktok -> generate_tiktok_ab_tests(content, num_variations)
+        _ -> []
+      end
 
     # Add testing metadata
     Enum.map(variations, fn var ->
@@ -246,22 +264,23 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     days_ahead = Keyword.get(options, :days, 7)
 
     # Generate optimal posting schedule
-    schedule = platforms
-    |> Enum.flat_map(fn platform ->
-      content_pieces
-      |> Enum.with_index()
-      |> Enum.map(fn {content, idx} ->
-        %{
-          platform: platform,
-          content_id: idx,
-          content_preview: String.slice(content, 0, 50) <> "...",
-          scheduled_time: calculate_optimal_time(platform, idx, days_ahead, timezone),
-          expected_reach: estimate_reach(platform, content),
-          preparation_needed: get_preparation_requirements(platform)
-        }
+    schedule =
+      platforms
+      |> Enum.flat_map(fn platform ->
+        content_pieces
+        |> Enum.with_index()
+        |> Enum.map(fn {content, idx} ->
+          %{
+            platform: platform,
+            content_id: idx,
+            content_preview: String.slice(content, 0, 50) <> "...",
+            scheduled_time: calculate_optimal_time(platform, idx, days_ahead, timezone),
+            expected_reach: estimate_reach(platform, content),
+            preparation_needed: get_preparation_requirements(platform)
+          }
+        end)
       end)
-    end)
-    |> Enum.sort_by(& &1.scheduled_time)
+      |> Enum.sort_by(& &1.scheduled_time)
 
     %{
       timezone: timezone,
@@ -281,30 +300,39 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
 
     # Add professional hook if missing
     {content, transformation} = ensure_professional_hook(content)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
+
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
 
     # Structure into paragraphs
     {content, transformation} = structure_paragraphs(content, 3)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
+
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
 
     # Add CTA if missing
     {content, transformation} = ensure_cta(content, :linkedin)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
+
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
 
     # Add emoji sparingly for engagement
     {content, transformation} = add_strategic_emojis(content, :linkedin)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
 
-    audit_entry = if audit_trail do
-      %{
-        timestamp: DateTime.utc_now(),
-        platform: :linkedin,
-        transformations_applied: length(transformations),
-        optimization_type: "professional_content"
-      }
-    else
-      nil
-    end
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
+
+    audit_entry =
+      if audit_trail do
+        %{
+          timestamp: DateTime.utc_now(),
+          platform: :linkedin,
+          transformations_applied: length(transformations),
+          optimization_type: "professional_content"
+        }
+      else
+        nil
+      end
 
     audit_trail = if audit_trail, do: [audit_entry | audit_trail], else: nil
 
@@ -315,29 +343,35 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     transformations = []
 
     # Check if needs to be a thread
-    {content, transformations} = if String.length(content) > 280 do
-      {threaded, transformation} = convert_to_thread(content)
-      {threaded, [transformation | transformations]}
-    else
-      # Make it punchier
-      {punchy, transformation} = make_punchy(content)
-      {punchy, if(transformation, do: [transformation | transformations], else: transformations)}
-    end
+    {content, transformations} =
+      if String.length(content) > 280 do
+        {threaded, transformation} = convert_to_thread(content)
+        {threaded, [transformation | transformations]}
+      else
+        # Make it punchier
+        {punchy, transformation} = make_punchy(content)
+
+        {punchy,
+         if(transformation, do: [transformation | transformations], else: transformations)}
+      end
 
     # Add viral elements
     {content, transformation} = add_viral_elements(content, :x)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
 
-    audit_entry = if audit_trail do
-      %{
-        timestamp: DateTime.utc_now(),
-        platform: :x,
-        transformations_applied: length(transformations),
-        optimization_type: "viral_optimization"
-      }
-    else
-      nil
-    end
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
+
+    audit_entry =
+      if audit_trail do
+        %{
+          timestamp: DateTime.utc_now(),
+          platform: :x,
+          transformations_applied: length(transformations),
+          optimization_type: "viral_optimization"
+        }
+      else
+        nil
+      end
 
     audit_trail = if audit_trail, do: [audit_entry | audit_trail], else: nil
 
@@ -349,30 +383,39 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
 
     # Add story structure
     {content, transformation} = add_story_structure(content)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
+
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
 
     # Optimize emoji usage
     {content, transformation} = optimize_emoji_usage(content, :instagram)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
+
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
 
     # Add line breaks for readability
     {content, transformation} = add_line_breaks(content, 25)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
+
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
 
     # Ensure CTA
     {content, transformation} = ensure_cta(content, :instagram)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
 
-    audit_entry = if audit_trail do
-      %{
-        timestamp: DateTime.utc_now(),
-        platform: :instagram,
-        transformations_applied: length(transformations),
-        optimization_type: "visual_storytelling"
-      }
-    else
-      nil
-    end
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
+
+    audit_entry =
+      if audit_trail do
+        %{
+          timestamp: DateTime.utc_now(),
+          platform: :instagram,
+          transformations_applied: length(transformations),
+          optimization_type: "visual_storytelling"
+        }
+      else
+        nil
+      end
 
     audit_trail = if audit_trail, do: [audit_entry | audit_trail], else: nil
 
@@ -384,26 +427,33 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
 
     # Optimize for brevity
     {content, transformation} = make_brief(content, 150)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
+
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
 
     # Add trend references
     {content, transformation} = add_trend_references(content, metadata)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
+
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
 
     # Make casual
     {content, transformation} = make_casual(content)
-    transformations = if transformation, do: [transformation | transformations], else: transformations
 
-    audit_entry = if audit_trail do
-      %{
-        timestamp: DateTime.utc_now(),
-        platform: :tiktok,
-        transformations_applied: length(transformations),
-        optimization_type: "trend_optimization"
-      }
-    else
-      nil
-    end
+    transformations =
+      if transformation, do: [transformation | transformations], else: transformations
+
+    audit_entry =
+      if audit_trail do
+        %{
+          timestamp: DateTime.utc_now(),
+          platform: :tiktok,
+          transformations_applied: length(transformations),
+          optimization_type: "trend_optimization"
+        }
+      else
+        nil
+      end
 
     audit_trail = if audit_trail, do: [audit_entry | audit_trail], else: nil
 
@@ -448,11 +498,12 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
       sentences = String.split(content, ~r/[.!?]\s+/)
       sentences_per_paragraph = max(div(length(sentences), ideal_count), 2)
 
-      new_content = sentences
-      |> Enum.chunk_every(sentences_per_paragraph)
-      |> Enum.map(&Enum.join(&1, ". "))
-      |> Enum.join("\n\n")
-      |> Kernel.<>(".")
+      new_content =
+        sentences
+        |> Enum.chunk_every(sentences_per_paragraph)
+        |> Enum.map(&Enum.join(&1, ". "))
+        |> Enum.join("\n\n")
+        |> Kernel.<>(".")
 
       transformation = %{
         type: :structure_paragraphs,
@@ -468,11 +519,12 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   end
 
   defp ensure_cta(content, platform) do
-    cta_templates = case platform do
-      :linkedin -> get_in(@optimization_rules, [:linkedin, :cta_templates])
-      :instagram -> ["Link in bio!", "Save this for later!", "Tag someone who needs this!"]
-      _ -> ["What do you think?", "Share your thoughts!", "Let me know below!"]
-    end
+    cta_templates =
+      case platform do
+        :linkedin -> get_in(@optimization_rules, [:linkedin, :cta_templates])
+        :instagram -> ["Link in bio!", "Save this for later!", "Tag someone who needs this!"]
+        _ -> ["What do you think?", "Share your thoughts!", "Let me know below!"]
+      end
 
     has_question = String.contains?(content, "?")
     has_cta_keywords = Regex.match?(~r/\b(comment|share|thoughts|tag|save|link)\b/i, content)
@@ -509,9 +561,10 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
       "learning" => "📚"
     }
 
-    new_content = Enum.reduce(emoji_map, content, fn {word, emoji}, acc ->
-      Regex.replace(~r/\b#{word}\b/i, acc, "#{word} #{emoji}", global: false)
-    end)
+    new_content =
+      Enum.reduce(emoji_map, content, fn {word, emoji}, acc ->
+        Regex.replace(~r/\b#{word}\b/i, acc, "#{word} #{emoji}", global: false)
+      end)
 
     if new_content == content do
       {content, nil}
@@ -533,21 +586,22 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     # Split into tweet-sized chunks
     sentences = String.split(content, ~r/[.!?]\s+/)
 
-    tweets = sentences
-    |> Enum.reduce({[], ""}, fn sentence, {tweets, current} ->
-      with_sentence = if current == "", do: sentence, else: "#{current}. #{sentence}"
+    tweets =
+      sentences
+      |> Enum.reduce({[], ""}, fn sentence, {tweets, current} ->
+        with_sentence = if current == "", do: sentence, else: "#{current}. #{sentence}"
 
-      if String.length(with_sentence) <= 270 do
-        {tweets, with_sentence}
-      else
-        {[current <> "." | tweets], sentence}
-      end
-    end)
-    |> then(fn {tweets, last} -> Enum.reverse([last | tweets]) end)
-    |> Enum.with_index(1)
-    |> Enum.map(fn {tweet, idx} ->
-      "#{idx}/#{length(sentences) |> div(2) |> max(2)}: #{tweet}"
-    end)
+        if String.length(with_sentence) <= 270 do
+          {tweets, with_sentence}
+        else
+          {[current <> "." | tweets], sentence}
+        end
+      end)
+      |> then(fn {tweets, last} -> Enum.reverse([last | tweets]) end)
+      |> Enum.with_index(1)
+      |> Enum.map(fn {tweet, idx} ->
+        "#{idx}/#{length(sentences) |> div(2) |> max(2)}: #{tweet}"
+      end)
 
     threaded_content = Enum.join(tweets, "\n\n")
 
@@ -567,9 +621,10 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     # Remove filler words and make more direct
     filler_words = ~w(very really actually basically just quite rather pretty fairly)
 
-    new_content = Enum.reduce(filler_words, content, fn word, acc ->
-      Regex.replace(~r/\b#{word}\b\s*/i, acc, "")
-    end)
+    new_content =
+      Enum.reduce(filler_words, content, fn word, acc ->
+        Regex.replace(~r/\b#{word}\b\s*/i, acc, "")
+      end)
 
     if new_content == content do
       {content, nil}
@@ -619,7 +674,10 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
 
       if length(parts) >= 3 do
         beginning = Enum.take(parts, div(length(parts), 3)) |> Enum.join(". ")
-        middle = Enum.slice(parts, div(length(parts), 3), div(length(parts), 3)) |> Enum.join(". ")
+
+        middle =
+          Enum.slice(parts, div(length(parts), 3), div(length(parts), 3)) |> Enum.join(". ")
+
         end_part = Enum.drop(parts, div(length(parts), 3) * 2) |> Enum.join(". ")
 
         new_content = "#{beginning}.\n\n#{middle}.\n\n#{end_part}."
@@ -646,13 +704,14 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     target_emoji_count = round(word_count * target_density)
 
     # Simple emoji detection - count common emoji patterns
-    current_emoji_count = content
-    |> String.codepoints()
-    |> Enum.count(fn cp ->
-      <<codepoint::utf8>> = cp
-      # Basic emoji ranges
-      codepoint >= 0x1F300 and codepoint <= 0x1F9FF
-    end)
+    current_emoji_count =
+      content
+      |> String.codepoints()
+      |> Enum.count(fn cp ->
+        <<codepoint::utf8>> = cp
+        # Basic emoji ranges
+        codepoint >= 0x1F300 and codepoint <= 0x1F9FF
+      end)
 
     if current_emoji_count >= target_emoji_count do
       {content, nil}
@@ -667,9 +726,10 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
         "link" => "link 🔗"
       }
 
-      new_content = Enum.reduce(emoji_additions, content, fn {word, replacement}, acc ->
-        Regex.replace(~r/\b#{word}\b/i, acc, replacement, global: false)
-      end)
+      new_content =
+        Enum.reduce(emoji_additions, content, fn {word, replacement}, acc ->
+          Regex.replace(~r/\b#{word}\b/i, acc, replacement, global: false)
+        end)
 
       transformation = %{
         type: :optimize_emojis,
@@ -690,10 +750,11 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     if length(words) < words_per_line * 2 do
       {content, nil}
     else
-      new_content = words
-      |> Enum.chunk_every(words_per_line)
-      |> Enum.map(&Enum.join(&1, " "))
-      |> Enum.join("\n\n")
+      new_content =
+        words
+        |> Enum.chunk_every(words_per_line)
+        |> Enum.map(&Enum.join(&1, " "))
+        |> Enum.join("\n\n")
 
       transformation = %{
         type: :add_line_breaks,
@@ -716,16 +777,18 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
       sentences = String.split(content, ~r/[.!?]\s+/)
 
       # Take most important sentences (first and last usually)
-      key_sentences = [List.first(sentences), List.last(sentences)]
-      |> Enum.reject(&is_nil/1)
-      |> Enum.uniq()
-      |> Enum.join(". ")
+      key_sentences =
+        [List.first(sentences), List.last(sentences)]
+        |> Enum.reject(&is_nil/1)
+        |> Enum.uniq()
+        |> Enum.join(". ")
 
-      brief_content = if String.length(key_sentences) <= max_length do
-        key_sentences <> "."
-      else
-        String.slice(content, 0, max_length - 3) <> "..."
-      end
+      brief_content =
+        if String.length(key_sentences) <= max_length do
+          key_sentences <> "."
+        else
+          String.slice(content, 0, max_length - 3) <> "..."
+        end
 
       transformation = %{
         type: :make_brief,
@@ -774,9 +837,10 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
       "approximately" => "about"
     }
 
-    new_content = Enum.reduce(replacements, content, fn {formal, casual}, acc ->
-      Regex.replace(~r/\b#{formal}\b/i, acc, casual)
-    end)
+    new_content =
+      Enum.reduce(replacements, content, fn {formal, casual}, acc ->
+        Regex.replace(~r/\b#{formal}\b/i, acc, casual)
+      end)
 
     if new_content == content do
       {content, nil}
@@ -856,14 +920,15 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
 
   defp extract_topic_hashtags(content, _platform) do
     # Simple keyword extraction
-    keywords = content
-    |> String.downcase()
-    |> String.split(~r/\W+/)
-    |> Enum.filter(&(String.length(&1) > 4))
-    |> Enum.frequencies()
-    |> Enum.sort_by(&elem(&1, 1), :desc)
-    |> Enum.take(5)
-    |> Enum.map(&elem(&1, 0))
+    keywords =
+      content
+      |> String.downcase()
+      |> String.split(~r/\W+/)
+      |> Enum.filter(&(String.length(&1) > 4))
+      |> Enum.frequencies()
+      |> Enum.sort_by(&elem(&1, 1), :desc)
+      |> Enum.take(5)
+      |> Enum.map(&elem(&1, 0))
 
     # Convert to hashtags
     Enum.map(keywords, &"##{&1}")
@@ -876,16 +941,19 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   end
 
   defp generate_volume_hashtags(_content, :medium, count) do
-    medium_volume = ~w(#motivation #lifestyle #sunset #foodie #travelphotography #naturephotography)
+    medium_volume =
+      ~w(#motivation #lifestyle #sunset #foodie #travelphotography #naturephotography)
+
     Enum.take(Enum.shuffle(medium_volume), count)
   end
 
   defp generate_volume_hashtags(content, :niche, count) do
     # Generate niche hashtags based on content
-    words = String.split(content, ~r/\s+/)
-    |> Enum.filter(&(String.length(&1) > 6))
-    |> Enum.map(&"##{String.downcase(&1)}")
-    |> Enum.uniq()
+    words =
+      String.split(content, ~r/\s+/)
+      |> Enum.filter(&(String.length(&1) > 6))
+      |> Enum.map(&"##{String.downcase(&1)}")
+      |> Enum.uniq()
 
     Enum.take(words, count)
   end
@@ -896,13 +964,14 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     timezone = Map.get(metadata, :timezone, "UTC")
     audience_location = Map.get(metadata, :audience_location, "US")
 
-    optimal_times = case platform do
-      :linkedin -> ["Tuesday 9:00 AM", "Wednesday 9:00 AM", "Thursday 10:00 AM"]
-      :x -> ["Weekdays 9:00 AM", "Weekdays 8:00 PM", "Friday 9:00 AM"]
-      :instagram -> ["Weekdays 11:00 AM", "Weekdays 2:00 PM", "Weekdays 8:00 PM"]
-      :tiktok -> ["6:00 AM", "3:00 PM", "8:00 PM"]
-      _ -> ["9:00 AM", "12:00 PM", "6:00 PM"]
-    end
+    optimal_times =
+      case platform do
+        :linkedin -> ["Tuesday 9:00 AM", "Wednesday 9:00 AM", "Thursday 10:00 AM"]
+        :x -> ["Weekdays 9:00 AM", "Weekdays 8:00 PM", "Friday 9:00 AM"]
+        :instagram -> ["Weekdays 11:00 AM", "Weekdays 2:00 PM", "Weekdays 8:00 PM"]
+        :tiktok -> ["6:00 AM", "3:00 PM", "8:00 PM"]
+        _ -> ["9:00 AM", "12:00 PM", "6:00 PM"]
+      end
 
     timing = %{
       optimal_times: optimal_times,
@@ -912,16 +981,17 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
       rationale: get_timing_rationale(platform)
     }
 
-    audit_entry = if audit_trail do
-      %{
-        timestamp: DateTime.utc_now(),
-        operation: "timing_optimization",
-        platform: platform,
-        recommendation: List.first(optimal_times)
-      }
-    else
-      nil
-    end
+    audit_entry =
+      if audit_trail do
+        %{
+          timestamp: DateTime.utc_now(),
+          operation: "timing_optimization",
+          platform: platform,
+          recommendation: List.first(optimal_times)
+        }
+      else
+        nil
+      end
 
     audit_trail = if audit_trail, do: [audit_entry | audit_trail], else: nil
 
@@ -943,24 +1013,26 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   # Media recommendations
 
   defp recommend_media(platform, content, audit_trail) do
-    recommendations = case platform do
-      :linkedin -> recommend_linkedin_media(content)
-      :x -> recommend_twitter_media(content)
-      :instagram -> recommend_instagram_media(content)
-      :tiktok -> recommend_tiktok_media(content)
-      _ -> %{required: false, recommendations: []}
-    end
+    recommendations =
+      case platform do
+        :linkedin -> recommend_linkedin_media(content)
+        :x -> recommend_twitter_media(content)
+        :instagram -> recommend_instagram_media(content)
+        :tiktok -> recommend_tiktok_media(content)
+        _ -> %{required: false, recommendations: []}
+      end
 
-    audit_entry = if audit_trail do
-      %{
-        timestamp: DateTime.utc_now(),
-        operation: "media_recommendation",
-        platform: platform,
-        media_required: recommendations[:required] || false
-      }
-    else
-      nil
-    end
+    audit_entry =
+      if audit_trail do
+        %{
+          timestamp: DateTime.utc_now(),
+          operation: "media_recommendation",
+          platform: platform,
+          media_required: recommendations[:required] || false
+        }
+      else
+        nil
+      end
 
     audit_trail = if audit_trail, do: [audit_entry | audit_trail], else: nil
 
@@ -1071,12 +1143,13 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     score = if has_hashtags and platform != :x, do: score + 0.10, else: score
 
     # Platform-specific factors
-    platform_boost = cond do
-      platform == :tiktok and String.contains?(content, "trend") -> 0.20
-      platform == :instagram and String.contains?(content, "carousel") -> 0.15
-      platform == :linkedin and String.length(content) > 500 -> 0.10
-      true -> 0
-    end
+    platform_boost =
+      cond do
+        platform == :tiktok and String.contains?(content, "trend") -> 0.20
+        platform == :instagram and String.contains?(content, "carousel") -> 0.15
+        platform == :linkedin and String.length(content) > 500 -> 0.10
+        true -> 0
+      end
 
     final_score = min(score + platform_boost, 1.0)
 
@@ -1294,7 +1367,9 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     "After 10 years in the industry, I learned this:\n\n#{content}"
   end
 
-  defp get_platform_metrics(:linkedin), do: ["impressions", "engagement_rate", "comments", "shares"]
+  defp get_platform_metrics(:linkedin),
+    do: ["impressions", "engagement_rate", "comments", "shares"]
+
   defp get_platform_metrics(:x), do: ["impressions", "retweets", "likes", "profile_clicks"]
   defp get_platform_metrics(:instagram), do: ["reach", "saves", "shares", "profile_visits"]
   defp get_platform_metrics(:tiktok), do: ["views", "completion_rate", "shares", "follows"]
@@ -1317,13 +1392,14 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     # Simple scheduling logic - would be more complex in production
     day_offset = rem(content_index, days_ahead)
 
-    base_time = case platform do
-      :linkedin -> ~T[09:00:00]
-      :x -> ~T[20:00:00]
-      :instagram -> ~T[19:00:00]
-      :tiktok -> ~T[18:00:00]
-      _ -> ~T[12:00:00]
-    end
+    base_time =
+      case platform do
+        :linkedin -> ~T[09:00:00]
+        :x -> ~T[20:00:00]
+        :instagram -> ~T[19:00:00]
+        :tiktok -> ~T[18:00:00]
+        _ -> ~T[12:00:00]
+      end
 
     DateTime.utc_now()
     |> DateTime.add(day_offset * 86400)
@@ -1334,13 +1410,14 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
 
   defp estimate_reach(platform, content) do
     # Simplified reach estimation
-    base_reach = case platform do
-      :tiktok -> 10000
-      :instagram -> 5000
-      :x -> 3000
-      :linkedin -> 2000
-      _ -> 1000
-    end
+    base_reach =
+      case platform do
+        :tiktok -> 10000
+        :instagram -> 5000
+        :x -> 3000
+        :linkedin -> 2000
+        _ -> 1000
+      end
 
     # Adjust based on content length (simplified)
     length_multiplier = if String.length(content) < 200, do: 1.2, else: 0.8
@@ -1374,15 +1451,20 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   defp estimate_workload(schedule) do
     total_posts = length(schedule)
 
-    prep_time = Enum.reduce(schedule, 0, fn post, acc ->
-      case post.platform do
-        :tiktok -> acc + 60  # 60 minutes for video
-        :instagram -> acc + 30  # 30 minutes for visuals
-        :linkedin -> acc + 20  # 20 minutes for formatting
-        :x -> acc + 10  # 10 minutes for thread
-        _ -> acc + 15
-      end
-    end)
+    prep_time =
+      Enum.reduce(schedule, 0, fn post, acc ->
+        case post.platform do
+          # 60 minutes for video
+          :tiktok -> acc + 60
+          # 30 minutes for visuals
+          :instagram -> acc + 30
+          # 20 minutes for formatting
+          :linkedin -> acc + 20
+          # 10 minutes for thread
+          :x -> acc + 10
+          _ -> acc + 15
+        end
+      end)
 
     %{
       total_posts: total_posts,
@@ -1394,23 +1476,26 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   defp generate_calendar_notes(schedule, platforms) do
     notes = []
 
-    notes = if :tiktok in platforms do
-      ["Block 1-2 hours for TikTok video creation" | notes]
-    else
-      notes
-    end
+    notes =
+      if :tiktok in platforms do
+        ["Block 1-2 hours for TikTok video creation" | notes]
+      else
+        notes
+      end
 
-    notes = if :instagram in platforms do
-      ["Batch create Instagram visuals for efficiency" | notes]
-    else
-      notes
-    end
+    notes =
+      if :instagram in platforms do
+        ["Batch create Instagram visuals for efficiency" | notes]
+      else
+        notes
+      end
 
-    notes = if length(schedule) > 20 do
-      ["Consider using scheduling tools for automation" | notes]
-    else
-      notes
-    end
+    notes =
+      if length(schedule) > 20 do
+        ["Consider using scheduling tools for automation" | notes]
+      else
+        notes
+      end
 
     if Enum.empty?(notes) do
       ["Schedule looks manageable with current workload"]
@@ -1424,24 +1509,28 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   defp calculate_improvements(original_content, optimized_versions) do
     original_score = simple_content_score(original_content)
 
-    platform_improvements = optimized_versions
-    |> Enum.map(fn {platform, optimization} ->
-      optimized_score = simple_content_score(optimization.optimized_content)
-      improvement = ((optimized_score - original_score) / original_score * 100) |> Float.round(1)
+    platform_improvements =
+      optimized_versions
+      |> Enum.map(fn {platform, optimization} ->
+        optimized_score = simple_content_score(optimization.optimized_content)
 
-      {platform, improvement}
-    end)
-    |> Enum.into(%{})
+        improvement =
+          ((optimized_score - original_score) / original_score * 100) |> Float.round(1)
 
-    overall_improvement = if map_size(platform_improvements) > 0 do
-      platform_improvements
-      |> Map.values()
-      |> Enum.sum()
-      |> Kernel./(map_size(platform_improvements))
-      |> Float.round(1)
-    else
-      0.0
-    end
+        {platform, improvement}
+      end)
+      |> Enum.into(%{})
+
+    overall_improvement =
+      if map_size(platform_improvements) > 0 do
+        platform_improvements
+        |> Map.values()
+        |> Enum.sum()
+        |> Kernel./(map_size(platform_improvements))
+        |> Float.round(1)
+      else
+        0.0
+      end
 
     %{
       overall: overall_improvement,
@@ -1451,21 +1540,25 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
 
   defp simple_content_score(content) do
     # Simple scoring heuristic
-    score = 50.0  # Base score
+    # Base score
+    score = 50.0
 
     # Length bonus/penalty
     length = String.length(content)
-    score = cond do
-      length < 50 -> score - 10
-      length > 2000 -> score - 5
-      length > 100 and length < 500 -> score + 10
-      true -> score
-    end
+
+    score =
+      cond do
+        length < 50 -> score - 10
+        length > 2000 -> score - 5
+        length > 100 and length < 500 -> score + 10
+        true -> score
+      end
 
     # Engagement elements
     score = if String.contains?(content, "?"), do: score + 10, else: score
     score = if Regex.match?(~r/#\w+/, content), do: score + 5, else: score
-    score = if Regex.match?(~r/[!.]{2,}/, content), do: score - 5, else: score  # Excessive punctuation
+    # Excessive punctuation
+    score = if Regex.match?(~r/[!.]{2,}/, content), do: score - 5, else: score
 
     min(max(score, 0), 100)
   end
@@ -1486,15 +1579,16 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   end
 
   defp calculate_optimization_confidence(optimized_versions) do
-    confidences = optimized_versions
-    |> Enum.map(fn {_platform, optimization} ->
-      # Calculate confidence based on transformations applied
-      transformation_count = length(optimization[:transformations] || [])
-      base_confidence = 0.7
+    confidences =
+      optimized_versions
+      |> Enum.map(fn {_platform, optimization} ->
+        # Calculate confidence based on transformations applied
+        transformation_count = length(optimization[:transformations] || [])
+        base_confidence = 0.7
 
-      # More transformations = higher confidence in improvement
-      min(base_confidence + (transformation_count * 0.05), 0.95)
-    end)
+        # More transformations = higher confidence in improvement
+        min(base_confidence + transformation_count * 0.05, 0.95)
+      end)
 
     if Enum.empty?(confidences) do
       0.5
@@ -1526,9 +1620,10 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     if Enum.empty?(transformations) do
       "minimal"
     else
-      total_impact = transformations
-      |> Enum.map(& &1.impact)
-      |> Enum.sum()
+      total_impact =
+        transformations
+        |> Enum.map(& &1.impact)
+        |> Enum.sum()
 
       cond do
         total_impact > 0.5 -> "high"

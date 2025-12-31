@@ -18,7 +18,8 @@ defmodule Sparkline.Billing.DodoClient.Behaviour do
   @callback create_checkout_session(map()) :: {:ok, map()} | {:error, any()}
   @callback retrieve_invoice(String.t()) :: {:ok, map()} | {:error, any()}
   @callback list_invoices(String.t()) :: {:ok, list(map())} | {:error, any()}
-  @callback webhook_construct_event(String.t(), String.t(), String.t()) :: {:ok, map()} | {:error, any()}
+  @callback webhook_construct_event(String.t(), String.t(), String.t()) ::
+              {:ok, map()} | {:error, any()}
 end
 
 defmodule Sparkline.Cache.Redis.Behaviour do
@@ -45,6 +46,16 @@ defmodule Sparkline.Mailer.Behaviour do
   @callback deliver_later(Swoosh.Email.t(), keyword()) :: {:ok, map()} | {:error, any()}
 end
 
+defmodule Sparkline.Vision.Provider do
+  @moduledoc """
+  Behaviour for vision analysis providers.
+  """
+
+  @callback ocr_analysis(String.t(), keyword()) :: {:ok, map()} | {:error, any()}
+  @callback vision_analysis(String.t(), String.t(), keyword()) :: {:ok, map()} | {:error, any()}
+  @callback analyze(String.t(), keyword()) :: {:ok, map()} | {:error, any()}
+end
+
 defmodule Sparkline.Mocks do
   @moduledoc """
   Mock definitions for external services used in testing.
@@ -55,6 +66,11 @@ defmodule Sparkline.Mocks do
   Mox.defmock(Sparkline.DodoMock, for: Sparkline.Billing.DodoClient.Behaviour)
   Mox.defmock(Sparkline.RedisMock, for: Sparkline.Cache.Redis.Behaviour)
   Mox.defmock(Sparkline.EmailMock, for: Sparkline.Mailer.Behaviour)
+
+  # Vision provider mocks
+  Mox.defmock(Sparkline.Vision.Providers.Mock, for: Sparkline.Vision.Provider)
+  Mox.defmock(Sparkline.Vision.Providers.OpenAI, for: Sparkline.Vision.Provider)
+  Mox.defmock(Sparkline.Vision.Providers.Anthropic, for: Sparkline.Vision.Provider)
 end
 
 defmodule Sparkline.TestHelpers do
@@ -66,22 +82,24 @@ defmodule Sparkline.TestHelpers do
   import ExUnit.Assertions
 
   def stub_claude_success(response \\ nil) do
-    response = response || %{
-      claims: [
-        %{"text" => "Test claim", "confidence" => 0.85, "type" => "fact"}
-      ],
-      evidence: [
-        %{"source" => "https://example.com", "relevance" => 0.8}
-      ],
-      sentiment: "neutral",
-      confidence_scores: %{
-        "overall" => 0.78,
-        "factual" => 0.82,
-        "coherence" => 0.75,
-        "consistency" => 0.80
-      },
-      processing_time_ms: 75
-    }
+    response =
+      response ||
+        %{
+          claims: [
+            %{"text" => "Test claim", "confidence" => 0.85, "type" => "fact"}
+          ],
+          evidence: [
+            %{"source" => "https://example.com", "relevance" => 0.8}
+          ],
+          sentiment: "neutral",
+          confidence_scores: %{
+            "overall" => 0.78,
+            "factual" => 0.82,
+            "coherence" => 0.75,
+            "consistency" => 0.80
+          },
+          processing_time_ms: 75
+        }
 
     stub(Sparkline.ClaudeMock, :analyze_text, fn _text, _opts ->
       {:ok, response}
@@ -100,17 +118,25 @@ defmodule Sparkline.TestHelpers do
     end)
 
     stub(Sparkline.DodoMock, :create_subscription, fn params ->
-      {:ok, Map.merge(%{
-        "id" => "sub_test_#{:rand.uniform(10000)}",
-        "status" => "active"
-      }, params)}
+      {:ok,
+       Map.merge(
+         %{
+           "id" => "sub_test_#{:rand.uniform(10000)}",
+           "status" => "active"
+         },
+         params
+       )}
     end)
 
     stub(Sparkline.DodoMock, :create_checkout_session, fn params ->
-      {:ok, Map.merge(%{
-        "id" => "cs_test_#{:rand.uniform(10000)}",
-        "url" => "https://checkout.stripe.com/test"
-      }, params)}
+      {:ok,
+       Map.merge(
+         %{
+           "id" => "cs_test_#{:rand.uniform(10000)}",
+           "url" => "https://checkout.stripe.com/test"
+         },
+         params
+       )}
     end)
   end
 
@@ -174,7 +200,12 @@ defmodule Sparkline.TestHelpers do
   def with_rate_limit(api_key, limit) do
     # Set up rate limiting for testing
     Sparkline.Auth.RateLimiter.reset(api_key)
-    Sparkline.Auth.RateLimiter.set_limit(api_key, limit)
+
+    if function_exported?(Sparkline.Auth.RateLimiter, :set_limit, 2) do
+      Sparkline.Auth.RateLimiter.set_limit(api_key, limit)
+    else
+      :ok
+    end
   end
 
   def measure_time(fun) do

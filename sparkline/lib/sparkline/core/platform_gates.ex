@@ -35,74 +35,102 @@ defmodule Sparkline.Core.PlatformGates do
   @linkedin_gates %{
     # LinkedIn values meaningful engagement over passive consumption
     primary_gate: :engagement_ratio,
-    threshold: 0.02,  # 2% engagement rate (comments/views)
-    time_window: 3600, # First hour critical
+    # 2% engagement rate (comments/views)
+    threshold: 0.02,
+    # First hour critical
+    time_window: 3600,
     boost_factors: %{
-      comments_over_likes: 3.0,  # Comments worth 3x likes
-      dwell_time_weight: 2.0,     # Time spent reading matters
-      professional_relevance: 1.5  # Industry-specific boost
+      # Comments worth 3x likes
+      comments_over_likes: 3.0,
+      # Time spent reading matters
+      dwell_time_weight: 2.0,
+      # Industry-specific boost
+      professional_relevance: 1.5
     },
-    documentation: "LinkedIn algorithm prioritizes 'dwell time' and meaningful engagement. Comments are weighted much higher than reactions. Research suggests 2% engagement rate triggers distribution boost."
+    documentation:
+      "LinkedIn algorithm prioritizes 'dwell time' and meaningful engagement. Comments are weighted much higher than reactions. Research suggests 2% engagement rate triggers distribution boost."
   }
 
   @twitter_gates %{
     # X/Twitter focuses on velocity and viral potential
     primary_gate: :retweet_velocity,
-    threshold: 0.01,  # 1% of followers retweeting in first hour
-    time_window: 3600, # First hour is crucial
+    # 1% of followers retweeting in first hour
+    threshold: 0.01,
+    # First hour is crucial
+    time_window: 3600,
     secondary_thresholds: %{
-      reply_ratio: 0.005,      # 0.5% replies
-      quote_tweet_ratio: 0.003, # 0.3% quote tweets
-      bookmark_ratio: 0.002     # 0.2% bookmarks (private signal)
+      # 0.5% replies
+      reply_ratio: 0.005,
+      # 0.3% quote tweets
+      quote_tweet_ratio: 0.003,
+      # 0.2% bookmarks (private signal)
+      bookmark_ratio: 0.002
     },
     boost_factors: %{
-      verified_account: 1.3,  # Blue check boost
-      media_present: 1.2,     # Images/video boost
-      thread_continuation: 1.5 # Thread engagement boost
+      # Blue check boost
+      verified_account: 1.3,
+      # Images/video boost
+      media_present: 1.2,
+      # Thread engagement boost
+      thread_continuation: 1.5
     },
-    documentation: "X algorithm heavily weights retweet velocity in first hour. 1% RT rate from followers typically triggers broader distribution. Verified accounts receive ~30% boost."
+    documentation:
+      "X algorithm heavily weights retweet velocity in first hour. 1% RT rate from followers typically triggers broader distribution. Verified accounts receive ~30% boost."
   }
 
   @instagram_gates %{
     # Instagram uses early engagement window for Explore/Discovery
     primary_gate: :early_engagement,
-    threshold: 0.05,  # 5% of followers engaging in 30 min
-    time_window: 1800, # 30 minute window
+    # 5% of followers engaging in 30 min
+    threshold: 0.05,
+    # 30 minute window
+    time_window: 1800,
     engagement_types: %{
       likes: 1.0,
       comments: 2.5,
       shares: 3.0,
-      saves: 4.0  # Saves are strongest signal
+      # Saves are strongest signal
+      saves: 4.0
     },
-    explore_threshold: 0.10,  # 10% engagement for Explore page
+    # 10% engagement for Explore page
+    explore_threshold: 0.10,
     boost_factors: %{
       hashtag_relevance: 1.2,
       location_tag: 1.1,
       user_tag_engagement: 1.3,
       story_reshare: 2.0
     },
-    documentation: "Instagram algorithm evaluates posts in 30-minute windows. 5% follower engagement triggers expanded reach, 10% can reach Explore. Saves are the strongest positive signal."
+    documentation:
+      "Instagram algorithm evaluates posts in 30-minute windows. 5% follower engagement triggers expanded reach, 10% can reach Explore. Saves are the strongest positive signal."
   }
 
   @tiktok_gates %{
     # TikTok uses completion rate and replay as primary signals
     primary_gate: :performance_score,
-    view_threshold: 1000, # 1000 views in first hour
-    time_window: 3600,   # First hour determines FYP eligibility
+    # 1000 views in first hour
+    view_threshold: 1000,
+    # First hour determines FYP eligibility
+    time_window: 3600,
     key_metrics: %{
-      completion_rate: 0.60,    # 60% watch completion
-      replay_rate: 0.15,        # 15% replay
-      share_rate: 0.03,         # 3% share rate
-      comment_rate: 0.02        # 2% comment rate
+      # 60% watch completion
+      completion_rate: 0.60,
+      # 15% replay
+      replay_rate: 0.15,
+      # 3% share rate
+      share_rate: 0.03,
+      # 2% comment rate
+      comment_rate: 0.02
     },
-    fyp_score_threshold: 0.70,  # Combined score for For You Page
+    # Combined score for For You Page
+    fyp_score_threshold: 0.70,
     boost_factors: %{
       trending_audio: 1.4,
       trending_effect: 1.3,
       duet_stitch: 1.5,
       creator_fund_member: 1.1
     },
-    documentation: "TikTok's algorithm focuses on completion rate and replay rate. 1000+ views in first hour with 60%+ completion typically triggers FYP testing. Algorithm runs in waves - can go viral days later."
+    documentation:
+      "TikTok's algorithm focuses on completion rate and replay rate. 1000+ views in first hour with 60%+ completion typically triggers FYP testing. Algorithm runs in waves - can go viral days later."
   }
 
   @doc """
@@ -131,50 +159,56 @@ defmodule Sparkline.Core.PlatformGates do
     follower_count = Keyword.get(options, :follower_count, 1000)
 
     # Evaluate each platform's gates
-    linkedin_result = evaluate_linkedin_gate(
-      p50_engagement,
-      follower_count,
-      confidence,
-      early_performance
-    )
+    linkedin_result =
+      evaluate_linkedin_gate(
+        p50_engagement,
+        follower_count,
+        confidence,
+        early_performance
+      )
 
-    twitter_result = evaluate_twitter_gate(
-      p50_engagement,
-      follower_count,
-      confidence,
-      early_performance,
-      viral_probability
-    )
+    twitter_result =
+      evaluate_twitter_gate(
+        p50_engagement,
+        follower_count,
+        confidence,
+        early_performance,
+        viral_probability
+      )
 
-    instagram_result = evaluate_instagram_gate(
-      p50_engagement,
-      follower_count,
-      confidence,
-      early_performance
-    )
+    instagram_result =
+      evaluate_instagram_gate(
+        p50_engagement,
+        follower_count,
+        confidence,
+        early_performance
+      )
 
-    tiktok_result = evaluate_tiktok_gate(
-      p50_engagement,
-      follower_count,
-      confidence,
-      early_performance,
-      viral_probability
-    )
+    tiktok_result =
+      evaluate_tiktok_gate(
+        p50_engagement,
+        follower_count,
+        confidence,
+        early_performance,
+        viral_probability
+      )
 
     # Calculate aggregate metrics
-    avg_gate_probability = calculate_average_probability([
-      linkedin_result.gate_pass_probability,
-      twitter_result.gate_pass_probability,
-      instagram_result.gate_pass_probability,
-      tiktok_result.gate_pass_probability
-    ])
+    avg_gate_probability =
+      calculate_average_probability([
+        linkedin_result.gate_pass_probability,
+        twitter_result.gate_pass_probability,
+        instagram_result.gate_pass_probability,
+        tiktok_result.gate_pass_probability
+      ])
 
-    best_platform = find_best_platform([
-      {:linkedin, linkedin_result},
-      {:x, twitter_result},
-      {:instagram, instagram_result},
-      {:tiktok, tiktok_result}
-    ])
+    best_platform =
+      find_best_platform([
+        {:linkedin, linkedin_result},
+        {:x, twitter_result},
+        {:instagram, instagram_result},
+        {:tiktok, tiktok_result}
+      ])
 
     processing_time_us = System.monotonic_time(:microsecond) - start_time
 
@@ -190,12 +224,13 @@ defmodule Sparkline.Core.PlatformGates do
         best_platform: best_platform.platform,
         best_platform_probability: best_platform.probability,
         viral_potential_detected: viral_probability > 0.1,
-        recommended_platforms: recommend_platforms([
-          {:linkedin, linkedin_result},
-          {:x, twitter_result},
-          {:instagram, instagram_result},
-          {:tiktok, tiktok_result}
-        ])
+        recommended_platforms:
+          recommend_platforms([
+            {:linkedin, linkedin_result},
+            {:x, twitter_result},
+            {:instagram, instagram_result},
+            {:tiktok, tiktok_result}
+          ])
       },
       metadata: %{
         processing_time_us: processing_time_us,
@@ -224,9 +259,10 @@ defmodule Sparkline.Core.PlatformGates do
     # Apply confidence and early performance modifiers
     early_boost = if Map.get(early_perf, :hour_0_1, 0) > engagement * 0.3, do: 1.2, else: 1.0
 
-    final_probability = base_probability * confidence * early_boost
-    |> min(1.0)
-    |> Float.round(3)
+    final_probability =
+      (base_probability * confidence * early_boost)
+      |> min(1.0)
+      |> Float.round(3)
 
     %{
       gate_type: :engagement_ratio,
@@ -247,22 +283,25 @@ defmodule Sparkline.Core.PlatformGates do
     first_hour_retweets = Map.get(early_perf, :hour_0_1, engagement * 0.4) * 0.20
 
     # Calculate RT velocity (protect against zero followers)
-    rt_velocity = if followers > 0 do
-      first_hour_retweets / followers
-    else
-      0.0
-    end
+    rt_velocity =
+      if followers > 0 do
+        first_hour_retweets / followers
+      else
+        0.0
+      end
 
     # Check primary gate
     passes_gate = rt_velocity >= @twitter_gates.threshold
 
     # Calculate probability with viral bonus
     base_probability = min(rt_velocity / @twitter_gates.threshold, 1.0)
-    viral_bonus = viral_prob * 0.3  # Viral probability adds up to 30% boost
+    # Viral probability adds up to 30% boost
+    viral_bonus = viral_prob * 0.3
 
-    final_probability = (base_probability + viral_bonus) * confidence
-    |> min(1.0)
-    |> Float.round(3)
+    final_probability =
+      ((base_probability + viral_bonus) * confidence)
+      |> min(1.0)
+      |> Float.round(3)
 
     %{
       gate_type: :retweet_velocity,
@@ -282,11 +321,12 @@ defmodule Sparkline.Core.PlatformGates do
     thirty_min_engagement = Map.get(early_perf, :hour_0_1, engagement * 0.4) * 0.5
 
     # Calculate early engagement rate (protect against zero followers)
-    early_rate = if followers > 0 do
-      thirty_min_engagement / followers
-    else
-      0.0
-    end
+    early_rate =
+      if followers > 0 do
+        thirty_min_engagement / followers
+      else
+        0.0
+      end
 
     # Check both regular and Explore thresholds
     passes_regular = early_rate >= @instagram_gates.threshold
@@ -297,9 +337,10 @@ defmodule Sparkline.Core.PlatformGates do
 
     base_probability = min(early_rate / @instagram_gates.threshold, 1.0)
 
-    final_probability = base_probability * confidence * save_bonus
-    |> min(1.0)
-    |> Float.round(3)
+    final_probability =
+      (base_probability * confidence * save_bonus)
+      |> min(1.0)
+      |> Float.round(3)
 
     %{
       gate_type: :early_engagement_window,
@@ -317,34 +358,41 @@ defmodule Sparkline.Core.PlatformGates do
   # TikTok Gate: First hour performance score
   defp evaluate_tiktok_gate(engagement, _followers, confidence, early_perf, viral_prob) do
     # Get first hour views (TikTok can show to non-followers immediately)
-    first_hour_views = Map.get(early_perf, :hour_0_1, engagement * 0.4) * 5  # TikTok multiplier
+    # TikTok multiplier
+    first_hour_views = Map.get(early_perf, :hour_0_1, engagement * 0.4) * 5
 
     # Check view threshold
     passes_view_gate = first_hour_views >= @tiktok_gates.view_threshold
 
     # Calculate composite performance score
     # Using confidence as proxy for content quality metrics
-    completion_score = confidence * 0.8  # High confidence -> good completion
+    # High confidence -> good completion
+    completion_score = confidence * 0.8
     replay_score = if(confidence > 0.8, do: 0.15, else: 0.05)
-    share_score = viral_prob * 0.10  # Viral probability indicates share-worthy
+    # Viral probability indicates share-worthy
+    share_score = viral_prob * 0.10
 
     # Weighted performance score
-    performance_score = (completion_score * 0.4 +
-                        replay_score * 0.3 +
-                        share_score * 0.2 +
-                        confidence * 0.1)
+    performance_score =
+      completion_score * 0.4 +
+        replay_score * 0.3 +
+        share_score * 0.2 +
+        confidence * 0.1
 
     passes_fyp = performance_score >= @tiktok_gates.fyp_score_threshold
 
     # TikTok can go viral even with initial poor performance
-    delayed_viral_chance = viral_prob * 0.5  # 50% of viral probability for TikTok
+    # 50% of viral probability for TikTok
+    delayed_viral_chance = viral_prob * 0.5
 
-    final_probability = if passes_view_gate do
-      min(performance_score + delayed_viral_chance, 1.0)
-    else
-      delayed_viral_chance  # Still has chance if content is good
-    end
-    |> Float.round(3)
+    final_probability =
+      if passes_view_gate do
+        min(performance_score + delayed_viral_chance, 1.0)
+      else
+        # Still has chance if content is good
+        delayed_viral_chance
+      end
+      |> Float.round(3)
 
     %{
       gate_type: :performance_score,
@@ -382,8 +430,10 @@ defmodule Sparkline.Core.PlatformGates do
   # Calculate TikTok reach multiplier
   defp calculate_tiktok_reach(passes_view, passes_fyp, viral_prob) do
     cond do
-      passes_fyp and viral_prob > 0.2 -> 100.0  # TikTok viral can be massive
-      viral_prob > 0.3 -> 10.0  # High viral probability always gets boost
+      # TikTok viral can be massive
+      passes_fyp and viral_prob > 0.2 -> 100.0
+      # High viral probability always gets boost
+      viral_prob > 0.3 -> 10.0
       passes_fyp -> 20.0
       passes_view -> 5.0
       true -> 1.0
@@ -401,9 +451,10 @@ defmodule Sparkline.Core.PlatformGates do
 
   # Find best platform based on probability
   defp find_best_platform(platform_results) do
-    {platform, result} = Enum.max_by(platform_results, fn {_platform, result} ->
-      result.gate_pass_probability
-    end)
+    {platform, result} =
+      Enum.max_by(platform_results, fn {_platform, result} ->
+        result.gate_pass_probability
+      end)
 
     %{
       platform: platform,
@@ -415,11 +466,13 @@ defmodule Sparkline.Core.PlatformGates do
   defp recommend_platforms(platform_results) do
     platform_results
     |> Enum.filter(fn {_platform, result} ->
-      result.gate_pass_probability >= 0.5  # 50% or higher probability
+      # 50% or higher probability
+      result.gate_pass_probability >= 0.5
     end)
     |> Enum.map(fn {platform, _result} -> platform end)
     |> case do
-      [] -> [:none]  # No platforms meet threshold
+      # No platforms meet threshold
+      [] -> [:none]
       platforms -> platforms
     end
   end
@@ -442,40 +495,43 @@ defmodule Sparkline.Core.PlatformGates do
   def suggest_posting_strategy(gate_results) do
     platforms = Map.get(gate_results, :platforms, %{})
 
-    strategies = Enum.map(platforms, fn {platform, result} ->
-      strategy = case platform do
-        :linkedin ->
-          if result.gate_pass_probability > 0.7 do
-            "Post during business hours (9am-5pm). Focus on thought leadership and industry insights. Encourage comments with questions."
-          else
-            "Improve content quality. Add more context and professional insights. Consider adding a poll or question."
+    strategies =
+      Enum.map(platforms, fn {platform, result} ->
+        strategy =
+          case platform do
+            :linkedin ->
+              if result.gate_pass_probability > 0.7 do
+                "Post during business hours (9am-5pm). Focus on thought leadership and industry insights. Encourage comments with questions."
+              else
+                "Improve content quality. Add more context and professional insights. Consider adding a poll or question."
+              end
+
+            :x ->
+              if result.gate_pass_probability > 0.7 do
+                "Post when followers are most active. Use 1-2 relevant hashtags. Consider creating a thread for more engagement."
+              else
+                "Optimize for retweets: concise message, compelling hook, add media if possible."
+              end
+
+            :instagram ->
+              if result.explore_eligible do
+                # Wave 4 fix: Adjusted hashtag recommendation
+                "Content is Explore-ready! Use 5-8 relevant hashtags. Post when audience is most active."
+              else
+                "Focus on first 30 minutes: notify close connections, use Stories to drive traffic, encourage saves."
+              end
+
+            :tiktok ->
+              if result.fyp_eligible do
+                "FYP potential detected! Use trending audio/effects. Post at peak times (6-9pm)."
+              else
+                "Improve completion rate: stronger hook in first 3 seconds, optimal video length (15-30s)."
+              end
           end
 
-        :x ->
-          if result.gate_pass_probability > 0.7 do
-            "Post when followers are most active. Use 1-2 relevant hashtags. Consider creating a thread for more engagement."
-          else
-            "Optimize for retweets: concise message, compelling hook, add media if possible."
-          end
-
-        :instagram ->
-          if result.explore_eligible do
-            "Content is Explore-ready! Use 5-10 relevant hashtags. Post when audience is most active."
-          else
-            "Focus on first 30 minutes: notify close connections, use Stories to drive traffic, encourage saves."
-          end
-
-        :tiktok ->
-          if result.fyp_eligible do
-            "FYP potential detected! Use trending audio/effects. Post at peak times (6-9pm)."
-          else
-            "Improve completion rate: stronger hook in first 3 seconds, optimal video length (15-30s)."
-          end
-      end
-
-      {platform, strategy}
-    end)
-    |> Enum.into(%{})
+        {platform, strategy}
+      end)
+      |> Enum.into(%{})
 
     %{
       platform_strategies: strategies,
@@ -491,19 +547,25 @@ defmodule Sparkline.Core.PlatformGates do
 
     cond do
       avg_prob > 0.8 ->
-        ["Content has high viral potential across platforms",
-         "Consider cross-posting with platform-specific optimizations",
-         "Monitor early engagement closely for boost opportunities"]
+        [
+          "Content has high viral potential across platforms",
+          "Consider cross-posting with platform-specific optimizations",
+          "Monitor early engagement closely for boost opportunities"
+        ]
 
       avg_prob > 0.5 ->
-        ["Content shows good potential on select platforms",
-         "Focus efforts on recommended platforms: #{inspect(summary[:recommended_platforms])}",
-         "Optimize content format for each platform's preferences"]
+        [
+          "Content shows good potential on select platforms",
+          "Focus efforts on recommended platforms: #{inspect(summary[:recommended_platforms])}",
+          "Optimize content format for each platform's preferences"
+        ]
 
       true ->
-        ["Content may need quality improvements for algorithmic distribution",
-         "Consider A/B testing different hooks and formats",
-         "Focus on organic engagement from existing followers first"]
+        [
+          "Content may need quality improvements for algorithmic distribution",
+          "Consider A/B testing different hooks and formats",
+          "Focus on organic engagement from existing followers first"
+        ]
     end
   end
 end

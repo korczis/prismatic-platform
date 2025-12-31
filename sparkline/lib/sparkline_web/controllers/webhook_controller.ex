@@ -21,7 +21,10 @@ defmodule SparklineWeb.WebhookController do
     case check_webhook_processed(event_id, "dodo") do
       {:already_processed, _result} ->
         # Return success without side effects
-        Logger.info("Dodo webhook event #{event_id} already processed - returning cached response")
+        Logger.info(
+          "Dodo webhook event #{event_id} already processed - returning cached response"
+        )
+
         conn
         |> put_status(:ok)
         |> json(%{received: true})
@@ -37,12 +40,14 @@ defmodule SparklineWeb.WebhookController do
         else
           {:error, :invalid_signature} ->
             Logger.warning("Invalid Dodo webhook signature")
+
             conn
             |> put_status(:bad_request)
             |> json(%{error: "Invalid signature"})
 
           {:error, reason} ->
             Logger.error("Failed to process Dodo webhook: #{inspect(reason)}")
+
             conn
             |> put_status(:internal_server_error)
             |> json(%{error: "Processing failed"})
@@ -50,6 +55,7 @@ defmodule SparklineWeb.WebhookController do
 
       {:error, reason} ->
         Logger.error("Failed to check webhook idempotency: #{inspect(reason)}")
+
         conn
         |> put_status(:internal_server_error)
         |> json(%{error: "Idempotency check failed"})
@@ -64,11 +70,12 @@ defmodule SparklineWeb.WebhookController do
     workspace_id = params["workspace_id"]
 
     # Validate against AIAD contract schemas
-    schema = case event_type do
-      "analysis" <> _ -> AIADContracts.analysis_event_schema()
-      "billing" <> _ -> AIADContracts.billing_event_schema()
-      _ -> AIADContracts.webhook_notification_schema()
-    end
+    schema =
+      case event_type do
+        "analysis" <> _ -> AIADContracts.analysis_event_schema()
+        "billing" <> _ -> AIADContracts.billing_event_schema()
+        _ -> AIADContracts.webhook_notification_schema()
+      end
 
     with {:ok, validated_data} <- AIADContracts.validate(params, schema),
          {:ok, _audit} <- log_webhook_received(conn, validated_data, "aiad") do
@@ -108,7 +115,9 @@ defmodule SparklineWeb.WebhookController do
   # Private functions
 
   defp process_dodo_webhook(params, signature) do
-    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+    provider =
+      Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+
     provider.process_webhook(params, signature)
   end
 
@@ -147,6 +156,7 @@ defmodule SparklineWeb.WebhookController do
       [forwarded | _] ->
         # Take the first IP from the forwarded list
         forwarded |> String.split(",") |> List.first() |> String.trim()
+
       [] ->
         # Fall back to remote_ip
         conn.remote_ip |> :inet.ntoa() |> List.to_string()
@@ -182,8 +192,10 @@ defmodule SparklineWeb.WebhookController do
         :not_processed
 
       _ ->
-        query = from(w in WebhookEvent,
-          where: w.event_id == ^event_id and w.provider == ^provider)
+        query =
+          from(w in WebhookEvent,
+            where: w.event_id == ^event_id and w.provider == ^provider
+          )
 
         case Repo.one(query) do
           nil -> :not_processed
@@ -200,17 +212,21 @@ defmodule SparklineWeb.WebhookController do
     case event_id do
       nil ->
         Logger.warning("Cannot mark webhook as processed - no event_id")
-        :ok  # Don't fail the webhook processing
+        # Don't fail the webhook processing
+        :ok
 
       _ ->
         webhook_event = WebhookEvent.new(event_id, provider)
 
         case Repo.insert(webhook_event) do
-          {:ok, _} -> :ok
+          {:ok, _} ->
+            :ok
+
           {:error, %Ecto.Changeset{errors: [event_id: {"has already been taken", _}]}} ->
             # Race condition - event was marked by another process
             Logger.info("Webhook event #{event_id} already marked as processed")
             :ok
+
           {:error, reason} ->
             Logger.error("Failed to mark webhook as processed: #{inspect(reason)}")
             {:error, reason}

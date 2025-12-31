@@ -35,7 +35,8 @@ config :sparkline, :security,
 # Guardian configuration for JWT
 config :sparkline, Sparkline.Auth.Guardian,
   issuer: "sparkline",
-  secret_key: System.get_env("GUARDIAN_SECRET_KEY") || "development_secret_key_change_in_production"
+  secret_key:
+    System.get_env("GUARDIAN_SECRET_KEY") || "development_secret_key_change_in_production"
 
 config :sparkline, :workers,
   analysis_concurrency: 10,

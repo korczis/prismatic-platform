@@ -65,6 +65,7 @@ defmodule SparklineWeb.HealthController do
   def metrics(conn, _params) do
     # Basic metrics endpoint
     memory = :erlang.memory()
+
     system_info = %{
       otp_release: :erlang.system_info(:otp_release),
       version: :erlang.system_info(:version),

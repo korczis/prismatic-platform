@@ -103,7 +103,8 @@ defmodule SparklineWeb.Api.V1.AuthController do
     conn
     |> put_status(:ok)
     |> json(%{
-      message: "If your email is in our system, you will receive password reset instructions shortly"
+      message:
+        "If your email is in our system, you will receive password reset instructions shortly"
     })
   end
 

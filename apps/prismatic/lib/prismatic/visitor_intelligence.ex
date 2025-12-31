@@ -605,4 +605,308 @@ defmodule Prismatic.VisitorIntelligence do
   defp format_float(val) when is_float(val), do: Float.round(val, 2)
   defp format_float(val) when is_number(val), do: val
   defp format_float(_), do: 0.0
+
+  # ============================================================================
+  # API Support Functions (for PrismaticWeb.Api.VisitorsController)
+  # ============================================================================
+
+  @doc """
+  Lists sessions for a workspace with optional filters.
+
+  ## Options
+    * `:limit` - Number of results to return
+    * `:offset` - Number of results to skip
+    * `:from` - Start date filter
+    * `:to` - End date filter
+    * `:identified_only` - If true, only return sessions with company/person identification
+
+  ## Examples
+
+      iex> list_sessions_for_workspace("workspace-123", limit: 10, identified_only: true)
+      [%VisitorSession{...}, ...]
+  """
+  def list_sessions_for_workspace(workspace_id, opts \\ []) when is_binary(workspace_id) do
+    limit = Keyword.get(opts, :limit, 50)
+    offset = Keyword.get(opts, :offset, 0)
+    from_date = Keyword.get(opts, :from)
+    to_date = Keyword.get(opts, :to)
+    identified_only = Keyword.get(opts, :identified_only, false)
+
+    query =
+      from(vs in VisitorSession,
+        where: fragment("? @> ?", vs.metadata, ^%{workspace_id: workspace_id}),
+        order_by: [desc: vs.last_activity_at],
+        limit: ^limit,
+        offset: ^offset
+      )
+
+    # Apply identified_only filter
+    query =
+      if identified_only do
+        from(vs in query,
+          where:
+            not is_nil(vs.company_name) or not is_nil(vs.company_domain) or
+              not is_nil(vs.person_email)
+        )
+      else
+        query
+      end
+
+    # Apply date filters
+    query =
+      if from_date do
+        from(vs in query, where: vs.last_activity_at >= ^from_date)
+      else
+        query
+      end
+
+    query =
+      if to_date do
+        from(vs in query, where: vs.last_activity_at <= ^to_date)
+      else
+        query
+      end
+
+    Repo.all(query)
+  end
+
+  @doc """
+  Counts sessions for a workspace with optional filters.
+  """
+  def count_sessions_for_workspace(workspace_id, opts \\ []) when is_binary(workspace_id) do
+    from_date = Keyword.get(opts, :from)
+    to_date = Keyword.get(opts, :to)
+    identified_only = Keyword.get(opts, :identified_only, false)
+
+    query =
+      from(vs in VisitorSession,
+        where: fragment("? @> ?", vs.metadata, ^%{workspace_id: workspace_id}),
+        select: count(vs.session_id)
+      )
+
+    # Apply identified_only filter
+    query =
+      if identified_only do
+        from(vs in query,
+          where:
+            not is_nil(vs.company_name) or not is_nil(vs.company_domain) or
+              not is_nil(vs.person_email)
+        )
+      else
+        query
+      end
+
+    # Apply date filters
+    query =
+      if from_date do
+        from(vs in query, where: vs.last_activity_at >= ^from_date)
+      else
+        query
+      end
+
+    query =
+      if to_date do
+        from(vs in query, where: vs.last_activity_at <= ^to_date)
+      else
+        query
+      end
+
+    Repo.one(query) || 0
+  end
+
+  @doc """
+  Gets a session for a specific workspace, ensuring workspace isolation.
+
+  Returns nil if session doesn't exist or doesn't belong to the workspace.
+  """
+  def get_session_for_workspace(session_id, workspace_id)
+      when is_binary(session_id) and is_binary(workspace_id) do
+    from(vs in VisitorSession,
+      where: vs.session_id == ^session_id,
+      where: fragment("? @> ?", vs.metadata, ^%{workspace_id: workspace_id})
+    )
+    |> Repo.one()
+  end
+
+  @doc """
+  Gets recent events for a session.
+
+  ## Options
+    * `:limit` - Number of events to return (default: 100)
+  """
+  def get_recent_events_for_session(session_id, opts \\ []) when is_binary(session_id) do
+    limit = Keyword.get(opts, :limit, 100)
+
+    from(se in SessionEvent,
+      where: se.session_id == ^session_id,
+      order_by: [desc: se.timestamp],
+      limit: ^limit
+    )
+    |> Repo.all()
+  end
+
+  @doc """
+  Counts unique visitors for a workspace in a time period.
+  """
+  def count_unique_visitors_for_workspace(workspace_id, opts \\ [])
+      when is_binary(workspace_id) do
+    from_date = Keyword.get(opts, :from)
+
+    query =
+      from(vs in VisitorSession,
+        where: fragment("? @> ?", vs.metadata, ^%{workspace_id: workspace_id}),
+        select: count(fragment("DISTINCT ?", vs.visitor_id))
+      )
+
+    query =
+      if from_date do
+        from(vs in query, where: vs.last_activity_at >= ^from_date)
+      else
+        query
+      end
+
+    Repo.one(query) || 0
+  end
+
+  @doc """
+  Counts identified companies for a workspace in a time period.
+  """
+  def count_identified_companies_for_workspace(workspace_id, opts \\ [])
+      when is_binary(workspace_id) do
+    from_date = Keyword.get(opts, :from)
+
+    query =
+      from(vs in VisitorSession,
+        where: fragment("? @> ?", vs.metadata, ^%{workspace_id: workspace_id}),
+        where: not is_nil(vs.company_name) or not is_nil(vs.company_domain),
+        select: count(fragment("DISTINCT COALESCE(?, ?)", vs.company_domain, vs.company_name))
+      )
+
+    query =
+      if from_date do
+        from(vs in query, where: vs.last_activity_at >= ^from_date)
+      else
+        query
+      end
+
+    Repo.one(query) || 0
+  end
+
+  @doc """
+  Counts identified persons for a workspace in a time period.
+  """
+  def count_identified_persons_for_workspace(workspace_id, opts \\ [])
+      when is_binary(workspace_id) do
+    from_date = Keyword.get(opts, :from)
+
+    query =
+      from(vs in VisitorSession,
+        where: fragment("? @> ?", vs.metadata, ^%{workspace_id: workspace_id}),
+        where: not is_nil(vs.person_email),
+        select: count(fragment("DISTINCT ?", vs.person_email))
+      )
+
+    query =
+      if from_date do
+        from(vs in query, where: vs.last_activity_at >= ^from_date)
+      else
+        query
+      end
+
+    Repo.one(query) || 0
+  end
+
+  @doc """
+  Counts total events for a workspace in a time period.
+  """
+  def count_events_for_workspace(workspace_id, opts \\ []) when is_binary(workspace_id) do
+    from_date = Keyword.get(opts, :from)
+
+    # First get session_ids for this workspace
+    session_ids =
+      from(vs in VisitorSession,
+        where: fragment("? @> ?", vs.metadata, ^%{workspace_id: workspace_id}),
+        select: vs.session_id
+      )
+      |> Repo.all()
+
+    if Enum.empty?(session_ids) do
+      0
+    else
+      query =
+        from(se in SessionEvent,
+          where: se.session_id in ^session_ids,
+          select: count(se.id)
+        )
+
+      query =
+        if from_date do
+          from(se in query, where: se.timestamp >= ^from_date)
+        else
+          query
+        end
+
+      Repo.one(query) || 0
+    end
+  end
+
+  @doc """
+  Calculates average session duration for a workspace in seconds.
+  """
+  def avg_session_duration_for_workspace(workspace_id, opts \\ []) when is_binary(workspace_id) do
+    from_date = Keyword.get(opts, :from)
+
+    query =
+      from(vs in VisitorSession,
+        where: fragment("? @> ?", vs.metadata, ^%{workspace_id: workspace_id}),
+        where: vs.total_duration_ms > 0,
+        select: avg(vs.total_duration_ms)
+      )
+
+    query =
+      if from_date do
+        from(vs in query, where: vs.last_activity_at >= ^from_date)
+      else
+        query
+      end
+
+    avg_ms = Repo.one(query)
+
+    if avg_ms do
+      # Convert milliseconds to seconds
+      Float.round(avg_ms / 1000, 1)
+    else
+      0.0
+    end
+  end
+
+  @doc """
+  Calculates average pages per session for a workspace.
+  """
+  def avg_pages_per_session_for_workspace(workspace_id, opts \\ [])
+      when is_binary(workspace_id) do
+    from_date = Keyword.get(opts, :from)
+
+    query =
+      from(vs in VisitorSession,
+        where: fragment("? @> ?", vs.metadata, ^%{workspace_id: workspace_id}),
+        where: vs.page_views > 0,
+        select: avg(vs.page_views)
+      )
+
+    query =
+      if from_date do
+        from(vs in query, where: vs.last_activity_at >= ^from_date)
+      else
+        query
+      end
+
+    avg_pages = Repo.one(query)
+
+    if avg_pages do
+      Float.round(avg_pages, 1)
+    else
+      0.0
+    end
+  end
 end

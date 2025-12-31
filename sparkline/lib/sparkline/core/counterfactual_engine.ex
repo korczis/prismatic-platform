@@ -151,6 +151,32 @@ defmodule Sparkline.Core.CounterfactualEngine do
     "poll" => %{multiplier: 1.18, confidence: 0.79, effort: "low", cost: "$0"}
   }
 
+  # Safe platform string to atom mapping - prevents runtime atom creation
+  @platform_whitelist %{
+    "linkedin" => :linkedin,
+    "x" => :x,
+    "twitter" => :x,  # Map legacy twitter to x
+    "instagram" => :instagram,
+    "tiktok" => :tiktok,
+    "threads" => :threads,
+    "facebook" => :facebook
+  }
+
+  # Safely converts platform strings to atoms using a strict whitelist
+  # Converts platform string to atom, fails fast on nil/invalid input
+  defp safe_platform_to_atom(platform) when is_binary(platform) do
+    Map.get(@platform_whitelist, platform, :unknown_platform)
+  end
+
+  # Fail fast on nil - platform is required per API contract
+  defp safe_platform_to_atom(nil) do
+    raise ArgumentError, "platform cannot be nil - required field per API contract"
+  end
+
+  defp safe_platform_to_atom(other) do
+    raise ArgumentError, "invalid platform type: expected string, got #{inspect(other)}"
+  end
+
   # NEW: Content structure improvements
   @structure_improvements %{
     "bullet_points" => %{
@@ -281,19 +307,21 @@ defmodule Sparkline.Core.CounterfactualEngine do
     start_time = System.monotonic_time(:millisecond)
 
     # Generate all potential counterfactuals
-    all_scenarios = generate_all_scenarios(
-      base_distribution,
-      content_features,
-      platform,
-      current_time
-    )
+    all_scenarios =
+      generate_all_scenarios(
+        base_distribution,
+        content_features,
+        platform,
+        current_time
+      )
 
     # Filter and rank by impact
     top_scenarios =
       all_scenarios
       |> Enum.reject(&is_nil/1)
       |> rank_scenarios()
-      |> Enum.take(5)  # Top 5 most impactful
+      # Top 5 most impactful
+      |> Enum.take(5)
 
     # Calculate combined impact
     combined = calculate_combined_impact(base_distribution, top_scenarios)
@@ -386,9 +414,10 @@ defmodule Sparkline.Core.CounterfactualEngine do
   defp generate_platform_counterfactual(base_distribution, content_features, current_platform) do
     content_type = analyze_content_type(content_features)
 
-    best_platforms = find_best_platforms(content_type)
-    |> Enum.reject(fn {platform, _} -> platform == current_platform end)
-    |> Enum.take(1)
+    best_platforms =
+      find_best_platforms(content_type)
+      |> Enum.reject(fn {platform, _} -> platform == current_platform end)
+      |> Enum.take(1)
 
     Enum.map(best_platforms, fn {platform, data} ->
       create_counterfactual(
@@ -410,7 +439,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp generate_hashtag_counterfactual(base_distribution, content_features, platform) do
     current_hashtags = content_features[:hashtags] || []
-    platform_atom = String.to_atom(platform)
+    platform_atom = safe_platform_to_atom(platform)
     optimal = get_in(@hashtag_strategies, ["optimal_count", platform_atom])
 
     if optimal && length(current_hashtags) not in optimal.range do
@@ -441,9 +470,10 @@ defmodule Sparkline.Core.CounterfactualEngine do
     current_format = detect_content_format(content_features)
 
     # Get platform-optimized formats
-    optimal_formats = get_optimal_formats(platform)
-    |> Enum.reject(fn {format, _} -> format == current_format end)
-    |> Enum.take(2)
+    optimal_formats =
+      get_optimal_formats(platform)
+      |> Enum.reject(fn {format, _} -> format == current_format end)
+      |> Enum.take(2)
 
     Enum.map(optimal_formats, fn {format, data} ->
       create_counterfactual(
@@ -466,10 +496,11 @@ defmodule Sparkline.Core.CounterfactualEngine do
   defp generate_tone_counterfactual(base_distribution, content_features, platform) do
     current_tone = analyze_tone(content_features[:content] || "")
 
-    optimal_tones = @tone_adjustments
-    |> Enum.filter(fn {_, data} -> platform in data.platforms end)
-    |> Enum.reject(fn {tone, _} -> tone == current_tone end)
-    |> Enum.take(1)
+    optimal_tones =
+      @tone_adjustments
+      |> Enum.filter(fn {_, data} -> platform in data.platforms end)
+      |> Enum.reject(fn {tone, _} -> tone == current_tone end)
+      |> Enum.take(1)
 
     Enum.map(optimal_tones, fn {tone, data} ->
       create_counterfactual(
@@ -524,14 +555,15 @@ defmodule Sparkline.Core.CounterfactualEngine do
     current_structure = analyze_content_structure(content)
 
     # Find optimal structures for this platform
-    optimal_structures = @structure_improvements
-    |> Enum.filter(fn {_, data} ->
-      platform in data.best_for
-    end)
-    |> Enum.reject(fn {structure, _} ->
-      structure == current_structure
-    end)
-    |> Enum.take(2)
+    optimal_structures =
+      @structure_improvements
+      |> Enum.filter(fn {_, data} ->
+        platform in data.best_for
+      end)
+      |> Enum.reject(fn {structure, _} ->
+        structure == current_structure
+      end)
+      |> Enum.take(2)
 
     Enum.map(optimal_structures, fn {structure, data} ->
       create_counterfactual(
@@ -558,15 +590,16 @@ defmodule Sparkline.Core.CounterfactualEngine do
     current_audience = detect_audience_targeting(content_features)
 
     # Find best audience segments for this platform
-    optimal_audiences = @audience_segments
-    |> Enum.filter(fn {_, data} ->
-      platform in data.platforms
-    end)
-    |> Enum.reject(fn {audience, _} ->
-      audience == current_audience
-    end)
-    |> Enum.sort_by(fn {_, data} -> data.multiplier end, :desc)
-    |> Enum.take(1)
+    optimal_audiences =
+      @audience_segments
+      |> Enum.filter(fn {_, data} ->
+        platform in data.platforms
+      end)
+      |> Enum.reject(fn {audience, _} ->
+        audience == current_audience
+      end)
+      |> Enum.sort_by(fn {_, data} -> data.multiplier end, :desc)
+      |> Enum.take(1)
 
     Enum.map(optimal_audiences, fn {audience, data} ->
       create_counterfactual(
@@ -593,11 +626,20 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   # Helper functions for counterfactual creation
 
-  defp create_counterfactual(change_type, description, multiplier, confidence, effort, implementation, base_distribution) do
-    new_distribution = apply_multiplier_to_distribution(
-      base_distribution.engagement_distribution,
-      multiplier
-    )
+  defp create_counterfactual(
+         change_type,
+         description,
+         multiplier,
+         confidence,
+         effort,
+         implementation,
+         base_distribution
+       ) do
+    new_distribution =
+      apply_multiplier_to_distribution(
+        base_distribution.engagement_distribution,
+        multiplier
+      )
 
     %{
       change: change_type,
@@ -624,19 +666,23 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp rank_scenarios(scenarios) do
     scenarios
-    |> Enum.sort_by(fn s ->
-      # Sort by priority score (impact * confidence / effort)
-      s.priority_score
-    end, :desc)
+    |> Enum.sort_by(
+      fn s ->
+        # Sort by priority score (impact * confidence / effort)
+        s.priority_score
+      end,
+      :desc
+    )
   end
 
   defp calculate_priority_score(multiplier, confidence, effort) do
-    effort_weight = case effort do
-      "low" -> 1.0
-      "medium" -> 0.7
-      "high" -> 0.4
-      _ -> 0.5
-    end
+    effort_weight =
+      case effort do
+        "low" -> 1.0
+        "medium" -> 0.7
+        "high" -> 0.4
+        _ -> 0.5
+      end
 
     Float.round(multiplier * confidence * effort_weight, 3)
   end
@@ -646,7 +692,8 @@ defmodule Sparkline.Core.CounterfactualEngine do
       %{
         change: scenario.change,
         delta: scenario.delta,
-        explanation: "#{scenario.explanation} could increase reach by #{scenario.expected_improvement_pct}%",
+        explanation:
+          "#{scenario.explanation} could increase reach by #{scenario.expected_improvement_pct}%",
         confidence: scenario.confidence,
         implementation: scenario.implementation
       }
@@ -658,17 +705,19 @@ defmodule Sparkline.Core.CounterfactualEngine do
       nil
     else
       # Calculate compound multiplier (diminishing returns)
-      combined_multiplier = scenarios
-      |> Enum.map(fn s -> s.delta + 1 end)
-      |> Enum.reduce(1.0, fn mult, acc ->
-        # Apply diminishing returns: each additional change has 80% effectiveness
-        acc * (1 + (mult - 1) * 0.8)
-      end)
+      combined_multiplier =
+        scenarios
+        |> Enum.map(fn s -> s.delta + 1 end)
+        |> Enum.reduce(1.0, fn mult, acc ->
+          # Apply diminishing returns: each additional change has 80% effectiveness
+          acc * (1 + (mult - 1) * 0.8)
+        end)
 
-      new_distribution = apply_multiplier_to_distribution(
-        base_distribution.engagement_distribution,
-        combined_multiplier
-      )
+      new_distribution =
+        apply_multiplier_to_distribution(
+          base_distribution.engagement_distribution,
+          combined_multiplier
+        )
 
       %{
         total_delta: Float.round(combined_multiplier - 1, 2),
@@ -696,9 +745,10 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp calculate_total_improvement(scenarios) do
     # Sum of individual improvements (not compound)
-    total = scenarios
-    |> Enum.map(fn s -> s.expected_improvement_pct end)
-    |> Enum.sum()
+    total =
+      scenarios
+      |> Enum.map(fn s -> s.expected_improvement_pct end)
+      |> Enum.sum()
 
     Float.round(total, 1)
   end
@@ -710,9 +760,10 @@ defmodule Sparkline.Core.CounterfactualEngine do
       # Weighted average confidence
       total_weight = Enum.sum(Enum.map(scenarios, fn s -> s.delta end))
 
-      weighted_confidence = scenarios
-      |> Enum.map(fn s -> s.confidence * s.delta end)
-      |> Enum.sum()
+      weighted_confidence =
+        scenarios
+        |> Enum.map(fn s -> s.confidence * s.delta end)
+        |> Enum.sum()
 
       Float.round(weighted_confidence / total_weight, 2)
     end
@@ -733,29 +784,33 @@ defmodule Sparkline.Core.CounterfactualEngine do
     headline_lower = String.downcase(headline)
 
     # Check for missing elements
-    improvements = if not String.contains?(headline, "?") do
-      Map.put(improvements, "question_hook", @headline_improvements["question_hook"])
-    else
-      improvements
-    end
+    improvements =
+      if not String.contains?(headline, "?") do
+        Map.put(improvements, "question_hook", @headline_improvements["question_hook"])
+      else
+        improvements
+      end
 
-    improvements = if not Regex.match?(~r/\d+/, headline) do
-      Map.put(improvements, "number_hook", @headline_improvements["number_hook"])
-    else
-      improvements
-    end
+    improvements =
+      if not Regex.match?(~r/\d+/, headline) do
+        Map.put(improvements, "number_hook", @headline_improvements["number_hook"])
+      else
+        improvements
+      end
 
-    improvements = if not check_power_words(headline_lower) do
-      Map.put(improvements, "power_words", @headline_improvements["power_words"])
-    else
-      improvements
-    end
+    improvements =
+      if not check_power_words(headline_lower) do
+        Map.put(improvements, "power_words", @headline_improvements["power_words"])
+      else
+        improvements
+      end
 
-    improvements = if not String.match?(headline, ~r/\b(you|your)\b/i) do
-      Map.put(improvements, "personalization", @headline_improvements["personalization"])
-    else
-      improvements
-    end
+    improvements =
+      if not String.match?(headline, ~r/\b(you|your)\b/i) do
+        Map.put(improvements, "personalization", @headline_improvements["personalization"])
+      else
+        improvements
+      end
 
     improvements
   end
@@ -810,14 +865,26 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp get_optimal_formats(platform) do
     case platform do
-      "instagram" -> [{"carousel", @format_improvements["carousel"]},
-                      {"reel", @format_improvements["reel"]}]
-      "tiktok" -> [{"video", @format_improvements["video"]}]
-      "linkedin" -> [{"infographic", @format_improvements["infographic"]},
-                     {"carousel", @format_improvements["carousel"]}]
-      "x" -> [{"thread", @format_improvements["thread"]}]
-      "twitter" -> [{"thread", @format_improvements["thread"]}]
-      _ -> []
+      "instagram" ->
+        [{"carousel", @format_improvements["carousel"]}, {"reel", @format_improvements["reel"]}]
+
+      "tiktok" ->
+        [{"video", @format_improvements["video"]}]
+
+      "linkedin" ->
+        [
+          {"infographic", @format_improvements["infographic"]},
+          {"carousel", @format_improvements["carousel"]}
+        ]
+
+      "x" ->
+        [{"thread", @format_improvements["thread"]}]
+
+      "twitter" ->
+        [{"thread", @format_improvements["thread"]}]
+
+      _ ->
+        []
     end
   end
 
@@ -825,11 +892,20 @@ defmodule Sparkline.Core.CounterfactualEngine do
     content_lower = String.downcase(content)
 
     cond do
-      Regex.match?(~r/\b(lol|lmao|haha|😂|🤣)\b/, content_lower) -> "humorous"
-      Regex.match?(~r/\b(therefore|moreover|consequently|analysis)\b/, content_lower) -> "professional"
-      Regex.match?(~r/\b(learn|discover|understand|how to)\b/, content_lower) -> "educational"
-      Regex.match?(~r/\b(amazing|incredible|believe|dream)\b/, content_lower) -> "inspirational"
-      true -> "casual"
+      Regex.match?(~r/\b(lol|lmao|haha|😂|🤣)\b/, content_lower) ->
+        "humorous"
+
+      Regex.match?(~r/\b(therefore|moreover|consequently|analysis)\b/, content_lower) ->
+        "professional"
+
+      Regex.match?(~r/\b(learn|discover|understand|how to)\b/, content_lower) ->
+        "educational"
+
+      Regex.match?(~r/\b(amazing|incredible|believe|dream)\b/, content_lower) ->
+        "inspirational"
+
+      true ->
+        "casual"
     end
   end
 
@@ -845,6 +921,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
   end
 
   defp has_strong_cta?(nil), do: false
+
   defp has_strong_cta?(cta) do
     String.match?(cta, ~r/\b(click|visit|learn|sign|get|try|start|discover)\b/i)
   end
@@ -943,16 +1020,17 @@ defmodule Sparkline.Core.CounterfactualEngine do
   end
 
   defp estimate_total_time(scenarios) do
-    minutes = scenarios
-    |> Enum.map(fn s ->
-      case s.effort_level do
-        "low" -> 5
-        "medium" -> 30
-        "high" -> 120
-        _ -> 15
-      end
-    end)
-    |> Enum.sum()
+    minutes =
+      scenarios
+      |> Enum.map(fn s ->
+        case s.effort_level do
+          "low" -> 5
+          "medium" -> 30
+          "high" -> 120
+          _ -> 15
+        end
+      end)
+      |> Enum.sum()
 
     Float.round(minutes / 60, 1)
   end
@@ -990,18 +1068,23 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp validate_distribution(%{engagement_distribution: dist}) when is_map(dist) do
     required_keys = [:p50, :p75, :p90]
+
     if Enum.all?(required_keys, &Map.has_key?(dist, &1)) do
       :ok
     else
       {:error, "Distribution missing required percentiles"}
     end
   end
+
   defp validate_distribution(_), do: {:error, "Invalid base distribution"}
 
   defp validate_features(features) when is_map(features), do: :ok
   defp validate_features(_), do: {:error, "Invalid content features"}
 
-  defp validate_platform(platform) when platform in ["x", "twitter", "linkedin", "instagram", "tiktok", "threads", "facebook"], do: :ok
+  defp validate_platform(platform)
+       when platform in ["x", "twitter", "linkedin", "instagram", "tiktok", "threads", "facebook"],
+       do: :ok
+
   defp validate_platform(_), do: {:error, "Invalid platform"}
 
   # NEW: Helper functions for structure analysis
@@ -1052,11 +1135,20 @@ defmodule Sparkline.Core.CounterfactualEngine do
     content = String.downcase(content_features[:content] || "")
 
     cond do
-      String.contains?(content, "gen z") || String.contains?(content, "tiktok") -> "gen_z"
-      String.contains?(content, "professional") || String.contains?(content, "career") -> "professionals"
-      String.contains?(content, "millennial") -> "millennials"
-      String.contains?(content, "innovation") || String.contains?(content, "startup") -> "early_adopters"
-      true -> "general"
+      String.contains?(content, "gen z") || String.contains?(content, "tiktok") ->
+        "gen_z"
+
+      String.contains?(content, "professional") || String.contains?(content, "career") ->
+        "professionals"
+
+      String.contains?(content, "millennial") ->
+        "millennials"
+
+      String.contains?(content, "innovation") || String.contains?(content, "startup") ->
+        "early_adopters"
+
+      true ->
+        "general"
     end
   end
 
@@ -1070,4 +1162,5 @@ defmodule Sparkline.Core.CounterfactualEngine do
       _ -> String.capitalize(audience)
     end
   end
+
 end

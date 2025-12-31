@@ -13,8 +13,9 @@ defmodule PrismaticWeb.Schemas.SparklineAnalyzeApi do
   - Complete documentation of all epistemic fields
   """
 
-  require OpenApiSpex
   alias OpenApiSpex.Schema
+
+  require OpenApiSpex
 
   defmodule AnalyzeRequest do
     @moduledoc """
@@ -34,7 +35,8 @@ defmodule PrismaticWeb.Schemas.SparklineAnalyzeApi do
           description: "Text content to analyze for epistemic confidence and engagement prediction",
           minLength: 1,
           maxLength: 10_000,
-          example: "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement. Built with cutting-edge machine learning algorithms that analyze millions of viral posts to predict what resonates with your audience."
+          example:
+            "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement. Built with cutting-edge machine learning algorithms that analyze millions of viral posts to predict what resonates with your audience."
         },
         platform: %Schema{
           type: :string,
@@ -59,7 +61,8 @@ defmodule PrismaticWeb.Schemas.SparklineAnalyzeApi do
         }
       },
       example: %{
-        content: "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement.",
+        content:
+          "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement.",
         platform: "x",
         timing: "evening",
         mode: "core"

@@ -8,8 +8,9 @@ defmodule PrismaticWeb.Api.EnrichmentController do
 
   use PrismaticWeb, :controller
 
+  alias Hawkeye.Billing.EnrichmentUsage
+  alias Hawkeye.Billing.EntitlementEnforcer
   alias Prismatic.VisitorIntelligence.Enrichment.IpinfoClient
-  alias Hawkeye.Billing.{EntitlementEnforcer, EnrichmentUsage}
 
   require Logger
 
@@ -74,7 +75,7 @@ defmodule PrismaticWeb.Api.EnrichmentController do
           data: enrichment_data,
           metadata: %{
             enrichment_type: "ip_info",
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+            timestamp: DateTime.to_iso8601(DateTime.utc_now())
           }
         })
 
@@ -292,19 +293,20 @@ defmodule PrismaticWeb.Api.EnrichmentController do
             }
 
             # Add helpful URLs based on denial reason
-            response_data = case reason do
-              :limit_exceeded ->
-                Map.put(response_data, :upgrade_url, "#{base_url()}/billing/upgrade")
+            response_data =
+              case reason do
+                :limit_exceeded ->
+                  Map.put(response_data, :upgrade_url, "#{base_url()}/billing/upgrade")
 
-              reason when reason in [:no_subscription, :subscription_expired] ->
-                Map.put(response_data, :subscribe_url, "#{base_url()}/billing/subscribe")
+                reason when reason in [:no_subscription, :subscription_expired] ->
+                  Map.put(response_data, :subscribe_url, "#{base_url()}/billing/subscribe")
 
-              :subscription_suspended ->
-                Map.put(response_data, :billing_url, "#{base_url()}/billing")
+                :subscription_suspended ->
+                  Map.put(response_data, :billing_url, "#{base_url()}/billing")
 
-              _ ->
-                response_data
-            end
+                _ ->
+                  response_data
+              end
 
             conn
             |> put_status(:ok)

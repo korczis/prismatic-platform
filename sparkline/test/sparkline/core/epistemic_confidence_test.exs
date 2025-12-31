@@ -8,7 +8,8 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
   describe "split_confidence/3" do
     test "returns both content and model confidence scores" do
       features = %{
-        content: "Check out this amazing product! It will change your life. #amazing #productlaunch",
+        content:
+          "Check out this amazing product! It will change your life. #amazing #productlaunch",
         length: 80,
         hashtags: ["amazing", "productlaunch"],
         has_call_to_action: true,
@@ -35,7 +36,8 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
 
     test "high-quality content gets high content confidence" do
       features = %{
-        content: "5 proven strategies to improve your marketing ROI: 1) Track metrics religiously 2) A/B test everything 3) Focus on customer retention 4) Optimize conversion funnels 5) Invest in quality content. Our data shows 47% improvement in engagement. Learn more at example.com #marketing #growth",
+        content:
+          "5 proven strategies to improve your marketing ROI: 1) Track metrics religiously 2) A/B test everything 3) Focus on customer retention 4) Optimize conversion funnels 5) Invest in quality content. Our data shows 47% improvement in engagement. Learn more at example.com #marketing #growth",
         length: 280,
         hashtags: ["marketing", "growth"],
         has_call_to_action: true,
@@ -85,7 +87,8 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
 
     test "familiar domain content gets high model confidence" do
       features = %{
-        content: "Boost your social media engagement with these viral content strategies. Learn how to create trending posts that get more impressions and reach on Instagram and TikTok. Perfect for marketing professionals looking to grow their audience.",
+        content:
+          "Boost your social media engagement with these viral content strategies. Learn how to create trending posts that get more impressions and reach on Instagram and TikTok. Perfect for marketing professionals looking to grow their audience.",
         length: 200,
         hashtags: ["socialmedia", "marketing", "viral"],
         platform: "instagram"
@@ -119,9 +122,11 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
 
     test "edge cases reduce model confidence" do
       features = %{
-        content: String.duplicate("A", 10001),  # Very long repetitive content
+        # Very long repetitive content
+        content: String.duplicate("A", 10001),
         length: 10001,
-        hashtags: Enum.map(1..35, fn i -> "hashtag#{i}" end)  # Too many hashtags
+        # Too many hashtags
+        hashtags: Enum.map(1..35, fn i -> "hashtag#{i}" end)
       }
 
       context = %{platform: "twitter"}
@@ -129,7 +134,11 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
       result = EpistemicConfidence.split_confidence(features, context)
 
       assert result.model_confidence < 0.5
-      assert Enum.any?(result.epistemic_warnings, &String.contains?(&1, "Unusual content patterns"))
+
+      assert Enum.any?(
+               result.epistemic_warnings,
+               &String.contains?(&1, "Unusual content patterns")
+             )
     end
 
     test "total confidence uses geometric mean" do
@@ -167,10 +176,12 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
 
     test "generates appropriate recommendations" do
       features = %{
-        content: "Buy now!",  # Low quality content
+        # Low quality content
+        content: "Buy now!",
         length: 8,
         hashtags: [],
-        has_call_to_action: true,  # Has CTA but nothing else
+        # Has CTA but nothing else
+        has_call_to_action: true,
         numbers_count: 0,
         link_count: 0
       }
@@ -183,10 +194,10 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
       assert length(result.recommendations) > 0
       # Should recommend improvements for low quality content
       assert Enum.any?(result.recommendations, fn rec ->
-        String.contains?(rec, "evidence") or
-        String.contains?(rec, "structure") or
-        String.contains?(rec, "call-to-action")
-      end)
+               String.contains?(rec, "evidence") or
+                 String.contains?(rec, "structure") or
+                 String.contains?(rec, "call-to-action")
+             end)
     end
 
     test "confidence factors provide detailed breakdown" do
@@ -220,34 +231,37 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
 
   describe "batch_split_confidence/3" do
     test "processes multiple items in parallel" do
-      features_list = Enum.map(1..10, fn i ->
-        %{
-          content: "Batch test content #{i}",
-          length: 50 * i,
-          hashtags: ["batch#{i}"]
-        }
-      end)
+      features_list =
+        Enum.map(1..10, fn i ->
+          %{
+            content: "Batch test content #{i}",
+            length: 50 * i,
+            hashtags: ["batch#{i}"]
+          }
+        end)
 
       context = %{platform: "twitter"}
 
       results = EpistemicConfidence.batch_split_confidence(features_list, context)
 
       assert length(results) == 10
+
       assert Enum.all?(results, fn r ->
-        is_float(r.content_confidence) and
-        is_float(r.model_confidence) and
-        is_float(r.total_confidence)
-      end)
+               is_float(r.content_confidence) and
+                 is_float(r.model_confidence) and
+                 is_float(r.total_confidence)
+             end)
     end
 
     test "batch processing maintains performance" do
-      features_list = Enum.map(1..20, fn i ->
-        %{
-          content: "Performance batch test #{i} with reasonable content",
-          length: 100,
-          hashtags: ["perf", "test#{i}"]
-        }
-      end)
+      features_list =
+        Enum.map(1..20, fn i ->
+          %{
+            content: "Performance batch test #{i} with reasonable content",
+            length: 100,
+            hashtags: ["perf", "test#{i}"]
+          }
+        end)
 
       context = %{platform: "linkedin"}
 
@@ -267,7 +281,8 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
         content: "🔥🔥🔥 AMAZING DEAL 🔥🔥🔥 $$$$$$$$$$$$$$$$$$$$",
         length: 45,
         hashtags: [],
-        platform: "cryptochain"  # Unknown platform
+        # Unknown platform
+        platform: "cryptochain"
       }
 
       context = %{platform: "cryptochain"}
@@ -279,13 +294,14 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
 
       # Should warn about various issues
       assert String.contains?(warnings_text, "Platform") or
-             String.contains?(warnings_text, "Model confidence") or
-             String.contains?(warnings_text, "Unusual")
+               String.contains?(warnings_text, "Model confidence") or
+               String.contains?(warnings_text, "Unusual")
     end
 
     test "no warnings for high-quality familiar content" do
       features = %{
-        content: "Here are 5 proven marketing strategies to boost ROI: Focus on customer retention, optimize conversion funnels, test everything, track metrics, and create quality content. #marketing #growth",
+        content:
+          "Here are 5 proven marketing strategies to boost ROI: Focus on customer retention, optimize conversion funnels, test everything, track metrics, and create quality content. #marketing #growth",
         length: 180,
         hashtags: ["marketing", "growth"],
         has_call_to_action: true,
@@ -308,14 +324,18 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
 
     test "appropriate recommendations when content good but model uncertain" do
       features = %{
-        content: "Обсуждение топологических кубитов и квантовой коррекции ошибок с использованием поверхностных кодов.",  # Non-English reduces model confidence
+        # Non-English reduces model confidence
+        content:
+          "Обсуждение топологических кубитов и квантовой коррекции ошибок с использованием поверхностных кодов.",
         length: 120,
-        hashtags: ["квантовый", "вычисления", "физика"],  # Non-English hashtags
+        # Non-English hashtags
+        hashtags: ["квантовый", "вычисления", "физика"],
         has_paragraphs: true,
         numbers_count: 0,
         link_count: 0,
         contains_specific_claims: true,
-        platform: "academic_journal_xyz"  # Clearly unknown platform
+        # Clearly unknown platform
+        platform: "academic_journal_xyz"
       }
 
       context = %{platform: "academic_journal_xyz"}
@@ -323,18 +343,21 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
       result = EpistemicConfidence.split_confidence(features, context)
 
       # Content should be decent but model should be uncertain due to unfamiliar domain/language
-      assert result.content_confidence > 0.4  # Some quality indicators present
-      assert result.model_confidence < 0.6  # Should be low due to unknown platform and non-English
+      # Some quality indicators present
+      assert result.content_confidence > 0.4
+      # Should be low due to unknown platform and non-English
+      assert result.model_confidence < 0.6
 
       # Should recommend monitoring due to uncertainty OR get general improvement recommendations
-      assert length(result.recommendations) > 0  # Should have some recommendations
+      # Should have some recommendations
+      assert length(result.recommendations) > 0
       # At least one recommendation should be relevant
       assert Enum.any?(result.recommendations, fn rec ->
-        String.contains?(rec, "monitor") or
-        String.contains?(rec, "uncertain") or
-        String.contains?(rec, "data") or
-        String.contains?(rec, "evidence")
-      end)
+               String.contains?(rec, "monitor") or
+                 String.contains?(rec, "uncertain") or
+                 String.contains?(rec, "data") or
+                 String.contains?(rec, "evidence")
+             end)
     end
   end
 end

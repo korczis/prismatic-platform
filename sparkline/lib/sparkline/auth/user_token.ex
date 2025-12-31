@@ -59,7 +59,9 @@ defmodule Sparkline.Auth.UserToken do
   @spec build_session_token(User.t()) :: {String.t(), t()}
   def build_session_token(user) do
     token = :crypto.strong_rand_bytes(@rand_size)
-    {Base.url_encode64(token, padding: false), %UserToken{token: token, context: "session", user_id: user.id}}
+
+    {Base.url_encode64(token, padding: false),
+     %UserToken{token: token, context: "session", user_id: user.id}}
   end
 
   @doc """

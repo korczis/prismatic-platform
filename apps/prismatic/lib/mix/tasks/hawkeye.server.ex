@@ -104,6 +104,7 @@ defmodule Mix.Tasks.Hawkeye.Server do
 
   @requirements ["app.config"]
 
+  @impl Mix.Task
   def run(_args) do
     Mix.shell().info("""
     🦅 ARCHER SUPREME HAWKEYE SERVER

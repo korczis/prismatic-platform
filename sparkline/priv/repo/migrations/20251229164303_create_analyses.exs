@@ -72,35 +72,37 @@ defmodule Sparkline.Repo.Migrations.CreateAnalyses do
 
     # Add trigger to validate status transitions
     execute """
-    CREATE OR REPLACE FUNCTION validate_analysis_status() RETURNS trigger AS $$
-    BEGIN
-      IF NEW.status NOT IN ('pending', 'processing', 'completed', 'failed', 'cancelled') THEN
-        RAISE EXCEPTION 'Invalid status: %', NEW.status;
-      END IF;
+            CREATE OR REPLACE FUNCTION validate_analysis_status() RETURNS trigger AS $$
+            BEGIN
+              IF NEW.status NOT IN ('pending', 'processing', 'completed', 'failed', 'cancelled') THEN
+                RAISE EXCEPTION 'Invalid status: %', NEW.status;
+              END IF;
 
-      -- Set timestamps based on status changes
-      IF NEW.status = 'processing' AND OLD.status = 'pending' THEN
-        NEW.started_at = CURRENT_TIMESTAMP;
-      ELSIF NEW.status = 'completed' AND OLD.status = 'processing' THEN
-        NEW.completed_at = CURRENT_TIMESTAMP;
-        IF NEW.started_at IS NOT NULL THEN
-          NEW.processing_time_ms = EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - NEW.started_at)) * 1000;
-        END IF;
-      ELSIF NEW.status = 'failed' AND OLD.status IN ('pending', 'processing') THEN
-        NEW.failed_at = CURRENT_TIMESTAMP;
-      END IF;
+              -- Set timestamps based on status changes
+              IF NEW.status = 'processing' AND OLD.status = 'pending' THEN
+                NEW.started_at = CURRENT_TIMESTAMP;
+              ELSIF NEW.status = 'completed' AND OLD.status = 'processing' THEN
+                NEW.completed_at = CURRENT_TIMESTAMP;
+                IF NEW.started_at IS NOT NULL THEN
+                  NEW.processing_time_ms = EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - NEW.started_at)) * 1000;
+                END IF;
+              ELSIF NEW.status = 'failed' AND OLD.status IN ('pending', 'processing') THEN
+                NEW.failed_at = CURRENT_TIMESTAMP;
+              END IF;
 
-      RETURN NEW;
-    END;
-    $$ LANGUAGE plpgsql;
-    """, "DROP FUNCTION IF EXISTS validate_analysis_status()"
+              RETURN NEW;
+            END;
+            $$ LANGUAGE plpgsql;
+            """,
+            "DROP FUNCTION IF EXISTS validate_analysis_status()"
 
     execute """
-    CREATE TRIGGER validate_analysis_status_trigger
-    BEFORE UPDATE ON analyses
-    FOR EACH ROW
-    WHEN (OLD.status IS DISTINCT FROM NEW.status)
-    EXECUTE FUNCTION validate_analysis_status();
-    """, "DROP TRIGGER IF EXISTS validate_analysis_status_trigger ON analyses"
+            CREATE TRIGGER validate_analysis_status_trigger
+            BEFORE UPDATE ON analyses
+            FOR EACH ROW
+            WHEN (OLD.status IS DISTINCT FROM NEW.status)
+            EXECUTE FUNCTION validate_analysis_status();
+            """,
+            "DROP TRIGGER IF EXISTS validate_analysis_status_trigger ON analyses"
   end
 end

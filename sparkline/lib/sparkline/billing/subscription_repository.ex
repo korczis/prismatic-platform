@@ -38,11 +38,12 @@ defmodule Sparkline.Billing.SubscriptionRepository do
   - Uses composite index on workspace_id and status
   """
   def get_active_by_workspace(workspace_id) do
-    query = from s in Subscription,
-            where: s.workspace_id == ^workspace_id,
-            where: s.status in ["active", "trialing"],
-            order_by: [desc: s.inserted_at],
-            limit: 1
+    query =
+      from s in Subscription,
+        where: s.workspace_id == ^workspace_id,
+        where: s.status in ["active", "trialing"],
+        order_by: [desc: s.inserted_at],
+        limit: 1
 
     case Repo.one(query) do
       nil -> {:error, :not_found}
@@ -77,7 +78,8 @@ defmodule Sparkline.Billing.SubscriptionRepository do
         |> Subscription.changeset(attrs)
         |> Repo.update()
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -93,17 +95,19 @@ defmodule Sparkline.Billing.SubscriptionRepository do
 
     case get(subscription_id) do
       {:ok, subscription} ->
-        attrs = if at_period_end do
-          %{cancel_at_period_end: true}
-        else
-          %{status: "canceled", canceled_at: now}
-        end
+        attrs =
+          if at_period_end do
+            %{cancel_at_period_end: true}
+          else
+            %{status: "canceled", canceled_at: now}
+          end
 
         subscription
         |> Subscription.changeset(attrs)
         |> Repo.update()
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -124,10 +128,11 @@ defmodule Sparkline.Billing.SubscriptionRepository do
     }
 
     # Get active subscription if exists
-    subscription_id = case get_active_by_workspace(workspace_id) do
-      {:ok, sub} -> sub.id
-      _ -> nil
-    end
+    subscription_id =
+      case get_active_by_workspace(workspace_id) do
+        {:ok, sub} -> sub.id
+        _ -> nil
+      end
 
     attrs = if subscription_id, do: Map.put(attrs, :subscription_id, subscription_id), else: attrs
 
@@ -146,20 +151,21 @@ defmodule Sparkline.Billing.SubscriptionRepository do
   def record_usage_bulk(events) when is_list(events) do
     timestamp = DateTime.utc_now()
 
-    entries = Enum.map(events, fn event ->
-      %{
-        id: Ecto.UUID.generate(),
-        workspace_id: event.workspace_id,
-        event_type: event.event_type,
-        quantity: event[:quantity] || 1,
-        timestamp: event[:timestamp] || timestamp,
-        metadata: event[:metadata] || %{},
-        subscription_id: event[:subscription_id],
-        user_id: event[:user_id],
-        api_key_id: event[:api_key_id],
-        inserted_at: timestamp
-      }
-    end)
+    entries =
+      Enum.map(events, fn event ->
+        %{
+          id: Ecto.UUID.generate(),
+          workspace_id: event.workspace_id,
+          event_type: event.event_type,
+          quantity: event[:quantity] || 1,
+          timestamp: event[:timestamp] || timestamp,
+          metadata: event[:metadata] || %{},
+          subscription_id: event[:subscription_id],
+          user_id: event[:user_id],
+          api_key_id: event[:api_key_id],
+          inserted_at: timestamp
+        }
+      end)
 
     case Repo.insert_all(UsageEvent, entries) do
       {count, _} -> {:ok, count}
@@ -175,15 +181,17 @@ defmodule Sparkline.Billing.SubscriptionRepository do
   - Uses indexed timestamp queries
   """
   def get_usage_summary(workspace_id, start_date, end_date) do
-    query = from u in UsageEvent,
-            where: u.workspace_id == ^workspace_id,
-            where: u.timestamp >= ^start_date,
-            where: u.timestamp <= ^end_date,
-            group_by: u.event_type,
-            select: {u.event_type, sum(u.quantity)}
+    query =
+      from u in UsageEvent,
+        where: u.workspace_id == ^workspace_id,
+        where: u.timestamp >= ^start_date,
+        where: u.timestamp <= ^end_date,
+        group_by: u.event_type,
+        select: {u.event_type, sum(u.quantity)}
 
-    summary = Repo.all(query)
-              |> Enum.into(%{})
+    summary =
+      Repo.all(query)
+      |> Enum.into(%{})
 
     {:ok, summary}
   end
@@ -201,23 +209,26 @@ defmodule Sparkline.Billing.SubscriptionRepository do
     start_date = Keyword.get(opts, :start_date)
     end_date = Keyword.get(opts, :end_date)
 
-    query = from u in UsageEvent,
-            where: u.workspace_id == ^workspace_id,
-            order_by: [desc: u.timestamp],
-            limit: ^limit,
-            offset: ^offset
+    query =
+      from u in UsageEvent,
+        where: u.workspace_id == ^workspace_id,
+        order_by: [desc: u.timestamp],
+        limit: ^limit,
+        offset: ^offset
 
-    query = if start_date do
-      where(query, [u], u.timestamp >= ^start_date)
-    else
-      query
-    end
+    query =
+      if start_date do
+        where(query, [u], u.timestamp >= ^start_date)
+      else
+        query
+      end
 
-    query = if end_date do
-      where(query, [u], u.timestamp <= ^end_date)
-    else
-      query
-    end
+    query =
+      if end_date do
+        where(query, [u], u.timestamp <= ^end_date)
+      else
+        query
+      end
 
     events = Repo.all(query)
     {:ok, events}
@@ -236,26 +247,29 @@ defmodule Sparkline.Billing.SubscriptionRepository do
         start_date = subscription.current_period_start || DateTime.utc_now()
         end_date = subscription.current_period_end || DateTime.utc_now()
 
-        query = from u in UsageEvent,
-                where: u.workspace_id == ^workspace_id,
-                where: u.timestamp >= ^start_date,
-                where: u.timestamp <= ^end_date,
-                select: %{
-                  total_events: count(u.id),
-                  total_quantity: sum(u.quantity),
-                  by_type: fragment(
-                    "jsonb_object_agg(?, ?)",
-                    u.event_type,
-                    fragment("sum(?)", u.quantity)
-                  )
-                }
+        query =
+          from u in UsageEvent,
+            where: u.workspace_id == ^workspace_id,
+            where: u.timestamp >= ^start_date,
+            where: u.timestamp <= ^end_date,
+            select: %{
+              total_events: count(u.id),
+              total_quantity: sum(u.quantity),
+              by_type:
+                fragment(
+                  "jsonb_object_agg(?, ?)",
+                  u.event_type,
+                  fragment("sum(?)", u.quantity)
+                )
+            }
 
         case Repo.one(query) do
           nil -> {:ok, %{total_events: 0, total_quantity: 0, by_type: %{}}}
           result -> {:ok, result}
         end
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -270,11 +284,12 @@ defmodule Sparkline.Billing.SubscriptionRepository do
     limit = Keyword.get(opts, :limit, 10)
     offset = Keyword.get(opts, :offset, 0)
 
-    query = from i in Invoice,
-            where: i.subscription_id == ^subscription_id,
-            order_by: [desc: i.inserted_at],
-            limit: ^limit,
-            offset: ^offset
+    query =
+      from i in Invoice,
+        where: i.subscription_id == ^subscription_id,
+        order_by: [desc: i.inserted_at],
+        limit: ^limit,
+        offset: ^offset
 
     invoices = Repo.all(query)
     {:ok, invoices}
@@ -290,26 +305,29 @@ defmodule Sparkline.Billing.SubscriptionRepository do
   def check_usage_limits(workspace_id) do
     with {:ok, subscription} <- get_active_by_workspace(workspace_id),
          {:ok, usage} <- calculate_current_usage(workspace_id) do
-
       limits = get_plan_limits(subscription.plan_id)
 
       exceeded = []
 
       # Check analysis limit
       analysis_count = Map.get(usage.by_type, "analysis", 0)
-      exceeded = if analysis_count > limits.max_analyses do
-        [{:analyses, analysis_count, limits.max_analyses} | exceeded]
-      else
-        exceeded
-      end
+
+      exceeded =
+        if analysis_count > limits.max_analyses do
+          [{:analyses, analysis_count, limits.max_analyses} | exceeded]
+        else
+          exceeded
+        end
 
       # Check API call limit
       api_count = Map.get(usage.by_type, "api_call", 0)
-      exceeded = if api_count > limits.max_api_calls do
-        [{:api_calls, api_count, limits.max_api_calls} | exceeded]
-      else
-        exceeded
-      end
+
+      exceeded =
+        if api_count > limits.max_api_calls do
+          [{:api_calls, api_count, limits.max_api_calls} | exceeded]
+        else
+          exceeded
+        end
 
       if Enum.empty?(exceeded) do
         {:ok, :within_limits}
@@ -325,7 +343,7 @@ defmodule Sparkline.Billing.SubscriptionRepository do
     case plan_id do
       "free" -> %{max_analyses: 10, max_api_calls: 1000}
       "starter" -> %{max_analyses: 50, max_api_calls: 10000}
-      "professional" -> %{max_analyses: 500, max_api_calls: 100000}
+      "professional" -> %{max_analyses: 500, max_api_calls: 100_000}
       "enterprise" -> %{max_analyses: :unlimited, max_api_calls: :unlimited}
       _ -> %{max_analyses: 10, max_api_calls: 1000}
     end

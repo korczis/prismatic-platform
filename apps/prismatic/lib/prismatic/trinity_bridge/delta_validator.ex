@@ -108,11 +108,13 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
 
     # Calculate performance improvement
     avg_full_time = cache.statistics.average_full_time_ms
-    improvement = if avg_full_time > 0 and validation_type == :delta do
-      Float.round((1 - duration_ms / avg_full_time) * 100, 1)
-    else
-      0.0
-    end
+
+    improvement =
+      if avg_full_time > 0 and validation_type == :delta do
+        Float.round((1 - duration_ms / avg_full_time) * 100, 1)
+      else
+        0.0
+      end
 
     # Extract result components - result is {status, violations, validated_count, changed_count, updated_cache}
     {result_status, violations, validated_count, changed_count, result_cache} = result
@@ -142,7 +144,10 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
       performance_improvement: improvement
     }
 
-    log_info("[DeltaValidator] Validation complete: #{result_status} in #{duration_ms}ms", verbose)
+    log_info(
+      "[DeltaValidator] Validation complete: #{result_status} in #{duration_ms}ms",
+      verbose
+    )
 
     {:ok, final_result}
   end
@@ -210,14 +215,18 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
   end
 
   # Detect changes with a provided cache (internal function)
-  @spec do_detect_changes(ValidationCache.t(), keyword()) :: {:ok, [String.t()]} | {:error, term()}
+  @spec do_detect_changes(ValidationCache.t(), keyword()) ::
+          {:ok, [String.t()]} | {:error, term()}
   defp do_detect_changes(cache, opts) do
     verbose = Keyword.get(opts, :verbose, false)
 
     # Get all current entity paths
     current_entities = discover_all_entities()
 
-    log_info("[DeltaValidator] Checking #{length(current_entities)} entities for changes...", verbose)
+    log_info(
+      "[DeltaValidator] Checking #{length(current_entities)} entities for changes...",
+      verbose
+    )
 
     # Check each entity for changes
     changed =
@@ -239,7 +248,10 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
 
     all_changes = changed ++ deleted
 
-    log_info("[DeltaValidator] Detected #{length(changed)} modified, #{length(deleted)} deleted", verbose)
+    log_info(
+      "[DeltaValidator] Detected #{length(changed)} modified, #{length(deleted)} deleted",
+      verbose
+    )
 
     {:ok, all_changes}
   end
@@ -298,16 +310,21 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
 
     # Clean up deleted entities from cache
     current_paths = MapSet.new(all_entities)
+
     cleaned_entities =
       updated_cache.entities
       |> Enum.filter(fn {path, _} -> MapSet.member?(current_paths, path) end)
       |> Map.new()
 
-    final_cache = %{updated_cache | entities: cleaned_entities}
-    |> ValidationCache.update_entity_count(map_size(cleaned_entities))
+    final_cache =
+      %{updated_cache | entities: cleaned_entities}
+      |> ValidationCache.update_entity_count(map_size(cleaned_entities))
 
     # Update last full validation timestamp
-    final_cache = %{final_cache | last_full_validation: DateTime.utc_now() |> DateTime.to_iso8601()}
+    final_cache = %{
+      final_cache
+      | last_full_validation: DateTime.utc_now() |> DateTime.to_iso8601()
+    }
 
     status = if Enum.empty?(violations), do: :success, else: :failure
 
@@ -326,7 +343,10 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
       # Return the existing cache when no changes
       {:delta, {:success, [], 0, 0, cache}}
     else
-      log_info("[DeltaValidator] Validating #{length(changed_entities)} changed entities", verbose)
+      log_info(
+        "[DeltaValidator] Validating #{length(changed_entities)} changed entities",
+        verbose
+      )
 
       # Validate only changed entities
       {updated_cache, violations} = validate_entity_list(changed_entities, cache, opts)
@@ -390,6 +410,7 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
 
     # Build cache entry
     status = if Enum.empty?(violations), do: :valid, else: :invalid
+
     entry = %{
       checksum: checksum,
       last_validated: DateTime.utc_now() |> DateTime.to_iso8601(),
@@ -411,12 +432,14 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
           extract_violations(entity_path, result)
 
         {:error, reason} ->
-          [%{
-            entity_id: Path.basename(entity_path),
-            verification_type: :verification_error,
-            reason: inspect(reason),
-            severity: :high
-          }]
+          [
+            %{
+              entity_id: Path.basename(entity_path),
+              verification_type: :verification_error,
+              reason: inspect(reason),
+              severity: :high
+            }
+          ]
       end
     else
       # Fallback: basic entity validation without TrinityBridgeEnforcer
@@ -430,35 +453,50 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
 
     # Check for required spec fields
     spec = entity.spec || %{}
-    violations = if spec["id"] == nil and Map.get(spec, :id) == nil do
-      [%{
-        entity_id: Path.basename(entity_path, ".md"),
-        verification_type: :spec_validation,
-        reason: "Entity missing required 'id' field in spec",
-        severity: :medium
-      } | violations]
-    else
-      violations
-    end
+
+    violations =
+      if spec["id"] == nil and Map.get(spec, :id) == nil do
+        [
+          %{
+            entity_id: Path.basename(entity_path, ".md"),
+            verification_type: :spec_validation,
+            reason: "Entity missing required 'id' field in spec",
+            severity: :medium
+          }
+          | violations
+        ]
+      else
+        violations
+      end
 
     # Check file is readable
-    violations = case File.read(entity_path) do
-      {:ok, content} when byte_size(content) > 0 -> violations
-      {:ok, _} ->
-        [%{
-          entity_id: Path.basename(entity_path, ".md"),
-          verification_type: :content_validation,
-          reason: "Entity file is empty",
-          severity: :high
-        } | violations]
-      {:error, reason} ->
-        [%{
-          entity_id: Path.basename(entity_path, ".md"),
-          verification_type: :file_validation,
-          reason: "Cannot read entity file: #{inspect(reason)}",
-          severity: :critical
-        } | violations]
-    end
+    violations =
+      case File.read(entity_path) do
+        {:ok, content} when byte_size(content) > 0 ->
+          violations
+
+        {:ok, _} ->
+          [
+            %{
+              entity_id: Path.basename(entity_path, ".md"),
+              verification_type: :content_validation,
+              reason: "Entity file is empty",
+              severity: :high
+            }
+            | violations
+          ]
+
+        {:error, reason} ->
+          [
+            %{
+              entity_id: Path.basename(entity_path, ".md"),
+              verification_type: :file_validation,
+              reason: "Cannot read entity file: #{inspect(reason)}",
+              severity: :critical
+            }
+            | violations
+          ]
+      end
 
     violations
   end
@@ -467,17 +505,24 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
     entity_id = Path.basename(entity_path, ".md")
 
     # Extract violations from each verification type
-    violation_types = [:lean4_verification, :prolog_verification, :kuzu_verification, :monte_carlo_verification]
+    violation_types = [
+      :lean4_verification,
+      :prolog_verification,
+      :kuzu_verification,
+      :monte_carlo_verification
+    ]
 
     Enum.flat_map(violation_types, fn vtype ->
       case Map.get(result, vtype) do
         {:violation, reason} ->
-          [%{
-            entity_id: entity_id,
-            verification_type: vtype,
-            reason: reason,
-            severity: get_violation_severity(vtype)
-          }]
+          [
+            %{
+              entity_id: entity_id,
+              verification_type: vtype,
+              reason: reason,
+              severity: get_violation_severity(vtype)
+            }
+          ]
 
         _ ->
           []
@@ -504,7 +549,9 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
   end
 
   defp discover_entities_in_path(base_path, pattern) do
-    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", base_path], stderr_to_stdout: true) do
+    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", base_path],
+           stderr_to_stdout: true
+         ) do
       {output, 0} ->
         output
         |> String.split("\n", trim: true)

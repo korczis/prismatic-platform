@@ -65,11 +65,20 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
   """
 
   use GenServer
+
+  alias PrismaticWeb.Metrics.HistoryManager
+  alias PrismaticWeb.Metrics.HistoryManagerOptimized
+  alias PrismaticWeb.Metrics.NablaInfinityEngine
+  alias PrismaticWeb.Metrics.ThreeNLEngine
+
   require Logger
 
-  @health_check_interval 5_000  # 5 seconds
-  @meta_metrics_interval 10_000  # 10 seconds
-  @alert_check_interval 5_000  # 5 seconds
+  # 5 seconds
+  @health_check_interval 5_000
+  # 10 seconds
+  @meta_metrics_interval 10_000
+  # 5 seconds
+  @alert_check_interval 5_000
 
   defstruct [
     :components,
@@ -83,11 +92,11 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
 
   @type health_status :: :healthy | :degraded | :unhealthy
   @type component_health :: %{
-    name: atom(),
-    status: health_status(),
-    details: map(),
-    last_check: DateTime.t()
-  }
+          name: atom(),
+          status: health_status(),
+          details: map(),
+          last_check: DateTime.t()
+        }
 
   ## Public API
 
@@ -116,12 +125,10 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
   """
   @spec liveness() :: :ok | {:error, :not_alive}
   def liveness do
-    try do
-      # Simple check - can we respond?
-      GenServer.call(__MODULE__, :liveness, 1_000)
-    catch
-      :exit, _ -> {:error, :not_alive}
-    end
+    # Simple check - can we respond?
+    GenServer.call(__MODULE__, :liveness, 1_000)
+  catch
+    :exit, _ -> {:error, :not_alive}
   end
 
   @doc """
@@ -245,6 +252,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
       else
         {:error, :not_ready}
       end
+
     {:reply, result, state}
   end
 
@@ -296,13 +304,15 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
     export = %{
       overall_status: state.health_status,
       last_check: state.last_health_check,
-      components: Enum.map(state.components, fn {name, health} ->
-        %{name: name, status: health.status, details: health.details}
-      end),
+      components:
+        Enum.map(state.components, fn {name, health} ->
+          %{name: name, status: health.status, details: health.details}
+        end),
       meta_metrics: state.meta_metrics,
       active_alerts: Enum.count(state.alerts, fn {_name, alert} -> alert.enabled end),
       recent_alerts: Enum.take(state.alert_history, 10)
     }
+
     {:reply, {:ok, export}, state}
   end
 
@@ -421,7 +431,8 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
       high_memory: %{
         name: :high_memory,
         metric: :ets_memory_bytes,
-        threshold: 500_000_000,  # 500MB
+        # 500MB
+        threshold: 500_000_000,
         operator: :gt,
         severity: :warning,
         cooldown_seconds: 300,
@@ -431,7 +442,8 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
       high_error_rate: %{
         name: :high_error_rate,
         metric: :error_rate,
-        threshold: 0.05,  # 5%
+        # 5%
+        threshold: 0.05,
         operator: :gt,
         severity: :critical,
         cooldown_seconds: 60,
@@ -456,7 +468,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
 
     # Check each component
     new_components =
-      Enum.map(state.components, fn {name, component} ->
+      Map.new(state.components, fn {name, component} ->
         {status, details} =
           try do
             component.check_fn.()
@@ -465,18 +477,14 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
               {:unhealthy, %{error: inspect(e)}}
           end
 
-        updated_component = %{component |
-          status: status,
-          details: details,
-          last_check: now
-        }
+        updated_component = %{component | status: status, details: details, last_check: now}
 
         {name, updated_component}
       end)
-      |> Enum.into(%{})
 
     # Determine overall status
     statuses = Enum.map(new_components, fn {_name, c} -> c.status end)
+
     overall_status =
       cond do
         Enum.all?(statuses, &(&1 == :healthy)) -> :healthy
@@ -491,11 +499,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
       meta_metrics_snapshot: state.meta_metrics
     }
 
-    new_state = %{state |
-      components: new_components,
-      health_status: overall_status,
-      last_health_check: now
-    }
+    new_state = %{state | components: new_components, health_status: overall_status, last_health_check: now}
 
     {health_result, new_state}
   end
@@ -507,10 +511,11 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
     ets_stats = collect_ets_stats()
 
     # Calculate rates (would need time-series data for accurate rates)
-    updated_metrics = %{state.meta_metrics |
-      ets_memory_bytes: ets_stats.total_memory,
-      ets_entry_count: ets_stats.total_entries,
-      last_collection: now
+    updated_metrics = %{
+      state.meta_metrics
+      | ets_memory_bytes: ets_stats.total_memory,
+        ets_entry_count: ets_stats.total_entries,
+        last_collection: now
     }
 
     # Emit telemetry events for external monitoring
@@ -533,7 +538,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
 
           should_trigger =
             evaluate_condition(metric_value, alert.operator, alert.threshold) and
-            can_trigger?(alert, now)
+              can_trigger?(alert, now)
 
           if should_trigger do
             alert_event = %{
@@ -557,7 +562,9 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
 
     # Log and store triggered alerts
     Enum.each(triggered_alerts, fn alert_event ->
-      Logger.warning("[HealthMonitoring] Alert #{alert_event.name} (#{alert_event.severity}): #{alert_event.metric} = #{alert_event.value} (threshold: #{alert_event.threshold})")
+      Logger.warning(
+        "[HealthMonitoring] Alert #{alert_event.name} (#{alert_event.severity}): #{alert_event.metric} = #{alert_event.value} (threshold: #{alert_event.threshold})"
+      )
 
       # Emit telemetry for external alerting systems
       :telemetry.execute(
@@ -567,9 +574,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
       )
     end)
 
-    new_history =
-      (triggered_alerts ++ state.alert_history)
-      |> Enum.take(state.config.max_alert_history)
+    new_history = Enum.take(triggered_alerts ++ state.alert_history, state.config.max_alert_history)
 
     %{state | alerts: new_alerts, alert_history: new_history}
   end
@@ -583,7 +588,9 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
 
   defp can_trigger?(alert, now) do
     case alert.last_triggered do
-      nil -> true
+      nil ->
+        true
+
       last ->
         seconds_since = DateTime.diff(now, last, :second)
         seconds_since >= alert.cooldown_seconds
@@ -593,32 +600,32 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
   ## Component Health Checks
 
   defp check_history_manager do
-    if Process.whereis(PrismaticWeb.Metrics.HistoryManager) do
-      {:healthy, %{pid: Process.whereis(PrismaticWeb.Metrics.HistoryManager)}}
+    if Process.whereis(HistoryManager) do
+      {:healthy, %{pid: Process.whereis(HistoryManager)}}
     else
       {:unhealthy, %{reason: "Process not running"}}
     end
   end
 
   defp check_history_manager_optimized do
-    if Process.whereis(PrismaticWeb.Metrics.HistoryManagerOptimized) do
-      {:healthy, %{pid: Process.whereis(PrismaticWeb.Metrics.HistoryManagerOptimized)}}
+    if Process.whereis(HistoryManagerOptimized) do
+      {:healthy, %{pid: Process.whereis(HistoryManagerOptimized)}}
     else
       {:degraded, %{reason: "Optimized manager not running, using fallback"}}
     end
   end
 
   defp check_three_nl_engine do
-    if Process.whereis(PrismaticWeb.Metrics.ThreeNLEngine) do
-      {:healthy, %{pid: Process.whereis(PrismaticWeb.Metrics.ThreeNLEngine)}}
+    if Process.whereis(ThreeNLEngine) do
+      {:healthy, %{pid: Process.whereis(ThreeNLEngine)}}
     else
       {:degraded, %{reason: "3NL Engine not running"}}
     end
   end
 
   defp check_nabla_engine do
-    if Process.whereis(PrismaticWeb.Metrics.NablaInfinityEngine) do
-      {:healthy, %{pid: Process.whereis(PrismaticWeb.Metrics.NablaInfinityEngine)}}
+    if Process.whereis(NablaInfinityEngine) do
+      {:healthy, %{pid: Process.whereis(NablaInfinityEngine)}}
     else
       {:degraded, %{reason: "NABLA Engine not running"}}
     end
@@ -628,8 +635,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
     tables = [:metrics_history, :metrics_history_optimized, :metrics_counters_optimized]
 
     existing_tables =
-      tables
-      |> Enum.filter(fn table ->
+      Enum.filter(tables, fn table ->
         case :ets.whereis(table) do
           :undefined -> false
           _ -> true
@@ -646,20 +652,27 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
     memory = :erlang.memory()
     total_mb = memory[:total] / 1_048_576
 
-    cond do
-      total_mb > 1024 -> {:degraded, %{total_mb: round(total_mb), warning: "High memory usage"}}
-      true -> {:healthy, %{total_mb: round(total_mb)}}
+    if total_mb > 1024 do
+      {:degraded, %{total_mb: round(total_mb), warning: "High memory usage"}}
+    else
+      {:healthy, %{total_mb: round(total_mb)}}
     end
   end
 
   defp collect_ets_stats do
-    tables = [:metrics_history, :metrics_history_optimized, :metrics_counters_optimized, :metrics_summary_cache_optimized]
+    tables = [
+      :metrics_history,
+      :metrics_history_optimized,
+      :metrics_counters_optimized,
+      :metrics_summary_cache_optimized
+    ]
 
     stats =
-      tables
-      |> Enum.map(fn table ->
+      Enum.map(tables, fn table ->
         case :ets.whereis(table) do
-          :undefined -> {table, 0, 0}
+          :undefined ->
+            {table, 0, 0}
+
           _ ->
             memory = :ets.info(table, :memory) * :erlang.system_info(:wordsize)
             size = :ets.info(table, :size)
@@ -673,7 +686,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
     %{
       total_memory: total_memory,
       total_entries: total_entries,
-      by_table: Enum.into(stats, %{}, fn {t, m, s} -> {t, %{memory: m, size: s}} end)
+      by_table: Map.new(stats, fn {t, m, s} -> {t, %{memory: m, size: s}} end)
     }
   end
 

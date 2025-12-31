@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Router do
   alias PrismaticWeb.Plugs.RBAC
   alias PrismaticWeb.Plugs.RequestLogger
   alias PrismaticWeb.Plugs.RequireAuthenticatedUser
+  alias PrismaticWeb.Plugs.TrackingKeyAuth
   alias PrismaticWeb.Plugs.VisitorIntelligenceRateLimit
 
   pipeline :browser do
@@ -56,9 +57,10 @@ defmodule PrismaticWeb.Router do
     plug APIAuth
   end
 
-  # Visitor Intelligence pipeline with rate limiting protection
+  # Visitor Intelligence pipeline with authentication and rate limiting protection
   pipeline :visitor_intelligence_api do
     plug :accepts, ["json"]
+    plug TrackingKeyAuth
     plug VisitorIntelligenceRateLimit
   end
 
@@ -301,12 +303,13 @@ defmodule PrismaticWeb.Router do
     live "/auth/mfa/verify", Auth.MfaVerifyLive, :index
     get "/auth/mfa/complete", AuthController, :mfa_complete
 
-    # HAWKEYE mode root routes - show landing page with CTA buttons
-    get "/", HawkeyeLandingController, :index
-    get "/visitors", PageController, :visitors_redirect
+    # HAWKEYE HEADLESS MODE - All UI routes removed per HEADLESS_ARCHITECTURE.md
+    # API-only backend service - no UI components
+    # See /api/v1/visitor-intelligence/* for API endpoints
 
-    # HAWKEYE registration page - Controller-based
-    get "/hawkeye/register", AuthController, :new_register
+    # Root route - redirect to API documentation
+    get "/", PageController, :index
+    get "/visitors", PageController, :visitors_redirect
 
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     # Health check endpoint for deployment monitoring (less strict rate limiting)
@@ -315,8 +318,6 @@ defmodule PrismaticWeb.Router do
 
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
-
-    # HAWKEYE Public Landing Page - Marketing/CTA page (moved to LiveView at line 1033)
   end
 
   # Monitoring routes
@@ -1022,23 +1023,12 @@ defmodule PrismaticWeb.Router do
     get "/docs/api", RedirectController, :api_docs
 
     # =====================================================================
-    # HAWKEYE - Visitor Intelligence Platform (M8 LiveView Dashboard)
+    # HAWKEYE - HEADLESS BACKEND SERVICE (NO UI)
     # =====================================================================
-    # Home/Landing page for HAWKEYE mode - redirect to controller
-    live "/hawkeye", Hawkeye.HomeLive, :index
-
-    # HAWKEYE Analytics Dashboard - Real-time behavioral analytics
-    live "/hawkeye/analytics", Hawkeye.AnalyticsDashboardLive, :index
-    live "/hawkeye/analytics/:tab", Hawkeye.AnalyticsDashboardLive, :tab
-
-    # HAWKEYE Session Replay - Event playback and navigation visualization
-    live "/hawkeye/sessions/:session_id/replay", Hawkeye.SessionReplayLive, :show
-
-    # HAWKEYE GDPR Dashboard - Compliance and data management
-    live "/hawkeye/gdpr", Hawkeye.GDPRDashboardLive, :index
-
-    # HAWKEYE Settings - Billing and configuration
-    live "/hawkeye/settings/billing", Hawkeye.Settings.BillingLive, :index
+    # All Hawkeye UI routes have been removed per HEADLESS_ARCHITECTURE.md
+    # Hawkeye is now a pure API backend service with no UI components
+    # Access Hawkeye functionality via REST API: /api/v1/visitor-intelligence/*
+    # =====================================================================
 
     # =====================================================================
     # AutoCrawler Dashboard - ML-Powered Web Intelligence (M8 LiveView)
@@ -1141,15 +1131,15 @@ defmodule PrismaticWeb.Router do
     # JavaScript beacon script serving
     get "/beacon.js", BeaconController, :script
 
-    # Beacon data ingestion endpoint
-    post "/beacon", BeaconController, :beacon
+    # REDIRECT: Beacon endpoint moved to /api/v1/visitor-intelligence/beacon
+    # Using 307 to preserve POST method and request body
+    post "/beacon", PrismaticWeb.RedirectController, :beacon_redirect
     options "/beacon", BeaconController, :options
 
     # 1x1 pixel tracking fallback
     get "/beacon/pixel", BeaconController, :pixel
 
-    # Test page for beacon verification (development only)
-    get "/beacon-test", BeaconController, :test_page
+    # Test page removed for production - use proper API testing tools instead
   end
 
   # Supports both HMAC-SHA256 (server-to-server) and Bearer token (SDK/client) authentication
@@ -1206,6 +1196,18 @@ defmodule PrismaticWeb.Router do
     get "/visitors/:session_id", VisitorsController, :show
   end
 
+  # Authenticated Visitor API - Workspace-scoped data retrieval
+  scope "/api/visitors", PrismaticWeb.API do
+    pipe_through :authenticated_api
+
+    # Session endpoints with workspace isolation
+    get "/sessions", VisitorsController, :sessions
+    get "/sessions/:session_id", VisitorsController, :session_detail
+
+    # Workspace analytics summary
+    get "/summary", VisitorsController, :summary
+  end
+
   # Candidate API - People Intelligence Pipeline (Issues #179-182)
   # ARCHER SUPREME Implementation
   scope "/api/candidates", PrismaticWeb.API do
@@ -1227,8 +1229,9 @@ defmodule PrismaticWeb.Router do
   scope "/api/beacon", PrismaticWeb do
     pipe_through :visitor_intelligence_api
 
-    # Main beacon endpoint for event capture
-    post "/", BeaconApiController, :beacon
+    # REDIRECT: Main beacon endpoint moved to /api/v1/visitor-intelligence/beacon
+    # Using 307 to preserve POST method and request body
+    post "/", PrismaticWeb.RedirectController, :beacon_redirect
 
     # Batch processing for high volume
     post "/batch", BeaconApiController, :batch
@@ -1243,12 +1246,37 @@ defmodule PrismaticWeb.Router do
     post "/enrich", BeaconApiController, :enrich
   end
 
+  # Enrichment API with entitlement enforcement
+  scope "/api/enrichment", PrismaticWeb.Api do
+    pipe_through :authenticated_api
+
+    # IP enrichment with entitlement checking
+    post "/ip", EnrichmentController, :enrich_ip
+
+    # Usage and entitlement status
+    get "/usage", EnrichmentController, :usage
+    get "/entitlements", EnrichmentController, :check_entitlements
+  end
+
   # Public API routes (no authentication required)
   scope "/api", PrismaticWeb do
     pipe_through :secure_api
 
     get "/health", ApiController, :health
     get "/metrics", ApiController, :metrics
+
+    # Sparkline LITE ↔ CORE Analysis API (Issue #1230)
+    scope "/sparkline" do
+      post "/analyze", Api.SparklineController, :analyze
+      post "/lite", Api.SparklineController, :lite
+      post "/core", Api.SparklineController, :core
+      get "/status", Api.SparklineController, :status
+
+      # V1 OpenAPI Testing Endpoint (OpenApiSpex + Swagger UI)
+      scope "/v1" do
+        post "/analyze", SparklineAnalyzeController, :analyze
+      end
+    end
 
     # Investigation reports download (ARCHER SUPREME)
     get "/reports/:investigation_id/download.pdf", ReportController, :download_pdf

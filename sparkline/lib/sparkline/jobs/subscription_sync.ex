@@ -35,6 +35,7 @@ defmodule Sparkline.Jobs.SubscriptionSync do
     Logger.info("Starting subscription sync...")
 
     errors = perform_sync()
+
     new_state = %{
       state
       | last_sync: DateTime.utc_now(),
@@ -70,7 +71,10 @@ defmodule Sparkline.Jobs.SubscriptionSync do
         _ -> false
       end)
 
-    Logger.info("Subscription sync completed. Synced #{length(workspaces)} workspaces, #{length(errors)} errors")
+    Logger.info(
+      "Subscription sync completed. Synced #{length(workspaces)} workspaces, #{length(errors)} errors"
+    )
+
     errors
   end
 
@@ -181,7 +185,9 @@ defmodule Sparkline.Jobs.SubscriptionSync do
 
   defp should_update_period?(subscription) do
     case subscription.current_period_end do
-      nil -> true
+      nil ->
+        true
+
       period_end ->
         DateTime.compare(DateTime.utc_now(), period_end) == :gt
     end

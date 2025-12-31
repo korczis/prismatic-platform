@@ -115,17 +115,18 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call
     # DELETE #{base_url}/subscriptions/#{subscription.external_id}?immediate=#{immediate}
 
-    attrs = if immediate do
-      %{
-        status: "canceled",
-        canceled_at: DateTime.utc_now()
-      }
-    else
-      %{
-        cancel_at_period_end: true,
-        canceled_at: DateTime.utc_now()
-      }
-    end
+    attrs =
+      if immediate do
+        %{
+          status: "canceled",
+          canceled_at: DateTime.utc_now()
+        }
+      else
+        %{
+          cancel_at_period_end: true,
+          canceled_at: DateTime.utc_now()
+        }
+      end
 
     subscription
     |> Subscription.changeset(attrs)
@@ -236,12 +237,13 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call
     # GET #{base_url}/customers/#{workspace.external_customer_id}/payment-methods
 
-    payment_methods = Repo.all(
-      from pm in PaymentMethod,
-        where: pm.workspace_id == ^workspace.id,
-        where: pm.status == "active",
-        order_by: [desc: pm.is_default, desc: pm.inserted_at]
-    )
+    payment_methods =
+      Repo.all(
+        from pm in PaymentMethod,
+          where: pm.workspace_id == ^workspace.id,
+          where: pm.status == "active",
+          order_by: [desc: pm.is_default, desc: pm.inserted_at]
+      )
 
     {:ok, payment_methods}
   end
@@ -255,13 +257,14 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call
     # POST #{base_url}/invoices
 
-    {:ok, %{
-      id: "inv_dodo_#{Ecto.UUID.generate()}",
-      workspace_id: workspace.id,
-      line_items: line_items,
-      status: "draft",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "inv_dodo_#{Ecto.UUID.generate()}",
+       workspace_id: workspace.id,
+       line_items: line_items,
+       status: "draft",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -284,13 +287,14 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call
     # GET #{base_url}/invoices?customer_id=#{workspace.external_customer_id}
 
-    invoices = Repo.all(
-      from i in Invoice,
-        where: i.workspace_id == ^workspace.id,
-        where: i.created_at >= ^start_date,
-        where: i.created_at <= ^end_date,
-        order_by: [desc: i.created_at]
-    )
+    invoices =
+      Repo.all(
+        from i in Invoice,
+          where: i.workspace_id == ^workspace.id,
+          where: i.created_at >= ^start_date,
+          where: i.created_at <= ^end_date,
+          order_by: [desc: i.created_at]
+      )
 
     {:ok, invoices}
   end
@@ -303,14 +307,17 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # POST #{base_url}/invoices/#{invoice_id}/void
 
     case Repo.get(Invoice, invoice_id) do
-      nil -> {:error, :not_found}
+      nil ->
+        {:error, :not_found}
+
       invoice ->
-        {:ok, updated} = invoice
-        |> Invoice.changeset(%{
-          status: "void",
-          voided_at: DateTime.utc_now()
-        })
-        |> Repo.update()
+        {:ok, updated} =
+          invoice
+          |> Invoice.changeset(%{
+            status: "void",
+            voided_at: DateTime.utc_now()
+          })
+          |> Repo.update()
 
         {:ok, Map.from_struct(updated)}
     end
@@ -325,15 +332,16 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call
     # POST #{base_url}/charges
 
-    {:ok, %{
-      id: "ch_dodo_#{Ecto.UUID.generate()}",
-      payment_method_id: payment_method.id,
-      amount: amount,
-      currency: currency,
-      description: description,
-      status: "succeeded",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "ch_dodo_#{Ecto.UUID.generate()}",
+       payment_method_id: payment_method.id,
+       amount: amount,
+       currency: currency,
+       description: description,
+       status: "succeeded",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -343,14 +351,15 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call
     # POST #{base_url}/refunds
 
-    {:ok, %{
-      id: "re_dodo_#{Ecto.UUID.generate()}",
-      charge_id: charge_id,
-      amount: amount,
-      reason: reason,
-      status: "succeeded",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "re_dodo_#{Ecto.UUID.generate()}",
+       charge_id: charge_id,
+       amount: amount,
+       reason: reason,
+       status: "succeeded",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -388,7 +397,8 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # 1. Computing HMAC of payload with webhook_secret
     # 2. Comparing with provided signature
 
-    :ok  # Placeholder - always valid for now
+    # Placeholder - always valid for now
+    :ok
   end
 
   # Customer Management
@@ -400,12 +410,13 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call
     # POST #{base_url}/customers
 
-    {:ok, %{
-      id: "cus_dodo_#{Ecto.UUID.generate()}",
-      workspace_id: workspace.id,
-      email: workspace.metadata["contact_email"],
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "cus_dodo_#{Ecto.UUID.generate()}",
+       workspace_id: workspace.id,
+       email: workspace.metadata["contact_email"],
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -437,11 +448,12 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call for metered billing
     # POST #{base_url}/usage-records
 
-    {:ok, %{
-      subscription_id: subscription.id,
-      usage_data: usage_data,
-      reported_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       subscription_id: subscription.id,
+       usage_data: usage_data,
+       reported_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -463,36 +475,37 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Fetch actual plans from Dodo API
     # GET #{base_url}/plans
 
-    {:ok, [
-      %{
-        id: "free",
-        name: "Free Plan",
-        amount: Decimal.new("0"),
-        currency: "USD",
-        interval: "month"
-      },
-      %{
-        id: "starter",
-        name: "Starter Plan",
-        amount: Decimal.new("29"),
-        currency: "USD",
-        interval: "month"
-      },
-      %{
-        id: "professional",
-        name: "Professional Plan",
-        amount: Decimal.new("99"),
-        currency: "USD",
-        interval: "month"
-      },
-      %{
-        id: "enterprise",
-        name: "Enterprise Plan",
-        amount: Decimal.new("299"),
-        currency: "USD",
-        interval: "month"
-      }
-    ]}
+    {:ok,
+     [
+       %{
+         id: "free",
+         name: "Free Plan",
+         amount: Decimal.new("0"),
+         currency: "USD",
+         interval: "month"
+       },
+       %{
+         id: "starter",
+         name: "Starter Plan",
+         amount: Decimal.new("29"),
+         currency: "USD",
+         interval: "month"
+       },
+       %{
+         id: "professional",
+         name: "Professional Plan",
+         amount: Decimal.new("99"),
+         currency: "USD",
+         interval: "month"
+       },
+       %{
+         id: "enterprise",
+         name: "Enterprise Plan",
+         amount: Decimal.new("299"),
+         currency: "USD",
+         interval: "month"
+       }
+     ]}
   end
 
   @impl true
@@ -503,6 +516,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # GET #{base_url}/plans/#{plan_id}
 
     {:ok, plans} = list_plans()
+
     case Enum.find(plans, &(&1.id == plan_id)) do
       nil -> {:error, :not_found}
       plan -> {:ok, plan}
@@ -518,15 +532,16 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call
     # POST #{base_url}/checkout-sessions
 
-    {:ok, %{
-      id: "cs_dodo_#{Ecto.UUID.generate()}",
-      workspace_id: workspace.id,
-      plan_id: plan_id,
-      success_url: success_url,
-      cancel_url: cancel_url,
-      url: "https://checkout.dodo.com/session/#{Ecto.UUID.generate()}",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "cs_dodo_#{Ecto.UUID.generate()}",
+       workspace_id: workspace.id,
+       plan_id: plan_id,
+       success_url: success_url,
+       cancel_url: cancel_url,
+       url: "https://checkout.dodo.com/session/#{Ecto.UUID.generate()}",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   @impl true
@@ -536,10 +551,11 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call
     # GET #{base_url}/checkout-sessions/#{session_id}
 
-    {:ok, %{
-      id: session_id,
-      status: "complete"
-    }}
+    {:ok,
+     %{
+       id: session_id,
+       status: "complete"
+     }}
   end
 
   # Portal Sessions
@@ -551,13 +567,14 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # TODO: Implement actual Dodo API call
     # POST #{base_url}/portal-sessions
 
-    {:ok, %{
-      id: "ps_dodo_#{Ecto.UUID.generate()}",
-      workspace_id: workspace.id,
-      return_url: return_url,
-      url: "https://portal.dodo.com/session/#{Ecto.UUID.generate()}",
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       id: "ps_dodo_#{Ecto.UUID.generate()}",
+       workspace_id: workspace.id,
+       return_url: return_url,
+       url: "https://portal.dodo.com/session/#{Ecto.UUID.generate()}",
+       created_at: DateTime.utc_now()
+     }}
   end
 
   # Helper Functions
@@ -574,13 +591,27 @@ defmodule Sparkline.Billing.Providers.Dodo do
 
   defp process_webhook_event(%{"type" => event_type} = payload) do
     case event_type do
-      "subscription.created" -> handle_subscription_created(payload)
-      "subscription.updated" -> handle_subscription_updated(payload)
-      "subscription.deleted" -> handle_subscription_deleted(payload)
-      "invoice.paid" -> handle_invoice_paid(payload)
-      "invoice.payment_failed" -> handle_invoice_payment_failed(payload)
-      "payment_method.attached" -> handle_payment_method_attached(payload)
-      "payment_method.detached" -> handle_payment_method_detached(payload)
+      "subscription.created" ->
+        handle_subscription_created(payload)
+
+      "subscription.updated" ->
+        handle_subscription_updated(payload)
+
+      "subscription.deleted" ->
+        handle_subscription_deleted(payload)
+
+      "invoice.paid" ->
+        handle_invoice_paid(payload)
+
+      "invoice.payment_failed" ->
+        handle_invoice_payment_failed(payload)
+
+      "payment_method.attached" ->
+        handle_payment_method_attached(payload)
+
+      "payment_method.detached" ->
+        handle_payment_method_detached(payload)
+
       _ ->
         Logger.info("Unhandled webhook event type: #{event_type}")
         {:ok, %{processed: false, event_type: event_type}}

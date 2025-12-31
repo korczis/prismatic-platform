@@ -16,7 +16,7 @@ defmodule Sparkline.Workspace do
       join: m in Membership,
       on: m.workspace_id == w.id,
       where: m.user_id == ^user_id and is_nil(m.revoked_at),
-      where: w.is_active == true,
+      where: is_nil(w.archived_at),
       select: {w, m.role}
     )
     |> Repo.all()
@@ -32,7 +32,12 @@ defmodule Sparkline.Workspace do
   Gets a workspace by slug.
   """
   def get_workspace_by_slug(slug) when is_binary(slug) do
-    Repo.get_by(Workspace, slug: slug, is_active: true)
+    from(w in Workspace,
+      where: w.slug == ^slug,
+      where: is_nil(w.archived_at),
+      limit: 1
+    )
+    |> Repo.one()
   end
 
   @doc """
@@ -68,9 +73,19 @@ defmodule Sparkline.Workspace do
   Deletes a workspace (soft delete).
   """
   def delete_workspace(%Workspace{} = workspace) do
+    # Use truncated timestamp for stability (matching schema's utc_datetime_usec type)
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
     workspace
-    |> Ecto.Changeset.change(is_active: false)
+    |> Ecto.Changeset.change(archived_at: now)
     |> Repo.update()
+  end
+
+  @doc """
+  Archives a workspace (soft delete alias).
+  """
+  def archive_workspace(%Workspace{} = workspace) do
+    delete_workspace(workspace)
   end
 
   @doc """
@@ -103,7 +118,7 @@ defmodule Sparkline.Workspace do
       user_id: user.id,
       role: role,
       invited_by_id: invited_by && invited_by.id,
-      invited_at: DateTime.utc_now()
+      invited_at: DateTime.utc_now() |> DateTime.truncate(:microsecond)
     }
 
     %Membership{}
@@ -125,18 +140,17 @@ defmodule Sparkline.Workspace do
   """
   def accept_membership(%Membership{} = membership) do
     membership
-    |> Ecto.Changeset.change(accepted_at: DateTime.utc_now())
+    |> Ecto.Changeset.change(accepted_at: DateTime.utc_now() |> DateTime.truncate(:microsecond))
     |> Repo.update()
   end
 
   @doc """
   Revokes a membership.
   """
-  def revoke_membership(%Membership{} = membership, %User{} = revoked_by) do
+  def revoke_membership(%Membership{} = membership, %User{} = _revoked_by) do
     membership
     |> Ecto.Changeset.change(%{
-      revoked_at: DateTime.utc_now(),
-      revoked_by_id: revoked_by.id
+      revoked_at: DateTime.utc_now() |> DateTime.truncate(:microsecond)
     })
     |> Repo.update()
   end
@@ -192,9 +206,10 @@ defmodule Sparkline.Workspace do
     # This would typically check against usage_events table
     # For now, returning dummy data
     %{
-      api_calls: %{used: 0, limit: workspace.api_calls_limit},
-      analyses: %{used: 0, limit: workspace.analyses_limit},
-      storage_mb: %{used: 0, limit: workspace.storage_limit_mb}
+      api_calls: %{used: 0, limit: workspace.max_api_calls_per_month},
+      analyses: %{used: 0, limit: workspace.max_analyses_per_month},
+      # Default storage limit since field doesn't exist
+      storage_mb: %{used: 0, limit: 1000}
     }
   end
 end

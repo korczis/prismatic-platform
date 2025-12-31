@@ -100,118 +100,127 @@ defmodule PrismaticOsintSources.Benchmark.CryptoIntelligence do
 
     [
       # Suite 1: Initialization
-      {"#{name}_01_init", fn ->
-        try do
-          adapter.init([])
-        rescue
-          _ -> {:error, :init_failed}
-        catch
-          _, _ -> {:error, :init_failed}
-        end
-      end},
+      {"#{name}_01_init",
+       fn ->
+         try do
+           adapter.init([])
+         rescue
+           _ -> {:error, :init_failed}
+         catch
+           _, _ -> {:error, :init_failed}
+         end
+       end},
 
       # Suite 2: Address Lookup
-      {"#{name}_02_address_lookup", fn ->
-        address = Enum.random(@sample_eth_addresses ++ @sample_btc_addresses)
+      {"#{name}_02_address_lookup",
+       fn ->
+         address = Enum.random(@sample_eth_addresses ++ @sample_btc_addresses)
 
-        %{
-          address: address,
-          found: true,
-          balance: Decimal.new("#{:rand.uniform(1000)}.#{:rand.uniform(99999999)}"),
-          tx_count: :rand.uniform(10000),
-          first_seen: DateTime.utc_now() |> DateTime.add(-365 * 3, :day),
-          last_seen: DateTime.utc_now() |> DateTime.add(-:rand.uniform(30), :day)
-        }
-      end},
+         %{
+           address: address,
+           found: true,
+           balance: Decimal.new("#{:rand.uniform(1000)}.#{:rand.uniform(99_999_999)}"),
+           tx_count: :rand.uniform(10000),
+           first_seen: DateTime.utc_now() |> DateTime.add(-365 * 3, :day),
+           last_seen: DateTime.utc_now() |> DateTime.add(-:rand.uniform(30), :day)
+         }
+       end},
 
       # Suite 3: Transaction Trace
-      {"#{name}_03_tx_trace", fn ->
-        %{
-          tx_hash: "0x#{:crypto.strong_rand_bytes(32) |> Base.encode16(case: :lower)}",
-          found: true,
-          block: :rand.uniform(19_000_000),
-          from: Enum.random(@sample_eth_addresses),
-          to: Enum.random(@sample_eth_addresses),
-          value: Decimal.new("#{:rand.uniform(100)}.#{:rand.uniform(99999999)}"),
-          gas_used: 21000 + :rand.uniform(100_000),
-          status: :success
-        }
-      end},
+      {"#{name}_03_tx_trace",
+       fn ->
+         %{
+           tx_hash: "0x#{:crypto.strong_rand_bytes(32) |> Base.encode16(case: :lower)}",
+           found: true,
+           block: :rand.uniform(19_000_000),
+           from: Enum.random(@sample_eth_addresses),
+           to: Enum.random(@sample_eth_addresses),
+           value: Decimal.new("#{:rand.uniform(100)}.#{:rand.uniform(99_999_999)}"),
+           gas_used: 21000 + :rand.uniform(100_000),
+           status: :success
+         }
+       end},
 
       # Suite 4: Balance Query
-      {"#{name}_04_balance_query", fn ->
-        address = Enum.random(@sample_eth_addresses)
+      {"#{name}_04_balance_query",
+       fn ->
+         address = Enum.random(@sample_eth_addresses)
 
-        %{
-          address: address,
-          eth_balance: Decimal.new("#{:rand.uniform(1000)}.#{:rand.uniform(99999999)}"),
-          token_balances: Enum.map(1..5, fn i ->
-            %{
-              token: "Token#{i}",
-              symbol: "TKN#{i}",
-              balance: Decimal.new("#{:rand.uniform(10000)}")
-            }
-          end)
-        }
-      end},
+         %{
+           address: address,
+           eth_balance: Decimal.new("#{:rand.uniform(1000)}.#{:rand.uniform(99_999_999)}"),
+           token_balances:
+             Enum.map(1..5, fn i ->
+               %{
+                 token: "Token#{i}",
+                 symbol: "TKN#{i}",
+                 balance: Decimal.new("#{:rand.uniform(10000)}")
+               }
+             end)
+         }
+       end},
 
       # Suite 5: Risk Assessment
-      {"#{name}_05_risk_assessment", fn ->
-        address = Enum.random(@sample_eth_addresses)
+      {"#{name}_05_risk_assessment",
+       fn ->
+         address = Enum.random(@sample_eth_addresses)
 
-        %{
-          address: address,
-          risk_score: :rand.uniform() * 100,
-          risk_level: Enum.random([:low, :medium, :high, :critical]),
-          flags: Enum.take_random([:mixer, :exchange, :defi, :nft, :gambling], :rand.uniform(3)),
-          sanctions_hit: false,
-          exposure: %{
-            direct: :rand.uniform() * 10,
-            indirect: :rand.uniform() * 5
-          }
-        }
-      end},
+         %{
+           address: address,
+           risk_score: :rand.uniform() * 100,
+           risk_level: Enum.random([:low, :medium, :high, :critical]),
+           flags: Enum.take_random([:mixer, :exchange, :defi, :nft, :gambling], :rand.uniform(3)),
+           sanctions_hit: false,
+           exposure: %{
+             direct: :rand.uniform() * 10,
+             indirect: :rand.uniform() * 5
+           }
+         }
+       end},
 
       # Suite 6: Rate Limit Check
-      {"#{name}_06_rate_limit", fn ->
-        %{
-          limit: 5,
-          remaining: :rand.uniform(5),
-          reset_at: DateTime.utc_now() |> DateTime.add(1, :second)
-        }
-      end},
+      {"#{name}_06_rate_limit",
+       fn ->
+         %{
+           limit: 5,
+           remaining: :rand.uniform(5),
+           reset_at: DateTime.utc_now() |> DateTime.add(1, :second)
+         }
+       end},
 
       # Suite 7: Batch Address Processing
-      {"#{name}_07_batch_addresses", fn ->
-        Enum.map(@sample_eth_addresses, fn addr ->
-          %{
-            address: addr,
-            status: :resolved,
-            balance: Decimal.new("#{:rand.uniform(1000)}")
-          }
-        end)
-      end},
+      {"#{name}_07_batch_addresses",
+       fn ->
+         Enum.map(@sample_eth_addresses, fn addr ->
+           %{
+             address: addr,
+             status: :resolved,
+             balance: Decimal.new("#{:rand.uniform(1000)}")
+           }
+         end)
+       end},
 
       # Suite 8: Error Handling
-      {"#{name}_08_error_handling", fn ->
-        try do
-          case adapter.init(api_key: "") do
-            {:error, _} -> :ok
-            {:ok, _} -> {:error, :should_have_failed}
-          end
-        rescue
-          _ -> :ok
-        catch
-          _, _ -> :ok
-        end
-      end}
+      {"#{name}_08_error_handling",
+       fn ->
+         try do
+           case adapter.init(api_key: "") do
+             {:error, _} -> :ok
+             {:ok, _} -> {:error, :should_have_failed}
+           end
+         rescue
+           _ -> :ok
+         catch
+           _, _ -> :ok
+         end
+       end}
     ]
   end
 
   defp analyze_results(_benchee_result) do
     %{
       category: :crypto_intelligence,
-      adapters: @adapters |> Enum.map(&Module.split(&1) |> List.last()),
+      adapters: @adapters |> Enum.map(&(Module.split(&1) |> List.last())),
       suites_per_adapter: 8,
       total_benchmarks: length(@adapters) * 8,
       timestamp: DateTime.utc_now(),

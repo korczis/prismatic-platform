@@ -41,7 +41,8 @@ defmodule Sparkline.Core.OrchestratorTest do
       assert Map.has_key?(result.core_results, :platform)
       assert Map.has_key?(result.core_results, :counterfactual)
       assert Map.has_key?(result.core_results, :audience)
-      assert result.orchestration_time_ms < 100  # Should be fast even in CORE
+      # Should be fast even in CORE
+      assert result.orchestration_time_ms < 100
     end
 
     test "validates request format" do
@@ -92,7 +93,8 @@ defmodule Sparkline.Core.OrchestratorTest do
     test "handles component failures gracefully in CORE mode" do
       # This test assumes some components might fail with certain inputs
       request = %{
-        text: "",  # Empty text might cause some components to fail
+        # Empty text might cause some components to fail
+        text: "",
         mode: :core
       }
 
@@ -172,10 +174,11 @@ defmodule Sparkline.Core.OrchestratorTest do
     test "orchestration overhead is under 10ms" do
       request = %{text: @sample_text, mode: :lite}
 
-      measurements = for _ <- 1..10 do
-        assert {:ok, result} = Orchestrator.analyze(request)
-        result.orchestration_time_ms
-      end
+      measurements =
+        for _ <- 1..10 do
+          assert {:ok, result} = Orchestrator.analyze(request)
+          result.orchestration_time_ms
+        end
 
       avg_time = Enum.sum(measurements) / length(measurements)
       max_time = Enum.max(measurements)
@@ -192,13 +195,14 @@ defmodule Sparkline.Core.OrchestratorTest do
       total_time = System.monotonic_time(:millisecond) - start
 
       # Sum of component execution times
-      component_times = if result.core_results do
-        Enum.reduce(result.core_results, 0, fn {_component, data}, acc ->
-          acc + Map.get(data, :execution_time_ms, 0)
-        end)
-      else
-        0
-      end
+      component_times =
+        if result.core_results do
+          Enum.reduce(result.core_results, 0, fn {_component, data}, acc ->
+            acc + Map.get(data, :execution_time_ms, 0)
+          end)
+        else
+          0
+        end
 
       epistemic_time = Map.get(result.lite_results, :execution_time_ms, 0)
       total_component_time = component_times + epistemic_time
@@ -206,7 +210,7 @@ defmodule Sparkline.Core.OrchestratorTest do
       # Total time should be less than sum of components (parallel execution)
       # Allow some overhead for task spawning and coordination
       assert total_time < total_component_time * 0.6,
-        "Parallel execution not efficient: total=#{total_time}ms, components=#{total_component_time}ms"
+             "Parallel execution not efficient: total=#{total_time}ms, components=#{total_component_time}ms"
     end
   end
 
@@ -226,7 +230,8 @@ defmodule Sparkline.Core.OrchestratorTest do
       request = %{
         text: @sample_text,
         mode: :core,
-        options: [timeout: 1]  # Very short timeout
+        # Very short timeout
+        options: [timeout: 1]
       }
 
       capture_log(fn ->

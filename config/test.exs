@@ -180,6 +180,23 @@ config :prismatic_dark, PrismaticDarkWeb.Endpoint,
 # Configure PrismaticDark for test environment (educational simulation)
 config :prismatic_dark, :environment_type, :synthetic_educational
 
+# ============================================================================
+# HAWKEYE DATABASE CONFIGURATION (TEST)
+# ============================================================================
+config :prismatic_hawkeye, PrismaticHawkeye.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "hawkeye_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: 10
+
+# Configure Hawkeye Web endpoint for tests
+config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4003],
+  secret_key_base: "hawkeye_test_secret_base_***REMOVED***",
+  server: false
+
 # Configure IR/PVM Repo for testing
 config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   username: "postgres",
@@ -228,12 +245,6 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4002],
   secret_key_base: "***REMOVED***",
   # Disable server by default, enable only for E2E tests with server: true tag
-  server: false
-
-# Configure Hawkeye Web endpoint for tests
-config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4003],
-  secret_key_base: "hawkeye_test_secret_base_***REMOVED***",
   server: false
 
 # Database configuration for PrismaticWeb app (LLM Hub) - Test
@@ -300,14 +311,3 @@ config :wallaby,
   endpoint: PrismaticWeb.Endpoint,
   # Enable SQL sandbox for E2E tests
   sql_sandbox: true
-
-# ============================================================================
-# HAWKEYE DATABASE CONFIGURATION (TEST)
-# ============================================================================
-config :prismatic_hawkeye, PrismaticHawkeye.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "hawkeye_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: 10

@@ -143,7 +143,9 @@ defmodule Mix.Tasks.Evidence.Enforce do
                  "100",
                  "--page",
                  to_string(page)
-               ], stderr_to_stdout: true) do
+               ],
+               stderr_to_stdout: true
+             ) do
           {output, 0} ->
             issues =
               output

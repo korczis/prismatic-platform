@@ -34,19 +34,27 @@ defmodule Sparkline.Core.EpistemicConfidence do
 
   # Domain keywords for model confidence assessment
   @high_confidence_domains %{
-    "marketing" => ~w[engagement viral social media content hashtag trending audience reach impressions],
-    "education" => ~w[learn tutorial guide howto explain teach lesson course educational knowledge],
-    "technology" => ~w[code api software development programming tech digital app platform system],
+    "marketing" =>
+      ~w[engagement viral social media content hashtag trending audience reach impressions],
+    "education" =>
+      ~w[learn tutorial guide howto explain teach lesson course educational knowledge],
+    "technology" =>
+      ~w[code api software development programming tech digital app platform system],
     "business" => ~w[roi revenue profit growth strategy market customer sales conversion metrics]
   }
 
   # Edge case patterns that reduce model confidence
   @edge_case_patterns [
-    ~r/[^\x00-\x7F]{10,}/u,           # Non-ASCII heavy content
-    ~r/\b[A-Z]{15,}\b/,              # Excessive acronyms
-    ~r/(?:[\p{So}\p{Sk}]){5,}/u,     # Symbol-heavy content
-    ~r/\d{20,}/,                      # Very long number sequences
-    ~r/(.)\1{10,}/                    # Excessive character repetition
+    # Non-ASCII heavy content
+    ~r/[^\x00-\x7F]{10,}/u,
+    # Excessive acronyms
+    ~r/\b[A-Z]{15,}\b/,
+    # Symbol-heavy content
+    ~r/(?:[\p{So}\p{Sk}]){5,}/u,
+    # Very long number sequences
+    ~r/\d{20,}/,
+    # Excessive character repetition
+    ~r/(.)\1{10,}/
   ]
 
   @doc """
@@ -86,11 +94,20 @@ defmodule Sparkline.Core.EpistemicConfidence do
       Logger.warning("Epistemic confidence calculation exceeded budget: #{processing_time}ms")
     end
 
+    # Wave 4: Add coherence explanation when confidence differs
+    epistemic_split =
+      if abs(content_confidence - model_confidence) > 0.3 do
+        generate_confidence_split_explanation(content_confidence, model_confidence, features, context)
+      else
+        nil
+      end
+
     %{
       content_confidence: Float.round(content_confidence, 3),
       model_confidence: Float.round(model_confidence, 3),
       total_confidence: Float.round(total_confidence, 3),
       epistemic_warnings: warnings,
+      epistemic_split: epistemic_split,
       confidence_factors: %{
         content: analyze_content_factors(features),
         model: analyze_model_factors(features, context)
@@ -157,12 +174,14 @@ defmodule Sparkline.Core.EpistemicConfidence do
     scores = []
 
     # Length appropriateness
-    length_score = cond do
-      features[:length] < 20 -> 0.2
-      features[:length] > 5000 -> 0.4
-      features[:length] >= 100 and features[:length] <= 1000 -> 1.0
-      true -> 0.7
-    end
+    length_score =
+      cond do
+        features[:length] < 20 -> 0.2
+        features[:length] > 5000 -> 0.4
+        features[:length] >= 100 and features[:length] <= 1000 -> 1.0
+        true -> 0.7
+      end
+
     scores = [length_score | scores]
 
     # Paragraph structure
@@ -170,8 +189,10 @@ defmodule Sparkline.Core.EpistemicConfidence do
     scores = [paragraph_score | scores]
 
     # Sentence variety
-    sentence_score = if features[:avg_sentence_length] && features[:avg_sentence_length] > 5 && features[:avg_sentence_length] < 25,
-      do: 1.0, else: 0.6
+    sentence_score =
+      if features[:avg_sentence_length] && features[:avg_sentence_length] > 5 &&
+           features[:avg_sentence_length] < 25, do: 1.0, else: 0.6
+
     scores = [sentence_score | scores]
 
     # Calculate average
@@ -183,20 +204,24 @@ defmodule Sparkline.Core.EpistemicConfidence do
     scores = []
 
     # Presence of numbers/data
-    data_score = cond do
-      features[:numbers_count] && features[:numbers_count] > 5 -> 1.0
-      features[:numbers_count] && features[:numbers_count] > 2 -> 0.8
-      features[:numbers_count] && features[:numbers_count] > 0 -> 0.6
-      true -> 0.3
-    end
+    data_score =
+      cond do
+        features[:numbers_count] && features[:numbers_count] > 5 -> 1.0
+        features[:numbers_count] && features[:numbers_count] > 2 -> 0.8
+        features[:numbers_count] && features[:numbers_count] > 0 -> 0.6
+        true -> 0.3
+      end
+
     scores = [data_score | scores]
 
     # Links and references
-    link_score = cond do
-      features[:link_count] && features[:link_count] > 3 -> 0.9
-      features[:link_count] && features[:link_count] > 0 -> 0.7
-      true -> 0.4
-    end
+    link_score =
+      cond do
+        features[:link_count] && features[:link_count] > 3 -> 0.9
+        features[:link_count] && features[:link_count] > 0 -> 0.7
+        true -> 0.4
+      end
+
     scores = [link_score | scores]
 
     # Specificity (opposite of vagueness)
@@ -230,7 +255,9 @@ defmodule Sparkline.Core.EpistemicConfidence do
     scores = []
 
     # Emotional resonance
-    emotion_score = if features[:emotion_words] && features[:emotion_words] > 0, do: 0.9, else: 0.4
+    emotion_score =
+      if features[:emotion_words] && features[:emotion_words] > 0, do: 0.9, else: 0.4
+
     scores = [emotion_score | scores]
 
     # Question presence
@@ -238,11 +265,13 @@ defmodule Sparkline.Core.EpistemicConfidence do
     scores = [question_score | scores]
 
     # Hashtag optimization
-    hashtag_score = cond do
-      length(features[:hashtags] || []) >= 3 and length(features[:hashtags] || []) <= 7 -> 1.0
-      length(features[:hashtags] || []) > 0 -> 0.7
-      true -> 0.3
-    end
+    hashtag_score =
+      cond do
+        length(features[:hashtags] || []) >= 3 and length(features[:hashtags] || []) <= 7 -> 1.0
+        length(features[:hashtags] || []) > 0 -> 0.7
+        true -> 0.3
+      end
+
     scores = [hashtag_score | scores]
 
     # Hook quality
@@ -258,26 +287,32 @@ defmodule Sparkline.Core.EpistemicConfidence do
     platform = context[:platform] || "general"
 
     # Check for domain keyword matches
-    domain_scores = @high_confidence_domains
-    |> Enum.map(fn {domain, keywords} ->
-      matches = Enum.count(keywords, fn keyword ->
-        String.contains?(String.downcase(content_text), keyword)
+    domain_scores =
+      @high_confidence_domains
+      |> Enum.map(fn {domain, keywords} ->
+        matches =
+          Enum.count(keywords, fn keyword ->
+            String.contains?(String.downcase(content_text), keyword)
+          end)
+
+        # 3+ keywords = full confidence
+        score = min(matches / 3, 1.0)
+        {domain, score}
       end)
 
-      score = min(matches / 3, 1.0)  # 3+ keywords = full confidence
-      {domain, score}
-    end)
-
     # Take the highest domain match
-    max_domain_score = domain_scores
-    |> Enum.map(fn {_, score} -> score end)
-    |> Enum.max(fn -> 0.3 end)  # Base confidence even for unknown domains
+    max_domain_score =
+      domain_scores
+      |> Enum.map(fn {_, score} -> score end)
+      # Base confidence even for unknown domains
+      |> Enum.max(fn -> 0.3 end)
 
     # Platform familiarity bonus
-    platform_bonus = case platform do
-      p when p in ["x", "twitter", "linkedin", "instagram", "tiktok"] -> 0.2
-      _ -> 0.0
-    end
+    platform_bonus =
+      case platform do
+        p when p in ["x", "twitter", "linkedin", "instagram", "tiktok"] -> 0.2
+        _ -> 0.0
+      end
 
     min(max_domain_score + platform_bonus, 1.0)
   end
@@ -285,22 +320,29 @@ defmodule Sparkline.Core.EpistemicConfidence do
   # Assess input quality and completeness
   defp assess_input_quality(features) do
     required_features = [
-      :content, :length, :hashtags, :platform,
-      :language, :has_media, :engagement_triggers
+      :content,
+      :length,
+      :hashtags,
+      :platform,
+      :language,
+      :has_media,
+      :engagement_triggers
     ]
 
-    present_count = Enum.count(required_features, fn key ->
-      Map.has_key?(features, key) && features[key] != nil
-    end)
+    present_count =
+      Enum.count(required_features, fn key ->
+        Map.has_key?(features, key) && features[key] != nil
+      end)
 
     completeness = present_count / length(required_features)
 
     # Check for data quality issues
-    quality_penalty = cond do
-      features[:length] == 0 -> 0.5
-      features[:content] == "" -> 0.5
-      true -> 0.0
-    end
+    quality_penalty =
+      cond do
+        features[:length] == 0 -> 0.5
+        features[:content] == "" -> 0.5
+        true -> 0.0
+      end
 
     max(completeness - quality_penalty, 0.1)
   end
@@ -309,19 +351,21 @@ defmodule Sparkline.Core.EpistemicConfidence do
   defp detect_edge_cases(features) do
     content = features[:content] || ""
 
-    edge_case_score = @edge_case_patterns
-    |> Enum.map(fn pattern ->
-      if Regex.match?(pattern, content), do: 0.2, else: 0.0
-    end)
-    |> Enum.sum()
+    edge_case_score =
+      @edge_case_patterns
+      |> Enum.map(fn pattern ->
+        if Regex.match?(pattern, content), do: 0.2, else: 0.0
+      end)
+      |> Enum.sum()
 
     # Check for unusual feature combinations
-    unusual_score = cond do
-      features[:length] && features[:length] > 10000 -> 0.3
-      features[:length] && features[:length] < 10 -> 0.3
-      length(features[:hashtags] || []) > 30 -> 0.3
-      true -> 0.0
-    end
+    unusual_score =
+      cond do
+        features[:length] && features[:length] > 10000 -> 0.3
+        features[:length] && features[:length] < 10 -> 0.3
+        length(features[:hashtags] || []) > 30 -> 0.3
+        true -> 0.0
+      end
 
     min(edge_case_score + unusual_score, 1.0)
   end
@@ -331,39 +375,46 @@ defmodule Sparkline.Core.EpistemicConfidence do
     warnings = []
 
     # Low model confidence warning
-    warnings = if model_confidence < 0.5 do
-      ["Model confidence low: Predictions may be unreliable for this content type" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if model_confidence < 0.5 do
+        ["Model confidence low: Predictions may be unreliable for this content type" | warnings]
+      else
+        warnings
+      end
 
     # Domain unfamiliarity warning
-    warnings = if model_confidence < 0.6 && !detected_known_domain?(features) do
-      ["Content appears to be outside primary training domains" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if model_confidence < 0.6 && !detected_known_domain?(features) do
+        ["Content appears to be outside primary training domains" | warnings]
+      else
+        warnings
+      end
 
     # Edge case warnings
-    warnings = if detect_edge_cases(features) > 0.3 do
-      ["Unusual content patterns detected that may affect prediction accuracy" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if detect_edge_cases(features) > 0.3 do
+        ["Unusual content patterns detected that may affect prediction accuracy" | warnings]
+      else
+        warnings
+      end
 
     # Input quality warnings
-    warnings = if assess_input_quality(features) < 0.5 do
-      ["Incomplete or low-quality input data may affect analysis accuracy" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if assess_input_quality(features) < 0.5 do
+        ["Incomplete or low-quality input data may affect analysis accuracy" | warnings]
+      else
+        warnings
+      end
 
     # Platform-specific warnings
-    warnings = case context[:platform] do
-      p when p not in ["x", "twitter", "linkedin", "instagram", "tiktok", "threads"] ->
-        ["Platform '#{p}' has limited training data - predictions may vary" | warnings]
-      _ -> warnings
-    end
+    warnings =
+      case context[:platform] do
+        p when p not in ["x", "twitter", "linkedin", "instagram", "tiktok", "threads"] ->
+          ["Platform '#{p}' has limited training data - predictions may vary" | warnings]
+
+        _ ->
+          warnings
+      end
 
     Enum.reverse(warnings)
   end
@@ -374,9 +425,11 @@ defmodule Sparkline.Core.EpistemicConfidence do
 
     @high_confidence_domains
     |> Enum.any?(fn {_domain, keywords} ->
-      matching_keywords = Enum.count(keywords, fn keyword ->
-        String.contains?(content_text, keyword)
-      end)
+      matching_keywords =
+        Enum.count(keywords, fn keyword ->
+          String.contains?(content_text, keyword)
+        end)
+
       matching_keywords >= 2
     end)
   end
@@ -407,45 +460,108 @@ defmodule Sparkline.Core.EpistemicConfidence do
     :math.sqrt(content_conf * model_conf)
   end
 
+  # Wave 4: Explain confidence split when they significantly differ
+  defp generate_confidence_split_explanation(content_conf, model_conf, features, context) do
+    platform = context[:platform] || "unknown"
+
+    cond do
+      content_conf > model_conf + 0.3 ->
+        # Content is good but model uncertain
+        case platform do
+          p when p in ["instagram", "tiktok"] ->
+            "Content quality is strong (#{Float.round(content_conf * 100, 0)}%) but this appears to be a unique style. Monitor engagement closely."
+
+          "linkedin" ->
+            "Professional content quality is high (#{Float.round(content_conf * 100, 0)}%) but topic may be niche. Track industry response."
+
+          _ ->
+            "Content structure is solid (#{Float.round(content_conf * 100, 0)}%) but prediction confidence is lower (#{Float.round(model_conf * 100, 0)}%). This may be innovative content worth testing."
+        end
+
+      model_conf > content_conf + 0.3 ->
+        # Model confident but content needs work
+        missing = []
+        missing = if length(features[:hashtags] || []) == 0, do: ["hashtags" | missing], else: missing
+        missing = if features[:length] < 50, do: ["more detail" | missing], else: missing
+        missing = if not Map.get(features, :has_call_to_action, false), do: ["clear CTA" | missing], else: missing
+
+        if Enum.empty?(missing) do
+          "Analysis model is confident (#{Float.round(model_conf * 100, 0)}%) but content could be enhanced. Consider adding personality or unique perspective."
+        else
+          "Pattern recognition is strong (#{Float.round(model_conf * 100, 0)}%) but content needs: #{Enum.join(missing, ", ")}."
+        end
+
+      true ->
+        nil
+    end
+  end
+
   # Generate actionable recommendations based on confidence split
   defp generate_confidence_recommendations(content_conf, model_conf) do
     recommendations = []
 
     # Content improvement recommendations
-    recommendations = if content_conf < 0.7 do
-      content_recs = []
-      content_recs = if content_conf < 0.4, do: ["Add specific data points or evidence" | content_recs], else: content_recs
-      content_recs = if content_conf < 0.5, do: ["Include a clear call-to-action" | content_recs], else: content_recs
-      content_recs = if content_conf < 0.6, do: ["Optimize content structure with paragraphs" | content_recs], else: content_recs
-      recommendations ++ content_recs
-    else
-      recommendations
-    end
+    recommendations =
+      if content_conf < 0.7 do
+        content_recs = []
+
+        content_recs =
+          if content_conf < 0.4,
+            do: ["Add specific data points or evidence" | content_recs],
+            else: content_recs
+
+        content_recs =
+          if content_conf < 0.5,
+            do: ["Include a clear call-to-action" | content_recs],
+            else: content_recs
+
+        content_recs =
+          if content_conf < 0.6,
+            do: ["Optimize content structure with paragraphs" | content_recs],
+            else: content_recs
+
+        recommendations ++ content_recs
+      else
+        recommendations
+      end
 
     # Model confidence recommendations
-    recommendations = if model_conf < 0.6 do
-      model_recs = []
-      model_recs = if model_conf < 0.3, do: ["Consider A/B testing due to prediction uncertainty" | model_recs], else: model_recs
-      model_recs = if model_conf < 0.5, do: ["Gather more engagement data for this content type" | model_recs], else: model_recs
-      recommendations ++ model_recs
-    else
-      recommendations
-    end
+    recommendations =
+      if model_conf < 0.6 do
+        model_recs = []
+
+        model_recs =
+          if model_conf < 0.3,
+            do: ["Consider A/B testing due to prediction uncertainty" | model_recs],
+            else: model_recs
+
+        model_recs =
+          if model_conf < 0.5,
+            do: ["Gather more engagement data for this content type" | model_recs],
+            else: model_recs
+
+        recommendations ++ model_recs
+      else
+        recommendations
+      end
 
     # Combined recommendations
-    recommendations = if content_conf > 0.7 && model_conf < 0.6 do
-      ["Content quality is good but predictions uncertain - monitor closely" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if content_conf > 0.7 && model_conf < 0.6 do
+        ["Content quality is good but predictions uncertain - monitor closely" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if content_conf < 0.5 && model_conf > 0.7 do
-      ["Model confident but content needs improvement - focus on quality" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if content_conf < 0.5 && model_conf > 0.7 do
+        ["Model confident but content needs improvement - focus on quality" | recommendations]
+      else
+        recommendations
+      end
 
-    Enum.take(recommendations, 5)  # Limit to top 5 recommendations
+    # Limit to top 5 recommendations
+    Enum.take(recommendations, 5)
   end
 
   @doc """

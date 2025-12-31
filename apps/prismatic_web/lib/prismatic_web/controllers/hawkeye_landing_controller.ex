@@ -1,29 +1,31 @@
 defmodule PrismaticWeb.HawkeyeLandingController do
   @moduledoc """
-  HAWKEYE Public Landing Page Controller (Controller-based, Non-LiveView)
+  HAWKEYE API-Only Response Controller
 
-  Handles the public-facing landing page for HAWKEYE visitor intelligence platform.
-  No authentication required, no tracking, GDPR-first positioning.
-  Eliminates LiveView refresh loop by using plain controller-rendered HEEx page.
+  Hawkeye is now a headless backend service with no UI components.
+  This controller returns API information for any attempts to access UI routes.
 
-  ## Features
-  - Hero section with value proposition
-  - Product features overview
-  - Epistemic honesty block
-  - Privacy-first messaging
-  - Clear CTAs (Sign Up / Log In)
+  See HAWKEYE_HEADLESS_ARCHITECTURE.md for complete architecture details.
   """
   use PrismaticWeb, :controller
 
-  @doc "Render the HAWKEYE landing page with landing layout"
+  @doc "Return API-only mode information"
   def index(conn, _params) do
     conn
-    |> put_layout({PrismaticWeb.Layouts, :landing})
-    |> assign(:page_title, "HAWKEYE - Privacy-First B2B Visitor Intelligence")
-    |> assign(
-      :meta_description,
-      "Understand company intent and decision-maker signals without forms, dark patterns, or black-box identification."
-    )
-    |> render(:index)
+    |> put_status(:ok)
+    |> json(%{
+      service: "Hawkeye Visitor Intelligence",
+      mode: "headless",
+      api_only: true,
+      message: "Hawkeye is a backend-only API service. No UI components available.",
+      api_documentation: "/api/v1/visitor-intelligence",
+      endpoints: %{
+        tracker: "GET /api/v1/visitor-intelligence/tracker.js",
+        beacon: "POST /api/v1/visitor-intelligence/beacon",
+        events: "POST /api/v1/visitor-intelligence/events",
+        session: "GET /api/v1/visitor-intelligence/session/:visitor_id",
+        health: "GET /api/v1/visitor-intelligence/health"
+      }
+    })
   end
 end

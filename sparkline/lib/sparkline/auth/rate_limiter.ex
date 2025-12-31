@@ -71,16 +71,17 @@ defmodule Sparkline.Auth.RateLimiter do
     minute_ok = check_limit(minute_key, now, 60, limits.per_minute)
     hour_ok = check_limit(hour_key, now, 3600, limits.per_hour)
 
-    result = if minute_ok and hour_ok do
-      # Increment counters
-      increment_counter(minute_key, now, 60)
-      increment_counter(hour_key, now, 3600)
-      {:ok, :allowed}
-    else
-      # Calculate retry after (in seconds)
-      retry_after = if not minute_ok, do: 60, else: 3600
-      {:error, :rate_limited, retry_after}
-    end
+    result =
+      if minute_ok and hour_ok do
+        # Increment counters
+        increment_counter(minute_key, now, 60)
+        increment_counter(hour_key, now, 3600)
+        {:ok, :allowed}
+      else
+        # Calculate retry after (in seconds)
+        retry_after = if not minute_ok, do: 60, else: 3600
+        {:error, :rate_limited, retry_after}
+      end
 
     {:reply, result, state}
   end
@@ -125,7 +126,8 @@ defmodule Sparkline.Auth.RateLimiter do
   def handle_info(:cleanup, state) do
     # Clean up old entries
     now = System.system_time(:second)
-    cutoff_time = now - 3600  # Keep last hour of data
+    # Keep last hour of data
+    cutoff_time = now - 3600
 
     :ets.select_delete(@table_name, [
       {
@@ -152,7 +154,9 @@ defmodule Sparkline.Auth.RateLimiter do
     window_start = now - window_seconds
 
     case :ets.lookup(@table_name, key) do
-      [] -> 0
+      [] ->
+        0
+
       [{^key, entries}] ->
         # Count entries within the window
         entries

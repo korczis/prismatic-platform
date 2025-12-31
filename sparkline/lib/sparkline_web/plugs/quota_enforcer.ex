@@ -25,6 +25,7 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
     unless opts[:event_type] do
       raise ArgumentError, "QuotaEnforcer requires :event_type option"
     end
+
     opts
   end
 
@@ -48,6 +49,7 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
       case workspace do
         nil ->
           Logger.warning("QuotaEnforcer: No workspace in conn.assigns")
+
           conn
           |> put_status(:unauthorized)
           |> json(%{error: "Workspace not found"})
@@ -87,7 +89,8 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
 
       {:error, :no_quota_defined} ->
         Logger.warning("No quota defined for event_type: #{event_type}")
-        conn  # Allow through if quota not defined
+        # Allow through if quota not defined
+        conn
 
       {:error, reason} ->
         Logger.error("Failed to check quota: #{inspect(reason)}")
@@ -111,7 +114,9 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
       }
 
       case Billing.record_usage(workspace, event_type, metadata) do
-        {:ok, _} -> :ok
+        {:ok, _} ->
+          :ok
+
         {:error, reason} ->
           Logger.error("Failed to record usage: #{inspect(reason)}")
       end

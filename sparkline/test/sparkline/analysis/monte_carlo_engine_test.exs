@@ -16,9 +16,9 @@ defmodule Sparkline.Analysis.MonteCarloEngineTest do
       result = MonteCarloEngine.simulate(features)
 
       assert %SimulationResult{
-        viral_probability: viral_prob,
-        fail_probability: fail_prob
-      } = result
+               viral_probability: viral_prob,
+               fail_probability: fail_prob
+             } = result
 
       assert viral_prob >= 0.0 and viral_prob <= 1.0
       assert fail_prob >= 0.0 and fail_prob <= 1.0
@@ -56,7 +56,7 @@ defmodule Sparkline.Analysis.MonteCarloEngineTest do
 
       # Results should differ (with very high probability)
       assert result1.viral_probability != result2.viral_probability or
-             result1.fail_probability != result2.fail_probability
+               result1.fail_probability != result2.fail_probability
     end
 
     test "respects sample bounds (128-512)" do

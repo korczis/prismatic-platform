@@ -265,7 +265,10 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
             {:ok, score} -> {user_id, score}
             {:error, reason} -> {user_id, {:error, reason}}
           end
-        end, max_concurrency: 8, timeout: 30_000)
+        end,
+        max_concurrency: 8,
+        timeout: 30_000
+      )
       |> Enum.reduce(%{}, fn {:ok, {user_id, result}}, acc ->
         Map.put(acc, user_id, result)
       end)

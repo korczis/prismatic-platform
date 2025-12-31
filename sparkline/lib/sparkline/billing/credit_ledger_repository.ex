@@ -27,12 +27,14 @@ defmodule Sparkline.Billing.CreditLedgerRepository do
 
     schema "credit_transactions" do
       field :workspace_id, :binary_id
-      field :transaction_type, :string  # debit, credit
+      # debit, credit
+      field :transaction_type, :string
       field :amount, :decimal
       field :balance_before, :decimal
       field :balance_after, :decimal
       field :description, :string
-      field :reference_type, :string  # invoice, adjustment, purchase, refund
+      # invoice, adjustment, purchase, refund
+      field :reference_type, :string
       field :reference_id, :string
       field :metadata, :map, default: %{}
       field :idempotency_key, :string
@@ -76,11 +78,12 @@ defmodule Sparkline.Billing.CreditLedgerRepository do
   - Uses optimized query on indexed workspace_id
   """
   def get_balance(workspace_id) do
-    query = from t in CreditTransaction,
-            where: t.workspace_id == ^workspace_id,
-            order_by: [desc: t.inserted_at],
-            limit: 1,
-            select: t.balance_after
+    query =
+      from t in CreditTransaction,
+        where: t.workspace_id == ^workspace_id,
+        order_by: [desc: t.inserted_at],
+        limit: 1,
+        select: t.balance_after
 
     case Repo.one(query) do
       nil -> {:ok, Decimal.new(0)}
@@ -199,29 +202,33 @@ defmodule Sparkline.Billing.CreditLedgerRepository do
     end_date = Keyword.get(opts, :end_date)
     transaction_type = Keyword.get(opts, :transaction_type)
 
-    query = from t in CreditTransaction,
-            where: t.workspace_id == ^workspace_id,
-            order_by: [desc: t.inserted_at],
-            limit: ^limit,
-            offset: ^offset
+    query =
+      from t in CreditTransaction,
+        where: t.workspace_id == ^workspace_id,
+        order_by: [desc: t.inserted_at],
+        limit: ^limit,
+        offset: ^offset
 
-    query = if start_date do
-      where(query, [t], t.inserted_at >= ^start_date)
-    else
-      query
-    end
+    query =
+      if start_date do
+        where(query, [t], t.inserted_at >= ^start_date)
+      else
+        query
+      end
 
-    query = if end_date do
-      where(query, [t], t.inserted_at <= ^end_date)
-    else
-      query
-    end
+    query =
+      if end_date do
+        where(query, [t], t.inserted_at <= ^end_date)
+      else
+        query
+      end
 
-    query = if transaction_type do
-      where(query, [t], t.transaction_type == ^transaction_type)
-    else
-      query
-    end
+    query =
+      if transaction_type do
+        where(query, [t], t.transaction_type == ^transaction_type)
+      else
+        query
+      end
 
     transactions = Repo.all(query)
     {:ok, transactions}
@@ -235,41 +242,53 @@ defmodule Sparkline.Billing.CreditLedgerRepository do
   - Verifies transaction chain integrity
   """
   def reconcile_ledger(workspace_id) do
-    query = from t in CreditTransaction,
-            where: t.workspace_id == ^workspace_id,
-            order_by: [asc: t.inserted_at]
+    query =
+      from t in CreditTransaction,
+        where: t.workspace_id == ^workspace_id,
+        order_by: [asc: t.inserted_at]
 
     transactions = Repo.all(query)
 
-    result = Enum.reduce_while(transactions, {:ok, Decimal.new(0)}, fn transaction, {:ok, expected_balance} ->
-      # Verify balance_before matches expected
-      if Decimal.equal?(transaction.balance_before, expected_balance) do
-        # Calculate expected next balance
-        next_balance = case transaction.transaction_type do
-          "credit" -> Decimal.add(expected_balance, transaction.amount)
-          "debit" -> Decimal.sub(expected_balance, transaction.amount)
-        end
+    result =
+      Enum.reduce_while(transactions, {:ok, Decimal.new(0)}, fn transaction,
+                                                                {:ok, expected_balance} ->
+        # Verify balance_before matches expected
+        if Decimal.equal?(transaction.balance_before, expected_balance) do
+          # Calculate expected next balance
+          next_balance =
+            case transaction.transaction_type do
+              "credit" -> Decimal.add(expected_balance, transaction.amount)
+              "debit" -> Decimal.sub(expected_balance, transaction.amount)
+            end
 
-        # Verify balance_after is correct
-        if Decimal.equal?(transaction.balance_after, next_balance) do
-          {:cont, {:ok, next_balance}}
+          # Verify balance_after is correct
+          if Decimal.equal?(transaction.balance_after, next_balance) do
+            {:cont, {:ok, next_balance}}
+          else
+            {:halt,
+             {:error,
+              {:balance_mismatch, transaction.id,
+               expected: next_balance, actual: transaction.balance_after}}}
+          end
         else
-          {:halt, {:error, {:balance_mismatch, transaction.id, expected: next_balance, actual: transaction.balance_after}}}
+          {:halt,
+           {:error,
+            {:balance_mismatch, transaction.id,
+             expected: expected_balance, actual: transaction.balance_before}}}
         end
-      else
-        {:halt, {:error, {:balance_mismatch, transaction.id, expected: expected_balance, actual: transaction.balance_before}}}
-      end
-    end)
+      end)
 
     case result do
       {:ok, final_balance} ->
-        {:ok, %{
-          status: :reconciled,
-          transaction_count: length(transactions),
-          final_balance: final_balance
-        }}
+        {:ok,
+         %{
+           status: :reconciled,
+           transaction_count: length(transactions),
+           final_balance: final_balance
+         }}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -326,12 +345,13 @@ defmodule Sparkline.Billing.CreditLedgerRepository do
   # Private functions
 
   defp lock_and_get_balance(workspace_id) do
-    query = from t in CreditTransaction,
-            where: t.workspace_id == ^workspace_id,
-            order_by: [desc: t.inserted_at],
-            limit: 1,
-            lock: "FOR UPDATE",
-            select: t.balance_after
+    query =
+      from t in CreditTransaction,
+        where: t.workspace_id == ^workspace_id,
+        order_by: [desc: t.inserted_at],
+        limit: 1,
+        lock: "FOR UPDATE",
+        select: t.balance_after
 
     Repo.one(query) || Decimal.new(0)
   end

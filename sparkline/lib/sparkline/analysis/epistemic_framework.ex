@@ -46,39 +46,150 @@ defmodule Sparkline.Analysis.EpistemicFramework do
   defp collect_evidence_lite(features, weak_signals) do
     evidence = []
 
-    # Length-based evidence
-    evidence = evidence ++
-      case features.length do
-        l when l < 50 -> [%{type: :negative, strength: 0.8, reason: "Content too short for engagement"}]
-        l when l > 2000 -> [%{type: :negative, strength: 0.6, reason: "Content may be too long"}]
-        l when l >= 100 and l <= 500 -> [%{type: :positive, strength: 0.7, reason: "Optimal content length"}]
-        _ -> []
-      end
+    # Length-based evidence - platform-specific thresholds (Wave 4 calibration)
+    evidence =
+      evidence ++
+        case {features[:platform], features.length} do
+          # Instagram: 80-150 chars is PERFECT for caption + emoji aesthetic
+          {"instagram", l} when l >= 80 and l <= 150 ->
+            [%{type: :positive, strength: 0.9, reason: "Perfect Instagram caption length"}]
 
-    # Hashtag evidence
-    evidence = evidence ++
-      case length(features.hashtags) do
-        0 -> [%{type: :negative, strength: 0.5, reason: "No hashtags for discoverability"}]
-        n when n > 10 -> [%{type: :negative, strength: 0.6, reason: "Too many hashtags may appear spammy"}]
-        n when n >= 3 and n <= 7 -> [%{type: :positive, strength: 0.8, reason: "Good hashtag balance"}]
-        _ -> []
-      end
+          {"instagram", l} when l >= 50 and l < 80 ->
+            [%{type: :positive, strength: 0.7, reason: "Good brief Instagram caption"}]
+
+          {"instagram", l} when l < 40 ->
+            [%{type: :negative, strength: 0.3, reason: "Very brief, consider adding more context"}]
+
+          {"instagram", l} when l > 500 ->
+            [%{type: :negative, strength: 0.4, reason: "Consider breaking into carousel for better readability"}]
+
+          # Twitter/X: 50-150 chars optimal for punchy engagement
+          {platform, l} when platform in ["x", "twitter"] and l >= 50 and l <= 150 ->
+            [%{type: :positive, strength: 0.9, reason: "Optimal X/Twitter engagement length"}]
+
+          {platform, l} when platform in ["x", "twitter"] and l < 20 ->
+            [%{type: :negative, strength: 0.5, reason: "Too brief even for X"}]
+
+          {platform, l} when platform in ["x", "twitter"] and l > 280 ->
+            [%{type: :negative, strength: 0.8, reason: "Exceeds Twitter character limit"}]
+
+          # LinkedIn: Requires substantial content (100+ chars minimum)
+          {"linkedin", l} when l < 100 ->
+            [%{type: :negative, strength: 0.9, reason: "Too brief for professional platform - needs substance"}]
+
+          {"linkedin", l} when l >= 200 and l <= 1000 ->
+            [%{type: :positive, strength: 0.8, reason: "Professional content length"}]
+
+          # TikTok: Brief is better (video-first platform)
+          {"tiktok", l} when l <= 150 ->
+            [%{type: :positive, strength: 0.8, reason: "Perfect brief TikTok caption"}]
+
+          {"tiktok", l} when l > 300 ->
+            [%{type: :negative, strength: 0.5, reason: "Too long for TikTok - let the video tell the story"}]
+
+          # Generic fallback for unknown platforms
+          {_, l} when l < 50 ->
+            [%{type: :negative, strength: 0.5, reason: "Content may be too brief"}]
+
+          {_, l} when l > 2000 ->
+            [%{type: :negative, strength: 0.6, reason: "Content may be too long"}]
+
+          {_, l} when l >= 100 and l <= 500 ->
+            [%{type: :positive, strength: 0.7, reason: "Good content length"}]
+
+          _ ->
+            []
+        end
+
+    # Hashtag evidence - platform-aware (Wave 4 calibration)
+    evidence =
+      evidence ++
+        case {features[:platform], length(features.hashtags)} do
+          # Instagram: 5-8 hashtags optimal, up to 30 allowed
+          {"instagram", 0} ->
+            [%{type: :negative, strength: 0.7, reason: "Add hashtags for Instagram discoverability"}]
+
+          {"instagram", n} when n >= 5 and n <= 8 ->
+            [%{type: :positive, strength: 0.9, reason: "Perfect hashtag count for Instagram"}]
+
+          {"instagram", n} when n > 15 ->
+            [%{type: :negative, strength: 0.4, reason: "Consider reducing hashtags for cleaner aesthetic"}]
+
+          # X/Twitter: 1-2 hashtags maximum
+          {platform, n} when platform in ["x", "twitter"] and n > 3 ->
+            [%{type: :negative, strength: 0.6, reason: "Too many hashtags for X - use 1-2 max"}]
+
+          {platform, n} when platform in ["x", "twitter"] and n == 1 ->
+            [%{type: :positive, strength: 0.8, reason: "Perfect hashtag usage for X"}]
+
+          # LinkedIn: 3-5 professional hashtags
+          {"linkedin", n} when n >= 3 and n <= 5 ->
+            [%{type: :positive, strength: 0.8, reason: "Professional hashtag strategy"}]
+
+          # TikTok: Hashtags important for FYP
+          {"tiktok", 0} ->
+            [%{type: :negative, strength: 0.8, reason: "Add trending hashtags for TikTok FYP"}]
+
+          {"tiktok", n} when n >= 3 and n <= 5 ->
+            [%{type: :positive, strength: 0.9, reason: "Good TikTok hashtag strategy"}]
+
+          # Generic fallback
+          {_, 0} ->
+            [%{type: :negative, strength: 0.4, reason: "Consider adding hashtags"}]
+
+          {_, n} when n > 10 ->
+            [%{type: :negative, strength: 0.5, reason: "May appear spammy with too many hashtags"}]
+
+          {_, n} when n >= 2 and n <= 5 ->
+            [%{type: :positive, strength: 0.7, reason: "Good hashtag balance"}]
+
+          _ ->
+            []
+        end
 
     # Engagement triggers
-    evidence = evidence ++
-      Enum.map(features.engagement_triggers, fn trigger ->
-        %{type: :positive, strength: 0.6, reason: "Contains #{trigger} trigger"}
-      end)
+    evidence =
+      evidence ++
+        Enum.map(features.engagement_triggers, fn trigger ->
+          %{type: :positive, strength: 0.6, reason: "Contains #{trigger} trigger"}
+        end)
+
+    # Emoji evidence - platform-aware (Wave 4 calibration)
+    evidence =
+      evidence ++
+        case {features[:platform], length(features.emojis || [])} do
+          # Instagram/TikTok: Emojis enhance engagement
+          {platform, n} when platform in ["instagram", "tiktok"] and n >= 2 and n <= 5 ->
+            [%{type: :positive, strength: 0.8, reason: "Perfect emoji usage for visual platform"}]
+
+          {platform, n} when platform in ["instagram", "tiktok"] and n > 10 ->
+            [%{type: :negative, strength: 0.3, reason: "May be overdoing emojis"}]
+
+          # LinkedIn: Minimal emojis preferred
+          {"linkedin", n} when n > 3 ->
+            [%{type: :negative, strength: 0.4, reason: "Too many emojis for professional platform"}]
+
+          {"linkedin", n} when n == 1 ->
+            [%{type: :positive, strength: 0.5, reason: "Subtle emoji usage appropriate"}]
+
+          # X/Twitter: Moderate emoji use OK
+          {platform, n} when platform in ["x", "twitter"] and n >= 1 and n <= 3 ->
+            [%{type: :positive, strength: 0.6, reason: "Good emoji balance"}]
+
+          _ ->
+            []
+        end
 
     # Weak signals
-    evidence = evidence ++
-      Enum.map(weak_signals, fn signal ->
-        %{
-          type: if(signal.impact == :positive, do: :positive, else: :negative),
-          strength: signal.confidence,
-          reason: signal.description
-        }
-      end)
+    evidence =
+      evidence ++
+        Enum.map(weak_signals, fn signal ->
+          %{
+            type: if(signal.impact == :positive, do: :positive, else: :negative),
+            strength: signal.confidence,
+            reason: signal.description
+          }
+        end)
 
     evidence
   end
@@ -106,11 +217,12 @@ defmodule Sparkline.Analysis.EpistemicFramework do
   # Calculate uncertainty from evidence
   defp calculate_uncertainty(evidence) do
     if Enum.empty?(evidence) do
-      1.0  # Maximum uncertainty with no evidence
+      # Maximum uncertainty with no evidence
+      1.0
     else
       # Calculate based on evidence consistency
-      positive_count = Enum.count(evidence, & &1.type == :positive)
-      negative_count = Enum.count(evidence, & &1.type == :negative)
+      positive_count = Enum.count(evidence, &(&1.type == :positive))
+      negative_count = Enum.count(evidence, &(&1.type == :negative))
       total = positive_count + negative_count
 
       if total == 0 do
@@ -118,8 +230,9 @@ defmodule Sparkline.Analysis.EpistemicFramework do
       else
         # Higher uncertainty when evidence is contradictory
         contradiction_factor = 1 - abs(positive_count - negative_count) / total
-        base_uncertainty = 0.2  # Minimum uncertainty
-        base_uncertainty + (contradiction_factor * 0.6)
+        # Minimum uncertainty
+        base_uncertainty = 0.2
+        base_uncertainty + contradiction_factor * 0.6
       end
     end
   end
@@ -127,7 +240,8 @@ defmodule Sparkline.Analysis.EpistemicFramework do
   # Calculate confidence from evidence and uncertainty
   defp calculate_confidence(evidence, uncertainty) do
     if Enum.empty?(evidence) do
-      0.3  # Low confidence with no evidence
+      # Low confidence with no evidence
+      0.3
     else
       # Weighted average of evidence strength
       {sum, count} =
@@ -140,9 +254,10 @@ defmodule Sparkline.Analysis.EpistemicFramework do
       if count == 0 do
         0.3
       else
-        raw_confidence = (sum / count + 1) / 2  # Normalize to 0-1
+        # Normalize to 0-1
+        raw_confidence = (sum / count + 1) / 2
         # Adjust for uncertainty
-        raw_confidence * (1 - uncertainty * 0.5)
+        (raw_confidence * (1 - uncertainty * 0.5))
         |> max(0.1)
         |> min(0.95)
       end
@@ -177,6 +292,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
 
   # Merge AI and algorithmic confidence
   defp merge_confidence(algo_confidence, nil), do: algo_confidence
+
   defp merge_confidence(algo_confidence, ai_confidence) do
     # Weighted average with higher weight on AI when available
     (algo_confidence * 0.3 + ai_confidence * 0.7)
@@ -186,8 +302,8 @@ defmodule Sparkline.Analysis.EpistemicFramework do
 
   # Generate recommendations for Lite mode
   defp generate_recommendation_lite(confidence, evidence) do
-    positive_evidence = Enum.filter(evidence, & &1.type == :positive)
-    negative_evidence = Enum.filter(evidence, & &1.type == :negative)
+    positive_evidence = Enum.filter(evidence, &(&1.type == :positive))
+    negative_evidence = Enum.filter(evidence, &(&1.type == :negative))
 
     %{
       should_post: confidence > 0.6,

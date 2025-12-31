@@ -21,7 +21,10 @@ defmodule SparklineWeb.Plugs.RateLimiterPlug do
         |> put_resp_header("retry-after", to_string(retry_after))
         |> put_resp_header("x-rate-limit-limit", to_string(RateLimiter.limit()))
         |> put_resp_header("x-rate-limit-remaining", "0")
-        |> put_resp_header("x-rate-limit-reset", to_string(System.system_time(:second) + retry_after))
+        |> put_resp_header(
+          "x-rate-limit-reset",
+          to_string(System.system_time(:second) + retry_after)
+        )
         |> json(%{
           error: "Too Many Requests",
           message: "Rate limit exceeded. Please try again later",

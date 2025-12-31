@@ -42,20 +42,22 @@ defmodule Mix.Tasks.Hawkeye.Smoke do
   @expected_port 4001
   @expected_database_dev "hawkeye_dev"
 
+  @impl Mix.Task
   def run(args) do
     # Parse arguments
-    {opts, _remaining, _errors} = OptionParser.parse(args,
-      switches: [
-        database_only: :boolean,
-        verbose: :boolean,
-        help: :boolean
-      ],
-      aliases: [
-        d: :database_only,
-        v: :verbose,
-        h: :help
-      ]
-    )
+    {opts, _remaining, _errors} =
+      OptionParser.parse(args,
+        switches: [
+          database_only: :boolean,
+          verbose: :boolean,
+          help: :boolean
+        ],
+        aliases: [
+          d: :database_only,
+          v: :verbose,
+          h: :help
+        ]
+      )
 
     cond do
       opts[:help] ->
@@ -142,15 +144,17 @@ defmodule Mix.Tasks.Hawkeye.Smoke do
       repo_config = Application.get_env(:prismatic_web, PrismaticWeb.Repo, [])
 
       # Get the configured database name (either from config or DATABASE_URL)
-      database_name = case repo_config[:url] do
-        nil ->
-          # No URL override, use configured database name
-          repo_config[:database]
-        url when is_binary(url) ->
-          # Extract database name from URL
-          uri = URI.parse(url)
-          String.trim_leading(uri.path || "", "/")
-      end
+      database_name =
+        case repo_config[:url] do
+          nil ->
+            # No URL override, use configured database name
+            repo_config[:database]
+
+          url when is_binary(url) ->
+            # Extract database name from URL
+            uri = URI.parse(url)
+            String.trim_leading(uri.path || "", "/")
+        end
 
       Mix.shell().info("📊 Current database: #{inspect(database_name)}")
 
@@ -171,39 +175,42 @@ defmodule Mix.Tasks.Hawkeye.Smoke do
     issues = []
 
     # Check PRISMATIC_MODE
-    issues = case System.get_env("PRISMATIC_MODE") do
-      "hawkeye" ->
-        Mix.shell().info("📊 PRISMATIC_MODE: hawkeye ✅")
-        issues
+    issues =
+      case System.get_env("PRISMATIC_MODE") do
+        "hawkeye" ->
+          Mix.shell().info("📊 PRISMATIC_MODE: hawkeye ✅")
+          issues
 
-      mode ->
-        ["PRISMATIC_MODE should be 'hawkeye', got: #{inspect(mode)}" | issues]
-    end
+        mode ->
+          ["PRISMATIC_MODE should be 'hawkeye', got: #{inspect(mode)}" | issues]
+      end
 
     # Check PORT (if set)
-    issues = case System.get_env("PORT") do
-      nil ->
-        Mix.shell().info("📊 PORT: not set (will use default)")
-        issues
-
-      port ->
-        if port == "4001" do
-          Mix.shell().info("📊 PORT: #{port} ✅")
+    issues =
+      case System.get_env("PORT") do
+        nil ->
+          Mix.shell().info("📊 PORT: not set (will use default)")
           issues
-        else
-          ["PORT should be #{@expected_port} for HAWKEYE, got: #{port}" | issues]
-        end
-    end
+
+        port ->
+          if port == "4001" do
+            Mix.shell().info("📊 PORT: #{port} ✅")
+            issues
+          else
+            ["PORT should be #{@expected_port} for HAWKEYE, got: #{port}" | issues]
+          end
+      end
 
     # Check if PrismaticWeb.Repo is available
-    issues = try do
-      Code.ensure_loaded!(PrismaticWeb.Repo)
-      Mix.shell().info("📊 PrismaticWeb.Repo: available ✅")
-      issues
-    rescue
-      _ ->
-        ["PrismaticWeb.Repo is not available" | issues]
-    end
+    issues =
+      try do
+        Code.ensure_loaded!(PrismaticWeb.Repo)
+        Mix.shell().info("📊 PrismaticWeb.Repo: available ✅")
+        issues
+      rescue
+        _ ->
+          ["PrismaticWeb.Repo is not available" | issues]
+      end
 
     if Enum.empty?(issues) do
       :ok
@@ -215,12 +222,13 @@ defmodule Mix.Tasks.Hawkeye.Smoke do
   defp execute_smoke_script(opts) do
     verbose = opts[:verbose] || System.get_env("VERBOSE") == "true"
 
-    script_path = Path.join([
-      File.cwd!(),
-      "scripts",
-      "hawkeye",
-      "smoke.sh"
-    ])
+    script_path =
+      Path.join([
+        File.cwd!(),
+        "scripts",
+        "hawkeye",
+        "smoke.sh"
+      ])
 
     unless File.exists?(script_path) do
       Mix.shell().error("❌ Smoke test script not found: #{script_path}")

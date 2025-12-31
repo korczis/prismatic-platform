@@ -22,6 +22,7 @@ defmodule Sparkline.Billing do
 
   import Ecto.Query, warn: false
   alias Sparkline.Repo
+
   alias Sparkline.Billing.{
     Subscription,
     UsageEvent,
@@ -30,6 +31,7 @@ defmodule Sparkline.Billing do
     BillingAudit,
     ProviderManager
   }
+
   alias Sparkline.Workspace.Workspace
 
   require Logger
@@ -86,7 +88,8 @@ defmodule Sparkline.Billing do
   """
   def create_subscription(%Workspace{} = workspace, plan_id, payment_method_id) do
     with {:ok, provider} <- ProviderManager.get_provider(workspace),
-         {:ok, subscription} <- provider.create_subscription(workspace, plan_id, payment_method_id),
+         {:ok, subscription} <-
+           provider.create_subscription(workspace, plan_id, payment_method_id),
          {:ok, _audit} <- create_audit_log(workspace, "subscription.created", subscription) do
       {:ok, subscription}
     end
@@ -97,6 +100,7 @@ defmodule Sparkline.Billing do
   """
   def update_subscription(%Subscription{} = subscription, new_plan_id) do
     workspace = get_workspace_for_subscription(subscription)
+
     with {:ok, provider} <- ProviderManager.get_provider(workspace),
          {:ok, updated} <- provider.update_subscription(subscription, new_plan_id),
          {:ok, _audit} <- create_audit_log(workspace, "subscription.updated", updated) do
@@ -114,10 +118,11 @@ defmodule Sparkline.Billing do
 
     with {:ok, provider} <- ProviderManager.get_provider(workspace),
          {:ok, canceled} <- provider.cancel_subscription(subscription, immediate),
-         {:ok, _audit} <- create_audit_log(workspace, "subscription.canceled", %{
-           reason: reason,
-           immediate: immediate
-         }) do
+         {:ok, _audit} <-
+           create_audit_log(workspace, "subscription.canceled", %{
+             reason: reason,
+             immediate: immediate
+           }) do
       {:ok, canceled}
     end
   end
@@ -127,6 +132,7 @@ defmodule Sparkline.Billing do
   """
   def reactivate_subscription(%Subscription{} = subscription) do
     workspace = get_workspace_for_subscription(subscription)
+
     with {:ok, provider} <- ProviderManager.get_provider(workspace),
          {:ok, reactivated} <- provider.reactivate_subscription(subscription),
          {:ok, _audit} <- create_audit_log(workspace, "subscription.reactivated", reactivated) do
@@ -187,10 +193,15 @@ defmodule Sparkline.Billing do
     quota = get_quota_for_event(subscription, event_type)
 
     case quota do
-      :unlimited -> {:ok, :within_quota}
-      nil -> {:error, :no_quota_defined}
+      :unlimited ->
+        {:ok, :within_quota}
+
+      nil ->
+        {:error, :no_quota_defined}
+
       limit ->
         used = get_current_usage_count(workspace, event_type)
+
         if used >= limit do
           {:error, :quota_exceeded, %{used: used, limit: limit}}
         else
@@ -219,10 +230,12 @@ defmodule Sparkline.Billing do
         # Record usage within the same transaction
         attrs = %{
           workspace_id: workspace.id,
-          subscription_id: nil,  # Will be set by record_usage logic
+          # Will be set by record_usage logic
+          subscription_id: nil,
           event_type: event_type,
           quantity: metadata[:quantity] || 1,
-          unit_cost: 0,  # Will be calculated by record_usage logic
+          # Will be calculated by record_usage logic
+          unit_cost: 0,
           metadata: metadata,
           timestamp: DateTime.utc_now()
         }
@@ -232,17 +245,24 @@ defmodule Sparkline.Billing do
       end)
 
     case Repo.transaction(multi) do
-      {:ok, _results} -> :ok
+      {:ok, _results} ->
+        :ok
+
       {:error, :quota_check, {:quota_exceeded, details}, _} ->
         create_audit_log(workspace, "quota.exceeded", %{
           event_type: event_type,
           details: details
         })
+
         raise Sparkline.Billing.QuotaExceededException,
           message: "Quota exceeded for #{event_type}",
           details: details
+
       {:error, failed_operation, reason, _} ->
-        Logger.error("Quota enforcement transaction failed at #{failed_operation}: #{Kernel.inspect(reason)}")
+        Logger.error(
+          "Quota enforcement transaction failed at #{failed_operation}: #{Kernel.inspect(reason)}"
+        )
+
         raise "Quota enforcement failed: #{failed_operation} - #{Kernel.inspect(reason)}"
     end
   end
@@ -252,19 +272,26 @@ defmodule Sparkline.Billing do
     quota = get_quota_for_event(subscription, event_type)
 
     case quota do
-      :unlimited -> {:ok, :within_quota}
-      nil -> {:error, {:no_quota_defined, event_type}}
+      :unlimited ->
+        {:ok, :within_quota}
+
+      nil ->
+        {:error, {:no_quota_defined, event_type}}
+
       limit ->
         # Use SELECT FOR UPDATE to lock the usage records during counting
-        start_date = subscription && subscription.current_period_start ||
-                    DateTime.utc_now() |> DateTime.add(-30, :day)
+        start_date =
+          (subscription && subscription.current_period_start) ||
+            DateTime.utc_now() |> DateTime.add(-30, :day)
 
-        query = from(u in UsageEvent,
-          where: u.workspace_id == ^workspace_id,
-          where: u.event_type == ^event_type,
-          where: u.timestamp >= ^start_date,
-          lock: "FOR UPDATE"  # Row-level lock
-        )
+        query =
+          from(u in UsageEvent,
+            where: u.workspace_id == ^workspace_id,
+            where: u.event_type == ^event_type,
+            where: u.timestamp >= ^start_date,
+            # Row-level lock
+            lock: "FOR UPDATE"
+          )
 
         usage_events = repo.all(query)
         used = Enum.reduce(usage_events, 0, fn event, acc -> acc + event.quantity end)
@@ -281,7 +308,9 @@ defmodule Sparkline.Billing do
     # Get usage count for current billing period
     subscription = get_active_subscription(%Workspace{id: workspace_id})
 
-    start_date = subscription && subscription.current_period_start || DateTime.utc_now() |> DateTime.add(-30, :day)
+    start_date =
+      (subscription && subscription.current_period_start) ||
+        DateTime.utc_now() |> DateTime.add(-30, :day)
 
     from(u in UsageEvent,
       where: u.workspace_id == ^workspace_id,
@@ -297,7 +326,8 @@ defmodule Sparkline.Billing do
     # Define quotas based on plan
     quotas = %{
       "free" => %{
-        "analysis" => 1,  # 1 per day
+        # 1 per day
+        "analysis" => 1,
         "api_call" => 100,
         "enrichment" => 10
       },
@@ -308,7 +338,7 @@ defmodule Sparkline.Billing do
       },
       "professional" => %{
         "analysis" => 1000,
-        "api_call" => 100000,
+        "api_call" => 100_000,
         "enrichment" => 10000
       },
       "enterprise" => %{
@@ -318,7 +348,7 @@ defmodule Sparkline.Billing do
       }
     }
 
-    plan = subscription && subscription.plan_id || "free"
+    plan = (subscription && subscription.plan_id) || "free"
     get_in(quotas, [plan, event_type])
   end
 
@@ -430,13 +460,15 @@ defmodule Sparkline.Billing do
   """
   def remove_payment_method(%PaymentMethod{} = payment_method) do
     workspace = get_workspace_for_payment_method(payment_method)
+
     with {:ok, provider} <- ProviderManager.get_provider(workspace),
          {:ok, _} <- provider.delete_payment_method(payment_method),
-         {:ok, _audit} <- create_audit_log(
-           workspace,
-           "payment_method.removed",
-           %{id: payment_method.id}
-         ) do
+         {:ok, _audit} <-
+           create_audit_log(
+             workspace,
+             "payment_method.removed",
+             %{id: payment_method.id}
+           ) do
       {:ok, payment_method}
     end
   end
@@ -486,6 +518,7 @@ defmodule Sparkline.Billing do
         provider: provider_key,
         event_type: result[:event_type]
       )
+
       {:ok, result}
     else
       error ->
@@ -502,12 +535,13 @@ defmodule Sparkline.Billing do
       "enrichment" => Decimal.new("0.10")
     }
 
-    plan_multiplier = case subscription && subscription.plan_id do
-      "enterprise" -> Decimal.new("0.5")
-      "professional" -> Decimal.new("0.7")
-      "starter" -> Decimal.new("0.9")
-      _ -> Decimal.new("1.0")
-    end
+    plan_multiplier =
+      case subscription && subscription.plan_id do
+        "enterprise" -> Decimal.new("0.5")
+        "professional" -> Decimal.new("0.7")
+        "starter" -> Decimal.new("0.9")
+        _ -> Decimal.new("1.0")
+      end
 
     base_cost = Map.get(base_costs, event_type, Decimal.new(0))
     Decimal.mult(base_cost, plan_multiplier)

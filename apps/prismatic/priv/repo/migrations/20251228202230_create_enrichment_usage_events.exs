@@ -5,8 +5,10 @@ defmodule Prismatic.Repo.Migrations.CreateEnrichmentUsageEvents do
     create table(:enrichment_usage_events, primary_key: false) do
       add :id, :binary_id, primary_key: true
       add :workspace_id, :string, null: false
-      add :enrichment_type, :string, null: false  # ip_info, company, etc
-      add :event_type, :string, null: false  # enrichment.api_call
+      # ip_info, company, etc
+      add :enrichment_type, :string, null: false
+      # enrichment.api_call
+      add :event_type, :string, null: false
       add :source, :string, default: "ipinfo"
       add :amount, :decimal, precision: 10, scale: 2
       add :currency, :string, default: "usd"

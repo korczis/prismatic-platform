@@ -241,7 +241,12 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
         %{adapters: 7, suites: 8, total: 56, description: "VirusTotal, Shodan, Censys, etc."}
 
       :domain_intelligence ->
-        %{adapters: 7, suites: 8, total: 56, description: "Crtsh, DnsDumpster, SecurityTrails, etc."}
+        %{
+          adapters: 7,
+          suites: 8,
+          total: 56,
+          description: "Crtsh, DnsDumpster, SecurityTrails, etc."
+        }
 
       :email_intelligence ->
         %{adapters: 6, suites: 7, total: 42, description: "HIBP, EmailRep, Hunter, etc."}
@@ -250,7 +255,12 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
         %{adapters: 6, suites: 8, total: 48, description: "BGPView, GreyNoise, IPInfo, etc."}
 
       :crypto_intelligence ->
-        %{adapters: 6, suites: 8, total: 48, description: "Etherscan, Chainalysis, CoinGecko, etc."}
+        %{
+          adapters: 6,
+          suites: 8,
+          total: 48,
+          description: "Etherscan, Chainalysis, CoinGecko, etc."
+        }
 
       :breach_intelligence ->
         %{adapters: 6, suites: 8, total: 48, description: "HIBP, Dehashed, IntelligenceX, etc."}

@@ -1,159 +1,150 @@
 defmodule Sparkline.Factory do
   @moduledoc """
-  Test factory for creating test data with ExMachina.
-  Provides realistic test data for all contexts.
+  Test factory for creating test data.
+  Simplified version that doesn't require database access.
   """
 
-  use ExMachina.Ecto, repo: Sparkline.Repo
-
-  alias Sparkline.Auth.{User, UserToken, ApiKey}
-  alias Sparkline.Workspace.{Workspace, Membership}
-  alias Sparkline.Analysis.Analysis
-  alias Sparkline.Billing.{Subscription, UsageEvent, PaymentMethod, Invoice}
-
-  # Auth Factories
-  def user_factory do
-    %User{
-      email: sequence(:email, &"user#{&1}@example.com"),
-      hashed_password: Argon2.hash_pwd_salt("password123"),
-      confirmed_at: DateTime.utc_now()
-    }
-  end
-
-  def admin_user_factory do
-    struct!(
-      user_factory(),
-      %{
-        email: sequence(:admin_email, &"admin#{&1}@example.com"),
-        metadata: %{"role" => "admin"}
+  # Vision Test Factories
+  def vision_analysis_result_factory(attrs \\ %{}) do
+    Map.merge(%{
+      perception: %{
+        text: "Sample extracted text",
+        ocr_confidence: 0.85,
+        visual_elements: ["chart", "graph", "data table"],
+        visual_authority: 0.75,
+        visual_quality: 0.80,
+        element_count: 3
+      },
+      confidence: %{
+        base: 0.75,
+        final: 0.65,
+        ocr_impact: -0.05,
+        visual_impact: -0.03,
+        truth_laundering_penalty: 0.02,
+        total_penalty: 0.10
+      },
+      cost: %{
+        ocr: Decimal.new("0.02"),
+        vision: Decimal.new("0.08"),
+        total: Decimal.new("0.10"),
+        budget_enforced: false
+      },
+      truth_laundering: %{
+        detected: false,
+        indicators: [],
+        authority_gap: 0.0,
+        visual_authority: 0.75,
+        content_credibility: 0.70
+      },
+      hallucination_guard: %{
+        triggered: false,
+        confidence_threshold: 0.70,
+        marked_sections: [],
+        original_text: "Sample extracted text",
+        marked_text: "Sample extracted text"
       }
-    )
+    }, attrs)
   end
 
-  def unconfirmed_user_factory do
-    struct!(
-      user_factory(),
-      %{
-        confirmed_at: nil
+  def high_quality_vision_result_factory do
+    vision_analysis_result_factory(%{
+      perception: %{
+        text: "High quality financial report\nRevenue: $4.2M\nGrowth: 32%",
+        ocr_confidence: 0.94,
+        visual_elements: ["professional chart", "clean layout", "data visualization"],
+        visual_authority: 0.88,
+        visual_quality: 0.91,
+        element_count: 3
+      },
+      confidence: %{
+        base: 0.85,
+        final: 0.82,
+        ocr_impact: -0.02,
+        visual_impact: -0.01,
+        truth_laundering_penalty: 0.0,
+        total_penalty: 0.03
       }
-    )
+    })
   end
 
-  def user_token_factory do
-    %UserToken{
-      user: build(:user),
-      token: :crypto.strong_rand_bytes(32),
-      context: "session",
-      sent_to: nil
-    }
+  def low_quality_vision_result_factory do
+    vision_analysis_result_factory(%{
+      perception: %{
+        text: "[UNREADABLE] S0m3 p00rly [UNREADABLE] t3xt",
+        ocr_confidence: 0.42,
+        visual_elements: ["blurry image", "poor scan"],
+        visual_authority: 0.32,
+        visual_quality: 0.28,
+        element_count: 2
+      },
+      confidence: %{
+        base: 0.75,
+        final: 0.35,
+        ocr_impact: -0.30,
+        visual_impact: -0.08,
+        truth_laundering_penalty: 0.02,
+        total_penalty: 0.40
+      },
+      hallucination_guard: %{
+        triggered: true,
+        confidence_threshold: 0.70,
+        marked_sections: [
+          %{start: 0, end: 12, confidence: 0.35},
+          %{start: 24, end: 35, confidence: 0.40}
+        ],
+        original_text: "S0m3 p00rly r3c0gn1z3d t3xt",
+        marked_text: "[UNREADABLE] S0m3 p00rly [UNREADABLE] t3xt"
+      }
+    })
   end
 
-  def api_key_factory do
-    %ApiKey{
-      workspace_id: Ecto.UUID.generate(),
-      user_id: Ecto.UUID.generate(),
-      created_by_id: Ecto.UUID.generate(),
-      name: sequence(:api_key_name, &"API Key #{&1}"),
-      key_hash: Argon2.hash_pwd_salt(generate_api_key()),
-      key_prefix: sequence(:key_prefix, &"sk_test_#{&1}"),
-      permissions: ["read", "write"],
-      rate_limit_per_minute: 60,
-      rate_limit_per_hour: 1000,
-      expires_at: DateTime.add(DateTime.utc_now(), 30, :day)
-    }
-  end
-
-  # Workspace Factories
-  def workspace_factory do
-    %Workspace{
-      name: Faker.Company.name(),
-      slug: sequence(:slug, &"workspace-#{&1}"),
-      settings: %{},
-      subscription_plan: "free",
-      is_active: true,
-      metadata: %{}
-    }
-  end
-
-  def membership_factory do
-    %Membership{
-      workspace_id: Ecto.UUID.generate(),
-      user_id: Ecto.UUID.generate(),
-      role: "member"
-    }
-  end
-
-  # Analysis Factories
-  def analysis_factory do
-    %Analysis{
-      workspace_id: Ecto.UUID.generate(),
-      api_key_id: Ecto.UUID.generate(),
-      external_id: sequence(:external_id, &"ext_#{&1}"),
-      title: Faker.Lorem.sentence(),
-      input_content: Faker.Lorem.paragraphs(3..10) |> Enum.join("\n\n"),
-      input_type: "text",
-      analysis_type: "auto",
-      status: "pending"
-    }
-  end
-
-  # Billing Factories
-  def subscription_factory do
-    %Subscription{
-      workspace_id: Ecto.UUID.generate(),
-      external_id: "sub_test_#{:rand.uniform(10000)}",
-      plan_id: "starter",
-      status: "active",
-      trial_ends_at: DateTime.add(DateTime.utc_now(), 14, :day),
-      current_period_start: DateTime.utc_now(),
-      current_period_end: DateTime.add(DateTime.utc_now(), 30, :day),
-      amount: 2900,
-      currency: "usd",
-      interval: "month",
-      interval_count: 1
-    }
-  end
-
-  def payment_method_factory do
-    %PaymentMethod{
-      workspace_id: Ecto.UUID.generate(),
-      external_id: "pm_test_#{:rand.uniform(10000)}",
-      type: "card",
-      is_default: false,
-      status: "active",
-      card_brand: "visa",
-      card_last4: "4242",
-      card_exp_month: 12,
-      card_exp_year: 2025
-    }
-  end
-
-  def invoice_factory do
-    %Invoice{
-      workspace_id: Ecto.UUID.generate(),
-      subscription_id: Ecto.UUID.generate(),
-      external_id: "inv_test_#{:rand.uniform(10000)}",
-      invoice_number: sequence(:invoice_number, &"INV-#{&1}"),
-      status: "paid",
-      amount_due: 2900,
-      amount_paid: 2900,
-      amount_remaining: 0,
-      currency: "usd"
-    }
-  end
-
-  def usage_event_factory do
-    %UsageEvent{
-      workspace_id: Ecto.UUID.generate(),
-      event_type: "analysis",
-      quantity: 1,
-      timestamp: DateTime.utc_now(),
-      metadata: %{}
-    }
+  def truth_laundering_vision_result_factory do
+    vision_analysis_result_factory(%{
+      perception: %{
+        text: "97% of Experts Agree! Revolutionary breakthrough!",
+        ocr_confidence: 0.92,
+        visual_elements: ["high-end infographic", "3D charts", "stock photos"],
+        visual_authority: 0.93,
+        visual_quality: 0.88,
+        element_count: 3
+      },
+      confidence: %{
+        base: 0.75,
+        final: 0.45,
+        ocr_impact: -0.03,
+        visual_impact: -0.02,
+        truth_laundering_penalty: 0.25,
+        total_penalty: 0.30
+      },
+      truth_laundering: %{
+        detected: true,
+        indicators: [
+          "unsubstantiated statistics",
+          "vague expert references",
+          "hyperbolic claims"
+        ],
+        authority_gap: 0.38,
+        visual_authority: 0.93,
+        content_credibility: 0.55
+      }
+    })
   end
 
   # Helper functions
-  defp generate_api_key do
-    :crypto.strong_rand_bytes(32) |> Base.encode64()
+  def generate_image_url(type \\ :normal) do
+    case type do
+      :high_quality -> "https://example.com/high_quality_chart_#{:rand.uniform(10000)}.png"
+      :low_quality -> "https://example.com/low_quality_scan_#{:rand.uniform(10000)}.jpg"
+      :truth_laundering -> "https://example.com/infographic_#{:rand.uniform(10000)}.png"
+      _ -> "https://example.com/image_#{:rand.uniform(10000)}.png"
+    end
+  end
+
+  def generate_api_key do
+    "sk_test_" <> Base.encode64(:crypto.strong_rand_bytes(24))
+  end
+
+  def generate_external_id do
+    "ext_" <> Integer.to_string(:rand.uniform(999999))
   end
 end

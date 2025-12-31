@@ -79,7 +79,8 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClientTest do
       assert is_map(status)
       assert is_integer(status.requests_used)
       assert is_integer(status.requests_remaining)
-      assert status.limit == 1_000  # Free tier
+      # Free tier
+      assert status.limit == 1_000
       assert is_map(status.stats)
     end
 
@@ -111,16 +112,18 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClientTest do
       # Make multiple rapid requests
       ips = Enum.map(1..5, fn i -> "1.1.1.#{i}" end)
 
-      results = Enum.map(ips, fn ip ->
-        Task.async(fn -> IpinfoClient.enrich_ip(ip) end)
-      end)
-      |> Enum.map(&Task.await/1)
+      results =
+        Enum.map(ips, fn ip ->
+          Task.async(fn -> IpinfoClient.enrich_ip(ip) end)
+        end)
+        |> Enum.map(&Task.await/1)
 
       # At least some should succeed
-      successful = Enum.count(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      successful =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       assert successful > 0
     end

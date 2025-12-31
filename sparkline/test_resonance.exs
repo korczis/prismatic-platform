@@ -18,6 +18,7 @@ else
 end
 
 IO.puts("\nArchetype scores:")
+
 Enum.each(result.archetype_scores, fn {archetype, score} ->
   IO.puts("  #{archetype}: #{Float.round(score, 3)}")
 end)

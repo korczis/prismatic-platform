@@ -1,17 +1,19 @@
 defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
   use PrismaticWeb.ConnCase
+
   import PrismaticWeb.Factory
 
   alias Prismatic.Accounts.TrackingKeys
-  alias Prismatic.VisitorIntelligence
   alias Prismatic.Repo
+  alias Prismatic.VisitorIntelligence
 
   describe "beacon endpoint" do
     setup do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "test-workspace",
-        name: "Test Beacon Key"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "test-workspace",
+          name: "Test Beacon Key"
+        })
 
       %{tracking_key: key}
     end
@@ -124,21 +126,18 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
 
   describe "pixel endpoint" do
     setup do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "test-workspace",
-        name: "Test Pixel Key"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "test-workspace",
+          name: "Test Pixel Key"
+        })
 
       %{tracking_key: key}
     end
 
     test "returns 1x1 transparent GIF", %{conn: conn, tracking_key: key} do
       conn =
-        conn
-        |> get("/api/v1/visitor-intelligence/pixel", %{
-          "vid" => "v_pixel_test",
-          "hawkeye_key" => key.tracking_key
-        })
+        get(conn, "/api/v1/visitor-intelligence/pixel", %{"vid" => "v_pixel_test", "hawkeye_key" => key.tracking_key})
 
       assert conn.status == 200
       assert get_resp_header(conn, "content-type") == ["image/gif"]
@@ -151,8 +150,7 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
     test "tracks pixel view event", %{conn: conn, tracking_key: key} do
       visitor_id = "v_pixel_#{System.unique_integer([:positive])}"
 
-      conn
-      |> get("/api/v1/visitor-intelligence/pixel", %{
+      get(conn, "/api/v1/visitor-intelligence/pixel", %{
         "vid" => visitor_id,
         "t" => DateTime.to_iso8601(DateTime.utc_now()),
         "hawkeye_key" => key.tracking_key
@@ -181,10 +179,11 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
 
   describe "events batch endpoint" do
     setup do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "test-workspace",
-        name: "Test Batch Key"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "test-workspace",
+          name: "Test Batch Key"
+        })
 
       %{tracking_key: key}
     end
@@ -214,9 +213,10 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
 
     test "enforces batch size limit", %{conn: conn, tracking_key: key} do
       # Create 150 events (max is 100)
-      events = Enum.map(1..150, fn i ->
-        %{"type" => "pageview", "data" => %{"url" => "https://example.com/#{i}"}}
-      end)
+      events =
+        Enum.map(1..150, fn i ->
+          %{"type" => "pageview", "data" => %{"url" => "https://example.com/#{i}"}}
+        end)
 
       params = %{
         "visitor_id" => "v_large_batch",
@@ -240,7 +240,8 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
         "session_id" => Ecto.UUID.generate(),
         "events" => [
           %{"type" => "valid_event", "data" => %{}},
-          nil,  # Invalid event
+          # Invalid event
+          nil,
           %{"type" => "another_valid", "data" => %{}}
         ]
       }
@@ -259,7 +260,8 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
     test "validates batch structure", %{conn: conn, tracking_key: key} do
       params = %{
         "visitor_id" => "v_invalid_batch",
-        "events" => "not_an_array"  # Invalid: should be array
+        # Invalid: should be array
+        "events" => "not_an_array"
       }
 
       conn =
@@ -274,10 +276,11 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
 
   describe "heartbeat endpoint" do
     setup do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "test-workspace",
-        name: "Test Heartbeat Key"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "test-workspace",
+          name: "Test Heartbeat Key"
+        })
 
       %{tracking_key: key}
     end
@@ -314,10 +317,11 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
 
   describe "fingerprint endpoint" do
     setup do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "test-workspace",
-        name: "Test Fingerprint Key"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "test-workspace",
+          name: "Test Fingerprint Key"
+        })
 
       %{tracking_key: key}
     end
@@ -372,7 +376,8 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
       params = %{
         "visitor_id" => "v_invalid_fp",
         "session_id" => Ecto.UUID.generate(),
-        "hash" => "",  # Empty hash
+        # Empty hash
+        "hash" => "",
         "components" => %{}
       }
 
@@ -387,9 +392,10 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
 
     test "enforces component size limit", %{conn: conn, tracking_key: key} do
       # Create huge components object
-      huge_components = Enum.into(1..10000, %{}, fn i ->
-        {"key_#{i}", String.duplicate("x", 1000)}
-      end)
+      huge_components =
+        Map.new(1..10_000, fn i ->
+          {"key_#{i}", String.duplicate("x", 1000)}
+        end)
 
       params = %{
         "visitor_id" => "v_huge_fp",
@@ -412,7 +418,11 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
         "session_id" => Ecto.UUID.generate(),
         "hash" => "unique_hash",
         "components" => %{
-          "a" => "1", "b" => "2", "c" => "3", "d" => "4", "e" => "5"
+          "a" => "1",
+          "b" => "2",
+          "c" => "3",
+          "d" => "4",
+          "e" => "5"
         },
         "entropy" => 45.0
       }
@@ -459,15 +469,17 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
   describe "workspace isolation with real data" do
     test "beacon events are isolated by workspace", %{conn: conn} do
       # Create two workspaces
-      {:ok, key_a} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "workspace-alpha",
-        name: "Alpha Key"
-      })
+      {:ok, key_a} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "workspace-alpha",
+          name: "Alpha Key"
+        })
 
-      {:ok, key_b} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "workspace-beta",
-        name: "Beta Key"
-      })
+      {:ok, key_b} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "workspace-beta",
+          name: "Beta Key"
+        })
 
       # Send beacon to workspace A
       conn_a =
@@ -500,10 +512,11 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
 
   describe "error recovery" do
     setup do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "test-workspace",
-        name: "Test Error Key"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "test-workspace",
+          name: "Test Error Key"
+        })
 
       %{tracking_key: key}
     end
@@ -540,44 +553,47 @@ defmodule PrismaticWeb.VisitorIntelligenceControllerTest do
 
   describe "performance and load testing" do
     setup do
-      {:ok, key} = TrackingKeys.create_tracking_key(%{
-        workspace_id: "perf-workspace",
-        name: "Performance Test Key"
-      })
+      {:ok, key} =
+        TrackingKeys.create_tracking_key(%{
+          workspace_id: "perf-workspace",
+          name: "Performance Test Key"
+        })
 
       %{tracking_key: key}
     end
 
     test "handles rapid sequential requests", %{conn: _conn, tracking_key: key} do
-      results = Enum.map(1..50, fn i ->
-        conn =
-          build_conn()
-          |> put_req_header("x-hawkeye-key", key.tracking_key)
-          |> post("/api/v1/visitor-intelligence/beacon", %{
-            "visitor_id" => "v_rapid_#{i}",
-            "event_type" => "pageview"
-          })
-
-        json_response(conn, 200)
-      end)
-
-      assert Enum.all?(results, &(&1["status"] == "ok"))
-    end
-
-    test "handles concurrent requests", %{conn: _conn, tracking_key: key} do
-      tasks = Enum.map(1..20, fn i ->
-        Task.async(fn ->
+      results =
+        Enum.map(1..50, fn i ->
           conn =
             build_conn()
             |> put_req_header("x-hawkeye-key", key.tracking_key)
             |> post("/api/v1/visitor-intelligence/beacon", %{
-              "visitor_id" => "v_concurrent_#{i}",
+              "visitor_id" => "v_rapid_#{i}",
               "event_type" => "pageview"
             })
 
           json_response(conn, 200)
         end)
-      end)
+
+      assert Enum.all?(results, &(&1["status"] == "ok"))
+    end
+
+    test "handles concurrent requests", %{conn: _conn, tracking_key: key} do
+      tasks =
+        Enum.map(1..20, fn i ->
+          Task.async(fn ->
+            conn =
+              build_conn()
+              |> put_req_header("x-hawkeye-key", key.tracking_key)
+              |> post("/api/v1/visitor-intelligence/beacon", %{
+                "visitor_id" => "v_concurrent_#{i}",
+                "event_type" => "pageview"
+              })
+
+            json_response(conn, 200)
+          end)
+        end)
 
       results = Task.await_many(tasks, 10_000)
       assert Enum.all?(results, &(&1["status"] == "ok"))

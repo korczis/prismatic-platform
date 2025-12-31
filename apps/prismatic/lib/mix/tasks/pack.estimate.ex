@@ -293,15 +293,25 @@ defmodule Mix.Tasks.Pack.Estimate do
     chatgpt_ok = stats.estimated_compressed < @chatgpt_limit
     claude_ok = stats.estimated_compressed < @claude_limit
 
-    chatgpt_icon = if chatgpt_ok, do: "#{IO.ANSI.green()}✓#{IO.ANSI.reset()}", else: "#{IO.ANSI.red()}✗#{IO.ANSI.reset()}"
-    claude_icon = if claude_ok, do: "#{IO.ANSI.green()}✓#{IO.ANSI.reset()}", else: "#{IO.ANSI.red()}✗#{IO.ANSI.reset()}"
+    chatgpt_icon =
+      if chatgpt_ok,
+        do: "#{IO.ANSI.green()}✓#{IO.ANSI.reset()}",
+        else: "#{IO.ANSI.red()}✗#{IO.ANSI.reset()}"
+
+    claude_icon =
+      if claude_ok,
+        do: "#{IO.ANSI.green()}✓#{IO.ANSI.reset()}",
+        else: "#{IO.ANSI.red()}✗#{IO.ANSI.reset()}"
 
     Mix.shell().info("  #{chatgpt_icon} ChatGPT (512MB limit)")
     Mix.shell().info("  #{claude_icon} Claude (200MB recommended)")
 
     if !chatgpt_ok do
       Mix.shell().info("")
-      Mix.shell().info("  #{IO.ANSI.yellow()}Tip: Use --fast or --focus to reduce size#{IO.ANSI.reset()}")
+
+      Mix.shell().info(
+        "  #{IO.ANSI.yellow()}Tip: Use --fast or --focus to reduce size#{IO.ANSI.reset()}"
+      )
     end
   end
 

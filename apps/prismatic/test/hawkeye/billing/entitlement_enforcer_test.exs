@@ -31,6 +31,7 @@ defmodule Hawkeye.Billing.EntitlementEnforcerTest do
         :allowed ->
           # May be allowed in test environment
           assert true
+
         {:denied, reason, status_code} ->
           assert reason in [:no_subscription, :subscription_check_failed]
           assert status_code in [402, 403]
@@ -132,7 +133,13 @@ defmodule Hawkeye.Billing.EntitlementEnforcerTest do
 
           # Verify error code is provided
           assert is_binary(response.error)
-          assert response.error in ["payment_required", "forbidden", "service_unavailable", "error"]
+
+          assert response.error in [
+                   "payment_required",
+                   "forbidden",
+                   "service_unavailable",
+                   "error"
+                 ]
       end
     end
   end
@@ -141,9 +148,10 @@ defmodule Hawkeye.Billing.EntitlementEnforcerTest do
     test "logs entitlement check results" do
       workspace_id = "workspace_log_test_#{System.unique_integer()}"
 
-      log = capture_log(fn ->
-        EntitlementEnforcer.check_enrichment_entitlement(workspace_id, :ip_info)
-      end)
+      log =
+        capture_log(fn ->
+          EntitlementEnforcer.check_enrichment_entitlement(workspace_id, :ip_info)
+        end)
 
       # Should log the check attempt
       assert log =~ "[EntitlementEnforcer]" or log == ""
@@ -152,9 +160,10 @@ defmodule Hawkeye.Billing.EntitlementEnforcerTest do
     test "logs warnings for denied requests" do
       workspace_id = "workspace_denied_log_#{System.unique_integer()}"
 
-      log = capture_log(fn ->
-        EntitlementEnforcer.check_enrichment_entitlement(workspace_id, :ip_info)
-      end)
+      log =
+        capture_log(fn ->
+          EntitlementEnforcer.check_enrichment_entitlement(workspace_id, :ip_info)
+        end)
 
       # Might log warnings if denied (or might be empty in test env)
       assert is_binary(log)

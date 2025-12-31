@@ -95,10 +95,12 @@ defmodule SparklineWeb.Integration.ApiIntegrationTest do
       user = insert(:user, confirmed_at: nil)
 
       # Login attempt before confirmation should fail
-      conn = post(conn, ~p"/api/v1/auth/login", %{
-        "email" => user.email,
-        "password" => "password123"
-      })
+      conn =
+        post(conn, ~p"/api/v1/auth/login", %{
+          "email" => user.email,
+          "password" => "password123"
+        })
+
       assert json_response(conn, 401)["error"] == "Email not confirmed"
 
       # Confirm email
@@ -114,7 +116,7 @@ defmodule SparklineWeb.Integration.ApiIntegrationTest do
         })
 
       assert %{"token" => access_token, "refresh_token" => refresh_token} =
-        json_response(conn, 200)
+               json_response(conn, 200)
 
       # Use access token to get profile
       conn =
@@ -286,24 +288,26 @@ defmodule SparklineWeb.Integration.ApiIntegrationTest do
     test "handles multiple concurrent API requests", %{conn: _conn} do
       api_keys = insert_list(5, :api_key)
 
-      tasks = Enum.map(api_keys, fn api_key ->
-        Task.async(fn ->
-          conn =
-            build_conn()
-            |> put_req_header("x-api-key", api_key.key)
-            |> post(~p"/api/v1/analyze", %{
-              "text" => "Concurrent test #{api_key.id}",
-              "mode" => "lite"
-            })
+      tasks =
+        Enum.map(api_keys, fn api_key ->
+          Task.async(fn ->
+            conn =
+              build_conn()
+              |> put_req_header("x-api-key", api_key.key)
+              |> post(~p"/api/v1/analyze", %{
+                "text" => "Concurrent test #{api_key.id}",
+                "mode" => "lite"
+              })
 
-          json_response(conn, 200)
+            json_response(conn, 200)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 10_000)
+
       assert Enum.all?(results, fn result ->
-        Map.has_key?(result, "analysis")
-      end)
+               Map.has_key?(result, "analysis")
+             end)
     end
 
     @tag :integration
@@ -311,14 +315,15 @@ defmodule SparklineWeb.Integration.ApiIntegrationTest do
       workspace = insert(:workspace, usage_count: 0, monthly_quota: 100)
       api_keys = insert_list(10, :api_key, workspace: workspace)
 
-      tasks = Enum.map(api_keys, fn api_key ->
-        Task.async(fn ->
-          build_conn()
-          |> put_req_header("x-api-key", api_key.key)
-          |> post(~p"/api/v1/analyze", %{"text" => "test", "mode" => "lite"})
-          |> json_response(200)
+      tasks =
+        Enum.map(api_keys, fn api_key ->
+          Task.async(fn ->
+            build_conn()
+            |> put_req_header("x-api-key", api_key.key)
+            |> post(~p"/api/v1/analyze", %{"text" => "test", "mode" => "lite"})
+            |> json_response(200)
+          end)
         end)
-      end)
 
       Task.await_many(tasks, 10_000)
 
@@ -337,8 +342,10 @@ defmodule SparklineWeb.Integration.ApiIntegrationTest do
     timestamp = System.system_time(:second)
 
     signature_payload = "#{timestamp}.#{Jason.encode!(payload)}"
-    signature = :crypto.mac(:hmac, :sha256, secret, signature_payload)
-    |> Base.encode16(case: :lower)
+
+    signature =
+      :crypto.mac(:hmac, :sha256, secret, signature_payload)
+      |> Base.encode16(case: :lower)
 
     "t=#{timestamp},v1=#{signature}"
   end
