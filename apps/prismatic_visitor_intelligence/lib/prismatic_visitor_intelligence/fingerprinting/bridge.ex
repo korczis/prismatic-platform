@@ -240,11 +240,8 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
       end
 
     # Extract behavioral fingerprints
-    fingerprints =
-      case extract_behavioral_fingerprints(session_data) do
-        {:ok, behavior_fps} -> fingerprints ++ behavior_fps
-        {:error, _} -> fingerprints
-      end
+    {:ok, behavior_fps} = extract_behavioral_fingerprints(session_data)
+    fingerprints = fingerprints ++ behavior_fps
 
     if Enum.empty?(fingerprints) do
       {:error, :no_fingerprints_extracted}

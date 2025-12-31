@@ -156,15 +156,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
             )
             {:reply, {:ok, :recorded}, new_state}
 
-          {{:error, reason}, _} ->
-            Logger.error("[EnrichmentUsage] Billing event creation failed",
-              workspace_id: workspace_id,
-              error: inspect(reason)
-            )
-            new_state = %{new_state | failed_billings: state.failed_billings + 1}
-            {:reply, {:error, :billing_failed}, new_state}
-
-          {_, {:error, reason}} ->
+          {{:ok, _}, {:error, reason}} ->
             Logger.warning("[EnrichmentUsage] Dodo webhook failed but enrichment allowed",
               workspace_id: workspace_id,
               error: inspect(reason)
