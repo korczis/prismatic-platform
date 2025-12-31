@@ -38,9 +38,11 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
 
   @base_url "https://ipinfo.io"
   @timeout 5_000
-  @cache_ttl_seconds 3_600 # 1 hour
+  # 1 hour
+  @cache_ttl_seconds 3_600
   @max_retries 3
-  @rate_limit_per_day 1_000 # Free tier limit
+  # Free tier limit
+  @rate_limit_per_day 1_000
 
   # Client API
 
@@ -93,7 +95,9 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
     api_token = Application.get_env(:prismatic_visitor_intelligence, :ipinfo)[:api_key]
 
     if is_nil(api_token) do
-      Logger.warning("IPInfo API token not configured. Using free tier (limited to 1000 requests/day)")
+      Logger.warning(
+        "IPInfo API token not configured. Using free tier (limited to 1000 requests/day)"
+      )
     end
 
     state = %{
@@ -206,13 +210,15 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
           new_cache = put_in_cache(state.cache, ip_address, data)
 
           # Update stats and rate limit
-          new_stats = state.stats
+          new_stats =
+            state.stats
             |> Map.update!(:misses, &(&1 + 1))
             |> Map.update!(:api_calls, &(&1 + 1))
 
           new_rate_limit = Map.update!(state.rate_limit, :requests_today, &(&1 + 1))
 
-          {:reply, {:ok, data}, %{state | cache: new_cache, stats: new_stats, rate_limit: new_rate_limit}}
+          {:reply, {:ok, data},
+           %{state | cache: new_cache, stats: new_stats, rate_limit: new_rate_limit}}
 
         {:error, reason} = error ->
           Logger.error("IPInfo API error for #{ip_address}: #{inspect(reason)}")
@@ -225,15 +231,20 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
           workspace_id: workspace_id,
           details: details
         )
+
         {:reply, {:error, {:entitlement_denied, details}}, state}
 
       {:error, :rate_limit_exceeded} ->
-        Logger.warning("IPInfo rate limit exceeded. #{state.rate_limit.requests_today}/#{state.rate_limit.limit}")
+        Logger.warning(
+          "IPInfo rate limit exceeded. #{state.rate_limit.requests_today}/#{state.rate_limit.limit}"
+        )
+
         {:reply, {:error, :rate_limit_exceeded}, state}
     end
   end
 
   defp check_entitlements(nil), do: :ok
+
   defp check_entitlements(workspace_id) do
     case Hawkeye.Billing.EntitlementEnforcer.check_enrichment_entitlement(workspace_id, :ip_info) do
       :allowed ->
@@ -279,11 +290,12 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
       {:ok, %HTTPoison.Response{status_code: 429}} ->
         {:error, :rate_limited}
 
-      {:ok, %HTTPoison.Response{status_code: status_code}} when status_code in [500, 502, 503, 504] ->
+      {:ok, %HTTPoison.Response{status_code: status_code}}
+      when status_code in [500, 502, 503, 504] ->
         # Server error - retry with backoff
         if retry_count < @max_retries do
           backoff = :math.pow(2, retry_count) * 1_000
-          Process.sleep(trunc(backoff))
+          receive do after trunc(backoff) -> :ok end
           fetch_from_api(ip_address, api_token, retry_count + 1)
         else
           {:error, {:server_error, status_code}}
@@ -296,7 +308,7 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
       {:error, %HTTPoison.Error{reason: reason}} ->
         if retry_count < @max_retries do
           backoff = :math.pow(2, retry_count) * 1_000
-          Process.sleep(trunc(backoff))
+          receive do after trunc(backoff) -> :ok end
           fetch_from_api(ip_address, api_token, retry_count + 1)
         else
           {:error, {:http_error, reason}}
@@ -342,6 +354,7 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
   end
 
   defp parse_latitude(nil), do: nil
+
   defp parse_latitude(loc) do
     case String.split(loc, ",") do
       [lat, _lng] -> String.to_float(lat)
@@ -350,6 +363,7 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
   end
 
   defp parse_longitude(nil), do: nil
+
   defp parse_longitude(loc) do
     case String.split(loc, ",") do
       [_lat, lng] -> String.to_float(lng)
@@ -358,6 +372,7 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
   end
 
   defp parse_asn(nil), do: nil
+
   defp parse_asn(org) do
     case Regex.run(~r/AS(\d+)/, org) do
       [_, asn] -> "AS#{asn}"
