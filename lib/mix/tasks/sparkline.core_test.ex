@@ -244,16 +244,20 @@ defmodule Mix.Tasks.Sparkline.CoreTest do
     # Top 3 counterfactual scenarios
     scenarios = get_in(result, [:core_results, :counterfactual, :counterfactual_scenarios]) || []
 
-    if length(scenarios) > 0 do
-      Mix.shell().info("Top scenarios:")
-      scenarios
-      |> Enum.take(3)
-      |> Enum.with_index(1)
-      |> Enum.each(fn {scenario, idx} ->
-        type = Map.get(scenario, :scenario_type, "unknown")
-        improvement = Map.get(scenario, :expected_improvement_pct, 0)
-        Mix.shell().info("  #{idx}. #{type}: +#{Float.round(improvement, 1)}%")
-      end)
+    case scenarios do
+      [_ | _] ->
+        Mix.shell().info("Top scenarios:")
+        scenarios
+        |> Enum.take(3)
+        |> Enum.with_index(1)
+        |> Enum.each(fn {scenario, idx} ->
+          type = Map.get(scenario, :scenario_type, "unknown")
+          improvement = Map.get(scenario, :expected_improvement_pct, 0)
+          Mix.shell().info("  #{idx}. #{type}: +#{Float.round(improvement, 1)}%")
+        end)
+
+      [] ->
+        :ok
     end
 
     # Platform gates (if available)
