@@ -30,22 +30,22 @@ defmodule PrismaticPrisc.Schema.GuardianVote do
   @vote_types [:pause, :expedite, :override_pause, :emergency_execute]
 
   schema "prisc_guardian_votes" do
-    field :guardian, Ecto.Enum, values: @guardians
-    field :vote_type, Ecto.Enum, values: @vote_types
-    field :reason, :string
-    field :voted_at, :utc_datetime_usec
+    field(:guardian, Ecto.Enum, values: @guardians)
+    field(:vote_type, Ecto.Enum, values: @vote_types)
+    field(:reason, :string)
+    field(:voted_at, :utc_datetime_usec)
 
     # Vote session tracking
-    field :session_id, :binary_id
-    field :session_date, :date
+    field(:session_id, :binary_id)
+    field(:session_date, :date)
 
     # Execution tracking
-    field :executed, :boolean, default: false
-    field :executed_at, :utc_datetime_usec
-    field :execution_result, :string
+    field(:executed, :boolean, default: false)
+    field(:executed_at, :utc_datetime_usec)
+    field(:execution_result, :string)
 
     # Signature for verification
-    field :signature, :binary
+    field(:signature, :binary)
 
     timestamps(type: :utc_datetime_usec)
   end

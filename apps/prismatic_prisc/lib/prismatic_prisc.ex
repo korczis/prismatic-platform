@@ -164,7 +164,8 @@ defmodule PrismaticPrisc do
       {:ok, 0.75}  # Current death probability
 
   """
-  @spec submit_decision_input(PrismaticPrisc.DecisionInput.t()) :: {:ok, float()} | {:error, term()}
+  @spec submit_decision_input(PrismaticPrisc.DecisionInput.t()) ::
+          {:ok, float()} | {:error, term()}
   def submit_decision_input(input) do
     StateMachine.submit_decision_input(input)
   end

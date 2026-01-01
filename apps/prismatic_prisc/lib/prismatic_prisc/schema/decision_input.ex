@@ -38,21 +38,21 @@ defmodule PrismaticPrisc.Schema.DecisionInput do
   ]
 
   schema "prisc_decision_inputs" do
-    field :type, Ecto.Enum, values: @input_types
-    field :death_probability, :float
-    field :weight, :float
-    field :source, :string
-    field :evidence, :map, default: %{}
-    field :received_at, :utc_datetime_usec
+    field(:type, Ecto.Enum, values: @input_types)
+    field(:death_probability, :float)
+    field(:weight, :float)
+    field(:source, :string)
+    field(:evidence, :map, default: %{})
+    field(:received_at, :utc_datetime_usec)
 
     # Verification
-    field :verified, :boolean, default: false
-    field :verified_by, {:array, Ecto.Enum}, values: [:linh, :klob, :zadr], default: []
-    field :verified_at, :utc_datetime_usec
+    field(:verified, :boolean, default: false)
+    field(:verified_by, {:array, Ecto.Enum}, values: [:linh, :klob, :zadr], default: [])
+    field(:verified_at, :utc_datetime_usec)
 
     # Processing
-    field :processed, :boolean, default: false
-    field :contributed_to_score, :float
+    field(:processed, :boolean, default: false)
+    field(:contributed_to_score, :float)
 
     timestamps(type: :utc_datetime_usec)
   end

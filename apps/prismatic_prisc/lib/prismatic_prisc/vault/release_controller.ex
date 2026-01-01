@@ -135,7 +135,9 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
   def handle_call({:execute_phase_release, phase, opts}, _from, state) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
-    Logger.info("[PriSC.ReleaseController] Executing phase #{phase} release (dry_run: #{dry_run})")
+    Logger.info(
+      "[PriSC.ReleaseController] Executing phase #{phase} release (dry_run: #{dry_run})"
+    )
 
     # Get secrets for this phase
     case SecretStorage.release_for_phase(phase) do
@@ -251,9 +253,7 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
         {:noreply, state}
 
       delivery when delivery.attempts >= @max_retry_attempts ->
-        Logger.warning(
-          "[PriSC.ReleaseController] Max retries reached for #{secret_id}"
-        )
+        Logger.warning("[PriSC.ReleaseController] Max retries reached for #{secret_id}")
 
         {:noreply, state}
 
@@ -304,9 +304,7 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
       # Actual delivery based on secret type
       case do_deliver(secret) do
         :ok ->
-          Logger.info(
-            "[PriSC.ReleaseController] Delivered #{secret.type} to #{secret.recipient}"
-          )
+          Logger.info("[PriSC.ReleaseController] Delivered #{secret.type} to #{secret.recipient}")
 
           %{
             secret_id: secret.id,

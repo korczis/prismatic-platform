@@ -11,8 +11,7 @@ Application.put_env(:prismatic_prisc, PrismaticPrisc.Vault,
   ciphers: [
     default: {
       Cloak.Ciphers.AES.GCM,
-      tag: "AES.GCM.V1.TEST",
-      key: Base.decode64!(test_key)
+      tag: "AES.GCM.V1.TEST", key: Base.decode64!(test_key)
     }
   ]
 )

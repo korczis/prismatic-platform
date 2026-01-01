@@ -146,7 +146,8 @@ defmodule PrismaticPrisc.Heartbeat do
 
   # Private validation functions
 
-  defp validate_type(type) when type in [:git_commit, :pgp_email, :mobile_ping, :physical_presence, :video_proof] do
+  defp validate_type(type)
+       when type in [:git_commit, :pgp_email, :mobile_ping, :physical_presence, :video_proof] do
     :ok
   end
 

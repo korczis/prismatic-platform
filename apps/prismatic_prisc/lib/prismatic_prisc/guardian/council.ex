@@ -291,7 +291,9 @@ defmodule PrismaticPrisc.Guardian.Council do
         vote_count: length(new_votes)
       })
 
-      Logger.info("[PriSC.Council] Vote from #{guardian_id} for #{vote_type} (#{length(new_votes)}/#{required_quorum(vote_type)})")
+      Logger.info(
+        "[PriSC.Council] Vote from #{guardian_id} for #{vote_type} (#{length(new_votes)}/#{required_quorum(vote_type)})"
+      )
 
       new_state = %{
         state

@@ -29,23 +29,23 @@ defmodule PrismaticPrisc.Schema.State do
   @foreign_key_type :binary_id
 
   schema "prisc_states" do
-    field :state, Ecto.Enum, values: [:alive, :pending, :finalizing, :executed], default: :alive
-    field :entered_at, :utc_datetime_usec
-    field :last_heartbeat_at, :utc_datetime_usec
-    field :death_probability, :float, default: 0.0
+    field(:state, Ecto.Enum, values: [:alive, :pending, :finalizing, :executed], default: :alive)
+    field(:entered_at, :utc_datetime_usec)
+    field(:last_heartbeat_at, :utc_datetime_usec)
+    field(:death_probability, :float, default: 0.0)
 
     # Pause info
-    field :paused, :boolean, default: false
-    field :pause_guardian, Ecto.Enum, values: [:linh, :klob, :zadr]
-    field :pause_reason, :string
-    field :pause_expires_at, :utc_datetime_usec
+    field(:paused, :boolean, default: false)
+    field(:pause_guardian, Ecto.Enum, values: [:linh, :klob, :zadr])
+    field(:pause_reason, :string)
+    field(:pause_expires_at, :utc_datetime_usec)
 
     # Integrity
-    field :metadata, :map, default: %{}
-    field :hash_chain, :string
+    field(:metadata, :map, default: %{})
+    field(:hash_chain, :string)
 
     # Tracking
-    field :is_current, :boolean, default: true
+    field(:is_current, :boolean, default: true)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -72,7 +72,10 @@ defmodule PrismaticPrisc.Schema.State do
     |> cast(attrs, @required_fields ++ @optional_fields)
     |> validate_required(@required_fields)
     |> validate_inclusion(:state, [:alive, :pending, :finalizing, :executed])
-    |> validate_number(:death_probability, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> validate_number(:death_probability,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
     |> validate_pause_consistency()
   end
 

@@ -126,7 +126,8 @@ defmodule PrismaticPrisc.Vault.ReleaseControllerTest do
       # Actual failures are hard to simulate without mocking
 
       {:ok, count} = ReleaseController.retry_failed()
-      assert count == 0  # No failed deliveries to retry
+      # No failed deliveries to retry
+      assert count == 0
     end
   end
 

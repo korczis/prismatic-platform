@@ -44,18 +44,18 @@ defmodule PrismaticPrisc.Schema.Event do
   ]
 
   schema "prisc_events" do
-    field :type, Ecto.Enum, values: @event_types
-    field :data, :map, default: %{}
-    field :timestamp, :utc_datetime_usec
+    field(:type, Ecto.Enum, values: @event_types)
+    field(:data, :map, default: %{})
+    field(:timestamp, :utc_datetime_usec)
 
     # Hash chain for integrity
-    field :hash, :string
-    field :previous_hash, :string
-    field :sequence, :integer
+    field(:hash, :string)
+    field(:previous_hash, :string)
+    field(:sequence, :integer)
 
     # Actor tracking
-    field :actor_type, Ecto.Enum, values: [:system, :author, :guardian]
-    field :actor_id, :string
+    field(:actor_type, Ecto.Enum, values: [:system, :author, :guardian])
+    field(:actor_id, :string)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -102,7 +102,8 @@ defmodule PrismaticPrisc.Schema.Event do
   @doc """
   Creates a state transition event.
   """
-  @spec state_transition(atom(), atom(), map(), String.t(), non_neg_integer()) :: Ecto.Changeset.t()
+  @spec state_transition(atom(), atom(), map(), String.t(), non_neg_integer()) ::
+          Ecto.Changeset.t()
   def state_transition(from_state, to_state, metadata, previous_hash, sequence) do
     data = %{
       from: from_state,
@@ -117,7 +118,8 @@ defmodule PrismaticPrisc.Schema.Event do
   @doc """
   Creates a heartbeat event.
   """
-  @spec heartbeat_event(atom(), float(), map(), String.t(), non_neg_integer()) :: Ecto.Changeset.t()
+  @spec heartbeat_event(atom(), float(), map(), String.t(), non_neg_integer()) ::
+          Ecto.Changeset.t()
   def heartbeat_event(heartbeat_type, weight, metadata, previous_hash, sequence) do
     data = %{
       heartbeat_type: heartbeat_type,

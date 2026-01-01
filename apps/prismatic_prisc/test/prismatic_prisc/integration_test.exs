@@ -76,12 +76,13 @@ defmodule PrismaticPrisc.IntegrationTest do
     test "full phase sequence execution" do
       # Setup secrets across all phases
       for phase <- 1..7 do
-        {:ok, _} = SecretStorage.store(
-          :message,
-          "Phase #{phase} secret",
-          "recipient_#{phase}",
-          phase
-        )
+        {:ok, _} =
+          SecretStorage.store(
+            :message,
+            "Phase #{phase} secret",
+            "recipient_#{phase}",
+            phase
+          )
       end
 
       # Execute phases in sequence

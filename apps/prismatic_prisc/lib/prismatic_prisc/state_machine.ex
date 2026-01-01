@@ -316,10 +316,11 @@ defmodule PrismaticPrisc.StateMachine do
   def handle_call({:submit_decision_input, input}, _from, state) do
     weight = get_input_weight(Map.get(input, :type))
 
-    weighted_input = Map.merge(input, %{
-      weight: weight,
-      received_at: DateTime.utc_now()
-    })
+    weighted_input =
+      Map.merge(input, %{
+        weight: weight,
+        received_at: DateTime.utc_now()
+      })
 
     new_inputs = [weighted_input | state.decision_inputs]
     new_probability = calculate_death_probability(new_inputs)
@@ -365,14 +366,20 @@ defmodule PrismaticPrisc.StateMachine do
               DateTime.diff(DateTime.utc_now(), state.entered_at, :second)
 
             remaining = @pending_duration_days * @day_in_seconds - seconds_in_pending
-            if remaining > 0, do: {:pending_to_finalizing, remaining}, else: {:pending_to_finalizing, 0}
+
+            if remaining > 0,
+              do: {:pending_to_finalizing, remaining},
+              else: {:pending_to_finalizing, 0}
 
           :finalizing ->
             seconds_in_finalizing =
               DateTime.diff(DateTime.utc_now(), state.entered_at, :second)
 
             remaining = @finalizing_duration_days * @day_in_seconds - seconds_in_finalizing
-            if remaining > 0, do: {:finalizing_to_executed, remaining}, else: {:finalizing_to_executed, 0}
+
+            if remaining > 0,
+              do: {:finalizing_to_executed, remaining},
+              else: {:finalizing_to_executed, 0}
 
           :executed ->
             nil

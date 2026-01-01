@@ -28,20 +28,20 @@ defmodule PrismaticPrisc.Schema.Heartbeat do
   @heartbeat_types [:git_commit, :pgp_email, :mobile_ping, :physical_presence, :video_proof]
 
   schema "prisc_heartbeats" do
-    field :type, Ecto.Enum, values: @heartbeat_types
-    field :timestamp, :utc_datetime_usec
-    field :signature, :binary
-    field :payload, :map, default: %{}
-    field :weight, :float
+    field(:type, Ecto.Enum, values: @heartbeat_types)
+    field(:timestamp, :utc_datetime_usec)
+    field(:signature, :binary)
+    field(:payload, :map, default: %{})
+    field(:weight, :float)
 
     # Verification
-    field :verified, :boolean, default: false
-    field :verified_at, :utc_datetime_usec
-    field :verified_by, {:array, Ecto.Enum}, values: [:linh, :klob, :zadr], default: []
+    field(:verified, :boolean, default: false)
+    field(:verified_at, :utc_datetime_usec)
+    field(:verified_by, {:array, Ecto.Enum}, values: [:linh, :klob, :zadr], default: [])
 
     # Integrity
-    field :signature_valid, :boolean
-    field :validation_errors, {:array, :string}, default: []
+    field(:signature_valid, :boolean)
+    field(:validation_errors, {:array, :string}, default: [])
 
     timestamps(type: :utc_datetime_usec)
   end

@@ -23,12 +23,13 @@ defmodule PrismaticPrisc.Vault.SecretStorageTest do
 
   describe "secret storage" do
     test "store/5 saves encrypted secret" do
-      {:ok, secret_id} = SecretStorage.store(
-        :message,
-        "Dear Linh, important message...",
-        "linh",
-        2
-      )
+      {:ok, secret_id} =
+        SecretStorage.store(
+          :message,
+          "Dear Linh, important message...",
+          "linh",
+          2
+        )
 
       assert is_binary(secret_id)
       assert String.starts_with?(secret_id, "secret_")
@@ -54,26 +55,28 @@ defmodule PrismaticPrisc.Vault.SecretStorageTest do
     end
 
     test "store with metadata" do
-      {:ok, secret_id} = SecretStorage.store(
-        :document,
-        "Legal document content",
-        "lawyer",
-        3,
-        metadata: %{filename: "will.pdf", size: 1024}
-      )
+      {:ok, secret_id} =
+        SecretStorage.store(
+          :document,
+          "Legal document content",
+          "lawyer",
+          3,
+          metadata: %{filename: "will.pdf", size: 1024}
+        )
 
       {:ok, secret} = SecretStorage.get(secret_id)
       assert secret.metadata.filename == "will.pdf"
     end
 
     test "store with release condition" do
-      {:ok, secret_id} = SecretStorage.store(
-        :instruction,
-        "Execute operation X",
-        "executor",
-        1,
-        release_condition: "death_confirmed"
-      )
+      {:ok, secret_id} =
+        SecretStorage.store(
+          :instruction,
+          "Execute operation X",
+          "executor",
+          1,
+          release_condition: "death_confirmed"
+        )
 
       {:ok, secret} = SecretStorage.get(secret_id)
       assert secret.release_condition == "death_confirmed"
