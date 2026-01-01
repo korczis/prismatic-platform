@@ -1,11 +1,25 @@
-# Production Environment Configuration for Prismatic Platform
-# Deploy with: fly deploy --config fly.production.toml
-app = 'prismatic-prod'
-primary_region = 'fra'
+# =============================================================================
+# Prismatic Platform - Production Environment (Fly.io)
+# =============================================================================
+# Deploy: fly deploy --config fly.production.toml
+# Purpose: Production cybersecurity SaaS platform
+# Features:
+# - High availability (2+ instances)
+# - Zero-downtime deployments
+# - Comprehensive health checks
+# - Auto-scaling
+# - Multi-region ready
+# =============================================================================
 
-[experimental]
-  auto_stop_machines = false  # Always running in production
-  machine_restart_policy = "on-fail"
+app = 'prismatic-production'
+primary_region = 'fra'
+kill_signal = 'SIGTERM'
+kill_timeout = '30s'
+
+# Optional: Enable multi-region for HA
+# [regions]
+#   primary = 'fra'
+#   fallback = ['ams', 'lhr']
 
 [build]
   dockerfile = 'Dockerfile'
@@ -14,79 +28,92 @@ primary_region = 'fra'
     NODE_ENV = "production"
 
 [deploy]
-  strategy = 'rolling'  # Rolling deployment for zero-downtime
-  kill_signal = 'SIGTERM'
-  kill_timeout = '30s'
-  wait_timeout = '5m'  # Longer timeout for production
-  # Release command will run migrations
+  strategy = 'rolling'
   release_command = '/app/bin/migrate'
+  wait_timeout = '5m'
 
 [env]
   # Core Configuration
   ECTO_IPV6 = 'true'
   MIX_ENV = 'prod'
-  PHX_HOST = 'prismatic-prod.fly.dev'
+  PHX_HOST = 'prismatic-production.fly.dev'
   PORT = '8080'
-
-  # Database Connection Pool (production-sized)
+  
+  # Database Connection Pool (Production Optimized)
   POOL_SIZE = '20'
   DB_POOL_SIZE = '20'
-
-  # Phoenix
+  DB_QUEUE_TARGET = '5000'
+  DB_TIMEOUT = '30000'
+  
+  # Phoenix Server
   PHOENIX_SERVE_ENDPOINTS = 'true'
-
-  # Clustering
+  PHX_SERVER = 'true'
+  
+  # Erlang Clustering (Fly.io Private Networking)
   RELEASE_DISTRIBUTION = 'name'
-  RELEASE_COOKIE = 'prismatic-production-cluster-cookie-secure-v2'
   DNS_CLUSTER_QUERY = 'prismatic-production.internal'
   LIBCLUSTER_DEBUG = 'false'
-
-  # External Services (production instances)
-  MEILISEARCH_URL = 'http://prismatic-meilisearch-production.internal:7700'
-
+  
   # Security
   SECRET_KEY_BASE_REQUIRED = 'true'
-
-  # Monitoring
+  FORCE_SSL = 'true'
+  
+  # Monitoring & Observability
   TELEMETRY_ENABLED = 'true'
   METRICS_ENABLED = 'true'
   ERROR_TRACKER_ENABLED = 'true'
-  LOG_LEVEL = 'info'  # Less verbose for production
+  LOG_LEVEL = 'info'
+  APM_ENABLED = 'true'
+  
+  # Performance Tuning
+  ERL_MAX_PORTS = '65536'
 
-# Persistent Volume (production-sized)
 [[mounts]]
-  source = 'prismatic_prod_data'
+  source = 'prismatic_production_data'
   destination = '/app/data'
-  initial_size = '10gb'
-  add_size_gb = 5
-  snapshot_retention = 7
+  initial_size = '20gb'
+  snapshot_retention = 14
 
-# HTTP Service
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = false  # Always available
+  auto_stop_machines = false
   auto_start_machines = true
-  min_machines_running = 2  # High availability
+  min_machines_running = 2  # High Availability
   processes = ['app']
-
+  
   [http_service.concurrency]
     type = 'connections'
     hard_limit = 1000
     soft_limit = 750
-
+  
+  # Liveness Check - Fast basic responsiveness
   [[http_service.checks]]
     interval = '15s'
     timeout = '5s'
-    grace_period = '90s'
+    grace_period = '180s'
     method = 'GET'
-    path = '/health'
+    path = '/health/live'
+    protocol = 'http'
+  
+  # Readiness Check - Comprehensive health including DB
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '120s'
+    method = 'GET'
+    path = '/health/ready'
     protocol = 'http'
 
-# Database health is checked via the main /health endpoint
+[processes]
+  app = '/app/bin/prismatic start'
 
-# VM Configuration (production-sized)
 [[vm]]
   memory = '8gb'
   cpu_kind = 'performance'
   cpus = 4
+
+# Auto-scaling configuration (optional)
+# [scaling]
+#   min_count = 2
+#   max_count = 10
