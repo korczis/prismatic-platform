@@ -295,7 +295,12 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
         # Server error - retry with backoff
         if retry_count < @max_retries do
           backoff = :math.pow(2, retry_count) * 1_000
-          receive do after trunc(backoff) -> :ok end
+
+          receive do
+          after
+            trunc(backoff) -> :ok
+          end
+
           fetch_from_api(ip_address, api_token, retry_count + 1)
         else
           {:error, {:server_error, status_code}}
@@ -308,7 +313,12 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
       {:error, %HTTPoison.Error{reason: reason}} ->
         if retry_count < @max_retries do
           backoff = :math.pow(2, retry_count) * 1_000
-          receive do after trunc(backoff) -> :ok end
+
+          receive do
+          after
+            trunc(backoff) -> :ok
+          end
+
           fetch_from_api(ip_address, api_token, retry_count + 1)
         else
           {:error, {:http_error, reason}}

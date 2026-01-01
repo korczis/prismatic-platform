@@ -34,12 +34,14 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
     "starter" => 100,
     "pro" => 1_000,
     "business" => 10_000,
-    "enterprise" => 100_000  # Effectively unlimited
+    # Effectively unlimited
+    "enterprise" => 100_000
   }
 
   # Billing event types
   @enrichment_event_type "enrichment.api_call"
-  @enrichment_unit_cost 0.01  # $0.01 per enrichment
+  # $0.01 per enrichment
+  @enrichment_unit_cost 0.01
 
   # Client API
 
@@ -65,13 +67,14 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
   - {:error, :billing_failed} - Billing system failure (enrichment still allowed)
   """
   @spec record_enrichment(String.t(), atom(), map()) ::
-    {:ok, :recorded} | {:error, :limit_exceeded | :billing_failed}
+          {:ok, :recorded} | {:error, :limit_exceeded | :billing_failed}
   def record_enrichment(workspace_id, enrichment_type, metadata \\ %{}) do
     GenServer.call(via_tuple(), {:record_enrichment, workspace_id, enrichment_type, metadata})
   catch
     :exit, {:noproc, _} ->
       Logger.error("[EnrichmentUsage] Tracker not running, allowing enrichment without billing")
-      {:ok, :tracker_down}  # Allow enrichment but log error
+      # Allow enrichment but log error
+      {:ok, :tracker_down}
   end
 
   @doc """
@@ -83,7 +86,8 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
   catch
     :exit, {:noproc, _} ->
       Logger.warning("[EnrichmentUsage] Tracker not running, allowing enrichment")
-      true  # Allow if tracker is down
+      # Allow if tracker is down
+      true
   end
 
   @doc """
@@ -154,6 +158,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
               usage: usage_info.used,
               limit: usage_info.limit
             )
+
             {:reply, {:ok, :recorded}, new_state}
 
           {{:ok, _}, {:error, reason}} ->
@@ -161,6 +166,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
               workspace_id: workspace_id,
               error: inspect(reason)
             )
+
             {:reply, {:ok, :recorded}, new_state}
         end
 
@@ -168,18 +174,22 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
         Logger.warning("[EnrichmentUsage] Enrichment limit exceeded",
           workspace_id: workspace_id
         )
+
         {:reply, error, state}
     end
   end
 
   @impl true
   def handle_call({:can_enrich, workspace_id}, _from, state) do
-    can_enrich = case get_workspace_usage(workspace_id, state.ets_table) do
-      {:ok, usage} ->
-        usage.remaining > 0
-      {:error, _} ->
-        true  # Allow if we can't determine usage
-    end
+    can_enrich =
+      case get_workspace_usage(workspace_id, state.ets_table) do
+        {:ok, usage} ->
+          usage.remaining > 0
+
+        {:error, _} ->
+          # Allow if we can't determine usage
+          true
+      end
 
     {:reply, can_enrich, state}
   end
@@ -226,20 +236,22 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
     limit = get_workspace_limit(workspace_id)
 
     # Get or initialize usage
-    current_usage = case :ets.lookup(ets_table, workspace_id) do
-      [{^workspace_id, count}] -> count
-      [] -> 0
-    end
+    current_usage =
+      case :ets.lookup(ets_table, workspace_id) do
+        [{^workspace_id, count}] -> count
+        [] -> 0
+      end
 
     if current_usage < limit do
       # Update usage
       :ets.insert(ets_table, {workspace_id, current_usage + 1})
 
-      {:ok, %{
-        used: current_usage + 1,
-        limit: limit,
-        remaining: limit - (current_usage + 1)
-      }}
+      {:ok,
+       %{
+         used: current_usage + 1,
+         limit: limit,
+         remaining: limit - (current_usage + 1)
+       }}
     else
       {:error, :limit_exceeded}
     end
@@ -248,42 +260,57 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
   defp get_workspace_usage(workspace_id, ets_table) do
     limit = get_workspace_limit(workspace_id)
 
-    current_usage = case :ets.lookup(ets_table, workspace_id) do
-      [{^workspace_id, count}] -> count
-      [] -> 0
-    end
+    current_usage =
+      case :ets.lookup(ets_table, workspace_id) do
+        [{^workspace_id, count}] -> count
+        [] -> 0
+      end
 
-    {:ok, %{
-      used: current_usage,
-      limit: limit,
-      remaining: max(0, limit - current_usage),
-      percentage: if(limit > 0, do: current_usage / limit * 100, else: 0)
-    }}
+    {:ok,
+     %{
+       used: current_usage,
+       limit: limit,
+       remaining: max(0, limit - current_usage),
+       percentage: if(limit > 0, do: current_usage / limit * 100, else: 0)
+     }}
   end
 
   defp get_workspace_limit(workspace_id) do
     # For testing, return limits based on workspace name pattern
     # In production, this would fetch from the database
-    limit = cond do
-      String.contains?(workspace_id, "starter") -> Map.get(@enrichment_limits, "starter")
-      String.contains?(workspace_id, "pro") -> Map.get(@enrichment_limits, "pro")
-      String.contains?(workspace_id, "business") -> Map.get(@enrichment_limits, "business")
-      String.contains?(workspace_id, "enterprise") -> Map.get(@enrichment_limits, "enterprise")
-      String.contains?(workspace_id, "limited") -> 3  # Special test workspace with very low limit
-      true ->
-        # Try to get from database if it's a real UUID
-        if is_valid_uuid?(workspace_id) do
-          case Billing.get_current_subscription(workspace_id) do
-            {:ok, subscription} ->
-              Map.get(@enrichment_limits, subscription.plan, 100)
-            {:error, _} ->
-              Map.get(@enrichment_limits, "starter", 100)
+    limit =
+      cond do
+        String.contains?(workspace_id, "starter") ->
+          Map.get(@enrichment_limits, "starter")
+
+        String.contains?(workspace_id, "pro") ->
+          Map.get(@enrichment_limits, "pro")
+
+        String.contains?(workspace_id, "business") ->
+          Map.get(@enrichment_limits, "business")
+
+        String.contains?(workspace_id, "enterprise") ->
+          Map.get(@enrichment_limits, "enterprise")
+
+        # Special test workspace with very low limit
+        String.contains?(workspace_id, "limited") ->
+          3
+
+        true ->
+          # Try to get from database if it's a real UUID
+          if is_valid_uuid?(workspace_id) do
+            case Billing.get_current_subscription(workspace_id) do
+              {:ok, subscription} ->
+                Map.get(@enrichment_limits, subscription.plan, 100)
+
+              {:error, _} ->
+                Map.get(@enrichment_limits, "starter", 100)
+            end
+          else
+            # Default to starter for non-UUID workspaces
+            Map.get(@enrichment_limits, "starter", 100)
           end
-        else
-          # Default to starter for non-UUID workspaces
-          Map.get(@enrichment_limits, "starter", 100)
-        end
-    end
+      end
 
     limit
   end
@@ -303,10 +330,11 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
       amount: @enrichment_unit_cost,
       currency: "usd",
       timestamp: DateTime.utc_now(),
-      metadata: Map.merge(metadata, %{
-        source: "ipinfo",
-        billed: true
-      })
+      metadata:
+        Map.merge(metadata, %{
+          source: "ipinfo",
+          billed: true
+        })
     }
 
     # Store billing event in database
@@ -340,6 +368,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
             workspace_id: workspace_id,
             response: response
           )
+
           {:ok, response}
 
         {:error, reason} = error ->
@@ -347,6 +376,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
             workspace_id: workspace_id,
             error: inspect(reason)
           )
+
           error
       end
     rescue
@@ -356,6 +386,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
           workspace_id: workspace_id,
           error: inspect(e)
         )
+
         {:ok, %{status: "skipped", reason: "api_not_configured"}}
     end
   end
@@ -363,12 +394,14 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
   defp schedule_monthly_reset do
     # Calculate milliseconds until next month
     now = DateTime.utc_now()
-    next_month = DateTime.new!(
-      Date.new!(now.year, now.month, 1)
-      |> Date.add(32)
-      |> then(&Date.new!(&1.year, &1.month, 1)),
-      ~T[00:00:00]
-    )
+
+    next_month =
+      DateTime.new!(
+        Date.new!(now.year, now.month, 1)
+        |> Date.add(32)
+        |> then(&Date.new!(&1.year, &1.month, 1)),
+        ~T[00:00:00]
+      )
 
     ms_until_reset = DateTime.diff(next_month, now, :millisecond)
 
