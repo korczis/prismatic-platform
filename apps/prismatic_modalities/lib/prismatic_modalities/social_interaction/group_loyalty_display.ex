@@ -1,0 +1,34 @@
+defmodule PrismaticModalities.SocialInteraction.GroupLoyaltyDisplay do
+  @moduledoc """
+  Group Loyalty Display Modality
+
+  Commitment and allegiance manifestation
+
+  Category: social_interaction
+  Driving Traits: loyalty, commitment, group_orientation
+  """
+
+  use PrismaticModalities.ModalityBehaviour
+
+  @impl true
+  def name, do: "Group Loyalty Display"
+
+  @impl true
+  def category, do: :social_interaction
+
+  @impl true
+  def description do
+    "Commitment and allegiance manifestation"
+  end
+
+  @impl true
+  def driving_traits do
+    [:loyalty, :commitment, :group_orientation]
+  end
+
+  @impl true
+  def translate_traits(trait_profile, context) do
+    base_level = calculate_weighted_traits(trait_profile)
+    apply_context_modifier(base_level, context)
+  end
+end

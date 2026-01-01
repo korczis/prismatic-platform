@@ -1,0 +1,34 @@
+defmodule PrismaticModalities.EmotionalExpression.MoodPersistence do
+  @moduledoc """
+  Mood Persistence Modality
+
+  Emotional state duration and stability
+
+  Category: emotional_expression
+  Driving Traits: emotional_stability, resilience, temperament
+  """
+
+  use PrismaticModalities.ModalityBehaviour
+
+  @impl true
+  def name, do: "Mood Persistence"
+
+  @impl true
+  def category, do: :emotional_expression
+
+  @impl true
+  def description do
+    "Emotional state duration and stability"
+  end
+
+  @impl true
+  def driving_traits do
+    [:emotional_stability, :resilience, :temperament]
+  end
+
+  @impl true
+  def translate_traits(trait_profile, context) do
+    base_level = calculate_weighted_traits(trait_profile)
+    apply_context_modifier(base_level, context)
+  end
+end

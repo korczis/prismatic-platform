@@ -1,0 +1,34 @@
+defmodule PrismaticModalities.AdaptationChange.HabitBreakingApproach do
+  @moduledoc """
+  Habit Breaking Approach Modality
+
+  Pattern disruption and change method
+
+  Category: adaptation_change
+  Driving Traits: flexibility, willpower, self_awareness
+  """
+
+  use PrismaticModalities.ModalityBehaviour
+
+  @impl true
+  def name, do: "Habit Breaking Approach"
+
+  @impl true
+  def category, do: :adaptation_change
+
+  @impl true
+  def description do
+    "Pattern disruption and change method"
+  end
+
+  @impl true
+  def driving_traits do
+    [:flexibility, :willpower, :self_awareness]
+  end
+
+  @impl true
+  def translate_traits(trait_profile, context) do
+    base_level = calculate_weighted_traits(trait_profile)
+    apply_context_modifier(base_level, context)
+  end
+end

@@ -1,0 +1,34 @@
+defmodule PrismaticModalities.AdaptationChange.GrowthDocumentation do
+  @moduledoc """
+  Growth Documentation Modality
+
+  Development tracking and narration
+
+  Category: adaptation_change
+  Driving Traits: self_awareness, reflection, meaning
+  """
+
+  use PrismaticModalities.ModalityBehaviour
+
+  @impl true
+  def name, do: "Growth Documentation"
+
+  @impl true
+  def category, do: :adaptation_change
+
+  @impl true
+  def description do
+    "Development tracking and narration"
+  end
+
+  @impl true
+  def driving_traits do
+    [:self_awareness, :reflection, :meaning]
+  end
+
+  @impl true
+  def translate_traits(trait_profile, context) do
+    base_level = calculate_weighted_traits(trait_profile)
+    apply_context_modifier(base_level, context)
+  end
+end
