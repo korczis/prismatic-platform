@@ -40,13 +40,15 @@ defmodule PrismaticWeb.Plugs.TenantPlug do
   * Minimal overhead (<10ms P95)
   """
 
+  @behaviour Plug
+
   import Plug.Conn
-  require Logger
 
   alias PrismaticHawkeye.MultiTenant
   alias PrismaticHawkeye.MultiTenant.Context
+  alias PrismaticHawkeye.MultiTenant.SchemaManager
 
-  @behaviour Plug
+  require Logger
 
   @impl Plug
   def init(opts) do
@@ -72,7 +74,8 @@ defmodule PrismaticWeb.Plugs.TenantPlug do
 
   defp identify_tenant(conn, :auto) do
     # Try multiple sources in priority order
-    identify_from_subdomain(conn)
+    conn
+    |> identify_from_subdomain()
     |> or_try(fn -> identify_from_custom_domain(conn) end)
     |> or_try(fn -> identify_from_api_key(conn) end)
     |> or_try(fn -> identify_from_session(conn) end)
@@ -163,9 +166,7 @@ defmodule PrismaticWeb.Plugs.TenantPlug do
     Context.set_tenant(tenant_id)
 
     # Set database search_path for tenant schema
-    PrismaticHawkeye.MultiTenant.SchemaManager.set_search_path(
-      PrismaticHawkeye.MultiTenant.SchemaManager.schema_name_for_tenant(tenant_id)
-    )
+    SchemaManager.set_search_path(SchemaManager.schema_name_for_tenant(tenant_id))
 
     # Store tenant info in conn for easy access
     conn
@@ -197,16 +198,17 @@ defmodule PrismaticWeb.Plugs.TenantPlug do
   end
 
   defp send_tenant_error_response(conn, reason) do
-    message = case reason do
-      :no_subdomain -> "Tenant not specified. Please use subdomain (tenant.hawkeye.app)"
-      :tenant_not_found -> "Tenant not found"
-      :tenant_suspended -> "This workspace has been suspended"
-      :tenant_archived -> "This workspace has been archived"
-      :no_api_key -> "API key required"
-      :invalid_api_key -> "Invalid API key"
-      :not_authenticated -> "Authentication required"
-      _ -> "Tenant access denied"
-    end
+    message =
+      case reason do
+        :no_subdomain -> "Tenant not specified. Please use subdomain (tenant.hawkeye.app)"
+        :tenant_not_found -> "Tenant not found"
+        :tenant_suspended -> "This workspace has been suspended"
+        :tenant_archived -> "This workspace has been archived"
+        :no_api_key -> "API key required"
+        :invalid_api_key -> "Invalid API key"
+        :not_authenticated -> "Authentication required"
+        _ -> "Tenant access denied"
+      end
 
     conn
     |> put_resp_content_type("application/json")

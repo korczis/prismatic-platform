@@ -23,11 +23,11 @@ defmodule PrismaticWeb.Plugs.EnterpriseAuth do
         permissions: ["read:cases", "write:evidence"]
   """
 
-  import Plug.Conn
   import Phoenix.Controller
+  import Plug.Conn
 
-  alias PrismaticWeb.Auth.EnterpriseGuardian
   alias PrismaticWeb.Accounts
+  alias PrismaticWeb.Auth.EnterpriseGuardian
 
   require Logger
 
@@ -47,7 +47,6 @@ defmodule PrismaticWeb.Plugs.EnterpriseAuth do
          :ok <- verify_tenant_access(conn, claims, opts),
          :ok <- verify_permissions(claims, opts),
          :ok <- check_rate_limit(token, opts) do
-
       conn
       |> assign(:current_user, user)
       |> assign(:current_tenant_id, claims["tenant_id"])
@@ -55,35 +54,35 @@ defmodule PrismaticWeb.Plugs.EnterpriseAuth do
       |> log_auth_success(user, claims)
     else
       {:error, :no_token} ->
-        conn |> unauthorized("Missing authorization token")
+        unauthorized(conn, "Missing authorization token")
 
       {:error, :token_expired} ->
-        conn |> unauthorized("Token expired")
+        unauthorized(conn, "Token expired")
 
       {:error, :invalid_token} ->
-        conn |> unauthorized("Invalid token")
+        unauthorized(conn, "Invalid token")
 
       {:error, :user_not_found} ->
-        conn |> unauthorized("User not found")
+        unauthorized(conn, "User not found")
 
       {:error, :user_inactive} ->
-        conn |> forbidden("User account inactive")
+        forbidden(conn, "User account inactive")
 
       {:error, :user_locked} ->
-        conn |> forbidden("User account locked")
+        forbidden(conn, "User account locked")
 
       {:error, :access_denied} ->
-        conn |> forbidden("Access denied to this workspace")
+        forbidden(conn, "Access denied to this workspace")
 
       {:error, :insufficient_permissions} ->
-        conn |> forbidden("Insufficient permissions")
+        forbidden(conn, "Insufficient permissions")
 
       {:error, :rate_limit_exceeded} ->
-        conn |> rate_limited("Rate limit exceeded")
+        rate_limited(conn, "Rate limit exceeded")
 
       {:error, reason} ->
         Logger.error("[Auth] Authentication failed: #{inspect(reason)}")
-        conn |> unauthorized("Authentication failed")
+        unauthorized(conn, "Authentication failed")
     end
   end
 
@@ -123,7 +122,7 @@ defmodule PrismaticWeb.Plugs.EnterpriseAuth do
       conn.query_params["workspace_id"] ->
         {:ok, conn.query_params["workspace_id"]}
 
-      tenant_id = get_req_header(conn, "x-tenant-id") |> List.first() ->
+      tenant_id = conn |> get_req_header("x-tenant-id") |> List.first() ->
         {:ok, tenant_id}
 
       true ->
@@ -150,14 +149,15 @@ defmodule PrismaticWeb.Plugs.EnterpriseAuth do
     rate_limit = opts[:rate_limit] || 1000
 
     # Simple in-memory rate limiting (use Redis in production)
-    token_hash = :crypto.hash(:sha256, token) |> Base.encode16(case: :lower)
+    token_hash = :sha256 |> :crypto.hash(token) |> Base.encode16(case: :lower)
 
     case PrismaticWeb.RateLimiter.check_limit(token_hash, rate_limit) do
       :ok -> :ok
       {:error, :rate_limit_exceeded} -> {:error, :rate_limit_exceeded}
     end
   rescue
-    _ -> :ok  # Fallback if rate limiter not available
+    # Fallback if rate limiter not available
+    _ -> :ok
   end
 
   defp log_auth_success(conn, user, claims) do

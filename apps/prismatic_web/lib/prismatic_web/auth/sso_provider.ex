@@ -56,14 +56,14 @@ defmodule PrismaticWeb.Auth.SSOProvider do
          {:ok, tenant} <- resolve_tenant(user_info, opts),
          {:ok, user} <- provision_or_update_user(user_info, tenant),
          :ok <- sync_roles_from_sso(user, user_info, provider) do
-
       Logger.info("[SSO] User authenticated: email=#{user.email} provider=#{provider} tenant=#{tenant.id}")
 
-      {:ok, user, %{
-        provider: provider,
-        tenant_id: tenant.id,
-        sso_user_id: user_info.external_id
-      }}
+      {:ok, user,
+       %{
+         provider: provider,
+         tenant_id: tenant.id,
+         sso_user_id: user_info.external_id
+       }}
     end
   end
 
@@ -72,69 +72,75 @@ defmodule PrismaticWeb.Auth.SSOProvider do
   """
   @spec extract_user_info(provider(), map()) :: {:ok, map()} | {:error, term()}
   def extract_user_info(:google, %{info: info, credentials: creds}) do
-    {:ok, %{
-      email: info.email,
-      name: info.name,
-      first_name: info.first_name,
-      last_name: info.last_name,
-      avatar_url: info.image,
-      external_id: info.sub,
-      provider: :google,
-      email_verified: info.email_verified,
-      access_token: creds.token,
-      refresh_token: creds.refresh_token
-    }}
+    {:ok,
+     %{
+       email: info.email,
+       name: info.name,
+       first_name: info.first_name,
+       last_name: info.last_name,
+       avatar_url: info.image,
+       external_id: info.sub,
+       provider: :google,
+       email_verified: info.email_verified,
+       access_token: creds.token,
+       refresh_token: creds.refresh_token
+     }}
   end
 
   def extract_user_info(:github, %{info: info, credentials: creds}) do
-    {:ok, %{
-      email: info.email,
-      name: info.name,
-      avatar_url: info.image,
-      external_id: to_string(info.id),
-      provider: :github,
-      email_verified: true,
-      access_token: creds.token
-    }}
+    {:ok,
+     %{
+       email: info.email,
+       name: info.name,
+       avatar_url: info.image,
+       external_id: to_string(info.id),
+       provider: :github,
+       email_verified: true,
+       access_token: creds.token
+     }}
   end
 
   def extract_user_info(:microsoft, %{info: info, credentials: creds}) do
-    {:ok, %{
-      email: info.email,
-      name: info.name,
-      first_name: info.first_name,
-      last_name: info.last_name,
-      external_id: info.sub,
-      provider: :microsoft,
-      email_verified: true,
-      access_token: creds.token,
-      refresh_token: creds.refresh_token
-    }}
+    {:ok,
+     %{
+       email: info.email,
+       name: info.name,
+       first_name: info.first_name,
+       last_name: info.last_name,
+       external_id: info.sub,
+       provider: :microsoft,
+       email_verified: true,
+       access_token: creds.token,
+       refresh_token: creds.refresh_token
+     }}
   end
 
   def extract_user_info(:okta, saml_attributes) do
     # Extract from SAML attributes
-    {:ok, %{
-      email: get_saml_attr(saml_attributes, "email"),
-      name: get_saml_attr(saml_attributes, "displayName"),
-      first_name: get_saml_attr(saml_attributes, "firstName"),
-      last_name: get_saml_attr(saml_attributes, "lastName"),
-      external_id: get_saml_attr(saml_attributes, "nameID"),
-      provider: :okta,
-      email_verified: true,
-      groups: get_saml_attr(saml_attributes, "groups", [])
-    }}
+    {:ok,
+     %{
+       email: get_saml_attr(saml_attributes, "email"),
+       name: get_saml_attr(saml_attributes, "displayName"),
+       first_name: get_saml_attr(saml_attributes, "firstName"),
+       last_name: get_saml_attr(saml_attributes, "lastName"),
+       external_id: get_saml_attr(saml_attributes, "nameID"),
+       provider: :okta,
+       email_verified: true,
+       groups: get_saml_attr(saml_attributes, "groups", [])
+     }}
   end
 
   def extract_user_info(:azure_ad, saml_attributes) do
-    {:ok, %{
-      email: get_saml_attr(saml_attributes, "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"),
-      name: get_saml_attr(saml_attributes, "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"),
-      external_id: get_saml_attr(saml_attributes, "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"),
-      provider: :azure_ad,
-      email_verified: true,
-      groups: get_saml_attr(saml_attributes, "http://schemas.microsoft.com/ws/2008/06/identity/claims/groups", [])
-    }}
+    {:ok,
+     %{
+       email: get_saml_attr(saml_attributes, "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"),
+       name: get_saml_attr(saml_attributes, "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"),
+       external_id:
+         get_saml_attr(saml_attributes, "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"),
+       provider: :azure_ad,
+       email_verified: true,
+       groups: get_saml_attr(saml_attributes, "http://schemas.microsoft.com/ws/2008/06/identity/claims/groups", [])
+     }}
   end
 
   def extract_user_info(_, _), do: {:error, :unsupported_provider}
@@ -213,7 +219,8 @@ defmodule PrismaticWeb.Auth.SSOProvider do
     # Sync roles (add missing, keep existing)
     Enum.each(internal_roles, fn role_name ->
       case Accounts.get_role_by_name(role_name) do
-        nil -> :ok  # Role doesn't exist in system
+        # Role doesn't exist in system
+        nil -> :ok
         role -> Accounts.add_role_to_user(user, role)
       end
     end)
@@ -222,7 +229,8 @@ defmodule PrismaticWeb.Auth.SSOProvider do
   rescue
     error ->
       Logger.error("[SSO] Failed to sync roles: #{inspect(error)}")
-      :ok  # Don't fail auth on role sync failure
+      # Don't fail auth on role sync failure
+      :ok
   end
 
   defp map_sso_groups_to_roles(groups, _provider) do
@@ -245,6 +253,6 @@ defmodule PrismaticWeb.Auth.SSOProvider do
 
   defp generate_random_password do
     # Generate secure random password for SSO users
-    :crypto.strong_rand_bytes(32) |> Base.encode64()
+    32 |> :crypto.strong_rand_bytes() |> Base.encode64()
   end
 end

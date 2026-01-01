@@ -2,6 +2,7 @@ defmodule PrismaticWeb.Router do
   use PrismaticWeb, :router
 
   alias OpenApiSpex.Plug.PutApiSpec
+  alias OpenApiSpex.Plug.RenderSpec
   alias PrismaticWeb.Plugs.APIAuth
   alias PrismaticWeb.Plugs.CerApiAuth
   alias PrismaticWeb.Plugs.CerRateLimiter
@@ -315,8 +316,10 @@ defmodule PrismaticWeb.Router do
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     get "/health", ApiController, :health
     get "/health.json", HealthController, :index
-    get "/health/live", HealthController, :live      # Kubernetes liveness probe
-    get "/health/ready", HealthController, :ready    # Kubernetes readiness probe
+    # Kubernetes liveness probe
+    get "/health/live", HealthController, :live
+    # Kubernetes readiness probe
+    get "/health/ready", HealthController, :ready
 
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
@@ -1087,7 +1090,7 @@ defmodule PrismaticWeb.Router do
   # OpenAPI Documentation routes
   scope "/api" do
     pipe_through :secure_api
-    get "/openapi", OpenApiSpex.Plug.RenderSpec, []
+    get "/openapi", RenderSpec, []
   end
 
   scope "/swaggerui" do
@@ -1621,7 +1624,7 @@ defmodule PrismaticWeb.Router do
     pipe_through :secure_api
 
     # OpenAPI JSON specification
-    get "/openapi.json", OpenApiSpex.Plug.RenderSpec, spec: PrismaticWeb.ApiSpecs.PerimeterSpec
+    get "/openapi.json", RenderSpec, spec: PrismaticWeb.ApiSpecs.PerimeterSpec
   end
 
   # Orchestration API routes removed - feature not implemented in current architecture

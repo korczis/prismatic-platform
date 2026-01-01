@@ -21,7 +21,8 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
   use Guardian, otp_app: :prismatic_web
 
   alias PrismaticWeb.Accounts
-  alias PrismaticWeb.Accounts.{User, ApiToken}
+  alias PrismaticWeb.Accounts.ApiToken
+  alias PrismaticWeb.Accounts.User
 
   require Logger
 
@@ -61,15 +62,15 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
 
     with {:ok, access_token, _} <- encode_and_sign(user, claims, token_type: "access", ttl: {60, :days}),
          {:ok, refresh_token, _} <- encode_and_sign(user, claims, token_type: "refresh", ttl: {90, :days}) do
-
       log_token_created(user, "session", opts)
 
-      {:ok, %{
-        access_token: access_token,
-        refresh_token: refresh_token,
-        expires_in: 60 * 24 * 3600,
-        token_type: "Bearer"
-      }}
+      {:ok,
+       %{
+         access_token: access_token,
+         refresh_token: refresh_token,
+         expires_in: 60 * 24 * 3600,
+         token_type: "Bearer"
+       }}
     end
   end
 
@@ -107,12 +108,13 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
         {:ok, api_token} ->
           log_token_created(user, "api", Map.put(opts, :token_id, api_token.id))
 
-          {:ok, %{
-            token: token,
-            token_id: api_token.id,
-            expires_at: api_token.expires_at,
-            scopes: opts[:scopes] || []
-          }}
+          {:ok,
+           %{
+             token: token,
+             token_id: api_token.id,
+             expires_at: api_token.expires_at,
+             scopes: opts[:scopes] || []
+           }}
 
         {:error, reason} ->
           {:error, reason}
@@ -128,11 +130,12 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
   @spec refresh_token(String.t()) :: {:ok, map()} | {:error, term()}
   def refresh_token(refresh_token) do
     with {:ok, _old_claims, {new_token, _new_claims}} <- refresh(refresh_token) do
-      {:ok, %{
-        access_token: new_token,
-        token_type: "Bearer",
-        expires_in: 3600
-      }}
+      {:ok,
+       %{
+         access_token: new_token,
+         token_type: "Bearer",
+         expires_in: 3600
+       }}
     end
   end
 
@@ -143,7 +146,6 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
   def revoke_token(token, opts \\ %{}) do
     with {:ok, claims} <- decode_and_verify(token),
          {:ok, _} <- __MODULE__.revoke(token, claims) do
-
       # Mark API token as revoked in database
       if claims["token_type"] == "api" do
         token_hash = hash_token(token)
@@ -170,9 +172,8 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
   Verify workspace/tenant access from token.
   """
   @spec verify_workspace_access(map(), String.t()) :: :ok | {:error, :access_denied}
-  def verify_workspace_access(%{"tenant_id" => token_tenant}, requested_tenant)
-      when token_tenant == requested_tenant,
-      do: :ok
+  def verify_workspace_access(%{"tenant_id" => token_tenant}, requested_tenant) when token_tenant == requested_tenant,
+    do: :ok
 
   def verify_workspace_access(_, _), do: {:error, :access_denied}
 
@@ -208,15 +209,15 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
   end
 
   defp hash_token(token) do
-    :crypto.hash(:sha256, token) |> Base.encode16(case: :lower)
+    :sha256 |> :crypto.hash(token) |> Base.encode16(case: :lower)
   end
 
   defp calculate_expiry_naive(exp_unix) do
-    DateTime.from_unix!(exp_unix) |> DateTime.to_naive()
+    exp_unix |> DateTime.from_unix!() |> DateTime.to_naive()
   end
 
   defp generate_session_id do
-    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+    16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
   defp get_user_roles(user) do
@@ -233,7 +234,8 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
     # For now, derive permissions from roles until dedicated API is implemented
     roles = get_user_roles(user)
 
-    Enum.flat_map(roles, fn role ->
+    roles
+    |> Enum.flat_map(fn role ->
       case role do
         "admin" -> ["read:*", "write:*", "delete:*", "admin:*"]
         "operator" -> ["read:*", "write:*"]

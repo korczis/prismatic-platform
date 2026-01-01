@@ -5,7 +5,7 @@ defmodule PrismaticWeb.Plugs.Auth do
 
   import Plug.Conn
 
-  alias PrismaticWeb.Accounts.Sessions
+  alias PrismaticWeb.Accounts
 
   def init(opts), do: opts
 
@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Plugs.Auth do
         assign(conn, :current_user, nil)
 
       token ->
-        case Sessions.get_user_by_session(token) do
+        case Accounts.get_user_by_session_token(token) do
           nil ->
             conn
             |> delete_session(:user_token)

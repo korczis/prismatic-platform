@@ -164,6 +164,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 phx-trigger-action={@trigger_submit}
                 class="space-y-4 md:space-y-6"
               >
+                <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
                 <!-- Error Message -->
                 <div
                   :if={@error_message}
