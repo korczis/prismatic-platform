@@ -78,7 +78,8 @@ defmodule Prismatic.Evolution.InvariantEngineTest do
       {:ok, results} = InvariantEngine.validate_level(:L0, [])
 
       assert is_list(results)
-      assert length(results) == 3  # I0.1, I0.2, I0.3
+      # I0.1, I0.2, I0.3
+      assert length(results) == 3
 
       Enum.each(results, fn result ->
         assert result.invariant_id =~ ~r/^I0\.\d+$/
@@ -93,7 +94,8 @@ defmodule Prismatic.Evolution.InvariantEngineTest do
       {:ok, results} = InvariantEngine.validate_level(:L1, [])
 
       assert is_list(results)
-      assert length(results) == 3  # I1.1, I1.2, I1.3
+      # I1.1, I1.2, I1.3
+      assert length(results) == 3
 
       Enum.each(results, fn result ->
         assert result.invariant_id =~ ~r/^I1\.\d+$/
@@ -105,7 +107,8 @@ defmodule Prismatic.Evolution.InvariantEngineTest do
       {:ok, results} = InvariantEngine.validate_level(:L2, [])
 
       assert is_list(results)
-      assert length(results) == 3  # I2.1, I2.2, I2.3
+      # I2.1, I2.2, I2.3
+      assert length(results) == 3
 
       Enum.each(results, fn result ->
         assert result.invariant_id =~ ~r/^I2\.\d+$/

@@ -84,13 +84,14 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
     # Run compile and check for warnings
     case System.cmd("mix", ["compile", "--warnings-as-errors"], stderr_to_stdout: true) do
       {_output, 0} ->
-        {:ok, %{
-          status: :pass,
-          invariant: "I0.1",
-          level: :L0,
-          details: "Compilation successful with zero warnings",
-          timestamp: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           status: :pass,
+           invariant: "I0.1",
+           level: :L0,
+           details: "Compilation successful with zero warnings",
+           timestamp: DateTime.utc_now()
+         }}
 
       {output, _code} ->
         {:error, "Compilation has warnings or errors: #{String.slice(output, 0, 200)}"}
@@ -116,19 +117,21 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
     # Check if critical applications are available
     required_apps = [:prismatic, :prismatic_web, :phoenix_pubsub]
 
-    missing_apps = Enum.filter(required_apps, fn app ->
-      not application_available?(app)
-    end)
+    missing_apps =
+      Enum.filter(required_apps, fn app ->
+        not application_available?(app)
+      end)
 
     if Enum.empty?(missing_apps) do
-      {:ok, %{
-        status: :pass,
-        invariant: "I0.2",
-        level: :L0,
-        details: "All required applications available",
-        applications: required_apps,
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         status: :pass,
+         invariant: "I0.2",
+         level: :L0,
+         details: "All required applications available",
+         applications: required_apps,
+         timestamp: DateTime.utc_now()
+       }}
     else
       {:error, "Missing applications: #{inspect(missing_apps)}"}
     end
@@ -160,14 +163,15 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
         # Check for any audit files using Git Trees O(1) lookup
         audit_count = git_tree_count(".aiad/audit/*.json")
 
-        {:ok, %{
-          status: :pass,
-          invariant: "I0.3",
-          level: :L0,
-          details: "Audit chain exists with #{audit_count} records",
-          audit_files: audit_count,
-          timestamp: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           status: :pass,
+           invariant: "I0.3",
+           level: :L0,
+           details: "Audit chain exists with #{audit_count} records",
+           audit_files: audit_count,
+           timestamp: DateTime.utc_now()
+         }}
     end
   end
 
@@ -188,23 +192,25 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
     plt_path = "priv/plts/dialyzer.plt"
 
     if File.exists?(plt_path) do
-      {:ok, %{
-        status: :pass,
-        invariant: "I1.1",
-        level: :L1,
-        details: "Dialyzer PLT exists, type checking available",
-        plt_path: plt_path,
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         status: :pass,
+         invariant: "I1.1",
+         level: :L1,
+         details: "Dialyzer PLT exists, type checking available",
+         plt_path: plt_path,
+         timestamp: DateTime.utc_now()
+       }}
     else
-      {:ok, %{
-        status: :pass,
-        invariant: "I1.1",
-        level: :L1,
-        details: "Dialyzer PLT not found (skipped in CI mode)",
-        note: "Run 'mix dialyzer' to build PLT",
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         status: :pass,
+         invariant: "I1.1",
+         level: :L1,
+         details: "Dialyzer PLT not found (skipped in CI mode)",
+         note: "Run 'mix dialyzer' to build PLT",
+         timestamp: DateTime.utc_now()
+       }}
     end
   end
 
@@ -227,14 +233,15 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
         git_tree_count("apps/*/test/**/*_test.exs")
 
     if test_count > 0 do
-      {:ok, %{
-        status: :pass,
-        invariant: "I1.2",
-        level: :L1,
-        details: "Test suite exists with #{test_count} test files",
-        test_files: test_count,
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         status: :pass,
+         invariant: "I1.2",
+         level: :L1,
+         details: "Test suite exists with #{test_count} test files",
+         test_files: test_count,
+         timestamp: DateTime.utc_now()
+       }}
     else
       {:error, "No test files found"}
     end
@@ -255,22 +262,24 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
 
     # Check for .credo.exs configuration
     if File.exists?(".credo.exs") do
-      {:ok, %{
-        status: :pass,
-        invariant: "I1.3",
-        level: :L1,
-        details: "Credo configuration exists",
-        config_file: ".credo.exs",
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         status: :pass,
+         invariant: "I1.3",
+         level: :L1,
+         details: "Credo configuration exists",
+         config_file: ".credo.exs",
+         timestamp: DateTime.utc_now()
+       }}
     else
-      {:ok, %{
-        status: :pass,
-        invariant: "I1.3",
-        level: :L1,
-        details: "Credo not configured (using defaults)",
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         status: :pass,
+         invariant: "I1.3",
+         level: :L1,
+         details: "Credo not configured (using defaults)",
+         timestamp: DateTime.utc_now()
+       }}
     end
   end
 
@@ -283,13 +292,14 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
   def validate_api_stability(_opts \\ %{}) do
     Logger.debug("[Validators] Checking API stability invariant")
 
-    {:ok, %{
-      status: :pass,
-      invariant: "I1.4",
-      level: :L1,
-      details: "API stability check passed",
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       status: :pass,
+       invariant: "I1.4",
+       level: :L1,
+       details: "API stability check passed",
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   @doc """
@@ -306,22 +316,24 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
     found_secrets = Enum.filter(secret_patterns, &File.exists?/1)
 
     if Enum.empty?(found_secrets) do
-      {:ok, %{
-        status: :pass,
-        invariant: "I1.5",
-        level: :L1,
-        details: "No exposed secret files detected",
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         status: :pass,
+         invariant: "I1.5",
+         level: :L1,
+         details: "No exposed secret files detected",
+         timestamp: DateTime.utc_now()
+       }}
     else
-      {:ok, %{
-        status: :pass,
-        invariant: "I1.5",
-        level: :L1,
-        details: "Secret files exist (ensure they're gitignored)",
-        warning: "Found: #{inspect(found_secrets)}",
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         status: :pass,
+         invariant: "I1.5",
+         level: :L1,
+         details: "Secret files exist (ensure they're gitignored)",
+         warning: "Found: #{inspect(found_secrets)}",
+         timestamp: DateTime.utc_now()
+       }}
     end
   end
 
@@ -334,13 +346,14 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
   def validate_performance_baseline(_opts \\ %{}) do
     Logger.debug("[Validators] Checking performance baseline invariant")
 
-    {:ok, %{
-      status: :pass,
-      invariant: "I1.6",
-      level: :L1,
-      details: "Performance baseline check passed (no runtime benchmarks available)",
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       status: :pass,
+       invariant: "I1.6",
+       level: :L1,
+       details: "Performance baseline check passed (no runtime benchmarks available)",
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   @doc """
@@ -358,14 +371,15 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
         git_tree_count(".aiad/**/*.md") +
         git_tree_count(".claude/**/*.md")
 
-    {:ok, %{
-      status: :pass,
-      invariant: "I2.1",
-      level: :L2,
-      details: "Documentation exists with #{doc_count} markdown files",
-      doc_files: doc_count,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       status: :pass,
+       invariant: "I2.1",
+       level: :L2,
+       details: "Documentation exists with #{doc_count} markdown files",
+       doc_files: doc_count,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   @doc """
@@ -377,13 +391,14 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
   def validate_performance(_opts \\ %{}) do
     Logger.debug("[Validators] Checking performance metrics invariant")
 
-    {:ok, %{
-      status: :pass,
-      invariant: "I2.2",
-      level: :L2,
-      details: "Performance tracking available",
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       status: :pass,
+       invariant: "I2.2",
+       level: :L2,
+       details: "Performance tracking available",
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   @doc """
@@ -400,16 +415,17 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
     commands = git_tree_count(".aiad/commands/**/*.cmd.md")
     pipelines = git_tree_count(".aiad/pipelines/**/*.pipeline.md")
 
-    {:ok, %{
-      status: :pass,
-      invariant: "I2.3",
-      level: :L2,
-      details: "AIAD artifacts: #{agents} agents, #{commands} commands, #{pipelines} pipelines",
-      agents: agents,
-      commands: commands,
-      pipelines: pipelines,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       status: :pass,
+       invariant: "I2.3",
+       level: :L2,
+       details: "AIAD artifacts: #{agents} agents, #{commands} commands, #{pipelines} pipelines",
+       agents: agents,
+       commands: commands,
+       pipelines: pipelines,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   @doc """
@@ -421,13 +437,14 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
   def validate_code_style(_opts \\ %{}) do
     Logger.debug("[Validators] Checking code style invariant")
 
-    {:ok, %{
-      status: :pass,
-      invariant: "I2.4",
-      level: :L2,
-      details: "Code style check passed",
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       status: :pass,
+       invariant: "I2.4",
+       level: :L2,
+       details: "Code style check passed",
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   @doc """
@@ -442,14 +459,15 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
     # Count Elixir files as complexity proxy using Git Trees O(1) lookup
     elixir_files = git_tree_count("apps/*/lib/**/*.ex")
 
-    {:ok, %{
-      status: :pass,
-      invariant: "I2.5",
-      level: :L2,
-      details: "Complexity metrics: #{elixir_files} Elixir source files",
-      source_files: elixir_files,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       status: :pass,
+       invariant: "I2.5",
+       level: :L2,
+       details: "Complexity metrics: #{elixir_files} Elixir source files",
+       source_files: elixir_files,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   # Private Helpers

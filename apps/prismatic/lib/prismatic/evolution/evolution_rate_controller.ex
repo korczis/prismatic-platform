@@ -142,7 +142,8 @@ defmodule Prismatic.Evolution.EvolutionRateController do
 
   Must be called with the token received from `request_evolution/2`.
   """
-  @spec complete_evolution(evolution_token(), evolution_outcome(), map()) :: :ok | {:error, term()}
+  @spec complete_evolution(evolution_token(), evolution_outcome(), map()) ::
+          :ok | {:error, term()}
   def complete_evolution(token, outcome, metadata \\ %{}) do
     GenServer.call(__MODULE__, {:complete_evolution, token, outcome, metadata}, 5_000)
   end

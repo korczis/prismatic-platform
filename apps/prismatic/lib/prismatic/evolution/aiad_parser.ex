@@ -71,7 +71,11 @@ defmodule Prismatic.Evolution.AIADParser do
           auto_recovery_after_ms: pos_integer(),
           triggers: [trigger()]
         }
-  @type trigger :: %{invariant: String.t(), consecutive_failures: pos_integer(), time_window_ms: pos_integer()}
+  @type trigger :: %{
+          invariant: String.t(),
+          consecutive_failures: pos_integer(),
+          time_window_ms: pos_integer()
+        }
   @type invariant :: %{
           id: String.t(),
           name: String.t(),
@@ -89,8 +93,19 @@ defmodule Prismatic.Evolution.AIADParser do
           metadata: map()
         }
   @type telemetry_config :: %{event_prefix: String.t(), measurements: [String.t()]}
-  @type validator_def :: %{name: String.t(), module: String.t(), function: String.t(), args: keyword()}
-  @type audit_config :: %{enabled: boolean(), log_path: String.t(), json_log_path: String.t(), retention_days: pos_integer(), fields: [String.t()]}
+  @type validator_def :: %{
+          name: String.t(),
+          module: String.t(),
+          function: String.t(),
+          args: keyword()
+        }
+  @type audit_config :: %{
+          enabled: boolean(),
+          log_path: String.t(),
+          json_log_path: String.t(),
+          retention_days: pos_integer(),
+          fields: [String.t()]
+        }
   @type parse_error :: {:parse_error, String.t(), pos_integer()} | {:file_error, term()}
 
   @default_dsl_path ".aiad/invariants/invariants.aiad.dsl"
@@ -158,7 +173,11 @@ defmodule Prismatic.Evolution.AIADParser do
     case parse_blocks(initial_state) do
       %State{errors: []} = state ->
         result = build_result(state)
-        Logger.info("[AIADParser] Successfully parsed DSL: #{count_invariants(result)} invariants")
+
+        Logger.info(
+          "[AIADParser] Successfully parsed DSL: #{count_invariants(result)} invariants"
+        )
+
         {:ok, result}
 
       %State{errors: errors} ->

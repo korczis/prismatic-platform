@@ -80,7 +80,11 @@ defmodule Prismatic.Evolution.AIADValidator do
   @type validation_report :: %{
           timestamp: DateTime.t(),
           duration_ms: non_neg_integer(),
-          results: %{L0: [validation_result()], L1: [validation_result()], L2: [validation_result()]},
+          results: %{
+            L0: [validation_result()],
+            L1: [validation_result()],
+            L2: [validation_result()]
+          },
           summary: summary(),
           evolution_allowed: boolean(),
           kill_switch_active: boolean()

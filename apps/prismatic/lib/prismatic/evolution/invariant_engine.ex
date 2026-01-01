@@ -101,7 +101,8 @@ defmodule Prismatic.Evolution.InvariantEngine do
   def evolution_allowed? do
     GenServer.call(__MODULE__, :evolution_allowed?)
   catch
-    :exit, _ -> true  # Default to allowing if engine not running
+    # Default to allowing if engine not running
+    :exit, _ -> true
   end
 
   @doc """
@@ -135,12 +136,13 @@ defmodule Prismatic.Evolution.InvariantEngine do
     GenServer.call(__MODULE__, :get_status)
   catch
     :exit, _ ->
-      {:ok, %{
-        status: :not_running,
-        kill_switch_active: false,
-        evolution_blocked: false,
-        message: "InvariantEngine not started"
-      }}
+      {:ok,
+       %{
+         status: :not_running,
+         kill_switch_active: false,
+         evolution_blocked: false,
+         message: "InvariantEngine not started"
+       }}
   end
 
   @doc """
@@ -247,10 +249,7 @@ defmodule Prismatic.Evolution.InvariantEngine do
   def handle_call({:reset_kill_switch, reason}, _from, state) do
     Logger.info("[InvariantEngine] Kill switch reset: #{reason}")
 
-    new_state = %{state |
-      kill_switch_active: false,
-      evolution_blocked: false
-    }
+    new_state = %{state | kill_switch_active: false, evolution_blocked: false}
 
     {:reply, {:ok, :reset}, new_state}
   end
@@ -261,10 +260,7 @@ defmodule Prismatic.Evolution.InvariantEngine do
 
     emit_telemetry(:kill_switch_triggered, %{reason: reason})
 
-    new_state = %{state |
-      kill_switch_active: true,
-      evolution_blocked: true
-    }
+    new_state = %{state | kill_switch_active: true, evolution_blocked: true}
 
     {:noreply, new_state}
   end
@@ -273,12 +269,13 @@ defmodule Prismatic.Evolution.InvariantEngine do
   def handle_cast(:reset, state) do
     Logger.info("[InvariantEngine] Resetting engine state")
 
-    new_state = %{state |
-      kill_switch_active: false,
-      evolution_blocked: false,
-      l0_status: :unknown,
-      l1_status: :unknown,
-      l2_status: :unknown
+    new_state = %{
+      state
+      | kill_switch_active: false,
+        evolution_blocked: false,
+        l0_status: :unknown,
+        l1_status: :unknown,
+        l2_status: :unknown
     }
 
     {:noreply, new_state}
@@ -344,22 +341,23 @@ defmodule Prismatic.Evolution.InvariantEngine do
   end
 
   defp run_validators(validators, level) do
-    results = Enum.map(validators, fn {id, validator_fn} ->
-      try do
-        result = apply(Validators, validator_fn, [%{}])
+    results =
+      Enum.map(validators, fn {id, validator_fn} ->
+        try do
+          result = apply(Validators, validator_fn, [%{}])
 
-        case result do
-          {:ok, details} ->
-            {id, :pass, details}
+          case result do
+            {:ok, details} ->
+              {id, :pass, details}
 
-          {:error, reason} ->
-            {id, :fail, %{error: reason}}
+            {:error, reason} ->
+              {id, :fail, %{error: reason}}
+          end
+        rescue
+          e ->
+            {id, :fail, %{error: Exception.message(e)}}
         end
-      rescue
-        e ->
-          {id, :fail, %{error: Exception.message(e)}}
-      end
-    end)
+      end)
 
     pass_count = Enum.count(results, fn {_, status, _} -> status == :pass end)
     fail_count = Enum.count(results, fn {_, status, _} -> status == :fail end)
@@ -374,41 +372,45 @@ defmodule Prismatic.Evolution.InvariantEngine do
   end
 
   defp update_state_from_results(state, results) do
-    %{state |
-      last_validation: DateTime.utc_now(),
-      l0_status: results.l0.status,
-      l1_status: results.l1.status,
-      l2_status: results.l2.status,
-      validation_count: state.validation_count + 1,
-      kill_switch_active: results.l0.status == :fail,
-      evolution_blocked: results.l0.status == :fail or results.l1.status == :fail
+    %{
+      state
+      | last_validation: DateTime.utc_now(),
+        l0_status: results.l0.status,
+        l1_status: results.l1.status,
+        l2_status: results.l2.status,
+        validation_count: state.validation_count + 1,
+        kill_switch_active: results.l0.status == :fail,
+        evolution_blocked: results.l0.status == :fail or results.l1.status == :fail
     }
   end
 
   defp update_state_from_level_results(state, :L0, results) do
-    %{state |
-      last_validation: DateTime.utc_now(),
-      l0_status: results.status,
-      validation_count: state.validation_count + 1,
-      kill_switch_active: results.status == :fail,
-      evolution_blocked: results.status == :fail or state.evolution_blocked
+    %{
+      state
+      | last_validation: DateTime.utc_now(),
+        l0_status: results.status,
+        validation_count: state.validation_count + 1,
+        kill_switch_active: results.status == :fail,
+        evolution_blocked: results.status == :fail or state.evolution_blocked
     }
   end
 
   defp update_state_from_level_results(state, :L1, results) do
-    %{state |
-      last_validation: DateTime.utc_now(),
-      l1_status: results.status,
-      validation_count: state.validation_count + 1,
-      evolution_blocked: results.status == :fail or state.kill_switch_active
+    %{
+      state
+      | last_validation: DateTime.utc_now(),
+        l1_status: results.status,
+        validation_count: state.validation_count + 1,
+        evolution_blocked: results.status == :fail or state.kill_switch_active
     }
   end
 
   defp update_state_from_level_results(state, :L2, results) do
-    %{state |
-      last_validation: DateTime.utc_now(),
-      l2_status: results.status,
-      validation_count: state.validation_count + 1
+    %{
+      state
+      | last_validation: DateTime.utc_now(),
+        l2_status: results.status,
+        validation_count: state.validation_count + 1
     }
   end
 
@@ -419,6 +421,7 @@ defmodule Prismatic.Evolution.InvariantEngine do
       %{timestamp: DateTime.utc_now()}
     )
   rescue
-    _ -> :ok  # Ignore telemetry errors
+    # Ignore telemetry errors
+    _ -> :ok
   end
 end

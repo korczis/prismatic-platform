@@ -36,7 +36,18 @@ defmodule Prismatic.Evolution.InvariantLoader do
 
   @invariants_path ".aiad/invariants/core.invariants.json"
   # Schema path for future JSON Schema validation
-  @external_resource Path.join([__DIR__, "..", "..", "..", "..", "..", "..", ".aiad", "invariants", "schema.json"])
+  @external_resource Path.join([
+                       __DIR__,
+                       "..",
+                       "..",
+                       "..",
+                       "..",
+                       "..",
+                       "..",
+                       ".aiad",
+                       "invariants",
+                       "schema.json"
+                     ])
 
   @type invariant_level :: :L0 | :L1 | :L2
   @type violation_action :: :halt_evolution | :rollback_change | :freeze_evolution | :log_warning
@@ -80,7 +91,10 @@ defmodule Prismatic.Evolution.InvariantLoader do
 
     with {:ok, content} <- File.read(invariants_file),
          {:ok, data} <- Jason.decode(content, keys: :atoms) do
-      Logger.info("[InvariantLoader] Loaded #{length(data.invariants)} invariants from #{@invariants_path}")
+      Logger.info(
+        "[InvariantLoader] Loaded #{length(data.invariants)} invariants from #{@invariants_path}"
+      )
+
       {:ok, data}
     else
       {:error, :enoent} ->
@@ -261,9 +275,12 @@ defmodule Prismatic.Evolution.InvariantLoader do
           L2: Enum.count(invariants, fn inv -> inv.level == "L2" end)
         },
         by_action: %{
-          halt_evolution: Enum.count(invariants, fn inv -> inv.on_violation == "halt_evolution" end),
-          rollback_change: Enum.count(invariants, fn inv -> inv.on_violation == "rollback_change" end),
-          freeze_evolution: Enum.count(invariants, fn inv -> inv.on_violation == "freeze_evolution" end)
+          halt_evolution:
+            Enum.count(invariants, fn inv -> inv.on_violation == "halt_evolution" end),
+          rollback_change:
+            Enum.count(invariants, fn inv -> inv.on_violation == "rollback_change" end),
+          freeze_evolution:
+            Enum.count(invariants, fn inv -> inv.on_violation == "freeze_evolution" end)
         },
         version: data.version
       }
