@@ -19,6 +19,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     AlgorithmicLens
   }
 
+  alias Sparkline.Analysis.{TraitProfileBuilder, ViralityScorer}
+
   alias Sparkline.Core.{
     CounterfactualEngine,
     DistributionSimulator,
@@ -84,11 +86,12 @@ defmodule Sparkline.Analysis.CoreEngine do
       Task.async(fn -> evaluate_platform_gates(input, features, weak_signals) end),
       Task.async(fn -> generate_counterfactuals(input, features) end),
       Task.async(fn -> model_audience_resonance(input, features) end),
-      Task.async(fn -> calculate_epistemic_split(input, features, weak_signals) end)
+      Task.async(fn -> calculate_epistemic_split(input, features, weak_signals) end),
+      Task.async(fn -> run_trait_analysis(features, weak_signals) end)
     ]
 
     # Await all results with timeout
-    [distribution, platform_gates, counterfactuals, audience, epistemic_split] =
+    [distribution, platform_gates, counterfactuals, audience, epistemic_split, trait_analysis] =
       Task.await_many(tasks, 8000)
 
     # REAL GATES INTEGRATION: Evaluate platform decision gates using simulation results
@@ -189,6 +192,8 @@ defmodule Sparkline.Analysis.CoreEngine do
       counterfactuals: counterfactuals,
       audience_resonance: audience,
       epistemic_split: epistemic_split,
+      # Trait-based virality analysis
+      trait_analysis: trait_analysis,
       # Features for decision brief
       features: features
     }
@@ -503,6 +508,55 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     # Use the new EpistemicConfidence module for principled confidence split
     EpistemicConfidence.split_confidence(features, context)
+  end
+
+  @doc """
+  Runs trait-based virality analysis using PrismaticModalities integration.
+  Returns nil gracefully if PrismaticModalities is not available.
+  """
+  def run_trait_analysis(features, weak_signals) do
+    try do
+      # Build trait profile from content features
+      trait_profile = TraitProfileBuilder.build(features, weak_signals)
+
+      # Check if PrismaticModalities.Manager is available (using apply to avoid compile warning)
+      if Code.ensure_loaded?(PrismaticModalities.Manager) do
+        # Get modality expressions from trait profile (dynamic call to avoid undefined module warning)
+        modality_expressions = apply(PrismaticModalities.Manager, :from_traits, [trait_profile])
+
+        # Score viral potential
+        virality_scores = ViralityScorer.score(modality_expressions)
+
+        # Generate insights
+        insights = ViralityScorer.generate_insights(virality_scores)
+
+        %{
+          trait_profile: trait_profile,
+          virality_scores: virality_scores,
+          insights: insights,
+          status: :complete
+        }
+      else
+        # PrismaticModalities not available
+        Logger.debug("PrismaticModalities not available, skipping trait analysis")
+        %{
+          trait_profile: trait_profile,
+          virality_scores: nil,
+          insights: ["Trait profile generated but modality analysis unavailable"],
+          status: :partial
+        }
+      end
+    rescue
+      error ->
+        Logger.warning("Trait analysis failed: #{inspect(error)}")
+        %{
+          trait_profile: %{},
+          virality_scores: nil,
+          insights: ["Trait analysis temporarily unavailable"],
+          status: :failed,
+          error: Exception.message(error)
+        }
+    end
   end
 
   # Private helper functions
