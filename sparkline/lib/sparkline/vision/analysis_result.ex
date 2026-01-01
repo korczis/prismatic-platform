@@ -34,6 +34,9 @@ defmodule Sparkline.Vision.AnalysisResult do
     :warnings,
     :recommendations,
 
+    # Vision safety metadata
+    :vision_input,
+
     # Metadata
     :timestamp,
     :request_id,
@@ -67,6 +70,9 @@ defmodule Sparkline.Vision.AnalysisResult do
     # Warnings and recommendations
     warnings: [warning()],
     recommendations: recommendations(),
+
+    # Vision safety metadata
+    vision_input: map() | nil,
 
     # Metadata
     timestamp: DateTime.t(),
@@ -207,6 +213,7 @@ defmodule Sparkline.Vision.AnalysisResult do
         for_consumers: [],
         verification_steps: []
       },
+      vision_input: nil,
       timestamp: DateTime.utc_now(),
       request_id: "",
       processing_time_ms: 0

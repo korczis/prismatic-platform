@@ -55,6 +55,7 @@ defmodule Sparkline.Vision.Analyzer do
   Analysis result structure containing all vision analysis data.
   """
   defstruct [
+    # Original fields
     :image_url,
     :ocr_results,
     :vision_results,
@@ -63,10 +64,21 @@ defmodule Sparkline.Vision.Analyzer do
     :warnings,
     :metadata,
     :timestamp,
-    :request_id
+    :request_id,
+
+    # Missing fields being used in build_analysis_result
+    :base_epistemic_confidence,
+    :epistemic_context,
+    :perception,
+    :vision_llm_results,
+    :hallucination_guard,
+    :truth_laundering,
+    :algorithmic_analysis,
+    :vision_input
   ]
 
   @type t :: %__MODULE__{
+    # Original fields
     image_url: String.t() | nil,
     ocr_results: map() | nil,
     vision_results: map() | nil,
@@ -75,7 +87,17 @@ defmodule Sparkline.Vision.Analyzer do
     warnings: [String.t()],
     metadata: map(),
     timestamp: DateTime.t(),
-    request_id: String.t()
+    request_id: String.t(),
+
+    # New fields for enhanced vision analysis
+    base_epistemic_confidence: float() | nil,
+    epistemic_context: map() | nil,
+    perception: map() | nil,
+    vision_llm_results: map() | nil,
+    hallucination_guard: map() | nil,
+    truth_laundering: map() | nil,
+    algorithmic_analysis: map() | nil,
+    vision_input: map() | nil
   }
 
   @doc """
