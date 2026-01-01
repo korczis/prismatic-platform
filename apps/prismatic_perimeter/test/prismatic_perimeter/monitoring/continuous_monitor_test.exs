@@ -661,12 +661,15 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitorTest do
     test "emits telemetry on monitoring scheduled", %{pid: pid} do
       workspace_id = "workspace-#{:rand.uniform(100_000)}"
 
-      # Attach telemetry handler
+      # Capture test process pid before attaching handler
+      test_pid = self()
+
+      # Attach telemetry handler - send to captured test_pid
       :telemetry.attach(
         "test-monitoring-scheduled",
         [:prismatic_perimeter, :continuous_monitor, :monitoring_scheduled],
         fn _name, _measurements, metadata, _config ->
-          send(self(), {:telemetry, :monitoring_scheduled, metadata})
+          send(test_pid, {:telemetry, :monitoring_scheduled, metadata})
         end,
         nil
       )
@@ -693,12 +696,15 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitorTest do
     test "emits telemetry on scan completed", %{pid: pid} do
       workspace_id = "workspace-#{:rand.uniform(100_000)}"
 
-      # Attach telemetry handler
+      # Capture test process pid before attaching handler
+      test_pid = self()
+
+      # Attach telemetry handler - send to captured test_pid
       :telemetry.attach(
         "test-scan-completed",
         [:prismatic_perimeter, :continuous_monitor, :scan_completed],
         fn _name, _measurements, metadata, _config ->
-          send(self(), {:telemetry, :scan_completed, metadata})
+          send(test_pid, {:telemetry, :scan_completed, metadata})
         end,
         nil
       )

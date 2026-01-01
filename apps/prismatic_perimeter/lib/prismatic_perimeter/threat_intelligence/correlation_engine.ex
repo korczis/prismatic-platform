@@ -180,7 +180,7 @@ defmodule PrismaticPerimeter.ThreatIntelligence.CorrelationEngine do
 
   defp ip_in_subnet?(ip, subnet) do
     # Simple subnet check - in production, use proper CIDR matching
-    String.starts_with?(ip, String.slice(subnet, 0..-3))
+    String.starts_with?(ip, String.slice(subnet, 0..-3//1))
   rescue
     _ -> false
   end
