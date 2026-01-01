@@ -315,6 +315,8 @@ defmodule PrismaticWeb.Router do
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     get "/health", ApiController, :health
     get "/health.json", HealthController, :index
+    get "/health/live", HealthController, :live      # Kubernetes liveness probe
+    get "/health/ready", HealthController, :ready    # Kubernetes readiness probe
 
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
@@ -366,6 +368,10 @@ defmodule PrismaticWeb.Router do
 
     # Platform Health Dashboard - Comprehensive component monitoring
     live "/health-dashboard", HealthLive, :index
+
+    # External Attack Surface Management (EASM) Dashboard - Enterprise security monitoring
+    # Competes with BitSight, Black Kite, SecurityScorecard
+    live "/perimeter/easm", Perimeter.EasmDashboardLive, :index
 
     # Keep old landing pages for reference
     live "/old-landing", LandingLive, :index
@@ -1562,6 +1568,60 @@ defmodule PrismaticWeb.Router do
 
     # Report Upload - Upload CER audit reports from local execution
     post "/reports/upload", CerController, :upload_report
+  end
+
+  # PERIMETER API - External Attack Surface Management (EASM)
+  # Enterprise-grade API competitive with BitSight, SecurityScorecard
+  scope "/api/perimeter", PrismaticWeb.API do
+    pipe_through :cer_api
+
+    # Health check
+    get "/health", PerimeterController, :health
+
+    # Discovery endpoints
+    post "/discover", PerimeterController, :discover
+
+    # Rating endpoints
+    get "/rating/:domain", PerimeterController, :rating
+
+    # Risk assessment
+    get "/risk/:domain", PerimeterController, :risk
+
+    # Compliance endpoints
+    post "/compliance/:domain", PerimeterController, :compliance
+
+    # Monitoring endpoints
+    post "/monitoring/:domain/start", PerimeterController, :start_monitoring
+    delete "/monitoring/:monitor_id/stop", PerimeterController, :stop_monitoring
+    get "/monitoring/:monitor_id/status", PerimeterController, :monitoring_status
+
+    # Analysis endpoints
+    get "/exposure/:domain", PerimeterController, :exposure
+    get "/cve/:domain", PerimeterController, :cve_inference
+    get "/breaches/:domain", PerimeterController, :breaches
+
+    # Remediation endpoints
+    get "/remediation/:domain", PerimeterController, :remediation
+
+    # Audit export endpoints
+    get "/audit/:domain/export", PerimeterController, :audit_export
+    post "/audit/:domain/snapshot", PerimeterController, :create_snapshot
+    get "/audit/replay/:snapshot_id", PerimeterController, :replay_snapshot
+  end
+
+  # Perimeter API Documentation (public access)
+  scope "/api/perimeter" do
+    pipe_through :browser
+
+    # Interactive Swagger UI
+    get "/docs", PrismaticWeb.PerimeterDocsController, :index
+  end
+
+  scope "/api/perimeter" do
+    pipe_through :secure_api
+
+    # OpenAPI JSON specification
+    get "/openapi.json", OpenApiSpex.Plug.RenderSpec, spec: PrismaticWeb.ApiSpecs.PerimeterSpec
   end
 
   # Orchestration API routes removed - feature not implemented in current architecture
