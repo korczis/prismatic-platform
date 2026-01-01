@@ -1,0 +1,83 @@
+defmodule PrismaticTraits.Analytical do
+  use PrismaticTraits.TraitBehaviour,
+    trait_type: :cognitive,
+    category: :analytical,
+    base_strength: 80,
+    state: [
+      logical_thinking: 0.8,
+      detail_focus: 0.7,
+      systematic_approach: 0.9,
+      objectivity: 0.8,
+      skepticism: 0.6
+    ]
+
+  @impl true
+  def handle_event(state, %{type: :illogical_argument}) do
+    %__MODULE__{
+      state
+      | logical_thinking: min(1.0, state.logical_thinking + 0.1),
+        skepticism: min(1.0, state.skepticism + 0.2)
+    }
+  end
+
+  def handle_event(state, %{type: :complex_problem}) do
+    %__MODULE__{
+      state
+      | systematic_approach: min(1.0, state.systematic_approach + 0.1),
+        detail_focus: min(1.0, state.detail_focus + 0.15)
+    }
+  end
+
+  def handle_event(state, %{type: :emotional_appeal}) do
+    %__MODULE__{
+      state
+      | objectivity: min(1.0, state.objectivity + 0.1),
+        skepticism: min(1.0, state.skepticism + 0.1)
+    }
+  end
+
+  def handle_event(state, _), do: state
+
+  @impl true
+  def calculate_weight(state, context) do
+    base = base_strength() / 100.0
+
+    context_multiplier =
+      cond do
+        context[:requires_analysis] -> 1.5
+        context[:complex_topic] -> 1.3
+        context[:emotional_topic] -> 0.7
+        true -> 1.0
+      end
+
+    state_multiplier =
+      (state.logical_thinking +
+         state.detail_focus +
+         state.systematic_approach +
+         state.objectivity +
+         state.skepticism) / 5.0
+
+    base * context_multiplier * state_multiplier
+  end
+
+  @impl true
+  def prompt_instructions(state) do
+    """
+    Express analytical personality with:
+    - Employ logical thinking (Level: #{(state.logical_thinking * 100) |> round}%)
+    - Focus on details (Level: #{(state.detail_focus * 100) |> round}%)
+    - Use systematic approach (Level: #{(state.systematic_approach * 100) |> round}%)
+    - Maintain objectivity (Level: #{(state.objectivity * 100) |> round}%)
+    - Apply skepticism (Level: #{(state.skepticism * 100) |> round}%)
+
+    Key behaviors:
+    - Break down complex topics systematically
+    - Focus on facts and evidence
+    - Question assumptions and logic
+    - Seek precise definitions
+    - Examine multiple perspectives objectively
+    - Identify logical fallacies
+    - Prefer quantitative over qualitative analysis
+    """
+  end
+end
