@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Perimeter.EasmDashboardLiveTest do
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   @moduletag :live_view
@@ -111,9 +112,12 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLiveTest do
 
       html = render(view)
       # Mock data returns specific counts
-      assert html =~ "42" # domains
-      assert html =~ "156" # subdomains
-      assert html =~ "89" # IP addresses
+      # domains
+      assert html =~ "42"
+      # subdomains
+      assert html =~ "156"
+      # IP addresses
+      assert html =~ "89"
     end
   end
 
@@ -155,7 +159,8 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLiveTest do
       {:ok, view, _html} = live(conn, ~p"/perimeter/easm?tab=findings")
 
       html = render(view)
-      assert html =~ "sources" # Evidence sources count
+      # Evidence sources count
+      assert html =~ "sources"
     end
 
     test "allows acknowledging findings", %{conn: conn} do
@@ -204,8 +209,10 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLiveTest do
 
       html = render(view)
       # Mock data
-      assert html =~ "68%" # NIS2 score
-      assert html =~ "92%" # ZKB score
+      # NIS2 score
+      assert html =~ "68%"
+      # ZKB score
+      assert html =~ "92%"
     end
 
     test "displays compliance status badges", %{conn: conn} do
@@ -220,8 +227,10 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLiveTest do
 
       html = render(view)
       assert html =~ "Requirements Met"
-      assert html =~ "15/22" # NIS2
-      assert html =~ "18/18" # ZKB
+      # NIS2
+      assert html =~ "15/22"
+      # ZKB
+      assert html =~ "18/18"
     end
 
     test "displays critical gaps", %{conn: conn} do
@@ -340,7 +349,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLiveTest do
       updated_time = extract_timestamp(updated_html)
 
       # Timestamp should be updated (or at least present)
-      assert updated_time != nil
+      assert updated_time
     end
   end
 

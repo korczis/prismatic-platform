@@ -77,7 +77,7 @@ defmodule PrismaticWeb.Test.PerimeterStub do
   """
   def assess_compliance("success.com", frameworks, _opts) do
     framework_results =
-      Enum.map(frameworks, fn framework ->
+      Map.new(frameworks, fn framework ->
         {framework,
          %{
            compliant: true,
@@ -86,13 +86,14 @@ defmodule PrismaticWeb.Test.PerimeterStub do
            recommendations: []
          }}
       end)
-      |> Enum.into(%{})
 
     {:ok, %{frameworks: framework_results, overall_score: 92}}
   end
 
   def assess_compliance("error.com", _frameworks, _opts), do: {:error, :invalid_framework}
-  def assess_compliance(domain, frameworks, _opts) when is_binary(domain), do: {:ok, %{frameworks: frameworks, overall_score: 70}}
+
+  def assess_compliance(domain, frameworks, _opts) when is_binary(domain),
+    do: {:ok, %{frameworks: frameworks, overall_score: 70}}
 
   @doc """
   Starts mock monitoring.
@@ -102,7 +103,9 @@ defmodule PrismaticWeb.Test.PerimeterStub do
   end
 
   def start_monitoring("error.com", _opts), do: {:error, :monitoring_failed}
-  def start_monitoring(domain, _opts) when is_binary(domain), do: {:ok, "monitor-#{:erlang.unique_integer([:positive])}"}
+
+  def start_monitoring(domain, _opts) when is_binary(domain),
+    do: {:ok, "monitor-#{:erlang.unique_integer([:positive])}"}
 
   @doc """
   Stops mock monitoring.
@@ -262,6 +265,7 @@ defmodule PrismaticWeb.Test.AuditExporterStub do
   end
 
   def export("error.com", _assessment, _opts), do: {:error, :export_failed}
+
   def export(domain, _assessment, opts) when is_binary(domain) do
     {:ok, %{format: Keyword.get(opts, :format, :json), domain: domain, integrity_hash: "sha3-256:stub"}}
   end
@@ -278,6 +282,7 @@ defmodule PrismaticWeb.Test.AuditExporterStub do
   end
 
   def create_snapshot("error.com", _assessment), do: {:error, :snapshot_failed}
+
   def create_snapshot(domain, _assessment) when is_binary(domain) do
     {:ok, %{snapshot_id: "snap-test", domain: domain}}
   end

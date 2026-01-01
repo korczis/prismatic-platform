@@ -36,12 +36,33 @@ defmodule PrismaticWeb.API.PerimeterController do
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
+  alias PrismaticWeb.API.Perimeter.Schemas.AuditExportResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.BreachDetectionResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.ComplianceRequest
+  alias PrismaticWeb.API.Perimeter.Schemas.ComplianceResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.CVEInferenceResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.DiscoverRequest
+  alias PrismaticWeb.API.Perimeter.Schemas.DiscoverResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.ErrorResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.ExposureResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.MonitoringRequest
+  alias PrismaticWeb.API.Perimeter.Schemas.MonitoringResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.RatingResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.RemediationResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.ReplayResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.RiskAssessmentResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.SnapshotResponse
+
   # Configurable backend modules for testing
   @perimeter_mod Application.compile_env(:prismatic_web, :perimeter_module, PrismaticPerimeter)
   @exposure_mod Application.compile_env(:prismatic_web, :exposure_analyzer_module, PrismaticPerimeter.Exposure.Analyzer)
   @cve_mod Application.compile_env(:prismatic_web, :cve_inference_module, PrismaticPerimeter.CVE.Inference)
   @breach_mod Application.compile_env(:prismatic_web, :breach_detector_module, PrismaticPerimeter.Breach.Detector)
-  @remediation_mod Application.compile_env(:prismatic_web, :remediation_recommender_module, PrismaticPerimeter.Remediation.Recommender)
+  @remediation_mod Application.compile_env(
+                     :prismatic_web,
+                     :remediation_recommender_module,
+                     PrismaticPerimeter.Remediation.Recommender
+                   )
   @audit_mod Application.compile_env(:prismatic_web, :audit_exporter_module, PrismaticPerimeter.Audit.Exporter)
 
   # Runtime getter for modules (allows runtime config override in tests)
@@ -52,29 +73,9 @@ defmodule PrismaticWeb.API.PerimeterController do
   defp remediation_mod, do: Application.get_env(:prismatic_web, :remediation_recommender_module, @remediation_mod)
   defp audit_mod, do: Application.get_env(:prismatic_web, :audit_exporter_module, @audit_mod)
 
-  alias PrismaticPerimeter
-  alias PrismaticWeb.API.Perimeter.Schemas.{
-    DiscoverRequest,
-    DiscoverResponse,
-    RatingResponse,
-    RiskAssessmentResponse,
-    ComplianceRequest,
-    ComplianceResponse,
-    MonitoringRequest,
-    MonitoringResponse,
-    ExposureResponse,
-    CVEInferenceResponse,
-    BreachDetectionResponse,
-    RemediationResponse,
-    AuditExportResponse,
-    SnapshotResponse,
-    ReplayResponse,
-    ErrorResponse
-  }
-
   action_fallback PrismaticWeb.FallbackController
 
-  tags ["Perimeter"]
+  tags(["Perimeter"])
 
   # ============================================================================
   # DISCOVERY ENDPOINTS
@@ -670,9 +671,11 @@ defmodule PrismaticWeb.API.PerimeterController do
   defp maybe_add_opt(opts, key, value), do: Keyword.put(opts, key, value)
 
   defp parse_frameworks(nil), do: [:nis2, :zkb]
+
   defp parse_frameworks(frameworks) when is_list(frameworks) do
     Enum.map(frameworks, &String.to_atom/1)
   end
+
   defp parse_frameworks(_), do: [:nis2, :zkb]
 
   defp format_attack_surface(surface) do

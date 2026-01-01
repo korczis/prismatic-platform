@@ -14,14 +14,12 @@ defmodule PrismaticWeb.API.PerimeterControllerTest do
 
   use PrismaticWeb.ConnCase, async: false
 
-  alias PrismaticWeb.Test.{
-    PerimeterStub,
-    ExposureAnalyzerStub,
-    CVEInferenceStub,
-    BreachDetectorStub,
-    RemediationRecommenderStub,
-    AuditExporterStub
-  }
+  alias PrismaticWeb.Test.AuditExporterStub
+  alias PrismaticWeb.Test.BreachDetectorStub
+  alias PrismaticWeb.Test.CVEInferenceStub
+  alias PrismaticWeb.Test.ExposureAnalyzerStub
+  alias PrismaticWeb.Test.PerimeterStub
+  alias PrismaticWeb.Test.RemediationRecommenderStub
 
   setup do
     # Enable auth bypass for testing

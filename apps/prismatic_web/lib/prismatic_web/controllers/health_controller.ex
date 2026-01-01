@@ -91,7 +91,7 @@ defmodule PrismaticWeb.HealthController do
     |> put_status(200)
     |> json(%{
       status: "ok",
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.to_iso8601(DateTime.utc_now()),
       check: "liveness"
     })
   end
@@ -118,7 +118,7 @@ defmodule PrismaticWeb.HealthController do
         |> put_status(200)
         |> json(%{
           status: "ready",
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          timestamp: DateTime.to_iso8601(DateTime.utc_now()),
           checks: checks
         })
 
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.HealthController do
         |> put_status(503)
         |> json(%{
           status: "not_ready",
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          timestamp: DateTime.to_iso8601(DateTime.utc_now()),
           failed_checks: failed_checks
         })
     end
@@ -151,12 +151,10 @@ defmodule PrismaticWeb.HealthController do
   end
 
   defp check_database do
-    try do
-      Prismatic.Repo.query!("SELECT 1", [], timeout: 5000)
-      {:ok, "database"}
-    rescue
-      _ -> {:error, "database"}
-    end
+    Prismatic.Repo.query!("SELECT 1", [], timeout: 5000)
+    {:ok, "database"}
+  rescue
+    _ -> {:error, "database"}
   end
 
   defp check_phoenix_endpoint do

@@ -5,13 +5,20 @@ defmodule PrismaticWeb.ApiSpecs.PerimeterSpec do
   Enterprise-grade external attack surface management API documentation.
   """
 
-  alias OpenApiSpex.{Info, OpenApi, Paths, Server, Components, SecurityScheme}
-  alias PrismaticWeb.{Endpoint, Router}
-  @behaviour OpenApi
+  @behaviour OpenApiSpex.OpenApi
+
+  alias OpenApiSpex.Components
+  alias OpenApiSpex.Info
+  alias OpenApiSpex.OpenApi
+  alias OpenApiSpex.Paths
+  alias OpenApiSpex.SecurityScheme
+  alias OpenApiSpex.Server
+  alias PrismaticWeb.Endpoint
+  alias PrismaticWeb.Router
 
   @impl OpenApi
   def spec do
-    %OpenApi{
+    OpenApiSpex.resolve_schema_modules(%OpenApi{
       info: %Info{
         title: "Prismatic Perimeter API",
         version: "1.0.0",
@@ -116,24 +123,12 @@ defmodule PrismaticWeb.ApiSpecs.PerimeterSpec do
           email: "api-support@prismatic.com",
           url: "https://docs.prismatic.com/perimeter"
         },
-        license: %{
-          name: "Commercial",
-          url: "https://prismatic.com/terms"
-        }
+        license: %{name: "Commercial", url: "https://prismatic.com/terms"}
       },
       servers: [
-        %Server{
-          url: "https://api.prismatic.com",
-          description: "Production"
-        },
-        %Server{
-          url: "https://api-staging.prismatic.com",
-          description: "Staging"
-        },
-        %Server{
-          url: "http://localhost:4000",
-          description: "Development"
-        }
+        %Server{url: "https://api.prismatic.com", description: "Production"},
+        %Server{url: "https://api-staging.prismatic.com", description: "Staging"},
+        %Server{url: "http://localhost:4000", description: "Development"}
       ],
       paths: Paths.from_router(Router),
       components: %Components{
@@ -146,9 +141,7 @@ defmodule PrismaticWeb.ApiSpecs.PerimeterSpec do
           }
         }
       },
-      security: [
-        %{"ApiKeyAuth" => []}
-      ],
+      security: [%{"ApiKeyAuth" => []}],
       tags: [
         %{
           name: "Perimeter",
@@ -159,28 +152,12 @@ defmodule PrismaticWeb.ApiSpecs.PerimeterSpec do
           assessing external attack surfaces.
           """
         },
-        %{
-          name: "Discovery",
-          description: "Asset discovery and enumeration endpoints"
-        },
-        %{
-          name: "Ratings",
-          description: "Security rating and scoring endpoints"
-        },
-        %{
-          name: "Compliance",
-          description: "Regulatory compliance assessment endpoints"
-        },
-        %{
-          name: "Monitoring",
-          description: "Continuous monitoring and alerting endpoints"
-        },
-        %{
-          name: "Analysis",
-          description: "Security analysis and vulnerability detection endpoints"
-        }
+        %{name: "Discovery", description: "Asset discovery and enumeration endpoints"},
+        %{name: "Ratings", description: "Security rating and scoring endpoints"},
+        %{name: "Compliance", description: "Regulatory compliance assessment endpoints"},
+        %{name: "Monitoring", description: "Continuous monitoring and alerting endpoints"},
+        %{name: "Analysis", description: "Security analysis and vulnerability detection endpoints"}
       ]
-    }
-    |> OpenApiSpex.resolve_schema_modules()
+    })
   end
 end
