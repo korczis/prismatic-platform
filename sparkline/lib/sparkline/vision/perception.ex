@@ -168,7 +168,7 @@ defmodule Sparkline.Vision.Perception do
   end
 
   defp run_vision_llm(%{image_data: image_data, opts: opts} = state) do
-    provider = opts[:vision_provider] || :openai
+    provider = resolve_vision_provider(opts[:vision_provider])
 
     # Check budget before making expensive API call
     budget_check = if opts[:budget_limit] do
@@ -260,6 +260,30 @@ defmodule Sparkline.Vision.Perception do
   defp perform_vision_analysis(provider, _image_data, _opts) do
     {:error, {:unsupported_vision_provider, provider}}
   end
+
+  # Resolves the vision provider, handling :auto by checking API key availability
+  defp resolve_vision_provider(nil), do: resolve_vision_provider(:auto)
+  defp resolve_vision_provider(:auto) do
+    openai_key = System.get_env("OPENAI_API_KEY") || Application.get_env(:sparkline, :openai_api_key)
+    anthropic_key = System.get_env("ANTHROPIC_API_KEY") || Application.get_env(:sparkline, :anthropic_api_key)
+
+    cond do
+      # Prefer OpenAI if available (most stable vision API)
+      openai_key && openai_key != "" ->
+        :openai
+
+      # Fall back to Anthropic if available
+      anthropic_key && anthropic_key != "" ->
+        :anthropic
+
+      # Default to OpenAI for graceful degradation
+      # The provider itself will handle missing API key errors
+      true ->
+        :openai
+    end
+  end
+  defp resolve_vision_provider(provider) when provider in [:openai, :anthropic], do: provider
+  defp resolve_vision_provider(_invalid_provider), do: :openai  # Safe fallback
 
   defp build_result(state) do
     elapsed_ms = System.monotonic_time(:millisecond) - state.started_at

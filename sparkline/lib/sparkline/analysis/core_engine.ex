@@ -181,16 +181,27 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     algorithmic_lens =
       try do
-        AlgorithmicLens.build(
+        case AlgorithmicLens.build(
           features,
           platform_gates,
           epistemic_result,
           adjusted_confidence,
           verdict
-        )
+        ) do
+          {:ok, lens} -> lens
+          {:error, reason} ->
+            Logger.warning("AlgorithmicLens build returned error: #{reason}")
+            %{
+              summary: %{
+                overall_reach_probability: 0.5,
+                disclaimer: "Analysis unavailable due to: #{reason}"
+              },
+              platform_lens: %{}
+            }
+        end
       rescue
         error ->
-          Logger.warning("AlgorithmicLens build failed: #{inspect(error)}")
+          Logger.warning("AlgorithmicLens build failed with exception: #{inspect(error)}")
           Logger.warning("Platform gates structure: #{inspect(Map.keys(platform_gates))}")
           %{
             summary: %{
@@ -207,8 +218,11 @@ defmodule Sparkline.Analysis.CoreEngine do
     # Keep the result variable name for compatibility
     result_with_safety = result_with_lens
 
+    # CORE-ONLY: Add required "analysis" summary fields for UI consistency
+    result_with_analysis_summary = add_analysis_summary(result_with_safety)
+
     # Add epistemic audit trail
-    EpistemicSafety.track_epistemic_state(result_with_safety, epistemic_chain)
+    EpistemicSafety.track_epistemic_state(result_with_analysis_summary, epistemic_chain)
   end
 
   @doc """
@@ -435,11 +449,12 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   # Private helper functions
 
-  defp score_for_platform(platform, features, weak_signals, input) do
+  # NOTE: Kept for future per-platform scoring feature
+  defp _score_for_platform(platform, features, weak_signals, input) do
     # Create a minimal epistemic result for platform adapter
     epistemic_result = %{
       confidence: 0.5,
-      signals_strength: rate_signals(weak_signals)
+      signals_strength: _rate_signals(weak_signals)
     }
 
     # Base score from platform adapter
@@ -760,7 +775,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     }
   end
 
-  defp suggest_platform_edits(platform, content, _features) do
+  # NOTE: Kept for future platform-specific edit suggestions
+  defp _suggest_platform_edits(platform, content, _features) do
     content_length = String.length(content || "")
 
     base_edits = []
@@ -791,7 +807,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     base_edits ++ platform_specific
   end
 
-  defp determine_optimal_sequence(platform_scores) do
+  # NOTE: Kept for future cross-posting sequence optimization feature
+  defp _determine_optimal_sequence(platform_scores) do
     platform_scores
     |> Enum.sort_by(fn {_p, score} -> score end, :desc)
     |> Enum.map(fn {p, _} -> p end)
@@ -932,17 +949,19 @@ defmodule Sparkline.Analysis.CoreEngine do
     min(base + adjustment, 1.0)
   end
 
-  defp calculate_content_confidence(features) do
+  # NOTE: Kept for future advanced confidence modeling
+  defp _calculate_content_confidence(features) do
     scores = [
-      score_feature_richness(features),
-      score_content_structure(features),
-      score_engagement_potential(features)
+      _score_feature_richness(features),
+      _score_content_structure(features),
+      _score_engagement_potential(features)
     ]
 
     Enum.sum(scores) / length(scores)
   end
 
-  defp score_feature_richness(features) do
+  # NOTE: Called from _calculate_content_confidence (kept for future use)
+  defp _score_feature_richness(features) do
     feature_count =
       [
         features.hashtags || [],
@@ -957,7 +976,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     min(feature_count * 0.1, 1.0)
   end
 
-  defp score_content_structure(features) do
+  # NOTE: Called from _calculate_content_confidence (kept for future use)
+  defp _score_content_structure(features) do
     cond do
       features.word_count < 50 -> 0.3
       features.word_count > 500 -> 0.5
@@ -966,7 +986,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     end
   end
 
-  defp score_engagement_potential(features) do
+  # NOTE: Called from _calculate_content_confidence (kept for future use)
+  defp _score_engagement_potential(features) do
     trigger_score = length(features.engagement_triggers || []) * 0.2
     sentiment = features[:sentiment_indicators] || %{}
     sentiment_score = if (sentiment[:positive_count] || 0) > 0, do: 0.3, else: 0
@@ -974,7 +995,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     min(trigger_score + sentiment_score, 1.0)
   end
 
-  defp calculate_model_confidence(weak_signals) do
+  # NOTE: Kept for future weak signal confidence modeling
+  defp _calculate_model_confidence(weak_signals) do
     if Enum.empty?(weak_signals) do
       0.3
     else
@@ -998,7 +1020,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     sources
   end
 
-  defp rate_signal_strength(weak_signals) do
+  # NOTE: Kept for future weak signal strength rating
+  defp _rate_signal_strength(weak_signals) do
     if Enum.empty?(weak_signals) do
       0.0
     else
@@ -1012,7 +1035,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     end
   end
 
-  defp rate_signals(weak_signals) do
+  # NOTE: Called from _score_for_platform (kept for future use)
+  defp _rate_signals(weak_signals) do
     if Enum.empty?(weak_signals) do
       :none
     else
@@ -1030,7 +1054,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     end
   end
 
-  defp calculate_feature_completeness(features) do
+  # NOTE: Kept for future feature completeness validation
+  defp _calculate_feature_completeness(features) do
     expected_features = [
       :word_count,
       :sentences,
@@ -1046,7 +1071,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     present / length(expected_features)
   end
 
-  defp detect_pattern_clarity(features) do
+  # NOTE: Kept for future pattern clarity detection
+  defp _detect_pattern_clarity(features) do
     # Check if content has clear patterns
     has_hashtags = length(features.hashtags || []) > 0
     has_structure = features.sentences > 1
@@ -1277,5 +1303,101 @@ defmodule Sparkline.Analysis.CoreEngine do
     counterfactuals.scenarios
     |> Enum.flat_map(& &1.specific_changes)
     |> Enum.take(5)
+  end
+
+  # CORE-ONLY: Adds analysis summary fields required for UI consistency
+  # Properly distinguishes epistemic confidence from performance scores
+  defp add_analysis_summary(result) do
+    # Separate epistemic confidence from performance score
+    epistemic_confidence = extract_epistemic_confidence(result)
+    performance_score = Map.get(result, :confidence_score, 0.0)  # Keep for performance prediction
+
+    # Extract decision and improve safety vs quality distinction
+    decision = extract_decision_with_clarity(result)
+
+    # Use epistemic confidence (not performance score) for epistemic status
+    epistemic_status = determine_epistemic_status_from_epistemic_confidence(result, epistemic_confidence)
+
+    # Add the analysis summary with both scores
+    Map.put(result, "analysis", %{
+      "epistemic_confidence" => epistemic_confidence,
+      "performance_score" => performance_score,
+      "score" => epistemic_confidence,  # For backward compatibility in UI
+      "decision" => decision,
+      "epistemic_status" => epistemic_status
+    })
+  end
+
+  # Extract true epistemic confidence, prioritizing vision when available
+  defp extract_epistemic_confidence(result) do
+    # Priority 1: Vision confidence (most reliable for truth assessment)
+    vision_confidence = get_in(result, ["vision_analysis", "confidence", "final"])
+
+    # Priority 2: Core epistemic confidence if available
+    core_epistemic = get_in(result, [:epistemic, :confidence])
+
+    # Priority 3: Epistemic split confidence
+    epistemic_split = get_in(result, [:epistemic_split, :total_confidence])
+
+    # Priority 4: Fall back to general confidence (legacy)
+    general_confidence = Map.get(result, :confidence_score, 0.0)
+
+    cond do
+      is_number(vision_confidence) -> vision_confidence
+      is_number(core_epistemic) -> core_epistemic
+      is_number(epistemic_split) -> epistemic_split
+      true -> general_confidence
+    end
+  end
+
+  # Extract decision with proper safety vs quality distinction
+  defp extract_decision_with_clarity(result) do
+    base_decision = get_in(result, [:decision_brief, :verdict]) || "No decision"
+
+    # Check for safety/compliance issues
+    has_safety_issues = check_safety_violations(result)
+
+    case {base_decision, has_safety_issues} do
+      {_, true} -> "Do not post"  # Reserve for safety issues only
+      {"Do not post", false} -> "Revise content"  # Quality issue, not safety
+      {decision, false} -> decision
+    end
+  end
+
+  # Check for safety violations that warrant "Do not post"
+  defp check_safety_violations(result) do
+    truth_laundering_risk = get_in(result, ["vision_analysis", "truth_laundering", "risk_level"])
+
+    # Only return true for critical safety issues
+    case truth_laundering_risk do
+      "critical" -> true
+      "high" -> true
+      _ -> false
+    end
+  end
+
+  # Determines epistemic status based on true epistemic confidence
+  defp determine_epistemic_status_from_epistemic_confidence(result, epistemic_confidence) do
+    warnings = Map.get(result, :warnings, [])
+    epistemic_warnings = Map.get(result, :epistemic_warnings, [])
+    all_warnings = warnings ++ epistemic_warnings
+
+    truth_laundering_risk = get_in(result, ["vision_analysis", "truth_laundering", "risk_level"])
+
+    cond do
+      # High confidence with minimal warnings
+      epistemic_confidence >= 0.8 and length(all_warnings) == 0 -> "high_confidence"
+      epistemic_confidence >= 0.7 and truth_laundering_risk in [nil, "low"] -> "high_confidence"
+
+      # Moderate confidence
+      epistemic_confidence >= 0.6 and length(all_warnings) <= 2 -> "moderate_confidence"
+      epistemic_confidence >= 0.5 and truth_laundering_risk in [nil, "low"] -> "moderate_confidence"
+
+      # Low confidence
+      epistemic_confidence >= 0.3 -> "low_confidence"
+
+      # Insufficient signal
+      true -> "insufficient_signal"
+    end
   end
 end

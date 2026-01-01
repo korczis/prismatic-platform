@@ -3,22 +3,17 @@ defmodule Sparkline.Analysis.PlatformAdapter do
   Adapts analysis results to platform-specific requirements and best practices.
   """
 
-  @platform_limits %{
-    "x" => %{char_limit: 280, hashtag_limit: 3, media_recommended: true},
-    "twitter" => %{char_limit: 280, hashtag_limit: 3, media_recommended: true},
-    "instagram" => %{char_limit: 2200, hashtag_limit: 30, media_required: true},
-    "tiktok" => %{char_limit: 2200, hashtag_limit: 100, video_required: true},
-    "linkedin" => %{char_limit: 3000, hashtag_limit: 5, professional_tone: true},
-    "facebook" => %{char_limit: 63206, hashtag_limit: 10, media_recommended: true},
-    "threads" => %{char_limit: 500, hashtag_limit: 5, media_recommended: true}
-  }
+  alias Sparkline.Core.PlatformLimits
 
   @doc """
   Adapts analysis results to a specific platform's requirements.
   """
   def adapt(platform, epistemic_result, content) do
     platform_key = String.downcase(platform)
-    limits = Map.get(@platform_limits, platform_key, %{})
+    limits = PlatformLimits.get_limits(platform_key) || %{}
+
+    # Convert new format to old format for compatibility
+    limits = convert_limits_format(limits)
 
     %{
       platform: platform,
@@ -36,10 +31,11 @@ defmodule Sparkline.Analysis.PlatformAdapter do
 
     # Character count optimization
     char_count = String.length(content)
+    char_limit = PlatformLimits.get_character_limit(:x)
 
     suggestions =
-      if char_count > 280 do
-        suggestions ++ ["Shorten content to fit 280 character limit"]
+      if char_count > char_limit do
+        suggestions ++ ["Shorten content to fit #{char_limit} character limit"]
       else
         suggestions
       end
@@ -164,6 +160,18 @@ defmodule Sparkline.Analysis.PlatformAdapter do
 
   defp get_optimization_suggestions(_, _content, _epistemic_result) do
     ["Optimize content for your target platform"]
+  end
+
+  # Convert PlatformLimits format to legacy format for backward compatibility
+  defp convert_limits_format(limits) do
+    %{
+      char_limit: limits[:characters] || 5000,
+      hashtag_limit: limits[:hashtags] || 10,
+      media_recommended: limits[:media_recommended] || false,
+      media_required: limits[:media_required] || false,
+      video_required: limits[:video_required] || false,
+      professional_tone: limits[:professional_tone] || false
+    }
   end
 
   defp suggest_edits(_platform, content, limits) do

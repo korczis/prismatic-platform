@@ -479,12 +479,17 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       assert is_map(result)
     end
 
-    test "raises ArgumentError for non-map platform_gates" do
+    test "handles non-map platform_gates gracefully" do
       features = %{text: "Test", word_count: 1}
 
-      assert_raise ArgumentError, ~r/platform_gates must be a map/, fn ->
-        AlgorithmicLens.build(features, "invalid", %{}, 0.5, :post)
-      end
+      # Now defensive programming handles this without raising
+      result = AlgorithmicLens.build(features, "invalid", %{}, 0.5, :post)
+
+      assert is_map(result)
+      assert Map.has_key?(result, :summary)
+      assert Map.has_key?(result, :platform_lens)
+      # Should return empty platform_lens for invalid input
+      assert map_size(result.platform_lens) == 0
     end
 
     test "handles out-of-range confidence scores" do

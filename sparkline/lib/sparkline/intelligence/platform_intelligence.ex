@@ -22,6 +22,7 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   No hidden state or random factors unless explicitly requested.
   """
 
+  alias Sparkline.Core.PlatformLimits
   # alias Sparkline.Core.PlatformGates
   # alias Sparkline.Analysis.PlatformAdapter
 
@@ -365,8 +366,8 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
     format_spec = %{
       required: get_required_formats(platform),
       recommended: get_recommended_formats(platform, content),
-      avoid: get_formats_to_avoid(platform),
-      character_limit: get_character_limit(platform),
+      avoid: PlatformLimits.get_formats_to_avoid(platform),
+      character_limit: PlatformLimits.get_character_limit(platform),
       media_requirements: get_media_requirements(platform),
       confidence: 0.9
     }
@@ -741,17 +742,8 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
   defp get_recommended_formats(_, _), do: []
 
-  defp get_formats_to_avoid(:linkedin), do: ["excessive emojis", "all caps", "memes"]
-  defp get_formats_to_avoid(:x), do: ["excessive hashtags (>3)", "long unbroken text"]
-  defp get_formats_to_avoid(:instagram), do: ["text-only posts", "low quality images"]
-  defp get_formats_to_avoid(:tiktok), do: ["horizontal video", "no audio"]
-  defp get_formats_to_avoid(_), do: []
-
-  defp get_character_limit(:x), do: 280
-  defp get_character_limit(:linkedin), do: 3000
-  defp get_character_limit(:instagram), do: 2200
-  defp get_character_limit(:tiktok), do: 2200
-  defp get_character_limit(_), do: 5000
+  # Platform limits now centralized in Sparkline.Core.PlatformLimits
+  # These functions have been removed to ensure single source of truth
 
   defp get_media_requirements(:instagram),
     do: %{required: true, type: "image or video", quality: "high"}

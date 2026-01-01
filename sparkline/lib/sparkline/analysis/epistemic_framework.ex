@@ -4,6 +4,8 @@ defmodule Sparkline.Analysis.EpistemicFramework do
   Implements principled reasoning about content quality and viral potential.
   """
 
+  alias Sparkline.Core.PlatformLimits
+
   @doc """
   Evaluates content using lite mode epistemic analysis.
   """
@@ -63,15 +65,22 @@ defmodule Sparkline.Analysis.EpistemicFramework do
           {"instagram", l} when l > 500 ->
             [%{type: :negative, strength: 0.4, reason: "Consider breaking into carousel for better readability"}]
 
-          # Twitter/X: 50-150 chars optimal for punchy engagement
-          {platform, l} when platform in ["x", "twitter"] and l >= 50 and l <= 150 ->
-            [%{type: :positive, strength: 0.9, reason: "Optimal X/Twitter engagement length"}]
-
-          {platform, l} when platform in ["x", "twitter"] and l < 20 ->
-            [%{type: :negative, strength: 0.5, reason: "Too brief even for X"}]
-
-          {platform, l} when platform in ["x", "twitter"] and l > 280 ->
-            [%{type: :negative, strength: 0.8, reason: "Exceeds Twitter character limit"}]
+          # Twitter/X: Check against centralized limits
+          {platform, l} when platform in ["x", "twitter"] ->
+            limit = PlatformLimits.get_character_limit(platform)
+            if l > limit do
+              [%{type: :negative, strength: 0.8, reason: "Exceeds #{String.capitalize(platform)} character limit"}]
+            else
+              # Check optimal length
+              case PlatformLimits.get_optimal_length(platform) do
+                {min, max} when l >= min and l <= max ->
+                  [%{type: :positive, strength: 0.9, reason: "Optimal #{String.capitalize(platform)} engagement length"}]
+                {_min, _max} when l < 20 ->
+                  [%{type: :negative, strength: 0.5, reason: "Too brief even for #{String.capitalize(platform)}"}]
+                _ ->
+                  []
+              end
+            end
 
           # LinkedIn: Requires substantial content (100+ chars minimum)
           {"linkedin", l} when l < 100 ->

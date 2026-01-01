@@ -42,7 +42,7 @@ defmodule Sparkline.Vision.Analyzer do
 
   require Logger
 
-  alias Sparkline.Vision.{AnalysisResult, Perception}
+  alias Sparkline.Vision.{AnalysisResult, Perception, Limits}
   alias Sparkline.Vision.Safety.{HallucinationGuard, TruthLaundering}
   alias Sparkline.Vision.Integration.ConfidenceFusion
   alias Sparkline.Vision.Algorithmic.Lens, as: AlgorithmicLens
@@ -133,9 +133,10 @@ defmodule Sparkline.Vision.Analyzer do
     epistemic_context = Keyword.get(opts, :epistemic_context, %{})
 
     with {:ok, validated_opts} <- validate_options(opts),
-         {:ok, _} <- validate_image(image_data),
-         # Run perception layer
-         {:ok, perception_result} <- run_perception_layer(image_data, validated_opts),
+         # ENFORCE SAFETY LIMITS BEFORE ANY PROCESSING
+         {:ok, safe_image_data, image_metadata} <- enforce_vision_limits(image_data, request_id),
+         # Run perception layer with safe image data
+         {:ok, perception_result} <- run_perception_layer(safe_image_data, validated_opts),
          # Apply safety checks
          {:ok, guarded_result} <- apply_hallucination_guard(perception_result, validated_opts),
          {:ok, laundering_result} <- detect_truth_laundering(guarded_result, epistemic_context),
@@ -147,7 +148,7 @@ defmodule Sparkline.Vision.Analyzer do
          total_cost <- calculate_total_cost(perception_result, validated_opts),
          # Build comprehensive result
          {:ok, result} <- build_analysis_result(
-           image_data,
+           safe_image_data,
            base_confidence,
            epistemic_context,
            perception_result,
@@ -157,7 +158,8 @@ defmodule Sparkline.Vision.Analyzer do
            confidence_result,
            total_cost,
            request_id,
-           start_time
+           start_time,
+           image_metadata
          ) do
 
       processing_time = System.monotonic_time(:millisecond) - start_time
@@ -174,6 +176,11 @@ defmodule Sparkline.Vision.Analyzer do
         Logger.warning("Analysis would exceed cost limit", request_id: request_id)
         error
 
+      {:error, {:vision_rejected, reason}} ->
+        # Vision safety limits violated - return structured rejection
+        Logger.warning("Vision analysis rejected: #{inspect(reason)}", request_id: request_id)
+        build_rejection_result(reason, request_id, start_time)
+
       {:error, reason} = error ->
         Logger.error("Vision analysis failed",
           request_id: request_id,
@@ -184,6 +191,85 @@ defmodule Sparkline.Vision.Analyzer do
   end
 
   # Private pipeline functions
+
+  defp enforce_vision_limits(image_data, request_id) when is_binary(image_data) do
+    case String.starts_with?(image_data, ["http://", "https://"]) do
+      true ->
+        # URL provided, skip local validation (provider will handle)
+        Logger.debug("URL provided, skipping local vision limits", request_id: request_id)
+        {:ok, image_data, %{input_type: :url}}
+
+      false ->
+        # Binary data, enforce limits
+        case Limits.validate_image(image_data) do
+          {:ok, :valid} ->
+            Logger.debug("Image passes all safety limits", request_id: request_id)
+            {:ok, image_data, %{
+              input_type: :binary,
+              vision_status: :accepted,
+              original_size: byte_size(image_data)
+            }}
+
+          {:ok, :needs_downscale, dimensions} ->
+            # Attempt to downscale
+            Logger.info("Image needs downscaling from #{inspect(dimensions)}", request_id: request_id)
+            new_dimensions = Limits.calculate_downscale_dimensions(dimensions)
+
+            case Limits.downscale_image(image_data, new_dimensions) do
+              {:ok, downscaled_data} ->
+                {:ok, downscaled_data, %{
+                  input_type: :binary,
+                  vision_status: :downscaled,
+                  original_dimensions: dimensions,
+                  target_dimensions: new_dimensions,
+                  original_size: byte_size(image_data)
+                }}
+              {:error, _} ->
+                # Downscaling failed, but continue with original
+                # Provider limits will catch if too large
+                Logger.warning("Downscaling failed, proceeding with original", request_id: request_id)
+                {:ok, image_data, %{
+                  input_type: :binary,
+                  vision_status: :downscale_failed,
+                  original_dimensions: dimensions,
+                  original_size: byte_size(image_data)
+                }}
+            end
+
+          {:error, reason} ->
+            # Hard rejection
+            {:error, {:vision_rejected, reason}}
+        end
+    end
+  end
+
+  defp enforce_vision_limits(_, _request_id) do
+    {:error, {:vision_rejected, :invalid_input}}
+  end
+
+  defp build_rejection_result(reason, request_id, start_time) do
+    processing_time = System.monotonic_time(:millisecond) - start_time
+    error_message = Limits.format_error(reason)
+
+    rejection_result = %{
+      request_id: request_id,
+      vision_status: :rejected,
+      rejection_reason: reason,
+      error_message: error_message,
+      vision_input: nil,
+      timestamp: DateTime.utc_now(),
+      processing_time_ms: processing_time,
+      recommendations: %{
+        for_users: [
+          "Please ensure your image is under #{Limits.max_file_size_mb()}MB",
+          "Maximum dimension allowed is #{Limits.max_dimension_px()}px",
+          "Supported formats: #{Enum.join(Limits.supported_formats(), ", ")}"
+        ]
+      }
+    }
+
+    {:error, {:vision_rejected, rejection_result}}
+  end
 
   defp run_perception_layer(image_data, opts) do
     # Check budget before expensive operations
@@ -267,7 +353,8 @@ defmodule Sparkline.Vision.Analyzer do
     confidence_result,
     total_cost,
     request_id,
-    start_time
+    start_time,
+    image_metadata
   ) do
     processing_time = System.monotonic_time(:millisecond) - start_time
 
@@ -367,6 +454,15 @@ defmodule Sparkline.Vision.Analyzer do
       # Warnings and recommendations
       warnings: warnings,
       recommendations: recommendations,
+
+      # Vision safety metadata
+      vision_input: Map.merge(%{
+        status: Map.get(image_metadata, :vision_status, :unknown),
+        input_type: Map.get(image_metadata, :input_type, :unknown),
+        original_size_bytes: Map.get(image_metadata, :original_size),
+        original_dimensions: Map.get(image_metadata, :original_dimensions),
+        target_dimensions: Map.get(image_metadata, :target_dimensions)
+      }, image_metadata),
 
       # Metadata
       timestamp: DateTime.utc_now(),
@@ -489,9 +585,11 @@ defmodule Sparkline.Vision.Analyzer do
     end
 
     # Based on confidence adjustments
-    if length(Map.get(confidence_result, :adjustments, [])) > 2 do
-      creator_recs = ["Address multiple quality concerns in visual content" | creator_recs]
-      consumer_recs = ["Multiple issues detected - verify carefully" | consumer_recs]
+    {creator_recs, consumer_recs} = if length(Map.get(confidence_result, :adjustments, [])) > 2 do
+      {["Address multiple quality concerns in visual content" | creator_recs],
+       ["Multiple issues detected - verify carefully" | consumer_recs]}
+    else
+      {creator_recs, consumer_recs}
     end
 
     %{
@@ -507,9 +605,6 @@ defmodule Sparkline.Vision.Analyzer do
     "va_#{DateTime.utc_now() |> DateTime.to_unix()}_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}"
   end
 
-  @doc """
-  Validates image data to ensure it can be processed.
-  """
   defp perform_perception(state) do
     # Add type detection cost
     type_detection_cost = Decimal.new("0.001")
@@ -787,62 +882,36 @@ defmodule Sparkline.Vision.Analyzer do
     Decimal.add(base_cost, algorithmic_cost)
   end
 
-  # Generate unique request ID
-  defp generate_request_id do
-    "va_#{DateTime.utc_now() |> DateTime.to_unix()}_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}"
-  end
-
   # Collect warnings from various processing stages
   defp collect_warnings(state) do
-    warnings = []
-
-    # Add epistemic warnings if present
-    epistemic_warnings = get_in(state, [:epistemic_assessment, :epistemic_warnings]) || []
-    warnings = warnings ++ epistemic_warnings
+    # Start with epistemic warnings if present
+    base_warnings = get_in(state, [:epistemic_assessment, :epistemic_warnings]) || []
 
     # Add cost warning if approaching limit
-    if state.total_cost && Decimal.compare(state.total_cost, Decimal.new("0.25")) == :gt do
-      warnings = ["Approaching cost limit ($#{Decimal.to_float(state.total_cost)})" | warnings]
+    warnings_with_cost = if state.total_cost && Decimal.compare(state.total_cost, Decimal.new("0.25")) == :gt do
+      ["Approaching cost limit ($#{Decimal.to_float(state.total_cost)})" | base_warnings]
+    else
+      base_warnings
     end
 
     # Add coherence warnings if validation failed
-    if state.coherence_result && !Map.get(state.coherence_result, :coherent, true) do
-      warnings = ["Epistemic and algorithmic analysis show inconsistencies" | warnings]
+    warnings_with_coherence = if state.coherence_result && !Map.get(state.coherence_result, :coherent, true) do
+      ["Epistemic and algorithmic analysis show inconsistencies" | warnings_with_cost]
+    else
+      warnings_with_cost
     end
 
     # Add perception confidence warning
     perception_confidence = get_in(state, [:perception_result, :confidence])
-    if perception_confidence && perception_confidence < 0.5 do
-      warnings = ["Low perception confidence (#{Float.round(perception_confidence, 2)})" | warnings]
-    end
-
-    Enum.uniq(warnings)
-  end
-
-  @doc """
-  Validates image data to ensure it can be processed.
-
-  ## Parameters
-    - `image_data` - Binary image data or URL string
-
-  ## Returns
-    - `{:ok, :valid}` if image is valid
-    - `{:error, :invalid_image}` if image is invalid or empty
-  """
-  @spec validate_image(binary() | String.t()) :: {:ok, :valid} | {:error, :invalid_image}
-  def validate_image(image_data) when is_binary(image_data) and byte_size(image_data) > 0 do
-    {:ok, :valid}
-  end
-
-  def validate_image(url) when is_binary(url) do
-    if String.starts_with?(url, ["http://", "https://"]) do
-      {:ok, :valid}
+    final_warnings = if perception_confidence && perception_confidence < 0.5 do
+      ["Low perception confidence (#{Float.round(perception_confidence, 2)})" | warnings_with_coherence]
     else
-      {:error, :invalid_image}
+      warnings_with_coherence
     end
+
+    Enum.uniq(final_warnings)
   end
 
-  def validate_image(_), do: {:error, :invalid_image}
 
   @doc """
   Validates and processes analysis options.

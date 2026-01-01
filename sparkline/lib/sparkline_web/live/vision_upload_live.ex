@@ -12,8 +12,6 @@ defmodule SparklineWeb.VisionUploadLive do
 
   use SparklineWeb, :live_view
 
-  alias Sparkline.Analysis
-
   @max_file_size 10_000_000  # 10MB max
   @allowed_extensions ~w(.jpg .jpeg .png .gif .webp .bmp)
 

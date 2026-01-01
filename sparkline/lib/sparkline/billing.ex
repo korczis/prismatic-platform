@@ -394,6 +394,17 @@ defmodule Sparkline.Billing do
   # Invoicing
 
   @doc """
+  Retrieves a specific invoice by ID.
+  """
+  @spec retrieve_invoice(String.t()) :: {:ok, Invoice.t()} | {:error, :not_found}
+  def retrieve_invoice(invoice_id) when is_binary(invoice_id) do
+    case Repo.get(Invoice, invoice_id) do
+      nil -> {:error, :not_found}
+      invoice -> {:ok, invoice}
+    end
+  end
+
+  @doc """
   Lists invoices for a workspace.
   """
   def list_invoices(%Workspace{id: workspace_id}, start_date, end_date) do

@@ -198,8 +198,14 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     # Track processing time
     start_time = System.monotonic_time(:millisecond)
 
-    # Always execute CORE analysis
-    result = Analyzer.analyze_core(analysis)
+    # Check for test mock data (only in test environment)
+    result = if Mix.env() == :test and Application.get_env(:sparkline, :test_mock_analysis) do
+      mock_result = Application.get_env(:sparkline, :test_mock_analysis)
+      {:ok, mock_result}
+    else
+      # Always execute CORE analysis
+      Analyzer.analyze_core(analysis)
+    end
 
     # Add processing time to result
     case result do
@@ -317,16 +323,56 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     platform = request_params[:platform] || "x"
     platform_gates = Map.get(analysis_result, :platform_gates, %{})
 
+    # Extract real Platform Decision Gates data
+    # Structure from PlatformGates.evaluate_gates/2 includes:
+    # - platforms: per-platform gate evaluations
+    # - summary: best platform, averages, viral detection, recommendations
+    # - metadata: version, processing time, etc.
+    real_gates = Map.get(platform_gates, :platforms, %{})
+    gate_summary = Map.get(platform_gates, :summary, %{})
+
     %{
       platform: platform,
       rules_applied: extract_platform_rules(platform, analysis_result),
+      # Legacy field (FAKE threshold-based gates) - kept for backward compatibility
       gates_passed: extract_passed_gates(platform_gates),
       optimal_platform: get_in(platform_gates, [:primary_platform]) || platform,
       platform_scores: get_in(platform_gates, [:platform_scores]) || %{},
       cross_posting_strategy: get_in(platform_gates, [:cross_posting_strategy]) || %{},
-      platform_specific_edits: get_in(platform_gates, [:platform_specific_edits, platform]) || []
+      platform_specific_edits: get_in(platform_gates, [:platform_specific_edits, platform]) || [],
+
+      # NEW: Real Platform Decision Gates data
+      # These are the actual gates evaluated by PlatformGates.evaluate_gates/2
+      decision_gates: normalize_platform_ids(real_gates),
+
+      # NEW: Summary of gate evaluation results
+      decision_gates_summary: %{
+        best_platform: normalize_platform_id(gate_summary[:best_platform]),
+        best_platform_probability: gate_summary[:best_platform_probability],
+        average_gate_probability: gate_summary[:average_gate_probability],
+        viral_potential_detected: gate_summary[:viral_potential_detected],
+        recommended_platforms: Enum.map(
+          gate_summary[:recommended_platforms] || [],
+          &normalize_platform_id/1
+        )
+      }
     }
   end
+
+  # Helper to normalize platform IDs from atoms to strings for JSON consistency
+  defp normalize_platform_ids(platforms_map) when is_map(platforms_map) do
+    platforms_map
+    |> Enum.map(fn {platform, data} ->
+      {normalize_platform_id(platform), data}
+    end)
+    |> Enum.into(%{})
+  end
+  defp normalize_platform_ids(_), do: %{}
+
+  defp normalize_platform_id(nil), do: nil
+  defp normalize_platform_id(platform) when is_atom(platform), do: to_string(platform)
+  defp normalize_platform_id(platform) when is_binary(platform), do: platform
+  defp normalize_platform_id(_), do: nil
 
   defp extract_platform_rules(platform, _analysis_result) do
     # Platform-specific rules that were applied

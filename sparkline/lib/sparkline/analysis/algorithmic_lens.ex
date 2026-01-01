@@ -23,15 +23,25 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
   ## Returns
     Map containing summary and per-platform algorithmic analysis
   """
-  @spec build(map(), map(), map() | nil, float(), atom()) :: map()
+  @spec build(map(), map(), map() | nil, float(), atom() | boolean()) :: map()
   def build(features, platform_gates, epistemic, confidence_score, verdict) do
-    # Validate inputs
-    unless is_map(platform_gates) do
-      raise ArgumentError, "platform_gates must be a map, got: #{inspect(platform_gates)}"
-    end
+    # CRITICAL: Normalize platform_gates FIRST to prevent BadMapError crashes
+    platform_gates = normalize_platform_gates(platform_gates)
 
-    # Ensure epistemic is a map, default to empty map if nil
-    epistemic = epistemic || %{}
+    # Defensive programming: ensure all inputs are valid
+    features = ensure_map(features, "features")
+    epistemic = ensure_map(epistemic, "epistemic")
+
+    # Ensure confidence_score is a valid float
+    confidence_score = ensure_float(confidence_score, 0.5)
+
+    # Convert verdict to atom if boolean
+    verdict = case verdict do
+      true -> :post
+      false -> :reject
+      v when is_atom(v) -> v
+      _ -> :unknown
+    end
 
     # Compute platform-specific reach probabilities
     platform_probabilities = compute_reach_probability_per_platform(features, platform_gates)
@@ -55,12 +65,14 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
     # Build disclaimer based on divergence
     disclaimer = build_disclaimer(divergence_gap, divergence_band, primary_tension)
 
-    # Build per-platform analysis
-    # Use platform_scores from platform_gates structure
+    # Build per-platform analysis with defensive error handling
+    # Use platform_scores from normalized platform_gates structure
     platform_scores = Map.get(platform_gates, :platform_scores, %{})
 
-    platform_lens = platform_scores
-    |> Enum.map(fn {platform_str, _gate_score} ->
+    # Add try-catch to prevent any crashes during platform_lens building
+    platform_lens = try do
+      platform_scores
+      |> Enum.map(fn {platform_str, _gate_score} ->
       # Safe conversion with fallback
       platform_atom = case platform_str do
         str when is_binary(str) ->
@@ -105,7 +117,14 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
       }}
     end)
     |> Map.new()
+    rescue
+      error ->
+        require Logger
+        Logger.error("AlgorithmicLens: Failed to build platform_lens: #{inspect(error)}")
+        %{}  # Return empty map on failure
+    end
 
+    # Final result structure with guaranteed shape
     %{
       summary: %{
         overall_reach_probability: normalize_score(overall_reach),
@@ -120,11 +139,16 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
 
   # Compute platform-specific reach probabilities based on heuristics
   defp compute_reach_probability_per_platform(features, platform_gates) do
-    # Extract platform scores from the platform_gates structure
+    # Extract platform scores from the normalized platform_gates structure
     platform_scores = Map.get(platform_gates, :platform_scores, %{})
 
-    platform_scores
-    |> Enum.map(fn {platform, _score} ->
+    # Guard against empty or invalid platform_scores
+    if map_size(platform_scores) == 0 do
+      %{}  # Return empty map if no platforms
+    else
+      try do
+        platform_scores
+        |> Enum.map(fn {platform, _score} ->
       # Safely convert to atom, handling both string and atom keys
       platform_atom = case platform do
         str when is_binary(str) ->
@@ -146,6 +170,13 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
       {platform_atom, base_score}
     end)
     |> Map.new()
+      rescue
+        error ->
+          require Logger
+          Logger.error("AlgorithmicLens: Failed to compute platform probabilities: #{inspect(error)}")
+          %{}  # Return empty map on failure
+      end
+    end
   end
 
   # Platform-specific scoring heuristics
@@ -655,4 +686,122 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
   end
 
   defp normalize_score(_), do: 0.0
+
+  # CRITICAL: Normalize platform_gates to prevent BadMapError crashes
+  # Handles: nil, lists, invalid maps, missing keys, malformed structures
+  @doc false
+  defp normalize_platform_gates(nil) do
+    require Logger
+    Logger.debug("AlgorithmicLens: platform_gates was nil, using default structure")
+    %{
+      verdict: :unknown,
+      platform_scores: %{}
+    }
+  end
+
+  defp normalize_platform_gates(gates) when is_list(gates) do
+    require Logger
+
+    # Handle list of error maps like [%{reason: "..."}]
+    cond do
+      # Check if it's an error list
+      Enum.all?(gates, fn
+        %{reason: _} -> true
+        %{"reason" => _} -> true
+        _ -> false
+      end) ->
+        Logger.warning("AlgorithmicLens: platform_gates contains errors: #{inspect(gates)}, using default structure")
+        %{
+          verdict: :error,
+          platform_scores: %{},
+          errors: gates
+        }
+
+      # Try to extract platform data from list
+      true ->
+        Logger.warning("AlgorithmicLens: platform_gates is a list, attempting extraction")
+        extracted_platforms = gates
+        |> Enum.filter(&is_map/1)
+        |> Enum.reduce(%{}, fn item, acc ->
+          # Try to extract platform info from each item
+          case item do
+            %{platform: platform, score: score} ->
+              Map.put(acc, to_string(platform), score)
+            %{"platform" => platform, "score" => score} ->
+              Map.put(acc, platform, score)
+            _ ->
+              acc
+          end
+        end)
+
+        %{
+          verdict: :normalized,
+          platform_scores: extracted_platforms
+        }
+    end
+  end
+
+  defp normalize_platform_gates(gates) when is_map(gates) do
+    # Ensure platform_scores key exists and is a map
+    platform_scores = case Map.get(gates, :platform_scores) do
+      scores when is_map(scores) ->
+        scores
+      scores when is_list(scores) ->
+        # Convert list to map if possible
+        require Logger
+        Logger.debug("AlgorithmicLens: platform_scores is a list, converting to map")
+        Enum.reduce(scores, %{}, fn
+          {k, v}, acc -> Map.put(acc, to_string(k), v)
+          %{platform: p, score: s}, acc -> Map.put(acc, to_string(p), s)
+          _, acc -> acc
+        end)
+      _ ->
+        # Try alternative keys
+        Map.get(gates, "platform_scores", %{})
+    end
+
+    # Ensure verdict exists
+    verdict = Map.get(gates, :verdict, Map.get(gates, "verdict", :unknown))
+
+    %{
+      verdict: verdict,
+      platform_scores: ensure_platform_scores_map(platform_scores)
+    }
+  end
+
+  defp normalize_platform_gates(gates) do
+    require Logger
+    Logger.error("AlgorithmicLens: Unexpected platform_gates type: #{inspect(gates)}, using default structure")
+    %{
+      verdict: :error,
+      platform_scores: %{}
+    }
+  end
+
+  # Ensure platform_scores is always a valid map with string keys
+  defp ensure_platform_scores_map(nil), do: %{}
+  defp ensure_platform_scores_map(scores) when is_map(scores) do
+    # Normalize all keys to strings
+    Enum.reduce(scores, %{}, fn {k, v}, acc ->
+      key = to_string(k)
+      value = ensure_float(v, 0.0)
+      Map.put(acc, key, value)
+    end)
+  rescue
+    _ -> %{}
+  end
+  defp ensure_platform_scores_map(_), do: %{}
+
+  # Defensive input validation helpers
+  defp ensure_map(value, _name) when is_map(value), do: value
+  defp ensure_map(nil, _name), do: %{}
+  defp ensure_map(value, name) do
+    require Logger
+    Logger.warning("#{name} must be a map, got: #{inspect(value)}, using empty map")
+    %{}
+  end
+
+  defp ensure_float(value, _default) when is_float(value), do: value
+  defp ensure_float(value, _default) when is_integer(value), do: value / 1.0
+  defp ensure_float(_, default), do: default
 end

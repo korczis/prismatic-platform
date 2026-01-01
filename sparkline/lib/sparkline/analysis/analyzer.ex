@@ -13,7 +13,8 @@ defmodule Sparkline.Analysis.Analyzer do
     EpistemicFramework,
     ClaudeIntegration,
     CoreContract,
-    CoreEngine
+    CoreEngine,
+    ContentModeClassifier
   }
 
   alias Sparkline.Vision
@@ -116,6 +117,14 @@ defmodule Sparkline.Analysis.Analyzer do
   Internally uses LITE as a baseline for epistemic validation.
   """
   def analyze_core(%Analysis{} = analysis) do
+    # Determine content mode early for proper scoring strategy
+    {:ok, content_mode} = ContentModeClassifier.classify(%{
+      has_image: analysis.input_type in ["image", "combined"],
+      input_type: analysis.input_type,
+      input_content: analysis.input_content,
+      input_metadata: analysis.input_metadata
+    })
+
     # Check if vision analysis is needed
     vision_result =
       if analysis.input_type in ["image", "combined"] and analysis.input_metadata["image_url"] do
@@ -123,20 +132,44 @@ defmodule Sparkline.Analysis.Analyzer do
           # Run vision analysis with base epistemic confidence from text
           base_confidence = if analysis.input_content, do: 0.65, else: 0.5
 
+          # Fix: Properly resolve :auto provider based on API key availability
+          vision_provider =
+            case analysis.input_metadata["vision_provider"] do
+              "anthropic" -> :anthropic
+              "openai" -> :openai
+              "auto" -> determine_best_vision_provider()
+              nil -> determine_best_vision_provider()
+              _ -> determine_best_vision_provider()
+            end
+
           Vision.Analyzer.analyze(
             analysis.input_metadata["image_url"],
             base_epistemic_confidence: base_confidence,
             caption: analysis.input_metadata["vision_caption"],
-            platform: analysis.input_metadata["platform"]
+            platform: analysis.input_metadata["platform"],
+            provider: vision_provider
           )
         rescue
           e ->
             Logger.warning("Vision analysis failed: #{Exception.message(e)}")
-            {:error, :vision_failed}
+            {:error, {:vision_failed, Exception.message(e)}}
         end
       else
         nil
       end
+
+    # Determine vision status for scoring strategy
+    vision_status = case vision_result do
+      {:ok, _} -> :ok
+      {:error, {:vision_failed, reason}} ->
+        cond do
+          String.contains?(reason, ["unavailable", "not available"]) -> :provider_unavailable
+          String.contains?(reason, "timeout") -> :timeout
+          String.contains?(reason, ["key", "authentication", "unauthorized"]) -> :provider_unavailable
+          true -> :failed
+        end
+      _ -> :not_applicable
+    end
 
     # First, run LITE internally as baseline (for validation/sanity check)
     # This is invisible to external users but ensures epistemic discipline
@@ -176,10 +209,18 @@ defmodule Sparkline.Analysis.Analyzer do
         # Detect weak signals
         weak_signals = WeakSignalDetector.detect(analysis.input_content, features)
 
+        # Get scoring strategy based on content mode and vision status
+        scoring_strategy = ContentModeClassifier.get_scoring_strategy(content_mode, vision_status)
+
         # Run CORE engine with timeout
         task =
           Task.async(fn ->
             result = CoreEngine.analyze(validated_input, features, weak_signals)
+
+            # Add content mode and vision status to result
+            result = result
+            |> Map.put(:content_mode, content_mode)
+            |> Map.put(:vision_status, vision_status)
 
             # Add vision analysis results if present
             result =
@@ -188,7 +229,30 @@ defmodule Sparkline.Analysis.Analyzer do
                   result
                   |> Map.put(:vision_analysis, vision_data)
                   |> Map.put(:has_vision, true)
-                  |> update_confidence_with_vision(vision_data)
+                  |> update_confidence_with_vision(vision_data, scoring_strategy)
+
+                {:error, {:vision_failed, reason}} ->
+                  # CRITICAL FIX: Preserve image context even when vision fails
+                  # Do NOT degrade to text-only for image-first content
+                  result
+                  |> Map.put(:vision_analysis, %{
+                    status: vision_status,
+                    reason: reason,
+                    has_image: true,
+                    content_mode: content_mode,
+                    fallback_mode: if(content_mode == :image_first, do: :image_aware, else: :text_only),
+                    degradation_reason: categorize_vision_failure(reason)
+                  })
+                  |> Map.put(:has_vision, false)
+                  |> Map.put(:has_image, true)  # PRESERVE image presence
+                  |> apply_vision_failure_scoring(content_mode, scoring_strategy)
+                  |> Map.update(:epistemic_warnings, [], fn warnings ->
+                    if content_mode == :image_first do
+                      ["Vision unavailable for image content: #{reason} (image-aware scoring applied)" | warnings]
+                    else
+                      ["Vision analysis unavailable: #{reason}" | warnings]
+                    end
+                  end)
 
                 _ ->
                   result
@@ -387,7 +451,7 @@ defmodule Sparkline.Analysis.Analyzer do
   end
 
   # Merge vision analysis confidence with text analysis confidence
-  defp update_confidence_with_vision(result, vision_data) do
+  defp update_confidence_with_vision(result, vision_data, scoring_strategy) do
     # Extract confidence from vision analysis
     vision_confidence = get_in(vision_data, [:confidence]) ||
                        get_in(vision_data, [:confidence, :final_confidence]) ||
@@ -396,12 +460,14 @@ defmodule Sparkline.Analysis.Analyzer do
     # Get existing confidence from text analysis
     text_confidence = result[:confidence_score] || 0.5
 
-    # For combined analysis, use weighted average
-    # Vision tends to be less reliable than text, so weight text higher
+    # Use scoring strategy weights if available
+    vision_weight = Map.get(scoring_strategy, :vision_weight, 0.3)
+    text_weight = Map.get(scoring_strategy, :text_weight, 0.7)
+
+    # For combined analysis, use weighted average based on content mode
     combined_confidence =
       if result[:input_type] == "combined" do
-        # 70% text, 30% vision for combined analysis
-        text_confidence * 0.7 + vision_confidence * 0.3
+        text_confidence * text_weight + vision_confidence * vision_weight
       else
         # Pure vision analysis
         vision_confidence
@@ -415,5 +481,90 @@ defmodule Sparkline.Analysis.Analyzer do
     |> Map.put(:confidence_score, Float.round(combined_confidence, 3))
     |> Map.put(:vision_confidence, Float.round(vision_confidence, 3))
     |> Map.put(:epistemic_warnings, existing_warnings ++ vision_warnings)
+  end
+
+  # Apply special scoring when vision fails for image content
+  defp apply_vision_failure_scoring(result, content_mode, scoring_strategy) do
+    case content_mode do
+      :image_first ->
+        # CRITICAL: Don't penalize image-first content for vision failure
+        current_confidence = Map.get(result, :confidence_score, 0.3)
+        boost = Map.get(scoring_strategy, :base_confidence_boost, 0.15)
+        floor = Map.get(scoring_strategy, :min_confidence_floor, 0.45)
+
+        adjusted_confidence = Enum.max([current_confidence + boost, floor])
+
+        result
+        |> Map.put(:confidence_score, Float.round(adjusted_confidence, 3))
+        |> Map.put(:scoring_adjustments, %{
+          mode: :image_aware,
+          boost_applied: boost,
+          floor_enforced: floor,
+          reason: scoring_strategy.reason
+        })
+        |> ContentModeClassifier.apply_image_heuristics(content_mode)
+
+      _ ->
+        # Text-first or hybrid: standard handling
+        result
+    end
+  end
+
+  # Categorize the type of vision failure for better handling
+  defp categorize_vision_failure(reason) when is_binary(reason) do
+    cond do
+      String.contains?(reason, ["API key", "authentication", "unauthorized"]) ->
+        :provider_config_error
+
+      String.contains?(reason, ["timeout", "timed out"]) ->
+        :timeout
+
+      String.contains?(reason, ["rate limit", "too many requests"]) ->
+        :rate_limit
+
+      String.contains?(reason, ["unavailable", "not available", "service down"]) ->
+        :service_unavailable
+
+      String.contains?(reason, ["invalid image", "corrupt", "format"]) ->
+        :invalid_image
+
+      true ->
+        :internal_error
+    end
+  end
+
+  defp categorize_vision_failure(_), do: :unknown_error
+
+
+  # Determines the best available vision provider based on API key availability.
+  #
+  # Priority:
+  # 1. OpenAI (if OPENAI_API_KEY is set)
+  # 2. Anthropic (if ANTHROPIC_API_KEY is set)
+  # 3. Default to OpenAI (for graceful degradation)
+  #
+  # This ensures :auto provider resolution works correctly and prevents
+  # the {:unsupported_vision_provider, :auto} error.
+  defp determine_best_vision_provider do
+    openai_key = System.get_env("OPENAI_API_KEY") || Application.get_env(:sparkline, :openai_api_key)
+    anthropic_key = System.get_env("ANTHROPIC_API_KEY") || Application.get_env(:sparkline, :anthropic_api_key)
+
+    cond do
+      # Prefer OpenAI if available (most stable)
+      openai_key && openai_key != "" ->
+        Logger.debug("Vision provider auto-resolved to :openai (API key available)")
+        :openai
+
+      # Fall back to Anthropic if available
+      anthropic_key && anthropic_key != "" ->
+        Logger.debug("Vision provider auto-resolved to :anthropic (API key available)")
+        :anthropic
+
+      # Default to OpenAI for graceful degradation
+      # The provider itself will handle the missing API key error
+      true ->
+        Logger.debug("Vision provider auto-resolved to :openai (default fallback)")
+        :openai
+    end
   end
 end
