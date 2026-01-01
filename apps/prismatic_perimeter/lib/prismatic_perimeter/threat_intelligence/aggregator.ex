@@ -1,39 +1,76 @@
 defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
   @moduledoc """
-  Unified Threat Intelligence Aggregation Service.
+  MVP-05 Threat Intelligence Correlation Layer for Prismatic Perimeter EASM.
 
-  Aggregates threat intelligence from multiple sources to provide
-  comprehensive IOC correlation, threat actor tracking, and
-  dark web monitoring.
+  Provides evidence-based threat correlation without speculative attribution.
+  Implements time-aware correlation logic with conservative false-positive handling.
 
-  ## Integrated Sources
+  ## Core Principles
 
-  Via `prismatic_osint_sources`:
-  - VirusTotal - Malware, file hashes, URLs
-  - Shodan - Exposed services, vulnerabilities
-  - AlienVault OTX - Threat pulses, IOCs
-  - ThreatFox - IOCs, malware samples
-  - URLhaus - Malicious URLs
-  - Pulsedive - Threat intelligence
-  - GreyNoise - Internet scanner detection
-  - AbuseIPDB - IP reputation
+  1. **Evidence-Based Only**: No speculative attribution
+  2. **Time-Aware**: Temporal overlap validation
+  3. **Conservative**: Minimize false positives
+  4. **Multi-Source**: Prefer IOCs from multiple feeds
 
-  ## Features
+  ## Architecture
 
-  - **IOC Correlation**: Cross-reference indicators across sources
-  - **Threat Actor Tracking**: Known threat actor attribution
-  - **Dark Web Monitoring**: Mentions, leaks, marketplace listings
-  - **Real-time Alerts**: Immediate notification on matches
+  ```
+  ┌────────────────────────────────────────────────────────────────┐
+  │                THREAT INTELLIGENCE AGGREGATOR                  │
+  ├────────────────────────────────────────────────────────────────┤
+  │                                                                │
+  │  ┌─────────────────────────────────────────────────────────┐  │
+  │  │ FEED NORMALIZATION                                       │  │
+  │  │ ├── AlienVault OTX                                       │  │
+  │  │ ├── AbuseIPDB                                            │  │
+  │  │ ├── URLhaus                                              │  │
+  │  │ └── Phishtank                                            │  │
+  │  └─────────────────────────────────────────────────────────┘  │
+  │                              │                                 │
+  │                              ▼                                 │
+  │  ┌─────────────────────────────────────────────────────────┐  │
+  │  │ TIME-AWARE CORRELATION                                   │  │
+  │  │ ├── Temporal overlap validation                          │  │
+  │  │ ├── Correlation freshness scoring                        │  │
+  │  │ ├── IOC expiration handling                              │  │
+  │  │ └── TTL-based cache management                           │  │
+  │  └─────────────────────────────────────────────────────────┘  │
+  │                              │                                 │
+  │                              ▼                                 │
+  │  ┌─────────────────────────────────────────────────────────┐  │
+  │  │ EVIDENCE GRAPH LINKING                                   │  │
+  │  │ ├── Asset-to-threat relationship mapping                 │  │
+  │  │ ├── Multi-hop correlation paths                          │  │
+  │  │ ├── Confidence propagation                               │  │
+  │  │ └── Graph traversal queries                              │  │
+  │  └─────────────────────────────────────────────────────────┘  │
+  │                                                                │
+  └────────────────────────────────────────────────────────────────┘
+  ```
 
-  ## Example
+  ## Usage
 
-      {:ok, intel} = Aggregator.query("example.com")
-      # => %{
-      #   iocs: [%{type: :ip, value: "1.2.3.4", sources: [...]}],
-      #   threat_actors: [...],
-      #   vulnerabilities: [...],
-      #   dark_web_mentions: [...]
-      # }
+      # Start the aggregator
+      {:ok, _pid} = Aggregator.start_link([])
+
+      # Correlate an asset with threat intelligence
+      {:ok, correlations} = Aggregator.correlate_asset(
+        "192.0.2.100",
+        :ip_address,
+        workspace_id: "tenant-123"
+      )
+
+      # Bulk correlation for multiple assets
+      {:ok, results} = Aggregator.bulk_correlate([
+        {"example.com", :domain},
+        {"192.0.2.100", :ip_address}
+      ], workspace_id: "tenant-123")
+
+      # Query active threats for a workspace
+      {:ok, threats} = Aggregator.get_active_threats("tenant-123")
+
+      # Update threat intelligence feeds
+      :ok = Aggregator.refresh_feeds()
   """
 
   use GenServer
