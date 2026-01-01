@@ -172,9 +172,7 @@ defmodule Mix.Tasks.Pack.Status do
     # Time ago
     time_ago = format_time_ago(archive.modified)
 
-    Mix.shell().info(
-      "#{icon} #{IO.ANSI.bright()}#{archive.name}#{IO.ANSI.reset()} #{quality}"
-    )
+    Mix.shell().info("#{icon} #{IO.ANSI.bright()}#{archive.name}#{IO.ANSI.reset()} #{quality}")
 
     Mix.shell().info(
       "  #{IO.ANSI.faint()}#{archive.size_human} | #{mode} | #{time_ago}#{IO.ANSI.reset()}"

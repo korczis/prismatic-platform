@@ -193,9 +193,18 @@ defmodule Mix.Tasks.Pack do
 
   defp print_header do
     Mix.shell().info("")
-    Mix.shell().info("#{@cyan}#{@bright}╔══════════════════════════════════════════════╗#{@reset}")
-    Mix.shell().info("#{@cyan}#{@bright}║#{@reset}  #{@bright}Prismatic Pack#{@reset} - Unified Source Archiver  #{@cyan}#{@bright}║#{@reset}")
-    Mix.shell().info("#{@cyan}#{@bright}╚══════════════════════════════════════════════╝#{@reset}")
+
+    Mix.shell().info(
+      "#{@cyan}#{@bright}╔══════════════════════════════════════════════╗#{@reset}"
+    )
+
+    Mix.shell().info(
+      "#{@cyan}#{@bright}║#{@reset}  #{@bright}Prismatic Pack#{@reset} - Unified Source Archiver  #{@cyan}#{@bright}║#{@reset}"
+    )
+
+    Mix.shell().info(
+      "#{@cyan}#{@bright}╚══════════════════════════════════════════════╝#{@reset}"
+    )
   end
 
   defp validate_environment do
@@ -369,7 +378,11 @@ defmodule Mix.Tasks.Pack do
 
     duration = System.monotonic_time(:millisecond) - start_time
     Mix.shell().info("")
-    Mix.shell().info("#{@green}#{@bright}✓ Pack complete!#{@reset} #{@faint}(#{format_duration(duration)})#{@reset}")
+
+    Mix.shell().info(
+      "#{@green}#{@bright}✓ Pack complete!#{@reset} #{@faint}(#{format_duration(duration)})#{@reset}"
+    )
+
     :ok
   end
 
@@ -396,7 +409,11 @@ defmodule Mix.Tasks.Pack do
         stat = File.stat!(archive)
         size = format_size(stat.size)
         Mix.shell().info("")
-        Mix.shell().info("#{@green}▸#{@reset} Created: #{@bright}#{Path.basename(archive)}#{@reset}")
+
+        Mix.shell().info(
+          "#{@green}▸#{@reset} Created: #{@bright}#{Path.basename(archive)}#{@reset}"
+        )
+
         Mix.shell().info("  Size: #{size}")
     end
   end
