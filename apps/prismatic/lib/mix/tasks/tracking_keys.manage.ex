@@ -28,6 +28,7 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
 
   @shortdoc "Manage workspace tracking keys for visitor intelligence"
 
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")
 

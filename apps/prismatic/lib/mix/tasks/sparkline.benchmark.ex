@@ -30,6 +30,7 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
     "SpaceX successfully launches new Starship prototype"
   ]
 
+  @impl Mix.Task
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
