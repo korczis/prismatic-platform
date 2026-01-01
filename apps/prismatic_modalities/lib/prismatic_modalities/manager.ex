@@ -93,7 +93,7 @@ defmodule PrismaticModalities.Manager do
   Gets the dominant modality in the collection.
   """
   @spec dominant_modality(modality_collection()) :: {module(), float()} | nil
-  def dominant_modality(collection) when map_size(collection) == 0, do: nil
+  def dominant_modality(collection) when collection == %{}, do: nil
 
   def dominant_modality(collection) do
     collection
@@ -132,11 +132,9 @@ defmodule PrismaticModalities.Manager do
     categories
     |> Enum.map(fn category ->
       category_modalities = by_category(collection, category)
-      avg_expression = if map_size(category_modalities) > 0 do
-        category_modalities
-        |> Enum.map(fn {_m, s} -> Map.get(s, :expression_level, 0) end)
-        |> Enum.sum()
-        |> Kernel./(map_size(category_modalities))
+      avg_expression = if category_modalities != %{} do
+        values = Enum.map(category_modalities, fn {_m, s} -> Map.get(s, :expression_level, 0) end)
+        Enum.sum(values) / length(values)
       else
         0.0
       end
@@ -204,12 +202,9 @@ defmodule PrismaticModalities.Manager do
     |> Enum.map(fn {cat, items} -> {cat, length(items)} end)
     |> Enum.into(%{})
 
-    avg_expression = if map_size(collection) > 0 do
-      collection
-      |> Enum.map(fn {_m, s} -> Map.get(s, :expression_level, 0) end)
-      |> Enum.sum()
-      |> Kernel./(map_size(collection))
-      |> Float.round(3)
+    avg_expression = if collection != %{} do
+      values = Enum.map(collection, fn {_m, s} -> Map.get(s, :expression_level, 0) end)
+      (Enum.sum(values) / length(values)) |> Float.round(3)
     else
       0.0
     end
