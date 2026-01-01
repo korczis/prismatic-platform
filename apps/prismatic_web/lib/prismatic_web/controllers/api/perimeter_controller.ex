@@ -36,6 +36,22 @@ defmodule PrismaticWeb.API.PerimeterController do
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
+  # Configurable backend modules for testing
+  @perimeter_mod Application.compile_env(:prismatic_web, :perimeter_module, PrismaticPerimeter)
+  @exposure_mod Application.compile_env(:prismatic_web, :exposure_analyzer_module, PrismaticPerimeter.Exposure.Analyzer)
+  @cve_mod Application.compile_env(:prismatic_web, :cve_inference_module, PrismaticPerimeter.CVE.Inference)
+  @breach_mod Application.compile_env(:prismatic_web, :breach_detector_module, PrismaticPerimeter.Breach.Detector)
+  @remediation_mod Application.compile_env(:prismatic_web, :remediation_recommender_module, PrismaticPerimeter.Remediation.Recommender)
+  @audit_mod Application.compile_env(:prismatic_web, :audit_exporter_module, PrismaticPerimeter.Audit.Exporter)
+
+  # Runtime getter for modules (allows runtime config override in tests)
+  defp perimeter_mod, do: Application.get_env(:prismatic_web, :perimeter_module, @perimeter_mod)
+  defp exposure_mod, do: Application.get_env(:prismatic_web, :exposure_analyzer_module, @exposure_mod)
+  defp cve_mod, do: Application.get_env(:prismatic_web, :cve_inference_module, @cve_mod)
+  defp breach_mod, do: Application.get_env(:prismatic_web, :breach_detector_module, @breach_mod)
+  defp remediation_mod, do: Application.get_env(:prismatic_web, :remediation_recommender_module, @remediation_mod)
+  defp audit_mod, do: Application.get_env(:prismatic_web, :audit_exporter_module, @audit_mod)
+
   alias PrismaticPerimeter
   alias PrismaticWeb.API.Perimeter.Schemas.{
     DiscoverRequest,
@@ -107,7 +123,7 @@ defmodule PrismaticWeb.API.PerimeterController do
     domain = Map.get(params, "domain")
     opts = build_discovery_opts(params)
 
-    case PrismaticPerimeter.discover(domain, opts) do
+    case perimeter_mod().discover(domain, opts) do
       {:ok, surface} ->
         conn
         |> put_status(:ok)
@@ -153,7 +169,7 @@ defmodule PrismaticWeb.API.PerimeterController do
          not_found: {"Domain not found", "application/json", ErrorResponse}
        ]
   def rating(conn, %{"domain" => domain}) do
-    case PrismaticPerimeter.security_rating(domain) do
+    case perimeter_mod().security_rating(domain) do
       {:ok, rating} ->
         json(conn, %{success: true, data: rating})
 
@@ -192,7 +208,7 @@ defmodule PrismaticWeb.API.PerimeterController do
          not_found: {"Domain not found", "application/json", ErrorResponse}
        ]
   def risk(conn, %{"domain" => domain}) do
-    case PrismaticPerimeter.assess_risk(domain) do
+    case perimeter_mod().assess_risk(domain) do
       {:ok, assessment} ->
         json(conn, %{success: true, data: assessment})
 
@@ -241,7 +257,7 @@ defmodule PrismaticWeb.API.PerimeterController do
     frameworks = parse_frameworks(params["frameworks"])
     opts = Keyword.new(Map.get(params, "opts", %{}))
 
-    case PrismaticPerimeter.assess_compliance(domain, frameworks, opts) do
+    case perimeter_mod().assess_compliance(domain, frameworks, opts) do
       {:ok, assessment} ->
         json(conn, %{success: true, data: assessment})
 
@@ -286,7 +302,7 @@ defmodule PrismaticWeb.API.PerimeterController do
   def start_monitoring(conn, %{"domain" => domain} = params) do
     opts = build_monitoring_opts(params)
 
-    case PrismaticPerimeter.start_monitoring(domain, opts) do
+    case perimeter_mod().start_monitoring(domain, opts) do
       {:ok, monitor_id} ->
         conn
         |> put_status(:created)
@@ -317,7 +333,7 @@ defmodule PrismaticWeb.API.PerimeterController do
          not_found: {"Monitor not found", "application/json", ErrorResponse}
        ]
   def stop_monitoring(conn, %{"monitor_id" => monitor_id}) do
-    case PrismaticPerimeter.stop_monitoring(monitor_id) do
+    case perimeter_mod().stop_monitoring(monitor_id) do
       :ok ->
         json(conn, %{success: true, message: "Monitoring stopped"})
 
@@ -339,7 +355,7 @@ defmodule PrismaticWeb.API.PerimeterController do
          not_found: {"Monitor not found", "application/json", ErrorResponse}
        ]
   def monitoring_status(conn, %{"monitor_id" => monitor_id}) do
-    case PrismaticPerimeter.get_monitoring_status(monitor_id) do
+    case perimeter_mod().get_monitoring_status(monitor_id) do
       {:ok, status} ->
         json(conn, %{success: true, data: status})
 
@@ -370,7 +386,7 @@ defmodule PrismaticWeb.API.PerimeterController do
          ok: {"Exposure analysis", "application/json", ExposureResponse}
        ]
   def exposure(conn, %{"domain" => domain}) do
-    case PrismaticPerimeter.Exposure.Analyzer.analyze(domain) do
+    case exposure_mod().analyze(domain) do
       {:ok, analysis} ->
         json(conn, %{success: true, data: analysis})
 
@@ -402,7 +418,7 @@ defmodule PrismaticWeb.API.PerimeterController do
          ok: {"CVE inference result", "application/json", CVEInferenceResponse}
        ]
   def cve_inference(conn, %{"domain" => domain}) do
-    case PrismaticPerimeter.CVE.Inference.infer(domain) do
+    case cve_mod().infer(domain) do
       {:ok, result} ->
         json(conn, %{success: true, data: result})
 
@@ -433,7 +449,7 @@ defmodule PrismaticWeb.API.PerimeterController do
          ok: {"Breach detection result", "application/json", BreachDetectionResponse}
        ]
   def breaches(conn, %{"domain" => domain}) do
-    case PrismaticPerimeter.Breach.Detector.detect(domain) do
+    case breach_mod().detect(domain) do
       {:ok, result} ->
         json(conn, %{success: true, data: result})
 
@@ -481,9 +497,9 @@ defmodule PrismaticWeb.API.PerimeterController do
       |> maybe_add_opt(:include_implementation, params["include_implementation"])
       |> maybe_add_opt(:priority_threshold, params["priority_threshold"])
 
-    with {:ok, assessment} <- PrismaticPerimeter.assess_risk(domain),
+    with {:ok, assessment} <- perimeter_mod().assess_risk(domain),
          {:ok, recommendations} <-
-           PrismaticPerimeter.Remediation.Recommender.recommend(domain, assessment, opts) do
+           remediation_mod().recommend(domain, assessment, opts) do
       json(conn, %{
         success: true,
         data: %{
@@ -540,8 +556,8 @@ defmodule PrismaticWeb.API.PerimeterController do
       |> maybe_add_opt(:include_evidence, params["include_evidence"])
       |> maybe_add_opt(:sign, params["sign"])
 
-    with {:ok, assessment} <- PrismaticPerimeter.assess_risk(domain),
-         {:ok, export} <- PrismaticPerimeter.Audit.Exporter.export(domain, assessment, opts) do
+    with {:ok, assessment} <- perimeter_mod().assess_risk(domain),
+         {:ok, export} <- audit_mod().export(domain, assessment, opts) do
       json(conn, %{
         success: true,
         data: %{
@@ -571,8 +587,8 @@ defmodule PrismaticWeb.API.PerimeterController do
          bad_request: {"Invalid request", "application/json", ErrorResponse}
        ]
   def create_snapshot(conn, %{"domain" => domain}) do
-    with {:ok, assessment} <- PrismaticPerimeter.assess_risk(domain),
-         {:ok, snapshot} <- PrismaticPerimeter.Audit.Exporter.create_snapshot(domain, assessment) do
+    with {:ok, assessment} <- perimeter_mod().assess_risk(domain),
+         {:ok, snapshot} <- audit_mod().create_snapshot(domain, assessment) do
       conn
       |> put_status(:created)
       |> json(%{
@@ -598,7 +614,7 @@ defmodule PrismaticWeb.API.PerimeterController do
          not_found: {"Snapshot not found", "application/json", ErrorResponse}
        ]
   def replay_snapshot(conn, %{"snapshot_id" => snapshot_id}) do
-    case PrismaticPerimeter.Audit.Exporter.replay(snapshot_id) do
+    case audit_mod().replay(snapshot_id) do
       {:ok, replay} ->
         json(conn, %{
           success: true,

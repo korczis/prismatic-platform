@@ -51,6 +51,14 @@ end
 # Configure Mox for mocking
 Mox.defmock(PrismaticWeb.Test.AgentRegistryMock, for: PrismaticWeb.Test.AgentRegistryBehavior)
 
+# Perimeter API mocks
+Mox.defmock(PrismaticWeb.Test.PerimeterMock, for: PrismaticWeb.Test.PerimeterBehaviour)
+Mox.defmock(PrismaticWeb.Test.ExposureAnalyzerMock, for: PrismaticWeb.Test.ExposureAnalyzerBehaviour)
+Mox.defmock(PrismaticWeb.Test.CVEInferenceMock, for: PrismaticWeb.Test.CVEInferenceBehaviour)
+Mox.defmock(PrismaticWeb.Test.BreachDetectorMock, for: PrismaticWeb.Test.BreachDetectorBehaviour)
+Mox.defmock(PrismaticWeb.Test.RemediationRecommenderMock, for: PrismaticWeb.Test.RemediationRecommenderBehaviour)
+Mox.defmock(PrismaticWeb.Test.AuditExporterMock, for: PrismaticWeb.Test.AuditExporterBehaviour)
+
 # Define stubs for MCP modules used in LiveView tests
 # These allow tests to use expect/stub without requiring full behavior implementations
 Mox.defmock(Prismatic.MCP.Tools.BlackboardMock, for: Prismatic.MCP.Tools.BlackboardBehavior)
