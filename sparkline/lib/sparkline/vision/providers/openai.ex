@@ -130,6 +130,8 @@ defmodule Sparkline.Vision.Providers.OpenAI do
 
       {:ok, %{status: 429}} ->
         # Rate limit - retry with exponential backoff
+        # Intentional delay for HTTP retry with exponential backoff
+        # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
         Process.sleep(@retry_delay * (4 - retries_left))
         make_request(body, api_key, retries_left - 1)
 
@@ -140,6 +142,8 @@ defmodule Sparkline.Vision.Providers.OpenAI do
       {:error, reason} ->
         Logger.error("HTTP request failed: #{inspect(reason)}")
         if retries_left > 1 do
+          # Intentional delay for HTTP retry
+          # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
           Process.sleep(@retry_delay)
           make_request(body, api_key, retries_left - 1)
         else

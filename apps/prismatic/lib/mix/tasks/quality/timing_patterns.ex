@@ -61,7 +61,13 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
     # Exclude SEADF pipeline (meta-tool that applies code transformations)
     ~r{lib/prismatic/seadf/pipeline\.ex$},
     # Exclude health_check mix task (CLI monitoring tool with intentional sleep interval)
-    ~r{lib/mix/tasks/health_check\.ex$}
+    ~r{lib/mix/tasks/health_check\.ex$},
+    # Exclude sparkline vision providers (HTTP retry with exponential backoff)
+    ~r{sparkline/lib/sparkline/vision/providers/},
+    # Exclude HAWKEYE mix tasks (CLI simulation and monitoring tools)
+    ~r{lib/mix/tasks/hawkeye\.(simulate|supervision)\.ex$},
+    # Exclude PriSC grand finale (intentional phased execution timing)
+    ~r{prismatic_prisc/lib/prismatic_prisc/grand_finale/}
   ]
 
   @whitelist_content_patterns [

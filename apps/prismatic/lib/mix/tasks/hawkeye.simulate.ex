@@ -223,7 +223,8 @@ defmodule Mix.Tasks.Hawkeye.Simulate do
 
     generate_visitor_event(company_filter)
 
-    # Schedule next event
+    # Schedule next event - intentional delay for simulation timing
+    # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
     :timer.sleep(interval_ms)
     simulation_loop(rate, company_filter, quiet)
   end

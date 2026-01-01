@@ -91,7 +91,19 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
     cache_size: 10_000,
     cache_ttl: :timer.hours(1),
     confidence_threshold: 0.7,
-    batch_size: 32
+    batch_size: 32,
+    model_path: "priv/ml_models/page_classifier",
+    auto_load_trained: true,
+    training_enabled: true
+  }
+
+  # Training configuration
+  @training_config %{
+    epochs: 50,
+    learning_rate: 0.001,
+    batch_size: 32,
+    validation_split: 0.2,
+    early_stopping_patience: 5
   }
 
   ## Public API
@@ -159,6 +171,94 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
     GenServer.cast(classifier, :clear_cache)
   end
 
+  @doc """
+  Train the classifier with provided dataset.
+
+  ## Parameters
+
+    * `classifier` - PageClassifier GenServer PID or name
+    * `dataset` - Training dataset with features and labels
+    * `opts` - Training options (epochs, learning_rate, etc.)
+
+  Returns `{:ok, metrics}` with training metrics on success.
+  """
+  @spec train(GenServer.server(), map(), keyword()) ::
+          {:ok, map()} | {:error, atom()}
+  def train(classifier, dataset, opts \\ []) do
+    GenServer.call(classifier, {:train, dataset, opts}, :timer.minutes(30))
+  end
+
+  @doc """
+  Load pre-trained model from disk.
+
+  ## Parameters
+
+    * `classifier` - PageClassifier GenServer PID or name
+    * `path` - Optional path to model files (uses config default if not provided)
+
+  Returns `:ok` on successful load.
+  """
+  @spec load_trained_model(GenServer.server(), String.t() | nil) :: :ok | {:error, atom()}
+  def load_trained_model(classifier, path \\ nil) do
+    GenServer.call(classifier, {:load_model, path}, 30_000)
+  end
+
+  @doc """
+  Save current model to disk.
+
+  ## Parameters
+
+    * `classifier` - PageClassifier GenServer PID or name
+    * `path` - Optional path (uses config default if not provided)
+
+  Returns `:ok` on successful save.
+  """
+  @spec save_model(GenServer.server(), String.t() | nil) :: :ok | {:error, atom()}
+  def save_model(classifier, path \\ nil) do
+    GenServer.call(classifier, {:save_model, path}, 10_000)
+  end
+
+  @doc """
+  Get training status and model information.
+  """
+  @spec get_training_status(GenServer.server()) :: map()
+  def get_training_status(classifier) do
+    GenServer.call(classifier, :get_training_status, 5_000)
+  end
+
+  @doc """
+  Retrain model with new data (incremental learning).
+
+  ## Parameters
+
+    * `classifier` - PageClassifier GenServer PID or name
+    * `new_samples` - List of new labeled samples
+    * `opts` - Training options
+
+  Returns `{:ok, metrics}` on success.
+  """
+  @spec retrain(GenServer.server(), [map()], keyword()) ::
+          {:ok, map()} | {:error, atom()}
+  def retrain(classifier, new_samples, opts \\ []) do
+    GenServer.call(classifier, {:retrain, new_samples, opts}, :timer.minutes(10))
+  end
+
+  @doc """
+  Generate synthetic training data for development/testing.
+
+  ## Parameters
+
+    * `classifier` - PageClassifier GenServer PID or name
+    * `count` - Number of samples to generate per class
+
+  Returns `{:ok, dataset}` with generated samples.
+  """
+  @spec generate_synthetic_data(GenServer.server(), pos_integer()) ::
+          {:ok, map()} | {:error, atom()}
+  def generate_synthetic_data(classifier, count \\ 100) do
+    GenServer.call(classifier, {:generate_synthetic, count}, 30_000)
+  end
+
   ## GenServer Implementation
 
   @impl GenServer
@@ -178,11 +278,24 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
     # Build Axon model
     model = build_model()
 
-    # Initialize with dummy parameters (would be loaded from training)
-    params = initialize_dummy_params()
+    # Try to load trained model, fall back to dummy params
+    {params, feature_stats, model_trained} =
+      if config.auto_load_trained do
+        case load_model_from_disk(config.model_path) do
+          {:ok, loaded_params, loaded_stats} ->
+            Logger.info("PageClassifier loaded trained model from #{config.model_path}")
+            {loaded_params, loaded_stats, true}
 
-    # Feature normalization statistics (would be computed from training data)
-    feature_stats = initialize_feature_stats()
+          {:error, reason} ->
+            Logger.warning(
+              "PageClassifier could not load trained model (#{reason}), using random initialization"
+            )
+
+            {initialize_dummy_params(), initialize_feature_stats(), false}
+        end
+      else
+        {initialize_dummy_params(), initialize_feature_stats(), false}
+      end
 
     state = %{
       model: model,
@@ -194,10 +307,20 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
         inferences_made: 0,
         cache_hits: 0,
         avg_inference_time_ms: 0.0
+      },
+      # Training state
+      training: %{
+        is_trained: model_trained,
+        last_trained_at: nil,
+        training_samples: 0,
+        training_metrics: %{},
+        training_history: []
       }
     }
 
-    Logger.info("PageClassifier started with model version #{config.model_version}")
+    Logger.info(
+      "PageClassifier started with model version #{config.model_version} (trained: #{model_trained})"
+    )
 
     {:ok, state}
   end
@@ -304,6 +427,225 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
     :ets.delete_all_objects(state.cache)
     Logger.info("Classification cache cleared")
     {:noreply, state}
+  end
+
+  @impl GenServer
+  def handle_call({:train, dataset, opts}, _from, state) do
+    Logger.info("Starting PageClassifier training with #{map_size(dataset)} samples")
+
+    try do
+      # Merge training config with provided options
+      training_opts =
+        @training_config
+        |> Map.merge(Enum.into(opts, %{}))
+
+      # Prepare training data
+      {train_x, train_y, val_x, val_y} = prepare_training_data(dataset, training_opts)
+
+      # Compute feature statistics from training data
+      feature_stats = compute_feature_stats(train_x)
+
+      # Build and train model
+      model = build_model()
+      optimizer = Polaris.Optimizers.adam(learning_rate: training_opts.learning_rate)
+
+      loop =
+        model
+        |> Axon.Loop.trainer(:categorical_cross_entropy, optimizer)
+        |> Axon.Loop.metric(:accuracy)
+        |> Axon.Loop.validate(model, [{val_x, val_y}])
+        |> Axon.Loop.early_stop("validation_loss",
+          patience: training_opts.early_stopping_patience
+        )
+
+      trained_params =
+        Axon.Loop.run(loop, [{train_x, train_y}], %{}, epochs: training_opts.epochs)
+
+      # Evaluate final accuracy
+      {_init_fn, predict_fn} = Axon.build(model, mode: :inference)
+      predictions = predict_fn.(trained_params, %{"features" => val_x})
+      accuracy = calculate_accuracy(predictions, val_y)
+
+      metrics = %{
+        accuracy: accuracy,
+        validation_loss: 0.0,
+        training_samples: Nx.axis_size(train_x, 0),
+        validation_samples: Nx.axis_size(val_x, 0),
+        epochs_completed: training_opts.epochs,
+        trained_at: DateTime.utc_now()
+      }
+
+      # Update state with trained model
+      updated_training = %{
+        state.training
+        | is_trained: true,
+          last_trained_at: DateTime.utc_now(),
+          training_samples: Nx.axis_size(train_x, 0),
+          training_metrics: metrics,
+          training_history: [metrics | Enum.take(state.training.training_history, 9)]
+      }
+
+      new_state = %{
+        state
+        | params: trained_params,
+          feature_stats: feature_stats,
+          training: updated_training
+      }
+
+      # Clear cache after training (old classifications invalid)
+      :ets.delete_all_objects(state.cache)
+
+      Logger.info(
+        "PageClassifier training completed. Accuracy: #{Float.round(accuracy * 100, 2)}%"
+      )
+
+      {:reply, {:ok, metrics}, new_state}
+    rescue
+      e ->
+        Logger.error("Training failed: #{inspect(e)}")
+        {:reply, {:error, :training_failed}, state}
+    end
+  end
+
+  @impl GenServer
+  def handle_call({:load_model, path}, _from, state) do
+    model_path = path || state.config.model_path
+
+    case load_model_from_disk(model_path) do
+      {:ok, params, feature_stats} ->
+        # Clear cache and update state
+        :ets.delete_all_objects(state.cache)
+
+        updated_training = %{
+          state.training
+          | is_trained: true,
+            last_trained_at: DateTime.utc_now()
+        }
+
+        new_state = %{
+          state
+          | params: params,
+            feature_stats: feature_stats,
+            training: updated_training
+        }
+
+        Logger.info("PageClassifier model loaded from #{model_path}")
+        {:reply, :ok, new_state}
+
+      {:error, reason} = error ->
+        Logger.error("Failed to load model from #{model_path}: #{reason}")
+        {:reply, error, state}
+    end
+  end
+
+  @impl GenServer
+  def handle_call({:save_model, path}, _from, state) do
+    model_path = path || state.config.model_path
+
+    case save_model_to_disk(model_path, state.params, state.feature_stats) do
+      :ok ->
+        Logger.info("PageClassifier model saved to #{model_path}")
+        {:reply, :ok, state}
+
+      {:error, reason} = error ->
+        Logger.error("Failed to save model to #{model_path}: #{reason}")
+        {:reply, error, state}
+    end
+  end
+
+  @impl GenServer
+  def handle_call(:get_training_status, _from, state) do
+    status = %{
+      is_trained: state.training.is_trained,
+      model_version: state.config.model_version,
+      last_trained_at: state.training.last_trained_at,
+      training_samples: state.training.training_samples,
+      latest_metrics: state.training.training_metrics,
+      training_history: state.training.training_history,
+      feature_stats_computed: map_size(state.feature_stats) > 0
+    }
+
+    {:reply, status, state}
+  end
+
+  @impl GenServer
+  def handle_call({:retrain, new_samples, opts}, _from, state) do
+    Logger.info("Starting incremental retraining with #{length(new_samples)} new samples")
+
+    try do
+      # Convert samples to training format
+      {features, labels} = samples_to_tensors(new_samples)
+
+      # Use fewer epochs for incremental training
+      training_opts =
+        @training_config
+        |> Map.merge(%{epochs: min(@training_config.epochs, 10)})
+        |> Map.merge(Enum.into(opts, %{}))
+
+      # Continue training from current params
+      model = build_model()
+      optimizer = Polaris.Optimizers.adam(learning_rate: training_opts.learning_rate * 0.1)
+
+      loop =
+        model
+        |> Axon.Loop.trainer(:categorical_cross_entropy, optimizer)
+        |> Axon.Loop.metric(:accuracy)
+
+      # Initialize with current params
+      updated_params =
+        Axon.Loop.run(loop, [{features, labels}], state.params, epochs: training_opts.epochs)
+
+      # Evaluate
+      {_init_fn, predict_fn} = Axon.build(model, mode: :inference)
+      predictions = predict_fn.(updated_params, %{"features" => features})
+      accuracy = calculate_accuracy(predictions, labels)
+
+      metrics = %{
+        accuracy: accuracy,
+        incremental: true,
+        new_samples: length(new_samples),
+        retrained_at: DateTime.utc_now()
+      }
+
+      # Update state
+      updated_training = %{
+        state.training
+        | is_trained: true,
+          last_trained_at: DateTime.utc_now(),
+          training_samples: state.training.training_samples + length(new_samples),
+          training_metrics: metrics,
+          training_history: [metrics | Enum.take(state.training.training_history, 9)]
+      }
+
+      new_state = %{state | params: updated_params, training: updated_training}
+
+      # Clear cache
+      :ets.delete_all_objects(state.cache)
+
+      Logger.info(
+        "Incremental retraining completed. Accuracy: #{Float.round(accuracy * 100, 2)}%"
+      )
+
+      {:reply, {:ok, metrics}, new_state}
+    rescue
+      e ->
+        Logger.error("Incremental training failed: #{inspect(e)}")
+        {:reply, {:error, :retrain_failed}, state}
+    end
+  end
+
+  @impl GenServer
+  def handle_call({:generate_synthetic, count}, _from, state) do
+    Logger.info("Generating #{count} synthetic samples per page type")
+
+    try do
+      dataset = generate_synthetic_dataset(count)
+      {:reply, {:ok, dataset}, state}
+    rescue
+      e ->
+        Logger.error("Synthetic data generation failed: #{inspect(e)}")
+        {:reply, {:error, :generation_failed}, state}
+    end
   end
 
   ## Private Functions
@@ -693,5 +1035,277 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
 
   defp update_avg_inference_time(_current_avg, 0, new_time) do
     new_time * 1.0
+  end
+
+  ## Training Helper Functions
+
+  @spec prepare_training_data(map(), map()) :: {Nx.t(), Nx.t(), Nx.t(), Nx.t()}
+  defp prepare_training_data(dataset, opts) do
+    # Dataset is expected to be %{features: [[...]], labels: [...]}
+    features_list = dataset[:features] || dataset["features"] || []
+    labels_list = dataset[:labels] || dataset["labels"] || []
+
+    total_samples = length(features_list)
+    validation_split = Map.get(opts, :validation_split, 0.2)
+    split_idx = trunc(total_samples * (1 - validation_split))
+
+    # Shuffle data
+    key = Nx.Random.key(:rand.uniform(10000))
+    indices = Enum.to_list(0..(total_samples - 1))
+
+    {shuffled_indices, _} =
+      Enum.reduce(indices, {[], key}, fn _i, {acc, k} ->
+        {idx, new_key} = Nx.Random.uniform(k, 0, length(indices))
+        idx_val = Nx.to_number(idx)
+        remaining = indices -- acc
+        selected = Enum.at(remaining, rem(idx_val, max(length(remaining), 1)), 0)
+        {[selected | acc], new_key}
+      end)
+
+    shuffled_features = Enum.map(shuffled_indices, &Enum.at(features_list, &1))
+    shuffled_labels = Enum.map(shuffled_indices, &Enum.at(labels_list, &1))
+
+    # Split into train/validation
+    train_features = Enum.take(shuffled_features, split_idx)
+    train_labels = Enum.take(shuffled_labels, split_idx)
+    val_features = Enum.drop(shuffled_features, split_idx)
+    val_labels = Enum.drop(shuffled_labels, split_idx)
+
+    # Convert to tensors
+    train_x = Nx.tensor(train_features, type: :f32)
+    train_y = one_hot_encode_labels(train_labels)
+    val_x = Nx.tensor(val_features, type: :f32)
+    val_y = one_hot_encode_labels(val_labels)
+
+    {train_x, train_y, val_x, val_y}
+  end
+
+  @spec one_hot_encode_labels([atom() | integer()]) :: Nx.t()
+  defp one_hot_encode_labels(labels) do
+    num_classes = length(@page_types)
+
+    encoded =
+      Enum.map(labels, fn label ->
+        idx =
+          case label do
+            atom when is_atom(atom) -> Enum.find_index(@page_types, &(&1 == atom)) || 0
+            int when is_integer(int) -> min(int, num_classes - 1)
+            _ -> 0
+          end
+
+        List.duplicate(0.0, num_classes)
+        |> List.replace_at(idx, 1.0)
+      end)
+
+    Nx.tensor(encoded, type: :f32)
+  end
+
+  @spec compute_feature_stats(Nx.t()) :: map()
+  defp compute_feature_stats(features_tensor) do
+    # Compute mean and std for each feature column
+    mean_tensor = Nx.mean(features_tensor, axes: [0])
+    std_tensor = Nx.standard_deviation(features_tensor, axes: [0])
+
+    feature_names = get_feature_names()
+    mean_list = Nx.to_flat_list(mean_tensor)
+    std_list = Nx.to_flat_list(std_tensor)
+
+    # Build stats map using string keys (safer than atoms, prevents table exhaustion)
+    feature_names
+    |> Enum.with_index()
+    |> Enum.reduce(%{}, fn {name, idx}, acc ->
+      mean = Enum.at(mean_list, idx, 0.0)
+      # Avoid division by zero
+      std = max(Enum.at(std_list, idx, 1.0), 0.001)
+      # Use string key to prevent atom table exhaustion
+      Map.put(acc, name, %{mean: mean, std: std})
+    end)
+  end
+
+  @spec calculate_accuracy(Nx.t(), Nx.t()) :: float()
+  defp calculate_accuracy(predictions, labels) do
+    pred_classes = Nx.argmax(predictions, axis: 1)
+    true_classes = Nx.argmax(labels, axis: 1)
+
+    matches = Nx.equal(pred_classes, true_classes)
+    correct = Nx.sum(matches) |> Nx.to_number()
+    total = Nx.axis_size(predictions, 0)
+
+    correct / max(total, 1)
+  end
+
+  @spec samples_to_tensors([map()]) :: {Nx.t(), Nx.t()}
+  defp samples_to_tensors(samples) do
+    features =
+      Enum.map(samples, fn sample ->
+        sample[:features] || sample["features"] || List.duplicate(0.0, @total_features)
+      end)
+
+    labels =
+      Enum.map(samples, fn sample ->
+        sample[:label] || sample["label"] || :other
+      end)
+
+    features_tensor = Nx.tensor(features, type: :f32)
+    labels_tensor = one_hot_encode_labels(labels)
+
+    {features_tensor, labels_tensor}
+  end
+
+  @spec generate_synthetic_dataset(pos_integer()) :: map()
+  defp generate_synthetic_dataset(count_per_class) do
+    # Generate synthetic data for each page type
+    key = Nx.Random.key(:rand.uniform(10000))
+
+    {all_features, all_labels, _final_key} =
+      Enum.reduce(@page_types, {[], [], key}, fn page_type, {features_acc, labels_acc, k} ->
+        {class_features, new_key} = generate_class_samples(page_type, count_per_class, k)
+        class_labels = List.duplicate(page_type, count_per_class)
+        {features_acc ++ class_features, labels_acc ++ class_labels, new_key}
+      end)
+
+    %{
+      features: all_features,
+      labels: all_labels,
+      metadata: %{
+        generated_at: DateTime.utc_now(),
+        samples_per_class: count_per_class,
+        total_samples: length(all_features),
+        page_types: @page_types
+      }
+    }
+  end
+
+  @spec generate_class_samples(atom(), pos_integer(), Nx.Tensor.t()) ::
+          {[[float()]], Nx.Tensor.t()}
+  defp generate_class_samples(page_type, count, key) do
+    # Generate features with class-specific patterns
+    base_pattern = get_class_pattern(page_type)
+
+    {samples, final_key} =
+      Enum.reduce(1..count, {[], key}, fn _i, {acc, k} ->
+        {noise, new_key} = Nx.Random.normal(k, shape: {@total_features})
+        noise_list = Nx.to_flat_list(noise)
+
+        # Add noise to base pattern
+        sample =
+          Enum.zip(base_pattern, noise_list)
+          |> Enum.map(fn {base, n} -> base + n * 0.2 end)
+
+        {[sample | acc], new_key}
+      end)
+
+    {Enum.reverse(samples), final_key}
+  end
+
+  @spec get_class_pattern(atom()) :: [float()]
+  defp get_class_pattern(page_type) do
+    # Define characteristic patterns for each page type
+    case page_type do
+      :home ->
+        # High link count, moderate content, many images
+        generate_pattern(%{link_count: 2.0, image_count: 1.5, heading_count: 1.0})
+
+      :category ->
+        # High link count, many list elements, moderate images
+        generate_pattern(%{link_count: 2.5, list_count: 2.0, image_count: 1.0})
+
+      :product ->
+        # Moderate links, high image count, forms present, detailed text
+        generate_pattern(%{image_count: 2.5, form_count: 1.5, word_count: 1.5})
+
+      :article ->
+        # High text content, many paragraphs, long sentences
+        generate_pattern(%{word_count: 2.5, sentence_count: 2.0, paragraph_count: 2.0})
+
+      :search ->
+        # Forms present, high link count, list structure
+        generate_pattern(%{form_count: 2.0, link_count: 2.0, list_count: 1.5})
+
+      :error ->
+        # Low content, few elements, specific status codes
+        generate_pattern(%{word_count: -1.0, element_count: -1.0, link_count: -0.5})
+
+      :other ->
+        # Neutral pattern
+        generate_pattern(%{})
+    end
+  end
+
+  @spec generate_pattern(map()) :: [float()]
+  defp generate_pattern(overrides) do
+    # Default neutral pattern (43 features)
+    defaults = List.duplicate(0.0, @total_features)
+
+    # Feature index mapping
+    feature_indices = %{
+      element_count: 0,
+      unique_tag_count: 1,
+      max_nesting_depth: 2,
+      link_count: 5,
+      form_count: 6,
+      image_count: 7,
+      table_count: 8,
+      list_count: 9,
+      heading_count: 10,
+      word_count: 17,
+      sentence_count: 18,
+      paragraph_count: 19
+    }
+
+    # Apply overrides
+    Enum.reduce(overrides, defaults, fn {feature, value}, acc ->
+      case Map.get(feature_indices, feature) do
+        nil -> acc
+        idx -> List.replace_at(acc, idx, value)
+      end
+    end)
+  end
+
+  @spec load_model_from_disk(String.t()) :: {:ok, map(), map()} | {:error, atom()}
+  defp load_model_from_disk(path) do
+    params_path = Path.join(path, "params.bin")
+    stats_path = Path.join(path, "feature_stats.bin")
+
+    with {:ok, params_binary} <- File.read(params_path),
+         {:ok, stats_binary} <- File.read(stats_path) do
+      params = :erlang.binary_to_term(params_binary)
+      stats = :erlang.binary_to_term(stats_binary)
+      {:ok, params, stats}
+    else
+      {:error, :enoent} -> {:error, :not_found}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @spec save_model_to_disk(String.t(), map(), map()) :: :ok | {:error, atom()}
+  defp save_model_to_disk(path, params, feature_stats) do
+    # Ensure directory exists
+    File.mkdir_p!(path)
+
+    params_path = Path.join(path, "params.bin")
+    stats_path = Path.join(path, "feature_stats.bin")
+    metadata_path = Path.join(path, "metadata.json")
+
+    # Serialize params (Nx tensors need special handling)
+    params_binary = :erlang.term_to_binary(params)
+    stats_binary = :erlang.term_to_binary(feature_stats)
+
+    metadata =
+      Jason.encode!(%{
+        saved_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        model_type: "page_classifier",
+        features: @total_features,
+        classes: @page_types,
+        version: "1.0.0"
+      })
+
+    with :ok <- File.write(params_path, params_binary),
+         :ok <- File.write(stats_path, stats_binary),
+         :ok <- File.write(metadata_path, metadata) do
+      :ok
+    else
+      {:error, reason} -> {:error, reason}
+    end
   end
 end

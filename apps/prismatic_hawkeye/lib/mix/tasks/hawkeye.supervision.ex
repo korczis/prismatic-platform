@@ -151,7 +151,8 @@ defmodule Mix.Tasks.Hawkeye.Supervision do
 
     Monitor.monitor(interval: 2000)
 
-    # Keep the task running
+    # Keep the task running - intentional blocking for CLI monitoring
+    # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
     Process.sleep(:infinity)
   end
 
