@@ -8,21 +8,23 @@ defmodule PrismaticHawkeye.DataCase do
 
   use ExUnit.CaseTemplate
 
+  alias Ecto.Adapters.SQL.Sandbox
+
   using do
     quote do
       import PrismaticHawkeye.DataCase
 
-      # Clear tenant state before each test
-      setup do
-        # Reset any in-memory tenant state
-        :ok
-      end
+      alias PrismaticHawkeye.Repo
     end
   end
 
-  setup _tags do
-    # Setup for each test - reset tenant registry
+  setup tags do
+    pid = Ecto.Adapters.SQL.Sandbox.start_owner!(PrismaticHawkeye.Repo, shared: not tags[:async])
+    on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(pid) end)
+
+    # Reset any in-memory tenant state
     reset_tenant_registry()
+
     :ok
   end
 
