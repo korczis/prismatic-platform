@@ -98,9 +98,12 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   def status_changeset(%Tenant{} = tenant, new_status) when new_status in [:active, :suspended, :archived] do
     changes = %{status: new_status}
 
+    # Truncate microseconds for :utc_datetime compatibility
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
     changes = case new_status do
-      :suspended -> Map.put(changes, :suspended_at, DateTime.utc_now())
-      :archived -> Map.put(changes, :archived_at, DateTime.utc_now())
+      :suspended -> Map.put(changes, :suspended_at, now)
+      :archived -> Map.put(changes, :archived_at, now)
       :active -> changes
     end
 
@@ -147,9 +150,15 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   @spec update(Ecto.UUID.t(), map()) :: {:ok, t()} | {:error, term()}
   def update(id, attrs) when is_binary(id) and is_map(attrs) do
     with {:ok, tenant} <- get(id) do
-      tenant
-      |> changeset(attrs)
-      |> Repo.update()
+      # Use status_changeset for status changes to set timestamps
+      changeset =
+        if Map.has_key?(attrs, :status) do
+          status_changeset(tenant, attrs.status)
+        else
+          changeset(tenant, attrs)
+        end
+
+      Repo.update(changeset)
     end
   end
 

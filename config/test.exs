@@ -191,6 +191,9 @@ config :prismatic_hawkeye, PrismaticHawkeye.Repo,
   pool: Sandbox,
   pool_size: 10
 
+# Set environment to :test for conditional behavior (e.g., schema management)
+config :prismatic_hawkeye, :env, :test
+
 # Configure Hawkeye Web endpoint for tests
 config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4003],

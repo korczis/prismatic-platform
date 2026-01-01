@@ -68,6 +68,7 @@ defmodule PrismaticHawkeye.MultiTenant do
 
   require Logger
 
+  alias PrismaticHawkeye.{Repo}
   alias PrismaticHawkeye.MultiTenant.{Tenant, Context, SchemaManager}
 
   @type tenant_id :: String.t()
@@ -111,7 +112,8 @@ defmodule PrismaticHawkeye.MultiTenant do
 
     with {:ok, validated_config} <- validate_tenant_config(config),
          {:ok, tenant} <- Tenant.create(validated_config),
-         {:ok, _schema} <- SchemaManager.create_schema(tenant.id),
+         # Use tenant.schema_name (generated from slug in changeset) for schema creation
+         {:ok, _schema} <- SchemaManager.create_schema_with_name(tenant.id, tenant.schema_name),
          {:ok, _migrations} <- SchemaManager.run_migrations(tenant.id) do
       Logger.info("[MultiTenant] Tenant created successfully: #{tenant.id}")
       {:ok, tenant}
@@ -151,8 +153,9 @@ defmodule PrismaticHawkeye.MultiTenant do
   """
   @spec suspend_tenant(tenant_id()) :: {:ok, tenant()} | {:error, term()}
   def suspend_tenant(tenant_id) when is_binary(tenant_id) do
-    with {:ok, _tenant} <- Tenant.get(tenant_id),
-         {:ok, updated_tenant} <- Tenant.update(tenant_id, %{status: :suspended}) do
+    with {:ok, tenant} <- Tenant.get(tenant_id),
+         changeset <- Tenant.status_changeset(tenant, :suspended),
+         {:ok, updated_tenant} <- Repo.update(changeset) do
       Logger.warning("[MultiTenant] Tenant suspended: #{tenant_id}")
       {:ok, updated_tenant}
     end
@@ -163,8 +166,9 @@ defmodule PrismaticHawkeye.MultiTenant do
   """
   @spec archive_tenant(tenant_id()) :: {:ok, tenant()} | {:error, term()}
   def archive_tenant(tenant_id) when is_binary(tenant_id) do
-    with {:ok, _tenant} <- Tenant.get(tenant_id),
-         {:ok, updated_tenant} <- Tenant.update(tenant_id, %{status: :archived}) do
+    with {:ok, tenant} <- Tenant.get(tenant_id),
+         changeset <- Tenant.status_changeset(tenant, :archived),
+         {:ok, updated_tenant} <- Repo.update(changeset) do
       Logger.warning("[MultiTenant] Tenant archived: #{tenant_id}")
 
       # Schedule GDPR deletion
@@ -183,7 +187,8 @@ defmodule PrismaticHawkeye.MultiTenant do
   def delete_tenant(tenant_id) when is_binary(tenant_id) do
     with {:ok, tenant} <- Tenant.get(tenant_id),
          true <- tenant.status == :archived,
-         :ok <- SchemaManager.drop_schema(tenant_id),
+         # Use tenant.schema_name for consistency with create_tenant
+         :ok <- SchemaManager.drop_schema_with_name(tenant_id, tenant.schema_name),
          :ok <- Tenant.delete(tenant_id) do
       Logger.warning("[MultiTenant] Tenant permanently deleted: #{tenant_id}")
       :ok
