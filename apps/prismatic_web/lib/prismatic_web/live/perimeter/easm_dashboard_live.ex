@@ -22,14 +22,16 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticPerimeter.AttackSurface.Monitor
-  alias PrismaticPerimeter.Risk.UnifiedScorer
-  alias PrismaticPerimeter.Reporting.SecurityRating
-  alias PrismaticPerimeter.Compliance.Assessor
-  alias PrismaticPerimeterCore.Workspace
+  # Aliases reserved for future integration with Prismatic Perimeter modules
+  # alias PrismaticPerimeter.AttackSurface.Monitor
+  # alias PrismaticPerimeter.Risk.UnifiedScorer
+  # alias PrismaticPerimeter.Reporting.SecurityRating
+  # alias PrismaticPerimeter.Compliance.Assessor
+  # alias PrismaticPerimeterCore.Workspace
 
   @update_interval 5_000
-  @risk_thresholds %{critical: 0.8, high: 0.6, medium: 0.4, low: 0.2}
+  # Reserved for future risk level thresholding logic
+  # @risk_thresholds %{critical: 0.8, high: 0.6, medium: 0.4, low: 0.2}
 
   # ============================================================================
   # Lifecycle Callbacks
@@ -129,7 +131,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     |> assign(:last_update, DateTime.utc_now())
   end
 
-  defp fetch_attack_surface(workspace_id) do
+  defp fetch_attack_surface(_workspace_id) do
     # Placeholder - integrate with PrismaticPerimeter.AttackSurface.Monitor
     %{
       total_assets: 247,
@@ -141,7 +143,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     }
   end
 
-  defp fetch_risk_score(workspace_id) do
+  defp fetch_risk_score(_workspace_id) do
     # Placeholder - integrate with PrismaticPerimeter.Risk.UnifiedScorer
     %{
       overall_score: 0.42,
@@ -160,7 +162,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     }
   end
 
-  defp fetch_security_rating(workspace_id) do
+  defp fetch_security_rating(_workspace_id) do
     # Placeholder - integrate with PrismaticPerimeter.Reporting.SecurityRating
     %{
       grade: :B,
@@ -172,7 +174,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     }
   end
 
-  defp fetch_findings(workspace_id) do
+  defp fetch_findings(_workspace_id) do
     # Placeholder - return mock security findings
     [
       %{
@@ -208,7 +210,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     ]
   end
 
-  defp fetch_compliance_status(workspace_id) do
+  defp fetch_compliance_status(_workspace_id) do
     # Placeholder - integrate with PrismaticPerimeter.Compliance.Assessor
     %{
       nis2: %{
@@ -228,7 +230,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     }
   end
 
-  defp fetch_assets_summary(workspace_id) do
+  defp fetch_assets_summary(_workspace_id) do
     %{
       domains: 42,
       subdomains: 156,
@@ -239,7 +241,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     }
   end
 
-  defp fetch_active_threats(workspace_id) do
+  defp fetch_active_threats(_workspace_id) do
     [
       %{
         id: "t-001",
@@ -277,39 +279,17 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
     Map.get(session, "workspace_id", "ws_demo_001")
   end
 
-  defp severity_color(:critical), do: "red"
-  defp severity_color(:high), do: "orange"
-  defp severity_color(:medium), do: "yellow"
-  defp severity_color(:low), do: "blue"
-  defp severity_color(:info), do: "gray"
-
   defp severity_badge_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
   defp severity_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
   defp severity_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
   defp severity_badge_class(:low), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
   defp severity_badge_class(:info), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
-  defp grade_color(:A), do: "green"
-  defp grade_color(:B), do: "blue"
-  defp grade_color(:C), do: "yellow"
-  defp grade_color(:D), do: "orange"
-  defp grade_color(:F), do: "red"
-
   defp grade_badge_class(:A), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
   defp grade_badge_class(:B), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
   defp grade_badge_class(:C), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
   defp grade_badge_class(:D), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
   defp grade_badge_class(:F), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-
-  defp risk_level_text(score) when score >= @risk_thresholds.critical, do: "Critical"
-  defp risk_level_text(score) when score >= @risk_thresholds.high, do: "High"
-  defp risk_level_text(score) when score >= @risk_thresholds.medium, do: "Medium"
-  defp risk_level_text(score) when score >= @risk_thresholds.low, do: "Low"
-  defp risk_level_text(_score), do: "Minimal"
-
-  defp format_datetime(datetime) do
-    Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S UTC")
-  end
 
   defp time_ago(datetime) do
     diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
