@@ -86,18 +86,19 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   """
 
   use GenServer
+
   require Logger
 
   @type plugin_type :: :collector | :analyzer | :exporter | :transformer | :hook
   @type hook_name :: :pre_record | :post_record | :pre_analyze | :post_analyze | :on_threshold | :on_error
   @type plugin_info :: %{
-    name: String.t(),
-    version: String.t(),
-    type: plugin_type(),
-    description: String.t(),
-    dependencies: list(String.t()),
-    metrics_version_requirement: String.t()
-  }
+          name: String.t(),
+          version: String.t(),
+          type: plugin_type(),
+          description: String.t(),
+          dependencies: list(String.t()),
+          metrics_version_requirement: String.t()
+        }
 
   defstruct [
     :plugins,
@@ -241,6 +242,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
     case do_register_plugin(plugin_module, opts, state) do
       {:ok, new_state} ->
         {:reply, :ok, new_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -251,6 +253,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
     case do_unregister_plugin(plugin_name, state) do
       {:ok, new_state} ->
         {:reply, :ok, new_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -258,9 +261,11 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
 
   @impl GenServer
   def handle_call(:list_plugins, _from, state) do
-    plugins = Enum.map(state.plugins, fn {_name, plugin} ->
-      plugin.info
-    end)
+    plugins =
+      Enum.map(state.plugins, fn {_name, plugin} ->
+        plugin.info
+      end)
+
     {:reply, {:ok, plugins}, state}
   end
 
@@ -306,8 +311,10 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
       plugins_count: map_size(state.plugins),
       hooks_count: state.hooks |> Map.values() |> Enum.map(&length/1) |> Enum.sum(),
       metrics: state.metrics,
-      plugin_types: state.plugins |> Map.values() |> Enum.group_by(& &1.info.type) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Enum.into(%{})
+      plugin_types:
+        state.plugins |> Map.values() |> Enum.group_by(& &1.info.type) |> Map.new(fn {k, v} -> {k, length(v)} end)
     }
+
     {:reply, {:ok, stats}, state}
   end
 
@@ -341,9 +348,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
 
   defp do_register_plugin(plugin_module, opts, state) do
     # Check if module implements required behaviour
-    if not implements_behaviour?(plugin_module) do
-      {:error, :invalid_plugin_module}
-    else
+    if implements_behaviour?(plugin_module) do
       # Get plugin info
       info = plugin_module.plugin_info()
 
@@ -366,6 +371,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
                 :ok ->
                   # Initialize plugin
                   config = Keyword.get(opts, :config, %{})
+
                   case plugin_module.init(config) do
                     {:ok, plugin_state} ->
                       plugin = %{
@@ -397,6 +403,8 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
           end
         end
       end
+    else
+      {:error, :invalid_plugin_module}
     end
   end
 
@@ -416,14 +424,14 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
 
         # Remove hooks registered by this plugin
         new_hooks =
-          state.hooks
-          |> Enum.map(fn {hook_name, handlers} ->
-            filtered = Enum.reject(handlers, fn {id, _} ->
-              String.starts_with?(to_string(id), plugin_name)
-            end)
+          Map.new(state.hooks, fn {hook_name, handlers} ->
+            filtered =
+              Enum.reject(handlers, fn {id, _} ->
+                String.starts_with?(to_string(id), plugin_name)
+              end)
+
             {hook_name, filtered}
           end)
-          |> Enum.into(%{})
 
         new_state = %{state | plugins: new_plugins, hooks: new_hooks}
 
@@ -450,9 +458,10 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
         end
       end)
 
-    new_metrics = %{state.metrics |
-      hooks_triggered: state.metrics.hooks_triggered + 1,
-      hook_errors: state.metrics.hook_errors + error_count
+    new_metrics = %{
+      state.metrics
+      | hooks_triggered: state.metrics.hooks_triggered + 1,
+        hook_errors: state.metrics.hook_errors + error_count
     }
 
     result =
@@ -467,37 +476,35 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   end
 
   defp implements_behaviour?(module) do
-    try do
-      behaviours = module.__info__(:attributes) |> Keyword.get_values(:behaviour) |> List.flatten()
-      PrismaticWeb.Metrics.PluginBehaviour in behaviours
-    rescue
-      _ -> false
-    end
+    behaviours = :attributes |> module.__info__() |> Keyword.get_values(:behaviour) |> List.flatten()
+    PrismaticWeb.Metrics.PluginBehaviour in behaviours
+  rescue
+    _ -> false
   end
 
   defp do_check_compatibility(plugin_module) do
-    try do
-      info = plugin_module.plugin_info()
-      requirement = info.metrics_version_requirement || ">= 0.0.0"
+    info = plugin_module.plugin_info()
+    requirement = info.metrics_version_requirement || ">= 0.0.0"
 
-      # Current metrics system version
-      current_version = "1.0.0"
+    # Current metrics system version
+    current_version = "1.0.0"
 
-      if Version.match?(current_version, requirement) do
-        :compatible
-      else
-        {:incompatible, "Requires #{requirement}, current is #{current_version}"}
-      end
-    rescue
-      e -> {:incompatible, "Error checking: #{inspect(e)}"}
+    if Version.match?(current_version, requirement) do
+      :compatible
+    else
+      {:incompatible, "Requires #{requirement}, current is #{current_version}"}
     end
+  rescue
+    e -> {:incompatible, "Error checking: #{inspect(e)}"}
   end
 
   defp check_dependencies([], _state), do: :ok
+
   defp check_dependencies(deps, state) do
-    missing = Enum.filter(deps, fn dep ->
-      not Map.has_key?(state.plugins, dep)
-    end)
+    missing =
+      Enum.filter(deps, fn dep ->
+        not Map.has_key?(state.plugins, dep)
+      end)
 
     if missing == [] do
       :ok
@@ -513,9 +520,12 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
     Enum.reduce(hook_names, state, fn hook_name, acc_state ->
       if function_exported?(plugin_module, :handle_event, 3) do
         handler_id = :"#{plugin_name}_#{hook_name}"
+
         handler_fn = fn data ->
           case Map.get(acc_state.plugins, plugin_name) do
-            nil -> :ok
+            nil ->
+              :ok
+
             plugin ->
               plugin_module.handle_event(hook_name, data, plugin.state)
           end
@@ -546,13 +556,13 @@ defmodule PrismaticWeb.Metrics.PluginBehaviour do
   """
 
   @type plugin_info :: %{
-    name: String.t(),
-    version: String.t(),
-    type: :collector | :analyzer | :exporter | :transformer | :hook,
-    description: String.t(),
-    dependencies: list(String.t()),
-    metrics_version_requirement: String.t()
-  }
+          name: String.t(),
+          version: String.t(),
+          type: :collector | :analyzer | :exporter | :transformer | :hook,
+          description: String.t(),
+          dependencies: list(String.t()),
+          metrics_version_requirement: String.t()
+        }
 
   @type hook_name :: :pre_record | :post_record | :pre_analyze | :post_analyze | :on_threshold | :on_error
   @type plugin_state :: term()
@@ -571,7 +581,7 @@ defmodule PrismaticWeb.Metrics.PluginBehaviour do
   Handles a hook event.
   """
   @callback handle_event(hook_name(), data :: term(), plugin_state()) ::
-    :ok | {:ok, term()} | {:error, term()}
+              :ok | {:ok, term()} | {:error, term()}
 
   @doc """
   Terminates the plugin for cleanup.

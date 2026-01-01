@@ -92,7 +92,8 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 10)
 
       assert length(history) >= 1
-      assert hd(history).value == 1  # Error count
+      # Error count
+      assert hd(history).value == 1
     end
 
     test "multiple metric types are tracked independently", %{collector: collector} do
@@ -208,6 +209,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
 
       # Record predictable values
       values = [10, 20, 30, 40, 50]
+
       Enum.each(values, fn value ->
         GenServer.cast(collector, {:record_latency, operation, value, %{}})
         Process.sleep(20)
@@ -249,8 +251,10 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       # Phase 3: Analyze trends
       # Insert additional data for analysis
       now = DateTime.utc_now()
+
       Enum.each(1..10, fn i ->
         ts = DateTime.add(now, -i * 2)
+
         :ets.insert(@ets_table, {
           {metric_name, ts},
           %{timestamp: ts, value: i * 10.0, context: %{}}
@@ -305,10 +309,14 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       tasks = [
         Task.async(fn ->
           Enum.each(1..50, fn i ->
-            GenServer.cast(Process.whereis(HistoryManager) |> then(fn _ -> self() end) |> then(fn _ ->
+            HistoryManager
+            |> Process.whereis()
+            |> then(fn _ -> self() end)
+            |> then(fn _ ->
               # Use the collector from setup
               :ok
-            end), {:record_latency, "multi_collector_1", i, %{}})
+            end)
+            |> GenServer.cast({:record_latency, "multi_collector_1", i, %{}})
           end)
         end),
         Task.async(fn ->
@@ -339,28 +347,30 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
 
     test "reads and writes interleaved across components", %{collector: collector} do
       # Start concurrent reads and writes
-      write_task = Task.async(fn ->
-        Enum.each(1..100, fn i ->
-          GenServer.cast(collector, {:record_latency, "interleave_test", i, %{}})
-          Process.sleep(5)
+      write_task =
+        Task.async(fn ->
+          Enum.each(1..100, fn i ->
+            GenServer.cast(collector, {:record_latency, "interleave_test", i, %{}})
+            Process.sleep(5)
+          end)
         end)
-      end)
 
-      read_task = Task.async(fn ->
-        Enum.map(1..20, fn _ ->
-          Process.sleep(25)
-          HistoryManager.get_all_metrics_summary()
+      read_task =
+        Task.async(fn ->
+          Enum.map(1..20, fn _ ->
+            Process.sleep(25)
+            HistoryManager.get_all_metrics_summary()
+          end)
         end)
-      end)
 
       Task.await(write_task, 10_000)
       read_results = Task.await(read_task, 10_000)
 
       # All reads should succeed
       assert Enum.all?(read_results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               _ -> false
+             end)
     end
   end
 
@@ -385,6 +395,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
 
       # Kill and restart HistoryManager
       old_pid = Process.whereis(HistoryManager)
+
       if old_pid do
         Process.exit(old_pid, :kill)
         Process.sleep(100)

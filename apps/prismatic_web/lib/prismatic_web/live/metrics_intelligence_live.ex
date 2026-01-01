@@ -46,7 +46,9 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Metrics.{HistoryManager, ThreeNLEngine, NablaInfinityEngine}
+  alias PrismaticWeb.Metrics.HistoryManager
+  alias PrismaticWeb.Metrics.NablaInfinityEngine
+  alias PrismaticWeb.Metrics.ThreeNLEngine
 
   @refresh_interval 5_000
 
@@ -203,7 +205,11 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
     ~H"""
     <div class={["min-h-screen transition-colors duration-300", @dark_mode && "bg-gray-900", !@dark_mode && "bg-gray-100"]}>
       <!-- Header -->
-      <header class={["sticky top-0 z-50 border-b", @dark_mode && "bg-gray-800 border-gray-700", !@dark_mode && "bg-white border-gray-200"]}>
+      <header class={[
+        "sticky top-0 z-50 border-b",
+        @dark_mode && "bg-gray-800 border-gray-700",
+        !@dark_mode && "bg-white border-gray-200"
+      ]}>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between h-16">
             <div class="flex items-center">
@@ -224,26 +230,43 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               <span class={["text-xs", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
                 Updated: {Calendar.strftime(@last_updated, "%H:%M:%S")}
               </span>
-
-              <!-- Refresh Button -->
+              
+    <!-- Refresh Button -->
               <button
                 phx-click="refresh"
-                class={["p-2 rounded-lg transition-colors", @dark_mode && "hover:bg-gray-700 text-gray-300", !@dark_mode && "hover:bg-gray-100 text-gray-600"]}
+                class={[
+                  "p-2 rounded-lg transition-colors",
+                  @dark_mode && "hover:bg-gray-700 text-gray-300",
+                  !@dark_mode && "hover:bg-gray-100 text-gray-600"
+                ]}
                 disabled={@loading}
               >
                 <svg class={["w-5 h-5", @loading && "animate-spin"]} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
               </button>
-
-              <!-- Dark Mode Toggle -->
+              
+    <!-- Dark Mode Toggle -->
               <button
                 phx-click="toggle_dark_mode"
-                class={["p-2 rounded-lg transition-colors", @dark_mode && "hover:bg-gray-700 text-yellow-400", !@dark_mode && "hover:bg-gray-100 text-gray-600"]}
+                class={[
+                  "p-2 rounded-lg transition-colors",
+                  @dark_mode && "hover:bg-gray-700 text-yellow-400",
+                  !@dark_mode && "hover:bg-gray-100 text-gray-600"
+                ]}
               >
                 <%= if @dark_mode do %>
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                 <% else %>
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -255,8 +278,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           </div>
         </div>
       </header>
-
-      <!-- Error Banner -->
+      
+    <!-- Error Banner -->
       <%= if @error do %>
         <div class="bg-red-500 text-white px-4 py-3">
           <div class="max-w-7xl mx-auto flex items-center justify-between">
@@ -280,15 +303,15 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           dark_mode={@dark_mode}
           loading={@loading}
         />
-
-        <!-- Metric Selector -->
+        
+    <!-- Metric Selector -->
         <.metric_selector
           available_metrics={@available_metrics}
           selected_metric={@selected_metric}
           dark_mode={@dark_mode}
         />
-
-        <!-- Analysis Results Grid -->
+        
+    <!-- Analysis Results Grid -->
         <%= if @selected_metric do %>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
             <!-- 3NL Intelligence Panel -->
@@ -297,16 +320,16 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               dark_mode={@dark_mode}
               loading={@loading}
             />
-
-            <!-- NABLA Epistemic Panel -->
+            
+    <!-- NABLA Epistemic Panel -->
             <.nabla_panel
               nabla_state={@nabla_state}
               dark_mode={@dark_mode}
               loading={@loading}
             />
           </div>
-
-          <!-- Detailed Analysis -->
+          
+    <!-- Detailed Analysis -->
           <%= if @analysis_result do %>
             <.analysis_details
               analysis={@analysis_result}
@@ -353,8 +376,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                 !@dark_mode && "bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-500"
               ]}
             />
-
-            <!-- Autocomplete Suggestions -->
+            
+    <!-- Autocomplete Suggestions -->
             <%= if @suggestions != [] do %>
               <div class={[
                 "absolute z-10 w-full mt-1 rounded-lg border max-h-60 overflow-auto",
@@ -392,7 +415,12 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
             <%= if @loading do %>
               <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                >
+                </path>
               </svg>
             <% else %>
               Ask
@@ -400,14 +428,23 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           </button>
         </div>
       </form>
-
-      <!-- Query Result -->
+      
+    <!-- Query Result -->
       <%= if @query_result do %>
         <div class={["mt-4 p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-blue-50"]}>
           <div class="flex items-start gap-3">
-            <div class={["flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center", @dark_mode && "bg-blue-600", !@dark_mode && "bg-blue-500"]}>
+            <div class={[
+              "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center",
+              @dark_mode && "bg-blue-600",
+              !@dark_mode && "bg-blue-500"
+            ]}>
               <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
             </div>
             <div class="flex-1">
@@ -426,8 +463,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Query History -->
+      
+    <!-- Query History -->
       <%= if @query_history != [] do %>
         <div class="mt-4">
           <span class={["text-xs", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
@@ -502,7 +539,11 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
         <h3 class={["text-lg font-semibold", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
           3NL Intelligence
         </h3>
-        <span class={["text-xs px-2 py-1 rounded-full", @dark_mode && "bg-purple-900 text-purple-300", !@dark_mode && "bg-purple-100 text-purple-700"]}>
+        <span class={[
+          "text-xs px-2 py-1 rounded-full",
+          @dark_mode && "bg-purple-900 text-purple-300",
+          !@dark_mode && "bg-purple-100 text-purple-700"
+        ]}>
           3 Layers Active
         </span>
       </div>
@@ -529,8 +570,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                 </div>
               <% end %>
             </div>
-
-            <!-- L2 Neural -->
+            
+    <!-- L2 Neural -->
             <div class={["p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-gray-50"]}>
               <div class="flex items-center gap-2 mb-2">
                 <div class="w-3 h-3 rounded-full bg-green-500"></div>
@@ -546,12 +587,14 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                 </div>
               <% end %>
             </div>
-
-            <!-- L3 Linguistic -->
+            
+    <!-- L3 Linguistic -->
             <div class={["p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-gray-50"]}>
               <div class="flex items-center gap-2 mb-2">
                 <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                <span class={["font-medium", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>L3 Linguistic</span>
+                <span class={["font-medium", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+                  L3 Linguistic
+                </span>
                 <span class={["text-xs", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
                   NLP Insights
                 </span>
@@ -565,8 +608,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               <% end %>
             </div>
           </div>
-
-          <!-- Overall Confidence -->
+          
+    <!-- Overall Confidence -->
           <div class="mt-4 pt-4 border-t border-gray-600">
             <div class="flex items-center justify-between">
               <span class={["text-sm", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
@@ -603,7 +646,11 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
         <h3 class={["text-lg font-semibold", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
           NABLA Epistemic Status
         </h3>
-        <span class={["text-xs px-2 py-1 rounded-full", @dark_mode && "bg-green-900 text-green-300", !@dark_mode && "bg-green-100 text-green-700"]}>
+        <span class={[
+          "text-xs px-2 py-1 rounded-full",
+          @dark_mode && "bg-green-900 text-green-300",
+          !@dark_mode && "bg-green-100 text-green-700"
+        ]}>
           Certainty Engine
         </span>
       </div>
@@ -626,8 +673,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               </div>
             </div>
           </div>
-
-          <!-- Uncertainty Breakdown -->
+          
+    <!-- Uncertainty Breakdown -->
           <div class="space-y-3">
             <h4 class={["text-sm font-medium", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-700"]}>
               Uncertainty Breakdown
@@ -654,8 +701,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               dark_mode={@dark_mode}
             />
           </div>
-
-          <!-- Gradient Direction -->
+          
+    <!-- Gradient Direction -->
           <%= if @nabla_state.gradient do %>
             <div class={["mt-4 p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-gray-50"]}>
               <h4 class={["text-sm font-medium mb-2", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-700"]}>
@@ -669,8 +716,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               </div>
             </div>
           <% end %>
-
-          <!-- Axiom Compliance -->
+          
+    <!-- Axiom Compliance -->
           <%= if @nabla_state.axiom_compliance do %>
             <div class="mt-4 pt-4 border-t border-gray-600">
               <h4 class={["text-sm font-medium mb-2", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-700"]}>
@@ -733,8 +780,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           dark_mode={@dark_mode}
         />
       </div>
-
-      <!-- Recommendations -->
+      
+    <!-- Recommendations -->
       <%= if @analysis.recommendations && @analysis.recommendations != [] do %>
         <div class="mt-6">
           <h4 class={["text-sm font-medium mb-3", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-700"]}>
@@ -744,7 +791,11 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
             <%= for recommendation <- @analysis.recommendations do %>
               <li class="flex items-start gap-2">
                 <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 <span class={["text-sm", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-600"]}>
                   {recommendation}
@@ -763,8 +814,18 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
   defp empty_state(assigns) do
     ~H"""
     <div class={["rounded-xl p-12 text-center mt-8", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white shadow-lg"]}>
-      <svg class={["w-16 h-16 mx-auto mb-4", @dark_mode && "text-gray-600", !@dark_mode && "text-gray-300"]} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      <svg
+        class={["w-16 h-16 mx-auto mb-4", @dark_mode && "text-gray-600", !@dark_mode && "text-gray-300"]}
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+        />
       </svg>
       <h3 class={["text-lg font-medium mb-2", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
         Select a Metric to Begin
@@ -795,7 +856,12 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
     ~H"""
     <div class={["text-center py-8", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
       <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+        />
       </svg>
       <p class="text-sm">{@message}</p>
     </div>
@@ -871,31 +937,52 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
       <% :confident -> %>
         <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
           <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+              clip-rule="evenodd"
+            />
           </svg>
         </div>
       <% :uncertain -> %>
         <div class="w-10 h-10 rounded-full bg-yellow-500 flex items-center justify-center">
           <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z"
+              clip-rule="evenodd"
+            />
           </svg>
         </div>
       <% :unknown -> %>
         <div class="w-10 h-10 rounded-full bg-gray-500 flex items-center justify-center">
           <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+              clip-rule="evenodd"
+            />
           </svg>
         </div>
       <% :conflicted -> %>
         <div class="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center">
           <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
           </svg>
         </div>
       <% _ -> %>
         <div class="w-10 h-10 rounded-full bg-gray-500 flex items-center justify-center">
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
         </div>
     <% end %>
@@ -921,7 +1008,12 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
         </svg>
       <% _ -> %>
         <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
         </svg>
     <% end %>
     """
@@ -946,23 +1038,23 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
     with {:ok, history} <- HistoryManager.get_recent_history(metric_name, limit: 100),
          {:ok, nabla_result} <- NablaInfinityEngine.analyze_with_uncertainty(metric_name, history),
          {:ok, three_nl_result} <- ThreeNLEngine.analyze(metric_name, history) do
-
-      {:ok, %{
-        analysis: nabla_result,
-        nabla: %{
-          epistemic_state: nabla_result.epistemic_state,
-          uncertainty: nabla_result.uncertainty,
-          gradient: nabla_result.gradient,
-          axiom_compliance: nabla_result.axiom_compliance,
-          beliefs: nabla_result.beliefs
-        },
-        three_nl: %{
-          overall_confidence: three_nl_result.overall_confidence,
-          l1: extract_l1_findings(three_nl_result),
-          l2: extract_l2_findings(three_nl_result),
-          l3: extract_l3_findings(three_nl_result)
-        }
-      }}
+      {:ok,
+       %{
+         analysis: nabla_result,
+         nabla: %{
+           epistemic_state: nabla_result.epistemic_state,
+           uncertainty: nabla_result.uncertainty,
+           gradient: nabla_result.gradient,
+           axiom_compliance: nabla_result.axiom_compliance,
+           beliefs: nabla_result.beliefs
+         },
+         three_nl: %{
+           overall_confidence: three_nl_result.overall_confidence,
+           l1: extract_l1_findings(three_nl_result),
+           l2: extract_l2_findings(three_nl_result),
+           l3: extract_l3_findings(three_nl_result)
+         }
+       }}
     end
   rescue
     e -> {:error, e}
@@ -980,11 +1072,14 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
       result -> result.findings
     end
   end
+
   defp extract_l1_findings(_), do: nil
 
   defp extract_l2_findings(%{layer_results: results}) do
     case Enum.find(results, &(&1.layer == :l2_neural)) do
-      nil -> nil
+      nil ->
+        nil
+
       result ->
         %{
           anomalies: result.findings.anomalies || [],
@@ -992,6 +1087,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
         }
     end
   end
+
   defp extract_l2_findings(_), do: nil
 
   defp extract_l3_findings(%{layer_results: results}) do
@@ -1000,6 +1096,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
       result -> %{insights: result.findings.insights || []}
     end
   end
+
   defp extract_l3_findings(_), do: nil
 
   defp generate_suggestions(query, _available_metrics) when byte_size(query) < 2 do
@@ -1017,9 +1114,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
       "Compare latency and throughput"
     ]
 
-    metric_suggestions =
-      available_metrics
-      |> Enum.map(&"Analyze #{humanize_metric(&1)}")
+    metric_suggestions = Enum.map(available_metrics, &"Analyze #{humanize_metric(&1)}")
 
     all_suggestions = base_suggestions ++ metric_suggestions
 
@@ -1029,15 +1124,15 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
   end
 
   defp humanize_metric(name) when is_atom(name), do: name |> Atom.to_string() |> humanize_metric()
+
   defp humanize_metric(name) when is_binary(name) do
     name
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
-  defp format_number(value) when is_float(value), do: Float.round(value, 2) |> to_string()
+  defp format_number(value) when is_float(value), do: value |> Float.round(2) |> to_string()
   defp format_number(value) when is_integer(value), do: to_string(value)
   defp format_number(value), do: inspect(value)
 
@@ -1067,6 +1162,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
   defp format_gradient(%{direction: direction, recommended_action: action}) do
     "#{format_gradient_direction(direction)} - #{action}"
   end
+
   defp format_gradient(_), do: "Analysis in progress"
 
   defp format_gradient_direction(:concerning_increase), do: "Concerning increase detected"

@@ -31,6 +31,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
     case Process.whereis(HistoryManagerOptimized) do
       nil ->
         {:ok, _pid} = HistoryManagerOptimized.start_link([])
+
       _pid ->
         :ok
     end
@@ -48,6 +49,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
     Process.sleep(5)
 
     tables = [@history_table, @counters_table, @cache_table]
+
     Enum.each(tables, fn table ->
       if :ets.whereis(table) != :undefined do
         :ets.delete_all_objects(table)
@@ -61,7 +63,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
 
   describe "basic operations" do
     test "starts and responds to API calls" do
-      assert Process.whereis(HistoryManagerOptimized) != nil
+      assert Process.whereis(HistoryManagerOptimized)
       assert {:ok, _} = HistoryManagerOptimized.get_all_metrics_summary()
     end
 
@@ -123,13 +125,15 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
       # Record metrics
       Enum.each(1..100, fn i ->
         :ok = HistoryManagerOptimized.record_metric(:lockfree_test, i * 1.0)
-        Process.sleep(1)  # Ensure unique timestamps
+        # Ensure unique timestamps
+        Process.sleep(1)
       end)
 
       # Measure read latency (should be very fast if lock-free)
-      {time, {:ok, history}} = :timer.tc(fn ->
-        HistoryManagerOptimized.get_recent_history(:lockfree_test, limit: 50)
-      end)
+      {time, {:ok, history}} =
+        :timer.tc(fn ->
+          HistoryManagerOptimized.get_recent_history(:lockfree_test, limit: 50)
+        end)
 
       assert length(history) == 50
       # Lock-free reads should be under 1ms (1000us)
@@ -145,18 +149,22 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
       Process.sleep(50)
 
       # Run many concurrent reads
-      {time, results} = :timer.tc(fn ->
-        1..100
-        |> Enum.map(fn _ ->
-          Task.async(fn ->
-            HistoryManagerOptimized.get_recent_history(:concurrent_read, limit: 100)
+      {time, results} =
+        :timer.tc(fn ->
+          1..100
+          |> Enum.map(fn _ ->
+            Task.async(fn ->
+              HistoryManagerOptimized.get_recent_history(:concurrent_read, limit: 100)
+            end)
           end)
+          |> Enum.map(&Task.await(&1, 5_000))
         end)
-        |> Enum.map(&Task.await(&1, 5_000))
-      end)
 
       # All reads should succeed
-      assert Enum.all?(results, fn {:ok, _} -> true; _ -> false end)
+      assert Enum.all?(results, fn
+               {:ok, _} -> true
+               _ -> false
+             end)
 
       # 100 concurrent reads should complete in reasonable time
       assert time < 1_000_000, "100 concurrent reads took #{time}us"
@@ -170,6 +178,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
   describe "atomic counters" do
     test "get_metric_count returns correct count" do
       count = 50
+
       Enum.each(1..count, fn i ->
         :ok = HistoryManagerOptimized.record_metric(:counter_test, i * 1.0)
       end)
@@ -188,13 +197,14 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
       num_processes = 10
       writes_per_process = 100
 
-      tasks = Enum.map(1..num_processes, fn _ ->
-        Task.async(fn ->
-          Enum.each(1..writes_per_process, fn i ->
-            :ok = HistoryManagerOptimized.record_metric(:atomic_counter, i * 1.0)
+      tasks =
+        Enum.map(1..num_processes, fn _ ->
+          Task.async(fn ->
+            Enum.each(1..writes_per_process, fn i ->
+              :ok = HistoryManagerOptimized.record_metric(:atomic_counter, i * 1.0)
+            end)
           end)
         end)
-      end)
 
       Enum.each(tasks, &Task.await(&1, 30_000))
       Process.sleep(100)
@@ -204,7 +214,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
       actual_count = HistoryManagerOptimized.get_metric_count(:atomic_counter)
 
       assert actual_count == expected_total,
-        "Expected #{expected_total}, got #{actual_count}"
+             "Expected #{expected_total}, got #{actual_count}"
     end
 
     test "returns 0 for non-existent metric" do
@@ -225,14 +235,16 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
       end)
 
       # First call should compute
-      {time1, {:ok, summary1}} = :timer.tc(fn ->
-        HistoryManagerOptimized.get_cached_summary(:cache_test)
-      end)
+      {time1, {:ok, summary1}} =
+        :timer.tc(fn ->
+          HistoryManagerOptimized.get_cached_summary(:cache_test)
+        end)
 
       # Second call should use cache (faster)
-      {time2, {:ok, summary2}} = :timer.tc(fn ->
-        HistoryManagerOptimized.get_cached_summary(:cache_test)
-      end)
+      {time2, {:ok, summary2}} =
+        :timer.tc(fn ->
+          HistoryManagerOptimized.get_cached_summary(:cache_test)
+        end)
 
       assert summary1.count == summary2.count
       assert time2 < time1, "Cached read should be faster"
@@ -241,7 +253,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
     test "cache includes percentile calculations" do
       Enum.each(1..100, fn i ->
         :ok = HistoryManagerOptimized.record_metric(:percentile_test, i * 1.0)
-        Process.sleep(1)  # Ensure unique timestamps
+        # Ensure unique timestamps
+        Process.sleep(1)
       end)
 
       Process.sleep(50)
@@ -275,10 +288,12 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
 
       # Record more data (should invalidate cache)
       :ok = HistoryManagerOptimized.record_metric(:cache_invalidate, 100.0)
-      Process.sleep(50)  # Allow async invalidation
+      # Allow async invalidation
+      Process.sleep(50)
 
       {:ok, summary2} = HistoryManagerOptimized.get_cached_summary(:cache_invalidate)
-      assert summary2.count >= 10  # Should reflect new data or be invalidated
+      # Should reflect new data or be invalidated
+      assert summary2.count >= 10
     end
   end
 
@@ -292,7 +307,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
       # Increasing trend
       Enum.each(1..50, fn i ->
         :ok = HistoryManagerOptimized.record_metric(:increasing_trend, i * 1.0)
-        Process.sleep(1)  # Ensure unique timestamps
+        # Ensure unique timestamps
+        Process.sleep(1)
       end)
 
       # Stable trend
@@ -313,11 +329,12 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
     end
 
     test "detects stable trends" do
-      {:ok, analysis} = HistoryManagerOptimized.analyze_trends(
-        :stable_trend,
-        window_size: 30,
-        confidence_threshold: 0.0
-      )
+      {:ok, analysis} =
+        HistoryManagerOptimized.analyze_trends(
+          :stable_trend,
+          window_size: 30,
+          confidence_threshold: 0.0
+        )
 
       if Map.has_key?(analysis, :trend) do
         assert analysis.trend.direction == :stable
@@ -368,9 +385,10 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
 
       Process.sleep(100)
 
-      {time, {:ok, summaries}} = :timer.tc(fn ->
-        HistoryManagerOptimized.get_all_metrics_summary()
-      end)
+      {time, {:ok, summaries}} =
+        :timer.tc(fn ->
+          HistoryManagerOptimized.get_all_metrics_summary()
+        end)
 
       # Should have summaries for all metrics
       assert map_size(summaries) == 20
@@ -388,12 +406,15 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
   describe "performance characteristics" do
     @tag :performance
     test "record_metric is sub-millisecond" do
-      samples = Enum.map(1..1000, fn i ->
-        {time, :ok} = :timer.tc(fn ->
-          HistoryManagerOptimized.record_metric(:perf_test, i * 1.0)
+      samples =
+        Enum.map(1..1000, fn i ->
+          {time, :ok} =
+            :timer.tc(fn ->
+              HistoryManagerOptimized.record_metric(:perf_test, i * 1.0)
+            end)
+
+          time
         end)
-        time
-      end)
 
       avg_time = Enum.sum(samples) / length(samples)
       p99 = samples |> Enum.sort() |> Enum.at(round(0.99 * length(samples)))
@@ -406,11 +427,12 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
     test "high throughput sustained" do
       num_ops = 10_000
 
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..num_ops, fn i ->
-          HistoryManagerOptimized.record_metric(:throughput_test, i * 1.0)
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..num_ops, fn i ->
+            HistoryManagerOptimized.record_metric(:throughput_test, i * 1.0)
+          end)
         end)
-      end)
 
       ops_per_sec = num_ops / (time / 1_000_000)
 
@@ -460,7 +482,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
       # Record some data
       Enum.each(1..50, fn i ->
         :ok = HistoryManagerOptimized.record_metric(:stats_test, i * 1.0)
-        Process.sleep(1)  # Ensure unique timestamps
+        # Ensure unique timestamps
+        Process.sleep(1)
       end)
 
       Process.sleep(50)
@@ -490,7 +513,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
     end
 
     test "handles large context maps" do
-      large_context = Enum.into(1..1000, %{}, fn i -> {"key_#{i}", "value_#{i}"} end)
+      large_context = Map.new(1..1000, fn i -> {"key_#{i}", "value_#{i}"} end)
 
       :ok = HistoryManagerOptimized.record_metric(:large_context, 1.0, large_context)
       Process.sleep(10)
@@ -533,8 +556,10 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
             cond do
               rem(i, 3) == 0 ->
                 HistoryManagerOptimized.record_metric(:mixed_workload, i * 1.0)
+
               rem(i, 3) == 1 ->
                 HistoryManagerOptimized.get_recent_history(:mixed_workload, limit: 10)
+
               true ->
                 HistoryManagerOptimized.get_cached_summary(:mixed_workload)
             end
@@ -556,13 +581,14 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
       num_writers = 10
       writes_per_writer = 50
 
-      tasks = Enum.map(1..num_writers, fn _ ->
-        Task.async(fn ->
-          Enum.each(1..writes_per_writer, fn i ->
-            :ok = HistoryManagerOptimized.record_metric(:concurrent_write, i * 1.0)
+      tasks =
+        Enum.map(1..num_writers, fn _ ->
+          Task.async(fn ->
+            Enum.each(1..writes_per_writer, fn i ->
+              :ok = HistoryManagerOptimized.record_metric(:concurrent_write, i * 1.0)
+            end)
           end)
         end)
-      end)
 
       Enum.each(tasks, &Task.await(&1, 30_000))
       Process.sleep(100)
@@ -573,8 +599,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
       # We should have at least some writes recorded
       assert count >= writes_per_writer, "Expected at least #{writes_per_writer} writes, got #{count}"
       # And shouldn't lose too many
-      assert count <= (num_writers * writes_per_writer + 1),
-        "Count #{count} exceeds maximum possible #{num_writers * writes_per_writer + 1}"
+      assert count <= num_writers * writes_per_writer + 1,
+             "Count #{count} exceeds maximum possible #{num_writers * writes_per_writer + 1}"
     end
 
     @tag :concurrent
@@ -587,19 +613,20 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimizedTest do
       Process.sleep(100)
 
       # Many concurrent readers
-      tasks = Enum.map(1..100, fn _ ->
-        Task.async(fn ->
-          HistoryManagerOptimized.get_recent_history(:concurrent_read_test, limit: 100)
+      tasks =
+        Enum.map(1..100, fn _ ->
+          Task.async(fn ->
+            HistoryManagerOptimized.get_recent_history(:concurrent_read_test, limit: 100)
+          end)
         end)
-      end)
 
       results = Enum.map(tasks, &Task.await(&1, 10_000))
 
       # All reads should succeed and return same count
       assert Enum.all?(results, fn
-        {:ok, entries} when length(entries) == 100 -> true
-        _ -> false
-      end)
+               {:ok, entries} when length(entries) == 100 -> true
+               _ -> false
+             end)
     end
   end
 end

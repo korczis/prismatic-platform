@@ -23,11 +23,12 @@ defmodule PrismaticWeb.Metrics.StressTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticWeb.Metrics.HistoryManager
   alias PrismaticWeb.Metrics.Collector
+  alias PrismaticWeb.Metrics.HistoryManager
 
   @moduletag :stress
-  @moduletag timeout: 600_000  # 10 minutes for stress tests
+  # 10 minutes for stress tests
+  @moduletag timeout: 600_000
 
   @ets_table :metrics_history
 
@@ -59,11 +60,13 @@ defmodule PrismaticWeb.Metrics.StressTest do
           Task.async(fn ->
             Enum.each(1..metrics_per_process, fn i ->
               metric_name = :"stress_p#{process_id}_m#{rem(i, 10)}"
+
               HistoryManager.record_metric(metric_name, i * 1.0, %{
                 process: process_id,
                 seq: i
               })
             end)
+
             :ok
           end)
         end)
@@ -93,6 +96,7 @@ defmodule PrismaticWeb.Metrics.StressTest do
             Enum.each(1..metrics_per_process, fn i ->
               HistoryManager.record_metric(:"burst_#{process_id}", i * 1.0)
             end)
+
             :ok
           end)
         end)
@@ -126,6 +130,7 @@ defmodule PrismaticWeb.Metrics.StressTest do
               Process.sleep(:rand.uniform(5))
               HistoryManager.record_metric(:"writer_#{writer_id}", i * 1.0)
             end)
+
             :writer_done
           end)
         end)
@@ -136,11 +141,13 @@ defmodule PrismaticWeb.Metrics.StressTest do
             errors =
               Enum.reduce(1..operations_per_process, 0, fn _, acc ->
                 Process.sleep(:rand.uniform(5))
+
                 case HistoryManager.get_all_metrics_summary() do
                   {:ok, _} -> acc
                   {:error, _} -> acc + 1
                 end
               end)
+
             {:reader_done, errors}
           end)
         end)
@@ -149,7 +156,9 @@ defmodule PrismaticWeb.Metrics.StressTest do
       reader_results = Task.await_many(reader_tasks, 120_000)
 
       writer_success = Enum.count(writer_results, &(&1 == :writer_done))
-      reader_errors = reader_results
+
+      reader_errors =
+        reader_results
         |> Enum.filter(fn
           {:reader_done, _} -> true
           _ -> false
@@ -183,9 +192,10 @@ defmodule PrismaticWeb.Metrics.StressTest do
       Process.sleep(5000)
 
       # Verify GenServer is still responsive
-      {time, {:ok, summary}} = :timer.tc(fn ->
-        HistoryManager.get_all_metrics_summary()
-      end)
+      {time, {:ok, summary}} =
+        :timer.tc(fn ->
+          HistoryManager.get_all_metrics_summary()
+        end)
 
       IO.puts("\n[STRESS TEST] Queue Flooding:")
       IO.puts("  - Messages sent: #{queue_size}")
@@ -213,15 +223,17 @@ defmodule PrismaticWeb.Metrics.StressTest do
 
       results = Task.await_many(tasks, 60_000)
 
-      success_count = Enum.count(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      success_count =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
-      timeout_count = Enum.count(results, fn
-        {:error, :timeout} -> true
-        _ -> false
-      end)
+      timeout_count =
+        Enum.count(results, fn
+          {:error, :timeout} -> true
+          _ -> false
+        end)
 
       IO.puts("\n[STRESS TEST] Sync Call Stress:")
       IO.puts("  - Successful calls: #{success_count}/100")
@@ -256,24 +268,26 @@ defmodule PrismaticWeb.Metrics.StressTest do
         end)
 
       IO.puts("\n[STRESS TEST] Large Value Handling:")
+
       Enum.each(results, fn {value, result} ->
         IO.puts("  - #{inspect(value)}: #{inspect(result)}")
       end)
 
       # All should succeed or fail gracefully
       assert Enum.all?(results, fn
-        {_, :ok} -> true
-        {_, {:error, _}} -> true
-        _ -> false
-      end)
+               {_, :ok} -> true
+               {_, {:error, _}} -> true
+               _ -> false
+             end)
     end
 
     @tag :slow
     test "handles metrics with extremely large context" do
       # Create a very large context map
-      large_context = Enum.into(1..10_000, %{}, fn i ->
-        {"key_#{i}", String.duplicate("x", 100)}
-      end)
+      large_context =
+        Map.new(1..10_000, fn i ->
+          {"key_#{i}", String.duplicate("x", 100)}
+        end)
 
       # Measure memory impact
       initial_memory = :erlang.memory(:total)
@@ -319,9 +333,10 @@ defmodule PrismaticWeb.Metrics.StressTest do
       _large_allocations = nil
 
       # System should still be responsive
-      {time, result} = :timer.tc(fn ->
-        HistoryManager.get_all_metrics_summary()
-      end)
+      {time, result} =
+        :timer.tc(fn ->
+          HistoryManager.get_all_metrics_summary()
+        end)
 
       IO.puts("\n[STRESS TEST] Memory Pressure Recovery:")
       IO.puts("  - Allocations attempted: #{length(large_allocations)}")
@@ -337,19 +352,20 @@ defmodule PrismaticWeb.Metrics.StressTest do
       # Rapid read-modify-write pattern
       num_operations = 10_000
 
-      {time, :ok} = :timer.tc(fn ->
-        Enum.each(1..num_operations, fn i ->
-          metric_name = :"ets_stress_#{rem(i, 50)}"
+      {time, :ok} =
+        :timer.tc(fn ->
+          Enum.each(1..num_operations, fn i ->
+            metric_name = :"ets_stress_#{rem(i, 50)}"
 
-          # Write
-          HistoryManager.record_metric(metric_name, i * 1.0)
+            # Write
+            HistoryManager.record_metric(metric_name, i * 1.0)
 
-          # Read
-          if rem(i, 10) == 0 do
-            HistoryManager.get_recent_history(metric_name, limit: 10)
-          end
+            # Read
+            if rem(i, 10) == 0 do
+              HistoryManager.get_recent_history(metric_name, limit: 10)
+            end
+          end)
         end)
-      end)
 
       IO.puts("\n[STRESS TEST] Rapid ETS Access:")
       IO.puts("  - Operations: #{num_operations}")
@@ -434,10 +450,12 @@ defmodule PrismaticWeb.Metrics.StressTest do
       load_results = Task.await_many(load_tasks, 30_000)
 
       save_successes = Enum.count(save_results, &(&1 == :ok))
-      load_successes = Enum.count(load_results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+
+      load_successes =
+        Enum.count(load_results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       IO.puts("\n[STRESS TEST] Concurrent Session Operations:")
       IO.puts("  - Save successes: #{save_successes}/5")
@@ -512,6 +530,7 @@ defmodule PrismaticWeb.Metrics.StressTest do
 
       # Kill and restart the GenServer
       pid = Process.whereis(HistoryManager)
+
       if pid do
         Process.exit(pid, :kill)
         Process.sleep(100)
@@ -549,6 +568,7 @@ defmodule PrismaticWeb.Metrics.StressTest do
 
       # Kill and restart GenServer to trigger ETS recreation
       pid = Process.whereis(HistoryManager)
+
       if pid do
         Process.exit(pid, :kill)
         Process.sleep(100)

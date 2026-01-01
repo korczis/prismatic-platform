@@ -20,44 +20,55 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
   # Test Data Generators
 
   defp generate_normal_history(count, mean \\ 100.0, std_dev \\ 10.0) do
-    for i <- 1..count do
-      value = mean + :rand.normal() * std_dev
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-        value: value,
-        context: %{index: i}
-      }
-    end
-    |> Enum.reverse()
+    for_result =
+      for i <- 1..count do
+        value = mean + :rand.normal() * std_dev
+
+        %{
+          timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+          value: value,
+          context: %{index: i}
+        }
+      end
+
+    Enum.reverse(for_result)
   end
 
   defp generate_high_variance_history(count) do
-    for i <- 1..count do
-      value = 100.0 + :rand.uniform() * 200 - 100  # Wide range
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-        value: value,
-        context: %{index: i}
-      }
-    end
-    |> Enum.reverse()
+    for_result =
+      for i <- 1..count do
+        # Wide range
+        value = 100.0 + :rand.uniform() * 200 - 100
+
+        %{
+          timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+          value: value,
+          context: %{index: i}
+        }
+      end
+
+    Enum.reverse(for_result)
   end
 
   defp generate_trending_history(count, direction) do
     # For increasing trend: values should increase as time progresses (index increases)
     # After reverse, first element is oldest timestamp with lowest value (for increasing)
     slope = if direction == :increasing, do: 2.0, else: -2.0
-    for i <- 1..count do
-      # Invert the slope calculation so after reverse, values follow the intended trend
-      inverted_i = count - i + 1
-      value = 100.0 + inverted_i * slope + :rand.uniform() * 5
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-        value: value,
-        context: %{index: i}
-      }
-    end
-    |> Enum.reverse()
+
+    for_result =
+      for i <- 1..count do
+        # Invert the slope calculation so after reverse, values follow the intended trend
+        inverted_i = count - i + 1
+        value = 100.0 + inverted_i * slope + :rand.uniform() * 5
+
+        %{
+          timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+          value: value,
+          context: %{index: i}
+        }
+      end
+
+    Enum.reverse(for_result)
   end
 
   # Setup
@@ -193,7 +204,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
 
       # Find the trend belief (contains "trend is" to distinguish from stability belief)
       trend_belief = Enum.find(result.beliefs, fn b -> String.contains?(b.claim, "trend is") end)
-      assert trend_belief != nil
+      assert trend_belief
       assert String.contains?(trend_belief.claim, "increasing")
     end
 
@@ -202,20 +213,23 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
 
       {:ok, result} = NablaInfinityEngine.analyze_with_uncertainty(:stability, history)
 
-      stability_belief = Enum.find(result.beliefs, fn b ->
-        String.contains?(b.claim, "stable") or String.contains?(b.claim, "variable")
-      end)
-      assert stability_belief != nil
+      stability_belief =
+        Enum.find(result.beliefs, fn b ->
+          String.contains?(b.claim, "stable") or String.contains?(b.claim, "variable")
+        end)
+
+      assert stability_belief
     end
   end
 
   describe "Belief Revision" do
     test "registers confirming evidence" do
-      :ok = NablaInfinityEngine.register_evidence(:evidence_test, %{
-        type: :confirming,
-        value: 105.0,
-        source: "test"
-      })
+      :ok =
+        NablaInfinityEngine.register_evidence(:evidence_test, %{
+          type: :confirming,
+          value: 105.0,
+          source: "test"
+        })
 
       # Evidence should be registered without error
       {:ok, beliefs} = NablaInfinityEngine.get_beliefs(:evidence_test)
@@ -224,20 +238,22 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
     end
 
     test "registers contradicting evidence" do
-      :ok = NablaInfinityEngine.register_evidence(:contradict_test, %{
-        type: :contradicting,
-        value: 500.0,
-        source: "test"
-      })
+      :ok =
+        NablaInfinityEngine.register_evidence(:contradict_test, %{
+          type: :contradicting,
+          value: 500.0,
+          source: "test"
+        })
 
       {:ok, beliefs} = NablaInfinityEngine.get_beliefs(:contradict_test)
       assert is_list(beliefs)
     end
 
     test "rejects invalid evidence structure" do
-      result = NablaInfinityEngine.register_evidence(:invalid_test, %{
-        invalid_key: "value"
-      })
+      result =
+        NablaInfinityEngine.register_evidence(:invalid_test, %{
+          invalid_key: "value"
+        })
 
       assert {:error, :invalid_evidence_structure} = result
     end
@@ -358,9 +374,11 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
   describe "Statistical Calculations" do
     test "calculates correct mean" do
       values = [10, 20, 30, 40, 50]
-      history = Enum.map(values, fn v ->
-        %{timestamp: DateTime.utc_now(), value: v, context: %{}}
-      end)
+
+      history =
+        Enum.map(values, fn v ->
+          %{timestamp: DateTime.utc_now(), value: v, context: %{}}
+        end)
 
       {:ok, result} = NablaInfinityEngine.analyze_with_uncertainty(:mean_test, history)
 
@@ -369,9 +387,11 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
 
     test "calculates correct median" do
       values = [10, 20, 30, 40, 50]
-      history = Enum.map(values, fn v ->
-        %{timestamp: DateTime.utc_now(), value: v, context: %{}}
-      end)
+
+      history =
+        Enum.map(values, fn v ->
+          %{timestamp: DateTime.utc_now(), value: v, context: %{}}
+        end)
 
       {:ok, result} = NablaInfinityEngine.analyze_with_uncertainty(:median_test, history)
 
@@ -381,9 +401,11 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
     test "calculates correct standard deviation" do
       # Known std dev: for [10, 20, 30, 40, 50], sample std dev should be ~15.81
       values = [10, 20, 30, 40, 50]
-      history = Enum.map(values, fn v ->
-        %{timestamp: DateTime.utc_now(), value: v, context: %{}}
-      end)
+
+      history =
+        Enum.map(values, fn v ->
+          %{timestamp: DateTime.utc_now(), value: v, context: %{}}
+        end)
 
       {:ok, result} = NablaInfinityEngine.analyze_with_uncertainty(:std_test, history)
 
@@ -435,9 +457,10 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
     end
 
     test "handles zero values" do
-      history = Enum.map(1..20, fn i ->
-        %{timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second), value: 0.0, context: %{}}
-      end)
+      history =
+        Enum.map(1..20, fn i ->
+          %{timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second), value: 0.0, context: %{}}
+        end)
 
       {:ok, result} = NablaInfinityEngine.analyze_with_uncertainty(:zeros, history)
 
@@ -446,9 +469,10 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
     end
 
     test "handles negative values" do
-      history = Enum.map(1..20, fn i ->
-        %{timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second), value: -100.0 + i, context: %{}}
-      end)
+      history =
+        Enum.map(1..20, fn i ->
+          %{timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second), value: -100.0 + i, context: %{}}
+        end)
 
       {:ok, result} = NablaInfinityEngine.analyze_with_uncertainty(:negative, history)
 
@@ -457,9 +481,10 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
     end
 
     test "handles very large values" do
-      history = Enum.map(1..20, fn i ->
-        %{timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second), value: 1_000_000_000.0 + i, context: %{}}
-      end)
+      history =
+        Enum.map(1..20, fn i ->
+          %{timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second), value: 1_000_000_000.0 + i, context: %{}}
+        end)
 
       {:ok, result} = NablaInfinityEngine.analyze_with_uncertainty(:large, history)
 
@@ -475,9 +500,10 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
     test "analysis completes quickly for moderate data" do
       history = generate_normal_history(100)
 
-      {time_us, {:ok, _}} = :timer.tc(fn ->
-        NablaInfinityEngine.analyze_with_uncertainty(:perf_test, history)
-      end)
+      {time_us, {:ok, _}} =
+        :timer.tc(fn ->
+          NablaInfinityEngine.analyze_with_uncertainty(:perf_test, history)
+        end)
 
       # Should complete within 100ms
       assert time_us < 100_000
@@ -487,9 +513,10 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngineTest do
     test "handles large datasets efficiently" do
       history = generate_normal_history(1000)
 
-      {time_us, {:ok, _}} = :timer.tc(fn ->
-        NablaInfinityEngine.analyze_with_uncertainty(:large_test, history)
-      end)
+      {time_us, {:ok, _}} =
+        :timer.tc(fn ->
+          NablaInfinityEngine.analyze_with_uncertainty(:large_test, history)
+        end)
 
       # Should complete within 500ms even for 1000 points
       assert time_us < 500_000

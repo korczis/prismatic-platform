@@ -22,11 +22,12 @@ defmodule PrismaticWeb.Metrics.LoadTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticWeb.Metrics.HistoryManager
   alias PrismaticWeb.Metrics.Collector
+  alias PrismaticWeb.Metrics.HistoryManager
 
   @moduletag :load
-  @moduletag timeout: 300_000  # 5 minutes for load tests
+  # 5 minutes for load tests
+  @moduletag timeout: 300_000
 
   @ets_table :metrics_history
 
@@ -48,7 +49,8 @@ defmodule PrismaticWeb.Metrics.LoadTest do
   describe "sustained throughput" do
     @tag :slow
     test "handles 10,000 metrics per second for 10 seconds" do
-      target_rate = 10_000  # metrics per second
+      # metrics per second
+      target_rate = 10_000
       duration_seconds = 10
       total_metrics = target_rate * duration_seconds
 
@@ -61,10 +63,12 @@ defmodule PrismaticWeb.Metrics.LoadTest do
         Enum.map(1..10, fn worker_id ->
           Task.async(fn ->
             per_worker = div(total_metrics, 10)
+
             Enum.each(1..per_worker, fn i ->
               metric_name = :"load_test_w#{worker_id}_m#{rem(i, 100)}"
               HistoryManager.record_metric(metric_name, i * 1.0, %{worker: worker_id})
             end)
+
             per_worker
           end)
         end)
@@ -109,10 +113,13 @@ defmodule PrismaticWeb.Metrics.LoadTest do
       # Measure latency for each operation
       latencies =
         Enum.map(1..num_samples, fn i ->
-          {time, :ok} = :timer.tc(fn ->
-            HistoryManager.record_metric(:"latency_test_#{rem(i, 50)}", i * 1.0)
-          end)
-          time  # microseconds
+          {time, :ok} =
+            :timer.tc(fn ->
+              HistoryManager.record_metric(:"latency_test_#{rem(i, 50)}", i * 1.0)
+            end)
+
+          # microseconds
+          time
         end)
 
       # Calculate percentiles
@@ -173,9 +180,10 @@ defmodule PrismaticWeb.Metrics.LoadTest do
       initial_memory = :erlang.memory(:total)
 
       # Record metrics with large context maps
-      large_context = Enum.into(1..500, %{}, fn i ->
-        {"key_#{i}", String.duplicate("value", 10)}
-      end)
+      large_context =
+        Map.new(1..500, fn i ->
+          {"key_#{i}", String.duplicate("value", 10)}
+        end)
 
       Enum.each(1..1000, fn i ->
         HistoryManager.record_metric(:"large_context_#{rem(i, 10)}", i * 1.0, large_context)
@@ -199,7 +207,8 @@ defmodule PrismaticWeb.Metrics.LoadTest do
     @tag :slow
     test "buffer eviction prevents unbounded growth" do
       initial_memory = :erlang.memory(:total)
-      buffer_size = 1000  # Default buffer size
+      # Default buffer size
+      buffer_size = 1000
 
       # Record more metrics than buffer can hold
       num_metrics = buffer_size * 5
@@ -231,12 +240,12 @@ defmodule PrismaticWeb.Metrics.LoadTest do
 
     @tag :slow
     test "handles rapid GC cycles under load" do
-      gc_count_before = :erlang.statistics(:garbage_collection) |> elem(0)
+      gc_count_before = :garbage_collection |> :erlang.statistics() |> elem(0)
 
       # Generate load that triggers GC
       Enum.each(1..5000, fn i ->
         # Create temporary large data structures
-        temp_data = Enum.into(1..100, %{}, fn j -> {j, "data_#{j}"} end)
+        temp_data = Map.new(1..100, fn j -> {j, "data_#{j}"} end)
         HistoryManager.record_metric(:"gc_test_#{rem(i, 50)}", i * 1.0, temp_data)
 
         if rem(i, 1000) == 0 do
@@ -244,16 +253,17 @@ defmodule PrismaticWeb.Metrics.LoadTest do
         end
       end)
 
-      gc_count_after = :erlang.statistics(:garbage_collection) |> elem(0)
+      gc_count_after = :garbage_collection |> :erlang.statistics() |> elem(0)
       gc_cycles = gc_count_after - gc_count_before
 
       IO.puts("\n[LOAD TEST] GC Cycle Test:")
       IO.puts("  - GC cycles triggered: #{gc_cycles}")
 
       # Verify system is still responsive after heavy GC
-      {time, {:ok, _summary}} = :timer.tc(fn ->
-        HistoryManager.get_all_metrics_summary()
-      end)
+      {time, {:ok, _summary}} =
+        :timer.tc(fn ->
+          HistoryManager.get_all_metrics_summary()
+        end)
 
       IO.puts("  - Post-GC response time: #{time} us")
 
@@ -266,15 +276,17 @@ defmodule PrismaticWeb.Metrics.LoadTest do
     test "handles many unique metric names efficiently" do
       num_unique_metrics = 10_000
 
-      {record_time, :ok} = :timer.tc(fn ->
-        Enum.each(1..num_unique_metrics, fn i ->
-          HistoryManager.record_metric(:"unique_metric_#{i}", i * 1.0)
+      {record_time, :ok} =
+        :timer.tc(fn ->
+          Enum.each(1..num_unique_metrics, fn i ->
+            HistoryManager.record_metric(:"unique_metric_#{i}", i * 1.0)
+          end)
         end)
-      end)
 
-      {summary_time, {:ok, summary}} = :timer.tc(fn ->
-        HistoryManager.get_all_metrics_summary()
-      end)
+      {summary_time, {:ok, summary}} =
+        :timer.tc(fn ->
+          HistoryManager.get_all_metrics_summary()
+        end)
 
       IO.puts("\n[LOAD TEST] Unique Metric Names Test:")
       IO.puts("  - Unique metrics: #{num_unique_metrics}")
@@ -294,8 +306,10 @@ defmodule PrismaticWeb.Metrics.LoadTest do
           Task.async(fn ->
             Enum.each(1..1000, fn i ->
               HistoryManager.record_metric(:"concurrent_rw_#{writer_id}", i * 1.0)
-              Process.sleep(1)  # Small delay to spread writes
+              # Small delay to spread writes
+              Process.sleep(1)
             end)
+
             :ok
           end)
         end)
@@ -307,6 +321,7 @@ defmodule PrismaticWeb.Metrics.LoadTest do
             results =
               Enum.map(1..100, fn _ ->
                 Process.sleep(10)
+
                 case HistoryManager.get_all_metrics_summary() do
                   {:ok, summary} -> {:ok, map_size(summary)}
                   error -> error
@@ -340,14 +355,15 @@ defmodule PrismaticWeb.Metrics.LoadTest do
     test "handles high-frequency latency recording", %{collector: collector} do
       num_records = 10_000
 
-      {time, :ok} = :timer.tc(fn ->
-        Enum.each(1..num_records, fn i ->
-          GenServer.cast(collector, {:record_latency, "load_op", i, %{seq: i}})
-        end)
+      {time, :ok} =
+        :timer.tc(fn ->
+          Enum.each(1..num_records, fn i ->
+            GenServer.cast(collector, {:record_latency, "load_op", i, %{seq: i}})
+          end)
 
-        # Wait for processing
-        Process.sleep(500)
-      end)
+          # Wait for processing
+          Process.sleep(500)
+        end)
 
       metrics = GenServer.call(collector, :get_latency_metrics)
 
@@ -363,18 +379,19 @@ defmodule PrismaticWeb.Metrics.LoadTest do
     test "handles mixed operation types under load", %{collector: collector} do
       num_operations = 5000
 
-      {time, :ok} = :timer.tc(fn ->
-        Enum.each(1..num_operations, fn i ->
-          case rem(i, 4) do
-            0 -> GenServer.cast(collector, {:record_latency, "op_#{rem(i, 10)}", i, %{}})
-            1 -> GenServer.cast(collector, {:record_throughput, "op_#{rem(i, 10)}", 1, %{}})
-            2 -> GenServer.cast(collector, {:record_error, "op_#{rem(i, 10)}", "test_error", %{}})
-            3 -> GenServer.cast(collector, {:update_circuit_breaker, "cb_#{rem(i, 5)}", "closed", %{}})
-          end
-        end)
+      {time, :ok} =
+        :timer.tc(fn ->
+          Enum.each(1..num_operations, fn i ->
+            case rem(i, 4) do
+              0 -> GenServer.cast(collector, {:record_latency, "op_#{rem(i, 10)}", i, %{}})
+              1 -> GenServer.cast(collector, {:record_throughput, "op_#{rem(i, 10)}", 1, %{}})
+              2 -> GenServer.cast(collector, {:record_error, "op_#{rem(i, 10)}", "test_error", %{}})
+              3 -> GenServer.cast(collector, {:update_circuit_breaker, "cb_#{rem(i, 5)}", "closed", %{}})
+            end
+          end)
 
-        Process.sleep(500)
-      end)
+          Process.sleep(500)
+        end)
 
       metrics = GenServer.call(collector, :get_all_metrics)
 
@@ -397,37 +414,41 @@ defmodule PrismaticWeb.Metrics.LoadTest do
     test "stable operation over 1 minute" do
       duration_seconds = 60
       rate_per_second = 100
-      check_interval = 10_000  # Check every 10 seconds
+      # Check every 10 seconds
+      check_interval = 10_000
 
       start_time = System.monotonic_time(:millisecond)
       metrics_recorded = :counters.new(1, [:atomics])
 
       # Start background writer
-      writer_task = Task.async(fn ->
-        end_time = start_time + duration_seconds * 1000
+      writer_task =
+        Task.async(fn ->
+          end_time = start_time + duration_seconds * 1000
 
-        Stream.repeatedly(fn -> :ok end)
-        |> Stream.take_while(fn _ ->
-          System.monotonic_time(:millisecond) < end_time
-        end)
-        |> Stream.each(fn _ ->
-          Enum.each(1..rate_per_second, fn i ->
-            HistoryManager.record_metric(:"extended_#{rem(i, 20)}", :rand.uniform() * 100)
-            :counters.add(metrics_recorded, 1, 1)
+          fn -> :ok end
+          |> Stream.repeatedly()
+          |> Stream.take_while(fn _ ->
+            System.monotonic_time(:millisecond) < end_time
           end)
-          Process.sleep(1000)
+          |> Enum.each(fn _ ->
+            Enum.each(1..rate_per_second, fn i ->
+              HistoryManager.record_metric(:"extended_#{rem(i, 20)}", :rand.uniform() * 100)
+              :counters.add(metrics_recorded, 1, 1)
+            end)
+
+            Process.sleep(1000)
+          end)
         end)
-        |> Stream.run()
-      end)
 
       # Monitor system health periodically
       health_checks =
         Enum.map(1..div(duration_seconds * 1000, check_interval), fn _ ->
           Process.sleep(check_interval)
 
-          {response_time, {:ok, summary}} = :timer.tc(fn ->
-            HistoryManager.get_all_metrics_summary()
-          end)
+          {response_time, {:ok, summary}} =
+            :timer.tc(fn ->
+              HistoryManager.get_all_metrics_summary()
+            end)
 
           memory = :erlang.memory(:total)
 
@@ -447,7 +468,9 @@ defmodule PrismaticWeb.Metrics.LoadTest do
       IO.puts("  - Total metrics: #{total_recorded}")
 
       Enum.each(health_checks, fn check ->
-        IO.puts("  - @#{check.timestamp}ms: #{check.response_time_us}us response, #{Float.round(check.memory_mb, 1)}MB memory")
+        IO.puts(
+          "  - @#{check.timestamp}ms: #{check.response_time_us}us response, #{Float.round(check.memory_mb, 1)}MB memory"
+        )
       end)
 
       # Verify stable operation

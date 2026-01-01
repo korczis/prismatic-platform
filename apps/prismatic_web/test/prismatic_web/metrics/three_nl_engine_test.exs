@@ -13,7 +13,10 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngineTest do
   use ExUnit.Case, async: true
 
   alias PrismaticWeb.Metrics.ThreeNLEngine
-  alias PrismaticWeb.Metrics.ThreeNLEngine.{LogicLayer, NeuralLayer, LinguisticLayer, FusionLayer}
+  alias PrismaticWeb.Metrics.ThreeNLEngine.FusionLayer
+  alias PrismaticWeb.Metrics.ThreeNLEngine.LinguisticLayer
+  alias PrismaticWeb.Metrics.ThreeNLEngine.LogicLayer
+  alias PrismaticWeb.Metrics.ThreeNLEngine.NeuralLayer
 
   @moduletag :three_nl
 
@@ -21,49 +24,59 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngineTest do
 
   defp generate_stable_history(count) do
     base_value = 100.0
-    for i <- 1..count do
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-        value: base_value + :rand.uniform() * 5 - 2.5,
-        context: %{index: i}
-      }
-    end
-    |> Enum.reverse()
+
+    for_result =
+      for i <- 1..count do
+        %{
+          timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+          value: base_value + :rand.uniform() * 5 - 2.5,
+          context: %{index: i}
+        }
+      end
+
+    Enum.reverse(for_result)
   end
 
   defp generate_increasing_history(count) do
-    for i <- 1..count do
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-        value: 100.0 + i * 2.0 + :rand.uniform() * 3,
-        context: %{index: i}
-      }
-    end
-    |> Enum.reverse()
+    for_result =
+      for i <- 1..count do
+        %{
+          timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+          value: 100.0 + i * 2.0 + :rand.uniform() * 3,
+          context: %{index: i}
+        }
+      end
+
+    Enum.reverse(for_result)
   end
 
   defp generate_decreasing_history(count) do
-    for i <- 1..count do
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-        value: 200.0 - i * 2.0 + :rand.uniform() * 3,
-        context: %{index: i}
-      }
-    end
-    |> Enum.reverse()
+    for_result =
+      for i <- 1..count do
+        %{
+          timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+          value: 200.0 - i * 2.0 + :rand.uniform() * 3,
+          context: %{index: i}
+        }
+      end
+
+    Enum.reverse(for_result)
   end
 
   defp generate_spike_history(count, spike_indices) do
-    for i <- 1..count do
-      base = 100.0 + :rand.uniform() * 5
-      value = if i in spike_indices, do: base * 3, else: base
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-        value: value,
-        context: %{index: i}
-      }
-    end
-    |> Enum.reverse()
+    for_result =
+      for i <- 1..count do
+        base = 100.0 + :rand.uniform() * 5
+        value = if i in spike_indices, do: base * 3, else: base
+
+        %{
+          timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+          value: value,
+          context: %{index: i}
+        }
+      end
+
+    Enum.reverse(for_result)
   end
 
   # L1 Logic Layer Tests
@@ -249,6 +262,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngineTest do
 
     test "generates insights from previous layer results", %{state: state} do
       history = generate_increasing_history(20)
+
       previous_results = [
         %{
           layer: :l1_logic,
@@ -276,6 +290,7 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngineTest do
 
     test "generates recommendations", %{state: state} do
       history = generate_stable_history(20)
+
       previous_results = [
         %{
           layer: :l2_neural,
@@ -370,7 +385,8 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngineTest do
     test "filters by confidence threshold" do
       layer_results = [
         %{layer: :l1_logic, confidence: 0.9, findings: %{}, processing_time_us: 100},
-        %{layer: :l2_neural, confidence: 0.5, findings: %{}, processing_time_us: 100},  # Below threshold
+        # Below threshold
+        %{layer: :l2_neural, confidence: 0.5, findings: %{}, processing_time_us: 100},
         %{layer: :l3_linguistic, confidence: 0.8, findings: %{}, processing_time_us: 100}
       ]
 
@@ -490,9 +506,10 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngineTest do
     test "analysis completes within acceptable time" do
       history = generate_stable_history(100)
 
-      {time_us, {:ok, _result}} = :timer.tc(fn ->
-        ThreeNLEngine.analyze(:perf_test, history)
-      end)
+      {time_us, {:ok, _result}} =
+        :timer.tc(fn ->
+          ThreeNLEngine.analyze(:perf_test, history)
+        end)
 
       # Should complete within 500ms
       assert time_us < 500_000
@@ -500,9 +517,10 @@ defmodule PrismaticWeb.Metrics.ThreeNLEngineTest do
 
     @tag :performance
     test "query processing is fast" do
-      {time_us, {:ok, _result}} = :timer.tc(fn ->
-        ThreeNLEngine.query("What is the status of latency?")
-      end)
+      {time_us, {:ok, _result}} =
+        :timer.tc(fn ->
+          ThreeNLEngine.query("What is the status of latency?")
+        end)
 
       # Should complete within 100ms
       assert time_us < 100_000

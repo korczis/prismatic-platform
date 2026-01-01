@@ -19,8 +19,8 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticWeb.Metrics.HistoryManager
   alias PrismaticWeb.Metrics.Collector
+  alias PrismaticWeb.Metrics.HistoryManager
 
   @moduletag :failure_scenarios
   @moduletag timeout: 120_000
@@ -69,9 +69,10 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
       IO.puts("  - Timeouts: #{timeouts}")
 
       # System should still be responsive after timeout storm
-      {time, result} = :timer.tc(fn ->
-        HistoryManager.get_all_metrics_summary()
-      end)
+      {time, result} =
+        :timer.tc(fn ->
+          HistoryManager.get_all_metrics_summary()
+        end)
 
       IO.puts("  - Recovery response: #{time}us")
 
@@ -122,6 +123,7 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
 
         # Kill and restart
         pid = Process.whereis(HistoryManager)
+
         if pid do
           Process.exit(pid, :kill)
           Process.sleep(50)
@@ -151,7 +153,8 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
       try do
         :ets.delete(@ets_table)
       catch
-        :error, :badarg -> :ok  # Expected - can't delete from outside owner
+        # Expected - can't delete from outside owner
+        :error, :badarg -> :ok
       end
 
       # System should still work
@@ -172,7 +175,8 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
         {:not_a_tuple, "invalid"},
         {{:metric, :timestamp}, nil},
         {{:metric, DateTime.utc_now()}, "not a map"},
-        {{:metric, DateTime.utc_now()}, %{no_value: true}},  # Missing required fields
+        # Missing required fields
+        {{:metric, DateTime.utc_now()}, %{no_value: true}}
       ]
 
       Enum.each(corrupt_entries, fn entry ->
@@ -203,7 +207,7 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
       result =
         Enum.reduce_while(1..max_iterations, 0, fn i, count ->
           try do
-            large_context = Enum.into(1..100, %{}, fn j -> {"k#{j}", "v#{j}"} end)
+            large_context = Map.new(1..100, fn j -> {"k#{j}", "v#{j}"} end)
             HistoryManager.record_metric(:"memory_test_#{i}", i * 1.0, large_context)
             {:cont, count + 1}
           rescue
@@ -247,8 +251,9 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
       corrupt_files = [
         {"metrics-history-corrupt1.json", "not json at all"},
         {"metrics-history-corrupt2.json", "{incomplete"},
-        {"metrics-history-corrupt3.json", "[]"},  # Valid JSON but wrong structure
-        {"metrics-history-corrupt4.json", "{\"metrics\": \"not a list\"}"},
+        # Valid JSON but wrong structure
+        {"metrics-history-corrupt3.json", "[]"},
+        {"metrics-history-corrupt4.json", ~s({"metrics": "not a list"})}
       ]
 
       Enum.each(corrupt_files, fn {filename, content} ->
@@ -273,7 +278,7 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
     test "handles missing session directory" do
       # Temporarily rename session directory
       session_dir = ".claude/session-context"
-      backup_dir = ".claude/session-context-backup-#{:rand.uniform(10000)}"
+      backup_dir = ".claude/session-context-backup-#{:rand.uniform(10_000)}"
 
       if File.exists?(session_dir) do
         File.rename!(session_dir, backup_dir)
@@ -294,6 +299,7 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
           if File.exists?(session_dir) do
             File.rm_rf!(session_dir)
           end
+
           File.rename!(backup_dir, session_dir)
         end
       end
@@ -326,8 +332,10 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
       # Emit events with bad data
       :telemetry.execute(
         [:observability, :latency, :measured],
-        %{duration: nil},  # Bad measurement
-        %{operation: nil}   # Bad metadata
+        # Bad measurement
+        %{duration: nil},
+        # Bad metadata
+        %{operation: nil}
       )
 
       Process.sleep(100)
@@ -401,9 +409,10 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
       Process.sleep(2000)
 
       # Should eventually respond
-      {time, result} = :timer.tc(fn ->
-        HistoryManager.get_all_metrics_summary()
-      end)
+      {time, result} =
+        :timer.tc(fn ->
+          HistoryManager.get_all_metrics_summary()
+        end)
 
       IO.puts("\n[FAILURE] Mailbox Flood Recovery:")
       IO.puts("  - Response time: #{time}us")
@@ -416,13 +425,14 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
   describe "data integrity failure scenarios" do
     test "handles concurrent modification during summary" do
       # Start summary in background
-      summary_task = Task.async(fn ->
-        # Do a slow summary while modifications happen
-        Enum.map(1..10, fn _ ->
-          Process.sleep(10)
-          HistoryManager.get_all_metrics_summary()
+      summary_task =
+        Task.async(fn ->
+          # Do a slow summary while modifications happen
+          Enum.map(1..10, fn _ ->
+            Process.sleep(10)
+            HistoryManager.get_all_metrics_summary()
+          end)
         end)
-      end)
 
       # Concurrently modify data
       Enum.each(1..100, fn i ->
@@ -434,24 +444,27 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
 
       # All summaries should be valid (even if different)
       assert Enum.all?(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               _ -> false
+             end)
     end
 
     test "handles analysis during rapid data insertion" do
       # Start inserting data
-      insert_task = Task.async(fn ->
-        Enum.each(1..500, fn i ->
-          now = DateTime.utc_now()
-          ts = DateTime.add(now, -rem(i, 100))
-          :ets.insert(@ets_table, {
-            {:analysis_during_insert, ts},
-            %{timestamp: ts, value: i * 1.0, context: %{}}
-          })
-          Process.sleep(1)
+      insert_task =
+        Task.async(fn ->
+          Enum.each(1..500, fn i ->
+            now = DateTime.utc_now()
+            ts = DateTime.add(now, -rem(i, 100))
+
+            :ets.insert(@ets_table, {
+              {:analysis_during_insert, ts},
+              %{timestamp: ts, value: i * 1.0, context: %{}}
+            })
+
+            Process.sleep(1)
+          end)
         end)
-      end)
 
       # Try to analyze while inserting
       analysis_results =
@@ -464,11 +477,11 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
 
       # All analysis calls should either succeed or fail gracefully
       assert Enum.all?(analysis_results, fn
-        {:ok, _} -> true
-        {:error, :insufficient_data} -> true
-        {:error, :metric_not_found} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               {:error, :insufficient_data} -> true
+               {:error, :metric_not_found} -> true
+               _ -> false
+             end)
     end
   end
 

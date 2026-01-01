@@ -18,8 +18,8 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticWeb.Metrics.HistoryManager
   alias PrismaticWeb.Metrics.Collector
+  alias PrismaticWeb.Metrics.HistoryManager
 
   @moduletag :edge_cases
   @moduletag timeout: 60_000
@@ -79,7 +79,8 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
       large_values = [
         1.0e100,
         1.0e200,
-        1.0e308,  # Near max float
+        # Near max float
+        1.0e308,
         Float.max_finite()
       ]
 
@@ -111,19 +112,23 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
         :nan ->
           result = HistoryManager.record_metric(:nan_test, nan)
           assert result in [:ok, {:error, :invalid_value}] or match?({:error, _}, result)
+
         _ ->
           # If we can't create NaN, skip
           :ok
       end
     rescue
-      ArithmeticError -> :ok  # Division by zero might throw
+      # Division by zero might throw
+      ArithmeticError -> :ok
     end
 
     test "handles floating point precision edge cases" do
       # Values that might have precision issues
       precision_values = [
-        0.1 + 0.2,  # Famous 0.30000000000000004
-        1.0 / 3.0,  # Repeating decimal
+        # Famous 0.30000000000000004
+        0.1 + 0.2,
+        # Repeating decimal
+        1.0 / 3.0,
         :math.pi(),
         :math.sqrt(2)
       ]
@@ -260,7 +265,8 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
         float: 3.14,
         boolean: true,
         list: [1, 2, 3],
-        tuple_as_list: [1, 2],  # Tuples may not serialize well
+        # Tuples may not serialize well
+        tuple_as_list: [1, 2],
         atom: :test_atom,
         datetime: DateTime.utc_now()
       }
@@ -286,11 +292,12 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
   describe "time boundary edge cases" do
     test "handles metrics recorded at exact second boundaries" do
       # Record at exact second
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      now = DateTime.truncate(DateTime.utc_now(), :second)
 
-      assert :ok = HistoryManager.record_metric(:second_boundary, 1.0, %{
-        recorded_at: now
-      })
+      assert :ok =
+               HistoryManager.record_metric(:second_boundary, 1.0, %{
+                 recorded_at: now
+               })
     end
 
     test "handles rapid consecutive recordings" do
@@ -310,7 +317,9 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
     test "handles very old timestamps in analysis" do
       # Insert data with old timestamp directly to ETS
-      old_time = DateTime.add(DateTime.utc_now(), -365 * 24 * 3600)  # 1 year ago
+      # 1 year ago
+      old_time = DateTime.add(DateTime.utc_now(), -365 * 24 * 3600)
+
       :ets.insert(@ets_table, {
         {:old_data, old_time},
         %{timestamp: old_time, value: 1.0, context: %{}}
@@ -323,7 +332,9 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
     test "handles future timestamps gracefully" do
       # Insert data with future timestamp
-      future_time = DateTime.add(DateTime.utc_now(), 365 * 24 * 3600)  # 1 year ahead
+      # 1 year ahead
+      future_time = DateTime.add(DateTime.utc_now(), 365 * 24 * 3600)
+
       :ets.insert(@ets_table, {
         {:future_data, future_time},
         %{timestamp: future_time, value: 1.0, context: %{}}
@@ -344,7 +355,8 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
     test "handles limit of 1" do
       Enum.each(1..10, fn i ->
-        Process.sleep(10)  # Ensure different timestamps
+        # Ensure different timestamps
+        Process.sleep(10)
         HistoryManager.record_metric(:limit_one_test, i * 1.0)
       end)
 
@@ -374,8 +386,10 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
   describe "trend analysis edge cases" do
     test "handles analysis with exactly 3 data points" do
       now = DateTime.utc_now()
+
       Enum.each(1..3, fn i ->
         ts = DateTime.add(now, -i)
+
         :ets.insert(@ets_table, {
           {:min_analysis, ts},
           %{timestamp: ts, value: i * 1.0, context: %{}}
@@ -388,8 +402,10 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
     test "handles analysis with exactly 2 data points" do
       now = DateTime.utc_now()
+
       Enum.each(1..2, fn i ->
         ts = DateTime.add(now, -i)
+
         :ets.insert(@ets_table, {
           {:two_points, ts},
           %{timestamp: ts, value: i * 1.0, context: %{}}
@@ -402,11 +418,14 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
     test "handles analysis with all identical values" do
       now = DateTime.utc_now()
+
       Enum.each(1..10, fn i ->
         ts = DateTime.add(now, -i)
+
         :ets.insert(@ets_table, {
           {:identical_values, ts},
-          %{timestamp: ts, value: 5.0, context: %{}}  # All same value
+          # All same value
+          %{timestamp: ts, value: 5.0, context: %{}}
         })
       end)
 
@@ -419,9 +438,11 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
     test "handles analysis with alternating values" do
       now = DateTime.utc_now()
+
       Enum.each(1..10, fn i ->
         ts = DateTime.add(now, -i)
         value = if rem(i, 2) == 0, do: 10.0, else: 0.0
+
         :ets.insert(@ets_table, {
           {:alternating, ts},
           %{timestamp: ts, value: value, context: %{}}
@@ -477,7 +498,8 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
     test "handles single latency measurement", %{collector: collector} do
       GenServer.cast(collector, {:record_latency, "single_op", 100, %{}})
-      Process.sleep(100)  # Increased wait time
+      # Increased wait time
+      Process.sleep(100)
 
       metrics = GenServer.call(collector, :get_latency_metrics)
       # Either records the value or is empty (race condition possible)
@@ -494,7 +516,8 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
       status = GenServer.call(collector, :get_circuit_breaker_status)
       breaker = Enum.find(status.breakers, &(&1.name == "test_breaker"))
-      assert breaker.state == "closed"  # Last state
+      # Last state
+      assert breaker.state == "closed"
     end
 
     test "handles very high error rate", %{collector: collector} do
@@ -502,7 +525,9 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
       Enum.each(1..100, fn i ->
         GenServer.cast(collector, {:record_error, "error_op", "error_#{rem(i, 5)}", %{}})
       end)
-      Process.sleep(200)  # Increased wait time for async processing
+
+      # Increased wait time for async processing
+      Process.sleep(200)
 
       metrics = GenServer.call(collector, :get_error_metrics)
       # Allow some tolerance for async processing

@@ -45,8 +45,10 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
 
   describe "metric recording invariants" do
     property "recorded values are retrievable" do
-      check all value <- float(min: -1.0e10, max: 1.0e10),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              value <- float(min: -1.0e10, max: 1.0e10),
+              run_id <- integer(1..1_000_000)
+            ) do
         # Use unique metric name per property check iteration
         metric_name = :"prop_retrieve_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
@@ -60,8 +62,10 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
     end
 
     property "metric count is non-negative" do
-      check all values <- list_of(float(min: -1000, max: 1000), min_length: 1, max_length: 50),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              values <- list_of(float(min: -1000, max: 1000), min_length: 1, max_length: 50),
+              run_id <- integer(1..1_000_000)
+            ) do
         # Use unique metric name per property check iteration
         metric_name = :"prop_count_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
@@ -78,8 +82,10 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
     end
 
     property "recorded metrics have valid timestamps" do
-      check all value <- float(min: 0, max: 100),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              value <- float(min: 0, max: 100),
+              run_id <- integer(1..1_000_000)
+            ) do
         before = DateTime.utc_now()
         # Use unique metric name per property check iteration
         metric_name = :"prop_timestamp_#{run_id}_#{:erlang.unique_integer([:positive])}"
@@ -102,15 +108,20 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
 
   describe "statistical properties" do
     property "average is between min and max" do
-      check all values <- list_of(float(min: -100, max: 100), min_length: 3, max_length: 20),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              values <- list_of(float(min: -100, max: 100), min_length: 3, max_length: 20),
+              run_id <- integer(1..1_000_000)
+            ) do
         # Use unique metric name per property check iteration
         metric_name = :"prop_avg_bounds_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
         now = DateTime.utc_now()
-        Enum.with_index(values)
+
+        values
+        |> Enum.with_index()
         |> Enum.each(fn {v, i} ->
           ts = DateTime.add(now, -i)
+
           :ets.insert(@ets_table, {
             {metric_name, ts},
             %{timestamp: ts, value: v, context: %{}}
@@ -128,15 +139,20 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
     end
 
     property "min is less than or equal to max" do
-      check all values <- list_of(float(min: -1000, max: 1000), min_length: 1, max_length: 50),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              values <- list_of(float(min: -1000, max: 1000), min_length: 1, max_length: 50),
+              run_id <- integer(1..1_000_000)
+            ) do
         # Use unique metric name per property check iteration
         metric_name = :"prop_min_max_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
         now = DateTime.utc_now()
-        Enum.with_index(values)
+
+        values
+        |> Enum.with_index()
         |> Enum.each(fn {v, i} ->
           ts = DateTime.add(now, -i)
+
           :ets.insert(@ets_table, {
             {metric_name, ts},
             %{timestamp: ts, value: v, context: %{}}
@@ -152,14 +168,18 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
     end
 
     property "count equals number of recorded values" do
-      check all num_values <- integer(1..20),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              num_values <- integer(1..20),
+              run_id <- integer(1..1_000_000)
+            ) do
         # Use unique metric name per property check iteration to avoid cross-test contamination
         metric_name = :"prop_count_exact_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
         now = DateTime.utc_now()
+
         Enum.each(1..num_values, fn i ->
           ts = DateTime.add(now, -i)
+
           :ets.insert(@ets_table, {
             {metric_name, ts},
             %{timestamp: ts, value: i * 1.0, context: %{}}
@@ -177,14 +197,19 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
 
   describe "ordering properties" do
     property "history is ordered by timestamp descending" do
-      check all values <- list_of(float(min: 0, max: 100), min_length: 5, max_length: 20),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              values <- list_of(float(min: 0, max: 100), min_length: 5, max_length: 20),
+              run_id <- integer(1..1_000_000)
+            ) do
         metric_name = :"prop_order_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
         now = DateTime.utc_now()
-        Enum.with_index(values)
+
+        values
+        |> Enum.with_index()
         |> Enum.each(fn {v, i} ->
           ts = DateTime.add(now, -i)
+
           :ets.insert(@ets_table, {
             {metric_name, ts},
             %{timestamp: ts, value: v, context: %{}}
@@ -197,9 +222,11 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
           timestamps = Enum.map(history, & &1.timestamp)
 
           pairs = Enum.zip(timestamps, Enum.drop(timestamps, 1))
-          all_descending = Enum.all?(pairs, fn {newer, older} ->
-            DateTime.compare(newer, older) in [:gt, :eq]
-          end)
+
+          all_descending =
+            Enum.all?(pairs, fn {newer, older} ->
+              DateTime.compare(newer, older) in [:gt, :eq]
+            end)
 
           assert all_descending, "History not in descending order"
         end
@@ -207,14 +234,18 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
     end
 
     property "limit respects requested count" do
-      check all num_values <- integer(5..30),
-                limit <- integer(1..10),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              num_values <- integer(5..30),
+              limit <- integer(1..10),
+              run_id <- integer(1..1_000_000)
+            ) do
         metric_name = :"prop_limit_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
         now = DateTime.utc_now()
+
         Enum.each(1..num_values, fn i ->
           ts = DateTime.add(now, -i)
+
           :ets.insert(@ets_table, {
             {metric_name, ts},
             %{timestamp: ts, value: i * 1.0, context: %{}}
@@ -231,9 +262,11 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
 
   describe "context preservation properties" do
     property "context is preserved through storage" do
-      check all string_val <- string(:alphanumeric, min_length: 1, max_length: 50),
-                int_val <- integer(),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              string_val <- string(:alphanumeric, min_length: 1, max_length: 50),
+              int_val <- integer(),
+              run_id <- integer(1..1_000_000)
+            ) do
         context = %{
           string_key: string_val,
           int_key: int_val
@@ -255,14 +288,19 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
 
   describe "trend analysis properties" do
     property "trend confidence is between 0 and 1" do
-      check all values <- list_of(float(min: 0, max: 100), min_length: 5, max_length: 30),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              values <- list_of(float(min: 0, max: 100), min_length: 5, max_length: 30),
+              run_id <- integer(1..1_000_000)
+            ) do
         metric_name = :"prop_trend_conf_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
         now = DateTime.utc_now()
-        Enum.with_index(values)
+
+        values
+        |> Enum.with_index()
         |> Enum.each(fn {v, i} ->
           ts = DateTime.add(now, -i)
+
           :ets.insert(@ets_table, {
             {metric_name, ts},
             %{timestamp: ts, value: v, context: %{}}
@@ -286,14 +324,19 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
     end
 
     property "trend direction is valid enum value" do
-      check all values <- list_of(float(min: -50, max: 50), min_length: 5, max_length: 20),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              values <- list_of(float(min: -50, max: 50), min_length: 5, max_length: 20),
+              run_id <- integer(1..1_000_000)
+            ) do
         metric_name = :"prop_trend_dir_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
         now = DateTime.utc_now()
-        Enum.with_index(values)
+
+        values
+        |> Enum.with_index()
         |> Enum.each(fn {v, i} ->
           ts = DateTime.add(now, -i)
+
           :ets.insert(@ets_table, {
             {metric_name, ts},
             %{timestamp: ts, value: v, context: %{}}
@@ -313,18 +356,23 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
     end
 
     property "increasing sequence has positive or zero slope" do
-      check all start <- float(min: 0, max: 100),
-                increment <- float(min: 0.1, max: 10),
-                length <- integer(5..20),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              start <- float(min: 0, max: 100),
+              increment <- float(min: 0.1, max: 10),
+              length <- integer(5..20),
+              run_id <- integer(1..1_000_000)
+            ) do
         metric_name = :"prop_inc_slope_#{run_id}_#{:erlang.unique_integer([:positive])}"
         values = Enum.map(0..(length - 1), fn i -> start + increment * i end)
 
         now = DateTime.utc_now()
         # Insert oldest first, newest last
-        Enum.with_index(Enum.reverse(values))
+        values
+        |> Enum.reverse()
+        |> Enum.with_index()
         |> Enum.each(fn {v, i} ->
           ts = DateTime.add(now, -i)
+
           :ets.insert(@ets_table, {
             {metric_name, ts},
             %{timestamp: ts, value: v, context: %{}}
@@ -349,16 +397,19 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
 
   describe "idempotency and consistency" do
     property "multiple reads return consistent data" do
-      check all value <- float(min: 0, max: 100),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              value <- float(min: 0, max: 100),
+              run_id <- integer(1..1_000_000)
+            ) do
         metric_name = :"prop_consistent_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
         :ok = HistoryManager.record_metric(metric_name, value)
 
         # Read multiple times
-        results = Enum.map(1..5, fn _ ->
-          HistoryManager.get_recent_history(metric_name, limit: 10)
-        end)
+        results =
+          Enum.map(1..5, fn _ ->
+            HistoryManager.get_recent_history(metric_name, limit: 10)
+          end)
 
         # All reads should return same value
         case hd(results) do
@@ -381,14 +432,19 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
     end
 
     property "summary statistics are deterministic" do
-      check all values <- list_of(float(min: -100, max: 100), min_length: 3, max_length: 15),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              values <- list_of(float(min: -100, max: 100), min_length: 3, max_length: 15),
+              run_id <- integer(1..1_000_000)
+            ) do
         metric_name = :"prop_deterministic_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
         now = DateTime.utc_now()
-        Enum.with_index(values)
+
+        values
+        |> Enum.with_index()
         |> Enum.each(fn {v, i} ->
           ts = DateTime.add(now, -i)
+
           :ets.insert(@ets_table, {
             {metric_name, ts},
             %{timestamp: ts, value: v, context: %{}}
@@ -396,9 +452,10 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
         end)
 
         # Get summary multiple times
-        summaries = Enum.map(1..3, fn _ ->
-          HistoryManager.get_all_metrics_summary()
-        end)
+        summaries =
+          Enum.map(1..3, fn _ ->
+            HistoryManager.get_all_metrics_summary()
+          end)
 
         # All should be identical
         [{:ok, first} | rest] = summaries
@@ -417,14 +474,19 @@ defmodule PrismaticWeb.Metrics.PropertyBasedTest do
 
   describe "NABLA uncertainty properties" do
     property "uncertainty is between 0 and 1 when normalized" do
-      check all values <- list_of(float(min: 0.1, max: 100), min_length: 5, max_length: 20),
-                run_id <- integer(1..1_000_000) do
+      check all(
+              values <- list_of(float(min: 0.1, max: 100), min_length: 5, max_length: 20),
+              run_id <- integer(1..1_000_000)
+            ) do
         metric_name = :"prop_nabla_#{run_id}_#{:erlang.unique_integer([:positive])}"
 
         now = DateTime.utc_now()
-        Enum.with_index(values)
+
+        values
+        |> Enum.with_index()
         |> Enum.each(fn {v, i} ->
           ts = DateTime.add(now, -i)
+
           :ets.insert(@ets_table, {
             {metric_name, ts},
             %{timestamp: ts, value: v, context: %{}}

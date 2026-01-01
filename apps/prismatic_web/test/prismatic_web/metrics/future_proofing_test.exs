@@ -12,15 +12,14 @@ defmodule PrismaticWeb.Metrics.FutureProofingTest do
   """
 
   use ExUnit.Case, async: false
-  doctest PrismaticWeb.Metrics.MigrationFramework
-  doctest PrismaticWeb.Metrics.PluginSystem
 
-  alias PrismaticWeb.Metrics.{
-    MigrationFramework,
-    PluginSystem,
-    HealthMonitoring,
-    OperationalToolkit
-  }
+  alias PrismaticWeb.Metrics.HealthMonitoring
+  alias PrismaticWeb.Metrics.MigrationFramework
+  alias PrismaticWeb.Metrics.OperationalToolkit
+  alias PrismaticWeb.Metrics.PluginSystem
+
+  doctest MigrationFramework
+  doctest PluginSystem
 
   # ============================================================================
   # Migration Framework Tests
@@ -87,7 +86,8 @@ defmodule PrismaticWeb.Metrics.FutureProofingTest do
     end
 
     test "detects invalid data" do
-      invalid_data = %{value: 100.5}  # Missing timestamp and context
+      # Missing timestamp and context
+      invalid_data = %{value: 100.5}
 
       assert {:invalid, missing} = MigrationFramework.validate_data(invalid_data, "1.0.0")
       assert :timestamp in missing
@@ -463,9 +463,10 @@ defmodule PrismaticWeb.Metrics.FutureProofingTest do
     end
 
     test "handles concurrent health checks" do
-      tasks = for _ <- 1..10 do
-        Task.async(fn -> HealthMonitoring.check_health() end)
-      end
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn -> HealthMonitoring.check_health() end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, &match?({:ok, _}, &1))

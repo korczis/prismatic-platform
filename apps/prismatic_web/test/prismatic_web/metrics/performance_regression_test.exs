@@ -18,8 +18,8 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticWeb.Metrics.HistoryManager
   alias PrismaticWeb.Metrics.Collector
+  alias PrismaticWeb.Metrics.HistoryManager
 
   @moduletag :performance_regression
   @moduletag timeout: 300_000
@@ -27,11 +27,16 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
   @ets_table :metrics_history
 
   # Performance baselines (adjust based on your hardware)
-  @baseline_record_latency_p99_us 5000      # 5ms P99 for record
-  @baseline_summary_latency_p99_us 50_000   # 50ms P99 for summary
-  @baseline_history_latency_p99_us 10_000   # 10ms P99 for history retrieval
-  @baseline_throughput_ops_sec 5000         # 5000 ops/sec minimum
-  @baseline_memory_growth_mb_per_1000 5     # Max 5MB growth per 1000 metrics
+  # 5ms P99 for record
+  @baseline_record_latency_p99_us 5000
+  # 50ms P99 for summary
+  @baseline_summary_latency_p99_us 50_000
+  # 10ms P99 for history retrieval
+  @baseline_history_latency_p99_us 10_000
+  # 5000 ops/sec minimum
+  @baseline_throughput_ops_sec 5000
+  # Max 5MB growth per 1000 metrics
+  @baseline_memory_growth_mb_per_1000 5
 
   setup do
     # Ensure HistoryManager is running
@@ -64,9 +69,11 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
       # Measure latencies
       latencies =
         Enum.map(1..num_samples, fn i ->
-          {time, :ok} = :timer.tc(fn ->
-            HistoryManager.record_metric(:"latency_reg_#{rem(i, 50)}", i * 1.0)
-          end)
+          {time, :ok} =
+            :timer.tc(fn ->
+              HistoryManager.record_metric(:"latency_reg_#{rem(i, 50)}", i * 1.0)
+            end)
+
           time
         end)
 
@@ -89,7 +96,8 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
 
       IO.puts(report)
 
-      assert p99 <= @baseline_record_latency_p99_us * 2,  # Allow 2x baseline for CI variability
+      # Allow 2x baseline for CI variability
+      assert p99 <= @baseline_record_latency_p99_us * 2,
              "P99 latency regression: #{p99}us > #{@baseline_record_latency_p99_us * 2}us"
     end
 
@@ -103,9 +111,11 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
 
       latencies =
         Enum.map(1..num_samples, fn _ ->
-          {time, {:ok, _}} = :timer.tc(fn ->
-            HistoryManager.get_all_metrics_summary()
-          end)
+          {time, {:ok, _}} =
+            :timer.tc(fn ->
+              HistoryManager.get_all_metrics_summary()
+            end)
+
           time
         end)
 
@@ -134,6 +144,7 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
       Enum.each(1..100, fn i ->
         now = DateTime.utc_now()
         ts = DateTime.add(now, -i)
+
         :ets.insert(@ets_table, {
           {:history_latency_test, ts},
           %{timestamp: ts, value: i * 1.0, context: %{}}
@@ -144,9 +155,11 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
 
       latencies =
         Enum.map(1..num_samples, fn _ ->
-          {time, {:ok, _}} = :timer.tc(fn ->
-            HistoryManager.get_recent_history(:history_latency_test, limit: 50)
-          end)
+          {time, {:ok, _}} =
+            :timer.tc(fn ->
+              HistoryManager.get_recent_history(:history_latency_test, limit: 50)
+            end)
+
           time
         end)
 
@@ -170,21 +183,22 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
 
   describe "throughput regression tests" do
     test "record throughput meets baseline" do
-      duration_ms = 5000  # 5 seconds
+      # 5 seconds
+      duration_ms = 5000
       start_time = System.monotonic_time(:millisecond)
       count = :counters.new(1, [:atomics])
 
       # Run for duration
-      Stream.repeatedly(fn -> :ok end)
+      fn -> :ok end
+      |> Stream.repeatedly()
       |> Stream.take_while(fn _ ->
         System.monotonic_time(:millisecond) - start_time < duration_ms
       end)
-      |> Stream.each(fn _ ->
+      |> Enum.each(fn _ ->
         i = :counters.get(count, 1)
         HistoryManager.record_metric(:"throughput_test_#{rem(i, 100)}", i * 1.0)
         :counters.add(count, 1, 1)
       end)
-      |> Stream.run()
 
       elapsed_sec = (System.monotonic_time(:millisecond) - start_time) / 1000
       total_ops = :counters.get(count, 1)
@@ -236,7 +250,7 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
       report = """
 
       [PERF REGRESSION] Concurrent Throughput Scaling:
-      #{Enum.map(results, fn {w, ops} -> "  - #{w} workers: #{Float.round(ops, 0)} ops/sec" end) |> Enum.join("\n")}
+      #{Enum.map_join(results, "\n", fn {w, ops} -> "  - #{w} workers: #{Float.round(ops, 0)} ops/sec" end)}
       """
 
       IO.puts(report)
@@ -309,11 +323,13 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
 
       # Check for consistent growth pattern (leak indicator)
       memories = Enum.map(Enum.reverse(samples), fn {_, mem} -> mem end)
+
       growth_rates =
-        Enum.zip(memories, Enum.drop(memories, 1))
+        memories
+        |> Enum.zip(Enum.drop(memories, 1))
         |> Enum.map(fn {prev, curr} -> (curr - prev) / prev * 100 end)
 
-      avg_growth_rate = if growth_rates != [], do: Enum.sum(growth_rates) / length(growth_rates), else: 0
+      avg_growth_rate = if growth_rates == [], do: 0, else: Enum.sum(growth_rates) / length(growth_rates)
 
       report = """
 
@@ -351,9 +367,11 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
 
       latencies =
         Enum.map(1..num_samples, fn _ ->
-          {time, _} = :timer.tc(fn ->
-            GenServer.call(collector, :get_all_metrics)
-          end)
+          {time, _} =
+            :timer.tc(fn ->
+              GenServer.call(collector, :get_all_metrics)
+            end)
+
           time
         end)
 
@@ -379,8 +397,10 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
     test "trend analysis performance within bounds" do
       # Setup data
       now = DateTime.utc_now()
+
       Enum.each(1..100, fn i ->
         ts = DateTime.add(now, -i)
+
         :ets.insert(@ets_table, {
           {:analysis_perf, ts},
           %{timestamp: ts, value: :rand.uniform() * 100, context: %{}}
@@ -391,9 +411,11 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
 
       latencies =
         Enum.map(1..num_samples, fn _ ->
-          {time, _} = :timer.tc(fn ->
-            HistoryManager.analyze_trends(:analysis_perf, confidence_threshold: 0.0)
-          end)
+          {time, _} =
+            :timer.tc(fn ->
+              HistoryManager.analyze_trends(:analysis_perf, confidence_threshold: 0.0)
+            end)
+
           time
         end)
 
