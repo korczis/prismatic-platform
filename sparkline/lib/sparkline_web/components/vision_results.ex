@@ -43,9 +43,7 @@ defmodule SparklineWeb.Components.VisionResults do
     """
   end
 
-  @doc """
-  Summary card component - always visible.
-  """
+  # Summary card component - always visible.
   attr :result, :map, required: true
   attr :id, :string, required: true
 
@@ -148,9 +146,7 @@ defmodule SparklineWeb.Components.VisionResults do
     """
   end
 
-  @doc """
-  Educational warnings component for truth laundering detection.
-  """
+  # Educational warnings component for truth laundering detection.
   attr :laundering, :map, required: true
   attr :id, :string, required: true
 
@@ -240,9 +236,7 @@ defmodule SparklineWeb.Components.VisionResults do
     """
   end
 
-  @doc """
-  Details section component - expandable perception results.
-  """
+  # Details section component - expandable perception results.
   attr :result, :map, required: true
   attr :id, :string, required: true
 
@@ -335,9 +329,7 @@ defmodule SparklineWeb.Components.VisionResults do
     """
   end
 
-  @doc """
-  Technical section component - expandable technical details.
-  """
+  # Technical section component - expandable technical details.
   attr :result, :map, required: true
   attr :id, :string, required: true
 

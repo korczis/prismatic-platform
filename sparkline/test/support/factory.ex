@@ -4,6 +4,55 @@ defmodule Sparkline.Factory do
   Simplified version that doesn't require database access.
   """
 
+  alias Sparkline.Repo
+
+  # Helper function to hash passwords, checking if Bcrypt is available
+  defp hash_password(password) do
+    if Code.ensure_loaded?(Bcrypt) do
+      apply(Bcrypt, :hash_pwd_salt, [password])
+    else
+      # Fallback for testing without Bcrypt - not secure, just for tests
+      :crypto.hash(:sha256, password) |> Base.encode64()
+    end
+  end
+
+  # ExMachina-like insert function
+  def insert(factory_name, attrs \\ %{}) do
+    build(factory_name, attrs)
+    |> Repo.insert!()
+  end
+
+  def build(:user, attrs) do
+    default = %Sparkline.Auth.User{
+      id: Ecto.UUID.generate(),
+      email: "test_#{:rand.uniform(999999)}@example.com",
+      hashed_password: hash_password("password123"),
+      confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+    }
+    struct!(default, Enum.into(attrs, []))
+  end
+
+  def build(:workspace, attrs) do
+    default = %Sparkline.Workspace.Workspace{
+      id: Ecto.UUID.generate(),
+      name: "Test Workspace",
+      slug: "test-workspace-#{:rand.uniform(999999)}",
+      max_api_calls_per_month: 10_000,
+      max_analyses_per_month: 1_000
+    }
+    struct!(default, Enum.into(attrs, []))
+  end
+
+  def build(:api_key, attrs) do
+    default = %Sparkline.Auth.ApiKey{
+      id: Ecto.UUID.generate(),
+      key_hash: "test_key_hash_#{:rand.uniform(999999)}",
+      key_prefix: "sk_test_",
+      name: "Test API Key"
+    }
+    struct!(default, Enum.into(attrs, []))
+  end
+
   # Vision Test Factories
   def vision_analysis_result_factory(attrs \\ %{}) do
     Map.merge(%{

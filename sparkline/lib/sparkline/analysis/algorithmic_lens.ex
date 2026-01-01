@@ -8,6 +8,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
   epistemic confidence levels.
   """
 
+  require Logger
   alias Sparkline.Analysis.AlgorithmicLensThresholds
 
   @doc """
@@ -23,10 +24,11 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
   ## Returns
     Map containing summary and per-platform algorithmic analysis
   """
-  @spec build(map(), map(), map() | nil, float(), atom() | boolean()) :: map()
+  @spec build(map(), map(), map() | nil, float(), atom() | boolean()) :: {:ok, map()} | {:error, String.t()}
   def build(features, platform_gates, epistemic, confidence_score, verdict) do
-    # CRITICAL: Normalize platform_gates FIRST to prevent BadMapError crashes
-    platform_gates = normalize_platform_gates(platform_gates)
+    try do
+      # CRITICAL: Normalize platform_gates FIRST to prevent BadMapError crashes
+      platform_gates = normalize_platform_gates(platform_gates)
 
     # Defensive programming: ensure all inputs are valid
     features = ensure_map(features, "features")
@@ -119,22 +121,28 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
     |> Map.new()
     rescue
       error ->
-        require Logger
         Logger.error("AlgorithmicLens: Failed to build platform_lens: #{inspect(error)}")
         %{}  # Return empty map on failure
     end
 
-    # Final result structure with guaranteed shape
-    %{
-      summary: %{
-        overall_reach_probability: normalize_score(overall_reach),
-        divergence_gap: normalize_score(divergence_gap),
-        divergence_band: divergence_band,
-        primary_tension: primary_tension,
-        disclaimer: disclaimer
-      },
-      platform_lens: platform_lens
-    }
+      # Final result structure with guaranteed shape
+      result = %{
+        summary: %{
+          overall_reach_probability: normalize_score(overall_reach),
+          divergence_gap: normalize_score(divergence_gap),
+          divergence_band: divergence_band,
+          primary_tension: primary_tension,
+          disclaimer: disclaimer
+        },
+        platform_lens: platform_lens
+      }
+
+      {:ok, result}
+    rescue
+      e ->
+        Logger.warning("AlgorithmicLens.build failed: #{inspect(e)}")
+        {:error, "AlgorithmicLens processing failed: #{Exception.message(e)}"}
+    end
   end
 
   # Compute platform-specific reach probabilities based on heuristics
@@ -172,7 +180,6 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
     |> Map.new()
       rescue
         error ->
-          require Logger
           Logger.error("AlgorithmicLens: Failed to compute platform probabilities: #{inspect(error)}")
           %{}  # Return empty map on failure
       end
@@ -406,12 +413,26 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
 
   # Calculate evidence backing score from epistemic data
   defp evidence_backing_score(epistemic) do
-    evidence = Map.get(epistemic, :evidence, %{})
+    evidence = safe_get_evidence(epistemic)
 
-    # Count different types of evidence
-    source_count = length(Map.get(evidence, :sources, []))
-    citation_count = length(Map.get(evidence, :citations, []))
-    data_points = length(Map.get(evidence, :data_points, []))
+    # Count different types of evidence - evidence is now guaranteed to be a list or map
+    source_count = case evidence do
+      evidence_map when is_map(evidence_map) ->
+        length(Map.get(evidence_map, :sources, []))
+      _ -> 0
+    end
+
+    citation_count = case evidence do
+      evidence_map when is_map(evidence_map) ->
+        length(Map.get(evidence_map, :citations, []))
+      _ -> 0
+    end
+
+    data_points = case evidence do
+      evidence_map when is_map(evidence_map) ->
+        length(Map.get(evidence_map, :data_points, []))
+      _ -> 0
+    end
 
     # Calculate normalized score
     total_evidence = source_count + citation_count + data_points
@@ -687,11 +708,23 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
 
   defp normalize_score(_), do: 0.0
 
+  # Safe evidence extraction helper to prevent crashes
+  defp safe_get_evidence(nil), do: %{}
+  defp safe_get_evidence(epistemic) when is_map(epistemic) do
+    case Map.get(epistemic, :evidence) do
+      evidence when is_map(evidence) -> evidence
+      evidence when is_list(evidence) ->
+        # Convert list to map structure if needed
+        %{sources: evidence, citations: [], data_points: []}
+      _ -> %{}
+    end
+  end
+  defp safe_get_evidence(_), do: %{}
+
   # CRITICAL: Normalize platform_gates to prevent BadMapError crashes
   # Handles: nil, lists, invalid maps, missing keys, malformed structures
   @doc false
   defp normalize_platform_gates(nil) do
-    require Logger
     Logger.debug("AlgorithmicLens: platform_gates was nil, using default structure")
     %{
       verdict: :unknown,
@@ -700,8 +733,6 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
   end
 
   defp normalize_platform_gates(gates) when is_list(gates) do
-    require Logger
-
     # Handle list of error maps like [%{reason: "..."}]
     cond do
       # Check if it's an error list
@@ -748,13 +779,30 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
         scores
       scores when is_list(scores) ->
         # Convert list to map if possible
-        require Logger
         Logger.debug("AlgorithmicLens: platform_scores is a list, converting to map")
         Enum.reduce(scores, %{}, fn
           {k, v}, acc -> Map.put(acc, to_string(k), v)
           %{platform: p, score: s}, acc -> Map.put(acc, to_string(p), s)
+          %{"platform" => p, "score" => s}, acc -> Map.put(acc, to_string(p), s)
           _, acc -> acc
         end)
+      nil ->
+        # If platform_scores doesn't exist, check if gates itself has platform data
+        # This handles the case where platform_gates IS the platform_scores
+        if Map.has_key?(gates, "x") or Map.has_key?(gates, :x) or
+           Map.has_key?(gates, "linkedin") or Map.has_key?(gates, :linkedin) or
+           Map.has_key?(gates, "twitter") or Map.has_key?(gates, :twitter) do
+          # gates itself contains platform scores - extract only platform keys
+          gates
+          |> Enum.filter(fn {k, _v} ->
+            k in ["x", "linkedin", "twitter", "instagram", "tiktok", "threads",
+                  :x, :linkedin, :twitter, :instagram, :tiktok, :threads]
+          end)
+          |> Map.new(fn {k, v} -> {to_string(k), v} end)
+        else
+          # Try alternative keys
+          Map.get(gates, "platform_scores", %{})
+        end
       _ ->
         # Try alternative keys
         Map.get(gates, "platform_scores", %{})
@@ -770,7 +818,6 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
   end
 
   defp normalize_platform_gates(gates) do
-    require Logger
     Logger.error("AlgorithmicLens: Unexpected platform_gates type: #{inspect(gates)}, using default structure")
     %{
       verdict: :error,
@@ -796,7 +843,6 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
   defp ensure_map(value, _name) when is_map(value), do: value
   defp ensure_map(nil, _name), do: %{}
   defp ensure_map(value, name) do
-    require Logger
     Logger.warning("#{name} must be a map, got: #{inspect(value)}, using empty map")
     %{}
   end

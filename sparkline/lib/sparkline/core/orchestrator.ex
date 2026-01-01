@@ -31,7 +31,7 @@ defmodule Sparkline.Core.Orchestrator do
   }
 
   # Type definitions
-  @type mode :: :lite | :core
+  @type mode :: :core
   @type analysis_request :: %{
           required(:text) => String.t(),
           optional(:mode) => mode(),
@@ -51,7 +51,7 @@ defmodule Sparkline.Core.Orchestrator do
           errors: list()
         }
 
-  @default_mode :lite
+  @default_mode :core
   @max_text_length 10_000
 
   @doc """
@@ -143,10 +143,14 @@ defmodule Sparkline.Core.Orchestrator do
   defp detect_mode(request) do
     mode = Map.get(request, :mode, @default_mode)
 
-    if mode in [:lite, :core] do
-      {:ok, mode}
-    else
-      {:error, {:invalid_mode, mode}}
+    cond do
+      mode == :core ->
+        {:ok, :core}
+      mode == :lite ->
+        # CORE-ONLY ENFORCEMENT: Auto-coerce lite to core
+        {:ok, :core}
+      true ->
+        {:error, {:invalid_mode, mode}}
     end
   end
 
@@ -154,16 +158,6 @@ defmodule Sparkline.Core.Orchestrator do
     {:ok, "sparkline_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"}
   end
 
-  defp execute_analysis(:lite, request, request_id) do
-    # LITE mode: Epistemic analysis only
-    case execute_epistemic_analysis(request, request_id) do
-      {:ok, epistemic_results} ->
-        {:ok, %{lite: epistemic_results, core: nil}}
-
-      {:error, reason} ->
-        {:error, {:epistemic_failure, reason}}
-    end
-  end
 
   defp execute_analysis(:core, request, request_id) do
     # CORE mode: LITE + all simulation components
@@ -514,7 +508,6 @@ defmodule Sparkline.Core.Orchestrator do
   defp get_timeout(request, mode) do
     default_timeout =
       case mode do
-        :lite -> 5_000
         :core -> 30_000
       end
 

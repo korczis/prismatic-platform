@@ -75,19 +75,41 @@ defmodule Sparkline.Vision.Providers.OpenAI do
 
   defp default_prompt do
     """
-    Analyze this image comprehensively. Provide:
-    1. A detailed description of what you see
-    2. List of main objects or elements detected
-    3. Any text visible in the image (OCR)
-    4. Overall context and purpose of the image
-    5. Confidence level in your analysis
+    Analyze this image with PRIMARY FOCUS on extracting ALL visible text.
 
-    Format your response as JSON with keys:
-    - scene_description: detailed description
-    - objects_detected: array of detected objects
-    - text_content: any text found in the image
-    - context: overall context/purpose
-    - confidence: 0.0 to 1.0
+    Your response must be JSON with the following structure:
+    {
+      "scene_description": "Brief description of what you see",
+      "objects_detected": ["list", "of", "visible", "objects"],
+      "text_content": "ALL text visible in the image - THIS IS CRITICAL",
+      "context": "overall context/purpose of the image",
+      "confidence": 0.85
+    }
+
+    CRITICAL TEXT EXTRACTION REQUIREMENTS:
+    1. Extract EVERY piece of visible text, including:
+       - Main text, headlines, titles
+       - Body text, paragraphs, quotes
+       - Captions, labels, annotations
+       - Watermarks, credits, sources
+       - Text overlays on images/memes
+       - Small text, footnotes, disclaimers
+       - Text in tables, charts, diagrams
+
+    2. For memes and quote images:
+       - Extract the COMPLETE message/quote
+       - Include any attribution
+       - Capture text overlays exactly as shown
+
+    3. Preserve text structure:
+       - Use newlines between distinct text blocks
+       - Maintain relative positioning
+
+    4. If any text is unclear:
+       - Still extract what you can see
+       - Mark unclear parts with [unclear]
+
+    Remember: The text_content field is CRITICAL and must contain ALL visible text.
     """
   end
 
@@ -147,17 +169,22 @@ defmodule Sparkline.Vision.Providers.OpenAI do
 
         cost = calculate_cost(usage)
 
+        # Prioritize text_content field for text extraction
+        extracted_text = result["text_content"] || result["text"] || ""
+
         {:ok, %{
-          scene_description: result["scene_description"] || result["description"],
+          scene_description: result["scene_description"] || result["description"] || "Image analyzed",
           objects_detected: result["objects_detected"] || [],
-          text_summary: result["text_content"] || result["text"],
+          text_summary: extracted_text,
+          text_content: extracted_text,  # Ensure text_content field is present
           confidence: parse_confidence(result["confidence"]),
           cost: cost,
           provider: :openai,
           metadata: %{
             model: @vision_model,
             tokens_used: usage,
-            processing_time_ms: extract_processing_time(headers)
+            processing_time_ms: extract_processing_time(headers),
+            raw_response_keys: Map.keys(result)  # For debugging
           }
         }}
 
@@ -200,11 +227,10 @@ defmodule Sparkline.Vision.Providers.OpenAI do
   defp parse_confidence(nil), do: 0.8
   defp parse_confidence(conf) when is_number(conf), do: conf
   defp parse_confidence(conf) when is_binary(conf) do
-    case Float.parse(conf) do
-      {value, _} -> value
-      :error -> 0.8
-    end
+    # Use safe coercion
+    Sparkline.Util.Coerce.to_float(conf, 0.8)
   end
+  defp parse_confidence(_), do: 0.8
 
   defp calculate_cost(%{"prompt_tokens" => input, "completion_tokens" => output}) do
     (input * @input_token_price) + (output * @output_token_price)

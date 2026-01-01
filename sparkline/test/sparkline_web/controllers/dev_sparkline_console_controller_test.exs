@@ -409,5 +409,143 @@ defmodule SparklineWeb.DevSparklineConsoleControllerTest do
           "Should have exactly one analysis record, not #{length(matching_analyses)}"
       end
     end
+
+    test "persists platform intelligence data from :platform_gates - REGRESSION TEST",
+         %{conn: conn} = context do
+      # REGRESSION TEST: Verifies fix for platform_intelligence data loss bug
+      # Root cause: DevSparklineConsoleController was accessing text_result["platform_intelligence"]
+      # with string key, but CoreEngine returns :platform_gates with atom key.
+      # Fix: Use shared PlatformIntelligenceBuilder.build/2 to extract from :platform_gates
+      if Map.has_key?(context, :user) do
+        user = context.user
+        workspace = context.workspace
+
+        # Set session
+        conn =
+          conn
+          |> init_test_session(%{})
+          |> put_session(:dev_user_id, user.id)
+          |> put_session(:dev_workspace_id, workspace.id)
+
+        # Add credits for analysis
+        {:ok, _} =
+          Sparkline.Billing.CreditLedgerRepository.add_credit(
+            workspace.id,
+            100,
+            "Test credits for platform intelligence test"
+          )
+
+        params = %{
+          "content" => "Test platform intelligence extraction from platform_gates",
+          "platform" => "linkedin"
+        }
+
+        # Execute the analyze action
+        conn = post(conn, "/dev/sparkline_console/analyze", params)
+
+        # Should complete successfully
+        assert html_response(conn, 200)
+
+        # Retrieve the analysis from the database
+        analyses = Sparkline.Analysis.list_analyses(workspace.id)
+
+        latest_analysis =
+          analyses.entries
+          |> Enum.filter(fn a ->
+            a.input_content == "Test platform intelligence extraction from platform_gates"
+          end)
+          |> List.first()
+
+        assert latest_analysis != nil, "Analysis should have been created"
+        assert latest_analysis.status == "completed"
+
+        # CRITICAL ASSERTION: Platform intelligence should NOT be empty
+        platform_intelligence = latest_analysis.result_data["platform_intelligence"]
+        assert platform_intelligence != %{}, "Platform intelligence should not be empty (bug: was %{})"
+        assert is_map(platform_intelligence), "Platform intelligence should be a map"
+
+        # Assert expected keys are present (from PlatformIntelligenceBuilder)
+        assert Map.has_key?(platform_intelligence, "platform"),
+               "Should have 'platform' key"
+
+        assert Map.has_key?(platform_intelligence, "optimal_platform"),
+               "Should have 'optimal_platform' key"
+
+        assert Map.has_key?(platform_intelligence, "decision_gates"),
+               "Should have 'decision_gates' key (new Platform Decision Gates data)"
+
+        assert Map.has_key?(platform_intelligence, "decision_gates_summary"),
+               "Should have 'decision_gates_summary' key"
+
+        # Verify platform value
+        assert platform_intelligence["platform"] == "linkedin",
+               "Platform should match request parameter"
+      end
+    end
+
+    test "handles LEGACY platform_gates structure without crashing",
+         %{conn: conn} = context do
+      # Test that legacy platform_gates structure (from older CoreEngine versions)
+      # doesn't break the system and still extracts available data
+      if Map.has_key?(context, :user) do
+        user = context.user
+        workspace = context.workspace
+
+        # Set session
+        conn =
+          conn
+          |> init_test_session(%{})
+          |> put_session(:dev_user_id, user.id)
+          |> put_session(:dev_workspace_id, workspace.id)
+
+        # Add credits for analysis
+        {:ok, _} =
+          Sparkline.Billing.CreditLedgerRepository.add_credit(
+            workspace.id,
+            100,
+            "Test credits for legacy gates test"
+          )
+
+        # Use content that would trigger legacy gate evaluation
+        params = %{
+          "content" => "Legacy platform gates handling test for backward compatibility",
+          "platform" => "x"
+        }
+
+        # Execute the analyze action
+        conn = post(conn, "/dev/sparkline_console/analyze", params)
+
+        # Should complete successfully without crashing
+        assert html_response(conn, 200)
+
+        # Retrieve the analysis from the database
+        analyses = Sparkline.Analysis.list_analyses(workspace.id)
+
+        latest_analysis =
+          analyses.entries
+          |> Enum.filter(fn a ->
+            a.input_content == "Legacy platform gates handling test for backward compatibility"
+          end)
+          |> List.first()
+
+        assert latest_analysis != nil, "Analysis should have been created"
+        assert latest_analysis.status == "completed"
+
+        platform_intelligence = latest_analysis.result_data["platform_intelligence"]
+        assert is_map(platform_intelligence), "Platform intelligence should be a map"
+
+        # With legacy gates, decision_gates might be empty but other fields should be present
+        assert Map.has_key?(platform_intelligence, "platform")
+        assert platform_intelligence["platform"] == "x"
+
+        # Legacy fields should still be populated
+        assert Map.has_key?(platform_intelligence, "platform_scores")
+        assert Map.has_key?(platform_intelligence, "cross_posting_strategy")
+
+        # Decision gates keys should exist even if empty
+        assert Map.has_key?(platform_intelligence, "decision_gates")
+        assert Map.has_key?(platform_intelligence, "decision_gates_summary")
+      end
+    end
   end
 end

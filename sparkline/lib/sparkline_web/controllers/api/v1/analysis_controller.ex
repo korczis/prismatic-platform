@@ -4,13 +4,36 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   """
 
   use SparklineWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
   alias Sparkline.Analysis
+
+  alias SparklineWeb.Schemas.AnalysisApi.{
+    AnalysisCreateRequest,
+    AnalysisResponse,
+    AnalysisListResponse,
+    AnalysisStatsResponse
+  }
+
+  alias SparklineWeb.Schemas.AuthApi.ErrorResponse
 
   action_fallback SparklineWeb.FallbackController
 
   # Enforce quota before analysis actions
   plug SparklineWeb.Plugs.QuotaEnforcer, [event_type: "analysis"] when action in [:create, :retry]
+
+  operation :create,
+    summary: "Create content analysis",
+    description: "Analyze text, image, or combined content with AI-powered insights",
+    request_body: {"Analysis request", "application/json", AnalysisCreateRequest},
+    responses: [
+      accepted: {"Analysis started", "application/json", AnalysisResponse},
+      bad_request: {"Invalid request", "application/json", ErrorResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse},
+      too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
+    ],
+    security: [%{"ApiKeyAuth" => []}],
+    tags: ["Analysis"]
 
   @doc """
   POST /api/v1/analyze
@@ -38,6 +61,25 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     end
   end
 
+  operation :show,
+    summary: "Get analysis result",
+    description: "Retrieve a specific analysis by ID",
+    parameters: [
+      id: [
+        in: :path,
+        type: :string,
+        description: "Analysis UUID",
+        required: true
+      ]
+    ],
+    responses: [
+      ok: {"Analysis retrieved", "application/json", AnalysisResponse},
+      not_found: {"Analysis not found", "application/json", ErrorResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
+    ],
+    security: [%{"ApiKeyAuth" => []}],
+    tags: ["Analysis"]
+
   @doc """
   GET /api/v1/analyses/:id
   Get analysis result.
@@ -54,6 +96,30 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       :error -> {:error, :bad_request, "Invalid analysis ID format"}
     end
   end
+
+  operation :index,
+    summary: "List analyses",
+    description: "List all analyses for the workspace with pagination",
+    parameters: [
+      page: [
+        in: :query,
+        type: :integer,
+        description: "Page number (default: 1)",
+        required: false
+      ],
+      per_page: [
+        in: :query,
+        type: :integer,
+        description: "Items per page (default: 20, max: 100)",
+        required: false
+      ]
+    ],
+    responses: [
+      ok: {"Analyses list", "application/json", AnalysisListResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
+    ],
+    security: [%{"ApiKeyAuth" => []}],
+    tags: ["Analysis"]
 
   @doc """
   GET /api/v1/analyses
@@ -78,6 +144,25 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     |> render(:index, analyses: analyses, metadata: pagination)
   end
 
+  operation :delete,
+    summary: "Delete analysis",
+    description: "Archive an analysis (soft delete)",
+    parameters: [
+      id: [
+        in: :path,
+        type: :string,
+        description: "Analysis UUID",
+        required: true
+      ]
+    ],
+    responses: [
+      no_content: "Analysis deleted",
+      not_found: {"Analysis not found", "application/json", ErrorResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
+    ],
+    security: [%{"ApiKeyAuth" => []}],
+    tags: ["Analysis"]
+
   @doc """
   DELETE /api/v1/analyses/:id
   Delete (archive) an analysis.
@@ -95,6 +180,27 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       :error -> {:error, :bad_request, "Invalid analysis ID format"}
     end
   end
+
+  operation :retry,
+    summary: "Retry failed analysis",
+    description: "Retry a failed or cancelled analysis",
+    parameters: [
+      id: [
+        in: :path,
+        type: :string,
+        description: "Analysis UUID",
+        required: true
+      ]
+    ],
+    responses: [
+      accepted: {"Retry started", "application/json", AnalysisResponse},
+      not_found: {"Analysis not found", "application/json", ErrorResponse},
+      bad_request: {"Cannot retry", "application/json", ErrorResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse},
+      too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
+    ],
+    security: [%{"ApiKeyAuth" => []}],
+    tags: ["Analysis"]
 
   @doc """
   POST /api/v1/analyses/:id/retry
@@ -124,6 +230,16 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       :error -> {:error, :bad_request, "Invalid analysis ID format"}
     end
   end
+
+  operation :stats,
+    summary: "Get analysis statistics",
+    description: "Retrieve workspace analysis statistics",
+    responses: [
+      ok: {"Statistics retrieved", "application/json", AnalysisStatsResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
+    ],
+    security: [%{"ApiKeyAuth" => []}],
+    tags: ["Analysis"]
 
   @doc """
   GET /api/v1/analyses/stats

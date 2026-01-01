@@ -3,7 +3,7 @@ defmodule SparklineWeb.FallbackController do
   Fallback controller for handling errors in API responses.
   """
 
-  use Phoenix.Controller
+  use Phoenix.Controller, formats: [:json]
 
   def call(conn, {:error, %Ecto.Changeset{} = changeset}) do
     conn

@@ -14,7 +14,6 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   alias Sparkline.Analysis.{
     EpistemicFramework,
-    PlatformAdapter,
     EmojiInterpreter,
     DecisionBrief,
     AlgorithmicLens
@@ -24,7 +23,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     CounterfactualEngine,
     DistributionSimulator,
     EpistemicConfidence,
-    EpistemicSafety
+    EpistemicSafety,
+    PlatformGates
   }
 
   require Logger
@@ -91,6 +91,40 @@ defmodule Sparkline.Analysis.CoreEngine do
     [distribution, platform_gates, counterfactuals, audience, epistemic_split] =
       Task.await_many(tasks, 8000)
 
+    # REAL GATES INTEGRATION: Evaluate platform decision gates using simulation results
+    # Safe evaluation with error handling for backward compatibility
+    real_platform_gates = try do
+      # Extract follower count from metadata, default to 1000
+      # FIX: Access struct fields directly instead of using get_in
+      metadata = Map.get(input, :input_metadata, %{})
+      follower_count = Map.get(metadata, "follower_count", 1000)
+
+      # BRAVO FIX: Transform distribution result to match PlatformGates expected format
+      # DistributionSimulator returns different field names than what PlatformGates expects
+      gates_input = %{
+        viral_probability: distribution.viral_probability,
+        estimated_engagement: get_in(distribution, [:engagement_distribution, :p50]) || 0,
+        confidence_score: get_in(distribution, [:confidence_factors, :base_confidence]) || 0.5,
+        peak_hour: get_in(distribution, [:peak_performance_window, :hour]) || 14,
+        early_performance: %{
+          hour_1: get_in(distribution, [:early_hours_performance, :hour_1, :engagement]) || 0,
+          hour_6: get_in(distribution, [:early_hours_performance, :hour_6, :engagement]) || 0
+        }
+      }
+
+      # Call PlatformGates with properly formatted input
+      gates_result = PlatformGates.evaluate_gates(
+        gates_input,
+        follower_count: follower_count
+      )
+
+      gates_result
+    rescue
+      error ->
+        Logger.warning("PlatformGates.evaluate_gates failed: #{inspect(error)}. Using nil for backward compatibility.")
+        nil
+    end
+
     # Track any conflicts in weak signals
     epistemic_chain = detect_and_track_conflicts(epistemic_chain, weak_signals)
 
@@ -150,7 +184,8 @@ defmodule Sparkline.Analysis.CoreEngine do
         generate_recommendations(platform_gates, counterfactuals, adjusted_confidence),
       # CORE-specific fields
       distribution_simulation: distribution,
-      platform_gates: platform_gates,
+      platform_gates: platform_gates,  # LEGACY (preserved for backward compatibility)
+      platform_decision_gates: real_platform_gates,  # NEW REAL gates from PlatformGates module
       counterfactuals: counterfactuals,
       audience_resonance: audience,
       epistemic_split: epistemic_split,
@@ -179,11 +214,34 @@ defmodule Sparkline.Analysis.CoreEngine do
     # Extract verdict from decision brief or recommendations
     verdict = decision_brief[:verdict] || result_with_brief[:recommendations][:should_post] || false
 
+    # DUAL STRUCTURE: Use real_platform_gates if available, fall back to legacy
+    gates_for_lens = if real_platform_gates != nil do
+      # Transform real gates to match expected structure for AlgorithmicLens
+      # The real gates have platforms.{x/linkedin/etc} with gate_pass_probability
+      platform_scores = real_platform_gates
+        |> Map.get(:platforms, %{})
+        |> Enum.map(fn {platform, data} ->
+          # Use gate_pass_probability as the score
+          {Atom.to_string(platform), Map.get(data, :gate_pass_probability, 0.0)}
+        end)
+        |> Map.new()
+
+      # Build structure matching legacy format
+      %{
+        platform_scores: platform_scores,
+        primary_platform: get_in(real_platform_gates, [:summary, :best_platform]) || "x",
+        optimal_platform: get_in(real_platform_gates, [:summary, :best_platform]) || "x"
+      }
+    else
+      # Fall back to legacy gates
+      platform_gates
+    end
+
     algorithmic_lens =
       try do
         case AlgorithmicLens.build(
           features,
-          platform_gates,
+          gates_for_lens,
           epistemic_result,
           adjusted_confidence,
           verdict
@@ -449,58 +507,6 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   # Private helper functions
 
-  # NOTE: Kept for future per-platform scoring feature
-  defp _score_for_platform(platform, features, weak_signals, input) do
-    # Create a minimal epistemic result for platform adapter
-    epistemic_result = %{
-      confidence: 0.5,
-      signals_strength: _rate_signals(weak_signals)
-    }
-
-    # Base score from platform adapter
-    adapter_result = PlatformAdapter.adapt(platform, epistemic_result, input.content || "")
-    base_score = adapter_result.predicted_performance.score
-
-    # Adjust for weak signals
-    signal_adjustment =
-      weak_signals
-      |> Enum.filter(
-        &(&1.type == :platform and String.contains?(&1.description, Atom.to_string(platform)))
-      )
-      |> Enum.map(& &1.confidence)
-      |> Enum.sum()
-
-    # Feature-based adjustments
-    feature_adjustment =
-      case platform do
-        "instagram" ->
-          hashtag_bonus = min(length(features.hashtags || []) * 0.05, 0.3)
-          emoji_bonus = if features.emojis != [], do: 0.1, else: 0
-          hashtag_bonus + emoji_bonus
-
-        "linkedin" ->
-          professional_bonus =
-            if String.match?(input.content || "", ~r/professional|business|career/i),
-              do: 0.2,
-              else: 0
-
-          length_bonus = if features.word_count > 200, do: 0.1, else: 0
-          professional_bonus + length_bonus
-
-        "tiktok" ->
-          trend_bonus =
-            if String.match?(input.content || "", ~r/trend|challenge|viral/i), do: 0.3, else: 0
-
-          short_bonus = if features.word_count < 150, do: 0.1, else: 0
-          trend_bonus + short_bonus
-
-        _ ->
-          0
-      end
-
-    min(base_score + signal_adjustment + feature_adjustment, 1.0)
-  end
-
   # NEW: Helper functions for platform gate analysis
   defp analyze_platform_fit(platform, features, weak_signals, input) do
     base_score = calculate_platform_base_score(platform, features, input)
@@ -753,68 +759,6 @@ defmodule Sparkline.Analysis.CoreEngine do
     |> Map.new()
   end
 
-  defp generate_cross_posting_strategy(primary_platform, platform_scores) do
-    # Sort platforms by score
-    sorted_platforms =
-      platform_scores
-      |> Enum.sort_by(fn {_p, score} -> score end, :desc)
-      |> Enum.map(fn {p, _} -> p end)
-
-    %{
-      primary: primary_platform,
-      secondary: Enum.at(sorted_platforms, 1),
-      tertiary: Enum.at(sorted_platforms, 2),
-      timing: %{
-        primary_delay: 0,
-        # 1 hour
-        secondary_delay: 60,
-        # 4 hours
-        tertiary_delay: 240
-      },
-      adaptations_needed: sorted_platforms != [primary_platform]
-    }
-  end
-
-  # NOTE: Kept for future platform-specific edit suggestions
-  defp _suggest_platform_edits(platform, content, _features) do
-    content_length = String.length(content || "")
-
-    base_edits = []
-
-    platform_specific =
-      case platform do
-        "x" when content_length > 280 ->
-          ["Shorten to 280 characters", "Consider thread format"]
-
-        "instagram" ->
-          # Wave 4 fix: Adjusted hashtag recommendation
-          ["Add 5-8 relevant hashtags", "Include call-to-action", "Break into paragraphs"]
-
-        "linkedin" ->
-          [
-            "Add professional context",
-            "Include industry insights",
-            "End with discussion question"
-          ]
-
-        "tiktok" ->
-          ["Keep caption under 150 chars", "Front-load the hook", "Use trending hashtags"]
-
-        _ ->
-          []
-      end
-
-    base_edits ++ platform_specific
-  end
-
-  # NOTE: Kept for future cross-posting sequence optimization feature
-  defp _determine_optimal_sequence(platform_scores) do
-    platform_scores
-    |> Enum.sort_by(fn {_p, score} -> score end, :desc)
-    |> Enum.map(fn {p, _} -> p end)
-    |> Enum.take(3)
-  end
-
   defp score_for_archetype(archetype, features, input) do
     base = 0.5
 
@@ -949,142 +893,6 @@ defmodule Sparkline.Analysis.CoreEngine do
     min(base + adjustment, 1.0)
   end
 
-  # NOTE: Kept for future advanced confidence modeling
-  defp _calculate_content_confidence(features) do
-    scores = [
-      _score_feature_richness(features),
-      _score_content_structure(features),
-      _score_engagement_potential(features)
-    ]
-
-    Enum.sum(scores) / length(scores)
-  end
-
-  # NOTE: Called from _calculate_content_confidence (kept for future use)
-  defp _score_feature_richness(features) do
-    feature_count =
-      [
-        features.hashtags || [],
-        features.mentions || [],
-        features.urls || [],
-        features.emojis || [],
-        features.engagement_triggers || []
-      ]
-      |> Enum.map(&length/1)
-      |> Enum.sum()
-
-    min(feature_count * 0.1, 1.0)
-  end
-
-  # NOTE: Called from _calculate_content_confidence (kept for future use)
-  defp _score_content_structure(features) do
-    cond do
-      features.word_count < 50 -> 0.3
-      features.word_count > 500 -> 0.5
-      features.word_count in 100..300 -> 1.0
-      true -> 0.7
-    end
-  end
-
-  # NOTE: Called from _calculate_content_confidence (kept for future use)
-  defp _score_engagement_potential(features) do
-    trigger_score = length(features.engagement_triggers || []) * 0.2
-    sentiment = features[:sentiment_indicators] || %{}
-    sentiment_score = if (sentiment[:positive_count] || 0) > 0, do: 0.3, else: 0
-
-    min(trigger_score + sentiment_score, 1.0)
-  end
-
-  # NOTE: Kept for future weak signal confidence modeling
-  defp _calculate_model_confidence(weak_signals) do
-    if Enum.empty?(weak_signals) do
-      0.3
-    else
-      confidences = Enum.map(weak_signals, & &1.confidence)
-      Enum.sum(confidences) / length(confidences)
-    end
-  end
-
-  defp identify_uncertainty_sources(features, weak_signals) do
-    sources = []
-
-    sources = if features.word_count < 50, do: sources ++ ["insufficient_content"], else: sources
-    sources = if Enum.empty?(weak_signals), do: sources ++ ["no_weak_signals"], else: sources
-    sources = if features.hashtags == [], do: sources ++ ["missing_hashtags"], else: sources
-
-    sources =
-      if not Map.has_key?(features, :sentiment_indicators),
-        do: sources ++ ["sentiment_unknown"],
-        else: sources
-
-    sources
-  end
-
-  # NOTE: Kept for future weak signal strength rating
-  defp _rate_signal_strength(weak_signals) do
-    if Enum.empty?(weak_signals) do
-      0.0
-    else
-      avg_confidence =
-        weak_signals
-        |> Enum.map(& &1.confidence)
-        |> Enum.sum()
-        |> Kernel./(length(weak_signals))
-
-      avg_confidence
-    end
-  end
-
-  # NOTE: Called from _score_for_platform (kept for future use)
-  defp _rate_signals(weak_signals) do
-    if Enum.empty?(weak_signals) do
-      :none
-    else
-      avg_confidence =
-        weak_signals
-        |> Enum.map(& &1.confidence)
-        |> Enum.sum()
-        |> Kernel./(length(weak_signals))
-
-      cond do
-        avg_confidence >= 0.7 -> :strong
-        avg_confidence >= 0.4 -> :moderate
-        true -> :weak
-      end
-    end
-  end
-
-  # NOTE: Kept for future feature completeness validation
-  defp _calculate_feature_completeness(features) do
-    expected_features = [
-      :word_count,
-      :sentences,
-      :hashtags,
-      :mentions,
-      :urls,
-      :emojis,
-      :sentiment_indicators,
-      :engagement_triggers
-    ]
-
-    present = Enum.count(expected_features, &Map.has_key?(features, &1))
-    present / length(expected_features)
-  end
-
-  # NOTE: Kept for future pattern clarity detection
-  defp _detect_pattern_clarity(features) do
-    # Check if content has clear patterns
-    has_hashtags = length(features.hashtags || []) > 0
-    has_structure = features.sentences > 1
-    has_triggers = length(features.engagement_triggers || []) > 0
-
-    clarity_score =
-      [has_hashtags, has_structure, has_triggers]
-      |> Enum.count(& &1)
-      |> Kernel./(3)
-
-    clarity_score
-  end
 
   defp calculate_total_confidence(epistemic_conf, viral_prob, split_conf) do
     # Weighted average of different confidence measures

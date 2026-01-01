@@ -29,7 +29,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
-  alias Sparkline.Analysis.{Analysis, Analyzer}
+  alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
+
+  alias Sparkline.Analysis.{Analysis, Analyzer, Decision}
   alias SparklineWeb.Schemas.SparklineAnalyzeApi
 
   require Logger
@@ -226,6 +228,15 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     uncertainty = calculate_uncertainty(analysis_result)
     engagement_score = calculate_engagement_score_with_limits(analysis_result)
 
+    # Get canonical decision value
+    decision = make_posting_decision(confidence, uncertainty, analysis_result)
+
+    # Normalize through Decision module for consistency (should be passthrough since we're already canonical)
+    canonical_decision = Decision.normalize_decision(decision)
+
+    # Get human-readable label
+    decision_label = Decision.decision_label(canonical_decision)
+
     %{
       meta: %{
         # Updated for enhanced contract
@@ -241,7 +252,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         score: engagement_score,
         confidence: confidence,
         uncertainty: uncertainty,
-        decision: make_posting_decision(confidence, uncertainty, analysis_result),
+        decision: canonical_decision,
+        decision_label: decision_label,
         epistemic_status: get_epistemic_status(analysis_result)
       },
       platform_intelligence: build_platform_intelligence(analysis_result, request_params),
@@ -307,11 +319,11 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     cond do
       # Strong post: high confidence, low uncertainty, good engagement
       confidence >= 0.7 and uncertainty <= 0.3 and engagement_score >= 0.6 ->
-        "strong_post"
+        "post"
 
       # Weak post: moderate confidence or higher uncertainty
       confidence >= 0.5 or (confidence >= 0.4 and uncertainty <= 0.5) ->
-        "weak_post"
+        "revise_content"
 
       # Do not post: low confidence or high uncertainty
       true ->
@@ -319,92 +331,12 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     end
   end
 
+  # Delegate to shared platform intelligence builder
+  # This ensures consistency between API and Dev Console
   defp build_platform_intelligence(analysis_result, request_params) do
-    platform = request_params[:platform] || "x"
-    platform_gates = Map.get(analysis_result, :platform_gates, %{})
-
-    # Extract real Platform Decision Gates data
-    # Structure from PlatformGates.evaluate_gates/2 includes:
-    # - platforms: per-platform gate evaluations
-    # - summary: best platform, averages, viral detection, recommendations
-    # - metadata: version, processing time, etc.
-    real_gates = Map.get(platform_gates, :platforms, %{})
-    gate_summary = Map.get(platform_gates, :summary, %{})
-
-    %{
-      platform: platform,
-      rules_applied: extract_platform_rules(platform, analysis_result),
-      # Legacy field (FAKE threshold-based gates) - kept for backward compatibility
-      gates_passed: extract_passed_gates(platform_gates),
-      optimal_platform: get_in(platform_gates, [:primary_platform]) || platform,
-      platform_scores: get_in(platform_gates, [:platform_scores]) || %{},
-      cross_posting_strategy: get_in(platform_gates, [:cross_posting_strategy]) || %{},
-      platform_specific_edits: get_in(platform_gates, [:platform_specific_edits, platform]) || [],
-
-      # NEW: Real Platform Decision Gates data
-      # These are the actual gates evaluated by PlatformGates.evaluate_gates/2
-      decision_gates: normalize_platform_ids(real_gates),
-
-      # NEW: Summary of gate evaluation results
-      decision_gates_summary: %{
-        best_platform: normalize_platform_id(gate_summary[:best_platform]),
-        best_platform_probability: gate_summary[:best_platform_probability],
-        average_gate_probability: gate_summary[:average_gate_probability],
-        viral_potential_detected: gate_summary[:viral_potential_detected],
-        recommended_platforms: Enum.map(
-          gate_summary[:recommended_platforms] || [],
-          &normalize_platform_id/1
-        )
-      }
-    }
+    PlatformIntelligenceBuilder.build(analysis_result, request_params)
   end
 
-  # Helper to normalize platform IDs from atoms to strings for JSON consistency
-  defp normalize_platform_ids(platforms_map) when is_map(platforms_map) do
-    platforms_map
-    |> Enum.map(fn {platform, data} ->
-      {normalize_platform_id(platform), data}
-    end)
-    |> Enum.into(%{})
-  end
-  defp normalize_platform_ids(_), do: %{}
-
-  defp normalize_platform_id(nil), do: nil
-  defp normalize_platform_id(platform) when is_atom(platform), do: to_string(platform)
-  defp normalize_platform_id(platform) when is_binary(platform), do: platform
-  defp normalize_platform_id(_), do: nil
-
-  defp extract_platform_rules(platform, _analysis_result) do
-    # Platform-specific rules that were applied
-    case platform do
-      "linkedin" ->
-        ["professional_tone_check", "industry_relevance", "thought_leadership_potential"]
-
-      "x" ->
-        ["character_limit_280", "thread_potential", "hashtag_optimization", "retweet_worthiness"]
-
-      "instagram" ->
-        ["visual_appeal_check", "hashtag_density", "caption_engagement", "story_potential"]
-
-      "tiktok" ->
-        ["trend_alignment", "hook_strength", "audio_trend_match", "gen_z_appeal"]
-
-      _ ->
-        ["general_engagement_check"]
-    end
-  end
-
-  defp extract_passed_gates(nil), do: []
-
-  defp extract_passed_gates(platform_gates) do
-    platform_scores = Map.get(platform_gates, :platform_scores, %{})
-
-    platform_scores
-    |> Enum.filter(fn {_platform, score} -> score >= 0.5 end)
-    |> Enum.map(fn {platform, score} ->
-      "#{platform}_gate (#{Float.round(score, 2)})"
-    end)
-  end
 
   defp format_counterfactuals(analysis_result) do
     scenarios = get_in(analysis_result, [:counterfactuals, :scenarios]) || []

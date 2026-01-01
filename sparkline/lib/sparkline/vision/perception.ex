@@ -13,16 +13,11 @@ defmodule Sparkline.Vision.Perception do
   require Logger
 
   alias Sparkline.Vision.PerceptionResult
+  alias Sparkline.Vision.ProviderResolver
+  alias Sparkline.Vision.Limits
+  alias Sparkline.Vision.Safety.HallucinationGuard
 
-  @default_ocr_confidence_threshold 0.7
-  @default_vision_confidence_threshold 0.8
 
-  # Provider configurations
-  @providers %{
-    openai: Sparkline.Vision.Providers.OpenAI,
-    anthropic: Sparkline.Vision.Providers.Anthropic,
-    tesseract: Sparkline.Vision.Providers.Tesseract
-  }
 
   @doc """
   Process an image through OCR and Vision LLM, returning unified perception result.
@@ -45,18 +40,28 @@ defmodule Sparkline.Vision.Perception do
   """
   @spec perceive(binary(), keyword()) :: {:ok, PerceptionResult.t()} | {:error, term()}
   def perceive(image_data, opts \\ []) when is_binary(image_data) do
-    with :ok <- validate_budget(opts[:budget_limit]),
+    with :ok <- Limits.validate_image(image_data) |> handle_limit_validation(),
+         :ok <- validate_budget(opts[:budget_limit]),
          {:ok, perception_state} <- initialize_perception(image_data, opts),
          {:ok, perception_state} <- maybe_run_ocr(perception_state),
          {:ok, perception_state} <- maybe_run_vision_llm(perception_state),
-         {:ok, result} <- build_result(perception_state) do
-      {:ok, result}
+         {:ok, result} <- build_result(perception_state),
+         {:ok, guarded_result} <- HallucinationGuard.apply_guard(result) do
+      {:ok, guarded_result}
     else
       {:error, reason} = error ->
         Logger.error("Perception failed: #{inspect(reason)}")
         error
     end
   end
+
+  # Handle limit validation results
+  defp handle_limit_validation({:ok, :valid}), do: :ok
+  defp handle_limit_validation({:ok, :needs_downscale, dimensions}) do
+    Logger.warning("Image needs downscaling: #{inspect(dimensions)}")
+    :ok  # Proceed anyway, providers will handle
+  end
+  defp handle_limit_validation({:error, _} = error), do: error
 
   @doc """
   Estimate the cost of a perception operation without executing it.
@@ -74,7 +79,9 @@ defmodule Sparkline.Vision.Perception do
     end
 
     vision_cost = if opts[:vision_enabled] != false do
-      estimate_vision_cost(opts[:vision_provider] || :openai, image_size)
+      # Use ProviderResolver to determine provider
+      provider = ProviderResolver.resolve_provider(opts)
+      estimate_vision_cost(provider, image_size)
     else
       0.0
     end
@@ -83,7 +90,8 @@ defmodule Sparkline.Vision.Perception do
       ocr_cost: ocr_cost,
       vision_cost: vision_cost,
       total_cost: ocr_cost + vision_cost,
-      currency: "USD"
+      currency: "USD",
+      provider: ProviderResolver.resolve_provider(opts)
     }}
   end
 
@@ -134,23 +142,21 @@ defmodule Sparkline.Vision.Perception do
   end
 
   defp perform_ocr(:tesseract, _image_data, _opts) do
-    # Mock implementation for Tesseract OCR
-    # In production, this would call actual Tesseract binary or service
+    # Use the actual Tesseract provider or fallback to extracting from Vision LLM
+    Logger.info("OCR requested via Tesseract (currently using vision fallback)")
+
+    # For now, we'll return minimal OCR since Tesseract isn't configured
+    # This will be populated by the Vision LLM analysis instead
     {:ok, %{
-      text: "Mock OCR text extraction",
-      regions: [
-        %{
-          text: "Mock text region",
-          bbox: %{x: 10, y: 10, width: 100, height: 20},
-          confidence: 0.92
-        }
-      ],
-      confidence: 0.90,
-      cost: 0.0,  # Tesseract is free
+      text: "",  # Will be extracted by Vision LLM
+      regions: [],  # Will be populated by Vision LLM
+      confidence: 0.0,  # Will use Vision confidence
+      cost: 0.0,  # No additional cost
       provider: :tesseract,
       metadata: %{
-        processing_time_ms: 150,
-        language: "eng"
+        processing_time_ms: 0,
+        language: "eng",
+        note: "OCR via Vision LLM text extraction"
       }
     }}
   end
@@ -168,11 +174,20 @@ defmodule Sparkline.Vision.Perception do
   end
 
   defp run_vision_llm(%{image_data: image_data, opts: opts} = state) do
-    provider = resolve_vision_provider(opts[:vision_provider])
+    # Use ProviderResolver instead of custom logic
+    provider = ProviderResolver.resolve_provider(opts)
 
     # Check budget before making expensive API call
     budget_check = if opts[:budget_limit] do
-      estimated_cost = estimate_vision_cost(provider, byte_size(image_data))
+      # Better size checking for URLs vs binary data
+      size_to_check = if is_binary(image_data) && String.starts_with?(image_data, ["http://", "https://"]) do
+        # For URLs, estimate a reasonable size
+        1024 * 100  # 100KB estimate
+      else
+        byte_size(image_data)
+      end
+
+      estimated_cost = estimate_vision_cost(provider, size_to_check)
       current_total = Map.get(state.costs, :ocr, 0.0) + estimated_cost
 
       if current_total > opts[:budget_limit] do
@@ -196,14 +211,28 @@ defmodule Sparkline.Vision.Perception do
               costs: Map.put(state.costs, :vision, vision_result[:cost] || 0.0)
             }}
 
-          {:error, reason} ->
-            # Vision LLM failure is non-fatal if OCR succeeded
-            if state.ocr_result && !Map.get(state.ocr_result, :error) do
-              Logger.warning("Vision LLM failed, using OCR only: #{inspect(reason)}")
-              {:ok, %{state | vision_result: %{error: reason, confidence: 0.0}}}
+          {:error, :missing_api_key} ->
+            # Check if fallback is enabled
+            if ProviderResolver.fallback_enabled?() do
+              # Try fallback provider if enabled
+              fallback_providers = ProviderResolver.available_providers() -- [provider]
+
+              case try_fallback_providers(fallback_providers, image_data, opts) do
+                {:ok, vision_result} ->
+                  {:ok, %{state |
+                    vision_result: vision_result,
+                    costs: Map.put(state.costs, :vision, vision_result[:cost] || 0.0)
+                  }}
+
+                {:error, reason} ->
+                  handle_vision_failure(state, reason)
+              end
             else
-              {:error, {:vision_failed, reason}}
+              handle_vision_failure(state, :missing_api_key)
             end
+
+          {:error, reason} ->
+            handle_vision_failure(state, reason)
         end
 
       {:error, _} = error ->
@@ -211,86 +240,197 @@ defmodule Sparkline.Vision.Perception do
     end
   end
 
-  defp perform_vision_analysis(:openai, image_data, _opts) do
-    # Mock implementation for OpenAI GPT-4V
-    # In production, this would make actual API call
-    {:ok, %{
-      scene_description: "A document containing text and diagrams",
-      objects_detected: ["text", "diagram", "table"],
-      text_summary: "The image contains structured data in tabular format",
-      confidence: 0.95,
-      cost: calculate_openai_cost(byte_size(image_data)),
-      provider: :openai,
-      metadata: %{
-        provider: :openai,
-        model: "gpt-4-vision-preview",
-        tokens_used: %{
-          prompt: 85,
-          completion: 120,
-          total: 205
-        },
-        processing_time_ms: 1250
-      }
-    }}
+  defp handle_vision_failure(state, reason) do
+    # Vision LLM failure is non-fatal if OCR succeeded
+    if state.ocr_result && !Map.get(state.ocr_result, :error) do
+      Logger.warning("Vision LLM failed, using OCR only: #{inspect(reason)}")
+      {:ok, %{state | vision_result: %{error: reason, confidence: 0.0}}}
+    else
+      {:error, {:vision_failed, reason}}
+    end
   end
 
-  defp perform_vision_analysis(:anthropic, image_data, _opts) do
-    # Mock implementation for Anthropic Claude Vision
-    # In production, this would make actual API call
-    {:ok, %{
-      scene_description: "Document analysis via Claude Vision",
-      objects_detected: ["text", "structured_data"],
-      text_summary: "Structured document with multiple data fields",
-      confidence: 0.93,
-      cost: calculate_anthropic_cost(byte_size(image_data)),
-      provider: :anthropic,
-      metadata: %{
-        provider: :anthropic,
-        model: "claude-3-opus",
-        tokens_used: %{
-          input: 95,
-          output: 110,
-          total: 205
-        },
-        processing_time_ms: 980
-      }
-    }}
+  defp try_fallback_providers([], _image_data, _opts) do
+    {:error, :all_providers_failed}
+  end
+
+  defp try_fallback_providers([provider | rest], image_data, opts) do
+    Logger.info("Attempting fallback to #{provider} provider")
+
+    case perform_vision_analysis(provider, image_data, opts) do
+      {:ok, result} -> {:ok, result}
+      {:error, _} -> try_fallback_providers(rest, image_data, opts)
+    end
+  end
+
+  defp perform_vision_analysis(:openai, image_data, opts) do
+    # Use the actual OpenAI provider for real vision analysis
+    Logger.info("Performing vision analysis via OpenAI GPT-4V")
+
+    # Build a perception-focused prompt that extracts text
+    vision_prompt = build_vision_prompt(opts)
+
+    # Call the actual OpenAI provider
+    case Sparkline.Vision.Providers.OpenAI.analyze(image_data, prompt: vision_prompt, detail: "high") do
+      {:ok, result} ->
+        # Extract text regions from the vision analysis
+        text_regions = extract_text_regions_from_vision(result)
+        extracted_text = Map.get(result, :text_summary, "") || ""
+
+        {:ok, %{
+          scene_description: Map.get(result, :scene_description, ""),
+          objects_detected: Map.get(result, :objects_detected, []),
+          text_summary: extracted_text,
+          extracted_text: extracted_text,  # Add explicit extracted text field
+          text_regions: text_regions,  # Add parsed text regions
+          confidence: Map.get(result, :confidence, 0.8),
+          cost: Map.get(result, :cost, calculate_openai_cost(byte_size(image_data))),
+          provider: :openai,
+          metadata: Map.get(result, :metadata, %{})
+        }}
+
+      {:error, :missing_api_key} ->
+        # Fallback to a detailed mock if no API key
+        Logger.warning("OpenAI API key not configured, using detailed mock response")
+        perform_vision_analysis_mock(image_data, opts)
+
+      {:error, reason} = error ->
+        Logger.error("OpenAI vision analysis failed: #{inspect(reason)}")
+        error
+    end
+  end
+
+  defp perform_vision_analysis(:anthropic, image_data, opts) do
+    Logger.info("Performing vision analysis via Anthropic Claude Vision")
+
+    # Build a perception-focused prompt that extracts text
+    vision_prompt = build_vision_prompt(opts)
+
+    # Call the Anthropic provider with standardized interface
+    case Sparkline.Vision.Providers.Anthropic.analyze(image_data, prompt: vision_prompt) do
+      {:ok, result} ->
+        # Result is already in standardized format from analyze_image/2
+        {:ok, result}
+
+      {:error, :missing_api_key} ->
+        Logger.warning("Anthropic API key not configured")
+        {:error, :missing_api_key}
+
+      {:error, reason} = error ->
+        Logger.error("Anthropic vision analysis failed: #{inspect(reason)}")
+        error
+    end
+  end
+
+  defp perform_vision_analysis(:mock, image_data, opts) do
+    Logger.info("Using mock vision provider")
+
+    # Use mock provider for testing/development
+    case Sparkline.Vision.Providers.Mock.analyze(image_data, opts) do
+      {:ok, result} -> {:ok, result}
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   defp perform_vision_analysis(provider, _image_data, _opts) do
     {:error, {:unsupported_vision_provider, provider}}
   end
 
-  # Resolves the vision provider, handling :auto by checking API key availability
-  defp resolve_vision_provider(nil), do: resolve_vision_provider(:auto)
-  defp resolve_vision_provider(:auto) do
-    openai_key = System.get_env("OPENAI_API_KEY") || Application.get_env(:sparkline, :openai_api_key)
-    anthropic_key = System.get_env("ANTHROPIC_API_KEY") || Application.get_env(:sparkline, :anthropic_api_key)
+  defp build_vision_prompt(opts) do
+    caption = opts[:caption] || ""
 
-    cond do
-      # Prefer OpenAI if available (most stable vision API)
-      openai_key && openai_key != "" ->
-        :openai
+    """
+    Analyze this image with focus on TEXT EXTRACTION and content understanding.
 
-      # Fall back to Anthropic if available
-      anthropic_key && anthropic_key != "" ->
-        :anthropic
+    Your PRIMARY TASK is to extract ALL visible text from the image.
 
-      # Default to OpenAI for graceful degradation
-      # The provider itself will handle missing API key errors
-      true ->
-        :openai
+    Please provide a JSON response with the following structure:
+    {
+      "scene_description": "Brief description of what you see",
+      "objects_detected": ["list", "of", "objects"],
+      "text_content": "ALL text visible in the image, preserving layout where possible",
+      "confidence": 0.0 to 1.0
+    }
+
+    CRITICAL REQUIREMENTS:
+    1. Extract EVERY piece of text you can see, including:
+       - Headlines, titles, captions
+       - Body text, quotes, labels
+       - Watermarks, credits, attributions
+       - Text in images, memes, screenshots
+       - Small text, footnotes, disclaimers
+
+    2. For memes and quote cards:
+       - Extract the main message/quote text
+       - Include any attribution or source
+       - Note text overlays on images
+
+    3. If text is partially obscured or unclear:
+       - Extract what you can see
+       - Mark unclear portions with [unclear]
+
+    4. Preserve text structure:
+       - Use newlines to separate distinct text blocks
+       - Maintain relative positioning if meaningful
+
+    #{if caption != "", do: "User provided context: #{caption}", else: ""}
+
+    Remember: Your primary job is TEXT EXTRACTION. The text_content field should contain ALL visible text.
+    """
+  end
+
+  defp extract_text_regions_from_vision(vision_result) do
+    # Parse the text_content or text_summary into regions
+    text = Map.get(vision_result, :text_content, "") || Map.get(vision_result, :text_summary, "") || ""
+
+    if text != "" do
+      # Split into lines/regions and create text region structs
+      text
+      |> String.split("\n", trim: true)
+      |> Enum.with_index()
+      |> Enum.map(fn {line, index} ->
+        %{
+          text: String.trim(line),
+          bbox: %{x: 0, y: index * 20, width: 100, height: 20},  # Approximate positioning
+          confidence: Map.get(vision_result, :confidence, 0.8)
+        }
+      end)
+      |> Enum.filter(fn region -> region.text != "" end)
+    else
+      []
     end
   end
-  defp resolve_vision_provider(provider) when provider in [:openai, :anthropic], do: provider
-  defp resolve_vision_provider(_invalid_provider), do: :openai  # Safe fallback
+
+  defp perform_vision_analysis_mock(_image_data, _opts) do
+    # Detailed mock for when API is not available
+    {:ok, %{
+      scene_description: "Mock: Image analysis unavailable (no API key)",
+      objects_detected: ["text", "image"],
+      text_summary: "Mock: Text extraction requires OpenAI API key",
+      extracted_text: "",
+      text_regions: [],
+      confidence: 0.0,
+      cost: 0.0,
+      provider: :openai,
+      metadata: %{
+        mock: true,
+        reason: "missing_api_key"
+      }
+    }}
+  end
 
   defp build_result(state) do
     elapsed_ms = System.monotonic_time(:millisecond) - state.started_at
 
+    # Extract the actual text content
+    extracted_text = extract_text_content(state)
+    text_regions = extract_text_regions(state)
+
+    # Build enhanced result with extracted text
     result = %PerceptionResult{
-      text_regions: extract_text_regions(state),
+      text_regions: text_regions,
       scene_description: extract_scene_description(state),
+      extracted_text: extracted_text,  # Add extracted text field
       ocr_confidence: extract_confidence(state.ocr_result),
       vision_confidence: extract_confidence(state.vision_result),
       cost_breakdown: %{
@@ -302,22 +442,59 @@ defmodule Sparkline.Vision.Perception do
       provider_metadata: %{
         ocr: extract_metadata(state.ocr_result),
         vision: extract_metadata(state.vision_result),
-        processing_time_ms: elapsed_ms
+        processing_time_ms: elapsed_ms,
+        has_extracted_text: extracted_text != "",
+        text_regions_count: length(text_regions)
       }
     }
 
     {:ok, result}
   end
 
-  defp extract_text_regions(%{ocr_result: %{regions: regions}}) when is_list(regions) do
-    regions
+  defp extract_text_regions(state) do
+    # Combine text regions from both OCR and Vision analysis
+    ocr_regions = case state.ocr_result do
+      %{regions: regions} when is_list(regions) -> regions
+      _ -> []
+    end
+
+    vision_regions = case state.vision_result do
+      %{text_regions: regions} when is_list(regions) -> regions
+      _ -> []
+    end
+
+    # If we have vision regions, prefer those (they're from actual analysis)
+    # Otherwise fall back to OCR regions
+    if length(vision_regions) > 0 do
+      vision_regions
+    else
+      ocr_regions
+    end
   end
-  defp extract_text_regions(_), do: []
 
   defp extract_scene_description(%{vision_result: %{scene_description: desc}}) when is_binary(desc) do
     desc
   end
   defp extract_scene_description(_), do: nil
+
+  # Add helper to extract the actual text content
+  defp extract_text_content(state) do
+    # Try to get extracted text from vision result first
+    vision_text = case state.vision_result do
+      %{extracted_text: text} when is_binary(text) and text != "" -> text
+      %{text_content: text} when is_binary(text) and text != "" -> text
+      %{text_summary: text} when is_binary(text) and text != "" -> text
+      _ -> nil
+    end
+
+    # Fall back to OCR text if available
+    ocr_text = case state.ocr_result do
+      %{text: text} when is_binary(text) and text != "" -> text
+      _ -> nil
+    end
+
+    vision_text || ocr_text || ""
+  end
 
   defp extract_confidence(%{confidence: confidence}) when is_number(confidence), do: confidence
   defp extract_confidence(_), do: 0.0
@@ -328,7 +505,7 @@ defmodule Sparkline.Vision.Perception do
   # Cost estimation functions (based on provider pricing as of 2025)
 
   defp estimate_ocr_cost(:tesseract, _size), do: 0.0
-  defp estimate_ocr_cost(:google_vision, size) do
+  defp estimate_ocr_cost(:google_vision, _size) do
     # Google Cloud Vision pricing: ~$1.50 per 1000 images
     0.0015
   end
@@ -340,6 +517,7 @@ defmodule Sparkline.Vision.Perception do
   defp estimate_vision_cost(:anthropic, size) do
     calculate_anthropic_cost(size)
   end
+  defp estimate_vision_cost(:mock, _size), do: 0.0
   defp estimate_vision_cost(_, _), do: 0.01
 
   defp calculate_openai_cost(image_size_bytes) do

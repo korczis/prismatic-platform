@@ -5,7 +5,14 @@ defmodule SparklineWeb.ApiSpec do
 
   alias OpenApiSpex.{OpenApi, Server, Info}
   alias SparklineWeb.{Endpoint, Router}
-  alias SparklineWeb.Schemas.SparklineAnalyzeApi
+
+  alias SparklineWeb.Schemas.{
+    SparklineAnalyzeApi,
+    AnalysisApi,
+    AuthApi,
+    BillingApi,
+    UserApi
+  }
 
   @behaviour OpenApi
 
@@ -49,12 +56,74 @@ defmodule SparklineWeb.ApiSpec do
       paths: OpenApiSpex.Paths.from_router(Router),
       components: %OpenApiSpex.Components{
         schemas: %{
-          "SparklineAnalyzeRequest" => SparklineAnalyzeApi.AnalyzeRequest,
-          "SparklineAnalyzeResponse" => SparklineAnalyzeApi.AnalyzeResponse,
-          "SparklineErrorResponse" => SparklineAnalyzeApi.ErrorResponse
+          # Legacy Sparkline schemas - explicitly call schema() method
+          "SparklineAnalyzeRequest" => SparklineAnalyzeApi.AnalyzeRequest.schema(),
+          "SparklineAnalyzeResponse" => SparklineAnalyzeApi.AnalyzeResponse.schema(),
+          "SparklineErrorResponse" => SparklineAnalyzeApi.ErrorResponse.schema(),
+
+          # Analysis API schemas
+          "AnalysisCreateRequest" => AnalysisApi.AnalysisCreateRequest.schema(),
+          "PlatformIntelligence" => AnalysisApi.PlatformIntelligence.schema(),
+          "DecisionGatesSummary" => AnalysisApi.DecisionGatesSummary.schema(),
+          "EpistemicAnalysis" => AnalysisApi.EpistemicAnalysis.schema(),
+          "EpistemicSplit" => AnalysisApi.EpistemicSplit.schema(),
+          "VisionAnalysis" => AnalysisApi.VisionAnalysis.schema(),
+          "AnalysisResult" => AnalysisApi.AnalysisResult.schema(),
+          "AnalysisResponse" => AnalysisApi.AnalysisResponse.schema(),
+          "AnalysisListResponse" => AnalysisApi.AnalysisListResponse.schema(),
+          "AnalysisStatsResponse" => AnalysisApi.AnalysisStatsResponse.schema(),
+          "DeleteResponse" => AnalysisApi.DeleteResponse.schema(),
+          "AnalysisErrorResponse" => AnalysisApi.ErrorResponse.schema(),
+
+          # Auth API schemas
+          "RegisterRequest" => AuthApi.RegisterRequest.schema(),
+          "RegisterResponse" => AuthApi.RegisterResponse.schema(),
+          "LoginRequest" => AuthApi.LoginRequest.schema(),
+          "LoginResponse" => AuthApi.LoginResponse.schema(),
+          "RefreshRequest" => AuthApi.RefreshRequest.schema(),
+          "RefreshResponse" => AuthApi.RefreshResponse.schema(),
+          "ForgotPasswordRequest" => AuthApi.ForgotPasswordRequest.schema(),
+          "ResetPasswordRequest" => AuthApi.ResetPasswordRequest.schema(),
+          "LogoutRequest" => AuthApi.LogoutRequest.schema(),
+          "LogoutResponse" => AuthApi.LogoutResponse.schema(),
+          "AccountLockedResponse" => AuthApi.AccountLockedResponse.schema(),
+          "MessageResponse" => AuthApi.MessageResponse.schema(),
+          "AuthErrorResponse" => AuthApi.ErrorResponse.schema(),
+          "UserData" => AuthApi.UserData.schema(),
+          "UserDataDetailed" => AuthApi.UserDataDetailed.schema(),
+          "WorkspaceData" => AuthApi.WorkspaceData.schema(),
+          "TokenData" => AuthApi.TokenData.schema(),
+
+          # Billing API schemas
+          "UpdateSubscriptionRequest" => BillingApi.UpdateSubscriptionRequest.schema(),
+          "CancelSubscriptionRequest" => BillingApi.CancelSubscriptionRequest.schema(),
+          "QuotaCheckRequest" => BillingApi.QuotaCheckRequest.schema(),
+          "CheckoutSessionRequest" => BillingApi.CheckoutSessionRequest.schema(),
+          "PaymentMethodRequest" => BillingApi.PaymentMethodRequest.schema(),
+          "UsageResponse" => BillingApi.UsageResponse.schema(),
+          "QuotaResponse" => BillingApi.QuotaResponse.schema(),
+          "SubscriptionResponse" => BillingApi.SubscriptionResponse.schema(),
+          "InvoicesResponse" => BillingApi.InvoicesResponse.schema(),
+          "PaymentMethodsResponse" => BillingApi.PaymentMethodsResponse.schema(),
+          "CheckoutSessionResponse" => BillingApi.CheckoutSessionResponse.schema(),
+          "PortalSessionResponse" => BillingApi.PortalSessionResponse.schema(),
+          "PlansResponse" => BillingApi.PlansResponse.schema(),
+          "ReconciliationReportResponse" => BillingApi.ReconciliationReportResponse.schema(),
+          "BillingErrorResponse" => BillingApi.ErrorResponse.schema(),
+
+          # User API schemas
+          "UpdateProfileRequest" => UserApi.UpdateProfileRequest.schema(),
+          "UpdateProfileResponse" => UserApi.UpdateProfileResponse.schema(),
+          "ChangePasswordRequest" => UserApi.ChangePasswordRequest.schema(),
+          "PasswordChangedResponse" => UserApi.PasswordChangedResponse.schema(),
+          "DeleteAccountRequest" => UserApi.DeleteAccountRequest.schema(),
+          "UserProfileResponse" => UserApi.UserProfileResponse.schema(),
+          "UserDetails" => UserApi.UserDetails.schema(),
+          "WorkspaceWithRole" => UserApi.WorkspaceWithRole.schema(),
+          "UserMessageResponse" => UserApi.MessageResponse.schema(),
+          "UserErrorResponse" => UserApi.ErrorResponse.schema()
         }
       }
     }
-    |> OpenApiSpex.resolve_schema_modules()
   end
 end

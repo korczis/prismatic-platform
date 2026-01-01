@@ -393,6 +393,13 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
 
     <!-- Platform Decision Gates -->
               <%= if @analysis_result.response["platform_intelligence"]["decision_gates"] || @analysis_result.response["platform_intelligence"]["decision_gates_summary"] do %>
+                <% # Check if decision gates are actually available (not just empty placeholders) %>
+                <% gates_available =
+                     (is_map(@analysis_result.response["platform_intelligence"]["decision_gates_summary"]) &&
+                      @analysis_result.response["platform_intelligence"]["decision_gates_summary"]["best_platform"] != nil) ||
+                     (is_map(@analysis_result.response["platform_intelligence"]["decision_gates"]) &&
+                      map_size(@analysis_result.response["platform_intelligence"]["decision_gates"]) > 0) %>
+
                 <div class="mb-4 p-4 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg border border-indigo-200">
                   <h4 class="font-bold text-lg mb-3 text-indigo-900 flex items-center">
                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -401,8 +408,9 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                     Platform Decision Gates
                   </h4>
 
-                  <!-- Gates Summary -->
-                  <%= if @analysis_result.response["platform_intelligence"]["decision_gates_summary"] do %>
+                  <%= if gates_available do %>
+                    <!-- Gates Summary -->
+                    <%= if @analysis_result.response["platform_intelligence"]["decision_gates_summary"] do %>
                     <% summary = @analysis_result.response["platform_intelligence"]["decision_gates_summary"] %>
                     <div class="bg-white p-3 rounded mb-3 shadow-sm">
                       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
@@ -411,11 +419,11 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                           <span class="text-gray-600 text-xs uppercase tracking-wider mb-1">Best Platform</span>
                           <div class="flex items-center">
                             <span class="font-bold text-lg text-indigo-700">
-                              <%= String.upcase(summary["best_platform"] || "N/A") %>
+                              <%= format_platform_name(summary["best_platform"]) %>
                             </span>
                             <%= if summary["best_platform_probability"] do %>
                               <span class="ml-2 text-green-600 font-semibold">
-                                <%= format_percentage(summary["best_platform_probability"]) %>
+                                <%= format_percentage_safe(summary["best_platform_probability"]) %>
                               </span>
                             <% end %>
                           </div>
@@ -425,14 +433,14 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                         <div class="flex flex-col">
                           <span class="text-gray-600 text-xs uppercase tracking-wider mb-1">Avg Gate Pass</span>
                           <span class={"font-bold text-lg #{gate_probability_class(summary["average_gate_probability"])}"}>
-                            <%= format_percentage(summary["average_gate_probability"]) %>
+                            <%= format_percentage_safe(summary["average_gate_probability"]) %>
                           </span>
                         </div>
 
                         <!-- Viral Potential -->
                         <div class="flex flex-col">
                           <span class="text-gray-600 text-xs uppercase tracking-wider mb-1">Viral Potential</span>
-                          <%= if summary["viral_potential_detected"] do %>
+                          <%= if summary["viral_potential_detected"] == true do %>
                             <span class="flex items-center">
                               <svg class="w-5 h-5 text-green-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
@@ -454,12 +462,12 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                           <span class="text-gray-600 text-xs uppercase tracking-wider mb-1">Recommended</span>
                           <div class="flex flex-wrap gap-1">
                             <%= for platform <- (summary["recommended_platforms"] || []) do %>
-                              <span class="px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium uppercase">
-                                <%= platform %>
+                              <span class="px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
+                                <%= format_platform_name(platform) %>
                               </span>
                             <% end %>
                             <%= if (summary["recommended_platforms"] || []) == [] do %>
-                              <span class="text-gray-500 text-sm">None</span>
+                              <span class="text-gray-500 text-sm">—</span>
                             <% end %>
                           </div>
                         </div>
@@ -492,21 +500,23 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                           </thead>
                           <tbody class="bg-white divide-y divide-gray-200">
                             <%= for {platform, gate_data} <- @analysis_result.response["platform_intelligence"]["decision_gates"] do %>
+                              <% # Adapt field names for different platforms %>
+                              <% {threshold_val, measured_val, passes_gate} = extract_gate_values(gate_data) %>
                               <tr class="hover:bg-gray-50">
-                                <td class="px-3 py-2 text-sm font-medium text-gray-900 uppercase">
-                                  <%= platform %>
+                                <td class="px-3 py-2 text-sm font-medium text-gray-900">
+                                  <%= format_platform_name(platform) %>
                                 </td>
                                 <td class="px-3 py-2 text-sm text-gray-700">
                                   <%= format_gate_type(gate_data["gate_type"]) %>
                                 </td>
                                 <td class="px-3 py-2 text-sm text-center text-gray-600">
-                                  <%= format_gate_value(gate_data["threshold"]) %>
+                                  <%= format_gate_value_safe(threshold_val) %>
                                 </td>
-                                <td class={"px-3 py-2 text-sm text-center font-mono #{measured_value_class(gate_data["passes_gate"])}"}>
-                                  <%= format_gate_value(gate_data["measured_value"]) %>
+                                <td class={"px-3 py-2 text-sm text-center font-mono #{measured_value_class(passes_gate)}"}>
+                                  <%= format_gate_value_safe(measured_val) %>
                                 </td>
                                 <td class="px-3 py-2 text-center">
-                                  <%= if gate_data["passes_gate"] do %>
+                                  <%= if passes_gate == true do %>
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                       <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
@@ -514,23 +524,27 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                                       Pass
                                     </span>
                                   <% else %>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                      <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                                      </svg>
-                                      Fail
-                                    </span>
+                                    <%= if passes_gate == false do %>
+                                      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Fail
+                                      </span>
+                                    <% else %>
+                                      <span class="text-gray-400">—</span>
+                                    <% end %>
                                   <% end %>
                                 </td>
                                 <td class="px-3 py-2 text-sm text-center">
                                   <span class={"font-semibold #{gate_probability_class(gate_data["gate_pass_probability"])}"}>
-                                    <%= format_percentage(gate_data["gate_pass_probability"]) %>
+                                    <%= format_percentage_safe(gate_data["gate_pass_probability"]) %>
                                   </span>
                                 </td>
                                 <td class="px-3 py-2 text-sm text-center">
-                                  <%= if gate_data["expected_reach_multiplier"] do %>
+                                  <%= if gate_data["expected_reach_multiplier"] && gate_data["expected_reach_multiplier"] != nil do %>
                                     <span class={"font-bold #{reach_multiplier_class(gate_data["expected_reach_multiplier"])}"}>
-                                      <%= format_multiplier(gate_data["expected_reach_multiplier"]) %>
+                                      <%= format_multiplier_safe(gate_data["expected_reach_multiplier"]) %>
                                     </span>
                                   <% else %>
                                     <span class="text-gray-400">—</span>
@@ -555,6 +569,19 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                         </table>
                       </div>
                     </details>
+                  <% end %>
+                  <% else %>
+                    <!-- Decision gates not available message -->
+                    <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                      <div class="flex items-center text-gray-600">
+                        <svg class="w-5 h-5 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span class="text-sm">
+                          Decision gates not available for this analysis (legacy platform scoring used).
+                        </span>
+                      </div>
+                    </div>
                   <% end %>
                 </div>
               <% end %>
@@ -594,11 +621,14 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
   defp truth_laundering_class("low"), do: "text-blue-600"
   defp truth_laundering_class(_), do: "text-gray-600"
 
-  # Platform Decision Gates helper functions
-  defp format_percentage(nil), do: "N/A"
-  defp format_percentage(value) when is_float(value), do: "#{round(value * 100)}%"
-  defp format_percentage(value) when is_integer(value) and value <= 1, do: "#{value * 100}%"
-  defp format_percentage(value), do: "#{value}%"
+
+  # Safer percentage formatting that always returns a clean string
+  defp format_percentage_safe(nil), do: "—"
+  defp format_percentage_safe(value) when is_float(value) and value >= 0 and value <= 1,
+    do: "#{round(value * 100)}%"
+  defp format_percentage_safe(value) when is_integer(value) and value >= 0 and value <= 100,
+    do: "#{value}%"
+  defp format_percentage_safe(_), do: "—"
 
   defp gate_probability_class(nil), do: "text-gray-500"
   defp gate_probability_class(probability) when is_float(probability) do
@@ -627,28 +657,35 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
   end
   defp format_gate_type(_), do: "Unknown"
 
-  defp format_gate_value(nil), do: "—"
-  defp format_gate_value(value) when is_float(value) and value < 0.1 do
-    :erlang.float_to_binary(value, [{:decimals, 4}, :compact])
+  # Safer gate value formatting with better fallbacks
+  defp format_gate_value_safe(nil), do: "—"
+  defp format_gate_value_safe(value) when is_number(value) do
+    cond do
+      value < 0.001 -> "< 0.001"
+      value < 0.1 -> :erlang.float_to_binary(value * 1.0, [{:decimals, 4}, :compact])
+      value < 1 -> :erlang.float_to_binary(value * 1.0, [{:decimals, 3}, :compact])
+      value < 100 -> :erlang.float_to_binary(value * 1.0, [{:decimals, 1}, :compact])
+      true -> "#{round(value)}"
+    end
   end
-  defp format_gate_value(value) when is_float(value) do
-    :erlang.float_to_binary(value, [{:decimals, 3}, :compact])
-  end
-  defp format_gate_value(value), do: to_string(value)
+  defp format_gate_value_safe(value) when is_binary(value), do: value
+  defp format_gate_value_safe(_), do: "—"
 
   defp measured_value_class(true), do: "text-green-700 font-semibold"
   defp measured_value_class(false), do: "text-red-700"
   defp measured_value_class(_), do: "text-gray-700"
 
-  defp format_multiplier(nil), do: "—"
-  defp format_multiplier(value) when is_number(value) and value >= 10, do: "#{round(value)}×"
-  defp format_multiplier(value) when is_number(value) and value >= 1 do
-    :erlang.float_to_binary(value * 1.0, [{:decimals, 1}, :compact]) <> "×"
+  # Safer multiplier formatting
+  defp format_multiplier_safe(nil), do: "—"
+  defp format_multiplier_safe(value) when is_number(value) and value > 0 do
+    cond do
+      value >= 100 -> "#{round(value)}×"
+      value >= 10 -> "#{Float.round(value * 1.0, 1)}×"
+      value >= 1 -> "#{Float.round(value * 1.0, 1)}×"
+      true -> "#{Float.round(value * 1.0, 2)}×"
+    end
   end
-  defp format_multiplier(value) when is_number(value) do
-    :erlang.float_to_binary(value * 1.0, [{:decimals, 2}, :compact]) <> "×"
-  end
-  defp format_multiplier(value), do: "#{value}×"
+  defp format_multiplier_safe(_), do: "—"
 
   defp reach_multiplier_class(nil), do: "text-gray-500"
   defp reach_multiplier_class(multiplier) when is_number(multiplier) do
@@ -661,4 +698,43 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
     end
   end
   defp reach_multiplier_class(_), do: "text-gray-600"
+
+  # Format platform names nicely
+  defp format_platform_name(nil), do: "—"
+  defp format_platform_name("x"), do: "X"
+  defp format_platform_name("linkedin"), do: "LinkedIn"
+  defp format_platform_name("instagram"), do: "Instagram"
+  defp format_platform_name("tiktok"), do: "TikTok"
+  defp format_platform_name("threads"), do: "Threads"
+  defp format_platform_name(name) when is_binary(name) do
+    name
+    |> String.capitalize()
+  end
+  defp format_platform_name(_), do: "—"
+
+  # Extract gate values with platform-specific field adaptation
+  defp extract_gate_values(gate_data) when is_map(gate_data) do
+    # Standard field names
+    threshold = gate_data["threshold"]
+    measured = gate_data["measured_value"]
+    passes = gate_data["passes_gate"]
+
+    # Check for TikTok-specific fields
+    threshold = if is_nil(threshold) and Map.has_key?(gate_data, "view_threshold"),
+      do: gate_data["view_threshold"], else: threshold
+
+    measured = if is_nil(measured) and Map.has_key?(gate_data, "measured_views"),
+      do: gate_data["measured_views"], else: measured
+
+    passes = if is_nil(passes) and Map.has_key?(gate_data, "passes_view_gate"),
+      do: gate_data["passes_view_gate"], else: passes
+
+    # Check for other platform-specific variations
+    threshold = threshold || gate_data["required_threshold"] || gate_data["min_threshold"]
+    measured = measured || gate_data["current_value"] || gate_data["actual_value"]
+    passes = passes || gate_data["gate_passed"] || gate_data["is_passing"]
+
+    {threshold, measured, passes}
+  end
+  defp extract_gate_values(_), do: {nil, nil, nil}
 end

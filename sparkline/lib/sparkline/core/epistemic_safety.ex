@@ -24,7 +24,6 @@ defmodule Sparkline.Core.EpistemicSafety do
 
   require Logger
 
-  @performance_budget_ms 10
   # 10% confidence reduction per assumption
   @base_assumption_penalty 0.1
   # 15% confidence reduction per conflict

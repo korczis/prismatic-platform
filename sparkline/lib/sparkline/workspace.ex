@@ -45,7 +45,7 @@ defmodule Sparkline.Workspace do
   """
   def create_workspace(%User{} = owner, attrs \\ %{}) do
     Repo.transaction(fn ->
-      with {:ok, workspace} <- create_workspace_only(attrs),
+      with {:ok, workspace} <- create_workspace_only(Map.put(attrs, :owner_id, owner.id)),
            {:ok, _membership} <- create_membership(workspace, owner, "owner") do
         workspace
       else

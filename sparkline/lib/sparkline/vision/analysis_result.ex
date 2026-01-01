@@ -12,6 +12,9 @@ defmodule Sparkline.Vision.AnalysisResult do
     :base_epistemic_confidence,
     :epistemic_context,
 
+    # Vision input metadata (safety limits)
+    :vision_input,
+
     # Perception layer results
     :perception,
     :ocr_results,
@@ -34,9 +37,6 @@ defmodule Sparkline.Vision.AnalysisResult do
     :warnings,
     :recommendations,
 
-    # Vision safety metadata
-    :vision_input,
-
     # Metadata
     :timestamp,
     :request_id,
@@ -48,6 +48,9 @@ defmodule Sparkline.Vision.AnalysisResult do
     image_url: String.t() | nil,
     base_epistemic_confidence: float(),
     epistemic_context: map(),
+
+    # Vision input metadata
+    vision_input: vision_input_metadata() | nil,
 
     # Perception layer results
     perception: perception_result(),
@@ -78,6 +81,14 @@ defmodule Sparkline.Vision.AnalysisResult do
     timestamp: DateTime.t(),
     request_id: String.t(),
     processing_time_ms: integer()
+  }
+
+  @type vision_input_metadata :: %{
+    status: :accepted | :downscaled | :downscale_failed | :rejected | atom(),
+    input_type: :binary | :url | atom(),
+    original_size_bytes: integer() | nil,
+    original_dimensions: {integer(), integer()} | nil,
+    target_dimensions: {integer(), integer()} | nil
   }
 
   @type perception_result :: %{
@@ -169,6 +180,7 @@ defmodule Sparkline.Vision.AnalysisResult do
     %__MODULE__{
       base_epistemic_confidence: 0.5,
       epistemic_context: %{},
+      vision_input: nil,
       perception: %{
         text_regions: [],
         scene_description: nil,
@@ -213,7 +225,6 @@ defmodule Sparkline.Vision.AnalysisResult do
         for_consumers: [],
         verification_steps: []
       },
-      vision_input: nil,
       timestamp: DateTime.utc_now(),
       request_id: "",
       processing_time_ms: 0

@@ -27,7 +27,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
       response = json_response(conn, 200)
 
       # Verify meta section
-      assert response["meta"]["engine_version"] == "1.0.0"
+      assert response["meta"]["engine_version"] == "1.1.0"
       assert response["meta"]["request_id"] =~ ~r/^sparkline_[a-f0-9]{16}$/
       assert response["meta"]["deterministic"] == true
       assert response["meta"]["timestamp"]
@@ -38,7 +38,9 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
       assert response["analysis"]["score"] >= 0 and response["analysis"]["score"] <= 1
       assert is_number(response["analysis"]["confidence"])
       assert is_number(response["analysis"]["uncertainty"])
-      assert response["analysis"]["decision"] in ["strong_post", "weak_post", "do_not_post"]
+      assert response["analysis"]["decision"] in ["post", "revise_content", "do_not_post"]
+      # Verify the new decision_label field
+      assert response["analysis"]["decision_label"] in ["Post", "Revise content", "Do not post"]
 
       # Verify platform intelligence
       assert response["platform_intelligence"]["platform"] == "linkedin"
@@ -68,8 +70,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
       assert is_list(response["explanations"]["limits"])
       assert length(response["explanations"]["limits"]) > 0
 
-      # Raw data should still be present
-      assert response["raw"]
+      # Debug flag should indicate raw data is available via debug endpoint
+      assert response["debug_available"] == true
     end
 
     test "makes correct posting decision based on confidence and uncertainty", %{conn: conn} do
@@ -90,7 +92,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
       # Strong content should have reasonable confidence and better decision
       # Note: CORE analysis typically produces moderate confidence scores for epistemic honesty
       assert response1["analysis"]["confidence"] >= 0.4
-      assert response1["analysis"]["decision"] in ["strong_post", "weak_post"]
+      assert response1["analysis"]["decision"] in ["post", "revise_content"]
+      assert response1["analysis"]["decision_label"] in ["Post", "Revise content"]
 
       # Test with low-confidence content
       weak_content = %{
@@ -107,7 +110,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
 
       # Weak content should have lower confidence
       assert response2["analysis"]["confidence"] <= 0.6
-      assert response2["analysis"]["decision"] in ["weak_post", "do_not_post"]
+      assert response2["analysis"]["decision"] in ["revise_content", "do_not_post"]
+      assert response2["analysis"]["decision_label"] in ["Revise content", "Do not post"]
     end
 
     test "provides platform-specific intelligence", %{conn: conn} do

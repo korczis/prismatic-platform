@@ -31,6 +31,7 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
   """
 
   require Logger
+  alias Sparkline.Vision.PerceptionResult
 
   @type confidence_result :: %{
     base_confidence: float(),
@@ -167,7 +168,7 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
 
   # Apply OCR confidence adjustments
   defp apply_ocr_confidence_adjustment(confidence, vision_result, adjustments) do
-    ocr_confidence = get_in(vision_result, [:ocr_result, :confidence]) || 1.0
+    ocr_confidence = safe_get_in(vision_result, [:ocr_result, :confidence], 1.0)
 
     if ocr_confidence < 0.70 do
       # Decrease proportionally to how bad the OCR confidence is
@@ -224,7 +225,7 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
     inconsistencies = []
 
     # Check for hallucination warnings
-    inconsistencies = if get_in(vision_result, [:hallucination_check, :detected]) do
+    inconsistencies = if safe_get_in(vision_result, [:hallucination_check, :detected], false) do
       [%{
         severity: :major,
         description: "Potential hallucination detected in visual content"
@@ -234,7 +235,7 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
     end
 
     # Check for chart-data mismatches
-    charts = get_in(vision_result, [:visual_elements, :charts]) || []
+    charts = safe_get_in(vision_result, [:visual_elements, :charts], [])
     mismatched_charts = Enum.filter(charts, fn chart ->
       Map.get(chart, :data_mismatch, false)
     end)
@@ -263,7 +264,7 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
 
   # Check if critical information is missing
   defp missing_critical_info?(vision_result) do
-    charts = get_in(vision_result, [:visual_elements, :charts]) || []
+    charts = safe_get_in(vision_result, [:visual_elements, :charts], [])
 
     # Charts without sources or labels are missing critical info
     # If there are charts and at least one is missing info, return true
@@ -414,9 +415,35 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
   @spec would_decrease_confidence?(map(), map()) :: boolean()
   def would_decrease_confidence?(vision_result, truth_laundering_result) do
     risk_level = Map.get(truth_laundering_result, :risk_level, :none)
-    ocr_confidence = get_in(vision_result, [:ocr_result, :confidence]) || 1.0
-    has_hallucination = get_in(vision_result, [:hallucination_check, :detected]) || false
+    ocr_confidence = safe_get_in(vision_result, [:ocr_result, :confidence], 1.0)
+    has_hallucination = safe_get_in(vision_result, [:hallucination_check, :detected], false)
 
     risk_level != :none or ocr_confidence < 0.70 or has_hallucination
   end
+
+  # Safe nested access that works with both structs and maps
+  # PerceptionResult is a struct and doesn't implement Access behaviour
+  defp safe_get_in(%PerceptionResult{} = struct, keys, default) do
+    # Convert struct to map for nested access
+    map = Map.from_struct(struct)
+    do_safe_get_in(map, keys, default)
+  end
+
+  defp safe_get_in(map, keys, default) when is_map(map) do
+    do_safe_get_in(map, keys, default)
+  end
+
+  defp safe_get_in(_, _, default), do: default
+
+  defp do_safe_get_in(nil, _, default), do: default
+  defp do_safe_get_in(value, [], _default), do: value
+
+  defp do_safe_get_in(map, [key | rest], default) when is_map(map) do
+    case Map.get(map, key) do
+      nil -> default
+      value -> do_safe_get_in(value, rest, default)
+    end
+  end
+
+  defp do_safe_get_in(_, _, default), do: default
 end

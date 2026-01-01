@@ -21,7 +21,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
         platform_scores: %{"linkedin" => 0.7}
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.8, :post)
 
       linkedin_lens = result.platform_lens["linkedin"]
       assert linkedin_lens.reach_score > 0.6
@@ -47,7 +47,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"linkedin" => 0.8}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
       linkedin_lens = result.platform_lens["linkedin"]
 
       assert Enum.any?(linkedin_lens.algorithm_factors, fn factor ->
@@ -63,7 +63,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"linkedin" => 0.7}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
       linkedin_lens = result.platform_lens["linkedin"]
 
       assert linkedin_lens.reach_score < 0.5
@@ -82,7 +82,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"x" => 0.75}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
       x_lens = result.platform_lens["x"]
 
       assert x_lens.reach_score > 0.6
@@ -99,7 +99,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"x" => 0.8}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
       x_lens = result.platform_lens["x"]
 
       assert x_lens.reach_score > 0.6
@@ -113,7 +113,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"x" => 0.7}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
       x_lens = result.platform_lens["x"]
 
       assert Enum.any?(x_lens.algorithm_factors, fn factor ->
@@ -131,7 +131,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"instagram" => 0.75}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
       instagram_lens = result.platform_lens["instagram"]
 
       assert Enum.any?(instagram_lens.algorithm_factors, fn factor ->
@@ -147,7 +147,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"instagram" => 0.8}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
       instagram_lens = result.platform_lens["instagram"]
 
       assert Enum.any?(instagram_lens.algorithm_factors, fn factor ->
@@ -163,7 +163,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"instagram" => 0.7}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
       instagram_lens = result.platform_lens["instagram"]
 
       # Should not have emoji optimization factor or have lower score
@@ -180,7 +180,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"tiktok" => 0.75}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
       tiktok_lens = result.platform_lens["tiktok"]
 
       assert Enum.any?(tiktok_lens.algorithm_factors, fn factor ->
@@ -196,7 +196,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"tiktok" => 0.8}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
       tiktok_lens = result.platform_lens["tiktok"]
 
       assert Enum.any?(tiktok_lens.algorithm_factors, fn factor ->
@@ -212,7 +212,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"tiktok" => 0.7}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
       tiktok_lens = result.platform_lens["tiktok"]
 
       assert tiktok_lens.reach_score > 0.6
@@ -228,7 +228,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"threads" => 0.75}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
       threads_lens = result.platform_lens["threads"]
 
       assert Enum.any?(threads_lens.algorithm_factors, fn factor ->
@@ -244,7 +244,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"threads" => 0.8}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
       threads_lens = result.platform_lens["threads"]
 
       assert Enum.any?(threads_lens.algorithm_factors, fn factor ->
@@ -260,7 +260,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       platform_gates = %{platform_scores: %{"threads" => 0.7}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
       threads_lens = result.platform_lens["threads"]
 
       assert threads_lens.reach_score > 0.5
@@ -280,7 +280,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
         }
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
 
       # Overall reach should only average good platforms
       assert result.summary.overall_reach_probability > 0.4
@@ -292,7 +292,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       platform_gates = %{platform_scores: %{"x" => 0.9}}
       epistemic = %{confidence: 0.3}
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.3, :reject)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.3, :reject)
 
       # Divergence should be amplified
       assert result.summary.divergence_gap > 0.3
@@ -312,7 +312,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
         confidence: 0.8
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
 
       # The overall reach is based on platform heuristics, not evidence
       # With minimal content (3 words), LinkedIn score will be low
@@ -328,7 +328,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       features = %{text: "Test", word_count: 1}
       platform_gates = %{platform_scores: %{"x" => 100.0}}  # Intentionally out of range
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
 
       # All scores should be normalized
       x_lens = result.platform_lens["x"]
@@ -352,7 +352,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       }
       platform_gates = %{platform_scores: %{"x" => 0.7}}
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.5, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.5, :post)
 
       assert result.summary.primary_tension == "controversy"
     end
@@ -368,7 +368,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       }
       platform_gates = %{platform_scores: %{"linkedin" => 0.8}}
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.7, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.7, :post)
 
       assert result.summary.primary_tension == "claims"
     end
@@ -383,7 +383,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       }
       platform_gates = %{platform_scores: %{"instagram" => 0.6}}
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.3, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.3, :post)
 
       assert result.summary.primary_tension == "evidence"
     end
@@ -408,7 +408,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       platform_gates = %{platform_scores: %{"x" => 0.8}}
       epistemic = %{confidence: 0.2, evidence: %{}}
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.2, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.2, :post)
 
       x_conflicts = result.platform_lens["x"].epistemic_conflicts
       assert Enum.any?(x_conflicts, fn conflict ->
@@ -421,7 +421,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       platform_gates = %{platform_scores: %{"linkedin" => 0.9}}
       epistemic = %{confidence: 0.3, evidence: %{}}
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.3, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.3, :post)
 
       linkedin_conflicts = result.platform_lens["linkedin"].epistemic_conflicts
 
@@ -438,7 +438,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       features = %{text: "Test", word_count: 1}
       platform_gates = %{}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
 
       assert result.summary.overall_reach_probability == 0.0
       assert map_size(result.platform_lens) == 0
@@ -448,7 +448,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       features = %{text: "Test", word_count: 1}
       platform_gates = %{platform_scores: %{"x" => 0.7}}
 
-      result = AlgorithmicLens.build(features, platform_gates, nil, 0.5, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, nil, 0.5, :post)
 
       assert is_map(result)
       assert result.summary.overall_reach_probability >= 0.0
@@ -458,7 +458,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       features = %{word_count: 10}  # No text field
       platform_gates = %{platform_scores: %{"linkedin" => 0.7}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
 
       assert is_map(result)
       linkedin_lens = result.platform_lens["linkedin"]
@@ -475,7 +475,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       }
 
       # Should not crash
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
       assert is_map(result)
     end
 
@@ -483,7 +483,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       features = %{text: "Test", word_count: 1}
 
       # Now defensive programming handles this without raising
-      result = AlgorithmicLens.build(features, "invalid", %{}, 0.5, :post)
+      {:ok, result} = AlgorithmicLens.build(features, "invalid", %{}, 0.5, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -497,7 +497,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       platform_gates = %{platform_scores: %{"x" => 0.7}}
       epistemic = %{confidence: 150.0}  # Way out of range
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 150.0, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 150.0, :post)
 
       # Should normalize the out-of-range value
       assert result.summary.divergence_gap <= 1.0
@@ -507,7 +507,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       features = %{text: "Test", word_count: 0}  # Could cause division by zero
       platform_gates = %{platform_scores: %{}}
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
 
       # Should handle NaN and return valid numbers
       assert result.summary.overall_reach_probability >= 0.0
@@ -541,7 +541,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
         }
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.75, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.75, :post)
 
       # Verify structure
       assert Map.has_key?(result, :summary)
@@ -567,7 +567,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
         }
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
 
       # Overall reach should primarily consider the non-poor platform
       assert result.summary.overall_reach_probability > 0.3
@@ -604,7 +604,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
         }
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
 
       # All platforms should be processed
       assert map_size(result.platform_lens) == 6
@@ -635,7 +635,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       Enum.each(test_cases, fn {score_modifier, expected_risk} ->
         platform_gates = %{platform_scores: %{"x" => score_modifier}}
-        result = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
+        {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
 
         x_lens = result.platform_lens["x"]
         # Risk is based on reach_score, which is computed from features
@@ -652,7 +652,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       platform_gates = %{platform_scores: %{"x" => 0.95}}
       epistemic = %{confidence: 0.05}  # Very low confidence to ensure high divergence
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.05, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.05, :post)
 
       assert result.summary.divergence_band == :high
       assert String.contains?(result.summary.disclaimer, "High divergence")
@@ -688,7 +688,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
         platform_gates = %{platform_scores: %{"x" => 0.8}}
 
-        result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.5, :post)
+        {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.5, :post)
 
         assert String.contains?(result.summary.disclaimer, expected_text)
       end)

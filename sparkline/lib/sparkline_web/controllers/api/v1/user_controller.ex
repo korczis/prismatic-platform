@@ -3,12 +3,37 @@ defmodule SparklineWeb.Api.V1.UserController do
   User profile management API endpoints.
   """
   use SparklineWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
   alias Sparkline.Workspace
 
+  alias SparklineWeb.Schemas.UserApi.{
+    UpdateProfileRequest,
+    UpdateProfileResponse,
+    ChangePasswordRequest,
+    PasswordChangedResponse,
+    DeleteAccountRequest,
+    UserProfileResponse
+  }
+
+  alias SparklineWeb.Schemas.AuthApi.{
+    ErrorResponse,
+    MessageResponse
+  }
+
   action_fallback SparklineWeb.FallbackController
+
+  operation :me,
+    summary: "Get current user profile",
+    description: "Retrieve the authenticated user's profile and workspaces",
+    responses: [
+      ok: {"User profile", "application/json", UserProfileResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
+    ],
+    security: [%{"JwtAuth" => []}],
+    tags: ["User Management"]
 
   @doc """
   Get current user profile.
@@ -22,6 +47,18 @@ defmodule SparklineWeb.Api.V1.UserController do
     |> put_status(:ok)
     |> render(:me, %{user: user, workspaces: workspaces})
   end
+
+  operation :update,
+    summary: "Update user profile",
+    description: "Update the authenticated user's profile information",
+    request_body: {"Profile update data", "application/json", UpdateProfileRequest},
+    responses: [
+      ok: {"Profile updated", "application/json", UpdateProfileResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse},
+      unprocessable_entity: {"Validation failed", "application/json", ErrorResponse}
+    ],
+    security: [%{"JwtAuth" => []}],
+    tags: ["User Management"]
 
   @doc """
   Update user profile.
@@ -39,6 +76,18 @@ defmodule SparklineWeb.Api.V1.UserController do
       |> render(:update, %{user: updated_user})
     end
   end
+
+  operation :change_password,
+    summary: "Change password",
+    description: "Change the authenticated user's password",
+    request_body: {"Password change data", "application/json", ChangePasswordRequest},
+    responses: [
+      ok: {"Password changed", "application/json", PasswordChangedResponse},
+      unauthorized: {"Invalid current password", "application/json", ErrorResponse},
+      unprocessable_entity: {"Validation failed", "application/json", ErrorResponse}
+    ],
+    security: [%{"JwtAuth" => []}],
+    tags: ["User Management"]
 
   @doc """
   Change password.
@@ -60,6 +109,17 @@ defmodule SparklineWeb.Api.V1.UserController do
       })
     end
   end
+
+  operation :delete,
+    summary: "Delete user account",
+    description: "Permanently delete the authenticated user's account",
+    request_body: {"Account deletion confirmation", "application/json", DeleteAccountRequest},
+    responses: [
+      ok: {"Account deleted", "application/json", MessageResponse},
+      unauthorized: {"Invalid password", "application/json", ErrorResponse}
+    ],
+    security: [%{"JwtAuth" => []}],
+    tags: ["User Management"]
 
   @doc """
   Delete user account.

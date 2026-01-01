@@ -9,7 +9,7 @@ defmodule Sparkline.Vision.Providers.Anthropic do
   require Logger
 
   @api_base "https://api.anthropic.com/v1"
-  @vision_model "claude-3-opus-20240229"
+  @vision_model "claude-3-haiku-20240307"
   @max_retries 3
   @retry_delay 1000
 
@@ -30,6 +30,20 @@ defmodule Sparkline.Vision.Providers.Anthropic do
       {:error, :missing_api_key}
     else
       do_analyze(image_data, api_key, opts)
+    end
+  end
+
+  @doc """
+  Analyze image with standardized contract matching OpenAI provider.
+
+  This is the PRIMARY interface for Perception pipeline integration.
+  Returns Perception-compatible structure with proper text extraction.
+  """
+  @spec analyze_image(binary(), keyword()) :: {:ok, map()} | {:error, term()}
+  def analyze_image(image_data, opts \\ []) do
+    with {:ok, raw_result} <- analyze(image_data, opts),
+         {:ok, standardized} <- standardize_result(raw_result) do
+      {:ok, standardized}
     end
   end
 
@@ -76,19 +90,41 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
   defp default_prompt do
     """
-    Please analyze this image comprehensively. Provide:
-    1. A detailed description of what you see
-    2. List of main objects or elements detected
-    3. Any text visible in the image (perform OCR)
-    4. Overall context and purpose of the image
-    5. Your confidence level in the analysis
+    Analyze this image with PRIMARY FOCUS on extracting ALL visible text.
 
-    Please format your response as JSON with these keys:
-    - scene_description: detailed description of the scene
-    - objects_detected: array of detected objects
-    - text_content: any text found in the image
-    - context: overall context or purpose
-    - confidence: confidence score from 0.0 to 1.0
+    Your response must be JSON with the following structure:
+    {
+      "scene_description": "Brief description of what you see",
+      "objects_detected": ["list", "of", "visible", "objects"],
+      "text_content": "ALL text visible in the image - THIS IS CRITICAL",
+      "context": "overall context/purpose of the image",
+      "confidence": 0.85
+    }
+
+    CRITICAL TEXT EXTRACTION REQUIREMENTS:
+    1. Extract EVERY piece of visible text, including:
+       - Main text, headlines, titles
+       - Body text, paragraphs, quotes
+       - Captions, labels, annotations
+       - Watermarks, credits, sources
+       - Text overlays on images/memes
+       - Small text, footnotes, disclaimers
+       - Text in tables, charts, diagrams
+
+    2. For memes and quote images:
+       - Extract the COMPLETE message/quote
+       - Include any attribution
+       - Capture text overlays exactly as shown
+
+    3. Preserve text structure:
+       - Use newlines between distinct text blocks
+       - Maintain relative positioning
+
+    4. If any text is unclear:
+       - Still extract what you can see
+       - Mark unclear parts with [unclear]
+
+    Remember: The text_content field is CRITICAL and must contain ALL visible text.
     """
   end
 
@@ -224,11 +260,11 @@ defmodule Sparkline.Vision.Providers.Anthropic do
   defp parse_confidence(nil), do: 0.85
   defp parse_confidence(conf) when is_number(conf), do: conf
   defp parse_confidence(conf) when is_binary(conf) do
-    case Float.parse(conf) do
-      {value, _} -> min(max(value, 0.0), 1.0)
-      :error -> 0.85
-    end
+    # Use safe coercion and clamp to [0.0, 1.0]
+    value = Sparkline.Util.Coerce.to_float(conf, 0.85)
+    min(max(value, 0.0), 1.0)
   end
+  defp parse_confidence(_), do: 0.85
 
   defp format_usage(%{"input_tokens" => input, "output_tokens" => output}) do
     %{
@@ -258,5 +294,93 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
   defp get_api_key do
     System.get_env("ANTHROPIC_API_KEY") || Application.get_env(:sparkline, :anthropic_api_key)
+  end
+
+  # Standardize result to match Perception pipeline contract
+  defp standardize_result(raw_result) do
+    # Extract text content with proper fallbacks
+    extracted_text = raw_result[:text_summary] || raw_result[:text_content] || ""
+
+    # Parse text into regions with confidence scores
+    text_regions = if extracted_text != "" do
+      extracted_text
+      |> String.split("\n", trim: true)
+      |> Enum.with_index()
+      |> Enum.map(fn {line, index} ->
+        %{
+          text: String.trim(line),
+          bbox: %{x: 0, y: index * 20, width: 100, height: 20},
+          confidence: raw_result[:confidence] || 0.85
+        }
+      end)
+      |> Enum.filter(fn region -> region.text != "" end)
+    else
+      []
+    end
+
+    # Calculate OCR confidence from vision confidence
+    ocr_confidence = calculate_ocr_confidence(raw_result[:confidence])
+
+    standardized = %{
+      scene_description: raw_result[:scene_description] || "",
+      extracted_text: extracted_text,
+      text_regions: text_regions,
+      ocr_confidence: ocr_confidence,
+      vision_confidence: raw_result[:confidence] || 0.85,
+      warnings: build_warnings(raw_result),
+      provenance: %{
+        provider: "anthropic",
+        mode: "llm",
+        model: @vision_model,
+        steps: [
+          %{
+            action: "vision_analysis",
+            provider: "anthropic",
+            cost: raw_result[:cost] || 0.0,
+            timestamp: DateTime.utc_now()
+          }
+        ]
+      },
+      metadata: Map.merge(
+        raw_result[:metadata] || %{},
+        %{
+          objects_detected: raw_result[:objects_detected] || [],
+          has_extracted_text: extracted_text != "",
+          text_regions_count: length(text_regions),
+          budget_used: raw_result[:cost] || 0.0
+        }
+      )
+    }
+
+    {:ok, standardized}
+  end
+
+  # Calculate OCR confidence as conservative estimate from vision confidence
+  defp calculate_ocr_confidence(nil), do: 0.75
+  defp calculate_ocr_confidence(vision_conf) when is_number(vision_conf) do
+    # Conservative: OCR is slightly less confident than overall vision
+    max(vision_conf * 0.9, 0.0) |> min(1.0)
+  end
+  defp calculate_ocr_confidence(_), do: 0.75
+
+  # Build warnings list from analysis
+  defp build_warnings(raw_result) do
+    warnings = []
+
+    # Add warning if low confidence
+    warnings = if raw_result[:confidence] && raw_result[:confidence] < 0.7 do
+      ["Low confidence analysis: #{Float.round(raw_result[:confidence], 2)}" | warnings]
+    else
+      warnings
+    end
+
+    # Add warning if no text extracted
+    warnings = if !raw_result[:text_summary] || raw_result[:text_summary] == "" do
+      ["No text extracted from image" | warnings]
+    else
+      warnings
+    end
+
+    warnings
   end
 end

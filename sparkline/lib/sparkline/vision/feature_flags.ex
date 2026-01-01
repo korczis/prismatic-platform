@@ -149,7 +149,7 @@ defmodule Sparkline.Vision.FeatureFlags do
   def anthropic_config do
     [
       api_key: Application.get_env(:sparkline, [Sparkline.Vision, :anthropic_api_key]),
-      model: Application.get_env(:sparkline, [Sparkline.Vision, :anthropic_model], "claude-3-opus-20240229"),
+      model: Application.get_env(:sparkline, [Sparkline.Vision, :anthropic_model], "claude-3-haiku-20240307"),
       max_tokens: Application.get_env(:sparkline, [Sparkline.Vision, :anthropic_max_tokens], 1000)
     ]
   end

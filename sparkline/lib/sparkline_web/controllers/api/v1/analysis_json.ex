@@ -73,7 +73,9 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       language: analysis.language,
       # New fields for enhanced UX
       emoji_signal: render_emoji_signal(result["emoji_signal"]),
-      decision_brief: render_decision_brief(result["decision_brief"])
+      decision_brief: render_decision_brief(result["decision_brief"]),
+      # CRITICAL: Add platform_intelligence for API completeness
+      platform_intelligence: render_platform_intelligence(result)
     }
 
     # Add vision analysis if present
@@ -281,4 +283,133 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
 
   defp render_epistemic_assessment(_), do: nil
+
+  defp render_platform_intelligence(nil), do: nil
+
+  defp render_platform_intelligence(result) when is_map(result) do
+    # Extract platform intelligence from result_data
+    platform_intelligence = result["platform_intelligence"] || %{}
+    decision_gates = result["decision_gates"] || platform_intelligence["decision_gates"] || %{}
+    platform_recommendations = result["platform_recommendations"] || %{}
+
+    # Check if we have decision gates data
+    has_decision_gates = map_size(decision_gates) > 0
+
+    # Build platform intelligence response (JSON-normalized)
+    %{
+      platform: normalize_platform_value(result["platform"] || platform_intelligence["platform"]),
+      optimal_platform:
+        normalize_platform_value(
+          platform_recommendations["recommended_platform"] ||
+            platform_intelligence["optimal_platform"] ||
+            extract_best_platform(decision_gates)
+        ),
+      decision_gates_available: has_decision_gates,
+      platform_gates_mode:
+        if(has_decision_gates, do: "decision_gates", else: "legacy"),
+      decision_gates_summary: build_decision_gates_summary(decision_gates, result),
+      decision_gates: normalize_decision_gates(decision_gates)
+    }
+  end
+
+  defp render_platform_intelligence(_), do: nil
+
+  # Extract best platform from decision gates
+  defp extract_best_platform(decision_gates) when map_size(decision_gates) > 0 do
+    # Find platform with highest probability/score
+    decision_gates
+    |> Enum.max_by(
+      fn {_platform, gate_data} ->
+        cond do
+          is_map(gate_data) -> gate_data["probability"] || gate_data[:probability] || 0.0
+          is_number(gate_data) -> gate_data
+          true -> 0.0
+        end
+      end,
+      fn -> nil end
+    )
+    |> case do
+      {platform, _} when is_binary(platform) -> platform
+      {platform, _} when is_atom(platform) -> Atom.to_string(platform)
+      _ -> nil
+    end
+  end
+
+  defp extract_best_platform(_), do: nil
+
+  # Build decision gates summary
+  defp build_decision_gates_summary(decision_gates, result)
+       when map_size(decision_gates) > 0 do
+    best_platform = extract_best_platform(decision_gates)
+
+    best_platform_probability =
+      if best_platform do
+        gate_data = decision_gates[best_platform] || decision_gates[String.to_atom(best_platform)]
+
+        cond do
+          is_map(gate_data) -> gate_data["probability"] || gate_data[:probability] || 0.0
+          is_number(gate_data) -> gate_data
+          true -> 0.0
+        end
+      else
+        0.0
+      end
+
+    viral_potential_detected =
+      result["viral_potential"] != nil ||
+        (is_map(result["distribution_simulation"]) &&
+           (result["distribution_simulation"]["viral_probability"] ||
+              result["distribution_simulation"][:viral_probability]) != nil)
+
+    %{
+      best_platform: best_platform,
+      best_platform_probability: best_platform_probability,
+      viral_potential_detected: viral_potential_detected
+    }
+  end
+
+  defp build_decision_gates_summary(_, _), do: nil
+
+  # Normalize decision gates to JSON-safe format (string keys, no atoms)
+  defp normalize_decision_gates(decision_gates) when is_map(decision_gates) do
+    decision_gates
+    |> Enum.map(fn {platform, gate_data} ->
+      platform_key = if is_atom(platform), do: Atom.to_string(platform), else: platform
+
+      gate_value =
+        case gate_data do
+          data when is_map(data) ->
+            %{
+              "probability" => data["probability"] || data[:probability],
+              "score" => data["score"] || data[:score],
+              "gate_type" => normalize_gate_type(data["gate_type"] || data[:gate_type]),
+              "passed" => data["passed"] || data[:passed],
+              "reasons" => data["reasons"] || data[:reasons] || []
+            }
+            |> Enum.reject(fn {_, v} -> is_nil(v) end)
+            |> Map.new()
+
+          value when is_number(value) ->
+            %{"score" => value}
+
+          _ ->
+            %{}
+        end
+
+      {platform_key, gate_value}
+    end)
+    |> Map.new()
+  end
+
+  defp normalize_decision_gates(_), do: %{}
+
+  # Normalize gate_type (convert atom to string)
+  defp normalize_gate_type(gate_type) when is_atom(gate_type), do: Atom.to_string(gate_type)
+  defp normalize_gate_type(gate_type) when is_binary(gate_type), do: gate_type
+  defp normalize_gate_type(_), do: nil
+
+  # Normalize platform value (ensure string)
+  defp normalize_platform_value(platform) when is_atom(platform), do: Atom.to_string(platform)
+  defp normalize_platform_value(platform) when is_binary(platform), do: platform
+  defp normalize_platform_value(_), do: nil
 end

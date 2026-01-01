@@ -49,7 +49,6 @@ defmodule Sparkline.Vision.Analyzer do
 
   # Budget ceiling enforcement - using Decimal for precision
   @max_cost_per_analysis Decimal.new("0.30")
-  @cost_buffer Decimal.new("0.05")  # Stop at $0.25 to leave buffer
 
   @typedoc """
   Analysis result structure containing all vision analysis data.
@@ -237,26 +236,15 @@ defmodule Sparkline.Vision.Analyzer do
             Logger.info("Image needs downscaling from #{inspect(dimensions)}", request_id: request_id)
             new_dimensions = Limits.calculate_downscale_dimensions(dimensions)
 
-            case Limits.downscale_image(image_data, new_dimensions) do
-              {:ok, downscaled_data} ->
-                {:ok, downscaled_data, %{
-                  input_type: :binary,
-                  vision_status: :downscaled,
-                  original_dimensions: dimensions,
-                  target_dimensions: new_dimensions,
-                  original_size: byte_size(image_data)
-                }}
-              {:error, _} ->
-                # Downscaling failed, but continue with original
-                # Provider limits will catch if too large
-                Logger.warning("Downscaling failed, proceeding with original", request_id: request_id)
-                {:ok, image_data, %{
-                  input_type: :binary,
-                  vision_status: :downscale_failed,
-                  original_dimensions: dimensions,
-                  original_size: byte_size(image_data)
-                }}
-            end
+            # Downscale the image
+            {:ok, downscaled_data} = Limits.downscale_image(image_data, new_dimensions)
+            {:ok, downscaled_data, %{
+              input_type: :binary,
+              vision_status: :downscaled,
+              original_dimensions: dimensions,
+              target_dimensions: new_dimensions,
+              original_size: byte_size(image_data)
+            }}
 
           {:error, reason} ->
             # Hard rejection
@@ -402,6 +390,7 @@ defmodule Sparkline.Vision.Analyzer do
       perception: %{
         text_regions: Map.get(guarded_result, :text_regions, []),
         scene_description: Map.get(perception_result, :scene_description),
+        extracted_text: Map.get(perception_result, :extracted_text, ""),
         ocr_confidence: Map.get(perception_result, :ocr_confidence, 0.0),
         vision_confidence: Map.get(perception_result, :vision_confidence, 0.0),
         visual_elements: Map.get(guarded_result, :visual_elements, %{}),
@@ -627,313 +616,8 @@ defmodule Sparkline.Vision.Analyzer do
     "va_#{DateTime.utc_now() |> DateTime.to_unix()}_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}"
   end
 
-  defp perform_perception(state) do
-    # Add type detection cost
-    type_detection_cost = Decimal.new("0.001")
-    updated_state = Map.update!(state, :total_cost, &Decimal.add(&1, type_detection_cost))
-
-    result = if state.ocr_only do
-      # OCR-only path (cheaper)
-      OCREngine.extract_text(state.image_data)
-    else
-      # Vision LLM path (more capable)
-      VisionLLM.perceive(state.image_data, build_perception_prompt(state))
-    end
-
-    case result do
-      {:ok, perception_result, cost} ->
-        new_cost = Decimal.add(updated_state.total_cost, Decimal.new(to_string(cost)))
-
-        if Decimal.compare(new_cost, Decimal.sub(@max_cost_per_analysis, @cost_buffer)) == :gt do
-          {:error, :cost_exceeded}
-        else
-          {:ok, %{updated_state |
-            perception_result: perception_result,
-            total_cost: new_cost
-          }}
-        end
-
-      {:error, reason} ->
-        {:error, {:perception_failed, reason}}
-    end
-  end
-
-  # Extract structured content from perception
-  defp extract_content(state) do
-    with {:ok, text_content} <- TextExtractor.extract(state.perception_result),
-         {:ok, visual_elements} <- extract_visual_elements(state),
-         {:ok, cues} <- CueDetector.detect(state.perception_result, state.image_type) do
-
-      extracted = %{
-        visible_text: text_content,
-        visual_elements: visual_elements,
-        persuasion_cues: cues,
-        metadata: %{
-          image_type: state.image_type,
-          extraction_method: if(state.ocr_only, do: :ocr, else: :vision_llm)
-        }
-      }
-
-      {:ok, Map.put(state, :extracted_content, extracted)}
-    else
-      {:error, reason} -> {:error, {:extraction_failed, reason}}
-    end
-  end
-
-  # Extract visual elements based on image type
-  defp extract_visual_elements(state) do
-    case state.image_type do
-      :chart_screenshot ->
-        ChartAnalyzer.analyze(state.perception_result)
-
-      :dashboard ->
-        ChartAnalyzer.analyze_dashboard(state.perception_result)
-
-      :quote_card ->
-        {:ok, %{text_layout: :centered, has_attribution: check_attribution(state)}}
-
-      _ ->
-        {:ok, %{}}
-    end
-  end
-
-  # Check for attribution in quote cards
-  defp check_attribution(state) do
-    text = get_in(state, [:perception_result, :text]) || ""
-    String.contains?(text, "—") or Regex.match?(~r/[-–—]\s*\w+/u, text)
-  end
-
-  # Assess epistemic quality and detect truth laundering
-  defp assess_epistemic_quality(state) do
-    with {:ok, validated} <- HallucinationGuard.validate(state.extracted_content, state.perception_result),
-         {:ok, truth_assessment} <- TruthLauncher.detect(state.extracted_content, state.caption),
-         {:ok, epistemic_score} <- calculate_epistemic_confidence(validated, truth_assessment) do
-
-      assessment = %{
-        confidence: epistemic_score,
-        truth_laundering_score: truth_assessment.score,
-        truth_laundering_detected: truth_assessment.detected,
-        epistemic_warnings: generate_epistemic_warnings(validated, truth_assessment),
-        evidence_quality: truth_assessment.evidence_quality,
-        specific_issues: truth_assessment.issues
-      }
-
-      {:ok, Map.put(state, :epistemic_assessment, assessment)}
-    else
-      {:error, reason} -> {:error, {:epistemic_assessment_failed, reason}}
-    end
-  end
-
-  # Analyze algorithmic/virality factors
-  defp analyze_algorithmic_lens(state) do
-    if state.skip_algorithmic do
-      {:ok, Map.put(state, :algorithmic_analysis, nil)}
-    else
-      case ViralityPredictor.analyze(
-        state.extracted_content,
-        state.epistemic_assessment,
-        state.platform
-      ) do
-        {:ok, analysis} ->
-          # Add platform-specific analysis
-          platform_analysis = PlatformHeuristics.analyze(
-            state.extracted_content,
-            state.platform
-          )
-
-          combined = Map.merge(analysis, %{platform_analysis: platform_analysis})
-          {:ok, Map.put(state, :algorithmic_analysis, combined)}
-
-        {:error, reason} ->
-          {:error, {:algorithmic_analysis_failed, reason}}
-      end
-    end
-  end
-
-  # Validate coherence between epistemic and algorithmic
-  defp validate_coherence(state) do
-    if state.algorithmic_analysis do
-      case CoherenceValidator.validate(
-        state.epistemic_assessment,
-        state.algorithmic_analysis
-      ) do
-        {:ok, coherence_result} ->
-          {:ok, Map.put(state, :coherence_result, coherence_result)}
-
-        {:error, reason} ->
-          {:error, {:coherence_validation_failed, reason}}
-      end
-    else
-      # No algorithmic analysis to compare
-      {:ok, Map.put(state, :coherence_result, nil)}
-    end
-  end
-
-  # Build final response structure using our defined struct
-  defp build_response(state) do
-    # Aggregate warnings from various stages
-    warnings = collect_warnings(state)
-
-    # Calculate overall confidence based on epistemic assessment
-    confidence = get_in(state, [:epistemic_assessment, :confidence]) ||
-                 get_in(state, [:perception_result, :confidence]) ||
-                 0.5
-
-    response = %__MODULE__{
-      request_id: state.request_id,
-      timestamp: state.timestamp,
-      cost: state.total_cost,
-      confidence: confidence,
-      warnings: warnings,
-      image_url: if(is_binary(state.image_data) && String.starts_with?(state.image_data, "http"),
-                   do: state.image_data,
-                   else: nil),
-      ocr_results: if(state.ocr_only || Map.get(state, :ocr_results),
-                     do: Map.get(state, :ocr_results),
-                     else: nil),
-      vision_results: %{
-        provider: Map.get(state, :provider, :unknown),
-        perception: state.perception_result,
-        extracted_content: state.extracted_content,
-        epistemic_assessment: state.epistemic_assessment,
-        algorithmic_analysis: state.algorithmic_analysis,
-        coherence_result: state.coherence_result
-      },
-      metadata: %{
-        image_type: Map.get(state, :image_type, :unknown),
-        processing_method: if(state.ocr_only, do: :ocr, else: :vision_llm),
-        platform: Map.get(state, :platform, :general),
-        recommendations: generate_recommendations(state),
-        processing_time_ms: Map.get(state, :processing_time, nil)
-      }
-    }
-
-    {:ok, response}
-  end
-
-  # Generate perception prompt for Vision LLM
-  defp build_perception_prompt(state) do
-    """
-    Analyze this image with STRICT perception-only rules:
-
-    1. ONLY describe what you can clearly see
-    2. NEVER invent or infer text that isn't visible
-    3. Mark any unclear regions as "unreadable"
-    4. Report confidence scores for each text element
-    5. Identify visual elements: charts, logos, arrows, highlights
-
-    Image type detected: #{state.image_type}
-    #{if state.caption, do: "User caption: #{state.caption}", else: ""}
-
-    Return structured data, not prose.
-    """
-  end
-
-  # Calculate overall epistemic confidence
-  defp calculate_epistemic_confidence(validated_content, truth_assessment) do
-    base_confidence = validated_content.confidence || 0.5
-
-    # Penalize for truth laundering
-    adjusted = if truth_assessment.detected do
-      base_confidence * (1 - truth_assessment.score * 0.5)
-    else
-      base_confidence
-    end
-
-    {:ok, Float.round(adjusted, 2)}
-  end
-
-  # Generate epistemic warnings based on assessment
-  defp generate_epistemic_warnings(validated_content, truth_assessment) do
-    warnings = []
-
-    warnings = if truth_assessment.detected do
-      ["Visual authority used without supporting evidence" | warnings]
-    else
-      warnings
-    end
-
-    warnings = warnings ++ validated_content.warnings
-    warnings = warnings ++ Enum.map(truth_assessment.issues, & &1.description)
-
-    Enum.uniq(warnings)
-  end
-
-  # Generate actionable recommendations
-  defp generate_recommendations(state) do
-    %{
-      for_creators: generate_creator_recommendations(state),
-      for_consumers: generate_consumer_recommendations(state)
-    }
-  end
-
-  defp generate_creator_recommendations(state) do
-    recs = []
-
-    if state.epistemic_assessment.truth_laundering_detected do
-      recs ++ ["Add verifiable data sources to support claims"]
-    end
-
-    if get_in(state, [:extracted_content, :visual_elements, :charts]) do
-      recs ++ ["Ensure all charts have labeled axes and units"]
-    end
-
-    recs
-  end
-
-  defp generate_consumer_recommendations(state) do
-    recs = []
-
-    if state.epistemic_assessment.confidence < 0.5 do
-      recs ++ ["Verify claims independently before sharing"]
-    end
-
-    if state.epistemic_assessment.truth_laundering_detected do
-      recs ++ ["Visual presentation doesn't guarantee accuracy"]
-    end
-
-    recs
-  end
-
-  # Estimate total cost before processing
-  defp estimate_total_cost(state) do
-    base_cost = if state.ocr_only, do: Decimal.new("0.01"), else: Decimal.new("0.20")
-
-    algorithmic_cost = if state.skip_algorithmic, do: Decimal.new("0.00"), else: Decimal.new("0.05")
-
-    Decimal.add(base_cost, algorithmic_cost)
-  end
-
-  # Collect warnings from various processing stages
-  defp collect_warnings(state) do
-    # Start with epistemic warnings if present
-    base_warnings = get_in(state, [:epistemic_assessment, :epistemic_warnings]) || []
-
-    # Add cost warning if approaching limit
-    warnings_with_cost = if state.total_cost && Decimal.compare(state.total_cost, Decimal.new("0.25")) == :gt do
-      ["Approaching cost limit ($#{Decimal.to_float(state.total_cost)})" | base_warnings]
-    else
-      base_warnings
-    end
-
-    # Add coherence warnings if validation failed
-    warnings_with_coherence = if state.coherence_result && !Map.get(state.coherence_result, :coherent, true) do
-      ["Epistemic and algorithmic analysis show inconsistencies" | warnings_with_cost]
-    else
-      warnings_with_cost
-    end
-
-    # Add perception confidence warning
-    perception_confidence = get_in(state, [:perception_result, :confidence])
-    final_warnings = if perception_confidence && perception_confidence < 0.5 do
-      ["Low perception confidence (#{Float.round(perception_confidence, 2)})" | warnings_with_coherence]
-    else
-      warnings_with_coherence
-    end
-
-    Enum.uniq(final_warnings)
-  end
-
+  # NOTE: Legacy pipeline functions removed in favor of current implementation
+  # using Perception, HallucinationGuard, TruthLaundering, ConfidenceFusion modules
 
   @doc """
   Validates and processes analysis options.

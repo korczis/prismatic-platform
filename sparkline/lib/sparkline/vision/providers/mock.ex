@@ -34,6 +34,7 @@ defmodule Sparkline.Vision.Providers.Mock do
   @behaviour Sparkline.Vision.Provider
 
   require Logger
+  alias Sparkline.Util.Coerce
 
   @doc """
   Mock OCR analysis that returns configurable results based on options.
@@ -356,21 +357,26 @@ defmodule Sparkline.Vision.Providers.Mock do
   defp parse_data_from_text(text) do
     # Simple regex to extract numbers from text
     numbers = Regex.scan(~r/\d+(?:\.\d+)?/, text)
-      |> Enum.map(fn [n] -> String.to_float(n) || String.to_integer(n) end)
+      |> Enum.map(fn [n] ->
+        # Use safe coercion that handles both floats and integers
+        Coerce.to_float(n, 0.0)
+      end)
       |> Enum.take(10)
 
     if length(numbers) > 0 do
       %{
         values: numbers,
         count: length(numbers),
-        min: Enum.min(numbers),
-        max: Enum.max(numbers),
+        min: Enum.min(numbers, fn -> 0.0 end),  # Safe with default
+        max: Enum.max(numbers, fn -> 0.0 end),  # Safe with default
         extracted: true
       }
     else
       %{
         values: [],
         count: 0,
+        min: 0.0,  # Explicit defaults for empty case
+        max: 0.0,  # Explicit defaults for empty case
         extracted: false
       }
     end

@@ -22,12 +22,11 @@ defmodule Sparkline.Analysis.Analyzer do
   require Logger
 
   # 100ms for Lite mode
-  @lite_mode_timeout 100
 
   @doc """
-  Analyzes content using the appropriate mode (core/pro/auto).
+  Analyzes content using CORE mode only.
 
-  NOTE: "lite" mode is no longer publicly accessible. It's used internally by CORE.
+  CORE-ONLY: All analyses use comprehensive core pipeline.
   Any "lite" requests are automatically upgraded to "core".
   """
   def analyze(%Analysis{} = analysis) do
@@ -63,58 +62,11 @@ defmodule Sparkline.Analysis.Analyzer do
     end
   end
 
-  # Internal use only - not part of public API
-  @doc false
-  # INTERNAL ONLY: Used as baseline/validation for CORE analysis.
-  # Provides deterministic epistemic analysis with <100ms response.
-  # This function should NEVER be called directly from external APIs.
-  defp analyze_lite_internal(%Analysis{} = analysis) do
-    Task.async(fn ->
-      # Extract basic features
-      features = extract_features(analysis.input_content)
-
-      # Detect weak signals
-      weak_signals = WeakSignalDetector.detect(analysis.input_content, features)
-
-      # Apply epistemic framework
-      epistemic_result = EpistemicFramework.evaluate_lite(features, weak_signals)
-
-      # Generate platform-specific recommendations
-      platform_recommendations =
-        case analysis.input_metadata["platform"] do
-          nil -> %{}
-          platform -> PlatformAdapter.adapt(platform, epistemic_result, analysis.input_content)
-        end
-
-      # Build final result
-      %{
-        mode: "lite",
-        features: features,
-        weak_signals: weak_signals,
-        epistemic: epistemic_result,
-        recommendations: platform_recommendations,
-        confidence_score: epistemic_result.confidence,
-        top_reasons: Enum.take(epistemic_result.evidence, 3)
-      }
-    end)
-    |> Task.await(@lite_mode_timeout)
-    |> wrap_result()
-  rescue
-    _ ->
-      # Timeout or error, return basic analysis
-      {:ok,
-       %{
-         mode: "lite",
-         error: "Analysis timeout",
-         fallback: true,
-         confidence_score: 0.3,
-         top_reasons: ["Content analyzed with basic heuristics"]
-       }}
-  end
+  # CORE-ONLY: analyze_lite_internal removed - no lite processing allowed
 
   @doc """
   Core mode: Deterministic advanced analysis with Monte Carlo simulations.
-  Internally uses LITE as a baseline for epistemic validation.
+  CORE-ONLY: No lite processing - comprehensive analysis only.
   """
   def analyze_core(%Analysis{} = analysis) do
     # Determine content mode early for proper scoring strategy
@@ -171,14 +123,8 @@ defmodule Sparkline.Analysis.Analyzer do
       _ -> :not_applicable
     end
 
-    # First, run LITE internally as baseline (for validation/sanity check)
-    # This is invisible to external users but ensures epistemic discipline
-    lite_baseline =
-      try do
-        analyze_lite_internal(analysis)
-      rescue
-        _ -> {:ok, %{mode: "lite_baseline", fallback: true}}
-      end
+    # CORE-ONLY: No lite baseline processing
+    # All analyses run only CORE pipeline
 
     # Build CORE input from analysis
     core_input = %CoreContract.CoreAnalysisInput{
@@ -258,19 +204,8 @@ defmodule Sparkline.Analysis.Analyzer do
                   result
               end
 
-            # Optionally enhance CORE result with LITE baseline validation
-            # (This is internal cross-validation, not exposed externally)
-            case lite_baseline do
-              {:ok, lite_data} when is_map(lite_data) ->
-                Map.put(
-                  result,
-                  :_internal_baseline_confidence,
-                  lite_data[:confidence_score] || 0.3
-                )
-
-              _ ->
-                result
-            end
+            # CORE-ONLY: No lite baseline validation
+            result
           end)
 
         try do
@@ -432,12 +367,6 @@ defmodule Sparkline.Analysis.Analyzer do
 
     Enum.filter(triggers, fn {_key, value} -> value end)
     |> Enum.map(fn {key, _} -> key end)
-  end
-
-  defp wrap_result(result) do
-    {:ok, result}
-  rescue
-    error -> {:error, Exception.message(error)}
   end
 
   defp generate_deterministic_seed(%Analysis{} = analysis) do

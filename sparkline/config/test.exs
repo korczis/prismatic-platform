@@ -26,6 +26,9 @@ config :sparkline, Sparkline.Mailer, adapter: Swoosh.Adapters.Test
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
 
+# Enable dev routes in test for DevSparklineConsoleController testing
+config :sparkline, dev_routes: true
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 

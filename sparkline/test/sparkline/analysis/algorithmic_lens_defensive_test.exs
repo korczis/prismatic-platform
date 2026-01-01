@@ -26,7 +26,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
     end
 
     test "handles nil platform_gates without crashing", %{features: features, epistemic: epistemic} do
-      result = AlgorithmicLens.build(features, nil, epistemic, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, nil, epistemic, 0.8, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -39,7 +39,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
       # This is the actual production error case
       platform_gates = [%{reason: "Some error occurred"}]
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -51,7 +51,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
     test "handles platform_gates with string reason key", %{features: features, epistemic: epistemic} do
       platform_gates = [%{"reason" => "Another error"}]
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -65,7 +65,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
         %{platform: "linkedin", score: 0.6}
       ]
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :platform_lens)
@@ -81,7 +81,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
         # Missing platform_scores key
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -98,7 +98,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
         ]
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :platform_lens)
@@ -109,7 +109,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
     test "handles completely invalid platform_gates type", %{features: features, epistemic: epistemic} do
       # Test with string, integer, etc.
       for invalid_gates <- ["invalid", 123, :atom, ["not", "maps"]] do
-        result = AlgorithmicLens.build(features, invalid_gates, epistemic, 0.8, :post)
+        {:ok, result} = AlgorithmicLens.build(features, invalid_gates, epistemic, 0.8, :post)
 
         assert is_map(result)
         assert Map.has_key?(result, :summary)
@@ -127,7 +127,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
         }
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :platform_lens)
@@ -153,7 +153,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
         }
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :platform_lens)
@@ -167,7 +167,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
         platform_scores: %{"x" => 0.8}
       }
 
-      result = AlgorithmicLens.build(nil, platform_gates, epistemic, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(nil, platform_gates, epistemic, 0.8, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -180,7 +180,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
         platform_scores: %{"x" => 0.8}
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, nil, 0.8, :post)
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, nil, 0.8, :post)
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -188,7 +188,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
     end
 
     test "handles all nil inputs without crashing" do
-      result = AlgorithmicLens.build(nil, nil, nil, nil, nil)
+      {:ok, result} = AlgorithmicLens.build(nil, nil, nil, nil, nil)
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -207,7 +207,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
         }
       }
 
-      result = AlgorithmicLens.build(features, platform_gates, epistemic, 999.0, "invalid")
+      {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 999.0, "invalid")
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -227,14 +227,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
 
       # Test nil normalization logging
       log = capture_log([level: :debug], fn ->
-        AlgorithmicLens.build(features, nil, epistemic, 0.8, :post)
+        {:ok, _} = AlgorithmicLens.build(features, nil, epistemic, 0.8, :post)
       end)
 
       assert log =~ "platform_gates was nil" or log == ""
 
       # Test error list normalization logging
       log = capture_log(fn ->
-        AlgorithmicLens.build(features, [%{reason: "error"}], epistemic, 0.8, :post)
+        {:ok, _} = AlgorithmicLens.build(features, [%{reason: "error"}], epistemic, 0.8, :post)
       end)
 
       assert log =~ "contains errors" or log == ""

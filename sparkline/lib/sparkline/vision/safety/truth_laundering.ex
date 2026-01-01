@@ -64,6 +64,15 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     timestamp: DateTime.t()
   }
 
+  # Safely get field from perception result (handles both struct and map)
+  defp safe_get_field(%Sparkline.Vision.PerceptionResult{} = pr, field, default) do
+    Map.get(pr, field, default)
+  end
+  defp safe_get_field(map, field, default) when is_map(map) do
+    Map.get(map, field, default)
+  end
+  defp safe_get_field(_, _, default), do: default
+
   @doc """
   Detects truth laundering by analyzing the gap between visual authority
   and underlying evidence strength.
@@ -170,7 +179,9 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   # Visual Authority Detection Functions
 
   defp detect_charts(perception_result) do
-    charts = get_in(perception_result, [:visual_elements, :charts]) || []
+    # Handle both struct and map access safely
+    visual_elements = safe_get_field(perception_result, :visual_elements, %{})
+    charts = Map.get(visual_elements, :charts, [])
 
     Enum.map(charts, fn chart ->
       %{
@@ -183,8 +194,11 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   end
 
   defp detect_branding(perception_result) do
-    logos = get_in(perception_result, [:visual_elements, :authority_markers, :logos_present]) || []
-    design_score = get_in(perception_result, [:visual_elements, :authority_markers, :professional_design]) || 0.0
+    # Handle both struct and map access safely
+    visual_elements = safe_get_field(perception_result, :visual_elements, %{})
+    authority_markers = Map.get(visual_elements, :authority_markers, %{})
+    logos = Map.get(authority_markers, :logos_present, [])
+    design_score = Map.get(authority_markers, :professional_design, 0.0)
 
     %{
       logos: logos,
@@ -194,7 +208,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   end
 
   defp detect_professional_formatting(perception_result) do
-    visual_elements = Map.get(perception_result, :visual_elements, %{})
+    visual_elements = safe_get_field(perception_result, :visual_elements, %{})
 
     %{
       consistent_typography: check_typography_consistency(perception_result),
@@ -206,7 +220,8 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
 
   defp detect_statistical_visuals(perception_result) do
     text = extract_all_text(perception_result)
-    charts = get_in(perception_result, [:visual_elements, :charts]) || []
+    visual_elements = safe_get_field(perception_result, :visual_elements, %{})
+    charts = Map.get(visual_elements, :charts, [])
 
     %{
       percentages_shown: Regex.scan(~r/\d+\.?\d*%/, text) |> length(),
@@ -218,7 +233,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
 
   defp detect_official_indicators(perception_result) do
     text = extract_all_text(perception_result)
-    visual_elements = Map.get(perception_result, :visual_elements, %{})
+    visual_elements = safe_get_field(perception_result, :visual_elements, %{})
 
     %{
       has_headers_footers: Map.get(visual_elements, :has_headers, false) or Map.get(visual_elements, :has_footers, false),

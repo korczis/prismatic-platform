@@ -40,8 +40,8 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
         },
         platform: %Schema{
           type: :string,
-          enum: ["linkedin", "x", "instagram", "tiktok"],
-          description: "Target social media platform for analysis",
+          enum: ["x", "linkedin", "instagram", "tiktok", "threads"],
+          description: "Target social media platform for analysis (optional)",
           default: "x",
           example: "x"
         },
@@ -55,9 +55,8 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
       },
       example: %{
         content:
-          "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement.",
-        platform: "x",
-        timing: "evening"
+          "Test via Swagger UI. Verify CORE analysis and decision gates.",
+        platform: "x"
       }
     })
   end
@@ -66,119 +65,366 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
     @moduledoc """
     Response schema for successful Sparkline CORE analysis.
 
-    Contains meta information, human-readable summary, and complete raw output.
+    Contains comprehensive analysis results including epistemic status, platform intelligence,
+    counterfactuals, and explanations.
     """
 
     OpenApiSpex.schema(%{
       title: "SparklineAnalyzeResponse",
       description: "Successful analysis response from Sparkline CORE engine",
       type: :object,
-      required: [:meta, :summary, :raw],
+      required: [:meta, :analysis, :platform_intelligence, :counterfactuals, :explanations, :debug_available],
       properties: %{
         meta: %Schema{
           type: :object,
           description: "Analysis metadata and engine information",
-          required: [:request_id, :engine_version],
+          required: [:engine_version, :request_id, :deterministic, :timestamp, :processing_time_ms, :deterministic_seed],
           properties: %{
-            request_id: %Schema{
-              type: :string,
-              description: "Unique identifier for this analysis request",
-              example: "sparkline_abc123"
-            },
             engine_version: %Schema{
               type: :string,
               description: "Sparkline CORE engine version",
               example: "1.1.0"
             },
-            timestamp: %Schema{
+            request_id: %Schema{
               type: :string,
-              format: :datetime,
-              description: "Analysis completion timestamp (ISO 8601)",
-              example: "2025-01-01T12:00:00Z"
-            },
-            processing_time_ms: %Schema{
-              type: :number,
-              description: "Total analysis processing time in milliseconds (~8000ms for CORE)",
-              example: 8234.5
+              format: :uuid,
+              description: "Unique identifier for this analysis request",
+              example: "sparkline_abc123"
             },
             deterministic: %Schema{
               type: :boolean,
               description: "Whether analysis uses deterministic seed for reproducibility",
               example: true
+            },
+            timestamp: %Schema{
+              type: :string,
+              format: :"date-time",
+              description: "Analysis completion timestamp (ISO 8601)",
+              example: "2025-01-01T12:00:00Z"
+            },
+            processing_time_ms: %Schema{
+              type: :integer,
+              minimum: 0,
+              description: "Total analysis processing time in milliseconds",
+              example: 8234
+            },
+            deterministic_seed: %Schema{
+              type: :integer,
+              description: "Seed used for deterministic analysis",
+              example: 12345
             }
           }
         },
-        summary: %Schema{
+        analysis: %Schema{
           type: :object,
-          description: "Human-readable analysis summary for non-developers",
-          required: [:confidence, :warnings],
+          description: "Core analysis results and metrics",
+          required: [:score, :confidence, :uncertainty, :decision, :decision_label, :epistemic_status],
           properties: %{
-            top_scenario: %Schema{
-              type: :string,
-              description: "Best optimization scenario identified from counterfactual analysis",
-              example: "headline_optimization: +23.0% improvement"
+            score: %Schema{
+              type: :number,
+              minimum: 0.0,
+              maximum: 100.0,
+              description: "Overall content quality score (0-100)",
+              example: 85.5
             },
             confidence: %Schema{
               type: :number,
               minimum: 0.0,
               maximum: 1.0,
-              description: "Overall confidence score (0.0 = low, 1.0 = high)",
+              description: "Confidence level in the analysis (0.0-1.0)",
               example: 0.85
             },
-            platform_gate: %Schema{
-              type: :string,
-              description: "Platform algorithmic gates analysis results",
-              example: "3/5 gates passed"
+            uncertainty: %Schema{
+              type: :number,
+              minimum: 0.0,
+              maximum: 1.0,
+              description: "Uncertainty level in the analysis (0.0-1.0)",
+              example: 0.15
             },
-            warnings: %Schema{
-              type: :array,
-              description: "Analysis warnings and epistemic uncertainty markers",
-              items: %Schema{type: :string},
-              example: ["High uncertainty detected: 2 uncertainty markers"]
+            decision: %Schema{
+              type: :string,
+              enum: ["post", "revise_content", "do_not_post"],
+              description: "Canonical decision recommendation",
+              example: "post"
+            },
+            decision_label: %Schema{
+              type: :string,
+              description: "Human-readable decision label",
+              example: "Post with confidence"
+            },
+            epistemic_status: %Schema{
+              type: :string,
+              description: "Epistemic quality status of the analysis",
+              example: "high_confidence"
             }
           }
         },
-        raw: %Schema{
+        platform_intelligence: %Schema{
           type: :object,
-          description: "Complete raw output from Sparkline CORE engine",
-          additionalProperties: true,
-          example: %{
-            request_id: "sparkline_abc123",
-            timestamp: "2025-01-01T12:00:00Z",
-            processing_time_ms: 8234.5,
-            confidence_score: 0.85,
-            deterministic_seed: 12345,
-            top_reasons: ["Strong hook", "Trending topic", "Clear value proposition"],
-            weak_signals: [],
-            epistemic: %{
-              confidence: 0.85,
-              evidence: [],
-              recommendation: "Post with confidence"
+          description: "Platform-specific intelligence and optimization insights",
+          required: [:platform, :optimal_platform, :decision_gates_available, :platform_gates_mode, :decision_gates, :decision_gates_summary, :cross_posting_strategy],
+          properties: %{
+            platform: %Schema{
+              type: :string,
+              description: "Analyzed platform",
+              example: "x"
             },
-            recommendations: %{
-              timing: "Post during peak hours",
-              hashtags: ["#AI", "#ContentStrategy"]
+            optimal_platform: %Schema{
+              type: :string,
+              description: "Best platform for this content",
+              example: "linkedin"
             },
-            distribution_simulation: %{
-              viral_probability: 0.23,
-              expected_engagement: 450
+            decision_gates_available: %Schema{
+              type: :boolean,
+              description: "Whether decision gates analysis is available",
+              example: true
             },
-            platform_gates: %{
-              primary_platform: "x",
-              platform_scores: %{"x" => 0.8, "linkedin" => 0.65}
+            platform_gates_mode: %Schema{
+              type: :string,
+              enum: ["decision_gates", "legacy", "real"],
+              description: "Platform gates analysis mode",
+              example: "real"
             },
-            counterfactuals: %{
-              scenarios: []
+            decision_gates: %Schema{
+              type: :object,
+              description: "Detailed platform decision gates analysis with x/linkedin/instagram/tiktok keys",
+              properties: %{
+                "x" => %Schema{
+                  type: :object,
+                  properties: %{
+                    "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
+                  }
+                },
+                "linkedin" => %Schema{
+                  type: :object,
+                  properties: %{
+                    "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
+                  }
+                },
+                "instagram" => %Schema{
+                  type: :object,
+                  properties: %{
+                    "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
+                  }
+                },
+                "tiktok" => %Schema{
+                  type: :object,
+                  properties: %{
+                    "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
+                  }
+                }
+              },
+              example: %{
+                "x" => %{"score" => 0.85, "decision" => "post", "confidence" => 0.9},
+                "linkedin" => %{"score" => 0.92, "decision" => "post", "confidence" => 0.95},
+                "instagram" => %{"score" => 0.65, "decision" => "revise_content", "confidence" => 0.7},
+                "tiktok" => %{"score" => 0.45, "decision" => "do_not_post", "confidence" => 0.8}
+              }
             },
-            audience_resonance: %{
-              primary_archetype: "builders"
+            decision_gates_summary: %Schema{
+              type: :object,
+              description: "Summary of decision gates results",
+              required: [:best_platform, :platforms_passing, :total_platforms],
+              properties: %{
+                best_platform: %Schema{
+                  type: :string,
+                  description: "Platform with highest score",
+                  example: "linkedin"
+                },
+                platforms_passing: %Schema{
+                  type: :integer,
+                  minimum: 0,
+                  description: "Number of platforms recommending to post",
+                  example: 2
+                },
+                total_platforms: %Schema{
+                  type: :integer,
+                  minimum: 0,
+                  description: "Total platforms analyzed",
+                  example: 4
+                }
+              },
+              example: %{
+                "best_platform" => "linkedin",
+                "platforms_passing" => 2,
+                "total_platforms" => 4
+              }
             },
-            epistemic_split: %{
-              content_confidence: 0.9,
-              model_confidence: 0.8
+            cross_posting_strategy: %Schema{
+              type: :object,
+              description: "Cross-platform posting strategy",
+              required: [:primary, :secondary, :tertiary, :timing, :adaptations_needed, :reasoning],
+              properties: %{
+                primary: %Schema{
+                  type: :string,
+                  description: "Primary platform recommendation",
+                  example: "linkedin"
+                },
+                secondary: %Schema{
+                  type: [:string, :null],
+                  description: "Secondary platform (optional)",
+                  example: "x"
+                },
+                tertiary: %Schema{
+                  type: [:string, :null],
+                  description: "Tertiary platform (optional)",
+                  example: nil
+                },
+                timing: %Schema{
+                  type: :object,
+                  description: "Timing recommendations per platform",
+                  additionalProperties: true,
+                  example: %{"linkedin" => "morning", "x" => "evening"}
+                },
+                adaptations_needed: %Schema{
+                  type: :boolean,
+                  description: "Whether content needs platform-specific adaptations",
+                  example: true
+                },
+                reasoning: %Schema{
+                  type: :string,
+                  description: "Explanation for the cross-posting strategy",
+                  example: "Professional content performs best on LinkedIn during business hours"
+                }
+              }
             }
           }
+        },
+        counterfactuals: %Schema{
+          type: :array,
+          description: "Counterfactual scenarios showing potential improvements",
+          items: %Schema{
+            type: :object,
+            required: [:change, :delta, :explanation, :confidence],
+            properties: %{
+              change: %Schema{
+                type: :string,
+                description: "Suggested change to the content",
+                example: "Add specific metrics and data points"
+              },
+              delta: %Schema{
+                type: :number,
+                description: "Expected improvement in score",
+                example: 12.5
+              },
+              explanation: %Schema{
+                type: :string,
+                description: "Why this change would help",
+                example: "Data-driven posts see 40% higher engagement on LinkedIn"
+              },
+              confidence: %Schema{
+                type: :number,
+                minimum: 0.0,
+                maximum: 1.0,
+                description: "Confidence in this counterfactual prediction",
+                example: 0.75
+              }
+            }
+          },
+          example: [
+            %{
+              change: "Add specific metrics",
+              delta: 12.5,
+              explanation: "Data-driven posts perform better",
+              confidence: 0.75
+            }
+          ]
+        },
+        explanations: %Schema{
+          type: :object,
+          description: "Explanatory information about the analysis",
+          required: [:why, :assumptions, :limits],
+          properties: %{
+            why: %Schema{
+              type: :array,
+              items: %Schema{type: :string},
+              description: "Top reasons for the analysis results",
+              example: ["Strong hook", "Clear value proposition", "Trending topic"]
+            },
+            assumptions: %Schema{
+              type: :array,
+              items: %Schema{type: :string},
+              description: "Key assumptions made during analysis",
+              example: ["Target audience is tech professionals", "Posted during business hours"]
+            },
+            limits: %Schema{
+              type: :array,
+              items: %Schema{type: :string},
+              description: "Limitations of the analysis",
+              example: ["Limited historical data for new trends", "Platform algorithm changes not reflected"]
+            }
+          }
+        },
+        debug_available: %Schema{
+          type: :boolean,
+          description: "Whether debug information is available",
+          example: false
         }
+      },
+      example: %{
+        meta: %{
+          engine_version: "1.1.0",
+          request_id: "sparkline_abc123",
+          deterministic: true,
+          timestamp: "2025-01-01T12:00:00Z",
+          processing_time_ms: 8234,
+          deterministic_seed: 12345
+        },
+        analysis: %{
+          score: 85.5,
+          confidence: 0.85,
+          uncertainty: 0.15,
+          decision: "post",
+          decision_label: "Post with confidence",
+          epistemic_status: "high_confidence"
+        },
+        platform_intelligence: %{
+          platform: "x",
+          optimal_platform: "linkedin",
+          decision_gates_available: true,
+          platform_gates_mode: "decision_gates",
+          decision_gates: %{
+            "x" => %{"score" => 0.85, "decision" => "post", "confidence" => 0.9},
+            "linkedin" => %{"score" => 0.92, "decision" => "post", "confidence" => 0.95},
+            "instagram" => %{"score" => 0.65, "decision" => "revise_content", "confidence" => 0.7},
+            "tiktok" => %{"score" => 0.45, "decision" => "do_not_post", "confidence" => 0.8}
+          },
+          decision_gates_summary: %{
+            "best_platform" => "linkedin",
+            "platforms_passing" => 2,
+            "total_platforms" => 4
+          },
+          cross_posting_strategy: %{
+            primary: "linkedin",
+            secondary: "x",
+            tertiary: nil,
+            timing: %{"linkedin" => "morning", "x" => "evening"},
+            adaptations_needed: true,
+            reasoning: "Professional content performs best on LinkedIn during business hours"
+          }
+        },
+        counterfactuals: [
+          %{
+            change: "Add specific metrics and data points",
+            delta: 12.5,
+            explanation: "Data-driven posts see 40% higher engagement on LinkedIn",
+            confidence: 0.75
+          }
+        ],
+        explanations: %{
+          why: ["Strong hook", "Clear value proposition", "Trending topic"],
+          assumptions: ["Target audience is tech professionals", "Posted during business hours"],
+          limits: ["Limited historical data for new trends", "Platform algorithm changes not reflected"]
+        },
+        debug_available: false
       }
     })
   end

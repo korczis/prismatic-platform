@@ -3,12 +3,39 @@ defmodule SparklineWeb.Api.V1.AuthController do
   Authentication API endpoints.
   """
   use SparklineWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
   alias Sparkline.Workspace
 
+  alias SparklineWeb.Schemas.AuthApi.{
+    RegisterRequest,
+    RegisterResponse,
+    LoginRequest,
+    LoginResponse,
+    RefreshRequest,
+    RefreshResponse,
+    ForgotPasswordRequest,
+    ResetPasswordRequest,
+    MessageResponse,
+    LogoutResponse,
+    ErrorResponse,
+    AccountLockedResponse
+  }
+
   action_fallback SparklineWeb.FallbackController
+
+  # Operation specs for OpenAPI
+  operation :register,
+    summary: "Register a new user",
+    description: "Creates a new user account with an initial workspace",
+    request_body: {"User registration data", "application/json", RegisterRequest},
+    responses: [
+      created: {"Registration successful", "application/json", RegisterResponse},
+      unprocessable_entity: {"Validation failed", "application/json", ErrorResponse}
+    ],
+    tags: ["Authentication"]
 
   @doc """
   Register a new user.
@@ -28,6 +55,17 @@ defmodule SparklineWeb.Api.V1.AuthController do
       })
     end
   end
+
+  operation :login,
+    summary: "Login with credentials",
+    description: "Authenticate a user with email and password",
+    request_body: {"Login credentials", "application/json", LoginRequest},
+    responses: [
+      ok: {"Login successful", "application/json", LoginResponse},
+      unauthorized: {"Invalid credentials", "application/json", ErrorResponse},
+      locked: {"Account locked", "application/json", AccountLockedResponse}
+    ],
+    tags: ["Authentication"]
 
   @doc """
   Login with email and password.
@@ -57,6 +95,16 @@ defmodule SparklineWeb.Api.V1.AuthController do
     end
   end
 
+  operation :refresh,
+    summary: "Refresh access token",
+    description: "Exchange a refresh token for a new access token",
+    request_body: {"Refresh token", "application/json", RefreshRequest},
+    responses: [
+      ok: {"Token refreshed", "application/json", RefreshResponse},
+      unauthorized: {"Invalid refresh token", "application/json", ErrorResponse}
+    ],
+    tags: ["Authentication"]
+
   @doc """
   Refresh access token using refresh token.
   POST /api/v1/auth/refresh
@@ -73,6 +121,16 @@ defmodule SparklineWeb.Api.V1.AuthController do
     end
   end
 
+  operation :logout,
+    summary: "Logout user",
+    description: "Revoke current access token and logout",
+    responses: [
+      ok: {"Logout successful", "application/json", LogoutResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
+    ],
+    security: [%{"JwtAuth" => []}],
+    tags: ["Authentication"]
+
   @doc """
   Logout and revoke tokens.
   POST /api/v1/auth/logout
@@ -86,6 +144,15 @@ defmodule SparklineWeb.Api.V1.AuthController do
       |> json(%{message: "Successfully logged out"})
     end
   end
+
+  operation :forgot_password,
+    summary: "Request password reset",
+    description: "Send password reset instructions to email",
+    request_body: {"Email address", "application/json", ForgotPasswordRequest},
+    responses: [
+      ok: {"Instructions sent", "application/json", MessageResponse}
+    ],
+    tags: ["Authentication"]
 
   @doc """
   Request password reset.
@@ -108,6 +175,17 @@ defmodule SparklineWeb.Api.V1.AuthController do
     })
   end
 
+  operation :reset_password,
+    summary: "Reset password",
+    description: "Reset password using token from email",
+    request_body: {"Reset token and new password", "application/json", ResetPasswordRequest},
+    responses: [
+      ok: {"Password reset successful", "application/json", MessageResponse},
+      not_found: {"Invalid token", "application/json", ErrorResponse},
+      unprocessable_entity: {"Validation failed", "application/json", ErrorResponse}
+    ],
+    tags: ["Authentication"]
+
   @doc """
   Reset password with token.
   POST /api/v1/auth/reset_password
@@ -128,6 +206,15 @@ defmodule SparklineWeb.Api.V1.AuthController do
     end
   end
 
+  operation :request_confirmation,
+    summary: "Request email confirmation",
+    description: "Send email confirmation instructions",
+    request_body: {"Email address", "application/json", ForgotPasswordRequest},
+    responses: [
+      ok: {"Instructions sent", "application/json", MessageResponse}
+    ],
+    tags: ["Authentication"]
+
   @doc """
   Request email confirmation.
   POST /api/v1/auth/confirm_email
@@ -146,6 +233,23 @@ defmodule SparklineWeb.Api.V1.AuthController do
       message: "If your email is in our system, you will receive confirmation instructions"
     })
   end
+
+  operation :confirm_email,
+    summary: "Confirm email address",
+    description: "Confirm email address using token from email",
+    parameters: [
+      token: [
+        in: :query,
+        type: :string,
+        description: "Email confirmation token",
+        required: true
+      ]
+    ],
+    responses: [
+      ok: {"Email confirmed", "application/json", MessageResponse},
+      not_found: {"Invalid token", "application/json", ErrorResponse}
+    ],
+    tags: ["Authentication"]
 
   @doc """
   Confirm email with token.

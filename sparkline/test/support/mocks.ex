@@ -71,6 +71,9 @@ defmodule Sparkline.Mocks do
   Mox.defmock(Sparkline.Vision.Providers.Mock, for: Sparkline.Vision.Provider)
   Mox.defmock(Sparkline.Vision.Providers.OpenAI, for: Sparkline.Vision.Provider)
   Mox.defmock(Sparkline.Vision.Providers.Anthropic, for: Sparkline.Vision.Provider)
+
+  # Add a delegation to Mox.expect for convenience
+  defdelegate expect(mock, name, code), to: Mox
 end
 
 defmodule Sparkline.TestHelpers do
@@ -201,10 +204,32 @@ defmodule Sparkline.TestHelpers do
     # Set up rate limiting for testing
     Sparkline.Auth.RateLimiter.reset(api_key)
 
-    if function_exported?(Sparkline.Auth.RateLimiter, :set_limit, 2) do
-      Sparkline.Auth.RateLimiter.set_limit(api_key, limit)
-    else
-      :ok
+    # set_limit/2 function doesn't exist in the actual module
+    # Keeping this check for potential future implementation
+    _limit = limit
+    :ok
+  end
+
+  @doc """
+  Helper to mock CORE analysis results for testing platform gates.
+  Uses application env to pass mock data to the controller.
+  """
+  defmacro with_mocked_analysis(mock_result, do: block) do
+    quote do
+      # Store the mock result in application env
+      original_env = Application.get_env(:sparkline, :test_mock_analysis)
+      Application.put_env(:sparkline, :test_mock_analysis, unquote(mock_result))
+
+      try do
+        unquote(block)
+      after
+        # Restore original env
+        if original_env do
+          Application.put_env(:sparkline, :test_mock_analysis, original_env)
+        else
+          Application.delete_env(:sparkline, :test_mock_analysis)
+        end
+      end
     end
   end
 

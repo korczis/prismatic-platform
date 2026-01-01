@@ -607,7 +607,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     |> Enum.into(%{})
   end
 
-  defp get_optimal_window(platform, audience_data) do
+  defp get_optimal_window(platform, _audience_data) do
     # Get audience-specific optimal timing
     default_windows = %{
       linkedin: {~T[08:00:00], ~T[10:00:00]},
@@ -799,7 +799,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     }
   end
 
-  defp calculate_saturation(platform, competitors) do
+  defp calculate_saturation(_platform, competitors) do
     count = length(competitors)
 
     cond do
@@ -976,7 +976,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     end
   end
 
-  defp calculate_posting_time(platform, index, start_date, timezone) do
+  defp calculate_posting_time(platform, index, start_date, _timezone) do
     # Calculate specific posting time
     # Spread over days
     days_offset = div(index, 2)
@@ -1109,7 +1109,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     tools ++ ["Analytics platform for tracking"]
   end
 
-  defp assess_complexity(platforms, time_investment) do
+  defp assess_complexity(_platforms, time_investment) do
     total_time = Map.values(time_investment) |> Enum.sum()
 
     cond do
@@ -1346,7 +1346,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     }
   end
 
-  defp generate_immediate_actions(schedule) do
+  defp generate_immediate_actions(_schedule) do
     [
       "Set up platform accounts if needed",
       "Install recommended tools",
@@ -1355,7 +1355,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     ]
   end
 
-  defp generate_production_plan(adaptations, resources) do
+  defp generate_production_plan(adaptations, _resources) do
     adaptations
     |> Enum.map(fn {platform, adaptation} ->
       %{

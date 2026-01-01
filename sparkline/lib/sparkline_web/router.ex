@@ -1,4 +1,59 @@
 defmodule SparklineWeb.Router do
+  @moduledoc """
+  Router for Sparkline Web Application
+
+  ## API Contract Enforcement
+
+  **MANDATORY**: All API controllers MUST use OpenAPI specifications.
+
+  ### Requirements for API Controllers:
+
+  1. Use `OpenApiSpex.ControllerSpecs` in your controller
+  2. Define `operation/2` for EVERY action
+  3. Use schema modules for ALL request/response bodies
+  4. NEVER use raw maps or `:map` for schemas
+  5. Run contract tests after adding/modifying endpoints
+
+  ### Example Controller Setup:
+
+      defmodule MyApiController do
+        use SparklineWeb, :controller
+        use OpenApiSpex.ControllerSpecs  # REQUIRED
+
+        alias SparklineWeb.Schemas.MyApi.{Request, Response, ErrorResponse}
+
+        operation :create,
+          summary: "Create resource",
+          request_body: {"Resource data", "application/json", Request},
+          responses: [
+            ok: {"Resource created", "application/json", Response},
+            unprocessable_entity: {"Validation failed", "application/json", ErrorResponse}
+          ]
+
+        def create(conn, params) do
+          # Implementation
+        end
+      end
+
+  ### Validation Commands:
+
+      # Generate OpenAPI spec
+      mix sparkline.openapi.generate
+
+      # Run contract tests
+      mix test test/sparkline_web/controllers/api/v1/*_contract_test.exs
+
+      # View Swagger UI (in dev)
+      http://localhost:4000/api/swaggerui
+
+  ### Pre-commit Hook:
+
+  The `.githooks/pre-commit-api-contract` hook enforces these rules automatically.
+  Install with: `git config core.hooksPath .githooks`
+
+  **VIOLATIONS WILL BLOCK COMMITS AND CI/CD PIPELINES**
+  """
+
   use SparklineWeb, :router
 
   pipeline :api_spec do

@@ -8,8 +8,6 @@ defmodule Sparkline.Vision.Providers.Tesseract do
 
   require Logger
 
-  @default_language "eng"
-  @default_dpi 300
   @tesseract_binary "tesseract"  # Assumes tesseract is in PATH
 
   @doc """
@@ -123,95 +121,6 @@ defmodule Sparkline.Vision.Providers.Tesseract do
     }}
   end
 
-  defp run_tesseract_actual(image_path, opts) do
-    # This is what the actual implementation would look like
-    language = opts[:language] || @default_language
-    output_base = Path.basename(image_path, Path.extname(image_path))
-    output_path = Path.join(System.tmp_dir!(), "#{output_base}_ocr")
-
-    # Build Tesseract command arguments
-    args = build_tesseract_args(image_path, output_path, language, opts)
-
-    case System.cmd(@tesseract_binary, args, stderr_to_stdout: true) do
-      {_output, 0} ->
-        # Read the results from various output files
-        read_tesseract_output(output_path, opts)
-
-      {error_output, _exit_code} ->
-        {:error, {:tesseract_error, error_output}}
-    end
-  end
-
-  defp build_tesseract_args(input_path, output_path, language, opts) do
-    args = [input_path, output_path, "-l", language]
-
-    args = if opts[:psm] do
-      args ++ ["--psm", to_string(opts[:psm])]
-    else
-      args
-    end
-
-    args = if opts[:oem] do
-      args ++ ["--oem", to_string(opts[:oem])]
-    else
-      args
-    end
-
-    # Request TSV output for detailed word-level data
-    args ++ ["tsv", "txt", "hocr"]
-  end
-
-  defp read_tesseract_output(base_path, _opts) do
-    text_path = "#{base_path}.txt"
-    tsv_path = "#{base_path}.tsv"
-
-    with {:ok, text} <- File.read(text_path),
-         {:ok, tsv_data} <- File.read(tsv_path),
-         regions <- parse_tsv_output(tsv_data) do
-
-      # Calculate overall confidence
-      confidences = Enum.map(regions, & &1.confidence)
-      overall_confidence = if length(confidences) > 0 do
-        Enum.sum(confidences) / length(confidences)
-      else
-        0.0
-      end
-
-      {:ok, %{
-        text: String.trim(text),
-        regions: regions,
-        confidence: overall_confidence,
-        cost: 0.0,
-        provider: :tesseract,
-        metadata: %{
-          processing_time_ms: 0,  # Would need timing
-          language: "eng",
-          version: get_tesseract_version()
-        }
-      }}
-    else
-      {:error, reason} ->
-        {:error, {:output_read_error, reason}}
-    end
-  end
-
-  defp parse_tsv_output(tsv_data) do
-    # Parse TSV output from Tesseract
-    # Format: level, page_num, block_num, par_num, line_num, word_num, left, top, width, height, conf, text
-    tsv_data
-    |> String.split("\n")
-    |> tl()  # Skip header
-    |> Enum.map(&String.split(&1, "\t"))
-    |> Enum.filter(fn row -> length(row) >= 12 end)
-    |> group_into_regions()
-  end
-
-  defp group_into_regions(_rows) do
-    # Group words into text regions (lines)
-    # This is a simplified implementation
-    []
-  end
-
   defp cleanup_temp_files(image_path) do
     File.rm(image_path)
 
@@ -228,15 +137,4 @@ defmodule Sparkline.Vision.Providers.Tesseract do
     :ok
   end
 
-  defp get_tesseract_version do
-    case System.cmd(@tesseract_binary, ["--version"], stderr_to_stdout: true) do
-      {output, 0} ->
-        case Regex.run(~r/tesseract\s+([\d.]+)/, output) do
-          [_, version] -> version
-          _ -> "unknown"
-        end
-      _ ->
-        "unknown"
-    end
-  end
 end

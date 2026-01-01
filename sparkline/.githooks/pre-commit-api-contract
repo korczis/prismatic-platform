@@ -1,0 +1,60 @@
+#!/bin/bash
+
+# API Contract Validation Pre-commit Hook
+# Ensures all API endpoints have valid OpenAPI specifications
+
+set -e
+
+echo "🔒 API Contract Validation Starting..."
+
+# Generate fresh OpenAPI spec
+echo "📋 Generating OpenAPI specification..."
+if ! mix sparkline.openapi.generate &>/dev/null; then
+    echo "❌ ERROR: Failed to generate OpenAPI specification"
+    echo "   All API endpoints must have valid operation specs"
+    echo "   Check that all controllers use OpenApiSpex.ControllerSpecs"
+    exit 1
+fi
+
+# Run contract tests
+echo "✅ Running contract validation tests..."
+if ! mix test test/sparkline_web/controllers/api/v1/simple_contract_test.exs --no-start 2>/dev/null; then
+    echo "❌ ERROR: API contract tests failed"
+    echo "   All endpoints must pass contract validation"
+    echo "   Run: mix test test/sparkline_web/controllers/api/v1/simple_contract_test.exs"
+    exit 1
+fi
+
+# Check for schema references in controllers
+echo "🔍 Validating schema usage in controllers..."
+for controller in lib/sparkline_web/controllers/api/v1/*.ex; do
+    if grep -q "operation :" "$controller"; then
+        # Check if operation uses proper schemas, not raw maps or :map
+        if grep -E ":\s*:map[,\]]|\{.*required:" "$controller" | grep -v "^#"; then
+            echo "❌ ERROR: Controller $(basename $controller) uses raw schemas instead of schema modules"
+            echo "   All request/response bodies must use defined schema modules"
+            echo "   Replace :map with proper schema references"
+            exit 1
+        fi
+    fi
+done
+
+# Verify OpenAPI spec exists and is valid JSON
+if [ ! -f "priv/static/openapi.json" ]; then
+    echo "❌ ERROR: OpenAPI spec file not found at priv/static/openapi.json"
+    exit 1
+fi
+
+# Basic JSON validation
+if ! python3 -m json.tool priv/static/openapi.json > /dev/null 2>&1; then
+    echo "❌ ERROR: OpenAPI spec is not valid JSON"
+    exit 1
+fi
+
+echo "✅ API Contract Validation Passed!"
+echo "   - OpenAPI spec generated successfully"
+echo "   - Contract tests passed"
+echo "   - Schema usage validated"
+echo "   - JSON structure valid"
+
+exit 0

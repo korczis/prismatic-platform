@@ -202,10 +202,8 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
   defp get_float(value, _default) when is_integer(value), do: value / 1
 
   defp get_float(value, default) when is_binary(value) do
-    case Float.parse(value) do
-      {float, _} -> float
-      :error -> default
-    end
+    # Use safe coercion for strings
+    Sparkline.Util.Coerce.to_float(value, default)
   end
 
   defp get_float(_, default), do: default

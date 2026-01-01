@@ -238,29 +238,14 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
 
   defp validate_single_segment(other, _), do: other
 
-  # Check if text appears in perception results
-  defp text_appears_in_perception?(text, perception_result) do
-    perception_text = get_in(perception_result, [:raw_text]) || ""
-    normalized_text = String.downcase(text)
-    normalized_perception = String.downcase(perception_text)
-
-    String.contains?(normalized_perception, normalized_text) or
-      fuzzy_match?(normalized_text, normalized_perception)
+  # Safely get field from perception result (handles both struct and map)
+  defp safe_get_perception_field(%Sparkline.Vision.PerceptionResult{} = pr, field, default) do
+    Map.get(pr, field, default)
   end
-
-  # Fuzzy matching for minor variations
-  defp fuzzy_match?(text1, text2) do
-    # Simple Levenshtein-like check
-    words1 = String.split(text1)
-    words2 = String.split(text2)
-
-    matching_words = Enum.count(words1, fn word ->
-      Enum.any?(words2, &String.contains?(&1, word))
-    end)
-
-    # At least 80% word match
-    matching_words / max(length(words1), 1) >= 0.8
+  defp safe_get_perception_field(map, field, default) when is_map(map) do
+    Map.get(map, field, default)
   end
+  defp safe_get_perception_field(_, _, default), do: default
 
   @doc """
   Validate that no sources or citations are invented.
@@ -286,7 +271,8 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
 
   # Extract sources that are actually visible
   defp extract_visible_sources(perception_result) do
-    text = get_in(perception_result, [:raw_text]) || ""
+    # Handle both struct and map access safely
+    text = safe_get_perception_field(perception_result, :raw_text, "")
 
     # Look for common source patterns
     source_patterns = [
@@ -404,13 +390,17 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
     text_parts = []
 
     # Get visible text
-    if visible = Map.get(content, :visible_text) do
-      text_parts = text_parts ++ extract_text_from_structure(visible)
+    text_parts = if visible = Map.get(content, :visible_text) do
+      text_parts ++ extract_text_from_structure(visible)
+    else
+      text_parts
     end
 
     # Get caption if present
-    if caption = Map.get(content, :caption) do
-      text_parts = [caption | text_parts]
+    text_parts = if caption = Map.get(content, :caption) do
+      [caption | text_parts]
+    else
+      text_parts
     end
 
     Enum.join(text_parts, " ")
@@ -516,8 +506,8 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
 
     # Check for unreadable content - PRIORITY WARNING
     unclear_count = count_unclear_segments(validated_text)
-    if unclear_count > 0 do
-      warnings = [
+    warnings = if unclear_count > 0 do
+      [
         %{
           type: :unreadable_content,
           severity: :high,
@@ -525,6 +515,8 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
           threshold: @ocr_confidence_threshold
         } | warnings
       ]
+    else
+      warnings
     end
 
     # Check for unverified sources
@@ -532,8 +524,8 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
       Map.get(s, :verified) == false
     end)
 
-    if length(unverified) > 0 do
-      warnings = [
+    warnings = if length(unverified) > 0 do
+      [
         %{
           type: :unverified_sources,
           severity: :medium,
@@ -541,11 +533,13 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
           sources: Enum.map(unverified, &Map.get(&1, :text))
         } | warnings
       ]
+    else
+      warnings
     end
 
     # Check for many inferences
-    if length(inferences) > 3 do
-      warnings = [
+    warnings = if length(inferences) > 3 do
+      [
         %{
           type: :multiple_inferences,
           severity: :low,
@@ -553,6 +547,8 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
           inference_types: Enum.map(inferences, &Map.get(&1, :type))
         } | warnings
       ]
+    else
+      warnings
     end
 
     warnings
@@ -685,23 +681,31 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
 
     summary = []
 
-    if total > 0 do
+    summary = if total > 0 do
       summary = ["Processed #{total} text regions:" | summary]
 
-      if readable > 0 do
-        summary = ["  ✓ #{readable} regions passed confidence threshold" | summary]
+      summary = if readable > 0 do
+        ["  ✓ #{readable} regions passed confidence threshold" | summary]
+      else
+        summary
       end
 
       if unreadable > 0 do
-        summary = ["  ⚠ #{unreadable} regions marked as [UNREADABLE] (confidence < #{@ocr_confidence_threshold})" | summary]
+        ["  ⚠ #{unreadable} regions marked as [UNREADABLE] (confidence < #{@ocr_confidence_threshold})" | summary]
+      else
+        summary
       end
+    else
+      summary
     end
 
-    if length(warnings) > 0 do
+    summary = if length(warnings) > 0 do
       summary = ["Warnings:" | summary]
-      Enum.each(warnings, fn w ->
-        summary = ["  - #{Map.get(w, :message)}" | summary]
+      Enum.reduce(warnings, summary, fn w, acc ->
+        ["  - #{Map.get(w, :message)}" | acc]
       end)
+    else
+      summary
     end
 
     Enum.reverse(summary) |> Enum.join("\n")

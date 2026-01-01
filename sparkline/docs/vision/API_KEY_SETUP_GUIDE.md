@@ -96,7 +96,7 @@ curl https://api.anthropic.com/v1/messages \
   -H "anthropic-version: 2023-06-01" \
   -H "content-type: application/json" \
   -d '{
-    "model": "claude-3-opus-20240229",
+    "model": "claude-3-haiku-20240307",
     "max_tokens": 10,
     "messages": [{"role": "user", "content": "Hello"}]
   }'
@@ -204,7 +204,7 @@ defmodule TestAPIKeys do
     ]
 
     body = Jason.encode!(%{
-      model: "claude-3-opus-20240229",
+      model: "claude-3-haiku-20240307",
       max_tokens: 10,
       messages: [%{role: "user", content: "test"}]
     })

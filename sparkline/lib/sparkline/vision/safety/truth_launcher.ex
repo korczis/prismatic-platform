@@ -321,13 +321,15 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     issues = []
 
     # Dashboard without source
-    if has_dashboard?(content) and evidence_score < 0.3 do
-      issues = [%{
+    issues = if has_dashboard?(content) and evidence_score < 0.3 do
+      [%{
         type: :dashboard_no_source,
         severity: :high,
         description: "Professional dashboard shown without data source",
         impact: 0.8
       } | issues]
+    else
+      issues
     end
 
     # Chart without proper labels
@@ -337,34 +339,40 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
       not Map.get(c, :has_source, true)
     end)
 
-    if length(unlabeled_charts) > 0 do
-      issues = [%{
+    issues = if length(unlabeled_charts) > 0 do
+      [%{
         type: :chart_missing_info,
         severity: :high,
         description: "Chart missing critical labels or units",
         impact: 0.75
       } | issues]
+    else
+      issues
     end
 
     # Scientific appearance with vague claims
-    if authority_score > 0.7 and evidence_score < 0.4 do
-      issues = [%{
+    issues = if authority_score > 0.7 and evidence_score < 0.4 do
+      [%{
         type: :scientific_vague,
         severity: :medium,
         description: "Scientific presentation with vague claims",
         impact: 0.6
       } | issues]
+    else
+      issues
     end
 
     # Logo/brand with unverified claims
     logos = get_in(content, [:visual_elements, :authority_markers, :logos_present]) || []
-    if length(logos) > 0 and evidence_score < 0.5 do
-      issues = [%{
+    issues = if length(logos) > 0 and evidence_score < 0.5 do
+      [%{
         type: :brand_unverified,
         severity: :medium,
         description: "Brand authority claimed but statements unverified",
         impact: 0.5
       } | issues]
+    else
+      issues
     end
 
     issues
@@ -441,14 +449,18 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     text_parts = []
 
     # Get visible text
-    if visible = Map.get(content, :visible_text) do
+    text_parts = if visible = Map.get(content, :visible_text) do
       parts = extract_text_recursive(visible)
-      text_parts = text_parts ++ parts
+      text_parts ++ parts
+    else
+      text_parts
     end
 
     # Get caption if any
-    if caption = Map.get(content, :caption) do
-      text_parts = [caption | text_parts]
+    text_parts = if caption = Map.get(content, :caption) do
+      [caption | text_parts]
+    else
+      text_parts
     end
 
     Enum.join(text_parts, " ")

@@ -3,10 +3,32 @@ defmodule SparklineWeb.Api.V1.BillingController do
   API controller for billing operations.
   """
   use SparklineWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
   alias Sparkline.Billing
 
+  alias SparklineWeb.Schemas.BillingApi.{
+    UpdateSubscriptionRequest,
+    SubscriptionResponse
+  }
+
+  alias SparklineWeb.Schemas.AuthApi.{
+    ErrorResponse,
+    MessageResponse
+  }
+
   action_fallback SparklineWeb.FallbackController
+
+  operation :subscription,
+    summary: "Get current subscription",
+    description: "Retrieve the current subscription for the workspace",
+    responses: [
+      ok: {"Subscription details", "application/json", SubscriptionResponse},
+      not_found: {"No subscription found", "application/json", ErrorResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
+    ],
+    security: [%{"JwtAuth" => []}],
+    tags: ["Billing"]
 
   @doc """
   Get current subscription for workspace.
@@ -23,6 +45,18 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
+  operation :update_subscription,
+    summary: "Update subscription plan",
+    description: "Upgrade or downgrade subscription plan",
+    request_body: {"Subscription update", "application/json", UpdateSubscriptionRequest},
+    responses: [
+      ok: {"Subscription updated", "application/json", SubscriptionResponse},
+      not_found: {"Subscription not found", "application/json", ErrorResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
+    ],
+    security: [%{"JwtAuth" => []}],
+    tags: ["Billing"]
+
   @doc """
   Upgrade or downgrade subscription plan.
   """
@@ -37,6 +71,31 @@ defmodule SparklineWeb.Api.V1.BillingController do
       error -> error
     end
   end
+
+  operation :cancel_subscription,
+    summary: "Cancel subscription",
+    description: "Cancel the current subscription",
+    parameters: [
+      immediate: [
+        in: :query,
+        type: :boolean,
+        description: "Cancel immediately or at end of period",
+        required: false
+      ],
+      reason: [
+        in: :query,
+        type: :string,
+        description: "Cancellation reason",
+        required: false
+      ]
+    ],
+    responses: [
+      ok: {"Subscription cancelled", "application/json", MessageResponse},
+      not_found: {"Subscription not found", "application/json", ErrorResponse},
+      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
+    ],
+    security: [%{"JwtAuth" => []}],
+    tags: ["Billing"]
 
   @doc """
   Cancel subscription.
