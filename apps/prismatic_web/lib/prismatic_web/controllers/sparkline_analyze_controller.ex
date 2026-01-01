@@ -253,7 +253,7 @@ defmodule PrismaticWeb.SparklineAnalyzeController do
     # Check for epistemic warnings
     warnings =
       case get_in(core_result, [:lite_results, :uncertainty_markers]) do
-        markers when is_list(markers) and length(markers) > 0 ->
+        [_ | _] = markers ->
           warnings ++ ["High uncertainty detected: #{length(markers)} uncertainty markers"]
 
         _ ->
@@ -282,8 +282,7 @@ defmodule PrismaticWeb.SparklineAnalyzeController do
 
   defp extract_top_scenario(core_result) do
     case get_in(core_result, [:core_results, :counterfactual, :counterfactual_scenarios]) do
-      scenarios when is_list(scenarios) and length(scenarios) > 0 ->
-        scenario = List.first(scenarios)
+      [scenario | _] ->
         type = Map.get(scenario, :scenario_type, "unknown")
         improvement = Map.get(scenario, :expected_improvement_pct, 0)
         "#{type}: +#{Float.round(improvement, 1)}% improvement"

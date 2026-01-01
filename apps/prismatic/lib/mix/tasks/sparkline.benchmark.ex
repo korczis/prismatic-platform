@@ -116,7 +116,7 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
         %{
           total_time_us: total_time,
           orchestration_time_ms: orchestration_time,
-          has_errors: length(result.errors || []) > 0
+          has_errors: match?([_ | _], result.errors || [])
         }
       end)
 

@@ -784,10 +784,9 @@ defmodule Mix.Tasks.Hawkeye.Verify do
           [50]
       end)
 
-    if length(scores) > 0 do
-      Enum.sum(scores) |> div(length(scores))
-    else
-      0
+    case scores do
+      [_ | _] -> Enum.sum(scores) |> div(length(scores))
+      [] -> 0
     end
   end
 

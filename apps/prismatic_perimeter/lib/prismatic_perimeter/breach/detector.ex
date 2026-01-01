@@ -178,17 +178,17 @@ defmodule PrismaticPerimeter.Breach.Detector do
 
     level =
       cond do
-        length(dark_web) > 0 -> :critical
+        match?([_ | _], dark_web) -> :critical
         has_recent -> :high
         length(breaches) > 3 -> :medium
-        length(breaches) > 0 -> :low
+        match?([_ | _], breaches) -> :low
         true -> :minimal
       end
 
     %{
       level: level,
       score: calculate_risk_score(level),
-      active_threats: length(dark_web) > 0,
+      active_threats: match?([_ | _], dark_web),
       recommended_actions: generate_recommendations(level)
     }
   end

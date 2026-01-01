@@ -538,7 +538,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.ConfidenceScorer do
       nil -> false
       "" -> false
       [] -> false
-      %{} = map when map_size(map) == 0 -> false
+      map when map == %{} -> false
       _ -> true
     end
   end

@@ -167,11 +167,15 @@ defmodule Mix.Tasks.Hawkeye.Supervision do
         registrations = Registry.select(PrismaticHawkeye.Registry, [{{:"$1", :"$2", :"$3"}, [], [:"$1"]}])
         IO.puts("   Registered processes: #{length(registrations)}")
 
-        if length(registrations) > 0 do
-          IO.puts("\n   Registrations:")
-          Enum.each(registrations, fn name ->
-            IO.puts("     • #{inspect(name)}")
-          end)
+        case registrations do
+          [_ | _] ->
+            IO.puts("\n   Registrations:")
+            Enum.each(registrations, fn name ->
+              IO.puts("     • #{inspect(name)}")
+            end)
+
+          [] ->
+            :ok
         end
     end
   end
