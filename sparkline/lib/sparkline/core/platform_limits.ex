@@ -383,7 +383,17 @@ defmodule Sparkline.Core.PlatformLimits do
   defp resolve_platform(platform) when is_atom(platform), do: platform
 
   defp resolve_platform_alias(platform_string) do
-    Map.get(@platform_aliases, platform_string, String.to_atom(platform_string))
+    case Map.fetch(@platform_aliases, platform_string) do
+      {:ok, platform} -> platform
+      :error ->
+        # Use to_existing_atom to prevent atom table exhaustion
+        # Only known platform atoms should exist
+        try do
+          String.to_existing_atom(platform_string)
+        rescue
+          ArgumentError -> :unknown
+        end
+    end
   end
 
   defp build_recommendations(verdict, limits) do

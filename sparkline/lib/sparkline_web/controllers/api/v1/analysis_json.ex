@@ -344,7 +344,14 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
     best_platform_probability =
       if best_platform do
-        gate_data = decision_gates[best_platform] || decision_gates[String.to_atom(best_platform)]
+        # Try string key first, then existing atom to prevent atom table exhaustion
+        gate_data =
+          decision_gates[best_platform] ||
+            (try do
+               decision_gates[String.to_existing_atom(best_platform)]
+             rescue
+               ArgumentError -> nil
+             end)
 
         cond do
           is_map(gate_data) -> gate_data["probability"] || gate_data[:probability] || 0.0
