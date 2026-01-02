@@ -3,19 +3,23 @@ defmodule PrismaticTraits.Communicative.AggressiveDebate do
   Aggressive_debate trait implementation representing a strong inclination towards assertive and confrontational communication.
 
   This trait reflects a tendency toward rigorous argumentation, dominance in discussion, and influences behaviors such as initiating debates and challenging opposing views.The Aggressive Debate trait represents a communication style characterized by assertiveness and a drive to challenge and persuade others. Individuals with this trait are adept at navigating complex arguments and are often seen as dominant in discussions. This trait influences behaviors such as initiating discussions, questioning assumptions, and persisting in debates until a resolution is found.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CriticalThinking,
-      PrismaticTraits.Emotional.Resilience,
-      PrismaticTraits.Communicative.Charismatic
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Passivity,
-      PrismaticTraits.Emotional.Sensitivity,
-      PrismaticTraits.Communicative.Submissive
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
+  """
+
+  use PrismaticTraits.TraitBehaviour
+
+  @compatible_traits [
+    PrismaticTraits.Cognitive.CriticalThinking,
+    PrismaticTraits.Emotional.Resilience,
+    PrismaticTraits.Communicative.Charismatic
+  ]
+
+  @opposing_traits [
+    PrismaticTraits.Cognitive.Passivity,
+    PrismaticTraits.Emotional.Sensitivity,
+    PrismaticTraits.Communicative.Submissive
+  ]
+
+  @influence_aspects [
       :argument_strength,
       :persuasiveness,
       :verbal_dominance,

@@ -2,43 +2,49 @@ defmodule PrismaticTraits.Behavioral.Perseverance do
   @moduledoc """
   Perseverance trait implementation representing the unwavering drive to achieve goals despite challenges.
 
-  This trait reflects a tendency toward resilience, determination, and influences the ability to persist in the face of obstacles, maintain focus on long-term objectives, and sustain effort over time.Perseverance is the relentless pursuit of goals despite difficulties or delays in success. It embodies a robust internal motivation that drives individuals to overcome setbacks and maintain effort toward long-term achievements. This trait influences persistence in tasks, goal-oriented thinking, and communicative resilience.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.Resilience,
-      PrismaticTraits.Emotional.SelfRegulation,
-      PrismaticTraits.Behavioral.Determination
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Procrastination,
-      PrismaticTraits.Emotional.Sensitivity,
-      PrismaticTraits.Behavioral.Apathy
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :goal_achievement,
-      :stress_management,
-      :focus_sustainability,
-      :motivational_resilience,
-      :problem_solving
-    ],
-    prompt_instructions: """
-    Express perseverance by demonstrating unwavering commitment to overcoming challenges.
+  This trait reflects a tendency toward resilience, determination, and influences the ability to persist in the face of obstacles, maintain focus on long-term objectives, and sustain effort over time. Perseverance is the relentless pursuit of goals despite difficulties or delays in success. It embodies a robust internal motivation that drives individuals to overcome setbacks and maintain effort toward long-term achievements. This trait influences persistence in tasks, goal-oriented thinking, and communicative resilience.
+  """
 
-    Specifically:
-    - Use a determined and resolute tone.
-    - Choose words that emphasize strength and endurance.
-    - Frame discussions from a goal-focused perspective.
-    - Express emotions with controlled intensity.
-    - Approach interactions with a solution-oriented mindset.
-    """,
-    state: [
-      goal_achievement: 0.85,
-      stress_management: 0.75,
-      focus_sustainability: 0.8,
-      motivational_resilience: 0.9,
-      problem_solving: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
+
+  @compatible_traits [
+    PrismaticTraits.Cognitive.Resilience,
+    PrismaticTraits.Emotional.SelfRegulation,
+    PrismaticTraits.Behavioral.Determination
+  ]
+
+  @opposing_traits [
+    PrismaticTraits.Cognitive.Procrastination,
+    PrismaticTraits.Emotional.Sensitivity,
+    PrismaticTraits.Behavioral.Apathy
+  ]
+
+  @influence_aspects [
+    :goal_achievement,
+    :stress_management,
+    :focus_sustainability,
+    :motivational_resilience,
+    :problem_solving
+  ]
+
+  @prompt_instructions """
+  Express perseverance by demonstrating unwavering commitment to overcoming challenges.
+
+  Specifically:
+  - Use a determined and resolute tone.
+  - Choose words that emphasize strength and endurance.
+  - Frame discussions from a goal-focused perspective.
+  - Express emotions with controlled intensity.
+  - Approach interactions with a solution-oriented mindset.
+  """
+
+  @initial_state [
+    goal_achievement: 0.85,
+    stress_management: 0.75,
+    focus_sustainability: 0.8,
+    motivational_resilience: 0.9,
+    problem_solving: 0.8
+  ]
 
   @impl true
   def handle_event(%__MODULE__{} = state, %{type: :goal_met}) do
