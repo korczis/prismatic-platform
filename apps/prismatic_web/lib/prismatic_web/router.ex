@@ -1029,7 +1029,7 @@ defmodule PrismaticWeb.Router do
     live "/multi-agent-chat", MultiAgentChatLive, :index
 
     # API DOCUMENTATION routes (redirect to SwaggerUI)
-    get "/docs/api", PrismaticWeb.API.RedirectController, :api_docs
+    get "/docs/api", API.RedirectController, :api_docs
 
     # =====================================================================
     # HAWKEYE - HEADLESS BACKEND SERVICE (NO UI)
@@ -1070,6 +1070,9 @@ defmodule PrismaticWeb.Router do
     live "/rollout", RolloutLive, :index
     live "/chaos", ChaosLive, :index
     live "/observability", ObservabilityLive, :index
+
+    # Generation 18 Safety Proofs Dashboard - Real-time Safety Monitoring
+    live "/safety-proofs", SafetyProofsLive, :index
 
     # LLM-PVM REPL - Interactive Prompt Virtual Machine
     live "/llm-pvm-repl", LlmPvmReplLive, :index
@@ -1142,7 +1145,7 @@ defmodule PrismaticWeb.Router do
 
     # REDIRECT: Beacon endpoint moved to /api/v1/visitor-intelligence/beacon
     # Using 307 to preserve POST method and request body
-    post "/beacon", PrismaticWeb.API.RedirectController, :beacon_redirect
+    post "/beacon", RedirectController, :beacon_redirect
     options "/beacon", BeaconController, :options
 
     # 1x1 pixel tracking fallback
