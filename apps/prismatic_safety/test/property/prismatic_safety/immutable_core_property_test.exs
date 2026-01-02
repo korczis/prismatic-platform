@@ -43,10 +43,10 @@ defmodule PrismaticSafety.ImmutableCorePropertyTest do
 
 
   @tag :property
-  property "validate_operation/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+  property "validate_operation/1 handles term input" do
+    check all input <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = Prismatic.Safety.ImmutableCore.validate_operation(_)
+      result = Prismatic.Safety.ImmutableCore.validate_operation(input)
       assert result != nil or is_nil(result)
 
     end
