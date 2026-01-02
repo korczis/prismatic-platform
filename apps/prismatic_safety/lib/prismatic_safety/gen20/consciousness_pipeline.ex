@@ -361,13 +361,10 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessPipeline do
   defp execute_pipeline_processing(input, levels) do
     result =
       Enum.reduce_while(levels, {:ok, input}, fn level, {:ok, current_state} ->
-        case process_level(level, current_state) do
-          {:ok, new_state} ->
-            {:cont, {:ok, new_state}}
-
-          {:error, reason} ->
-            {:halt, {:error, {:level_failed, level, reason}}}
-        end
+        # Note: All process_level implementations currently return {:ok, _}
+        # Error handling reserved for future fallible level implementations
+        {:ok, new_state} = process_level(level, current_state)
+        {:cont, {:ok, new_state}}
       end)
 
     case result do

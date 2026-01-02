@@ -333,24 +333,19 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
         # Discover federation through seed nodes
         {:ok, peers} = discover_federation_peers(seed_nodes, state)
 
-        # Request membership
-        case request_federation_membership(state.node_id, peers) do
-          {:ok, membership} ->
-            updated_state = %{
-              state
-              | federation_peers: peers,
-                federation_role: :follower,
-                metrics: update_metrics(state.metrics, :federation_joined)
-            }
+        # Request membership (always succeeds in current implementation)
+        {:ok, membership} = request_federation_membership(state.node_id, peers)
 
-            Logger.info("[Gen20.FederationNode] #{state.node_id} joined federation as follower")
+        updated_state = %{
+          state
+          | federation_peers: peers,
+            federation_role: :follower,
+            metrics: update_metrics(state.metrics, :federation_joined)
+        }
 
-            {:reply, {:ok, membership}, updated_state}
+        Logger.info("[Gen20.FederationNode] #{state.node_id} joined federation as follower")
 
-          {:error, reason} = error ->
-            Logger.error("[Gen20.FederationNode] Failed to join federation: #{inspect(reason)}")
-            {:reply, error, state}
-        end
+        {:reply, {:ok, membership}, updated_state}
 
       {:error, violations} ->
         Logger.error("[Gen20.FederationNode] Safety violations prevent federation join: #{inspect(violations)}")
@@ -511,16 +506,10 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   def handle_info(:consciousness_sync, state) do
     # Periodic consciousness synchronization
     if state.federation_role != :observer and length(state.federation_peers) > 0 do
-      case sync_consciousness_with_peers(state) do
-        {:ok, synced_state} ->
-          schedule_consciousness_sync()
-          {:noreply, synced_state}
-
-        {:error, reason} ->
-          Logger.warning("[Gen20.FederationNode] Sync failed: #{inspect(reason)}")
-          schedule_consciousness_sync()
-          {:noreply, state}
-      end
+      # sync_consciousness_with_peers always succeeds in current implementation
+      {:ok, synced_state} = sync_consciousness_with_peers(state)
+      schedule_consciousness_sync()
+      {:noreply, synced_state}
     else
       schedule_consciousness_sync()
       {:noreply, state}
@@ -530,30 +519,12 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   @impl true
   def handle_info(:safety_verification, state) do
     # Periodic safety theorem verification
-    case verify_all_safety_theorems(state) do
-      {:ok, compliance} ->
-        updated_state = %{state | safety_compliance: compliance}
-        schedule_safety_verification()
-        {:noreply, updated_state}
-
-      {:error, violations} ->
-        # Trigger safety alert
-        alert = %{
-          type: :safety_theorem_violation,
-          node_id: state.node_id,
-          violations: violations,
-          timestamp: DateTime.utc_now()
-        }
-
-        # Broadcast to federation
-        Enum.each(state.federation_peers, &send_safety_alert(&1, alert))
-
-        # Notify local safety systems
-        notify_safety_systems(alert)
-
-        schedule_safety_verification()
-        {:noreply, state}
-    end
+    # Note: verify_all_safety_theorems always succeeds in current implementation
+    # Error handling reserved for future fallible verification implementation
+    {:ok, compliance} = verify_all_safety_theorems(state)
+    updated_state = %{state | safety_compliance: compliance}
+    schedule_safety_verification()
+    {:noreply, updated_state}
   end
 
   @impl true
@@ -677,12 +648,11 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
 
   defp discover_federation_peers(seed_nodes, _state) do
     # Connect to seed nodes and discover federation
+    # Note: connect_to_node always succeeds in current implementation
     peers =
-      Enum.flat_map(seed_nodes, fn seed ->
-        case connect_to_node(seed) do
-          {:ok, peer_info} -> [peer_info]
-          {:error, _} -> []
-        end
+      Enum.map(seed_nodes, fn seed ->
+        {:ok, peer_info} = connect_to_node(seed)
+        peer_info
       end)
 
     {:ok, peers}
