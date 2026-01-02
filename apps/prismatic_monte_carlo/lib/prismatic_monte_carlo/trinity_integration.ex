@@ -300,13 +300,13 @@ defmodule PrismaticMonteCarlo.TrinityIntegration do
   @doc """
   Verifies confidence given samples.
 
-iex> PrismaticMonteCarlo.TrinityIntegration.verify_confidence(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.TrinityIntegration.verify_confidence(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.TrinityIntegration.verify_confidence(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.TrinityIntegration.verify_confidence(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.TrinityIntegration.verify_confidence(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.TrinityIntegration.verify_confidence(arg_3, arg_3)
     result
   """
   def verify_confidence(samples, opts \\ []) do
@@ -485,13 +485,13 @@ iex> PrismaticMonteCarlo.TrinityIntegration.verify_confidence(arg_3, arg_3)
   @doc """
   Executes trinity verify.
 
-iex> PrismaticMonteCarlo.TrinityIntegration.trinity_verify(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.TrinityIntegration.trinity_verify(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.TrinityIntegration.trinity_verify(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.TrinityIntegration.trinity_verify(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.TrinityIntegration.trinity_verify(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.TrinityIntegration.trinity_verify(arg_3, arg_3)
     result
   """
   def trinity_verify(request, opts \\ []) do
@@ -630,13 +630,13 @@ iex> PrismaticMonteCarlo.TrinityIntegration.trinity_verify(arg_3, arg_3)
   @doc """
   Executes generate agent tests.
 
-iex> PrismaticMonteCarlo.TrinityIntegration.generate_agent_tests(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.TrinityIntegration.generate_agent_tests(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.TrinityIntegration.generate_agent_tests(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.TrinityIntegration.generate_agent_tests(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.TrinityIntegration.generate_agent_tests(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.TrinityIntegration.generate_agent_tests(arg_3, arg_3)
     result
   """
   def generate_agent_tests(agent_spec, opts \\ []) do

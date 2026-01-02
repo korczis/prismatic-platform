@@ -117,13 +117,13 @@ defmodule PrismaticCore.Auth.RateLimiter do
   @doc """
   Starts link.
 
-iex> PrismaticCore.Auth.RateLimiter.start_link(arg_1)
+    iex> PrismaticCore.Auth.RateLimiter.start_link(arg_1)
     result
 
-iex> PrismaticCore.Auth.RateLimiter.start_link(arg_2)
+    iex> PrismaticCore.Auth.RateLimiter.start_link(arg_2)
     result
 
-iex> PrismaticCore.Auth.RateLimiter.start_link(arg_3)
+    iex> PrismaticCore.Auth.RateLimiter.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -170,13 +170,13 @@ iex> PrismaticCore.Auth.RateLimiter.start_link(arg_3)
   @doc """
   Checks rate limit given identifier and given category.
 
-iex> PrismaticCore.Auth.RateLimiter.check_rate_limit("id_1", arg_1, arg_1)
+    iex> PrismaticCore.Auth.RateLimiter.check_rate_limit("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticCore.Auth.RateLimiter.check_rate_limit("id_2", arg_2, arg_2)
+    iex> PrismaticCore.Auth.RateLimiter.check_rate_limit("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticCore.Auth.RateLimiter.check_rate_limit("id_3", arg_3, arg_3)
+    iex> PrismaticCore.Auth.RateLimiter.check_rate_limit("id_3", arg_3, arg_3)
     result
   """
   def check_rate_limit(identifier, category, opts \\ []) do
@@ -214,13 +214,13 @@ iex> PrismaticCore.Auth.RateLimiter.check_rate_limit("id_3", arg_3, arg_3)
   @doc """
   Gets rate limit status given identifier and given category.
 
-iex> PrismaticCore.Auth.RateLimiter.get_rate_limit_status("id_1", arg_1, arg_1)
+    iex> PrismaticCore.Auth.RateLimiter.get_rate_limit_status("id_1", arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticCore.Auth.RateLimiter.get_rate_limit_status("id_2", arg_2, arg_2)
+    iex> PrismaticCore.Auth.RateLimiter.get_rate_limit_status("id_2", arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticCore.Auth.RateLimiter.get_rate_limit_status("id_3", arg_3, arg_3)
+    iex> PrismaticCore.Auth.RateLimiter.get_rate_limit_status("id_3", arg_3, arg_3)
     {:ok, result}
   """
   def get_rate_limit_status(identifier, category, opts \\ []) do
@@ -255,13 +255,13 @@ iex> PrismaticCore.Auth.RateLimiter.get_rate_limit_status("id_3", arg_3, arg_3)
   @doc """
   Executes clear rate limit.
 
-iex> PrismaticCore.Auth.RateLimiter.clear_rate_limit("id_1", arg_1)
+    iex> PrismaticCore.Auth.RateLimiter.clear_rate_limit("id_1", arg_1)
     result
 
-iex> PrismaticCore.Auth.RateLimiter.clear_rate_limit("id_2", arg_2)
+    iex> PrismaticCore.Auth.RateLimiter.clear_rate_limit("id_2", arg_2)
     result
 
-iex> PrismaticCore.Auth.RateLimiter.clear_rate_limit("id_3", arg_3)
+    iex> PrismaticCore.Auth.RateLimiter.clear_rate_limit("id_3", arg_3)
     result
   """
   def clear_rate_limit(identifier, category \\ nil) do
@@ -307,13 +307,13 @@ iex> PrismaticCore.Auth.RateLimiter.clear_rate_limit("id_3", arg_3)
   @doc """
   Initializes  given config.
 
-iex> PrismaticCore.Auth.RateLimiter.init(%{})
+    iex> PrismaticCore.Auth.RateLimiter.init(%{})
     result
 
-iex> PrismaticCore.Auth.RateLimiter.init(%{})
+    iex> PrismaticCore.Auth.RateLimiter.init(%{})
     result
 
-iex> PrismaticCore.Auth.RateLimiter.init(%{})
+    iex> PrismaticCore.Auth.RateLimiter.init(%{})
     result
   """
   def init(config) when is_list(config) do
@@ -438,13 +438,13 @@ iex> PrismaticCore.Auth.RateLimiter.init(%{})
   @doc """
   Handles call from 4-element tuple and given  from and given state.
 
-iex> PrismaticCore.Auth.RateLimiter.handle_call({1, 1, 1, 1}, arg_1, %{})
+    iex> PrismaticCore.Auth.RateLimiter.handle_call({1, 1, 1, 1}, arg_1, %{})
     result
 
-iex> PrismaticCore.Auth.RateLimiter.handle_call({2, 2, 2, 2}, arg_2, %{})
+    iex> PrismaticCore.Auth.RateLimiter.handle_call({2, 2, 2, 2}, arg_2, %{})
     result
 
-iex> PrismaticCore.Auth.RateLimiter.handle_call({3, 3, 3, 3}, arg_3, %{})
+    iex> PrismaticCore.Auth.RateLimiter.handle_call({3, 3, 3, 3}, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do
@@ -482,13 +482,13 @@ iex> PrismaticCore.Auth.RateLimiter.handle_call({3, 3, 3, 3}, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticCore.Auth.RateLimiter.handle_info(:value, %{})
+    iex> PrismaticCore.Auth.RateLimiter.handle_info(:value, %{})
     result
 
-iex> PrismaticCore.Auth.RateLimiter.handle_info(:value, %{})
+    iex> PrismaticCore.Auth.RateLimiter.handle_info(:value, %{})
     result
 
-iex> PrismaticCore.Auth.RateLimiter.handle_info(:value, %{})
+    iex> PrismaticCore.Auth.RateLimiter.handle_info(:value, %{})
     result
   """
   def handle_info(:cleanup, state) do
@@ -526,13 +526,13 @@ iex> PrismaticCore.Auth.RateLimiter.handle_info(:value, %{})
   @doc """
   Executes terminate.
 
-iex> PrismaticCore.Auth.RateLimiter.terminate(arg_1, %{})
+    iex> PrismaticCore.Auth.RateLimiter.terminate(arg_1, %{})
     result
 
-iex> PrismaticCore.Auth.RateLimiter.terminate(arg_2, %{})
+    iex> PrismaticCore.Auth.RateLimiter.terminate(arg_2, %{})
     result
 
-iex> PrismaticCore.Auth.RateLimiter.terminate(arg_3, %{})
+    iex> PrismaticCore.Auth.RateLimiter.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do
@@ -555,13 +555,13 @@ iex> PrismaticCore.Auth.RateLimiter.terminate(arg_3, %{})
   @doc """
   Executes code change.
 
-iex> PrismaticCore.Auth.RateLimiter.code_change(arg_1, %{}, arg_1)
+    iex> PrismaticCore.Auth.RateLimiter.code_change(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticCore.Auth.RateLimiter.code_change(arg_2, %{}, arg_2)
+    iex> PrismaticCore.Auth.RateLimiter.code_change(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticCore.Auth.RateLimiter.code_change(arg_3, %{}, arg_3)
+    iex> PrismaticCore.Auth.RateLimiter.code_change(arg_3, %{}, arg_3)
     result
   """
   def code_change(old_vsn, state, extra) do

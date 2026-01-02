@@ -232,13 +232,13 @@ defmodule PrismaticMonteCarlo.Pipeline do
   @doc """
   Executes subscribe.
 
-iex> PrismaticMonteCarlo.Pipeline.subscribe(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.subscribe(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.subscribe(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.subscribe(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.subscribe(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.subscribe(arg_3)
     result
   """
   def subscribe(pipeline) do
@@ -265,13 +265,13 @@ iex> PrismaticMonteCarlo.Pipeline.subscribe(arg_3)
   @doc """
   Executes await.
 
-iex> PrismaticMonteCarlo.Pipeline.await(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.await(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.await(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.await(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.await(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.await(arg_3, arg_3)
     result
   """
   def await(pipeline, timeout \\ nil) do
@@ -299,13 +299,13 @@ iex> PrismaticMonteCarlo.Pipeline.await(arg_3, arg_3)
   @doc """
   Executes statistics.
 
-iex> PrismaticMonteCarlo.Pipeline.statistics(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.statistics(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.statistics(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.statistics(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.statistics(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.statistics(arg_3)
     result
   """
   def statistics(pipeline) do
@@ -332,13 +332,13 @@ iex> PrismaticMonteCarlo.Pipeline.statistics(arg_3)
   @doc """
   Executes full statistics.
 
-iex> PrismaticMonteCarlo.Pipeline.full_statistics(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.full_statistics(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.full_statistics(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.full_statistics(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.full_statistics(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.full_statistics(arg_3)
     result
   """
   def full_statistics(pipeline) do
@@ -371,13 +371,13 @@ iex> PrismaticMonteCarlo.Pipeline.full_statistics(arg_3)
   @doc """
   Executes samples.
 
-iex> PrismaticMonteCarlo.Pipeline.samples(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.samples(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.samples(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.samples(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.samples(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.samples(arg_3)
     result
   """
   def samples(pipeline) do
@@ -393,13 +393,13 @@ iex> PrismaticMonteCarlo.Pipeline.samples(arg_3)
   @doc """
   Executes pause.
 
-iex> PrismaticMonteCarlo.Pipeline.pause(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.pause(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.pause(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.pause(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.pause(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.pause(arg_3)
     result
   """
   def pause(pipeline) do
@@ -413,13 +413,13 @@ iex> PrismaticMonteCarlo.Pipeline.pause(arg_3)
   @doc """
   Executes resume.
 
-iex> PrismaticMonteCarlo.Pipeline.resume(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.resume(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.resume(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.resume(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.resume(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.resume(arg_3)
     result
   """
   def resume(pipeline) do
@@ -437,13 +437,13 @@ iex> PrismaticMonteCarlo.Pipeline.resume(arg_3)
   @doc """
   Executes stop.
 
-iex> PrismaticMonteCarlo.Pipeline.stop(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.stop(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.stop(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.stop(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.stop(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.stop(arg_3)
     result
   """
   def stop(pipeline) do
@@ -463,13 +463,13 @@ iex> PrismaticMonteCarlo.Pipeline.stop(arg_3)
   @doc """
   Executes reset.
 
-iex> PrismaticMonteCarlo.Pipeline.reset(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.reset(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.reset(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.reset(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.reset(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.reset(arg_3, arg_3)
     result
   """
   def reset(pipeline, opts \\ []) do
@@ -496,13 +496,13 @@ iex> PrismaticMonteCarlo.Pipeline.reset(arg_3, arg_3)
   @doc """
   Adds processor given pipeline and given processor spec.
 
-iex> PrismaticMonteCarlo.Pipeline.add_processor(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.add_processor(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.add_processor(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.add_processor(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.add_processor(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.add_processor(arg_3, arg_3)
     result
   """
   def add_processor(pipeline, processor_spec) do

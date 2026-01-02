@@ -18,13 +18,13 @@ Responsible for logging actions, generating, and updating markdown reports.
   @doc """
   Executes log action.
 
-iex> PrismaticCore.ArcherSupreme.ReportLogger.log_action(arg_1, %{})
+    iex> PrismaticCore.ArcherSupreme.ReportLogger.log_action(arg_1, %{})
     result
 
-iex> PrismaticCore.ArcherSupreme.ReportLogger.log_action(arg_2, %{})
+    iex> PrismaticCore.ArcherSupreme.ReportLogger.log_action(arg_2, %{})
     result
 
-iex> PrismaticCore.ArcherSupreme.ReportLogger.log_action(arg_3, %{})
+    iex> PrismaticCore.ArcherSupreme.ReportLogger.log_action(arg_3, %{})
     result
   """
   def log_action(type, params) do
@@ -105,13 +105,13 @@ iex> PrismaticCore.ArcherSupreme.ReportLogger.log_action(arg_3, %{})
   @doc """
   Executes report path.
 
-iex> PrismaticCore.ArcherSupreme.ReportLogger.report_path(:value)
+    iex> PrismaticCore.ArcherSupreme.ReportLogger.report_path(:value)
     result
 
-iex> PrismaticCore.ArcherSupreme.ReportLogger.report_path(:value)
+    iex> PrismaticCore.ArcherSupreme.ReportLogger.report_path(:value)
     result
 
-iex> PrismaticCore.ArcherSupreme.ReportLogger.report_path(:value)
+    iex> PrismaticCore.ArcherSupreme.ReportLogger.report_path(:value)
     result
   """
   def report_path(:strategic), do: @strategic_report

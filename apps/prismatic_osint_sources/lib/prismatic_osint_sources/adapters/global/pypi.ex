@@ -55,13 +55,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PyPI do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.init([])
     result
   """
   def init(opts) do
@@ -78,13 +78,13 @@ iex> PrismaticOsintSources.Adapters.Global.PyPI.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -113,13 +113,13 @@ iex> PrismaticOsintSources.Adapters.Global.PyPI.run(arg_3, %{})
   @doc """
   Gets package given name and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.get_package("name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_package("name_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.get_package("name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_package("name_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.get_package("name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_package("name_3", %{})
     {:ok, result}
   """
   def get_package(name, state) do
@@ -134,13 +134,13 @@ iex> PrismaticOsintSources.Adapters.Global.PyPI.get_package("name_3", %{})
   @doc """
   Gets version given name and given version and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.get_version("name_1", arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_version("name_1", arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.get_version("name_2", arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_version("name_2", arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.get_version("name_3", arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_version("name_3", arg_3, %{})
     {:ok, result}
   """
   def get_version(name, version, state) do
@@ -155,13 +155,13 @@ iex> PrismaticOsintSources.Adapters.Global.PyPI.get_version("name_3", arg_3, %{}
   @doc """
   Gets downloads given name and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.get_downloads("name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_downloads("name_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.get_downloads("name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_downloads("name_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PyPI.get_downloads("name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_downloads("name_3", %{})
     {:ok, result}
   """
   def get_downloads(name, state) do

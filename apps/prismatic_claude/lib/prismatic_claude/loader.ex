@@ -9,13 +9,13 @@ defmodule PrismaticClaude.Loader do
   @doc """
   Executes discover.
 
-iex> PrismaticClaude.Loader.discover(arg_1)
+    iex> PrismaticClaude.Loader.discover(arg_1)
     result
 
-iex> PrismaticClaude.Loader.discover(arg_2)
+    iex> PrismaticClaude.Loader.discover(arg_2)
     result
 
-iex> PrismaticClaude.Loader.discover(arg_3)
+    iex> PrismaticClaude.Loader.discover(arg_3)
     result
   """
   def discover(root) do

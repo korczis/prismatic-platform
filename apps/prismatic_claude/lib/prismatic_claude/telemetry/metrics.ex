@@ -62,13 +62,13 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Telemetry.Metrics.start_link(arg_1)
+    iex> PrismaticClaude.Telemetry.Metrics.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.start_link(arg_2)
+    iex> PrismaticClaude.Telemetry.Metrics.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.start_link(arg_3)
+    iex> PrismaticClaude.Telemetry.Metrics.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -103,13 +103,13 @@ iex> PrismaticClaude.Telemetry.Metrics.start_link(arg_3)
   @doc """
   Executes record storage op.
 
-iex> PrismaticClaude.Telemetry.Metrics.record_storage_op(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Telemetry.Metrics.record_storage_op(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.record_storage_op(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Telemetry.Metrics.record_storage_op(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.record_storage_op(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Telemetry.Metrics.record_storage_op(arg_3, arg_3, arg_3)
     result
   """
   def record_storage_op(operation, scope, latency_ms)
@@ -130,13 +130,13 @@ iex> PrismaticClaude.Telemetry.Metrics.record_storage_op(arg_3, arg_3, arg_3)
   @doc """
   Executes record ab result.
 
-iex> PrismaticClaude.Telemetry.Metrics.record_ab_result("id_1", arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Telemetry.Metrics.record_ab_result("id_1", arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.record_ab_result("id_2", arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Telemetry.Metrics.record_ab_result("id_2", arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.record_ab_result("id_3", arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Telemetry.Metrics.record_ab_result("id_3", arg_3, arg_3, arg_3)
     result
   """
   def record_ab_result(run_id, cohort, primary_metric, metadata \\ %{})
@@ -222,13 +222,13 @@ iex> PrismaticClaude.Telemetry.Metrics.record_ab_result("id_3", arg_3, arg_3, ar
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Telemetry.Metrics.init([])
+    iex> PrismaticClaude.Telemetry.Metrics.init([])
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.init([])
+    iex> PrismaticClaude.Telemetry.Metrics.init([])
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.init([])
+    iex> PrismaticClaude.Telemetry.Metrics.init([])
     result
   """
   def init(_opts) do
@@ -309,13 +309,13 @@ iex> PrismaticClaude.Telemetry.Metrics.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.Telemetry.Metrics.handle_call(:value, arg_1, %{})
+    iex> PrismaticClaude.Telemetry.Metrics.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.handle_call(:value, arg_2, %{})
+    iex> PrismaticClaude.Telemetry.Metrics.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.handle_call(:value, arg_3, %{})
+    iex> PrismaticClaude.Telemetry.Metrics.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_violation_summary, _from, state) do
@@ -614,13 +614,13 @@ iex> PrismaticClaude.Telemetry.Metrics.handle_call(:value, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Telemetry.Metrics.handle_info(:value, %{})
+    iex> PrismaticClaude.Telemetry.Metrics.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.handle_info(:value, %{})
+    iex> PrismaticClaude.Telemetry.Metrics.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Telemetry.Metrics.handle_info(:value, %{})
+    iex> PrismaticClaude.Telemetry.Metrics.handle_info(:value, %{})
     result
   """
   def handle_info(:cleanup_stale_metrics, state) do

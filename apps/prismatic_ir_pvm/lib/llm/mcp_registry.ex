@@ -65,13 +65,13 @@ defmodule LLM.MCPRegistry do
   @doc """
   Starts link.
 
-iex> LLM.MCPRegistry.start_link(arg_1)
+    iex> LLM.MCPRegistry.start_link(arg_1)
     result
 
-iex> LLM.MCPRegistry.start_link(arg_2)
+    iex> LLM.MCPRegistry.start_link(arg_2)
     result
 
-iex> LLM.MCPRegistry.start_link(arg_3)
+    iex> LLM.MCPRegistry.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -97,13 +97,13 @@ iex> LLM.MCPRegistry.start_link(arg_3)
   @doc """
   Executes lookup.
 
-iex> LLM.MCPRegistry.lookup("name_1")
+    iex> LLM.MCPRegistry.lookup("name_1")
     result
 
-iex> LLM.MCPRegistry.lookup("name_2")
+    iex> LLM.MCPRegistry.lookup("name_2")
     result
 
-iex> LLM.MCPRegistry.lookup("name_3")
+    iex> LLM.MCPRegistry.lookup("name_3")
     result
   """
   def lookup(server_name) do
@@ -204,13 +204,13 @@ iex> LLM.MCPRegistry.lookup("name_3")
   @doc """
   Initializes  given opts.
 
-iex> LLM.MCPRegistry.init([])
+    iex> LLM.MCPRegistry.init([])
     result
 
-iex> LLM.MCPRegistry.init([])
+    iex> LLM.MCPRegistry.init([])
     result
 
-iex> LLM.MCPRegistry.init([])
+    iex> LLM.MCPRegistry.init([])
     result
   """
   def init(opts) do
@@ -240,13 +240,13 @@ iex> LLM.MCPRegistry.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> LLM.MCPRegistry.handle_call(arg_1, arg_1, %{})
+    iex> LLM.MCPRegistry.handle_call(arg_1, arg_1, %{})
     result
 
-iex> LLM.MCPRegistry.handle_call(arg_2, arg_2, %{})
+    iex> LLM.MCPRegistry.handle_call(arg_2, arg_2, %{})
     result
 
-iex> LLM.MCPRegistry.handle_call(arg_3, arg_3, %{})
+    iex> LLM.MCPRegistry.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:list_servers, _from, state) do

@@ -49,13 +49,13 @@ defmodule PrismaticClaude.Storage do
   @doc """
   Executes write.
 
-iex> PrismaticClaude.Storage.write(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Storage.write(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Storage.write(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Storage.write(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Storage.write(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Storage.write(arg_3, arg_3, arg_3)
     result
   """
   def write(scope, key, content) do
@@ -85,13 +85,13 @@ iex> PrismaticClaude.Storage.write(arg_3, arg_3, arg_3)
   @doc """
   Executes read.
 
-iex> PrismaticClaude.Storage.read(arg_1, arg_1)
+    iex> PrismaticClaude.Storage.read(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Storage.read(arg_2, arg_2)
+    iex> PrismaticClaude.Storage.read(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Storage.read(arg_3, arg_3)
+    iex> PrismaticClaude.Storage.read(arg_3, arg_3)
     result
   """
   def read(scope, key) do
@@ -126,13 +126,13 @@ iex> PrismaticClaude.Storage.read(arg_3, arg_3)
   @doc """
   Lists keys given scope.
 
-iex> PrismaticClaude.Storage.list_keys(arg_1)
+    iex> PrismaticClaude.Storage.list_keys(arg_1)
     [...]
 
-iex> PrismaticClaude.Storage.list_keys(arg_2)
+    iex> PrismaticClaude.Storage.list_keys(arg_2)
     [...]
 
-iex> PrismaticClaude.Storage.list_keys(arg_3)
+    iex> PrismaticClaude.Storage.list_keys(arg_3)
     [...]
   """
   def list_keys(scope) do
@@ -166,13 +166,13 @@ iex> PrismaticClaude.Storage.list_keys(arg_3)
   @doc """
   Executes delete.
 
-iex> PrismaticClaude.Storage.delete(arg_1, arg_1)
+    iex> PrismaticClaude.Storage.delete(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Storage.delete(arg_2, arg_2)
+    iex> PrismaticClaude.Storage.delete(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Storage.delete(arg_3, arg_3)
+    iex> PrismaticClaude.Storage.delete(arg_3, arg_3)
     result
   """
   def delete(scope, key) do
@@ -504,13 +504,13 @@ iex> PrismaticClaude.Storage.delete(arg_3, arg_3)
   @doc """
   Executes put.
 
-iex> PrismaticClaude.Storage.put(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Storage.put(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Storage.put(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Storage.put(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Storage.put(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Storage.put(arg_3, arg_3, arg_3)
     result
   """
   def put(key, value, _opts \\ []) do
@@ -529,13 +529,13 @@ iex> PrismaticClaude.Storage.put(arg_3, arg_3, arg_3)
   @doc """
   Executes append.
 
-iex> PrismaticClaude.Storage.append(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Storage.append(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Storage.append(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Storage.append(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Storage.append(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Storage.append(arg_3, arg_3, arg_3)
     result
   """
   def append(_key, _value, _opts \\ []) do
@@ -546,13 +546,13 @@ iex> PrismaticClaude.Storage.append(arg_3, arg_3, arg_3)
   @doc """
   Executes clear scope.
 
-iex> PrismaticClaude.Storage.clear_scope(arg_1)
+    iex> PrismaticClaude.Storage.clear_scope(arg_1)
     result
 
-iex> PrismaticClaude.Storage.clear_scope(arg_2)
+    iex> PrismaticClaude.Storage.clear_scope(arg_2)
     result
 
-iex> PrismaticClaude.Storage.clear_scope(arg_3)
+    iex> PrismaticClaude.Storage.clear_scope(arg_3)
     result
   """
   def clear_scope(scope) do

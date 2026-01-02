@@ -113,13 +113,13 @@ defmodule PrismaticClaude.ReloadValidator do
   @doc """
   Validates pre reload given components.
 
-iex> PrismaticClaude.ReloadValidator.validate_pre_reload(arg_1, arg_1)
+    iex> PrismaticClaude.ReloadValidator.validate_pre_reload(arg_1, arg_1)
     {:ok, validated}
 
-iex> PrismaticClaude.ReloadValidator.validate_pre_reload(arg_2, arg_2)
+    iex> PrismaticClaude.ReloadValidator.validate_pre_reload(arg_2, arg_2)
     {:ok, validated}
 
-iex> PrismaticClaude.ReloadValidator.validate_pre_reload(arg_3, arg_3)
+    iex> PrismaticClaude.ReloadValidator.validate_pre_reload(arg_3, arg_3)
     {:ok, validated}
   """
   def validate_pre_reload(components, options \\ []) do
@@ -159,13 +159,13 @@ iex> PrismaticClaude.ReloadValidator.validate_pre_reload(arg_3, arg_3)
   @doc """
   Validates runtime given reload process.
 
-iex> PrismaticClaude.ReloadValidator.validate_runtime(arg_1, arg_1)
+    iex> PrismaticClaude.ReloadValidator.validate_runtime(arg_1, arg_1)
     {:ok, validated}
 
-iex> PrismaticClaude.ReloadValidator.validate_runtime(arg_2, arg_2)
+    iex> PrismaticClaude.ReloadValidator.validate_runtime(arg_2, arg_2)
     {:ok, validated}
 
-iex> PrismaticClaude.ReloadValidator.validate_runtime(arg_3, arg_3)
+    iex> PrismaticClaude.ReloadValidator.validate_runtime(arg_3, arg_3)
     {:ok, validated}
   """
   def validate_runtime(reload_process, options \\ []) do
@@ -190,13 +190,13 @@ iex> PrismaticClaude.ReloadValidator.validate_runtime(arg_3, arg_3)
   @doc """
   Validates post reload given reload result.
 
-iex> PrismaticClaude.ReloadValidator.validate_post_reload(arg_1, arg_1)
+    iex> PrismaticClaude.ReloadValidator.validate_post_reload(arg_1, arg_1)
     {:ok, validated}
 
-iex> PrismaticClaude.ReloadValidator.validate_post_reload(arg_2, arg_2)
+    iex> PrismaticClaude.ReloadValidator.validate_post_reload(arg_2, arg_2)
     {:ok, validated}
 
-iex> PrismaticClaude.ReloadValidator.validate_post_reload(arg_3, arg_3)
+    iex> PrismaticClaude.ReloadValidator.validate_post_reload(arg_3, arg_3)
     {:ok, validated}
   """
   def validate_post_reload(reload_result, options \\ []) do
@@ -235,13 +235,13 @@ iex> PrismaticClaude.ReloadValidator.validate_post_reload(arg_3, arg_3)
   @doc """
   Validates rollback readiness given snapshot.
 
-iex> PrismaticClaude.ReloadValidator.validate_rollback_readiness(arg_1)
+    iex> PrismaticClaude.ReloadValidator.validate_rollback_readiness(arg_1)
     {:ok, validated}
 
-iex> PrismaticClaude.ReloadValidator.validate_rollback_readiness(arg_2)
+    iex> PrismaticClaude.ReloadValidator.validate_rollback_readiness(arg_2)
     {:ok, validated}
 
-iex> PrismaticClaude.ReloadValidator.validate_rollback_readiness(arg_3)
+    iex> PrismaticClaude.ReloadValidator.validate_rollback_readiness(arg_3)
     {:ok, validated}
   """
   def validate_rollback_readiness(snapshot) do

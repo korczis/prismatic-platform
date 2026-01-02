@@ -65,13 +65,13 @@ defmodule PVM.StateManager.Snapshot do
   @doc """
   Executes validate.
 
-iex> PVM.StateManager.Snapshot.validate(match_1)
+    iex> PVM.StateManager.Snapshot.validate(match_1)
     result
 
-iex> PVM.StateManager.Snapshot.validate(match_2)
+    iex> PVM.StateManager.Snapshot.validate(match_2)
     result
 
-iex> PVM.StateManager.Snapshot.validate(match_3)
+    iex> PVM.StateManager.Snapshot.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = snapshot) do
@@ -105,13 +105,13 @@ iex> PVM.StateManager.Snapshot.validate(match_3)
   @doc """
   Executes serialize.
 
-iex> PVM.StateManager.Snapshot.serialize(match_1)
+    iex> PVM.StateManager.Snapshot.serialize(match_1)
     result
 
-iex> PVM.StateManager.Snapshot.serialize(match_2)
+    iex> PVM.StateManager.Snapshot.serialize(match_2)
     result
 
-iex> PVM.StateManager.Snapshot.serialize(match_3)
+    iex> PVM.StateManager.Snapshot.serialize(match_3)
     result
   """
   def serialize(%__MODULE__{} = snapshot) do
@@ -125,13 +125,13 @@ iex> PVM.StateManager.Snapshot.serialize(match_3)
   @doc """
   Executes deserialize.
 
-iex> PVM.StateManager.Snapshot.deserialize(arg_1)
+    iex> PVM.StateManager.Snapshot.deserialize(arg_1)
     result
 
-iex> PVM.StateManager.Snapshot.deserialize(arg_2)
+    iex> PVM.StateManager.Snapshot.deserialize(arg_2)
     result
 
-iex> PVM.StateManager.Snapshot.deserialize(arg_3)
+    iex> PVM.StateManager.Snapshot.deserialize(arg_3)
     result
   """
   def deserialize(binary) when is_binary(binary) do
@@ -196,13 +196,13 @@ iex> PVM.StateManager.Snapshot.deserialize(arg_3)
   @doc """
   Executes size info.
 
-iex> PVM.StateManager.Snapshot.size_info(match_1)
+    iex> PVM.StateManager.Snapshot.size_info(match_1)
     result
 
-iex> PVM.StateManager.Snapshot.size_info(match_2)
+    iex> PVM.StateManager.Snapshot.size_info(match_2)
     result
 
-iex> PVM.StateManager.Snapshot.size_info(match_3)
+    iex> PVM.StateManager.Snapshot.size_info(match_3)
     result
   """
   def size_info(%__MODULE__{} = snapshot) do
@@ -225,13 +225,13 @@ iex> PVM.StateManager.Snapshot.size_info(match_3)
   @doc """
   Executes diff.
 
-iex> PVM.StateManager.Snapshot.diff(match_1, match_1)
+    iex> PVM.StateManager.Snapshot.diff(match_1, match_1)
     result
 
-iex> PVM.StateManager.Snapshot.diff(match_2, match_2)
+    iex> PVM.StateManager.Snapshot.diff(match_2, match_2)
     result
 
-iex> PVM.StateManager.Snapshot.diff(match_3, match_3)
+    iex> PVM.StateManager.Snapshot.diff(match_3, match_3)
     result
   """
   def diff(%__MODULE__{} = snapshot1, %__MODULE__{} = snapshot2) do

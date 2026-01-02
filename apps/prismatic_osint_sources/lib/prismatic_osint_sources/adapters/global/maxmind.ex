@@ -55,13 +55,13 @@ defmodule PrismaticOsintSources.Adapters.Global.MaxMind do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.init([])
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.init([])
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.init([])
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.init([])
     result
   """
   def init(opts) do
@@ -91,13 +91,13 @@ iex> PrismaticOsintSources.Adapters.Global.MaxMind.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -126,13 +126,13 @@ iex> PrismaticOsintSources.Adapters.Global.MaxMind.run(arg_3, %{})
   @doc """
   Executes insights.
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.insights(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.insights(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.insights(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.insights(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.insights(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.insights(arg_3, %{})
     result
   """
   def insights(ip, state) do
@@ -147,13 +147,13 @@ iex> PrismaticOsintSources.Adapters.Global.MaxMind.insights(arg_3, %{})
   @doc """
   Executes city.
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.city(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.city(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.city(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.city(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.city(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.city(arg_3, %{})
     result
   """
   def city(ip, state) do
@@ -168,13 +168,13 @@ iex> PrismaticOsintSources.Adapters.Global.MaxMind.city(arg_3, %{})
   @doc """
   Executes country.
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.country(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.country(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.country(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.country(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.MaxMind.country(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.MaxMind.country(arg_3, %{})
     result
   """
   def country(ip, state) do

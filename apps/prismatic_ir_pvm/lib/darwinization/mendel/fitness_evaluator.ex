@@ -234,13 +234,13 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   @doc """
   Executes evaluate.
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate(match_1, arg_1, arg_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate(match_1, arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate(match_2, arg_2, arg_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate(match_2, arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate(match_3, arg_3, arg_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate(match_3, arg_3, arg_3)
     result
   """
   def evaluate(%IRCase{} = ir_case, task_type, opts \\ []) do
@@ -327,13 +327,13 @@ iex> Darwinization.Mendel.FitnessEvaluator.evaluate(match_3, arg_3, arg_3)
   @doc """
   Executes evaluate objectives.
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_objectives(match_1, arg_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_objectives(match_1, arg_1)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_objectives(match_2, arg_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_objectives(match_2, arg_2)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_objectives(match_3, arg_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_objectives(match_3, arg_3)
     result
   """
   def evaluate_objectives(%IRCase{} = ir_case, task_type) do
@@ -371,13 +371,13 @@ iex> Darwinization.Mendel.FitnessEvaluator.evaluate_objectives(match_3, arg_3)
   @doc """
   Executes pareto rank.
 
-iex> Darwinization.Mendel.FitnessEvaluator.pareto_rank(arg_1, arg_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.pareto_rank(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.pareto_rank(arg_2, arg_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.pareto_rank(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.pareto_rank(arg_3, arg_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.pareto_rank(arg_3, arg_3)
     result
   """
   def pareto_rank(population, opts \\ []) when is_list(population) do
@@ -417,13 +417,13 @@ iex> Darwinization.Mendel.FitnessEvaluator.pareto_rank(arg_3, arg_3)
   @doc """
   Executes evaluate with history.
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_with_history(match_1, arg_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_with_history(match_1, arg_1)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_with_history(match_2, arg_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_with_history(match_2, arg_2)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_with_history(match_3, arg_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_with_history(match_3, arg_3)
     result
   """
   def evaluate_with_history(%IRCase{} = ir_case, execution_history) when is_list(execution_history) do
@@ -475,13 +475,13 @@ iex> Darwinization.Mendel.FitnessEvaluator.evaluate_with_history(match_3, arg_3)
   @doc """
   Executes adapt weights.
 
-iex> Darwinization.Mendel.FitnessEvaluator.adapt_weights(arg_1, arg_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.adapt_weights(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.adapt_weights(arg_2, arg_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.adapt_weights(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.adapt_weights(arg_3, arg_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.adapt_weights(arg_3, arg_3)
     result
   """
   def adapt_weights(population_stats, _generation) do
@@ -526,13 +526,13 @@ iex> Darwinization.Mendel.FitnessEvaluator.adapt_weights(arg_3, arg_3)
   @doc """
   Gets fitness function given task type.
 
-iex> Darwinization.Mendel.FitnessEvaluator.get_fitness_function(arg_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.get_fitness_function(arg_1)
     {:ok, result}
 
-iex> Darwinization.Mendel.FitnessEvaluator.get_fitness_function(arg_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.get_fitness_function(arg_2)
     {:ok, result}
 
-iex> Darwinization.Mendel.FitnessEvaluator.get_fitness_function(arg_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.get_fitness_function(arg_3)
     {:ok, result}
   """
   def get_fitness_function(task_type) do
@@ -561,13 +561,13 @@ iex> Darwinization.Mendel.FitnessEvaluator.get_fitness_function(arg_3)
   @doc """
   Executes compare.
 
-iex> Darwinization.Mendel.FitnessEvaluator.compare(match_1, match_1, arg_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.compare(match_1, match_1, arg_1)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.compare(match_2, match_2, arg_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.compare(match_2, match_2, arg_2)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.compare(match_3, match_3, arg_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.compare(match_3, match_3, arg_3)
     result
   """
   def compare(%IRCase{} = case1, %IRCase{} = case2, task_type) do
@@ -592,13 +592,13 @@ iex> Darwinization.Mendel.FitnessEvaluator.compare(match_3, match_3, arg_3)
   @doc """
   Executes evaluate structure.
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_structure(match_1, arg_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_structure(match_1, arg_1)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_structure(match_2, arg_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_structure(match_2, arg_2)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_structure(match_3, arg_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_structure(match_3, arg_3)
     result
   """
   def evaluate_structure(%IRCase{} = ir_case, task_type) do
@@ -639,13 +639,13 @@ iex> Darwinization.Mendel.FitnessEvaluator.evaluate_structure(match_3, arg_3)
   @doc """
   Executes evaluate performance.
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_performance(match_1, arg_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_performance(match_1, arg_1)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_performance(match_2, arg_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_performance(match_2, arg_2)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_performance(match_3, arg_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_performance(match_3, arg_3)
     result
   """
   def evaluate_performance(%IRCase{} = ir_case, history) when is_list(history) do
@@ -684,13 +684,13 @@ iex> Darwinization.Mendel.FitnessEvaluator.evaluate_performance(match_3, arg_3)
   @doc """
   Executes evaluate quality.
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_quality(match_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_quality(match_1)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_quality(match_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_quality(match_2)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_quality(match_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_quality(match_3)
     result
   """
   def evaluate_quality(%IRCase{} = ir_case) do
@@ -729,13 +729,13 @@ iex> Darwinization.Mendel.FitnessEvaluator.evaluate_quality(match_3)
   @doc """
   Executes evaluate cost.
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_cost(match_1, arg_1)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_cost(match_1, arg_1)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_cost(match_2, arg_2)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_cost(match_2, arg_2)
     result
 
-iex> Darwinization.Mendel.FitnessEvaluator.evaluate_cost(match_3, arg_3)
+    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_cost(match_3, arg_3)
     result
   """
   def evaluate_cost(%IRCase{} = ir_case, history) when is_list(history) do

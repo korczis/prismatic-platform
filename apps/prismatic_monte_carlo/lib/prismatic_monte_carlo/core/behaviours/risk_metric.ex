@@ -346,13 +346,13 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
   @doc """
   Executes default validate.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg_3)
     result
   """
   def default_validate([]), do: {:error, :empty_samples}
@@ -463,13 +463,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg_3)
   @doc """
   Computes all with confidence given samples and given metrics.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(arg_3, arg_3, arg_3)
     result
   """
   def compute_all_with_confidence(samples, metrics, opts \\ []) do
@@ -511,13 +511,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(
   @doc """
   Executes risk report.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(arg_3, arg_3, arg_3)
     result
   """
   def risk_report(samples, metrics, opts \\ []) do
@@ -615,13 +615,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(arg_3, arg_3, ar
   @doc """
   Executes rank.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.rank(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.rank(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.rank(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.rank(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.rank(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.rank(arg_3, arg_3, arg_3)
     result
   """
   def rank(sample_sets, metric, opts \\ []) do

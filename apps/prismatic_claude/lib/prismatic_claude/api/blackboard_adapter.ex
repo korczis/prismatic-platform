@@ -30,13 +30,13 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   @doc """
   Executes put.
 
-iex> PrismaticClaude.API.BlackboardAdapter.put(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.API.BlackboardAdapter.put(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.API.BlackboardAdapter.put(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.API.BlackboardAdapter.put(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.API.BlackboardAdapter.put(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.API.BlackboardAdapter.put(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def put(scope, key, value, opts \\ []) do
@@ -70,13 +70,13 @@ iex> PrismaticClaude.API.BlackboardAdapter.put(arg_3, arg_3, arg_3, arg_3)
   @doc """
   Executes get.
 
-iex> PrismaticClaude.API.BlackboardAdapter.get(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.API.BlackboardAdapter.get(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.API.BlackboardAdapter.get(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.API.BlackboardAdapter.get(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.API.BlackboardAdapter.get(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.API.BlackboardAdapter.get(arg_3, arg_3, arg_3)
     result
   """
   def get(scope, key, default \\ nil) do

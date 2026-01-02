@@ -157,13 +157,13 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   @doc """
   Executes new.
 
-iex> PrismaticStorageCore.CanonicalMigration.new(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticStorageCore.CanonicalMigration.new(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.new(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticStorageCore.CanonicalMigration.new(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.new(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticStorageCore.CanonicalMigration.new(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def new(source_adapter, target_adapter, entity_types \\ :all, opts \\ []) do
@@ -194,13 +194,13 @@ iex> PrismaticStorageCore.CanonicalMigration.new(arg_3, arg_3, arg_3, arg_3)
   @doc """
   Executes execute.
 
-iex> PrismaticStorageCore.CanonicalMigration.execute(match_1)
+    iex> PrismaticStorageCore.CanonicalMigration.execute(match_1)
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.execute(match_2)
+    iex> PrismaticStorageCore.CanonicalMigration.execute(match_2)
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.execute(match_3)
+    iex> PrismaticStorageCore.CanonicalMigration.execute(match_3)
     result
   """
   def execute(%__MODULE__{} = config) do
@@ -220,13 +220,13 @@ iex> PrismaticStorageCore.CanonicalMigration.execute(match_3)
   @doc """
   Executes async.
 
-iex> PrismaticStorageCore.CanonicalMigration.execute_async(match_1)
+    iex> PrismaticStorageCore.CanonicalMigration.execute_async(match_1)
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.execute_async(match_2)
+    iex> PrismaticStorageCore.CanonicalMigration.execute_async(match_2)
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.execute_async(match_3)
+    iex> PrismaticStorageCore.CanonicalMigration.execute_async(match_3)
     result
   """
   def execute_async(%__MODULE__{} = config) do
@@ -240,13 +240,13 @@ iex> PrismaticStorageCore.CanonicalMigration.execute_async(match_3)
   @doc """
   Executes monitor progress.
 
-iex> PrismaticStorageCore.CanonicalMigration.monitor_progress("id_1")
+    iex> PrismaticStorageCore.CanonicalMigration.monitor_progress("id_1")
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.monitor_progress("id_2")
+    iex> PrismaticStorageCore.CanonicalMigration.monitor_progress("id_2")
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.monitor_progress("id_3")
+    iex> PrismaticStorageCore.CanonicalMigration.monitor_progress("id_3")
     result
   """
   def monitor_progress(migration_id) do
@@ -266,13 +266,13 @@ iex> PrismaticStorageCore.CanonicalMigration.monitor_progress("id_3")
   @doc """
   Executes pause.
 
-iex> PrismaticStorageCore.CanonicalMigration.pause("id_1")
+    iex> PrismaticStorageCore.CanonicalMigration.pause("id_1")
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.pause("id_2")
+    iex> PrismaticStorageCore.CanonicalMigration.pause("id_2")
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.pause("id_3")
+    iex> PrismaticStorageCore.CanonicalMigration.pause("id_3")
     result
   """
   def pause(migration_id) do
@@ -292,13 +292,13 @@ iex> PrismaticStorageCore.CanonicalMigration.pause("id_3")
   @doc """
   Executes resume.
 
-iex> PrismaticStorageCore.CanonicalMigration.resume("id_1")
+    iex> PrismaticStorageCore.CanonicalMigration.resume("id_1")
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.resume("id_2")
+    iex> PrismaticStorageCore.CanonicalMigration.resume("id_2")
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.resume("id_3")
+    iex> PrismaticStorageCore.CanonicalMigration.resume("id_3")
     result
   """
   def resume(migration_id) do
@@ -318,13 +318,13 @@ iex> PrismaticStorageCore.CanonicalMigration.resume("id_3")
   @doc """
   Executes cancel.
 
-iex> PrismaticStorageCore.CanonicalMigration.cancel("id_1")
+    iex> PrismaticStorageCore.CanonicalMigration.cancel("id_1")
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.cancel("id_2")
+    iex> PrismaticStorageCore.CanonicalMigration.cancel("id_2")
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.cancel("id_3")
+    iex> PrismaticStorageCore.CanonicalMigration.cancel("id_3")
     result
   """
   def cancel(migration_id) do
@@ -344,13 +344,13 @@ iex> PrismaticStorageCore.CanonicalMigration.cancel("id_3")
   @doc """
   Executes validate.
 
-iex> PrismaticStorageCore.CanonicalMigration.validate(match_1)
+    iex> PrismaticStorageCore.CanonicalMigration.validate(match_1)
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.validate(match_2)
+    iex> PrismaticStorageCore.CanonicalMigration.validate(match_2)
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.validate(match_3)
+    iex> PrismaticStorageCore.CanonicalMigration.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = config) do
@@ -379,13 +379,13 @@ iex> PrismaticStorageCore.CanonicalMigration.validate(match_3)
   @doc """
   Starts migration worker given config.
 
-iex> PrismaticStorageCore.CanonicalMigration.start_migration_worker(%{})
+    iex> PrismaticStorageCore.CanonicalMigration.start_migration_worker(%{})
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.start_migration_worker(%{})
+    iex> PrismaticStorageCore.CanonicalMigration.start_migration_worker(%{})
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.start_migration_worker(%{})
+    iex> PrismaticStorageCore.CanonicalMigration.start_migration_worker(%{})
     result
   """
   def start_migration_worker(config) do
@@ -397,13 +397,13 @@ iex> PrismaticStorageCore.CanonicalMigration.start_migration_worker(%{})
   @doc """
   Initializes  given config.
 
-iex> PrismaticStorageCore.CanonicalMigration.init(%{})
+    iex> PrismaticStorageCore.CanonicalMigration.init(%{})
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.init(%{})
+    iex> PrismaticStorageCore.CanonicalMigration.init(%{})
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.init(%{})
+    iex> PrismaticStorageCore.CanonicalMigration.init(%{})
     result
   """
   def init(config) do
@@ -425,13 +425,13 @@ iex> PrismaticStorageCore.CanonicalMigration.init(%{})
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticStorageCore.CanonicalMigration.handle_call(:value, arg_1, %{})
+    iex> PrismaticStorageCore.CanonicalMigration.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.handle_call(:value, arg_2, %{})
+    iex> PrismaticStorageCore.CanonicalMigration.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticStorageCore.CanonicalMigration.handle_call(:value, arg_3, %{})
+    iex> PrismaticStorageCore.CanonicalMigration.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:execute, _from, state) do

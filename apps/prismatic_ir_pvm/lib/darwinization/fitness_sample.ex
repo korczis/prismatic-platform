@@ -108,13 +108,13 @@ defmodule Darwinization.FitnessSample do
   @doc """
   Executes new.
 
-iex> Darwinization.FitnessSample.new(%{})
+    iex> Darwinization.FitnessSample.new(%{})
     result
 
-iex> Darwinization.FitnessSample.new(%{})
+    iex> Darwinization.FitnessSample.new(%{})
     result
 
-iex> Darwinization.FitnessSample.new(%{})
+    iex> Darwinization.FitnessSample.new(%{})
     result
   """
   def new(attrs) do
@@ -149,13 +149,13 @@ iex> Darwinization.FitnessSample.new(%{})
   @doc """
   Executes success.
 
-iex> Darwinization.FitnessSample.success("id_1", arg_1, arg_1, arg_1)
+    iex> Darwinization.FitnessSample.success("id_1", arg_1, arg_1, arg_1)
     result
 
-iex> Darwinization.FitnessSample.success("id_2", arg_2, arg_2, arg_2)
+    iex> Darwinization.FitnessSample.success("id_2", arg_2, arg_2, arg_2)
     result
 
-iex> Darwinization.FitnessSample.success("id_3", arg_3, arg_3, arg_3)
+    iex> Darwinization.FitnessSample.success("id_3", arg_3, arg_3, arg_3)
     result
   """
   def success(lineage_id, task_type, latency_ms, opts \\ []) do
@@ -190,13 +190,13 @@ iex> Darwinization.FitnessSample.success("id_3", arg_3, arg_3, arg_3)
   @doc """
   Executes failure.
 
-iex> Darwinization.FitnessSample.failure("id_1", arg_1, arg_1, arg_1)
+    iex> Darwinization.FitnessSample.failure("id_1", arg_1, arg_1, arg_1)
     result
 
-iex> Darwinization.FitnessSample.failure("id_2", arg_2, arg_2, arg_2)
+    iex> Darwinization.FitnessSample.failure("id_2", arg_2, arg_2, arg_2)
     result
 
-iex> Darwinization.FitnessSample.failure("id_3", arg_3, arg_3, arg_3)
+    iex> Darwinization.FitnessSample.failure("id_3", arg_3, arg_3, arg_3)
     result
   """
   def failure(lineage_id, task_type, latency_ms, opts \\ []) do
@@ -229,13 +229,13 @@ iex> Darwinization.FitnessSample.failure("id_3", arg_3, arg_3, arg_3)
   @doc """
   Executes validate.
 
-iex> Darwinization.FitnessSample.validate(match_1)
+    iex> Darwinization.FitnessSample.validate(match_1)
     result
 
-iex> Darwinization.FitnessSample.validate(match_2)
+    iex> Darwinization.FitnessSample.validate(match_2)
     result
 
-iex> Darwinization.FitnessSample.validate(match_3)
+    iex> Darwinization.FitnessSample.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = sample) do
@@ -260,13 +260,13 @@ iex> Darwinization.FitnessSample.validate(match_3)
   @doc """
   Converts to map.
 
-iex> Darwinization.FitnessSample.to_map(match_1)
+    iex> Darwinization.FitnessSample.to_map(match_1)
     converted_value
 
-iex> Darwinization.FitnessSample.to_map(match_2)
+    iex> Darwinization.FitnessSample.to_map(match_2)
     converted_value
 
-iex> Darwinization.FitnessSample.to_map(match_3)
+    iex> Darwinization.FitnessSample.to_map(match_3)
     converted_value
   """
   def to_map(%__MODULE__{} = sample) do
@@ -284,13 +284,13 @@ iex> Darwinization.FitnessSample.to_map(match_3)
   @doc """
   Creates from map given map.
 
-iex> Darwinization.FitnessSample.from_map(%{})
+    iex> Darwinization.FitnessSample.from_map(%{})
     created_value
 
-iex> Darwinization.FitnessSample.from_map(%{})
+    iex> Darwinization.FitnessSample.from_map(%{})
     created_value
 
-iex> Darwinization.FitnessSample.from_map(%{})
+    iex> Darwinization.FitnessSample.from_map(%{})
     created_value
   """
   def from_map(map) when is_map(map) do

@@ -98,13 +98,13 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   @doc """
   Starts link.
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.start_link(arg_1)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.start_link(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.start_link(arg_2)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.start_link(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.start_link(arg_3)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -121,13 +121,13 @@ iex> PrismaticQualityIntelligence.ThreeNLCore.start_link(arg_3)
   @doc """
   Executes analyze.
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze(arg_1, arg_1)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze(arg_1, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze(arg_2, arg_2)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze(arg_2, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze(arg_3, arg_3)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze(arg_3, arg_3)
     result
   """
   def analyze(context, opts \\ []) do
@@ -141,13 +141,13 @@ iex> PrismaticQualityIntelligence.ThreeNLCore.analyze(arg_3, arg_3)
   @doc """
   Executes analyze l1.
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l1(arg_1)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l1(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l1(arg_2)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l1(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l1(arg_3)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l1(arg_3)
     result
   """
   def analyze_l1(context) do
@@ -161,13 +161,13 @@ iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l1(arg_3)
   @doc """
   Executes analyze l2.
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l2(arg_1)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l2(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l2(arg_2)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l2(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l2(arg_3)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l2(arg_3)
     result
   """
   def analyze_l2(context) do
@@ -181,13 +181,13 @@ iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l2(arg_3)
   @doc """
   Executes analyze l3.
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l3(arg_1)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l3(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l3(arg_2)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l3(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l3(arg_3)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l3(arg_3)
     result
   """
   def analyze_l3(context) do
@@ -201,13 +201,13 @@ iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l3(arg_3)
   @doc """
   Executes assert quality rule.
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.assert_quality_rule(arg_1, arg_1, arg_1)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.assert_quality_rule(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.assert_quality_rule(arg_2, arg_2, arg_2)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.assert_quality_rule(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.assert_quality_rule(arg_3, arg_3, arg_3)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.assert_quality_rule(arg_3, arg_3, arg_3)
     result
   """
   def assert_quality_rule(predicate, args, body \\ []) do
@@ -221,13 +221,13 @@ iex> PrismaticQualityIntelligence.ThreeNLCore.assert_quality_rule(arg_3, arg_3, 
   @doc """
   Executes query kb.
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.query_kb(arg_1, arg_1)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.query_kb(arg_1, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.query_kb(arg_2, arg_2)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.query_kb(arg_2, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.query_kb(arg_3, arg_3)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.query_kb(arg_3, arg_3)
     result
   """
   def query_kb(predicate, args) do
@@ -241,13 +241,13 @@ iex> PrismaticQualityIntelligence.ThreeNLCore.query_kb(arg_3, arg_3)
   @doc """
   Executes register pattern.
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.register_pattern(arg_1)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.register_pattern(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.register_pattern(arg_2)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.register_pattern(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.register_pattern(arg_3)
+    iex> PrismaticQualityIntelligence.ThreeNLCore.register_pattern(arg_3)
     result
   """
   def register_pattern(pattern) do
@@ -271,13 +271,13 @@ iex> PrismaticQualityIntelligence.ThreeNLCore.register_pattern(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.init([])
+    iex> PrismaticQualityIntelligence.ThreeNLCore.init([])
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.init([])
+    iex> PrismaticQualityIntelligence.ThreeNLCore.init([])
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.init([])
+    iex> PrismaticQualityIntelligence.ThreeNLCore.init([])
     result
   """
   def init(opts) do
@@ -367,13 +367,13 @@ iex> PrismaticQualityIntelligence.ThreeNLCore.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticQualityIntelligence.ThreeNLCore.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticQualityIntelligence.ThreeNLCore.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticQualityIntelligence.ThreeNLCore.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticQualityIntelligence.ThreeNLCore.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_status, _from, state) do

@@ -180,13 +180,13 @@ defmodule PrismaticStorageCore.Traits.Transactional do
   @doc """
   Executes associated types.
 
-iex> PrismaticStorageCore.Traits.Transactional.associated_types(arg_1)
+    iex> PrismaticStorageCore.Traits.Transactional.associated_types(arg_1)
     result
 
-iex> PrismaticStorageCore.Traits.Transactional.associated_types(arg_2)
+    iex> PrismaticStorageCore.Traits.Transactional.associated_types(arg_2)
     result
 
-iex> PrismaticStorageCore.Traits.Transactional.associated_types(arg_3)
+    iex> PrismaticStorageCore.Traits.Transactional.associated_types(arg_3)
     result
   """
   def associated_types(_adapter_module) do
@@ -210,13 +210,13 @@ iex> PrismaticStorageCore.Traits.Transactional.associated_types(arg_3)
   @doc """
   Executes associated constants.
 
-iex> PrismaticStorageCore.Traits.Transactional.associated_constants(arg_1)
+    iex> PrismaticStorageCore.Traits.Transactional.associated_constants(arg_1)
     result
 
-iex> PrismaticStorageCore.Traits.Transactional.associated_constants(arg_2)
+    iex> PrismaticStorageCore.Traits.Transactional.associated_constants(arg_2)
     result
 
-iex> PrismaticStorageCore.Traits.Transactional.associated_constants(arg_3)
+    iex> PrismaticStorageCore.Traits.Transactional.associated_constants(arg_3)
     result
   """
   def associated_constants(_adapter_module) do

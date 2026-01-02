@@ -53,13 +53,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.init([])
     result
   """
   def init(opts) do
@@ -78,13 +78,13 @@ iex> PrismaticOsintSources.Adapters.Global.Whoisology.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -113,13 +113,13 @@ iex> PrismaticOsintSources.Adapters.Global.Whoisology.run(arg_3, %{})
   @doc """
   Executes whois lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(arg_3, %{})
     result
   """
   def whois_lookup(domain, state) do
@@ -133,13 +133,13 @@ iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(arg_3, %{})
   @doc """
   Executes reverse whois email.
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email("user1@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email("user1@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email("user2@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email("user2@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email("user3@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email("user3@example.com", %{})
     result
   """
   def reverse_whois_email(email, state) do
@@ -153,13 +153,13 @@ iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email("user3
   @doc """
   Executes reverse whois name.
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name("name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name("name_1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name("name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name("name_2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name("name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name("name_3", %{})
     result
   """
   def reverse_whois_name(name, state) do
@@ -173,13 +173,13 @@ iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name("name_3
   @doc """
   Executes whois history.
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_history(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_history(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_history(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_history(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_history(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_history(arg_3, %{})
     result
   """
   def whois_history(domain, state) do

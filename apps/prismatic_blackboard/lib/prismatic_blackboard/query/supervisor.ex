@@ -8,13 +8,13 @@ defmodule PrismaticBlackboard.Query.Supervisor do
   @doc """
   Starts link given opts.
 
-iex> PrismaticBlackboard.Query.Supervisor.start_link([])
+    iex> PrismaticBlackboard.Query.Supervisor.start_link([])
     result
 
-iex> PrismaticBlackboard.Query.Supervisor.start_link([])
+    iex> PrismaticBlackboard.Query.Supervisor.start_link([])
     result
 
-iex> PrismaticBlackboard.Query.Supervisor.start_link([])
+    iex> PrismaticBlackboard.Query.Supervisor.start_link([])
     result
   """
   def start_link(opts) do
@@ -26,13 +26,13 @@ iex> PrismaticBlackboard.Query.Supervisor.start_link([])
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticBlackboard.Query.Supervisor.init([])
+    iex> PrismaticBlackboard.Query.Supervisor.init([])
     result
 
-iex> PrismaticBlackboard.Query.Supervisor.init([])
+    iex> PrismaticBlackboard.Query.Supervisor.init([])
     result
 
-iex> PrismaticBlackboard.Query.Supervisor.init([])
+    iex> PrismaticBlackboard.Query.Supervisor.init([])
     result
   """
   def init(_opts) do
@@ -44,13 +44,13 @@ iex> PrismaticBlackboard.Query.Supervisor.init([])
   @doc """
   Gets performance metrics given  pid.
 
-iex> PrismaticBlackboard.Query.Supervisor.get_performance_metrics("id_1")
+    iex> PrismaticBlackboard.Query.Supervisor.get_performance_metrics("id_1")
     {:ok, result}
 
-iex> PrismaticBlackboard.Query.Supervisor.get_performance_metrics("id_2")
+    iex> PrismaticBlackboard.Query.Supervisor.get_performance_metrics("id_2")
     {:ok, result}
 
-iex> PrismaticBlackboard.Query.Supervisor.get_performance_metrics("id_3")
+    iex> PrismaticBlackboard.Query.Supervisor.get_performance_metrics("id_3")
     {:ok, result}
   """
   def get_performance_metrics(_pid), do: %{}

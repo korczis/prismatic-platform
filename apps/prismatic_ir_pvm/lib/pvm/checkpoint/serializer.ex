@@ -80,13 +80,13 @@ defmodule PVM.Checkpoint.Serializer do
   @doc """
   Executes serialize.
 
-iex> PVM.Checkpoint.Serializer.serialize(%{}, arg_1)
+    iex> PVM.Checkpoint.Serializer.serialize(%{}, arg_1)
     result
 
-iex> PVM.Checkpoint.Serializer.serialize(%{}, arg_2)
+    iex> PVM.Checkpoint.Serializer.serialize(%{}, arg_2)
     result
 
-iex> PVM.Checkpoint.Serializer.serialize(%{}, arg_3)
+    iex> PVM.Checkpoint.Serializer.serialize(%{}, arg_3)
     result
   """
   def serialize(state, opts \\ []) do
@@ -151,13 +151,13 @@ iex> PVM.Checkpoint.Serializer.serialize(%{}, arg_3)
   @doc """
   Executes deserialize.
 
-iex> PVM.Checkpoint.Serializer.deserialize(arg_1)
+    iex> PVM.Checkpoint.Serializer.deserialize(arg_1)
     result
 
-iex> PVM.Checkpoint.Serializer.deserialize(arg_2)
+    iex> PVM.Checkpoint.Serializer.deserialize(arg_2)
     result
 
-iex> PVM.Checkpoint.Serializer.deserialize(arg_3)
+    iex> PVM.Checkpoint.Serializer.deserialize(arg_3)
     result
   """
   def deserialize(binary) when is_binary(binary) and byte_size(binary) > 2 do
@@ -206,13 +206,13 @@ iex> PVM.Checkpoint.Serializer.deserialize(arg_3)
   @doc """
   Converts to json given state.
 
-iex> PVM.Checkpoint.Serializer.to_json(%{})
+    iex> PVM.Checkpoint.Serializer.to_json(%{})
     converted_value
 
-iex> PVM.Checkpoint.Serializer.to_json(%{})
+    iex> PVM.Checkpoint.Serializer.to_json(%{})
     converted_value
 
-iex> PVM.Checkpoint.Serializer.to_json(%{})
+    iex> PVM.Checkpoint.Serializer.to_json(%{})
     converted_value
   """
   def to_json(state) do
@@ -235,13 +235,13 @@ iex> PVM.Checkpoint.Serializer.to_json(%{})
   @doc """
   Creates from json given json string.
 
-iex> PVM.Checkpoint.Serializer.from_json(arg_1)
+    iex> PVM.Checkpoint.Serializer.from_json(arg_1)
     created_value
 
-iex> PVM.Checkpoint.Serializer.from_json(arg_2)
+    iex> PVM.Checkpoint.Serializer.from_json(arg_2)
     created_value
 
-iex> PVM.Checkpoint.Serializer.from_json(arg_3)
+    iex> PVM.Checkpoint.Serializer.from_json(arg_3)
     created_value
   """
   def from_json(json_string) when is_binary(json_string) do
@@ -284,13 +284,13 @@ iex> PVM.Checkpoint.Serializer.from_json(arg_3)
   @doc """
   Gets format info given binary.
 
-iex> PVM.Checkpoint.Serializer.get_format_info(arg_1)
+    iex> PVM.Checkpoint.Serializer.get_format_info(arg_1)
     {:ok, result}
 
-iex> PVM.Checkpoint.Serializer.get_format_info(arg_2)
+    iex> PVM.Checkpoint.Serializer.get_format_info(arg_2)
     {:ok, result}
 
-iex> PVM.Checkpoint.Serializer.get_format_info(arg_3)
+    iex> PVM.Checkpoint.Serializer.get_format_info(arg_3)
     {:ok, result}
   """
   def get_format_info(binary) when is_binary(binary) and byte_size(binary) > 2 do
@@ -323,13 +323,13 @@ iex> PVM.Checkpoint.Serializer.get_format_info(arg_3)
   @doc """
   Executes migrate.
 
-iex> PVM.Checkpoint.Serializer.migrate(%{}, arg_1)
+    iex> PVM.Checkpoint.Serializer.migrate(%{}, arg_1)
     result
 
-iex> PVM.Checkpoint.Serializer.migrate(%{}, arg_2)
+    iex> PVM.Checkpoint.Serializer.migrate(%{}, arg_2)
     result
 
-iex> PVM.Checkpoint.Serializer.migrate(%{}, arg_3)
+    iex> PVM.Checkpoint.Serializer.migrate(%{}, arg_3)
     result
   """
   def migrate(state, version) do

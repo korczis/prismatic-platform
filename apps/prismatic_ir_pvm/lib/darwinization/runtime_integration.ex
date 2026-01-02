@@ -241,13 +241,13 @@ defmodule Darwinization.RuntimeIntegration do
   @doc """
   Executes determine task type.
 
-iex> Darwinization.RuntimeIntegration.determine_task_type(arg_1, arg_1)
+    iex> Darwinization.RuntimeIntegration.determine_task_type(arg_1, arg_1)
     result
 
-iex> Darwinization.RuntimeIntegration.determine_task_type(arg_2, arg_2)
+    iex> Darwinization.RuntimeIntegration.determine_task_type(arg_2, arg_2)
     result
 
-iex> Darwinization.RuntimeIntegration.determine_task_type(arg_3, arg_3)
+    iex> Darwinization.RuntimeIntegration.determine_task_type(arg_3, arg_3)
     result
   """
   def determine_task_type(context, opts \\ []) do

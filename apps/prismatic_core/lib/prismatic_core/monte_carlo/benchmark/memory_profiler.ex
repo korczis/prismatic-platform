@@ -114,13 +114,13 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   @doc """
   Executes profile.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile(fn x -> x end, arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile(fn x -> x end, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile(fn x -> x end, arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile(fn x -> x end, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile(fn x -> x end, arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile(fn x -> x end, arg_3)
     result
   """
   def profile(fun, opts \\ []) when is_function(fun, 0) do
@@ -200,13 +200,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile(fn x -> x end, ar
   @doc """
   Executes profile with observer.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_with_observer(fn x -> x end, arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_with_observer(fn x -> x end, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_with_observer(fn x -> x end, arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_with_observer(fn x -> x end, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_with_observer(fn x -> x end, arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_with_observer(fn x -> x end, arg_3)
     result
   """
   def profile_with_observer(fun, opts \\ []) do
@@ -233,13 +233,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_with_observer(fn 
   @doc """
   Starts monitor given name.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.start_monitor("name_1", arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.start_monitor("name_1", arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.start_monitor("name_2", arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.start_monitor("name_2", arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.start_monitor("name_3", arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.start_monitor("name_3", arg_3)
     result
   """
   def start_monitor(name, opts \\ []) do
@@ -263,13 +263,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.start_monitor("name_3", a
   @doc """
   Stops monitor given name.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.stop_monitor("name_1")
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.stop_monitor("name_1")
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.stop_monitor("name_2")
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.stop_monitor("name_2")
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.stop_monitor("name_3")
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.stop_monitor("name_3")
     result
   """
   def stop_monitor(name) when is_binary(name) do
@@ -287,13 +287,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.stop_monitor("name_3")
   @doc """
   Gets monitor stats given name.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.get_monitor_stats("name_1")
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.get_monitor_stats("name_1")
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.get_monitor_stats("name_2")
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.get_monitor_stats("name_2")
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.get_monitor_stats("name_3")
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.get_monitor_stats("name_3")
     {:ok, result}
   """
   def get_monitor_stats(name) do
@@ -318,13 +318,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.get_monitor_stats("name_3
   @doc """
   Executes compare.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.compare(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.compare(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.compare(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.compare(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.compare(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.compare(arg_3, arg_3)
     result
   """
   def compare(operations, opts \\ []) do
@@ -354,13 +354,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.compare(arg_3, arg_3)
   @doc """
   Executes profile distribution.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_distribution(arg_1, 1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_distribution(arg_1, 1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_distribution(arg_2, 2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_distribution(arg_2, 2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_distribution(arg_3, 3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_distribution(arg_3, 3, arg_3)
     result
   """
   def profile_distribution(distribution, sample_count, opts \\ []) do
@@ -387,13 +387,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_distribution(arg_
   @doc """
   Executes profile simulation.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_simulation(arg_1, %{}, arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_simulation(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_simulation(arg_2, %{}, arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_simulation(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_simulation(arg_3, %{}, arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_simulation(arg_3, %{}, arg_3)
     result
   """
   def profile_simulation(simulation_fn, params, opts \\ []) do
@@ -442,13 +442,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_simulation(arg_3,
   @doc """
   Initializes  given state.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.init(%{})
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.init(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.init(%{})
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.init(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.init(%{})
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.init(%{})
     result
   """
   def init(state) do
@@ -462,13 +462,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.init(%{})
   @doc """
   Handles info given state.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_info(:value, %{})
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_info(:value, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_info(:value, %{})
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_info(:value, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_info(:value, %{})
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_info(:value, %{})
     result
   """
   def handle_info(:sample, state) do
@@ -486,13 +486,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_info(:value, %{})
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_call(:value, arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_call(:value, arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_call(:value, arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:stop_and_report, _from, state) do

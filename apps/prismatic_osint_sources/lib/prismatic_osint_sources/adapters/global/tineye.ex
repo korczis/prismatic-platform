@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.TinEye do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.TinEye.init([])
+    iex> PrismaticOsintSources.Adapters.Global.TinEye.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TinEye.init([])
+    iex> PrismaticOsintSources.Adapters.Global.TinEye.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TinEye.init([])
+    iex> PrismaticOsintSources.Adapters.Global.TinEye.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.TinEye.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.TinEye.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TinEye.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TinEye.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TinEye.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TinEye.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TinEye.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.TinEye.run(arg_3, %{})
   @doc """
   Executes search by url.
 
-iex> PrismaticOsintSources.Adapters.Global.TinEye.search_by_url("https://example.com/1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.TinEye.search_by_url("https://example.com/1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TinEye.search_by_url("https://example.com/2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.TinEye.search_by_url("https://example.com/2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TinEye.search_by_url("https://example.com/3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.TinEye.search_by_url("https://example.com/3", %{})
     result
   """
   def search_by_url(image_url, state) do

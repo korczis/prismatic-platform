@@ -41,13 +41,13 @@ defmodule PrismaticIrPvm.Schemas.Tenant do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.Tenant.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.Tenant.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.Tenant.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.Tenant.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.Tenant.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.Tenant.changeset(arg_3, %{})
     result
   """
   def changeset(tenant, attrs) do

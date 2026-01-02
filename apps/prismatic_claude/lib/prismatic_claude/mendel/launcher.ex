@@ -38,13 +38,13 @@ defmodule PrismaticClaude.Mendel.Launcher do
   @doc """
   Executes launch.
 
-iex> PrismaticClaude.Mendel.Launcher.launch(arg_1, arg_1)
+    iex> PrismaticClaude.Mendel.Launcher.launch(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Mendel.Launcher.launch(arg_2, arg_2)
+    iex> PrismaticClaude.Mendel.Launcher.launch(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Mendel.Launcher.launch(arg_3, arg_3)
+    iex> PrismaticClaude.Mendel.Launcher.launch(arg_3, arg_3)
     result
   """
   def launch(plan, opts \\ [])

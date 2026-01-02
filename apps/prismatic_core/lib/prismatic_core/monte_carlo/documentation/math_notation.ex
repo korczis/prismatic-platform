@@ -170,13 +170,13 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   @doc """
   Executes symbol info.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbol_info(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbol_info(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbol_info(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbol_info(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbol_info(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbol_info(arg_3)
     result
   """
   def symbol_info(symbol) do
@@ -190,13 +190,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbol_info(arg_3)
   @doc """
   Executes symbols by category.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbols_by_category(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbols_by_category(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbols_by_category(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbols_by_category(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbols_by_category(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbols_by_category(arg_3)
     result
   """
   def symbols_by_category(category) do
@@ -240,13 +240,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbols_by_category(arg
   @doc """
   Executes validate.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.validate(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.validate(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.validate(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.validate(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.validate(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.validate(arg_3)
     result
   """
   def validate(formula) when is_binary(formula) do
@@ -353,13 +353,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.validate(arg_3)
   @doc """
   Executes render formula.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.render_formula(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.render_formula(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.render_formula(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.render_formula(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.render_formula(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.render_formula(arg_3, arg_3)
     result
   """
   def render_formula(formula, opts \\ []) do
@@ -411,13 +411,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.render_formula(arg_3, a
   @doc """
   Executes formula template.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.formula_template(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.formula_template(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.formula_template(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.formula_template(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.formula_template(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.formula_template(arg_3)
     result
   """
   def formula_template(distribution) do
@@ -504,13 +504,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.formula_template(arg_3)
   @doc """
   Executes inline.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.inline(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.inline(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.inline(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.inline(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.inline(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.inline(arg_3)
     result
   """
   def inline(formula) do
@@ -524,13 +524,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.inline(arg_3)
   @doc """
   Executes display.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.display(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.display(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.display(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.display(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.display(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.display(arg_3)
     result
   """
   def display(formula) do
@@ -544,13 +544,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.display(arg_3)
   @doc """
   Executes text.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.text(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.text(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.text(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.text(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.text(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.text(arg_3)
     result
   """
   def text(content) do
@@ -572,13 +572,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.text(arg_3)
   @doc """
   Executes sum.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sum(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sum(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sum(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sum(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sum(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sum(arg_3, arg_3, arg_3)
     result
   """
   def sum(variable, from, to) do
@@ -592,13 +592,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sum(arg_3, arg_3, arg_3
   @doc """
   Executes integral.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.integral(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.integral(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.integral(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.integral(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.integral(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.integral(arg_3, arg_3)
     result
   """
   def integral(from, to) do
@@ -612,13 +612,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.integral(arg_3, arg_3)
   @doc """
   Executes sqrt.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sqrt(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sqrt(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sqrt(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sqrt(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sqrt(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sqrt(arg_3)
     result
   """
   def sqrt(content) do
@@ -632,13 +632,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sqrt(arg_3)
   @doc """
   Executes exp.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.exp(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.exp(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.exp(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.exp(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.exp(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.exp(arg_3, arg_3)
     result
   """
   def exp(base, exponent) do
@@ -652,13 +652,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.exp(arg_3, arg_3)
   @doc """
   Executes subscript.
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.subscript(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.subscript(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.subscript(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.subscript(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.subscript(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.subscript(arg_3, arg_3)
     result
   """
   def subscript(base, sub) do

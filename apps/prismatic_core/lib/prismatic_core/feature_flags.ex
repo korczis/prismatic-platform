@@ -87,13 +87,13 @@ defmodule PrismaticCore.FeatureFlags do
   @doc """
   Starts link.
 
-iex> PrismaticCore.FeatureFlags.start_link(arg_1)
+    iex> PrismaticCore.FeatureFlags.start_link(arg_1)
     result
 
-iex> PrismaticCore.FeatureFlags.start_link(arg_2)
+    iex> PrismaticCore.FeatureFlags.start_link(arg_2)
     result
 
-iex> PrismaticCore.FeatureFlags.start_link(arg_3)
+    iex> PrismaticCore.FeatureFlags.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -228,13 +228,13 @@ iex> PrismaticCore.FeatureFlags.start_link(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticCore.FeatureFlags.init([])
+    iex> PrismaticCore.FeatureFlags.init([])
     result
 
-iex> PrismaticCore.FeatureFlags.init([])
+    iex> PrismaticCore.FeatureFlags.init([])
     result
 
-iex> PrismaticCore.FeatureFlags.init([])
+    iex> PrismaticCore.FeatureFlags.init([])
     result
   """
   def init(opts) do
@@ -308,13 +308,13 @@ iex> PrismaticCore.FeatureFlags.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticCore.FeatureFlags.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticCore.FeatureFlags.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticCore.FeatureFlags.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticCore.FeatureFlags.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticCore.FeatureFlags.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticCore.FeatureFlags.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:list_features, _from, state) do
@@ -338,13 +338,13 @@ iex> PrismaticCore.FeatureFlags.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Executes code change.
 
-iex> PrismaticCore.FeatureFlags.code_change(arg_1, %{}, arg_1)
+    iex> PrismaticCore.FeatureFlags.code_change(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticCore.FeatureFlags.code_change(arg_2, %{}, arg_2)
+    iex> PrismaticCore.FeatureFlags.code_change(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticCore.FeatureFlags.code_change(arg_3, %{}, arg_3)
+    iex> PrismaticCore.FeatureFlags.code_change(arg_3, %{}, arg_3)
     result
   """
   def code_change(_old_vsn, state, _extra) do

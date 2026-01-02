@@ -55,13 +55,13 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   @doc """
   Starts circuit breaker given name.
 
-iex> CircuitBreaker.start_circuit_breaker("name_1", arg_1)
+    iex> CircuitBreaker.start_circuit_breaker("name_1", arg_1)
     result
 
-iex> CircuitBreaker.start_circuit_breaker("name_2", arg_2)
+    iex> CircuitBreaker.start_circuit_breaker("name_2", arg_2)
     result
 
-iex> CircuitBreaker.start_circuit_breaker("name_3", arg_3)
+    iex> CircuitBreaker.start_circuit_breaker("name_3", arg_3)
     result
   """
   def start_circuit_breaker(name, opts \\ []) do
@@ -96,13 +96,13 @@ iex> CircuitBreaker.start_circuit_breaker("name_3", arg_3)
   @doc """
   Executes retry with backoff.
 
-iex> CircuitBreaker.retry_with_backoff(fn x -> x end, arg_1)
+    iex> CircuitBreaker.retry_with_backoff(fn x -> x end, arg_1)
     result
 
-iex> CircuitBreaker.retry_with_backoff(fn x -> x end, arg_2)
+    iex> CircuitBreaker.retry_with_backoff(fn x -> x end, arg_2)
     result
 
-iex> CircuitBreaker.retry_with_backoff(fn x -> x end, arg_3)
+    iex> CircuitBreaker.retry_with_backoff(fn x -> x end, arg_3)
     result
   """
   def retry_with_backoff(fun, opts \\ []) do
@@ -121,13 +121,13 @@ iex> CircuitBreaker.retry_with_backoff(fn x -> x end, arg_3)
   @doc """
   Executes enable degraded mode.
 
-iex> CircuitBreaker.enable_degraded_mode(arg_1, arg_1)
+    iex> CircuitBreaker.enable_degraded_mode(arg_1, arg_1)
     result
 
-iex> CircuitBreaker.enable_degraded_mode(arg_2, arg_2)
+    iex> CircuitBreaker.enable_degraded_mode(arg_2, arg_2)
     result
 
-iex> CircuitBreaker.enable_degraded_mode(arg_3, arg_3)
+    iex> CircuitBreaker.enable_degraded_mode(arg_3, arg_3)
     result
   """
   def enable_degraded_mode(subsystem, reason) do
@@ -152,13 +152,13 @@ iex> CircuitBreaker.enable_degraded_mode(arg_3, arg_3)
   @doc """
   Executes disable degraded mode.
 
-iex> CircuitBreaker.disable_degraded_mode(arg_1)
+    iex> CircuitBreaker.disable_degraded_mode(arg_1)
     result
 
-iex> CircuitBreaker.disable_degraded_mode(arg_2)
+    iex> CircuitBreaker.disable_degraded_mode(arg_2)
     result
 
-iex> CircuitBreaker.disable_degraded_mode(arg_3)
+    iex> CircuitBreaker.disable_degraded_mode(arg_3)
     result
   """
   def disable_degraded_mode(subsystem) do
@@ -202,13 +202,13 @@ iex> CircuitBreaker.disable_degraded_mode(arg_3)
   @doc """
   Handles call given  from and given state.
 
-iex> CircuitBreaker.handle_call(:value, arg_1, %{})
+    iex> CircuitBreaker.handle_call(:value, arg_1, %{})
     result
 
-iex> CircuitBreaker.handle_call(:value, arg_2, %{})
+    iex> CircuitBreaker.handle_call(:value, arg_2, %{})
     result
 
-iex> CircuitBreaker.handle_call(:value, arg_3, %{})
+    iex> CircuitBreaker.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:check_state, _from, state) do

@@ -110,13 +110,13 @@ defmodule PrismaticHawkeye.MultiTenant do
   @doc """
   Creates tenant given config.
 
-iex> PrismaticHawkeye.MultiTenant.create_tenant(%{})
+    iex> PrismaticHawkeye.MultiTenant.create_tenant(%{})
     {:ok, struct}
 
-iex> PrismaticHawkeye.MultiTenant.create_tenant(%{})
+    iex> PrismaticHawkeye.MultiTenant.create_tenant(%{})
     {:ok, struct}
 
-iex> PrismaticHawkeye.MultiTenant.create_tenant(%{})
+    iex> PrismaticHawkeye.MultiTenant.create_tenant(%{})
     {:ok, struct}
   """
   def create_tenant(config) when is_map(config) do
@@ -143,13 +143,13 @@ iex> PrismaticHawkeye.MultiTenant.create_tenant(%{})
   @doc """
   Gets tenant given tenant id.
 
-iex> PrismaticHawkeye.MultiTenant.get_tenant("id_1")
+    iex> PrismaticHawkeye.MultiTenant.get_tenant("id_1")
     {:ok, result}
 
-iex> PrismaticHawkeye.MultiTenant.get_tenant("id_2")
+    iex> PrismaticHawkeye.MultiTenant.get_tenant("id_2")
     {:ok, result}
 
-iex> PrismaticHawkeye.MultiTenant.get_tenant("id_3")
+    iex> PrismaticHawkeye.MultiTenant.get_tenant("id_3")
     {:ok, result}
   """
   def get_tenant(tenant_id) when is_binary(tenant_id) do
@@ -163,13 +163,13 @@ iex> PrismaticHawkeye.MultiTenant.get_tenant("id_3")
   @doc """
   Gets tenant by slug given slug.
 
-iex> PrismaticHawkeye.MultiTenant.get_tenant_by_slug(arg_1)
+    iex> PrismaticHawkeye.MultiTenant.get_tenant_by_slug(arg_1)
     {:ok, result}
 
-iex> PrismaticHawkeye.MultiTenant.get_tenant_by_slug(arg_2)
+    iex> PrismaticHawkeye.MultiTenant.get_tenant_by_slug(arg_2)
     {:ok, result}
 
-iex> PrismaticHawkeye.MultiTenant.get_tenant_by_slug(arg_3)
+    iex> PrismaticHawkeye.MultiTenant.get_tenant_by_slug(arg_3)
     {:ok, result}
   """
   def get_tenant_by_slug(slug) when is_binary(slug) do
@@ -183,13 +183,13 @@ iex> PrismaticHawkeye.MultiTenant.get_tenant_by_slug(arg_3)
   @doc """
   Updates tenant given tenant id and given updates.
 
-iex> PrismaticHawkeye.MultiTenant.update_tenant("id_1", ~D[2024-01-01])
+    iex> PrismaticHawkeye.MultiTenant.update_tenant("id_1", ~D[2024-01-01])
     {:ok, updated}
 
-iex> PrismaticHawkeye.MultiTenant.update_tenant("id_2", ~D[2024-01-02])
+    iex> PrismaticHawkeye.MultiTenant.update_tenant("id_2", ~D[2024-01-02])
     {:ok, updated}
 
-iex> PrismaticHawkeye.MultiTenant.update_tenant("id_3", ~D[2024-01-03])
+    iex> PrismaticHawkeye.MultiTenant.update_tenant("id_3", ~D[2024-01-03])
     {:ok, updated}
   """
   def update_tenant(tenant_id, updates) when is_binary(tenant_id) and is_map(updates) do
@@ -203,13 +203,13 @@ iex> PrismaticHawkeye.MultiTenant.update_tenant("id_3", ~D[2024-01-03])
   @doc """
   Executes suspend tenant.
 
-iex> PrismaticHawkeye.MultiTenant.suspend_tenant("id_1")
+    iex> PrismaticHawkeye.MultiTenant.suspend_tenant("id_1")
     result
 
-iex> PrismaticHawkeye.MultiTenant.suspend_tenant("id_2")
+    iex> PrismaticHawkeye.MultiTenant.suspend_tenant("id_2")
     result
 
-iex> PrismaticHawkeye.MultiTenant.suspend_tenant("id_3")
+    iex> PrismaticHawkeye.MultiTenant.suspend_tenant("id_3")
     result
   """
   def suspend_tenant(tenant_id) when is_binary(tenant_id) do
@@ -228,13 +228,13 @@ iex> PrismaticHawkeye.MultiTenant.suspend_tenant("id_3")
   @doc """
   Executes archive tenant.
 
-iex> PrismaticHawkeye.MultiTenant.archive_tenant("id_1")
+    iex> PrismaticHawkeye.MultiTenant.archive_tenant("id_1")
     result
 
-iex> PrismaticHawkeye.MultiTenant.archive_tenant("id_2")
+    iex> PrismaticHawkeye.MultiTenant.archive_tenant("id_2")
     result
 
-iex> PrismaticHawkeye.MultiTenant.archive_tenant("id_3")
+    iex> PrismaticHawkeye.MultiTenant.archive_tenant("id_3")
     result
   """
   def archive_tenant(tenant_id) when is_binary(tenant_id) do
@@ -259,13 +259,13 @@ iex> PrismaticHawkeye.MultiTenant.archive_tenant("id_3")
   @doc """
   Deletes tenant given tenant id.
 
-iex> PrismaticHawkeye.MultiTenant.delete_tenant("id_1")
+    iex> PrismaticHawkeye.MultiTenant.delete_tenant("id_1")
     :ok
 
-iex> PrismaticHawkeye.MultiTenant.delete_tenant("id_2")
+    iex> PrismaticHawkeye.MultiTenant.delete_tenant("id_2")
     :ok
 
-iex> PrismaticHawkeye.MultiTenant.delete_tenant("id_3")
+    iex> PrismaticHawkeye.MultiTenant.delete_tenant("id_3")
     :ok
   """
   def delete_tenant(tenant_id) when is_binary(tenant_id) do
@@ -297,13 +297,13 @@ iex> PrismaticHawkeye.MultiTenant.delete_tenant("id_3")
   @doc """
   Puts tenant context given tenant id.
 
-iex> PrismaticHawkeye.MultiTenant.put_tenant_context("id_1")
+    iex> PrismaticHawkeye.MultiTenant.put_tenant_context("id_1")
     result
 
-iex> PrismaticHawkeye.MultiTenant.put_tenant_context("id_2")
+    iex> PrismaticHawkeye.MultiTenant.put_tenant_context("id_2")
     result
 
-iex> PrismaticHawkeye.MultiTenant.put_tenant_context("id_3")
+    iex> PrismaticHawkeye.MultiTenant.put_tenant_context("id_3")
     result
   """
   def put_tenant_context(tenant_id) when is_binary(tenant_id) do
@@ -343,13 +343,13 @@ iex> PrismaticHawkeye.MultiTenant.put_tenant_context("id_3")
   @doc """
   Executes query in tenant.
 
-iex> PrismaticHawkeye.MultiTenant.query_in_tenant("id_1", fn x -> x end)
+    iex> PrismaticHawkeye.MultiTenant.query_in_tenant("id_1", fn x -> x end)
     result
 
-iex> PrismaticHawkeye.MultiTenant.query_in_tenant("id_2", fn x -> x end)
+    iex> PrismaticHawkeye.MultiTenant.query_in_tenant("id_2", fn x -> x end)
     result
 
-iex> PrismaticHawkeye.MultiTenant.query_in_tenant("id_3", fn x -> x end)
+    iex> PrismaticHawkeye.MultiTenant.query_in_tenant("id_3", fn x -> x end)
     result
   """
   def query_in_tenant(tenant_id, fun) when is_binary(tenant_id) and is_function(fun, 0) do
@@ -399,13 +399,13 @@ iex> PrismaticHawkeye.MultiTenant.query_in_tenant("id_3", fn x -> x end)
   @doc """
   Executes provision tenant.
 
-iex> PrismaticHawkeye.MultiTenant.provision_tenant(%{})
+    iex> PrismaticHawkeye.MultiTenant.provision_tenant(%{})
     result
 
-iex> PrismaticHawkeye.MultiTenant.provision_tenant(%{})
+    iex> PrismaticHawkeye.MultiTenant.provision_tenant(%{})
     result
 
-iex> PrismaticHawkeye.MultiTenant.provision_tenant(%{})
+    iex> PrismaticHawkeye.MultiTenant.provision_tenant(%{})
     result
   """
   def provision_tenant(params) when is_map(params) do
@@ -440,13 +440,13 @@ iex> PrismaticHawkeye.MultiTenant.provision_tenant(%{})
   @doc """
   Lists tenants.
 
-iex> PrismaticHawkeye.MultiTenant.list_tenants(arg_1)
+    iex> PrismaticHawkeye.MultiTenant.list_tenants(arg_1)
     [...]
 
-iex> PrismaticHawkeye.MultiTenant.list_tenants(arg_2)
+    iex> PrismaticHawkeye.MultiTenant.list_tenants(arg_2)
     [...]
 
-iex> PrismaticHawkeye.MultiTenant.list_tenants(arg_3)
+    iex> PrismaticHawkeye.MultiTenant.list_tenants(arg_3)
     [...]
   """
   def list_tenants(opts \\ []) do

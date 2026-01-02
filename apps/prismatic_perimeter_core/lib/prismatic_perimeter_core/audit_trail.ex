@@ -122,13 +122,13 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   @doc """
   Executes log workspace creation.
 
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_creation("id_1", %{})
+    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_creation("id_1", %{})
     result
 
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_creation("id_2", %{})
+    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_creation("id_2", %{})
     result
 
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_creation("id_3", %{})
+    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_creation("id_3", %{})
     result
   """
   def log_workspace_creation(workspace_id, config) when is_binary(workspace_id) and is_map(config) do
@@ -150,13 +150,13 @@ iex> PrismaticPerimeterCore.AuditTrail.log_workspace_creation("id_3", %{})
   @doc """
   Executes log workspace destruction.
 
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_1")
+    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_1")
     result
 
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_2")
+    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_2")
     result
 
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_3")
+    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_3")
     result
   """
   def log_workspace_destruction(workspace_id) when is_binary(workspace_id) do
@@ -322,13 +322,13 @@ iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_3")
   @doc """
   Gets entry given entry id.
 
-iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_1")
+    iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_1")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_2")
+    iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_2")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_3")
+    iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_3")
     {:ok, result}
   """
   def get_entry(entry_id) when is_binary(entry_id) do
@@ -415,13 +415,13 @@ iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_3")
   @doc """
   Updates config given new config.
 
-iex> PrismaticPerimeterCore.AuditTrail.update_config(%{})
+    iex> PrismaticPerimeterCore.AuditTrail.update_config(%{})
     {:ok, updated}
 
-iex> PrismaticPerimeterCore.AuditTrail.update_config(%{})
+    iex> PrismaticPerimeterCore.AuditTrail.update_config(%{})
     {:ok, updated}
 
-iex> PrismaticPerimeterCore.AuditTrail.update_config(%{})
+    iex> PrismaticPerimeterCore.AuditTrail.update_config(%{})
     {:ok, updated}
   """
   def update_config(new_config) when is_map(new_config) do
@@ -752,13 +752,13 @@ iex> PrismaticPerimeterCore.AuditTrail.update_config(%{})
   @doc """
   Handles info given state.
 
-iex> PrismaticPerimeterCore.AuditTrail.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.AuditTrail.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeterCore.AuditTrail.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.AuditTrail.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeterCore.AuditTrail.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.AuditTrail.handle_info(:value, %{})
     result
   """
   def handle_info(:integrity_check, state) do

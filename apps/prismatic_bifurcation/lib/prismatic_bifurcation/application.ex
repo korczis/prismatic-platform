@@ -44,13 +44,13 @@ defmodule PrismaticBifurcation.Application do
   @doc """
   Executes stop.
 
-iex> PrismaticBifurcation.Application.stop(%{})
+    iex> PrismaticBifurcation.Application.stop(%{})
     result
 
-iex> PrismaticBifurcation.Application.stop(%{})
+    iex> PrismaticBifurcation.Application.stop(%{})
     result
 
-iex> PrismaticBifurcation.Application.stop(%{})
+    iex> PrismaticBifurcation.Application.stop(%{})
     result
   """
   def stop(_state) do

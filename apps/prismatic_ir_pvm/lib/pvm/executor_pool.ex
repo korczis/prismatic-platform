@@ -48,13 +48,13 @@ defmodule PVM.ExecutorPool do
   @doc """
   Starts link.
 
-iex> State.start_link(arg_1)
+    iex> State.start_link(arg_1)
     result
 
-iex> State.start_link(arg_2)
+    iex> State.start_link(arg_2)
     result
 
-iex> State.start_link(arg_3)
+    iex> State.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -68,13 +68,13 @@ iex> State.start_link(arg_3)
   @doc """
   Executes stop.
 
-iex> State.stop(arg_1)
+    iex> State.stop(arg_1)
     result
 
-iex> State.stop(arg_2)
+    iex> State.stop(arg_2)
     result
 
-iex> State.stop(arg_3)
+    iex> State.stop(arg_3)
     result
   """
   def stop(pool) do
@@ -88,13 +88,13 @@ iex> State.stop(arg_3)
   @doc """
   Executes stats.
 
-iex> State.stats(arg_1)
+    iex> State.stats(arg_1)
     result
 
-iex> State.stats(arg_2)
+    iex> State.stats(arg_2)
     result
 
-iex> State.stats(arg_3)
+    iex> State.stats(arg_3)
     result
   """
   def stats(pool) do
@@ -114,13 +114,13 @@ iex> State.stats(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -161,13 +161,13 @@ iex> State.init([])
   @doc """
   Gets connection given data source.
 
-iex> State.get_connection(arg_1, arg_1)
+    iex> State.get_connection(arg_1, arg_1)
     {:ok, result}
 
-iex> State.get_connection(arg_2, arg_2)
+    iex> State.get_connection(arg_2, arg_2)
     {:ok, result}
 
-iex> State.get_connection(arg_3, arg_3)
+    iex> State.get_connection(arg_3, arg_3)
     {:ok, result}
   """
   def get_connection(data_source, opts \\ []) do
@@ -197,13 +197,13 @@ iex> State.get_connection(arg_3, arg_3)
   @doc """
   Executes return connection.
 
-iex> State.return_connection(arg_1, conn)
+    iex> State.return_connection(arg_1, conn)
     result
 
-iex> State.return_connection(arg_2, conn)
+    iex> State.return_connection(arg_2, conn)
     result
 
-iex> State.return_connection(arg_3, conn)
+    iex> State.return_connection(arg_3, conn)
     result
   """
   def return_connection(data_source, conn) when is_pid(conn) do
@@ -224,13 +224,13 @@ iex> State.return_connection(arg_3, conn)
   @doc """
   Executes batch write.
 
-iex> State.batch_write(arg_1, arg_1, arg_1)
+    iex> State.batch_write(arg_1, arg_1, arg_1)
     result
 
-iex> State.batch_write(arg_2, arg_2, arg_2)
+    iex> State.batch_write(arg_2, arg_2, arg_2)
     result
 
-iex> State.batch_write(arg_3, arg_3, arg_3)
+    iex> State.batch_write(arg_3, arg_3, arg_3)
     result
   """
   def batch_write(data_source, data, opts \\ []) do
@@ -267,13 +267,13 @@ iex> State.batch_write(arg_3, arg_3, arg_3)
   @doc """
   Executes async io.
 
-iex> State.async_io(arg_1, arg_1, arg_1)
+    iex> State.async_io(arg_1, arg_1, arg_1)
     result
 
-iex> State.async_io(arg_2, arg_2, arg_2)
+    iex> State.async_io(arg_2, arg_2, arg_2)
     result
 
-iex> State.async_io(arg_3, arg_3, arg_3)
+    iex> State.async_io(arg_3, arg_3, arg_3)
     result
   """
   def async_io(operation, data, opts \\ []) do
@@ -479,13 +479,13 @@ defmodule PVM.ExecutorPool.Monitor do
   @doc """
   Handles info given state.
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check, state) do
@@ -569,13 +569,13 @@ defmodule PVM.ExecutorPool.Worker do
   @doc """
   Executes instruction given worker and given instruction and given runtime.
 
-iex> State.execute_instruction(arg_1, arg_1, ~T[12:00:01])
+    iex> State.execute_instruction(arg_1, arg_1, ~T[12:00:01])
     result
 
-iex> State.execute_instruction(arg_2, arg_2, ~T[12:00:02])
+    iex> State.execute_instruction(arg_2, arg_2, ~T[12:00:02])
     result
 
-iex> State.execute_instruction(arg_3, arg_3, ~T[12:00:03])
+    iex> State.execute_instruction(arg_3, arg_3, ~T[12:00:03])
     result
   """
   def execute_instruction(worker, instruction, runtime) do
@@ -649,13 +649,13 @@ iex> State.execute_instruction(arg_3, arg_3, ~T[12:00:03])
   @doc """
   Handles call from 3-element tuple and given  from.
 
-iex> State.handle_call({:ok, 1, []}, arg_1, match_1)
+    iex> State.handle_call({:ok, 1, []}, arg_1, match_1)
     result
 
-iex> State.handle_call({:ok, 2, []}, arg_2, match_2)
+    iex> State.handle_call({:ok, 2, []}, arg_2, match_2)
     result
 
-iex> State.handle_call({:ok, 3, []}, arg_3, match_3)
+    iex> State.handle_call({:ok, 3, []}, arg_3, match_3)
     result
   """
   def handle_call(:stats, _from, state) do

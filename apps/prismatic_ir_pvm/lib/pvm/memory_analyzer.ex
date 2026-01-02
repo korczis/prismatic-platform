@@ -97,13 +97,13 @@ defmodule PVM.MemoryAnalyzer do
   @doc """
   Starts link.
 
-iex> PVM.MemoryAnalyzer.start_link(arg_1)
+    iex> PVM.MemoryAnalyzer.start_link(arg_1)
     result
 
-iex> PVM.MemoryAnalyzer.start_link(arg_2)
+    iex> PVM.MemoryAnalyzer.start_link(arg_2)
     result
 
-iex> PVM.MemoryAnalyzer.start_link(arg_3)
+    iex> PVM.MemoryAnalyzer.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -128,13 +128,13 @@ iex> PVM.MemoryAnalyzer.start_link(arg_3)
   @doc """
   Executes take snapshot.
 
-iex> PVM.MemoryAnalyzer.take_snapshot(arg_1, arg_1)
+    iex> PVM.MemoryAnalyzer.take_snapshot(arg_1, arg_1)
     result
 
-iex> PVM.MemoryAnalyzer.take_snapshot(arg_2, arg_2)
+    iex> PVM.MemoryAnalyzer.take_snapshot(arg_2, arg_2)
     result
 
-iex> PVM.MemoryAnalyzer.take_snapshot(arg_3, arg_3)
+    iex> PVM.MemoryAnalyzer.take_snapshot(arg_3, arg_3)
     result
   """
   def take_snapshot(analyzer \\ __MODULE__, opts \\ []) do
@@ -159,13 +159,13 @@ iex> PVM.MemoryAnalyzer.take_snapshot(arg_3, arg_3)
   @doc """
   Executes analyze process.
 
-iex> PVM.MemoryAnalyzer.analyze_process("id_1")
+    iex> PVM.MemoryAnalyzer.analyze_process("id_1")
     result
 
-iex> PVM.MemoryAnalyzer.analyze_process("id_2")
+    iex> PVM.MemoryAnalyzer.analyze_process("id_2")
     result
 
-iex> PVM.MemoryAnalyzer.analyze_process("id_3")
+    iex> PVM.MemoryAnalyzer.analyze_process("id_3")
     result
   """
   def analyze_process(pid) when is_pid(pid) do
@@ -220,13 +220,13 @@ iex> PVM.MemoryAnalyzer.analyze_process("id_3")
   @doc """
   Executes analyze ets tables.
 
-iex> PVM.MemoryAnalyzer.analyze_ets_tables(arg_1)
+    iex> PVM.MemoryAnalyzer.analyze_ets_tables(arg_1)
     result
 
-iex> PVM.MemoryAnalyzer.analyze_ets_tables(arg_2)
+    iex> PVM.MemoryAnalyzer.analyze_ets_tables(arg_2)
     result
 
-iex> PVM.MemoryAnalyzer.analyze_ets_tables(arg_3)
+    iex> PVM.MemoryAnalyzer.analyze_ets_tables(arg_3)
     result
   """
   def analyze_ets_tables(opts \\ []) do
@@ -309,13 +309,13 @@ iex> PVM.MemoryAnalyzer.analyze_ets_tables(arg_3)
   @doc """
   Executes detect leaks.
 
-iex> PVM.MemoryAnalyzer.detect_leaks(arg_1, arg_1)
+    iex> PVM.MemoryAnalyzer.detect_leaks(arg_1, arg_1)
     result
 
-iex> PVM.MemoryAnalyzer.detect_leaks(arg_2, arg_2)
+    iex> PVM.MemoryAnalyzer.detect_leaks(arg_2, arg_2)
     result
 
-iex> PVM.MemoryAnalyzer.detect_leaks(arg_3, arg_3)
+    iex> PVM.MemoryAnalyzer.detect_leaks(arg_3, arg_3)
     result
   """
   def detect_leaks(analyzer \\ __MODULE__, opts \\ []) do
@@ -335,13 +335,13 @@ iex> PVM.MemoryAnalyzer.detect_leaks(arg_3, arg_3)
   @doc """
   Executes generate report.
 
-iex> PVM.MemoryAnalyzer.generate_report(arg_1)
+    iex> PVM.MemoryAnalyzer.generate_report(arg_1)
     result
 
-iex> PVM.MemoryAnalyzer.generate_report(arg_2)
+    iex> PVM.MemoryAnalyzer.generate_report(arg_2)
     result
 
-iex> PVM.MemoryAnalyzer.generate_report(arg_3)
+    iex> PVM.MemoryAnalyzer.generate_report(arg_3)
     result
   """
   def generate_report(analyzer \\ __MODULE__) do
@@ -364,13 +364,13 @@ iex> PVM.MemoryAnalyzer.generate_report(arg_3)
   @doc """
   Executes compare snapshots.
 
-iex> PVM.MemoryAnalyzer.compare_snapshots(arg_1, arg_1)
+    iex> PVM.MemoryAnalyzer.compare_snapshots(arg_1, arg_1)
     result
 
-iex> PVM.MemoryAnalyzer.compare_snapshots(arg_2, arg_2)
+    iex> PVM.MemoryAnalyzer.compare_snapshots(arg_2, arg_2)
     result
 
-iex> PVM.MemoryAnalyzer.compare_snapshots(arg_3, arg_3)
+    iex> PVM.MemoryAnalyzer.compare_snapshots(arg_3, arg_3)
     result
   """
   def compare_snapshots(snapshot1, snapshot2) do
@@ -392,13 +392,13 @@ iex> PVM.MemoryAnalyzer.compare_snapshots(arg_3, arg_3)
   @doc """
   Executes reset.
 
-iex> PVM.MemoryAnalyzer.reset(arg_1)
+    iex> PVM.MemoryAnalyzer.reset(arg_1)
     result
 
-iex> PVM.MemoryAnalyzer.reset(arg_2)
+    iex> PVM.MemoryAnalyzer.reset(arg_2)
     result
 
-iex> PVM.MemoryAnalyzer.reset(arg_3)
+    iex> PVM.MemoryAnalyzer.reset(arg_3)
     result
   """
   def reset(analyzer \\ __MODULE__) do
@@ -412,13 +412,13 @@ iex> PVM.MemoryAnalyzer.reset(arg_3)
   @doc """
   Executes stop.
 
-iex> PVM.MemoryAnalyzer.stop(arg_1)
+    iex> PVM.MemoryAnalyzer.stop(arg_1)
     result
 
-iex> PVM.MemoryAnalyzer.stop(arg_2)
+    iex> PVM.MemoryAnalyzer.stop(arg_2)
     result
 
-iex> PVM.MemoryAnalyzer.stop(arg_3)
+    iex> PVM.MemoryAnalyzer.stop(arg_3)
     result
   """
   def stop(analyzer \\ __MODULE__) do
@@ -432,13 +432,13 @@ iex> PVM.MemoryAnalyzer.stop(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PVM.MemoryAnalyzer.init([])
+    iex> PVM.MemoryAnalyzer.init([])
     result
 
-iex> PVM.MemoryAnalyzer.init([])
+    iex> PVM.MemoryAnalyzer.init([])
     result
 
-iex> PVM.MemoryAnalyzer.init([])
+    iex> PVM.MemoryAnalyzer.init([])
     result
   """
   def init(_opts) do
@@ -509,13 +509,13 @@ iex> PVM.MemoryAnalyzer.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PVM.MemoryAnalyzer.handle_call(arg_1, arg_1, %{})
+    iex> PVM.MemoryAnalyzer.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PVM.MemoryAnalyzer.handle_call(arg_2, arg_2, %{})
+    iex> PVM.MemoryAnalyzer.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PVM.MemoryAnalyzer.handle_call(arg_3, arg_3, %{})
+    iex> PVM.MemoryAnalyzer.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:generate_report, _from, state) do
@@ -539,13 +539,13 @@ iex> PVM.MemoryAnalyzer.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PVM.MemoryAnalyzer.handle_info(:value, %{})
+    iex> PVM.MemoryAnalyzer.handle_info(:value, %{})
     result
 
-iex> PVM.MemoryAnalyzer.handle_info(:value, %{})
+    iex> PVM.MemoryAnalyzer.handle_info(:value, %{})
     result
 
-iex> PVM.MemoryAnalyzer.handle_info(:value, %{})
+    iex> PVM.MemoryAnalyzer.handle_info(:value, %{})
     result
   """
   def handle_info(:collect_leak_detection_sample, state) do

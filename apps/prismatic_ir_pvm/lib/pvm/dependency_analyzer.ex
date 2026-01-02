@@ -73,13 +73,13 @@ defmodule PVM.DependencyAnalyzer do
   @doc """
   Executes analyze.
 
-iex> PVM.DependencyAnalyzer.analyze(arg_1, arg_1)
+    iex> PVM.DependencyAnalyzer.analyze(arg_1, arg_1)
     result
 
-iex> PVM.DependencyAnalyzer.analyze(arg_2, arg_2)
+    iex> PVM.DependencyAnalyzer.analyze(arg_2, arg_2)
     result
 
-iex> PVM.DependencyAnalyzer.analyze(arg_3, arg_3)
+    iex> PVM.DependencyAnalyzer.analyze(arg_3, arg_3)
     result
   """
   def analyze(instructions, opts \\ []) do
@@ -478,13 +478,13 @@ iex> PVM.DependencyAnalyzer.analyze(arg_3, arg_3)
   @doc """
   Finds parallel groups given nodes.
 
-iex> PVM.DependencyAnalyzer.find_parallel_groups(arg_1)
+    iex> PVM.DependencyAnalyzer.find_parallel_groups(arg_1)
     {:ok, result}
 
-iex> PVM.DependencyAnalyzer.find_parallel_groups(arg_2)
+    iex> PVM.DependencyAnalyzer.find_parallel_groups(arg_2)
     {:ok, result}
 
-iex> PVM.DependencyAnalyzer.find_parallel_groups(arg_3)
+    iex> PVM.DependencyAnalyzer.find_parallel_groups(arg_3)
     {:ok, result}
   """
   def find_parallel_groups(nodes) do
@@ -535,13 +535,13 @@ iex> PVM.DependencyAnalyzer.find_parallel_groups(arg_3)
   @doc """
   Validates dag given dag.
 
-iex> PVM.DependencyAnalyzer.validate_dag(arg_1)
+    iex> PVM.DependencyAnalyzer.validate_dag(arg_1)
     {:ok, validated}
 
-iex> PVM.DependencyAnalyzer.validate_dag(arg_2)
+    iex> PVM.DependencyAnalyzer.validate_dag(arg_2)
     {:ok, validated}
 
-iex> PVM.DependencyAnalyzer.validate_dag(arg_3)
+    iex> PVM.DependencyAnalyzer.validate_dag(arg_3)
     {:ok, validated}
   """
   def validate_dag(dag) do
@@ -586,13 +586,13 @@ iex> PVM.DependencyAnalyzer.validate_dag(arg_3)
   @doc """
   Gets stats given dag.
 
-iex> PVM.DependencyAnalyzer.get_stats(arg_1)
+    iex> PVM.DependencyAnalyzer.get_stats(arg_1)
     {:ok, result}
 
-iex> PVM.DependencyAnalyzer.get_stats(arg_2)
+    iex> PVM.DependencyAnalyzer.get_stats(arg_2)
     {:ok, result}
 
-iex> PVM.DependencyAnalyzer.get_stats(arg_3)
+    iex> PVM.DependencyAnalyzer.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(dag) do

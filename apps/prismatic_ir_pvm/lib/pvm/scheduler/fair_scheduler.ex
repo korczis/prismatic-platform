@@ -31,13 +31,13 @@ defmodule PVM.Scheduler.FairScheduler do
   @doc """
   Executes new.
 
-iex> PVM.Scheduler.FairScheduler.new(arg_1)
+    iex> PVM.Scheduler.FairScheduler.new(arg_1)
     result
 
-iex> PVM.Scheduler.FairScheduler.new(arg_2)
+    iex> PVM.Scheduler.FairScheduler.new(arg_2)
     result
 
-iex> PVM.Scheduler.FairScheduler.new(arg_3)
+    iex> PVM.Scheduler.FairScheduler.new(arg_3)
     result
   """
   def new(config \\ %{}) do
@@ -59,13 +59,13 @@ iex> PVM.Scheduler.FairScheduler.new(arg_3)
   @doc """
   Executes enqueue.
 
-iex> PVM.Scheduler.FairScheduler.enqueue(arg_1, arg_1, arg_1)
+    iex> PVM.Scheduler.FairScheduler.enqueue(arg_1, arg_1, arg_1)
     result
 
-iex> PVM.Scheduler.FairScheduler.enqueue(arg_2, arg_2, arg_2)
+    iex> PVM.Scheduler.FairScheduler.enqueue(arg_2, arg_2, arg_2)
     result
 
-iex> PVM.Scheduler.FairScheduler.enqueue(arg_3, arg_3, arg_3)
+    iex> PVM.Scheduler.FairScheduler.enqueue(arg_3, arg_3, arg_3)
     result
   """
   def enqueue(fs, instruction, priority) do
@@ -90,13 +90,13 @@ iex> PVM.Scheduler.FairScheduler.enqueue(arg_3, arg_3, arg_3)
   @doc """
   Executes dequeue.
 
-iex> PVM.Scheduler.FairScheduler.dequeue(arg_1, "id_1")
+    iex> PVM.Scheduler.FairScheduler.dequeue(arg_1, "id_1")
     result
 
-iex> PVM.Scheduler.FairScheduler.dequeue(arg_2, "id_2")
+    iex> PVM.Scheduler.FairScheduler.dequeue(arg_2, "id_2")
     result
 
-iex> PVM.Scheduler.FairScheduler.dequeue(arg_3, "id_3")
+    iex> PVM.Scheduler.FairScheduler.dequeue(arg_3, "id_3")
     result
   """
   def dequeue(fs, worker_id) do
@@ -135,13 +135,13 @@ iex> PVM.Scheduler.FairScheduler.dequeue(arg_3, "id_3")
   @doc """
   Executes size.
 
-iex> PVM.Scheduler.FairScheduler.size(arg_1)
+    iex> PVM.Scheduler.FairScheduler.size(arg_1)
     result
 
-iex> PVM.Scheduler.FairScheduler.size(arg_2)
+    iex> PVM.Scheduler.FairScheduler.size(arg_2)
     result
 
-iex> PVM.Scheduler.FairScheduler.size(arg_3)
+    iex> PVM.Scheduler.FairScheduler.size(arg_3)
     result
   """
   def size(fs), do: fs.total_size
@@ -153,13 +153,13 @@ iex> PVM.Scheduler.FairScheduler.size(arg_3)
   @doc """
   Executes register worker.
 
-iex> PVM.Scheduler.FairScheduler.register_worker(arg_1, "id_1", arg_1)
+    iex> PVM.Scheduler.FairScheduler.register_worker(arg_1, "id_1", arg_1)
     result
 
-iex> PVM.Scheduler.FairScheduler.register_worker(arg_2, "id_2", arg_2)
+    iex> PVM.Scheduler.FairScheduler.register_worker(arg_2, "id_2", arg_2)
     result
 
-iex> PVM.Scheduler.FairScheduler.register_worker(arg_3, "id_3", arg_3)
+    iex> PVM.Scheduler.FairScheduler.register_worker(arg_3, "id_3", arg_3)
     result
   """
   def register_worker(fs, worker_id, weight) do

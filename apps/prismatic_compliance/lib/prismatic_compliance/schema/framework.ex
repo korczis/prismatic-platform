@@ -75,13 +75,13 @@ defmodule PrismaticCompliance.Schema.Framework do
   @doc """
   Executes new.
 
-iex> PrismaticCompliance.Schema.Framework.new(%{})
+    iex> PrismaticCompliance.Schema.Framework.new(%{})
     result
 
-iex> PrismaticCompliance.Schema.Framework.new(%{})
+    iex> PrismaticCompliance.Schema.Framework.new(%{})
     result
 
-iex> PrismaticCompliance.Schema.Framework.new(%{})
+    iex> PrismaticCompliance.Schema.Framework.new(%{})
     result
   """
   def new(attrs) do
@@ -118,13 +118,13 @@ iex> PrismaticCompliance.Schema.Framework.new(%{})
   @doc """
   Executes load.
 
-iex> PrismaticCompliance.Schema.Framework.load("id_1")
+    iex> PrismaticCompliance.Schema.Framework.load("id_1")
     result
 
-iex> PrismaticCompliance.Schema.Framework.load("id_2")
+    iex> PrismaticCompliance.Schema.Framework.load("id_2")
     result
 
-iex> PrismaticCompliance.Schema.Framework.load("id_3")
+    iex> PrismaticCompliance.Schema.Framework.load("id_3")
     result
   """
   def load(framework_id) when is_atom(framework_id) do
@@ -157,13 +157,13 @@ iex> PrismaticCompliance.Schema.Framework.load("id_3")
   @doc """
   Executes requirement count.
 
-iex> PrismaticCompliance.Schema.Framework.requirement_count(%nil{})
+    iex> PrismaticCompliance.Schema.Framework.requirement_count(%nil{})
     result
 
-iex> PrismaticCompliance.Schema.Framework.requirement_count(%nil{})
+    iex> PrismaticCompliance.Schema.Framework.requirement_count(%nil{})
     result
 
-iex> PrismaticCompliance.Schema.Framework.requirement_count(%nil{})
+    iex> PrismaticCompliance.Schema.Framework.requirement_count(%nil{})
     result
   """
   def requirement_count(%__MODULE__{requirements: requirements}) do
@@ -183,13 +183,13 @@ iex> PrismaticCompliance.Schema.Framework.requirement_count(%nil{})
   @doc """
   Finds requirement from nil struct and given requirement id.
 
-iex> PrismaticCompliance.Schema.Framework.find_requirement(%nil{}, "id_1")
+    iex> PrismaticCompliance.Schema.Framework.find_requirement(%nil{}, "id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.Schema.Framework.find_requirement(%nil{}, "id_2")
+    iex> PrismaticCompliance.Schema.Framework.find_requirement(%nil{}, "id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.Schema.Framework.find_requirement(%nil{}, "id_3")
+    iex> PrismaticCompliance.Schema.Framework.find_requirement(%nil{}, "id_3")
     {:ok, result}
   """
   def find_requirement(%__MODULE__{requirements: requirements}, requirement_id) do
@@ -215,13 +215,13 @@ iex> PrismaticCompliance.Schema.Framework.find_requirement(%nil{}, "id_3")
   @doc """
   Executes group by category.
 
-iex> PrismaticCompliance.Schema.Framework.group_by_category(%nil{})
+    iex> PrismaticCompliance.Schema.Framework.group_by_category(%nil{})
     result
 
-iex> PrismaticCompliance.Schema.Framework.group_by_category(%nil{})
+    iex> PrismaticCompliance.Schema.Framework.group_by_category(%nil{})
     result
 
-iex> PrismaticCompliance.Schema.Framework.group_by_category(%nil{})
+    iex> PrismaticCompliance.Schema.Framework.group_by_category(%nil{})
     result
   """
   def group_by_category(%__MODULE__{requirements: requirements}) do

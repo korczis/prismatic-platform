@@ -86,13 +86,13 @@ defmodule PrismaticIrPvm.Workflows do
   @doc """
   Gets workflow given tenant id and given case id.
 
-iex> PrismaticIrPvm.Workflows.get_workflow("id_1", "id_1")
+    iex> PrismaticIrPvm.Workflows.get_workflow("id_1", "id_1")
     {:ok, result}
 
-iex> PrismaticIrPvm.Workflows.get_workflow("id_2", "id_2")
+    iex> PrismaticIrPvm.Workflows.get_workflow("id_2", "id_2")
     {:ok, result}
 
-iex> PrismaticIrPvm.Workflows.get_workflow("id_3", "id_3")
+    iex> PrismaticIrPvm.Workflows.get_workflow("id_3", "id_3")
     {:ok, result}
   """
   def get_workflow(tenant_id, case_id) do
@@ -293,13 +293,13 @@ iex> PrismaticIrPvm.Workflows.get_workflow("id_3", "id_3")
   @doc """
   Executes invalidate workflow cache.
 
-iex> PrismaticIrPvm.Workflows.invalidate_workflow_cache("id_1")
+    iex> PrismaticIrPvm.Workflows.invalidate_workflow_cache("id_1")
     result
 
-iex> PrismaticIrPvm.Workflows.invalidate_workflow_cache("id_2")
+    iex> PrismaticIrPvm.Workflows.invalidate_workflow_cache("id_2")
     result
 
-iex> PrismaticIrPvm.Workflows.invalidate_workflow_cache("id_3")
+    iex> PrismaticIrPvm.Workflows.invalidate_workflow_cache("id_3")
     result
   """
   def invalidate_workflow_cache(tenant_id) do
@@ -326,13 +326,13 @@ iex> PrismaticIrPvm.Workflows.invalidate_workflow_cache("id_3")
   @doc """
   Executes invalidate execution cache for tenant.
 
-iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_tenant("id_1")
+    iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_tenant("id_1")
     result
 
-iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_tenant("id_2")
+    iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_tenant("id_2")
     result
 
-iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_tenant("id_3")
+    iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_tenant("id_3")
     result
   """
   def invalidate_execution_cache_for_tenant(tenant_id) do
@@ -349,13 +349,13 @@ iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_tenant("id_3")
   @doc """
   Executes invalidate execution cache for execution.
 
-iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_execution("id_1")
+    iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_execution("id_1")
     result
 
-iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_execution("id_2")
+    iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_execution("id_2")
     result
 
-iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_execution("id_3")
+    iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_execution("id_3")
     result
   """
   def invalidate_execution_cache_for_execution(execution_id) do

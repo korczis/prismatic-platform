@@ -129,13 +129,13 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
   @doc """
   Validates chain given evidence id.
 
-iex> PrismaticPerimeterCore.EvidenceManager.validate_chain("id_1")
+    iex> PrismaticPerimeterCore.EvidenceManager.validate_chain("id_1")
     {:ok, validated}
 
-iex> PrismaticPerimeterCore.EvidenceManager.validate_chain("id_2")
+    iex> PrismaticPerimeterCore.EvidenceManager.validate_chain("id_2")
     {:ok, validated}
 
-iex> PrismaticPerimeterCore.EvidenceManager.validate_chain("id_3")
+    iex> PrismaticPerimeterCore.EvidenceManager.validate_chain("id_3")
     {:ok, validated}
   """
   def validate_chain(evidence_id) when is_binary(evidence_id) do
@@ -145,13 +145,13 @@ iex> PrismaticPerimeterCore.EvidenceManager.validate_chain("id_3")
   @doc """
   Gets chain given evidence id.
 
-iex> PrismaticPerimeterCore.EvidenceManager.get_chain("id_1")
+    iex> PrismaticPerimeterCore.EvidenceManager.get_chain("id_1")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.EvidenceManager.get_chain("id_2")
+    iex> PrismaticPerimeterCore.EvidenceManager.get_chain("id_2")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.EvidenceManager.get_chain("id_3")
+    iex> PrismaticPerimeterCore.EvidenceManager.get_chain("id_3")
     {:ok, result}
   """
   def get_chain(evidence_id) when is_binary(evidence_id) do
@@ -161,13 +161,13 @@ iex> PrismaticPerimeterCore.EvidenceManager.get_chain("id_3")
   @doc """
   Gets entry given evidence id and given entry id.
 
-iex> PrismaticPerimeterCore.EvidenceManager.get_entry("id_1", "id_1")
+    iex> PrismaticPerimeterCore.EvidenceManager.get_entry("id_1", "id_1")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.EvidenceManager.get_entry("id_2", "id_2")
+    iex> PrismaticPerimeterCore.EvidenceManager.get_entry("id_2", "id_2")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.EvidenceManager.get_entry("id_3", "id_3")
+    iex> PrismaticPerimeterCore.EvidenceManager.get_entry("id_3", "id_3")
     {:ok, result}
   """
   def get_entry(evidence_id, entry_id) when is_binary(evidence_id) and is_binary(entry_id) do
@@ -177,13 +177,13 @@ iex> PrismaticPerimeterCore.EvidenceManager.get_entry("id_3", "id_3")
   @doc """
   Executes seal chain.
 
-iex> PrismaticPerimeterCore.EvidenceManager.seal_chain("id_1")
+    iex> PrismaticPerimeterCore.EvidenceManager.seal_chain("id_1")
     result
 
-iex> PrismaticPerimeterCore.EvidenceManager.seal_chain("id_2")
+    iex> PrismaticPerimeterCore.EvidenceManager.seal_chain("id_2")
     result
 
-iex> PrismaticPerimeterCore.EvidenceManager.seal_chain("id_3")
+    iex> PrismaticPerimeterCore.EvidenceManager.seal_chain("id_3")
     result
   """
   def seal_chain(evidence_id) when is_binary(evidence_id) do
@@ -193,13 +193,13 @@ iex> PrismaticPerimeterCore.EvidenceManager.seal_chain("id_3")
   @doc """
   Lists workspace chains given workspace id.
 
-iex> PrismaticPerimeterCore.EvidenceManager.list_workspace_chains("id_1")
+    iex> PrismaticPerimeterCore.EvidenceManager.list_workspace_chains("id_1")
     [...]
 
-iex> PrismaticPerimeterCore.EvidenceManager.list_workspace_chains("id_2")
+    iex> PrismaticPerimeterCore.EvidenceManager.list_workspace_chains("id_2")
     [...]
 
-iex> PrismaticPerimeterCore.EvidenceManager.list_workspace_chains("id_3")
+    iex> PrismaticPerimeterCore.EvidenceManager.list_workspace_chains("id_3")
     [...]
   """
   def list_workspace_chains(workspace_id) when is_binary(workspace_id) do
@@ -432,13 +432,13 @@ iex> PrismaticPerimeterCore.EvidenceManager.list_workspace_chains("id_3")
   @doc """
   Handles info given state.
 
-iex> PrismaticPerimeterCore.EvidenceManager.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.EvidenceManager.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeterCore.EvidenceManager.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.EvidenceManager.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeterCore.EvidenceManager.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.EvidenceManager.handle_info(:value, %{})
     result
   """
   def handle_info(:cleanup_expired_chains, state) do

@@ -141,13 +141,13 @@ defmodule PVM.Optimizer.EarlyTerminator do
   @doc """
   Starts link.
 
-iex> PVM.Optimizer.EarlyTerminator.start_link(arg_1)
+    iex> PVM.Optimizer.EarlyTerminator.start_link(arg_1)
     result
 
-iex> PVM.Optimizer.EarlyTerminator.start_link(arg_2)
+    iex> PVM.Optimizer.EarlyTerminator.start_link(arg_2)
     result
 
-iex> PVM.Optimizer.EarlyTerminator.start_link(arg_3)
+    iex> PVM.Optimizer.EarlyTerminator.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -167,13 +167,13 @@ iex> PVM.Optimizer.EarlyTerminator.start_link(arg_3)
   @doc """
   Checks continuation given server and given context.
 
-iex> PVM.Optimizer.EarlyTerminator.check_continuation(arg_1, arg_1)
+    iex> PVM.Optimizer.EarlyTerminator.check_continuation(arg_1, arg_1)
     result
 
-iex> PVM.Optimizer.EarlyTerminator.check_continuation(arg_2, arg_2)
+    iex> PVM.Optimizer.EarlyTerminator.check_continuation(arg_2, arg_2)
     result
 
-iex> PVM.Optimizer.EarlyTerminator.check_continuation(arg_3, arg_3)
+    iex> PVM.Optimizer.EarlyTerminator.check_continuation(arg_3, arg_3)
     result
   """
   def check_continuation(server, context) do
@@ -187,13 +187,13 @@ iex> PVM.Optimizer.EarlyTerminator.check_continuation(arg_3, arg_3)
   @doc """
   Executes request termination.
 
-iex> PVM.Optimizer.EarlyTerminator.request_termination(arg_1, "id_1", arg_1)
+    iex> PVM.Optimizer.EarlyTerminator.request_termination(arg_1, "id_1", arg_1)
     result
 
-iex> PVM.Optimizer.EarlyTerminator.request_termination(arg_2, "id_2", arg_2)
+    iex> PVM.Optimizer.EarlyTerminator.request_termination(arg_2, "id_2", arg_2)
     result
 
-iex> PVM.Optimizer.EarlyTerminator.request_termination(arg_3, "id_3", arg_3)
+    iex> PVM.Optimizer.EarlyTerminator.request_termination(arg_3, "id_3", arg_3)
     result
   """
   def request_termination(server, session_id, reason \\ :explicit_request) do
@@ -207,13 +207,13 @@ iex> PVM.Optimizer.EarlyTerminator.request_termination(arg_3, "id_3", arg_3)
   @doc """
   Executes report outcome.
 
-iex> PVM.Optimizer.EarlyTerminator.report_outcome(arg_1, "id_1", arg_1)
+    iex> PVM.Optimizer.EarlyTerminator.report_outcome(arg_1, "id_1", arg_1)
     result
 
-iex> PVM.Optimizer.EarlyTerminator.report_outcome(arg_2, "id_2", arg_2)
+    iex> PVM.Optimizer.EarlyTerminator.report_outcome(arg_2, "id_2", arg_2)
     result
 
-iex> PVM.Optimizer.EarlyTerminator.report_outcome(arg_3, "id_3", arg_3)
+    iex> PVM.Optimizer.EarlyTerminator.report_outcome(arg_3, "id_3", arg_3)
     result
   """
   def report_outcome(server, session_id, outcome) do
@@ -227,13 +227,13 @@ iex> PVM.Optimizer.EarlyTerminator.report_outcome(arg_3, "id_3", arg_3)
   @doc """
   Executes cancel termination.
 
-iex> PVM.Optimizer.EarlyTerminator.cancel_termination(arg_1, "id_1")
+    iex> PVM.Optimizer.EarlyTerminator.cancel_termination(arg_1, "id_1")
     result
 
-iex> PVM.Optimizer.EarlyTerminator.cancel_termination(arg_2, "id_2")
+    iex> PVM.Optimizer.EarlyTerminator.cancel_termination(arg_2, "id_2")
     result
 
-iex> PVM.Optimizer.EarlyTerminator.cancel_termination(arg_3, "id_3")
+    iex> PVM.Optimizer.EarlyTerminator.cancel_termination(arg_3, "id_3")
     result
   """
   def cancel_termination(server, session_id) do
@@ -247,13 +247,13 @@ iex> PVM.Optimizer.EarlyTerminator.cancel_termination(arg_3, "id_3")
   @doc """
   Gets stats given server.
 
-iex> PVM.Optimizer.EarlyTerminator.get_stats(arg_1)
+    iex> PVM.Optimizer.EarlyTerminator.get_stats(arg_1)
     {:ok, result}
 
-iex> PVM.Optimizer.EarlyTerminator.get_stats(arg_2)
+    iex> PVM.Optimizer.EarlyTerminator.get_stats(arg_2)
     {:ok, result}
 
-iex> PVM.Optimizer.EarlyTerminator.get_stats(arg_3)
+    iex> PVM.Optimizer.EarlyTerminator.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(server) do
@@ -267,13 +267,13 @@ iex> PVM.Optimizer.EarlyTerminator.get_stats(arg_3)
   @doc """
   Updates thresholds given server and given thresholds.
 
-iex> PVM.Optimizer.EarlyTerminator.update_thresholds(arg_1, arg_1)
+    iex> PVM.Optimizer.EarlyTerminator.update_thresholds(arg_1, arg_1)
     {:ok, updated}
 
-iex> PVM.Optimizer.EarlyTerminator.update_thresholds(arg_2, arg_2)
+    iex> PVM.Optimizer.EarlyTerminator.update_thresholds(arg_2, arg_2)
     {:ok, updated}
 
-iex> PVM.Optimizer.EarlyTerminator.update_thresholds(arg_3, arg_3)
+    iex> PVM.Optimizer.EarlyTerminator.update_thresholds(arg_3, arg_3)
     {:ok, updated}
   """
   def update_thresholds(server, thresholds) do
@@ -287,13 +287,13 @@ iex> PVM.Optimizer.EarlyTerminator.update_thresholds(arg_3, arg_3)
   @doc """
   Gets thresholds given server.
 
-iex> PVM.Optimizer.EarlyTerminator.get_thresholds(arg_1)
+    iex> PVM.Optimizer.EarlyTerminator.get_thresholds(arg_1)
     {:ok, result}
 
-iex> PVM.Optimizer.EarlyTerminator.get_thresholds(arg_2)
+    iex> PVM.Optimizer.EarlyTerminator.get_thresholds(arg_2)
     {:ok, result}
 
-iex> PVM.Optimizer.EarlyTerminator.get_thresholds(arg_3)
+    iex> PVM.Optimizer.EarlyTerminator.get_thresholds(arg_3)
     {:ok, result}
   """
   def get_thresholds(server) do
@@ -307,13 +307,13 @@ iex> PVM.Optimizer.EarlyTerminator.get_thresholds(arg_3)
   @doc """
   Executes reset.
 
-iex> PVM.Optimizer.EarlyTerminator.reset(arg_1)
+    iex> PVM.Optimizer.EarlyTerminator.reset(arg_1)
     result
 
-iex> PVM.Optimizer.EarlyTerminator.reset(arg_2)
+    iex> PVM.Optimizer.EarlyTerminator.reset(arg_2)
     result
 
-iex> PVM.Optimizer.EarlyTerminator.reset(arg_3)
+    iex> PVM.Optimizer.EarlyTerminator.reset(arg_3)
     result
   """
   def reset(server) do
@@ -329,13 +329,13 @@ iex> PVM.Optimizer.EarlyTerminator.reset(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PVM.Optimizer.EarlyTerminator.init([])
+    iex> PVM.Optimizer.EarlyTerminator.init([])
     result
 
-iex> PVM.Optimizer.EarlyTerminator.init([])
+    iex> PVM.Optimizer.EarlyTerminator.init([])
     result
 
-iex> PVM.Optimizer.EarlyTerminator.init([])
+    iex> PVM.Optimizer.EarlyTerminator.init([])
     result
   """
   def init(opts) do
@@ -405,13 +405,13 @@ iex> PVM.Optimizer.EarlyTerminator.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PVM.Optimizer.EarlyTerminator.handle_call(arg_1, arg_1, %{})
+    iex> PVM.Optimizer.EarlyTerminator.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PVM.Optimizer.EarlyTerminator.handle_call(arg_2, arg_2, %{})
+    iex> PVM.Optimizer.EarlyTerminator.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PVM.Optimizer.EarlyTerminator.handle_call(arg_3, arg_3, %{})
+    iex> PVM.Optimizer.EarlyTerminator.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do

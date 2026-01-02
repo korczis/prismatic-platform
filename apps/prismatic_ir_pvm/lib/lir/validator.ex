@@ -17,13 +17,13 @@ defmodule LIR.Validator do
   @doc """
   Executes validate.
 
-iex> LIR.Validator.validate(match_1)
+    iex> LIR.Validator.validate(match_1)
     result
 
-iex> LIR.Validator.validate(match_2)
+    iex> LIR.Validator.validate(match_2)
     result
 
-iex> LIR.Validator.validate(match_3)
+    iex> LIR.Validator.validate(match_3)
     result
   """
   def validate(%Case{} = lir_case) do

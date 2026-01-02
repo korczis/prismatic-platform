@@ -155,13 +155,13 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.SessionContext.DistributedData.start_link(arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.start_link(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.start_link(arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.start_link(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.start_link(arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -175,13 +175,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.start_link(arg_3)
   @doc """
   Creates partition given partition key.
 
-iex> PrismaticClaude.SessionContext.DistributedData.create_partition(arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.create_partition(arg_1, arg_1)
     {:ok, struct}
 
-iex> PrismaticClaude.SessionContext.DistributedData.create_partition(arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.create_partition(arg_2, arg_2)
     {:ok, struct}
 
-iex> PrismaticClaude.SessionContext.DistributedData.create_partition(arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.create_partition(arg_3, arg_3)
     {:ok, struct}
   """
   def create_partition(partition_key, opts \\ []) do
@@ -195,13 +195,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.create_partition(arg_3, arg_
   @doc """
   Executes put.
 
-iex> PrismaticClaude.SessionContext.DistributedData.put(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.put(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.put(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.put(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.put(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.put(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def put(partition_key, key, value, opts \\ []) do
@@ -215,13 +215,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.put(arg_3, arg_3, arg_3, arg
   @doc """
   Executes get.
 
-iex> PrismaticClaude.SessionContext.DistributedData.get(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.get(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.get(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.get(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.get(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.get(arg_3, arg_3, arg_3)
     result
   """
   def get(partition_key, key, opts \\ []) do
@@ -235,13 +235,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.get(arg_3, arg_3, arg_3)
   @doc """
   Executes delete.
 
-iex> PrismaticClaude.SessionContext.DistributedData.delete(arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.delete(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.delete(arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.delete(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.delete(arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.delete(arg_3, arg_3)
     result
   """
   def delete(partition_key, key) do
@@ -255,13 +255,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.delete(arg_3, arg_3)
   @doc """
   Executes replicate to region.
 
-iex> PrismaticClaude.SessionContext.DistributedData.replicate_to_region(arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.replicate_to_region(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.replicate_to_region(arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.replicate_to_region(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.replicate_to_region(arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.replicate_to_region(arg_3, arg_3)
     result
   """
   def replicate_to_region(partition_key, region) do
@@ -275,13 +275,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.replicate_to_region(arg_3, a
   @doc """
   Executes sync partitions.
 
-iex> PrismaticClaude.SessionContext.DistributedData.sync_partitions(arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.sync_partitions(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.sync_partitions(arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.sync_partitions(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.sync_partitions(arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.sync_partitions(arg_3, arg_3)
     result
   """
   def sync_partitions(source_partition, target_partition) do
@@ -295,13 +295,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.sync_partitions(arg_3, arg_3
   @doc """
   Gets sync status given partition key.
 
-iex> PrismaticClaude.SessionContext.DistributedData.get_sync_status(arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.get_sync_status(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.DistributedData.get_sync_status(arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.get_sync_status(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.DistributedData.get_sync_status(arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.get_sync_status(arg_3)
     {:ok, result}
   """
   def get_sync_status(partition_key) do
@@ -315,13 +315,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.get_sync_status(arg_3)
   @doc """
   Executes resolve conflicts.
 
-iex> PrismaticClaude.SessionContext.DistributedData.resolve_conflicts(arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.resolve_conflicts(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.resolve_conflicts(arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.resolve_conflicts(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.resolve_conflicts(arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.resolve_conflicts(arg_3)
     result
   """
   def resolve_conflicts(partition_key) do
@@ -335,13 +335,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.resolve_conflicts(arg_3)
   @doc """
   Gets partition stats given partition key.
 
-iex> PrismaticClaude.SessionContext.DistributedData.get_partition_stats(arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.get_partition_stats(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.DistributedData.get_partition_stats(arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.get_partition_stats(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.DistributedData.get_partition_stats(arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.get_partition_stats(arg_3)
     {:ok, result}
   """
   def get_partition_stats(partition_key) do
@@ -355,13 +355,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.get_partition_stats(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.SessionContext.DistributedData.init([])
+    iex> PrismaticClaude.SessionContext.DistributedData.init([])
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.init([])
+    iex> PrismaticClaude.SessionContext.DistributedData.init([])
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.init([])
+    iex> PrismaticClaude.SessionContext.DistributedData.init([])
     result
   """
   def init(_opts) do
@@ -493,13 +493,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.SessionContext.DistributedData.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.DistributedData.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.DistributedData.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.DistributedData.handle_info(:value, %{})
     result
   """
   def handle_info(:periodic_sync, state) do
@@ -700,13 +700,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.handle_info(:value, %{})
   @doc """
   Executes accept write.
 
-iex> PrismaticClaude.SessionContext.DistributedData.accept_write(arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.accept_write(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.accept_write(arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.accept_write(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedData.accept_write(arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.accept_write(arg_3)
     result
   """
   def accept_write(write_data) do
@@ -880,13 +880,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.accept_write(arg_3)
   @doc """
   Gets local data given partition key and given key.
 
-iex> PrismaticClaude.SessionContext.DistributedData.get_local_data(arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.get_local_data(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.DistributedData.get_local_data(arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.get_local_data(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.DistributedData.get_local_data(arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.get_local_data(arg_3, arg_3)
     {:ok, result}
   """
   def get_local_data(partition_key, key) do
@@ -927,13 +927,13 @@ iex> PrismaticClaude.SessionContext.DistributedData.get_local_data(arg_3, arg_3)
   @doc """
   Deletes local given partition key and given key.
 
-iex> PrismaticClaude.SessionContext.DistributedData.delete_local(arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedData.delete_local(arg_1, arg_1)
     :ok
 
-iex> PrismaticClaude.SessionContext.DistributedData.delete_local(arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedData.delete_local(arg_2, arg_2)
     :ok
 
-iex> PrismaticClaude.SessionContext.DistributedData.delete_local(arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedData.delete_local(arg_3, arg_3)
     :ok
   """
   def delete_local(partition_key, key) do

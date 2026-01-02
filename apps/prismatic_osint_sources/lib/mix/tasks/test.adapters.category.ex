@@ -175,13 +175,13 @@ defmodule Mix.Tasks.Test.Adapters.Category do
   @doc """
   Executes run.
 
-iex> Mix.Tasks.Test.Adapters.Category.run(arg_1)
+    iex> Mix.Tasks.Test.Adapters.Category.run(arg_1)
     result
 
-iex> Mix.Tasks.Test.Adapters.Category.run(arg_2)
+    iex> Mix.Tasks.Test.Adapters.Category.run(arg_2)
     result
 
-iex> Mix.Tasks.Test.Adapters.Category.run(arg_3)
+    iex> Mix.Tasks.Test.Adapters.Category.run(arg_3)
     result
   """
   def run([]) do

@@ -234,13 +234,13 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.start_link(arg_1)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.start_link(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.start_link(arg_2)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.start_link(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.start_link(arg_3)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -270,13 +270,13 @@ iex> PrismaticClaude.SessionContext.AnalyticsEngine.start_link(arg_3)
   @doc """
   Executes analyze sessions.
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(arg_1)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(arg_2)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(arg_3)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(arg_3)
     result
   """
   def analyze_sessions(opts \\ []) do
@@ -298,13 +298,13 @@ iex> PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(arg_3)
   @doc """
   Executes forecast metrics.
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(arg_1)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(arg_2)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(arg_3)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(arg_3)
     result
   """
   def forecast_metrics(opts \\ []) do
@@ -318,13 +318,13 @@ iex> PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(arg_3)
   @doc """
   Executes detect anomalies.
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(arg_1)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(arg_2)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(arg_3)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(arg_3)
     result
   """
   def detect_anomalies(opts \\ []) do
@@ -338,13 +338,13 @@ iex> PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(arg_3)
   @doc """
   Executes generate intelligence report.
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report(arg_1)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report(arg_2)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report(arg_3)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report(arg_3)
     result
   """
   def generate_intelligence_report(opts \\ []) do
@@ -358,13 +358,13 @@ iex> PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report
   @doc """
   Gets cached analytics given key.
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(arg_1)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(arg_2)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(arg_3)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(arg_3)
     {:ok, result}
   """
   def get_cached_analytics(key) do
@@ -378,13 +378,13 @@ iex> PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(arg_3)
   @doc """
   Executes invalidate cache.
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(arg_1)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(arg_2)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(arg_3)
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(arg_3)
     result
   """
   def invalidate_cache(key) do
@@ -398,13 +398,13 @@ iex> PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.init([])
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.init([])
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.init([])
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.init([])
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.init([])
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.init([])
     result
   """
   def init(opts) do
@@ -468,13 +468,13 @@ iex> PrismaticClaude.SessionContext.AnalyticsEngine.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_call(:value, arg_1, %{})
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_call(:value, arg_2, %{})
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_call(:value, arg_3, %{})
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_platform_health, _from, state) do
@@ -628,13 +628,13 @@ iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_call(:value, arg_3, %
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_info(:value, %{})
     result
   """
   def handle_info(:collect_analytics, state) do

@@ -101,13 +101,13 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
   @doc """
   Executes run.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run(arg_3)
     result
   """
   def run(opts \\ []) do
@@ -170,13 +170,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run(arg_3)
   @doc """
   Executes discover benchmarks.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.discover_benchmarks([])
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.discover_benchmarks([])
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.discover_benchmarks([])
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.discover_benchmarks([])
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.discover_benchmarks([])
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.discover_benchmarks([])
     result
   """
   def discover_benchmarks(opts) do
@@ -227,13 +227,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.Runner.discover_benchmarks([])
   @doc """
   Executes generate recommendations.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.generate_recommendations(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.generate_recommendations(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.generate_recommendations(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.generate_recommendations(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.generate_recommendations(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.generate_recommendations(arg_3)
     result
   """
   def generate_recommendations(results) do
@@ -248,13 +248,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.Runner.generate_recommendations(arg_3)
   @doc """
   Executes detect memory leaks.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.detect_memory_leaks(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.detect_memory_leaks(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.detect_memory_leaks(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.detect_memory_leaks(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.detect_memory_leaks(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.detect_memory_leaks(arg_3, arg_3)
     result
   """
   def detect_memory_leaks(benchmark_fn, opts \\ []) do
@@ -299,13 +299,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.Runner.detect_memory_leaks(arg_3, arg_3)
   @doc """
   Runs isolated given benchmark.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run_isolated(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run_isolated(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run_isolated(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run_isolated(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run_isolated(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run_isolated(arg_3, arg_3)
     result
   """
   def run_isolated(benchmark, opts \\ []) do

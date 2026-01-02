@@ -71,13 +71,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.search(arg_3, arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, _opts \\ []) do
@@ -201,13 +201,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_details("id_3", arg_3)
   @doc """
   Executes search by name.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_name("name_1")
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_name("name_1")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_name("name_2")
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_name("name_2")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_name("name_3")
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_name("name_3")
     result
   """
   def search_by_name(debtor_name), do: search(debtor_name, search_type: :name)
@@ -219,13 +219,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_name("name_3")
   @doc """
   Executes search by ico.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_ico(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_ico(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_ico(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_ico(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_ico(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_ico(arg_3)
     result
   """
   def search_by_ico(ico), do: search(ico, search_type: :ico)
@@ -237,13 +237,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.search_by_ico(arg_3)
   @doc """
   Gets proceeding details given case number.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_proceeding_details(10)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_proceeding_details(10)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_proceeding_details(20)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_proceeding_details(20)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_proceeding_details(30)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_proceeding_details(30)
     {:ok, result}
   """
   def get_proceeding_details(case_number), do: get_details(case_number)
@@ -257,13 +257,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.get_proceeding_details(30)
   @doc """
   Executes determine search type.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.determine_search_type(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.determine_search_type(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.determine_search_type(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.determine_search_type(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.determine_search_type(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.determine_search_type(arg_3, arg_3)
     result
   """
   def determine_search_type(query, search_type), do: do_determine_search_type(query, search_type)
@@ -273,13 +273,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.determine_search_type(arg_3, arg_
   @doc """
   Parses isir date given date text.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_date(~D[2024-01-01])
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_date(~D[2024-01-01])
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_date(~D[2024-01-02])
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_date(~D[2024-01-02])
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_date(~D[2024-01-03])
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_date(~D[2024-01-03])
     {:ok, parsed}
   """
   def parse_isir_date(date_text), do: do_parse_isir_date(date_text)
@@ -289,13 +289,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_date(~D[2024-01-03])
   @doc """
   Executes normalize proceeding type.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_proceeding_type(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_proceeding_type(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_proceeding_type(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_proceeding_type(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_proceeding_type(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_proceeding_type(arg_3)
     result
   """
   def normalize_proceeding_type(type_text), do: do_normalize_proceeding_type(type_text)
@@ -305,13 +305,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_proceeding_type(arg_3)
   @doc """
   Executes normalize isir status.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_status(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_status(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_status(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_status(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_status(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_status(arg_3)
     result
   """
   def normalize_isir_status(status_text), do: do_normalize_isir_status(status_text)
@@ -321,13 +321,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_status(arg_3)
   @doc """
   Parses isir amount given amount text.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_amount(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_amount(arg_1)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_amount(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_amount(arg_2)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_amount(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_amount(arg_3)
     {:ok, parsed}
   """
   def parse_isir_amount(amount_text), do: do_parse_isir_amount(amount_text)
@@ -337,13 +337,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_amount(arg_3)
   @doc """
   Calculates confidence given proceeding.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.calculate_confidence(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.calculate_confidence(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.calculate_confidence(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.calculate_confidence(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.calculate_confidence(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.calculate_confidence(arg_3)
     result
   """
   def calculate_confidence(proceeding), do: do_calculate_confidence(proceeding)
@@ -362,13 +362,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.calculate_confidence(arg_3)
   @doc """
   Executes sanitize query.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.sanitize_query(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.sanitize_query(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.sanitize_query(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.sanitize_query(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.sanitize_query(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.sanitize_query(arg_3)
     result
   """
   def sanitize_query(query), do: do_sanitize_query(query)
@@ -378,13 +378,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.sanitize_query(arg_3)
   @doc """
   Executes extract debtor count.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_debtor_count(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_debtor_count(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_debtor_count(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_debtor_count(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_debtor_count(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_debtor_count(arg_3)
     result
   """
   def extract_debtor_count(document), do: do_extract_debtor_count(document)
@@ -394,13 +394,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_debtor_count(arg_3)
   @doc """
   Executes extract case number from lustrace.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_case_number_from_lustrace(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_case_number_from_lustrace(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_case_number_from_lustrace(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_case_number_from_lustrace(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_case_number_from_lustrace(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_case_number_from_lustrace(arg_3)
     result
   """
   def extract_case_number_from_lustrace(element),
@@ -411,13 +411,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_case_number_from_lustrace
   @doc """
   Executes extract field value.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_field_value(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_field_value(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_field_value(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_field_value(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_field_value(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_field_value(arg_3, arg_3)
     result
   """
   def extract_field_value(text, labels), do: do_extract_field_value(text, labels)
@@ -427,13 +427,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_field_value(arg_3, arg_3)
   @doc """
   Executes infer proceeding type.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.infer_proceeding_type(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.infer_proceeding_type(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.infer_proceeding_type(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.infer_proceeding_type(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.infer_proceeding_type(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.infer_proceeding_type(arg_3)
     result
   """
   def infer_proceeding_type(text), do: do_infer_proceeding_type(text)
@@ -443,13 +443,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.infer_proceeding_type(arg_3)
   @doc """
   Executes extract court from lustrace.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_court_from_lustrace(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_court_from_lustrace(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_court_from_lustrace(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_court_from_lustrace(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_court_from_lustrace(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_court_from_lustrace(arg_3)
     result
   """
   def extract_court_from_lustrace(text), do: do_extract_court_from_lustrace(text)
@@ -459,13 +459,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.extract_court_from_lustrace(arg_3
   @doc """
   Parses search results given html and given search type and given search term.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_search_results(arg_1, arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_search_results(arg_1, arg_1, arg_1)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_search_results(arg_2, arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_search_results(arg_2, arg_2, arg_2)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_search_results(arg_3, arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_search_results(arg_3, arg_3, arg_3)
     {:ok, parsed}
   """
   def parse_search_results(html, search_type, search_term),
@@ -476,13 +476,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.parse_search_results(arg_3, arg_3
   @doc """
   Finds ins case number given spans.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.find_ins_case_number(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.find_ins_case_number(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.find_ins_case_number(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.find_ins_case_number(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.find_ins_case_number(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.find_ins_case_number(arg_3)
     {:ok, result}
   """
   def find_ins_case_number(spans), do: do_find_ins_case_number(spans)
@@ -492,13 +492,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.find_ins_case_number(arg_3)
   @doc """
   Builds search params given query and given search type.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.build_search_params(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.build_search_params(arg_1, arg_1)
     %{...}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.build_search_params(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.build_search_params(arg_2, arg_2)
     %{...}
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.build_search_params(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.build_search_params(arg_3, arg_3)
     %{...}
   """
   def build_search_params(query, search_type), do: do_build_search_params(query, search_type)
@@ -508,13 +508,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.build_search_params(arg_3, arg_3)
   @doc """
   Executes format search result.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.format_search_result(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.format_search_result(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.format_search_result(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.format_search_result(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.format_search_result(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.format_search_result(arg_3)
     result
   """
   def format_search_result(proceeding), do: do_format_search_result(proceeding)
@@ -524,13 +524,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.format_search_result(arg_3)
   @doc """
   Executes normalize debtor type.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_debtor_type(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_debtor_type(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_debtor_type(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_debtor_type(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_debtor_type(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_debtor_type(arg_3)
     result
   """
   def normalize_debtor_type(type_text), do: do_normalize_debtor_type(type_text)
@@ -540,13 +540,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_debtor_type(arg_3)
   @doc """
   Executes normalize isir phase.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_phase(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_phase(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_phase(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_phase(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_phase(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_phase(arg_3)
     result
   """
   def normalize_isir_phase(phase_text), do: do_normalize_isir_phase(phase_text)
@@ -556,13 +556,13 @@ iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_phase(arg_3)
   @doc """
   Executes normalize claim type.
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_claim_type(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_claim_type(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_claim_type(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_claim_type(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_claim_type(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.ISIR.normalize_claim_type(arg_3)
     result
   """
   def normalize_claim_type(type_text), do: do_normalize_claim_type(type_text)

@@ -74,13 +74,13 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @doc """
   Executes new.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.new(arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.new(arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.new(arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.new(arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.new(arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.new(arg_3)
     result
   """
   def new(opts \\ []) do
@@ -109,13 +109,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.new(arg_3)
   @doc """
   Executes put.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.put(match_1, "name_1", arg_1, match_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.put(match_1, "name_1", arg_1, match_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.put(match_2, "name_2", arg_2, match_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.put(match_2, "name_2", arg_2, match_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.put(match_3, "name_3", arg_3, match_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.put(match_3, "name_3", arg_3, match_3)
     result
   """
   def put(%__MODULE__{} = adapter, _namespace, key, %OsintReport{} = report) do
@@ -155,13 +155,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.put(match_3, "name_3", arg_3, ma
   @doc """
   Executes get.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.get(match_1, "name_1", arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.get(match_1, "name_1", arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.get(match_2, "name_2", arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.get(match_2, "name_2", arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.get(match_3, "name_3", arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.get(match_3, "name_3", arg_3)
     result
   """
   def get(%__MODULE__{} = adapter, _namespace, key) do
@@ -205,13 +205,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.get(match_3, "name_3", arg_3)
   @doc """
   Executes delete.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.delete(match_1, "name_1", arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.delete(match_1, "name_1", arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.delete(match_2, "name_2", arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.delete(match_2, "name_2", arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.delete(match_3, "name_3", arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.delete(match_3, "name_3", arg_3)
     result
   """
   def delete(%__MODULE__{} = adapter, _namespace, key) do
@@ -255,13 +255,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.delete(match_3, "name_3", arg_3)
   @doc """
   Executes query.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.query(match_1, arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.query(match_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.query(match_2, arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.query(match_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.query(match_3, arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.query(match_3, arg_3)
     result
   """
   def query(%__MODULE__{} = adapter, query_spec) do
@@ -311,13 +311,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.query(match_3, arg_3)
   @doc """
   Executes count.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.count(match_1, arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.count(match_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.count(match_2, arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.count(match_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.count(match_3, arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.count(match_3, arg_3)
     result
   """
   def count(%__MODULE__{} = adapter, query_spec) do
@@ -332,13 +332,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.count(match_3, arg_3)
   @doc """
   Executes aggregate.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.aggregate(match_1, arg_1, arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.aggregate(match_1, arg_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.aggregate(match_2, arg_2, arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.aggregate(match_2, arg_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.aggregate(match_3, arg_3, arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.aggregate(match_3, arg_3, arg_3)
     result
   """
   def aggregate(%__MODULE__{} = adapter, query_spec, aggregation) do
@@ -358,13 +358,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.aggregate(match_3, arg_3, arg_3)
   @doc """
   Executes stream.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.stream(match_1, arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.stream(match_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.stream(match_2, arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.stream(match_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.stream(match_3, arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.stream(match_3, arg_3)
     result
   """
   def stream(%__MODULE__{} = adapter, query_spec) do
@@ -402,13 +402,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.stream(match_3, arg_3)
   @doc """
   Executes subscribe.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.subscribe(match_1, arg_1, "id_1")
+    iex> PrismaticStorageCore.Adapters.OsintReports.subscribe(match_1, arg_1, "id_1")
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.subscribe(match_2, arg_2, "id_2")
+    iex> PrismaticStorageCore.Adapters.OsintReports.subscribe(match_2, arg_2, "id_2")
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.subscribe(match_3, arg_3, "id_3")
+    iex> PrismaticStorageCore.Adapters.OsintReports.subscribe(match_3, arg_3, "id_3")
     result
   """
   def subscribe(%__MODULE__{} = _adapter, event_types, subscriber_pid) do
@@ -423,13 +423,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.subscribe(match_3, arg_3, "id_3"
   @doc """
   Executes unsubscribe.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.unsubscribe(match_1, arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.unsubscribe(match_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.unsubscribe(match_2, arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.unsubscribe(match_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.unsubscribe(match_3, arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.unsubscribe(match_3, arg_3)
     result
   """
   def unsubscribe(%__MODULE__{} = _adapter, event_types) do
@@ -442,13 +442,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.unsubscribe(match_3, arg_3)
   @doc """
   Emits event given event type and given data.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.emit_event(match_1, arg_1, arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.emit_event(match_1, arg_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.emit_event(match_2, arg_2, arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.emit_event(match_2, arg_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.emit_event(match_3, arg_3, arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.emit_event(match_3, arg_3, arg_3)
     result
   """
   def emit_event(%__MODULE__{} = _adapter, event_type, data) do
@@ -466,13 +466,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.emit_event(match_3, arg_3, arg_3
   @doc """
   Executes notify.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.notify(match_1, arg_1, arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.notify(match_1, arg_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.notify(match_2, arg_2, arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.notify(match_2, arg_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.notify(match_3, arg_3, arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.notify(match_3, arg_3, arg_3)
     result
   """
   def notify(%__MODULE__{} = adapter, event_type, data) do
@@ -488,13 +488,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.notify(match_3, arg_3, arg_3)
   @doc """
   Creates report.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.create_report(match_1, match_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.create_report(match_1, match_1)
     {:ok, struct}
 
-iex> PrismaticStorageCore.Adapters.OsintReports.create_report(match_2, match_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.create_report(match_2, match_2)
     {:ok, struct}
 
-iex> PrismaticStorageCore.Adapters.OsintReports.create_report(match_3, match_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.create_report(match_3, match_3)
     {:ok, struct}
   """
   def create_report(%__MODULE__{} = adapter, %OsintReport{} = report) do
@@ -534,13 +534,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.create_report(match_3, match_3)
   @doc """
   Executes archive report.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.archive_report(match_1, "id_1", arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.archive_report(match_1, "id_1", arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.archive_report(match_2, "id_2", arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.archive_report(match_2, "id_2", arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.archive_report(match_3, "id_3", arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.archive_report(match_3, "id_3", arg_3)
     result
   """
   def archive_report(%__MODULE__{} = adapter, report_id, archived_by) do
@@ -589,13 +589,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.archive_report(match_3, "id_3", 
   @doc """
   Executes advanced search.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.advanced_search(match_1, arg_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.advanced_search(match_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.advanced_search(match_2, arg_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.advanced_search(match_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.advanced_search(match_3, arg_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.advanced_search(match_3, arg_3)
     result
   """
   def advanced_search(%__MODULE__{} = adapter, criteria) do
@@ -1356,13 +1356,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.advanced_search(match_3, arg_3)
   @doc """
   Executes health check.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.health_check(match_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.health_check(match_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.health_check(match_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.health_check(match_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.health_check(match_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.health_check(match_3)
     result
   """
   def health_check(%__MODULE__{} = adapter) do
@@ -1425,13 +1425,13 @@ iex> PrismaticStorageCore.Adapters.OsintReports.health_check(match_3)
   @doc """
   Executes stats.
 
-iex> PrismaticStorageCore.Adapters.OsintReports.stats(match_1)
+    iex> PrismaticStorageCore.Adapters.OsintReports.stats(match_1)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.stats(match_2)
+    iex> PrismaticStorageCore.Adapters.OsintReports.stats(match_2)
     result
 
-iex> PrismaticStorageCore.Adapters.OsintReports.stats(match_3)
+    iex> PrismaticStorageCore.Adapters.OsintReports.stats(match_3)
     result
   """
   def stats(%__MODULE__{} = adapter) do

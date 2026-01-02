@@ -29,13 +29,13 @@ defmodule PrismaticIrPvm.Release do
   @doc """
   Executes rollback.
 
-iex> PrismaticIrPvm.Release.rollback(arg_1, arg_1)
+    iex> PrismaticIrPvm.Release.rollback(arg_1, arg_1)
     result
 
-iex> PrismaticIrPvm.Release.rollback(arg_2, arg_2)
+    iex> PrismaticIrPvm.Release.rollback(arg_2, arg_2)
     result
 
-iex> PrismaticIrPvm.Release.rollback(arg_3, arg_3)
+    iex> PrismaticIrPvm.Release.rollback(arg_3, arg_3)
     result
   """
   def rollback(repo, version) do

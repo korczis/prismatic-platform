@@ -218,13 +218,13 @@ defmodule Darwinization.IR.VariantGenerator do
   @doc """
   Executes available mutations.
 
-iex> Darwinization.IR.VariantGenerator.available_mutations(match_1)
+    iex> Darwinization.IR.VariantGenerator.available_mutations(match_1)
     result
 
-iex> Darwinization.IR.VariantGenerator.available_mutations(match_2)
+    iex> Darwinization.IR.VariantGenerator.available_mutations(match_2)
     result
 
-iex> Darwinization.IR.VariantGenerator.available_mutations(match_3)
+    iex> Darwinization.IR.VariantGenerator.available_mutations(match_3)
     result
   """
   def available_mutations(%Case{} = ir_case) do

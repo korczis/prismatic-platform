@@ -181,13 +181,13 @@ defmodule PVM.ProcessPool.Monitor do
   @doc """
   Starts link given opts.
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
   """
   def start_link(opts) do
@@ -210,13 +210,13 @@ iex> State.start_link([])
   @doc """
   Gets health given pool name.
 
-iex> State.get_health("name_1")
+    iex> State.get_health("name_1")
     {:ok, result}
 
-iex> State.get_health("name_2")
+    iex> State.get_health("name_2")
     {:ok, result}
 
-iex> State.get_health("name_3")
+    iex> State.get_health("name_3")
     {:ok, result}
   """
   def get_health(pool_name) do
@@ -237,13 +237,13 @@ iex> State.get_health("name_3")
   @doc """
   Gets metrics given pool name.
 
-iex> State.get_metrics("name_1")
+    iex> State.get_metrics("name_1")
     {:ok, result}
 
-iex> State.get_metrics("name_2")
+    iex> State.get_metrics("name_2")
     {:ok, result}
 
-iex> State.get_metrics("name_3")
+    iex> State.get_metrics("name_3")
     {:ok, result}
   """
   def get_metrics(pool_name) do
@@ -257,13 +257,13 @@ iex> State.get_metrics("name_3")
   @doc """
   Gets workers given pool name.
 
-iex> State.get_workers("name_1")
+    iex> State.get_workers("name_1")
     {:ok, result}
 
-iex> State.get_workers("name_2")
+    iex> State.get_workers("name_2")
     {:ok, result}
 
-iex> State.get_workers("name_3")
+    iex> State.get_workers("name_3")
     {:ok, result}
   """
   def get_workers(pool_name) do
@@ -293,13 +293,13 @@ iex> State.get_workers("name_3")
   @doc """
   Executes force health check.
 
-iex> State.force_health_check("name_1")
+    iex> State.force_health_check("name_1")
     result
 
-iex> State.force_health_check("name_2")
+    iex> State.force_health_check("name_2")
     result
 
-iex> State.force_health_check("name_3")
+    iex> State.force_health_check("name_3")
     result
   """
   def force_health_check(pool_name) do
@@ -324,13 +324,13 @@ iex> State.force_health_check("name_3")
   @doc """
   Executes report task failed.
 
-iex> State.report_task_failed("name_1", "id_1", arg_1)
+    iex> State.report_task_failed("name_1", "id_1", arg_1)
     result
 
-iex> State.report_task_failed("name_2", "id_2", arg_2)
+    iex> State.report_task_failed("name_2", "id_2", arg_2)
     result
 
-iex> State.report_task_failed("name_3", "id_3", arg_3)
+    iex> State.report_task_failed("name_3", "id_3", arg_3)
     result
   """
   def report_task_failed(pool_name, worker_pid, reason) do
@@ -344,13 +344,13 @@ iex> State.report_task_failed("name_3", "id_3", arg_3)
   @doc """
   Gets anomalies given pool name.
 
-iex> State.get_anomalies("name_1")
+    iex> State.get_anomalies("name_1")
     {:ok, result}
 
-iex> State.get_anomalies("name_2")
+    iex> State.get_anomalies("name_2")
     {:ok, result}
 
-iex> State.get_anomalies("name_3")
+    iex> State.get_anomalies("name_3")
     {:ok, result}
   """
   def get_anomalies(pool_name) do
@@ -364,13 +364,13 @@ iex> State.get_anomalies("name_3")
   @doc """
   Executes reset circuit breaker.
 
-iex> State.reset_circuit_breaker("name_1")
+    iex> State.reset_circuit_breaker("name_1")
     result
 
-iex> State.reset_circuit_breaker("name_2")
+    iex> State.reset_circuit_breaker("name_2")
     result
 
-iex> State.reset_circuit_breaker("name_3")
+    iex> State.reset_circuit_breaker("name_3")
     result
   """
   def reset_circuit_breaker(pool_name) do
@@ -386,13 +386,13 @@ iex> State.reset_circuit_breaker("name_3")
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -438,13 +438,13 @@ iex> State.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> State.handle_call(:value, arg_1, %{})
+    iex> State.handle_call(:value, arg_1, %{})
     result
 
-iex> State.handle_call(:value, arg_2, %{})
+    iex> State.handle_call(:value, arg_2, %{})
     result
 
-iex> State.handle_call(:value, arg_3, %{})
+    iex> State.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_health, _from, state) do
@@ -581,13 +581,13 @@ iex> State.handle_call(:value, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check, state) do

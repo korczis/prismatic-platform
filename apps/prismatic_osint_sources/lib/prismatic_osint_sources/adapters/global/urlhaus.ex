@@ -52,13 +52,13 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.init([])
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.init([])
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.init([])
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.init([])
     result
   """
   def init(opts) do
@@ -74,13 +74,13 @@ iex> PrismaticOsintSources.Adapters.Global.URLhaus.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -109,13 +109,13 @@ iex> PrismaticOsintSources.Adapters.Global.URLhaus.run(arg_3, %{})
   @doc """
   Executes lookup url.
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url("https://example.com/1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url("https://example.com/1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url("https://example.com/2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url("https://example.com/2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url("https://example.com/3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url("https://example.com/3", %{})
     result
   """
   def lookup_url(url, state) do
@@ -129,13 +129,13 @@ iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url("https://example.c
   @doc """
   Executes lookup host.
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(arg_3, %{})
     result
   """
   def lookup_host(host, state) do
@@ -149,13 +149,13 @@ iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(arg_3, %{})
   @doc """
   Executes lookup payload.
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(arg_3, %{})
     result
   """
   def lookup_payload(hash, state) do
@@ -170,13 +170,13 @@ iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(arg_3, %{})
   @doc """
   Executes search tag.
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(arg_3, %{})
     result
   """
   def search_tag(tag, state) do
@@ -190,13 +190,13 @@ iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(arg_3, %{})
   @doc """
   Executes search signature.
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_signature(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_signature(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_signature(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_signature(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_signature(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_signature(arg_3, %{})
     result
   """
   def search_signature(signature, state) do

@@ -86,13 +86,13 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Blackboard.start_link(arg_1)
+    iex> PrismaticClaude.Blackboard.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.start_link(arg_2)
+    iex> PrismaticClaude.Blackboard.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.start_link(arg_3)
+    iex> PrismaticClaude.Blackboard.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -104,13 +104,13 @@ iex> PrismaticClaude.Blackboard.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Blackboard.init([])
+    iex> PrismaticClaude.Blackboard.init([])
     result
 
-iex> PrismaticClaude.Blackboard.init([])
+    iex> PrismaticClaude.Blackboard.init([])
     result
 
-iex> PrismaticClaude.Blackboard.init([])
+    iex> PrismaticClaude.Blackboard.init([])
     result
   """
   def init(_opts) do
@@ -146,13 +146,13 @@ iex> PrismaticClaude.Blackboard.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Blackboard.handle_info(:value, %{})
+    iex> PrismaticClaude.Blackboard.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Blackboard.handle_info(:value, %{})
+    iex> PrismaticClaude.Blackboard.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Blackboard.handle_info(:value, %{})
+    iex> PrismaticClaude.Blackboard.handle_info(:value, %{})
     result
   """
   def handle_info(:breathe, state) do
@@ -178,13 +178,13 @@ iex> PrismaticClaude.Blackboard.handle_info(:value, %{})
   @doc """
   Handles call from 1-element tuple and given  from and given state.
 
-iex> PrismaticClaude.Blackboard.handle_call({1}, arg_1, %{})
+    iex> PrismaticClaude.Blackboard.handle_call({1}, arg_1, %{})
     result
 
-iex> PrismaticClaude.Blackboard.handle_call({2}, arg_2, %{})
+    iex> PrismaticClaude.Blackboard.handle_call({2}, arg_2, %{})
     result
 
-iex> PrismaticClaude.Blackboard.handle_call({3}, arg_3, %{})
+    iex> PrismaticClaude.Blackboard.handle_call({3}, arg_3, %{})
     result
   """
   def handle_call({:get_memory_status}, _from, state) do
@@ -213,13 +213,13 @@ iex> PrismaticClaude.Blackboard.handle_call({3}, arg_3, %{})
   @doc """
   Executes record nutrient entry.
 
-iex> PrismaticClaude.Blackboard.record_nutrient_entry(match_1)
+    iex> PrismaticClaude.Blackboard.record_nutrient_entry(match_1)
     result
 
-iex> PrismaticClaude.Blackboard.record_nutrient_entry(match_2)
+    iex> PrismaticClaude.Blackboard.record_nutrient_entry(match_2)
     result
 
-iex> PrismaticClaude.Blackboard.record_nutrient_entry(match_3)
+    iex> PrismaticClaude.Blackboard.record_nutrient_entry(match_3)
     result
   """
   def record_nutrient_entry(%TaskContext{} = context) do
@@ -254,13 +254,13 @@ iex> PrismaticClaude.Blackboard.record_nutrient_entry(match_3)
   @doc """
   Executes record routing decision.
 
-iex> PrismaticClaude.Blackboard.record_routing_decision(match_1, arg_1)
+    iex> PrismaticClaude.Blackboard.record_routing_decision(match_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.record_routing_decision(match_2, arg_2)
+    iex> PrismaticClaude.Blackboard.record_routing_decision(match_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.record_routing_decision(match_3, arg_3)
+    iex> PrismaticClaude.Blackboard.record_routing_decision(match_3, arg_3)
     result
   """
   def record_routing_decision(%TaskContext{} = context, routing_plan) do
@@ -301,13 +301,13 @@ iex> PrismaticClaude.Blackboard.record_routing_decision(match_3, arg_3)
   @doc """
   Executes record agent trace.
 
-iex> PrismaticClaude.Blackboard.record_agent_trace("id_1", "id_1", arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.record_agent_trace("id_1", "id_1", arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.record_agent_trace("id_2", "id_2", arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.record_agent_trace("id_2", "id_2", arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.record_agent_trace("id_3", "id_3", arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.record_agent_trace("id_3", "id_3", arg_3, arg_3, arg_3)
     result
   """
   def record_agent_trace(task_uuid, agent_id, stage, duration_ms, metadata \\ %{}) do
@@ -349,13 +349,13 @@ iex> PrismaticClaude.Blackboard.record_agent_trace("id_3", "id_3", arg_3, arg_3,
   @doc """
   Executes record response archive.
 
-iex> PrismaticClaude.Blackboard.record_response_archive("id_1", arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.record_response_archive("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.record_response_archive("id_2", arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.record_response_archive("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.record_response_archive("id_3", arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.record_response_archive("id_3", arg_3, arg_3)
     result
   """
   def record_response_archive(task_uuid, response, quality_score \\ nil) do
@@ -400,13 +400,13 @@ iex> PrismaticClaude.Blackboard.record_response_archive("id_3", arg_3, arg_3)
   @doc """
   Executes record evolution log.
 
-iex> PrismaticClaude.Blackboard.record_evolution_log(10, arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.record_evolution_log(10, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.record_evolution_log(20, arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.record_evolution_log(20, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.record_evolution_log(30, arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.record_evolution_log(30, arg_3, arg_3, arg_3)
     result
   """
   def record_evolution_log(cycle_number, mutations, selections, fitness_scores) do
@@ -449,13 +449,13 @@ iex> PrismaticClaude.Blackboard.record_evolution_log(30, arg_3, arg_3, arg_3)
   @doc """
   Executes record pattern emergence.
 
-iex> PrismaticClaude.Blackboard.record_pattern_emergence(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.record_pattern_emergence(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.record_pattern_emergence(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.record_pattern_emergence(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.record_pattern_emergence(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.record_pattern_emergence(arg_3, arg_3, arg_3)
     result
   """
   def record_pattern_emergence(pattern_type, pattern_data, confidence \\ 0.5) do
@@ -488,13 +488,13 @@ iex> PrismaticClaude.Blackboard.record_pattern_emergence(arg_3, arg_3, arg_3)
   @doc """
   Executes record system vitals.
 
-iex> PrismaticClaude.Blackboard.record_system_vitals(arg_1)
+    iex> PrismaticClaude.Blackboard.record_system_vitals(arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.record_system_vitals(arg_2)
+    iex> PrismaticClaude.Blackboard.record_system_vitals(arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.record_system_vitals(arg_3)
+    iex> PrismaticClaude.Blackboard.record_system_vitals(arg_3)
     result
   """
   def record_system_vitals(vitals) do
@@ -528,13 +528,13 @@ iex> PrismaticClaude.Blackboard.record_system_vitals(arg_3)
   @doc """
   Gets memories given type.
 
-iex> PrismaticClaude.Blackboard.get_memories(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.get_memories(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.Blackboard.get_memories(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.get_memories(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.Blackboard.get_memories(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.get_memories(arg_3, arg_3)
     {:ok, result}
   """
   def get_memories(type, time_range \\ :all) do
@@ -559,13 +559,13 @@ iex> PrismaticClaude.Blackboard.get_memories(arg_3, arg_3)
   @doc """
   Executes search patterns.
 
-iex> PrismaticClaude.Blackboard.search_patterns(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.search_patterns(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.search_patterns(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.search_patterns(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.search_patterns(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.search_patterns(arg_3, arg_3)
     result
   """
   def search_patterns(pattern_type, filters \\ %{}) do
@@ -617,13 +617,13 @@ iex> PrismaticClaude.Blackboard.search_patterns(arg_3, arg_3)
   @doc """
   Executes replay memory pattern.
 
-iex> PrismaticClaude.Blackboard.replay_memory_pattern(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.replay_memory_pattern(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.replay_memory_pattern(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.replay_memory_pattern(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.replay_memory_pattern(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.replay_memory_pattern(arg_3, arg_3)
     result
   """
   def replay_memory_pattern(pattern_type, time_range \\ :last_24h) do

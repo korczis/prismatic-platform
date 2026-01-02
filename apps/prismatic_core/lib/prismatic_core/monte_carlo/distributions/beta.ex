@@ -75,13 +75,13 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
   @doc """
   Executes sample.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample(%{})
     result
   """
   def sample(params) do
@@ -99,13 +99,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample(%{})
   @doc """
   Executes sample n.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample_n(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample_n(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample_n(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample_n(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample_n(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample_n(arg_3, %{})
     result
   """
   def sample_n(n, params) when is_integer(n) and n >= 0 do
@@ -124,13 +124,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample_n(arg_3, %{})
   @doc """
   Executes pdf.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.pdf(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.pdf(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.pdf(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.pdf(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.pdf(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.pdf(arg_3, %{})
     result
   """
   def pdf(x, params) when x >= 0 and x <= 1 do
@@ -155,13 +155,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.pdf(arg_3, %{})
   @doc """
   Executes log pdf.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.log_pdf(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.log_pdf(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.log_pdf(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.log_pdf(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.log_pdf(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.log_pdf(arg_3, %{})
     result
   """
   def log_pdf(x, params) when x > 0 and x < 1 do
@@ -179,13 +179,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.log_pdf(arg_3, %{})
   @doc """
   Executes cdf.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.cdf(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.cdf(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.cdf(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.cdf(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.cdf(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.cdf(arg_3, %{})
     result
   """
   def cdf(x, _params) when x <= 0, do: 0.0
@@ -202,13 +202,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.cdf(arg_3, %{})
   @doc """
   Executes quantile.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.quantile(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.quantile(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.quantile(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.quantile(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.quantile(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.quantile(arg_3, %{})
     result
   """
   def quantile(p, _params) when p <= 0, do: 0.0
@@ -227,13 +227,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.quantile(arg_3, %{})
   @doc """
   Executes mean.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.mean(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mean(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.mean(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mean(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.mean(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mean(%{})
     result
   """
   def mean(params) do
@@ -247,13 +247,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.mean(%{})
   @doc """
   Executes variance.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.variance(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.variance(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.variance(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.variance(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.variance(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.variance(%{})
     result
   """
   def variance(params) do
@@ -268,13 +268,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.variance(%{})
   @doc """
   Executes validate.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.validate(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.validate(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.validate(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.validate(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.validate(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.validate(%{})
     result
   """
   def validate(params) do
@@ -313,13 +313,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.validate(%{})
   @doc """
   Executes skewness.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.skewness(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.skewness(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.skewness(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.skewness(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.skewness(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.skewness(%{})
     result
   """
   def skewness(params) do
@@ -338,13 +338,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.skewness(%{})
   @doc """
   Executes kurtosis.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.kurtosis(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.kurtosis(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.kurtosis(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.kurtosis(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.kurtosis(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.kurtosis(%{})
     result
   """
   def kurtosis(params) do
@@ -369,13 +369,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.kurtosis(%{})
   @doc """
   Executes mode.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.mode(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mode(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.mode(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mode(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.mode(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mode(%{})
     result
   """
   def mode(params) do
@@ -410,13 +410,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.mode(%{})
   @doc """
   Executes entropy.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.entropy(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.entropy(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.entropy(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.entropy(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.entropy(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.entropy(%{})
     result
   """
   def entropy(params) do
@@ -438,13 +438,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.entropy(%{})
   @doc """
   Executes support.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.support(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.support(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.support(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.support(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.support(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.support(%{})
     result
   """
   def support(_params), do: {0.0, 1.0}
@@ -490,13 +490,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.support(%{})
   @doc """
   Creates from mean variance given mean and given variance.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.from_mean_variance(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.from_mean_variance(arg_1, arg_1)
     created_value
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.from_mean_variance(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.from_mean_variance(arg_2, arg_2)
     created_value
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.from_mean_variance(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.from_mean_variance(arg_3, arg_3)
     created_value
   """
   def from_mean_variance(mean, variance) when mean > 0 and mean < 1 and variance > 0 do
@@ -522,13 +522,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Beta.from_mean_variance(arg_3, arg_3
   @doc """
   Executes concentration.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.concentration(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.concentration(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.concentration(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.concentration(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Beta.concentration(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Beta.concentration(%{})
     result
   """
   def concentration(params) do

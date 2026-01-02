@@ -70,13 +70,13 @@ defmodule PrismaticOsintSources.Adapters.Global.IP2Location do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.init([])
     result
   """
   def init(opts) do
@@ -99,13 +99,13 @@ iex> PrismaticOsintSources.Adapters.Global.IP2Location.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -134,13 +134,13 @@ iex> PrismaticOsintSources.Adapters.Global.IP2Location.run(arg_3, %{})
   @doc """
   Executes lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.lookup(arg_3, %{})
     result
   """
   def lookup(ip, state) do
@@ -154,13 +154,13 @@ iex> PrismaticOsintSources.Adapters.Global.IP2Location.lookup(arg_3, %{})
   @doc """
   Checks proxy given ip and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.check_proxy(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.check_proxy(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.check_proxy(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.check_proxy(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.check_proxy(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.check_proxy(arg_3, %{})
     result
   """
   def check_proxy(ip, state) do
@@ -186,13 +186,13 @@ iex> PrismaticOsintSources.Adapters.Global.IP2Location.check_proxy(arg_3, %{})
   @doc """
   Gets domain given ip and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.get_domain(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.get_domain(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.get_domain(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.get_domain(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.IP2Location.get_domain(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IP2Location.get_domain(arg_3, %{})
     {:ok, result}
   """
   def get_domain(ip, state) do

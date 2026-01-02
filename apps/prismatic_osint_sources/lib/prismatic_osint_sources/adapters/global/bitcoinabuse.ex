@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinAbuse do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(arg_3, %{})
   @doc """
   Checks address given address and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(arg_3, %{})
     result
   """
   def check_address(address, state) do
@@ -139,13 +139,13 @@ iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(arg_3, %{}
   @doc """
   Gets reports given address and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.get_reports(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.get_reports(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.get_reports(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.get_reports(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.get_reports(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.get_reports(arg_3, %{})
     {:ok, result}
   """
   def get_reports(address, state) do

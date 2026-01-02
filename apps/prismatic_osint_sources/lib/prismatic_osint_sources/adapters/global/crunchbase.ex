@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Crunchbase do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Crunchbase.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Crunchbase.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Crunchbase.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Crunchbase.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Crunchbase.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Crunchbase.init([])
     result
   """
   def init(opts) do
@@ -106,13 +106,13 @@ iex> PrismaticOsintSources.Adapters.Global.Crunchbase.init([])
   @doc """
   Executes search organizations.
 
-iex> PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(arg_3, %{})
     result
   """
   def search_organizations(query, state) do
@@ -151,13 +151,13 @@ iex> PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(arg_3
   @doc """
   Gets organization given permalink and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Crunchbase.get_organization(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Crunchbase.get_organization(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Crunchbase.get_organization(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Crunchbase.get_organization(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Crunchbase.get_organization(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Crunchbase.get_organization(arg_3, %{})
     {:ok, result}
   """
   def get_organization(permalink, state) do

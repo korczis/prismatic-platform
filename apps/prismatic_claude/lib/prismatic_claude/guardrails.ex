@@ -85,13 +85,13 @@ defmodule PrismaticClaude.Guardrails do
   @doc """
   Checks irc given operation and given params.
 
-iex> PrismaticClaude.Guardrails.check_irc(arg_1, %{})
+    iex> PrismaticClaude.Guardrails.check_irc(arg_1, %{})
     result
 
-iex> PrismaticClaude.Guardrails.check_irc(arg_2, %{})
+    iex> PrismaticClaude.Guardrails.check_irc(arg_2, %{})
     result
 
-iex> PrismaticClaude.Guardrails.check_irc(arg_3, %{})
+    iex> PrismaticClaude.Guardrails.check_irc(arg_3, %{})
     result
   """
   def check_irc(operation, params) do
@@ -123,13 +123,13 @@ iex> PrismaticClaude.Guardrails.check_irc(arg_3, %{})
   @doc """
   Checks mcp given operation and given params.
 
-iex> PrismaticClaude.Guardrails.check_mcp(arg_1, %{})
+    iex> PrismaticClaude.Guardrails.check_mcp(arg_1, %{})
     result
 
-iex> PrismaticClaude.Guardrails.check_mcp(arg_2, %{})
+    iex> PrismaticClaude.Guardrails.check_mcp(arg_2, %{})
     result
 
-iex> PrismaticClaude.Guardrails.check_mcp(arg_3, %{})
+    iex> PrismaticClaude.Guardrails.check_mcp(arg_3, %{})
     result
   """
   def check_mcp(operation, params) do

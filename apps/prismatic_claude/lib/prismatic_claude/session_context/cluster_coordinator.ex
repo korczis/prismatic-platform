@@ -179,13 +179,13 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.start_link(arg_1)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.start_link(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.start_link(arg_2)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.start_link(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.start_link(arg_3)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -199,13 +199,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.start_link(arg_3)
   @doc """
   Executes join cluster.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.join_cluster(%{})
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.join_cluster(%{})
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.join_cluster(%{})
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.join_cluster(%{})
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.join_cluster(%{})
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.join_cluster(%{})
     result
   """
   def join_cluster(node_config) do
@@ -235,13 +235,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.join_cluster(%{})
   @doc """
   Executes transfer leadership.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.transfer_leadership("id_1")
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.transfer_leadership("id_1")
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.transfer_leadership("id_2")
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.transfer_leadership("id_2")
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.transfer_leadership("id_3")
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.transfer_leadership("id_3")
     result
   """
   def transfer_leadership(target_node_id) do
@@ -255,13 +255,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.transfer_leadership("id_3
   @doc """
   Notifies node joined given node id.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_joined("id_1")
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_joined("id_1")
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_joined("id_2")
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_joined("id_2")
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_joined("id_3")
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_joined("id_3")
     result
   """
   def notify_node_joined(node_id) do
@@ -275,13 +275,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_joined("id_3"
   @doc """
   Notifies node left given node id.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_left("id_1")
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_left("id_1")
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_left("id_2")
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_left("id_2")
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_left("id_3")
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_left("id_3")
     result
   """
   def notify_node_left(node_id) do
@@ -295,13 +295,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_left("id_3")
   @doc """
   Executes submit work.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.submit_work(arg_1)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.submit_work(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.submit_work(arg_2)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.submit_work(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.submit_work(arg_3)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.submit_work(arg_3)
     result
   """
   def submit_work(work_item) do
@@ -331,13 +331,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.submit_work(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.init([])
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.init([])
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.init([])
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.init([])
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.init([])
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.init([])
     result
   """
   def init(_opts) do
@@ -403,13 +403,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_topology, _from, state) do
@@ -556,13 +556,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_call(arg_3, arg_3,
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_info(:value, %{})
     result
   """
   def handle_info(:election_timeout, state) do
@@ -750,13 +750,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_info(:value, %{})
   @doc """
   Receives heartbeat given heartbeat message.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_heartbeat(arg_1)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_heartbeat(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_heartbeat(arg_2)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_heartbeat(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_heartbeat(arg_3)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_heartbeat(arg_3)
     result
   """
   def receive_heartbeat(heartbeat_message) do
@@ -794,13 +794,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_heartbeat(arg_3)
   @doc """
   Executes accept leadership.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.accept_leadership(arg_1)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.accept_leadership(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.accept_leadership(arg_2)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.accept_leadership(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.accept_leadership(arg_3)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.accept_leadership(arg_3)
     result
   """
   def accept_leadership(notification) do
@@ -866,13 +866,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.accept_leadership(arg_3)
   @doc """
   Executes work given work message.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.execute_work(arg_1)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.execute_work(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.execute_work(arg_2)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.execute_work(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.execute_work(arg_3)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.execute_work(arg_3)
     result
   """
   def execute_work(work_message) do
@@ -1000,13 +1000,13 @@ iex> PrismaticClaude.SessionContext.ClusterCoordinator.execute_work(arg_3)
   @doc """
   Receives topology given topology message.
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_topology(arg_1)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_topology(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_topology(arg_2)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_topology(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_topology(arg_3)
+    iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_topology(arg_3)
     result
   """
   def receive_topology(topology_message) do

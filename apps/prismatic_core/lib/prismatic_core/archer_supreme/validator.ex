@@ -14,13 +14,13 @@ defmodule PrismaticCore.ArcherSupreme.Validator do
   @doc """
   Executes validate.
 
-iex> PrismaticCore.ArcherSupreme.Validator.validate(arg_1)
+    iex> PrismaticCore.ArcherSupreme.Validator.validate(arg_1)
     result
 
-iex> PrismaticCore.ArcherSupreme.Validator.validate(arg_2)
+    iex> PrismaticCore.ArcherSupreme.Validator.validate(arg_2)
     result
 
-iex> PrismaticCore.ArcherSupreme.Validator.validate(arg_3)
+    iex> PrismaticCore.ArcherSupreme.Validator.validate(arg_3)
     result
   """
   def validate(type) do

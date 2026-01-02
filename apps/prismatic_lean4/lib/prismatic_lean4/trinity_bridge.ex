@@ -18,13 +18,13 @@ defmodule PrismaticLean4.TrinityBridge do
   @doc """
   Starts link given opts.
 
-iex> PrismaticLean4.TrinityBridge.start_link([])
+    iex> PrismaticLean4.TrinityBridge.start_link([])
     result
 
-iex> PrismaticLean4.TrinityBridge.start_link([])
+    iex> PrismaticLean4.TrinityBridge.start_link([])
     result
 
-iex> PrismaticLean4.TrinityBridge.start_link([])
+    iex> PrismaticLean4.TrinityBridge.start_link([])
     result
   """
   def start_link(opts) do
@@ -142,13 +142,13 @@ iex> PrismaticLean4.TrinityBridge.start_link([])
   @doc """
   Handles info given state.
 
-iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
+    iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
     result
 
-iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
+    iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
     result
 
-iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
+    iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
     result
   """
   def handle_info(:initialize_trinity_bridge, state) do

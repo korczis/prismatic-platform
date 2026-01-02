@@ -100,13 +100,13 @@ defmodule PVM.Scheduler.CostBudget do
   @doc """
   Executes new.
 
-iex> PVM.Scheduler.CostBudget.new(arg_1)
+    iex> PVM.Scheduler.CostBudget.new(arg_1)
     result
 
-iex> PVM.Scheduler.CostBudget.new(arg_2)
+    iex> PVM.Scheduler.CostBudget.new(arg_2)
     result
 
-iex> PVM.Scheduler.CostBudget.new(arg_3)
+    iex> PVM.Scheduler.CostBudget.new(arg_3)
     result
   """
   def new(config \\ %{}) do
@@ -195,13 +195,13 @@ iex> PVM.Scheduler.CostBudget.new(arg_3)
   @doc """
   Executes record cost.
 
-iex> PVM.Scheduler.CostBudget.record_cost(match_1, arg_1)
+    iex> PVM.Scheduler.CostBudget.record_cost(match_1, arg_1)
     result
 
-iex> PVM.Scheduler.CostBudget.record_cost(match_2, arg_2)
+    iex> PVM.Scheduler.CostBudget.record_cost(match_2, arg_2)
     result
 
-iex> PVM.Scheduler.CostBudget.record_cost(match_3, arg_3)
+    iex> PVM.Scheduler.CostBudget.record_cost(match_3, arg_3)
     result
   """
   def record_cost(%__MODULE__{} = budget, actual_cost) do
@@ -225,13 +225,13 @@ iex> PVM.Scheduler.CostBudget.record_cost(match_3, arg_3)
   @doc """
   Executes remaining percentage.
 
-iex> PVM.Scheduler.CostBudget.remaining_percentage(match_1)
+    iex> PVM.Scheduler.CostBudget.remaining_percentage(match_1)
     result
 
-iex> PVM.Scheduler.CostBudget.remaining_percentage(match_2)
+    iex> PVM.Scheduler.CostBudget.remaining_percentage(match_2)
     result
 
-iex> PVM.Scheduler.CostBudget.remaining_percentage(match_3)
+    iex> PVM.Scheduler.CostBudget.remaining_percentage(match_3)
     result
   """
   def remaining_percentage(%__MODULE__{} = budget) do
@@ -253,13 +253,13 @@ iex> PVM.Scheduler.CostBudget.remaining_percentage(match_3)
   @doc """
   Calculates priority modifier.
 
-iex> PVM.Scheduler.CostBudget.calculate_priority_modifier(match_1, match_1)
+    iex> PVM.Scheduler.CostBudget.calculate_priority_modifier(match_1, match_1)
     result
 
-iex> PVM.Scheduler.CostBudget.calculate_priority_modifier(match_2, match_2)
+    iex> PVM.Scheduler.CostBudget.calculate_priority_modifier(match_2, match_2)
     result
 
-iex> PVM.Scheduler.CostBudget.calculate_priority_modifier(match_3, match_3)
+    iex> PVM.Scheduler.CostBudget.calculate_priority_modifier(match_3, match_3)
     result
   """
   def calculate_priority_modifier(%__MODULE__{} = budget, %Estimate{} = estimate) do
@@ -305,13 +305,13 @@ iex> PVM.Scheduler.CostBudget.calculate_priority_modifier(match_3, match_3)
   @doc """
   Executes reorder by cost efficiency.
 
-iex> PVM.Scheduler.CostBudget.reorder_by_cost_efficiency(match_1, arg_1)
+    iex> PVM.Scheduler.CostBudget.reorder_by_cost_efficiency(match_1, arg_1)
     result
 
-iex> PVM.Scheduler.CostBudget.reorder_by_cost_efficiency(match_2, arg_2)
+    iex> PVM.Scheduler.CostBudget.reorder_by_cost_efficiency(match_2, arg_2)
     result
 
-iex> PVM.Scheduler.CostBudget.reorder_by_cost_efficiency(match_3, arg_3)
+    iex> PVM.Scheduler.CostBudget.reorder_by_cost_efficiency(match_3, arg_3)
     result
   """
   def reorder_by_cost_efficiency(%__MODULE__{} = budget, instruction_estimates) do
@@ -332,13 +332,13 @@ iex> PVM.Scheduler.CostBudget.reorder_by_cost_efficiency(match_3, arg_3)
   @doc """
   Executes status.
 
-iex> PVM.Scheduler.CostBudget.status(match_1)
+    iex> PVM.Scheduler.CostBudget.status(match_1)
     result
 
-iex> PVM.Scheduler.CostBudget.status(match_2)
+    iex> PVM.Scheduler.CostBudget.status(match_2)
     result
 
-iex> PVM.Scheduler.CostBudget.status(match_3)
+    iex> PVM.Scheduler.CostBudget.status(match_3)
     result
   """
   def status(%__MODULE__{} = budget) do

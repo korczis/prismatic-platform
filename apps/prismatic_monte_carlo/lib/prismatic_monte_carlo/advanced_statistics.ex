@@ -65,13 +65,13 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   @doc """
   Executes one sample t test.
 
-iex> PrismaticMonteCarlo.Statistics.one_sample_t_test(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.one_sample_t_test(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.one_sample_t_test(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.one_sample_t_test(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.one_sample_t_test(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.one_sample_t_test(arg_3, arg_3)
     result
   """
   def one_sample_t_test(samples, opts \\ []) when is_list(samples) do
@@ -128,13 +128,13 @@ iex> PrismaticMonteCarlo.Statistics.one_sample_t_test(arg_3, arg_3)
   @doc """
   Executes two sample t test.
 
-iex> PrismaticMonteCarlo.Statistics.two_sample_t_test(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.two_sample_t_test(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.two_sample_t_test(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.two_sample_t_test(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.two_sample_t_test(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.two_sample_t_test(arg_3, arg_3, arg_3)
     result
   """
   def two_sample_t_test(sample1, sample2, opts \\ []) do
@@ -194,13 +194,13 @@ iex> PrismaticMonteCarlo.Statistics.two_sample_t_test(arg_3, arg_3, arg_3)
   @doc """
   Executes chi squared test.
 
-iex> PrismaticMonteCarlo.Statistics.chi_squared_test(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.chi_squared_test(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.chi_squared_test(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.chi_squared_test(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.chi_squared_test(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.chi_squared_test(arg_3, arg_3, arg_3)
     result
   """
   def chi_squared_test(observed, expected, opts \\ []) do
@@ -241,13 +241,13 @@ iex> PrismaticMonteCarlo.Statistics.chi_squared_test(arg_3, arg_3, arg_3)
   @doc """
   Executes mann whitney u.
 
-iex> PrismaticMonteCarlo.Statistics.mann_whitney_u(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.mann_whitney_u(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.mann_whitney_u(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.mann_whitney_u(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.mann_whitney_u(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.mann_whitney_u(arg_3, arg_3, arg_3)
     result
   """
   def mann_whitney_u(sample1, sample2, opts \\ []) do
@@ -310,13 +310,13 @@ iex> PrismaticMonteCarlo.Statistics.mann_whitney_u(arg_3, arg_3, arg_3)
   @doc """
   Executes bootstrap bca.
 
-iex> PrismaticMonteCarlo.Statistics.bootstrap_bca(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.bootstrap_bca(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.bootstrap_bca(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.bootstrap_bca(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.bootstrap_bca(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.bootstrap_bca(arg_3, arg_3)
     result
   """
   def bootstrap_bca(samples, opts \\ []) do
@@ -392,13 +392,13 @@ iex> PrismaticMonteCarlo.Statistics.bootstrap_bca(arg_3, arg_3)
   @doc """
   Executes permutation test.
 
-iex> PrismaticMonteCarlo.Statistics.permutation_test(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.permutation_test(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.permutation_test(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.permutation_test(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.permutation_test(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.permutation_test(arg_3, arg_3, arg_3)
     result
   """
   def permutation_test(sample1, sample2, opts \\ []) do
@@ -453,13 +453,13 @@ iex> PrismaticMonteCarlo.Statistics.permutation_test(arg_3, arg_3, arg_3)
   @doc """
   Executes bayesian proportion.
 
-iex> PrismaticMonteCarlo.Statistics.bayesian_proportion(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.bayesian_proportion(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.bayesian_proportion(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.bayesian_proportion(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.bayesian_proportion(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.bayesian_proportion(arg_3, arg_3, arg_3)
     result
   """
   def bayesian_proportion(successes, total, opts \\ []) do
@@ -512,13 +512,13 @@ iex> PrismaticMonteCarlo.Statistics.bayesian_proportion(arg_3, arg_3, arg_3)
   @doc """
   Executes bayesian ab test.
 
-iex> PrismaticMonteCarlo.Statistics.bayesian_ab_test(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.bayesian_ab_test(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.bayesian_ab_test(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.bayesian_ab_test(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.bayesian_ab_test(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.bayesian_ab_test(arg_3, arg_3, arg_3)
     result
   """
   def bayesian_ab_test(group_a, group_b, opts \\ []) do
@@ -591,13 +591,13 @@ iex> PrismaticMonteCarlo.Statistics.bayesian_ab_test(arg_3, arg_3, arg_3)
   @doc """
   Executes sample size calculation.
 
-iex> PrismaticMonteCarlo.Statistics.sample_size_calculation(arg_1)
+    iex> PrismaticMonteCarlo.Statistics.sample_size_calculation(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.sample_size_calculation(arg_2)
+    iex> PrismaticMonteCarlo.Statistics.sample_size_calculation(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.sample_size_calculation(arg_3)
+    iex> PrismaticMonteCarlo.Statistics.sample_size_calculation(arg_3)
     result
   """
   def sample_size_calculation(opts \\ []) do
@@ -636,13 +636,13 @@ iex> PrismaticMonteCarlo.Statistics.sample_size_calculation(arg_3)
   @doc """
   Executes power calculation.
 
-iex> PrismaticMonteCarlo.Statistics.power_calculation(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.power_calculation(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.power_calculation(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.power_calculation(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.power_calculation(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.power_calculation(arg_3, arg_3, arg_3)
     result
   """
   def power_calculation(sample_size, effect_size, opts \\ []) do
@@ -678,13 +678,13 @@ iex> PrismaticMonteCarlo.Statistics.power_calculation(arg_3, arg_3, arg_3)
   @doc """
   Executes effect sizes.
 
-iex> PrismaticMonteCarlo.Statistics.effect_sizes(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.effect_sizes(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.effect_sizes(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.effect_sizes(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.effect_sizes(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.effect_sizes(arg_3, arg_3)
     result
   """
   def effect_sizes(sample1, sample2) do
@@ -735,13 +735,13 @@ iex> PrismaticMonteCarlo.Statistics.effect_sizes(arg_3, arg_3)
   @doc """
   Executes correlation with ci.
 
-iex> PrismaticMonteCarlo.Statistics.correlation_with_ci(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Statistics.correlation_with_ci(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.correlation_with_ci(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Statistics.correlation_with_ci(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.correlation_with_ci(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Statistics.correlation_with_ci(arg_3, arg_3, arg_3)
     result
   """
   def correlation_with_ci(x, y, opts \\ []) do
@@ -1011,13 +1011,13 @@ defmodule PrismaticMonteCarlo.Statistics do
   @doc """
   Executes mean.
 
-iex> PrismaticMonteCarlo.Statistics.mean(arg_1)
+    iex> PrismaticMonteCarlo.Statistics.mean(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.mean(arg_2)
+    iex> PrismaticMonteCarlo.Statistics.mean(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.mean(arg_3)
+    iex> PrismaticMonteCarlo.Statistics.mean(arg_3)
     result
   """
   def mean([]), do: 0.0
@@ -1027,13 +1027,13 @@ iex> PrismaticMonteCarlo.Statistics.mean(arg_3)
   @doc """
   Executes variance.
 
-iex> PrismaticMonteCarlo.Statistics.variance(arg_1)
+    iex> PrismaticMonteCarlo.Statistics.variance(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Statistics.variance(arg_2)
+    iex> PrismaticMonteCarlo.Statistics.variance(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Statistics.variance(arg_3)
+    iex> PrismaticMonteCarlo.Statistics.variance(arg_3)
     result
   """
   def variance([]), do: 0.0
@@ -1049,13 +1049,13 @@ iex> PrismaticMonteCarlo.Statistics.variance(arg_3)
   @doc """
   Executes std dev.
 
-iex> PrismaticMonteCarlo.Statistics.std_dev([1])
+    iex> PrismaticMonteCarlo.Statistics.std_dev([1])
     result
 
-iex> PrismaticMonteCarlo.Statistics.std_dev([2])
+    iex> PrismaticMonteCarlo.Statistics.std_dev([2])
     result
 
-iex> PrismaticMonteCarlo.Statistics.std_dev([3])
+    iex> PrismaticMonteCarlo.Statistics.std_dev([3])
     result
   """
   def std_dev(list) do

@@ -28,13 +28,13 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
   @doc """
   Gets investigation given investigation id.
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_1")
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_2")
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_3")
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_3")
     {:ok, result}
   """
   def get_investigation(investigation_id) do
@@ -81,13 +81,13 @@ iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_3")
   @doc """
   Gets investigation artifacts given investigation id.
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_1")
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_2")
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_3")
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_3")
     {:ok, result}
   """
   def get_investigation_artifacts(investigation_id) do
@@ -119,13 +119,13 @@ iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifact
   @doc """
   Gets pvm execution data given investigation id.
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_1")
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_2")
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_3")
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_3")
     {:ok, result}
   """
   def get_pvm_execution_data(investigation_id) do
@@ -157,13 +157,13 @@ iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id
   @doc """
   Gets system health.
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
+    iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
     {:ok, result}
   """
   def get_system_health() do

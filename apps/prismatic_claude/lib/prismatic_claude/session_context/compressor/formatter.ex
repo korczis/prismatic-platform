@@ -49,13 +49,13 @@ defmodule PrismaticClaude.SessionContext.Compressor.Formatter do
   @doc """
   Executes format.
 
-iex> PrismaticClaude.SessionContext.Compressor.Formatter.format(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.Compressor.Formatter.format(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.Compressor.Formatter.format(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.Compressor.Formatter.format(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.Compressor.Formatter.format(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.Compressor.Formatter.format(arg_3, arg_3, arg_3)
     result
   """
   def format(critical, summarized, opts \\ []) do

@@ -97,13 +97,13 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.start_link(arg_1)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.start_link(arg_2)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.start_link(arg_3)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -145,13 +145,13 @@ iex> PrismaticPerimeter.Core.TrustBoundaries.start_link(arg_3)
   @doc """
   Verifies evidence given evidence.
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.verify_evidence("id_1")
+    iex> PrismaticPerimeter.Core.TrustBoundaries.verify_evidence("id_1")
     result
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.verify_evidence("id_2")
+    iex> PrismaticPerimeter.Core.TrustBoundaries.verify_evidence("id_2")
     result
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.verify_evidence("id_3")
+    iex> PrismaticPerimeter.Core.TrustBoundaries.verify_evidence("id_3")
     result
   """
   def verify_evidence(evidence) do
@@ -180,13 +180,13 @@ iex> PrismaticPerimeter.Core.TrustBoundaries.verify_evidence("id_3")
   @doc """
   Executes replay snapshot.
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.replay_snapshot(arg_1)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.replay_snapshot(arg_1)
     result
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.replay_snapshot(arg_2)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.replay_snapshot(arg_2)
     result
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.replay_snapshot(arg_3)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.replay_snapshot(arg_3)
     result
   """
   def replay_snapshot(snapshot) do
@@ -200,13 +200,13 @@ iex> PrismaticPerimeter.Core.TrustBoundaries.replay_snapshot(arg_3)
   @doc """
   Gets violations given tenant id.
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.get_violations("id_1", arg_1)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.get_violations("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.get_violations("id_2", arg_2)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.get_violations("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.get_violations("id_3", arg_3)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.get_violations("id_3", arg_3)
     {:ok, result}
   """
   def get_violations(tenant_id, opts \\ []) do
@@ -222,13 +222,13 @@ iex> PrismaticPerimeter.Core.TrustBoundaries.get_violations("id_3", arg_3)
   @doc """
   Executes register resource.
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.register_resource("id_1", "id_1", arg_1)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.register_resource("id_1", "id_1", arg_1)
     result
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.register_resource("id_2", "id_2", arg_2)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.register_resource("id_2", "id_2", arg_2)
     result
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.register_resource("id_3", "id_3", arg_3)
+    iex> PrismaticPerimeter.Core.TrustBoundaries.register_resource("id_3", "id_3", arg_3)
     result
   """
   def register_resource(tenant_id, resource_id, metadata \\ %{}) do
@@ -242,13 +242,13 @@ iex> PrismaticPerimeter.Core.TrustBoundaries.register_resource("id_3", "id_3", a
   @doc """
   Gets last evidence hash given tenant id.
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.get_last_evidence_hash("id_1")
+    iex> PrismaticPerimeter.Core.TrustBoundaries.get_last_evidence_hash("id_1")
     {:ok, result}
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.get_last_evidence_hash("id_2")
+    iex> PrismaticPerimeter.Core.TrustBoundaries.get_last_evidence_hash("id_2")
     {:ok, result}
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.get_last_evidence_hash("id_3")
+    iex> PrismaticPerimeter.Core.TrustBoundaries.get_last_evidence_hash("id_3")
     {:ok, result}
   """
   def get_last_evidence_hash(tenant_id) do
@@ -264,13 +264,13 @@ iex> PrismaticPerimeter.Core.TrustBoundaries.get_last_evidence_hash("id_3")
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.init([])
+    iex> PrismaticPerimeter.Core.TrustBoundaries.init([])
     result
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.init([])
+    iex> PrismaticPerimeter.Core.TrustBoundaries.init([])
     result
 
-iex> PrismaticPerimeter.Core.TrustBoundaries.init([])
+    iex> PrismaticPerimeter.Core.TrustBoundaries.init([])
     result
   """
   def init(_opts) do

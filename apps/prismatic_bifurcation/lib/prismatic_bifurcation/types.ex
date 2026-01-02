@@ -326,13 +326,13 @@ defmodule PrismaticBifurcation.Types do
   @doc """
   Executes classify.
 
-iex> PrismaticBifurcation.Types.classify(match_1)
+    iex> PrismaticBifurcation.Types.classify(match_1)
     result
 
-iex> PrismaticBifurcation.Types.classify(match_2)
+    iex> PrismaticBifurcation.Types.classify(match_2)
     result
 
-iex> PrismaticBifurcation.Types.classify(match_3)
+    iex> PrismaticBifurcation.Types.classify(match_3)
     result
   """
   def classify(%{eigenvalues: eigenvals} = context) when is_list(eigenvals) do

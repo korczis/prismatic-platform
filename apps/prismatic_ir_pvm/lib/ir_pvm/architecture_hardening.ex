@@ -119,13 +119,13 @@ defmodule IRPVM.ArchitectureHardening do
   @doc """
   Starts link.
 
-iex> IRPVM.ArchitectureHardening.start_link(arg_1)
+    iex> IRPVM.ArchitectureHardening.start_link(arg_1)
     result
 
-iex> IRPVM.ArchitectureHardening.start_link(arg_2)
+    iex> IRPVM.ArchitectureHardening.start_link(arg_2)
     result
 
-iex> IRPVM.ArchitectureHardening.start_link(arg_3)
+    iex> IRPVM.ArchitectureHardening.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -137,13 +137,13 @@ iex> IRPVM.ArchitectureHardening.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> IRPVM.ArchitectureHardening.init([])
+    iex> IRPVM.ArchitectureHardening.init([])
     result
 
-iex> IRPVM.ArchitectureHardening.init([])
+    iex> IRPVM.ArchitectureHardening.init([])
     result
 
-iex> IRPVM.ArchitectureHardening.init([])
+    iex> IRPVM.ArchitectureHardening.init([])
     result
   """
   def init(_opts) do
@@ -196,13 +196,13 @@ iex> IRPVM.ArchitectureHardening.init([])
   @doc """
   Executes inject timestamp.
 
-iex> IRPVM.ArchitectureHardening.inject_timestamp(arg_1, arg_1)
+    iex> IRPVM.ArchitectureHardening.inject_timestamp(arg_1, arg_1)
     result
 
-iex> IRPVM.ArchitectureHardening.inject_timestamp(arg_2, arg_2)
+    iex> IRPVM.ArchitectureHardening.inject_timestamp(arg_2, arg_2)
     result
 
-iex> IRPVM.ArchitectureHardening.inject_timestamp(arg_3, arg_3)
+    iex> IRPVM.ArchitectureHardening.inject_timestamp(arg_3, arg_3)
     result
   """
   def inject_timestamp(source, context \\ %{}) when is_atom(source) do
@@ -286,13 +286,13 @@ iex> IRPVM.ArchitectureHardening.inject_timestamp(arg_3, arg_3)
   @doc """
   Executes enrich metadata.
 
-iex> IRPVM.ArchitectureHardening.enrich_metadata(arg_1, arg_1, arg_1)
+    iex> IRPVM.ArchitectureHardening.enrich_metadata(arg_1, arg_1, arg_1)
     result
 
-iex> IRPVM.ArchitectureHardening.enrich_metadata(arg_2, arg_2, arg_2)
+    iex> IRPVM.ArchitectureHardening.enrich_metadata(arg_2, arg_2, arg_2)
     result
 
-iex> IRPVM.ArchitectureHardening.enrich_metadata(arg_3, arg_3, arg_3)
+    iex> IRPVM.ArchitectureHardening.enrich_metadata(arg_3, arg_3, arg_3)
     result
   """
   def enrich_metadata(original_metadata, enrichment, enrichment_source)
@@ -339,13 +339,13 @@ iex> IRPVM.ArchitectureHardening.enrich_metadata(arg_3, arg_3, arg_3)
   @doc """
   Gets current metadata from the map.
 
-iex> IRPVM.ArchitectureHardening.get_current_metadata(%{key: "value"})
+    iex> IRPVM.ArchitectureHardening.get_current_metadata(%{key: "value"})
     {:ok, result}
 
-iex> IRPVM.ArchitectureHardening.get_current_metadata(%{key: "value"})
+    iex> IRPVM.ArchitectureHardening.get_current_metadata(%{key: "value"})
     {:ok, result}
 
-iex> IRPVM.ArchitectureHardening.get_current_metadata(%{key: "value"})
+    iex> IRPVM.ArchitectureHardening.get_current_metadata(%{key: "value"})
     {:ok, result}
   """
   def get_current_metadata(%{current: current}), do: current
@@ -424,13 +424,13 @@ iex> IRPVM.ArchitectureHardening.get_current_metadata(%{key: "value"})
   @doc """
   Gets session context given session id.
 
-iex> IRPVM.ArchitectureHardening.get_session_context("id_1")
+    iex> IRPVM.ArchitectureHardening.get_session_context("id_1")
     {:ok, result}
 
-iex> IRPVM.ArchitectureHardening.get_session_context("id_2")
+    iex> IRPVM.ArchitectureHardening.get_session_context("id_2")
     {:ok, result}
 
-iex> IRPVM.ArchitectureHardening.get_session_context("id_3")
+    iex> IRPVM.ArchitectureHardening.get_session_context("id_3")
     {:ok, result}
   """
   def get_session_context(session_id) when is_binary(session_id) do
@@ -463,13 +463,13 @@ iex> IRPVM.ArchitectureHardening.get_session_context("id_3")
   @doc """
   Updates session context given session id and given updates.
 
-iex> IRPVM.ArchitectureHardening.update_session_context("id_1", ~D[2024-01-01])
+    iex> IRPVM.ArchitectureHardening.update_session_context("id_1", ~D[2024-01-01])
     {:ok, updated}
 
-iex> IRPVM.ArchitectureHardening.update_session_context("id_2", ~D[2024-01-02])
+    iex> IRPVM.ArchitectureHardening.update_session_context("id_2", ~D[2024-01-02])
     {:ok, updated}
 
-iex> IRPVM.ArchitectureHardening.update_session_context("id_3", ~D[2024-01-03])
+    iex> IRPVM.ArchitectureHardening.update_session_context("id_3", ~D[2024-01-03])
     {:ok, updated}
   """
   def update_session_context(session_id, updates) when is_binary(session_id) and is_map(updates) do
@@ -582,13 +582,13 @@ iex> IRPVM.ArchitectureHardening.update_session_context("id_3", ~D[2024-01-03])
   @doc """
   Parses blackboard key given key.
 
-iex> IRPVM.ArchitectureHardening.parse_blackboard_key(arg_1)
+    iex> IRPVM.ArchitectureHardening.parse_blackboard_key(arg_1)
     {:ok, parsed}
 
-iex> IRPVM.ArchitectureHardening.parse_blackboard_key(arg_2)
+    iex> IRPVM.ArchitectureHardening.parse_blackboard_key(arg_2)
     {:ok, parsed}
 
-iex> IRPVM.ArchitectureHardening.parse_blackboard_key(arg_3)
+    iex> IRPVM.ArchitectureHardening.parse_blackboard_key(arg_3)
     {:ok, parsed}
   """
   def parse_blackboard_key(key) when is_binary(key) do
@@ -656,13 +656,13 @@ iex> IRPVM.ArchitectureHardening.parse_blackboard_key(arg_3)
   @doc """
   Executes track mcp call.
 
-iex> IRPVM.ArchitectureHardening.track_mcp_call("id_1", arg_1, arg_1, arg_1)
+    iex> IRPVM.ArchitectureHardening.track_mcp_call("id_1", arg_1, arg_1, arg_1)
     result
 
-iex> IRPVM.ArchitectureHardening.track_mcp_call("id_2", arg_2, arg_2, arg_2)
+    iex> IRPVM.ArchitectureHardening.track_mcp_call("id_2", arg_2, arg_2, arg_2)
     result
 
-iex> IRPVM.ArchitectureHardening.track_mcp_call("id_3", arg_3, arg_3, arg_3)
+    iex> IRPVM.ArchitectureHardening.track_mcp_call("id_3", arg_3, arg_3, arg_3)
     result
   """
   def track_mcp_call(execution_id, tool, args, opts \\ [])
@@ -699,13 +699,13 @@ iex> IRPVM.ArchitectureHardening.track_mcp_call("id_3", arg_3, arg_3, arg_3)
   @doc """
   Executes record mcp result.
 
-iex> IRPVM.ArchitectureHardening.record_mcp_result("id_1", "id_1", arg_1, arg_1)
+    iex> IRPVM.ArchitectureHardening.record_mcp_result("id_1", "id_1", arg_1, arg_1)
     result
 
-iex> IRPVM.ArchitectureHardening.record_mcp_result("id_2", "id_2", arg_2, arg_2)
+    iex> IRPVM.ArchitectureHardening.record_mcp_result("id_2", "id_2", arg_2, arg_2)
     result
 
-iex> IRPVM.ArchitectureHardening.record_mcp_result("id_3", "id_3", arg_3, arg_3)
+    iex> IRPVM.ArchitectureHardening.record_mcp_result("id_3", "id_3", arg_3, arg_3)
     result
   """
   def record_mcp_result(execution_id, call_id, result, status \\ :completed)
@@ -740,13 +740,13 @@ iex> IRPVM.ArchitectureHardening.record_mcp_result("id_3", "id_3", arg_3, arg_3)
   @doc """
   Gets provenance chain given execution id and given call id.
 
-iex> IRPVM.ArchitectureHardening.get_provenance_chain("id_1", "id_1")
+    iex> IRPVM.ArchitectureHardening.get_provenance_chain("id_1", "id_1")
     {:ok, result}
 
-iex> IRPVM.ArchitectureHardening.get_provenance_chain("id_2", "id_2")
+    iex> IRPVM.ArchitectureHardening.get_provenance_chain("id_2", "id_2")
     {:ok, result}
 
-iex> IRPVM.ArchitectureHardening.get_provenance_chain("id_3", "id_3")
+    iex> IRPVM.ArchitectureHardening.get_provenance_chain("id_3", "id_3")
     {:ok, result}
   """
   def get_provenance_chain(execution_id, call_id) when is_binary(execution_id) and is_binary(call_id) do
@@ -780,13 +780,13 @@ iex> IRPVM.ArchitectureHardening.get_provenance_chain("id_3", "id_3")
   @doc """
   Creates replay checksum given execution id and given state.
 
-iex> IRPVM.ArchitectureHardening.create_replay_checksum("id_1", %{}, arg_1)
+    iex> IRPVM.ArchitectureHardening.create_replay_checksum("id_1", %{}, arg_1)
     {:ok, struct}
 
-iex> IRPVM.ArchitectureHardening.create_replay_checksum("id_2", %{}, arg_2)
+    iex> IRPVM.ArchitectureHardening.create_replay_checksum("id_2", %{}, arg_2)
     {:ok, struct}
 
-iex> IRPVM.ArchitectureHardening.create_replay_checksum("id_3", %{}, arg_3)
+    iex> IRPVM.ArchitectureHardening.create_replay_checksum("id_3", %{}, arg_3)
     {:ok, struct}
   """
   def create_replay_checksum(execution_id, state, opts \\ [])
@@ -830,13 +830,13 @@ iex> IRPVM.ArchitectureHardening.create_replay_checksum("id_3", %{}, arg_3)
   @doc """
   Verifies replay checksum given execution id and given expected checksum and given current state.
 
-iex> IRPVM.ArchitectureHardening.verify_replay_checksum("id_1", arg_1, %{})
+    iex> IRPVM.ArchitectureHardening.verify_replay_checksum("id_1", arg_1, %{})
     result
 
-iex> IRPVM.ArchitectureHardening.verify_replay_checksum("id_2", arg_2, %{})
+    iex> IRPVM.ArchitectureHardening.verify_replay_checksum("id_2", arg_2, %{})
     result
 
-iex> IRPVM.ArchitectureHardening.verify_replay_checksum("id_3", arg_3, %{})
+    iex> IRPVM.ArchitectureHardening.verify_replay_checksum("id_3", arg_3, %{})
     result
   """
   def verify_replay_checksum(execution_id, expected_checksum, current_state)
@@ -866,13 +866,13 @@ iex> IRPVM.ArchitectureHardening.verify_replay_checksum("id_3", arg_3, %{})
   @doc """
   Gets execution checksums given execution id.
 
-iex> IRPVM.ArchitectureHardening.get_execution_checksums("id_1")
+    iex> IRPVM.ArchitectureHardening.get_execution_checksums("id_1")
     {:ok, result}
 
-iex> IRPVM.ArchitectureHardening.get_execution_checksums("id_2")
+    iex> IRPVM.ArchitectureHardening.get_execution_checksums("id_2")
     {:ok, result}
 
-iex> IRPVM.ArchitectureHardening.get_execution_checksums("id_3")
+    iex> IRPVM.ArchitectureHardening.get_execution_checksums("id_3")
     {:ok, result}
   """
   def get_execution_checksums(execution_id) when is_binary(execution_id) do
@@ -912,13 +912,13 @@ iex> IRPVM.ArchitectureHardening.get_execution_checksums("id_3")
   @doc """
   Creates context manifest given execution id and given components.
 
-iex> IRPVM.ArchitectureHardening.create_context_manifest("id_1", arg_1, arg_1)
+    iex> IRPVM.ArchitectureHardening.create_context_manifest("id_1", arg_1, arg_1)
     {:ok, struct}
 
-iex> IRPVM.ArchitectureHardening.create_context_manifest("id_2", arg_2, arg_2)
+    iex> IRPVM.ArchitectureHardening.create_context_manifest("id_2", arg_2, arg_2)
     {:ok, struct}
 
-iex> IRPVM.ArchitectureHardening.create_context_manifest("id_3", arg_3, arg_3)
+    iex> IRPVM.ArchitectureHardening.create_context_manifest("id_3", arg_3, arg_3)
     {:ok, struct}
   """
   def create_context_manifest(execution_id, components, opts \\ [])
@@ -978,13 +978,13 @@ iex> IRPVM.ArchitectureHardening.create_context_manifest("id_3", arg_3, arg_3)
   @doc """
   Gets context manifest given manifest id.
 
-iex> IRPVM.ArchitectureHardening.get_context_manifest("id_1")
+    iex> IRPVM.ArchitectureHardening.get_context_manifest("id_1")
     {:ok, result}
 
-iex> IRPVM.ArchitectureHardening.get_context_manifest("id_2")
+    iex> IRPVM.ArchitectureHardening.get_context_manifest("id_2")
     {:ok, result}
 
-iex> IRPVM.ArchitectureHardening.get_context_manifest("id_3")
+    iex> IRPVM.ArchitectureHardening.get_context_manifest("id_3")
     {:ok, result}
   """
   def get_context_manifest(manifest_id) when is_binary(manifest_id) do
@@ -1002,13 +1002,13 @@ iex> IRPVM.ArchitectureHardening.get_context_manifest("id_3")
   @doc """
   Validates manifest integrity.
 
-iex> IRPVM.ArchitectureHardening.validate_manifest_integrity(match_1)
+    iex> IRPVM.ArchitectureHardening.validate_manifest_integrity(match_1)
     {:ok, validated}
 
-iex> IRPVM.ArchitectureHardening.validate_manifest_integrity(match_2)
+    iex> IRPVM.ArchitectureHardening.validate_manifest_integrity(match_2)
     {:ok, validated}
 
-iex> IRPVM.ArchitectureHardening.validate_manifest_integrity(match_3)
+    iex> IRPVM.ArchitectureHardening.validate_manifest_integrity(match_3)
     {:ok, validated}
   """
   def validate_manifest_integrity(%{checksums: checksums} = _manifest) do
@@ -1029,13 +1029,13 @@ iex> IRPVM.ArchitectureHardening.validate_manifest_integrity(match_3)
   @doc """
   Lists execution manifests given execution id.
 
-iex> IRPVM.ArchitectureHardening.list_execution_manifests("id_1")
+    iex> IRPVM.ArchitectureHardening.list_execution_manifests("id_1")
     [...]
 
-iex> IRPVM.ArchitectureHardening.list_execution_manifests("id_2")
+    iex> IRPVM.ArchitectureHardening.list_execution_manifests("id_2")
     [...]
 
-iex> IRPVM.ArchitectureHardening.list_execution_manifests("id_3")
+    iex> IRPVM.ArchitectureHardening.list_execution_manifests("id_3")
     [...]
   """
   def list_execution_manifests(execution_id) when is_binary(execution_id) do
@@ -1079,13 +1079,13 @@ iex> IRPVM.ArchitectureHardening.list_execution_manifests("id_3")
   @doc """
   Creates hardened context.
 
-iex> IRPVM.ArchitectureHardening.create_hardened_context(arg_1)
+    iex> IRPVM.ArchitectureHardening.create_hardened_context(arg_1)
     {:ok, struct}
 
-iex> IRPVM.ArchitectureHardening.create_hardened_context(arg_2)
+    iex> IRPVM.ArchitectureHardening.create_hardened_context(arg_2)
     {:ok, struct}
 
-iex> IRPVM.ArchitectureHardening.create_hardened_context(arg_3)
+    iex> IRPVM.ArchitectureHardening.create_hardened_context(arg_3)
     {:ok, struct}
   """
   def create_hardened_context(opts \\ []) do

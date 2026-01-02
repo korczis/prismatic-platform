@@ -90,13 +90,13 @@ defmodule PrismaticBifurcation.State do
   @doc """
   Executes new.
 
-iex> Complex.new([])
+    iex> Complex.new([])
     result
 
-iex> Complex.new([])
+    iex> Complex.new([])
     result
 
-iex> Complex.new([])
+    iex> Complex.new([])
     result
   """
   def new(opts) do
@@ -181,13 +181,13 @@ iex> Complex.new([])
   @doc """
   Computes gradients.
 
-iex> Complex.compute_gradients(match_1, match_1)
+    iex> Complex.compute_gradients(match_1, match_1)
     result
 
-iex> Complex.compute_gradients(match_2, match_2)
+    iex> Complex.compute_gradients(match_2, match_2)
     result
 
-iex> Complex.compute_gradients(match_3, match_3)
+    iex> Complex.compute_gradients(match_3, match_3)
     result
   """
   def compute_gradients(%__MODULE__{} = current, %__MODULE__{} = previous) do
@@ -414,13 +414,13 @@ iex> Complex.compute_gradients(match_3, match_3)
     @doc """
     Executes real.
 
-iex> Complex.real(%nil{})
+    iex> Complex.real(%nil{})
     result
 
-iex> Complex.real(%nil{})
+    iex> Complex.real(%nil{})
     result
 
-iex> Complex.real(%nil{})
+    iex> Complex.real(%nil{})
     result
     """
     def real(%__MODULE__{real: r}), do: r
@@ -428,13 +428,13 @@ iex> Complex.real(%nil{})
     @doc """
     Executes imaginary.
 
-iex> Complex.imaginary(%nil{})
+    iex> Complex.imaginary(%nil{})
     result
 
-iex> Complex.imaginary(%nil{})
+    iex> Complex.imaginary(%nil{})
     result
 
-iex> Complex.imaginary(%nil{})
+    iex> Complex.imaginary(%nil{})
     result
     """
     def imaginary(%__MODULE__{imaginary: i}), do: i

@@ -357,13 +357,13 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   @doc """
   Executes spectral spread.
 
-iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_1, "id_1")
+    iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_1, "id_1")
     result
 
-iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_2, "id_2")
+    iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_2, "id_2")
     result
 
-iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_3, "id_3")
+    iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_3, "id_3")
     result
   """
   def spectral_spread(power_spectrum, centroid) do

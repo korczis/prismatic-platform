@@ -29,13 +29,13 @@ defmodule IR.Validator do
   @doc """
   Executes validate.
 
-iex> IR.Validator.validate(match_1)
+    iex> IR.Validator.validate(match_1)
     result
 
-iex> IR.Validator.validate(match_2)
+    iex> IR.Validator.validate(match_2)
     result
 
-iex> IR.Validator.validate(match_3)
+    iex> IR.Validator.validate(match_3)
     result
   """
   def validate(%Case{} = ir_case) do
@@ -252,13 +252,13 @@ iex> IR.Validator.validate(match_3)
   @doc """
   Executes source nodes.
 
-iex> IR.Validator.source_nodes(%Case{})
+    iex> IR.Validator.source_nodes(%Case{})
     result
 
-iex> IR.Validator.source_nodes(%Case{})
+    iex> IR.Validator.source_nodes(%Case{})
     result
 
-iex> IR.Validator.source_nodes(%Case{})
+    iex> IR.Validator.source_nodes(%Case{})
     result
   """
   def source_nodes(%Case{nodes: nodes}) do
@@ -286,13 +286,13 @@ iex> IR.Validator.source_nodes(%Case{})
   @doc """
   Validates reachability.
 
-iex> IR.Validator.validate_reachability(match_1)
+    iex> IR.Validator.validate_reachability(match_1)
     {:ok, validated}
 
-iex> IR.Validator.validate_reachability(match_2)
+    iex> IR.Validator.validate_reachability(match_2)
     {:ok, validated}
 
-iex> IR.Validator.validate_reachability(match_3)
+    iex> IR.Validator.validate_reachability(match_3)
     {:ok, validated}
   """
   def validate_reachability(%Case{} = ir_case) do
@@ -478,13 +478,13 @@ iex> IR.Validator.validate_reachability(match_3)
   @doc """
   Validates guards from Case struct.
 
-iex> IR.Validator.validate_guards(%Case{})
+    iex> IR.Validator.validate_guards(%Case{})
     {:ok, validated}
 
-iex> IR.Validator.validate_guards(%Case{})
+    iex> IR.Validator.validate_guards(%Case{})
     {:ok, validated}
 
-iex> IR.Validator.validate_guards(%Case{})
+    iex> IR.Validator.validate_guards(%Case{})
     {:ok, validated}
   """
   def validate_guards(%Case{nodes: nodes}) do
@@ -563,13 +563,13 @@ iex> IR.Validator.validate_guards(%Case{})
   @doc """
   Validates comprehensive.
 
-iex> IR.Validator.validate_comprehensive(match_1)
+    iex> IR.Validator.validate_comprehensive(match_1)
     {:ok, validated}
 
-iex> IR.Validator.validate_comprehensive(match_2)
+    iex> IR.Validator.validate_comprehensive(match_2)
     {:ok, validated}
 
-iex> IR.Validator.validate_comprehensive(match_3)
+    iex> IR.Validator.validate_comprehensive(match_3)
     {:ok, validated}
   """
   def validate_comprehensive(%Case{} = ir_case) do

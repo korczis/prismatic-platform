@@ -60,13 +60,13 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
   @doc """
   Starts link given config.
 
-iex> PrismaticPerimeterCore.CoreServicesSupervisor.start_link(%{})
+    iex> PrismaticPerimeterCore.CoreServicesSupervisor.start_link(%{})
     result
 
-iex> PrismaticPerimeterCore.CoreServicesSupervisor.start_link(%{})
+    iex> PrismaticPerimeterCore.CoreServicesSupervisor.start_link(%{})
     result
 
-iex> PrismaticPerimeterCore.CoreServicesSupervisor.start_link(%{})
+    iex> PrismaticPerimeterCore.CoreServicesSupervisor.start_link(%{})
     result
   """
   def start_link(config) when is_list(config) do
@@ -80,13 +80,13 @@ iex> PrismaticPerimeterCore.CoreServicesSupervisor.start_link(%{})
   @doc """
   Initializes  given config.
 
-iex> PrismaticPerimeterCore.CoreServicesSupervisor.init(%{})
+    iex> PrismaticPerimeterCore.CoreServicesSupervisor.init(%{})
     result
 
-iex> PrismaticPerimeterCore.CoreServicesSupervisor.init(%{})
+    iex> PrismaticPerimeterCore.CoreServicesSupervisor.init(%{})
     result
 
-iex> PrismaticPerimeterCore.CoreServicesSupervisor.init(%{})
+    iex> PrismaticPerimeterCore.CoreServicesSupervisor.init(%{})
     result
   """
   def init(config) do
@@ -179,13 +179,13 @@ iex> PrismaticPerimeterCore.CoreServicesSupervisor.init(%{})
   @doc """
   Executes restart service.
 
-iex> PrismaticPerimeterCore.CoreServicesSupervisor.restart_service("id_1")
+    iex> PrismaticPerimeterCore.CoreServicesSupervisor.restart_service("id_1")
     result
 
-iex> PrismaticPerimeterCore.CoreServicesSupervisor.restart_service("id_2")
+    iex> PrismaticPerimeterCore.CoreServicesSupervisor.restart_service("id_2")
     result
 
-iex> PrismaticPerimeterCore.CoreServicesSupervisor.restart_service("id_3")
+    iex> PrismaticPerimeterCore.CoreServicesSupervisor.restart_service("id_3")
     result
   """
   def restart_service(service_id) when is_atom(service_id) do

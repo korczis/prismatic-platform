@@ -55,13 +55,13 @@ defmodule PrismaticOsintSources.Benchmark.CryptoIntelligence do
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run(arg_1)
+    iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run(arg_2)
+    iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run(arg_3)
+    iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run(arg_3)
     result
   """
   def run(opts \\ []) do
@@ -102,13 +102,13 @@ iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run(arg_3)
   @doc """
   Runs quick.
 
-iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run_quick(arg_1)
+    iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run_quick(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run_quick(arg_2)
+    iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run_quick(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run_quick(arg_3)
+    iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run_quick(arg_3)
     result
   """
   def run_quick(opts \\ []) do

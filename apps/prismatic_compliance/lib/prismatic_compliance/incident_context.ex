@@ -41,13 +41,13 @@ defmodule PrismaticCompliance.IncidentContext do
   @doc """
   Gets incident given server and given incident id.
 
-iex> PrismaticCompliance.IncidentContext.get_incident(arg_1, "id_1")
+    iex> PrismaticCompliance.IncidentContext.get_incident(arg_1, "id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.IncidentContext.get_incident(arg_2, "id_2")
+    iex> PrismaticCompliance.IncidentContext.get_incident(arg_2, "id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.IncidentContext.get_incident(arg_3, "id_3")
+    iex> PrismaticCompliance.IncidentContext.get_incident(arg_3, "id_3")
     {:ok, result}
   """
   def get_incident(server, incident_id) when is_pid(server) or is_atom(server) do
@@ -59,13 +59,13 @@ iex> PrismaticCompliance.IncidentContext.get_incident(arg_3, "id_3")
   @doc """
   Updates incident given server and given incident id and given new state and given action attrs.
 
-iex> PrismaticCompliance.IncidentContext.update_incident(arg_1, "id_1", %{}, %{})
+    iex> PrismaticCompliance.IncidentContext.update_incident(arg_1, "id_1", %{}, %{})
     {:ok, updated}
 
-iex> PrismaticCompliance.IncidentContext.update_incident(arg_2, "id_2", %{}, %{})
+    iex> PrismaticCompliance.IncidentContext.update_incident(arg_2, "id_2", %{}, %{})
     {:ok, updated}
 
-iex> PrismaticCompliance.IncidentContext.update_incident(arg_3, "id_3", %{}, %{})
+    iex> PrismaticCompliance.IncidentContext.update_incident(arg_3, "id_3", %{}, %{})
     {:ok, updated}
   """
   def update_incident(server, incident_id, new_state, action_attrs) when is_pid(server) or is_atom(server) do
@@ -103,13 +103,13 @@ iex> PrismaticCompliance.IncidentContext.update_incident(arg_3, "id_3", %{}, %{}
   @doc """
   Initializes  given opts.
 
-iex> PrismaticCompliance.IncidentContext.init([])
+    iex> PrismaticCompliance.IncidentContext.init([])
     result
 
-iex> PrismaticCompliance.IncidentContext.init([])
+    iex> PrismaticCompliance.IncidentContext.init([])
     result
 
-iex> PrismaticCompliance.IncidentContext.init([])
+    iex> PrismaticCompliance.IncidentContext.init([])
     result
   """
   def init(opts) do
@@ -339,13 +339,13 @@ iex> PrismaticCompliance.IncidentContext.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
+    iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
     result
 
-iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
+    iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
     result
 
-iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
+    iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
     result
   """
   def handle_info(:periodic_cleanup, state) do

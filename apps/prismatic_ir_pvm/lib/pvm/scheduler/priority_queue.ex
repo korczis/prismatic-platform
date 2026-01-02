@@ -53,13 +53,13 @@ defmodule PVM.Scheduler.PriorityQueue do
   @doc """
   Executes enqueue.
 
-iex> PVM.Scheduler.PriorityQueue.enqueue(arg_1, arg_1, arg_1)
+    iex> PVM.Scheduler.PriorityQueue.enqueue(arg_1, arg_1, arg_1)
     result
 
-iex> PVM.Scheduler.PriorityQueue.enqueue(arg_2, arg_2, arg_2)
+    iex> PVM.Scheduler.PriorityQueue.enqueue(arg_2, arg_2, arg_2)
     result
 
-iex> PVM.Scheduler.PriorityQueue.enqueue(arg_3, arg_3, arg_3)
+    iex> PVM.Scheduler.PriorityQueue.enqueue(arg_3, arg_3, arg_3)
     result
   """
   def enqueue(pq, instruction, priority) do
@@ -81,13 +81,13 @@ iex> PVM.Scheduler.PriorityQueue.enqueue(arg_3, arg_3, arg_3)
   @doc """
   Executes dequeue.
 
-iex> PVM.Scheduler.PriorityQueue.dequeue(arg_1)
+    iex> PVM.Scheduler.PriorityQueue.dequeue(arg_1)
     result
 
-iex> PVM.Scheduler.PriorityQueue.dequeue(arg_2)
+    iex> PVM.Scheduler.PriorityQueue.dequeue(arg_2)
     result
 
-iex> PVM.Scheduler.PriorityQueue.dequeue(arg_3)
+    iex> PVM.Scheduler.PriorityQueue.dequeue(arg_3)
     result
   """
   def dequeue(pq) do
@@ -125,13 +125,13 @@ iex> PVM.Scheduler.PriorityQueue.dequeue(arg_3)
   @doc """
   Executes size.
 
-iex> PVM.Scheduler.PriorityQueue.size(arg_1)
+    iex> PVM.Scheduler.PriorityQueue.size(arg_1)
     result
 
-iex> PVM.Scheduler.PriorityQueue.size(arg_2)
+    iex> PVM.Scheduler.PriorityQueue.size(arg_2)
     result
 
-iex> PVM.Scheduler.PriorityQueue.size(arg_3)
+    iex> PVM.Scheduler.PriorityQueue.size(arg_3)
     result
   """
   def size(pq), do: pq.total_size
@@ -143,13 +143,13 @@ iex> PVM.Scheduler.PriorityQueue.size(arg_3)
   @doc """
   Executes priority breakdown.
 
-iex> PVM.Scheduler.PriorityQueue.priority_breakdown(arg_1)
+    iex> PVM.Scheduler.PriorityQueue.priority_breakdown(arg_1)
     result
 
-iex> PVM.Scheduler.PriorityQueue.priority_breakdown(arg_2)
+    iex> PVM.Scheduler.PriorityQueue.priority_breakdown(arg_2)
     result
 
-iex> PVM.Scheduler.PriorityQueue.priority_breakdown(arg_3)
+    iex> PVM.Scheduler.PriorityQueue.priority_breakdown(arg_3)
     result
   """
   def priority_breakdown(pq) do
@@ -167,13 +167,13 @@ iex> PVM.Scheduler.PriorityQueue.priority_breakdown(arg_3)
   @doc """
   Executes boost waiting tasks.
 
-iex> PVM.Scheduler.PriorityQueue.boost_waiting_tasks(arg_1)
+    iex> PVM.Scheduler.PriorityQueue.boost_waiting_tasks(arg_1)
     result
 
-iex> PVM.Scheduler.PriorityQueue.boost_waiting_tasks(arg_2)
+    iex> PVM.Scheduler.PriorityQueue.boost_waiting_tasks(arg_2)
     result
 
-iex> PVM.Scheduler.PriorityQueue.boost_waiting_tasks(arg_3)
+    iex> PVM.Scheduler.PriorityQueue.boost_waiting_tasks(arg_3)
     result
   """
   def boost_waiting_tasks(pq) do

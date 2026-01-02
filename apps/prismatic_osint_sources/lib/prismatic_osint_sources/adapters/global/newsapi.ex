@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.NewsAPI do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.init([])
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.init([])
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.init([])
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.NewsAPI.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.NewsAPI.run(arg_3, %{})
   @doc """
   Executes search everything.
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(arg_3, arg_3, %{})
     result
   """
   def search_everything(query, opts \\ [], state) do
@@ -150,13 +150,13 @@ iex> PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(arg_3, arg_
   @doc """
   Executes top headlines.
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.top_headlines(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.top_headlines(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.top_headlines(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.top_headlines(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NewsAPI.top_headlines(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NewsAPI.top_headlines(arg_3, %{})
     result
   """
   def top_headlines(opts \\ [], state) do

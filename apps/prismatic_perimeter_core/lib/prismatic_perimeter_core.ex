@@ -103,13 +103,13 @@ defmodule PrismaticPerimeterCore do
   @doc """
   Creates workspace given config.
 
-iex> PrismaticPerimeterCore.create_workspace(%{})
+    iex> PrismaticPerimeterCore.create_workspace(%{})
     {:ok, struct}
 
-iex> PrismaticPerimeterCore.create_workspace(%{})
+    iex> PrismaticPerimeterCore.create_workspace(%{})
     {:ok, struct}
 
-iex> PrismaticPerimeterCore.create_workspace(%{})
+    iex> PrismaticPerimeterCore.create_workspace(%{})
     {:ok, struct}
   """
   def create_workspace(config) when is_map(config) do
@@ -129,13 +129,13 @@ iex> PrismaticPerimeterCore.create_workspace(%{})
   @doc """
   Executes destroy workspace.
 
-iex> PrismaticPerimeterCore.destroy_workspace("id_1")
+    iex> PrismaticPerimeterCore.destroy_workspace("id_1")
     result
 
-iex> PrismaticPerimeterCore.destroy_workspace("id_2")
+    iex> PrismaticPerimeterCore.destroy_workspace("id_2")
     result
 
-iex> PrismaticPerimeterCore.destroy_workspace("id_3")
+    iex> PrismaticPerimeterCore.destroy_workspace("id_3")
     result
   """
   def destroy_workspace(workspace_id) when is_binary(workspace_id) do
@@ -215,13 +215,13 @@ iex> PrismaticPerimeterCore.destroy_workspace("id_3")
   @doc """
   Gets evidence chain given evidence id.
 
-iex> PrismaticPerimeterCore.get_evidence_chain("id_1")
+    iex> PrismaticPerimeterCore.get_evidence_chain("id_1")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.get_evidence_chain("id_2")
+    iex> PrismaticPerimeterCore.get_evidence_chain("id_2")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.get_evidence_chain("id_3")
+    iex> PrismaticPerimeterCore.get_evidence_chain("id_3")
     {:ok, result}
   """
   def get_evidence_chain(evidence_id) when is_binary(evidence_id) do
@@ -334,13 +334,13 @@ iex> PrismaticPerimeterCore.get_evidence_chain("id_3")
   @doc """
   Starts replay recording given workspace id.
 
-iex> PrismaticPerimeterCore.start_replay_recording("id_1")
+    iex> PrismaticPerimeterCore.start_replay_recording("id_1")
     result
 
-iex> PrismaticPerimeterCore.start_replay_recording("id_2")
+    iex> PrismaticPerimeterCore.start_replay_recording("id_2")
     result
 
-iex> PrismaticPerimeterCore.start_replay_recording("id_3")
+    iex> PrismaticPerimeterCore.start_replay_recording("id_3")
     result
   """
   def start_replay_recording(workspace_id) when is_binary(workspace_id) do
@@ -351,13 +351,13 @@ iex> PrismaticPerimeterCore.start_replay_recording("id_3")
   @doc """
   Stops replay recording given workspace id.
 
-iex> PrismaticPerimeterCore.stop_replay_recording("id_1")
+    iex> PrismaticPerimeterCore.stop_replay_recording("id_1")
     result
 
-iex> PrismaticPerimeterCore.stop_replay_recording("id_2")
+    iex> PrismaticPerimeterCore.stop_replay_recording("id_2")
     result
 
-iex> PrismaticPerimeterCore.stop_replay_recording("id_3")
+    iex> PrismaticPerimeterCore.stop_replay_recording("id_3")
     result
   """
   def stop_replay_recording(workspace_id) when is_binary(workspace_id) do

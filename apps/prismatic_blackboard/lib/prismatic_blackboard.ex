@@ -114,13 +114,13 @@ defmodule PrismaticBlackboard do
   @doc """
   Starts link.
 
-iex> PrismaticBlackboard.start_link(arg_1)
+    iex> PrismaticBlackboard.start_link(arg_1)
     result
 
-iex> PrismaticBlackboard.start_link(arg_2)
+    iex> PrismaticBlackboard.start_link(arg_2)
     result
 
-iex> PrismaticBlackboard.start_link(arg_3)
+    iex> PrismaticBlackboard.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -130,13 +130,13 @@ iex> PrismaticBlackboard.start_link(arg_3)
   @doc """
   Executes child spec.
 
-iex> PrismaticBlackboard.child_spec([])
+    iex> PrismaticBlackboard.child_spec([])
     result
 
-iex> PrismaticBlackboard.child_spec([])
+    iex> PrismaticBlackboard.child_spec([])
     result
 
-iex> PrismaticBlackboard.child_spec([])
+    iex> PrismaticBlackboard.child_spec([])
     result
   """
   @spec child_spec(list()) :: term()
@@ -176,13 +176,13 @@ iex> PrismaticBlackboard.child_spec([])
   @doc """
   Executes put.
 
-iex> PrismaticBlackboard.put(arg_1, arg_1)
+    iex> PrismaticBlackboard.put(arg_1, arg_1)
     result
 
-iex> PrismaticBlackboard.put(arg_2, arg_2)
+    iex> PrismaticBlackboard.put(arg_2, arg_2)
     result
 
-iex> PrismaticBlackboard.put(arg_3, arg_3)
+    iex> PrismaticBlackboard.put(arg_3, arg_3)
     result
   """
   def put(blackboard, frame) do
@@ -211,13 +211,13 @@ iex> PrismaticBlackboard.put(arg_3, arg_3)
   @doc """
   Executes get.
 
-iex> PrismaticBlackboard.get(arg_1, "id_1")
+    iex> PrismaticBlackboard.get(arg_1, "id_1")
     result
 
-iex> PrismaticBlackboard.get(arg_2, "id_2")
+    iex> PrismaticBlackboard.get(arg_2, "id_2")
     result
 
-iex> PrismaticBlackboard.get(arg_3, "id_3")
+    iex> PrismaticBlackboard.get(arg_3, "id_3")
     result
   """
   def get(blackboard, frame_id) do
@@ -282,13 +282,13 @@ iex> PrismaticBlackboard.get(arg_3, "id_3")
   @doc """
   Executes health.
 
-iex> PrismaticBlackboard.health(arg_1)
+    iex> PrismaticBlackboard.health(arg_1)
     result
 
-iex> PrismaticBlackboard.health(arg_2)
+    iex> PrismaticBlackboard.health(arg_2)
     result
 
-iex> PrismaticBlackboard.health(arg_3)
+    iex> PrismaticBlackboard.health(arg_3)
     result
   """
   def health(blackboard) do
@@ -319,13 +319,13 @@ iex> PrismaticBlackboard.health(arg_3)
   @doc """
   Executes memory stats.
 
-iex> PrismaticBlackboard.memory_stats(arg_1)
+    iex> PrismaticBlackboard.memory_stats(arg_1)
     result
 
-iex> PrismaticBlackboard.memory_stats(arg_2)
+    iex> PrismaticBlackboard.memory_stats(arg_2)
     result
 
-iex> PrismaticBlackboard.memory_stats(arg_3)
+    iex> PrismaticBlackboard.memory_stats(arg_3)
     result
   """
   def memory_stats(blackboard) do
@@ -350,13 +350,13 @@ iex> PrismaticBlackboard.memory_stats(arg_3)
   @doc """
   Executes breathe.
 
-iex> PrismaticBlackboard.breathe(arg_1)
+    iex> PrismaticBlackboard.breathe(arg_1)
     result
 
-iex> PrismaticBlackboard.breathe(arg_2)
+    iex> PrismaticBlackboard.breathe(arg_2)
     result
 
-iex> PrismaticBlackboard.breathe(arg_3)
+    iex> PrismaticBlackboard.breathe(arg_3)
     result
   """
   def breathe(blackboard) do
@@ -378,13 +378,13 @@ iex> PrismaticBlackboard.breathe(arg_3)
   @doc """
   Executes enable degraded mode.
 
-iex> PrismaticBlackboard.enable_degraded_mode(arg_1, arg_1)
+    iex> PrismaticBlackboard.enable_degraded_mode(arg_1, arg_1)
     result
 
-iex> PrismaticBlackboard.enable_degraded_mode(arg_2, arg_2)
+    iex> PrismaticBlackboard.enable_degraded_mode(arg_2, arg_2)
     result
 
-iex> PrismaticBlackboard.enable_degraded_mode(arg_3, arg_3)
+    iex> PrismaticBlackboard.enable_degraded_mode(arg_3, arg_3)
     result
   """
   def enable_degraded_mode(blackboard, reason) do
@@ -405,13 +405,13 @@ iex> PrismaticBlackboard.enable_degraded_mode(arg_3, arg_3)
   @doc """
   Executes disable degraded mode.
 
-iex> PrismaticBlackboard.disable_degraded_mode(arg_1)
+    iex> PrismaticBlackboard.disable_degraded_mode(arg_1)
     result
 
-iex> PrismaticBlackboard.disable_degraded_mode(arg_2)
+    iex> PrismaticBlackboard.disable_degraded_mode(arg_2)
     result
 
-iex> PrismaticBlackboard.disable_degraded_mode(arg_3)
+    iex> PrismaticBlackboard.disable_degraded_mode(arg_3)
     result
   """
   def disable_degraded_mode(blackboard) do
@@ -442,13 +442,13 @@ iex> PrismaticBlackboard.disable_degraded_mode(arg_3)
   @doc """
   Executes metrics.
 
-iex> PrismaticBlackboard.metrics(arg_1)
+    iex> PrismaticBlackboard.metrics(arg_1)
     result
 
-iex> PrismaticBlackboard.metrics(arg_2)
+    iex> PrismaticBlackboard.metrics(arg_2)
     result
 
-iex> PrismaticBlackboard.metrics(arg_3)
+    iex> PrismaticBlackboard.metrics(arg_3)
     result
   """
   def metrics(blackboard) do

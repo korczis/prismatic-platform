@@ -89,13 +89,13 @@ defmodule PrismaticBlackboard.Telemetry do
   @doc """
   Starts link.
 
-iex> PrismaticBlackboard.Telemetry.start_link(arg_1)
+    iex> PrismaticBlackboard.Telemetry.start_link(arg_1)
     result
 
-iex> PrismaticBlackboard.Telemetry.start_link(arg_2)
+    iex> PrismaticBlackboard.Telemetry.start_link(arg_2)
     result
 
-iex> PrismaticBlackboard.Telemetry.start_link(arg_3)
+    iex> PrismaticBlackboard.Telemetry.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -119,13 +119,13 @@ iex> PrismaticBlackboard.Telemetry.start_link(arg_3)
   @doc """
   Executes execute.
 
-iex> PrismaticBlackboard.Telemetry.execute(arg_1, arg_1, arg_1)
+    iex> PrismaticBlackboard.Telemetry.execute(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticBlackboard.Telemetry.execute(arg_2, arg_2, arg_2)
+    iex> PrismaticBlackboard.Telemetry.execute(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticBlackboard.Telemetry.execute(arg_3, arg_3, arg_3)
+    iex> PrismaticBlackboard.Telemetry.execute(arg_3, arg_3, arg_3)
     result
   """
   def execute(event, measurements \\ %{}, metadata \\ %{}) do
@@ -158,13 +158,13 @@ iex> PrismaticBlackboard.Telemetry.execute(arg_3, arg_3, arg_3)
   @doc """
   Executes measure.
 
-iex> PrismaticBlackboard.Telemetry.measure(arg_1, fn x -> x end, arg_1)
+    iex> PrismaticBlackboard.Telemetry.measure(arg_1, fn x -> x end, arg_1)
     result
 
-iex> PrismaticBlackboard.Telemetry.measure(arg_2, fn x -> x end, arg_2)
+    iex> PrismaticBlackboard.Telemetry.measure(arg_2, fn x -> x end, arg_2)
     result
 
-iex> PrismaticBlackboard.Telemetry.measure(arg_3, fn x -> x end, arg_3)
+    iex> PrismaticBlackboard.Telemetry.measure(arg_3, fn x -> x end, arg_3)
     result
   """
   def measure(event, fun, metadata \\ %{}) do
@@ -211,13 +211,13 @@ iex> PrismaticBlackboard.Telemetry.measure(arg_3, fn x -> x end, arg_3)
   @doc """
   Executes detach handler.
 
-iex> PrismaticBlackboard.Telemetry.detach_handler("id_1")
+    iex> PrismaticBlackboard.Telemetry.detach_handler("id_1")
     result
 
-iex> PrismaticBlackboard.Telemetry.detach_handler("id_2")
+    iex> PrismaticBlackboard.Telemetry.detach_handler("id_2")
     result
 
-iex> PrismaticBlackboard.Telemetry.detach_handler("id_3")
+    iex> PrismaticBlackboard.Telemetry.detach_handler("id_3")
     result
   """
   @spec detach_handler(String.t() | integer()) :: term()
@@ -413,13 +413,13 @@ iex> PrismaticBlackboard.Telemetry.detach_handler("id_3")
   @doc """
   Initializes  given opts.
 
-iex> PrismaticBlackboard.Telemetry.init([])
+    iex> PrismaticBlackboard.Telemetry.init([])
     result
 
-iex> PrismaticBlackboard.Telemetry.init([])
+    iex> PrismaticBlackboard.Telemetry.init([])
     result
 
-iex> PrismaticBlackboard.Telemetry.init([])
+    iex> PrismaticBlackboard.Telemetry.init([])
     result
   """
   def init(opts) do
@@ -458,13 +458,13 @@ iex> PrismaticBlackboard.Telemetry.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_1, %{})
+    iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_2, %{})
+    iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_3, %{})
+    iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_sampling_rate, _from, state) do

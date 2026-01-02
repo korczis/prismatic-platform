@@ -50,13 +50,13 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Bridges.McpConnector.start_link(arg_1)
+    iex> PrismaticClaude.Bridges.McpConnector.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.start_link(arg_2)
+    iex> PrismaticClaude.Bridges.McpConnector.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.start_link(arg_3)
+    iex> PrismaticClaude.Bridges.McpConnector.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -74,13 +74,13 @@ iex> PrismaticClaude.Bridges.McpConnector.start_link(arg_3)
   @doc """
   Executes state.
 
-iex> PrismaticClaude.Bridges.McpConnector.state(arg_1)
+    iex> PrismaticClaude.Bridges.McpConnector.state(arg_1)
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.state(arg_2)
+    iex> PrismaticClaude.Bridges.McpConnector.state(arg_2)
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.state(arg_3)
+    iex> PrismaticClaude.Bridges.McpConnector.state(arg_3)
     result
   """
   def state(scope \\ :all) do
@@ -98,13 +98,13 @@ iex> PrismaticClaude.Bridges.McpConnector.state(arg_3)
   @doc """
   Executes exec tool.
 
-iex> PrismaticClaude.Bridges.McpConnector.exec_tool("name_1", arg_1, arg_1)
+    iex> PrismaticClaude.Bridges.McpConnector.exec_tool("name_1", arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.exec_tool("name_2", arg_2, arg_2)
+    iex> PrismaticClaude.Bridges.McpConnector.exec_tool("name_2", arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.exec_tool("name_3", arg_3, arg_3)
+    iex> PrismaticClaude.Bridges.McpConnector.exec_tool("name_3", arg_3, arg_3)
     result
   """
   def exec_tool(tool_name, args, opts \\ []) do
@@ -119,13 +119,13 @@ iex> PrismaticClaude.Bridges.McpConnector.exec_tool("name_3", arg_3, arg_3)
   @doc """
   Subscribes events.
 
-iex> PrismaticClaude.Bridges.McpConnector.subscribe_events(arg_1)
+    iex> PrismaticClaude.Bridges.McpConnector.subscribe_events(arg_1)
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.subscribe_events(arg_2)
+    iex> PrismaticClaude.Bridges.McpConnector.subscribe_events(arg_2)
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.subscribe_events(arg_3)
+    iex> PrismaticClaude.Bridges.McpConnector.subscribe_events(arg_3)
     result
   """
   def subscribe_events(filters \\ ["all"]) do
@@ -151,13 +151,13 @@ iex> PrismaticClaude.Bridges.McpConnector.subscribe_events(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Bridges.McpConnector.init([])
+    iex> PrismaticClaude.Bridges.McpConnector.init([])
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.init([])
+    iex> PrismaticClaude.Bridges.McpConnector.init([])
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.init([])
+    iex> PrismaticClaude.Bridges.McpConnector.init([])
     result
   """
   def init(_opts) do
@@ -187,13 +187,13 @@ iex> PrismaticClaude.Bridges.McpConnector.init([])
   @doc """
   Handles call given  from.
 
-iex> PrismaticClaude.Bridges.McpConnector.handle_call(:value, arg_1, match_1)
+    iex> PrismaticClaude.Bridges.McpConnector.handle_call(:value, arg_1, match_1)
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.handle_call(:value, arg_2, match_2)
+    iex> PrismaticClaude.Bridges.McpConnector.handle_call(:value, arg_2, match_2)
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.handle_call(:value, arg_3, match_3)
+    iex> PrismaticClaude.Bridges.McpConnector.handle_call(:value, arg_3, match_3)
     result
   """
   def handle_call(:describe, _from, %{connected: false} = state) do
@@ -306,13 +306,13 @@ iex> PrismaticClaude.Bridges.McpConnector.handle_call(:value, arg_3, match_3)
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Bridges.McpConnector.handle_info(:value, %{})
+    iex> PrismaticClaude.Bridges.McpConnector.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.handle_info(:value, %{})
+    iex> PrismaticClaude.Bridges.McpConnector.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Bridges.McpConnector.handle_info(:value, %{})
+    iex> PrismaticClaude.Bridges.McpConnector.handle_info(:value, %{})
     result
   """
   def handle_info(:connect, state) do

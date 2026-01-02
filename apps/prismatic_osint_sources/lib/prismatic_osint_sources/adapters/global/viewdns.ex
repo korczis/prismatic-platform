@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.ViewDNS.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.ViewDNS.run(arg_3, %{})
   @doc """
   Executes reverse ip.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(arg_3, %{})
     result
   """
   def reverse_ip(ip, state) do
@@ -138,13 +138,13 @@ iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(arg_3, %{})
   @doc """
   Executes dns record.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(arg_3, arg_3, %{})
     result
   """
   def dns_record(domain, record_type, state) do
@@ -158,13 +158,13 @@ iex> PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(arg_3, arg_3, %{})
   @doc """
   Executes whois.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.whois(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.whois(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.whois(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.whois(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.whois(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.whois(arg_3, %{})
     result
   """
   def whois(domain, state) do
@@ -178,13 +178,13 @@ iex> PrismaticOsintSources.Adapters.Global.ViewDNS.whois(arg_3, %{})
   @doc """
   Executes ip history.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(arg_3, %{})
     result
   """
   def ip_history(domain, state) do
@@ -198,13 +198,13 @@ iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(arg_3, %{})
   @doc """
   Executes reverse whois.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois("user1@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois("user1@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois("user2@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois("user2@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois("user3@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois("user3@example.com", %{})
     result
   """
   def reverse_whois(email, state) do
@@ -218,13 +218,13 @@ iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois("user3@example.
   @doc """
   Executes reverse ns.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns("name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns("name_1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns("name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns("name_2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns("name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns("name_3", %{})
     result
   """
   def reverse_ns(nameserver, state) do
@@ -238,13 +238,13 @@ iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns("name_3", %{})
   @doc """
   Executes reverse mx.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(arg_3, %{})
     result
   """
   def reverse_mx(mailserver, state) do
@@ -258,13 +258,13 @@ iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(arg_3, %{})
   @doc """
   Executes ip location.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(arg_3, %{})
     result
   """
   def ip_location(ip, state) do
@@ -278,13 +278,13 @@ iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(arg_3, %{})
   @doc """
   Executes port scanner.
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.port_scanner(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.port_scanner(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.port_scanner(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.port_scanner(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ViewDNS.port_scanner(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.port_scanner(arg_3, %{})
     result
   """
   def port_scanner(ip, state) do

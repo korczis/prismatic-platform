@@ -171,13 +171,13 @@ defmodule PrismaticCore.MonteCarlo.Documentation do
   @doc """
   Executes generate all.
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_all(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_all(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_all(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_all(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_all(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_all(arg_3)
     result
   """
   def generate_all(opts \\ []) do
@@ -191,13 +191,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.generate_all(arg_3)
   @doc """
   Executes generate distribution.
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_distribution("name_1", arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_distribution("name_1", arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_distribution("name_2", arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_distribution("name_2", arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_distribution("name_3", arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_distribution("name_3", arg_3)
     result
   """
   def generate_distribution(distribution_name, opts \\ []) do
@@ -211,13 +211,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.generate_distribution("name_3", arg_
   @doc """
   Executes generate tutorials.
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_tutorials(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_tutorials(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_tutorials(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_tutorials(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_tutorials(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_tutorials(arg_3)
     result
   """
   def generate_tutorials(opts \\ []) do
@@ -231,13 +231,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.generate_tutorials(arg_3)
   @doc """
   Executes generate performance docs.
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_performance_docs(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_performance_docs(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_performance_docs(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_performance_docs(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.generate_performance_docs(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.generate_performance_docs(arg_3)
     result
   """
   def generate_performance_docs(opts \\ []) do

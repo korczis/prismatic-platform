@@ -60,13 +60,13 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   @doc """
   Starts link.
 
-iex> SimpleRateLimiter.start_link(arg_1)
+    iex> SimpleRateLimiter.start_link(arg_1)
     result
 
-iex> SimpleRateLimiter.start_link(arg_2)
+    iex> SimpleRateLimiter.start_link(arg_2)
     result
 
-iex> SimpleRateLimiter.start_link(arg_3)
+    iex> SimpleRateLimiter.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -91,13 +91,13 @@ iex> SimpleRateLimiter.start_link(arg_3)
   @doc """
   Executes search.
 
-iex> SimpleRateLimiter.search(arg_1, arg_1)
+    iex> SimpleRateLimiter.search(arg_1, arg_1)
     result
 
-iex> SimpleRateLimiter.search(arg_2, arg_2)
+    iex> SimpleRateLimiter.search(arg_2, arg_2)
     result
 
-iex> SimpleRateLimiter.search(arg_3, arg_3)
+    iex> SimpleRateLimiter.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -111,13 +111,13 @@ iex> SimpleRateLimiter.search(arg_3, arg_3)
   @doc """
   Gets details given email.
 
-iex> SimpleRateLimiter.get_details("user1@example.com", arg_1)
+    iex> SimpleRateLimiter.get_details("user1@example.com", arg_1)
     {:ok, result}
 
-iex> SimpleRateLimiter.get_details("user2@example.com", arg_2)
+    iex> SimpleRateLimiter.get_details("user2@example.com", arg_2)
     {:ok, result}
 
-iex> SimpleRateLimiter.get_details("user3@example.com", arg_3)
+    iex> SimpleRateLimiter.get_details("user3@example.com", arg_3)
     {:ok, result}
   """
   def get_details(email, opts \\ []) do
@@ -214,13 +214,13 @@ iex> SimpleRateLimiter.get_details("user3@example.com", arg_3)
   @doc """
   Executes enable test mode.
 
-iex> SimpleRateLimiter.enable_test_mode(arg_1)
+    iex> SimpleRateLimiter.enable_test_mode(arg_1)
     result
 
-iex> SimpleRateLimiter.enable_test_mode(arg_2)
+    iex> SimpleRateLimiter.enable_test_mode(arg_2)
     result
 
-iex> SimpleRateLimiter.enable_test_mode(arg_3)
+    iex> SimpleRateLimiter.enable_test_mode(arg_3)
     result
   """
   def enable_test_mode(opts \\ []) do
@@ -244,13 +244,13 @@ iex> SimpleRateLimiter.enable_test_mode(arg_3)
   @doc """
   Returns with test config given config and given fun.
 
-iex> SimpleRateLimiter.with_test_config(%{}, fn x -> x end)
+    iex> SimpleRateLimiter.with_test_config(%{}, fn x -> x end)
     result
 
-iex> SimpleRateLimiter.with_test_config(%{}, fn x -> x end)
+    iex> SimpleRateLimiter.with_test_config(%{}, fn x -> x end)
     result
 
-iex> SimpleRateLimiter.with_test_config(%{}, fn x -> x end)
+    iex> SimpleRateLimiter.with_test_config(%{}, fn x -> x end)
     result
   """
   def with_test_config(config, fun) when is_function(fun, 0) do
@@ -354,13 +354,13 @@ iex> SimpleRateLimiter.with_test_config(%{}, fn x -> x end)
     @doc """
     Executes process.
 
-iex> SimpleRateLimiter.process(%{key: "value"})
+    iex> SimpleRateLimiter.process(%{key: "value"})
     result
 
-iex> SimpleRateLimiter.process(%{key: "value"})
+    iex> SimpleRateLimiter.process(%{key: "value"})
     result
 
-iex> SimpleRateLimiter.process(%{key: "value"})
+    iex> SimpleRateLimiter.process(%{key: "value"})
     result
     """
     def process(item) do
@@ -431,13 +431,13 @@ iex> SimpleRateLimiter.process(%{key: "value"})
     @doc """
     Initializes  given opts.
 
-iex> SimpleRateLimiter.init([])
+    iex> SimpleRateLimiter.init([])
     result
 
-iex> SimpleRateLimiter.init([])
+    iex> SimpleRateLimiter.init([])
     result
 
-iex> SimpleRateLimiter.init([])
+    iex> SimpleRateLimiter.init([])
     result
     """
     def init(opts) do
@@ -459,13 +459,13 @@ iex> SimpleRateLimiter.init([])
     @doc """
     Handles call given  from and given state.
 
-iex> SimpleRateLimiter.handle_call(:value, arg_1, %{})
+    iex> SimpleRateLimiter.handle_call(:value, arg_1, %{})
     result
 
-iex> SimpleRateLimiter.handle_call(:value, arg_2, %{})
+    iex> SimpleRateLimiter.handle_call(:value, arg_2, %{})
     result
 
-iex> SimpleRateLimiter.handle_call(:value, arg_3, %{})
+    iex> SimpleRateLimiter.handle_call(:value, arg_3, %{})
     result
     """
     def handle_call(:check_rate_limit, _from, state) do
@@ -534,13 +534,13 @@ iex> SimpleRateLimiter.handle_call(:value, arg_3, %{})
   @doc """
   Starts test instance.
 
-iex> SimpleRateLimiter.start_test_instance(arg_1)
+    iex> SimpleRateLimiter.start_test_instance(arg_1)
     result
 
-iex> SimpleRateLimiter.start_test_instance(arg_2)
+    iex> SimpleRateLimiter.start_test_instance(arg_2)
     result
 
-iex> SimpleRateLimiter.start_test_instance(arg_3)
+    iex> SimpleRateLimiter.start_test_instance(arg_3)
     result
   """
   def start_test_instance(opts \\ []) do

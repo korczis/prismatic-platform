@@ -26,13 +26,13 @@ defmodule PrismaticClaude.Translator do
   @doc """
   Converts to canonical given items.
 
-iex> PrismaticClaude.Translator.to_canonical(arg_1)
+    iex> PrismaticClaude.Translator.to_canonical(arg_1)
     converted_value
 
-iex> PrismaticClaude.Translator.to_canonical(arg_2)
+    iex> PrismaticClaude.Translator.to_canonical(arg_2)
     converted_value
 
-iex> PrismaticClaude.Translator.to_canonical(arg_3)
+    iex> PrismaticClaude.Translator.to_canonical(arg_3)
     converted_value
   """
   def to_canonical(items) do

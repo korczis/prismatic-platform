@@ -187,13 +187,13 @@ defmodule IRPipeline.CrossSystemCoordinator do
   @doc """
   Gets status given coord id.
 
-iex> IRPipeline.CrossSystemCoordinator.get_status("id_1")
+    iex> IRPipeline.CrossSystemCoordinator.get_status("id_1")
     {:ok, result}
 
-iex> IRPipeline.CrossSystemCoordinator.get_status("id_2")
+    iex> IRPipeline.CrossSystemCoordinator.get_status("id_2")
     {:ok, result}
 
-iex> IRPipeline.CrossSystemCoordinator.get_status("id_3")
+    iex> IRPipeline.CrossSystemCoordinator.get_status("id_3")
     {:ok, result}
   """
   def get_status(coord_id) do
@@ -223,13 +223,13 @@ iex> IRPipeline.CrossSystemCoordinator.get_status("id_3")
   @doc """
   Updates progress given coord id and given progress update.
 
-iex> IRPipeline.CrossSystemCoordinator.update_progress("id_1", ~D[2024-01-01])
+    iex> IRPipeline.CrossSystemCoordinator.update_progress("id_1", ~D[2024-01-01])
     {:ok, updated}
 
-iex> IRPipeline.CrossSystemCoordinator.update_progress("id_2", ~D[2024-01-02])
+    iex> IRPipeline.CrossSystemCoordinator.update_progress("id_2", ~D[2024-01-02])
     {:ok, updated}
 
-iex> IRPipeline.CrossSystemCoordinator.update_progress("id_3", ~D[2024-01-03])
+    iex> IRPipeline.CrossSystemCoordinator.update_progress("id_3", ~D[2024-01-03])
     {:ok, updated}
   """
   def update_progress(coord_id, progress_update) do
@@ -255,13 +255,13 @@ iex> IRPipeline.CrossSystemCoordinator.update_progress("id_3", ~D[2024-01-03])
   @doc """
   Executes complete coordination.
 
-iex> IRPipeline.CrossSystemCoordinator.complete_coordination("id_1")
+    iex> IRPipeline.CrossSystemCoordinator.complete_coordination("id_1")
     result
 
-iex> IRPipeline.CrossSystemCoordinator.complete_coordination("id_2")
+    iex> IRPipeline.CrossSystemCoordinator.complete_coordination("id_2")
     result
 
-iex> IRPipeline.CrossSystemCoordinator.complete_coordination("id_3")
+    iex> IRPipeline.CrossSystemCoordinator.complete_coordination("id_3")
     result
   """
   def complete_coordination(coord_id) do
@@ -280,13 +280,13 @@ iex> IRPipeline.CrossSystemCoordinator.complete_coordination("id_3")
   @doc """
   Executes cancel coordination.
 
-iex> IRPipeline.CrossSystemCoordinator.cancel_coordination("id_1", arg_1)
+    iex> IRPipeline.CrossSystemCoordinator.cancel_coordination("id_1", arg_1)
     result
 
-iex> IRPipeline.CrossSystemCoordinator.cancel_coordination("id_2", arg_2)
+    iex> IRPipeline.CrossSystemCoordinator.cancel_coordination("id_2", arg_2)
     result
 
-iex> IRPipeline.CrossSystemCoordinator.cancel_coordination("id_3", arg_3)
+    iex> IRPipeline.CrossSystemCoordinator.cancel_coordination("id_3", arg_3)
     result
   """
   def cancel_coordination(coord_id, reason \\ "user_cancelled") do

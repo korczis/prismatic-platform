@@ -42,13 +42,13 @@ defmodule PVM.StateManager.Cache do
   @doc """
   Starts link given opts.
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
   """
   def start_link(opts) do
@@ -63,13 +63,13 @@ iex> State.start_link([])
   @doc """
   Executes get.
 
-iex> State.get(arg_1, arg_1)
+    iex> State.get(arg_1, arg_1)
     result
 
-iex> State.get(arg_2, arg_2)
+    iex> State.get(arg_2, arg_2)
     result
 
-iex> State.get(arg_3, arg_3)
+    iex> State.get(arg_3, arg_3)
     result
   """
   def get(cache, key) do
@@ -83,13 +83,13 @@ iex> State.get(arg_3, arg_3)
   @doc """
   Executes put.
 
-iex> State.put(arg_1, arg_1, arg_1)
+    iex> State.put(arg_1, arg_1, arg_1)
     result
 
-iex> State.put(arg_2, arg_2, arg_2)
+    iex> State.put(arg_2, arg_2, arg_2)
     result
 
-iex> State.put(arg_3, arg_3, arg_3)
+    iex> State.put(arg_3, arg_3, arg_3)
     result
   """
   def put(cache, key, value) do
@@ -103,13 +103,13 @@ iex> State.put(arg_3, arg_3, arg_3)
   @doc """
   Executes delete.
 
-iex> State.delete(arg_1, arg_1)
+    iex> State.delete(arg_1, arg_1)
     result
 
-iex> State.delete(arg_2, arg_2)
+    iex> State.delete(arg_2, arg_2)
     result
 
-iex> State.delete(arg_3, arg_3)
+    iex> State.delete(arg_3, arg_3)
     result
   """
   def delete(cache, key) do
@@ -123,13 +123,13 @@ iex> State.delete(arg_3, arg_3)
   @doc """
   Executes clear.
 
-iex> State.clear(arg_1)
+    iex> State.clear(arg_1)
     result
 
-iex> State.clear(arg_2)
+    iex> State.clear(arg_2)
     result
 
-iex> State.clear(arg_3)
+    iex> State.clear(arg_3)
     result
   """
   def clear(cache) do
@@ -143,13 +143,13 @@ iex> State.clear(arg_3)
   @doc """
   Gets stats given cache.
 
-iex> State.get_stats(arg_1)
+    iex> State.get_stats(arg_1)
     {:ok, result}
 
-iex> State.get_stats(arg_2)
+    iex> State.get_stats(arg_2)
     {:ok, result}
 
-iex> State.get_stats(arg_3)
+    iex> State.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(cache) do
@@ -163,13 +163,13 @@ iex> State.get_stats(arg_3)
   @doc """
   Executes stop.
 
-iex> State.stop(arg_1)
+    iex> State.stop(arg_1)
     result
 
-iex> State.stop(arg_2)
+    iex> State.stop(arg_2)
     result
 
-iex> State.stop(arg_3)
+    iex> State.stop(arg_3)
     result
   """
   def stop(cache) do
@@ -183,13 +183,13 @@ iex> State.stop(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -279,13 +279,13 @@ iex> State.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> State.handle_call(arg_1, arg_1, %{})
+    iex> State.handle_call(arg_1, arg_1, %{})
     result
 
-iex> State.handle_call(arg_2, arg_2, %{})
+    iex> State.handle_call(arg_2, arg_2, %{})
     result
 
-iex> State.handle_call(arg_3, arg_3, %{})
+    iex> State.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:clear, _from, state) do

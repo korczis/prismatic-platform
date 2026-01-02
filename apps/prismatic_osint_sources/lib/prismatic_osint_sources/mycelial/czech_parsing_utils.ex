@@ -186,13 +186,13 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   @doc """
   Parses monetary decimal.
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(:value)
     {:ok, parsed}
   """
   def parse_monetary_decimal(nil), do: {:error, :invalid_value}
@@ -260,13 +260,13 @@ iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(:va
   @doc """
   Validates ico given ico.
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.validate_ico(arg_1)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.validate_ico(arg_1)
     {:ok, validated}
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.validate_ico(arg_2)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.validate_ico(arg_2)
     {:ok, validated}
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.validate_ico(arg_3)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.validate_ico(arg_3)
     {:ok, validated}
   """
   def validate_ico(ico) when is_binary(ico) do
@@ -311,13 +311,13 @@ iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.validate_ico(arg_3)
   @doc """
   Executes extract dic.
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(:value)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(:value)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(:value)
     result
   """
   def extract_dic(nil), do: {:error, :dic_not_found}
@@ -371,13 +371,13 @@ iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(:value)
   @doc """
   Executes extract text from element.
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(:value)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(:value)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(:value)
     result
   """
   def extract_text_from_element(nil), do: nil
@@ -400,13 +400,13 @@ iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(
   @doc """
   Gets selectors given field type.
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.get_selectors(arg_1)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.get_selectors(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.get_selectors(arg_2)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.get_selectors(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.get_selectors(arg_3)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.get_selectors(arg_3)
     {:ok, result}
   """
   def get_selectors(field_type) do
@@ -450,13 +450,13 @@ iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.get_selectors(arg_3)
   @doc """
   Executes detect court.
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(:value)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(:value)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(:value)
     result
   """
   def detect_court(nil), do: {:error, :court_not_found}
@@ -532,13 +532,13 @@ iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(:value)
   @doc """
   Executes clean name.
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(:value)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(:value)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(:value)
     result
   """
   def clean_name(nil), do: nil
@@ -568,13 +568,13 @@ iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(:value)
   @doc """
   Executes detect status.
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(:value)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(:value)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(:value)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(:value)
     result
   """
   def detect_status(nil), do: :unknown
@@ -601,13 +601,13 @@ iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(:value)
   @doc """
   Builds url given base url and given params.
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.build_url("https://example.com/1", %{})
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.build_url("https://example.com/1", %{})
     %{...}
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.build_url("https://example.com/2", %{})
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.build_url("https://example.com/2", %{})
     %{...}
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.build_url("https://example.com/3", %{})
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.build_url("https://example.com/3", %{})
     %{...}
   """
   def build_url(base_url, params) when is_map(params) do
@@ -634,13 +634,13 @@ iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.build_url("https://example
   @doc """
   Executes extract cookies.
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_cookies(arg_1)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_cookies(arg_1)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_cookies(arg_2)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_cookies(arg_2)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_cookies(arg_3)
+    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_cookies(arg_3)
     result
   """
   def extract_cookies(headers) do

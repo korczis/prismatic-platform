@@ -161,13 +161,13 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -202,13 +202,13 @@ iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search(arg_3, arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, _opts \\ []) do
@@ -287,13 +287,13 @@ iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_details("id_3", arg_
   @doc """
   Executes search by party.
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_party("name_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_party("name_1", arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_party("name_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_party("name_2", arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_party("name_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_party("name_3", arg_3)
     result
   """
   def search_by_party(party_name, opts \\ []) do
@@ -325,13 +325,13 @@ iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_party("name_3"
   @doc """
   Gets case given jurisdiction and given case number.
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case(arg_1, 10)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case(arg_1, 10)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case(arg_2, 20)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case(arg_2, 20)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case(arg_3, 30)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case(arg_3, 30)
     {:ok, result}
   """
   def get_case(jurisdiction, case_number) do
@@ -360,13 +360,13 @@ iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case(arg_3, 30)
   @doc """
   Executes search by case number.
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_case_number(10, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_case_number(10, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_case_number(20, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_case_number(20, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_case_number(30, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_case_number(30, arg_3)
     result
   """
   def search_by_case_number(case_number, opts \\ []) do
@@ -391,13 +391,13 @@ iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_case_number(30
   @doc """
   Gets case timeline given jurisdiction and given case number.
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case_timeline(arg_1, 10)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case_timeline(arg_1, 10)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case_timeline(arg_2, 20)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case_timeline(arg_2, 20)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case_timeline(arg_3, 30)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case_timeline(arg_3, 30)
     {:ok, result}
   """
   def get_case_timeline(jurisdiction, case_number) do
@@ -434,13 +434,13 @@ iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case_timeline(arg_3,
   @doc """
   Gets legal history given entity identifier.
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_legal_history("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_legal_history("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_legal_history("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_legal_history("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_legal_history("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_legal_history("id_3", arg_3)
     {:ok, result}
   """
   def get_legal_history(entity_identifier, opts \\ []) do

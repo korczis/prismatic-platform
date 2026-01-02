@@ -153,13 +153,13 @@ defmodule PVM.ExecutionCoordinator do
   @doc """
   Starts link given opts.
 
-iex> PVM.ExecutionCoordinator.start_link([])
+    iex> PVM.ExecutionCoordinator.start_link([])
     result
 
-iex> PVM.ExecutionCoordinator.start_link([])
+    iex> PVM.ExecutionCoordinator.start_link([])
     result
 
-iex> PVM.ExecutionCoordinator.start_link([])
+    iex> PVM.ExecutionCoordinator.start_link([])
     result
   """
   def start_link(opts) do
@@ -210,13 +210,13 @@ iex> PVM.ExecutionCoordinator.start_link([])
   @doc """
   Executes cancel execution.
 
-iex> PVM.ExecutionCoordinator.cancel_execution(arg_1, "id_1")
+    iex> PVM.ExecutionCoordinator.cancel_execution(arg_1, "id_1")
     result
 
-iex> PVM.ExecutionCoordinator.cancel_execution(arg_2, "id_2")
+    iex> PVM.ExecutionCoordinator.cancel_execution(arg_2, "id_2")
     result
 
-iex> PVM.ExecutionCoordinator.cancel_execution(arg_3, "id_3")
+    iex> PVM.ExecutionCoordinator.cancel_execution(arg_3, "id_3")
     result
   """
   def cancel_execution(coordinator, execution_id) do
@@ -230,13 +230,13 @@ iex> PVM.ExecutionCoordinator.cancel_execution(arg_3, "id_3")
   @doc """
   Lists executions given coordinator.
 
-iex> PVM.ExecutionCoordinator.list_executions(arg_1)
+    iex> PVM.ExecutionCoordinator.list_executions(arg_1)
     [...]
 
-iex> PVM.ExecutionCoordinator.list_executions(arg_2)
+    iex> PVM.ExecutionCoordinator.list_executions(arg_2)
     [...]
 
-iex> PVM.ExecutionCoordinator.list_executions(arg_3)
+    iex> PVM.ExecutionCoordinator.list_executions(arg_3)
     [...]
   """
   def list_executions(coordinator) do
@@ -250,13 +250,13 @@ iex> PVM.ExecutionCoordinator.list_executions(arg_3)
   @doc """
   Gets stats given coordinator.
 
-iex> PVM.ExecutionCoordinator.get_stats(arg_1)
+    iex> PVM.ExecutionCoordinator.get_stats(arg_1)
     {:ok, result}
 
-iex> PVM.ExecutionCoordinator.get_stats(arg_2)
+    iex> PVM.ExecutionCoordinator.get_stats(arg_2)
     {:ok, result}
 
-iex> PVM.ExecutionCoordinator.get_stats(arg_3)
+    iex> PVM.ExecutionCoordinator.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(coordinator) do
@@ -270,13 +270,13 @@ iex> PVM.ExecutionCoordinator.get_stats(arg_3)
   @doc """
   Executes force cleanup.
 
-iex> PVM.ExecutionCoordinator.force_cleanup(arg_1)
+    iex> PVM.ExecutionCoordinator.force_cleanup(arg_1)
     result
 
-iex> PVM.ExecutionCoordinator.force_cleanup(arg_2)
+    iex> PVM.ExecutionCoordinator.force_cleanup(arg_2)
     result
 
-iex> PVM.ExecutionCoordinator.force_cleanup(arg_3)
+    iex> PVM.ExecutionCoordinator.force_cleanup(arg_3)
     result
   """
   def force_cleanup(coordinator) do
@@ -290,13 +290,13 @@ iex> PVM.ExecutionCoordinator.force_cleanup(arg_3)
   @doc """
   Executes health check.
 
-iex> PVM.ExecutionCoordinator.health_check(arg_1)
+    iex> PVM.ExecutionCoordinator.health_check(arg_1)
     result
 
-iex> PVM.ExecutionCoordinator.health_check(arg_2)
+    iex> PVM.ExecutionCoordinator.health_check(arg_2)
     result
 
-iex> PVM.ExecutionCoordinator.health_check(arg_3)
+    iex> PVM.ExecutionCoordinator.health_check(arg_3)
     result
   """
   def health_check(coordinator) do
@@ -317,13 +317,13 @@ iex> PVM.ExecutionCoordinator.health_check(arg_3)
   @doc """
   Executes stop.
 
-iex> PVM.ExecutionCoordinator.stop(arg_1)
+    iex> PVM.ExecutionCoordinator.stop(arg_1)
     result
 
-iex> PVM.ExecutionCoordinator.stop(arg_2)
+    iex> PVM.ExecutionCoordinator.stop(arg_2)
     result
 
-iex> PVM.ExecutionCoordinator.stop(arg_3)
+    iex> PVM.ExecutionCoordinator.stop(arg_3)
     result
   """
   def stop(coordinator) do
@@ -337,13 +337,13 @@ iex> PVM.ExecutionCoordinator.stop(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PVM.ExecutionCoordinator.init([])
+    iex> PVM.ExecutionCoordinator.init([])
     result
 
-iex> PVM.ExecutionCoordinator.init([])
+    iex> PVM.ExecutionCoordinator.init([])
     result
 
-iex> PVM.ExecutionCoordinator.init([])
+    iex> PVM.ExecutionCoordinator.init([])
     result
   """
   def init(opts) do
@@ -465,13 +465,13 @@ iex> PVM.ExecutionCoordinator.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PVM.ExecutionCoordinator.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PVM.ExecutionCoordinator.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PVM.ExecutionCoordinator.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PVM.ExecutionCoordinator.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PVM.ExecutionCoordinator.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PVM.ExecutionCoordinator.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:list_executions, _from, state) do
@@ -512,13 +512,13 @@ iex> PVM.ExecutionCoordinator.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Handles cast given state.
 
-iex> PVM.ExecutionCoordinator.handle_cast(:value, %{})
+    iex> PVM.ExecutionCoordinator.handle_cast(:value, %{})
     result
 
-iex> PVM.ExecutionCoordinator.handle_cast(:value, %{})
+    iex> PVM.ExecutionCoordinator.handle_cast(:value, %{})
     result
 
-iex> PVM.ExecutionCoordinator.handle_cast(:value, %{})
+    iex> PVM.ExecutionCoordinator.handle_cast(:value, %{})
     result
   """
   def handle_cast(:force_cleanup, state) do
@@ -531,13 +531,13 @@ iex> PVM.ExecutionCoordinator.handle_cast(:value, %{})
   @doc """
   Handles info given state.
 
-iex> PVM.ExecutionCoordinator.handle_info(:value, %{})
+    iex> PVM.ExecutionCoordinator.handle_info(:value, %{})
     result
 
-iex> PVM.ExecutionCoordinator.handle_info(:value, %{})
+    iex> PVM.ExecutionCoordinator.handle_info(:value, %{})
     result
 
-iex> PVM.ExecutionCoordinator.handle_info(:value, %{})
+    iex> PVM.ExecutionCoordinator.handle_info(:value, %{})
     result
   """
   def handle_info(:cleanup_timer, state) do

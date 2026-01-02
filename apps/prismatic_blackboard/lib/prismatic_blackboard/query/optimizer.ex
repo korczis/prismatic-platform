@@ -98,13 +98,13 @@ defmodule PrismaticBlackboard.Query.Optimizer do
   @doc """
   Executes optimize.
 
-iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_1, arg_1)
+    iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_1, arg_1)
     result
 
-iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_2, arg_2)
+    iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_2, arg_2)
     result
 
-iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_3, arg_3)
+    iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_3, arg_3)
     result
   """
   def optimize(query, opts \\ []) when is_map(query) do
@@ -151,13 +151,13 @@ iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_3, arg_3)
   @doc """
   Creates execution plan given query.
 
-iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_1)
+    iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_1)
     {:ok, struct}
 
-iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_2)
+    iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_2)
     {:ok, struct}
 
-iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_3)
+    iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_3)
     {:ok, struct}
   """
   def create_execution_plan(query) when is_map(query) do
@@ -207,13 +207,13 @@ iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_3)
   @doc """
   Executes explain optimizations.
 
-iex> PrismaticBlackboard.Query.Optimizer.explain_optimizations(arg_1, arg_1)
+    iex> PrismaticBlackboard.Query.Optimizer.explain_optimizations(arg_1, arg_1)
     result
 
-iex> PrismaticBlackboard.Query.Optimizer.explain_optimizations(arg_2, arg_2)
+    iex> PrismaticBlackboard.Query.Optimizer.explain_optimizations(arg_2, arg_2)
     result
 
-iex> PrismaticBlackboard.Query.Optimizer.explain_optimizations(arg_3, arg_3)
+    iex> PrismaticBlackboard.Query.Optimizer.explain_optimizations(arg_3, arg_3)
     result
   """
   def explain_optimizations(original_query, optimized_query) do

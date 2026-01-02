@@ -14,13 +14,13 @@ defmodule PrismaticOsintSources.Storage do
   @doc """
   Executes batch insert.
 
-iex> PrismaticOsintSources.Storage.batch_insert(arg_1, arg_1)
+    iex> PrismaticOsintSources.Storage.batch_insert(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Storage.batch_insert(arg_2, arg_2)
+    iex> PrismaticOsintSources.Storage.batch_insert(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Storage.batch_insert(arg_3, arg_3)
+    iex> PrismaticOsintSources.Storage.batch_insert(arg_3, arg_3)
     result
   """
   def batch_insert(data_items, _adapter) do

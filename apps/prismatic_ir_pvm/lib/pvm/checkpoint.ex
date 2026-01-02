@@ -119,13 +119,13 @@ defmodule PVM.Checkpoint do
   @doc """
   Starts link.
 
-iex> State.start_link(arg_1)
+    iex> State.start_link(arg_1)
     result
 
-iex> State.start_link(arg_2)
+    iex> State.start_link(arg_2)
     result
 
-iex> State.start_link(arg_3)
+    iex> State.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -163,13 +163,13 @@ iex> State.start_link(arg_3)
   @doc """
   Lists checkpoints given server and given session id.
 
-iex> State.list_checkpoints(arg_1, "id_1")
+    iex> State.list_checkpoints(arg_1, "id_1")
     [...]
 
-iex> State.list_checkpoints(arg_2, "id_2")
+    iex> State.list_checkpoints(arg_2, "id_2")
     [...]
 
-iex> State.list_checkpoints(arg_3, "id_3")
+    iex> State.list_checkpoints(arg_3, "id_3")
     [...]
   """
   def list_checkpoints(server, session_id) do
@@ -192,13 +192,13 @@ iex> State.list_checkpoints(arg_3, "id_3")
   @doc """
   Executes delete.
 
-iex> State.delete(arg_1, "id_1")
+    iex> State.delete(arg_1, "id_1")
     result
 
-iex> State.delete(arg_2, "id_2")
+    iex> State.delete(arg_2, "id_2")
     result
 
-iex> State.delete(arg_3, "id_3")
+    iex> State.delete(arg_3, "id_3")
     result
   """
   def delete(server, checkpoint_id) do
@@ -212,13 +212,13 @@ iex> State.delete(arg_3, "id_3")
   @doc """
   Deletes session checkpoints given server and given session id.
 
-iex> State.delete_session_checkpoints(arg_1, "id_1")
+    iex> State.delete_session_checkpoints(arg_1, "id_1")
     :ok
 
-iex> State.delete_session_checkpoints(arg_2, "id_2")
+    iex> State.delete_session_checkpoints(arg_2, "id_2")
     :ok
 
-iex> State.delete_session_checkpoints(arg_3, "id_3")
+    iex> State.delete_session_checkpoints(arg_3, "id_3")
     :ok
   """
   def delete_session_checkpoints(server, session_id) do
@@ -232,13 +232,13 @@ iex> State.delete_session_checkpoints(arg_3, "id_3")
   @doc """
   Executes prune.
 
-iex> State.prune(arg_1, "id_1", 1)
+    iex> State.prune(arg_1, "id_1", 1)
     result
 
-iex> State.prune(arg_2, "id_2", 2)
+    iex> State.prune(arg_2, "id_2", 2)
     result
 
-iex> State.prune(arg_3, "id_3", 3)
+    iex> State.prune(arg_3, "id_3", 3)
     result
   """
   def prune(server, session_id, keep_count) do
@@ -252,13 +252,13 @@ iex> State.prune(arg_3, "id_3", 3)
   @doc """
   Gets stats given server.
 
-iex> State.get_stats(arg_1)
+    iex> State.get_stats(arg_1)
     {:ok, result}
 
-iex> State.get_stats(arg_2)
+    iex> State.get_stats(arg_2)
     {:ok, result}
 
-iex> State.get_stats(arg_3)
+    iex> State.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(server) do
@@ -274,13 +274,13 @@ iex> State.get_stats(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -362,13 +362,13 @@ iex> State.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> State.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> State.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> State.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> State.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> State.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> State.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do
@@ -388,13 +388,13 @@ iex> State.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Executes terminate.
 
-iex> State.terminate(arg_1, %{})
+    iex> State.terminate(arg_1, %{})
     result
 
-iex> State.terminate(arg_2, %{})
+    iex> State.terminate(arg_2, %{})
     result
 
-iex> State.terminate(arg_3, %{})
+    iex> State.terminate(arg_3, %{})
     result
   """
   def terminate(_reason, state) do

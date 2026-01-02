@@ -193,13 +193,13 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   @doc """
   Gets sandbox status given sandbox id.
 
-iex> PrismaticPerimeterCore.TrustBoundary.get_sandbox_status("id_1")
+    iex> PrismaticPerimeterCore.TrustBoundary.get_sandbox_status("id_1")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.TrustBoundary.get_sandbox_status("id_2")
+    iex> PrismaticPerimeterCore.TrustBoundary.get_sandbox_status("id_2")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.TrustBoundary.get_sandbox_status("id_3")
+    iex> PrismaticPerimeterCore.TrustBoundary.get_sandbox_status("id_3")
     {:ok, result}
   """
   def get_sandbox_status(sandbox_id) when is_binary(sandbox_id) do
@@ -209,13 +209,13 @@ iex> PrismaticPerimeterCore.TrustBoundary.get_sandbox_status("id_3")
   @doc """
   Executes destroy sandbox.
 
-iex> PrismaticPerimeterCore.TrustBoundary.destroy_sandbox("id_1")
+    iex> PrismaticPerimeterCore.TrustBoundary.destroy_sandbox("id_1")
     result
 
-iex> PrismaticPerimeterCore.TrustBoundary.destroy_sandbox("id_2")
+    iex> PrismaticPerimeterCore.TrustBoundary.destroy_sandbox("id_2")
     result
 
-iex> PrismaticPerimeterCore.TrustBoundary.destroy_sandbox("id_3")
+    iex> PrismaticPerimeterCore.TrustBoundary.destroy_sandbox("id_3")
     result
   """
   def destroy_sandbox(sandbox_id) when is_binary(sandbox_id) do
@@ -290,13 +290,13 @@ iex> PrismaticPerimeterCore.TrustBoundary.destroy_sandbox("id_3")
   @doc """
   Updates config given new config.
 
-iex> PrismaticPerimeterCore.TrustBoundary.update_config(%{})
+    iex> PrismaticPerimeterCore.TrustBoundary.update_config(%{})
     {:ok, updated}
 
-iex> PrismaticPerimeterCore.TrustBoundary.update_config(%{})
+    iex> PrismaticPerimeterCore.TrustBoundary.update_config(%{})
     {:ok, updated}
 
-iex> PrismaticPerimeterCore.TrustBoundary.update_config(%{})
+    iex> PrismaticPerimeterCore.TrustBoundary.update_config(%{})
     {:ok, updated}
   """
   def update_config(new_config) when is_map(new_config) do
@@ -310,13 +310,13 @@ iex> PrismaticPerimeterCore.TrustBoundary.update_config(%{})
   @doc """
   Initializes  given opts.
 
-iex> PrismaticPerimeterCore.TrustBoundary.init([])
+    iex> PrismaticPerimeterCore.TrustBoundary.init([])
     result
 
-iex> PrismaticPerimeterCore.TrustBoundary.init([])
+    iex> PrismaticPerimeterCore.TrustBoundary.init([])
     result
 
-iex> PrismaticPerimeterCore.TrustBoundary.init([])
+    iex> PrismaticPerimeterCore.TrustBoundary.init([])
     result
   """
   def init(opts) do
@@ -652,13 +652,13 @@ iex> PrismaticPerimeterCore.TrustBoundary.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
     result
   """
   def handle_info(:resource_monitoring, state) do

@@ -134,13 +134,13 @@ defmodule Darwinization.Mendel.Island.Evolution do
   @doc """
   Starts link.
 
-iex> Darwinization.Mendel.Island.Evolution.start_link(arg_1)
+    iex> Darwinization.Mendel.Island.Evolution.start_link(arg_1)
     result
 
-iex> Darwinization.Mendel.Island.Evolution.start_link(arg_2)
+    iex> Darwinization.Mendel.Island.Evolution.start_link(arg_2)
     result
 
-iex> Darwinization.Mendel.Island.Evolution.start_link(arg_3)
+    iex> Darwinization.Mendel.Island.Evolution.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -163,13 +163,13 @@ iex> Darwinization.Mendel.Island.Evolution.start_link(arg_3)
   @doc """
   Executes evolve all.
 
-iex> Darwinization.Mendel.Island.Evolution.evolve_all(arg_1, arg_1)
+    iex> Darwinization.Mendel.Island.Evolution.evolve_all(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.Island.Evolution.evolve_all(arg_2, arg_2)
+    iex> Darwinization.Mendel.Island.Evolution.evolve_all(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.Island.Evolution.evolve_all(arg_3, arg_3)
+    iex> Darwinization.Mendel.Island.Evolution.evolve_all(arg_3, arg_3)
     result
   """
   def evolve_all(task_type, config \\ %{}) do
@@ -210,13 +210,13 @@ iex> Darwinization.Mendel.Island.Evolution.evolve_all(arg_3, arg_3)
   @doc """
   Executes trigger migration.
 
-iex> Darwinization.Mendel.Island.Evolution.trigger_migration(arg_1)
+    iex> Darwinization.Mendel.Island.Evolution.trigger_migration(arg_1)
     result
 
-iex> Darwinization.Mendel.Island.Evolution.trigger_migration(arg_2)
+    iex> Darwinization.Mendel.Island.Evolution.trigger_migration(arg_2)
     result
 
-iex> Darwinization.Mendel.Island.Evolution.trigger_migration(arg_3)
+    iex> Darwinization.Mendel.Island.Evolution.trigger_migration(arg_3)
     result
   """
   def trigger_migration(opts \\ []) do
@@ -259,13 +259,13 @@ iex> Darwinization.Mendel.Island.Evolution.trigger_migration(arg_3)
   @doc """
   Sets specialization given island id and given specialization.
 
-iex> Darwinization.Mendel.Island.Evolution.set_specialization("id_1", arg_1)
+    iex> Darwinization.Mendel.Island.Evolution.set_specialization("id_1", arg_1)
     result
 
-iex> Darwinization.Mendel.Island.Evolution.set_specialization("id_2", arg_2)
+    iex> Darwinization.Mendel.Island.Evolution.set_specialization("id_2", arg_2)
     result
 
-iex> Darwinization.Mendel.Island.Evolution.set_specialization("id_3", arg_3)
+    iex> Darwinization.Mendel.Island.Evolution.set_specialization("id_3", arg_3)
     result
   """
   def set_specialization(island_id, specialization) do
@@ -281,13 +281,13 @@ iex> Darwinization.Mendel.Island.Evolution.set_specialization("id_3", arg_3)
   @doc """
   Initializes  given opts.
 
-iex> Darwinization.Mendel.Island.Evolution.init([])
+    iex> Darwinization.Mendel.Island.Evolution.init([])
     result
 
-iex> Darwinization.Mendel.Island.Evolution.init([])
+    iex> Darwinization.Mendel.Island.Evolution.init([])
     result
 
-iex> Darwinization.Mendel.Island.Evolution.init([])
+    iex> Darwinization.Mendel.Island.Evolution.init([])
     result
   """
   def init(opts) do
@@ -368,13 +368,13 @@ iex> Darwinization.Mendel.Island.Evolution.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> Darwinization.Mendel.Island.Evolution.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> Darwinization.Mendel.Island.Evolution.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> Darwinization.Mendel.Island.Evolution.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> Darwinization.Mendel.Island.Evolution.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> Darwinization.Mendel.Island.Evolution.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> Darwinization.Mendel.Island.Evolution.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_global_best, _from, state) do

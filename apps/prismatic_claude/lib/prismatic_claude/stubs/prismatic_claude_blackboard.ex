@@ -11,13 +11,13 @@ defmodule PrismaticClaude.Blackboard.QueryOptimizer do
   @doc """
   Executes optimize.
 
-iex> PrismaticClaude.Blackboard.QueryExecutor.optimize(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryExecutor.optimize(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryExecutor.optimize(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryExecutor.optimize(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryExecutor.optimize(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryExecutor.optimize(arg_3, arg_3)
     result
   """
   def optimize(query, _opts \\ []) do
@@ -37,13 +37,13 @@ defmodule PrismaticClaude.Blackboard.QueryExecutor do
   @doc """
   Executes plan.
 
-iex> PrismaticClaude.Blackboard.QueryExecutor.plan(arg_1)
+    iex> PrismaticClaude.Blackboard.QueryExecutor.plan(arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryExecutor.plan(arg_2)
+    iex> PrismaticClaude.Blackboard.QueryExecutor.plan(arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryExecutor.plan(arg_3)
+    iex> PrismaticClaude.Blackboard.QueryExecutor.plan(arg_3)
     result
   """
   def plan(query) do
@@ -55,13 +55,13 @@ iex> PrismaticClaude.Blackboard.QueryExecutor.plan(arg_3)
   @doc """
   Executes execute.
 
-iex> PrismaticClaude.Blackboard.QueryExecutor.execute("id_1", arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryExecutor.execute("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryExecutor.execute("id_2", arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryExecutor.execute("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryExecutor.execute("id_3", arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryExecutor.execute("id_3", arg_3, arg_3)
     result
   """
   def execute(_blackboard_pid, _execution_plan, _opts \\ []) do

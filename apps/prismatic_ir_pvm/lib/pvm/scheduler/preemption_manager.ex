@@ -29,13 +29,13 @@ defmodule PVM.Scheduler.PreemptionManager do
   @doc """
   Executes new.
 
-iex> PVM.Scheduler.PreemptionManager.new(arg_1)
+    iex> PVM.Scheduler.PreemptionManager.new(arg_1)
     result
 
-iex> PVM.Scheduler.PreemptionManager.new(arg_2)
+    iex> PVM.Scheduler.PreemptionManager.new(arg_2)
     result
 
-iex> PVM.Scheduler.PreemptionManager.new(arg_3)
+    iex> PVM.Scheduler.PreemptionManager.new(arg_3)
     result
   """
   def new(config \\ %{}) do
@@ -56,13 +56,13 @@ iex> PVM.Scheduler.PreemptionManager.new(arg_3)
   @doc """
   Starts execution given pm and given worker id and given instruction.
 
-iex> PVM.Scheduler.PreemptionManager.start_execution(arg_1, "id_1", arg_1)
+    iex> PVM.Scheduler.PreemptionManager.start_execution(arg_1, "id_1", arg_1)
     result
 
-iex> PVM.Scheduler.PreemptionManager.start_execution(arg_2, "id_2", arg_2)
+    iex> PVM.Scheduler.PreemptionManager.start_execution(arg_2, "id_2", arg_2)
     result
 
-iex> PVM.Scheduler.PreemptionManager.start_execution(arg_3, "id_3", arg_3)
+    iex> PVM.Scheduler.PreemptionManager.start_execution(arg_3, "id_3", arg_3)
     result
   """
   def start_execution(pm, worker_id, instruction) do
@@ -82,13 +82,13 @@ iex> PVM.Scheduler.PreemptionManager.start_execution(arg_3, "id_3", arg_3)
   @doc """
   Executes end execution.
 
-iex> PVM.Scheduler.PreemptionManager.end_execution(arg_1, "id_1")
+    iex> PVM.Scheduler.PreemptionManager.end_execution(arg_1, "id_1")
     result
 
-iex> PVM.Scheduler.PreemptionManager.end_execution(arg_2, "id_2")
+    iex> PVM.Scheduler.PreemptionManager.end_execution(arg_2, "id_2")
     result
 
-iex> PVM.Scheduler.PreemptionManager.end_execution(arg_3, "id_3")
+    iex> PVM.Scheduler.PreemptionManager.end_execution(arg_3, "id_3")
     result
   """
   def end_execution(pm, worker_id) do
@@ -117,13 +117,13 @@ iex> PVM.Scheduler.PreemptionManager.end_execution(arg_3, "id_3")
   @doc """
   Executes trigger preemption.
 
-iex> PVM.Scheduler.PreemptionManager.trigger_preemption(arg_1, "id_1")
+    iex> PVM.Scheduler.PreemptionManager.trigger_preemption(arg_1, "id_1")
     result
 
-iex> PVM.Scheduler.PreemptionManager.trigger_preemption(arg_2, "id_2")
+    iex> PVM.Scheduler.PreemptionManager.trigger_preemption(arg_2, "id_2")
     result
 
-iex> PVM.Scheduler.PreemptionManager.trigger_preemption(arg_3, "id_3")
+    iex> PVM.Scheduler.PreemptionManager.trigger_preemption(arg_3, "id_3")
     result
   """
   def trigger_preemption(pm, worker_id) do
@@ -144,13 +144,13 @@ iex> PVM.Scheduler.PreemptionManager.trigger_preemption(arg_3, "id_3")
   @doc """
   Gets stats given pm.
 
-iex> PVM.Scheduler.PreemptionManager.get_stats(arg_1)
+    iex> PVM.Scheduler.PreemptionManager.get_stats(arg_1)
     {:ok, result}
 
-iex> PVM.Scheduler.PreemptionManager.get_stats(arg_2)
+    iex> PVM.Scheduler.PreemptionManager.get_stats(arg_2)
     {:ok, result}
 
-iex> PVM.Scheduler.PreemptionManager.get_stats(arg_3)
+    iex> PVM.Scheduler.PreemptionManager.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(pm) do

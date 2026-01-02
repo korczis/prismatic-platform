@@ -123,13 +123,13 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
   @doc """
   Executes propose decision.
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.propose_decision("id_1", [])
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.propose_decision("id_1", [])
     result
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.propose_decision("id_2", [])
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.propose_decision("id_2", [])
     result
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.propose_decision("id_3", [])
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.propose_decision("id_3", [])
     result
   """
   def propose_decision(session_id, opts) do
@@ -219,13 +219,13 @@ iex> PrismaticClaude.SessionContext.CollaborativeDecisions.propose_decision("id_
   @doc """
   Executes cast vote.
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cast_vote("id_1", "id_1", [])
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cast_vote("id_1", "id_1", [])
     result
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cast_vote("id_2", "id_2", [])
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cast_vote("id_2", "id_2", [])
     result
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cast_vote("id_3", "id_3", [])
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cast_vote("id_3", "id_3", [])
     result
   """
   def cast_vote(session_id, decision_id, opts) do
@@ -319,13 +319,13 @@ iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cast_vote("id_3", "id
   @doc """
   Executes finalize decision.
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.finalize_decision("id_1", "id_1")
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.finalize_decision("id_1", "id_1")
     result
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.finalize_decision("id_2", "id_2")
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.finalize_decision("id_2", "id_2")
     result
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.finalize_decision("id_3", "id_3")
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.finalize_decision("id_3", "id_3")
     result
   """
   def finalize_decision(session_id, decision_id) do
@@ -381,13 +381,13 @@ iex> PrismaticClaude.SessionContext.CollaborativeDecisions.finalize_decision("id
   @doc """
   Executes cancel decision.
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cancel_decision("id_1", "id_1", "id_1")
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cancel_decision("id_1", "id_1", "id_1")
     result
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cancel_decision("id_2", "id_2", "id_2")
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cancel_decision("id_2", "id_2", "id_2")
     result
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cancel_decision("id_3", "id_3", "id_3")
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cancel_decision("id_3", "id_3", "id_3")
     result
   """
   def cancel_decision(session_id, decision_id, canceller_id) do
@@ -458,13 +458,13 @@ iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cancel_decision("id_3
   @doc """
   Gets decision history given session id.
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_history("id_1", arg_1)
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_history("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_history("id_2", arg_2)
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_history("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_history("id_3", arg_3)
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_history("id_3", arg_3)
     {:ok, result}
   """
   def get_decision_history(session_id, opts \\ []) do
@@ -504,13 +504,13 @@ iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_history(
   @doc """
   Gets decision stats given session id.
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_stats("id_1")
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_stats("id_1")
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_stats("id_2")
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_stats("id_2")
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_stats("id_3")
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_stats("id_3")
     {:ok, result}
   """
   def get_decision_stats(session_id) do
@@ -700,13 +700,13 @@ iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_stats("i
   @doc """
   Creates decision given session id and given opts.
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.create_decision("id_1", [])
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.create_decision("id_1", [])
     {:ok, struct}
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.create_decision("id_2", [])
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.create_decision("id_2", [])
     {:ok, struct}
 
-iex> PrismaticClaude.SessionContext.CollaborativeDecisions.create_decision("id_3", [])
+    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.create_decision("id_3", [])
     {:ok, struct}
   """
   def create_decision(session_id, opts) do

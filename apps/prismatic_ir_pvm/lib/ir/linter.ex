@@ -126,13 +126,13 @@ defmodule IR.Linter do
   @doc """
   Executes lint.
 
-iex> IR.Linter.lint(match_1)
+    iex> IR.Linter.lint(match_1)
     result
 
-iex> IR.Linter.lint(match_2)
+    iex> IR.Linter.lint(match_2)
     result
 
-iex> IR.Linter.lint(match_3)
+    iex> IR.Linter.lint(match_3)
     result
   """
   def lint(%Case{} = ir_case) do
@@ -183,13 +183,13 @@ iex> IR.Linter.lint(match_3)
   @doc """
   Executes lint file.
 
-iex> IR.Linter.lint_file("/path/to/file_1")
+    iex> IR.Linter.lint_file("/path/to/file_1")
     result
 
-iex> IR.Linter.lint_file("/path/to/file_2")
+    iex> IR.Linter.lint_file("/path/to/file_2")
     result
 
-iex> IR.Linter.lint_file("/path/to/file_3")
+    iex> IR.Linter.lint_file("/path/to/file_3")
     result
   """
   def lint_file(path) do

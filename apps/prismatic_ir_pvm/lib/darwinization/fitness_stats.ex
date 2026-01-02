@@ -136,13 +136,13 @@ defmodule Darwinization.FitnessStats do
   @doc """
   Updates with sample.
 
-iex> Darwinization.FitnessStats.update_with_sample(match_1, match_1)
+    iex> Darwinization.FitnessStats.update_with_sample(match_1, match_1)
     {:ok, updated}
 
-iex> Darwinization.FitnessStats.update_with_sample(match_2, match_2)
+    iex> Darwinization.FitnessStats.update_with_sample(match_2, match_2)
     {:ok, updated}
 
-iex> Darwinization.FitnessStats.update_with_sample(match_3, match_3)
+    iex> Darwinization.FitnessStats.update_with_sample(match_3, match_3)
     {:ok, updated}
   """
   def update_with_sample(%__MODULE__{} = stats, %Darwinization.FitnessSample{} = sample) do
@@ -176,13 +176,13 @@ iex> Darwinization.FitnessStats.update_with_sample(match_3, match_3)
   @doc """
   Computes fitness score.
 
-iex> Darwinization.FitnessStats.compute_fitness_score(match_1)
+    iex> Darwinization.FitnessStats.compute_fitness_score(match_1)
     result
 
-iex> Darwinization.FitnessStats.compute_fitness_score(match_2)
+    iex> Darwinization.FitnessStats.compute_fitness_score(match_2)
     result
 
-iex> Darwinization.FitnessStats.compute_fitness_score(match_3)
+    iex> Darwinization.FitnessStats.compute_fitness_score(match_3)
     result
   """
   def compute_fitness_score(%__MODULE__{} = stats) do
@@ -214,13 +214,13 @@ iex> Darwinization.FitnessStats.compute_fitness_score(match_3)
   @doc """
   Executes success rate.
 
-iex> Darwinization.FitnessStats.success_rate(match_1)
+    iex> Darwinization.FitnessStats.success_rate(match_1)
     result
 
-iex> Darwinization.FitnessStats.success_rate(match_2)
+    iex> Darwinization.FitnessStats.success_rate(match_2)
     result
 
-iex> Darwinization.FitnessStats.success_rate(match_3)
+    iex> Darwinization.FitnessStats.success_rate(match_3)
     result
   """
   def success_rate(%__MODULE__{} = stats) do
@@ -244,13 +244,13 @@ iex> Darwinization.FitnessStats.success_rate(match_3)
   @doc """
   Executes failure rate.
 
-iex> Darwinization.FitnessStats.failure_rate(match_1)
+    iex> Darwinization.FitnessStats.failure_rate(match_1)
     result
 
-iex> Darwinization.FitnessStats.failure_rate(match_2)
+    iex> Darwinization.FitnessStats.failure_rate(match_2)
     result
 
-iex> Darwinization.FitnessStats.failure_rate(match_3)
+    iex> Darwinization.FitnessStats.failure_rate(match_3)
     result
   """
   def failure_rate(%__MODULE__{} = stats) do

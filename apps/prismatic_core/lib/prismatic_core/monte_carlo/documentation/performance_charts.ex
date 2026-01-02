@@ -33,13 +33,13 @@ defmodule PrismaticCore.MonteCarlo.Documentation.PerformanceCharts do
   @doc """
   Executes generate docs.
 
-iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.generate_docs(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.generate_docs(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.generate_docs(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.generate_docs(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.generate_docs(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.generate_docs(arg_3)
     result
   """
   def generate_docs(opts \\ []) do
@@ -135,13 +135,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.generate_docs(arg_
   @doc """
   Executes convergence chart.
 
-iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.convergence_chart(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.convergence_chart(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.convergence_chart(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.convergence_chart(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.convergence_chart(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.convergence_chart(arg_3)
     result
   """
   def convergence_chart(opts \\ []) do
@@ -161,13 +161,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.convergence_chart(
   @doc """
   Executes distribution chart.
 
-iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.distribution_chart(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.distribution_chart(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.distribution_chart(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.distribution_chart(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.distribution_chart(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.distribution_chart(arg_3)
     result
   """
   def distribution_chart(opts \\ []) do

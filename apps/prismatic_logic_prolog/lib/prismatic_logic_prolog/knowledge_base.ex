@@ -145,13 +145,13 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticLogicProlog.KnowledgeBase.init([])
+    iex> PrismaticLogicProlog.KnowledgeBase.init([])
     result
 
-iex> PrismaticLogicProlog.KnowledgeBase.init([])
+    iex> PrismaticLogicProlog.KnowledgeBase.init([])
     result
 
-iex> PrismaticLogicProlog.KnowledgeBase.init([])
+    iex> PrismaticLogicProlog.KnowledgeBase.init([])
     result
   """
   def init(_opts) do
@@ -266,13 +266,13 @@ iex> PrismaticLogicProlog.KnowledgeBase.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:clear, _from, state) do

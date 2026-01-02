@@ -150,13 +150,13 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
   @doc """
   Stops stream given stream id.
 
-iex> PrismaticCore.MonteCarlo.Streaming.stop_stream("id_1")
+    iex> PrismaticCore.MonteCarlo.Streaming.stop_stream("id_1")
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.stop_stream("id_2")
+    iex> PrismaticCore.MonteCarlo.Streaming.stop_stream("id_2")
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.stop_stream("id_3")
+    iex> PrismaticCore.MonteCarlo.Streaming.stop_stream("id_3")
     result
   """
   def stop_stream(stream_id) do
@@ -176,13 +176,13 @@ iex> PrismaticCore.MonteCarlo.Streaming.stop_stream("id_3")
   @doc """
   Executes pause stream.
 
-iex> PrismaticCore.MonteCarlo.Streaming.pause_stream("id_1")
+    iex> PrismaticCore.MonteCarlo.Streaming.pause_stream("id_1")
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.pause_stream("id_2")
+    iex> PrismaticCore.MonteCarlo.Streaming.pause_stream("id_2")
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.pause_stream("id_3")
+    iex> PrismaticCore.MonteCarlo.Streaming.pause_stream("id_3")
     result
   """
   def pause_stream(stream_id) do
@@ -196,13 +196,13 @@ iex> PrismaticCore.MonteCarlo.Streaming.pause_stream("id_3")
   @doc """
   Executes resume stream.
 
-iex> PrismaticCore.MonteCarlo.Streaming.resume_stream("id_1")
+    iex> PrismaticCore.MonteCarlo.Streaming.resume_stream("id_1")
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.resume_stream("id_2")
+    iex> PrismaticCore.MonteCarlo.Streaming.resume_stream("id_2")
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.resume_stream("id_3")
+    iex> PrismaticCore.MonteCarlo.Streaming.resume_stream("id_3")
     result
   """
   def resume_stream(stream_id) do
@@ -216,13 +216,13 @@ iex> PrismaticCore.MonteCarlo.Streaming.resume_stream("id_3")
   @doc """
   Gets stream state given stream id.
 
-iex> PrismaticCore.MonteCarlo.Streaming.get_stream_state("id_1")
+    iex> PrismaticCore.MonteCarlo.Streaming.get_stream_state("id_1")
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Streaming.get_stream_state("id_2")
+    iex> PrismaticCore.MonteCarlo.Streaming.get_stream_state("id_2")
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Streaming.get_stream_state("id_3")
+    iex> PrismaticCore.MonteCarlo.Streaming.get_stream_state("id_3")
     {:ok, result}
   """
   def get_stream_state(stream_id) do
@@ -236,13 +236,13 @@ iex> PrismaticCore.MonteCarlo.Streaming.get_stream_state("id_3")
   @doc """
   Gets statistics given stream id.
 
-iex> PrismaticCore.MonteCarlo.Streaming.get_statistics("id_1")
+    iex> PrismaticCore.MonteCarlo.Streaming.get_statistics("id_1")
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Streaming.get_statistics("id_2")
+    iex> PrismaticCore.MonteCarlo.Streaming.get_statistics("id_2")
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Streaming.get_statistics("id_3")
+    iex> PrismaticCore.MonteCarlo.Streaming.get_statistics("id_3")
     {:ok, result}
   """
   def get_statistics(stream_id) do
@@ -259,13 +259,13 @@ iex> PrismaticCore.MonteCarlo.Streaming.get_statistics("id_3")
   @doc """
   Executes subscribe.
 
-iex> PrismaticCore.MonteCarlo.Streaming.subscribe("id_1")
+    iex> PrismaticCore.MonteCarlo.Streaming.subscribe("id_1")
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.subscribe("id_2")
+    iex> PrismaticCore.MonteCarlo.Streaming.subscribe("id_2")
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.subscribe("id_3")
+    iex> PrismaticCore.MonteCarlo.Streaming.subscribe("id_3")
     result
   """
   def subscribe(stream_id) do
@@ -279,13 +279,13 @@ iex> PrismaticCore.MonteCarlo.Streaming.subscribe("id_3")
   @doc """
   Executes unsubscribe.
 
-iex> PrismaticCore.MonteCarlo.Streaming.unsubscribe("id_1")
+    iex> PrismaticCore.MonteCarlo.Streaming.unsubscribe("id_1")
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.unsubscribe("id_2")
+    iex> PrismaticCore.MonteCarlo.Streaming.unsubscribe("id_2")
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.unsubscribe("id_3")
+    iex> PrismaticCore.MonteCarlo.Streaming.unsubscribe("id_3")
     result
   """
   def unsubscribe(stream_id) do
@@ -375,13 +375,13 @@ iex> PrismaticCore.MonteCarlo.Streaming.unsubscribe("id_3")
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticCore.MonteCarlo.Streaming.handle_call(:value, arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Streaming.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.handle_call(:value, arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Streaming.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.handle_call(:value, arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Streaming.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:pause, _from, state) do
@@ -420,13 +420,13 @@ iex> PrismaticCore.MonteCarlo.Streaming.handle_call(:value, arg_3, %{})
   @doc """
   Handles info.
 
-iex> PrismaticCore.MonteCarlo.Streaming.handle_info(:value, match_1)
+    iex> PrismaticCore.MonteCarlo.Streaming.handle_info(:value, match_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.handle_info(:value, match_2)
+    iex> PrismaticCore.MonteCarlo.Streaming.handle_info(:value, match_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Streaming.handle_info(:value, match_3)
+    iex> PrismaticCore.MonteCarlo.Streaming.handle_info(:value, match_3)
     result
   """
   def handle_info(:run_batch, %{status: :paused} = state) do

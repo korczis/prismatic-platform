@@ -65,13 +65,13 @@ defmodule Prismatic.IR.BEAM.Registry do
   @doc """
   Starts link.
 
-iex> Prismatic.IR.BEAM.Registry.start_link(arg_1)
+    iex> Prismatic.IR.BEAM.Registry.start_link(arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Registry.start_link(arg_2)
+    iex> Prismatic.IR.BEAM.Registry.start_link(arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Registry.start_link(arg_3)
+    iex> Prismatic.IR.BEAM.Registry.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -86,13 +86,13 @@ iex> Prismatic.IR.BEAM.Registry.start_link(arg_3)
   @doc """
   Executes register.
 
-iex> Prismatic.IR.BEAM.Registry.register(match_1)
+    iex> Prismatic.IR.BEAM.Registry.register(match_1)
     result
 
-iex> Prismatic.IR.BEAM.Registry.register(match_2)
+    iex> Prismatic.IR.BEAM.Registry.register(match_2)
     result
 
-iex> Prismatic.IR.BEAM.Registry.register(match_3)
+    iex> Prismatic.IR.BEAM.Registry.register(match_3)
     result
   """
   def register(%Capability{} = capability) do
@@ -106,13 +106,13 @@ iex> Prismatic.IR.BEAM.Registry.register(match_3)
   @doc """
   Executes register batch.
 
-iex> Prismatic.IR.BEAM.Registry.register_batch(arg_1)
+    iex> Prismatic.IR.BEAM.Registry.register_batch(arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Registry.register_batch(arg_2)
+    iex> Prismatic.IR.BEAM.Registry.register_batch(arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Registry.register_batch(arg_3)
+    iex> Prismatic.IR.BEAM.Registry.register_batch(arg_3)
     result
   """
   def register_batch(capabilities) when is_list(capabilities) do
@@ -126,13 +126,13 @@ iex> Prismatic.IR.BEAM.Registry.register_batch(arg_3)
   @doc """
   Executes lookup.
 
-iex> Prismatic.IR.BEAM.Registry.lookup(arg_1, fn x -> x end, arg_1)
+    iex> Prismatic.IR.BEAM.Registry.lookup(arg_1, fn x -> x end, arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Registry.lookup(arg_2, fn x -> x end, arg_2)
+    iex> Prismatic.IR.BEAM.Registry.lookup(arg_2, fn x -> x end, arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Registry.lookup(arg_3, fn x -> x end, arg_3)
+    iex> Prismatic.IR.BEAM.Registry.lookup(arg_3, fn x -> x end, arg_3)
     result
   """
   def lookup(module, function, arity) do
@@ -160,13 +160,13 @@ iex> Prismatic.IR.BEAM.Registry.lookup(arg_3, fn x -> x end, arg_3)
   @doc """
   Executes by domain.
 
-iex> Prismatic.IR.BEAM.Registry.by_domain(arg_1)
+    iex> Prismatic.IR.BEAM.Registry.by_domain(arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Registry.by_domain(arg_2)
+    iex> Prismatic.IR.BEAM.Registry.by_domain(arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Registry.by_domain(arg_3)
+    iex> Prismatic.IR.BEAM.Registry.by_domain(arg_3)
     result
   """
   def by_domain(domain) do
@@ -186,13 +186,13 @@ iex> Prismatic.IR.BEAM.Registry.by_domain(arg_3)
   @doc """
   Executes by category.
 
-iex> Prismatic.IR.BEAM.Registry.by_category(arg_1)
+    iex> Prismatic.IR.BEAM.Registry.by_category(arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Registry.by_category(arg_2)
+    iex> Prismatic.IR.BEAM.Registry.by_category(arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Registry.by_category(arg_3)
+    iex> Prismatic.IR.BEAM.Registry.by_category(arg_3)
     result
   """
   def by_category(category) do
@@ -212,13 +212,13 @@ iex> Prismatic.IR.BEAM.Registry.by_category(arg_3)
   @doc """
   Executes by performance class.
 
-iex> Prismatic.IR.BEAM.Registry.by_performance_class(arg_1)
+    iex> Prismatic.IR.BEAM.Registry.by_performance_class(arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Registry.by_performance_class(arg_2)
+    iex> Prismatic.IR.BEAM.Registry.by_performance_class(arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Registry.by_performance_class(arg_3)
+    iex> Prismatic.IR.BEAM.Registry.by_performance_class(arg_3)
     result
   """
   def by_performance_class(performance_class) do
@@ -238,13 +238,13 @@ iex> Prismatic.IR.BEAM.Registry.by_performance_class(arg_3)
   @doc """
   Executes query.
 
-iex> Prismatic.IR.BEAM.Registry.query(arg_1)
+    iex> Prismatic.IR.BEAM.Registry.query(arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Registry.query(arg_2)
+    iex> Prismatic.IR.BEAM.Registry.query(arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Registry.query(arg_3)
+    iex> Prismatic.IR.BEAM.Registry.query(arg_3)
     result
   """
   def query(filters) do
@@ -304,13 +304,13 @@ iex> Prismatic.IR.BEAM.Registry.query(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> Prismatic.IR.BEAM.Registry.init([])
+    iex> Prismatic.IR.BEAM.Registry.init([])
     result
 
-iex> Prismatic.IR.BEAM.Registry.init([])
+    iex> Prismatic.IR.BEAM.Registry.init([])
     result
 
-iex> Prismatic.IR.BEAM.Registry.init([])
+    iex> Prismatic.IR.BEAM.Registry.init([])
     result
   """
   def init(opts) do
@@ -422,13 +422,13 @@ iex> Prismatic.IR.BEAM.Registry.init([])
   @doc """
   Handles call given  from.
 
-iex> Prismatic.IR.BEAM.Registry.handle_call(arg_1, arg_1, match_1)
+    iex> Prismatic.IR.BEAM.Registry.handle_call(arg_1, arg_1, match_1)
     result
 
-iex> Prismatic.IR.BEAM.Registry.handle_call(arg_2, arg_2, match_2)
+    iex> Prismatic.IR.BEAM.Registry.handle_call(arg_2, arg_2, match_2)
     result
 
-iex> Prismatic.IR.BEAM.Registry.handle_call(arg_3, arg_3, match_3)
+    iex> Prismatic.IR.BEAM.Registry.handle_call(arg_3, arg_3, match_3)
     result
   """
   def handle_call(:clear, _from, %{telemetry_enabled: telemetry_enabled} = state) do
@@ -453,13 +453,13 @@ iex> Prismatic.IR.BEAM.Registry.handle_call(arg_3, arg_3, match_3)
   @doc """
   Executes terminate.
 
-iex> Prismatic.IR.BEAM.Registry.terminate(arg_1, %{key: "value"})
+    iex> Prismatic.IR.BEAM.Registry.terminate(arg_1, %{key: "value"})
     result
 
-iex> Prismatic.IR.BEAM.Registry.terminate(arg_2, %{key: "value"})
+    iex> Prismatic.IR.BEAM.Registry.terminate(arg_2, %{key: "value"})
     result
 
-iex> Prismatic.IR.BEAM.Registry.terminate(arg_3, %{key: "value"})
+    iex> Prismatic.IR.BEAM.Registry.terminate(arg_3, %{key: "value"})
     result
   """
   def terminate(_reason, %{telemetry_enabled: telemetry_enabled}) do

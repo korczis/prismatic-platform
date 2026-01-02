@@ -48,13 +48,13 @@ defmodule PrismaticClaude.SessionContextGenerator do
   @doc """
   Executes generate.
 
-iex> PrismaticClaude.SessionContextGenerator.generate(%{})
+    iex> PrismaticClaude.SessionContextGenerator.generate(%{})
     result
 
-iex> PrismaticClaude.SessionContextGenerator.generate(%{})
+    iex> PrismaticClaude.SessionContextGenerator.generate(%{})
     result
 
-iex> PrismaticClaude.SessionContextGenerator.generate(%{})
+    iex> PrismaticClaude.SessionContextGenerator.generate(%{})
     result
   """
   def generate(params) do
@@ -82,13 +82,13 @@ iex> PrismaticClaude.SessionContextGenerator.generate(%{})
   @doc """
   Executes generate minimal.
 
-iex> PrismaticClaude.SessionContextGenerator.generate_minimal(%{})
+    iex> PrismaticClaude.SessionContextGenerator.generate_minimal(%{})
     result
 
-iex> PrismaticClaude.SessionContextGenerator.generate_minimal(%{})
+    iex> PrismaticClaude.SessionContextGenerator.generate_minimal(%{})
     result
 
-iex> PrismaticClaude.SessionContextGenerator.generate_minimal(%{})
+    iex> PrismaticClaude.SessionContextGenerator.generate_minimal(%{})
     result
   """
   def generate_minimal(params) do

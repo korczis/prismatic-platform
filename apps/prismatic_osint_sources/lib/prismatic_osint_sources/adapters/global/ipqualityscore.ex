@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.IPQualityScore do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.run(arg_3, %{})
   @doc """
   Checks ip given ip and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(arg_3, arg_3, %{})
     result
   """
   def check_ip(ip, opts \\ [], state) do
@@ -150,13 +150,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(arg_3, arg_3,
   @doc """
   Checks email given email and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email("user1@example.com", arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email("user1@example.com", arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email("user2@example.com", arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email("user2@example.com", arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email("user3@example.com", arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email("user3@example.com", arg_3, %{})
     result
   """
   def check_email(email, opts \\ [], state) do
@@ -177,13 +177,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email("user3@exa
   @doc """
   Checks phone given phone and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(arg_3, arg_3, %{})
     result
   """
   def check_phone(phone, opts \\ [], state) do

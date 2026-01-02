@@ -100,13 +100,13 @@ defmodule PVM.RuntimeETS do
   @doc """
   Starts link given execution id.
 
-iex> PVM.RuntimeETS.start_link("id_1", arg_1)
+    iex> PVM.RuntimeETS.start_link("id_1", arg_1)
     result
 
-iex> PVM.RuntimeETS.start_link("id_2", arg_2)
+    iex> PVM.RuntimeETS.start_link("id_2", arg_2)
     result
 
-iex> PVM.RuntimeETS.start_link("id_3", arg_3)
+    iex> PVM.RuntimeETS.start_link("id_3", arg_3)
     result
   """
   def start_link(execution_id, opts \\ []) when is_binary(execution_id) do
@@ -127,13 +127,13 @@ iex> PVM.RuntimeETS.start_link("id_3", arg_3)
   @doc """
   Puts register given execution id and given register and given value.
 
-iex> PVM.RuntimeETS.put_register("id_1", arg_1, arg_1)
+    iex> PVM.RuntimeETS.put_register("id_1", arg_1, arg_1)
     result
 
-iex> PVM.RuntimeETS.put_register("id_2", arg_2, arg_2)
+    iex> PVM.RuntimeETS.put_register("id_2", arg_2, arg_2)
     result
 
-iex> PVM.RuntimeETS.put_register("id_3", arg_3, arg_3)
+    iex> PVM.RuntimeETS.put_register("id_3", arg_3, arg_3)
     result
   """
   def put_register(execution_id, register, value) do
@@ -174,13 +174,13 @@ iex> PVM.RuntimeETS.put_register("id_3", arg_3, arg_3)
   @doc """
   Gets register given execution id and given register.
 
-iex> PVM.RuntimeETS.get_register("id_1", arg_1)
+    iex> PVM.RuntimeETS.get_register("id_1", arg_1)
     {:ok, result}
 
-iex> PVM.RuntimeETS.get_register("id_2", arg_2)
+    iex> PVM.RuntimeETS.get_register("id_2", arg_2)
     {:ok, result}
 
-iex> PVM.RuntimeETS.get_register("id_3", arg_3)
+    iex> PVM.RuntimeETS.get_register("id_3", arg_3)
     {:ok, result}
   """
   def get_register(execution_id, register) do
@@ -227,13 +227,13 @@ iex> PVM.RuntimeETS.get_register("id_3", arg_3)
   @doc """
   Executes batch put.
 
-iex> PVM.RuntimeETS.batch_put("id_1", arg_1)
+    iex> PVM.RuntimeETS.batch_put("id_1", arg_1)
     result
 
-iex> PVM.RuntimeETS.batch_put("id_2", arg_2)
+    iex> PVM.RuntimeETS.batch_put("id_2", arg_2)
     result
 
-iex> PVM.RuntimeETS.batch_put("id_3", arg_3)
+    iex> PVM.RuntimeETS.batch_put("id_3", arg_3)
     result
   """
   def batch_put(execution_id, register_values) when is_list(register_values) do
@@ -274,13 +274,13 @@ iex> PVM.RuntimeETS.batch_put("id_3", arg_3)
   @doc """
   Executes batch get.
 
-iex> PVM.RuntimeETS.batch_get("id_1", arg_1)
+    iex> PVM.RuntimeETS.batch_get("id_1", arg_1)
     result
 
-iex> PVM.RuntimeETS.batch_get("id_2", arg_2)
+    iex> PVM.RuntimeETS.batch_get("id_2", arg_2)
     result
 
-iex> PVM.RuntimeETS.batch_get("id_3", arg_3)
+    iex> PVM.RuntimeETS.batch_get("id_3", arg_3)
     result
   """
   def batch_get(execution_id, registers) when is_list(registers) do
@@ -333,13 +333,13 @@ iex> PVM.RuntimeETS.batch_get("id_3", arg_3)
   @doc """
   Executes checkpoint.
 
-iex> PVM.RuntimeETS.checkpoint("id_1")
+    iex> PVM.RuntimeETS.checkpoint("id_1")
     result
 
-iex> PVM.RuntimeETS.checkpoint("id_2")
+    iex> PVM.RuntimeETS.checkpoint("id_2")
     result
 
-iex> PVM.RuntimeETS.checkpoint("id_3")
+    iex> PVM.RuntimeETS.checkpoint("id_3")
     result
   """
   def checkpoint(execution_id) do
@@ -378,13 +378,13 @@ iex> PVM.RuntimeETS.checkpoint("id_3")
   @doc """
   Creates checkpoint given execution id and given checkpoint name.
 
-iex> PVM.RuntimeETS.create_checkpoint("id_1", "name_1")
+    iex> PVM.RuntimeETS.create_checkpoint("id_1", "name_1")
     {:ok, struct}
 
-iex> PVM.RuntimeETS.create_checkpoint("id_2", "name_2")
+    iex> PVM.RuntimeETS.create_checkpoint("id_2", "name_2")
     {:ok, struct}
 
-iex> PVM.RuntimeETS.create_checkpoint("id_3", "name_3")
+    iex> PVM.RuntimeETS.create_checkpoint("id_3", "name_3")
     {:ok, struct}
   """
   def create_checkpoint(execution_id, checkpoint_name) when is_binary(execution_id) and is_binary(checkpoint_name) do
@@ -417,13 +417,13 @@ iex> PVM.RuntimeETS.create_checkpoint("id_3", "name_3")
   @doc """
   Executes restore.
 
-iex> PVM.RuntimeETS.restore("id_1", arg_1)
+    iex> PVM.RuntimeETS.restore("id_1", arg_1)
     result
 
-iex> PVM.RuntimeETS.restore("id_2", arg_2)
+    iex> PVM.RuntimeETS.restore("id_2", arg_2)
     result
 
-iex> PVM.RuntimeETS.restore("id_3", arg_3)
+    iex> PVM.RuntimeETS.restore("id_3", arg_3)
     result
   """
   def restore(execution_id, checkpoint) when is_map(checkpoint) do
@@ -455,13 +455,13 @@ iex> PVM.RuntimeETS.restore("id_3", arg_3)
   @doc """
   Lists registers given execution id.
 
-iex> PVM.RuntimeETS.list_registers("id_1")
+    iex> PVM.RuntimeETS.list_registers("id_1")
     [...]
 
-iex> PVM.RuntimeETS.list_registers("id_2")
+    iex> PVM.RuntimeETS.list_registers("id_2")
     [...]
 
-iex> PVM.RuntimeETS.list_registers("id_3")
+    iex> PVM.RuntimeETS.list_registers("id_3")
     [...]
   """
   def list_registers(execution_id) do
@@ -492,13 +492,13 @@ iex> PVM.RuntimeETS.list_registers("id_3")
   @doc """
   Gets stats given execution id.
 
-iex> PVM.RuntimeETS.get_stats("id_1")
+    iex> PVM.RuntimeETS.get_stats("id_1")
     {:ok, result}
 
-iex> PVM.RuntimeETS.get_stats("id_2")
+    iex> PVM.RuntimeETS.get_stats("id_2")
     {:ok, result}
 
-iex> PVM.RuntimeETS.get_stats("id_3")
+    iex> PVM.RuntimeETS.get_stats("id_3")
     {:ok, result}
   """
   def get_stats(execution_id) do
@@ -524,13 +524,13 @@ iex> PVM.RuntimeETS.get_stats("id_3")
   @doc """
   Sets register given execution id and given register and given value.
 
-iex> PVM.RuntimeETS.set_register("id_1", arg_1, arg_1)
+    iex> PVM.RuntimeETS.set_register("id_1", arg_1, arg_1)
     result
 
-iex> PVM.RuntimeETS.set_register("id_2", arg_2, arg_2)
+    iex> PVM.RuntimeETS.set_register("id_2", arg_2, arg_2)
     result
 
-iex> PVM.RuntimeETS.set_register("id_3", arg_3, arg_3)
+    iex> PVM.RuntimeETS.set_register("id_3", arg_3, arg_3)
     result
   """
   def set_register(execution_id, register, value) do
@@ -552,13 +552,13 @@ iex> PVM.RuntimeETS.set_register("id_3", arg_3, arg_3)
   @doc """
   Executes stop.
 
-iex> PVM.RuntimeETS.stop("id_1")
+    iex> PVM.RuntimeETS.stop("id_1")
     result
 
-iex> PVM.RuntimeETS.stop("id_2")
+    iex> PVM.RuntimeETS.stop("id_2")
     result
 
-iex> PVM.RuntimeETS.stop("id_3")
+    iex> PVM.RuntimeETS.stop("id_3")
     result
   """
   def stop(execution_id) when is_binary(execution_id) do
@@ -658,13 +658,13 @@ iex> PVM.RuntimeETS.stop("id_3")
   @doc """
   Handles call given  from and given state.
 
-iex> PVM.RuntimeETS.handle_call(:value, arg_1, %{})
+    iex> PVM.RuntimeETS.handle_call(:value, arg_1, %{})
     result
 
-iex> PVM.RuntimeETS.handle_call(:value, arg_2, %{})
+    iex> PVM.RuntimeETS.handle_call(:value, arg_2, %{})
     result
 
-iex> PVM.RuntimeETS.handle_call(:value, arg_3, %{})
+    iex> PVM.RuntimeETS.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:checkpoint, _from, state) do
@@ -782,13 +782,13 @@ iex> PVM.RuntimeETS.handle_call(:value, arg_3, %{})
   @doc """
   Executes terminate.
 
-iex> PVM.RuntimeETS.terminate(arg_1, %{})
+    iex> PVM.RuntimeETS.terminate(arg_1, %{})
     result
 
-iex> PVM.RuntimeETS.terminate(arg_2, %{})
+    iex> PVM.RuntimeETS.terminate(arg_2, %{})
     result
 
-iex> PVM.RuntimeETS.terminate(arg_3, %{})
+    iex> PVM.RuntimeETS.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

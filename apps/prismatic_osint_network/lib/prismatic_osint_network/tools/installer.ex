@@ -194,13 +194,13 @@ defmodule PrismaticOsintNetwork.Tools.Installer do
   @doc """
   Gets tool given name.
 
-iex> PrismaticOsintNetwork.Tools.Installer.get_tool("name_1")
+    iex> PrismaticOsintNetwork.Tools.Installer.get_tool("name_1")
     {:ok, result}
 
-iex> PrismaticOsintNetwork.Tools.Installer.get_tool("name_2")
+    iex> PrismaticOsintNetwork.Tools.Installer.get_tool("name_2")
     {:ok, result}
 
-iex> PrismaticOsintNetwork.Tools.Installer.get_tool("name_3")
+    iex> PrismaticOsintNetwork.Tools.Installer.get_tool("name_3")
     {:ok, result}
   """
   def get_tool(name) when is_atom(name), do: Map.get(@tools, name)
@@ -241,13 +241,13 @@ iex> PrismaticOsintNetwork.Tools.Installer.get_tool("name_3")
   @doc """
   Executes check.
 
-iex> PrismaticOsintNetwork.Tools.Installer.check("name_1")
+    iex> PrismaticOsintNetwork.Tools.Installer.check("name_1")
     result
 
-iex> PrismaticOsintNetwork.Tools.Installer.check("name_2")
+    iex> PrismaticOsintNetwork.Tools.Installer.check("name_2")
     result
 
-iex> PrismaticOsintNetwork.Tools.Installer.check("name_3")
+    iex> PrismaticOsintNetwork.Tools.Installer.check("name_3")
     result
   """
   def check(name) when is_atom(name) do

@@ -132,13 +132,13 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   @doc """
   Starts link.
 
-iex> Darwinization.Mendel.GeneticIREngine.start_link(arg_1)
+    iex> Darwinization.Mendel.GeneticIREngine.start_link(arg_1)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.start_link(arg_2)
+    iex> Darwinization.Mendel.GeneticIREngine.start_link(arg_2)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.start_link(arg_3)
+    iex> Darwinization.Mendel.GeneticIREngine.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -163,13 +163,13 @@ iex> Darwinization.Mendel.GeneticIREngine.start_link(arg_3)
   @doc """
   Executes evolve generation.
 
-iex> Darwinization.Mendel.GeneticIREngine.evolve_generation(arg_1, arg_1)
+    iex> Darwinization.Mendel.GeneticIREngine.evolve_generation(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.evolve_generation(arg_2, arg_2)
+    iex> Darwinization.Mendel.GeneticIREngine.evolve_generation(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.evolve_generation(arg_3, arg_3)
+    iex> Darwinization.Mendel.GeneticIREngine.evolve_generation(arg_3, arg_3)
     result
   """
   def evolve_generation(task_type, config \\ %{}) do
@@ -193,13 +193,13 @@ iex> Darwinization.Mendel.GeneticIREngine.evolve_generation(arg_3, arg_3)
   @doc """
   Executes evolve until converged.
 
-iex> Darwinization.Mendel.GeneticIREngine.evolve_until_converged(arg_1, arg_1)
+    iex> Darwinization.Mendel.GeneticIREngine.evolve_until_converged(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.evolve_until_converged(arg_2, arg_2)
+    iex> Darwinization.Mendel.GeneticIREngine.evolve_until_converged(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.evolve_until_converged(arg_3, arg_3)
+    iex> Darwinization.Mendel.GeneticIREngine.evolve_until_converged(arg_3, arg_3)
     result
   """
   def evolve_until_converged(task_type, config \\ %{}) do
@@ -222,13 +222,13 @@ iex> Darwinization.Mendel.GeneticIREngine.evolve_until_converged(arg_3, arg_3)
   @doc """
   Initializes  given task type.
 
-iex> Darwinization.Mendel.GeneticIREngine.initialize_population(arg_1, arg_1)
+    iex> Darwinization.Mendel.GeneticIREngine.initialize_population(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.initialize_population(arg_2, arg_2)
+    iex> Darwinization.Mendel.GeneticIREngine.initialize_population(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.initialize_population(arg_3, arg_3)
+    iex> Darwinization.Mendel.GeneticIREngine.initialize_population(arg_3, arg_3)
     result
   """
   def initialize_population(task_type, population_size \\ 20) do
@@ -252,13 +252,13 @@ iex> Darwinization.Mendel.GeneticIREngine.initialize_population(arg_3, arg_3)
   @doc """
   Executes crossover.
 
-iex> Darwinization.Mendel.GeneticIREngine.crossover(arg_1, arg_1, arg_1)
+    iex> Darwinization.Mendel.GeneticIREngine.crossover(arg_1, arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.crossover(arg_2, arg_2, arg_2)
+    iex> Darwinization.Mendel.GeneticIREngine.crossover(arg_2, arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.crossover(arg_3, arg_3, arg_3)
+    iex> Darwinization.Mendel.GeneticIREngine.crossover(arg_3, arg_3, arg_3)
     result
   """
   def crossover(parent1, parent2, strategy \\ :uniform) do
@@ -281,13 +281,13 @@ iex> Darwinization.Mendel.GeneticIREngine.crossover(arg_3, arg_3, arg_3)
   @doc """
   Executes mutate.
 
-iex> Darwinization.Mendel.GeneticIREngine.mutate(arg_1, arg_1)
+    iex> Darwinization.Mendel.GeneticIREngine.mutate(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.mutate(arg_2, arg_2)
+    iex> Darwinization.Mendel.GeneticIREngine.mutate(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.mutate(arg_3, arg_3)
+    iex> Darwinization.Mendel.GeneticIREngine.mutate(arg_3, arg_3)
     result
   """
   def mutate(genome, mutation_rate \\ 0.15) do
@@ -309,13 +309,13 @@ iex> Darwinization.Mendel.GeneticIREngine.mutate(arg_3, arg_3)
   @doc """
   Gets history given task type.
 
-iex> Darwinization.Mendel.GeneticIREngine.get_history(arg_1)
+    iex> Darwinization.Mendel.GeneticIREngine.get_history(arg_1)
     {:ok, result}
 
-iex> Darwinization.Mendel.GeneticIREngine.get_history(arg_2)
+    iex> Darwinization.Mendel.GeneticIREngine.get_history(arg_2)
     {:ok, result}
 
-iex> Darwinization.Mendel.GeneticIREngine.get_history(arg_3)
+    iex> Darwinization.Mendel.GeneticIREngine.get_history(arg_3)
     {:ok, result}
   """
   def get_history(task_type) do
@@ -424,13 +424,13 @@ iex> Darwinization.Mendel.GeneticIREngine.get_history(arg_3)
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> Darwinization.Mendel.GeneticIREngine.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> Darwinization.Mendel.GeneticIREngine.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> Darwinization.Mendel.GeneticIREngine.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> Darwinization.Mendel.GeneticIREngine.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> Darwinization.Mendel.GeneticIREngine.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do

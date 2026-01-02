@@ -122,13 +122,13 @@ defmodule PrismaticIrPvm.Schemas.ModelPerformance do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.ModelPerformance.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.ModelPerformance.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.ModelPerformance.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.ModelPerformance.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.ModelPerformance.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.ModelPerformance.changeset(arg_3, %{})
     result
   """
   def changeset(performance, attrs) do

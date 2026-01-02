@@ -16,13 +16,13 @@ defmodule PVM.ProcessPool.PoolSupervisor do
   @doc """
   Starts link given opts.
 
-iex> PVM.ProcessPool.PoolSupervisor.start_link([])
+    iex> PVM.ProcessPool.PoolSupervisor.start_link([])
     result
 
-iex> PVM.ProcessPool.PoolSupervisor.start_link([])
+    iex> PVM.ProcessPool.PoolSupervisor.start_link([])
     result
 
-iex> PVM.ProcessPool.PoolSupervisor.start_link([])
+    iex> PVM.ProcessPool.PoolSupervisor.start_link([])
     result
   """
   def start_link(opts) do
@@ -34,13 +34,13 @@ iex> PVM.ProcessPool.PoolSupervisor.start_link([])
   @doc """
   Starts worker given pool name.
 
-iex> PVM.ProcessPool.PoolSupervisor.start_worker("name_1", arg_1)
+    iex> PVM.ProcessPool.PoolSupervisor.start_worker("name_1", arg_1)
     result
 
-iex> PVM.ProcessPool.PoolSupervisor.start_worker("name_2", arg_2)
+    iex> PVM.ProcessPool.PoolSupervisor.start_worker("name_2", arg_2)
     result
 
-iex> PVM.ProcessPool.PoolSupervisor.start_worker("name_3", arg_3)
+    iex> PVM.ProcessPool.PoolSupervisor.start_worker("name_3", arg_3)
     result
   """
   def start_worker(pool_name, worker_opts \\ []) do
@@ -54,13 +54,13 @@ iex> PVM.ProcessPool.PoolSupervisor.start_worker("name_3", arg_3)
   @doc """
   Stops worker given pool name and given worker pid.
 
-iex> PVM.ProcessPool.PoolSupervisor.stop_worker("name_1", "id_1")
+    iex> PVM.ProcessPool.PoolSupervisor.stop_worker("name_1", "id_1")
     result
 
-iex> PVM.ProcessPool.PoolSupervisor.stop_worker("name_2", "id_2")
+    iex> PVM.ProcessPool.PoolSupervisor.stop_worker("name_2", "id_2")
     result
 
-iex> PVM.ProcessPool.PoolSupervisor.stop_worker("name_3", "id_3")
+    iex> PVM.ProcessPool.PoolSupervisor.stop_worker("name_3", "id_3")
     result
   """
   def stop_worker(pool_name, worker_pid) do
@@ -72,13 +72,13 @@ iex> PVM.ProcessPool.PoolSupervisor.stop_worker("name_3", "id_3")
   @doc """
   Gets worker count given pool name.
 
-iex> PVM.ProcessPool.PoolSupervisor.get_worker_count("name_1")
+    iex> PVM.ProcessPool.PoolSupervisor.get_worker_count("name_1")
     {:ok, result}
 
-iex> PVM.ProcessPool.PoolSupervisor.get_worker_count("name_2")
+    iex> PVM.ProcessPool.PoolSupervisor.get_worker_count("name_2")
     {:ok, result}
 
-iex> PVM.ProcessPool.PoolSupervisor.get_worker_count("name_3")
+    iex> PVM.ProcessPool.PoolSupervisor.get_worker_count("name_3")
     {:ok, result}
   """
   def get_worker_count(pool_name) do
@@ -90,13 +90,13 @@ iex> PVM.ProcessPool.PoolSupervisor.get_worker_count("name_3")
   @doc """
   Gets workers given pool name.
 
-iex> PVM.ProcessPool.PoolSupervisor.get_workers("name_1")
+    iex> PVM.ProcessPool.PoolSupervisor.get_workers("name_1")
     {:ok, result}
 
-iex> PVM.ProcessPool.PoolSupervisor.get_workers("name_2")
+    iex> PVM.ProcessPool.PoolSupervisor.get_workers("name_2")
     {:ok, result}
 
-iex> PVM.ProcessPool.PoolSupervisor.get_workers("name_3")
+    iex> PVM.ProcessPool.PoolSupervisor.get_workers("name_3")
     {:ok, result}
   """
   def get_workers(pool_name) do
@@ -114,13 +114,13 @@ iex> PVM.ProcessPool.PoolSupervisor.get_workers("name_3")
   @doc """
   Initializes  given opts.
 
-iex> PVM.ProcessPool.PoolSupervisor.init([])
+    iex> PVM.ProcessPool.PoolSupervisor.init([])
     result
 
-iex> PVM.ProcessPool.PoolSupervisor.init([])
+    iex> PVM.ProcessPool.PoolSupervisor.init([])
     result
 
-iex> PVM.ProcessPool.PoolSupervisor.init([])
+    iex> PVM.ProcessPool.PoolSupervisor.init([])
     result
   """
   def init(opts) do

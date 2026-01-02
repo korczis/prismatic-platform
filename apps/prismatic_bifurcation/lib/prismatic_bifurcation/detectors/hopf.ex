@@ -109,13 +109,13 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
   @doc """
   Executes validate.
 
-iex> PrismaticBifurcation.Detectors.Hopf.validate(match_1)
+    iex> PrismaticBifurcation.Detectors.Hopf.validate(match_1)
     result
 
-iex> PrismaticBifurcation.Detectors.Hopf.validate(match_2)
+    iex> PrismaticBifurcation.Detectors.Hopf.validate(match_2)
     result
 
-iex> PrismaticBifurcation.Detectors.Hopf.validate(match_3)
+    iex> PrismaticBifurcation.Detectors.Hopf.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = detector) do

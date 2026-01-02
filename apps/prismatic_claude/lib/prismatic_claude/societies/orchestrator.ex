@@ -59,13 +59,13 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   @doc """
   Executes launch society.
 
-iex> PrismaticClaude.Societies.Orchestrator.launch_society(arg_1)
+    iex> PrismaticClaude.Societies.Orchestrator.launch_society(arg_1)
     result
 
-iex> PrismaticClaude.Societies.Orchestrator.launch_society(arg_2)
+    iex> PrismaticClaude.Societies.Orchestrator.launch_society(arg_2)
     result
 
-iex> PrismaticClaude.Societies.Orchestrator.launch_society(arg_3)
+    iex> PrismaticClaude.Societies.Orchestrator.launch_society(arg_3)
     result
   """
   def launch_society(plan) do
@@ -93,13 +93,13 @@ iex> PrismaticClaude.Societies.Orchestrator.launch_society(arg_3)
   @doc """
   Gets status given session id.
 
-iex> PrismaticClaude.Societies.Orchestrator.get_status("id_1")
+    iex> PrismaticClaude.Societies.Orchestrator.get_status("id_1")
     {:ok, result}
 
-iex> PrismaticClaude.Societies.Orchestrator.get_status("id_2")
+    iex> PrismaticClaude.Societies.Orchestrator.get_status("id_2")
     {:ok, result}
 
-iex> PrismaticClaude.Societies.Orchestrator.get_status("id_3")
+    iex> PrismaticClaude.Societies.Orchestrator.get_status("id_3")
     {:ok, result}
   """
   def get_status(session_id) do
@@ -116,13 +116,13 @@ iex> PrismaticClaude.Societies.Orchestrator.get_status("id_3")
   @doc """
   Executes cancel session.
 
-iex> PrismaticClaude.Societies.Orchestrator.cancel_session("id_1")
+    iex> PrismaticClaude.Societies.Orchestrator.cancel_session("id_1")
     result
 
-iex> PrismaticClaude.Societies.Orchestrator.cancel_session("id_2")
+    iex> PrismaticClaude.Societies.Orchestrator.cancel_session("id_2")
     result
 
-iex> PrismaticClaude.Societies.Orchestrator.cancel_session("id_3")
+    iex> PrismaticClaude.Societies.Orchestrator.cancel_session("id_3")
     result
   """
   def cancel_session(session_id) do
@@ -143,13 +143,13 @@ iex> PrismaticClaude.Societies.Orchestrator.cancel_session("id_3")
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Societies.Orchestrator.start_link(arg_1)
+    iex> PrismaticClaude.Societies.Orchestrator.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Societies.Orchestrator.start_link(arg_2)
+    iex> PrismaticClaude.Societies.Orchestrator.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Societies.Orchestrator.start_link(arg_3)
+    iex> PrismaticClaude.Societies.Orchestrator.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -161,13 +161,13 @@ iex> PrismaticClaude.Societies.Orchestrator.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Societies.Orchestrator.init([])
+    iex> PrismaticClaude.Societies.Orchestrator.init([])
     result
 
-iex> PrismaticClaude.Societies.Orchestrator.init([])
+    iex> PrismaticClaude.Societies.Orchestrator.init([])
     result
 
-iex> PrismaticClaude.Societies.Orchestrator.init([])
+    iex> PrismaticClaude.Societies.Orchestrator.init([])
     result
   """
   def init(_opts) do
@@ -219,13 +219,13 @@ iex> PrismaticClaude.Societies.Orchestrator.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.Societies.Orchestrator.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.Societies.Orchestrator.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.Societies.Orchestrator.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.Societies.Orchestrator.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.Societies.Orchestrator.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.Societies.Orchestrator.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:list_active_sessions, _from, state) do

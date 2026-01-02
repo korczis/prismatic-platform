@@ -382,13 +382,13 @@ defmodule PrismaticCore.Behaviour.Storage do
   @doc """
   Executes normalize batch items.
 
-iex> PrismaticCore.Behaviour.Storage.normalize_batch_items(arg_1)
+    iex> PrismaticCore.Behaviour.Storage.normalize_batch_items(arg_1)
     result
 
-iex> PrismaticCore.Behaviour.Storage.normalize_batch_items(arg_2)
+    iex> PrismaticCore.Behaviour.Storage.normalize_batch_items(arg_2)
     result
 
-iex> PrismaticCore.Behaviour.Storage.normalize_batch_items(arg_3)
+    iex> PrismaticCore.Behaviour.Storage.normalize_batch_items(arg_3)
     result
   """
   def normalize_batch_items(items) when is_map(items) do
@@ -417,13 +417,13 @@ iex> PrismaticCore.Behaviour.Storage.normalize_batch_items(arg_3)
   @doc """
   Validates key.
 
-iex> PrismaticCore.Behaviour.Storage.validate_key(:value)
+    iex> PrismaticCore.Behaviour.Storage.validate_key(:value)
     {:ok, validated}
 
-iex> PrismaticCore.Behaviour.Storage.validate_key(:value)
+    iex> PrismaticCore.Behaviour.Storage.validate_key(:value)
     {:ok, validated}
 
-iex> PrismaticCore.Behaviour.Storage.validate_key(:value)
+    iex> PrismaticCore.Behaviour.Storage.validate_key(:value)
     {:ok, validated}
   """
   def validate_key(nil), do: {:error, :nil_key}
@@ -453,13 +453,13 @@ iex> PrismaticCore.Behaviour.Storage.validate_key(:value)
   @doc """
   Validates value.
 
-iex> PrismaticCore.Behaviour.Storage.validate_value(:value)
+    iex> PrismaticCore.Behaviour.Storage.validate_value(:value)
     {:ok, validated}
 
-iex> PrismaticCore.Behaviour.Storage.validate_value(:value)
+    iex> PrismaticCore.Behaviour.Storage.validate_value(:value)
     {:ok, validated}
 
-iex> PrismaticCore.Behaviour.Storage.validate_value(:value)
+    iex> PrismaticCore.Behaviour.Storage.validate_value(:value)
     {:ok, validated}
   """
   def validate_value(nil), do: {:error, :nil_value}
@@ -482,13 +482,13 @@ iex> PrismaticCore.Behaviour.Storage.validate_value(:value)
   @doc """
   Executes time operation.
 
-iex> PrismaticCore.Behaviour.Storage.time_operation(fn x -> x end, arg_1)
+    iex> PrismaticCore.Behaviour.Storage.time_operation(fn x -> x end, arg_1)
     result
 
-iex> PrismaticCore.Behaviour.Storage.time_operation(fn x -> x end, arg_2)
+    iex> PrismaticCore.Behaviour.Storage.time_operation(fn x -> x end, arg_2)
     result
 
-iex> PrismaticCore.Behaviour.Storage.time_operation(fn x -> x end, arg_3)
+    iex> PrismaticCore.Behaviour.Storage.time_operation(fn x -> x end, arg_3)
     result
   """
   def time_operation(fun, operation) when is_function(fun, 0) do

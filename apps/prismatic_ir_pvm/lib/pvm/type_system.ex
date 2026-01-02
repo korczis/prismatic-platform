@@ -123,13 +123,13 @@ defmodule PVM.TypeSystem do
   @doc """
   Checks program given program.
 
-iex> PVM.TypeSystem.check_program(arg_1)
+    iex> PVM.TypeSystem.check_program(arg_1)
     result
 
-iex> PVM.TypeSystem.check_program(arg_2)
+    iex> PVM.TypeSystem.check_program(arg_2)
     result
 
-iex> PVM.TypeSystem.check_program(arg_3)
+    iex> PVM.TypeSystem.check_program(arg_3)
     result
   """
   def check_program(program) do
@@ -185,13 +185,13 @@ iex> PVM.TypeSystem.check_program(arg_3)
   @doc """
   Executes infer register types.
 
-iex> PVM.TypeSystem.infer_register_types(arg_1)
+    iex> PVM.TypeSystem.infer_register_types(arg_1)
     result
 
-iex> PVM.TypeSystem.infer_register_types(arg_2)
+    iex> PVM.TypeSystem.infer_register_types(arg_2)
     result
 
-iex> PVM.TypeSystem.infer_register_types(arg_3)
+    iex> PVM.TypeSystem.infer_register_types(arg_3)
     result
   """
   def infer_register_types(instructions) do
@@ -205,13 +205,13 @@ iex> PVM.TypeSystem.infer_register_types(arg_3)
   @doc """
   Gets required input types given op.
 
-iex> PVM.TypeSystem.get_required_input_types(arg_1)
+    iex> PVM.TypeSystem.get_required_input_types(arg_1)
     {:ok, result}
 
-iex> PVM.TypeSystem.get_required_input_types(arg_2)
+    iex> PVM.TypeSystem.get_required_input_types(arg_2)
     {:ok, result}
 
-iex> PVM.TypeSystem.get_required_input_types(arg_3)
+    iex> PVM.TypeSystem.get_required_input_types(arg_3)
     {:ok, result}
   """
   def get_required_input_types(op) do
@@ -225,13 +225,13 @@ iex> PVM.TypeSystem.get_required_input_types(arg_3)
   @doc """
   Gets output type given op and given input types.
 
-iex> PVM.TypeSystem.get_output_type(arg_1, arg_1)
+    iex> PVM.TypeSystem.get_output_type(arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.TypeSystem.get_output_type(arg_2, arg_2)
+    iex> PVM.TypeSystem.get_output_type(arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.TypeSystem.get_output_type(arg_3, arg_3)
+    iex> PVM.TypeSystem.get_output_type(arg_3, arg_3)
     {:ok, result}
   """
   def get_output_type(op, input_types) do

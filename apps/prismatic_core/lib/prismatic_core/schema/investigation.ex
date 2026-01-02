@@ -126,13 +126,13 @@ defmodule PrismaticCore.Schema.Investigation do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.Investigation.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.Investigation.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.Investigation.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.Investigation.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.Investigation.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.Investigation.changeset(arg_3, %{})
     result
   """
   def changeset(investigation, attrs) do
@@ -213,13 +213,13 @@ iex> PrismaticCore.Schema.Investigation.changeset(arg_3, %{})
   @doc """
   Creates changeset given attrs.
 
-iex> PrismaticCore.Schema.Investigation.create_changeset(%{})
+    iex> PrismaticCore.Schema.Investigation.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.Investigation.create_changeset(%{})
+    iex> PrismaticCore.Schema.Investigation.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.Investigation.create_changeset(%{})
+    iex> PrismaticCore.Schema.Investigation.create_changeset(%{})
     {:ok, struct}
   """
   def create_changeset(attrs) do
@@ -239,13 +239,13 @@ iex> PrismaticCore.Schema.Investigation.create_changeset(%{})
   @doc """
   Updates progress changeset given investigation and given progress.
 
-iex> PrismaticCore.Schema.Investigation.update_progress_changeset(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.Investigation.update_progress_changeset(arg_1, arg_1, arg_1)
     {:ok, updated}
 
-iex> PrismaticCore.Schema.Investigation.update_progress_changeset(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.Investigation.update_progress_changeset(arg_2, arg_2, arg_2)
     {:ok, updated}
 
-iex> PrismaticCore.Schema.Investigation.update_progress_changeset(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.Investigation.update_progress_changeset(arg_3, arg_3, arg_3)
     {:ok, updated}
   """
   def update_progress_changeset(investigation, progress, data \\ %{}) do
@@ -278,13 +278,13 @@ iex> PrismaticCore.Schema.Investigation.update_progress_changeset(arg_3, arg_3, 
   @doc """
   Starts investigation changeset given investigation.
 
-iex> PrismaticCore.Schema.Investigation.start_investigation_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.Investigation.start_investigation_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Investigation.start_investigation_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.Investigation.start_investigation_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Investigation.start_investigation_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.Investigation.start_investigation_changeset(arg_3, arg_3)
     result
   """
   def start_investigation_changeset(investigation, started_by \\ "system") do
@@ -302,13 +302,13 @@ iex> PrismaticCore.Schema.Investigation.start_investigation_changeset(arg_3, arg
   @doc """
   Executes complete investigation changeset.
 
-iex> PrismaticCore.Schema.Investigation.complete_investigation_changeset(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.Investigation.complete_investigation_changeset(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Investigation.complete_investigation_changeset(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.Investigation.complete_investigation_changeset(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Investigation.complete_investigation_changeset(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.Investigation.complete_investigation_changeset(arg_3, arg_3, arg_3)
     result
   """
   def complete_investigation_changeset(investigation, final_data, completed_by \\ "system") do
@@ -345,13 +345,13 @@ iex> PrismaticCore.Schema.Investigation.complete_investigation_changeset(arg_3, 
   @doc """
   Executes fail investigation changeset.
 
-iex> PrismaticCore.Schema.Investigation.fail_investigation_changeset(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.Investigation.fail_investigation_changeset(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Investigation.fail_investigation_changeset(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.Investigation.fail_investigation_changeset(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Investigation.fail_investigation_changeset(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.Investigation.fail_investigation_changeset(arg_3, arg_3, arg_3)
     result
   """
   def fail_investigation_changeset(investigation, error_reason, failed_by \\ "system") do
@@ -371,13 +371,13 @@ iex> PrismaticCore.Schema.Investigation.fail_investigation_changeset(arg_3, arg_
   @doc """
   Executes archive changeset.
 
-iex> PrismaticCore.Schema.Investigation.archive_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.Investigation.archive_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Investigation.archive_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.Investigation.archive_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Investigation.archive_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.Investigation.archive_changeset(arg_3, arg_3)
     result
   """
   def archive_changeset(investigation, archived_by \\ "system") do
@@ -395,13 +395,13 @@ iex> PrismaticCore.Schema.Investigation.archive_changeset(arg_3, arg_3)
   @doc """
   Executes soft delete changeset.
 
-iex> PrismaticCore.Schema.Investigation.soft_delete_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.Investigation.soft_delete_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Investigation.soft_delete_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.Investigation.soft_delete_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Investigation.soft_delete_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.Investigation.soft_delete_changeset(arg_3, arg_3)
     result
   """
   def soft_delete_changeset(investigation, deleted_by \\ "system") do
@@ -419,13 +419,13 @@ iex> PrismaticCore.Schema.Investigation.soft_delete_changeset(arg_3, arg_3)
   @doc """
   Executes version changeset.
 
-iex> PrismaticCore.Schema.Investigation.version_changeset(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.Investigation.version_changeset(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Investigation.version_changeset(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.Investigation.version_changeset(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Investigation.version_changeset(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.Investigation.version_changeset(arg_3, arg_3, arg_3)
     result
   """
   def version_changeset(investigation, change_summary, changed_by \\ "system") do

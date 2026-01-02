@@ -63,13 +63,13 @@ defmodule Mix.Tasks.Hawkeye.Tenants do
   @doc """
   Executes run.
 
-iex> Mix.Tasks.Hawkeye.Tenants.run(arg_1)
+    iex> Mix.Tasks.Hawkeye.Tenants.run(arg_1)
     result
 
-iex> Mix.Tasks.Hawkeye.Tenants.run(arg_2)
+    iex> Mix.Tasks.Hawkeye.Tenants.run(arg_2)
     result
 
-iex> Mix.Tasks.Hawkeye.Tenants.run(arg_3)
+    iex> Mix.Tasks.Hawkeye.Tenants.run(arg_3)
     result
   """
   def run(args) do

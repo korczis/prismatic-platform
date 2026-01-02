@@ -85,13 +85,13 @@ defmodule PrismaticOsintSources.Benchmark.Core do
   @doc """
   Runs all.
 
-iex> PrismaticOsintSources.Benchmark.Core.run_all(arg_1)
+    iex> PrismaticOsintSources.Benchmark.Core.run_all(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Core.run_all(arg_2)
+    iex> PrismaticOsintSources.Benchmark.Core.run_all(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Core.run_all(arg_3)
+    iex> PrismaticOsintSources.Benchmark.Core.run_all(arg_3)
     result
   """
   def run_all(opts \\ []) do
@@ -130,13 +130,13 @@ iex> PrismaticOsintSources.Benchmark.Core.run_all(arg_3)
   @doc """
   Runs category given category.
 
-iex> PrismaticOsintSources.Benchmark.Core.run_category(arg_1, arg_1)
+    iex> PrismaticOsintSources.Benchmark.Core.run_category(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Core.run_category(arg_2, arg_2)
+    iex> PrismaticOsintSources.Benchmark.Core.run_category(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Core.run_category(arg_3, arg_3)
+    iex> PrismaticOsintSources.Benchmark.Core.run_category(arg_3, arg_3)
     result
   """
   def run_category(category, opts \\ []) do
@@ -165,13 +165,13 @@ iex> PrismaticOsintSources.Benchmark.Core.run_category(arg_3, arg_3)
   @doc """
   Runs adapter benchmarks given adapter.
 
-iex> PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(arg_1, arg_1)
+    iex> PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(arg_2, arg_2)
+    iex> PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(arg_3, arg_3)
+    iex> PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(arg_3, arg_3)
     result
   """
   def run_adapter_benchmarks(adapter, opts \\ []) do
@@ -223,13 +223,13 @@ iex> PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(arg_3, arg_3)
   @doc """
   Builds adapter suites given adapter.
 
-iex> PrismaticOsintSources.Benchmark.Core.build_adapter_suites(arg_1)
+    iex> PrismaticOsintSources.Benchmark.Core.build_adapter_suites(arg_1)
     %{...}
 
-iex> PrismaticOsintSources.Benchmark.Core.build_adapter_suites(arg_2)
+    iex> PrismaticOsintSources.Benchmark.Core.build_adapter_suites(arg_2)
     %{...}
 
-iex> PrismaticOsintSources.Benchmark.Core.build_adapter_suites(arg_3)
+    iex> PrismaticOsintSources.Benchmark.Core.build_adapter_suites(arg_3)
     %{...}
   """
   def build_adapter_suites(adapter) do
@@ -272,13 +272,13 @@ iex> PrismaticOsintSources.Benchmark.Core.build_adapter_suites(arg_3)
   @doc """
   Executes safe execute.
 
-iex> PrismaticOsintSources.Benchmark.Core.safe_execute(fn x -> x end)
+    iex> PrismaticOsintSources.Benchmark.Core.safe_execute(fn x -> x end)
     result
 
-iex> PrismaticOsintSources.Benchmark.Core.safe_execute(fn x -> x end)
+    iex> PrismaticOsintSources.Benchmark.Core.safe_execute(fn x -> x end)
     result
 
-iex> PrismaticOsintSources.Benchmark.Core.safe_execute(fn x -> x end)
+    iex> PrismaticOsintSources.Benchmark.Core.safe_execute(fn x -> x end)
     result
   """
   def safe_execute(fun) when is_function(fun, 0) do

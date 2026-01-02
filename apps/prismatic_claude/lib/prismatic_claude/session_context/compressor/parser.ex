@@ -59,13 +59,13 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
   @doc """
   Executes parse.
 
-iex> PrismaticClaude.SessionContext.Compressor.Parser.parse(arg_1)
+    iex> PrismaticClaude.SessionContext.Compressor.Parser.parse(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.Compressor.Parser.parse(arg_2)
+    iex> PrismaticClaude.SessionContext.Compressor.Parser.parse(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.Compressor.Parser.parse(arg_3)
+    iex> PrismaticClaude.SessionContext.Compressor.Parser.parse(arg_3)
     result
   """
   def parse(markdown) when is_binary(markdown) do

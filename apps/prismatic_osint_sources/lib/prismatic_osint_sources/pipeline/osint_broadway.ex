@@ -40,13 +40,13 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
   @doc """
   Starts link given opts.
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.start_link([])
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.start_link([])
     result
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.start_link([])
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.start_link([])
     result
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.start_link([])
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.start_link([])
     result
   """
   def start_link(opts) do
@@ -94,13 +94,13 @@ iex> PrismaticOsintSources.Pipeline.OsintBroadway.start_link([])
   @doc """
   Handles message given message and given  context.
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_message(:value, arg_1, arg_1)
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_message(:value, arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_message(:value, arg_2, arg_2)
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_message(:value, arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_message(:value, arg_3, arg_3)
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_message(:value, arg_3, arg_3)
     result
   """
   def handle_message(:default, message, _context) do
@@ -121,13 +121,13 @@ iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_message(:value, arg_3, 
   @doc """
   Handles batch given messages and given  batch info and given context.
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_batch(:value, arg_1, arg_1, arg_1)
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_batch(:value, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_batch(:value, arg_2, arg_2, arg_2)
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_batch(:value, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_batch(:value, arg_3, arg_3, arg_3)
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_batch(:value, arg_3, arg_3, arg_3)
     result
   """
   def handle_batch(:enrichment, messages, _batch_info, context) do
@@ -168,13 +168,13 @@ iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_batch(:value, arg_3, ar
   @doc """
   Handles failed given messages and given  context.
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_failed(arg_1, arg_1)
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_failed(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_failed(arg_2, arg_2)
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_failed(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_failed(arg_3, arg_3)
+    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_failed(arg_3, arg_3)
     result
   """
   def handle_failed(messages, _context) do

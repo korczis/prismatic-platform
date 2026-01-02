@@ -140,13 +140,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Spamhaus do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.init([])
     result
   """
   def init(opts) do
@@ -161,13 +161,13 @@ iex> PrismaticOsintSources.Adapters.Global.Spamhaus.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -196,13 +196,13 @@ iex> PrismaticOsintSources.Adapters.Global.Spamhaus.run(arg_3, %{})
   @doc """
   Checks ip given ip and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(arg_3, %{})
     result
   """
   def check_ip(ip, state) do
@@ -216,13 +216,13 @@ iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(arg_3, %{})
   @doc """
   Checks domain given domain and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_domain(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_domain(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_domain(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_domain(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_domain(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_domain(arg_3, %{})
     result
   """
   def check_domain(domain, state) do

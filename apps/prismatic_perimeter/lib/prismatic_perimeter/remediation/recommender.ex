@@ -94,13 +94,13 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.Remediation.Recommender.start_link(arg_1)
+    iex> PrismaticPerimeter.Remediation.Recommender.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.Remediation.Recommender.start_link(arg_2)
+    iex> PrismaticPerimeter.Remediation.Recommender.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.Remediation.Recommender.start_link(arg_3)
+    iex> PrismaticPerimeter.Remediation.Recommender.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -112,13 +112,13 @@ iex> PrismaticPerimeter.Remediation.Recommender.start_link(arg_3)
   @doc """
   Executes recommend.
 
-iex> PrismaticPerimeter.Remediation.Recommender.recommend(arg_1, arg_1)
+    iex> PrismaticPerimeter.Remediation.Recommender.recommend(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Remediation.Recommender.recommend(arg_2, arg_2)
+    iex> PrismaticPerimeter.Remediation.Recommender.recommend(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Remediation.Recommender.recommend(arg_3, arg_3)
+    iex> PrismaticPerimeter.Remediation.Recommender.recommend(arg_3, arg_3)
     result
   """
   def recommend(domain, opts \\ []) do
@@ -129,13 +129,13 @@ iex> PrismaticPerimeter.Remediation.Recommender.recommend(arg_3, arg_3)
   @doc """
   Gets recommendations given domain.
 
-iex> PrismaticPerimeter.Remediation.Recommender.get_recommendations(arg_1)
+    iex> PrismaticPerimeter.Remediation.Recommender.get_recommendations(arg_1)
     {:ok, result}
 
-iex> PrismaticPerimeter.Remediation.Recommender.get_recommendations(arg_2)
+    iex> PrismaticPerimeter.Remediation.Recommender.get_recommendations(arg_2)
     {:ok, result}
 
-iex> PrismaticPerimeter.Remediation.Recommender.get_recommendations(arg_3)
+    iex> PrismaticPerimeter.Remediation.Recommender.get_recommendations(arg_3)
     {:ok, result}
   """
   def get_recommendations(domain) do
@@ -146,13 +146,13 @@ iex> PrismaticPerimeter.Remediation.Recommender.get_recommendations(arg_3)
   @doc """
   Executes prioritize.
 
-iex> PrismaticPerimeter.Remediation.Recommender.prioritize(arg_1)
+    iex> PrismaticPerimeter.Remediation.Recommender.prioritize(arg_1)
     result
 
-iex> PrismaticPerimeter.Remediation.Recommender.prioritize(arg_2)
+    iex> PrismaticPerimeter.Remediation.Recommender.prioritize(arg_2)
     result
 
-iex> PrismaticPerimeter.Remediation.Recommender.prioritize(arg_3)
+    iex> PrismaticPerimeter.Remediation.Recommender.prioritize(arg_3)
     result
   """
   def prioritize(domain) do
@@ -176,13 +176,13 @@ iex> PrismaticPerimeter.Remediation.Recommender.prioritize(arg_3)
   @doc """
   Gets rule given rule id.
 
-iex> PrismaticPerimeter.Remediation.Recommender.get_rule("id_1")
+    iex> PrismaticPerimeter.Remediation.Recommender.get_rule("id_1")
     {:ok, result}
 
-iex> PrismaticPerimeter.Remediation.Recommender.get_rule("id_2")
+    iex> PrismaticPerimeter.Remediation.Recommender.get_rule("id_2")
     {:ok, result}
 
-iex> PrismaticPerimeter.Remediation.Recommender.get_rule("id_3")
+    iex> PrismaticPerimeter.Remediation.Recommender.get_rule("id_3")
     {:ok, result}
   """
   def get_rule(rule_id) do
@@ -199,13 +199,13 @@ iex> PrismaticPerimeter.Remediation.Recommender.get_rule("id_3")
   @doc """
   Initializes  given opts.
 
-iex> PrismaticPerimeter.Remediation.Recommender.init([])
+    iex> PrismaticPerimeter.Remediation.Recommender.init([])
     result
 
-iex> PrismaticPerimeter.Remediation.Recommender.init([])
+    iex> PrismaticPerimeter.Remediation.Recommender.init([])
     result
 
-iex> PrismaticPerimeter.Remediation.Recommender.init([])
+    iex> PrismaticPerimeter.Remediation.Recommender.init([])
     result
   """
   def init(opts) do
@@ -242,13 +242,13 @@ iex> PrismaticPerimeter.Remediation.Recommender.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticPerimeter.Remediation.Recommender.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticPerimeter.Remediation.Recommender.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticPerimeter.Remediation.Recommender.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticPerimeter.Remediation.Recommender.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticPerimeter.Remediation.Recommender.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticPerimeter.Remediation.Recommender.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:status, _from, state) do

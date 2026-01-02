@@ -296,13 +296,13 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
   @doc """
   Initializes  given state.
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.init(%{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.init(%{})
     result
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.init(%{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.init(%{})
     result
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.init(%{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.init(%{})
     result
   """
   def init(state) do
@@ -315,13 +315,13 @@ iex> PrismaticClaude.SessionContext.ReplayEngine.init(%{})
   @doc """
   Handles cast given state.
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.handle_cast(:value, %{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_cast(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.handle_cast(:value, %{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_cast(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.handle_cast(:value, %{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_cast(:value, %{})
     result
   """
   def handle_cast(:execute, state) do
@@ -348,13 +348,13 @@ iex> PrismaticClaude.SessionContext.ReplayEngine.handle_cast(:value, %{})
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.handle_call(:value, arg_1, %{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.handle_call(:value, arg_2, %{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.handle_call(:value, arg_3, %{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_state, _from, state) do
@@ -389,13 +389,13 @@ iex> PrismaticClaude.SessionContext.ReplayEngine.handle_call(:value, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.ReplayEngine.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_info(:value, %{})
     result
   """
   def handle_info(:continue_execution, state) do

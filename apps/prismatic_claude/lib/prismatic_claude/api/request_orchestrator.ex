@@ -42,13 +42,13 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   @doc """
   Executes chat completion.
 
-iex> PrismaticClaude.API.RequestOrchestrator.chat_completion(arg_1, "id_1", arg_1, [])
+    iex> PrismaticClaude.API.RequestOrchestrator.chat_completion(arg_1, "id_1", arg_1, [])
     result
 
-iex> PrismaticClaude.API.RequestOrchestrator.chat_completion(arg_2, "id_2", arg_2, [])
+    iex> PrismaticClaude.API.RequestOrchestrator.chat_completion(arg_2, "id_2", arg_2, [])
     result
 
-iex> PrismaticClaude.API.RequestOrchestrator.chat_completion(arg_3, "id_3", arg_3, [])
+    iex> PrismaticClaude.API.RequestOrchestrator.chat_completion(arg_3, "id_3", arg_3, [])
     result
   """
   def chat_completion(tenant, model_id, messages, opts) do
@@ -113,13 +113,13 @@ iex> PrismaticClaude.API.RequestOrchestrator.chat_completion(arg_3, "id_3", arg_
   @doc """
   Executes embeddings.
 
-iex> PrismaticClaude.API.RequestOrchestrator.embeddings(arg_1, "id_1", arg_1, [])
+    iex> PrismaticClaude.API.RequestOrchestrator.embeddings(arg_1, "id_1", arg_1, [])
     result
 
-iex> PrismaticClaude.API.RequestOrchestrator.embeddings(arg_2, "id_2", arg_2, [])
+    iex> PrismaticClaude.API.RequestOrchestrator.embeddings(arg_2, "id_2", arg_2, [])
     result
 
-iex> PrismaticClaude.API.RequestOrchestrator.embeddings(arg_3, "id_3", arg_3, [])
+    iex> PrismaticClaude.API.RequestOrchestrator.embeddings(arg_3, "id_3", arg_3, [])
     result
   """
   def embeddings(tenant, model_id, inputs, opts) do
@@ -181,13 +181,13 @@ iex> PrismaticClaude.API.RequestOrchestrator.embeddings(arg_3, "id_3", arg_3, []
   @doc """
   Lists models given  tenant and given  opts.
 
-iex> PrismaticClaude.API.RequestOrchestrator.list_models(arg_1, [])
+    iex> PrismaticClaude.API.RequestOrchestrator.list_models(arg_1, [])
     [...]
 
-iex> PrismaticClaude.API.RequestOrchestrator.list_models(arg_2, [])
+    iex> PrismaticClaude.API.RequestOrchestrator.list_models(arg_2, [])
     [...]
 
-iex> PrismaticClaude.API.RequestOrchestrator.list_models(arg_3, [])
+    iex> PrismaticClaude.API.RequestOrchestrator.list_models(arg_3, [])
     [...]
   """
   def list_models(_tenant, _opts) do

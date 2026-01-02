@@ -48,13 +48,13 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoClient do
   @doc """
   Gets company.
 
-iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_company(:value)
+    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_company(:value)
     {:ok, result}
 
-iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_company(:value)
+    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_company(:value)
     {:ok, result}
 
-iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_company(:value)
+    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_company(:value)
     {:ok, result}
   """
   def get_company(nil), do: {:error, :no_domain}
@@ -88,13 +88,13 @@ iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_company(:value)
   @doc """
   Gets ip info given ip address.
 
-iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_ip_info(arg_1)
+    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_ip_info(arg_1)
     {:ok, result}
 
-iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_ip_info(arg_2)
+    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_ip_info(arg_2)
     {:ok, result}
 
-iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_ip_info(arg_3)
+    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_ip_info(arg_3)
     {:ok, result}
   """
   def get_ip_info(ip_address) when is_binary(ip_address) do

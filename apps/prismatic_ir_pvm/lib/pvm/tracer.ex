@@ -104,13 +104,13 @@ defmodule PVM.Tracer do
   @doc """
   Executes enable.
 
-iex> PVM.Tracer.enable(~T[12:00:01])
+    iex> PVM.Tracer.enable(~T[12:00:01])
     result
 
-iex> PVM.Tracer.enable(~T[12:00:02])
+    iex> PVM.Tracer.enable(~T[12:00:02])
     result
 
-iex> PVM.Tracer.enable(~T[12:00:03])
+    iex> PVM.Tracer.enable(~T[12:00:03])
     result
   """
   def enable(runtime) do
@@ -131,13 +131,13 @@ iex> PVM.Tracer.enable(~T[12:00:03])
   @doc """
   Executes disable.
 
-iex> PVM.Tracer.disable(~T[12:00:01])
+    iex> PVM.Tracer.disable(~T[12:00:01])
     result
 
-iex> PVM.Tracer.disable(~T[12:00:02])
+    iex> PVM.Tracer.disable(~T[12:00:02])
     result
 
-iex> PVM.Tracer.disable(~T[12:00:03])
+    iex> PVM.Tracer.disable(~T[12:00:03])
     result
   """
   def disable(runtime) do
@@ -152,13 +152,13 @@ iex> PVM.Tracer.disable(~T[12:00:03])
   @doc """
   Executes record step.
 
-iex> PVM.Tracer.record_step(~T[12:00:01], arg_1)
+    iex> PVM.Tracer.record_step(~T[12:00:01], arg_1)
     result
 
-iex> PVM.Tracer.record_step(~T[12:00:02], arg_2)
+    iex> PVM.Tracer.record_step(~T[12:00:02], arg_2)
     result
 
-iex> PVM.Tracer.record_step(~T[12:00:03], arg_3)
+    iex> PVM.Tracer.record_step(~T[12:00:03], arg_3)
     result
   """
   def record_step(runtime, step_trace) do
@@ -241,13 +241,13 @@ iex> PVM.Tracer.record_step(~T[12:00:03], arg_3)
   @doc """
   Gets trace given runtime.
 
-iex> PVM.Tracer.get_trace(~T[12:00:01])
+    iex> PVM.Tracer.get_trace(~T[12:00:01])
     {:ok, result}
 
-iex> PVM.Tracer.get_trace(~T[12:00:02])
+    iex> PVM.Tracer.get_trace(~T[12:00:02])
     {:ok, result}
 
-iex> PVM.Tracer.get_trace(~T[12:00:03])
+    iex> PVM.Tracer.get_trace(~T[12:00:03])
     {:ok, result}
   """
   def get_trace(runtime) do
@@ -277,13 +277,13 @@ iex> PVM.Tracer.get_trace(~T[12:00:03])
   @doc """
   Executes export trace.
 
-iex> PVM.Tracer.export_trace(arg_1)
+    iex> PVM.Tracer.export_trace(arg_1)
     result
 
-iex> PVM.Tracer.export_trace(arg_2)
+    iex> PVM.Tracer.export_trace(arg_2)
     result
 
-iex> PVM.Tracer.export_trace(arg_3)
+    iex> PVM.Tracer.export_trace(arg_3)
     result
   """
   def export_trace(trace) do
@@ -300,13 +300,13 @@ iex> PVM.Tracer.export_trace(arg_3)
   @doc """
   Executes import trace.
 
-iex> PVM.Tracer.import_trace(arg_1)
+    iex> PVM.Tracer.import_trace(arg_1)
     result
 
-iex> PVM.Tracer.import_trace(arg_2)
+    iex> PVM.Tracer.import_trace(arg_2)
     result
 
-iex> PVM.Tracer.import_trace(arg_3)
+    iex> PVM.Tracer.import_trace(arg_3)
     result
   """
   def import_trace(json) do
@@ -341,13 +341,13 @@ iex> PVM.Tracer.import_trace(arg_3)
   @doc """
   Finds trace differences given trace1 and given trace2.
 
-iex> PVM.Tracer.find_trace_differences(arg_1, arg_1)
+    iex> PVM.Tracer.find_trace_differences(arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.Tracer.find_trace_differences(arg_2, arg_2)
+    iex> PVM.Tracer.find_trace_differences(arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.Tracer.find_trace_differences(arg_3, arg_3)
+    iex> PVM.Tracer.find_trace_differences(arg_3, arg_3)
     {:ok, result}
   """
   def find_trace_differences(trace1, trace2) do
@@ -376,13 +376,13 @@ iex> PVM.Tracer.find_trace_differences(arg_3, arg_3)
   @doc """
   Executes summarize trace.
 
-iex> PVM.Tracer.summarize_trace(arg_1)
+    iex> PVM.Tracer.summarize_trace(arg_1)
     result
 
-iex> PVM.Tracer.summarize_trace(arg_2)
+    iex> PVM.Tracer.summarize_trace(arg_2)
     result
 
-iex> PVM.Tracer.summarize_trace(arg_3)
+    iex> PVM.Tracer.summarize_trace(arg_3)
     result
   """
   def summarize_trace(trace) do
@@ -422,13 +422,13 @@ iex> PVM.Tracer.summarize_trace(arg_3)
   @doc """
   Calculates trace stats given trace.
 
-iex> PVM.Tracer.calculate_trace_stats(arg_1)
+    iex> PVM.Tracer.calculate_trace_stats(arg_1)
     result
 
-iex> PVM.Tracer.calculate_trace_stats(arg_2)
+    iex> PVM.Tracer.calculate_trace_stats(arg_2)
     result
 
-iex> PVM.Tracer.calculate_trace_stats(arg_3)
+    iex> PVM.Tracer.calculate_trace_stats(arg_3)
     result
   """
   def calculate_trace_stats(trace) do

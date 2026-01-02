@@ -77,13 +77,13 @@ defmodule PrismaticClaude.AiadHotReload do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.AiadHotReload.start_link(arg_1)
+    iex> PrismaticClaude.AiadHotReload.start_link(arg_1)
     result
 
-iex> PrismaticClaude.AiadHotReload.start_link(arg_2)
+    iex> PrismaticClaude.AiadHotReload.start_link(arg_2)
     result
 
-iex> PrismaticClaude.AiadHotReload.start_link(arg_3)
+    iex> PrismaticClaude.AiadHotReload.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -116,13 +116,13 @@ iex> PrismaticClaude.AiadHotReload.start_link(arg_3)
   @doc """
   Executes reload all.
 
-iex> PrismaticClaude.AiadHotReload.reload_all(arg_1)
+    iex> PrismaticClaude.AiadHotReload.reload_all(arg_1)
     result
 
-iex> PrismaticClaude.AiadHotReload.reload_all(arg_2)
+    iex> PrismaticClaude.AiadHotReload.reload_all(arg_2)
     result
 
-iex> PrismaticClaude.AiadHotReload.reload_all(arg_3)
+    iex> PrismaticClaude.AiadHotReload.reload_all(arg_3)
     result
   """
   def reload_all(opts \\ []) do
@@ -152,13 +152,13 @@ iex> PrismaticClaude.AiadHotReload.reload_all(arg_3)
   @doc """
   Executes reload components.
 
-iex> PrismaticClaude.AiadHotReload.reload_components(arg_1, arg_1)
+    iex> PrismaticClaude.AiadHotReload.reload_components(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.AiadHotReload.reload_components(arg_2, arg_2)
+    iex> PrismaticClaude.AiadHotReload.reload_components(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.AiadHotReload.reload_components(arg_3, arg_3)
+    iex> PrismaticClaude.AiadHotReload.reload_components(arg_3, arg_3)
     result
   """
   def reload_components(components, opts \\ []) do
@@ -183,13 +183,13 @@ iex> PrismaticClaude.AiadHotReload.reload_components(arg_3, arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.AiadHotReload.init([])
+    iex> PrismaticClaude.AiadHotReload.init([])
     result
 
-iex> PrismaticClaude.AiadHotReload.init([])
+    iex> PrismaticClaude.AiadHotReload.init([])
     result
 
-iex> PrismaticClaude.AiadHotReload.init([])
+    iex> PrismaticClaude.AiadHotReload.init([])
     result
   """
   def init(_opts) do
@@ -223,13 +223,13 @@ iex> PrismaticClaude.AiadHotReload.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.AiadHotReload.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.AiadHotReload.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.AiadHotReload.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.AiadHotReload.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.AiadHotReload.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.AiadHotReload.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:status, _from, state) do

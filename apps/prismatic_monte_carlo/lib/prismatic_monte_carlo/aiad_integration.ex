@@ -219,13 +219,13 @@ defmodule PrismaticMonteCarlo.AIADIntegration do
   @doc """
   Creates agent task given agent id and given simulation spec.
 
-iex> PrismaticMonteCarlo.AIADIntegration.create_agent_task("id_1", arg_1, arg_1)
+    iex> PrismaticMonteCarlo.AIADIntegration.create_agent_task("id_1", arg_1, arg_1)
     {:ok, struct}
 
-iex> PrismaticMonteCarlo.AIADIntegration.create_agent_task("id_2", arg_2, arg_2)
+    iex> PrismaticMonteCarlo.AIADIntegration.create_agent_task("id_2", arg_2, arg_2)
     {:ok, struct}
 
-iex> PrismaticMonteCarlo.AIADIntegration.create_agent_task("id_3", arg_3, arg_3)
+    iex> PrismaticMonteCarlo.AIADIntegration.create_agent_task("id_3", arg_3, arg_3)
     {:ok, struct}
   """
   def create_agent_task(agent_id, simulation_spec, opts \\ []) do
@@ -251,13 +251,13 @@ iex> PrismaticMonteCarlo.AIADIntegration.create_agent_task("id_3", arg_3, arg_3)
   @doc """
   Subscribes to progress given workflow id.
 
-iex> PrismaticMonteCarlo.AIADIntegration.subscribe_to_progress("id_1")
+    iex> PrismaticMonteCarlo.AIADIntegration.subscribe_to_progress("id_1")
     result
 
-iex> PrismaticMonteCarlo.AIADIntegration.subscribe_to_progress("id_2")
+    iex> PrismaticMonteCarlo.AIADIntegration.subscribe_to_progress("id_2")
     result
 
-iex> PrismaticMonteCarlo.AIADIntegration.subscribe_to_progress("id_3")
+    iex> PrismaticMonteCarlo.AIADIntegration.subscribe_to_progress("id_3")
     result
   """
   def subscribe_to_progress(workflow_id) do
@@ -284,13 +284,13 @@ iex> PrismaticMonteCarlo.AIADIntegration.subscribe_to_progress("id_3")
   @doc """
   Gets blackboard state given blackboard key.
 
-iex> PrismaticMonteCarlo.AIADIntegration.get_blackboard_state(arg_1)
+    iex> PrismaticMonteCarlo.AIADIntegration.get_blackboard_state(arg_1)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.AIADIntegration.get_blackboard_state(arg_2)
+    iex> PrismaticMonteCarlo.AIADIntegration.get_blackboard_state(arg_2)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.AIADIntegration.get_blackboard_state(arg_3)
+    iex> PrismaticMonteCarlo.AIADIntegration.get_blackboard_state(arg_3)
     {:ok, result}
   """
   def get_blackboard_state(blackboard_key) do
@@ -327,13 +327,13 @@ iex> PrismaticMonteCarlo.AIADIntegration.get_blackboard_state(arg_3)
   @doc """
   Creates workflow given name and given phases.
 
-iex> PrismaticMonteCarlo.AIADIntegration.create_workflow("name_1", arg_1)
+    iex> PrismaticMonteCarlo.AIADIntegration.create_workflow("name_1", arg_1)
     {:ok, struct}
 
-iex> PrismaticMonteCarlo.AIADIntegration.create_workflow("name_2", arg_2)
+    iex> PrismaticMonteCarlo.AIADIntegration.create_workflow("name_2", arg_2)
     {:ok, struct}
 
-iex> PrismaticMonteCarlo.AIADIntegration.create_workflow("name_3", arg_3)
+    iex> PrismaticMonteCarlo.AIADIntegration.create_workflow("name_3", arg_3)
     {:ok, struct}
   """
   def create_workflow(name, phases) do
@@ -356,13 +356,13 @@ iex> PrismaticMonteCarlo.AIADIntegration.create_workflow("name_3", arg_3)
   @doc """
   Validates workflow given workflow.
 
-iex> PrismaticMonteCarlo.AIADIntegration.validate_workflow(arg_1)
+    iex> PrismaticMonteCarlo.AIADIntegration.validate_workflow(arg_1)
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.AIADIntegration.validate_workflow(arg_2)
+    iex> PrismaticMonteCarlo.AIADIntegration.validate_workflow(arg_2)
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.AIADIntegration.validate_workflow(arg_3)
+    iex> PrismaticMonteCarlo.AIADIntegration.validate_workflow(arg_3)
     {:ok, validated}
   """
   def validate_workflow(workflow) do

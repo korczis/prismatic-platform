@@ -73,13 +73,13 @@ defmodule PVM.ProcessPool.Worker do
   @doc """
   Starts link given args.
 
-iex> State.start_link(arg_1)
+    iex> State.start_link(arg_1)
     result
 
-iex> State.start_link(arg_2)
+    iex> State.start_link(arg_2)
     result
 
-iex> State.start_link(arg_3)
+    iex> State.start_link(arg_3)
     result
   """
   def start_link(args) do
@@ -93,13 +93,13 @@ iex> State.start_link(arg_3)
   @doc """
   Executes instruction given worker and given runtime and given instruction.
 
-iex> State.execute_instruction(arg_1, ~T[12:00:01], arg_1)
+    iex> State.execute_instruction(arg_1, ~T[12:00:01], arg_1)
     result
 
-iex> State.execute_instruction(arg_2, ~T[12:00:02], arg_2)
+    iex> State.execute_instruction(arg_2, ~T[12:00:02], arg_2)
     result
 
-iex> State.execute_instruction(arg_3, ~T[12:00:03], arg_3)
+    iex> State.execute_instruction(arg_3, ~T[12:00:03], arg_3)
     result
   """
   def execute_instruction(worker, runtime, instruction) do
@@ -113,13 +113,13 @@ iex> State.execute_instruction(arg_3, ~T[12:00:03], arg_3)
   @doc """
   Gets stats given worker.
 
-iex> State.get_stats(arg_1)
+    iex> State.get_stats(arg_1)
     {:ok, result}
 
-iex> State.get_stats(arg_2)
+    iex> State.get_stats(arg_2)
     {:ok, result}
 
-iex> State.get_stats(arg_3)
+    iex> State.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(worker) do
@@ -133,13 +133,13 @@ iex> State.get_stats(arg_3)
   @doc """
   Executes warmup.
 
-iex> State.warmup(arg_1)
+    iex> State.warmup(arg_1)
     result
 
-iex> State.warmup(arg_2)
+    iex> State.warmup(arg_2)
     result
 
-iex> State.warmup(arg_3)
+    iex> State.warmup(arg_3)
     result
   """
   def warmup(worker) do
@@ -153,13 +153,13 @@ iex> State.warmup(arg_3)
   @doc """
   Executes reset.
 
-iex> State.reset(arg_1)
+    iex> State.reset(arg_1)
     result
 
-iex> State.reset(arg_2)
+    iex> State.reset(arg_2)
     result
 
-iex> State.reset(arg_3)
+    iex> State.reset(arg_3)
     result
   """
   def reset(worker) do
@@ -173,13 +173,13 @@ iex> State.reset(arg_3)
   @doc """
   Initializes  given args.
 
-iex> State.init(arg_1)
+    iex> State.init(arg_1)
     result
 
-iex> State.init(arg_2)
+    iex> State.init(arg_2)
     result
 
-iex> State.init(arg_3)
+    iex> State.init(arg_3)
     result
   """
   def init(args) do
@@ -245,13 +245,13 @@ iex> State.init(arg_3)
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> State.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> State.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> State.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> State.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> State.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> State.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do
@@ -290,13 +290,13 @@ iex> State.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
   """
   def handle_info(:perform_warmup, state) do
@@ -322,13 +322,13 @@ iex> State.handle_info(:value, %{})
   @doc """
   Executes terminate.
 
-iex> State.terminate(arg_1, %{})
+    iex> State.terminate(arg_1, %{})
     result
 
-iex> State.terminate(arg_2, %{})
+    iex> State.terminate(arg_2, %{})
     result
 
-iex> State.terminate(arg_3, %{})
+    iex> State.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

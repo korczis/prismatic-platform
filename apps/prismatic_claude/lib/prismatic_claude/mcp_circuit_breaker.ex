@@ -36,13 +36,13 @@ defmodule PrismaticClaude.McpCircuitBreaker do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.McpCircuitBreaker.start_link(arg_1)
+    iex> PrismaticClaude.McpCircuitBreaker.start_link(arg_1)
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.start_link(arg_2)
+    iex> PrismaticClaude.McpCircuitBreaker.start_link(arg_2)
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.start_link(arg_3)
+    iex> PrismaticClaude.McpCircuitBreaker.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -54,13 +54,13 @@ iex> PrismaticClaude.McpCircuitBreaker.start_link(arg_3)
   @doc """
   Executes with protection given server name and given request.
 
-iex> PrismaticClaude.McpCircuitBreaker.execute_with_protection("name_1", arg_1)
+    iex> PrismaticClaude.McpCircuitBreaker.execute_with_protection("name_1", arg_1)
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.execute_with_protection("name_2", arg_2)
+    iex> PrismaticClaude.McpCircuitBreaker.execute_with_protection("name_2", arg_2)
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.execute_with_protection("name_3", arg_3)
+    iex> PrismaticClaude.McpCircuitBreaker.execute_with_protection("name_3", arg_3)
     result
   """
   def execute_with_protection(server_name, request) do
@@ -78,13 +78,13 @@ iex> PrismaticClaude.McpCircuitBreaker.execute_with_protection("name_3", arg_3)
   @doc """
   Executes force recovery.
 
-iex> PrismaticClaude.McpCircuitBreaker.force_recovery("name_1")
+    iex> PrismaticClaude.McpCircuitBreaker.force_recovery("name_1")
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.force_recovery("name_2")
+    iex> PrismaticClaude.McpCircuitBreaker.force_recovery("name_2")
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.force_recovery("name_3")
+    iex> PrismaticClaude.McpCircuitBreaker.force_recovery("name_3")
     result
   """
   def force_recovery(server_name) do
@@ -104,13 +104,13 @@ iex> PrismaticClaude.McpCircuitBreaker.force_recovery("name_3")
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.McpCircuitBreaker.init([])
+    iex> PrismaticClaude.McpCircuitBreaker.init([])
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.init([])
+    iex> PrismaticClaude.McpCircuitBreaker.init([])
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.init([])
+    iex> PrismaticClaude.McpCircuitBreaker.init([])
     result
   """
   def init(_opts) do
@@ -215,13 +215,13 @@ iex> PrismaticClaude.McpCircuitBreaker.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticClaude.McpCircuitBreaker.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticClaude.McpCircuitBreaker.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticClaude.McpCircuitBreaker.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticClaude.McpCircuitBreaker.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_status, _from, state) do
@@ -270,13 +270,13 @@ iex> PrismaticClaude.McpCircuitBreaker.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.McpCircuitBreaker.handle_info(:value, %{})
+    iex> PrismaticClaude.McpCircuitBreaker.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.handle_info(:value, %{})
+    iex> PrismaticClaude.McpCircuitBreaker.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.McpCircuitBreaker.handle_info(:value, %{})
+    iex> PrismaticClaude.McpCircuitBreaker.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check, state) do

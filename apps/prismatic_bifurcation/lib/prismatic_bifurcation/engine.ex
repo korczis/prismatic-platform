@@ -104,13 +104,13 @@ defmodule PrismaticBifurcation.Engine do
   @doc """
   Stops monitor given monitor pid.
 
-iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_1")
+    iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_1")
     result
 
-iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_2")
+    iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_2")
     result
 
-iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_3")
+    iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_3")
     result
   """
   def stop_monitor(monitor_pid) do
@@ -148,13 +148,13 @@ iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_3")
   @doc """
   Executes configure.
 
-iex> PrismaticBifurcation.Engine.Supervisor.configure(%{})
+    iex> PrismaticBifurcation.Engine.Supervisor.configure(%{})
     result
 
-iex> PrismaticBifurcation.Engine.Supervisor.configure(%{})
+    iex> PrismaticBifurcation.Engine.Supervisor.configure(%{})
     result
 
-iex> PrismaticBifurcation.Engine.Supervisor.configure(%{})
+    iex> PrismaticBifurcation.Engine.Supervisor.configure(%{})
     result
   """
   def configure(new_config) do
@@ -168,13 +168,13 @@ iex> PrismaticBifurcation.Engine.Supervisor.configure(%{})
   @doc """
   Initializes  given opts.
 
-iex> PrismaticBifurcation.Engine.Supervisor.init([])
+    iex> PrismaticBifurcation.Engine.Supervisor.init([])
     result
 
-iex> PrismaticBifurcation.Engine.Supervisor.init([])
+    iex> PrismaticBifurcation.Engine.Supervisor.init([])
     result
 
-iex> PrismaticBifurcation.Engine.Supervisor.init([])
+    iex> PrismaticBifurcation.Engine.Supervisor.init([])
     result
   """
   def init(opts) do
@@ -267,13 +267,13 @@ iex> PrismaticBifurcation.Engine.Supervisor.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
+    iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
     result
 
-iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
+    iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
     result
 
-iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
+    iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
     result
   """
   def handle_info(:maintenance, state) do

@@ -69,13 +69,13 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.start_link(arg_1)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.start_link(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.start_link(arg_2)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.start_link(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.start_link(arg_3)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -111,13 +111,13 @@ iex> PrismaticClaude.SessionContext.TransparentLoader.start_link(arg_3)
   @doc """
   Executes load.
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.load("id_1")
+    iex> PrismaticClaude.SessionContext.TransparentLoader.load("id_1")
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.load("id_2")
+    iex> PrismaticClaude.SessionContext.TransparentLoader.load("id_2")
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.load("id_3")
+    iex> PrismaticClaude.SessionContext.TransparentLoader.load("id_3")
     result
   """
   def load(session_id) when is_binary(session_id) do
@@ -144,13 +144,13 @@ iex> PrismaticClaude.SessionContext.TransparentLoader.load("id_3")
   @doc """
   Executes save.
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.save("id_1", arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.save("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.save("id_2", arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.save("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.save("id_3", arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.save("id_3", arg_3, arg_3)
     result
   """
   def save(session_id, content, opts \\ []) when is_binary(session_id) and is_binary(content) do
@@ -172,13 +172,13 @@ iex> PrismaticClaude.SessionContext.TransparentLoader.save("id_3", arg_3, arg_3)
   @doc """
   Executes metadata.
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.metadata("id_1")
+    iex> PrismaticClaude.SessionContext.TransparentLoader.metadata("id_1")
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.metadata("id_2")
+    iex> PrismaticClaude.SessionContext.TransparentLoader.metadata("id_2")
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.metadata("id_3")
+    iex> PrismaticClaude.SessionContext.TransparentLoader.metadata("id_3")
     result
   """
   def metadata(session_id) when is_binary(session_id) do
@@ -202,13 +202,13 @@ iex> PrismaticClaude.SessionContext.TransparentLoader.metadata("id_3")
   @doc """
   Executes list.
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.list(arg_1)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.list(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.list(arg_2)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.list(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.list(arg_3)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.list(arg_3)
     result
   """
   def list(opts \\ []) do
@@ -260,13 +260,13 @@ iex> PrismaticClaude.SessionContext.TransparentLoader.list(arg_3)
   @doc """
   Executes preload cache.
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.preload_cache(arg_1)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.preload_cache(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.preload_cache(arg_2)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.preload_cache(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.preload_cache(arg_3)
+    iex> PrismaticClaude.SessionContext.TransparentLoader.preload_cache(arg_3)
     result
   """
   def preload_cache(opts \\ []) do
@@ -282,13 +282,13 @@ iex> PrismaticClaude.SessionContext.TransparentLoader.preload_cache(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.init([])
+    iex> PrismaticClaude.SessionContext.TransparentLoader.init([])
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.init([])
+    iex> PrismaticClaude.SessionContext.TransparentLoader.init([])
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.init([])
+    iex> PrismaticClaude.SessionContext.TransparentLoader.init([])
     result
   """
   def init(_opts) do
@@ -308,13 +308,13 @@ iex> PrismaticClaude.SessionContext.TransparentLoader.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.handle_call(:value, arg_1, %{})
+    iex> PrismaticClaude.SessionContext.TransparentLoader.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.handle_call(:value, arg_2, %{})
+    iex> PrismaticClaude.SessionContext.TransparentLoader.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.handle_call(:value, arg_3, %{})
+    iex> PrismaticClaude.SessionContext.TransparentLoader.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:load_latest, _from, state) do
@@ -405,13 +405,13 @@ iex> PrismaticClaude.SessionContext.TransparentLoader.handle_call(:value, arg_3,
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.TransparentLoader.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.TransparentLoader.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.TransparentLoader.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.TransparentLoader.handle_info(:value, %{})
     result
   """
   def handle_info(:cleanup_cache, state) do

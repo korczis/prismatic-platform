@@ -107,13 +107,13 @@ defmodule PrismaticBifurcation.Attractor do
   @doc """
   Executes classify type.
 
-iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
+    iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
     result
 
-iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
+    iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
     result
 
-iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
+    iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
     result
   """
   def classify_type(%__MODULE__{info: %{type: type}}), do: {:ok, type}
@@ -146,13 +146,13 @@ iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
   @doc """
   Executes robustness.
 
-iex> PrismaticBifurcation.Attractor.robustness(%nil{})
+    iex> PrismaticBifurcation.Attractor.robustness(%nil{})
     result
 
-iex> PrismaticBifurcation.Attractor.robustness(%nil{})
+    iex> PrismaticBifurcation.Attractor.robustness(%nil{})
     result
 
-iex> PrismaticBifurcation.Attractor.robustness(%nil{})
+    iex> PrismaticBifurcation.Attractor.robustness(%nil{})
     result
   """
   def robustness(%__MODULE__{info: %{basin_metrics: %{robustness: r}}}), do: r
@@ -160,13 +160,13 @@ iex> PrismaticBifurcation.Attractor.robustness(%nil{})
   @doc """
   Executes compare.
 
-iex> PrismaticBifurcation.Attractor.compare(match_1, match_1)
+    iex> PrismaticBifurcation.Attractor.compare(match_1, match_1)
     result
 
-iex> PrismaticBifurcation.Attractor.compare(match_2, match_2)
+    iex> PrismaticBifurcation.Attractor.compare(match_2, match_2)
     result
 
-iex> PrismaticBifurcation.Attractor.compare(match_3, match_3)
+    iex> PrismaticBifurcation.Attractor.compare(match_3, match_3)
     result
   """
   def compare(%__MODULE__{} = old, %__MODULE__{} = new) do
@@ -194,13 +194,13 @@ iex> PrismaticBifurcation.Attractor.compare(match_3, match_3)
   @doc """
   Executes correlation dimension.
 
-iex> PrismaticBifurcation.Attractor.correlation_dimension(%nil{})
+    iex> PrismaticBifurcation.Attractor.correlation_dimension(%nil{})
     result
 
-iex> PrismaticBifurcation.Attractor.correlation_dimension(%nil{})
+    iex> PrismaticBifurcation.Attractor.correlation_dimension(%nil{})
     result
 
-iex> PrismaticBifurcation.Attractor.correlation_dimension(%nil{})
+    iex> PrismaticBifurcation.Attractor.correlation_dimension(%nil{})
     result
   """
   def correlation_dimension(%__MODULE__{info: %{correlation_dimension: dim}}), do: dim

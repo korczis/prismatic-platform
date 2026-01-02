@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.BingVisualSearch do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(arg_3, %{})
   @doc """
   Executes visual search.
 
-iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search("https://example.com/1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search("https://example.com/1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search("https://example.com/2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search("https://example.com/2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search("https://example.com/3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search("https://example.com/3", %{})
     result
   """
   def visual_search(image_url, state) do

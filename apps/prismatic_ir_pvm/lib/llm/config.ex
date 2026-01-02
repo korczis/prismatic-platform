@@ -48,13 +48,13 @@ defmodule LLM.Config do
   @doc """
   Executes get.
 
-iex> LLM.Config.get(:value)
+    iex> LLM.Config.get(:value)
     result
 
-iex> LLM.Config.get(:value)
+    iex> LLM.Config.get(:value)
     result
 
-iex> LLM.Config.get(:value)
+    iex> LLM.Config.get(:value)
     result
   """
   def get(:claude) do
@@ -103,13 +103,13 @@ iex> LLM.Config.get(:value)
   @doc """
   Gets api key.
 
-iex> LLM.Config.get_api_key(:value)
+    iex> LLM.Config.get_api_key(:value)
     {:ok, result}
 
-iex> LLM.Config.get_api_key(:value)
+    iex> LLM.Config.get_api_key(:value)
     {:ok, result}
 
-iex> LLM.Config.get_api_key(:value)
+    iex> LLM.Config.get_api_key(:value)
     {:ok, result}
   """
   def get_api_key(:anthropic) do
@@ -139,13 +139,13 @@ iex> LLM.Config.get_api_key(:value)
   @doc """
   Validates api key.
 
-iex> LLM.Config.validate_api_key(:value)
+    iex> LLM.Config.validate_api_key(:value)
     {:ok, validated}
 
-iex> LLM.Config.validate_api_key(:value)
+    iex> LLM.Config.validate_api_key(:value)
     {:ok, validated}
 
-iex> LLM.Config.validate_api_key(:value)
+    iex> LLM.Config.validate_api_key(:value)
     {:ok, validated}
   """
   def validate_api_key(:mock), do: :ok

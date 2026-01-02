@@ -234,13 +234,13 @@ defmodule PrismaticCore.MonteCarlo do
   @doc """
   Executes sample n.
 
-iex> PrismaticCore.MonteCarlo.sample_n(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.sample_n(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.sample_n(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.sample_n(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.sample_n(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.sample_n(arg_3, arg_3, arg_3)
     result
   """
   def sample_n(distribution, n, opts \\ []) do
@@ -396,13 +396,13 @@ iex> PrismaticCore.MonteCarlo.sample_n(arg_3, arg_3, arg_3)
   @doc """
   Computes statistics given samples.
 
-iex> PrismaticCore.MonteCarlo.compute_statistics(arg_1)
+    iex> PrismaticCore.MonteCarlo.compute_statistics(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.compute_statistics(arg_2)
+    iex> PrismaticCore.MonteCarlo.compute_statistics(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.compute_statistics(arg_3)
+    iex> PrismaticCore.MonteCarlo.compute_statistics(arg_3)
     result
   """
   def compute_statistics(samples) when is_list(samples) do
@@ -444,13 +444,13 @@ iex> PrismaticCore.MonteCarlo.compute_statistics(arg_3)
   @doc """
   Executes histogram.
 
-iex> PrismaticCore.MonteCarlo.histogram(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.histogram(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.histogram(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.histogram(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.histogram(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.histogram(arg_3, arg_3)
     result
   """
   def histogram(samples, num_bins \\ 20) do
@@ -499,13 +499,13 @@ iex> PrismaticCore.MonteCarlo.histogram(arg_3, arg_3)
   @doc """
   Executes value at risk.
 
-iex> PrismaticCore.MonteCarlo.value_at_risk(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.value_at_risk(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.value_at_risk(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.value_at_risk(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.value_at_risk(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.value_at_risk(arg_3, arg_3)
     result
   """
   def value_at_risk(samples, confidence_level \\ 0.95) do
@@ -521,13 +521,13 @@ iex> PrismaticCore.MonteCarlo.value_at_risk(arg_3, arg_3)
   @doc """
   Executes expected shortfall.
 
-iex> PrismaticCore.MonteCarlo.expected_shortfall(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.expected_shortfall(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.expected_shortfall(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.expected_shortfall(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.expected_shortfall(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.expected_shortfall(arg_3, arg_3)
     result
   """
   def expected_shortfall(samples, confidence_level \\ 0.95) do
@@ -573,13 +573,13 @@ iex> PrismaticCore.MonteCarlo.expected_shortfall(arg_3, arg_3)
   @doc """
   Sets seed given seed.
 
-iex> PrismaticCore.MonteCarlo.set_seed(arg_1)
+    iex> PrismaticCore.MonteCarlo.set_seed(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.set_seed(arg_2)
+    iex> PrismaticCore.MonteCarlo.set_seed(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.set_seed(arg_3)
+    iex> PrismaticCore.MonteCarlo.set_seed(arg_3)
     result
   """
   def set_seed(seed) do

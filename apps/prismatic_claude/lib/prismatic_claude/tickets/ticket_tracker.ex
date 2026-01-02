@@ -42,13 +42,13 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Tickets.TicketTracker.start_link(arg_1)
+    iex> PrismaticClaude.Tickets.TicketTracker.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Tickets.TicketTracker.start_link(arg_2)
+    iex> PrismaticClaude.Tickets.TicketTracker.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Tickets.TicketTracker.start_link(arg_3)
+    iex> PrismaticClaude.Tickets.TicketTracker.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -116,13 +116,13 @@ iex> PrismaticClaude.Tickets.TicketTracker.start_link(arg_3)
   @doc """
   Gets status given ticket id.
 
-iex> PrismaticClaude.Tickets.TicketTracker.get_status("id_1")
+    iex> PrismaticClaude.Tickets.TicketTracker.get_status("id_1")
     {:ok, result}
 
-iex> PrismaticClaude.Tickets.TicketTracker.get_status("id_2")
+    iex> PrismaticClaude.Tickets.TicketTracker.get_status("id_2")
     {:ok, result}
 
-iex> PrismaticClaude.Tickets.TicketTracker.get_status("id_3")
+    iex> PrismaticClaude.Tickets.TicketTracker.get_status("id_3")
     {:ok, result}
   """
   def get_status(ticket_id) do
@@ -136,13 +136,13 @@ iex> PrismaticClaude.Tickets.TicketTracker.get_status("id_3")
   @doc """
   Executes broadcast update.
 
-iex> PrismaticClaude.Tickets.TicketTracker.broadcast_update("id_1", ~D[2024-01-01])
+    iex> PrismaticClaude.Tickets.TicketTracker.broadcast_update("id_1", ~D[2024-01-01])
     result
 
-iex> PrismaticClaude.Tickets.TicketTracker.broadcast_update("id_2", ~D[2024-01-02])
+    iex> PrismaticClaude.Tickets.TicketTracker.broadcast_update("id_2", ~D[2024-01-02])
     result
 
-iex> PrismaticClaude.Tickets.TicketTracker.broadcast_update("id_3", ~D[2024-01-03])
+    iex> PrismaticClaude.Tickets.TicketTracker.broadcast_update("id_3", ~D[2024-01-03])
     result
   """
   def broadcast_update(ticket_id, update) do
@@ -156,13 +156,13 @@ iex> PrismaticClaude.Tickets.TicketTracker.broadcast_update("id_3", ~D[2024-01-0
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Tickets.TicketTracker.init([])
+    iex> PrismaticClaude.Tickets.TicketTracker.init([])
     result
 
-iex> PrismaticClaude.Tickets.TicketTracker.init([])
+    iex> PrismaticClaude.Tickets.TicketTracker.init([])
     result
 
-iex> PrismaticClaude.Tickets.TicketTracker.init([])
+    iex> PrismaticClaude.Tickets.TicketTracker.init([])
     result
   """
   def init(_opts) do
@@ -255,13 +255,13 @@ iex> PrismaticClaude.Tickets.TicketTracker.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Tickets.TicketTracker.handle_info(:value, %{})
+    iex> PrismaticClaude.Tickets.TicketTracker.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Tickets.TicketTracker.handle_info(:value, %{})
+    iex> PrismaticClaude.Tickets.TicketTracker.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Tickets.TicketTracker.handle_info(:value, %{})
+    iex> PrismaticClaude.Tickets.TicketTracker.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check, state) do

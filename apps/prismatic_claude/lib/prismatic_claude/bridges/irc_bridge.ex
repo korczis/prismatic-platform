@@ -146,13 +146,13 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Bridges.IRCBridge.start_link(arg_1)
+    iex> PrismaticClaude.Bridges.IRCBridge.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Bridges.IRCBridge.start_link(arg_2)
+    iex> PrismaticClaude.Bridges.IRCBridge.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Bridges.IRCBridge.start_link(arg_3)
+    iex> PrismaticClaude.Bridges.IRCBridge.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -164,13 +164,13 @@ iex> PrismaticClaude.Bridges.IRCBridge.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Bridges.IRCBridge.init([])
+    iex> PrismaticClaude.Bridges.IRCBridge.init([])
     result
 
-iex> PrismaticClaude.Bridges.IRCBridge.init([])
+    iex> PrismaticClaude.Bridges.IRCBridge.init([])
     result
 
-iex> PrismaticClaude.Bridges.IRCBridge.init([])
+    iex> PrismaticClaude.Bridges.IRCBridge.init([])
     result
   """
   def init(_opts) do
@@ -369,13 +369,13 @@ iex> PrismaticClaude.Bridges.IRCBridge.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Bridges.IRCBridge.handle_info(arg_1, %{})
+    iex> PrismaticClaude.Bridges.IRCBridge.handle_info(arg_1, %{})
     result
 
-iex> PrismaticClaude.Bridges.IRCBridge.handle_info(arg_2, %{})
+    iex> PrismaticClaude.Bridges.IRCBridge.handle_info(arg_2, %{})
     result
 
-iex> PrismaticClaude.Bridges.IRCBridge.handle_info(arg_3, %{})
+    iex> PrismaticClaude.Bridges.IRCBridge.handle_info(arg_3, %{})
     result
   """
   def handle_info(:cleanup_tokens, state) do

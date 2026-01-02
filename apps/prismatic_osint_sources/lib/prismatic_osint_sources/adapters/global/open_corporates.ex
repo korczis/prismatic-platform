@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.init([])
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.init([])
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.init([])
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.run(arg_3, %{})
   @doc """
   Executes search companies.
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(arg_3, arg_3, %{})
     result
   """
   def search_companies(query, opts \\ [], state) do
@@ -149,13 +149,13 @@ iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(arg_3
   @doc """
   Gets company given jurisdiction code and given company number and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(arg_1, 10, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(arg_1, 10, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(arg_2, 20, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(arg_2, 20, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(arg_3, 30, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(arg_3, 30, %{})
     {:ok, result}
   """
   def get_company(jurisdiction_code, company_number, state) do
@@ -172,13 +172,13 @@ iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(arg_3, 30,
   @doc """
   Executes search officers.
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers("name_1", arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers("name_1", arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers("name_2", arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers("name_2", arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers("name_3", arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers("name_3", arg_3, %{})
     result
   """
   def search_officers(name, opts \\ [], state) do

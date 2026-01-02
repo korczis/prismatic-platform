@@ -93,13 +93,13 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractor do
   @doc """
   Executes group by type.
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_type("id_1")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_type("id_1")
     result
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_type("id_2")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_type("id_2")
     result
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_type("id_3")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_type("id_3")
     result
   """
   def group_by_type(evidence) when is_list(evidence) do
@@ -122,13 +122,13 @@ iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_type("id_3")
   @doc """
   Executes group by agent.
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_1")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_1")
     result
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_2")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_2")
     result
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_3")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_3")
     result
   """
   def group_by_agent(evidence) when is_list(evidence) do
@@ -138,13 +138,13 @@ iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_3")
   @doc """
   Executes best by type.
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_1")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_1")
     result
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_2")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_2")
     result
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_3")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_3")
     result
   """
   def best_by_type(evidence) when is_list(evidence) do
@@ -160,13 +160,13 @@ iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_3")
   @doc """
   Executes merge by source.
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source("id_1")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source("id_1")
     result
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source("id_2")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source("id_2")
     result
 
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source("id_3")
+    iex> PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source("id_3")
     result
   """
   def merge_by_source(evidence) when is_list(evidence) do

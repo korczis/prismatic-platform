@@ -147,13 +147,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   @doc """
   Starts link.
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.start_link(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.start_link(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.start_link(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.start_link(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.start_link(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -167,13 +167,13 @@ iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.start_link(arg_3)
   @doc """
   Executes search enhanced.
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.search_enhanced(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.search_enhanced(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.search_enhanced(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.search_enhanced(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.search_enhanced(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.search_enhanced(arg_3, arg_3)
     result
   """
   def search_enhanced(query, opts \\ []) do
@@ -187,13 +187,13 @@ iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.search_enhanced(arg_3, arg_
   @doc """
   Gets enhanced details given company id.
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_enhanced_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_enhanced_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_enhanced_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_enhanced_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_enhanced_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_enhanced_details("id_3", arg_3)
     {:ok, result}
   """
   def get_enhanced_details(company_id, opts \\ []) do
@@ -207,13 +207,13 @@ iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_enhanced_details("id_3"
   @doc """
   Executes bulk search.
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.bulk_search("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.bulk_search("id_1", arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.bulk_search("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.bulk_search("id_2", arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.bulk_search("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.bulk_search("id_3", arg_3)
     result
   """
   def bulk_search(identifiers, opts \\ []) do
@@ -254,13 +254,13 @@ iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.bulk_search("id_3", arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, opts \\ []) do
@@ -305,13 +305,13 @@ iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_details("id_3", arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.init([])
     result
   """
   def init(opts) do
@@ -420,13 +420,13 @@ iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_analytics, _from, state) do
@@ -449,13 +449,13 @@ iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_call({:ok, 3, []}, a
   @doc """
   Handles info given state.
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_info(:value, %{})
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_info(:value, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_info(:value, %{})
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_info(:value, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_info(:value, %{})
+    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_info(:value, %{})
     result
   """
   def handle_info(:evolution_cycle, state) do

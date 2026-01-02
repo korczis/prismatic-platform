@@ -69,13 +69,13 @@ defmodule PrismaticAudit.Changeset.Interceptor do
   @doc """
   Executes delete.
 
-iex> PrismaticAudit.Changeset.Interceptor.delete(match_1, [])
+    iex> PrismaticAudit.Changeset.Interceptor.delete(match_1, [])
     result
 
-iex> PrismaticAudit.Changeset.Interceptor.delete(match_2, [])
+    iex> PrismaticAudit.Changeset.Interceptor.delete(match_2, [])
     result
 
-iex> PrismaticAudit.Changeset.Interceptor.delete(match_3, [])
+    iex> PrismaticAudit.Changeset.Interceptor.delete(match_3, [])
     result
   """
   def delete(%Ecto.Changeset{} = changeset, opts) do

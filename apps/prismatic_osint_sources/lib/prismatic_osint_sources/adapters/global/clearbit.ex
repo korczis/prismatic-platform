@@ -52,13 +52,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.init([])
     result
   """
   def init(opts) do
@@ -80,13 +80,13 @@ iex> PrismaticOsintSources.Adapters.Global.Clearbit.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -115,13 +115,13 @@ iex> PrismaticOsintSources.Adapters.Global.Clearbit.run(arg_3, %{})
   @doc """
   Executes enrich company.
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(arg_3, %{})
     result
   """
   def enrich_company(domain, state) do
@@ -136,13 +136,13 @@ iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(arg_3, %{})
   @doc """
   Executes enrich person.
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person("user1@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person("user1@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person("user2@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person("user2@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person("user3@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person("user3@example.com", %{})
     result
   """
   def enrich_person(email, state) do
@@ -157,13 +157,13 @@ iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person("user3@example
   @doc """
   Executes enrich combined.
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_combined("user1@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_combined("user1@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_combined("user2@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_combined("user2@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_combined("user3@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_combined("user3@example.com", %{})
     result
   """
   def enrich_combined(email, state) do

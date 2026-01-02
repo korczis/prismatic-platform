@@ -72,13 +72,13 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
+    iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
     result
 
-iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
+    iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
     result
 
-iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
+    iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
     result
   """
   def init(_opts) do
@@ -194,13 +194,13 @@ iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
+    iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
     result
 
-iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
+    iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
     result
 
-iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
+    iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check, state) do

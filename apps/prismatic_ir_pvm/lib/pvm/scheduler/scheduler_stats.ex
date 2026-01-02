@@ -73,13 +73,13 @@ defmodule PVM.Scheduler.SchedulerStats do
   @doc """
   Executes record schedule.
 
-iex> PVM.Scheduler.SchedulerStats.record_schedule(arg_1, arg_1)
+    iex> PVM.Scheduler.SchedulerStats.record_schedule(arg_1, arg_1)
     result
 
-iex> PVM.Scheduler.SchedulerStats.record_schedule(arg_2, arg_2)
+    iex> PVM.Scheduler.SchedulerStats.record_schedule(arg_2, arg_2)
     result
 
-iex> PVM.Scheduler.SchedulerStats.record_schedule(arg_3, arg_3)
+    iex> PVM.Scheduler.SchedulerStats.record_schedule(arg_3, arg_3)
     result
   """
   def record_schedule(stats, duration_us) do
@@ -102,13 +102,13 @@ iex> PVM.Scheduler.SchedulerStats.record_schedule(arg_3, arg_3)
   @doc """
   Executes record batch schedule.
 
-iex> PVM.Scheduler.SchedulerStats.record_batch_schedule(arg_1, arg_1, arg_1)
+    iex> PVM.Scheduler.SchedulerStats.record_batch_schedule(arg_1, arg_1, arg_1)
     result
 
-iex> PVM.Scheduler.SchedulerStats.record_batch_schedule(arg_2, arg_2, arg_2)
+    iex> PVM.Scheduler.SchedulerStats.record_batch_schedule(arg_2, arg_2, arg_2)
     result
 
-iex> PVM.Scheduler.SchedulerStats.record_batch_schedule(arg_3, arg_3, arg_3)
+    iex> PVM.Scheduler.SchedulerStats.record_batch_schedule(arg_3, arg_3, arg_3)
     result
   """
   def record_batch_schedule(stats, batch_size, duration_us) do
@@ -126,13 +126,13 @@ iex> PVM.Scheduler.SchedulerStats.record_batch_schedule(arg_3, arg_3, arg_3)
   @doc """
   Executes record dequeue.
 
-iex> PVM.Scheduler.SchedulerStats.record_dequeue(arg_1, arg_1)
+    iex> PVM.Scheduler.SchedulerStats.record_dequeue(arg_1, arg_1)
     result
 
-iex> PVM.Scheduler.SchedulerStats.record_dequeue(arg_2, arg_2)
+    iex> PVM.Scheduler.SchedulerStats.record_dequeue(arg_2, arg_2)
     result
 
-iex> PVM.Scheduler.SchedulerStats.record_dequeue(arg_3, arg_3)
+    iex> PVM.Scheduler.SchedulerStats.record_dequeue(arg_3, arg_3)
     result
   """
   def record_dequeue(stats, duration_us) do
@@ -155,13 +155,13 @@ iex> PVM.Scheduler.SchedulerStats.record_dequeue(arg_3, arg_3)
   @doc """
   Executes record completion.
 
-iex> PVM.Scheduler.SchedulerStats.record_completion(arg_1, arg_1)
+    iex> PVM.Scheduler.SchedulerStats.record_completion(arg_1, arg_1)
     result
 
-iex> PVM.Scheduler.SchedulerStats.record_completion(arg_2, arg_2)
+    iex> PVM.Scheduler.SchedulerStats.record_completion(arg_2, arg_2)
     result
 
-iex> PVM.Scheduler.SchedulerStats.record_completion(arg_3, arg_3)
+    iex> PVM.Scheduler.SchedulerStats.record_completion(arg_3, arg_3)
     result
   """
   def record_completion(stats, _instruction) do
@@ -175,13 +175,13 @@ iex> PVM.Scheduler.SchedulerStats.record_completion(arg_3, arg_3)
   @doc """
   Executes record work steal.
 
-iex> PVM.Scheduler.SchedulerStats.record_work_steal(arg_1, arg_1)
+    iex> PVM.Scheduler.SchedulerStats.record_work_steal(arg_1, arg_1)
     result
 
-iex> PVM.Scheduler.SchedulerStats.record_work_steal(arg_2, arg_2)
+    iex> PVM.Scheduler.SchedulerStats.record_work_steal(arg_2, arg_2)
     result
 
-iex> PVM.Scheduler.SchedulerStats.record_work_steal(arg_3, arg_3)
+    iex> PVM.Scheduler.SchedulerStats.record_work_steal(arg_3, arg_3)
     result
   """
   def record_work_steal(stats, success) do
@@ -201,13 +201,13 @@ iex> PVM.Scheduler.SchedulerStats.record_work_steal(arg_3, arg_3)
   @doc """
   Gets current given stats.
 
-iex> PVM.Scheduler.SchedulerStats.get_current(arg_1)
+    iex> PVM.Scheduler.SchedulerStats.get_current(arg_1)
     {:ok, result}
 
-iex> PVM.Scheduler.SchedulerStats.get_current(arg_2)
+    iex> PVM.Scheduler.SchedulerStats.get_current(arg_2)
     {:ok, result}
 
-iex> PVM.Scheduler.SchedulerStats.get_current(arg_3)
+    iex> PVM.Scheduler.SchedulerStats.get_current(arg_3)
     {:ok, result}
   """
   def get_current(stats) do
@@ -251,13 +251,13 @@ iex> PVM.Scheduler.SchedulerStats.get_current(arg_3)
   @doc """
   Executes collect periodic stats.
 
-iex> PVM.Scheduler.SchedulerStats.collect_periodic_stats(arg_1)
+    iex> PVM.Scheduler.SchedulerStats.collect_periodic_stats(arg_1)
     result
 
-iex> PVM.Scheduler.SchedulerStats.collect_periodic_stats(arg_2)
+    iex> PVM.Scheduler.SchedulerStats.collect_periodic_stats(arg_2)
     result
 
-iex> PVM.Scheduler.SchedulerStats.collect_periodic_stats(arg_3)
+    iex> PVM.Scheduler.SchedulerStats.collect_periodic_stats(arg_3)
     result
   """
   def collect_periodic_stats(stats) do

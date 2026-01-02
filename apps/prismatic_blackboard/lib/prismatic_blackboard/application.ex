@@ -22,13 +22,13 @@ defmodule PrismaticBlackboard.Application do
   @doc """
   Executes start.
 
-iex> PrismaticBlackboard.Application.start(arg_1, arg_1)
+    iex> PrismaticBlackboard.Application.start(arg_1, arg_1)
     result
 
-iex> PrismaticBlackboard.Application.start(arg_2, arg_2)
+    iex> PrismaticBlackboard.Application.start(arg_2, arg_2)
     result
 
-iex> PrismaticBlackboard.Application.start(arg_3, arg_3)
+    iex> PrismaticBlackboard.Application.start(arg_3, arg_3)
     result
   """
   def start(_type, _args) do
@@ -76,13 +76,13 @@ iex> PrismaticBlackboard.Application.start(arg_3, arg_3)
   @doc """
   Executes stop.
 
-iex> PrismaticBlackboard.Application.stop(%{})
+    iex> PrismaticBlackboard.Application.stop(%{})
     result
 
-iex> PrismaticBlackboard.Application.stop(%{})
+    iex> PrismaticBlackboard.Application.stop(%{})
     result
 
-iex> PrismaticBlackboard.Application.stop(%{})
+    iex> PrismaticBlackboard.Application.stop(%{})
     result
   """
   def stop(_state) do
@@ -110,13 +110,13 @@ iex> PrismaticBlackboard.Application.stop(%{})
   @doc """
   Executes config.
 
-iex> PrismaticBlackboard.Application.config(arg_1, arg_1)
+    iex> PrismaticBlackboard.Application.config(arg_1, arg_1)
     result
 
-iex> PrismaticBlackboard.Application.config(arg_2, arg_2)
+    iex> PrismaticBlackboard.Application.config(arg_2, arg_2)
     result
 
-iex> PrismaticBlackboard.Application.config(arg_3, arg_3)
+    iex> PrismaticBlackboard.Application.config(arg_3, arg_3)
     result
   """
   def config(key, default \\ nil) do

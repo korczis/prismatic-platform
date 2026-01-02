@@ -196,13 +196,13 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   @doc """
   Executes update.
 
-iex> PrismaticStorageCore.Canonical.BusinessProfile.update(match_1, ~D[2024-01-01])
+    iex> PrismaticStorageCore.Canonical.BusinessProfile.update(match_1, ~D[2024-01-01])
     result
 
-iex> PrismaticStorageCore.Canonical.BusinessProfile.update(match_2, ~D[2024-01-02])
+    iex> PrismaticStorageCore.Canonical.BusinessProfile.update(match_2, ~D[2024-01-02])
     result
 
-iex> PrismaticStorageCore.Canonical.BusinessProfile.update(match_3, ~D[2024-01-03])
+    iex> PrismaticStorageCore.Canonical.BusinessProfile.update(match_3, ~D[2024-01-03])
     result
   """
   def update(%__MODULE__{} = profile, updates) do
@@ -218,13 +218,13 @@ iex> PrismaticStorageCore.Canonical.BusinessProfile.update(match_3, ~D[2024-01-0
   @doc """
   Calculates intelligence score.
 
-iex> PrismaticStorageCore.Canonical.BusinessProfile.calculate_intelligence_score(match_1)
+    iex> PrismaticStorageCore.Canonical.BusinessProfile.calculate_intelligence_score(match_1)
     result
 
-iex> PrismaticStorageCore.Canonical.BusinessProfile.calculate_intelligence_score(match_2)
+    iex> PrismaticStorageCore.Canonical.BusinessProfile.calculate_intelligence_score(match_2)
     result
 
-iex> PrismaticStorageCore.Canonical.BusinessProfile.calculate_intelligence_score(match_3)
+    iex> PrismaticStorageCore.Canonical.BusinessProfile.calculate_intelligence_score(match_3)
     result
   """
   def calculate_intelligence_score(%__MODULE__{} = profile) do
@@ -243,13 +243,13 @@ iex> PrismaticStorageCore.Canonical.BusinessProfile.calculate_intelligence_score
   @doc """
   Executes extract searchable content.
 
-iex> PrismaticStorageCore.Canonical.BusinessProfile.extract_searchable_content(match_1)
+    iex> PrismaticStorageCore.Canonical.BusinessProfile.extract_searchable_content(match_1)
     result
 
-iex> PrismaticStorageCore.Canonical.BusinessProfile.extract_searchable_content(match_2)
+    iex> PrismaticStorageCore.Canonical.BusinessProfile.extract_searchable_content(match_2)
     result
 
-iex> PrismaticStorageCore.Canonical.BusinessProfile.extract_searchable_content(match_3)
+    iex> PrismaticStorageCore.Canonical.BusinessProfile.extract_searchable_content(match_3)
     result
   """
   def extract_searchable_content(%__MODULE__{} = profile) do

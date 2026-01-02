@@ -12,13 +12,13 @@ defmodule PrismaticCore.Bifurcation.Transcritical do
   @doc """
   Executes equilibria.
 
-iex> PrismaticCore.Bifurcation.Transcritical.equilibria(arg_1)
+    iex> PrismaticCore.Bifurcation.Transcritical.equilibria(arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.equilibria(arg_2)
+    iex> PrismaticCore.Bifurcation.Transcritical.equilibria(arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.equilibria(arg_3)
+    iex> PrismaticCore.Bifurcation.Transcritical.equilibria(arg_3)
     result
   """
   def equilibria(mu) when is_number(mu), do: {:ok, [0.0, mu * 1.0]}
@@ -28,13 +28,13 @@ iex> PrismaticCore.Bifurcation.Transcritical.equilibria(arg_3)
   @doc """
   Executes stability.
 
-iex> PrismaticCore.Bifurcation.Transcritical.stability(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Transcritical.stability(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.stability(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Transcritical.stability(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.stability(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Transcritical.stability(arg_3, arg_3)
     result
   """
   def stability(x, mu) when is_number(x) and is_number(mu) do
@@ -50,13 +50,13 @@ iex> PrismaticCore.Bifurcation.Transcritical.stability(arg_3, arg_3)
   @doc """
   Executes analyze.
 
-iex> PrismaticCore.Bifurcation.Transcritical.analyze(arg_1)
+    iex> PrismaticCore.Bifurcation.Transcritical.analyze(arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.analyze(arg_2)
+    iex> PrismaticCore.Bifurcation.Transcritical.analyze(arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.analyze(arg_3)
+    iex> PrismaticCore.Bifurcation.Transcritical.analyze(arg_3)
     result
   """
   def analyze(mu) when is_number(mu) do
@@ -81,13 +81,13 @@ iex> PrismaticCore.Bifurcation.Transcritical.analyze(arg_3)
   @doc """
   Executes vector field.
 
-iex> PrismaticCore.Bifurcation.Transcritical.vector_field(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Transcritical.vector_field(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.vector_field(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Transcritical.vector_field(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.vector_field(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Transcritical.vector_field(arg_3, arg_3)
     result
   """
   def vector_field(x, mu) when is_number(x) and is_number(mu), do: mu * x - x * x
@@ -96,13 +96,13 @@ iex> PrismaticCore.Bifurcation.Transcritical.vector_field(arg_3, arg_3)
   @doc """
   Executes jacobian.
 
-iex> PrismaticCore.Bifurcation.Transcritical.jacobian(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Transcritical.jacobian(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.jacobian(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Transcritical.jacobian(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.jacobian(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Transcritical.jacobian(arg_3, arg_3)
     result
   """
   def jacobian(x, mu) when is_number(x) and is_number(mu), do: mu - 2 * x
@@ -111,13 +111,13 @@ iex> PrismaticCore.Bifurcation.Transcritical.jacobian(arg_3, arg_3)
   @doc """
   Executes epidemic analysis.
 
-iex> PrismaticCore.Bifurcation.Transcritical.epidemic_analysis(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Transcritical.epidemic_analysis(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.epidemic_analysis(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Transcritical.epidemic_analysis(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Transcritical.epidemic_analysis(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Transcritical.epidemic_analysis(arg_3, arg_3, arg_3)
     result
   """
   def epidemic_analysis(beta, gamma, n) when is_number(beta) and is_number(gamma) and is_number(n) and gamma > 0 do

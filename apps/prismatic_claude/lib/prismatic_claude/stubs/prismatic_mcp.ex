@@ -126,13 +126,13 @@ defmodule PrismaticMCP.Blackboard do
   @doc """
   Executes put.
 
-iex> PrismaticMCP.Blackboard.put(arg_1, arg_1)
+    iex> PrismaticMCP.Blackboard.put(arg_1, arg_1)
     result
 
-iex> PrismaticMCP.Blackboard.put(arg_2, arg_2)
+    iex> PrismaticMCP.Blackboard.put(arg_2, arg_2)
     result
 
-iex> PrismaticMCP.Blackboard.put(arg_3, arg_3)
+    iex> PrismaticMCP.Blackboard.put(arg_3, arg_3)
     result
   """
   def put(key, value) when is_binary(key) do
@@ -152,13 +152,13 @@ iex> PrismaticMCP.Blackboard.put(arg_3, arg_3)
   @doc """
   Executes get.
 
-iex> PrismaticMCP.Blackboard.get(arg_1)
+    iex> PrismaticMCP.Blackboard.get(arg_1)
     result
 
-iex> PrismaticMCP.Blackboard.get(arg_2)
+    iex> PrismaticMCP.Blackboard.get(arg_2)
     result
 
-iex> PrismaticMCP.Blackboard.get(arg_3)
+    iex> PrismaticMCP.Blackboard.get(arg_3)
     result
   """
   def get(key) when is_binary(key) do
@@ -176,13 +176,13 @@ iex> PrismaticMCP.Blackboard.get(arg_3)
   @doc """
   Executes delete.
 
-iex> PrismaticMCP.Blackboard.delete(arg_1)
+    iex> PrismaticMCP.Blackboard.delete(arg_1)
     result
 
-iex> PrismaticMCP.Blackboard.delete(arg_2)
+    iex> PrismaticMCP.Blackboard.delete(arg_2)
     result
 
-iex> PrismaticMCP.Blackboard.delete(arg_3)
+    iex> PrismaticMCP.Blackboard.delete(arg_3)
     result
   """
   def delete(key) when is_binary(key) do
@@ -426,13 +426,13 @@ iex> PrismaticMCP.Blackboard.delete(arg_3)
   @doc """
   Lists keys given frame.
 
-iex> PrismaticMCP.Blackboard.list_keys(arg_1)
+    iex> PrismaticMCP.Blackboard.list_keys(arg_1)
     [...]
 
-iex> PrismaticMCP.Blackboard.list_keys(arg_2)
+    iex> PrismaticMCP.Blackboard.list_keys(arg_2)
     [...]
 
-iex> PrismaticMCP.Blackboard.list_keys(arg_3)
+    iex> PrismaticMCP.Blackboard.list_keys(arg_3)
     [...]
   """
   def list_keys(frame)
@@ -470,13 +470,13 @@ iex> PrismaticMCP.Blackboard.list_keys(arg_3)
   @doc """
   Executes clear frame.
 
-iex> PrismaticMCP.Blackboard.clear_frame(arg_1)
+    iex> PrismaticMCP.Blackboard.clear_frame(arg_1)
     result
 
-iex> PrismaticMCP.Blackboard.clear_frame(arg_2)
+    iex> PrismaticMCP.Blackboard.clear_frame(arg_2)
     result
 
-iex> PrismaticMCP.Blackboard.clear_frame(arg_3)
+    iex> PrismaticMCP.Blackboard.clear_frame(arg_3)
     result
   """
   def clear_frame(frame)
@@ -517,13 +517,13 @@ iex> PrismaticMCP.Blackboard.clear_frame(arg_3)
   @doc """
   Executes frame stats.
 
-iex> PrismaticMCP.Blackboard.frame_stats(arg_1)
+    iex> PrismaticMCP.Blackboard.frame_stats(arg_1)
     result
 
-iex> PrismaticMCP.Blackboard.frame_stats(arg_2)
+    iex> PrismaticMCP.Blackboard.frame_stats(arg_2)
     result
 
-iex> PrismaticMCP.Blackboard.frame_stats(arg_3)
+    iex> PrismaticMCP.Blackboard.frame_stats(arg_3)
     result
   """
   def frame_stats(frame)
@@ -593,13 +593,13 @@ iex> PrismaticMCP.Blackboard.frame_stats(arg_3)
   @doc """
   Executes query.
 
-iex> PrismaticMCP.Blackboard.query(arg_1, arg_1)
+    iex> PrismaticMCP.Blackboard.query(arg_1, arg_1)
     result
 
-iex> PrismaticMCP.Blackboard.query(arg_2, arg_2)
+    iex> PrismaticMCP.Blackboard.query(arg_2, arg_2)
     result
 
-iex> PrismaticMCP.Blackboard.query(arg_3, arg_3)
+    iex> PrismaticMCP.Blackboard.query(arg_3, arg_3)
     result
   """
   def query(frame, filters \\ %{})
@@ -717,13 +717,13 @@ iex> PrismaticMCP.Blackboard.query(arg_3, arg_3)
   @doc """
   Puts batch given frame and given entries.
 
-iex> PrismaticMCP.Blackboard.put_batch(arg_1, arg_1, arg_1)
+    iex> PrismaticMCP.Blackboard.put_batch(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMCP.Blackboard.put_batch(arg_2, arg_2, arg_2)
+    iex> PrismaticMCP.Blackboard.put_batch(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMCP.Blackboard.put_batch(arg_3, arg_3, arg_3)
+    iex> PrismaticMCP.Blackboard.put_batch(arg_3, arg_3, arg_3)
     result
   """
   def put_batch(frame, entries, opts \\ [])
@@ -750,13 +750,13 @@ iex> PrismaticMCP.Blackboard.put_batch(arg_3, arg_3, arg_3)
   @doc """
   Gets batch given frame and given keys.
 
-iex> PrismaticMCP.Blackboard.get_batch(arg_1, arg_1)
+    iex> PrismaticMCP.Blackboard.get_batch(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticMCP.Blackboard.get_batch(arg_2, arg_2)
+    iex> PrismaticMCP.Blackboard.get_batch(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticMCP.Blackboard.get_batch(arg_3, arg_3)
+    iex> PrismaticMCP.Blackboard.get_batch(arg_3, arg_3)
     {:ok, result}
   """
   def get_batch(frame, keys)

@@ -76,13 +76,13 @@ defmodule PrismaticClaude.SessionContext.Debrief do
   @doc """
   Executes generate.
 
-iex> PrismaticClaude.SessionContext.Debrief.generate(arg_1)
+    iex> PrismaticClaude.SessionContext.Debrief.generate(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.Debrief.generate(arg_2)
+    iex> PrismaticClaude.SessionContext.Debrief.generate(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.Debrief.generate(arg_3)
+    iex> PrismaticClaude.SessionContext.Debrief.generate(arg_3)
     result
   """
   def generate(opts \\ []) do
@@ -125,13 +125,13 @@ iex> PrismaticClaude.SessionContext.Debrief.generate(arg_3)
   @doc """
   Executes generate markdown.
 
-iex> PrismaticClaude.SessionContext.Debrief.generate_markdown(arg_1)
+    iex> PrismaticClaude.SessionContext.Debrief.generate_markdown(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.Debrief.generate_markdown(arg_2)
+    iex> PrismaticClaude.SessionContext.Debrief.generate_markdown(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.Debrief.generate_markdown(arg_3)
+    iex> PrismaticClaude.SessionContext.Debrief.generate_markdown(arg_3)
     result
   """
   def generate_markdown(opts \\ []) do
@@ -183,13 +183,13 @@ iex> PrismaticClaude.SessionContext.Debrief.generate_markdown(arg_3)
   @doc """
   Executes startup message.
 
-iex> PrismaticClaude.SessionContext.Debrief.startup_message(arg_1)
+    iex> PrismaticClaude.SessionContext.Debrief.startup_message(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.Debrief.startup_message(arg_2)
+    iex> PrismaticClaude.SessionContext.Debrief.startup_message(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.Debrief.startup_message(arg_3)
+    iex> PrismaticClaude.SessionContext.Debrief.startup_message(arg_3)
     result
   """
   def startup_message(opts \\ []) do

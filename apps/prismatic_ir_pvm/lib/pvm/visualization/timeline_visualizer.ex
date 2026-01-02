@@ -89,13 +89,13 @@ defmodule PVM.Visualization.TimelineVisualizer do
   @doc """
   Starts link.
 
-iex> PVM.Visualization.TimelineVisualizer.start_link(arg_1)
+    iex> PVM.Visualization.TimelineVisualizer.start_link(arg_1)
     result
 
-iex> PVM.Visualization.TimelineVisualizer.start_link(arg_2)
+    iex> PVM.Visualization.TimelineVisualizer.start_link(arg_2)
     result
 
-iex> PVM.Visualization.TimelineVisualizer.start_link(arg_3)
+    iex> PVM.Visualization.TimelineVisualizer.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -108,13 +108,13 @@ iex> PVM.Visualization.TimelineVisualizer.start_link(arg_3)
   @doc """
   Adds execution given server and given execution data.
 
-iex> PVM.Visualization.TimelineVisualizer.add_execution(arg_1, arg_1)
+    iex> PVM.Visualization.TimelineVisualizer.add_execution(arg_1, arg_1)
     result
 
-iex> PVM.Visualization.TimelineVisualizer.add_execution(arg_2, arg_2)
+    iex> PVM.Visualization.TimelineVisualizer.add_execution(arg_2, arg_2)
     result
 
-iex> PVM.Visualization.TimelineVisualizer.add_execution(arg_3, arg_3)
+    iex> PVM.Visualization.TimelineVisualizer.add_execution(arg_3, arg_3)
     result
   """
   def add_execution(server, execution_data) do
@@ -125,13 +125,13 @@ iex> PVM.Visualization.TimelineVisualizer.add_execution(arg_3, arg_3)
   @doc """
   Adds executions given server and given executions.
 
-iex> PVM.Visualization.TimelineVisualizer.add_executions(arg_1, arg_1)
+    iex> PVM.Visualization.TimelineVisualizer.add_executions(arg_1, arg_1)
     result
 
-iex> PVM.Visualization.TimelineVisualizer.add_executions(arg_2, arg_2)
+    iex> PVM.Visualization.TimelineVisualizer.add_executions(arg_2, arg_2)
     result
 
-iex> PVM.Visualization.TimelineVisualizer.add_executions(arg_3, arg_3)
+    iex> PVM.Visualization.TimelineVisualizer.add_executions(arg_3, arg_3)
     result
   """
   def add_executions(server, executions) when is_list(executions) do
@@ -142,13 +142,13 @@ iex> PVM.Visualization.TimelineVisualizer.add_executions(arg_3, arg_3)
   @doc """
   Gets timeline data given server.
 
-iex> PVM.Visualization.TimelineVisualizer.get_timeline_data(arg_1, arg_1)
+    iex> PVM.Visualization.TimelineVisualizer.get_timeline_data(arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.Visualization.TimelineVisualizer.get_timeline_data(arg_2, arg_2)
+    iex> PVM.Visualization.TimelineVisualizer.get_timeline_data(arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.Visualization.TimelineVisualizer.get_timeline_data(arg_3, arg_3)
+    iex> PVM.Visualization.TimelineVisualizer.get_timeline_data(arg_3, arg_3)
     {:ok, result}
   """
   def get_timeline_data(server, opts \\ []) do
@@ -159,13 +159,13 @@ iex> PVM.Visualization.TimelineVisualizer.get_timeline_data(arg_3, arg_3)
   @doc """
   Gets timeline segment given server and given start time and given end time.
 
-iex> PVM.Visualization.TimelineVisualizer.get_timeline_segment(arg_1, ~T[12:00:01], ~T[12:00:01])
+    iex> PVM.Visualization.TimelineVisualizer.get_timeline_segment(arg_1, ~T[12:00:01], ~T[12:00:01])
     {:ok, result}
 
-iex> PVM.Visualization.TimelineVisualizer.get_timeline_segment(arg_2, ~T[12:00:02], ~T[12:00:02])
+    iex> PVM.Visualization.TimelineVisualizer.get_timeline_segment(arg_2, ~T[12:00:02], ~T[12:00:02])
     {:ok, result}
 
-iex> PVM.Visualization.TimelineVisualizer.get_timeline_segment(arg_3, ~T[12:00:03], ~T[12:00:03])
+    iex> PVM.Visualization.TimelineVisualizer.get_timeline_segment(arg_3, ~T[12:00:03], ~T[12:00:03])
     {:ok, result}
   """
   def get_timeline_segment(server, start_time, end_time) do
@@ -176,13 +176,13 @@ iex> PVM.Visualization.TimelineVisualizer.get_timeline_segment(arg_3, ~T[12:00:0
   @doc """
   Updates config given server and given config updates.
 
-iex> PVM.Visualization.TimelineVisualizer.update_config(arg_1, %{})
+    iex> PVM.Visualization.TimelineVisualizer.update_config(arg_1, %{})
     {:ok, updated}
 
-iex> PVM.Visualization.TimelineVisualizer.update_config(arg_2, %{})
+    iex> PVM.Visualization.TimelineVisualizer.update_config(arg_2, %{})
     {:ok, updated}
 
-iex> PVM.Visualization.TimelineVisualizer.update_config(arg_3, %{})
+    iex> PVM.Visualization.TimelineVisualizer.update_config(arg_3, %{})
     {:ok, updated}
   """
   def update_config(server, config_updates) do
@@ -193,13 +193,13 @@ iex> PVM.Visualization.TimelineVisualizer.update_config(arg_3, %{})
   @doc """
   Executes clear timeline.
 
-iex> PVM.Visualization.TimelineVisualizer.clear_timeline(arg_1)
+    iex> PVM.Visualization.TimelineVisualizer.clear_timeline(arg_1)
     result
 
-iex> PVM.Visualization.TimelineVisualizer.clear_timeline(arg_2)
+    iex> PVM.Visualization.TimelineVisualizer.clear_timeline(arg_2)
     result
 
-iex> PVM.Visualization.TimelineVisualizer.clear_timeline(arg_3)
+    iex> PVM.Visualization.TimelineVisualizer.clear_timeline(arg_3)
     result
   """
   def clear_timeline(server) do
@@ -210,13 +210,13 @@ iex> PVM.Visualization.TimelineVisualizer.clear_timeline(arg_3)
   @doc """
   Gets performance summary given server.
 
-iex> PVM.Visualization.TimelineVisualizer.get_performance_summary(arg_1)
+    iex> PVM.Visualization.TimelineVisualizer.get_performance_summary(arg_1)
     {:ok, result}
 
-iex> PVM.Visualization.TimelineVisualizer.get_performance_summary(arg_2)
+    iex> PVM.Visualization.TimelineVisualizer.get_performance_summary(arg_2)
     {:ok, result}
 
-iex> PVM.Visualization.TimelineVisualizer.get_performance_summary(arg_3)
+    iex> PVM.Visualization.TimelineVisualizer.get_performance_summary(arg_3)
     {:ok, result}
   """
   def get_performance_summary(server) do
@@ -227,13 +227,13 @@ iex> PVM.Visualization.TimelineVisualizer.get_performance_summary(arg_3)
   @doc """
   Executes export timeline.
 
-iex> PVM.Visualization.TimelineVisualizer.export_timeline(arg_1, arg_1)
+    iex> PVM.Visualization.TimelineVisualizer.export_timeline(arg_1, arg_1)
     result
 
-iex> PVM.Visualization.TimelineVisualizer.export_timeline(arg_2, arg_2)
+    iex> PVM.Visualization.TimelineVisualizer.export_timeline(arg_2, arg_2)
     result
 
-iex> PVM.Visualization.TimelineVisualizer.export_timeline(arg_3, arg_3)
+    iex> PVM.Visualization.TimelineVisualizer.export_timeline(arg_3, arg_3)
     result
   """
   def export_timeline(server, format) do
@@ -249,13 +249,13 @@ iex> PVM.Visualization.TimelineVisualizer.export_timeline(arg_3, arg_3)
   @doc """
   Initializes  given config.
 
-iex> PVM.Visualization.TimelineVisualizer.init(%{})
+    iex> PVM.Visualization.TimelineVisualizer.init(%{})
     result
 
-iex> PVM.Visualization.TimelineVisualizer.init(%{})
+    iex> PVM.Visualization.TimelineVisualizer.init(%{})
     result
 
-iex> PVM.Visualization.TimelineVisualizer.init(%{})
+    iex> PVM.Visualization.TimelineVisualizer.init(%{})
     result
   """
   def init(config) do
@@ -375,13 +375,13 @@ iex> PVM.Visualization.TimelineVisualizer.init(%{})
   @doc """
   Handles cast given state.
 
-iex> PVM.Visualization.TimelineVisualizer.handle_cast(arg_1, %{})
+    iex> PVM.Visualization.TimelineVisualizer.handle_cast(arg_1, %{})
     result
 
-iex> PVM.Visualization.TimelineVisualizer.handle_cast(arg_2, %{})
+    iex> PVM.Visualization.TimelineVisualizer.handle_cast(arg_2, %{})
     result
 
-iex> PVM.Visualization.TimelineVisualizer.handle_cast(arg_3, %{})
+    iex> PVM.Visualization.TimelineVisualizer.handle_cast(arg_3, %{})
     result
   """
   def handle_cast(:clear_timeline, state) do
@@ -440,13 +440,13 @@ iex> PVM.Visualization.TimelineVisualizer.handle_cast(arg_3, %{})
   @doc """
   Handles call given  from and given state.
 
-iex> PVM.Visualization.TimelineVisualizer.handle_call(arg_1, arg_1, %{})
+    iex> PVM.Visualization.TimelineVisualizer.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PVM.Visualization.TimelineVisualizer.handle_call(arg_2, arg_2, %{})
+    iex> PVM.Visualization.TimelineVisualizer.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PVM.Visualization.TimelineVisualizer.handle_call(arg_3, arg_3, %{})
+    iex> PVM.Visualization.TimelineVisualizer.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_performance_summary, _from, state) do
@@ -490,13 +490,13 @@ iex> PVM.Visualization.TimelineVisualizer.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PVM.Visualization.TimelineVisualizer.handle_info(:value, %{})
+    iex> PVM.Visualization.TimelineVisualizer.handle_info(:value, %{})
     result
 
-iex> PVM.Visualization.TimelineVisualizer.handle_info(:value, %{})
+    iex> PVM.Visualization.TimelineVisualizer.handle_info(:value, %{})
     result
 
-iex> PVM.Visualization.TimelineVisualizer.handle_info(:value, %{})
+    iex> PVM.Visualization.TimelineVisualizer.handle_info(:value, %{})
     result
   """
   def handle_info(:update_timeline, state) do

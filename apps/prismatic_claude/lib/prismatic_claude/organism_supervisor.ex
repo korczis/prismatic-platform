@@ -37,13 +37,13 @@ defmodule PrismaticClaude.OrganismSupervisor do
   @doc """
   Starts link given init arg.
 
-iex> PrismaticClaude.OrganismSupervisor.start_link(arg_1)
+    iex> PrismaticClaude.OrganismSupervisor.start_link(arg_1)
     result
 
-iex> PrismaticClaude.OrganismSupervisor.start_link(arg_2)
+    iex> PrismaticClaude.OrganismSupervisor.start_link(arg_2)
     result
 
-iex> PrismaticClaude.OrganismSupervisor.start_link(arg_3)
+    iex> PrismaticClaude.OrganismSupervisor.start_link(arg_3)
     result
   """
   def start_link(init_arg) do
@@ -55,13 +55,13 @@ iex> PrismaticClaude.OrganismSupervisor.start_link(arg_3)
   @doc """
   Initializes  given  init arg.
 
-iex> PrismaticClaude.OrganismSupervisor.init(arg_1)
+    iex> PrismaticClaude.OrganismSupervisor.init(arg_1)
     result
 
-iex> PrismaticClaude.OrganismSupervisor.init(arg_2)
+    iex> PrismaticClaude.OrganismSupervisor.init(arg_2)
     result
 
-iex> PrismaticClaude.OrganismSupervisor.init(arg_3)
+    iex> PrismaticClaude.OrganismSupervisor.init(arg_3)
     result
   """
   def init(_init_arg) do
@@ -145,13 +145,13 @@ iex> PrismaticClaude.OrganismSupervisor.init(arg_3)
   @doc """
   Executes emergency restart.
 
-iex> PrismaticClaude.OrganismSupervisor.emergency_restart(arg_1)
+    iex> PrismaticClaude.OrganismSupervisor.emergency_restart(arg_1)
     result
 
-iex> PrismaticClaude.OrganismSupervisor.emergency_restart(arg_2)
+    iex> PrismaticClaude.OrganismSupervisor.emergency_restart(arg_2)
     result
 
-iex> PrismaticClaude.OrganismSupervisor.emergency_restart(arg_3)
+    iex> PrismaticClaude.OrganismSupervisor.emergency_restart(arg_3)
     result
   """
   def emergency_restart(component) do

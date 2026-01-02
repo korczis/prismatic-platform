@@ -85,13 +85,13 @@ defmodule PrismaticModalities do
   @doc """
   Lists category given category.
 
-iex> PrismaticModalities.list_category(arg_1)
+    iex> PrismaticModalities.list_category(arg_1)
     [...]
 
-iex> PrismaticModalities.list_category(arg_2)
+    iex> PrismaticModalities.list_category(arg_2)
     [...]
 
-iex> PrismaticModalities.list_category(arg_3)
+    iex> PrismaticModalities.list_category(arg_3)
     [...]
   """
   def list_category(category) when category in @categories do
@@ -107,13 +107,13 @@ iex> PrismaticModalities.list_category(arg_3)
   @doc """
   Executes get.
 
-iex> PrismaticModalities.get(arg_1, "name_1")
+    iex> PrismaticModalities.get(arg_1, "name_1")
     result
 
-iex> PrismaticModalities.get(arg_2, "name_2")
+    iex> PrismaticModalities.get(arg_2, "name_2")
     result
 
-iex> PrismaticModalities.get(arg_3, "name_3")
+    iex> PrismaticModalities.get(arg_3, "name_3")
     result
   """
   def get(category, modality_name) do
@@ -138,13 +138,13 @@ iex> PrismaticModalities.get(arg_3, "name_3")
   @doc """
   Executes search.
 
-iex> PrismaticModalities.search(arg_1)
+    iex> PrismaticModalities.search(arg_1)
     result
 
-iex> PrismaticModalities.search(arg_2)
+    iex> PrismaticModalities.search(arg_2)
     result
 
-iex> PrismaticModalities.search(arg_3)
+    iex> PrismaticModalities.search(arg_3)
     result
   """
   def search(query) when is_binary(query) do
@@ -182,13 +182,13 @@ iex> PrismaticModalities.search(arg_3)
   @doc """
   Executes translate traits.
 
-iex> PrismaticModalities.translate_traits(arg_1, arg_1)
+    iex> PrismaticModalities.translate_traits(arg_1, arg_1)
     result
 
-iex> PrismaticModalities.translate_traits(arg_2, arg_2)
+    iex> PrismaticModalities.translate_traits(arg_2, arg_2)
     result
 
-iex> PrismaticModalities.translate_traits(arg_3, arg_3)
+    iex> PrismaticModalities.translate_traits(arg_3, arg_3)
     result
   """
   def translate_traits(trait_profile, context \\ %{}) do

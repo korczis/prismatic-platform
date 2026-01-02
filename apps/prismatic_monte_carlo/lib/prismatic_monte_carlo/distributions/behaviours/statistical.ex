@@ -276,13 +276,13 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Statistical do
   @doc """
   Executes default std dev.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_std_dev(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_std_dev(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_std_dev(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_std_dev(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_std_dev(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_std_dev(arg_3, arg_3)
     result
   """
   def default_std_dev(module, distribution) do
@@ -298,13 +298,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_std_dev(ar
   @doc """
   Executes default quantile.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def default_quantile(module, distribution, p, opts \\ []) do
@@ -343,13 +343,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(a
   @doc """
   Executes default central moment.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_central_moment(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_central_moment(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_central_moment(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_central_moment(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_central_moment(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_central_moment(arg_3, arg_3, arg_3)
     result
   """
   def default_central_moment(module, distribution, k) do
@@ -371,13 +371,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_central_mo
   @doc """
   Executes default skewness.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_skewness(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_skewness(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_skewness(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_skewness(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_skewness(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_skewness(arg_3, arg_3)
     result
   """
   def default_skewness(module, distribution) do
@@ -393,13 +393,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_skewness(a
   @doc """
   Executes default kurtosis.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_kurtosis(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_kurtosis(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_kurtosis(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_kurtosis(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_kurtosis(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_kurtosis(arg_3, arg_3)
     result
   """
   def default_kurtosis(module, distribution) do
@@ -415,13 +415,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_kurtosis(a
   @doc """
   Executes numerical entropy.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.numerical_entropy(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.numerical_entropy(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.numerical_entropy(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.numerical_entropy(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.numerical_entropy(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.numerical_entropy(arg_3, arg_3, arg_3)
     result
   """
   def numerical_entropy(module, distribution, opts \\ []) do

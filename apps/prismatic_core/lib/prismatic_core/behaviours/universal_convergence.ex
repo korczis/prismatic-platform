@@ -310,13 +310,13 @@ defmodule PrismaticCore.Behaviours.UniversalConvergence do
   @doc """
   Executes process.
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.process(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.process(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.process(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.process(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.process(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.process(arg_3, arg_3, arg_3)
     result
   """
   def process(module, observations, opts \\ []) do
@@ -405,13 +405,13 @@ iex> PrismaticCore.Behaviours.UniversalConvergence.process(arg_3, arg_3, arg_3)
   @doc """
   Executes aggregate confidence.
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.aggregate_confidence(arg_1, arg_1)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.aggregate_confidence(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.aggregate_confidence(arg_2, arg_2)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.aggregate_confidence(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.aggregate_confidence(arg_3, arg_3)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.aggregate_confidence(arg_3, arg_3)
     result
   """
   def aggregate_confidence(detectors, opts \\ []) do
@@ -467,13 +467,13 @@ iex> PrismaticCore.Behaviours.UniversalConvergence.aggregate_confidence(arg_3, a
   @doc """
   Executes converging stream.
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.converging_stream(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.converging_stream(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.converging_stream(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.converging_stream(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.converging_stream(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.converging_stream(arg_3, arg_3, arg_3)
     result
   """
   def converging_stream(module, observations, opts \\ []) do
@@ -508,13 +508,13 @@ iex> PrismaticCore.Behaviours.UniversalConvergence.converging_stream(arg_3, arg_
   @doc """
   Creates monitor given detectors.
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.create_monitor(arg_1)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.create_monitor(arg_1)
     {:ok, struct}
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.create_monitor(arg_2)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.create_monitor(arg_2)
     {:ok, struct}
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.create_monitor(arg_3)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.create_monitor(arg_3)
     {:ok, struct}
   """
   def create_monitor(detectors) do
@@ -549,13 +549,13 @@ iex> PrismaticCore.Behaviours.UniversalConvergence.create_monitor(arg_3)
   @doc """
   Updates monitor given monitor and given domain and given observation.
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.update_monitor(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.update_monitor(arg_1, arg_1, arg_1)
     {:ok, updated}
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.update_monitor(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.update_monitor(arg_2, arg_2, arg_2)
     {:ok, updated}
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.update_monitor(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.update_monitor(arg_3, arg_3, arg_3)
     {:ok, updated}
   """
   def update_monitor(monitor, domain, observation) do
@@ -590,13 +590,13 @@ iex> PrismaticCore.Behaviours.UniversalConvergence.update_monitor(arg_3, arg_3, 
   @doc """
   Executes monitor status.
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.monitor_status(arg_1)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.monitor_status(arg_1)
     result
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.monitor_status(arg_2)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.monitor_status(arg_2)
     result
 
-iex> PrismaticCore.Behaviours.UniversalConvergence.monitor_status(arg_3)
+    iex> PrismaticCore.Behaviours.UniversalConvergence.monitor_status(arg_3)
     result
   """
   def monitor_status(monitor) do

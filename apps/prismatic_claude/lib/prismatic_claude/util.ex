@@ -4,13 +4,13 @@ defmodule PrismaticClaude.Util do
   @doc """
   Executes sha256.
 
-iex> PrismaticClaude.Util.sha256(arg_1)
+    iex> PrismaticClaude.Util.sha256(arg_1)
     result
 
-iex> PrismaticClaude.Util.sha256(arg_2)
+    iex> PrismaticClaude.Util.sha256(arg_2)
     result
 
-iex> PrismaticClaude.Util.sha256(arg_3)
+    iex> PrismaticClaude.Util.sha256(arg_3)
     result
   """
   def sha256(bin) when is_binary(bin) do
@@ -24,13 +24,13 @@ iex> PrismaticClaude.Util.sha256(arg_3)
   @doc """
   Executes slug.
 
-iex> PrismaticClaude.Util.slug(arg_1)
+    iex> PrismaticClaude.Util.slug(arg_1)
     result
 
-iex> PrismaticClaude.Util.slug(arg_2)
+    iex> PrismaticClaude.Util.slug(arg_2)
     result
 
-iex> PrismaticClaude.Util.slug(arg_3)
+    iex> PrismaticClaude.Util.slug(arg_3)
     result
   """
   def slug(s),

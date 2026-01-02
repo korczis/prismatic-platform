@@ -34,13 +34,13 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Agents.RegistryClient.start_link(arg_1)
+    iex> PrismaticClaude.Agents.RegistryClient.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Agents.RegistryClient.start_link(arg_2)
+    iex> PrismaticClaude.Agents.RegistryClient.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Agents.RegistryClient.start_link(arg_3)
+    iex> PrismaticClaude.Agents.RegistryClient.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -135,13 +135,13 @@ iex> PrismaticClaude.Agents.RegistryClient.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Agents.RegistryClient.init([])
+    iex> PrismaticClaude.Agents.RegistryClient.init([])
     result
 
-iex> PrismaticClaude.Agents.RegistryClient.init([])
+    iex> PrismaticClaude.Agents.RegistryClient.init([])
     result
 
-iex> PrismaticClaude.Agents.RegistryClient.init([])
+    iex> PrismaticClaude.Agents.RegistryClient.init([])
     result
   """
   def init(_opts) do
@@ -180,13 +180,13 @@ iex> PrismaticClaude.Agents.RegistryClient.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.Agents.RegistryClient.handle_call(:value, arg_1, %{})
+    iex> PrismaticClaude.Agents.RegistryClient.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticClaude.Agents.RegistryClient.handle_call(:value, arg_2, %{})
+    iex> PrismaticClaude.Agents.RegistryClient.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticClaude.Agents.RegistryClient.handle_call(:value, arg_3, %{})
+    iex> PrismaticClaude.Agents.RegistryClient.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:list_agents, _from, state) do
@@ -267,13 +267,13 @@ iex> PrismaticClaude.Agents.RegistryClient.handle_call(:value, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Agents.RegistryClient.handle_info(:value, %{})
+    iex> PrismaticClaude.Agents.RegistryClient.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Agents.RegistryClient.handle_info(:value, %{})
+    iex> PrismaticClaude.Agents.RegistryClient.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Agents.RegistryClient.handle_info(:value, %{})
+    iex> PrismaticClaude.Agents.RegistryClient.handle_info(:value, %{})
     result
   """
   def handle_info(:refresh_cache, state) do

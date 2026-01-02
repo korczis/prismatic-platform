@@ -240,13 +240,13 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
   @doc """
   Runs category given category.
 
-iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_category(arg_1, arg_1)
+    iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_category(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_category(arg_2, arg_2)
+    iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_category(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_category(arg_3, arg_3)
+    iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_category(arg_3, arg_3)
     result
   """
   def run_category(category, opts \\ []) do
@@ -282,13 +282,13 @@ iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_category(arg_3, arg_3
   @doc """
   Runs all.
 
-iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_all(arg_1)
+    iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_all(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_all(arg_2)
+    iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_all(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_all(arg_3)
+    iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_all(arg_3)
     result
   """
   def run_all(opts \\ []) do

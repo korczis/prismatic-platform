@@ -364,13 +364,13 @@ defmodule PrismaticCore.Behaviours.HealthCircuitBridge do
   @doc """
   Executes sync.
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.sync(arg_1)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.sync(arg_1)
     result
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.sync(arg_2)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.sync(arg_2)
     result
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.sync(arg_3)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.sync(arg_3)
     result
   """
   def sync(module) do
@@ -452,13 +452,13 @@ iex> PrismaticCore.Behaviours.HealthCircuitBridge.sync(arg_3)
   @doc """
   Executes execute.
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.execute(arg_1, fn x -> x end, arg_1)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.execute(arg_1, fn x -> x end, arg_1)
     result
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.execute(arg_2, fn x -> x end, arg_2)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.execute(arg_2, fn x -> x end, arg_2)
     result
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.execute(arg_3, fn x -> x end, arg_3)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.execute(arg_3, fn x -> x end, arg_3)
     result
   """
   def execute(module, fun, opts \\ []) do
@@ -510,13 +510,13 @@ iex> PrismaticCore.Behaviours.HealthCircuitBridge.execute(arg_3, fn x -> x end, 
   @doc """
   Gets state given module.
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.get_state(arg_1)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.get_state(arg_1)
     {:ok, result}
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.get_state(arg_2)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.get_state(arg_2)
     {:ok, result}
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.get_state(arg_3)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.get_state(arg_3)
     {:ok, result}
   """
   def get_state(module) do
@@ -549,13 +549,13 @@ iex> PrismaticCore.Behaviours.HealthCircuitBridge.get_state(arg_3)
   @doc """
   Starts monitor given module.
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.start_monitor(arg_1, arg_1)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.start_monitor(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.start_monitor(arg_2, arg_2)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.start_monitor(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Behaviours.HealthCircuitBridge.start_monitor(arg_3, arg_3)
+    iex> PrismaticCore.Behaviours.HealthCircuitBridge.start_monitor(arg_3, arg_3)
     result
   """
   def start_monitor(module, opts \\ []) do

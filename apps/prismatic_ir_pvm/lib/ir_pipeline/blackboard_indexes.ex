@@ -98,13 +98,13 @@ defmodule IRPipeline.BlackboardIndexes do
   @doc """
   Updates composite indexes given graph id and given attributes.
 
-iex> IRPipeline.BlackboardIndexes.update_composite_indexes("id_1", arg_1)
+    iex> IRPipeline.BlackboardIndexes.update_composite_indexes("id_1", arg_1)
     {:ok, updated}
 
-iex> IRPipeline.BlackboardIndexes.update_composite_indexes("id_2", arg_2)
+    iex> IRPipeline.BlackboardIndexes.update_composite_indexes("id_2", arg_2)
     {:ok, updated}
 
-iex> IRPipeline.BlackboardIndexes.update_composite_indexes("id_3", arg_3)
+    iex> IRPipeline.BlackboardIndexes.update_composite_indexes("id_3", arg_3)
     {:ok, updated}
   """
   def update_composite_indexes(graph_id, attributes)
@@ -155,13 +155,13 @@ iex> IRPipeline.BlackboardIndexes.update_composite_indexes("id_3", arg_3)
   @doc """
   Executes query composite.
 
-iex> IRPipeline.BlackboardIndexes.query_composite(arg_1, %{})
+    iex> IRPipeline.BlackboardIndexes.query_composite(arg_1, %{})
     result
 
-iex> IRPipeline.BlackboardIndexes.query_composite(arg_2, %{})
+    iex> IRPipeline.BlackboardIndexes.query_composite(arg_2, %{})
     result
 
-iex> IRPipeline.BlackboardIndexes.query_composite(arg_3, %{})
+    iex> IRPipeline.BlackboardIndexes.query_composite(arg_3, %{})
     result
   """
   def query_composite(index_type, query_params) do
@@ -208,13 +208,13 @@ iex> IRPipeline.BlackboardIndexes.query_composite(arg_3, %{})
   @doc """
   Removes from all indexes given graph id.
 
-iex> IRPipeline.BlackboardIndexes.remove_from_all_indexes("id_1")
+    iex> IRPipeline.BlackboardIndexes.remove_from_all_indexes("id_1")
     result
 
-iex> IRPipeline.BlackboardIndexes.remove_from_all_indexes("id_2")
+    iex> IRPipeline.BlackboardIndexes.remove_from_all_indexes("id_2")
     result
 
-iex> IRPipeline.BlackboardIndexes.remove_from_all_indexes("id_3")
+    iex> IRPipeline.BlackboardIndexes.remove_from_all_indexes("id_3")
     result
   """
   def remove_from_all_indexes(graph_id) when is_binary(graph_id) do

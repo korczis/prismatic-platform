@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.SSLMate do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.SSLMate.init([])
+    iex> PrismaticOsintSources.Adapters.Global.SSLMate.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SSLMate.init([])
+    iex> PrismaticOsintSources.Adapters.Global.SSLMate.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SSLMate.init([])
+    iex> PrismaticOsintSources.Adapters.Global.SSLMate.init([])
     result
   """
   def init(opts) do
@@ -77,13 +77,13 @@ iex> PrismaticOsintSources.Adapters.Global.SSLMate.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.SSLMate.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SSLMate.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SSLMate.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SSLMate.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SSLMate.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SSLMate.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -112,13 +112,13 @@ iex> PrismaticOsintSources.Adapters.Global.SSLMate.run(arg_3, %{})
   @doc """
   Gets issuances given domain and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.SSLMate.get_issuances(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SSLMate.get_issuances(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.SSLMate.get_issuances(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SSLMate.get_issuances(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.SSLMate.get_issuances(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SSLMate.get_issuances(arg_3, %{})
     {:ok, result}
   """
   def get_issuances(domain, state) do

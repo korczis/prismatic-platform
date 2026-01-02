@@ -60,13 +60,13 @@ defmodule PrismaticPerimeter.Audit.Exporter do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.Audit.Exporter.start_link(arg_1)
+    iex> PrismaticPerimeter.Audit.Exporter.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.start_link(arg_2)
+    iex> PrismaticPerimeter.Audit.Exporter.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.start_link(arg_3)
+    iex> PrismaticPerimeter.Audit.Exporter.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -78,13 +78,13 @@ iex> PrismaticPerimeter.Audit.Exporter.start_link(arg_3)
   @doc """
   Executes export.
 
-iex> PrismaticPerimeter.Audit.Exporter.export("id_1", arg_1)
+    iex> PrismaticPerimeter.Audit.Exporter.export("id_1", arg_1)
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.export("id_2", arg_2)
+    iex> PrismaticPerimeter.Audit.Exporter.export("id_2", arg_2)
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.export("id_3", arg_3)
+    iex> PrismaticPerimeter.Audit.Exporter.export("id_3", arg_3)
     result
   """
   def export(workspace_id, opts \\ []) do
@@ -95,13 +95,13 @@ iex> PrismaticPerimeter.Audit.Exporter.export("id_3", arg_3)
   @doc """
   Executes export json.
 
-iex> PrismaticPerimeter.Audit.Exporter.export_json("id_1")
+    iex> PrismaticPerimeter.Audit.Exporter.export_json("id_1")
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.export_json("id_2")
+    iex> PrismaticPerimeter.Audit.Exporter.export_json("id_2")
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.export_json("id_3")
+    iex> PrismaticPerimeter.Audit.Exporter.export_json("id_3")
     result
   """
   def export_json(workspace_id) do
@@ -112,13 +112,13 @@ iex> PrismaticPerimeter.Audit.Exporter.export_json("id_3")
   @doc """
   Executes export csv.
 
-iex> PrismaticPerimeter.Audit.Exporter.export_csv("id_1")
+    iex> PrismaticPerimeter.Audit.Exporter.export_csv("id_1")
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.export_csv("id_2")
+    iex> PrismaticPerimeter.Audit.Exporter.export_csv("id_2")
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.export_csv("id_3")
+    iex> PrismaticPerimeter.Audit.Exporter.export_csv("id_3")
     result
   """
   def export_csv(workspace_id) do
@@ -129,13 +129,13 @@ iex> PrismaticPerimeter.Audit.Exporter.export_csv("id_3")
   @doc """
   Verifies integrity given hash.
 
-iex> PrismaticPerimeter.Audit.Exporter.verify_integrity(arg_1)
+    iex> PrismaticPerimeter.Audit.Exporter.verify_integrity(arg_1)
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.verify_integrity(arg_2)
+    iex> PrismaticPerimeter.Audit.Exporter.verify_integrity(arg_2)
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.verify_integrity(arg_3)
+    iex> PrismaticPerimeter.Audit.Exporter.verify_integrity(arg_3)
     result
   """
   def verify_integrity(hash) do
@@ -146,13 +146,13 @@ iex> PrismaticPerimeter.Audit.Exporter.verify_integrity(arg_3)
   @doc """
   Executes replay.
 
-iex> PrismaticPerimeter.Audit.Exporter.replay("id_1", arg_1, arg_1)
+    iex> PrismaticPerimeter.Audit.Exporter.replay("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.replay("id_2", arg_2, arg_2)
+    iex> PrismaticPerimeter.Audit.Exporter.replay("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.replay("id_3", arg_3, arg_3)
+    iex> PrismaticPerimeter.Audit.Exporter.replay("id_3", arg_3, arg_3)
     result
   """
   def replay(workspace_id, from, to) do
@@ -168,13 +168,13 @@ iex> PrismaticPerimeter.Audit.Exporter.replay("id_3", arg_3, arg_3)
   @doc """
   Creates snapshot given domain and given assessment.
 
-iex> PrismaticPerimeter.Audit.Exporter.create_snapshot(arg_1, arg_1)
+    iex> PrismaticPerimeter.Audit.Exporter.create_snapshot(arg_1, arg_1)
     {:ok, struct}
 
-iex> PrismaticPerimeter.Audit.Exporter.create_snapshot(arg_2, arg_2)
+    iex> PrismaticPerimeter.Audit.Exporter.create_snapshot(arg_2, arg_2)
     {:ok, struct}
 
-iex> PrismaticPerimeter.Audit.Exporter.create_snapshot(arg_3, arg_3)
+    iex> PrismaticPerimeter.Audit.Exporter.create_snapshot(arg_3, arg_3)
     {:ok, struct}
   """
   def create_snapshot(domain, assessment) do
@@ -223,13 +223,13 @@ iex> PrismaticPerimeter.Audit.Exporter.create_snapshot(arg_3, arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticPerimeter.Audit.Exporter.init([])
+    iex> PrismaticPerimeter.Audit.Exporter.init([])
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.init([])
+    iex> PrismaticPerimeter.Audit.Exporter.init([])
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.init([])
+    iex> PrismaticPerimeter.Audit.Exporter.init([])
     result
   """
   def init(opts) do
@@ -289,13 +289,13 @@ iex> PrismaticPerimeter.Audit.Exporter.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticPerimeter.Audit.Exporter.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticPerimeter.Audit.Exporter.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticPerimeter.Audit.Exporter.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticPerimeter.Audit.Exporter.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticPerimeter.Audit.Exporter.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:status, _from, state) do

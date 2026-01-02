@@ -17,13 +17,13 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
   @doc """
   Starts link.
 
-iex> PrismaticHawkeye.Enrichment.Monitor.start_link(arg_1)
+    iex> PrismaticHawkeye.Enrichment.Monitor.start_link(arg_1)
     result
 
-iex> PrismaticHawkeye.Enrichment.Monitor.start_link(arg_2)
+    iex> PrismaticHawkeye.Enrichment.Monitor.start_link(arg_2)
     result
 
-iex> PrismaticHawkeye.Enrichment.Monitor.start_link(arg_3)
+    iex> PrismaticHawkeye.Enrichment.Monitor.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -113,13 +113,13 @@ iex> PrismaticHawkeye.Enrichment.Monitor.start_link(arg_3)
   @doc """
   Executes monitor.
 
-iex> PrismaticHawkeye.Enrichment.Monitor.monitor(arg_1)
+    iex> PrismaticHawkeye.Enrichment.Monitor.monitor(arg_1)
     result
 
-iex> PrismaticHawkeye.Enrichment.Monitor.monitor(arg_2)
+    iex> PrismaticHawkeye.Enrichment.Monitor.monitor(arg_2)
     result
 
-iex> PrismaticHawkeye.Enrichment.Monitor.monitor(arg_3)
+    iex> PrismaticHawkeye.Enrichment.Monitor.monitor(arg_3)
     result
   """
   def monitor(opts \\ [interval: 5000]) do
@@ -141,13 +141,13 @@ iex> PrismaticHawkeye.Enrichment.Monitor.monitor(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticHawkeye.Enrichment.Monitor.init([])
+    iex> PrismaticHawkeye.Enrichment.Monitor.init([])
     result
 
-iex> PrismaticHawkeye.Enrichment.Monitor.init([])
+    iex> PrismaticHawkeye.Enrichment.Monitor.init([])
     result
 
-iex> PrismaticHawkeye.Enrichment.Monitor.init([])
+    iex> PrismaticHawkeye.Enrichment.Monitor.init([])
     result
   """
   def init(opts) do
@@ -164,13 +164,13 @@ iex> PrismaticHawkeye.Enrichment.Monitor.init([])
   @doc """
   Handles info.
 
-iex> PrismaticHawkeye.Enrichment.Monitor.handle_info(:value, match_1)
+    iex> PrismaticHawkeye.Enrichment.Monitor.handle_info(:value, match_1)
     result
 
-iex> PrismaticHawkeye.Enrichment.Monitor.handle_info(:value, match_2)
+    iex> PrismaticHawkeye.Enrichment.Monitor.handle_info(:value, match_2)
     result
 
-iex> PrismaticHawkeye.Enrichment.Monitor.handle_info(:value, match_3)
+    iex> PrismaticHawkeye.Enrichment.Monitor.handle_info(:value, match_3)
     result
   """
   def handle_info(:tick, %{interval: interval} = state) do

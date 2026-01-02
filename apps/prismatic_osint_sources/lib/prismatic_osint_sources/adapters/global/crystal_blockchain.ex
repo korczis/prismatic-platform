@@ -73,13 +73,13 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchain do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.init([])
     result
   """
   def init(opts) do
@@ -102,13 +102,13 @@ iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -137,13 +137,13 @@ iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(arg_3, %{})
   @doc """
   Executes analyze address.
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(arg_3, arg_3, %{})
     result
   """
   def analyze_address(asset, address, state) do
@@ -163,13 +163,13 @@ iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(arg
   @doc """
   Gets entity given asset and given address and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(arg_1, arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(arg_2, arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(arg_3, arg_3, %{})
     {:ok, result}
   """
   def get_entity(asset, address, state) do

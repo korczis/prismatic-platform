@@ -57,13 +57,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PhoneReputation do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.init([])
     result
   """
   def init(opts) do
@@ -78,13 +78,13 @@ iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -113,13 +113,13 @@ iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.run(arg_3, %{})
   @doc """
   Executes analyze phone.
 
-iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(arg_3, %{})
     result
   """
   def analyze_phone(phone, _state) do

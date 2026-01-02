@@ -206,13 +206,13 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.AutoHealing.Optimizer.start_link(arg_1)
+    iex> PrismaticClaude.AutoHealing.Optimizer.start_link(arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.start_link(arg_2)
+    iex> PrismaticClaude.AutoHealing.Optimizer.start_link(arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.start_link(arg_3)
+    iex> PrismaticClaude.AutoHealing.Optimizer.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -234,13 +234,13 @@ iex> PrismaticClaude.AutoHealing.Optimizer.start_link(arg_3)
   @doc """
   Executes optimize.
 
-iex> PrismaticClaude.AutoHealing.Optimizer.optimize(arg_1)
+    iex> PrismaticClaude.AutoHealing.Optimizer.optimize(arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.optimize(arg_2)
+    iex> PrismaticClaude.AutoHealing.Optimizer.optimize(arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.optimize(arg_3)
+    iex> PrismaticClaude.AutoHealing.Optimizer.optimize(arg_3)
     result
   """
   def optimize(type) do
@@ -262,13 +262,13 @@ iex> PrismaticClaude.AutoHealing.Optimizer.optimize(arg_3)
   @doc """
   Gets optimization history.
 
-iex> PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(arg_1)
+    iex> PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(arg_2)
+    iex> PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(arg_3)
+    iex> PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(arg_3)
     {:ok, result}
   """
   def get_optimization_history(opts \\ []) do
@@ -298,13 +298,13 @@ iex> PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.AutoHealing.Optimizer.init([])
+    iex> PrismaticClaude.AutoHealing.Optimizer.init([])
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.init([])
+    iex> PrismaticClaude.AutoHealing.Optimizer.init([])
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.init([])
+    iex> PrismaticClaude.AutoHealing.Optimizer.init([])
     result
   """
   def init(opts) do
@@ -341,13 +341,13 @@ iex> PrismaticClaude.AutoHealing.Optimizer.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.AutoHealing.Optimizer.handle_call(:value, arg_1, %{})
+    iex> PrismaticClaude.AutoHealing.Optimizer.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.handle_call(:value, arg_2, %{})
+    iex> PrismaticClaude.AutoHealing.Optimizer.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.handle_call(:value, arg_3, %{})
+    iex> PrismaticClaude.AutoHealing.Optimizer.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:optimize_all, _from, state) do
@@ -424,13 +424,13 @@ iex> PrismaticClaude.AutoHealing.Optimizer.handle_call(:value, arg_3, %{})
   @doc """
   Handles cast given state.
 
-iex> PrismaticClaude.AutoHealing.Optimizer.handle_cast(:value, %{})
+    iex> PrismaticClaude.AutoHealing.Optimizer.handle_cast(:value, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.handle_cast(:value, %{})
+    iex> PrismaticClaude.AutoHealing.Optimizer.handle_cast(:value, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.handle_cast(:value, %{})
+    iex> PrismaticClaude.AutoHealing.Optimizer.handle_cast(:value, %{})
     result
   """
   def handle_cast(:rebuild_baseline, state) do
@@ -458,13 +458,13 @@ iex> PrismaticClaude.AutoHealing.Optimizer.handle_cast(:value, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.AutoHealing.Optimizer.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.Optimizer.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.Optimizer.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.Optimizer.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.Optimizer.handle_info(:value, %{})
     result
   """
   def handle_info(:perform_optimization, state) do

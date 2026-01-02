@@ -99,13 +99,13 @@ defmodule PVM.Scheduler do
   @doc """
   Starts link.
 
-iex> State.start_link(arg_1)
+    iex> State.start_link(arg_1)
     result
 
-iex> State.start_link(arg_2)
+    iex> State.start_link(arg_2)
     result
 
-iex> State.start_link(arg_3)
+    iex> State.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -120,13 +120,13 @@ iex> State.start_link(arg_3)
   @doc """
   Executes schedule.
 
-iex> State.schedule(arg_1, arg_1, arg_1)
+    iex> State.schedule(arg_1, arg_1, arg_1)
     result
 
-iex> State.schedule(arg_2, arg_2, arg_2)
+    iex> State.schedule(arg_2, arg_2, arg_2)
     result
 
-iex> State.schedule(arg_3, arg_3, arg_3)
+    iex> State.schedule(arg_3, arg_3, arg_3)
     result
   """
   def schedule(scheduler, instruction, opts \\ []) do
@@ -144,13 +144,13 @@ iex> State.schedule(arg_3, arg_3, arg_3)
   @doc """
   Executes schedule batch.
 
-iex> State.schedule_batch(arg_1, arg_1, arg_1)
+    iex> State.schedule_batch(arg_1, arg_1, arg_1)
     result
 
-iex> State.schedule_batch(arg_2, arg_2, arg_2)
+    iex> State.schedule_batch(arg_2, arg_2, arg_2)
     result
 
-iex> State.schedule_batch(arg_3, arg_3, arg_3)
+    iex> State.schedule_batch(arg_3, arg_3, arg_3)
     result
   """
   def schedule_batch(scheduler, instructions, opts \\ []) do
@@ -166,13 +166,13 @@ iex> State.schedule_batch(arg_3, arg_3, arg_3)
   @doc """
   Executes next.
 
-iex> State.next(arg_1, "id_1")
+    iex> State.next(arg_1, "id_1")
     result
 
-iex> State.next(arg_2, "id_2")
+    iex> State.next(arg_2, "id_2")
     result
 
-iex> State.next(arg_3, "id_3")
+    iex> State.next(arg_3, "id_3")
     result
   """
   def next(scheduler, worker_id) do
@@ -186,13 +186,13 @@ iex> State.next(arg_3, "id_3")
   @doc """
   Executes complete.
 
-iex> State.complete(arg_1, "id_1", arg_1)
+    iex> State.complete(arg_1, "id_1", arg_1)
     result
 
-iex> State.complete(arg_2, "id_2", arg_2)
+    iex> State.complete(arg_2, "id_2", arg_2)
     result
 
-iex> State.complete(arg_3, "id_3", arg_3)
+    iex> State.complete(arg_3, "id_3", arg_3)
     result
   """
   def complete(scheduler, worker_id, instruction) do
@@ -206,13 +206,13 @@ iex> State.complete(arg_3, "id_3", arg_3)
   @doc """
   Executes register worker.
 
-iex> State.register_worker(arg_1, "id_1", arg_1)
+    iex> State.register_worker(arg_1, "id_1", arg_1)
     result
 
-iex> State.register_worker(arg_2, "id_2", arg_2)
+    iex> State.register_worker(arg_2, "id_2", arg_2)
     result
 
-iex> State.register_worker(arg_3, "id_3", arg_3)
+    iex> State.register_worker(arg_3, "id_3", arg_3)
     result
   """
   def register_worker(scheduler, worker_id, opts \\ []) do
@@ -229,13 +229,13 @@ iex> State.register_worker(arg_3, "id_3", arg_3)
   @doc """
   Executes unregister worker.
 
-iex> State.unregister_worker(arg_1, "id_1")
+    iex> State.unregister_worker(arg_1, "id_1")
     result
 
-iex> State.unregister_worker(arg_2, "id_2")
+    iex> State.unregister_worker(arg_2, "id_2")
     result
 
-iex> State.unregister_worker(arg_3, "id_3")
+    iex> State.unregister_worker(arg_3, "id_3")
     result
   """
   def unregister_worker(scheduler, worker_id) do
@@ -249,13 +249,13 @@ iex> State.unregister_worker(arg_3, "id_3")
   @doc """
   Gets stats given scheduler.
 
-iex> State.get_stats(arg_1)
+    iex> State.get_stats(arg_1)
     {:ok, result}
 
-iex> State.get_stats(arg_2)
+    iex> State.get_stats(arg_2)
     {:ok, result}
 
-iex> State.get_stats(arg_3)
+    iex> State.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(scheduler) do
@@ -269,13 +269,13 @@ iex> State.get_stats(arg_3)
   @doc """
   Gets queue info given scheduler.
 
-iex> State.get_queue_info(arg_1)
+    iex> State.get_queue_info(arg_1)
     {:ok, result}
 
-iex> State.get_queue_info(arg_2)
+    iex> State.get_queue_info(arg_2)
     {:ok, result}
 
-iex> State.get_queue_info(arg_3)
+    iex> State.get_queue_info(arg_3)
     {:ok, result}
   """
   def get_queue_info(scheduler) do
@@ -289,13 +289,13 @@ iex> State.get_queue_info(arg_3)
   @doc """
   Sets strategy given scheduler and given strategy.
 
-iex> State.set_strategy(arg_1, arg_1)
+    iex> State.set_strategy(arg_1, arg_1)
     result
 
-iex> State.set_strategy(arg_2, arg_2)
+    iex> State.set_strategy(arg_2, arg_2)
     result
 
-iex> State.set_strategy(arg_3, arg_3)
+    iex> State.set_strategy(arg_3, arg_3)
     result
   """
   def set_strategy(scheduler, strategy) do
@@ -309,13 +309,13 @@ iex> State.set_strategy(arg_3, arg_3)
   @doc """
   Executes steal work.
 
-iex> State.steal_work(arg_1, "id_1", "id_1")
+    iex> State.steal_work(arg_1, "id_1", "id_1")
     result
 
-iex> State.steal_work(arg_2, "id_2", "id_2")
+    iex> State.steal_work(arg_2, "id_2", "id_2")
     result
 
-iex> State.steal_work(arg_3, "id_3", "id_3")
+    iex> State.steal_work(arg_3, "id_3", "id_3")
     result
   """
   def steal_work(scheduler, thief_worker_id, victim_worker_id) do
@@ -329,13 +329,13 @@ iex> State.steal_work(arg_3, "id_3", "id_3")
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -481,13 +481,13 @@ iex> State.init([])
   @doc """
   Handles call from 5-element tuple and given  from and given state.
 
-iex> State.handle_call({1, 1, 1, 1, 1}, arg_1, %{})
+    iex> State.handle_call({1, 1, 1, 1, 1}, arg_1, %{})
     result
 
-iex> State.handle_call({2, 2, 2, 2, 2}, arg_2, %{})
+    iex> State.handle_call({2, 2, 2, 2, 2}, arg_2, %{})
     result
 
-iex> State.handle_call({3, 3, 3, 3, 3}, arg_3, %{})
+    iex> State.handle_call({3, 3, 3, 3, 3}, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do
@@ -588,13 +588,13 @@ iex> State.handle_call({3, 3, 3, 3, 3}, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
   """
   def handle_info(:priority_boost, state) do

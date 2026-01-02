@@ -262,13 +262,13 @@ defmodule PrismaticAuth do
   @doc """
   Loads model given model config.
 
-iex> PrismaticAuth.load_model(%{})
+    iex> PrismaticAuth.load_model(%{})
     result
 
-iex> PrismaticAuth.load_model(%{})
+    iex> PrismaticAuth.load_model(%{})
     result
 
-iex> PrismaticAuth.load_model(%{})
+    iex> PrismaticAuth.load_model(%{})
     result
   """
   def load_model(model_config) when is_binary(model_config) do
@@ -281,13 +281,13 @@ iex> PrismaticAuth.load_model(%{})
   @doc """
   Loads model file given path.
 
-iex> PrismaticAuth.load_model_file("/path/to/file_1")
+    iex> PrismaticAuth.load_model_file("/path/to/file_1")
     result
 
-iex> PrismaticAuth.load_model_file("/path/to/file_2")
+    iex> PrismaticAuth.load_model_file("/path/to/file_2")
     result
 
-iex> PrismaticAuth.load_model_file("/path/to/file_3")
+    iex> PrismaticAuth.load_model_file("/path/to/file_3")
     result
   """
   def load_model_file(path) do
@@ -304,13 +304,13 @@ iex> PrismaticAuth.load_model_file("/path/to/file_3")
   @doc """
   Adds function given name and given fun.
 
-iex> PrismaticAuth.add_function("name_1", fn x -> x end)
+    iex> PrismaticAuth.add_function("name_1", fn x -> x end)
     result
 
-iex> PrismaticAuth.add_function("name_2", fn x -> x end)
+    iex> PrismaticAuth.add_function("name_2", fn x -> x end)
     result
 
-iex> PrismaticAuth.add_function("name_3", fn x -> x end)
+    iex> PrismaticAuth.add_function("name_3", fn x -> x end)
     result
   """
   def add_function(name, fun) when is_atom(name) and is_function(fun) do
@@ -328,13 +328,13 @@ iex> PrismaticAuth.add_function("name_3", fn x -> x end)
   @doc """
   Stops enforcer given name.
 
-iex> PrismaticAuth.stop_enforcer("name_1")
+    iex> PrismaticAuth.stop_enforcer("name_1")
     result
 
-iex> PrismaticAuth.stop_enforcer("name_2")
+    iex> PrismaticAuth.stop_enforcer("name_2")
     result
 
-iex> PrismaticAuth.stop_enforcer("name_3")
+    iex> PrismaticAuth.stop_enforcer("name_3")
     result
   """
   def stop_enforcer(name) do

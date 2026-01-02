@@ -71,13 +71,13 @@ defmodule PrismaticBlackboard.HealthCheck do
   @doc """
   Executes comprehensive health check.
 
-iex> PrismaticBlackboard.HealthCheck.comprehensive_health_check("id_1")
+    iex> PrismaticBlackboard.HealthCheck.comprehensive_health_check("id_1")
     result
 
-iex> PrismaticBlackboard.HealthCheck.comprehensive_health_check("id_2")
+    iex> PrismaticBlackboard.HealthCheck.comprehensive_health_check("id_2")
     result
 
-iex> PrismaticBlackboard.HealthCheck.comprehensive_health_check("id_3")
+    iex> PrismaticBlackboard.HealthCheck.comprehensive_health_check("id_3")
     result
   """
   def comprehensive_health_check(pid) do
@@ -162,13 +162,13 @@ iex> PrismaticBlackboard.HealthCheck.comprehensive_health_check("id_3")
   @doc """
   Executes quick check.
 
-iex> PrismaticBlackboard.HealthCheck.quick_check("id_1")
+    iex> PrismaticBlackboard.HealthCheck.quick_check("id_1")
     result
 
-iex> PrismaticBlackboard.HealthCheck.quick_check("id_2")
+    iex> PrismaticBlackboard.HealthCheck.quick_check("id_2")
     result
 
-iex> PrismaticBlackboard.HealthCheck.quick_check("id_3")
+    iex> PrismaticBlackboard.HealthCheck.quick_check("id_3")
     result
   """
   def quick_check(pid) do

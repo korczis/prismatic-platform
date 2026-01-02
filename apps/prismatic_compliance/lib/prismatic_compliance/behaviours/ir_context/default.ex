@@ -39,13 +39,13 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Default do
   @doc """
   Fetches investigation results given investigation id.
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_investigation_results("id_1")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_investigation_results("id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_investigation_results("id_2")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_investigation_results("id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_investigation_results("id_3")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_investigation_results("id_3")
     {:ok, result}
   """
   def fetch_investigation_results(investigation_id) do
@@ -117,13 +117,13 @@ iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_investigation_result
   @doc """
   Fetches case given case id.
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_case("id_1")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_case("id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_case("id_2")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_case("id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_case("id_3")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_case("id_3")
     {:ok, result}
   """
   def fetch_case(case_id) do
@@ -141,13 +141,13 @@ iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_case("id_3")
   @doc """
   Fetches run given run id.
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_1")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_2")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_3")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_3")
     {:ok, result}
   """
   def fetch_run(run_id) do
@@ -177,13 +177,13 @@ iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_3")
   @doc """
   Fetches results by agent given investigation id and given agent id.
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_agent("id_1", "id_1")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_agent("id_1", "id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_agent("id_2", "id_2")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_agent("id_2", "id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_agent("id_3", "id_3")
+    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_agent("id_3", "id_3")
     {:ok, result}
   """
   def fetch_results_by_agent(investigation_id, agent_id) do

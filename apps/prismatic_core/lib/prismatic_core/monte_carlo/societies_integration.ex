@@ -222,13 +222,13 @@ defmodule PrismaticCore.MonteCarlo.SocietiesIntegration do
   @doc """
   Creates deliberation given society id and given agent votes.
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.create_deliberation("id_1", arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.create_deliberation("id_1", arg_1, arg_1)
     {:ok, struct}
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.create_deliberation("id_2", arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.create_deliberation("id_2", arg_2, arg_2)
     {:ok, struct}
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.create_deliberation("id_3", arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.create_deliberation("id_3", arg_3, arg_3)
     {:ok, struct}
   """
   def create_deliberation(society_id, agent_votes, opts \\ []) do
@@ -255,13 +255,13 @@ iex> PrismaticCore.MonteCarlo.SocietiesIntegration.create_deliberation("id_3", a
   @doc """
   Adds discussion point given deliberation and given agent id and given point.
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.add_discussion_point(arg_1, "id_1", arg_1)
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.add_discussion_point(arg_1, "id_1", arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.add_discussion_point(arg_2, "id_2", arg_2)
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.add_discussion_point(arg_2, "id_2", arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.add_discussion_point(arg_3, "id_3", arg_3)
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.add_discussion_point(arg_3, "id_3", arg_3)
     result
   """
   def add_discussion_point(deliberation, agent_id, point) do
@@ -285,13 +285,13 @@ iex> PrismaticCore.MonteCarlo.SocietiesIntegration.add_discussion_point(arg_3, "
   @doc """
   Executes finalize deliberation.
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.finalize_deliberation(arg_1)
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.finalize_deliberation(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.finalize_deliberation(arg_2)
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.finalize_deliberation(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.finalize_deliberation(arg_3)
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.finalize_deliberation(arg_3)
     result
   """
   def finalize_deliberation(deliberation) do
@@ -320,13 +320,13 @@ iex> PrismaticCore.MonteCarlo.SocietiesIntegration.finalize_deliberation(arg_3)
   @doc """
   Gets society config given society id.
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.get_society_config("id_1")
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.get_society_config("id_1")
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.get_society_config("id_2")
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.get_society_config("id_2")
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.SocietiesIntegration.get_society_config("id_3")
+    iex> PrismaticCore.MonteCarlo.SocietiesIntegration.get_society_config("id_3")
     {:ok, result}
   """
   def get_society_config(society_id) do

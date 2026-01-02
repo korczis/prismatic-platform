@@ -100,13 +100,13 @@ defmodule Prismatic.IR.BEAM.IOProfile do
   @doc """
   Executes new.
 
-iex> Prismatic.IR.BEAM.Constraints.new(arg_1)
+    iex> Prismatic.IR.BEAM.Constraints.new(arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Constraints.new(arg_2)
+    iex> Prismatic.IR.BEAM.Constraints.new(arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Constraints.new(arg_3)
+    iex> Prismatic.IR.BEAM.Constraints.new(arg_3)
     result
   """
   def new(opts \\ []) do
@@ -232,13 +232,13 @@ defmodule Prismatic.IR.BEAM.CostProfile do
   @doc """
   Updates metrics given metrics.
 
-iex> Prismatic.IR.BEAM.Constraints.update_metrics(match_1, arg_1)
+    iex> Prismatic.IR.BEAM.Constraints.update_metrics(match_1, arg_1)
     {:ok, updated}
 
-iex> Prismatic.IR.BEAM.Constraints.update_metrics(match_2, arg_2)
+    iex> Prismatic.IR.BEAM.Constraints.update_metrics(match_2, arg_2)
     {:ok, updated}
 
-iex> Prismatic.IR.BEAM.Constraints.update_metrics(match_3, arg_3)
+    iex> Prismatic.IR.BEAM.Constraints.update_metrics(match_3, arg_3)
     {:ok, updated}
   """
   def update_metrics(%__MODULE__{} = profile, metrics) do

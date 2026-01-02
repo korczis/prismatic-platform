@@ -63,13 +63,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.init([])
     result
   """
   def init(opts) do
@@ -88,13 +88,13 @@ iex> PrismaticOsintSources.Adapters.Global.Pulsedive.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -123,13 +123,13 @@ iex> PrismaticOsintSources.Adapters.Global.Pulsedive.run(arg_3, %{})
   @doc """
   Gets indicator given indicator and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(arg_3, %{})
     {:ok, result}
   """
   def get_indicator(indicator, state) do
@@ -143,13 +143,13 @@ iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(arg_3, %{})
   @doc """
   Gets indicator by id given indicator id and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id("id_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id("id_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id("id_3", %{})
     {:ok, result}
   """
   def get_indicator_by_id(indicator_id, state) do
@@ -165,13 +165,13 @@ iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id("id_3",
   @doc """
   Gets threat given threat id and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat("id_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat("id_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat("id_3", %{})
     {:ok, result}
   """
   def get_threat(threat_id, state) do
@@ -187,13 +187,13 @@ iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat("id_3", %{})
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.search(arg_1, %{}, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.search(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.search(arg_2, %{}, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.search(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.search(arg_3, %{}, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.search(arg_3, %{}, arg_3)
     result
   """
   def search(query, state, opts \\ []) do
@@ -218,13 +218,13 @@ iex> PrismaticOsintSources.Adapters.Global.Pulsedive.search(arg_3, %{}, arg_3)
   @doc """
   Gets feed given feed id and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_feed("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_feed("id_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_feed("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_feed("id_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_feed("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_feed("id_3", %{})
     {:ok, result}
   """
   def get_feed(feed_id, state) do

@@ -75,13 +75,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Executors do
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.search(arg_3, arg_3)
     result
   """
   def search(query, _opts \\ []) do
@@ -119,13 +119,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Executors.search(arg_3, arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, _opts \\ []) do
@@ -202,13 +202,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Executors.get_details("id_3", arg_3)
   @doc """
   Executes search debtor.
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.search_debtor("name_1")
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.search_debtor("name_1")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.search_debtor("name_2")
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.search_debtor("name_2")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.search_debtor("name_3")
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.search_debtor("name_3")
     result
   """
   def search_debtor(debtor_name), do: search(debtor_name)
@@ -220,13 +220,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Executors.search_debtor("name_3")
   @doc """
   Gets proceeding details given case number.
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.get_proceeding_details(10)
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.get_proceeding_details(10)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.get_proceeding_details(20)
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.get_proceeding_details(20)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Executors.get_proceeding_details(30)
+    iex> PrismaticOsintSources.Adapters.Czech.Executors.get_proceeding_details(30)
     {:ok, result}
   """
   def get_proceeding_details(case_number), do: get_details(case_number)

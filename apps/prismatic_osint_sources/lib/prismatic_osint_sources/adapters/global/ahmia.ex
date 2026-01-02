@@ -68,13 +68,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Ahmia do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.init([])
     result
   """
   def init(opts) do
@@ -90,13 +90,13 @@ iex> PrismaticOsintSources.Adapters.Global.Ahmia.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -125,13 +125,13 @@ iex> PrismaticOsintSources.Adapters.Global.Ahmia.run(arg_3, %{})
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.search(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.search(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.search(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.search(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.search(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.search(arg_3, %{})
     result
   """
   def search(query, state) do
@@ -146,13 +146,13 @@ iex> PrismaticOsintSources.Adapters.Global.Ahmia.search(arg_3, %{})
   @doc """
   Gets stats given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.get_stats(%{})
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.get_stats(%{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.get_stats(%{})
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.get_stats(%{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Ahmia.get_stats(%{})
+    iex> PrismaticOsintSources.Adapters.Global.Ahmia.get_stats(%{})
     {:ok, result}
   """
   def get_stats(state) do

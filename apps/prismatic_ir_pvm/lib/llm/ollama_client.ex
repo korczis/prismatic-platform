@@ -104,13 +104,13 @@ defmodule LLM.OllamaClient do
   @doc """
   Executes generate.
 
-iex> LLM.OllamaClient.generate(arg_1, arg_1)
+    iex> LLM.OllamaClient.generate(arg_1, arg_1)
     result
 
-iex> LLM.OllamaClient.generate(arg_2, arg_2)
+    iex> LLM.OllamaClient.generate(arg_2, arg_2)
     result
 
-iex> LLM.OllamaClient.generate(arg_3, arg_3)
+    iex> LLM.OllamaClient.generate(arg_3, arg_3)
     result
   """
   def generate(prompt, opts \\ []) do
@@ -138,13 +138,13 @@ iex> LLM.OllamaClient.generate(arg_3, arg_3)
   @doc """
   Executes test connection.
 
-iex> LLM.OllamaClient.test_connection(arg_1)
+    iex> LLM.OllamaClient.test_connection(arg_1)
     result
 
-iex> LLM.OllamaClient.test_connection(arg_2)
+    iex> LLM.OllamaClient.test_connection(arg_2)
     result
 
-iex> LLM.OllamaClient.test_connection(arg_3)
+    iex> LLM.OllamaClient.test_connection(arg_3)
     result
   """
   def test_connection(opts \\ []) do
@@ -210,13 +210,13 @@ iex> LLM.OllamaClient.test_connection(arg_3)
   @doc """
   Lists models.
 
-iex> LLM.OllamaClient.list_models(arg_1)
+    iex> LLM.OllamaClient.list_models(arg_1)
     [...]
 
-iex> LLM.OllamaClient.list_models(arg_2)
+    iex> LLM.OllamaClient.list_models(arg_2)
     [...]
 
-iex> LLM.OllamaClient.list_models(arg_3)
+    iex> LLM.OllamaClient.list_models(arg_3)
     [...]
   """
   def list_models(opts \\ []) do
@@ -256,13 +256,13 @@ iex> LLM.OllamaClient.list_models(arg_3)
   @doc """
   Executes pull model.
 
-iex> LLM.OllamaClient.pull_model("name_1", arg_1)
+    iex> LLM.OllamaClient.pull_model("name_1", arg_1)
     result
 
-iex> LLM.OllamaClient.pull_model("name_2", arg_2)
+    iex> LLM.OllamaClient.pull_model("name_2", arg_2)
     result
 
-iex> LLM.OllamaClient.pull_model("name_3", arg_3)
+    iex> LLM.OllamaClient.pull_model("name_3", arg_3)
     result
   """
   def pull_model(model_name, opts \\ []) do

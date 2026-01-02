@@ -162,13 +162,13 @@ defmodule PrismaticIrPvm.Schemas.SessionAnalysis do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.SessionAnalysis.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.SessionAnalysis.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.SessionAnalysis.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.SessionAnalysis.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.SessionAnalysis.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.SessionAnalysis.changeset(arg_3, %{})
     result
   """
   def changeset(session_analysis, attrs) do

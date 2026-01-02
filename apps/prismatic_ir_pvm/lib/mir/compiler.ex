@@ -79,13 +79,13 @@ defmodule MIR.Compiler do
   @doc """
   Executes compile to lir.
 
-iex> MIR.Compiler.compile_to_lir(match_1)
+    iex> MIR.Compiler.compile_to_lir(match_1)
     result
 
-iex> MIR.Compiler.compile_to_lir(match_2)
+    iex> MIR.Compiler.compile_to_lir(match_2)
     result
 
-iex> MIR.Compiler.compile_to_lir(match_3)
+    iex> MIR.Compiler.compile_to_lir(match_3)
     result
   """
   def compile_to_lir(%Plan{} = plan) do

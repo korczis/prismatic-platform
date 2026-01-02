@@ -175,13 +175,13 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
   @doc """
   Gets filings given cik.
 
-iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_filings(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_filings(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_filings(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_filings(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_filings(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_filings(arg_3, arg_3)
     {:ok, result}
   """
   def get_filings(cik, opts \\ []) do
@@ -212,13 +212,13 @@ iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_filings(arg_3, arg_3)
   @doc """
   Gets company facts given cik.
 
-iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_company_facts(arg_1)
+    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_company_facts(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_company_facts(arg_2)
+    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_company_facts(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_company_facts(arg_3)
+    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_company_facts(arg_3)
     {:ok, result}
   """
   def get_company_facts(cik) do

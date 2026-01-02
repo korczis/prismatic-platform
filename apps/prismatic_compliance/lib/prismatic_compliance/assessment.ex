@@ -81,13 +81,13 @@ defmodule PrismaticCompliance.Assessment do
   @doc """
   Executes overall status.
 
-iex> PrismaticCompliance.Assessment.overall_status(%nil{})
+    iex> PrismaticCompliance.Assessment.overall_status(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.overall_status(%nil{})
+    iex> PrismaticCompliance.Assessment.overall_status(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.overall_status(%nil{})
+    iex> PrismaticCompliance.Assessment.overall_status(%nil{})
     result
   """
   def overall_status(%__MODULE__{findings: findings}) do
@@ -112,13 +112,13 @@ iex> PrismaticCompliance.Assessment.overall_status(%nil{})
   @doc """
   Executes compliance score.
 
-iex> PrismaticCompliance.Assessment.compliance_score(%nil{})
+    iex> PrismaticCompliance.Assessment.compliance_score(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.compliance_score(%nil{})
+    iex> PrismaticCompliance.Assessment.compliance_score(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.compliance_score(%nil{})
+    iex> PrismaticCompliance.Assessment.compliance_score(%nil{})
     result
   """
   def compliance_score(%__MODULE__{findings: findings}) do
@@ -154,13 +154,13 @@ iex> PrismaticCompliance.Assessment.compliance_score(%nil{})
   @doc """
   Executes all gaps.
 
-iex> PrismaticCompliance.Assessment.all_gaps(%nil{})
+    iex> PrismaticCompliance.Assessment.all_gaps(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.all_gaps(%nil{})
+    iex> PrismaticCompliance.Assessment.all_gaps(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.all_gaps(%nil{})
+    iex> PrismaticCompliance.Assessment.all_gaps(%nil{})
     result
   """
   def all_gaps(%__MODULE__{findings: findings}) do
@@ -182,13 +182,13 @@ iex> PrismaticCompliance.Assessment.all_gaps(%nil{})
   @doc """
   Executes all recommendations.
 
-iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
+    iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
+    iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
+    iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
     result
   """
   def all_recommendations(%__MODULE__{findings: findings}) do
@@ -200,13 +200,13 @@ iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
   @doc """
   Executes evidence for compliance.
 
-iex> PrismaticCompliance.Assessment.evidence_for_compliance(%nil{})
+    iex> PrismaticCompliance.Assessment.evidence_for_compliance(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.evidence_for_compliance(%nil{})
+    iex> PrismaticCompliance.Assessment.evidence_for_compliance(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.evidence_for_compliance(%nil{})
+    iex> PrismaticCompliance.Assessment.evidence_for_compliance(%nil{})
     result
   """
   def evidence_for_compliance(%__MODULE__{findings: findings}) do
@@ -243,13 +243,13 @@ iex> PrismaticCompliance.Assessment.evidence_for_compliance(%nil{})
   @doc """
   Executes findings by severity.
 
-iex> PrismaticCompliance.Assessment.findings_by_severity(%nil{})
+    iex> PrismaticCompliance.Assessment.findings_by_severity(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.findings_by_severity(%nil{})
+    iex> PrismaticCompliance.Assessment.findings_by_severity(%nil{})
     result
 
-iex> PrismaticCompliance.Assessment.findings_by_severity(%nil{})
+    iex> PrismaticCompliance.Assessment.findings_by_severity(%nil{})
     result
   """
   def findings_by_severity(%__MODULE__{findings: findings}) do
@@ -259,13 +259,13 @@ iex> PrismaticCompliance.Assessment.findings_by_severity(%nil{})
   @doc """
   Executes summary.
 
-iex> PrismaticCompliance.Assessment.summary(match_1)
+    iex> PrismaticCompliance.Assessment.summary(match_1)
     result
 
-iex> PrismaticCompliance.Assessment.summary(match_2)
+    iex> PrismaticCompliance.Assessment.summary(match_2)
     result
 
-iex> PrismaticCompliance.Assessment.summary(match_3)
+    iex> PrismaticCompliance.Assessment.summary(match_3)
     result
   """
   def summary(%__MODULE__{} = assessment) do

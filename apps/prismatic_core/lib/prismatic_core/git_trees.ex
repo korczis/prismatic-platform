@@ -73,13 +73,13 @@ defmodule PrismaticCore.GitTrees do
   @doc """
   Lists dir given path.
 
-iex> PrismaticCore.GitTrees.list_dir("/path/to/file_1", arg_1)
+    iex> PrismaticCore.GitTrees.list_dir("/path/to/file_1", arg_1)
     [...]
 
-iex> PrismaticCore.GitTrees.list_dir("/path/to/file_2", arg_2)
+    iex> PrismaticCore.GitTrees.list_dir("/path/to/file_2", arg_2)
     [...]
 
-iex> PrismaticCore.GitTrees.list_dir("/path/to/file_3", arg_3)
+    iex> PrismaticCore.GitTrees.list_dir("/path/to/file_3", arg_3)
     [...]
   """
   def list_dir(path, opts \\ []) do
@@ -119,13 +119,13 @@ iex> PrismaticCore.GitTrees.list_dir("/path/to/file_3", arg_3)
   @doc """
   Finds files given path and given regex.
 
-iex> PrismaticCore.GitTrees.find_files("/path/to/file_1", arg_1)
+    iex> PrismaticCore.GitTrees.find_files("/path/to/file_1", arg_1)
     {:ok, result}
 
-iex> PrismaticCore.GitTrees.find_files("/path/to/file_2", arg_2)
+    iex> PrismaticCore.GitTrees.find_files("/path/to/file_2", arg_2)
     {:ok, result}
 
-iex> PrismaticCore.GitTrees.find_files("/path/to/file_3", arg_3)
+    iex> PrismaticCore.GitTrees.find_files("/path/to/file_3", arg_3)
     {:ok, result}
   """
   def find_files(path, regex) do
@@ -150,13 +150,13 @@ iex> PrismaticCore.GitTrees.find_files("/path/to/file_3", arg_3)
   @doc """
   Lists subdirs given path.
 
-iex> PrismaticCore.GitTrees.list_subdirs("/path/to/file_1")
+    iex> PrismaticCore.GitTrees.list_subdirs("/path/to/file_1")
     [...]
 
-iex> PrismaticCore.GitTrees.list_subdirs("/path/to/file_2")
+    iex> PrismaticCore.GitTrees.list_subdirs("/path/to/file_2")
     [...]
 
-iex> PrismaticCore.GitTrees.list_subdirs("/path/to/file_3")
+    iex> PrismaticCore.GitTrees.list_subdirs("/path/to/file_3")
     [...]
   """
   def list_subdirs(path) do

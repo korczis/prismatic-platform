@@ -196,13 +196,13 @@ defmodule Darwinization.Mendel.NeuralMutation do
   @doc """
   Starts link.
 
-iex> Darwinization.Mendel.NeuralMutation.start_link(arg_1)
+    iex> Darwinization.Mendel.NeuralMutation.start_link(arg_1)
     result
 
-iex> Darwinization.Mendel.NeuralMutation.start_link(arg_2)
+    iex> Darwinization.Mendel.NeuralMutation.start_link(arg_2)
     result
 
-iex> Darwinization.Mendel.NeuralMutation.start_link(arg_3)
+    iex> Darwinization.Mendel.NeuralMutation.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -234,13 +234,13 @@ iex> Darwinization.Mendel.NeuralMutation.start_link(arg_3)
   @doc """
   Executes mutate.
 
-iex> Darwinization.Mendel.NeuralMutation.mutate(arg_1, arg_1, arg_1)
+    iex> Darwinization.Mendel.NeuralMutation.mutate(arg_1, arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.NeuralMutation.mutate(arg_2, arg_2, arg_2)
+    iex> Darwinization.Mendel.NeuralMutation.mutate(arg_2, arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.NeuralMutation.mutate(arg_3, arg_3, arg_3)
+    iex> Darwinization.Mendel.NeuralMutation.mutate(arg_3, arg_3, arg_3)
     result
   """
   def mutate(genome, task_type, opts \\ []) do
@@ -266,13 +266,13 @@ iex> Darwinization.Mendel.NeuralMutation.mutate(arg_3, arg_3, arg_3)
   @doc """
   Executes gradient mutate.
 
-iex> Darwinization.Mendel.NeuralMutation.gradient_mutate(arg_1, arg_1)
+    iex> Darwinization.Mendel.NeuralMutation.gradient_mutate(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.NeuralMutation.gradient_mutate(arg_2, arg_2)
+    iex> Darwinization.Mendel.NeuralMutation.gradient_mutate(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.NeuralMutation.gradient_mutate(arg_3, arg_3)
+    iex> Darwinization.Mendel.NeuralMutation.gradient_mutate(arg_3, arg_3)
     result
   """
   def gradient_mutate(genome, fitness_fn) do
@@ -298,13 +298,13 @@ iex> Darwinization.Mendel.NeuralMutation.gradient_mutate(arg_3, arg_3)
   @doc """
   Executes hotspot mutate.
 
-iex> Darwinization.Mendel.NeuralMutation.hotspot_mutate(arg_1, %{})
+    iex> Darwinization.Mendel.NeuralMutation.hotspot_mutate(arg_1, %{})
     result
 
-iex> Darwinization.Mendel.NeuralMutation.hotspot_mutate(arg_2, %{})
+    iex> Darwinization.Mendel.NeuralMutation.hotspot_mutate(arg_2, %{})
     result
 
-iex> Darwinization.Mendel.NeuralMutation.hotspot_mutate(arg_3, %{})
+    iex> Darwinization.Mendel.NeuralMutation.hotspot_mutate(arg_3, %{})
     result
   """
   def hotspot_mutate(genome, hotspot_map) do
@@ -330,13 +330,13 @@ iex> Darwinization.Mendel.NeuralMutation.hotspot_mutate(arg_3, %{})
   @doc """
   Executes recommend mutations.
 
-iex> Darwinization.Mendel.NeuralMutation.recommend_mutations(arg_1, arg_1)
+    iex> Darwinization.Mendel.NeuralMutation.recommend_mutations(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.NeuralMutation.recommend_mutations(arg_2, arg_2)
+    iex> Darwinization.Mendel.NeuralMutation.recommend_mutations(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.NeuralMutation.recommend_mutations(arg_3, arg_3)
+    iex> Darwinization.Mendel.NeuralMutation.recommend_mutations(arg_3, arg_3)
     result
   """
   def recommend_mutations(genome, task_type) do
@@ -356,13 +356,13 @@ iex> Darwinization.Mendel.NeuralMutation.recommend_mutations(arg_3, arg_3)
   @doc """
   Executes record mutation.
 
-iex> Darwinization.Mendel.NeuralMutation.record_mutation(arg_1, arg_1, arg_1)
+    iex> Darwinization.Mendel.NeuralMutation.record_mutation(arg_1, arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.NeuralMutation.record_mutation(arg_2, arg_2, arg_2)
+    iex> Darwinization.Mendel.NeuralMutation.record_mutation(arg_2, arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.NeuralMutation.record_mutation(arg_3, arg_3, arg_3)
+    iex> Darwinization.Mendel.NeuralMutation.record_mutation(arg_3, arg_3, arg_3)
     result
   """
   def record_mutation(genome, mutation_info, fitness_delta) do
@@ -376,13 +376,13 @@ iex> Darwinization.Mendel.NeuralMutation.record_mutation(arg_3, arg_3, arg_3)
   @doc """
   Gets adaptive rate given task type.
 
-iex> Darwinization.Mendel.NeuralMutation.get_adaptive_rate(arg_1)
+    iex> Darwinization.Mendel.NeuralMutation.get_adaptive_rate(arg_1)
     {:ok, result}
 
-iex> Darwinization.Mendel.NeuralMutation.get_adaptive_rate(arg_2)
+    iex> Darwinization.Mendel.NeuralMutation.get_adaptive_rate(arg_2)
     {:ok, result}
 
-iex> Darwinization.Mendel.NeuralMutation.get_adaptive_rate(arg_3)
+    iex> Darwinization.Mendel.NeuralMutation.get_adaptive_rate(arg_3)
     {:ok, result}
   """
   def get_adaptive_rate(task_type) do
@@ -396,13 +396,13 @@ iex> Darwinization.Mendel.NeuralMutation.get_adaptive_rate(arg_3)
   @doc """
   Gets hotspots given task type.
 
-iex> Darwinization.Mendel.NeuralMutation.get_hotspots(arg_1)
+    iex> Darwinization.Mendel.NeuralMutation.get_hotspots(arg_1)
     {:ok, result}
 
-iex> Darwinization.Mendel.NeuralMutation.get_hotspots(arg_2)
+    iex> Darwinization.Mendel.NeuralMutation.get_hotspots(arg_2)
     {:ok, result}
 
-iex> Darwinization.Mendel.NeuralMutation.get_hotspots(arg_3)
+    iex> Darwinization.Mendel.NeuralMutation.get_hotspots(arg_3)
     {:ok, result}
   """
   def get_hotspots(task_type) do
@@ -418,13 +418,13 @@ iex> Darwinization.Mendel.NeuralMutation.get_hotspots(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> Darwinization.Mendel.NeuralMutation.init([])
+    iex> Darwinization.Mendel.NeuralMutation.init([])
     result
 
-iex> Darwinization.Mendel.NeuralMutation.init([])
+    iex> Darwinization.Mendel.NeuralMutation.init([])
     result
 
-iex> Darwinization.Mendel.NeuralMutation.init([])
+    iex> Darwinization.Mendel.NeuralMutation.init([])
     result
   """
   def init(opts) do

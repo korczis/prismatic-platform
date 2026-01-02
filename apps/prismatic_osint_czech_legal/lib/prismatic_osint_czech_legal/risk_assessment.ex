@@ -18,13 +18,13 @@ defmodule PrismaticOsintCzechLegal.RiskAssessment do
   @doc """
   Executes calculate.
 
-iex> PrismaticOsintCzechLegal.RiskAssessment.calculate(arg_1)
+    iex> PrismaticOsintCzechLegal.RiskAssessment.calculate(arg_1)
     result
 
-iex> PrismaticOsintCzechLegal.RiskAssessment.calculate(arg_2)
+    iex> PrismaticOsintCzechLegal.RiskAssessment.calculate(arg_2)
     result
 
-iex> PrismaticOsintCzechLegal.RiskAssessment.calculate(arg_3)
+    iex> PrismaticOsintCzechLegal.RiskAssessment.calculate(arg_3)
     result
   """
   def calculate(profile) when is_map(profile) do

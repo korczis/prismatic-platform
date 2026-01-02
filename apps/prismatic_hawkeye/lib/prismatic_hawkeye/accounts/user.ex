@@ -63,13 +63,13 @@ defmodule PrismaticHawkeye.Accounts.User do
   @doc """
   Executes registration changeset.
 
-iex> PrismaticHawkeye.Accounts.User.registration_changeset(arg_1, %{}, arg_1)
+    iex> PrismaticHawkeye.Accounts.User.registration_changeset(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticHawkeye.Accounts.User.registration_changeset(arg_2, %{}, arg_2)
+    iex> PrismaticHawkeye.Accounts.User.registration_changeset(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticHawkeye.Accounts.User.registration_changeset(arg_3, %{}, arg_3)
+    iex> PrismaticHawkeye.Accounts.User.registration_changeset(arg_3, %{}, arg_3)
     result
   """
   def registration_changeset(user, attrs, opts \\ []) do
@@ -95,13 +95,13 @@ iex> PrismaticHawkeye.Accounts.User.registration_changeset(arg_3, %{}, arg_3)
   @doc """
   Executes password changeset.
 
-iex> PrismaticHawkeye.Accounts.User.password_changeset(arg_1, %{}, arg_1)
+    iex> PrismaticHawkeye.Accounts.User.password_changeset(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticHawkeye.Accounts.User.password_changeset(arg_2, %{}, arg_2)
+    iex> PrismaticHawkeye.Accounts.User.password_changeset(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticHawkeye.Accounts.User.password_changeset(arg_3, %{}, arg_3)
+    iex> PrismaticHawkeye.Accounts.User.password_changeset(arg_3, %{}, arg_3)
     result
   """
   def password_changeset(user, attrs, opts \\ []) do
@@ -118,13 +118,13 @@ iex> PrismaticHawkeye.Accounts.User.password_changeset(arg_3, %{}, arg_3)
   @doc """
   Executes confirm changeset.
 
-iex> PrismaticHawkeye.Accounts.User.confirm_changeset(arg_1)
+    iex> PrismaticHawkeye.Accounts.User.confirm_changeset(arg_1)
     result
 
-iex> PrismaticHawkeye.Accounts.User.confirm_changeset(arg_2)
+    iex> PrismaticHawkeye.Accounts.User.confirm_changeset(arg_2)
     result
 
-iex> PrismaticHawkeye.Accounts.User.confirm_changeset(arg_3)
+    iex> PrismaticHawkeye.Accounts.User.confirm_changeset(arg_3)
     result
   """
   def confirm_changeset(user) do
@@ -156,13 +156,13 @@ iex> PrismaticHawkeye.Accounts.User.confirm_changeset(arg_3)
   @doc """
   Validates current password given changeset and given password.
 
-iex> PrismaticHawkeye.Accounts.User.validate_current_password(changeset, arg_1)
+    iex> PrismaticHawkeye.Accounts.User.validate_current_password(changeset, arg_1)
     {:ok, validated}
 
-iex> PrismaticHawkeye.Accounts.User.validate_current_password(changeset, arg_2)
+    iex> PrismaticHawkeye.Accounts.User.validate_current_password(changeset, arg_2)
     {:ok, validated}
 
-iex> PrismaticHawkeye.Accounts.User.validate_current_password(changeset, arg_3)
+    iex> PrismaticHawkeye.Accounts.User.validate_current_password(changeset, arg_3)
     {:ok, validated}
   """
   def validate_current_password(changeset, password) do

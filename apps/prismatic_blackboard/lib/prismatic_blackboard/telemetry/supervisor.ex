@@ -8,13 +8,13 @@ defmodule PrismaticBlackboard.Telemetry.Supervisor do
   @doc """
   Starts link given opts.
 
-iex> PrismaticBlackboard.Telemetry.Supervisor.start_link([])
+    iex> PrismaticBlackboard.Telemetry.Supervisor.start_link([])
     result
 
-iex> PrismaticBlackboard.Telemetry.Supervisor.start_link([])
+    iex> PrismaticBlackboard.Telemetry.Supervisor.start_link([])
     result
 
-iex> PrismaticBlackboard.Telemetry.Supervisor.start_link([])
+    iex> PrismaticBlackboard.Telemetry.Supervisor.start_link([])
     result
   """
   def start_link(opts) do
@@ -26,13 +26,13 @@ iex> PrismaticBlackboard.Telemetry.Supervisor.start_link([])
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticBlackboard.Telemetry.Supervisor.init([])
+    iex> PrismaticBlackboard.Telemetry.Supervisor.init([])
     result
 
-iex> PrismaticBlackboard.Telemetry.Supervisor.init([])
+    iex> PrismaticBlackboard.Telemetry.Supervisor.init([])
     result
 
-iex> PrismaticBlackboard.Telemetry.Supervisor.init([])
+    iex> PrismaticBlackboard.Telemetry.Supervisor.init([])
     result
   """
   def init(_opts) do

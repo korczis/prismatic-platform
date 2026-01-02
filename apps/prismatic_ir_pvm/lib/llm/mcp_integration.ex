@@ -74,13 +74,13 @@ defmodule LLM.MCPIntegration do
   @doc """
   Executes execute.
 
-iex> LLM.MCPIntegration.execute(arg_1, arg_1)
+    iex> LLM.MCPIntegration.execute(arg_1, arg_1)
     result
 
-iex> LLM.MCPIntegration.execute(arg_2, arg_2)
+    iex> LLM.MCPIntegration.execute(arg_2, arg_2)
     result
 
-iex> LLM.MCPIntegration.execute(arg_3, arg_3)
+    iex> LLM.MCPIntegration.execute(arg_3, arg_3)
     result
   """
   def execute(node, inputs) do
@@ -107,13 +107,13 @@ iex> LLM.MCPIntegration.execute(arg_3, arg_3)
   @doc """
   Executes extract server name.
 
-iex> LLM.MCPIntegration.extract_server_name(%IR.Node{})
+    iex> LLM.MCPIntegration.extract_server_name(%IR.Node{})
     result
 
-iex> LLM.MCPIntegration.extract_server_name(%IR.Node{})
+    iex> LLM.MCPIntegration.extract_server_name(%IR.Node{})
     result
 
-iex> LLM.MCPIntegration.extract_server_name(%IR.Node{})
+    iex> LLM.MCPIntegration.extract_server_name(%IR.Node{})
     result
   """
   def extract_server_name(%IR.Node{tags: tags}) do
@@ -138,13 +138,13 @@ iex> LLM.MCPIntegration.extract_server_name(%IR.Node{})
   @doc """
   Executes extract tool name.
 
-iex> LLM.MCPIntegration.extract_tool_name(%IR.Node{})
+    iex> LLM.MCPIntegration.extract_tool_name(%IR.Node{})
     result
 
-iex> LLM.MCPIntegration.extract_tool_name(%IR.Node{})
+    iex> LLM.MCPIntegration.extract_tool_name(%IR.Node{})
     result
 
-iex> LLM.MCPIntegration.extract_tool_name(%IR.Node{})
+    iex> LLM.MCPIntegration.extract_tool_name(%IR.Node{})
     result
   """
   def extract_tool_name(%IR.Node{tags: tags}) do

@@ -19,13 +19,13 @@ defmodule PrismaticCore.ArcherSupreme.CliBridge do
   @doc """
   Executes main.
 
-iex> PrismaticCore.ArcherSupreme.CliBridge.main(arg_1)
+    iex> PrismaticCore.ArcherSupreme.CliBridge.main(arg_1)
     result
 
-iex> PrismaticCore.ArcherSupreme.CliBridge.main(arg_2)
+    iex> PrismaticCore.ArcherSupreme.CliBridge.main(arg_2)
     result
 
-iex> PrismaticCore.ArcherSupreme.CliBridge.main(arg_3)
+    iex> PrismaticCore.ArcherSupreme.CliBridge.main(arg_3)
     result
   """
   def main(args) do

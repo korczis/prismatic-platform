@@ -167,13 +167,13 @@ defmodule IR.Case do
   @doc """
   Executes new.
 
-iex> IR.Case.new(arg_1)
+    iex> IR.Case.new(arg_1)
     result
 
-iex> IR.Case.new(arg_2)
+    iex> IR.Case.new(arg_2)
     result
 
-iex> IR.Case.new(arg_3)
+    iex> IR.Case.new(arg_3)
     result
   """
   def new(attrs \\ []) do
@@ -187,13 +187,13 @@ iex> IR.Case.new(arg_3)
   @doc """
   Executes validate.
 
-iex> IR.Case.validate(match_1)
+    iex> IR.Case.validate(match_1)
     result
 
-iex> IR.Case.validate(match_2)
+    iex> IR.Case.validate(match_2)
     result
 
-iex> IR.Case.validate(match_3)
+    iex> IR.Case.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = ir_case) do

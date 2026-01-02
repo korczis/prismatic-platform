@@ -101,13 +101,13 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
   @doc """
   Executes calculate.
 
-iex> PrismaticPerimeter.Reporting.SecurityRating.calculate(arg_1, arg_1)
+    iex> PrismaticPerimeter.Reporting.SecurityRating.calculate(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Reporting.SecurityRating.calculate(arg_2, arg_2)
+    iex> PrismaticPerimeter.Reporting.SecurityRating.calculate(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Reporting.SecurityRating.calculate(arg_3, arg_3)
+    iex> PrismaticPerimeter.Reporting.SecurityRating.calculate(arg_3, arg_3)
     result
   """
   def calculate(domain, opts \\ []) do
@@ -152,13 +152,13 @@ iex> PrismaticPerimeter.Reporting.SecurityRating.calculate(arg_3, arg_3)
   @doc """
   Executes compare.
 
-iex> PrismaticPerimeter.Reporting.SecurityRating.compare(arg_1, arg_1)
+    iex> PrismaticPerimeter.Reporting.SecurityRating.compare(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Reporting.SecurityRating.compare(arg_2, arg_2)
+    iex> PrismaticPerimeter.Reporting.SecurityRating.compare(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Reporting.SecurityRating.compare(arg_3, arg_3)
+    iex> PrismaticPerimeter.Reporting.SecurityRating.compare(arg_3, arg_3)
     result
   """
   def compare(domains, opts \\ []) do
@@ -182,13 +182,13 @@ iex> PrismaticPerimeter.Reporting.SecurityRating.compare(arg_3, arg_3)
   @doc """
   Executes industry benchmarks.
 
-iex> PrismaticPerimeter.Reporting.SecurityRating.industry_benchmarks(arg_1)
+    iex> PrismaticPerimeter.Reporting.SecurityRating.industry_benchmarks(arg_1)
     result
 
-iex> PrismaticPerimeter.Reporting.SecurityRating.industry_benchmarks(arg_2)
+    iex> PrismaticPerimeter.Reporting.SecurityRating.industry_benchmarks(arg_2)
     result
 
-iex> PrismaticPerimeter.Reporting.SecurityRating.industry_benchmarks(arg_3)
+    iex> PrismaticPerimeter.Reporting.SecurityRating.industry_benchmarks(arg_3)
     result
   """
   def industry_benchmarks(industry) do

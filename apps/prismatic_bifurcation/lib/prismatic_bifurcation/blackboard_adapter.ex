@@ -226,13 +226,13 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticBifurcation.BlackboardAdapter.init([])
+    iex> PrismaticBifurcation.BlackboardAdapter.init([])
     result
 
-iex> PrismaticBifurcation.BlackboardAdapter.init([])
+    iex> PrismaticBifurcation.BlackboardAdapter.init([])
     result
 
-iex> PrismaticBifurcation.BlackboardAdapter.init([])
+    iex> PrismaticBifurcation.BlackboardAdapter.init([])
     result
   """
   def init(opts) do
@@ -327,13 +327,13 @@ iex> PrismaticBifurcation.BlackboardAdapter.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
+    iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
     result
 
-iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
+    iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
     result
 
-iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
+    iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
     result
   """
   def handle_info(:auto_subscribe, state) do

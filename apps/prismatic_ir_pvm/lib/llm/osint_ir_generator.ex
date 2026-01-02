@@ -116,13 +116,13 @@ defmodule LLM.OsintIRGenerator do
   @doc """
   Validates osint ir.
 
-iex> LLM.OsintIRGenerator.validate_osint_ir(match_1)
+    iex> LLM.OsintIRGenerator.validate_osint_ir(match_1)
     {:ok, validated}
 
-iex> LLM.OsintIRGenerator.validate_osint_ir(match_2)
+    iex> LLM.OsintIRGenerator.validate_osint_ir(match_2)
     {:ok, validated}
 
-iex> LLM.OsintIRGenerator.validate_osint_ir(match_3)
+    iex> LLM.OsintIRGenerator.validate_osint_ir(match_3)
     {:ok, validated}
   """
   def validate_osint_ir(%Case{} = ir_case) do

@@ -58,13 +58,13 @@ defmodule PVM.RuntimeRegistry do
   @doc """
   Starts link.
 
-iex> PVM.RuntimeRegistry.start_link(arg_1)
+    iex> PVM.RuntimeRegistry.start_link(arg_1)
     result
 
-iex> PVM.RuntimeRegistry.start_link(arg_2)
+    iex> PVM.RuntimeRegistry.start_link(arg_2)
     result
 
-iex> PVM.RuntimeRegistry.start_link(arg_3)
+    iex> PVM.RuntimeRegistry.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -76,13 +76,13 @@ iex> PVM.RuntimeRegistry.start_link(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PVM.RuntimeRegistry.init([])
+    iex> PVM.RuntimeRegistry.init([])
     result
 
-iex> PVM.RuntimeRegistry.init([])
+    iex> PVM.RuntimeRegistry.init([])
     result
 
-iex> PVM.RuntimeRegistry.init([])
+    iex> PVM.RuntimeRegistry.init([])
     result
   """
   def init(opts) do
@@ -170,13 +170,13 @@ iex> PVM.RuntimeRegistry.init([])
   @doc """
   Executes register.
 
-iex> PVM.RuntimeRegistry.register("id_1", arg_1)
+    iex> PVM.RuntimeRegistry.register("id_1", arg_1)
     result
 
-iex> PVM.RuntimeRegistry.register("id_2", arg_2)
+    iex> PVM.RuntimeRegistry.register("id_2", arg_2)
     result
 
-iex> PVM.RuntimeRegistry.register("id_3", arg_3)
+    iex> PVM.RuntimeRegistry.register("id_3", arg_3)
     result
   """
   def register(execution_id, metadata \\ %{}) do
@@ -195,13 +195,13 @@ iex> PVM.RuntimeRegistry.register("id_3", arg_3)
   @doc """
   Executes unregister.
 
-iex> PVM.RuntimeRegistry.unregister("id_1")
+    iex> PVM.RuntimeRegistry.unregister("id_1")
     result
 
-iex> PVM.RuntimeRegistry.unregister("id_2")
+    iex> PVM.RuntimeRegistry.unregister("id_2")
     result
 
-iex> PVM.RuntimeRegistry.unregister("id_3")
+    iex> PVM.RuntimeRegistry.unregister("id_3")
     result
   """
   def unregister(execution_id) do
@@ -223,13 +223,13 @@ iex> PVM.RuntimeRegistry.unregister("id_3")
   @doc """
   Executes lookup.
 
-iex> PVM.RuntimeRegistry.lookup("id_1")
+    iex> PVM.RuntimeRegistry.lookup("id_1")
     result
 
-iex> PVM.RuntimeRegistry.lookup("id_2")
+    iex> PVM.RuntimeRegistry.lookup("id_2")
     result
 
-iex> PVM.RuntimeRegistry.lookup("id_3")
+    iex> PVM.RuntimeRegistry.lookup("id_3")
     result
   """
   def lookup(execution_id) do
@@ -251,13 +251,13 @@ iex> PVM.RuntimeRegistry.lookup("id_3")
   @doc """
   Gets metadata given execution id.
 
-iex> PVM.RuntimeRegistry.get_metadata("id_1")
+    iex> PVM.RuntimeRegistry.get_metadata("id_1")
     {:ok, result}
 
-iex> PVM.RuntimeRegistry.get_metadata("id_2")
+    iex> PVM.RuntimeRegistry.get_metadata("id_2")
     {:ok, result}
 
-iex> PVM.RuntimeRegistry.get_metadata("id_3")
+    iex> PVM.RuntimeRegistry.get_metadata("id_3")
     {:ok, result}
   """
   def get_metadata(execution_id) do
@@ -413,13 +413,13 @@ iex> PVM.RuntimeRegistry.get_metadata("id_3")
   @doc """
   Handles call from 3-element tuple and given state.
 
-iex> PVM.RuntimeRegistry.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PVM.RuntimeRegistry.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PVM.RuntimeRegistry.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PVM.RuntimeRegistry.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PVM.RuntimeRegistry.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PVM.RuntimeRegistry.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:list_executions, _from, state) do

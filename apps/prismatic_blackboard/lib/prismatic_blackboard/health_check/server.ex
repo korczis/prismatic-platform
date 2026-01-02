@@ -8,13 +8,13 @@ defmodule PrismaticBlackboard.HealthCheck.Server do
   @doc """
   Starts link given opts.
 
-iex> PrismaticBlackboard.HealthCheck.Server.start_link([])
+    iex> PrismaticBlackboard.HealthCheck.Server.start_link([])
     result
 
-iex> PrismaticBlackboard.HealthCheck.Server.start_link([])
+    iex> PrismaticBlackboard.HealthCheck.Server.start_link([])
     result
 
-iex> PrismaticBlackboard.HealthCheck.Server.start_link([])
+    iex> PrismaticBlackboard.HealthCheck.Server.start_link([])
     result
   """
   def start_link(opts) do
@@ -26,13 +26,13 @@ iex> PrismaticBlackboard.HealthCheck.Server.start_link([])
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticBlackboard.HealthCheck.Server.init([])
+    iex> PrismaticBlackboard.HealthCheck.Server.init([])
     result
 
-iex> PrismaticBlackboard.HealthCheck.Server.init([])
+    iex> PrismaticBlackboard.HealthCheck.Server.init([])
     result
 
-iex> PrismaticBlackboard.HealthCheck.Server.init([])
+    iex> PrismaticBlackboard.HealthCheck.Server.init([])
     result
   """
   def init(_opts) do

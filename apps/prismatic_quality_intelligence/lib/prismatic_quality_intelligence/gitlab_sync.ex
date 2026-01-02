@@ -99,13 +99,13 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   @doc """
   Starts link.
 
-iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_1)
+    iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_2)
+    iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_3)
+    iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -122,13 +122,13 @@ iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_3)
   @doc """
   Executes sync.
 
-iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_1)
+    iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_2)
+    iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_3)
+    iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_3)
     result
   """
   def sync(quality_state, opts \\ []) do
@@ -142,13 +142,13 @@ iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_3)
   @doc """
   Creates issue given violation.
 
-iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_1)
+    iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_1)
     {:ok, struct}
 
-iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_2)
+    iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_2)
     {:ok, struct}
 
-iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_3)
+    iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_3)
     {:ok, struct}
   """
   def create_issue(violation) do
@@ -158,13 +158,13 @@ iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_3)
   @doc """
   Updates issue given issue id and given updates.
 
-iex> PrismaticQualityIntelligence.GitLabSync.update_issue("id_1", ~D[2024-01-01])
+    iex> PrismaticQualityIntelligence.GitLabSync.update_issue("id_1", ~D[2024-01-01])
     {:ok, updated}
 
-iex> PrismaticQualityIntelligence.GitLabSync.update_issue("id_2", ~D[2024-01-02])
+    iex> PrismaticQualityIntelligence.GitLabSync.update_issue("id_2", ~D[2024-01-02])
     {:ok, updated}
 
-iex> PrismaticQualityIntelligence.GitLabSync.update_issue("id_3", ~D[2024-01-03])
+    iex> PrismaticQualityIntelligence.GitLabSync.update_issue("id_3", ~D[2024-01-03])
     {:ok, updated}
   """
   @spec update_issue(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
@@ -175,13 +175,13 @@ iex> PrismaticQualityIntelligence.GitLabSync.update_issue("id_3", ~D[2024-01-03]
   @doc """
   Closes issue given issue id.
 
-iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_1")
+    iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_1")
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_2")
+    iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_2")
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_3")
+    iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_3")
     result
   """
   @spec close_issue(String.t() | integer()) :: term()
@@ -193,13 +193,13 @@ iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_3")
   @doc """
   Executes comment on mr.
 
-iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_1", arg_1)
+    iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_1", arg_1)
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_2", arg_2)
+    iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_2", arg_2)
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_3", arg_3)
+    iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_3", arg_3)
     result
   """
   def comment_on_mr(mr_iid, comment) do
@@ -213,13 +213,13 @@ iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_3", arg_3)
   @doc """
   Gets quality issues.
 
-iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_1)
+    iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_1)
     {:ok, result}
 
-iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_2)
+    iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_2)
     {:ok, result}
 
-iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_3)
+    iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_3)
     {:ok, result}
   """
   def get_quality_issues(opts \\ []) do
@@ -241,13 +241,13 @@ iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_3)
   @doc """
   Executes trigger pipeline.
 
-iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_1)
+    iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_2)
+    iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_3)
+    iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_3)
     result
   """
   def trigger_pipeline(opts \\ []) do
@@ -263,13 +263,13 @@ iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticQualityIntelligence.GitLabSync.init([])
+    iex> PrismaticQualityIntelligence.GitLabSync.init([])
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.init([])
+    iex> PrismaticQualityIntelligence.GitLabSync.init([])
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.init([])
+    iex> PrismaticQualityIntelligence.GitLabSync.init([])
     result
   """
   def init(opts) do
@@ -303,13 +303,13 @@ iex> PrismaticQualityIntelligence.GitLabSync.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
+    iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
+    iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
+    iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
     result
   """
   def handle_info(:scheduled_sync, state) do
@@ -408,13 +408,13 @@ iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticQualityIntelligence.GitLabSync.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticQualityIntelligence.GitLabSync.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticQualityIntelligence.GitLabSync.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticQualityIntelligence.GitLabSync.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticQualityIntelligence.GitLabSync.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_status, _from, state) do

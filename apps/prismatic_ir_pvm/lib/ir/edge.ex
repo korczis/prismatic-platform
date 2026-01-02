@@ -123,13 +123,13 @@ defmodule IR.Edge do
   @doc """
   Executes new.
 
-iex> IR.Edge.new(arg_1)
+    iex> IR.Edge.new(arg_1)
     result
 
-iex> IR.Edge.new(arg_2)
+    iex> IR.Edge.new(arg_2)
     result
 
-iex> IR.Edge.new(arg_3)
+    iex> IR.Edge.new(arg_3)
     result
   """
   def new(attrs \\ []) do

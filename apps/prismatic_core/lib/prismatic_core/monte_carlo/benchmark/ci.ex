@@ -150,13 +150,13 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
   @doc """
   Runs ci pipeline.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.run_ci_pipeline(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.run_ci_pipeline(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.run_ci_pipeline(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.run_ci_pipeline(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.run_ci_pipeline(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.run_ci_pipeline(arg_3)
     result
   """
   def run_ci_pipeline(opts \\ []) do
@@ -227,13 +227,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.CI.run_ci_pipeline(arg_3)
   @doc """
   Updates baseline.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.update_baseline(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.update_baseline(arg_1)
     {:ok, updated}
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.update_baseline(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.update_baseline(arg_2)
     {:ok, updated}
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.update_baseline(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.update_baseline(arg_3)
     {:ok, updated}
   """
   def update_baseline(opts \\ []) do
@@ -293,13 +293,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.CI.update_baseline(arg_3)
   @doc """
   Executes compare branches.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.compare_branches(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.compare_branches(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.compare_branches(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.compare_branches(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.compare_branches(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.compare_branches(arg_3, arg_3, arg_3)
     result
   """
   def compare_branches(base_branch, compare_branch, opts \\ []) do
@@ -557,13 +557,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.CI.compare_branches(arg_3, arg_3, arg_3)
   @doc """
   Executes generate badge.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.generate_badge(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.generate_badge(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.generate_badge(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.generate_badge(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.generate_badge(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.generate_badge(arg_3)
     result
   """
   def generate_badge(ci_result) do
@@ -586,13 +586,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.CI.generate_badge(arg_3)
   @doc """
   Checks budgets given benchmark results.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.check_budgets(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.check_budgets(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.check_budgets(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.check_budgets(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.CI.check_budgets(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.CI.check_budgets(arg_3)
     result
   """
   def check_budgets(benchmark_results) do

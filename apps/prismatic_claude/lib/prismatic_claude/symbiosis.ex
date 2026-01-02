@@ -144,13 +144,13 @@ defmodule PrismaticClaude.Symbiosis do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Symbiosis.start_link(arg_1)
+    iex> PrismaticClaude.Symbiosis.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Symbiosis.start_link(arg_2)
+    iex> PrismaticClaude.Symbiosis.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Symbiosis.start_link(arg_3)
+    iex> PrismaticClaude.Symbiosis.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -271,13 +271,13 @@ iex> PrismaticClaude.Symbiosis.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Symbiosis.init([])
+    iex> PrismaticClaude.Symbiosis.init([])
     result
 
-iex> PrismaticClaude.Symbiosis.init([])
+    iex> PrismaticClaude.Symbiosis.init([])
     result
 
-iex> PrismaticClaude.Symbiosis.init([])
+    iex> PrismaticClaude.Symbiosis.init([])
     result
   """
   def init(_opts) do
@@ -357,13 +357,13 @@ iex> PrismaticClaude.Symbiosis.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.Symbiosis.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.Symbiosis.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.Symbiosis.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.Symbiosis.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.Symbiosis.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.Symbiosis.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:detect_parasitism, _from, state) do

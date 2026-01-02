@@ -28,13 +28,13 @@ defmodule PrismaticQualityIntelligence.Application do
   @doc """
   Executes start.
 
-iex> PrismaticQualityIntelligence.Application.start(arg_1, arg_1)
+    iex> PrismaticQualityIntelligence.Application.start(arg_1, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.Application.start(arg_2, arg_2)
+    iex> PrismaticQualityIntelligence.Application.start(arg_2, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.Application.start(arg_3, arg_3)
+    iex> PrismaticQualityIntelligence.Application.start(arg_3, arg_3)
     result
   """
   def start(_type, _args) do
@@ -69,13 +69,13 @@ iex> PrismaticQualityIntelligence.Application.start(arg_3, arg_3)
   @doc """
   Executes stop.
 
-iex> PrismaticQualityIntelligence.Application.stop(%{})
+    iex> PrismaticQualityIntelligence.Application.stop(%{})
     result
 
-iex> PrismaticQualityIntelligence.Application.stop(%{})
+    iex> PrismaticQualityIntelligence.Application.stop(%{})
     result
 
-iex> PrismaticQualityIntelligence.Application.stop(%{})
+    iex> PrismaticQualityIntelligence.Application.stop(%{})
     result
   """
   def stop(_state) do

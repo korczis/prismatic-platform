@@ -71,13 +71,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Chainalysis do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.init([])
     result
   """
   def init(opts) do
@@ -100,13 +100,13 @@ iex> PrismaticOsintSources.Adapters.Global.Chainalysis.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -135,13 +135,13 @@ iex> PrismaticOsintSources.Adapters.Global.Chainalysis.run(arg_3, %{})
   @doc """
   Executes screen address.
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.screen_address(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.screen_address(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.screen_address(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.screen_address(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.screen_address(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.screen_address(arg_3, arg_3, %{})
     result
   """
   def screen_address(asset, address, state) do
@@ -184,13 +184,13 @@ iex> PrismaticOsintSources.Adapters.Global.Chainalysis.screen_address(arg_3, arg
   @doc """
   Executes register transfer.
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.register_transfer(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.register_transfer(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.register_transfer(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.register_transfer(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Chainalysis.register_transfer(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Chainalysis.register_transfer(arg_3, arg_3, %{})
     result
   """
   def register_transfer(asset, transfer, state) do

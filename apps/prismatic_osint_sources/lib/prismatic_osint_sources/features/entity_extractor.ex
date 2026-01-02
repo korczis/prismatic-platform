@@ -31,13 +31,13 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
   @doc """
   Executes extract features.
 
-iex> PrismaticOsintSources.Features.EntityExtractor.extract_features(arg_1)
+    iex> PrismaticOsintSources.Features.EntityExtractor.extract_features(arg_1)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.extract_features(arg_2)
+    iex> PrismaticOsintSources.Features.EntityExtractor.extract_features(arg_2)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.extract_features(arg_3)
+    iex> PrismaticOsintSources.Features.EntityExtractor.extract_features(arg_3)
     result
   """
   def extract_features(entity) do
@@ -57,13 +57,13 @@ iex> PrismaticOsintSources.Features.EntityExtractor.extract_features(arg_3)
   @doc """
   Executes extract threat indicators.
 
-iex> PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(arg_1)
+    iex> PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(arg_1)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(arg_2)
+    iex> PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(arg_2)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(arg_3)
+    iex> PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(arg_3)
     result
   """
   def extract_threat_indicators(entity) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(ar
   @doc """
   Calculates relationship score given entity.
 
-iex> PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score(arg_1)
+    iex> PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score(arg_1)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score(arg_2)
+    iex> PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score(arg_2)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score(arg_3)
+    iex> PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score(arg_3)
     result
   """
   def calculate_relationship_score(entity) do
@@ -110,13 +110,13 @@ iex> PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score
   @doc """
   Executes analyze temporal patterns.
 
-iex> PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(arg_1)
+    iex> PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(arg_1)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(arg_2)
+    iex> PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(arg_2)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(arg_3)
+    iex> PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(arg_3)
     result
   """
   def analyze_temporal_patterns(entity) do
@@ -138,13 +138,13 @@ iex> PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(ar
   @doc """
   Computes confidence given entity.
 
-iex> PrismaticOsintSources.Features.EntityExtractor.compute_confidence(arg_1)
+    iex> PrismaticOsintSources.Features.EntityExtractor.compute_confidence(arg_1)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.compute_confidence(arg_2)
+    iex> PrismaticOsintSources.Features.EntityExtractor.compute_confidence(arg_2)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.compute_confidence(arg_3)
+    iex> PrismaticOsintSources.Features.EntityExtractor.compute_confidence(arg_3)
     result
   """
   def compute_confidence(entity) do
@@ -181,13 +181,13 @@ iex> PrismaticOsintSources.Features.EntityExtractor.compute_confidence(arg_3)
   @doc """
   Executes extract behavioral signatures.
 
-iex> PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(arg_1)
+    iex> PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(arg_1)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(arg_2)
+    iex> PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(arg_2)
     result
 
-iex> PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(arg_3)
+    iex> PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(arg_3)
     result
   """
   def extract_behavioral_signatures(entity) do

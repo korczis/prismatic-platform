@@ -20,13 +20,13 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
   @doc """
   Builds comprehensive profile given data.
 
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_1)
+    iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_1)
     %{...}
 
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_2)
+    iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_2)
     %{...}
 
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_3)
+    iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_3)
     %{...}
   """
   def build_comprehensive_profile(data) when is_map(data) do
@@ -63,13 +63,13 @@ iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_3)
   @doc """
   Builds company profile given correlated data.
 
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_company_profile(arg_1)
+    iex> PrismaticOsintCzechLegal.ProfileBuilder.build_company_profile(arg_1)
     %{...}
 
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_company_profile(arg_2)
+    iex> PrismaticOsintCzechLegal.ProfileBuilder.build_company_profile(arg_2)
     %{...}
 
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_company_profile(arg_3)
+    iex> PrismaticOsintCzechLegal.ProfileBuilder.build_company_profile(arg_3)
     %{...}
   """
   def build_company_profile(correlated_data) when is_map(correlated_data) do

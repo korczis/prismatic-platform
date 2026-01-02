@@ -71,13 +71,13 @@ defmodule Mix.Tasks.Test.Adapters do
   @doc """
   Executes run.
 
-iex> Mix.Tasks.Test.Adapters.run(arg_1)
+    iex> Mix.Tasks.Test.Adapters.run(arg_1)
     result
 
-iex> Mix.Tasks.Test.Adapters.run(arg_2)
+    iex> Mix.Tasks.Test.Adapters.run(arg_2)
     result
 
-iex> Mix.Tasks.Test.Adapters.run(arg_3)
+    iex> Mix.Tasks.Test.Adapters.run(arg_3)
     result
   """
   def run(args) do

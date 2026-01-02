@@ -256,13 +256,13 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
   @doc """
   Adds discussion point given deliberation and given agent id and given point.
 
-iex> PrismaticMonteCarlo.SocietiesIntegration.add_discussion_point(arg_1, "id_1", arg_1)
+    iex> PrismaticMonteCarlo.SocietiesIntegration.add_discussion_point(arg_1, "id_1", arg_1)
     result
 
-iex> PrismaticMonteCarlo.SocietiesIntegration.add_discussion_point(arg_2, "id_2", arg_2)
+    iex> PrismaticMonteCarlo.SocietiesIntegration.add_discussion_point(arg_2, "id_2", arg_2)
     result
 
-iex> PrismaticMonteCarlo.SocietiesIntegration.add_discussion_point(arg_3, "id_3", arg_3)
+    iex> PrismaticMonteCarlo.SocietiesIntegration.add_discussion_point(arg_3, "id_3", arg_3)
     result
   """
   def add_discussion_point(deliberation, agent_id, point) do
@@ -287,13 +287,13 @@ iex> PrismaticMonteCarlo.SocietiesIntegration.add_discussion_point(arg_3, "id_3"
   @doc """
   Executes finalize deliberation.
 
-iex> PrismaticMonteCarlo.SocietiesIntegration.finalize_deliberation(arg_1)
+    iex> PrismaticMonteCarlo.SocietiesIntegration.finalize_deliberation(arg_1)
     result
 
-iex> PrismaticMonteCarlo.SocietiesIntegration.finalize_deliberation(arg_2)
+    iex> PrismaticMonteCarlo.SocietiesIntegration.finalize_deliberation(arg_2)
     result
 
-iex> PrismaticMonteCarlo.SocietiesIntegration.finalize_deliberation(arg_3)
+    iex> PrismaticMonteCarlo.SocietiesIntegration.finalize_deliberation(arg_3)
     result
   """
   def finalize_deliberation(deliberation) do
@@ -319,13 +319,13 @@ iex> PrismaticMonteCarlo.SocietiesIntegration.finalize_deliberation(arg_3)
   @doc """
   Gets society config given society id.
 
-iex> PrismaticMonteCarlo.SocietiesIntegration.get_society_config("id_1")
+    iex> PrismaticMonteCarlo.SocietiesIntegration.get_society_config("id_1")
     {:ok, result}
 
-iex> PrismaticMonteCarlo.SocietiesIntegration.get_society_config("id_2")
+    iex> PrismaticMonteCarlo.SocietiesIntegration.get_society_config("id_2")
     {:ok, result}
 
-iex> PrismaticMonteCarlo.SocietiesIntegration.get_society_config("id_3")
+    iex> PrismaticMonteCarlo.SocietiesIntegration.get_society_config("id_3")
     {:ok, result}
   """
   def get_society_config(society_id) do

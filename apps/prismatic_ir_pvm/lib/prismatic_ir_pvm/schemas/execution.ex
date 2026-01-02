@@ -61,13 +61,13 @@ defmodule PrismaticIrPvm.Schemas.Execution do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.Execution.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.Execution.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.Execution.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.Execution.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.Execution.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.Execution.changeset(arg_3, %{})
     result
   """
   def changeset(execution, attrs) do

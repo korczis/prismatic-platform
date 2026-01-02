@@ -47,13 +47,13 @@ defmodule PrismaticIrPvm.Schemas.User do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.User.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.User.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.User.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.User.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.User.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.User.changeset(arg_3, %{})
     result
   """
   def changeset(user, attrs) do

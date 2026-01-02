@@ -34,13 +34,13 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfig do
   @doc """
   Executes run.
 
-iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_1)
+    iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_1)
     result
 
-iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_2)
+    iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_2)
     result
 
-iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_3)
+    iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_3)
     result
   """
   def run(args) do

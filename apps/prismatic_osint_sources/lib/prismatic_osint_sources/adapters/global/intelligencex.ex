@@ -76,13 +76,13 @@ defmodule PrismaticOsintSources.Adapters.Global.IntelligenceX do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.init([])
     result
   """
   def init(opts) do
@@ -106,13 +106,13 @@ iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IntelligenceX.run(arg_3, %{})
     result
   """
   def run(subject, state) do

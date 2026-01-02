@@ -105,13 +105,13 @@ defmodule PrismaticStorage.Core.DeterministicIds do
   @doc """
   Executes session id.
 
-iex> PrismaticStorage.Core.DeterministicIds.session_id(arg_1)
+    iex> PrismaticStorage.Core.DeterministicIds.session_id(arg_1)
     result
 
-iex> PrismaticStorage.Core.DeterministicIds.session_id(arg_2)
+    iex> PrismaticStorage.Core.DeterministicIds.session_id(arg_2)
     result
 
-iex> PrismaticStorage.Core.DeterministicIds.session_id(arg_3)
+    iex> PrismaticStorage.Core.DeterministicIds.session_id(arg_3)
     result
   """
   def session_id(content) do
@@ -128,13 +128,13 @@ iex> PrismaticStorage.Core.DeterministicIds.session_id(arg_3)
   @doc """
   Executes unique integer.
 
-iex> PrismaticStorage.Core.DeterministicIds.unique_integer(arg_1)
+    iex> PrismaticStorage.Core.DeterministicIds.unique_integer(arg_1)
     result
 
-iex> PrismaticStorage.Core.DeterministicIds.unique_integer(arg_2)
+    iex> PrismaticStorage.Core.DeterministicIds.unique_integer(arg_2)
     result
 
-iex> PrismaticStorage.Core.DeterministicIds.unique_integer(arg_3)
+    iex> PrismaticStorage.Core.DeterministicIds.unique_integer(arg_3)
     result
   """
   def unique_integer(content) do

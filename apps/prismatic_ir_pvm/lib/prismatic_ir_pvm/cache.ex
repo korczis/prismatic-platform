@@ -53,13 +53,13 @@ defmodule PrismaticIrPvm.Cache do
   @doc """
   Starts link.
 
-iex> PrismaticIrPvm.Cache.start_link(arg_1)
+    iex> PrismaticIrPvm.Cache.start_link(arg_1)
     result
 
-iex> PrismaticIrPvm.Cache.start_link(arg_2)
+    iex> PrismaticIrPvm.Cache.start_link(arg_2)
     result
 
-iex> PrismaticIrPvm.Cache.start_link(arg_3)
+    iex> PrismaticIrPvm.Cache.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -152,13 +152,13 @@ iex> PrismaticIrPvm.Cache.start_link(arg_3)
   @doc """
   Executes fetch.
 
-iex> PrismaticIrPvm.Cache.fetch("name_1", arg_1, arg_1, arg_1)
+    iex> PrismaticIrPvm.Cache.fetch("name_1", arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticIrPvm.Cache.fetch("name_2", arg_2, arg_2, arg_2)
+    iex> PrismaticIrPvm.Cache.fetch("name_2", arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticIrPvm.Cache.fetch("name_3", arg_3, arg_3, arg_3)
+    iex> PrismaticIrPvm.Cache.fetch("name_3", arg_3, arg_3, arg_3)
     result
   """
   def fetch(namespace, key, fallback_fn, ttl \\ @default_ttl) do
@@ -245,13 +245,13 @@ iex> PrismaticIrPvm.Cache.fetch("name_3", arg_3, arg_3, arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticIrPvm.Cache.init([])
+    iex> PrismaticIrPvm.Cache.init([])
     result
 
-iex> PrismaticIrPvm.Cache.init([])
+    iex> PrismaticIrPvm.Cache.init([])
     result
 
-iex> PrismaticIrPvm.Cache.init([])
+    iex> PrismaticIrPvm.Cache.init([])
     result
   """
   def init(_opts) do
@@ -276,13 +276,13 @@ iex> PrismaticIrPvm.Cache.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticIrPvm.Cache.handle_info(:value, %{})
+    iex> PrismaticIrPvm.Cache.handle_info(:value, %{})
     result
 
-iex> PrismaticIrPvm.Cache.handle_info(:value, %{})
+    iex> PrismaticIrPvm.Cache.handle_info(:value, %{})
     result
 
-iex> PrismaticIrPvm.Cache.handle_info(:value, %{})
+    iex> PrismaticIrPvm.Cache.handle_info(:value, %{})
     result
   """
   def handle_info(:cleanup, state) do

@@ -162,13 +162,13 @@ defmodule PrismaticQualityIntelligence do
   @doc """
   Starts link.
 
-iex> PrismaticQualityIntelligence.start_link(arg_1)
+    iex> PrismaticQualityIntelligence.start_link(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.start_link(arg_2)
+    iex> PrismaticQualityIntelligence.start_link(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.start_link(arg_3)
+    iex> PrismaticQualityIntelligence.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -192,13 +192,13 @@ iex> PrismaticQualityIntelligence.start_link(arg_3)
   @doc """
   Executes analyze.
 
-iex> PrismaticQualityIntelligence.analyze(arg_1, arg_1)
+    iex> PrismaticQualityIntelligence.analyze(arg_1, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.analyze(arg_2, arg_2)
+    iex> PrismaticQualityIntelligence.analyze(arg_2, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.analyze(arg_3, arg_3)
+    iex> PrismaticQualityIntelligence.analyze(arg_3, arg_3)
     result
   """
   def analyze(context \\ %{}, opts \\ []) do
@@ -221,13 +221,13 @@ iex> PrismaticQualityIntelligence.analyze(arg_3, arg_3)
   @doc """
   Executes evolve.
 
-iex> PrismaticQualityIntelligence.evolve(arg_1)
+    iex> PrismaticQualityIntelligence.evolve(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.evolve(arg_2)
+    iex> PrismaticQualityIntelligence.evolve(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.evolve(arg_3)
+    iex> PrismaticQualityIntelligence.evolve(arg_3)
     result
   """
   def evolve(opts \\ []) do
@@ -250,13 +250,13 @@ iex> PrismaticQualityIntelligence.evolve(arg_3)
   @doc """
   Executes heal.
 
-iex> PrismaticQualityIntelligence.heal(arg_1, arg_1)
+    iex> PrismaticQualityIntelligence.heal(arg_1, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.heal(arg_2, arg_2)
+    iex> PrismaticQualityIntelligence.heal(arg_2, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.heal(arg_3, arg_3)
+    iex> PrismaticQualityIntelligence.heal(arg_3, arg_3)
     result
   """
   def heal(violations \\ [], opts \\ []) do
@@ -279,13 +279,13 @@ iex> PrismaticQualityIntelligence.heal(arg_3, arg_3)
   @doc """
   Executes sync gitlab.
 
-iex> PrismaticQualityIntelligence.sync_gitlab(arg_1)
+    iex> PrismaticQualityIntelligence.sync_gitlab(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.sync_gitlab(arg_2)
+    iex> PrismaticQualityIntelligence.sync_gitlab(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.sync_gitlab(arg_3)
+    iex> PrismaticQualityIntelligence.sync_gitlab(arg_3)
     result
   """
   def sync_gitlab(opts \\ []) do
@@ -307,13 +307,13 @@ iex> PrismaticQualityIntelligence.sync_gitlab(arg_3)
   @doc """
   Executes predict degradation.
 
-iex> PrismaticQualityIntelligence.predict_degradation(arg_1)
+    iex> PrismaticQualityIntelligence.predict_degradation(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.predict_degradation(arg_2)
+    iex> PrismaticQualityIntelligence.predict_degradation(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.predict_degradation(arg_3)
+    iex> PrismaticQualityIntelligence.predict_degradation(arg_3)
     result
   """
   def predict_degradation(hours \\ 24) do
@@ -327,13 +327,13 @@ iex> PrismaticQualityIntelligence.predict_degradation(arg_3)
   @doc """
   Gets evolution history.
 
-iex> PrismaticQualityIntelligence.get_evolution_history(arg_1)
+    iex> PrismaticQualityIntelligence.get_evolution_history(arg_1)
     {:ok, result}
 
-iex> PrismaticQualityIntelligence.get_evolution_history(arg_2)
+    iex> PrismaticQualityIntelligence.get_evolution_history(arg_2)
     {:ok, result}
 
-iex> PrismaticQualityIntelligence.get_evolution_history(arg_3)
+    iex> PrismaticQualityIntelligence.get_evolution_history(arg_3)
     {:ok, result}
   """
   def get_evolution_history(opts \\ []) do
@@ -349,13 +349,13 @@ iex> PrismaticQualityIntelligence.get_evolution_history(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticQualityIntelligence.init([])
+    iex> PrismaticQualityIntelligence.init([])
     result
 
-iex> PrismaticQualityIntelligence.init([])
+    iex> PrismaticQualityIntelligence.init([])
     result
 
-iex> PrismaticQualityIntelligence.init([])
+    iex> PrismaticQualityIntelligence.init([])
     result
   """
   def init(opts) do
@@ -396,13 +396,13 @@ iex> PrismaticQualityIntelligence.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticQualityIntelligence.handle_info(:value, %{})
+    iex> PrismaticQualityIntelligence.handle_info(:value, %{})
     result
 
-iex> PrismaticQualityIntelligence.handle_info(:value, %{})
+    iex> PrismaticQualityIntelligence.handle_info(:value, %{})
     result
 
-iex> PrismaticQualityIntelligence.handle_info(:value, %{})
+    iex> PrismaticQualityIntelligence.handle_info(:value, %{})
     result
   """
   def handle_info(:initialize_subsystems, state) do
@@ -596,13 +596,13 @@ iex> PrismaticQualityIntelligence.handle_info(:value, %{})
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticQualityIntelligence.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticQualityIntelligence.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticQualityIntelligence.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticQualityIntelligence.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticQualityIntelligence.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticQualityIntelligence.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_status, _from, state) do

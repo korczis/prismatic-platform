@@ -94,13 +94,13 @@ defmodule PrismaticBrowser do
   @doc """
   Executes search legal proceedings.
 
-iex> PrismaticBrowser.search_legal_proceedings([])
+    iex> PrismaticBrowser.search_legal_proceedings([])
     result
 
-iex> PrismaticBrowser.search_legal_proceedings([])
+    iex> PrismaticBrowser.search_legal_proceedings([])
     result
 
-iex> PrismaticBrowser.search_legal_proceedings([])
+    iex> PrismaticBrowser.search_legal_proceedings([])
     result
   """
   def search_legal_proceedings(opts) do
@@ -127,13 +127,13 @@ iex> PrismaticBrowser.search_legal_proceedings([])
   @doc """
   Executes search properties.
 
-iex> PrismaticBrowser.search_properties([])
+    iex> PrismaticBrowser.search_properties([])
     result
 
-iex> PrismaticBrowser.search_properties([])
+    iex> PrismaticBrowser.search_properties([])
     result
 
-iex> PrismaticBrowser.search_properties([])
+    iex> PrismaticBrowser.search_properties([])
     result
   """
   def search_properties(opts) do

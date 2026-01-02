@@ -195,13 +195,13 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
   @doc """
   Updates circuit breaker given cb.
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.update_circuit_breaker(arg_1)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.update_circuit_breaker(arg_1)
     {:ok, updated}
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.update_circuit_breaker(arg_2)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.update_circuit_breaker(arg_2)
     {:ok, updated}
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.update_circuit_breaker(arg_3)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.update_circuit_breaker(arg_3)
     {:ok, updated}
   """
   def update_circuit_breaker(cb) do
@@ -385,13 +385,13 @@ iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.update_circuit_breaker(arg
   @doc """
   Gets officers given company number.
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(10, arg_1)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(10, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(20, arg_2)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(20, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(30, arg_3)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(30, arg_3)
     {:ok, result}
   """
   def get_officers(company_number, _opts \\ []) do
@@ -450,13 +450,13 @@ iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(30, arg_3)
   @doc """
   Gets psc given company number.
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(10, arg_1)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(10, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(20, arg_2)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(20, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(30, arg_3)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(30, arg_3)
     {:ok, result}
   """
   def get_psc(company_number, _opts \\ []) do
@@ -519,13 +519,13 @@ iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(30, arg_3)
   @doc """
   Gets filings given company number.
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(10, arg_1)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(10, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(20, arg_2)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(20, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(30, arg_3)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(30, arg_3)
     {:ok, result}
   """
   def get_filings(company_number, opts \\ []) do
@@ -557,13 +557,13 @@ iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(30, arg_3)
   @doc """
   Gets filing history given company number.
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(10, arg_1)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(10, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(20, arg_2)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(20, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(30, arg_3)
+    iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(30, arg_3)
     {:ok, result}
   """
   def get_filing_history(company_number, opts \\ []) do

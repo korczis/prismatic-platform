@@ -145,13 +145,13 @@ defmodule PVM.FaultModel do
   @doc """
   Executes recovery strategy.
 
-iex> PVM.FaultModel.recovery_strategy(%{key: "value"})
+    iex> PVM.FaultModel.recovery_strategy(%{key: "value"})
     result
 
-iex> PVM.FaultModel.recovery_strategy(%{key: "value"})
+    iex> PVM.FaultModel.recovery_strategy(%{key: "value"})
     result
 
-iex> PVM.FaultModel.recovery_strategy(%{key: "value"})
+    iex> PVM.FaultModel.recovery_strategy(%{key: "value"})
     result
   """
   def recovery_strategy(%{strategy: strategy}), do: strategy
@@ -281,13 +281,13 @@ iex> PVM.FaultModel.recovery_strategy(%{key: "value"})
   @doc """
   Executes fault stats.
 
-iex> PVM.FaultModel.fault_stats(~T[12:00:01])
+    iex> PVM.FaultModel.fault_stats(~T[12:00:01])
     result
 
-iex> PVM.FaultModel.fault_stats(~T[12:00:02])
+    iex> PVM.FaultModel.fault_stats(~T[12:00:02])
     result
 
-iex> PVM.FaultModel.fault_stats(~T[12:00:03])
+    iex> PVM.FaultModel.fault_stats(~T[12:00:03])
     result
   """
   def fault_stats(runtime) do

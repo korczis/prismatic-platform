@@ -79,13 +79,13 @@ defmodule PVM.Program do
   @doc """
   Executes new.
 
-iex> PVM.Program.new(%{})
+    iex> PVM.Program.new(%{})
     result
 
-iex> PVM.Program.new(%{})
+    iex> PVM.Program.new(%{})
     result
 
-iex> PVM.Program.new(%{})
+    iex> PVM.Program.new(%{})
     result
   """
   def new(attrs) do
@@ -107,13 +107,13 @@ iex> PVM.Program.new(%{})
   @doc """
   Executes validate.
 
-iex> PVM.Program.validate(match_1)
+    iex> PVM.Program.validate(match_1)
     result
 
-iex> PVM.Program.validate(match_2)
+    iex> PVM.Program.validate(match_2)
     result
 
-iex> PVM.Program.validate(match_3)
+    iex> PVM.Program.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = program) do
@@ -193,13 +193,13 @@ iex> PVM.Program.validate(match_3)
   @doc """
   Executes instruction count.
 
-iex> PVM.Program.instruction_count(%nil{})
+    iex> PVM.Program.instruction_count(%nil{})
     result
 
-iex> PVM.Program.instruction_count(%nil{})
+    iex> PVM.Program.instruction_count(%nil{})
     result
 
-iex> PVM.Program.instruction_count(%nil{})
+    iex> PVM.Program.instruction_count(%nil{})
     result
   """
   def instruction_count(%__MODULE__{instructions: instructions}), do: length(instructions)
@@ -211,13 +211,13 @@ iex> PVM.Program.instruction_count(%nil{})
   @doc """
   Gets parallel group from nil struct and given group id.
 
-iex> PVM.Program.get_parallel_group(%nil{}, "id_1")
+    iex> PVM.Program.get_parallel_group(%nil{}, "id_1")
     {:ok, result}
 
-iex> PVM.Program.get_parallel_group(%nil{}, "id_2")
+    iex> PVM.Program.get_parallel_group(%nil{}, "id_2")
     {:ok, result}
 
-iex> PVM.Program.get_parallel_group(%nil{}, "id_3")
+    iex> PVM.Program.get_parallel_group(%nil{}, "id_3")
     {:ok, result}
   """
   def get_parallel_group(%__MODULE__{parallel_groups: groups}, group_id) do
@@ -231,13 +231,13 @@ iex> PVM.Program.get_parallel_group(%nil{}, "id_3")
   @doc """
   Executes all registers.
 
-iex> PVM.Program.all_registers(%nil{})
+    iex> PVM.Program.all_registers(%nil{})
     result
 
-iex> PVM.Program.all_registers(%nil{})
+    iex> PVM.Program.all_registers(%nil{})
     result
 
-iex> PVM.Program.all_registers(%nil{})
+    iex> PVM.Program.all_registers(%nil{})
     result
   """
   def all_registers(%__MODULE__{registers: registers}) do
@@ -251,13 +251,13 @@ iex> PVM.Program.all_registers(%nil{})
   @doc """
   Gets register from nil struct and given artifact name.
 
-iex> PVM.Program.get_register(%nil{}, "name_1")
+    iex> PVM.Program.get_register(%nil{}, "name_1")
     {:ok, result}
 
-iex> PVM.Program.get_register(%nil{}, "name_2")
+    iex> PVM.Program.get_register(%nil{}, "name_2")
     {:ok, result}
 
-iex> PVM.Program.get_register(%nil{}, "name_3")
+    iex> PVM.Program.get_register(%nil{}, "name_3")
     {:ok, result}
   """
   def get_register(%__MODULE__{registers: registers}, artifact_name) do
@@ -271,13 +271,13 @@ iex> PVM.Program.get_register(%nil{}, "name_3")
   @doc """
   Executes stats.
 
-iex> PVM.Program.stats(match_1)
+    iex> PVM.Program.stats(match_1)
     result
 
-iex> PVM.Program.stats(match_2)
+    iex> PVM.Program.stats(match_2)
     result
 
-iex> PVM.Program.stats(match_3)
+    iex> PVM.Program.stats(match_3)
     result
   """
   def stats(%__MODULE__{} = program) do
@@ -302,13 +302,13 @@ iex> PVM.Program.stats(match_3)
   @doc """
   Executes summary.
 
-iex> PVM.Program.summary(match_1)
+    iex> PVM.Program.summary(match_1)
     result
 
-iex> PVM.Program.summary(match_2)
+    iex> PVM.Program.summary(match_2)
     result
 
-iex> PVM.Program.summary(match_3)
+    iex> PVM.Program.summary(match_3)
     result
   """
   def summary(%__MODULE__{} = program) do

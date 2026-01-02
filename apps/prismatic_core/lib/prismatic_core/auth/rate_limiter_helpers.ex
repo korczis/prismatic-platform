@@ -123,13 +123,13 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   @doc """
   Executes rate limit user.
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_user(conn, arg_1, arg_1)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_user(conn, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_user(conn, arg_2, arg_2)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_user(conn, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_user(conn, arg_3, arg_3)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_user(conn, arg_3, arg_3)
     result
   """
   def rate_limit_user(conn, category, opts \\ []) do
@@ -170,13 +170,13 @@ iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_user(conn, arg_3, arg_3)
   @doc """
   Executes rate limit ip.
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_ip(conn, arg_1, arg_1)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_ip(conn, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_ip(conn, arg_2, arg_2)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_ip(conn, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_ip(conn, arg_3, arg_3)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_ip(conn, arg_3, arg_3)
     result
   """
   def rate_limit_ip(conn, category, opts \\ []) do
@@ -212,13 +212,13 @@ iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_ip(conn, arg_3, arg_3)
   @doc """
   Executes rate limit custom.
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_custom("id_1", arg_1, arg_1)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_custom("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_custom("id_2", arg_2, arg_2)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_custom("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_custom("id_3", arg_3, arg_3)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_custom("id_3", arg_3, arg_3)
     result
   """
   def rate_limit_custom(identifier, category, opts \\ []) do
@@ -268,13 +268,13 @@ iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_custom("id_3", arg_3, arg_
   @doc """
   Executes rate limit request.
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_request(conn, arg_1, arg_1)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_request(conn, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_request(conn, arg_2, arg_2)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_request(conn, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_request(conn, arg_3, arg_3)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_request(conn, arg_3, arg_3)
     result
   """
   def rate_limit_request(conn, category, opts \\ []) do
@@ -331,13 +331,13 @@ iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_request(conn, arg_3, arg_3
   @doc """
   Gets rate limit status given conn and given category and given strategy.
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.get_rate_limit_status(conn, arg_1, arg_1)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.get_rate_limit_status(conn, arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.get_rate_limit_status(conn, arg_2, arg_2)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.get_rate_limit_status(conn, arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.get_rate_limit_status(conn, arg_3, arg_3)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.get_rate_limit_status(conn, arg_3, arg_3)
     {:ok, result}
   """
   def get_rate_limit_status(conn, category, strategy) do
@@ -394,13 +394,13 @@ iex> PrismaticCore.Auth.RateLimiterHelpers.get_rate_limit_status(conn, arg_3, ar
   @doc """
   Executes rate limit headers.
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_headers(conn, arg_1, arg_1)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_headers(conn, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_headers(conn, arg_2, arg_2)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_headers(conn, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_headers(conn, arg_3, arg_3)
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_headers(conn, arg_3, arg_3)
     result
   """
   def rate_limit_headers(conn, category, strategy \\ :user) do
@@ -461,13 +461,13 @@ iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_headers(conn, arg_3, arg_3
   @doc """
   Executes rate limit plug.
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_plug(conn, [])
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_plug(conn, [])
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_plug(conn, [])
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_plug(conn, [])
     result
 
-iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_plug(conn, [])
+    iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_plug(conn, [])
     result
   """
   def rate_limit_plug(conn, opts) do

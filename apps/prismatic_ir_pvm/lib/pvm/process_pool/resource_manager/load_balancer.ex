@@ -44,13 +44,13 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
   @doc """
   Starts link given opts.
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
   """
   def start_link(opts) do
@@ -62,13 +62,13 @@ iex> State.start_link([])
   @doc """
   Executes select resource.
 
-iex> State.select_resource(arg_1, arg_1)
+    iex> State.select_resource(arg_1, arg_1)
     result
 
-iex> State.select_resource(arg_2, arg_2)
+    iex> State.select_resource(arg_2, arg_2)
     result
 
-iex> State.select_resource(arg_3, arg_3)
+    iex> State.select_resource(arg_3, arg_3)
     result
   """
   def select_resource(balancer, available_resources) do
@@ -79,13 +79,13 @@ iex> State.select_resource(arg_3, arg_3)
   @doc """
   Executes record response time.
 
-iex> State.record_response_time(arg_1, arg_1, ~T[12:00:01])
+    iex> State.record_response_time(arg_1, arg_1, ~T[12:00:01])
     result
 
-iex> State.record_response_time(arg_2, arg_2, ~T[12:00:02])
+    iex> State.record_response_time(arg_2, arg_2, ~T[12:00:02])
     result
 
-iex> State.record_response_time(arg_3, arg_3, ~T[12:00:03])
+    iex> State.record_response_time(arg_3, arg_3, ~T[12:00:03])
     result
   """
   def record_response_time(balancer, resource_type, response_time_us) do
@@ -96,13 +96,13 @@ iex> State.record_response_time(arg_3, arg_3, ~T[12:00:03])
   @doc """
   Updates connection count given balancer and given resource type and given delta.
 
-iex> State.update_connection_count(arg_1, arg_1, arg_1)
+    iex> State.update_connection_count(arg_1, arg_1, arg_1)
     {:ok, updated}
 
-iex> State.update_connection_count(arg_2, arg_2, arg_2)
+    iex> State.update_connection_count(arg_2, arg_2, arg_2)
     {:ok, updated}
 
-iex> State.update_connection_count(arg_3, arg_3, arg_3)
+    iex> State.update_connection_count(arg_3, arg_3, arg_3)
     {:ok, updated}
   """
   def update_connection_count(balancer, resource_type, delta) do
@@ -113,13 +113,13 @@ iex> State.update_connection_count(arg_3, arg_3, arg_3)
   @doc """
   Sets strategy given balancer and given strategy.
 
-iex> State.set_strategy(arg_1, arg_1)
+    iex> State.set_strategy(arg_1, arg_1)
     result
 
-iex> State.set_strategy(arg_2, arg_2)
+    iex> State.set_strategy(arg_2, arg_2)
     result
 
-iex> State.set_strategy(arg_3, arg_3)
+    iex> State.set_strategy(arg_3, arg_3)
     result
   """
   def set_strategy(balancer, strategy) do
@@ -130,13 +130,13 @@ iex> State.set_strategy(arg_3, arg_3)
   @doc """
   Gets stats given balancer.
 
-iex> State.get_stats(arg_1)
+    iex> State.get_stats(arg_1)
     {:ok, result}
 
-iex> State.get_stats(arg_2)
+    iex> State.get_stats(arg_2)
     {:ok, result}
 
-iex> State.get_stats(arg_3)
+    iex> State.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(balancer) do
@@ -150,13 +150,13 @@ iex> State.get_stats(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -194,13 +194,13 @@ iex> State.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> State.handle_call(arg_1, arg_1, %{})
+    iex> State.handle_call(arg_1, arg_1, %{})
     result
 
-iex> State.handle_call(arg_2, arg_2, %{})
+    iex> State.handle_call(arg_2, arg_2, %{})
     result
 
-iex> State.handle_call(arg_3, arg_3, %{})
+    iex> State.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do
@@ -262,13 +262,13 @@ iex> State.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given message and given state.
 
-iex> State.handle_info(arg_1, %{})
+    iex> State.handle_info(arg_1, %{})
     result
 
-iex> State.handle_info(arg_2, %{})
+    iex> State.handle_info(arg_2, %{})
     result
 
-iex> State.handle_info(arg_3, %{})
+    iex> State.handle_info(arg_3, %{})
     result
   """
   def handle_info(message, state) do

@@ -147,13 +147,13 @@ defmodule PrismaticCompliance.Errors do
   @doc """
   Executes wrap error.
 
-iex> ValidationError.wrap_error(match_1)
+    iex> ValidationError.wrap_error(match_1)
     result
 
-iex> ValidationError.wrap_error(match_2)
+    iex> ValidationError.wrap_error(match_2)
     result
 
-iex> ValidationError.wrap_error(match_3)
+    iex> ValidationError.wrap_error(match_3)
     result
   """
   def wrap_error(%InvalidTargetError{} = error), do: {:error, error}
@@ -178,13 +178,13 @@ iex> ValidationError.wrap_error(match_3)
   @doc """
   Converts to string.
 
-iex> ValidationError.to_string(match_1)
+    iex> ValidationError.to_string(match_1)
     converted_value
 
-iex> ValidationError.to_string(match_2)
+    iex> ValidationError.to_string(match_2)
     converted_value
 
-iex> ValidationError.to_string(match_3)
+    iex> ValidationError.to_string(match_3)
     converted_value
   """
   def to_string(%InvalidTargetError{} = e), do: InvalidTargetError.message(e)

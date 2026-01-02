@@ -42,13 +42,13 @@ defmodule LLM.RateLimiter do
   @doc """
   Starts link.
 
-iex> LLM.RateLimiter.start_link(arg_1)
+    iex> LLM.RateLimiter.start_link(arg_1)
     result
 
-iex> LLM.RateLimiter.start_link(arg_2)
+    iex> LLM.RateLimiter.start_link(arg_2)
     result
 
-iex> LLM.RateLimiter.start_link(arg_3)
+    iex> LLM.RateLimiter.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -64,13 +64,13 @@ iex> LLM.RateLimiter.start_link(arg_3)
   @doc """
   Checks rate given client type.
 
-iex> LLM.RateLimiter.check_rate(arg_1)
+    iex> LLM.RateLimiter.check_rate(arg_1)
     result
 
-iex> LLM.RateLimiter.check_rate(arg_2)
+    iex> LLM.RateLimiter.check_rate(arg_2)
     result
 
-iex> LLM.RateLimiter.check_rate(arg_3)
+    iex> LLM.RateLimiter.check_rate(arg_3)
     result
   """
   def check_rate(client_type) do
@@ -86,13 +86,13 @@ iex> LLM.RateLimiter.check_rate(arg_3)
   @doc """
   Executes record request.
 
-iex> LLM.RateLimiter.record_request(arg_1)
+    iex> LLM.RateLimiter.record_request(arg_1)
     result
 
-iex> LLM.RateLimiter.record_request(arg_2)
+    iex> LLM.RateLimiter.record_request(arg_2)
     result
 
-iex> LLM.RateLimiter.record_request(arg_3)
+    iex> LLM.RateLimiter.record_request(arg_3)
     result
   """
   def record_request(client_type) do
@@ -108,13 +108,13 @@ iex> LLM.RateLimiter.record_request(arg_3)
   @doc """
   Executes stats.
 
-iex> LLM.RateLimiter.stats(arg_1)
+    iex> LLM.RateLimiter.stats(arg_1)
     result
 
-iex> LLM.RateLimiter.stats(arg_2)
+    iex> LLM.RateLimiter.stats(arg_2)
     result
 
-iex> LLM.RateLimiter.stats(arg_3)
+    iex> LLM.RateLimiter.stats(arg_3)
     result
   """
   def stats(client_type) do
@@ -128,13 +128,13 @@ iex> LLM.RateLimiter.stats(arg_3)
   @doc """
   Executes reset.
 
-iex> LLM.RateLimiter.reset(arg_1)
+    iex> LLM.RateLimiter.reset(arg_1)
     result
 
-iex> LLM.RateLimiter.reset(arg_2)
+    iex> LLM.RateLimiter.reset(arg_2)
     result
 
-iex> LLM.RateLimiter.reset(arg_3)
+    iex> LLM.RateLimiter.reset(arg_3)
     result
   """
   def reset(client_type) do
@@ -148,13 +148,13 @@ iex> LLM.RateLimiter.reset(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> LLM.RateLimiter.init([])
+    iex> LLM.RateLimiter.init([])
     result
 
-iex> LLM.RateLimiter.init([])
+    iex> LLM.RateLimiter.init([])
     result
 
-iex> LLM.RateLimiter.init([])
+    iex> LLM.RateLimiter.init([])
     result
   """
   def init(_opts) do
@@ -245,13 +245,13 @@ iex> LLM.RateLimiter.init([])
   @doc """
   Handles info given state.
 
-iex> LLM.RateLimiter.handle_info(:value, %{})
+    iex> LLM.RateLimiter.handle_info(:value, %{})
     result
 
-iex> LLM.RateLimiter.handle_info(:value, %{})
+    iex> LLM.RateLimiter.handle_info(:value, %{})
     result
 
-iex> LLM.RateLimiter.handle_info(:value, %{})
+    iex> LLM.RateLimiter.handle_info(:value, %{})
     result
   """
   def handle_info(:cleanup, state) do

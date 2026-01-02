@@ -233,13 +233,13 @@ defmodule Darwinization.Evolution.Config do
   @doc """
   Executes validate.
 
-iex> Darwinization.Evolution.Config.validate(match_1)
+    iex> Darwinization.Evolution.Config.validate(match_1)
     result
 
-iex> Darwinization.Evolution.Config.validate(match_2)
+    iex> Darwinization.Evolution.Config.validate(match_2)
     result
 
-iex> Darwinization.Evolution.Config.validate(match_3)
+    iex> Darwinization.Evolution.Config.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = config) do
@@ -274,13 +274,13 @@ iex> Darwinization.Evolution.Config.validate(match_3)
   @doc """
   Executes merge.
 
-iex> Darwinization.Evolution.Config.merge(match_1, "id_1")
+    iex> Darwinization.Evolution.Config.merge(match_1, "id_1")
     result
 
-iex> Darwinization.Evolution.Config.merge(match_2, "id_2")
+    iex> Darwinization.Evolution.Config.merge(match_2, "id_2")
     result
 
-iex> Darwinization.Evolution.Config.merge(match_3, "id_3")
+    iex> Darwinization.Evolution.Config.merge(match_3, "id_3")
     result
   """
   def merge(%__MODULE__{} = config, overrides) when is_list(overrides) do

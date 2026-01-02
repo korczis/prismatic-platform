@@ -86,13 +86,13 @@ defmodule PrismaticAuth.Policy.Model do
   @doc """
   Parses file given path.
 
-iex> PrismaticAuth.Policy.Model.parse_file("/path/to/file_1")
+    iex> PrismaticAuth.Policy.Model.parse_file("/path/to/file_1")
     {:ok, parsed}
 
-iex> PrismaticAuth.Policy.Model.parse_file("/path/to/file_2")
+    iex> PrismaticAuth.Policy.Model.parse_file("/path/to/file_2")
     {:ok, parsed}
 
-iex> PrismaticAuth.Policy.Model.parse_file("/path/to/file_3")
+    iex> PrismaticAuth.Policy.Model.parse_file("/path/to/file_3")
     {:ok, parsed}
   """
   def parse_file(path) do

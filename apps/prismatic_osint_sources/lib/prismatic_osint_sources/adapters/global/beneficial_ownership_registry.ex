@@ -180,13 +180,13 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -221,13 +221,13 @@ iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search(ar
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, opts \\ []) do
@@ -391,13 +391,13 @@ iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.get_detai
   @doc """
   Executes search by person.
 
-iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search_by_person("name_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search_by_person("name_1", arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search_by_person("name_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search_by_person("name_2", arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search_by_person("name_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry.search_by_person("name_3", arg_3)
     result
   """
   def search_by_person(name, opts \\ []) do

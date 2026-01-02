@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.init([])
     result
   """
   def init(opts) do
@@ -77,13 +77,13 @@ iex> PrismaticOsintSources.Adapters.Global.CoinGecko.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -112,13 +112,13 @@ iex> PrismaticOsintSources.Adapters.Global.CoinGecko.run(arg_3, %{})
   @doc """
   Gets coin given coin id and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin("id_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin("id_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin("id_3", %{})
     {:ok, result}
   """
   def get_coin(coin_id, state) do
@@ -136,13 +136,13 @@ iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin("id_3", %{})
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.search(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.search(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.search(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.search(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.search(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.search(arg_3, %{})
     result
   """
   def search(query, state) do
@@ -157,13 +157,13 @@ iex> PrismaticOsintSources.Adapters.Global.CoinGecko.search(arg_3, %{})
   @doc """
   Lists coins given state.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(%{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(%{})
     [...]
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(%{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(%{})
     [...]
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(%{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(%{})
     [...]
   """
   def list_coins(state) do
@@ -178,13 +178,13 @@ iex> PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(%{})
   @doc """
   Gets market chart given coin id and given days and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart("id_1", arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart("id_1", arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart("id_2", arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart("id_2", arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart("id_3", arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart("id_3", arg_3, %{})
     {:ok, result}
   """
   def get_market_chart(coin_id, days, state) do

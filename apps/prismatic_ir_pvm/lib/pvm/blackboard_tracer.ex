@@ -133,13 +133,13 @@ defmodule PVM.BlackboardTracer do
   @doc """
   Starts link given opts.
 
-iex> PVM.BlackboardTracer.start_link([])
+    iex> PVM.BlackboardTracer.start_link([])
     result
 
-iex> PVM.BlackboardTracer.start_link([])
+    iex> PVM.BlackboardTracer.start_link([])
     result
 
-iex> PVM.BlackboardTracer.start_link([])
+    iex> PVM.BlackboardTracer.start_link([])
     result
   """
   def start_link(opts) do
@@ -179,13 +179,13 @@ iex> PVM.BlackboardTracer.start_link([])
   @doc """
   Executes trace event.
 
-iex> PVM.BlackboardTracer.trace_event(arg_1, arg_1, arg_1)
+    iex> PVM.BlackboardTracer.trace_event(arg_1, arg_1, arg_1)
     result
 
-iex> PVM.BlackboardTracer.trace_event(arg_2, arg_2, arg_2)
+    iex> PVM.BlackboardTracer.trace_event(arg_2, arg_2, arg_2)
     result
 
-iex> PVM.BlackboardTracer.trace_event(arg_3, arg_3, arg_3)
+    iex> PVM.BlackboardTracer.trace_event(arg_3, arg_3, arg_3)
     result
   """
   def trace_event(tracer, event_type, data) when is_atom(event_type) and is_map(data) do
@@ -212,13 +212,13 @@ iex> PVM.BlackboardTracer.trace_event(arg_3, arg_3, arg_3)
   @doc """
   Gets traces given session id.
 
-iex> PVM.BlackboardTracer.get_traces("id_1")
+    iex> PVM.BlackboardTracer.get_traces("id_1")
     {:ok, result}
 
-iex> PVM.BlackboardTracer.get_traces("id_2")
+    iex> PVM.BlackboardTracer.get_traces("id_2")
     {:ok, result}
 
-iex> PVM.BlackboardTracer.get_traces("id_3")
+    iex> PVM.BlackboardTracer.get_traces("id_3")
     {:ok, result}
   """
   def get_traces(session_id) when is_binary(session_id) do
@@ -269,13 +269,13 @@ iex> PVM.BlackboardTracer.get_traces("id_3")
   @doc """
   Executes query by performance.
 
-iex> PVM.BlackboardTracer.query_by_performance(arg_1)
+    iex> PVM.BlackboardTracer.query_by_performance(arg_1)
     result
 
-iex> PVM.BlackboardTracer.query_by_performance(arg_2)
+    iex> PVM.BlackboardTracer.query_by_performance(arg_2)
     result
 
-iex> PVM.BlackboardTracer.query_by_performance(arg_3)
+    iex> PVM.BlackboardTracer.query_by_performance(arg_3)
     result
   """
   def query_by_performance(percentile) when percentile in [:p50, :p95, :p99] do
@@ -347,13 +347,13 @@ iex> PVM.BlackboardTracer.query_by_performance(arg_3)
   @doc """
   Executes analyze patterns.
 
-iex> PVM.BlackboardTracer.analyze_patterns("id_1")
+    iex> PVM.BlackboardTracer.analyze_patterns("id_1")
     result
 
-iex> PVM.BlackboardTracer.analyze_patterns("id_2")
+    iex> PVM.BlackboardTracer.analyze_patterns("id_2")
     result
 
-iex> PVM.BlackboardTracer.analyze_patterns("id_3")
+    iex> PVM.BlackboardTracer.analyze_patterns("id_3")
     result
   """
   def analyze_patterns(session_id) when is_binary(session_id) do
@@ -395,13 +395,13 @@ iex> PVM.BlackboardTracer.analyze_patterns("id_3")
   @doc """
   Executes flush.
 
-iex> PVM.BlackboardTracer.flush(arg_1)
+    iex> PVM.BlackboardTracer.flush(arg_1)
     result
 
-iex> PVM.BlackboardTracer.flush(arg_2)
+    iex> PVM.BlackboardTracer.flush(arg_2)
     result
 
-iex> PVM.BlackboardTracer.flush(arg_3)
+    iex> PVM.BlackboardTracer.flush(arg_3)
     result
   """
   def flush(tracer) do
@@ -415,13 +415,13 @@ iex> PVM.BlackboardTracer.flush(arg_3)
   @doc """
   Initializes  from the map.
 
-iex> PVM.BlackboardTracer.init(%{key: "value"})
+    iex> PVM.BlackboardTracer.init(%{key: "value"})
     result
 
-iex> PVM.BlackboardTracer.init(%{key: "value"})
+    iex> PVM.BlackboardTracer.init(%{key: "value"})
     result
 
-iex> PVM.BlackboardTracer.init(%{key: "value"})
+    iex> PVM.BlackboardTracer.init(%{key: "value"})
     result
   """
   def init(%{session_id: session_id}) do
@@ -474,13 +474,13 @@ iex> PVM.BlackboardTracer.init(%{key: "value"})
   @doc """
   Handles call given  from and given state.
 
-iex> PVM.BlackboardTracer.handle_call(:value, arg_1, %{})
+    iex> PVM.BlackboardTracer.handle_call(:value, arg_1, %{})
     result
 
-iex> PVM.BlackboardTracer.handle_call(:value, arg_2, %{})
+    iex> PVM.BlackboardTracer.handle_call(:value, arg_2, %{})
     result
 
-iex> PVM.BlackboardTracer.handle_call(:value, arg_3, %{})
+    iex> PVM.BlackboardTracer.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:flush, _from, state) do
@@ -493,13 +493,13 @@ iex> PVM.BlackboardTracer.handle_call(:value, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PVM.BlackboardTracer.handle_info(:value, %{})
+    iex> PVM.BlackboardTracer.handle_info(:value, %{})
     result
 
-iex> PVM.BlackboardTracer.handle_info(:value, %{})
+    iex> PVM.BlackboardTracer.handle_info(:value, %{})
     result
 
-iex> PVM.BlackboardTracer.handle_info(:value, %{})
+    iex> PVM.BlackboardTracer.handle_info(:value, %{})
     result
   """
   def handle_info(:flush_buffer, state) do
@@ -517,13 +517,13 @@ iex> PVM.BlackboardTracer.handle_info(:value, %{})
   @doc """
   Executes terminate.
 
-iex> PVM.BlackboardTracer.terminate(arg_1, %{})
+    iex> PVM.BlackboardTracer.terminate(arg_1, %{})
     result
 
-iex> PVM.BlackboardTracer.terminate(arg_2, %{})
+    iex> PVM.BlackboardTracer.terminate(arg_2, %{})
     result
 
-iex> PVM.BlackboardTracer.terminate(arg_3, %{})
+    iex> PVM.BlackboardTracer.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

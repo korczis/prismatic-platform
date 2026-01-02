@@ -19,13 +19,13 @@ defmodule LLM.MockClient do
   @doc """
   Executes generate.
 
-iex> LLM.MockClient.generate(arg_1, arg_1)
+    iex> LLM.MockClient.generate(arg_1, arg_1)
     result
 
-iex> LLM.MockClient.generate(arg_2, arg_2)
+    iex> LLM.MockClient.generate(arg_2, arg_2)
     result
 
-iex> LLM.MockClient.generate(arg_3, arg_3)
+    iex> LLM.MockClient.generate(arg_3, arg_3)
     result
   """
   def generate(prompt, _opts \\ []) do

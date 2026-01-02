@@ -417,13 +417,13 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler do
   @doc """
   Executes eliminate dead code.
 
-iex> PrismaticClaude.SessionContext.PVMCompiler.eliminate_dead_code(arg_1)
+    iex> PrismaticClaude.SessionContext.PVMCompiler.eliminate_dead_code(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.PVMCompiler.eliminate_dead_code(arg_2)
+    iex> PrismaticClaude.SessionContext.PVMCompiler.eliminate_dead_code(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.PVMCompiler.eliminate_dead_code(arg_3)
+    iex> PrismaticClaude.SessionContext.PVMCompiler.eliminate_dead_code(arg_3)
     result
   """
   def eliminate_dead_code(instructions) do
@@ -452,13 +452,13 @@ iex> PrismaticClaude.SessionContext.PVMCompiler.eliminate_dead_code(arg_3)
   @doc """
   Executes combine instructions.
 
-iex> PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(arg_1)
+    iex> PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(arg_2)
+    iex> PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(arg_3)
+    iex> PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(arg_3)
     result
   """
   def combine_instructions(instructions) do
@@ -483,13 +483,13 @@ iex> PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(arg_3)
   @doc """
   Executes coalesce registers.
 
-iex> PrismaticClaude.SessionContext.PVMCompiler.coalesce_registers(arg_1)
+    iex> PrismaticClaude.SessionContext.PVMCompiler.coalesce_registers(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.PVMCompiler.coalesce_registers(arg_2)
+    iex> PrismaticClaude.SessionContext.PVMCompiler.coalesce_registers(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.PVMCompiler.coalesce_registers(arg_3)
+    iex> PrismaticClaude.SessionContext.PVMCompiler.coalesce_registers(arg_3)
     result
   """
   def coalesce_registers(instructions) do

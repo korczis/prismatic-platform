@@ -184,13 +184,13 @@ defmodule PVM.Dashboard.CostProfiler do
   @doc """
   Starts link.
 
-iex> PVM.Dashboard.CostProfiler.start_link(arg_1)
+    iex> PVM.Dashboard.CostProfiler.start_link(arg_1)
     result
 
-iex> PVM.Dashboard.CostProfiler.start_link(arg_2)
+    iex> PVM.Dashboard.CostProfiler.start_link(arg_2)
     result
 
-iex> PVM.Dashboard.CostProfiler.start_link(arg_3)
+    iex> PVM.Dashboard.CostProfiler.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -206,13 +206,13 @@ iex> PVM.Dashboard.CostProfiler.start_link(arg_3)
   @doc """
   Executes record cost.
 
-iex> PVM.Dashboard.CostProfiler.record_cost(arg_1, arg_1)
+    iex> PVM.Dashboard.CostProfiler.record_cost(arg_1, arg_1)
     result
 
-iex> PVM.Dashboard.CostProfiler.record_cost(arg_2, arg_2)
+    iex> PVM.Dashboard.CostProfiler.record_cost(arg_2, arg_2)
     result
 
-iex> PVM.Dashboard.CostProfiler.record_cost(arg_3, arg_3)
+    iex> PVM.Dashboard.CostProfiler.record_cost(arg_3, arg_3)
     result
   """
   def record_cost(server, cost_data) do
@@ -226,13 +226,13 @@ iex> PVM.Dashboard.CostProfiler.record_cost(arg_3, arg_3)
   @doc """
   Executes record costs.
 
-iex> PVM.Dashboard.CostProfiler.record_costs(arg_1, [1])
+    iex> PVM.Dashboard.CostProfiler.record_costs(arg_1, [1])
     result
 
-iex> PVM.Dashboard.CostProfiler.record_costs(arg_2, [2])
+    iex> PVM.Dashboard.CostProfiler.record_costs(arg_2, [2])
     result
 
-iex> PVM.Dashboard.CostProfiler.record_costs(arg_3, [3])
+    iex> PVM.Dashboard.CostProfiler.record_costs(arg_3, [3])
     result
   """
   def record_costs(server, cost_data_list) when is_list(cost_data_list) do
@@ -246,13 +246,13 @@ iex> PVM.Dashboard.CostProfiler.record_costs(arg_3, [3])
   @doc """
   Gets cost summary given server.
 
-iex> PVM.Dashboard.CostProfiler.get_cost_summary(arg_1, arg_1)
+    iex> PVM.Dashboard.CostProfiler.get_cost_summary(arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_cost_summary(arg_2, arg_2)
+    iex> PVM.Dashboard.CostProfiler.get_cost_summary(arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_cost_summary(arg_3, arg_3)
+    iex> PVM.Dashboard.CostProfiler.get_cost_summary(arg_3, arg_3)
     {:ok, result}
   """
   def get_cost_summary(server, opts \\ []) do
@@ -266,13 +266,13 @@ iex> PVM.Dashboard.CostProfiler.get_cost_summary(arg_3, arg_3)
   @doc """
   Gets cost breakdown given server and given dimension.
 
-iex> PVM.Dashboard.CostProfiler.get_cost_breakdown(arg_1, arg_1, arg_1)
+    iex> PVM.Dashboard.CostProfiler.get_cost_breakdown(arg_1, arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_cost_breakdown(arg_2, arg_2, arg_2)
+    iex> PVM.Dashboard.CostProfiler.get_cost_breakdown(arg_2, arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_cost_breakdown(arg_3, arg_3, arg_3)
+    iex> PVM.Dashboard.CostProfiler.get_cost_breakdown(arg_3, arg_3, arg_3)
     {:ok, result}
   """
   def get_cost_breakdown(server, dimension, opts \\ []) do
@@ -286,13 +286,13 @@ iex> PVM.Dashboard.CostProfiler.get_cost_breakdown(arg_3, arg_3, arg_3)
   @doc """
   Gets optimization recommendations given server.
 
-iex> PVM.Dashboard.CostProfiler.get_optimization_recommendations(arg_1, arg_1)
+    iex> PVM.Dashboard.CostProfiler.get_optimization_recommendations(arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_optimization_recommendations(arg_2, arg_2)
+    iex> PVM.Dashboard.CostProfiler.get_optimization_recommendations(arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_optimization_recommendations(arg_3, arg_3)
+    iex> PVM.Dashboard.CostProfiler.get_optimization_recommendations(arg_3, arg_3)
     {:ok, result}
   """
   def get_optimization_recommendations(server, opts \\ []) do
@@ -306,13 +306,13 @@ iex> PVM.Dashboard.CostProfiler.get_optimization_recommendations(arg_3, arg_3)
   @doc """
   Gets dashboard data given server.
 
-iex> PVM.Dashboard.CostProfiler.get_dashboard_data(arg_1, arg_1)
+    iex> PVM.Dashboard.CostProfiler.get_dashboard_data(arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_dashboard_data(arg_2, arg_2)
+    iex> PVM.Dashboard.CostProfiler.get_dashboard_data(arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_dashboard_data(arg_3, arg_3)
+    iex> PVM.Dashboard.CostProfiler.get_dashboard_data(arg_3, arg_3)
     {:ok, result}
   """
   def get_dashboard_data(server, opts \\ []) do
@@ -326,13 +326,13 @@ iex> PVM.Dashboard.CostProfiler.get_dashboard_data(arg_3, arg_3)
   @doc """
   Gets budget status given server.
 
-iex> PVM.Dashboard.CostProfiler.get_budget_status(arg_1)
+    iex> PVM.Dashboard.CostProfiler.get_budget_status(arg_1)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_budget_status(arg_2)
+    iex> PVM.Dashboard.CostProfiler.get_budget_status(arg_2)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_budget_status(arg_3)
+    iex> PVM.Dashboard.CostProfiler.get_budget_status(arg_3)
     {:ok, result}
   """
   def get_budget_status(server) do
@@ -346,13 +346,13 @@ iex> PVM.Dashboard.CostProfiler.get_budget_status(arg_3)
   @doc """
   Updates budget given server and given budget updates.
 
-iex> PVM.Dashboard.CostProfiler.update_budget(arg_1, ~D[2024-01-01])
+    iex> PVM.Dashboard.CostProfiler.update_budget(arg_1, ~D[2024-01-01])
     {:ok, updated}
 
-iex> PVM.Dashboard.CostProfiler.update_budget(arg_2, ~D[2024-01-02])
+    iex> PVM.Dashboard.CostProfiler.update_budget(arg_2, ~D[2024-01-02])
     {:ok, updated}
 
-iex> PVM.Dashboard.CostProfiler.update_budget(arg_3, ~D[2024-01-03])
+    iex> PVM.Dashboard.CostProfiler.update_budget(arg_3, ~D[2024-01-03])
     {:ok, updated}
   """
   def update_budget(server, budget_updates) do
@@ -366,13 +366,13 @@ iex> PVM.Dashboard.CostProfiler.update_budget(arg_3, ~D[2024-01-03])
   @doc """
   Gets cost forecast given server.
 
-iex> PVM.Dashboard.CostProfiler.get_cost_forecast(arg_1, arg_1)
+    iex> PVM.Dashboard.CostProfiler.get_cost_forecast(arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_cost_forecast(arg_2, arg_2)
+    iex> PVM.Dashboard.CostProfiler.get_cost_forecast(arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_cost_forecast(arg_3, arg_3)
+    iex> PVM.Dashboard.CostProfiler.get_cost_forecast(arg_3, arg_3)
     {:ok, result}
   """
   def get_cost_forecast(server, opts \\ []) do
@@ -386,13 +386,13 @@ iex> PVM.Dashboard.CostProfiler.get_cost_forecast(arg_3, arg_3)
   @doc """
   Gets stats given server.
 
-iex> PVM.Dashboard.CostProfiler.get_stats(arg_1)
+    iex> PVM.Dashboard.CostProfiler.get_stats(arg_1)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_stats(arg_2)
+    iex> PVM.Dashboard.CostProfiler.get_stats(arg_2)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_stats(arg_3)
+    iex> PVM.Dashboard.CostProfiler.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(server) do
@@ -406,13 +406,13 @@ iex> PVM.Dashboard.CostProfiler.get_stats(arg_3)
   @doc """
   Executes clear data.
 
-iex> PVM.Dashboard.CostProfiler.clear_data(arg_1)
+    iex> PVM.Dashboard.CostProfiler.clear_data(arg_1)
     result
 
-iex> PVM.Dashboard.CostProfiler.clear_data(arg_2)
+    iex> PVM.Dashboard.CostProfiler.clear_data(arg_2)
     result
 
-iex> PVM.Dashboard.CostProfiler.clear_data(arg_3)
+    iex> PVM.Dashboard.CostProfiler.clear_data(arg_3)
     result
   """
   def clear_data(server) do
@@ -426,13 +426,13 @@ iex> PVM.Dashboard.CostProfiler.clear_data(arg_3)
   @doc """
   Executes export data.
 
-iex> PVM.Dashboard.CostProfiler.export_data(arg_1, arg_1)
+    iex> PVM.Dashboard.CostProfiler.export_data(arg_1, arg_1)
     result
 
-iex> PVM.Dashboard.CostProfiler.export_data(arg_2, arg_2)
+    iex> PVM.Dashboard.CostProfiler.export_data(arg_2, arg_2)
     result
 
-iex> PVM.Dashboard.CostProfiler.export_data(arg_3, arg_3)
+    iex> PVM.Dashboard.CostProfiler.export_data(arg_3, arg_3)
     result
   """
   def export_data(server, format \\ :json) do
@@ -446,13 +446,13 @@ iex> PVM.Dashboard.CostProfiler.export_data(arg_3, arg_3)
   @doc """
   Gets realtime metrics given server.
 
-iex> PVM.Dashboard.CostProfiler.get_realtime_metrics(arg_1)
+    iex> PVM.Dashboard.CostProfiler.get_realtime_metrics(arg_1)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_realtime_metrics(arg_2)
+    iex> PVM.Dashboard.CostProfiler.get_realtime_metrics(arg_2)
     {:ok, result}
 
-iex> PVM.Dashboard.CostProfiler.get_realtime_metrics(arg_3)
+    iex> PVM.Dashboard.CostProfiler.get_realtime_metrics(arg_3)
     {:ok, result}
   """
   def get_realtime_metrics(server) do
@@ -466,13 +466,13 @@ iex> PVM.Dashboard.CostProfiler.get_realtime_metrics(arg_3)
   @doc """
   Executes sync integrations.
 
-iex> PVM.Dashboard.CostProfiler.sync_integrations(arg_1)
+    iex> PVM.Dashboard.CostProfiler.sync_integrations(arg_1)
     result
 
-iex> PVM.Dashboard.CostProfiler.sync_integrations(arg_2)
+    iex> PVM.Dashboard.CostProfiler.sync_integrations(arg_2)
     result
 
-iex> PVM.Dashboard.CostProfiler.sync_integrations(arg_3)
+    iex> PVM.Dashboard.CostProfiler.sync_integrations(arg_3)
     result
   """
   def sync_integrations(server) do
@@ -488,13 +488,13 @@ iex> PVM.Dashboard.CostProfiler.sync_integrations(arg_3)
   @doc """
   Initializes  given config.
 
-iex> PVM.Dashboard.CostProfiler.init(%{})
+    iex> PVM.Dashboard.CostProfiler.init(%{})
     result
 
-iex> PVM.Dashboard.CostProfiler.init(%{})
+    iex> PVM.Dashboard.CostProfiler.init(%{})
     result
 
-iex> PVM.Dashboard.CostProfiler.init(%{})
+    iex> PVM.Dashboard.CostProfiler.init(%{})
     result
   """
   def init(config) do
@@ -604,13 +604,13 @@ iex> PVM.Dashboard.CostProfiler.init(%{})
   @doc """
   Handles cast given state.
 
-iex> PVM.Dashboard.CostProfiler.handle_cast(arg_1, %{})
+    iex> PVM.Dashboard.CostProfiler.handle_cast(arg_1, %{})
     result
 
-iex> PVM.Dashboard.CostProfiler.handle_cast(arg_2, %{})
+    iex> PVM.Dashboard.CostProfiler.handle_cast(arg_2, %{})
     result
 
-iex> PVM.Dashboard.CostProfiler.handle_cast(arg_3, %{})
+    iex> PVM.Dashboard.CostProfiler.handle_cast(arg_3, %{})
     result
   """
   def handle_cast(:sync_integrations, state) do
@@ -676,13 +676,13 @@ iex> PVM.Dashboard.CostProfiler.handle_cast(arg_3, %{})
   @doc """
   Handles call given  from and given state.
 
-iex> PVM.Dashboard.CostProfiler.handle_call(arg_1, arg_1, %{})
+    iex> PVM.Dashboard.CostProfiler.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PVM.Dashboard.CostProfiler.handle_call(arg_2, arg_2, %{})
+    iex> PVM.Dashboard.CostProfiler.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PVM.Dashboard.CostProfiler.handle_call(arg_3, arg_3, %{})
+    iex> PVM.Dashboard.CostProfiler.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_budget_status, _from, state) do
@@ -785,13 +785,13 @@ iex> PVM.Dashboard.CostProfiler.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PVM.Dashboard.CostProfiler.handle_info(:value, %{})
+    iex> PVM.Dashboard.CostProfiler.handle_info(:value, %{})
     result
 
-iex> PVM.Dashboard.CostProfiler.handle_info(:value, %{})
+    iex> PVM.Dashboard.CostProfiler.handle_info(:value, %{})
     result
 
-iex> PVM.Dashboard.CostProfiler.handle_info(:value, %{})
+    iex> PVM.Dashboard.CostProfiler.handle_info(:value, %{})
     result
   """
   def handle_info(:periodic_update, state) do

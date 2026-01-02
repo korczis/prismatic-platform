@@ -164,13 +164,13 @@ defmodule PrismaticMonteCarlo.Pipeline.Producer do
   @doc """
   Executes pause.
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.pause(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.pause(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.pause(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.pause(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.pause(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.pause(arg_3)
     result
   """
   def pause(producer) do
@@ -184,13 +184,13 @@ iex> PrismaticMonteCarlo.Pipeline.Producer.pause(arg_3)
   @doc """
   Executes resume.
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.resume(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.resume(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.resume(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.resume(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.resume(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.resume(arg_3)
     result
   """
   def resume(producer) do
@@ -204,13 +204,13 @@ iex> PrismaticMonteCarlo.Pipeline.Producer.resume(arg_3)
   @doc """
   Executes reset.
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.reset(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.reset(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.reset(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.reset(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.reset(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.reset(arg_3, arg_3)
     result
   """
   def reset(producer, opts \\ []) do
@@ -224,13 +224,13 @@ iex> PrismaticMonteCarlo.Pipeline.Producer.reset(arg_3, arg_3)
   @doc """
   Updates params given producer and given new params.
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.update_params(arg_1, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Producer.update_params(arg_1, %{})
     {:ok, updated}
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.update_params(arg_2, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Producer.update_params(arg_2, %{})
     {:ok, updated}
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.update_params(arg_3, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Producer.update_params(arg_3, %{})
     {:ok, updated}
   """
   def update_params(producer, new_params) do
@@ -246,13 +246,13 @@ iex> PrismaticMonteCarlo.Pipeline.Producer.update_params(arg_3, %{})
   @doc """
   Initializes  given opts.
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.init([])
+    iex> PrismaticMonteCarlo.Pipeline.Producer.init([])
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.init([])
+    iex> PrismaticMonteCarlo.Pipeline.Producer.init([])
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.init([])
+    iex> PrismaticMonteCarlo.Pipeline.Producer.init([])
     result
   """
   def init(opts) do
@@ -293,13 +293,13 @@ iex> PrismaticMonteCarlo.Pipeline.Producer.init([])
   @doc """
   Handles demand given  demand.
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.handle_demand(arg_1, match_1)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.handle_demand(arg_1, match_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.handle_demand(arg_2, match_2)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.handle_demand(arg_2, match_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.handle_demand(arg_3, match_3)
+    iex> PrismaticMonteCarlo.Pipeline.Producer.handle_demand(arg_3, match_3)
     result
   """
   def handle_demand(_demand, %{paused: true} = state) do
@@ -337,13 +337,13 @@ iex> PrismaticMonteCarlo.Pipeline.Producer.handle_demand(arg_3, match_3)
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.handle_call(:value, arg_1, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Producer.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.handle_call(:value, arg_2, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Producer.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Producer.handle_call(:value, arg_3, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Producer.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do

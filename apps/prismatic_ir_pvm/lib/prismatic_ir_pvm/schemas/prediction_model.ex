@@ -114,13 +114,13 @@ defmodule PrismaticIrPvm.Schemas.PredictionModel do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.PredictionModel.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.PredictionModel.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.PredictionModel.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.PredictionModel.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.PredictionModel.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.PredictionModel.changeset(arg_3, %{})
     result
   """
   def changeset(model, attrs) do
@@ -180,13 +180,13 @@ iex> PrismaticIrPvm.Schemas.PredictionModel.changeset(arg_3, %{})
   @doc """
   Executes deploy changeset.
 
-iex> PrismaticIrPvm.Schemas.PredictionModel.deploy_changeset(arg_1)
+    iex> PrismaticIrPvm.Schemas.PredictionModel.deploy_changeset(arg_1)
     result
 
-iex> PrismaticIrPvm.Schemas.PredictionModel.deploy_changeset(arg_2)
+    iex> PrismaticIrPvm.Schemas.PredictionModel.deploy_changeset(arg_2)
     result
 
-iex> PrismaticIrPvm.Schemas.PredictionModel.deploy_changeset(arg_3)
+    iex> PrismaticIrPvm.Schemas.PredictionModel.deploy_changeset(arg_3)
     result
   """
   def deploy_changeset(model) do
@@ -205,13 +205,13 @@ iex> PrismaticIrPvm.Schemas.PredictionModel.deploy_changeset(arg_3)
   @doc """
   Executes deprecate changeset.
 
-iex> PrismaticIrPvm.Schemas.PredictionModel.deprecate_changeset(arg_1)
+    iex> PrismaticIrPvm.Schemas.PredictionModel.deprecate_changeset(arg_1)
     result
 
-iex> PrismaticIrPvm.Schemas.PredictionModel.deprecate_changeset(arg_2)
+    iex> PrismaticIrPvm.Schemas.PredictionModel.deprecate_changeset(arg_2)
     result
 
-iex> PrismaticIrPvm.Schemas.PredictionModel.deprecate_changeset(arg_3)
+    iex> PrismaticIrPvm.Schemas.PredictionModel.deprecate_changeset(arg_3)
     result
   """
   def deprecate_changeset(model) do

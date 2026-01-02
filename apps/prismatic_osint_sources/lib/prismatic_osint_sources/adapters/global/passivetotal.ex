@@ -55,13 +55,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.init([])
     result
   """
   def init(opts) do
@@ -91,13 +91,13 @@ iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -126,13 +126,13 @@ iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.run(arg_3, %{})
   @doc """
   Gets passive dns given query and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_passive_dns(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_passive_dns(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_passive_dns(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_passive_dns(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_passive_dns(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_passive_dns(arg_3, %{})
     {:ok, result}
   """
   def get_passive_dns(query, state) do
@@ -147,13 +147,13 @@ iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_passive_dns(arg_3, %
   @doc """
   Gets unique resolutions given query and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_unique_resolutions(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_unique_resolutions(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_unique_resolutions(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_unique_resolutions(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_unique_resolutions(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_unique_resolutions(arg_3, %{})
     {:ok, result}
   """
   def get_unique_resolutions(query, state) do
@@ -168,13 +168,13 @@ iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_unique_resolutions(a
   @doc """
   Gets whois given query and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_whois(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_whois(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_whois(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_whois(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_whois(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_whois(arg_3, %{})
     {:ok, result}
   """
   def get_whois(query, state) do
@@ -189,13 +189,13 @@ iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_whois(arg_3, %{})
   @doc """
   Gets subdomains given query and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_subdomains(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_subdomains(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_subdomains(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_subdomains(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_subdomains(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_subdomains(arg_3, %{})
     {:ok, result}
   """
   def get_subdomains(query, state) do

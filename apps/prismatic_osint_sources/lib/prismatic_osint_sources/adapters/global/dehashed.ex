@@ -70,13 +70,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Dehashed do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Dehashed.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Dehashed.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Dehashed.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Dehashed.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Dehashed.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Dehashed.init([])
     result
   """
   def init(opts) do
@@ -107,13 +107,13 @@ iex> PrismaticOsintSources.Adapters.Global.Dehashed.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Dehashed.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Dehashed.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Dehashed.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Dehashed.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Dehashed.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Dehashed.run(arg_3, %{})
     result
   """
   def run(subject, state) do

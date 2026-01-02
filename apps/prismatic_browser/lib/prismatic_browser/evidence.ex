@@ -89,18 +89,6 @@ defmodule PrismaticBrowser.Evidence do
       #          evidence/cases/ondrej-zaruba/metadata/
   """
   @spec create_case_directory(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Creates case directory given case id.
-
-      iex> PrismaticBrowser.Evidence.create_case_directory("id_1")
-      {:ok, struct}
-
-      iex> PrismaticBrowser.Evidence.create_case_directory("id_2")
-      {:ok, struct}
-
-      iex> PrismaticBrowser.Evidence.create_case_directory("id_3")
-      {:ok, struct}
-  """
   def create_case_directory(case_id) do
     base_dir = "evidence/cases/#{case_id}"
 

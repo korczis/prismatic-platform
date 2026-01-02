@@ -32,13 +32,13 @@ defmodule PrismaticClaude.API.Replay do
   @doc """
   Executes start.
 
-iex> PrismaticClaude.API.Replay.start(arg_1, arg_1)
+    iex> PrismaticClaude.API.Replay.start(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.API.Replay.start(arg_2, arg_2)
+    iex> PrismaticClaude.API.Replay.start(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.API.Replay.start(arg_3, arg_3)
+    iex> PrismaticClaude.API.Replay.start(arg_3, arg_3)
     result
   """
   def start(route, metadata) do
@@ -82,13 +82,13 @@ iex> PrismaticClaude.API.Replay.start(arg_3, arg_3)
   @doc """
   Executes frame.
 
-iex> PrismaticClaude.API.Replay.frame("id_1", arg_1)
+    iex> PrismaticClaude.API.Replay.frame("id_1", arg_1)
     result
 
-iex> PrismaticClaude.API.Replay.frame("id_2", arg_2)
+    iex> PrismaticClaude.API.Replay.frame("id_2", arg_2)
     result
 
-iex> PrismaticClaude.API.Replay.frame("id_3", arg_3)
+    iex> PrismaticClaude.API.Replay.frame("id_3", arg_3)
     result
   """
   def frame(request_id, frame_data) do
@@ -147,13 +147,13 @@ iex> PrismaticClaude.API.Replay.frame("id_3", arg_3)
   @doc """
   Executes finish.
 
-iex> PrismaticClaude.API.Replay.finish("id_1", arg_1)
+    iex> PrismaticClaude.API.Replay.finish("id_1", arg_1)
     result
 
-iex> PrismaticClaude.API.Replay.finish("id_2", arg_2)
+    iex> PrismaticClaude.API.Replay.finish("id_2", arg_2)
     result
 
-iex> PrismaticClaude.API.Replay.finish("id_3", arg_3)
+    iex> PrismaticClaude.API.Replay.finish("id_3", arg_3)
     result
   """
   def finish(request_id, completion_metadata) do
@@ -230,13 +230,13 @@ iex> PrismaticClaude.API.Replay.finish("id_3", arg_3)
   @doc """
   Executes get.
 
-iex> PrismaticClaude.API.Replay.get("id_1")
+    iex> PrismaticClaude.API.Replay.get("id_1")
     result
 
-iex> PrismaticClaude.API.Replay.get("id_2")
+    iex> PrismaticClaude.API.Replay.get("id_2")
     result
 
-iex> PrismaticClaude.API.Replay.get("id_3")
+    iex> PrismaticClaude.API.Replay.get("id_3")
     result
   """
   def get(request_id) do
@@ -250,13 +250,13 @@ iex> PrismaticClaude.API.Replay.get("id_3")
   @doc """
   Lists recent.
 
-iex> PrismaticClaude.API.Replay.list_recent(arg_1)
+    iex> PrismaticClaude.API.Replay.list_recent(arg_1)
     [...]
 
-iex> PrismaticClaude.API.Replay.list_recent(arg_2)
+    iex> PrismaticClaude.API.Replay.list_recent(arg_2)
     [...]
 
-iex> PrismaticClaude.API.Replay.list_recent(arg_3)
+    iex> PrismaticClaude.API.Replay.list_recent(arg_3)
     [...]
   """
   def list_recent(_opts \\ []) do
@@ -272,13 +272,13 @@ iex> PrismaticClaude.API.Replay.list_recent(arg_3)
   @doc """
   Executes analyze.
 
-iex> PrismaticClaude.API.Replay.analyze("id_1")
+    iex> PrismaticClaude.API.Replay.analyze("id_1")
     result
 
-iex> PrismaticClaude.API.Replay.analyze("id_2")
+    iex> PrismaticClaude.API.Replay.analyze("id_2")
     result
 
-iex> PrismaticClaude.API.Replay.analyze("id_3")
+    iex> PrismaticClaude.API.Replay.analyze("id_3")
     result
   """
   def analyze(request_id) do

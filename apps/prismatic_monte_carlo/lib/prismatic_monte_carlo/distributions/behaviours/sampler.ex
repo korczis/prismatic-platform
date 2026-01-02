@@ -156,13 +156,13 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Sampler do
   @doc """
   Executes default sample with seed.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(arg_3, arg_3, arg_3)
     result
   """
   def default_sample_with_seed(module, distribution, seed) do
@@ -180,13 +180,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_se
   @doc """
   Executes default sample stream.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(arg_3, arg_3)
     result
   """
   def default_sample_stream(module, distribution) do
@@ -202,13 +202,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(
   @doc """
   Executes default sample n.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(arg_3, arg_3, arg_3)
     result
   """
   def default_sample_n(module, distribution, n) when n > 0 do

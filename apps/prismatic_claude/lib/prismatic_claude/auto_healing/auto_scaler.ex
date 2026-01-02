@@ -217,13 +217,13 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.start_link(arg_1)
+    iex> PrismaticClaude.AutoHealing.AutoScaler.start_link(arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.start_link(arg_2)
+    iex> PrismaticClaude.AutoHealing.AutoScaler.start_link(arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.start_link(arg_3)
+    iex> PrismaticClaude.AutoHealing.AutoScaler.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -270,13 +270,13 @@ iex> PrismaticClaude.AutoHealing.AutoScaler.start_link(arg_3)
   @doc """
   Gets scaling history.
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(arg_1)
+    iex> PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(arg_2)
+    iex> PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(arg_3)
+    iex> PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(arg_3)
     {:ok, result}
   """
   def get_scaling_history(opts \\ []) do
@@ -290,13 +290,13 @@ iex> PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.init([])
+    iex> PrismaticClaude.AutoHealing.AutoScaler.init([])
     result
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.init([])
+    iex> PrismaticClaude.AutoHealing.AutoScaler.init([])
     result
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.init([])
+    iex> PrismaticClaude.AutoHealing.AutoScaler.init([])
     result
   """
   def init(opts) do
@@ -333,13 +333,13 @@ iex> PrismaticClaude.AutoHealing.AutoScaler.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.handle_call(:value, arg_1, %{})
+    iex> PrismaticClaude.AutoHealing.AutoScaler.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.handle_call(:value, arg_2, %{})
+    iex> PrismaticClaude.AutoHealing.AutoScaler.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.handle_call(:value, arg_3, %{})
+    iex> PrismaticClaude.AutoHealing.AutoScaler.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:evaluate_scaling, _from, state) do
@@ -405,13 +405,13 @@ iex> PrismaticClaude.AutoHealing.AutoScaler.handle_call(:value, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.AutoScaler.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.AutoScaler.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.AutoScaler.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.AutoScaler.handle_info(:value, %{})
     result
   """
   def handle_info(:perform_evaluation, state) do

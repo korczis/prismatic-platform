@@ -57,13 +57,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.init([])
     result
   """
   def init(opts) do
@@ -86,13 +86,13 @@ iex> PrismaticOsintSources.Adapters.Global.Etherscan.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -121,13 +121,13 @@ iex> PrismaticOsintSources.Adapters.Global.Etherscan.run(arg_3, %{})
   @doc """
   Gets balance given address and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_balance(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_balance(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_balance(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_balance(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_balance(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_balance(arg_3, %{})
     {:ok, result}
   """
   def get_balance(address, state) do
@@ -149,13 +149,13 @@ iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_balance(arg_3, %{})
   @doc """
   Gets transactions given address and given opts and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_transactions(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_transactions(arg_1, [], %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_transactions(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_transactions(arg_2, [], %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_transactions(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_transactions(arg_3, [], %{})
     {:ok, result}
   """
   def get_transactions(address, opts, state) do
@@ -181,13 +181,13 @@ iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_transactions(arg_3, [],
   @doc """
   Gets token transfers given address and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_token_transfers(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_token_transfers(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_token_transfers(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_token_transfers(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_token_transfers(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_token_transfers(arg_3, %{})
     {:ok, result}
   """
   def get_token_transfers(address, state) do
@@ -211,13 +211,13 @@ iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_token_transfers(arg_3, 
   @doc """
   Gets contract source given address and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_contract_source(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_contract_source(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_contract_source(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_contract_source(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_contract_source(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_contract_source(arg_3, %{})
     {:ok, result}
   """
   def get_contract_source(address, state) do
@@ -238,13 +238,13 @@ iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_contract_source(arg_3, 
   @doc """
   Gets gas price given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_gas_price(%{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_gas_price(%{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_gas_price(%{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_gas_price(%{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_gas_price(%{})
+    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_gas_price(%{})
     {:ok, result}
   """
   def get_gas_price(state) do

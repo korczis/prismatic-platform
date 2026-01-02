@@ -117,13 +117,13 @@ defmodule Darwinization.DarwinEngine do
   @doc """
   Starts link.
 
-iex> Darwinization.DarwinEngine.start_link(arg_1)
+    iex> Darwinization.DarwinEngine.start_link(arg_1)
     result
 
-iex> Darwinization.DarwinEngine.start_link(arg_2)
+    iex> Darwinization.DarwinEngine.start_link(arg_2)
     result
 
-iex> Darwinization.DarwinEngine.start_link(arg_3)
+    iex> Darwinization.DarwinEngine.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -159,13 +159,13 @@ iex> Darwinization.DarwinEngine.start_link(arg_3)
   @doc """
   Executes select lineage.
 
-iex> Darwinization.DarwinEngine.select_lineage(arg_1, arg_1)
+    iex> Darwinization.DarwinEngine.select_lineage(arg_1, arg_1)
     result
 
-iex> Darwinization.DarwinEngine.select_lineage(arg_2, arg_2)
+    iex> Darwinization.DarwinEngine.select_lineage(arg_2, arg_2)
     result
 
-iex> Darwinization.DarwinEngine.select_lineage(arg_3, arg_3)
+    iex> Darwinization.DarwinEngine.select_lineage(arg_3, arg_3)
     result
   """
   def select_lineage(task_type, opts \\ []) when is_binary(task_type) do
@@ -203,13 +203,13 @@ iex> Darwinization.DarwinEngine.select_lineage(arg_3, arg_3)
   @doc """
   Executes record outcome.
 
-iex> Darwinization.DarwinEngine.record_outcome(match_1)
+    iex> Darwinization.DarwinEngine.record_outcome(match_1)
     result
 
-iex> Darwinization.DarwinEngine.record_outcome(match_2)
+    iex> Darwinization.DarwinEngine.record_outcome(match_2)
     result
 
-iex> Darwinization.DarwinEngine.record_outcome(match_3)
+    iex> Darwinization.DarwinEngine.record_outcome(match_3)
     result
   """
   def record_outcome(%FitnessSample{} = sample) do
@@ -245,13 +245,13 @@ iex> Darwinization.DarwinEngine.record_outcome(match_3)
   @doc """
   Executes derive lineage.
 
-iex> Darwinization.DarwinEngine.derive_lineage("id_1", "id_1", arg_1)
+    iex> Darwinization.DarwinEngine.derive_lineage("id_1", "id_1", arg_1)
     result
 
-iex> Darwinization.DarwinEngine.derive_lineage("id_2", "id_2", arg_2)
+    iex> Darwinization.DarwinEngine.derive_lineage("id_2", "id_2", arg_2)
     result
 
-iex> Darwinization.DarwinEngine.derive_lineage("id_3", "id_3", arg_3)
+    iex> Darwinization.DarwinEngine.derive_lineage("id_3", "id_3", arg_3)
     result
   """
   def derive_lineage(parent_lineage_id, overrides, version) do
@@ -282,13 +282,13 @@ iex> Darwinization.DarwinEngine.derive_lineage("id_3", "id_3", arg_3)
   @doc """
   Executes promote lineage.
 
-iex> Darwinization.DarwinEngine.promote_lineage("id_1")
+    iex> Darwinization.DarwinEngine.promote_lineage("id_1")
     result
 
-iex> Darwinization.DarwinEngine.promote_lineage("id_2")
+    iex> Darwinization.DarwinEngine.promote_lineage("id_2")
     result
 
-iex> Darwinization.DarwinEngine.promote_lineage("id_3")
+    iex> Darwinization.DarwinEngine.promote_lineage("id_3")
     result
   """
   def promote_lineage(lineage_id) when is_binary(lineage_id) do
@@ -312,13 +312,13 @@ iex> Darwinization.DarwinEngine.promote_lineage("id_3")
   @doc """
   Executes deprecate lineage.
 
-iex> Darwinization.DarwinEngine.deprecate_lineage("id_1")
+    iex> Darwinization.DarwinEngine.deprecate_lineage("id_1")
     result
 
-iex> Darwinization.DarwinEngine.deprecate_lineage("id_2")
+    iex> Darwinization.DarwinEngine.deprecate_lineage("id_2")
     result
 
-iex> Darwinization.DarwinEngine.deprecate_lineage("id_3")
+    iex> Darwinization.DarwinEngine.deprecate_lineage("id_3")
     result
   """
   def deprecate_lineage(lineage_id) when is_binary(lineage_id) do
@@ -349,13 +349,13 @@ iex> Darwinization.DarwinEngine.deprecate_lineage("id_3")
   @doc """
   Lists lineages.
 
-iex> Darwinization.DarwinEngine.list_lineages(arg_1)
+    iex> Darwinization.DarwinEngine.list_lineages(arg_1)
     [...]
 
-iex> Darwinization.DarwinEngine.list_lineages(arg_2)
+    iex> Darwinization.DarwinEngine.list_lineages(arg_2)
     [...]
 
-iex> Darwinization.DarwinEngine.list_lineages(arg_3)
+    iex> Darwinization.DarwinEngine.list_lineages(arg_3)
     [...]
   """
   def list_lineages(filters \\ []) do
@@ -401,13 +401,13 @@ iex> Darwinization.DarwinEngine.list_lineages(arg_3)
   @doc """
   Gets lineage given lineage id.
 
-iex> Darwinization.DarwinEngine.get_lineage("id_1")
+    iex> Darwinization.DarwinEngine.get_lineage("id_1")
     {:ok, result}
 
-iex> Darwinization.DarwinEngine.get_lineage("id_2")
+    iex> Darwinization.DarwinEngine.get_lineage("id_2")
     {:ok, result}
 
-iex> Darwinization.DarwinEngine.get_lineage("id_3")
+    iex> Darwinization.DarwinEngine.get_lineage("id_3")
     {:ok, result}
   """
   def get_lineage(lineage_id) when is_binary(lineage_id) do
@@ -438,13 +438,13 @@ iex> Darwinization.DarwinEngine.get_lineage("id_3")
   @doc """
   Gets stats given lineage id.
 
-iex> Darwinization.DarwinEngine.get_stats("id_1")
+    iex> Darwinization.DarwinEngine.get_stats("id_1")
     {:ok, result}
 
-iex> Darwinization.DarwinEngine.get_stats("id_2")
+    iex> Darwinization.DarwinEngine.get_stats("id_2")
     {:ok, result}
 
-iex> Darwinization.DarwinEngine.get_stats("id_3")
+    iex> Darwinization.DarwinEngine.get_stats("id_3")
     {:ok, result}
   """
   def get_stats(lineage_id) when is_binary(lineage_id) do
@@ -486,13 +486,13 @@ iex> Darwinization.DarwinEngine.get_stats("id_3")
   @doc """
   Executes evolve once.
 
-iex> Darwinization.DarwinEngine.evolve_once(arg_1, arg_1)
+    iex> Darwinization.DarwinEngine.evolve_once(arg_1, arg_1)
     result
 
-iex> Darwinization.DarwinEngine.evolve_once(arg_2, arg_2)
+    iex> Darwinization.DarwinEngine.evolve_once(arg_2, arg_2)
     result
 
-iex> Darwinization.DarwinEngine.evolve_once(arg_3, arg_3)
+    iex> Darwinization.DarwinEngine.evolve_once(arg_3, arg_3)
     result
   """
   def evolve_once(task_type, opts \\ []) when is_binary(task_type) do
@@ -506,13 +506,13 @@ iex> Darwinization.DarwinEngine.evolve_once(arg_3, arg_3)
   @doc """
   Initializes  given opts.
 
-iex> Darwinization.DarwinEngine.init([])
+    iex> Darwinization.DarwinEngine.init([])
     result
 
-iex> Darwinization.DarwinEngine.init([])
+    iex> Darwinization.DarwinEngine.init([])
     result
 
-iex> Darwinization.DarwinEngine.init([])
+    iex> Darwinization.DarwinEngine.init([])
     result
   """
   def init(opts) do
@@ -586,13 +586,13 @@ iex> Darwinization.DarwinEngine.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> Darwinization.DarwinEngine.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> Darwinization.DarwinEngine.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> Darwinization.DarwinEngine.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> Darwinization.DarwinEngine.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> Darwinization.DarwinEngine.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> Darwinization.DarwinEngine.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:stats, _from, state) do

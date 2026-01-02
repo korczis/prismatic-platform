@@ -65,13 +65,13 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.init([])
     result
   """
   def init(opts) do
@@ -94,13 +94,13 @@ iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -129,13 +129,13 @@ iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.run(arg_3, %{})
   @doc """
   Executes lookup url.
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_url("https://example.com/1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_url("https://example.com/1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_url("https://example.com/2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_url("https://example.com/2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_url("https://example.com/3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_url("https://example.com/3", %{})
     result
   """
   def lookup_url(url, state) do
@@ -149,13 +149,13 @@ iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_url("https:
   @doc """
   Executes lookup urls.
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_urls("https://example.com/1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_urls("https://example.com/1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_urls("https://example.com/2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_urls("https://example.com/2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_urls("https://example.com/3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_urls("https://example.com/3", %{})
     result
   """
   def lookup_urls(urls, state) do

@@ -76,13 +76,13 @@ defmodule PVM.Blackboard do
   @doc """
   Initializes execution given program.
 
-iex> PVM.Blackboard.init_execution(arg_1, arg_1)
+    iex> PVM.Blackboard.init_execution(arg_1, arg_1)
     result
 
-iex> PVM.Blackboard.init_execution(arg_2, arg_2)
+    iex> PVM.Blackboard.init_execution(arg_2, arg_2)
     result
 
-iex> PVM.Blackboard.init_execution(arg_3, arg_3)
+    iex> PVM.Blackboard.init_execution(arg_3, arg_3)
     result
   """
   def init_execution(program, opts \\ []) do
@@ -135,13 +135,13 @@ iex> PVM.Blackboard.init_execution(arg_3, arg_3)
   @doc """
   Updates status given exec id and given new status.
 
-iex> PVM.Blackboard.update_status("id_1", arg_1, arg_1)
+    iex> PVM.Blackboard.update_status("id_1", arg_1, arg_1)
     {:ok, updated}
 
-iex> PVM.Blackboard.update_status("id_2", arg_2, arg_2)
+    iex> PVM.Blackboard.update_status("id_2", arg_2, arg_2)
     {:ok, updated}
 
-iex> PVM.Blackboard.update_status("id_3", arg_3, arg_3)
+    iex> PVM.Blackboard.update_status("id_3", arg_3, arg_3)
     {:ok, updated}
   """
   def update_status(exec_id, new_status, metadata \\ %{}) do
@@ -179,13 +179,13 @@ iex> PVM.Blackboard.update_status("id_3", arg_3, arg_3)
   @doc """
   Executes track instruction.
 
-iex> PVM.Blackboard.track_instruction("id_1", "id_1", arg_1, arg_1)
+    iex> PVM.Blackboard.track_instruction("id_1", "id_1", arg_1, arg_1)
     result
 
-iex> PVM.Blackboard.track_instruction("id_2", "id_2", arg_2, arg_2)
+    iex> PVM.Blackboard.track_instruction("id_2", "id_2", arg_2, arg_2)
     result
 
-iex> PVM.Blackboard.track_instruction("id_3", "id_3", arg_3, arg_3)
+    iex> PVM.Blackboard.track_instruction("id_3", "id_3", arg_3, arg_3)
     result
   """
   def track_instruction(exec_id, instruction_id, status, result \\ nil) do
@@ -230,13 +230,13 @@ iex> PVM.Blackboard.track_instruction("id_3", "id_3", arg_3, arg_3)
   @doc """
   Executes share result.
 
-iex> PVM.Blackboard.share_result("id_1", arg_1, arg_1, arg_1)
+    iex> PVM.Blackboard.share_result("id_1", arg_1, arg_1, arg_1)
     result
 
-iex> PVM.Blackboard.share_result("id_2", arg_2, arg_2, arg_2)
+    iex> PVM.Blackboard.share_result("id_2", arg_2, arg_2, arg_2)
     result
 
-iex> PVM.Blackboard.share_result("id_3", arg_3, arg_3, arg_3)
+    iex> PVM.Blackboard.share_result("id_3", arg_3, arg_3, arg_3)
     result
   """
   def share_result(exec_id, result_key, value, opts \\ []) do
@@ -272,13 +272,13 @@ iex> PVM.Blackboard.share_result("id_3", arg_3, arg_3, arg_3)
   @doc """
   Gets cached result given exec id and given result key.
 
-iex> PVM.Blackboard.get_cached_result("id_1", arg_1)
+    iex> PVM.Blackboard.get_cached_result("id_1", arg_1)
     {:ok, result}
 
-iex> PVM.Blackboard.get_cached_result("id_2", arg_2)
+    iex> PVM.Blackboard.get_cached_result("id_2", arg_2)
     {:ok, result}
 
-iex> PVM.Blackboard.get_cached_result("id_3", arg_3)
+    iex> PVM.Blackboard.get_cached_result("id_3", arg_3)
     {:ok, result}
   """
   def get_cached_result(exec_id, result_key) do
@@ -316,13 +316,13 @@ iex> PVM.Blackboard.get_cached_result("id_3", arg_3)
   @doc """
   Executes allocate agents.
 
-iex> PVM.Blackboard.allocate_agents("id_1", arg_1)
+    iex> PVM.Blackboard.allocate_agents("id_1", arg_1)
     result
 
-iex> PVM.Blackboard.allocate_agents("id_2", arg_2)
+    iex> PVM.Blackboard.allocate_agents("id_2", arg_2)
     result
 
-iex> PVM.Blackboard.allocate_agents("id_3", arg_3)
+    iex> PVM.Blackboard.allocate_agents("id_3", arg_3)
     result
   """
   def allocate_agents(exec_id, requirements) do
@@ -375,13 +375,13 @@ iex> PVM.Blackboard.allocate_agents("id_3", arg_3)
   @doc """
   Executes propagate signal.
 
-iex> PVM.Blackboard.propagate_signal("id_1", arg_1, arg_1)
+    iex> PVM.Blackboard.propagate_signal("id_1", arg_1, arg_1)
     result
 
-iex> PVM.Blackboard.propagate_signal("id_2", arg_2, arg_2)
+    iex> PVM.Blackboard.propagate_signal("id_2", arg_2, arg_2)
     result
 
-iex> PVM.Blackboard.propagate_signal("id_3", arg_3, arg_3)
+    iex> PVM.Blackboard.propagate_signal("id_3", arg_3, arg_3)
     result
   """
   def propagate_signal(exec_id, signal_type, payload) do
@@ -415,13 +415,13 @@ iex> PVM.Blackboard.propagate_signal("id_3", arg_3, arg_3)
   @doc """
   Subscribes to signals given exec id and given signal types and given subscriber pid.
 
-iex> PVM.Blackboard.subscribe_to_signals("id_1", arg_1, "id_1")
+    iex> PVM.Blackboard.subscribe_to_signals("id_1", arg_1, "id_1")
     result
 
-iex> PVM.Blackboard.subscribe_to_signals("id_2", arg_2, "id_2")
+    iex> PVM.Blackboard.subscribe_to_signals("id_2", arg_2, "id_2")
     result
 
-iex> PVM.Blackboard.subscribe_to_signals("id_3", arg_3, "id_3")
+    iex> PVM.Blackboard.subscribe_to_signals("id_3", arg_3, "id_3")
     result
   """
   def subscribe_to_signals(exec_id, signal_types, subscriber_pid) do
@@ -462,13 +462,13 @@ iex> PVM.Blackboard.subscribe_to_signals("id_3", arg_3, "id_3")
   @doc """
   Executes track resource usage.
 
-iex> PVM.Blackboard.track_resource_usage("id_1", arg_1, arg_1, arg_1)
+    iex> PVM.Blackboard.track_resource_usage("id_1", arg_1, arg_1, arg_1)
     result
 
-iex> PVM.Blackboard.track_resource_usage("id_2", arg_2, arg_2, arg_2)
+    iex> PVM.Blackboard.track_resource_usage("id_2", arg_2, arg_2, arg_2)
     result
 
-iex> PVM.Blackboard.track_resource_usage("id_3", arg_3, arg_3, arg_3)
+    iex> PVM.Blackboard.track_resource_usage("id_3", arg_3, arg_3, arg_3)
     result
   """
   def track_resource_usage(exec_id, resource_type, amount, metadata \\ %{}) do
@@ -498,13 +498,13 @@ iex> PVM.Blackboard.track_resource_usage("id_3", arg_3, arg_3, arg_3)
   @doc """
   Gets resource usage given exec id.
 
-iex> PVM.Blackboard.get_resource_usage("id_1")
+    iex> PVM.Blackboard.get_resource_usage("id_1")
     {:ok, result}
 
-iex> PVM.Blackboard.get_resource_usage("id_2")
+    iex> PVM.Blackboard.get_resource_usage("id_2")
     {:ok, result}
 
-iex> PVM.Blackboard.get_resource_usage("id_3")
+    iex> PVM.Blackboard.get_resource_usage("id_3")
     {:ok, result}
   """
   def get_resource_usage(exec_id) do
@@ -528,13 +528,13 @@ iex> PVM.Blackboard.get_resource_usage("id_3")
   @doc """
   Gets progress given exec id.
 
-iex> PVM.Blackboard.get_progress("id_1")
+    iex> PVM.Blackboard.get_progress("id_1")
     {:ok, result}
 
-iex> PVM.Blackboard.get_progress("id_2")
+    iex> PVM.Blackboard.get_progress("id_2")
     {:ok, result}
 
-iex> PVM.Blackboard.get_progress("id_3")
+    iex> PVM.Blackboard.get_progress("id_3")
     {:ok, result}
   """
   def get_progress(exec_id) do
@@ -580,13 +580,13 @@ iex> PVM.Blackboard.get_progress("id_3")
   @doc """
   Executes cleanup execution.
 
-iex> PVM.Blackboard.cleanup_execution("id_1", arg_1)
+    iex> PVM.Blackboard.cleanup_execution("id_1", arg_1)
     result
 
-iex> PVM.Blackboard.cleanup_execution("id_2", arg_2)
+    iex> PVM.Blackboard.cleanup_execution("id_2", arg_2)
     result
 
-iex> PVM.Blackboard.cleanup_execution("id_3", arg_3)
+    iex> PVM.Blackboard.cleanup_execution("id_3", arg_3)
     result
   """
   def cleanup_execution(exec_id, opts \\ []) do

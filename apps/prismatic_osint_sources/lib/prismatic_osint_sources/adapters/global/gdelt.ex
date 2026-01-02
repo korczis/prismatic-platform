@@ -55,13 +55,13 @@ defmodule PrismaticOsintSources.Adapters.Global.GDELT do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.init([])
     result
   """
   def init(opts) do
@@ -77,13 +77,13 @@ iex> PrismaticOsintSources.Adapters.Global.GDELT.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -112,13 +112,13 @@ iex> PrismaticOsintSources.Adapters.Global.GDELT.run(arg_3, %{})
   @doc """
   Executes search doc.
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.search_doc(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.search_doc(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.search_doc(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.search_doc(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.search_doc(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.search_doc(arg_3, arg_3, %{})
     result
   """
   def search_doc(query, opts \\ [], state) do
@@ -144,13 +144,13 @@ iex> PrismaticOsintSources.Adapters.Global.GDELT.search_doc(arg_3, arg_3, %{})
   @doc """
   Executes search geo.
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.search_geo(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.search_geo(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.search_geo(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.search_geo(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GDELT.search_geo(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GDELT.search_geo(arg_3, arg_3, %{})
     result
   """
   def search_geo(query, opts \\ [], state) do

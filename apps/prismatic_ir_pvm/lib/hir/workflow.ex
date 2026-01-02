@@ -228,13 +228,13 @@ defmodule HIR.Workflow do
   @doc """
   Executes validate.
 
-iex> HIR.Workflow.validate(match_1)
+    iex> HIR.Workflow.validate(match_1)
     result
 
-iex> HIR.Workflow.validate(match_2)
+    iex> HIR.Workflow.validate(match_2)
     result
 
-iex> HIR.Workflow.validate(match_3)
+    iex> HIR.Workflow.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = workflow) do
@@ -266,13 +266,13 @@ iex> HIR.Workflow.validate(match_3)
   @doc """
   Executes compile to mir.
 
-iex> HIR.Workflow.compile_to_mir(match_1)
+    iex> HIR.Workflow.compile_to_mir(match_1)
     result
 
-iex> HIR.Workflow.compile_to_mir(match_2)
+    iex> HIR.Workflow.compile_to_mir(match_2)
     result
 
-iex> HIR.Workflow.compile_to_mir(match_3)
+    iex> HIR.Workflow.compile_to_mir(match_3)
     result
   """
   def compile_to_mir(%__MODULE__{} = workflow) do

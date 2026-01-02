@@ -86,13 +86,13 @@ defmodule Darwinization.Mendel.Island.Migration do
   @doc """
   Executes plan migration.
 
-iex> Darwinization.Mendel.Island.Migration.plan_migration(arg_1, arg_1, arg_1)
+    iex> Darwinization.Mendel.Island.Migration.plan_migration(arg_1, arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.Island.Migration.plan_migration(arg_2, arg_2, arg_2)
+    iex> Darwinization.Mendel.Island.Migration.plan_migration(arg_2, arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.Island.Migration.plan_migration(arg_3, arg_3, arg_3)
+    iex> Darwinization.Mendel.Island.Migration.plan_migration(arg_3, arg_3, arg_3)
     result
   """
   def plan_migration(islands, topology_graph, opts \\ []) do
@@ -166,13 +166,13 @@ iex> Darwinization.Mendel.Island.Migration.plan_migration(arg_3, arg_3, arg_3)
   @doc """
   Executes execute.
 
-iex> Darwinization.Mendel.Island.Migration.execute(arg_1, arg_1)
+    iex> Darwinization.Mendel.Island.Migration.execute(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.Island.Migration.execute(arg_2, arg_2)
+    iex> Darwinization.Mendel.Island.Migration.execute(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.Island.Migration.execute(arg_3, arg_3)
+    iex> Darwinization.Mendel.Island.Migration.execute(arg_3, arg_3)
     result
   """
   def execute(plans, islands) do
@@ -237,13 +237,13 @@ iex> Darwinization.Mendel.Island.Migration.execute(arg_3, arg_3)
   @doc """
   Executes adaptive migration.
 
-iex> Darwinization.Mendel.Island.Migration.adaptive_migration(arg_1, arg_1, arg_1)
+    iex> Darwinization.Mendel.Island.Migration.adaptive_migration(arg_1, arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.Island.Migration.adaptive_migration(arg_2, arg_2, arg_2)
+    iex> Darwinization.Mendel.Island.Migration.adaptive_migration(arg_2, arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.Island.Migration.adaptive_migration(arg_3, arg_3, arg_3)
+    iex> Darwinization.Mendel.Island.Migration.adaptive_migration(arg_3, arg_3, arg_3)
     result
   """
   def adaptive_migration(islands, topology_graph, opts \\ []) do
@@ -300,13 +300,13 @@ iex> Darwinization.Mendel.Island.Migration.adaptive_migration(arg_3, arg_3, arg_
   @doc """
   Gets stats given result.
 
-iex> Darwinization.Mendel.Island.Migration.get_stats(arg_1)
+    iex> Darwinization.Mendel.Island.Migration.get_stats(arg_1)
     {:ok, result}
 
-iex> Darwinization.Mendel.Island.Migration.get_stats(arg_2)
+    iex> Darwinization.Mendel.Island.Migration.get_stats(arg_2)
     {:ok, result}
 
-iex> Darwinization.Mendel.Island.Migration.get_stats(arg_3)
+    iex> Darwinization.Mendel.Island.Migration.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(result) do

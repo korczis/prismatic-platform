@@ -53,13 +53,13 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.init([])
     result
   """
   def init(opts) do
@@ -75,13 +75,13 @@ iex> PrismaticOsintSources.Adapters.Global.BGPView.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -110,13 +110,13 @@ iex> PrismaticOsintSources.Adapters.Global.BGPView.run(arg_3, %{})
   @doc """
   Executes lookup asn.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_asn(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_asn(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_asn(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_asn(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_asn(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_asn(arg_3, %{})
     result
   """
   def lookup_asn(asn, state) do
@@ -131,13 +131,13 @@ iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_asn(arg_3, %{})
   @doc """
   Gets asn prefixes given asn and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_prefixes(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_prefixes(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_prefixes(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_prefixes(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_prefixes(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_prefixes(arg_3, %{})
     {:ok, result}
   """
   def get_asn_prefixes(asn, state) do
@@ -152,13 +152,13 @@ iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_prefixes(arg_3, %{})
   @doc """
   Gets asn peers given asn and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_peers(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_peers(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_peers(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_peers(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_peers(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_peers(arg_3, %{})
     {:ok, result}
   """
   def get_asn_peers(asn, state) do
@@ -173,13 +173,13 @@ iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_peers(arg_3, %{})
   @doc """
   Gets asn upstreams given asn and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_upstreams(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_upstreams(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_upstreams(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_upstreams(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_upstreams(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_upstreams(arg_3, %{})
     {:ok, result}
   """
   def get_asn_upstreams(asn, state) do
@@ -194,13 +194,13 @@ iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_upstreams(arg_3, %{})
   @doc """
   Gets asn downstreams given asn and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_downstreams(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_downstreams(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_downstreams(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_downstreams(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_downstreams(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_downstreams(arg_3, %{})
     {:ok, result}
   """
   def get_asn_downstreams(asn, state) do
@@ -215,13 +215,13 @@ iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_downstreams(arg_3, %{
   @doc """
   Gets asn ixs given asn and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_ixs(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_ixs(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_ixs(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_ixs(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_ixs(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_ixs(arg_3, %{})
     {:ok, result}
   """
   def get_asn_ixs(asn, state) do
@@ -236,13 +236,13 @@ iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_ixs(arg_3, %{})
   @doc """
   Executes lookup ip.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_ip(arg_3, %{})
     result
   """
   def lookup_ip(ip, state) do
@@ -256,13 +256,13 @@ iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_ip(arg_3, %{})
   @doc """
   Executes lookup prefix.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_prefix(make_ref(), %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_prefix(make_ref(), %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_prefix(make_ref(), %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_prefix(make_ref(), %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_prefix(make_ref(), %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_prefix(make_ref(), %{})
     result
   """
   def lookup_prefix(prefix, state) do
@@ -278,13 +278,13 @@ iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_prefix(make_ref(), %{}
   @doc """
   Executes search asn.
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.search_asn(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.search_asn(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.search_asn(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.search_asn(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BGPView.search_asn(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BGPView.search_asn(arg_3, %{})
     result
   """
   def search_asn(query, state) do

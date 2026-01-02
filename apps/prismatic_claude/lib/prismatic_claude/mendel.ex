@@ -85,13 +85,13 @@ defmodule PrismaticClaude.Mendel do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Mendel.start_link(arg_1)
+    iex> PrismaticClaude.Mendel.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Mendel.start_link(arg_2)
+    iex> PrismaticClaude.Mendel.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Mendel.start_link(arg_3)
+    iex> PrismaticClaude.Mendel.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -103,13 +103,13 @@ iex> PrismaticClaude.Mendel.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Mendel.init([])
+    iex> PrismaticClaude.Mendel.init([])
     result
 
-iex> PrismaticClaude.Mendel.init([])
+    iex> PrismaticClaude.Mendel.init([])
     result
 
-iex> PrismaticClaude.Mendel.init([])
+    iex> PrismaticClaude.Mendel.init([])
     result
   """
   def init(_opts) do
@@ -145,13 +145,13 @@ iex> PrismaticClaude.Mendel.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Mendel.handle_info(:value, %{})
+    iex> PrismaticClaude.Mendel.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Mendel.handle_info(:value, %{})
+    iex> PrismaticClaude.Mendel.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Mendel.handle_info(:value, %{})
+    iex> PrismaticClaude.Mendel.handle_info(:value, %{})
     result
   """
   def handle_info(:evolution_cycle, state) do
@@ -215,13 +215,13 @@ iex> PrismaticClaude.Mendel.handle_info(:value, %{})
   @doc """
   Handles call from 1-element tuple and given  from and given state.
 
-iex> PrismaticClaude.Mendel.handle_call({1}, arg_1, %{})
+    iex> PrismaticClaude.Mendel.handle_call({1}, arg_1, %{})
     result
 
-iex> PrismaticClaude.Mendel.handle_call({2}, arg_2, %{})
+    iex> PrismaticClaude.Mendel.handle_call({2}, arg_2, %{})
     result
 
-iex> PrismaticClaude.Mendel.handle_call({3}, arg_3, %{})
+    iex> PrismaticClaude.Mendel.handle_call({3}, arg_3, %{})
     result
   """
   def handle_call({:get_genetic_status}, _from, state) do
@@ -264,13 +264,13 @@ iex> PrismaticClaude.Mendel.handle_call({3}, arg_3, %{})
   @doc """
   Executes record fitness.
 
-iex> PrismaticClaude.Mendel.record_fitness("id_1", arg_1, arg_1)
+    iex> PrismaticClaude.Mendel.record_fitness("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Mendel.record_fitness("id_2", arg_2, arg_2)
+    iex> PrismaticClaude.Mendel.record_fitness("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Mendel.record_fitness("id_3", arg_3, arg_3)
+    iex> PrismaticClaude.Mendel.record_fitness("id_3", arg_3, arg_3)
     result
   """
   def record_fitness(gene_id, fitness_score, metadata \\ %{}) do
@@ -292,13 +292,13 @@ iex> PrismaticClaude.Mendel.record_fitness("id_3", arg_3, arg_3)
   @doc """
   Gets fitness data given gene id.
 
-iex> PrismaticClaude.Mendel.get_fitness_data("id_1")
+    iex> PrismaticClaude.Mendel.get_fitness_data("id_1")
     {:ok, result}
 
-iex> PrismaticClaude.Mendel.get_fitness_data("id_2")
+    iex> PrismaticClaude.Mendel.get_fitness_data("id_2")
     {:ok, result}
 
-iex> PrismaticClaude.Mendel.get_fitness_data("id_3")
+    iex> PrismaticClaude.Mendel.get_fitness_data("id_3")
     {:ok, result}
   """
   def get_fitness_data(gene_id) do
@@ -312,13 +312,13 @@ iex> PrismaticClaude.Mendel.get_fitness_data("id_3")
   @doc """
   Adds experimental gene given gene type and given gene data.
 
-iex> PrismaticClaude.Mendel.add_experimental_gene(arg_1, arg_1)
+    iex> PrismaticClaude.Mendel.add_experimental_gene(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Mendel.add_experimental_gene(arg_2, arg_2)
+    iex> PrismaticClaude.Mendel.add_experimental_gene(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Mendel.add_experimental_gene(arg_3, arg_3)
+    iex> PrismaticClaude.Mendel.add_experimental_gene(arg_3, arg_3)
     result
   """
   def add_experimental_gene(gene_type, gene_data) do
@@ -341,13 +341,13 @@ iex> PrismaticClaude.Mendel.add_experimental_gene(arg_3, arg_3)
   @doc """
   Gets best gene given gene type.
 
-iex> PrismaticClaude.Mendel.get_best_gene(arg_1)
+    iex> PrismaticClaude.Mendel.get_best_gene(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.Mendel.get_best_gene(arg_2)
+    iex> PrismaticClaude.Mendel.get_best_gene(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.Mendel.get_best_gene(arg_3)
+    iex> PrismaticClaude.Mendel.get_best_gene(arg_3)
     {:ok, result}
   """
   def get_best_gene(gene_type) do
@@ -369,13 +369,13 @@ iex> PrismaticClaude.Mendel.get_best_gene(arg_3)
   @doc """
   Gets genes by type given gene type.
 
-iex> PrismaticClaude.Mendel.get_genes_by_type(arg_1)
+    iex> PrismaticClaude.Mendel.get_genes_by_type(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.Mendel.get_genes_by_type(arg_2)
+    iex> PrismaticClaude.Mendel.get_genes_by_type(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.Mendel.get_genes_by_type(arg_3)
+    iex> PrismaticClaude.Mendel.get_genes_by_type(arg_3)
     {:ok, result}
   """
   def get_genes_by_type(gene_type) do
@@ -398,13 +398,13 @@ iex> PrismaticClaude.Mendel.get_genes_by_type(arg_3)
   @doc """
   Executes evolve prompt.
 
-iex> PrismaticClaude.Mendel.evolve_prompt(arg_1, arg_1)
+    iex> PrismaticClaude.Mendel.evolve_prompt(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Mendel.evolve_prompt(arg_2, arg_2)
+    iex> PrismaticClaude.Mendel.evolve_prompt(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Mendel.evolve_prompt(arg_3, arg_3)
+    iex> PrismaticClaude.Mendel.evolve_prompt(arg_3, arg_3)
     result
   """
   def evolve_prompt(original_prompt, feedback_score) do
@@ -427,13 +427,13 @@ iex> PrismaticClaude.Mendel.evolve_prompt(arg_3, arg_3)
   @doc """
   Executes suggest routing strategy.
 
-iex> PrismaticClaude.Mendel.suggest_routing_strategy(arg_1)
+    iex> PrismaticClaude.Mendel.suggest_routing_strategy(arg_1)
     result
 
-iex> PrismaticClaude.Mendel.suggest_routing_strategy(arg_2)
+    iex> PrismaticClaude.Mendel.suggest_routing_strategy(arg_2)
     result
 
-iex> PrismaticClaude.Mendel.suggest_routing_strategy(arg_3)
+    iex> PrismaticClaude.Mendel.suggest_routing_strategy(arg_3)
     result
   """
   def suggest_routing_strategy(task_context) do
@@ -459,13 +459,13 @@ iex> PrismaticClaude.Mendel.suggest_routing_strategy(arg_3)
   @doc """
   Gets evolved parameters given context type.
 
-iex> PrismaticClaude.Mendel.get_evolved_parameters(arg_1)
+    iex> PrismaticClaude.Mendel.get_evolved_parameters(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.Mendel.get_evolved_parameters(arg_2)
+    iex> PrismaticClaude.Mendel.get_evolved_parameters(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.Mendel.get_evolved_parameters(arg_3)
+    iex> PrismaticClaude.Mendel.get_evolved_parameters(arg_3)
     {:ok, result}
   """
   def get_evolved_parameters(context_type) do

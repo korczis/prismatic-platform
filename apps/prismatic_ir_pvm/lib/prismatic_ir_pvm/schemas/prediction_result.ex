@@ -114,13 +114,13 @@ defmodule PrismaticIrPvm.Schemas.PredictionResult do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.PredictionResult.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.PredictionResult.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.PredictionResult.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.PredictionResult.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.PredictionResult.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.PredictionResult.changeset(arg_3, %{})
     result
   """
   def changeset(result, attrs) do
@@ -163,13 +163,13 @@ iex> PrismaticIrPvm.Schemas.PredictionResult.changeset(arg_3, %{})
   @doc """
   Executes verification changeset.
 
-iex> PrismaticIrPvm.Schemas.PredictionResult.verification_changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.PredictionResult.verification_changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.PredictionResult.verification_changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.PredictionResult.verification_changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.PredictionResult.verification_changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.PredictionResult.verification_changeset(arg_3, %{})
     result
   """
   def verification_changeset(result, attrs) do

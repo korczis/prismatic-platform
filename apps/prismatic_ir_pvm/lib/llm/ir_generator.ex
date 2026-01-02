@@ -55,13 +55,13 @@ defmodule LLM.IRGenerator do
   @doc """
   Executes generate.
 
-iex> LLM.IRGenerator.generate(arg_1, arg_1)
+    iex> LLM.IRGenerator.generate(arg_1, arg_1)
     result
 
-iex> LLM.IRGenerator.generate(arg_2, arg_2)
+    iex> LLM.IRGenerator.generate(arg_2, arg_2)
     result
 
-iex> LLM.IRGenerator.generate(arg_3, arg_3)
+    iex> LLM.IRGenerator.generate(arg_3, arg_3)
     result
   """
   def generate(workflow_description, opts \\ []) do
@@ -98,13 +98,13 @@ iex> LLM.IRGenerator.generate(arg_3, arg_3)
   @doc """
   Executes generate with refinement.
 
-iex> LLM.IRGenerator.generate_with_refinement(arg_1, arg_1)
+    iex> LLM.IRGenerator.generate_with_refinement(arg_1, arg_1)
     result
 
-iex> LLM.IRGenerator.generate_with_refinement(arg_2, arg_2)
+    iex> LLM.IRGenerator.generate_with_refinement(arg_2, arg_2)
     result
 
-iex> LLM.IRGenerator.generate_with_refinement(arg_3, arg_3)
+    iex> LLM.IRGenerator.generate_with_refinement(arg_3, arg_3)
     result
   """
   def generate_with_refinement(workflow_description, opts \\ []) do

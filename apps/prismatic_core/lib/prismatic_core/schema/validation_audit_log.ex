@@ -39,13 +39,13 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.ValidationAuditLog.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.ValidationAuditLog.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.ValidationAuditLog.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.ValidationAuditLog.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.ValidationAuditLog.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.ValidationAuditLog.changeset(arg_3, %{})
     result
   """
   def changeset(audit_log, attrs) do
@@ -77,13 +77,13 @@ iex> PrismaticCore.Schema.ValidationAuditLog.changeset(arg_3, %{})
   @doc """
   Creates changeset given attrs.
 
-iex> PrismaticCore.Schema.ValidationAuditLog.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationAuditLog.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.ValidationAuditLog.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationAuditLog.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.ValidationAuditLog.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationAuditLog.create_changeset(%{})
     {:ok, struct}
   """
   def create_changeset(attrs) do
@@ -99,13 +99,13 @@ iex> PrismaticCore.Schema.ValidationAuditLog.create_changeset(%{})
   @doc """
   Executes log request created.
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_request_created("id_1", "id_1", "id_1", arg_1, arg_1)
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_request_created("id_1", "id_1", "id_1", arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_request_created("id_2", "id_2", "id_2", arg_2, arg_2)
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_request_created("id_2", "id_2", "id_2", arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_request_created("id_3", "id_3", "id_3", arg_3, arg_3)
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_request_created("id_3", "id_3", "id_3", arg_3, arg_3)
     result
   """
   def log_request_created(request_id, session_id, investigation_id, created_by, request_data) do
@@ -137,13 +137,13 @@ iex> PrismaticCore.Schema.ValidationAuditLog.log_request_created("id_3", "id_3",
   @doc """
   Executes log validation started.
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_started("id_1", "id_1", "id_1")
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_started("id_1", "id_1", "id_1")
     result
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_started("id_2", "id_2", "id_2")
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_started("id_2", "id_2", "id_2")
     result
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_started("id_3", "id_3", "id_3")
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_started("id_3", "id_3", "id_3")
     result
   """
   def log_validation_started(request_id, agent_id, validator_type) do
@@ -171,13 +171,13 @@ iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_started("id_3", "id_
   @doc """
   Executes log validation completed.
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_completed("id_1", "id_1", arg_1)
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_completed("id_1", "id_1", arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_completed("id_2", "id_2", arg_2)
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_completed("id_2", "id_2", arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_completed("id_3", "id_3", arg_3)
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_completed("id_3", "id_3", arg_3)
     result
   """
   def log_validation_completed(request_id, agent_id, result_data) do
@@ -206,13 +206,13 @@ iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_completed("id_3", "i
   @doc """
   Executes log validation failed.
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_failed("id_1", "id_1", arg_1)
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_failed("id_1", "id_1", arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_failed("id_2", "id_2", arg_2)
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_failed("id_2", "id_2", arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_failed("id_3", "id_3", arg_3)
+    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_failed("id_3", "id_3", arg_3)
     result
   """
   def log_validation_failed(request_id, agent_id, error_reason) do

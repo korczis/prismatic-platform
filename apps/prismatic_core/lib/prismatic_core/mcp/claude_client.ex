@@ -60,13 +60,13 @@ defmodule PrismaticCore.MCP.ClaudeClient do
   @doc """
   Executes child spec.
 
-iex> PrismaticCore.MCP.ClaudeClient.child_spec([])
+    iex> PrismaticCore.MCP.ClaudeClient.child_spec([])
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.child_spec([])
+    iex> PrismaticCore.MCP.ClaudeClient.child_spec([])
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.child_spec([])
+    iex> PrismaticCore.MCP.ClaudeClient.child_spec([])
     result
   """
   def child_spec(opts) do
@@ -89,13 +89,13 @@ iex> PrismaticCore.MCP.ClaudeClient.child_spec([])
   @doc """
   Starts link.
 
-iex> PrismaticCore.MCP.ClaudeClient.start_link(arg_1)
+    iex> PrismaticCore.MCP.ClaudeClient.start_link(arg_1)
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.start_link(arg_2)
+    iex> PrismaticCore.MCP.ClaudeClient.start_link(arg_2)
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.start_link(arg_3)
+    iex> PrismaticCore.MCP.ClaudeClient.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -154,13 +154,13 @@ iex> PrismaticCore.MCP.ClaudeClient.start_link(arg_3)
   @doc """
   Executes self check given tool name.
 
-iex> PrismaticCore.MCP.ClaudeClient.execute_self_check("name_1")
+    iex> PrismaticCore.MCP.ClaudeClient.execute_self_check("name_1")
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.execute_self_check("name_2")
+    iex> PrismaticCore.MCP.ClaudeClient.execute_self_check("name_2")
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.execute_self_check("name_3")
+    iex> PrismaticCore.MCP.ClaudeClient.execute_self_check("name_3")
     result
   """
   def execute_self_check(tool_name) when is_binary(tool_name) do
@@ -223,13 +223,13 @@ iex> PrismaticCore.MCP.ClaudeClient.execute_self_check("name_3")
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticCore.MCP.ClaudeClient.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticCore.MCP.ClaudeClient.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticCore.MCP.ClaudeClient.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticCore.MCP.ClaudeClient.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_state, _from, state) do
@@ -246,13 +246,13 @@ iex> PrismaticCore.MCP.ClaudeClient.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Handles cast given  request and given state.
 
-iex> PrismaticCore.MCP.ClaudeClient.handle_cast(arg_1, %{})
+    iex> PrismaticCore.MCP.ClaudeClient.handle_cast(arg_1, %{})
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.handle_cast(arg_2, %{})
+    iex> PrismaticCore.MCP.ClaudeClient.handle_cast(arg_2, %{})
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.handle_cast(arg_3, %{})
+    iex> PrismaticCore.MCP.ClaudeClient.handle_cast(arg_3, %{})
     result
   """
   def handle_cast(_request, state) do
@@ -264,13 +264,13 @@ iex> PrismaticCore.MCP.ClaudeClient.handle_cast(arg_3, %{})
   @doc """
   Handles info given  info and given state.
 
-iex> PrismaticCore.MCP.ClaudeClient.handle_info(arg_1, %{})
+    iex> PrismaticCore.MCP.ClaudeClient.handle_info(arg_1, %{})
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.handle_info(arg_2, %{})
+    iex> PrismaticCore.MCP.ClaudeClient.handle_info(arg_2, %{})
     result
 
-iex> PrismaticCore.MCP.ClaudeClient.handle_info(arg_3, %{})
+    iex> PrismaticCore.MCP.ClaudeClient.handle_info(arg_3, %{})
     result
   """
   def handle_info(_info, state) do

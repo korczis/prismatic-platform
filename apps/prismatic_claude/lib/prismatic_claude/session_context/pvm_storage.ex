@@ -576,13 +576,13 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   @doc """
   Executes put.
 
-iex> PrismaticClaude.SessionContext.PVMStorage.put("id_1", arg_1)
+    iex> PrismaticClaude.SessionContext.PVMStorage.put("id_1", arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.PVMStorage.put("id_2", arg_2)
+    iex> PrismaticClaude.SessionContext.PVMStorage.put("id_2", arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.PVMStorage.put("id_3", arg_3)
+    iex> PrismaticClaude.SessionContext.PVMStorage.put("id_3", arg_3)
     result
   """
   def put(_session_id, _program) do
@@ -597,13 +597,13 @@ iex> PrismaticClaude.SessionContext.PVMStorage.put("id_3", arg_3)
   @doc """
   Executes store.
 
-iex> PrismaticClaude.SessionContext.PVMStorage.store("id_1", arg_1)
+    iex> PrismaticClaude.SessionContext.PVMStorage.store("id_1", arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.PVMStorage.store("id_2", arg_2)
+    iex> PrismaticClaude.SessionContext.PVMStorage.store("id_2", arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.PVMStorage.store("id_3", arg_3)
+    iex> PrismaticClaude.SessionContext.PVMStorage.store("id_3", arg_3)
     result
   """
   def store(_session_id, _data) do

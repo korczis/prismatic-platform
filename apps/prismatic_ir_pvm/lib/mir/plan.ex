@@ -157,13 +157,13 @@ defmodule MIR.Plan do
   @doc """
   Executes new.
 
-iex> MIR.Plan.new(arg_1)
+    iex> MIR.Plan.new(arg_1)
     result
 
-iex> MIR.Plan.new(arg_2)
+    iex> MIR.Plan.new(arg_2)
     result
 
-iex> MIR.Plan.new(arg_3)
+    iex> MIR.Plan.new(arg_3)
     result
   """
   def new(attrs \\ []) do
@@ -191,13 +191,13 @@ iex> MIR.Plan.new(arg_3)
   @doc """
   Executes validate.
 
-iex> MIR.Plan.validate(match_1)
+    iex> MIR.Plan.validate(match_1)
     result
 
-iex> MIR.Plan.validate(match_2)
+    iex> MIR.Plan.validate(match_2)
     result
 
-iex> MIR.Plan.validate(match_3)
+    iex> MIR.Plan.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = plan) do
@@ -225,13 +225,13 @@ iex> MIR.Plan.validate(match_3)
   @doc """
   Executes compile to lir.
 
-iex> MIR.Plan.compile_to_lir(match_1)
+    iex> MIR.Plan.compile_to_lir(match_1)
     result
 
-iex> MIR.Plan.compile_to_lir(match_2)
+    iex> MIR.Plan.compile_to_lir(match_2)
     result
 
-iex> MIR.Plan.compile_to_lir(match_3)
+    iex> MIR.Plan.compile_to_lir(match_3)
     result
   """
   def compile_to_lir(%__MODULE__{} = plan) do
@@ -251,13 +251,13 @@ iex> MIR.Plan.compile_to_lir(match_3)
   @doc """
   Executes operations in phase.
 
-iex> MIR.Plan.operations_in_phase(%nil{}, "id_1")
+    iex> MIR.Plan.operations_in_phase(%nil{}, "id_1")
     result
 
-iex> MIR.Plan.operations_in_phase(%nil{}, "id_2")
+    iex> MIR.Plan.operations_in_phase(%nil{}, "id_2")
     result
 
-iex> MIR.Plan.operations_in_phase(%nil{}, "id_3")
+    iex> MIR.Plan.operations_in_phase(%nil{}, "id_3")
     result
   """
   def operations_in_phase(%__MODULE__{operations: operations}, phase_id) do
@@ -271,13 +271,13 @@ iex> MIR.Plan.operations_in_phase(%nil{}, "id_3")
   @doc """
   Executes phases in order.
 
-iex> MIR.Plan.phases_in_order(%nil{})
+    iex> MIR.Plan.phases_in_order(%nil{})
     result
 
-iex> MIR.Plan.phases_in_order(%nil{})
+    iex> MIR.Plan.phases_in_order(%nil{})
     result
 
-iex> MIR.Plan.phases_in_order(%nil{})
+    iex> MIR.Plan.phases_in_order(%nil{})
     result
   """
   def phases_in_order(%__MODULE__{phases: phases}), do: phases

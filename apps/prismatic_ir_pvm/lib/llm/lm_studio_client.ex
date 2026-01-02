@@ -136,13 +136,13 @@ defmodule LLM.LMStudioClient do
   @doc """
   Executes generate.
 
-iex> LLM.LMStudioClient.generate(arg_1, arg_1)
+    iex> LLM.LMStudioClient.generate(arg_1, arg_1)
     result
 
-iex> LLM.LMStudioClient.generate(arg_2, arg_2)
+    iex> LLM.LMStudioClient.generate(arg_2, arg_2)
     result
 
-iex> LLM.LMStudioClient.generate(arg_3, arg_3)
+    iex> LLM.LMStudioClient.generate(arg_3, arg_3)
     result
   """
   def generate(prompt, opts \\ []) do
@@ -170,13 +170,13 @@ iex> LLM.LMStudioClient.generate(arg_3, arg_3)
   @doc """
   Executes test connection.
 
-iex> LLM.LMStudioClient.test_connection(arg_1)
+    iex> LLM.LMStudioClient.test_connection(arg_1)
     result
 
-iex> LLM.LMStudioClient.test_connection(arg_2)
+    iex> LLM.LMStudioClient.test_connection(arg_2)
     result
 
-iex> LLM.LMStudioClient.test_connection(arg_3)
+    iex> LLM.LMStudioClient.test_connection(arg_3)
     result
   """
   def test_connection(opts \\ []) do
@@ -222,13 +222,13 @@ iex> LLM.LMStudioClient.test_connection(arg_3)
   @doc """
   Lists models.
 
-iex> LLM.LMStudioClient.list_models(arg_1)
+    iex> LLM.LMStudioClient.list_models(arg_1)
     [...]
 
-iex> LLM.LMStudioClient.list_models(arg_2)
+    iex> LLM.LMStudioClient.list_models(arg_2)
     [...]
 
-iex> LLM.LMStudioClient.list_models(arg_3)
+    iex> LLM.LMStudioClient.list_models(arg_3)
     [...]
   """
   def list_models(opts \\ []) do
@@ -265,13 +265,13 @@ iex> LLM.LMStudioClient.list_models(arg_3)
   @doc """
   Executes current model.
 
-iex> LLM.LMStudioClient.current_model(arg_1)
+    iex> LLM.LMStudioClient.current_model(arg_1)
     result
 
-iex> LLM.LMStudioClient.current_model(arg_2)
+    iex> LLM.LMStudioClient.current_model(arg_2)
     result
 
-iex> LLM.LMStudioClient.current_model(arg_3)
+    iex> LLM.LMStudioClient.current_model(arg_3)
     result
   """
   def current_model(opts \\ []) do

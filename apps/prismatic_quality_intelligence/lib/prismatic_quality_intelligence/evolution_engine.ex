@@ -133,13 +133,13 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
   @doc """
   Starts link.
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.start_link(arg_1)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.start_link(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.start_link(arg_2)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.start_link(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.start_link(arg_3)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -156,13 +156,13 @@ iex> PrismaticQualityIntelligence.EvolutionEngine.start_link(arg_3)
   @doc """
   Executes evolve.
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.evolve(arg_1, arg_1)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.evolve(arg_1, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.evolve(arg_2, arg_2)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.evolve(arg_2, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.evolve(arg_3, arg_3)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.evolve(arg_3, arg_3)
     result
   """
   def evolve(generations \\ 10, opts \\ []) do
@@ -192,13 +192,13 @@ iex> PrismaticQualityIntelligence.EvolutionEngine.evolve(arg_3, arg_3)
   @doc """
   Gets history.
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.get_history(arg_1)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.get_history(arg_1)
     {:ok, result}
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.get_history(arg_2)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.get_history(arg_2)
     {:ok, result}
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.get_history(arg_3)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.get_history(arg_3)
     {:ok, result}
   """
   def get_history(opts \\ []) do
@@ -212,13 +212,13 @@ iex> PrismaticQualityIntelligence.EvolutionEngine.get_history(arg_3)
   @doc """
   Executes inject rule.
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.inject_rule(arg_1)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.inject_rule(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.inject_rule(arg_2)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.inject_rule(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.inject_rule(arg_3)
+    iex> PrismaticQualityIntelligence.EvolutionEngine.inject_rule(arg_3)
     result
   """
   def inject_rule(rule) do
@@ -250,13 +250,13 @@ iex> PrismaticQualityIntelligence.EvolutionEngine.inject_rule(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.init([])
+    iex> PrismaticQualityIntelligence.EvolutionEngine.init([])
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.init([])
+    iex> PrismaticQualityIntelligence.EvolutionEngine.init([])
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.init([])
+    iex> PrismaticQualityIntelligence.EvolutionEngine.init([])
     result
   """
   def init(opts) do
@@ -315,13 +315,13 @@ iex> PrismaticQualityIntelligence.EvolutionEngine.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticQualityIntelligence.EvolutionEngine.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticQualityIntelligence.EvolutionEngine.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticQualityIntelligence.EvolutionEngine.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_best_rule, _from, state) do
@@ -375,13 +375,13 @@ iex> PrismaticQualityIntelligence.EvolutionEngine.handle_call({:ok, 3, []}, arg_
   @doc """
   Handles cast given state.
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.handle_cast(arg_1, %{})
+    iex> PrismaticQualityIntelligence.EvolutionEngine.handle_cast(arg_1, %{})
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.handle_cast(arg_2, %{})
+    iex> PrismaticQualityIntelligence.EvolutionEngine.handle_cast(arg_2, %{})
     result
 
-iex> PrismaticQualityIntelligence.EvolutionEngine.handle_cast(arg_3, %{})
+    iex> PrismaticQualityIntelligence.EvolutionEngine.handle_cast(arg_3, %{})
     result
   """
   def handle_cast(:reset_population, state) do

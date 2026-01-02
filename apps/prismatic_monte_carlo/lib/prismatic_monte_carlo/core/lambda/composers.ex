@@ -334,13 +334,13 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
   @doc """
   Maps samples given stream and given transform.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Composers.map_samples(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Composers.map_samples(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Composers.map_samples(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Composers.map_samples(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Composers.map_samples(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Composers.map_samples(arg_3, arg_3)
     result
   """
   def map_samples(stream, transform) when is_function(transform, 1) do
@@ -362,13 +362,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Composers.map_samples(arg_3, arg_3)
   @doc """
   Filters samples given stream and given predicate.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Composers.filter_samples(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Composers.filter_samples(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Composers.filter_samples(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Composers.filter_samples(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Composers.filter_samples(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Composers.filter_samples(arg_3, arg_3)
     result
   """
   def filter_samples(stream, predicate) when is_function(predicate, 1) do
@@ -391,13 +391,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Composers.filter_samples(arg_3, arg_3)
   @doc """
   Reduces samples given stream and given initial and given reducer.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Composers.reduce_samples(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Composers.reduce_samples(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Composers.reduce_samples(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Composers.reduce_samples(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Composers.reduce_samples(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Composers.reduce_samples(arg_3, arg_3, arg_3)
     result
   """
   def reduce_samples(stream, initial, reducer) when is_function(reducer, 2) do

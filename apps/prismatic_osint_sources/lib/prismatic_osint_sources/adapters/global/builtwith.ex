@@ -70,13 +70,13 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.init([])
     result
   """
   def init(opts) do
@@ -99,13 +99,13 @@ iex> PrismaticOsintSources.Adapters.Global.BuiltWith.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -134,13 +134,13 @@ iex> PrismaticOsintSources.Adapters.Global.BuiltWith.run(arg_3, %{})
   @doc """
   Executes lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(arg_3, %{})
     result
   """
   def lookup(domain, state) do
@@ -154,13 +154,13 @@ iex> PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(arg_3, %{})
   @doc """
   Executes free lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(arg_3, %{})
     result
   """
   def free_lookup(domain, state) do
@@ -176,13 +176,13 @@ iex> PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(arg_3, %{})
   @doc """
   Gets trends given domain and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(arg_3, %{})
     {:ok, result}
   """
   def get_trends(domain, state) do
@@ -198,13 +198,13 @@ iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(arg_3, %{})
   @doc """
   Gets relationships given domain and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_relationships(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_relationships(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_relationships(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_relationships(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_relationships(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_relationships(arg_3, %{})
     {:ok, result}
   """
   def get_relationships(domain, state) do

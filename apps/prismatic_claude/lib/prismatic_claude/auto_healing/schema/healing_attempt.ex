@@ -174,13 +174,13 @@ defmodule PrismaticClaude.AutoHealing.Schema.HealingAttempt do
   @doc """
   Executes changeset.
 
-iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(arg_1, %{})
+    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(arg_1, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(arg_2, %{})
+    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(arg_2, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(arg_3, %{})
+    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(arg_3, %{})
     result
   """
   def changeset(healing_attempt, attrs) do
@@ -241,13 +241,13 @@ iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(arg_3, %{})
   @doc """
   Creates from healing engine given healing attempt and given attrs.
 
-iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.from_healing_engine(arg_1, %{})
+    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.from_healing_engine(arg_1, %{})
     created_value
 
-iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.from_healing_engine(arg_2, %{})
+    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.from_healing_engine(arg_2, %{})
     created_value
 
-iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.from_healing_engine(arg_3, %{})
+    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.from_healing_engine(arg_3, %{})
     created_value
   """
   def from_healing_engine(healing_attempt, attrs) do

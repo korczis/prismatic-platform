@@ -288,13 +288,13 @@ defmodule PrismaticCore.SessionContext.IRBridge do
   @doc """
   Lists snapshots given ctx.
 
-iex> PrismaticCore.SessionContext.IRBridge.list_snapshots(arg_1)
+    iex> PrismaticCore.SessionContext.IRBridge.list_snapshots(arg_1)
     [...]
 
-iex> PrismaticCore.SessionContext.IRBridge.list_snapshots(arg_2)
+    iex> PrismaticCore.SessionContext.IRBridge.list_snapshots(arg_2)
     [...]
 
-iex> PrismaticCore.SessionContext.IRBridge.list_snapshots(arg_3)
+    iex> PrismaticCore.SessionContext.IRBridge.list_snapshots(arg_3)
     [...]
   """
   def list_snapshots(ctx) when is_map(ctx) do
@@ -388,13 +388,13 @@ iex> PrismaticCore.SessionContext.IRBridge.list_snapshots(arg_3)
   @doc """
   Gets execution timeline given ctx.
 
-iex> PrismaticCore.SessionContext.IRBridge.get_execution_timeline(arg_1)
+    iex> PrismaticCore.SessionContext.IRBridge.get_execution_timeline(arg_1)
     {:ok, result}
 
-iex> PrismaticCore.SessionContext.IRBridge.get_execution_timeline(arg_2)
+    iex> PrismaticCore.SessionContext.IRBridge.get_execution_timeline(arg_2)
     {:ok, result}
 
-iex> PrismaticCore.SessionContext.IRBridge.get_execution_timeline(arg_3)
+    iex> PrismaticCore.SessionContext.IRBridge.get_execution_timeline(arg_3)
     {:ok, result}
   """
   def get_execution_timeline(ctx) when is_map(ctx) do
@@ -418,13 +418,13 @@ iex> PrismaticCore.SessionContext.IRBridge.get_execution_timeline(arg_3)
   @doc """
   Executes export reasoning audit.
 
-iex> PrismaticCore.SessionContext.IRBridge.export_reasoning_audit(arg_1)
+    iex> PrismaticCore.SessionContext.IRBridge.export_reasoning_audit(arg_1)
     result
 
-iex> PrismaticCore.SessionContext.IRBridge.export_reasoning_audit(arg_2)
+    iex> PrismaticCore.SessionContext.IRBridge.export_reasoning_audit(arg_2)
     result
 
-iex> PrismaticCore.SessionContext.IRBridge.export_reasoning_audit(arg_3)
+    iex> PrismaticCore.SessionContext.IRBridge.export_reasoning_audit(arg_3)
     result
   """
   def export_reasoning_audit(ctx) when is_map(ctx) do
@@ -467,13 +467,13 @@ iex> PrismaticCore.SessionContext.IRBridge.export_reasoning_audit(arg_3)
   @doc """
   Validates serialization given ir context.
 
-iex> PrismaticCore.SessionContext.IRBridge.validate_serialization(arg_1)
+    iex> PrismaticCore.SessionContext.IRBridge.validate_serialization(arg_1)
     {:ok, validated}
 
-iex> PrismaticCore.SessionContext.IRBridge.validate_serialization(arg_2)
+    iex> PrismaticCore.SessionContext.IRBridge.validate_serialization(arg_2)
     {:ok, validated}
 
-iex> PrismaticCore.SessionContext.IRBridge.validate_serialization(arg_3)
+    iex> PrismaticCore.SessionContext.IRBridge.validate_serialization(arg_3)
     {:ok, validated}
   """
   def validate_serialization(ir_context) when is_map(ir_context) do
@@ -499,13 +499,13 @@ iex> PrismaticCore.SessionContext.IRBridge.validate_serialization(arg_3)
   @doc """
   Executes benchmark performance.
 
-iex> PrismaticCore.SessionContext.IRBridge.benchmark_performance(arg_1)
+    iex> PrismaticCore.SessionContext.IRBridge.benchmark_performance(arg_1)
     result
 
-iex> PrismaticCore.SessionContext.IRBridge.benchmark_performance(arg_2)
+    iex> PrismaticCore.SessionContext.IRBridge.benchmark_performance(arg_2)
     result
 
-iex> PrismaticCore.SessionContext.IRBridge.benchmark_performance(arg_3)
+    iex> PrismaticCore.SessionContext.IRBridge.benchmark_performance(arg_3)
     result
   """
   def benchmark_performance(ir_context) when is_map(ir_context) do

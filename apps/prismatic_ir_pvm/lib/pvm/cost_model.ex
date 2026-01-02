@@ -342,13 +342,13 @@ defmodule PVM.CostModel do
   @doc """
   Executes summary.
 
-iex> Estimate.summary(match_1)
+    iex> Estimate.summary(match_1)
     result
 
-iex> Estimate.summary(match_2)
+    iex> Estimate.summary(match_2)
     result
 
-iex> Estimate.summary(match_3)
+    iex> Estimate.summary(match_3)
     result
   """
   def summary(%Estimate{} = estimate) do

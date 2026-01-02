@@ -135,13 +135,13 @@ defmodule PrismaticClaude.NutrientFlow do
   @doc """
   Starts tracking given request id.
 
-iex> PrismaticClaude.NutrientFlow.start_tracking("id_1", arg_1)
+    iex> PrismaticClaude.NutrientFlow.start_tracking("id_1", arg_1)
     result
 
-iex> PrismaticClaude.NutrientFlow.start_tracking("id_2", arg_2)
+    iex> PrismaticClaude.NutrientFlow.start_tracking("id_2", arg_2)
     result
 
-iex> PrismaticClaude.NutrientFlow.start_tracking("id_3", arg_3)
+    iex> PrismaticClaude.NutrientFlow.start_tracking("id_3", arg_3)
     result
   """
   def start_tracking(request_id, opts \\ []) do
@@ -167,13 +167,13 @@ iex> PrismaticClaude.NutrientFlow.start_tracking("id_3", arg_3)
   @doc """
   Executes record step.
 
-iex> PrismaticClaude.NutrientFlow.record_step("id_1", arg_1, arg_1)
+    iex> PrismaticClaude.NutrientFlow.record_step("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticClaude.NutrientFlow.record_step("id_2", arg_2, arg_2)
+    iex> PrismaticClaude.NutrientFlow.record_step("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticClaude.NutrientFlow.record_step("id_3", arg_3, arg_3)
+    iex> PrismaticClaude.NutrientFlow.record_step("id_3", arg_3, arg_3)
     result
   """
   def record_step(flow_id, component, opts \\ []) do
@@ -198,13 +198,13 @@ iex> PrismaticClaude.NutrientFlow.record_step("id_3", arg_3, arg_3)
   @doc """
   Executes complete.
 
-iex> PrismaticClaude.NutrientFlow.complete("id_1", arg_1)
+    iex> PrismaticClaude.NutrientFlow.complete("id_1", arg_1)
     result
 
-iex> PrismaticClaude.NutrientFlow.complete("id_2", arg_2)
+    iex> PrismaticClaude.NutrientFlow.complete("id_2", arg_2)
     result
 
-iex> PrismaticClaude.NutrientFlow.complete("id_3", arg_3)
+    iex> PrismaticClaude.NutrientFlow.complete("id_3", arg_3)
     result
   """
   def complete(flow_id, opts \\ []) do
@@ -220,13 +220,13 @@ iex> PrismaticClaude.NutrientFlow.complete("id_3", arg_3)
   @doc """
   Gets flow given flow id.
 
-iex> PrismaticClaude.NutrientFlow.get_flow("id_1")
+    iex> PrismaticClaude.NutrientFlow.get_flow("id_1")
     {:ok, result}
 
-iex> PrismaticClaude.NutrientFlow.get_flow("id_2")
+    iex> PrismaticClaude.NutrientFlow.get_flow("id_2")
     {:ok, result}
 
-iex> PrismaticClaude.NutrientFlow.get_flow("id_3")
+    iex> PrismaticClaude.NutrientFlow.get_flow("id_3")
     {:ok, result}
   """
   def get_flow(flow_id) do
@@ -295,13 +295,13 @@ iex> PrismaticClaude.NutrientFlow.get_flow("id_3")
   @doc """
   Starts link.
 
-iex> PrismaticClaude.NutrientFlow.start_link(arg_1)
+    iex> PrismaticClaude.NutrientFlow.start_link(arg_1)
     result
 
-iex> PrismaticClaude.NutrientFlow.start_link(arg_2)
+    iex> PrismaticClaude.NutrientFlow.start_link(arg_2)
     result
 
-iex> PrismaticClaude.NutrientFlow.start_link(arg_3)
+    iex> PrismaticClaude.NutrientFlow.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -313,13 +313,13 @@ iex> PrismaticClaude.NutrientFlow.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.NutrientFlow.init([])
+    iex> PrismaticClaude.NutrientFlow.init([])
     result
 
-iex> PrismaticClaude.NutrientFlow.init([])
+    iex> PrismaticClaude.NutrientFlow.init([])
     result
 
-iex> PrismaticClaude.NutrientFlow.init([])
+    iex> PrismaticClaude.NutrientFlow.init([])
     result
   """
   def init(_opts) do
@@ -459,13 +459,13 @@ iex> PrismaticClaude.NutrientFlow.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticClaude.NutrientFlow.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticClaude.NutrientFlow.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticClaude.NutrientFlow.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticClaude.NutrientFlow.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticClaude.NutrientFlow.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticClaude.NutrientFlow.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:analyze_patterns, _from, state) do
@@ -589,13 +589,13 @@ iex> PrismaticClaude.NutrientFlow.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Handles info given  msg and given state.
 
-iex> PrismaticClaude.NutrientFlow.handle_info(arg_1, %{})
+    iex> PrismaticClaude.NutrientFlow.handle_info(arg_1, %{})
     result
 
-iex> PrismaticClaude.NutrientFlow.handle_info(arg_2, %{})
+    iex> PrismaticClaude.NutrientFlow.handle_info(arg_2, %{})
     result
 
-iex> PrismaticClaude.NutrientFlow.handle_info(arg_3, %{})
+    iex> PrismaticClaude.NutrientFlow.handle_info(arg_3, %{})
     result
   """
   def handle_info(_msg, state) do

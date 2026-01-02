@@ -162,13 +162,13 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
   @doc """
   Runs all.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_all(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_all(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_all(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_all(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_all(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_all(arg_3)
     result
   """
   def run_all(opts \\ []) do
@@ -224,13 +224,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.run_all(arg_3)
   @doc """
   Runs distribution benchmarks.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_distribution_benchmarks(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_distribution_benchmarks(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_distribution_benchmarks(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_distribution_benchmarks(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_distribution_benchmarks(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_distribution_benchmarks(arg_3)
     result
   """
   def run_distribution_benchmarks(distributions \\ :all) do
@@ -269,13 +269,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.run_distribution_benchmarks(arg_3)
   @doc """
   Runs regression suite.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_regression_suite(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_regression_suite(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_regression_suite(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_regression_suite(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_regression_suite(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_regression_suite(arg_3)
     result
   """
   def run_regression_suite(opts \\ []) do
@@ -303,13 +303,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.run_regression_suite(arg_3)
   @doc """
   Executes generate performance report.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.generate_performance_report(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.generate_performance_report(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.generate_performance_report(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.generate_performance_report(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.generate_performance_report(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.generate_performance_report(arg_3)
     result
   """
   def generate_performance_report(results \\ nil) do
@@ -365,13 +365,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.generate_performance_report(arg_3)
   @doc """
   Runs ci suite.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_ci_suite(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_ci_suite(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_ci_suite(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_ci_suite(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.run_ci_suite(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.run_ci_suite(arg_3)
     result
   """
   def run_ci_suite(opts \\ []) do

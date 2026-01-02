@@ -36,13 +36,13 @@ defmodule PrismaticCore.MonteCarlo.GenStage do
     @doc """
     Starts link given opts.
 
-iex> Consumer.start_link([])
+    iex> Consumer.start_link([])
     result
 
-iex> Consumer.start_link([])
+    iex> Consumer.start_link([])
     result
 
-iex> Consumer.start_link([])
+    iex> Consumer.start_link([])
     result
     """
     def start_link(opts) do
@@ -54,13 +54,13 @@ iex> Consumer.start_link([])
     @doc """
     Initializes  given opts.
 
-iex> Consumer.init([])
+    iex> Consumer.init([])
     result
 
-iex> Consumer.init([])
+    iex> Consumer.init([])
     result
 
-iex> Consumer.init([])
+    iex> Consumer.init([])
     result
     """
     def init(opts) do
@@ -83,13 +83,13 @@ iex> Consumer.init([])
     @doc """
     Handles demand given demand and given state.
 
-iex> Consumer.handle_demand(arg_1, %{})
+    iex> Consumer.handle_demand(arg_1, %{})
     result
 
-iex> Consumer.handle_demand(arg_2, %{})
+    iex> Consumer.handle_demand(arg_2, %{})
     result
 
-iex> Consumer.handle_demand(arg_3, %{})
+    iex> Consumer.handle_demand(arg_3, %{})
     result
     """
     def handle_demand(demand, state) when demand > 0 do
@@ -150,13 +150,13 @@ iex> Consumer.handle_demand(arg_3, %{})
     @doc """
     Handles events given events and given  from and given state.
 
-iex> Consumer.handle_events(arg_1, arg_1, %{})
+    iex> Consumer.handle_events(arg_1, arg_1, %{})
     result
 
-iex> Consumer.handle_events(arg_2, arg_2, %{})
+    iex> Consumer.handle_events(arg_2, arg_2, %{})
     result
 
-iex> Consumer.handle_events(arg_3, arg_3, %{})
+    iex> Consumer.handle_events(arg_3, arg_3, %{})
     result
     """
     def handle_events(events, _from, state) do
@@ -183,13 +183,13 @@ iex> Consumer.handle_events(arg_3, arg_3, %{})
     @doc """
     Gets results given consumer.
 
-iex> Consumer.get_results(arg_1)
+    iex> Consumer.get_results(arg_1)
     {:ok, result}
 
-iex> Consumer.get_results(arg_2)
+    iex> Consumer.get_results(arg_2)
     {:ok, result}
 
-iex> Consumer.get_results(arg_3)
+    iex> Consumer.get_results(arg_3)
     {:ok, result}
     """
     def get_results(consumer) do
@@ -200,13 +200,13 @@ iex> Consumer.get_results(arg_3)
     @doc """
     Gets statistics given consumer.
 
-iex> Consumer.get_statistics(arg_1)
+    iex> Consumer.get_statistics(arg_1)
     {:ok, result}
 
-iex> Consumer.get_statistics(arg_2)
+    iex> Consumer.get_statistics(arg_2)
     {:ok, result}
 
-iex> Consumer.get_statistics(arg_3)
+    iex> Consumer.get_statistics(arg_3)
     {:ok, result}
     """
     def get_statistics(consumer) do
@@ -242,13 +242,13 @@ iex> Consumer.get_statistics(arg_3)
     @doc """
     Handles call given  from and given state.
 
-iex> Consumer.handle_call(:value, arg_1, %{})
+    iex> Consumer.handle_call(:value, arg_1, %{})
     result
 
-iex> Consumer.handle_call(:value, arg_2, %{})
+    iex> Consumer.handle_call(:value, arg_2, %{})
     result
 
-iex> Consumer.handle_call(:value, arg_3, %{})
+    iex> Consumer.handle_call(:value, arg_3, %{})
     result
     """
     def handle_call(:get_results, _from, state) do
@@ -270,13 +270,13 @@ iex> Consumer.handle_call(:value, arg_3, %{})
   @doc """
   Executes pipeline.
 
-iex> Consumer.pipeline([])
+    iex> Consumer.pipeline([])
     result
 
-iex> Consumer.pipeline([])
+    iex> Consumer.pipeline([])
     result
 
-iex> Consumer.pipeline([])
+    iex> Consumer.pipeline([])
     result
   """
   def pipeline(opts) do

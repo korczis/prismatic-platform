@@ -49,13 +49,13 @@ defmodule PrismaticClaude.SessionContext.Compressor.Extractor do
   @doc """
   Executes extract critical.
 
-iex> PrismaticClaude.SessionContext.Compressor.Extractor.extract_critical(arg_1)
+    iex> PrismaticClaude.SessionContext.Compressor.Extractor.extract_critical(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.Compressor.Extractor.extract_critical(arg_2)
+    iex> PrismaticClaude.SessionContext.Compressor.Extractor.extract_critical(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.Compressor.Extractor.extract_critical(arg_3)
+    iex> PrismaticClaude.SessionContext.Compressor.Extractor.extract_critical(arg_3)
     result
   """
   def extract_critical(sections) when is_map(sections) do
@@ -103,13 +103,13 @@ iex> PrismaticClaude.SessionContext.Compressor.Extractor.extract_critical(arg_3)
   @doc """
   Validates critical given critical.
 
-iex> PrismaticClaude.SessionContext.Compressor.Extractor.validate_critical(arg_1)
+    iex> PrismaticClaude.SessionContext.Compressor.Extractor.validate_critical(arg_1)
     {:ok, validated}
 
-iex> PrismaticClaude.SessionContext.Compressor.Extractor.validate_critical(arg_2)
+    iex> PrismaticClaude.SessionContext.Compressor.Extractor.validate_critical(arg_2)
     {:ok, validated}
 
-iex> PrismaticClaude.SessionContext.Compressor.Extractor.validate_critical(arg_3)
+    iex> PrismaticClaude.SessionContext.Compressor.Extractor.validate_critical(arg_3)
     {:ok, validated}
   """
   def validate_critical(critical) when is_map(critical) do
@@ -159,13 +159,13 @@ iex> PrismaticClaude.SessionContext.Compressor.Extractor.validate_critical(arg_3
   @doc """
   Executes merge critical.
 
-iex> PrismaticClaude.SessionContext.Compressor.Extractor.merge_critical([1])
+    iex> PrismaticClaude.SessionContext.Compressor.Extractor.merge_critical([1])
     result
 
-iex> PrismaticClaude.SessionContext.Compressor.Extractor.merge_critical([2])
+    iex> PrismaticClaude.SessionContext.Compressor.Extractor.merge_critical([2])
     result
 
-iex> PrismaticClaude.SessionContext.Compressor.Extractor.merge_critical([3])
+    iex> PrismaticClaude.SessionContext.Compressor.Extractor.merge_critical([3])
     result
   """
   def merge_critical(critical_list) when is_list(critical_list) do

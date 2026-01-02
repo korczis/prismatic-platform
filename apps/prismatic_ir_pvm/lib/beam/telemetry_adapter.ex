@@ -85,13 +85,13 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
   @doc """
   Starts link.
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.start_link(arg_1)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.start_link(arg_1)
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.start_link(arg_2)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.start_link(arg_2)
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.start_link(arg_3)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -121,13 +121,13 @@ iex> Prismatic.IR.BEAM.TelemetryAdapter.start_link(arg_3)
   @doc """
   Sets enabled given enabled.
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.set_enabled(arg_1)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.set_enabled(arg_1)
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.set_enabled(arg_2)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.set_enabled(arg_2)
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.set_enabled(arg_3)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.set_enabled(arg_3)
     result
   """
   def set_enabled(enabled) when is_boolean(enabled) do
@@ -149,13 +149,13 @@ iex> Prismatic.IR.BEAM.TelemetryAdapter.set_enabled(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.init([])
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.init([])
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.init([])
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.init([])
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.init([])
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.init([])
     result
   """
   def init(opts) do
@@ -195,13 +195,13 @@ iex> Prismatic.IR.BEAM.TelemetryAdapter.init([])
   @doc """
   Handles call given  from.
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_call(:value, arg_1, match_1)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_call(:value, arg_1, match_1)
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_call(:value, arg_2, match_2)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_call(:value, arg_2, match_2)
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_call(:value, arg_3, match_3)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_call(:value, arg_3, match_3)
     result
   """
   def handle_call(:get_metrics, _from, %{metrics_buffer: metrics} = state) do
@@ -266,13 +266,13 @@ iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_call(:value, arg_3, match_3)
   @doc """
   Handles info.
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_info(:value, match_1)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_info(:value, match_1)
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_info(:value, match_2)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_info(:value, match_2)
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_info(:value, match_3)
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_info(:value, match_3)
     result
   """
   def handle_info(:update_capabilities, %{enabled: false} = state) do
@@ -291,13 +291,13 @@ iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_info(:value, match_3)
   @doc """
   Executes terminate.
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.terminate(arg_1, %{key: "value"})
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.terminate(arg_1, %{key: "value"})
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.terminate(arg_2, %{key: "value"})
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.terminate(arg_2, %{key: "value"})
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.terminate(arg_3, %{key: "value"})
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.terminate(arg_3, %{key: "value"})
     result
   """
   def terminate(_reason, %{telemetry_handlers: handlers}) do
@@ -343,13 +343,13 @@ iex> Prismatic.IR.BEAM.TelemetryAdapter.terminate(arg_3, %{key: "value"})
   @doc """
   Handles telemetry event given event name and given measurements and given metadata and from the map.
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_telemetry_event("name_1", arg_1, arg_1, %{key: "value"})
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_telemetry_event("name_1", arg_1, arg_1, %{key: "value"})
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_telemetry_event("name_2", arg_2, arg_2, %{key: "value"})
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_telemetry_event("name_2", arg_2, arg_2, %{key: "value"})
     result
 
-iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_telemetry_event("name_3", arg_3, arg_3, %{key: "value"})
+    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_telemetry_event("name_3", arg_3, arg_3, %{key: "value"})
     result
   """
   def handle_telemetry_event(event_name, measurements, metadata, %{adapter_pid: pid}) do

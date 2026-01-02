@@ -107,13 +107,13 @@ defmodule PrismaticCore.Schema.LLM.Prompt do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.LLM.Prompt.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.LLM.Prompt.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.LLM.Prompt.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.LLM.Prompt.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.LLM.Prompt.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.LLM.Prompt.changeset(arg_3, %{})
     result
   """
   def changeset(prompt, attrs) do
@@ -159,13 +159,13 @@ iex> PrismaticCore.Schema.LLM.Prompt.changeset(arg_3, %{})
   @doc """
   Executes version changeset.
 
-iex> PrismaticCore.Schema.LLM.Prompt.version_changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.LLM.Prompt.version_changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.LLM.Prompt.version_changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.LLM.Prompt.version_changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.LLM.Prompt.version_changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.LLM.Prompt.version_changeset(arg_3, %{})
     result
   """
   def version_changeset(base_prompt, attrs) do
@@ -248,13 +248,13 @@ iex> PrismaticCore.Schema.LLM.Prompt.version_changeset(arg_3, %{})
   @doc """
   Executes extract variables.
 
-iex> PrismaticCore.Schema.LLM.Prompt.extract_variables(arg_1)
+    iex> PrismaticCore.Schema.LLM.Prompt.extract_variables(arg_1)
     result
 
-iex> PrismaticCore.Schema.LLM.Prompt.extract_variables(arg_2)
+    iex> PrismaticCore.Schema.LLM.Prompt.extract_variables(arg_2)
     result
 
-iex> PrismaticCore.Schema.LLM.Prompt.extract_variables(arg_3)
+    iex> PrismaticCore.Schema.LLM.Prompt.extract_variables(arg_3)
     result
   """
   def extract_variables(template) when is_binary(template) do
@@ -287,13 +287,13 @@ iex> PrismaticCore.Schema.LLM.Prompt.extract_variables(arg_3)
   @doc """
   Validates variables schema data given variables.
 
-iex> PrismaticCore.Schema.LLM.Prompt.validate_variables_schema_data(arg_1)
+    iex> PrismaticCore.Schema.LLM.Prompt.validate_variables_schema_data(arg_1)
     {:ok, validated}
 
-iex> PrismaticCore.Schema.LLM.Prompt.validate_variables_schema_data(arg_2)
+    iex> PrismaticCore.Schema.LLM.Prompt.validate_variables_schema_data(arg_2)
     {:ok, validated}
 
-iex> PrismaticCore.Schema.LLM.Prompt.validate_variables_schema_data(arg_3)
+    iex> PrismaticCore.Schema.LLM.Prompt.validate_variables_schema_data(arg_3)
     {:ok, validated}
   """
   def validate_variables_schema_data(variables) when is_map(variables) do
@@ -336,13 +336,13 @@ iex> PrismaticCore.Schema.LLM.Prompt.validate_variables_schema_data(arg_3)
   @doc """
   Executes deterministic id.
 
-iex> PrismaticCore.Schema.LLM.Prompt.deterministic_id(arg_1, arg_1)
+    iex> PrismaticCore.Schema.LLM.Prompt.deterministic_id(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.LLM.Prompt.deterministic_id(arg_2, arg_2)
+    iex> PrismaticCore.Schema.LLM.Prompt.deterministic_id(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.LLM.Prompt.deterministic_id(arg_3, arg_3)
+    iex> PrismaticCore.Schema.LLM.Prompt.deterministic_id(arg_3, arg_3)
     result
   """
   def deterministic_id(slug, version) do

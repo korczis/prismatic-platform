@@ -76,13 +76,13 @@ defmodule PrismaticIrPvm.Stores.ExecutionStore do
   @doc """
   Creates execution given attrs.
 
-iex> PrismaticIrPvm.Stores.ExecutionStore.create_execution(%{})
+    iex> PrismaticIrPvm.Stores.ExecutionStore.create_execution(%{})
     {:ok, struct}
 
-iex> PrismaticIrPvm.Stores.ExecutionStore.create_execution(%{})
+    iex> PrismaticIrPvm.Stores.ExecutionStore.create_execution(%{})
     {:ok, struct}
 
-iex> PrismaticIrPvm.Stores.ExecutionStore.create_execution(%{})
+    iex> PrismaticIrPvm.Stores.ExecutionStore.create_execution(%{})
     {:ok, struct}
   """
   def create_execution(attrs) do
@@ -109,13 +109,13 @@ iex> PrismaticIrPvm.Stores.ExecutionStore.create_execution(%{})
   @doc """
   Deletes execution.
 
-iex> PrismaticIrPvm.Stores.ExecutionStore.delete_execution(match_1)
+    iex> PrismaticIrPvm.Stores.ExecutionStore.delete_execution(match_1)
     :ok
 
-iex> PrismaticIrPvm.Stores.ExecutionStore.delete_execution(match_2)
+    iex> PrismaticIrPvm.Stores.ExecutionStore.delete_execution(match_2)
     :ok
 
-iex> PrismaticIrPvm.Stores.ExecutionStore.delete_execution(match_3)
+    iex> PrismaticIrPvm.Stores.ExecutionStore.delete_execution(match_3)
     :ok
   """
   def delete_execution(%Execution{} = execution) do
@@ -129,13 +129,13 @@ iex> PrismaticIrPvm.Stores.ExecutionStore.delete_execution(match_3)
   @doc """
   Executes change execution.
 
-iex> PrismaticIrPvm.Stores.ExecutionStore.change_execution(match_1, arg_1)
+    iex> PrismaticIrPvm.Stores.ExecutionStore.change_execution(match_1, arg_1)
     result
 
-iex> PrismaticIrPvm.Stores.ExecutionStore.change_execution(match_2, arg_2)
+    iex> PrismaticIrPvm.Stores.ExecutionStore.change_execution(match_2, arg_2)
     result
 
-iex> PrismaticIrPvm.Stores.ExecutionStore.change_execution(match_3, arg_3)
+    iex> PrismaticIrPvm.Stores.ExecutionStore.change_execution(match_3, arg_3)
     result
   """
   def change_execution(%Execution{} = execution, attrs \\ %{}) do

@@ -28,13 +28,13 @@ defmodule Mix.Tasks.Prismatic.Claude.Import do
   @doc """
   Executes run.
 
-iex> Mix.Tasks.Prismatic.Claude.Import.run([1])
+    iex> Mix.Tasks.Prismatic.Claude.Import.run([1])
     result
 
-iex> Mix.Tasks.Prismatic.Claude.Import.run([1])
+    iex> Mix.Tasks.Prismatic.Claude.Import.run([1])
     result
 
-iex> Mix.Tasks.Prismatic.Claude.Import.run([1])
+    iex> Mix.Tasks.Prismatic.Claude.Import.run([1])
     result
   """
   def run([path]) do

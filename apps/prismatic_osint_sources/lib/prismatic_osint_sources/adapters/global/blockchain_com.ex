@@ -56,13 +56,13 @@ defmodule PrismaticOsintSources.Adapters.Global.BlockchainCom do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.init([])
     result
   """
   def init(opts) do
@@ -78,13 +78,13 @@ iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -113,13 +113,13 @@ iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.run(arg_3, %{})
   @doc """
   Gets address given address and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_address(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_address(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_address(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_address(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_address(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_address(arg_3, %{})
     {:ok, result}
   """
   def get_address(address, state) do
@@ -134,13 +134,13 @@ iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_address(arg_3, %{})
   @doc """
   Gets balance given address and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_balance(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_balance(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_balance(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_balance(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_balance(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_balance(arg_3, %{})
     {:ok, result}
   """
   def get_balance(address, state) do
@@ -163,13 +163,13 @@ iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_balance(arg_3, %{})
   @doc """
   Gets transaction given tx hash and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_transaction(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_transaction(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_transaction(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_transaction(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_transaction(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_transaction(arg_3, %{})
     {:ok, result}
   """
   def get_transaction(tx_hash, state) do
@@ -184,13 +184,13 @@ iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_transaction(arg_3, 
   @doc """
   Gets block given block hash and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_block(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_block(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_block(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_block(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_block(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_block(arg_3, %{})
     {:ok, result}
   """
   def get_block(block_hash, state) do
@@ -205,13 +205,13 @@ iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_block(arg_3, %{})
   @doc """
   Gets unspent given address and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_unspent(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_unspent(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_unspent(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_unspent(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_unspent(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_unspent(arg_3, %{})
     {:ok, result}
   """
   def get_unspent(address, state) do

@@ -421,13 +421,13 @@ defmodule PrismaticCore.MonteCarlo.Distribution do
   @doc """
   Executes standard normal cdf.
 
-iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_cdf(arg_1)
+    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_cdf(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_cdf(arg_2)
+    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_cdf(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_cdf(arg_3)
+    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_cdf(arg_3)
     result
   """
   def standard_normal_cdf(x) do
@@ -443,13 +443,13 @@ iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_cdf(arg_3)
   @doc """
   Executes standard normal quantile.
 
-iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(arg_1)
+    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(arg_2)
+    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(arg_3)
+    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(arg_3)
     result
   """
   def standard_normal_quantile(p) when p > 0 and p < 1 do
@@ -534,13 +534,13 @@ iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(arg_3)
   @doc """
   Executes gamma.
 
-iex> PrismaticCore.MonteCarlo.Distribution.gamma(arg_1)
+    iex> PrismaticCore.MonteCarlo.Distribution.gamma(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.gamma(arg_2)
+    iex> PrismaticCore.MonteCarlo.Distribution.gamma(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.gamma(arg_3)
+    iex> PrismaticCore.MonteCarlo.Distribution.gamma(arg_3)
     result
   """
   def gamma(x) when x > 0 do
@@ -592,13 +592,13 @@ iex> PrismaticCore.MonteCarlo.Distribution.gamma(arg_3)
   @doc """
   Executes log gamma.
 
-iex> PrismaticCore.MonteCarlo.Distribution.log_gamma(arg_1)
+    iex> PrismaticCore.MonteCarlo.Distribution.log_gamma(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.log_gamma(arg_2)
+    iex> PrismaticCore.MonteCarlo.Distribution.log_gamma(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.log_gamma(arg_3)
+    iex> PrismaticCore.MonteCarlo.Distribution.log_gamma(arg_3)
     result
   """
   def log_gamma(x) when x > 0 do
@@ -612,13 +612,13 @@ iex> PrismaticCore.MonteCarlo.Distribution.log_gamma(arg_3)
   @doc """
   Executes beta.
 
-iex> PrismaticCore.MonteCarlo.Distribution.beta(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Distribution.beta(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.beta(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Distribution.beta(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.beta(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Distribution.beta(arg_3, arg_3)
     result
   """
   def beta(a, b) when a > 0 and b > 0 do
@@ -632,13 +632,13 @@ iex> PrismaticCore.MonteCarlo.Distribution.beta(arg_3, arg_3)
   @doc """
   Executes log beta.
 
-iex> PrismaticCore.MonteCarlo.Distribution.log_beta(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Distribution.log_beta(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.log_beta(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Distribution.log_beta(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.log_beta(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Distribution.log_beta(arg_3, arg_3)
     result
   """
   def log_beta(a, b) when a > 0 and b > 0 do
@@ -654,13 +654,13 @@ iex> PrismaticCore.MonteCarlo.Distribution.log_beta(arg_3, arg_3)
   @doc """
   Executes incomplete beta.
 
-iex> PrismaticCore.MonteCarlo.Distribution.incomplete_beta(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_beta(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.incomplete_beta(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_beta(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.incomplete_beta(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_beta(arg_3, arg_3, arg_3)
     result
   """
   def incomplete_beta(x, a, b) when x >= 0 and x <= 1 and a > 0 and b > 0 do
@@ -725,13 +725,13 @@ iex> PrismaticCore.MonteCarlo.Distribution.incomplete_beta(arg_3, arg_3, arg_3)
   @doc """
   Executes incomplete gamma.
 
-iex> PrismaticCore.MonteCarlo.Distribution.incomplete_gamma(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_gamma(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.incomplete_gamma(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_gamma(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distribution.incomplete_gamma(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_gamma(arg_3, arg_3)
     result
   """
   def incomplete_gamma(a, x) when a > 0 and x >= 0 do

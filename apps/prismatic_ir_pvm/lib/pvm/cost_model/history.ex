@@ -78,13 +78,13 @@ defmodule PVM.CostModel.History do
   @doc """
   Starts link.
 
-iex> PVM.CostModel.History.start_link(arg_1)
+    iex> PVM.CostModel.History.start_link(arg_1)
     result
 
-iex> PVM.CostModel.History.start_link(arg_2)
+    iex> PVM.CostModel.History.start_link(arg_2)
     result
 
-iex> PVM.CostModel.History.start_link(arg_3)
+    iex> PVM.CostModel.History.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -107,13 +107,13 @@ iex> PVM.CostModel.History.start_link(arg_3)
   @doc """
   Executes record execution.
 
-iex> PVM.CostModel.History.record_execution("id_1", arg_1, arg_1, arg_1, arg_1)
+    iex> PVM.CostModel.History.record_execution("id_1", arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PVM.CostModel.History.record_execution("id_2", arg_2, arg_2, arg_2, arg_2)
+    iex> PVM.CostModel.History.record_execution("id_2", arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PVM.CostModel.History.record_execution("id_3", arg_3, arg_3, arg_3, arg_3)
+    iex> PVM.CostModel.History.record_execution("id_3", arg_3, arg_3, arg_3, arg_3)
     result
   """
   def record_execution(execution_id, instruction_op, estimated, actual, opts \\ []) do
@@ -127,13 +127,13 @@ iex> PVM.CostModel.History.record_execution("id_3", arg_3, arg_3, arg_3, arg_3)
   @doc """
   Executes record batch.
 
-iex> PVM.CostModel.History.record_batch(arg_1)
+    iex> PVM.CostModel.History.record_batch(arg_1)
     result
 
-iex> PVM.CostModel.History.record_batch(arg_2)
+    iex> PVM.CostModel.History.record_batch(arg_2)
     result
 
-iex> PVM.CostModel.History.record_batch(arg_3)
+    iex> PVM.CostModel.History.record_batch(arg_3)
     result
   """
   def record_batch(records) do
@@ -152,13 +152,13 @@ iex> PVM.CostModel.History.record_batch(arg_3)
   @doc """
   Gets average cost given instruction op.
 
-iex> PVM.CostModel.History.get_average_cost(arg_1)
+    iex> PVM.CostModel.History.get_average_cost(arg_1)
     {:ok, result}
 
-iex> PVM.CostModel.History.get_average_cost(arg_2)
+    iex> PVM.CostModel.History.get_average_cost(arg_2)
     {:ok, result}
 
-iex> PVM.CostModel.History.get_average_cost(arg_3)
+    iex> PVM.CostModel.History.get_average_cost(arg_3)
     {:ok, result}
   """
   def get_average_cost(instruction_op) do
@@ -181,13 +181,13 @@ iex> PVM.CostModel.History.get_average_cost(arg_3)
   @doc """
   Gets calibration factor given instruction op.
 
-iex> PVM.CostModel.History.get_calibration_factor(arg_1)
+    iex> PVM.CostModel.History.get_calibration_factor(arg_1)
     {:ok, result}
 
-iex> PVM.CostModel.History.get_calibration_factor(arg_2)
+    iex> PVM.CostModel.History.get_calibration_factor(arg_2)
     {:ok, result}
 
-iex> PVM.CostModel.History.get_calibration_factor(arg_3)
+    iex> PVM.CostModel.History.get_calibration_factor(arg_3)
     {:ok, result}
   """
   def get_calibration_factor(instruction_op) do
@@ -231,13 +231,13 @@ iex> PVM.CostModel.History.get_calibration_factor(arg_3)
   @doc """
   Gets history given instruction op.
 
-iex> PVM.CostModel.History.get_history(arg_1, arg_1)
+    iex> PVM.CostModel.History.get_history(arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.CostModel.History.get_history(arg_2, arg_2)
+    iex> PVM.CostModel.History.get_history(arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.CostModel.History.get_history(arg_3, arg_3)
+    iex> PVM.CostModel.History.get_history(arg_3, arg_3)
     {:ok, result}
   """
   def get_history(instruction_op, opts \\ []) do
@@ -277,13 +277,13 @@ iex> PVM.CostModel.History.get_history(arg_3, arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PVM.CostModel.History.init([])
+    iex> PVM.CostModel.History.init([])
     result
 
-iex> PVM.CostModel.History.init([])
+    iex> PVM.CostModel.History.init([])
     result
 
-iex> PVM.CostModel.History.init([])
+    iex> PVM.CostModel.History.init([])
     result
   """
   def init(_opts) do
@@ -339,13 +339,13 @@ iex> PVM.CostModel.History.init([])
   @doc """
   Handles cast from 6-element tuple and given state.
 
-iex> PVM.CostModel.History.handle_cast({1, 1, 1, 1, 1, 1}, %{})
+    iex> PVM.CostModel.History.handle_cast({1, 1, 1, 1, 1, 1}, %{})
     result
 
-iex> PVM.CostModel.History.handle_cast({2, 2, 2, 2, 2, 2}, %{})
+    iex> PVM.CostModel.History.handle_cast({2, 2, 2, 2, 2, 2}, %{})
     result
 
-iex> PVM.CostModel.History.handle_cast({3, 3, 3, 3, 3, 3}, %{})
+    iex> PVM.CostModel.History.handle_cast({3, 3, 3, 3, 3, 3}, %{})
     result
   """
   def handle_cast(:calibrate, state) do
@@ -386,13 +386,13 @@ iex> PVM.CostModel.History.handle_cast({3, 3, 3, 3, 3, 3}, %{})
   @doc """
   Handles call given  from and given state.
 
-iex> PVM.CostModel.History.handle_call(arg_1, arg_1, %{})
+    iex> PVM.CostModel.History.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PVM.CostModel.History.handle_call(arg_2, arg_2, %{})
+    iex> PVM.CostModel.History.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PVM.CostModel.History.handle_call(arg_3, arg_3, %{})
+    iex> PVM.CostModel.History.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_all_calibration_factors, _from, state) do
@@ -466,13 +466,13 @@ iex> PVM.CostModel.History.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PVM.CostModel.History.handle_info(:value, %{})
+    iex> PVM.CostModel.History.handle_info(:value, %{})
     result
 
-iex> PVM.CostModel.History.handle_info(:value, %{})
+    iex> PVM.CostModel.History.handle_info(:value, %{})
     result
 
-iex> PVM.CostModel.History.handle_info(:value, %{})
+    iex> PVM.CostModel.History.handle_info(:value, %{})
     result
   """
   def handle_info(:periodic_calibration, state) do

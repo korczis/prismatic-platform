@@ -262,13 +262,13 @@ defmodule Darwinization.Config do
   @doc """
   Executes put.
 
-iex> Darwinization.Config.put(arg_1, arg_1)
+    iex> Darwinization.Config.put(arg_1, arg_1)
     result
 
-iex> Darwinization.Config.put(arg_2, arg_2)
+    iex> Darwinization.Config.put(arg_2, arg_2)
     result
 
-iex> Darwinization.Config.put(arg_3, arg_3)
+    iex> Darwinization.Config.put(arg_3, arg_3)
     result
   """
   def put(key, value) when is_atom(key) do
@@ -314,13 +314,13 @@ iex> Darwinization.Config.put(arg_3, arg_3)
   @doc """
   Validates config given config.
 
-iex> Darwinization.Config.validate_config(%{})
+    iex> Darwinization.Config.validate_config(%{})
     {:ok, validated}
 
-iex> Darwinization.Config.validate_config(%{})
+    iex> Darwinization.Config.validate_config(%{})
     {:ok, validated}
 
-iex> Darwinization.Config.validate_config(%{})
+    iex> Darwinization.Config.validate_config(%{})
     {:ok, validated}
   """
   def validate_config(config) do

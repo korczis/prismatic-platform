@@ -159,13 +159,13 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Behaviour do
   @doc """
   Executes discover.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.discover(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.discover(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.discover(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.discover(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.discover(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.discover(arg_3)
     result
   """
   def discover(category) do
@@ -183,13 +183,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.discover(arg_3)
   @doc """
   Runs benchmark given benchmark module.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_benchmark(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_benchmark(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_benchmark(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_benchmark(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_benchmark(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_benchmark(arg_3, arg_3)
     result
   """
   def run_benchmark(benchmark_module, opts \\ []) do
@@ -222,13 +222,13 @@ iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_benchmark(arg_3, arg_3)
   @doc """
   Runs all.
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_all(arg_1)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_all(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_all(arg_2)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_all(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_all(arg_3)
+    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_all(arg_3)
     result
   """
   def run_all(opts \\ []) do

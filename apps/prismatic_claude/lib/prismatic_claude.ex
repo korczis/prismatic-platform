@@ -23,13 +23,13 @@ defmodule PrismaticClaude do
   @doc """
   Loads and validate given path.
 
-iex> PrismaticClaude.load_and_validate("/path/to/file_1")
+    iex> PrismaticClaude.load_and_validate("/path/to/file_1")
     result
 
-iex> PrismaticClaude.load_and_validate("/path/to/file_2")
+    iex> PrismaticClaude.load_and_validate("/path/to/file_2")
     result
 
-iex> PrismaticClaude.load_and_validate("/path/to/file_3")
+    iex> PrismaticClaude.load_and_validate("/path/to/file_3")
     result
   """
   def load_and_validate(path) when is_binary(path) do
@@ -48,13 +48,13 @@ iex> PrismaticClaude.load_and_validate("/path/to/file_3")
   @doc """
   Converts to canonical given valid items.
 
-iex> PrismaticClaude.to_canonical("id_1")
+    iex> PrismaticClaude.to_canonical("id_1")
     converted_value
 
-iex> PrismaticClaude.to_canonical("id_2")
+    iex> PrismaticClaude.to_canonical("id_2")
     converted_value
 
-iex> PrismaticClaude.to_canonical("id_3")
+    iex> PrismaticClaude.to_canonical("id_3")
     converted_value
   """
   def to_canonical(valid_items) when is_list(valid_items) do
@@ -68,13 +68,13 @@ iex> PrismaticClaude.to_canonical("id_3")
   @doc """
   Executes export canonical.
 
-iex> PrismaticClaude.export_canonical(arg_1, arg_1)
+    iex> PrismaticClaude.export_canonical(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.export_canonical(arg_2, arg_2)
+    iex> PrismaticClaude.export_canonical(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.export_canonical(arg_3, arg_3)
+    iex> PrismaticClaude.export_canonical(arg_3, arg_3)
     result
   """
   def export_canonical(canon_items, out_dir) do

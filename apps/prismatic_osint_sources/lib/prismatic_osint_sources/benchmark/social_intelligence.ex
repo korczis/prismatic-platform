@@ -68,13 +68,13 @@ defmodule PrismaticOsintSources.Benchmark.SocialIntelligence do
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run(arg_1)
+    iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run(arg_2)
+    iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run(arg_3)
+    iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run(arg_3)
     result
   """
   def run(opts \\ []) do
@@ -115,13 +115,13 @@ iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run(arg_3)
   @doc """
   Runs quick.
 
-iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run_quick(arg_1)
+    iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run_quick(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run_quick(arg_2)
+    iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run_quick(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run_quick(arg_3)
+    iex> PrismaticOsintSources.Benchmark.SocialIntelligence.run_quick(arg_3)
     result
   """
   def run_quick(opts \\ []) do

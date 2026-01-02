@@ -55,13 +55,13 @@ defmodule Prismatic.Runtime.Topics do
   @doc """
   Executes run.
 
-iex> Prismatic.Runtime.Topics.run(arg_1)
+    iex> Prismatic.Runtime.Topics.run(arg_1)
     result
 
-iex> Prismatic.Runtime.Topics.run(arg_2)
+    iex> Prismatic.Runtime.Topics.run(arg_2)
     result
 
-iex> Prismatic.Runtime.Topics.run(arg_3)
+    iex> Prismatic.Runtime.Topics.run(arg_3)
     result
   """
   def run(event) when event in ~w(started status finished)a do
@@ -79,13 +79,13 @@ iex> Prismatic.Runtime.Topics.run(arg_3)
   @doc """
   Executes step.
 
-iex> Prismatic.Runtime.Topics.step(arg_1)
+    iex> Prismatic.Runtime.Topics.step(arg_1)
     result
 
-iex> Prismatic.Runtime.Topics.step(arg_2)
+    iex> Prismatic.Runtime.Topics.step(arg_2)
     result
 
-iex> Prismatic.Runtime.Topics.step(arg_3)
+    iex> Prismatic.Runtime.Topics.step(arg_3)
     result
   """
   def step(event) when event in ~w(enqueued started finished failed timeout retry)a do
@@ -143,13 +143,13 @@ iex> Prismatic.Runtime.Topics.step(arg_3)
   @doc """
   Executes extract event.
 
-iex> Prismatic.Runtime.Topics.extract_event(arg_1)
+    iex> Prismatic.Runtime.Topics.extract_event(arg_1)
     result
 
-iex> Prismatic.Runtime.Topics.extract_event(arg_2)
+    iex> Prismatic.Runtime.Topics.extract_event(arg_2)
     result
 
-iex> Prismatic.Runtime.Topics.extract_event(arg_3)
+    iex> Prismatic.Runtime.Topics.extract_event(arg_3)
     result
   """
   def extract_event(topic) when is_binary(topic) do

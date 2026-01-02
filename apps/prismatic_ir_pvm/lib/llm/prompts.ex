@@ -29,13 +29,13 @@ defmodule LLM.Prompts do
   @doc """
   Executes generate ir prompt.
 
-iex> LLM.Prompts.generate_ir_prompt(arg_1, arg_1)
+    iex> LLM.Prompts.generate_ir_prompt(arg_1, arg_1)
     result
 
-iex> LLM.Prompts.generate_ir_prompt(arg_2, arg_2)
+    iex> LLM.Prompts.generate_ir_prompt(arg_2, arg_2)
     result
 
-iex> LLM.Prompts.generate_ir_prompt(arg_3, arg_3)
+    iex> LLM.Prompts.generate_ir_prompt(arg_3, arg_3)
     result
   """
   def generate_ir_prompt(workflow_description, opts \\ []) do
@@ -367,13 +367,13 @@ iex> LLM.Prompts.generate_ir_prompt(arg_3, arg_3)
   @doc """
   Executes user prompt.
 
-iex> LLM.Prompts.user_prompt(arg_1)
+    iex> LLM.Prompts.user_prompt(arg_1)
     result
 
-iex> LLM.Prompts.user_prompt(arg_2)
+    iex> LLM.Prompts.user_prompt(arg_2)
     result
 
-iex> LLM.Prompts.user_prompt(arg_3)
+    iex> LLM.Prompts.user_prompt(arg_3)
     result
   """
   def user_prompt(workflow_description) do
@@ -395,13 +395,13 @@ iex> LLM.Prompts.user_prompt(arg_3)
   @doc """
   Executes validation feedback.
 
-iex> LLM.Prompts.validation_feedback(arg_1)
+    iex> LLM.Prompts.validation_feedback(arg_1)
     result
 
-iex> LLM.Prompts.validation_feedback(arg_2)
+    iex> LLM.Prompts.validation_feedback(arg_2)
     result
 
-iex> LLM.Prompts.validation_feedback(arg_3)
+    iex> LLM.Prompts.validation_feedback(arg_3)
     result
   """
   def validation_feedback(errors) when is_list(errors) do
@@ -425,13 +425,13 @@ iex> LLM.Prompts.validation_feedback(arg_3)
   @doc """
   Executes refinement prompt.
 
-iex> LLM.Prompts.refinement_prompt(arg_1, "id_1")
+    iex> LLM.Prompts.refinement_prompt(arg_1, "id_1")
     result
 
-iex> LLM.Prompts.refinement_prompt(arg_2, "id_2")
+    iex> LLM.Prompts.refinement_prompt(arg_2, "id_2")
     result
 
-iex> LLM.Prompts.refinement_prompt(arg_3, "id_3")
+    iex> LLM.Prompts.refinement_prompt(arg_3, "id_3")
     result
   """
   def refinement_prompt(original_workflow, validation_errors) do

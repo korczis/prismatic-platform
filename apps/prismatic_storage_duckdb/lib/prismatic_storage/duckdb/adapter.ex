@@ -293,13 +293,13 @@ defmodule PrismaticStorage.DuckDB.Adapter do
   @doc """
   Gets command given name.
 
-iex> PrismaticStorage.DuckDB.Adapter.get_command("name_1")
+    iex> PrismaticStorage.DuckDB.Adapter.get_command("name_1")
     {:ok, result}
 
-iex> PrismaticStorage.DuckDB.Adapter.get_command("name_2")
+    iex> PrismaticStorage.DuckDB.Adapter.get_command("name_2")
     {:ok, result}
 
-iex> PrismaticStorage.DuckDB.Adapter.get_command("name_3")
+    iex> PrismaticStorage.DuckDB.Adapter.get_command("name_3")
     {:ok, result}
   """
   def get_command(name) do

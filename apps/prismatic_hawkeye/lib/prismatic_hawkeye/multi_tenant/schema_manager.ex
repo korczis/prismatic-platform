@@ -80,13 +80,13 @@ defmodule PrismaticHawkeye.MultiTenant.SchemaManager do
   @doc """
   Creates schema given tenant id.
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema("id_1")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema("id_1")
     {:ok, struct}
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema("id_2")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema("id_2")
     {:ok, struct}
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema("id_3")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema("id_3")
     {:ok, struct}
   """
   def create_schema(tenant_id) when is_binary(tenant_id) do
@@ -103,13 +103,13 @@ iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema("id_3")
   @doc """
   Creates schema with name given tenant id and given schema name.
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema_with_name("id_1", "name_1")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema_with_name("id_1", "name_1")
     {:ok, struct}
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema_with_name("id_2", "name_2")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema_with_name("id_2", "name_2")
     {:ok, struct}
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema_with_name("id_3", "name_3")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema_with_name("id_3", "name_3")
     {:ok, struct}
   """
   def create_schema_with_name(tenant_id, schema_name) when is_binary(tenant_id) and is_binary(schema_name) do
@@ -162,13 +162,13 @@ iex> PrismaticHawkeye.MultiTenant.SchemaManager.create_schema_with_name("id_3", 
   @doc """
   Runs migrations given tenant id.
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.run_migrations("id_1")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.run_migrations("id_1")
     result
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.run_migrations("id_2")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.run_migrations("id_2")
     result
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.run_migrations("id_3")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.run_migrations("id_3")
     result
   """
   def run_migrations(tenant_id) when is_binary(tenant_id) do
@@ -207,13 +207,13 @@ iex> PrismaticHawkeye.MultiTenant.SchemaManager.run_migrations("id_3")
   @doc """
   Executes drop schema.
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema("id_1")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema("id_1")
     result
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema("id_2")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema("id_2")
     result
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema("id_3")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema("id_3")
     result
   """
   def drop_schema(tenant_id) when is_binary(tenant_id) do
@@ -230,13 +230,13 @@ iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema("id_3")
   @doc """
   Executes drop schema with name.
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema_with_name("id_1", "name_1")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema_with_name("id_1", "name_1")
     result
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema_with_name("id_2", "name_2")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema_with_name("id_2", "name_2")
     result
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema_with_name("id_3", "name_3")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema_with_name("id_3", "name_3")
     result
   """
   def drop_schema_with_name(tenant_id, schema_name) when is_binary(tenant_id) and is_binary(schema_name) do
@@ -284,13 +284,13 @@ iex> PrismaticHawkeye.MultiTenant.SchemaManager.drop_schema_with_name("id_3", "n
   @doc """
   Executes schema name for tenant.
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.schema_name_for_tenant("id_1")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.schema_name_for_tenant("id_1")
     result
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.schema_name_for_tenant("id_2")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.schema_name_for_tenant("id_2")
     result
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.schema_name_for_tenant("id_3")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.schema_name_for_tenant("id_3")
     result
   """
   def schema_name_for_tenant(tenant_id) when is_binary(tenant_id) do
@@ -377,13 +377,13 @@ iex> PrismaticHawkeye.MultiTenant.SchemaManager.schema_name_for_tenant("id_3")
   @doc """
   Sets search path given schema name.
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.set_search_path("name_1")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.set_search_path("name_1")
     result
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.set_search_path("name_2")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.set_search_path("name_2")
     result
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.set_search_path("name_3")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.set_search_path("name_3")
     result
   """
   def set_search_path(schema_name) when is_binary(schema_name) do
@@ -460,13 +460,13 @@ iex> PrismaticHawkeye.MultiTenant.SchemaManager.set_search_path("name_3")
   @doc """
   Gets schema size given schema name.
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.get_schema_size("name_1")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.get_schema_size("name_1")
     {:ok, result}
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.get_schema_size("name_2")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.get_schema_size("name_2")
     {:ok, result}
 
-iex> PrismaticHawkeye.MultiTenant.SchemaManager.get_schema_size("name_3")
+    iex> PrismaticHawkeye.MultiTenant.SchemaManager.get_schema_size("name_3")
     {:ok, result}
   """
   def get_schema_size(schema_name) when is_binary(schema_name) do

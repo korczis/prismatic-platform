@@ -55,13 +55,13 @@ defmodule PrismaticOsintSources.Adapters.Global.TwilioLookup do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.init([])
+    iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.init([])
+    iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.init([])
+    iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.init([])
     result
   """
   def init(opts) do
@@ -91,13 +91,13 @@ iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -126,13 +126,13 @@ iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.run(arg_3, %{})
   @doc """
   Executes lookup phone.
 
-iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.lookup_phone(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.lookup_phone(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.lookup_phone(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.lookup_phone(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.lookup_phone(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.lookup_phone(arg_3, %{})
     result
   """
   def lookup_phone(phone, state) do

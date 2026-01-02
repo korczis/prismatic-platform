@@ -426,13 +426,13 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
   @doc """
   Executes default summarize.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_3)
     result
   """
   def default_summarize([]), do: %{count: 0, mean: nil, std_dev: nil}

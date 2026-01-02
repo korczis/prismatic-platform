@@ -32,13 +32,13 @@ defmodule IR.Examples.E2EOSINT do
   @doc """
   Executes build.
 
-iex> IR.Examples.E2EOSINT.build(arg_1)
+    iex> IR.Examples.E2EOSINT.build(arg_1)
     result
 
-iex> IR.Examples.E2EOSINT.build(arg_2)
+    iex> IR.Examples.E2EOSINT.build(arg_2)
     result
 
-iex> IR.Examples.E2EOSINT.build(arg_3)
+    iex> IR.Examples.E2EOSINT.build(arg_3)
     result
   """
   def build(overrides \\ []) do

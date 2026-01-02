@@ -17,13 +17,13 @@ defmodule PVM.StateManager.Metrics do
   @doc """
   Initializes  given execution id.
 
-iex> PVM.StateManager.Metrics.init("id_1")
+    iex> PVM.StateManager.Metrics.init("id_1")
     result
 
-iex> PVM.StateManager.Metrics.init("id_2")
+    iex> PVM.StateManager.Metrics.init("id_2")
     result
 
-iex> PVM.StateManager.Metrics.init("id_3")
+    iex> PVM.StateManager.Metrics.init("id_3")
     result
   """
   def init(execution_id) do
@@ -58,13 +58,13 @@ iex> PVM.StateManager.Metrics.init("id_3")
   @doc """
   Executes record operation.
 
-iex> PVM.StateManager.Metrics.record_operation("id_1", arg_1, arg_1)
+    iex> PVM.StateManager.Metrics.record_operation("id_1", arg_1, arg_1)
     result
 
-iex> PVM.StateManager.Metrics.record_operation("id_2", arg_2, arg_2)
+    iex> PVM.StateManager.Metrics.record_operation("id_2", arg_2, arg_2)
     result
 
-iex> PVM.StateManager.Metrics.record_operation("id_3", arg_3, arg_3)
+    iex> PVM.StateManager.Metrics.record_operation("id_3", arg_3, arg_3)
     result
   """
   def record_operation(execution_id, operation, duration_us) do
@@ -92,13 +92,13 @@ iex> PVM.StateManager.Metrics.record_operation("id_3", arg_3, arg_3)
   @doc """
   Executes record cache.
 
-iex> PVM.StateManager.Metrics.record_cache("id_1", arg_1)
+    iex> PVM.StateManager.Metrics.record_cache("id_1", arg_1)
     result
 
-iex> PVM.StateManager.Metrics.record_cache("id_2", arg_2)
+    iex> PVM.StateManager.Metrics.record_cache("id_2", arg_2)
     result
 
-iex> PVM.StateManager.Metrics.record_cache("id_3", arg_3)
+    iex> PVM.StateManager.Metrics.record_cache("id_3", arg_3)
     result
   """
   def record_cache(execution_id, hit_or_miss) do
@@ -126,13 +126,13 @@ iex> PVM.StateManager.Metrics.record_cache("id_3", arg_3)
   @doc """
   Gets current given execution id.
 
-iex> PVM.StateManager.Metrics.get_current("id_1")
+    iex> PVM.StateManager.Metrics.get_current("id_1")
     {:ok, result}
 
-iex> PVM.StateManager.Metrics.get_current("id_2")
+    iex> PVM.StateManager.Metrics.get_current("id_2")
     {:ok, result}
 
-iex> PVM.StateManager.Metrics.get_current("id_3")
+    iex> PVM.StateManager.Metrics.get_current("id_3")
     {:ok, result}
   """
   def get_current(execution_id) do
@@ -166,13 +166,13 @@ iex> PVM.StateManager.Metrics.get_current("id_3")
   @doc """
   Executes cleanup.
 
-iex> PVM.StateManager.Metrics.cleanup("id_1")
+    iex> PVM.StateManager.Metrics.cleanup("id_1")
     result
 
-iex> PVM.StateManager.Metrics.cleanup("id_2")
+    iex> PVM.StateManager.Metrics.cleanup("id_2")
     result
 
-iex> PVM.StateManager.Metrics.cleanup("id_3")
+    iex> PVM.StateManager.Metrics.cleanup("id_3")
     result
   """
   def cleanup(execution_id) do

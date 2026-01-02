@@ -75,13 +75,13 @@ defmodule PVM.ExecutionSupervisor do
   @doc """
   Starts link.
 
-iex> PVM.ExecutionSupervisor.start_link(arg_1)
+    iex> PVM.ExecutionSupervisor.start_link(arg_1)
     result
 
-iex> PVM.ExecutionSupervisor.start_link(arg_2)
+    iex> PVM.ExecutionSupervisor.start_link(arg_2)
     result
 
-iex> PVM.ExecutionSupervisor.start_link(arg_3)
+    iex> PVM.ExecutionSupervisor.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -102,13 +102,13 @@ iex> PVM.ExecutionSupervisor.start_link(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PVM.ExecutionSupervisor.init([])
+    iex> PVM.ExecutionSupervisor.init([])
     result
 
-iex> PVM.ExecutionSupervisor.init([])
+    iex> PVM.ExecutionSupervisor.init([])
     result
 
-iex> PVM.ExecutionSupervisor.init([])
+    iex> PVM.ExecutionSupervisor.init([])
     result
   """
   def init(opts) do
@@ -179,13 +179,13 @@ iex> PVM.ExecutionSupervisor.init([])
   @doc """
   Gets child pid given child id.
 
-iex> PVM.ExecutionSupervisor.get_child_pid("id_1")
+    iex> PVM.ExecutionSupervisor.get_child_pid("id_1")
     {:ok, result}
 
-iex> PVM.ExecutionSupervisor.get_child_pid("id_2")
+    iex> PVM.ExecutionSupervisor.get_child_pid("id_2")
     {:ok, result}
 
-iex> PVM.ExecutionSupervisor.get_child_pid("id_3")
+    iex> PVM.ExecutionSupervisor.get_child_pid("id_3")
     {:ok, result}
   """
   def get_child_pid(child_id) do
@@ -252,13 +252,13 @@ iex> PVM.ExecutionSupervisor.get_child_pid("id_3")
   @doc """
   Executes restart child.
 
-iex> PVM.ExecutionSupervisor.restart_child("id_1")
+    iex> PVM.ExecutionSupervisor.restart_child("id_1")
     result
 
-iex> PVM.ExecutionSupervisor.restart_child("id_2")
+    iex> PVM.ExecutionSupervisor.restart_child("id_2")
     result
 
-iex> PVM.ExecutionSupervisor.restart_child("id_3")
+    iex> PVM.ExecutionSupervisor.restart_child("id_3")
     result
   """
   def restart_child(child_id) do
@@ -401,13 +401,13 @@ iex> PVM.ExecutionSupervisor.restart_child("id_3")
   @doc """
   Starts runtime ets given execution id.
 
-iex> PVM.ExecutionSupervisor.start_runtime_ets("id_1", arg_1)
+    iex> PVM.ExecutionSupervisor.start_runtime_ets("id_1", arg_1)
     result
 
-iex> PVM.ExecutionSupervisor.start_runtime_ets("id_2", arg_2)
+    iex> PVM.ExecutionSupervisor.start_runtime_ets("id_2", arg_2)
     result
 
-iex> PVM.ExecutionSupervisor.start_runtime_ets("id_3", arg_3)
+    iex> PVM.ExecutionSupervisor.start_runtime_ets("id_3", arg_3)
     result
   """
   def start_runtime_ets(execution_id, opts \\ []) do
@@ -452,13 +452,13 @@ iex> PVM.ExecutionSupervisor.start_runtime_ets("id_3", arg_3)
   @doc """
   Stops runtime ets given execution id.
 
-iex> PVM.ExecutionSupervisor.stop_runtime_ets("id_1")
+    iex> PVM.ExecutionSupervisor.stop_runtime_ets("id_1")
     result
 
-iex> PVM.ExecutionSupervisor.stop_runtime_ets("id_2")
+    iex> PVM.ExecutionSupervisor.stop_runtime_ets("id_2")
     result
 
-iex> PVM.ExecutionSupervisor.stop_runtime_ets("id_3")
+    iex> PVM.ExecutionSupervisor.stop_runtime_ets("id_3")
     result
   """
   def stop_runtime_ets(execution_id) do

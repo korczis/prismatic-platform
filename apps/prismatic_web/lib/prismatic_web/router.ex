@@ -1243,7 +1243,7 @@ defmodule PrismaticWeb.Router do
 
     # REDIRECT: Main beacon endpoint moved to /api/v1/visitor-intelligence/beacon
     # Using 307 to preserve POST method and request body
-    post "/", PrismaticWeb.API.RedirectController, :beacon_redirect
+    post "/", API.RedirectController, :beacon_redirect
 
     # Batch processing for high volume
     post "/batch", BeaconApiController, :batch

@@ -86,13 +86,13 @@ defmodule Darwinization.Storage do
   @doc """
   Starts link.
 
-iex> Darwinization.Storage.start_link(arg_1)
+    iex> Darwinization.Storage.start_link(arg_1)
     result
 
-iex> Darwinization.Storage.start_link(arg_2)
+    iex> Darwinization.Storage.start_link(arg_2)
     result
 
-iex> Darwinization.Storage.start_link(arg_3)
+    iex> Darwinization.Storage.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -112,13 +112,13 @@ iex> Darwinization.Storage.start_link(arg_3)
   @doc """
   Puts lineage.
 
-iex> Darwinization.Storage.put_lineage(match_1)
+    iex> Darwinization.Storage.put_lineage(match_1)
     result
 
-iex> Darwinization.Storage.put_lineage(match_2)
+    iex> Darwinization.Storage.put_lineage(match_2)
     result
 
-iex> Darwinization.Storage.put_lineage(match_3)
+    iex> Darwinization.Storage.put_lineage(match_3)
     result
   """
   def put_lineage(%Lineage{} = lineage) do
@@ -137,13 +137,13 @@ iex> Darwinization.Storage.put_lineage(match_3)
   @doc """
   Gets lineage given lineage id.
 
-iex> Darwinization.Storage.get_lineage("id_1")
+    iex> Darwinization.Storage.get_lineage("id_1")
     {:ok, result}
 
-iex> Darwinization.Storage.get_lineage("id_2")
+    iex> Darwinization.Storage.get_lineage("id_2")
     {:ok, result}
 
-iex> Darwinization.Storage.get_lineage("id_3")
+    iex> Darwinization.Storage.get_lineage("id_3")
     {:ok, result}
   """
   def get_lineage(lineage_id) when is_binary(lineage_id) do
@@ -169,13 +169,13 @@ iex> Darwinization.Storage.get_lineage("id_3")
   @doc """
   Lists lineages.
 
-iex> Darwinization.Storage.list_lineages(arg_1)
+    iex> Darwinization.Storage.list_lineages(arg_1)
     [...]
 
-iex> Darwinization.Storage.list_lineages(arg_2)
+    iex> Darwinization.Storage.list_lineages(arg_2)
     [...]
 
-iex> Darwinization.Storage.list_lineages(arg_3)
+    iex> Darwinization.Storage.list_lineages(arg_3)
     [...]
   """
   def list_lineages(filters \\ []) do
@@ -193,13 +193,13 @@ iex> Darwinization.Storage.list_lineages(arg_3)
   @doc """
   Puts fitness stats given lineage id.
 
-iex> Darwinization.Storage.put_fitness_stats("id_1", match_1)
+    iex> Darwinization.Storage.put_fitness_stats("id_1", match_1)
     result
 
-iex> Darwinization.Storage.put_fitness_stats("id_2", match_2)
+    iex> Darwinization.Storage.put_fitness_stats("id_2", match_2)
     result
 
-iex> Darwinization.Storage.put_fitness_stats("id_3", match_3)
+    iex> Darwinization.Storage.put_fitness_stats("id_3", match_3)
     result
   """
   def put_fitness_stats(lineage_id, %FitnessStats{} = stats) when is_binary(lineage_id) do
@@ -218,13 +218,13 @@ iex> Darwinization.Storage.put_fitness_stats("id_3", match_3)
   @doc """
   Gets fitness stats given lineage id.
 
-iex> Darwinization.Storage.get_fitness_stats("id_1")
+    iex> Darwinization.Storage.get_fitness_stats("id_1")
     {:ok, result}
 
-iex> Darwinization.Storage.get_fitness_stats("id_2")
+    iex> Darwinization.Storage.get_fitness_stats("id_2")
     {:ok, result}
 
-iex> Darwinization.Storage.get_fitness_stats("id_3")
+    iex> Darwinization.Storage.get_fitness_stats("id_3")
     {:ok, result}
   """
   def get_fitness_stats(lineage_id) when is_binary(lineage_id) do
@@ -243,13 +243,13 @@ iex> Darwinization.Storage.get_fitness_stats("id_3")
   @doc """
   Lists fitness stats.
 
-iex> Darwinization.Storage.list_fitness_stats(arg_1)
+    iex> Darwinization.Storage.list_fitness_stats(arg_1)
     [...]
 
-iex> Darwinization.Storage.list_fitness_stats(arg_2)
+    iex> Darwinization.Storage.list_fitness_stats(arg_2)
     [...]
 
-iex> Darwinization.Storage.list_fitness_stats(arg_3)
+    iex> Darwinization.Storage.list_fitness_stats(arg_3)
     [...]
   """
   def list_fitness_stats(filters \\ []) do
@@ -268,13 +268,13 @@ iex> Darwinization.Storage.list_fitness_stats(arg_3)
   @doc """
   Deletes lineage given lineage id.
 
-iex> Darwinization.Storage.delete_lineage("id_1")
+    iex> Darwinization.Storage.delete_lineage("id_1")
     :ok
 
-iex> Darwinization.Storage.delete_lineage("id_2")
+    iex> Darwinization.Storage.delete_lineage("id_2")
     :ok
 
-iex> Darwinization.Storage.delete_lineage("id_3")
+    iex> Darwinization.Storage.delete_lineage("id_3")
     :ok
   """
   def delete_lineage(lineage_id) when is_binary(lineage_id) do
@@ -300,13 +300,13 @@ iex> Darwinization.Storage.delete_lineage("id_3")
   @doc """
   Initializes  given opts.
 
-iex> Darwinization.Storage.init([])
+    iex> Darwinization.Storage.init([])
     result
 
-iex> Darwinization.Storage.init([])
+    iex> Darwinization.Storage.init([])
     result
 
-iex> Darwinization.Storage.init([])
+    iex> Darwinization.Storage.init([])
     result
   """
   def init(opts) do
@@ -379,13 +379,13 @@ iex> Darwinization.Storage.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> Darwinization.Storage.handle_call(arg_1, arg_1, %{})
+    iex> Darwinization.Storage.handle_call(arg_1, arg_1, %{})
     result
 
-iex> Darwinization.Storage.handle_call(arg_2, arg_2, %{})
+    iex> Darwinization.Storage.handle_call(arg_2, arg_2, %{})
     result
 
-iex> Darwinization.Storage.handle_call(arg_3, arg_3, %{})
+    iex> Darwinization.Storage.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:info, _from, state) do

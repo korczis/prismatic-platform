@@ -46,13 +46,13 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.GenericCoordinationBridge.start_link(arg_1)
+    iex> PrismaticClaude.GenericCoordinationBridge.start_link(arg_1)
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.start_link(arg_2)
+    iex> PrismaticClaude.GenericCoordinationBridge.start_link(arg_2)
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.start_link(arg_3)
+    iex> PrismaticClaude.GenericCoordinationBridge.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -64,13 +64,13 @@ iex> PrismaticClaude.GenericCoordinationBridge.start_link(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.GenericCoordinationBridge.init([])
+    iex> PrismaticClaude.GenericCoordinationBridge.init([])
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.init([])
+    iex> PrismaticClaude.GenericCoordinationBridge.init([])
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.init([])
+    iex> PrismaticClaude.GenericCoordinationBridge.init([])
     result
   """
   def init(opts) do
@@ -105,13 +105,13 @@ iex> PrismaticClaude.GenericCoordinationBridge.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
+    iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
+    iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
+    iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check, state) do
@@ -173,13 +173,13 @@ iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call({:query_coordination_state}, _from, state) do
@@ -202,13 +202,13 @@ iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_3, arg_3, %{})
   @doc """
   Executes coordinate task.
 
-iex> PrismaticClaude.GenericCoordinationBridge.coordinate_task(arg_1)
+    iex> PrismaticClaude.GenericCoordinationBridge.coordinate_task(arg_1)
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.coordinate_task(arg_2)
+    iex> PrismaticClaude.GenericCoordinationBridge.coordinate_task(arg_2)
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.coordinate_task(arg_3)
+    iex> PrismaticClaude.GenericCoordinationBridge.coordinate_task(arg_3)
     result
   """
   def coordinate_task(task_spec) do
@@ -230,13 +230,13 @@ iex> PrismaticClaude.GenericCoordinationBridge.coordinate_task(arg_3)
   @doc """
   Executes register coordination tool.
 
-iex> PrismaticClaude.GenericCoordinationBridge.register_coordination_tool(arg_1)
+    iex> PrismaticClaude.GenericCoordinationBridge.register_coordination_tool(arg_1)
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.register_coordination_tool(arg_2)
+    iex> PrismaticClaude.GenericCoordinationBridge.register_coordination_tool(arg_2)
     result
 
-iex> PrismaticClaude.GenericCoordinationBridge.register_coordination_tool(arg_3)
+    iex> PrismaticClaude.GenericCoordinationBridge.register_coordination_tool(arg_3)
     result
   """
   def register_coordination_tool(tool_spec) do

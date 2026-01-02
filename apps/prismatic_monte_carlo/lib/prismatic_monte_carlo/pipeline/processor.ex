@@ -157,13 +157,13 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
   @doc """
   Gets stats given processor.
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.get_stats(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.get_stats(arg_1)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.get_stats(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.get_stats(arg_2)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.get_stats(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(processor) do
@@ -177,13 +177,13 @@ iex> PrismaticMonteCarlo.Pipeline.Processor.get_stats(arg_3)
   @doc """
   Gets state given processor.
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.get_state(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.get_state(arg_1)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.get_state(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.get_state(arg_2)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.get_state(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.get_state(arg_3)
     {:ok, result}
   """
   def get_state(processor) do
@@ -197,13 +197,13 @@ iex> PrismaticMonteCarlo.Pipeline.Processor.get_state(arg_3)
   @doc """
   Executes reset.
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.reset(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.reset(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.reset(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.reset(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.reset(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.reset(arg_3, arg_3)
     result
   """
   def reset(processor, opts \\ []) do
@@ -217,13 +217,13 @@ iex> PrismaticMonteCarlo.Pipeline.Processor.reset(arg_3, arg_3)
   @doc """
   Updates transform given processor and given transform.
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.update_transform(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.update_transform(arg_1, arg_1)
     {:ok, updated}
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.update_transform(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.update_transform(arg_2, arg_2)
     {:ok, updated}
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.update_transform(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.update_transform(arg_3, arg_3)
     {:ok, updated}
   """
   def update_transform(processor, transform) do
@@ -237,13 +237,13 @@ iex> PrismaticMonteCarlo.Pipeline.Processor.update_transform(arg_3, arg_3)
   @doc """
   Updates filter given processor and given filter.
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.update_filter(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.update_filter(arg_1, arg_1)
     {:ok, updated}
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.update_filter(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.update_filter(arg_2, arg_2)
     {:ok, updated}
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.update_filter(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Processor.update_filter(arg_3, arg_3)
     {:ok, updated}
   """
   def update_filter(processor, filter) do
@@ -259,13 +259,13 @@ iex> PrismaticMonteCarlo.Pipeline.Processor.update_filter(arg_3, arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.init([])
+    iex> PrismaticMonteCarlo.Pipeline.Processor.init([])
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.init([])
+    iex> PrismaticMonteCarlo.Pipeline.Processor.init([])
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.init([])
+    iex> PrismaticMonteCarlo.Pipeline.Processor.init([])
     result
   """
   def init(opts) do
@@ -298,13 +298,13 @@ iex> PrismaticMonteCarlo.Pipeline.Processor.init([])
   @doc """
   Handles events given events and given  from and given state.
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.handle_events(arg_1, arg_1, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Processor.handle_events(arg_1, arg_1, %{})
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.handle_events(arg_2, arg_2, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Processor.handle_events(arg_2, arg_2, %{})
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.handle_events(arg_3, arg_3, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Processor.handle_events(arg_3, arg_3, %{})
     result
   """
   def handle_events(events, _from, state) do
@@ -317,13 +317,13 @@ iex> PrismaticMonteCarlo.Pipeline.Processor.handle_events(arg_3, arg_3, %{})
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.handle_call(:value, arg_1, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Processor.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.handle_call(:value, arg_2, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Processor.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Processor.handle_call(:value, arg_3, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Processor.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do

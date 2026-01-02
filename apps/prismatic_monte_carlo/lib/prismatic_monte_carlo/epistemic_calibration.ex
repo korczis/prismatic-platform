@@ -336,13 +336,13 @@ defmodule PrismaticMonteCarlo.EpistemicCalibration do
   @doc """
   Starts confidence stream given config.
 
-iex> PrismaticMonteCarlo.EpistemicCalibration.start_confidence_stream(%{})
+    iex> PrismaticMonteCarlo.EpistemicCalibration.start_confidence_stream(%{})
     result
 
-iex> PrismaticMonteCarlo.EpistemicCalibration.start_confidence_stream(%{})
+    iex> PrismaticMonteCarlo.EpistemicCalibration.start_confidence_stream(%{})
     result
 
-iex> PrismaticMonteCarlo.EpistemicCalibration.start_confidence_stream(%{})
+    iex> PrismaticMonteCarlo.EpistemicCalibration.start_confidence_stream(%{})
     result
   """
   def start_confidence_stream(config) do

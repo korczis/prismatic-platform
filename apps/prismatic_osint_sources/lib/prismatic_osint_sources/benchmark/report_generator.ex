@@ -74,13 +74,13 @@ defmodule PrismaticOsintSources.Benchmark.ReportGenerator do
   @doc """
   Executes generate markdown.
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(arg_1, arg_1)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(arg_2, arg_2)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(arg_3, arg_3)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(arg_3, arg_3)
     result
   """
   def generate_markdown(results, opts \\ []) do
@@ -146,13 +146,13 @@ iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(arg_3, ar
   @doc """
   Executes generate json.
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(arg_1, arg_1)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(arg_2, arg_2)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(arg_3, arg_3)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(arg_3, arg_3)
     result
   """
   def generate_json(results, opts \\ []) do
@@ -184,13 +184,13 @@ iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(arg_3, arg_3)
   @doc """
   Saves report given content and given path.
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.save_report(arg_1, "/path/to/file_1", arg_1)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.save_report(arg_1, "/path/to/file_1", arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.save_report(arg_2, "/path/to/file_2", arg_2)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.save_report(arg_2, "/path/to/file_2", arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.save_report(arg_3, "/path/to/file_3", arg_3)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.save_report(arg_3, "/path/to/file_3", arg_3)
     result
   """
   def save_report(content, path, format \\ :markdown) do
@@ -214,13 +214,13 @@ iex> PrismaticOsintSources.Benchmark.ReportGenerator.save_report(arg_3, "/path/t
   @doc """
   Gets budget given operation.
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.get_budget(arg_1)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.get_budget(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.get_budget(arg_2)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.get_budget(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Benchmark.ReportGenerator.get_budget(arg_3)
+    iex> PrismaticOsintSources.Benchmark.ReportGenerator.get_budget(arg_3)
     {:ok, result}
   """
   def get_budget(operation) do

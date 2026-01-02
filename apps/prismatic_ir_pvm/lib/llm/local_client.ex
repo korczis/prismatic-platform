@@ -57,13 +57,13 @@ defmodule LLM.LocalClient do
   @doc """
   Executes generate.
 
-iex> LLM.LocalClient.generate(arg_1, arg_1)
+    iex> LLM.LocalClient.generate(arg_1, arg_1)
     result
 
-iex> LLM.LocalClient.generate(arg_2, arg_2)
+    iex> LLM.LocalClient.generate(arg_2, arg_2)
     result
 
-iex> LLM.LocalClient.generate(arg_3, arg_3)
+    iex> LLM.LocalClient.generate(arg_3, arg_3)
     result
   """
   def generate(prompt, opts \\ []) do
@@ -96,13 +96,13 @@ iex> LLM.LocalClient.generate(arg_3, arg_3)
   @doc """
   Executes test connection.
 
-iex> LLM.LocalClient.test_connection(arg_1)
+    iex> LLM.LocalClient.test_connection(arg_1)
     result
 
-iex> LLM.LocalClient.test_connection(arg_2)
+    iex> LLM.LocalClient.test_connection(arg_2)
     result
 
-iex> LLM.LocalClient.test_connection(arg_3)
+    iex> LLM.LocalClient.test_connection(arg_3)
     result
   """
   def test_connection(opts \\ []) do

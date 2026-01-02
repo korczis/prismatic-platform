@@ -329,13 +329,13 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Sampler do
   @doc """
   Executes default sample n.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.default_sample_n(arg_1, %{}, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.default_sample_n(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.default_sample_n(arg_2, %{}, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.default_sample_n(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.default_sample_n(arg_3, %{}, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.default_sample_n(arg_3, %{}, arg_3)
     result
   """
   def default_sample_n(module, state, n) do
@@ -394,13 +394,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.default_sample_n(arg_3, %{}, ar
   @doc """
   Converts to stream with state given module and given initial state.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.to_stream_with_state(arg_1, %{})
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.to_stream_with_state(arg_1, %{})
     converted_value
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.to_stream_with_state(arg_2, %{})
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.to_stream_with_state(arg_2, %{})
     converted_value
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.to_stream_with_state(arg_3, %{})
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.to_stream_with_state(arg_3, %{})
     converted_value
   """
   def to_stream_with_state(module, initial_state) do
@@ -428,13 +428,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.to_stream_with_state(arg_3, %{}
   @doc """
   Executes run.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.run(arg_1, %{}, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.run(arg_1, %{}, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.run(arg_2, %{}, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.run(arg_2, %{}, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.run(arg_3, %{}, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.run(arg_3, %{}, arg_3, arg_3)
     result
   """
   def run(module, initial_state, n, opts \\ []) do
@@ -493,13 +493,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.run(arg_3, %{}, arg_3, arg_3)
   @doc """
   Executes transform.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.transform(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.transform(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.transform(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.transform(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.transform(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.transform(arg_3, arg_3)
     result
   """
   def transform(module, transform_fn) do

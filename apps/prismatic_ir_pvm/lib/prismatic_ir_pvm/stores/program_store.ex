@@ -69,13 +69,13 @@ defmodule PrismaticIrPvm.Stores.ProgramStore do
   @doc """
   Creates program given attrs.
 
-iex> PrismaticIrPvm.Stores.ProgramStore.create_program(%{})
+    iex> PrismaticIrPvm.Stores.ProgramStore.create_program(%{})
     {:ok, struct}
 
-iex> PrismaticIrPvm.Stores.ProgramStore.create_program(%{})
+    iex> PrismaticIrPvm.Stores.ProgramStore.create_program(%{})
     {:ok, struct}
 
-iex> PrismaticIrPvm.Stores.ProgramStore.create_program(%{})
+    iex> PrismaticIrPvm.Stores.ProgramStore.create_program(%{})
     {:ok, struct}
   """
   def create_program(attrs) do
@@ -102,13 +102,13 @@ iex> PrismaticIrPvm.Stores.ProgramStore.create_program(%{})
   @doc """
   Deletes program.
 
-iex> PrismaticIrPvm.Stores.ProgramStore.delete_program(match_1)
+    iex> PrismaticIrPvm.Stores.ProgramStore.delete_program(match_1)
     :ok
 
-iex> PrismaticIrPvm.Stores.ProgramStore.delete_program(match_2)
+    iex> PrismaticIrPvm.Stores.ProgramStore.delete_program(match_2)
     :ok
 
-iex> PrismaticIrPvm.Stores.ProgramStore.delete_program(match_3)
+    iex> PrismaticIrPvm.Stores.ProgramStore.delete_program(match_3)
     :ok
   """
   def delete_program(%PVMProgram{} = program) do
@@ -122,13 +122,13 @@ iex> PrismaticIrPvm.Stores.ProgramStore.delete_program(match_3)
   @doc """
   Executes change program.
 
-iex> PrismaticIrPvm.Stores.ProgramStore.change_program(match_1, arg_1)
+    iex> PrismaticIrPvm.Stores.ProgramStore.change_program(match_1, arg_1)
     result
 
-iex> PrismaticIrPvm.Stores.ProgramStore.change_program(match_2, arg_2)
+    iex> PrismaticIrPvm.Stores.ProgramStore.change_program(match_2, arg_2)
     result
 
-iex> PrismaticIrPvm.Stores.ProgramStore.change_program(match_3, arg_3)
+    iex> PrismaticIrPvm.Stores.ProgramStore.change_program(match_3, arg_3)
     result
   """
   def change_program(%PVMProgram{} = program, attrs \\ %{}) do

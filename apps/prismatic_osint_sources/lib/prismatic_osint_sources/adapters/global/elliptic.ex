@@ -55,13 +55,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.init([])
     result
   """
   def init(opts) do
@@ -91,13 +91,13 @@ iex> PrismaticOsintSources.Adapters.Global.Elliptic.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -126,13 +126,13 @@ iex> PrismaticOsintSources.Adapters.Global.Elliptic.run(arg_3, %{})
   @doc """
   Executes analyze wallet.
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(arg_3, arg_3, %{})
     result
   """
   def analyze_wallet(blockchain, address, state) do
@@ -157,13 +157,13 @@ iex> PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(arg_3, arg_3,
   @doc """
   Executes screen transaction.
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(arg_3, arg_3, %{})
     result
   """
   def screen_transaction(blockchain, tx_hash, state) do

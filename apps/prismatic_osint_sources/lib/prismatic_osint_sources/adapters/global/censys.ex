@@ -66,13 +66,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Censys do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Censys.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Censys.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Censys.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Censys.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Censys.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Censys.init([])
     result
   """
   def init(opts) do
@@ -103,13 +103,13 @@ iex> PrismaticOsintSources.Adapters.Global.Censys.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Censys.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Censys.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Censys.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Censys.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Censys.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Censys.run(arg_3, %{})
     result
   """
   def run(subject, state) do

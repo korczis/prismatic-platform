@@ -134,13 +134,13 @@ defmodule Darwinization.Schemas.FitnessStatsSchema do
   @doc """
   Executes changeset.
 
-iex> Darwinization.Schemas.FitnessStatsSchema.changeset(arg_1, %{})
+    iex> Darwinization.Schemas.FitnessStatsSchema.changeset(arg_1, %{})
     result
 
-iex> Darwinization.Schemas.FitnessStatsSchema.changeset(arg_2, %{})
+    iex> Darwinization.Schemas.FitnessStatsSchema.changeset(arg_2, %{})
     result
 
-iex> Darwinization.Schemas.FitnessStatsSchema.changeset(arg_3, %{})
+    iex> Darwinization.Schemas.FitnessStatsSchema.changeset(arg_3, %{})
     result
   """
   def changeset(stats, attrs) do
@@ -188,13 +188,13 @@ iex> Darwinization.Schemas.FitnessStatsSchema.changeset(arg_3, %{})
   @doc """
   Converts to domain.
 
-iex> Darwinization.Schemas.FitnessStatsSchema.to_domain(match_1)
+    iex> Darwinization.Schemas.FitnessStatsSchema.to_domain(match_1)
     converted_value
 
-iex> Darwinization.Schemas.FitnessStatsSchema.to_domain(match_2)
+    iex> Darwinization.Schemas.FitnessStatsSchema.to_domain(match_2)
     converted_value
 
-iex> Darwinization.Schemas.FitnessStatsSchema.to_domain(match_3)
+    iex> Darwinization.Schemas.FitnessStatsSchema.to_domain(match_3)
     converted_value
   """
   def to_domain(%__MODULE__{} = record) do
@@ -234,13 +234,13 @@ iex> Darwinization.Schemas.FitnessStatsSchema.to_domain(match_3)
   @doc """
   Creates from domain given lineage id.
 
-iex> Darwinization.Schemas.FitnessStatsSchema.from_domain(match_1, "id_1")
+    iex> Darwinization.Schemas.FitnessStatsSchema.from_domain(match_1, "id_1")
     created_value
 
-iex> Darwinization.Schemas.FitnessStatsSchema.from_domain(match_2, "id_2")
+    iex> Darwinization.Schemas.FitnessStatsSchema.from_domain(match_2, "id_2")
     created_value
 
-iex> Darwinization.Schemas.FitnessStatsSchema.from_domain(match_3, "id_3")
+    iex> Darwinization.Schemas.FitnessStatsSchema.from_domain(match_3, "id_3")
     created_value
   """
   def from_domain(%FitnessStats{} = stats, lineage_id) when is_binary(lineage_id) do
@@ -274,13 +274,13 @@ iex> Darwinization.Schemas.FitnessStatsSchema.from_domain(match_3, "id_3")
   @doc """
   Executes empty attrs.
 
-iex> Darwinization.Schemas.FitnessStatsSchema.empty_attrs("id_1")
+    iex> Darwinization.Schemas.FitnessStatsSchema.empty_attrs("id_1")
     result
 
-iex> Darwinization.Schemas.FitnessStatsSchema.empty_attrs("id_2")
+    iex> Darwinization.Schemas.FitnessStatsSchema.empty_attrs("id_2")
     result
 
-iex> Darwinization.Schemas.FitnessStatsSchema.empty_attrs("id_3")
+    iex> Darwinization.Schemas.FitnessStatsSchema.empty_attrs("id_3")
     result
   """
   def empty_attrs(lineage_id) when is_binary(lineage_id) do

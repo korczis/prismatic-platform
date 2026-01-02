@@ -49,13 +49,13 @@ defmodule PrismaticIrPvm.Schemas.PVMProgram do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.PVMProgram.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.PVMProgram.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.PVMProgram.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.PVMProgram.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.PVMProgram.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.PVMProgram.changeset(arg_3, %{})
     result
   """
   def changeset(program, attrs) do

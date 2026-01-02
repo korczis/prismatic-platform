@@ -89,13 +89,13 @@ defmodule PrismaticClaude.SessionSync do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.SessionSync.start_link(arg_1)
+    iex> PrismaticClaude.SessionSync.start_link(arg_1)
     result
 
-iex> PrismaticClaude.SessionSync.start_link(arg_2)
+    iex> PrismaticClaude.SessionSync.start_link(arg_2)
     result
 
-iex> PrismaticClaude.SessionSync.start_link(arg_3)
+    iex> PrismaticClaude.SessionSync.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -127,13 +127,13 @@ iex> PrismaticClaude.SessionSync.start_link(arg_3)
   @doc """
   Executes force save.
 
-iex> PrismaticClaude.SessionSync.force_save(arg_1)
+    iex> PrismaticClaude.SessionSync.force_save(arg_1)
     result
 
-iex> PrismaticClaude.SessionSync.force_save(arg_2)
+    iex> PrismaticClaude.SessionSync.force_save(arg_2)
     result
 
-iex> PrismaticClaude.SessionSync.force_save(arg_3)
+    iex> PrismaticClaude.SessionSync.force_save(arg_3)
     result
   """
   def force_save(description \\ nil) do
@@ -173,13 +173,13 @@ iex> PrismaticClaude.SessionSync.force_save(arg_3)
   @doc """
   Lists sessions.
 
-iex> PrismaticClaude.SessionSync.list_sessions(arg_1)
+    iex> PrismaticClaude.SessionSync.list_sessions(arg_1)
     [...]
 
-iex> PrismaticClaude.SessionSync.list_sessions(arg_2)
+    iex> PrismaticClaude.SessionSync.list_sessions(arg_2)
     [...]
 
-iex> PrismaticClaude.SessionSync.list_sessions(arg_3)
+    iex> PrismaticClaude.SessionSync.list_sessions(arg_3)
     [...]
   """
   def list_sessions(opts \\ []) do
@@ -195,13 +195,13 @@ iex> PrismaticClaude.SessionSync.list_sessions(arg_3)
   @doc """
   Executes record file change.
 
-iex> PrismaticClaude.SessionSync.record_file_change("/path/to/file_1")
+    iex> PrismaticClaude.SessionSync.record_file_change("/path/to/file_1")
     result
 
-iex> PrismaticClaude.SessionSync.record_file_change("/path/to/file_2")
+    iex> PrismaticClaude.SessionSync.record_file_change("/path/to/file_2")
     result
 
-iex> PrismaticClaude.SessionSync.record_file_change("/path/to/file_3")
+    iex> PrismaticClaude.SessionSync.record_file_change("/path/to/file_3")
     result
   """
   def record_file_change(file_path) do
@@ -217,13 +217,13 @@ iex> PrismaticClaude.SessionSync.record_file_change("/path/to/file_3")
   @doc """
   Executes record git commit.
 
-iex> PrismaticClaude.SessionSync.record_git_commit(arg_1)
+    iex> PrismaticClaude.SessionSync.record_git_commit(arg_1)
     result
 
-iex> PrismaticClaude.SessionSync.record_git_commit(arg_2)
+    iex> PrismaticClaude.SessionSync.record_git_commit(arg_2)
     result
 
-iex> PrismaticClaude.SessionSync.record_git_commit(arg_3)
+    iex> PrismaticClaude.SessionSync.record_git_commit(arg_3)
     result
   """
   def record_git_commit(commit_sha) do
@@ -237,13 +237,13 @@ iex> PrismaticClaude.SessionSync.record_git_commit(arg_3)
   @doc """
   Sets description given description.
 
-iex> PrismaticClaude.SessionSync.set_description(arg_1)
+    iex> PrismaticClaude.SessionSync.set_description(arg_1)
     result
 
-iex> PrismaticClaude.SessionSync.set_description(arg_2)
+    iex> PrismaticClaude.SessionSync.set_description(arg_2)
     result
 
-iex> PrismaticClaude.SessionSync.set_description(arg_3)
+    iex> PrismaticClaude.SessionSync.set_description(arg_3)
     result
   """
   def set_description(description) do
@@ -269,13 +269,13 @@ iex> PrismaticClaude.SessionSync.set_description(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.SessionSync.init([])
+    iex> PrismaticClaude.SessionSync.init([])
     result
 
-iex> PrismaticClaude.SessionSync.init([])
+    iex> PrismaticClaude.SessionSync.init([])
     result
 
-iex> PrismaticClaude.SessionSync.init([])
+    iex> PrismaticClaude.SessionSync.init([])
     result
   """
   def init(opts) do
@@ -360,13 +360,13 @@ iex> PrismaticClaude.SessionSync.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.SessionSync.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.SessionSync.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.SessionSync.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.SessionSync.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.SessionSync.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.SessionSync.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:status, _from, state) do
@@ -455,13 +455,13 @@ iex> PrismaticClaude.SessionSync.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.SessionSync.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionSync.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionSync.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionSync.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionSync.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionSync.handle_info(:value, %{})
     result
   """
   def handle_info(:auto_save, state) do
@@ -503,13 +503,13 @@ iex> PrismaticClaude.SessionSync.handle_info(:value, %{})
   @doc """
   Executes terminate.
 
-iex> PrismaticClaude.SessionSync.terminate(arg_1, %{})
+    iex> PrismaticClaude.SessionSync.terminate(arg_1, %{})
     result
 
-iex> PrismaticClaude.SessionSync.terminate(arg_2, %{})
+    iex> PrismaticClaude.SessionSync.terminate(arg_2, %{})
     result
 
-iex> PrismaticClaude.SessionSync.terminate(arg_3, %{})
+    iex> PrismaticClaude.SessionSync.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

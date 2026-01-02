@@ -125,13 +125,13 @@ defmodule PVM.Profiler do
   @doc """
   Starts link.
 
-iex> PVM.Profiler.start_link(arg_1)
+    iex> PVM.Profiler.start_link(arg_1)
     result
 
-iex> PVM.Profiler.start_link(arg_2)
+    iex> PVM.Profiler.start_link(arg_2)
     result
 
-iex> PVM.Profiler.start_link(arg_3)
+    iex> PVM.Profiler.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -151,13 +151,13 @@ iex> PVM.Profiler.start_link(arg_3)
   @doc """
   Executes profile.
 
-iex> PVM.Profiler.profile("name_1", fn x -> x end)
+    iex> PVM.Profiler.profile("name_1", fn x -> x end)
     result
 
-iex> PVM.Profiler.profile("name_2", fn x -> x end)
+    iex> PVM.Profiler.profile("name_2", fn x -> x end)
     result
 
-iex> PVM.Profiler.profile("name_3", fn x -> x end)
+    iex> PVM.Profiler.profile("name_3", fn x -> x end)
     result
   """
   def profile(name, fun) when is_atom(name) and is_function(fun, 0) do
@@ -195,13 +195,13 @@ iex> PVM.Profiler.profile("name_3", fn x -> x end)
   @doc """
   Executes profile silent.
 
-iex> PVM.Profiler.profile_silent("name_1", fn x -> x end)
+    iex> PVM.Profiler.profile_silent("name_1", fn x -> x end)
     result
 
-iex> PVM.Profiler.profile_silent("name_2", fn x -> x end)
+    iex> PVM.Profiler.profile_silent("name_2", fn x -> x end)
     result
 
-iex> PVM.Profiler.profile_silent("name_3", fn x -> x end)
+    iex> PVM.Profiler.profile_silent("name_3", fn x -> x end)
     result
   """
   def profile_silent(name, fun) do
@@ -223,13 +223,13 @@ iex> PVM.Profiler.profile_silent("name_3", fn x -> x end)
   @doc """
   Executes profile process.
 
-iex> PVM.Profiler.profile_process(arg_1, "id_1", arg_1)
+    iex> PVM.Profiler.profile_process(arg_1, "id_1", arg_1)
     result
 
-iex> PVM.Profiler.profile_process(arg_2, "id_2", arg_2)
+    iex> PVM.Profiler.profile_process(arg_2, "id_2", arg_2)
     result
 
-iex> PVM.Profiler.profile_process(arg_3, "id_3", arg_3)
+    iex> PVM.Profiler.profile_process(arg_3, "id_3", arg_3)
     result
   """
   def profile_process(profiler \\ __MODULE__, pid, opts \\ []) do
@@ -250,13 +250,13 @@ iex> PVM.Profiler.profile_process(arg_3, "id_3", arg_3)
   @doc """
   Executes profile ets.
 
-iex> PVM.Profiler.profile_ets(arg_1, "name_1", arg_1)
+    iex> PVM.Profiler.profile_ets(arg_1, "name_1", arg_1)
     result
 
-iex> PVM.Profiler.profile_ets(arg_2, "name_2", arg_2)
+    iex> PVM.Profiler.profile_ets(arg_2, "name_2", arg_2)
     result
 
-iex> PVM.Profiler.profile_ets(arg_3, "name_3", arg_3)
+    iex> PVM.Profiler.profile_ets(arg_3, "name_3", arg_3)
     result
   """
   def profile_ets(profiler \\ __MODULE__, table_name, opts \\ []) do
@@ -279,13 +279,13 @@ iex> PVM.Profiler.profile_ets(arg_3, "name_3", arg_3)
   @doc """
   Executes attach telemetry.
 
-iex> PVM.Profiler.attach_telemetry(arg_1)
+    iex> PVM.Profiler.attach_telemetry(arg_1)
     result
 
-iex> PVM.Profiler.attach_telemetry(arg_2)
+    iex> PVM.Profiler.attach_telemetry(arg_2)
     result
 
-iex> PVM.Profiler.attach_telemetry(arg_3)
+    iex> PVM.Profiler.attach_telemetry(arg_3)
     result
   """
   def attach_telemetry(events) when is_list(events) do
@@ -309,13 +309,13 @@ iex> PVM.Profiler.attach_telemetry(arg_3)
   @doc """
   Gets report.
 
-iex> PVM.Profiler.get_report(arg_1)
+    iex> PVM.Profiler.get_report(arg_1)
     {:ok, result}
 
-iex> PVM.Profiler.get_report(arg_2)
+    iex> PVM.Profiler.get_report(arg_2)
     {:ok, result}
 
-iex> PVM.Profiler.get_report(arg_3)
+    iex> PVM.Profiler.get_report(arg_3)
     {:ok, result}
   """
   def get_report(profiler \\ __MODULE__) do
@@ -331,13 +331,13 @@ iex> PVM.Profiler.get_report(arg_3)
   @doc """
   Executes reset.
 
-iex> PVM.Profiler.reset(arg_1)
+    iex> PVM.Profiler.reset(arg_1)
     result
 
-iex> PVM.Profiler.reset(arg_2)
+    iex> PVM.Profiler.reset(arg_2)
     result
 
-iex> PVM.Profiler.reset(arg_3)
+    iex> PVM.Profiler.reset(arg_3)
     result
   """
   def reset(profiler \\ __MODULE__) do
@@ -357,13 +357,13 @@ iex> PVM.Profiler.reset(arg_3)
   @doc """
   Executes generate flame graph.
 
-iex> PVM.Profiler.generate_flame_graph(arg_1, "/path/to/file_1")
+    iex> PVM.Profiler.generate_flame_graph(arg_1, "/path/to/file_1")
     result
 
-iex> PVM.Profiler.generate_flame_graph(arg_2, "/path/to/file_2")
+    iex> PVM.Profiler.generate_flame_graph(arg_2, "/path/to/file_2")
     result
 
-iex> PVM.Profiler.generate_flame_graph(arg_3, "/path/to/file_3")
+    iex> PVM.Profiler.generate_flame_graph(arg_3, "/path/to/file_3")
     result
   """
   def generate_flame_graph(profiler \\ __MODULE__, output_path) do
@@ -379,13 +379,13 @@ iex> PVM.Profiler.generate_flame_graph(arg_3, "/path/to/file_3")
   @doc """
   Gets stats.
 
-iex> PVM.Profiler.get_stats(arg_1)
+    iex> PVM.Profiler.get_stats(arg_1)
     {:ok, result}
 
-iex> PVM.Profiler.get_stats(arg_2)
+    iex> PVM.Profiler.get_stats(arg_2)
     {:ok, result}
 
-iex> PVM.Profiler.get_stats(arg_3)
+    iex> PVM.Profiler.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(profiler \\ __MODULE__) do
@@ -399,13 +399,13 @@ iex> PVM.Profiler.get_stats(arg_3)
   @doc """
   Executes stop.
 
-iex> PVM.Profiler.stop(arg_1)
+    iex> PVM.Profiler.stop(arg_1)
     result
 
-iex> PVM.Profiler.stop(arg_2)
+    iex> PVM.Profiler.stop(arg_2)
     result
 
-iex> PVM.Profiler.stop(arg_3)
+    iex> PVM.Profiler.stop(arg_3)
     result
   """
   def stop(profiler \\ __MODULE__) do
@@ -419,13 +419,13 @@ iex> PVM.Profiler.stop(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PVM.Profiler.init([])
+    iex> PVM.Profiler.init([])
     result
 
-iex> PVM.Profiler.init([])
+    iex> PVM.Profiler.init([])
     result
 
-iex> PVM.Profiler.init([])
+    iex> PVM.Profiler.init([])
     result
   """
   def init(opts) do
@@ -526,13 +526,13 @@ iex> PVM.Profiler.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PVM.Profiler.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PVM.Profiler.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PVM.Profiler.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PVM.Profiler.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PVM.Profiler.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PVM.Profiler.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:detach_telemetry, _from, state) do

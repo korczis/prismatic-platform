@@ -120,13 +120,13 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
   @doc """
   Starts circuit breaker given name.
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.start_circuit_breaker("name_1", arg_1)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.start_circuit_breaker("name_1", arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.start_circuit_breaker("name_2", arg_2)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.start_circuit_breaker("name_2", arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.start_circuit_breaker("name_3", arg_3)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.start_circuit_breaker("name_3", arg_3)
     result
   """
   def start_circuit_breaker(name, config \\ @default_circuit_config) do
@@ -197,13 +197,13 @@ iex> PrismaticClaude.Blackboard.ProductionErrorHandling.start_circuit_breaker("n
   @doc """
   Executes retry with backoff.
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fn x -> x end, arg_1)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fn x -> x end, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fn x -> x end, arg_2)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fn x -> x end, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fn x -> x end, arg_3)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fn x -> x end, arg_3)
     result
   """
   def retry_with_backoff(fun, opts \\ []) do
@@ -235,13 +235,13 @@ iex> PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fn x 
   @doc """
   Checks subsystem health given subsystem.
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(arg_3, arg_3)
     result
   """
   def check_subsystem_health(subsystem, opts \\ []) do
@@ -285,13 +285,13 @@ iex> PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(a
   @doc """
   Executes classify error.
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(arg_3, arg_3)
     result
   """
   def classify_error(error, context \\ %{}) do
@@ -340,13 +340,13 @@ iex> PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(arg_3, ar
   @doc """
   Executes enable degraded mode.
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(arg_3, arg_3, arg_3)
     result
   """
   def enable_degraded_mode(subsystem, degradation_level, reason) do
@@ -381,13 +381,13 @@ iex> PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(arg
   @doc """
   Executes disable degraded mode.
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(arg_1)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(arg_2)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(arg_3)
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(arg_3)
     result
   """
   def disable_degraded_mode(subsystem) do
@@ -430,13 +430,13 @@ iex> PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(ar
   @doc """
   Initializes  given config.
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.init(%{})
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.init(%{})
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.init(%{})
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.init(%{})
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.init(%{})
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.init(%{})
     result
   """
   def init(config) do
@@ -468,13 +468,13 @@ iex> PrismaticClaude.Blackboard.ProductionErrorHandling.init(%{})
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_call(:value, arg_1, %{})
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_call(:value, arg_2, %{})
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_call(:value, arg_3, %{})
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:check_state, _from, state) do
@@ -520,13 +520,13 @@ iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_call(:value, arg_
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_info(:value, %{})
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_info(:value, %{})
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_info(:value, %{})
+    iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check, state) do

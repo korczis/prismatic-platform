@@ -142,13 +142,13 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.start_link(arg_1)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.start_link(arg_2)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.start_link(arg_3)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -163,13 +163,13 @@ iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.start_link(arg_3)
   @doc """
   Executes schedule monitoring.
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.schedule_monitoring("id_1", arg_1)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.schedule_monitoring("id_1", arg_1)
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.schedule_monitoring("id_2", arg_2)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.schedule_monitoring("id_2", arg_2)
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.schedule_monitoring("id_3", arg_3)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.schedule_monitoring("id_3", arg_3)
     result
   """
   def schedule_monitoring(workspace_id, opts \\ []) do
@@ -195,13 +195,13 @@ iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.schedule_monitoring("id_3",
   @doc """
   Gets status given workspace id.
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_status("id_1")
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_status("id_1")
     {:ok, result}
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_status("id_2")
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_status("id_2")
     {:ok, result}
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_status("id_3")
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_status("id_3")
     {:ok, result}
   """
   def get_status(workspace_id) do
@@ -215,13 +215,13 @@ iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_status("id_3")
   @doc """
   Executes force scan.
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.force_scan("id_1", arg_1)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.force_scan("id_1", arg_1)
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.force_scan("id_2", arg_2)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.force_scan("id_2", arg_2)
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.force_scan("id_3", arg_3)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.force_scan("id_3", arg_3)
     result
   """
   def force_scan(workspace_id, scan_type \\ :full) do
@@ -235,13 +235,13 @@ iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.force_scan("id_3", arg_3)
   @doc """
   Gets deltas given workspace id.
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_deltas("id_1", arg_1)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_deltas("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_deltas("id_2", arg_2)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_deltas("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_deltas("id_3", arg_3)
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_deltas("id_3", arg_3)
     {:ok, result}
   """
   def get_deltas(workspace_id, opts \\ []) do
@@ -256,13 +256,13 @@ iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_deltas("id_3", arg_3)
   @doc """
   Updates config given workspace id and given updates.
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.update_config("id_1", ~D[2024-01-01])
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.update_config("id_1", ~D[2024-01-01])
     {:ok, updated}
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.update_config("id_2", ~D[2024-01-02])
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.update_config("id_2", ~D[2024-01-02])
     {:ok, updated}
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.update_config("id_3", ~D[2024-01-03])
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.update_config("id_3", ~D[2024-01-03])
     {:ok, updated}
   """
   def update_config(workspace_id, updates) do
@@ -276,13 +276,13 @@ iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.update_config("id_3", ~D[20
   @doc """
   Stops monitoring given workspace id.
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.stop_monitoring("id_1")
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.stop_monitoring("id_1")
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.stop_monitoring("id_2")
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.stop_monitoring("id_2")
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.stop_monitoring("id_3")
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.stop_monitoring("id_3")
     result
   """
   def stop_monitoring(workspace_id) do
@@ -296,13 +296,13 @@ iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.stop_monitoring("id_3")
   @doc """
   Gets supply chain risk given workspace id.
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_supply_chain_risk("id_1")
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_supply_chain_risk("id_1")
     {:ok, result}
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_supply_chain_risk("id_2")
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_supply_chain_risk("id_2")
     {:ok, result}
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_supply_chain_risk("id_3")
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_supply_chain_risk("id_3")
     {:ok, result}
   """
   def get_supply_chain_risk(workspace_id) do
@@ -318,13 +318,13 @@ iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_supply_chain_risk("id_3
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.init([])
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.init([])
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.init([])
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.init([])
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.init([])
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.init([])
     result
   """
   def init(_opts) do
@@ -472,13 +472,13 @@ iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.handle_info(:value, %{})
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.handle_info(:value, %{})
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.handle_info(:value, %{})
+    iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.handle_info(:value, %{})
     result
   """
   def handle_info(:check_monitoring, state) do

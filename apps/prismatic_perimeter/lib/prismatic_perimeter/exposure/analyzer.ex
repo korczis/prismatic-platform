@@ -76,13 +76,13 @@ defmodule PrismaticPerimeter.Exposure.Analyzer do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.Exposure.Analyzer.start_link(arg_1)
+    iex> PrismaticPerimeter.Exposure.Analyzer.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.start_link(arg_2)
+    iex> PrismaticPerimeter.Exposure.Analyzer.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.start_link(arg_3)
+    iex> PrismaticPerimeter.Exposure.Analyzer.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -94,13 +94,13 @@ iex> PrismaticPerimeter.Exposure.Analyzer.start_link(arg_3)
   @doc """
   Executes analyze.
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze(arg_1, arg_1)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze(arg_2, arg_2)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze(arg_3, arg_3)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze(arg_3, arg_3)
     result
   """
   def analyze(domain, opts \\ []) do
@@ -111,13 +111,13 @@ iex> PrismaticPerimeter.Exposure.Analyzer.analyze(arg_3, arg_3)
   @doc """
   Executes analyze ssl.
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(arg_1)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(arg_1)
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(arg_2)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(arg_2)
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(arg_3)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(arg_3)
     result
   """
   def analyze_ssl(domain) do
@@ -128,13 +128,13 @@ iex> PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(arg_3)
   @doc """
   Executes analyze headers.
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze_headers(arg_1)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_headers(arg_1)
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze_headers(arg_2)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_headers(arg_2)
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze_headers(arg_3)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_headers(arg_3)
     result
   """
   def analyze_headers(domain) do
@@ -145,13 +145,13 @@ iex> PrismaticPerimeter.Exposure.Analyzer.analyze_headers(arg_3)
   @doc """
   Executes analyze dns email.
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(arg_1)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(arg_1)
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(arg_2)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(arg_2)
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(arg_3)
+    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(arg_3)
     result
   """
   def analyze_dns_email(domain) do
@@ -170,13 +170,13 @@ iex> PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticPerimeter.Exposure.Analyzer.init([])
+    iex> PrismaticPerimeter.Exposure.Analyzer.init([])
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.init([])
+    iex> PrismaticPerimeter.Exposure.Analyzer.init([])
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.init([])
+    iex> PrismaticPerimeter.Exposure.Analyzer.init([])
     result
   """
   def init(opts) do
@@ -218,13 +218,13 @@ iex> PrismaticPerimeter.Exposure.Analyzer.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticPerimeter.Exposure.Analyzer.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticPerimeter.Exposure.Analyzer.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticPerimeter.Exposure.Analyzer.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticPerimeter.Exposure.Analyzer.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticPerimeter.Exposure.Analyzer.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:status, _from, state) do

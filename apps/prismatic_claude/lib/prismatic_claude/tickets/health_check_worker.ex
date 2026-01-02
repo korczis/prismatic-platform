@@ -25,13 +25,13 @@ defmodule PrismaticClaude.Tickets.HealthCheckWorker do
   @doc """
   Executes perform.
 
-iex> PrismaticClaude.Tickets.HealthCheckWorker.perform(%Oban.Job{})
+    iex> PrismaticClaude.Tickets.HealthCheckWorker.perform(%Oban.Job{})
     result
 
-iex> PrismaticClaude.Tickets.HealthCheckWorker.perform(%Oban.Job{})
+    iex> PrismaticClaude.Tickets.HealthCheckWorker.perform(%Oban.Job{})
     result
 
-iex> PrismaticClaude.Tickets.HealthCheckWorker.perform(%Oban.Job{})
+    iex> PrismaticClaude.Tickets.HealthCheckWorker.perform(%Oban.Job{})
     result
   """
   def perform(%Oban.Job{args: %{"ticket_tracker_health" => "check"}}) do

@@ -25,13 +25,13 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
   @doc """
   Starts link given opts.
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.start_link([])
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.start_link([])
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.start_link([])
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.start_link([])
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.start_link([])
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.start_link([])
     result
   """
   def start_link(opts) do
@@ -43,13 +43,13 @@ iex> PVM.ProcessPool.ResourceManager.ConnectionPool.start_link([])
   @doc """
   Executes checkout.
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkout(arg_1)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkout(arg_1)
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkout(arg_2)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkout(arg_2)
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkout(arg_3)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkout(arg_3)
     result
   """
   def checkout(pool) do
@@ -60,13 +60,13 @@ iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkout(arg_3)
   @doc """
   Executes checkin.
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkin(arg_1, conn)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkin(arg_1, conn)
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkin(arg_2, conn)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkin(arg_2, conn)
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkin(arg_3, conn)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkin(arg_3, conn)
     result
   """
   def checkin(pool, connection) do
@@ -77,13 +77,13 @@ iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkin(arg_3, conn)
   @doc """
   Gets stats given pool.
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_stats(arg_1)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_stats(arg_1)
     {:ok, result}
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_stats(arg_2)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_stats(arg_2)
     {:ok, result}
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_stats(arg_3)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(pool) do
@@ -94,13 +94,13 @@ iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_stats(arg_3)
   @doc """
   Gets utilization given pool.
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_utilization(arg_1)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_utilization(arg_1)
     {:ok, result}
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_utilization(arg_2)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_utilization(arg_2)
     {:ok, result}
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_utilization(arg_3)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_utilization(arg_3)
     {:ok, result}
   """
   def get_utilization(pool) do
@@ -111,13 +111,13 @@ iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_utilization(arg_3)
   @doc """
   Executes health check.
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.health_check(arg_1)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.health_check(arg_1)
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.health_check(arg_2)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.health_check(arg_2)
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.health_check(arg_3)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.health_check(arg_3)
     result
   """
   def health_check(pool) do
@@ -128,13 +128,13 @@ iex> PVM.ProcessPool.ResourceManager.ConnectionPool.health_check(arg_3)
   @doc """
   Executes stop.
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.stop(arg_1)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.stop(arg_1)
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.stop(arg_2)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.stop(arg_2)
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.stop(arg_3)
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.stop(arg_3)
     result
   """
   def stop(pool) do
@@ -148,13 +148,13 @@ iex> PVM.ProcessPool.ResourceManager.ConnectionPool.stop(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.init([])
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.init([])
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.init([])
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.init([])
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.init([])
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.init([])
     result
   """
   def init(opts) do
@@ -185,13 +185,13 @@ iex> PVM.ProcessPool.ResourceManager.ConnectionPool.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.handle_call(:value, arg_1, %{})
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.handle_call(:value, arg_1, %{})
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.handle_call(:value, arg_2, %{})
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.handle_call(:value, arg_2, %{})
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.handle_call(:value, arg_3, %{})
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:checkout, _from, state) do
@@ -332,13 +332,13 @@ iex> PVM.ProcessPool.ResourceManager.ConnectionPool.handle_call(:value, arg_3, %
   @doc """
   Executes terminate.
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.terminate(arg_1, %{})
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.terminate(arg_1, %{})
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.terminate(arg_2, %{})
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.terminate(arg_2, %{})
     result
 
-iex> PVM.ProcessPool.ResourceManager.ConnectionPool.terminate(arg_3, %{})
+    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.terminate(arg_3, %{})
     result
   """
   def terminate(_reason, state) do

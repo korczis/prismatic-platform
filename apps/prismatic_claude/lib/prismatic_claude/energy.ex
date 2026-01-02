@@ -124,13 +124,13 @@ defmodule PrismaticClaude.Energy do
   @doc """
   Executes allocate.
 
-iex> PrismaticClaude.Energy.allocate(arg_1, arg_1)
+    iex> PrismaticClaude.Energy.allocate(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Energy.allocate(arg_2, arg_2)
+    iex> PrismaticClaude.Energy.allocate(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Energy.allocate(arg_3, arg_3)
+    iex> PrismaticClaude.Energy.allocate(arg_3, arg_3)
     result
   """
   def allocate(component, amount) do
@@ -155,13 +155,13 @@ iex> PrismaticClaude.Energy.allocate(arg_3, arg_3)
   @doc """
   Executes consume.
 
-iex> PrismaticClaude.Energy.consume(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Energy.consume(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Energy.consume(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Energy.consume(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Energy.consume(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Energy.consume(arg_3, arg_3, arg_3)
     result
   """
   def consume(component, amount, opts \\ []) do
@@ -179,13 +179,13 @@ iex> PrismaticClaude.Energy.consume(arg_3, arg_3, arg_3)
   @doc """
   Executes produce.
 
-iex> PrismaticClaude.Energy.produce(arg_1, arg_1)
+    iex> PrismaticClaude.Energy.produce(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Energy.produce(arg_2, arg_2)
+    iex> PrismaticClaude.Energy.produce(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Energy.produce(arg_3, arg_3)
+    iex> PrismaticClaude.Energy.produce(arg_3, arg_3)
     result
   """
   def produce(amount, opts \\ []) do
@@ -204,13 +204,13 @@ iex> PrismaticClaude.Energy.produce(arg_3, arg_3)
   @doc """
   Executes available.
 
-iex> PrismaticClaude.Energy.available(arg_1)
+    iex> PrismaticClaude.Energy.available(arg_1)
     result
 
-iex> PrismaticClaude.Energy.available(arg_2)
+    iex> PrismaticClaude.Energy.available(arg_2)
     result
 
-iex> PrismaticClaude.Energy.available(arg_3)
+    iex> PrismaticClaude.Energy.available(arg_3)
     result
   """
   def available(component) do
@@ -297,13 +297,13 @@ iex> PrismaticClaude.Energy.available(arg_3)
   @doc """
   Gets component budget given component.
 
-iex> PrismaticClaude.Energy.get_component_budget(arg_1)
+    iex> PrismaticClaude.Energy.get_component_budget(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.Energy.get_component_budget(arg_2)
+    iex> PrismaticClaude.Energy.get_component_budget(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.Energy.get_component_budget(arg_3)
+    iex> PrismaticClaude.Energy.get_component_budget(arg_3)
     {:ok, result}
   """
   def get_component_budget(component) do
@@ -326,13 +326,13 @@ iex> PrismaticClaude.Energy.get_component_budget(arg_3)
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Energy.start_link(arg_1)
+    iex> PrismaticClaude.Energy.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Energy.start_link(arg_2)
+    iex> PrismaticClaude.Energy.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Energy.start_link(arg_3)
+    iex> PrismaticClaude.Energy.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -344,13 +344,13 @@ iex> PrismaticClaude.Energy.start_link(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.Energy.init([])
+    iex> PrismaticClaude.Energy.init([])
     result
 
-iex> PrismaticClaude.Energy.init([])
+    iex> PrismaticClaude.Energy.init([])
     result
 
-iex> PrismaticClaude.Energy.init([])
+    iex> PrismaticClaude.Energy.init([])
     result
   """
   def init(opts) do
@@ -488,13 +488,13 @@ iex> PrismaticClaude.Energy.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticClaude.Energy.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticClaude.Energy.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticClaude.Energy.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticClaude.Energy.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticClaude.Energy.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticClaude.Energy.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:measure_efficiency, _from, state) do
@@ -602,13 +602,13 @@ iex> PrismaticClaude.Energy.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Energy.handle_info(:value, %{})
+    iex> PrismaticClaude.Energy.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Energy.handle_info(:value, %{})
+    iex> PrismaticClaude.Energy.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Energy.handle_info(:value, %{})
+    iex> PrismaticClaude.Energy.handle_info(:value, %{})
     result
   """
   def handle_info(:produce_energy, state) do

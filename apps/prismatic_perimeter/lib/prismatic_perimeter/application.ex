@@ -41,13 +41,13 @@ defmodule PrismaticPerimeter.Application do
   @doc """
   Executes start.
 
-iex> PrismaticPerimeter.Application.start(arg_1, arg_1)
+    iex> PrismaticPerimeter.Application.start(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Application.start(arg_2, arg_2)
+    iex> PrismaticPerimeter.Application.start(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Application.start(arg_3, arg_3)
+    iex> PrismaticPerimeter.Application.start(arg_3, arg_3)
     result
   """
   def start(_type, _args) do
@@ -107,13 +107,13 @@ iex> PrismaticPerimeter.Application.start(arg_3, arg_3)
   @doc """
   Executes stop.
 
-iex> PrismaticPerimeter.Application.stop(%{})
+    iex> PrismaticPerimeter.Application.stop(%{})
     result
 
-iex> PrismaticPerimeter.Application.stop(%{})
+    iex> PrismaticPerimeter.Application.stop(%{})
     result
 
-iex> PrismaticPerimeter.Application.stop(%{})
+    iex> PrismaticPerimeter.Application.stop(%{})
     result
   """
   def stop(_state) do

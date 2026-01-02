@@ -138,13 +138,13 @@ defmodule IR.EdgeInvariants do
   @doc """
   Validates all.
 
-iex> Violation.validate_all(match_1)
+    iex> Violation.validate_all(match_1)
     {:ok, validated}
 
-iex> Violation.validate_all(match_2)
+    iex> Violation.validate_all(match_2)
     {:ok, validated}
 
-iex> Violation.validate_all(match_3)
+    iex> Violation.validate_all(match_3)
     {:ok, validated}
   """
   def validate_all(%Case{} = ir_case) do

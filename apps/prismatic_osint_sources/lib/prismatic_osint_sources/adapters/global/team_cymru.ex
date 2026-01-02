@@ -65,13 +65,13 @@ defmodule PrismaticOsintSources.Adapters.Global.TeamCymru do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.init([])
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.init([])
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.init([])
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.init([])
     result
   """
   def init(opts) do
@@ -87,13 +87,13 @@ iex> PrismaticOsintSources.Adapters.Global.TeamCymru.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -123,13 +123,13 @@ iex> PrismaticOsintSources.Adapters.Global.TeamCymru.run(arg_3, %{})
   @doc """
   Executes origin lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.origin_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.origin_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.origin_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.origin_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.origin_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.origin_lookup(arg_3, %{})
     result
   """
   def origin_lookup(ip, state) do
@@ -143,13 +143,13 @@ iex> PrismaticOsintSources.Adapters.Global.TeamCymru.origin_lookup(arg_3, %{})
   @doc """
   Executes asn lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.asn_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.asn_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.asn_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.asn_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.asn_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.asn_lookup(arg_3, %{})
     result
   """
   def asn_lookup(asn, state) do
@@ -163,13 +163,13 @@ iex> PrismaticOsintSources.Adapters.Global.TeamCymru.asn_lookup(arg_3, %{})
   @doc """
   Executes peer lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.peer_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.peer_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.peer_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.peer_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.TeamCymru.peer_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.TeamCymru.peer_lookup(arg_3, %{})
     result
   """
   def peer_lookup(ip, state) do

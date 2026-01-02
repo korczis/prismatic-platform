@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Benchmark.ThreatIntelligence do
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run(arg_1)
+    iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run(arg_2)
+    iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run(arg_3)
+    iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run(arg_3)
     result
   """
   def run(opts \\ []) do
@@ -101,13 +101,13 @@ iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run(arg_3)
   @doc """
   Runs quick.
 
-iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(arg_1)
+    iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(arg_2)
+    iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(arg_3)
+    iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(arg_3)
     result
   """
   def run_quick(opts \\ []) do
@@ -121,13 +121,13 @@ iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(arg_3)
   @doc """
   Runs comprehensive.
 
-iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_comprehensive(arg_1)
+    iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_comprehensive(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_comprehensive(arg_2)
+    iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_comprehensive(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_comprehensive(arg_3)
+    iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_comprehensive(arg_3)
     result
   """
   def run_comprehensive(opts \\ []) do

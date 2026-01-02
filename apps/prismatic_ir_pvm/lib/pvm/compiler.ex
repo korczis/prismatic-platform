@@ -46,13 +46,13 @@ defmodule PVM.Compiler do
   @doc """
   Executes compile.
 
-iex> PVM.Compiler.compile(match_1)
+    iex> PVM.Compiler.compile(match_1)
     result
 
-iex> PVM.Compiler.compile(match_2)
+    iex> PVM.Compiler.compile(match_2)
     result
 
-iex> PVM.Compiler.compile(match_3)
+    iex> PVM.Compiler.compile(match_3)
     result
   """
   def compile(%Case{} = ir_case) do
@@ -268,13 +268,13 @@ iex> PVM.Compiler.compile(match_3)
   @doc """
   Executes allocate registers.
 
-iex> PVM.Compiler.allocate_registers(%Case{})
+    iex> PVM.Compiler.allocate_registers(%Case{})
     result
 
-iex> PVM.Compiler.allocate_registers(%Case{})
+    iex> PVM.Compiler.allocate_registers(%Case{})
     result
 
-iex> PVM.Compiler.allocate_registers(%Case{})
+    iex> PVM.Compiler.allocate_registers(%Case{})
     result
   """
   def allocate_registers(%Case{nodes: nodes}) do
@@ -477,13 +477,13 @@ iex> PVM.Compiler.allocate_registers(%Case{})
   @doc """
   Validates budget given constraints.
 
-iex> PVM.Compiler.validate_budget(match_1, arg_1)
+    iex> PVM.Compiler.validate_budget(match_1, arg_1)
     {:ok, validated}
 
-iex> PVM.Compiler.validate_budget(match_2, arg_2)
+    iex> PVM.Compiler.validate_budget(match_2, arg_2)
     {:ok, validated}
 
-iex> PVM.Compiler.validate_budget(match_3, arg_3)
+    iex> PVM.Compiler.validate_budget(match_3, arg_3)
     {:ok, validated}
   """
   def validate_budget(%Program{} = program, constraints) do

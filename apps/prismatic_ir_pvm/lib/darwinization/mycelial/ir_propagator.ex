@@ -135,13 +135,13 @@ defmodule Darwinization.Mycelial.IRPropagator do
   @doc """
   Starts link.
 
-iex> Darwinization.Mycelial.IRPropagator.start_link(arg_1)
+    iex> Darwinization.Mycelial.IRPropagator.start_link(arg_1)
     result
 
-iex> Darwinization.Mycelial.IRPropagator.start_link(arg_2)
+    iex> Darwinization.Mycelial.IRPropagator.start_link(arg_2)
     result
 
-iex> Darwinization.Mycelial.IRPropagator.start_link(arg_3)
+    iex> Darwinization.Mycelial.IRPropagator.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -169,13 +169,13 @@ iex> Darwinization.Mycelial.IRPropagator.start_link(arg_3)
   @doc """
   Executes propagate pattern.
 
-iex> Darwinization.Mycelial.IRPropagator.propagate_pattern(arg_1)
+    iex> Darwinization.Mycelial.IRPropagator.propagate_pattern(arg_1)
     result
 
-iex> Darwinization.Mycelial.IRPropagator.propagate_pattern(arg_2)
+    iex> Darwinization.Mycelial.IRPropagator.propagate_pattern(arg_2)
     result
 
-iex> Darwinization.Mycelial.IRPropagator.propagate_pattern(arg_3)
+    iex> Darwinization.Mycelial.IRPropagator.propagate_pattern(arg_3)
     result
   """
   def propagate_pattern(pattern_spec) do
@@ -197,13 +197,13 @@ iex> Darwinization.Mycelial.IRPropagator.propagate_pattern(arg_3)
   @doc """
   Executes record evolution event.
 
-iex> Darwinization.Mycelial.IRPropagator.record_evolution_event(arg_1)
+    iex> Darwinization.Mycelial.IRPropagator.record_evolution_event(arg_1)
     result
 
-iex> Darwinization.Mycelial.IRPropagator.record_evolution_event(arg_2)
+    iex> Darwinization.Mycelial.IRPropagator.record_evolution_event(arg_2)
     result
 
-iex> Darwinization.Mycelial.IRPropagator.record_evolution_event(arg_3)
+    iex> Darwinization.Mycelial.IRPropagator.record_evolution_event(arg_3)
     result
   """
   def record_evolution_event(event) do
@@ -226,13 +226,13 @@ iex> Darwinization.Mycelial.IRPropagator.record_evolution_event(arg_3)
   @doc """
   Gets patterns for task given task type.
 
-iex> Darwinization.Mycelial.IRPropagator.get_patterns_for_task(arg_1, arg_1)
+    iex> Darwinization.Mycelial.IRPropagator.get_patterns_for_task(arg_1, arg_1)
     {:ok, result}
 
-iex> Darwinization.Mycelial.IRPropagator.get_patterns_for_task(arg_2, arg_2)
+    iex> Darwinization.Mycelial.IRPropagator.get_patterns_for_task(arg_2, arg_2)
     {:ok, result}
 
-iex> Darwinization.Mycelial.IRPropagator.get_patterns_for_task(arg_3, arg_3)
+    iex> Darwinization.Mycelial.IRPropagator.get_patterns_for_task(arg_3, arg_3)
     {:ok, result}
   """
   def get_patterns_for_task(task_type, opts \\ []) do
@@ -256,13 +256,13 @@ iex> Darwinization.Mycelial.IRPropagator.get_patterns_for_task(arg_3, arg_3)
   @doc """
   Executes apply pattern.
 
-iex> Darwinization.Mycelial.IRPropagator.apply_pattern("id_1", "id_1")
+    iex> Darwinization.Mycelial.IRPropagator.apply_pattern("id_1", "id_1")
     result
 
-iex> Darwinization.Mycelial.IRPropagator.apply_pattern("id_2", "id_2")
+    iex> Darwinization.Mycelial.IRPropagator.apply_pattern("id_2", "id_2")
     result
 
-iex> Darwinization.Mycelial.IRPropagator.apply_pattern("id_3", "id_3")
+    iex> Darwinization.Mycelial.IRPropagator.apply_pattern("id_3", "id_3")
     result
   """
   def apply_pattern(pattern_id, lineage_id) do
@@ -284,13 +284,13 @@ iex> Darwinization.Mycelial.IRPropagator.apply_pattern("id_3", "id_3")
   @doc """
   Emits signal given signal type and given strength and given metadata.
 
-iex> Darwinization.Mycelial.IRPropagator.emit_signal(arg_1, arg_1, arg_1)
+    iex> Darwinization.Mycelial.IRPropagator.emit_signal(arg_1, arg_1, arg_1)
     result
 
-iex> Darwinization.Mycelial.IRPropagator.emit_signal(arg_2, arg_2, arg_2)
+    iex> Darwinization.Mycelial.IRPropagator.emit_signal(arg_2, arg_2, arg_2)
     result
 
-iex> Darwinization.Mycelial.IRPropagator.emit_signal(arg_3, arg_3, arg_3)
+    iex> Darwinization.Mycelial.IRPropagator.emit_signal(arg_3, arg_3, arg_3)
     result
   """
   def emit_signal(signal_type, strength, metadata) when signal_type in @signal_types do
@@ -320,13 +320,13 @@ iex> Darwinization.Mycelial.IRPropagator.emit_signal(arg_3, arg_3, arg_3)
   @doc """
   Gets evolution trajectory given task type.
 
-iex> Darwinization.Mycelial.IRPropagator.get_evolution_trajectory(arg_1)
+    iex> Darwinization.Mycelial.IRPropagator.get_evolution_trajectory(arg_1)
     {:ok, result}
 
-iex> Darwinization.Mycelial.IRPropagator.get_evolution_trajectory(arg_2)
+    iex> Darwinization.Mycelial.IRPropagator.get_evolution_trajectory(arg_2)
     {:ok, result}
 
-iex> Darwinization.Mycelial.IRPropagator.get_evolution_trajectory(arg_3)
+    iex> Darwinization.Mycelial.IRPropagator.get_evolution_trajectory(arg_3)
     {:ok, result}
   """
   def get_evolution_trajectory(task_type) do
@@ -340,13 +340,13 @@ iex> Darwinization.Mycelial.IRPropagator.get_evolution_trajectory(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> Darwinization.Mycelial.IRPropagator.init([])
+    iex> Darwinization.Mycelial.IRPropagator.init([])
     result
 
-iex> Darwinization.Mycelial.IRPropagator.init([])
+    iex> Darwinization.Mycelial.IRPropagator.init([])
     result
 
-iex> Darwinization.Mycelial.IRPropagator.init([])
+    iex> Darwinization.Mycelial.IRPropagator.init([])
     result
   """
   def init(opts) do
@@ -419,13 +419,13 @@ iex> Darwinization.Mycelial.IRPropagator.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> Darwinization.Mycelial.IRPropagator.handle_call(arg_1, arg_1, %{})
+    iex> Darwinization.Mycelial.IRPropagator.handle_call(arg_1, arg_1, %{})
     result
 
-iex> Darwinization.Mycelial.IRPropagator.handle_call(arg_2, arg_2, %{})
+    iex> Darwinization.Mycelial.IRPropagator.handle_call(arg_2, arg_2, %{})
     result
 
-iex> Darwinization.Mycelial.IRPropagator.handle_call(arg_3, arg_3, %{})
+    iex> Darwinization.Mycelial.IRPropagator.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_metrics, _from, state) do
@@ -482,13 +482,13 @@ iex> Darwinization.Mycelial.IRPropagator.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> Darwinization.Mycelial.IRPropagator.handle_info(:value, %{})
+    iex> Darwinization.Mycelial.IRPropagator.handle_info(:value, %{})
     result
 
-iex> Darwinization.Mycelial.IRPropagator.handle_info(:value, %{})
+    iex> Darwinization.Mycelial.IRPropagator.handle_info(:value, %{})
     result
 
-iex> Darwinization.Mycelial.IRPropagator.handle_info(:value, %{})
+    iex> Darwinization.Mycelial.IRPropagator.handle_info(:value, %{})
     result
   """
   def handle_info(:pattern_cleanup, state) do

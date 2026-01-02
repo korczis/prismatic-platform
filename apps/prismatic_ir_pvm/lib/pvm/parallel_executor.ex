@@ -113,13 +113,13 @@ defmodule PVM.ParallelExecutor do
   @doc """
   Starts link given execution id.
 
-iex> PVM.ParallelExecutor.start_link("id_1", arg_1)
+    iex> PVM.ParallelExecutor.start_link("id_1", arg_1)
     result
 
-iex> PVM.ParallelExecutor.start_link("id_2", arg_2)
+    iex> PVM.ParallelExecutor.start_link("id_2", arg_2)
     result
 
-iex> PVM.ParallelExecutor.start_link("id_3", arg_3)
+    iex> PVM.ParallelExecutor.start_link("id_3", arg_3)
     result
   """
   def start_link(execution_id, opts \\ []) do
@@ -161,13 +161,13 @@ iex> PVM.ParallelExecutor.start_link("id_3", arg_3)
   @doc """
   Executes execute.
 
-iex> PVM.ParallelExecutor.execute(arg_1, arg_1, arg_1)
+    iex> PVM.ParallelExecutor.execute(arg_1, arg_1, arg_1)
     result
 
-iex> PVM.ParallelExecutor.execute(arg_2, arg_2, arg_2)
+    iex> PVM.ParallelExecutor.execute(arg_2, arg_2, arg_2)
     result
 
-iex> PVM.ParallelExecutor.execute(arg_3, arg_3, arg_3)
+    iex> PVM.ParallelExecutor.execute(arg_3, arg_3, arg_3)
     result
   """
   def execute(executor, program, opts \\ []) do
@@ -194,13 +194,13 @@ iex> PVM.ParallelExecutor.execute(arg_3, arg_3, arg_3)
   @doc """
   Gets status given executor.
 
-iex> PVM.ParallelExecutor.get_status(arg_1)
+    iex> PVM.ParallelExecutor.get_status(arg_1)
     {:ok, result}
 
-iex> PVM.ParallelExecutor.get_status(arg_2)
+    iex> PVM.ParallelExecutor.get_status(arg_2)
     {:ok, result}
 
-iex> PVM.ParallelExecutor.get_status(arg_3)
+    iex> PVM.ParallelExecutor.get_status(arg_3)
     {:ok, result}
   """
   def get_status(executor) do
@@ -214,13 +214,13 @@ iex> PVM.ParallelExecutor.get_status(arg_3)
   @doc """
   Executes stop.
 
-iex> PVM.ParallelExecutor.stop(arg_1)
+    iex> PVM.ParallelExecutor.stop(arg_1)
     result
 
-iex> PVM.ParallelExecutor.stop(arg_2)
+    iex> PVM.ParallelExecutor.stop(arg_2)
     result
 
-iex> PVM.ParallelExecutor.stop(arg_3)
+    iex> PVM.ParallelExecutor.stop(arg_3)
     result
   """
   def stop(executor) do
@@ -360,13 +360,13 @@ iex> PVM.ParallelExecutor.stop(arg_3)
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PVM.ParallelExecutor.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PVM.ParallelExecutor.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PVM.ParallelExecutor.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PVM.ParallelExecutor.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PVM.ParallelExecutor.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PVM.ParallelExecutor.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_status, _from, state) do
@@ -404,13 +404,13 @@ iex> PVM.ParallelExecutor.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Handles info from 5-element tuple and given state.
 
-iex> PVM.ParallelExecutor.handle_info({1, 1, 1, 1, 1}, %{})
+    iex> PVM.ParallelExecutor.handle_info({1, 1, 1, 1, 1}, %{})
     result
 
-iex> PVM.ParallelExecutor.handle_info({2, 2, 2, 2, 2}, %{})
+    iex> PVM.ParallelExecutor.handle_info({2, 2, 2, 2, 2}, %{})
     result
 
-iex> PVM.ParallelExecutor.handle_info({3, 3, 3, 3, 3}, %{})
+    iex> PVM.ParallelExecutor.handle_info({3, 3, 3, 3, 3}, %{})
     result
   """
   def handle_info(msg, state) do
@@ -426,13 +426,13 @@ iex> PVM.ParallelExecutor.handle_info({3, 3, 3, 3, 3}, %{})
   @doc """
   Executes terminate.
 
-iex> PVM.ParallelExecutor.terminate(arg_1, %{})
+    iex> PVM.ParallelExecutor.terminate(arg_1, %{})
     result
 
-iex> PVM.ParallelExecutor.terminate(arg_2, %{})
+    iex> PVM.ParallelExecutor.terminate(arg_2, %{})
     result
 
-iex> PVM.ParallelExecutor.terminate(arg_3, %{})
+    iex> PVM.ParallelExecutor.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

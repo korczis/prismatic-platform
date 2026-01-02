@@ -215,13 +215,13 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   @doc """
   Executes unregister workflow.
 
-iex> MonitoringInsight.unregister_workflow(arg_1, "id_1")
+    iex> MonitoringInsight.unregister_workflow(arg_1, "id_1")
     result
 
-iex> MonitoringInsight.unregister_workflow(arg_2, "id_2")
+    iex> MonitoringInsight.unregister_workflow(arg_2, "id_2")
     result
 
-iex> MonitoringInsight.unregister_workflow(arg_3, "id_3")
+    iex> MonitoringInsight.unregister_workflow(arg_3, "id_3")
     result
   """
   def unregister_workflow(server \\ __MODULE__, workflow_id) do
@@ -287,13 +287,13 @@ iex> MonitoringInsight.unregister_workflow(arg_3, "id_3")
   @doc """
   Initializes  given opts.
 
-iex> MonitoringInsight.init([])
+    iex> MonitoringInsight.init([])
     result
 
-iex> MonitoringInsight.init([])
+    iex> MonitoringInsight.init([])
     result
 
-iex> MonitoringInsight.init([])
+    iex> MonitoringInsight.init([])
     result
   """
   def init(opts) do
@@ -397,13 +397,13 @@ iex> MonitoringInsight.init([])
   @doc """
   Handles info given state.
 
-iex> MonitoringInsight.handle_info(:value, %{})
+    iex> MonitoringInsight.handle_info(:value, %{})
     result
 
-iex> MonitoringInsight.handle_info(:value, %{})
+    iex> MonitoringInsight.handle_info(:value, %{})
     result
 
-iex> MonitoringInsight.handle_info(:value, %{})
+    iex> MonitoringInsight.handle_info(:value, %{})
     result
   """
   def handle_info(:evaluate_workflows, state) do

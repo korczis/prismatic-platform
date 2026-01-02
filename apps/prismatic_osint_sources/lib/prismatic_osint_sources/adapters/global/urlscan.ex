@@ -68,13 +68,13 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.URLScan.init([])
+    iex> PrismaticOsintSources.Adapters.Global.URLScan.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLScan.init([])
+    iex> PrismaticOsintSources.Adapters.Global.URLScan.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLScan.init([])
+    iex> PrismaticOsintSources.Adapters.Global.URLScan.init([])
     result
   """
   def init(opts) do
@@ -94,13 +94,13 @@ iex> PrismaticOsintSources.Adapters.Global.URLScan.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.URLScan.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLScan.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLScan.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLScan.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.URLScan.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.URLScan.run(arg_3, %{})
     result
   """
   def run(subject, state) do

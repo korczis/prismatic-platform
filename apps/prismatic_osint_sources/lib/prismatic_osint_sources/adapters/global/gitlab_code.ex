@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.init([])
     result
   """
   def init(opts) do
@@ -79,13 +79,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitLabCode.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -115,13 +115,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitLabCode.run(arg_3, %{})
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search(arg_3, arg_3, %{})
     result
   """
   def search(query, scope, state) do
@@ -136,13 +136,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search(arg_3, arg_3, %{})
   @doc """
   Executes search projects.
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_projects(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_projects(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_projects(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_projects(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_projects(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_projects(arg_3, %{})
     result
   """
   def search_projects(query, state) do
@@ -157,13 +157,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_projects(arg_3, %{}
   @doc """
   Executes search users.
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_users(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_users(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_users(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_users(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_users(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_users(arg_3, %{})
     result
   """
   def search_users(query, state) do
@@ -178,13 +178,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_users(arg_3, %{})
   @doc """
   Gets user given username and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user("name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user("name_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user("name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user("name_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user("name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user("name_3", %{})
     {:ok, result}
   """
   def get_user(username, state) do
@@ -199,13 +199,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user("name_3", %{})
   @doc """
   Gets user projects given user id and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user_projects("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user_projects("id_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user_projects("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user_projects("id_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user_projects("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user_projects("id_3", %{})
     {:ok, result}
   """
   def get_user_projects(user_id, state) do
@@ -219,13 +219,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user_projects("id_3", 
   @doc """
   Gets project given project id and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_project("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_project("id_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_project("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_project("id_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_project("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_project("id_3", %{})
     {:ok, result}
   """
   def get_project(project_id, state) do

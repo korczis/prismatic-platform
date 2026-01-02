@@ -82,13 +82,13 @@ defmodule PrismaticCompliance.Schema.Requirement do
   @doc """
   Executes new.
 
-iex> PrismaticCompliance.Schema.Requirement.new(%{})
+    iex> PrismaticCompliance.Schema.Requirement.new(%{})
     result
 
-iex> PrismaticCompliance.Schema.Requirement.new(%{})
+    iex> PrismaticCompliance.Schema.Requirement.new(%{})
     result
 
-iex> PrismaticCompliance.Schema.Requirement.new(%{})
+    iex> PrismaticCompliance.Schema.Requirement.new(%{})
     result
   """
   def new(attrs) do
@@ -117,13 +117,13 @@ iex> PrismaticCompliance.Schema.Requirement.new(%{})
   @doc """
   Executes control count.
 
-iex> PrismaticCompliance.Schema.Requirement.control_count(%nil{})
+    iex> PrismaticCompliance.Schema.Requirement.control_count(%nil{})
     result
 
-iex> PrismaticCompliance.Schema.Requirement.control_count(%nil{})
+    iex> PrismaticCompliance.Schema.Requirement.control_count(%nil{})
     result
 
-iex> PrismaticCompliance.Schema.Requirement.control_count(%nil{})
+    iex> PrismaticCompliance.Schema.Requirement.control_count(%nil{})
     result
   """
   def control_count(%__MODULE__{controls: controls}) do
@@ -157,13 +157,13 @@ iex> PrismaticCompliance.Schema.Requirement.control_count(%nil{})
   @doc """
   Executes satisfied controls.
 
-iex> PrismaticCompliance.Schema.Requirement.satisfied_controls(%nil{}, "id_1")
+    iex> PrismaticCompliance.Schema.Requirement.satisfied_controls(%nil{}, "id_1")
     result
 
-iex> PrismaticCompliance.Schema.Requirement.satisfied_controls(%nil{}, "id_2")
+    iex> PrismaticCompliance.Schema.Requirement.satisfied_controls(%nil{}, "id_2")
     result
 
-iex> PrismaticCompliance.Schema.Requirement.satisfied_controls(%nil{}, "id_3")
+    iex> PrismaticCompliance.Schema.Requirement.satisfied_controls(%nil{}, "id_3")
     result
   """
   def satisfied_controls(%__MODULE__{controls: controls}, evidence) do
@@ -183,13 +183,13 @@ iex> PrismaticCompliance.Schema.Requirement.satisfied_controls(%nil{}, "id_3")
   @doc """
   Executes compliance score.
 
-iex> PrismaticCompliance.Schema.Requirement.compliance_score(%nil{}, "id_1")
+    iex> PrismaticCompliance.Schema.Requirement.compliance_score(%nil{}, "id_1")
     result
 
-iex> PrismaticCompliance.Schema.Requirement.compliance_score(%nil{}, "id_2")
+    iex> PrismaticCompliance.Schema.Requirement.compliance_score(%nil{}, "id_2")
     result
 
-iex> PrismaticCompliance.Schema.Requirement.compliance_score(%nil{}, "id_3")
+    iex> PrismaticCompliance.Schema.Requirement.compliance_score(%nil{}, "id_3")
     result
   """
   def compliance_score(%__MODULE__{controls: controls}, evidence) do

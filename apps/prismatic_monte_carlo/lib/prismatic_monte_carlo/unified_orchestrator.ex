@@ -116,13 +116,13 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
   @doc """
   Executes full platform verification.
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(arg_3, arg_3)
     result
   """
   def full_platform_verification(request, opts \\ []) do
@@ -252,13 +252,13 @@ iex> PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(arg_3, a
   @doc """
   Executes evolutionary optimize.
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(arg_1, %{}, arg_1)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(arg_2, %{}, arg_2)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(arg_3, %{}, arg_3)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(arg_3, %{}, arg_3)
     result
   """
   def evolutionary_optimize(simulation_fn, initial_params, opts \\ []) do
@@ -356,13 +356,13 @@ iex> PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(arg_3, %{}, a
   @doc """
   Executes cross domain analysis.
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(arg_3, arg_3, arg_3)
     result
   """
   def cross_domain_analysis(data, domains, opts \\ []) do
@@ -440,13 +440,13 @@ iex> PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(arg_3, arg_3,
   @doc """
   Executes hypothesis test suite.
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(arg_3, arg_3)
     result
   """
   def hypothesis_test_suite(data, opts \\ []) do
@@ -511,13 +511,13 @@ iex> PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(arg_3, arg_3)
   @doc """
   Executes agent coordinated simulate.
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(arg_1, %{}, arg_1)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(arg_2, %{}, arg_2)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(arg_3, %{}, arg_3)
+    iex> PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(arg_3, %{}, arg_3)
     result
   """
   def agent_coordinated_simulate(simulation_fn, params, opts \\ []) do

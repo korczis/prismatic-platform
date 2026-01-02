@@ -87,13 +87,13 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Telemetry.start_link(arg_1)
+    iex> PrismaticClaude.Telemetry.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Telemetry.start_link(arg_2)
+    iex> PrismaticClaude.Telemetry.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Telemetry.start_link(arg_3)
+    iex> PrismaticClaude.Telemetry.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -108,13 +108,13 @@ iex> PrismaticClaude.Telemetry.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Telemetry.init([])
+    iex> PrismaticClaude.Telemetry.init([])
     result
 
-iex> PrismaticClaude.Telemetry.init([])
+    iex> PrismaticClaude.Telemetry.init([])
     result
 
-iex> PrismaticClaude.Telemetry.init([])
+    iex> PrismaticClaude.Telemetry.init([])
     result
   """
   def init(_opts) do
@@ -179,13 +179,13 @@ iex> PrismaticClaude.Telemetry.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Telemetry.handle_info(:value, %{})
+    iex> PrismaticClaude.Telemetry.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Telemetry.handle_info(:value, %{})
+    iex> PrismaticClaude.Telemetry.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Telemetry.handle_info(:value, %{})
+    iex> PrismaticClaude.Telemetry.handle_info(:value, %{})
     result
   """
   def handle_info(:heartbeat, state) do
@@ -263,13 +263,13 @@ iex> PrismaticClaude.Telemetry.handle_info(:value, %{})
   @doc """
   Handles call from 1-element tuple and given  from and given state.
 
-iex> PrismaticClaude.Telemetry.handle_call({1}, arg_1, %{})
+    iex> PrismaticClaude.Telemetry.handle_call({1}, arg_1, %{})
     result
 
-iex> PrismaticClaude.Telemetry.handle_call({2}, arg_2, %{})
+    iex> PrismaticClaude.Telemetry.handle_call({2}, arg_2, %{})
     result
 
-iex> PrismaticClaude.Telemetry.handle_call({3}, arg_3, %{})
+    iex> PrismaticClaude.Telemetry.handle_call({3}, arg_3, %{})
     result
   """
   def handle_call({:get_current_vitals}, _from, state) do
@@ -333,13 +333,13 @@ iex> PrismaticClaude.Telemetry.handle_call({3}, arg_3, %{})
   @doc """
   Adds observer.
 
-iex> PrismaticClaude.Telemetry.add_observer(arg_1)
+    iex> PrismaticClaude.Telemetry.add_observer(arg_1)
     result
 
-iex> PrismaticClaude.Telemetry.add_observer(arg_2)
+    iex> PrismaticClaude.Telemetry.add_observer(arg_2)
     result
 
-iex> PrismaticClaude.Telemetry.add_observer(arg_3)
+    iex> PrismaticClaude.Telemetry.add_observer(arg_3)
     result
   """
   def add_observer(observer_pid \\ self()) do
@@ -353,13 +353,13 @@ iex> PrismaticClaude.Telemetry.add_observer(arg_3)
   @doc """
   Removes observer.
 
-iex> PrismaticClaude.Telemetry.remove_observer(arg_1)
+    iex> PrismaticClaude.Telemetry.remove_observer(arg_1)
     result
 
-iex> PrismaticClaude.Telemetry.remove_observer(arg_2)
+    iex> PrismaticClaude.Telemetry.remove_observer(arg_2)
     result
 
-iex> PrismaticClaude.Telemetry.remove_observer(arg_3)
+    iex> PrismaticClaude.Telemetry.remove_observer(arg_3)
     result
   """
   def remove_observer(observer_pid \\ self()) do
@@ -384,13 +384,13 @@ iex> PrismaticClaude.Telemetry.remove_observer(arg_3)
   @doc """
   Gets recent alerts.
 
-iex> PrismaticClaude.Telemetry.get_recent_alerts(arg_1)
+    iex> PrismaticClaude.Telemetry.get_recent_alerts(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.Telemetry.get_recent_alerts(arg_2)
+    iex> PrismaticClaude.Telemetry.get_recent_alerts(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.Telemetry.get_recent_alerts(arg_3)
+    iex> PrismaticClaude.Telemetry.get_recent_alerts(arg_3)
     {:ok, result}
   """
   def get_recent_alerts(limit \\ 10) do
@@ -407,13 +407,13 @@ iex> PrismaticClaude.Telemetry.get_recent_alerts(arg_3)
   @doc """
   Executes record metric.
 
-iex> PrismaticClaude.Telemetry.record_metric("name_1", arg_1, arg_1)
+    iex> PrismaticClaude.Telemetry.record_metric("name_1", arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Telemetry.record_metric("name_2", arg_2, arg_2)
+    iex> PrismaticClaude.Telemetry.record_metric("name_2", arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Telemetry.record_metric("name_3", arg_3, arg_3)
+    iex> PrismaticClaude.Telemetry.record_metric("name_3", arg_3, arg_3)
     result
   """
   def record_metric(name, value, metadata \\ %{}) do
@@ -437,13 +437,13 @@ iex> PrismaticClaude.Telemetry.record_metric("name_3", arg_3, arg_3)
   @doc """
   Gets metric history given metric name.
 
-iex> PrismaticClaude.Telemetry.get_metric_history("name_1", arg_1)
+    iex> PrismaticClaude.Telemetry.get_metric_history("name_1", arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.Telemetry.get_metric_history("name_2", arg_2)
+    iex> PrismaticClaude.Telemetry.get_metric_history("name_2", arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.Telemetry.get_metric_history("name_3", arg_3)
+    iex> PrismaticClaude.Telemetry.get_metric_history("name_3", arg_3)
     {:ok, result}
   """
   def get_metric_history(metric_name, time_range \\ :last_hour) do

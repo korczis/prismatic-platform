@@ -463,13 +463,13 @@ defmodule PrismaticOsintSources.Telemetry.ORAdapterTelemetry do
   @doc """
   Gets metrics.
 
-iex> PrismaticOsintSources.Telemetry.ORAdapterTelemetry.get_metrics(arg_1)
+    iex> PrismaticOsintSources.Telemetry.ORAdapterTelemetry.get_metrics(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Telemetry.ORAdapterTelemetry.get_metrics(arg_2)
+    iex> PrismaticOsintSources.Telemetry.ORAdapterTelemetry.get_metrics(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Telemetry.ORAdapterTelemetry.get_metrics(arg_3)
+    iex> PrismaticOsintSources.Telemetry.ORAdapterTelemetry.get_metrics(arg_3)
     {:ok, result}
   """
   def get_metrics(opts \\ []) do

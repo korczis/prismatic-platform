@@ -155,13 +155,13 @@ defmodule PrismaticStorageCore.Canonical do
   @doc """
   Creates new timestamp.
 
-iex> PrismaticStorageCore.Canonical.new_timestamp(arg_1)
+    iex> PrismaticStorageCore.Canonical.new_timestamp(arg_1)
     %{...}
 
-iex> PrismaticStorageCore.Canonical.new_timestamp(arg_2)
+    iex> PrismaticStorageCore.Canonical.new_timestamp(arg_2)
     %{...}
 
-iex> PrismaticStorageCore.Canonical.new_timestamp(arg_3)
+    iex> PrismaticStorageCore.Canonical.new_timestamp(arg_3)
     %{...}
   """
   def new_timestamp(precision \\ :millisecond) do
@@ -195,13 +195,13 @@ iex> PrismaticStorageCore.Canonical.new_timestamp(arg_3)
   @doc """
   Executes generate semantic tags.
 
-iex> PrismaticStorageCore.Canonical.generate_semantic_tags(arg_1, arg_1)
+    iex> PrismaticStorageCore.Canonical.generate_semantic_tags(arg_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Canonical.generate_semantic_tags(arg_2, arg_2)
+    iex> PrismaticStorageCore.Canonical.generate_semantic_tags(arg_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Canonical.generate_semantic_tags(arg_3, arg_3)
+    iex> PrismaticStorageCore.Canonical.generate_semantic_tags(arg_3, arg_3)
     result
   """
   def generate_semantic_tags(content, predefined_categories \\ []) do

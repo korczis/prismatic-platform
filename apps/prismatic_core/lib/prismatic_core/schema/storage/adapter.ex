@@ -99,13 +99,13 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.Storage.Adapter.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.Storage.Adapter.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.Storage.Adapter.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.Storage.Adapter.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.Storage.Adapter.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.Storage.Adapter.changeset(arg_3, %{})
     result
   """
   def changeset(adapter, attrs) do
@@ -145,13 +145,13 @@ iex> PrismaticCore.Schema.Storage.Adapter.changeset(arg_3, %{})
   @doc """
   Executes health changeset.
 
-iex> PrismaticCore.Schema.Storage.Adapter.health_changeset(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.Storage.Adapter.health_changeset(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Storage.Adapter.health_changeset(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.Storage.Adapter.health_changeset(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Storage.Adapter.health_changeset(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.Storage.Adapter.health_changeset(arg_3, arg_3, arg_3)
     result
   """
   def health_changeset(adapter, status, timestamp \\ nil) do
@@ -182,13 +182,13 @@ iex> PrismaticCore.Schema.Storage.Adapter.health_changeset(arg_3, arg_3, arg_3)
   @doc """
   Executes default config.
 
-iex> PrismaticCore.Schema.Storage.Adapter.default_config(:value)
+    iex> PrismaticCore.Schema.Storage.Adapter.default_config(:value)
     result
 
-iex> PrismaticCore.Schema.Storage.Adapter.default_config(:value)
+    iex> PrismaticCore.Schema.Storage.Adapter.default_config(:value)
     result
 
-iex> PrismaticCore.Schema.Storage.Adapter.default_config(:value)
+    iex> PrismaticCore.Schema.Storage.Adapter.default_config(:value)
     result
   """
   def default_config(:ets) do
@@ -275,13 +275,13 @@ iex> PrismaticCore.Schema.Storage.Adapter.default_config(:value)
   @doc """
   Validates config given adapter type and given config.
 
-iex> PrismaticCore.Schema.Storage.Adapter.validate_config(arg_1, %{})
+    iex> PrismaticCore.Schema.Storage.Adapter.validate_config(arg_1, %{})
     {:ok, validated}
 
-iex> PrismaticCore.Schema.Storage.Adapter.validate_config(arg_2, %{})
+    iex> PrismaticCore.Schema.Storage.Adapter.validate_config(arg_2, %{})
     {:ok, validated}
 
-iex> PrismaticCore.Schema.Storage.Adapter.validate_config(arg_3, %{})
+    iex> PrismaticCore.Schema.Storage.Adapter.validate_config(arg_3, %{})
     {:ok, validated}
   """
   def validate_config(adapter_type, config) when is_map(config) do
@@ -312,13 +312,13 @@ iex> PrismaticCore.Schema.Storage.Adapter.validate_config(arg_3, %{})
   @doc """
   Executes deterministic id.
 
-iex> PrismaticCore.Schema.Storage.Adapter.deterministic_id("name_1", arg_1)
+    iex> PrismaticCore.Schema.Storage.Adapter.deterministic_id("name_1", arg_1)
     result
 
-iex> PrismaticCore.Schema.Storage.Adapter.deterministic_id("name_2", arg_2)
+    iex> PrismaticCore.Schema.Storage.Adapter.deterministic_id("name_2", arg_2)
     result
 
-iex> PrismaticCore.Schema.Storage.Adapter.deterministic_id("name_3", arg_3)
+    iex> PrismaticCore.Schema.Storage.Adapter.deterministic_id("name_3", arg_3)
     result
   """
   def deterministic_id(name, adapter_type) do

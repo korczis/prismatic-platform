@@ -227,13 +227,13 @@ defmodule PrismaticAudit.Version do
   @doc """
   Executes diff.
 
-iex> PrismaticAudit.Version.diff(match_1, match_1)
+    iex> PrismaticAudit.Version.diff(match_1, match_1)
     result
 
-iex> PrismaticAudit.Version.diff(match_2, match_2)
+    iex> PrismaticAudit.Version.diff(match_2, match_2)
     result
 
-iex> PrismaticAudit.Version.diff(match_3, match_3)
+    iex> PrismaticAudit.Version.diff(match_3, match_3)
     result
   """
   def diff(%__MODULE__{} = v1, %__MODULE__{} = v2) do
@@ -260,13 +260,13 @@ iex> PrismaticAudit.Version.diff(match_3, match_3)
   @doc """
   Converts to map.
 
-iex> PrismaticAudit.Version.to_map(match_1)
+    iex> PrismaticAudit.Version.to_map(match_1)
     converted_value
 
-iex> PrismaticAudit.Version.to_map(match_2)
+    iex> PrismaticAudit.Version.to_map(match_2)
     converted_value
 
-iex> PrismaticAudit.Version.to_map(match_3)
+    iex> PrismaticAudit.Version.to_map(match_3)
     converted_value
   """
   def to_map(%__MODULE__{} = version) do

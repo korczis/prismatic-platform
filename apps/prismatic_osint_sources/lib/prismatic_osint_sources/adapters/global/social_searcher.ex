@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.init([])
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.init([])
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.init([])
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.run(arg_3, %{})
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.search(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.search(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.search(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.search(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.search(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.search(arg_3, arg_3, %{})
     result
   """
   def search(query, opts \\ [], state) do
@@ -149,13 +149,13 @@ iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.search(arg_3, arg_3, %
   @doc """
   Gets user given platform and given username and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(arg_1, "name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(arg_1, "name_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(arg_2, "name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(arg_2, "name_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(arg_3, "name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(arg_3, "name_3", %{})
     {:ok, result}
   """
   def get_user(platform, username, state) do

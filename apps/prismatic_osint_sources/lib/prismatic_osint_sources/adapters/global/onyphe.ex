@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.Onyphe.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.Onyphe.run(arg_3, %{})
   @doc """
   Executes simple ip lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_ip_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_ip_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_ip_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_ip_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_ip_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_ip_lookup(arg_3, %{})
     result
   """
   def simple_ip_lookup(ip, state) do
@@ -138,13 +138,13 @@ iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_ip_lookup(arg_3, %{})
   @doc """
   Executes simple domain lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_domain_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_domain_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_domain_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_domain_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_domain_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_domain_lookup(arg_3, %{})
     result
   """
   def simple_domain_lookup(domain, state) do
@@ -158,13 +158,13 @@ iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_domain_lookup(arg_3, %{
   @doc """
   Executes summary ip.
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_ip(arg_3, %{})
     result
   """
   def summary_ip(ip, state) do
@@ -178,13 +178,13 @@ iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_ip(arg_3, %{})
   @doc """
   Executes summary domain.
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_domain(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_domain(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_domain(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_domain(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_domain(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_domain(arg_3, %{})
     result
   """
   def summary_domain(domain, state) do
@@ -198,13 +198,13 @@ iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_domain(arg_3, %{})
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.search(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.search(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.search(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.search(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.search(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.search(arg_3, %{})
     result
   """
   def search(query, state) do
@@ -219,13 +219,13 @@ iex> PrismaticOsintSources.Adapters.Global.Onyphe.search(arg_3, %{})
   @doc """
   Executes geoloc ip.
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.geoloc_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.geoloc_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.geoloc_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.geoloc_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.geoloc_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.geoloc_ip(arg_3, %{})
     result
   """
   def geoloc_ip(ip, state) do
@@ -239,13 +239,13 @@ iex> PrismaticOsintSources.Adapters.Global.Onyphe.geoloc_ip(arg_3, %{})
   @doc """
   Executes threatlist ip.
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.threatlist_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.threatlist_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.threatlist_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.threatlist_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.threatlist_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.threatlist_ip(arg_3, %{})
     result
   """
   def threatlist_ip(ip, state) do
@@ -259,13 +259,13 @@ iex> PrismaticOsintSources.Adapters.Global.Onyphe.threatlist_ip(arg_3, %{})
   @doc """
   Executes vulnscan ip.
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.vulnscan_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.vulnscan_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.vulnscan_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.vulnscan_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Onyphe.vulnscan_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Onyphe.vulnscan_ip(arg_3, %{})
     result
   """
   def vulnscan_ip(ip, state) do

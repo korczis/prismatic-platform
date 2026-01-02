@@ -13,13 +13,13 @@ defmodule PrismaticCore.Bifurcation.Pitchfork do
   @doc """
   Executes equilibria.
 
-iex> PrismaticCore.Bifurcation.Pitchfork.equilibria(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Pitchfork.equilibria(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Pitchfork.equilibria(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Pitchfork.equilibria(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Pitchfork.equilibria(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Pitchfork.equilibria(arg_3, arg_3)
     result
   """
   def equilibria(mu, type \\ :supercritical)
@@ -35,13 +35,13 @@ iex> PrismaticCore.Bifurcation.Pitchfork.equilibria(arg_3, arg_3)
   @doc """
   Executes stability.
 
-iex> PrismaticCore.Bifurcation.Pitchfork.stability(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Pitchfork.stability(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Pitchfork.stability(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Pitchfork.stability(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Pitchfork.stability(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Pitchfork.stability(arg_3, arg_3, arg_3)
     result
   """
   def stability(x, mu, type \\ :supercritical)
@@ -66,13 +66,13 @@ iex> PrismaticCore.Bifurcation.Pitchfork.stability(arg_3, arg_3, arg_3)
   @doc """
   Executes analyze.
 
-iex> PrismaticCore.Bifurcation.Pitchfork.analyze(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Pitchfork.analyze(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Pitchfork.analyze(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Pitchfork.analyze(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Pitchfork.analyze(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Pitchfork.analyze(arg_3, arg_3)
     result
   """
   def analyze(mu, type \\ :supercritical)
@@ -102,13 +102,13 @@ iex> PrismaticCore.Bifurcation.Pitchfork.analyze(arg_3, arg_3)
   @doc """
   Executes vector field.
 
-iex> PrismaticCore.Bifurcation.Pitchfork.vector_field(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Pitchfork.vector_field(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Pitchfork.vector_field(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Pitchfork.vector_field(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Pitchfork.vector_field(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Pitchfork.vector_field(arg_3, arg_3, arg_3)
     result
   """
   def vector_field(x, mu, type \\ :supercritical)
@@ -119,13 +119,13 @@ iex> PrismaticCore.Bifurcation.Pitchfork.vector_field(arg_3, arg_3, arg_3)
   @doc """
   Executes polarization index.
 
-iex> PrismaticCore.Bifurcation.Pitchfork.polarization_index(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Pitchfork.polarization_index(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Pitchfork.polarization_index(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Pitchfork.polarization_index(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Pitchfork.polarization_index(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Pitchfork.polarization_index(arg_3, arg_3)
     result
   """
   def polarization_index(mu, type \\ :supercritical)

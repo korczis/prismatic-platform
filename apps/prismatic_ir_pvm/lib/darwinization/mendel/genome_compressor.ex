@@ -215,13 +215,13 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   @doc """
   Executes compress.
 
-iex> Darwinization.Mendel.GenomeCompressor.compress(arg_1, arg_1)
+    iex> Darwinization.Mendel.GenomeCompressor.compress(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.GenomeCompressor.compress(arg_2, arg_2)
+    iex> Darwinization.Mendel.GenomeCompressor.compress(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.GenomeCompressor.compress(arg_3, arg_3)
+    iex> Darwinization.Mendel.GenomeCompressor.compress(arg_3, arg_3)
     result
   """
   def compress(genome, opts \\ []) do
@@ -277,13 +277,13 @@ iex> Darwinization.Mendel.GenomeCompressor.compress(arg_3, arg_3)
   @doc """
   Executes decompress.
 
-iex> Darwinization.Mendel.GenomeCompressor.decompress(arg_1, arg_1)
+    iex> Darwinization.Mendel.GenomeCompressor.decompress(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.GenomeCompressor.decompress(arg_2, arg_2)
+    iex> Darwinization.Mendel.GenomeCompressor.decompress(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.GenomeCompressor.decompress(arg_3, arg_3)
+    iex> Darwinization.Mendel.GenomeCompressor.decompress(arg_3, arg_3)
     result
   """
   def decompress(compressed, opts \\ []) do
@@ -411,13 +411,13 @@ iex> Darwinization.Mendel.GenomeCompressor.decompress(arg_3, arg_3)
   @doc """
   Executes compress batch.
 
-iex> Darwinization.Mendel.GenomeCompressor.compress_batch(arg_1, arg_1)
+    iex> Darwinization.Mendel.GenomeCompressor.compress_batch(arg_1, arg_1)
     result
 
-iex> Darwinization.Mendel.GenomeCompressor.compress_batch(arg_2, arg_2)
+    iex> Darwinization.Mendel.GenomeCompressor.compress_batch(arg_2, arg_2)
     result
 
-iex> Darwinization.Mendel.GenomeCompressor.compress_batch(arg_3, arg_3)
+    iex> Darwinization.Mendel.GenomeCompressor.compress_batch(arg_3, arg_3)
     result
   """
   def compress_batch(genomes, opts \\ []) when is_list(genomes) do
@@ -463,13 +463,13 @@ iex> Darwinization.Mendel.GenomeCompressor.compress_batch(arg_3, arg_3)
   @doc """
   Executes compression stats.
 
-iex> Darwinization.Mendel.GenomeCompressor.compression_stats(arg_1)
+    iex> Darwinization.Mendel.GenomeCompressor.compression_stats(arg_1)
     result
 
-iex> Darwinization.Mendel.GenomeCompressor.compression_stats(arg_2)
+    iex> Darwinization.Mendel.GenomeCompressor.compression_stats(arg_2)
     result
 
-iex> Darwinization.Mendel.GenomeCompressor.compression_stats(arg_3)
+    iex> Darwinization.Mendel.GenomeCompressor.compression_stats(arg_3)
     result
   """
   def compression_stats(genome) do
@@ -510,13 +510,13 @@ iex> Darwinization.Mendel.GenomeCompressor.compression_stats(arg_3)
   @doc """
   Executes estimate ratio.
 
-iex> Darwinization.Mendel.GenomeCompressor.estimate_ratio(arg_1)
+    iex> Darwinization.Mendel.GenomeCompressor.estimate_ratio(arg_1)
     result
 
-iex> Darwinization.Mendel.GenomeCompressor.estimate_ratio(arg_2)
+    iex> Darwinization.Mendel.GenomeCompressor.estimate_ratio(arg_2)
     result
 
-iex> Darwinization.Mendel.GenomeCompressor.estimate_ratio(arg_3)
+    iex> Darwinization.Mendel.GenomeCompressor.estimate_ratio(arg_3)
     result
   """
   def estimate_ratio(genome) do

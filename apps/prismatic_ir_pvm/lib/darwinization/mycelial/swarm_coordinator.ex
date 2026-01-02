@@ -215,13 +215,13 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   @doc """
   Starts link.
 
-iex> Darwinization.Mycelial.SwarmCoordinator.start_link(arg_1)
+    iex> Darwinization.Mycelial.SwarmCoordinator.start_link(arg_1)
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.start_link(arg_2)
+    iex> Darwinization.Mycelial.SwarmCoordinator.start_link(arg_2)
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.start_link(arg_3)
+    iex> Darwinization.Mycelial.SwarmCoordinator.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -244,13 +244,13 @@ iex> Darwinization.Mycelial.SwarmCoordinator.start_link(arg_3)
   @doc """
   Initializes  given population.
 
-iex> Darwinization.Mycelial.SwarmCoordinator.initialize_swarm(arg_1)
+    iex> Darwinization.Mycelial.SwarmCoordinator.initialize_swarm(arg_1)
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.initialize_swarm(arg_2)
+    iex> Darwinization.Mycelial.SwarmCoordinator.initialize_swarm(arg_2)
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.initialize_swarm(arg_3)
+    iex> Darwinization.Mycelial.SwarmCoordinator.initialize_swarm(arg_3)
     result
   """
   def initialize_swarm(population) do
@@ -280,13 +280,13 @@ iex> Darwinization.Mycelial.SwarmCoordinator.initialize_swarm(arg_3)
   @doc """
   Executes optimize.
 
-iex> Darwinization.Mycelial.SwarmCoordinator.optimize(arg_1)
+    iex> Darwinization.Mycelial.SwarmCoordinator.optimize(arg_1)
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.optimize(arg_2)
+    iex> Darwinization.Mycelial.SwarmCoordinator.optimize(arg_2)
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.optimize(arg_3)
+    iex> Darwinization.Mycelial.SwarmCoordinator.optimize(arg_3)
     result
   """
   def optimize(opts \\ []) do
@@ -319,13 +319,13 @@ iex> Darwinization.Mycelial.SwarmCoordinator.optimize(arg_3)
   @doc """
   Adds agent given genome.
 
-iex> Darwinization.Mycelial.SwarmCoordinator.add_agent(arg_1)
+    iex> Darwinization.Mycelial.SwarmCoordinator.add_agent(arg_1)
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.add_agent(arg_2)
+    iex> Darwinization.Mycelial.SwarmCoordinator.add_agent(arg_2)
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.add_agent(arg_3)
+    iex> Darwinization.Mycelial.SwarmCoordinator.add_agent(arg_3)
     result
   """
   def add_agent(genome) do
@@ -347,13 +347,13 @@ iex> Darwinization.Mycelial.SwarmCoordinator.add_agent(arg_3)
   @doc """
   Sets algorithm given algorithm.
 
-iex> Darwinization.Mycelial.SwarmCoordinator.set_algorithm(arg_1)
+    iex> Darwinization.Mycelial.SwarmCoordinator.set_algorithm(arg_1)
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.set_algorithm(arg_2)
+    iex> Darwinization.Mycelial.SwarmCoordinator.set_algorithm(arg_2)
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.set_algorithm(arg_3)
+    iex> Darwinization.Mycelial.SwarmCoordinator.set_algorithm(arg_3)
     result
   """
   def set_algorithm(algorithm) when algorithm in @algorithms do
@@ -456,13 +456,13 @@ iex> Darwinization.Mycelial.SwarmCoordinator.set_algorithm(arg_3)
   @doc """
   Handles call given  from and given state.
 
-iex> Darwinization.Mycelial.SwarmCoordinator.handle_call(arg_1, arg_1, %{})
+    iex> Darwinization.Mycelial.SwarmCoordinator.handle_call(arg_1, arg_1, %{})
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.handle_call(arg_2, arg_2, %{})
+    iex> Darwinization.Mycelial.SwarmCoordinator.handle_call(arg_2, arg_2, %{})
     result
 
-iex> Darwinization.Mycelial.SwarmCoordinator.handle_call(arg_3, arg_3, %{})
+    iex> Darwinization.Mycelial.SwarmCoordinator.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_collective_intelligence, _from, state) do

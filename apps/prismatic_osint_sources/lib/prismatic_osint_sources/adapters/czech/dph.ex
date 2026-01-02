@@ -159,13 +159,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
   @doc """
   Checks unreliable given dic.
 
-iex> PrismaticOsintSources.Adapters.Czech.Dph.check_unreliable(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Dph.check_unreliable(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Dph.check_unreliable(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Dph.check_unreliable(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Dph.check_unreliable(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Dph.check_unreliable(arg_3)
     result
   """
   def check_unreliable(dic) do
@@ -191,13 +191,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Dph.check_unreliable(arg_3)
   @doc """
   Gets bank accounts given dic.
 
-iex> PrismaticOsintSources.Adapters.Czech.Dph.get_bank_accounts(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Dph.get_bank_accounts(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Dph.get_bank_accounts(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Dph.get_bank_accounts(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Dph.get_bank_accounts(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Dph.get_bank_accounts(arg_3)
     {:ok, result}
   """
   def get_bank_accounts(dic) do

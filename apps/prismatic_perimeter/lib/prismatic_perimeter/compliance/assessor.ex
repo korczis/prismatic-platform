@@ -93,13 +93,13 @@ defmodule PrismaticPerimeter.Compliance.Assessor do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.Compliance.Assessor.start_link(arg_1)
+    iex> PrismaticPerimeter.Compliance.Assessor.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.Compliance.Assessor.start_link(arg_2)
+    iex> PrismaticPerimeter.Compliance.Assessor.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.Compliance.Assessor.start_link(arg_3)
+    iex> PrismaticPerimeter.Compliance.Assessor.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -123,13 +123,13 @@ iex> PrismaticPerimeter.Compliance.Assessor.start_link(arg_3)
   @doc """
   Executes assess.
 
-iex> PrismaticPerimeter.Compliance.Assessor.assess(arg_1, arg_1, arg_1)
+    iex> PrismaticPerimeter.Compliance.Assessor.assess(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Compliance.Assessor.assess(arg_2, arg_2, arg_2)
+    iex> PrismaticPerimeter.Compliance.Assessor.assess(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Compliance.Assessor.assess(arg_3, arg_3, arg_3)
+    iex> PrismaticPerimeter.Compliance.Assessor.assess(arg_3, arg_3, arg_3)
     result
   """
   def assess(domain, frameworks, opts \\ []) do
@@ -153,13 +153,13 @@ iex> PrismaticPerimeter.Compliance.Assessor.assess(arg_3, arg_3, arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticPerimeter.Compliance.Assessor.init([])
+    iex> PrismaticPerimeter.Compliance.Assessor.init([])
     result
 
-iex> PrismaticPerimeter.Compliance.Assessor.init([])
+    iex> PrismaticPerimeter.Compliance.Assessor.init([])
     result
 
-iex> PrismaticPerimeter.Compliance.Assessor.init([])
+    iex> PrismaticPerimeter.Compliance.Assessor.init([])
     result
   """
   def init(_opts) do

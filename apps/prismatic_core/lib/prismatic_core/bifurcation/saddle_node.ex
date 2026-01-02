@@ -35,13 +35,13 @@ defmodule PrismaticCore.Bifurcation.SaddleNode do
   @doc """
   Executes equilibria.
 
-iex> PrismaticCore.Bifurcation.SaddleNode.equilibria(arg_1)
+    iex> PrismaticCore.Bifurcation.SaddleNode.equilibria(arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.equilibria(arg_2)
+    iex> PrismaticCore.Bifurcation.SaddleNode.equilibria(arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.equilibria(arg_3)
+    iex> PrismaticCore.Bifurcation.SaddleNode.equilibria(arg_3)
     result
   """
   def equilibria(mu) when is_number(mu) do
@@ -64,13 +64,13 @@ iex> PrismaticCore.Bifurcation.SaddleNode.equilibria(arg_3)
   @doc """
   Executes stability.
 
-iex> PrismaticCore.Bifurcation.SaddleNode.stability(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.SaddleNode.stability(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.stability(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.SaddleNode.stability(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.stability(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.SaddleNode.stability(arg_3, arg_3)
     result
   """
   def stability(x, _mu) when is_number(x) do
@@ -89,13 +89,13 @@ iex> PrismaticCore.Bifurcation.SaddleNode.stability(arg_3, arg_3)
   @doc """
   Executes analyze.
 
-iex> PrismaticCore.Bifurcation.SaddleNode.analyze(arg_1)
+    iex> PrismaticCore.Bifurcation.SaddleNode.analyze(arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.analyze(arg_2)
+    iex> PrismaticCore.Bifurcation.SaddleNode.analyze(arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.analyze(arg_3)
+    iex> PrismaticCore.Bifurcation.SaddleNode.analyze(arg_3)
     result
   """
   def analyze(mu) when is_number(mu) do
@@ -122,13 +122,13 @@ iex> PrismaticCore.Bifurcation.SaddleNode.analyze(arg_3)
   @doc """
   Executes vector field.
 
-iex> PrismaticCore.Bifurcation.SaddleNode.vector_field(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.SaddleNode.vector_field(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.vector_field(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.SaddleNode.vector_field(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.vector_field(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.SaddleNode.vector_field(arg_3, arg_3)
     result
   """
   def vector_field(x, mu) when is_number(x) and is_number(mu), do: mu - x * x
@@ -137,13 +137,13 @@ iex> PrismaticCore.Bifurcation.SaddleNode.vector_field(arg_3, arg_3)
   @doc """
   Executes jacobian.
 
-iex> PrismaticCore.Bifurcation.SaddleNode.jacobian(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.SaddleNode.jacobian(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.jacobian(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.SaddleNode.jacobian(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.jacobian(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.SaddleNode.jacobian(arg_3, arg_3)
     result
   """
   def jacobian(x, _mu) when is_number(x), do: -2 * x
@@ -152,13 +152,13 @@ iex> PrismaticCore.Bifurcation.SaddleNode.jacobian(arg_3, arg_3)
   @doc """
   Executes potential.
 
-iex> PrismaticCore.Bifurcation.SaddleNode.potential(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.SaddleNode.potential(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.potential(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.SaddleNode.potential(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.potential(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.SaddleNode.potential(arg_3, arg_3)
     result
   """
   def potential(x, mu) when is_number(x) and is_number(mu), do: -mu * x + x * x * x / 3
@@ -167,13 +167,13 @@ iex> PrismaticCore.Bifurcation.SaddleNode.potential(arg_3, arg_3)
   @doc """
   Executes early warning signals.
 
-iex> PrismaticCore.Bifurcation.SaddleNode.early_warning_signals(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.SaddleNode.early_warning_signals(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.early_warning_signals(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.SaddleNode.early_warning_signals(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.SaddleNode.early_warning_signals(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.SaddleNode.early_warning_signals(arg_3, arg_3)
     result
   """
   def early_warning_signals(mu, x) when is_number(mu) and is_number(x) do

@@ -148,13 +148,13 @@ defmodule IRPipeline.UnifiedPipeline do
   @doc """
   Creates workflow given params.
 
-iex> IRPipeline.UnifiedPipeline.create_workflow(%{})
+    iex> IRPipeline.UnifiedPipeline.create_workflow(%{})
     {:ok, struct}
 
-iex> IRPipeline.UnifiedPipeline.create_workflow(%{})
+    iex> IRPipeline.UnifiedPipeline.create_workflow(%{})
     {:ok, struct}
 
-iex> IRPipeline.UnifiedPipeline.create_workflow(%{})
+    iex> IRPipeline.UnifiedPipeline.create_workflow(%{})
     {:ok, struct}
   """
   def create_workflow(params) do
@@ -442,13 +442,13 @@ iex> IRPipeline.UnifiedPipeline.create_workflow(%{})
   @doc """
   Executes clear cached artifacts.
 
-iex> IRPipeline.UnifiedPipeline.clear_cached_artifacts("id_1", arg_1)
+    iex> IRPipeline.UnifiedPipeline.clear_cached_artifacts("id_1", arg_1)
     result
 
-iex> IRPipeline.UnifiedPipeline.clear_cached_artifacts("id_2", arg_2)
+    iex> IRPipeline.UnifiedPipeline.clear_cached_artifacts("id_2", arg_2)
     result
 
-iex> IRPipeline.UnifiedPipeline.clear_cached_artifacts("id_3", arg_3)
+    iex> IRPipeline.UnifiedPipeline.clear_cached_artifacts("id_3", arg_3)
     result
   """
   def clear_cached_artifacts(workflow_id, opts \\ []) do
@@ -474,13 +474,13 @@ iex> IRPipeline.UnifiedPipeline.clear_cached_artifacts("id_3", arg_3)
   @doc """
   Executes stats.
 
-iex> IRPipeline.UnifiedPipeline.stats(arg_1)
+    iex> IRPipeline.UnifiedPipeline.stats(arg_1)
     result
 
-iex> IRPipeline.UnifiedPipeline.stats(arg_2)
+    iex> IRPipeline.UnifiedPipeline.stats(arg_2)
     result
 
-iex> IRPipeline.UnifiedPipeline.stats(arg_3)
+    iex> IRPipeline.UnifiedPipeline.stats(arg_3)
     result
   """
   def stats(opts \\ []) do

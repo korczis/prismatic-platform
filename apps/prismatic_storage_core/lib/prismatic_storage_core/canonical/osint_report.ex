@@ -300,13 +300,13 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
   @doc """
   Adds finding given report and given category and given title and given description.
 
-iex> PrismaticStorageCore.Canonical.OsintReport.add_finding(arg_1, arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticStorageCore.Canonical.OsintReport.add_finding(arg_1, arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Canonical.OsintReport.add_finding(arg_2, arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticStorageCore.Canonical.OsintReport.add_finding(arg_2, arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Canonical.OsintReport.add_finding(arg_3, arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticStorageCore.Canonical.OsintReport.add_finding(arg_3, arg_3, arg_3, arg_3, arg_3)
     result
   """
   def add_finding(report, category, title, description, opts \\ []) do
@@ -360,13 +360,13 @@ iex> PrismaticStorageCore.Canonical.OsintReport.add_finding(arg_3, arg_3, arg_3,
   @doc """
   Updates status given report and given new status and given modified by.
 
-iex> PrismaticStorageCore.Canonical.OsintReport.update_status(arg_1, arg_1, arg_1)
+    iex> PrismaticStorageCore.Canonical.OsintReport.update_status(arg_1, arg_1, arg_1)
     {:ok, updated}
 
-iex> PrismaticStorageCore.Canonical.OsintReport.update_status(arg_2, arg_2, arg_2)
+    iex> PrismaticStorageCore.Canonical.OsintReport.update_status(arg_2, arg_2, arg_2)
     {:ok, updated}
 
-iex> PrismaticStorageCore.Canonical.OsintReport.update_status(arg_3, arg_3, arg_3)
+    iex> PrismaticStorageCore.Canonical.OsintReport.update_status(arg_3, arg_3, arg_3)
     {:ok, updated}
   """
   def update_status(report, new_status, modified_by) do
@@ -387,13 +387,13 @@ iex> PrismaticStorageCore.Canonical.OsintReport.update_status(arg_3, arg_3, arg_
   @doc """
   Creates version given report and given new version and given change summary and given changed by.
 
-iex> PrismaticStorageCore.Canonical.OsintReport.create_version(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticStorageCore.Canonical.OsintReport.create_version(arg_1, arg_1, arg_1, arg_1)
     {:ok, struct}
 
-iex> PrismaticStorageCore.Canonical.OsintReport.create_version(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticStorageCore.Canonical.OsintReport.create_version(arg_2, arg_2, arg_2, arg_2)
     {:ok, struct}
 
-iex> PrismaticStorageCore.Canonical.OsintReport.create_version(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticStorageCore.Canonical.OsintReport.create_version(arg_3, arg_3, arg_3, arg_3)
     {:ok, struct}
   """
   def create_version(report, new_version, change_summary, changed_by) do

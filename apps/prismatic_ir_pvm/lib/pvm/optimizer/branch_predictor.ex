@@ -132,13 +132,13 @@ defmodule PVM.Optimizer.BranchPredictor do
   @doc """
   Starts link.
 
-iex> PVM.Optimizer.BranchPredictor.start_link(arg_1)
+    iex> PVM.Optimizer.BranchPredictor.start_link(arg_1)
     result
 
-iex> PVM.Optimizer.BranchPredictor.start_link(arg_2)
+    iex> PVM.Optimizer.BranchPredictor.start_link(arg_2)
     result
 
-iex> PVM.Optimizer.BranchPredictor.start_link(arg_3)
+    iex> PVM.Optimizer.BranchPredictor.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -166,13 +166,13 @@ iex> PVM.Optimizer.BranchPredictor.start_link(arg_3)
   @doc """
   Executes record outcome.
 
-iex> PVM.Optimizer.BranchPredictor.record_outcome(arg_1, "id_1", arg_1)
+    iex> PVM.Optimizer.BranchPredictor.record_outcome(arg_1, "id_1", arg_1)
     result
 
-iex> PVM.Optimizer.BranchPredictor.record_outcome(arg_2, "id_2", arg_2)
+    iex> PVM.Optimizer.BranchPredictor.record_outcome(arg_2, "id_2", arg_2)
     result
 
-iex> PVM.Optimizer.BranchPredictor.record_outcome(arg_3, "id_3", arg_3)
+    iex> PVM.Optimizer.BranchPredictor.record_outcome(arg_3, "id_3", arg_3)
     result
   """
   def record_outcome(server, branch_id, outcome) when outcome in [:taken, :not_taken] do
@@ -195,13 +195,13 @@ iex> PVM.Optimizer.BranchPredictor.record_outcome(arg_3, "id_3", arg_3)
   @doc """
   Gets stats given server.
 
-iex> PVM.Optimizer.BranchPredictor.get_stats(arg_1)
+    iex> PVM.Optimizer.BranchPredictor.get_stats(arg_1)
     {:ok, result}
 
-iex> PVM.Optimizer.BranchPredictor.get_stats(arg_2)
+    iex> PVM.Optimizer.BranchPredictor.get_stats(arg_2)
     {:ok, result}
 
-iex> PVM.Optimizer.BranchPredictor.get_stats(arg_3)
+    iex> PVM.Optimizer.BranchPredictor.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(server) do
@@ -215,13 +215,13 @@ iex> PVM.Optimizer.BranchPredictor.get_stats(arg_3)
   @doc """
   Executes reset.
 
-iex> PVM.Optimizer.BranchPredictor.reset(arg_1)
+    iex> PVM.Optimizer.BranchPredictor.reset(arg_1)
     result
 
-iex> PVM.Optimizer.BranchPredictor.reset(arg_2)
+    iex> PVM.Optimizer.BranchPredictor.reset(arg_2)
     result
 
-iex> PVM.Optimizer.BranchPredictor.reset(arg_3)
+    iex> PVM.Optimizer.BranchPredictor.reset(arg_3)
     result
   """
   def reset(server) do
@@ -246,13 +246,13 @@ iex> PVM.Optimizer.BranchPredictor.reset(arg_3)
   @doc """
   Executes accuracy.
 
-iex> PVM.Optimizer.BranchPredictor.accuracy(arg_1)
+    iex> PVM.Optimizer.BranchPredictor.accuracy(arg_1)
     result
 
-iex> PVM.Optimizer.BranchPredictor.accuracy(arg_2)
+    iex> PVM.Optimizer.BranchPredictor.accuracy(arg_2)
     result
 
-iex> PVM.Optimizer.BranchPredictor.accuracy(arg_3)
+    iex> PVM.Optimizer.BranchPredictor.accuracy(arg_3)
     result
   """
   def accuracy(server) do
@@ -266,13 +266,13 @@ iex> PVM.Optimizer.BranchPredictor.accuracy(arg_3)
   @doc """
   Executes export state.
 
-iex> PVM.Optimizer.BranchPredictor.export_state(arg_1)
+    iex> PVM.Optimizer.BranchPredictor.export_state(arg_1)
     result
 
-iex> PVM.Optimizer.BranchPredictor.export_state(arg_2)
+    iex> PVM.Optimizer.BranchPredictor.export_state(arg_2)
     result
 
-iex> PVM.Optimizer.BranchPredictor.export_state(arg_3)
+    iex> PVM.Optimizer.BranchPredictor.export_state(arg_3)
     result
   """
   def export_state(server) do
@@ -286,13 +286,13 @@ iex> PVM.Optimizer.BranchPredictor.export_state(arg_3)
   @doc """
   Executes import state.
 
-iex> PVM.Optimizer.BranchPredictor.import_state(arg_1, %{})
+    iex> PVM.Optimizer.BranchPredictor.import_state(arg_1, %{})
     result
 
-iex> PVM.Optimizer.BranchPredictor.import_state(arg_2, %{})
+    iex> PVM.Optimizer.BranchPredictor.import_state(arg_2, %{})
     result
 
-iex> PVM.Optimizer.BranchPredictor.import_state(arg_3, %{})
+    iex> PVM.Optimizer.BranchPredictor.import_state(arg_3, %{})
     result
   """
   def import_state(server, state_data) do
@@ -308,13 +308,13 @@ iex> PVM.Optimizer.BranchPredictor.import_state(arg_3, %{})
   @doc """
   Initializes  given opts.
 
-iex> PVM.Optimizer.BranchPredictor.init([])
+    iex> PVM.Optimizer.BranchPredictor.init([])
     result
 
-iex> PVM.Optimizer.BranchPredictor.init([])
+    iex> PVM.Optimizer.BranchPredictor.init([])
     result
 
-iex> PVM.Optimizer.BranchPredictor.init([])
+    iex> PVM.Optimizer.BranchPredictor.init([])
     result
   """
   def init(opts) do
@@ -370,13 +370,13 @@ iex> PVM.Optimizer.BranchPredictor.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PVM.Optimizer.BranchPredictor.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PVM.Optimizer.BranchPredictor.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PVM.Optimizer.BranchPredictor.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PVM.Optimizer.BranchPredictor.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PVM.Optimizer.BranchPredictor.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PVM.Optimizer.BranchPredictor.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do

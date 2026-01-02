@@ -124,13 +124,13 @@ defmodule IRPipeline.BlackboardAdapter do
   @doc """
   Executes store graph.
 
-iex> IRPipeline.BlackboardAdapter.store_graph(match_1, arg_1)
+    iex> IRPipeline.BlackboardAdapter.store_graph(match_1, arg_1)
     result
 
-iex> IRPipeline.BlackboardAdapter.store_graph(match_2, arg_2)
+    iex> IRPipeline.BlackboardAdapter.store_graph(match_2, arg_2)
     result
 
-iex> IRPipeline.BlackboardAdapter.store_graph(match_3, arg_3)
+    iex> IRPipeline.BlackboardAdapter.store_graph(match_3, arg_3)
     result
   """
   def store_graph(%Case{} = ir_case, metadata) when is_map(metadata) do
@@ -218,13 +218,13 @@ iex> IRPipeline.BlackboardAdapter.store_graph(match_3, arg_3)
   @doc """
   Gets graph given graph id.
 
-iex> IRPipeline.BlackboardAdapter.get_graph("id_1")
+    iex> IRPipeline.BlackboardAdapter.get_graph("id_1")
     {:ok, result}
 
-iex> IRPipeline.BlackboardAdapter.get_graph("id_2")
+    iex> IRPipeline.BlackboardAdapter.get_graph("id_2")
     {:ok, result}
 
-iex> IRPipeline.BlackboardAdapter.get_graph("id_3")
+    iex> IRPipeline.BlackboardAdapter.get_graph("id_3")
     {:ok, result}
   """
   def get_graph(graph_id) when is_binary(graph_id) do
@@ -288,13 +288,13 @@ iex> IRPipeline.BlackboardAdapter.get_graph("id_3")
   @doc """
   Executes query by complexity.
 
-iex> IRPipeline.BlackboardAdapter.query_by_complexity(arg_1)
+    iex> IRPipeline.BlackboardAdapter.query_by_complexity(arg_1)
     result
 
-iex> IRPipeline.BlackboardAdapter.query_by_complexity(arg_2)
+    iex> IRPipeline.BlackboardAdapter.query_by_complexity(arg_2)
     result
 
-iex> IRPipeline.BlackboardAdapter.query_by_complexity(arg_3)
+    iex> IRPipeline.BlackboardAdapter.query_by_complexity(arg_3)
     result
   """
   def query_by_complexity(complexity) when complexity in [:simple, :moderate, :complex] do
@@ -348,13 +348,13 @@ iex> IRPipeline.BlackboardAdapter.query_by_complexity(arg_3)
   @doc """
   Executes query by domain.
 
-iex> IRPipeline.BlackboardAdapter.query_by_domain(arg_1)
+    iex> IRPipeline.BlackboardAdapter.query_by_domain(arg_1)
     result
 
-iex> IRPipeline.BlackboardAdapter.query_by_domain(arg_2)
+    iex> IRPipeline.BlackboardAdapter.query_by_domain(arg_2)
     result
 
-iex> IRPipeline.BlackboardAdapter.query_by_domain(arg_3)
+    iex> IRPipeline.BlackboardAdapter.query_by_domain(arg_3)
     result
   """
   def query_by_domain(domain) when is_binary(domain) do
@@ -411,13 +411,13 @@ iex> IRPipeline.BlackboardAdapter.query_by_domain(arg_3)
   @doc """
   Executes query by node count.
 
-iex> IRPipeline.BlackboardAdapter.query_by_node_count(arg_1, arg_1)
+    iex> IRPipeline.BlackboardAdapter.query_by_node_count(arg_1, arg_1)
     result
 
-iex> IRPipeline.BlackboardAdapter.query_by_node_count(arg_2, arg_2)
+    iex> IRPipeline.BlackboardAdapter.query_by_node_count(arg_2, arg_2)
     result
 
-iex> IRPipeline.BlackboardAdapter.query_by_node_count(arg_3, arg_3)
+    iex> IRPipeline.BlackboardAdapter.query_by_node_count(arg_3, arg_3)
     result
   """
   def query_by_node_count(min, max) when is_integer(min) and is_integer(max) and min <= max do
@@ -478,13 +478,13 @@ iex> IRPipeline.BlackboardAdapter.query_by_node_count(arg_3, arg_3)
   @doc """
   Finds similar graphs given similarity threshold.
 
-iex> IRPipeline.BlackboardAdapter.find_similar_graphs(match_1, arg_1)
+    iex> IRPipeline.BlackboardAdapter.find_similar_graphs(match_1, arg_1)
     {:ok, result}
 
-iex> IRPipeline.BlackboardAdapter.find_similar_graphs(match_2, arg_2)
+    iex> IRPipeline.BlackboardAdapter.find_similar_graphs(match_2, arg_2)
     {:ok, result}
 
-iex> IRPipeline.BlackboardAdapter.find_similar_graphs(match_3, arg_3)
+    iex> IRPipeline.BlackboardAdapter.find_similar_graphs(match_3, arg_3)
     {:ok, result}
   """
   def find_similar_graphs(%Case{} = reference_case, similarity_threshold)

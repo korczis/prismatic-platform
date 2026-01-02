@@ -58,13 +58,13 @@ defmodule PrismaticCompliance.ComplianceContext do
   @doc """
   Gets assessment given server and given assessment id.
 
-iex> PrismaticCompliance.ComplianceContext.get_assessment(arg_1, "id_1")
+    iex> PrismaticCompliance.ComplianceContext.get_assessment(arg_1, "id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.ComplianceContext.get_assessment(arg_2, "id_2")
+    iex> PrismaticCompliance.ComplianceContext.get_assessment(arg_2, "id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.ComplianceContext.get_assessment(arg_3, "id_3")
+    iex> PrismaticCompliance.ComplianceContext.get_assessment(arg_3, "id_3")
     {:ok, result}
   """
   def get_assessment(server, assessment_id) when is_pid(server) or is_atom(server) do
@@ -103,13 +103,13 @@ iex> PrismaticCompliance.ComplianceContext.get_assessment(arg_3, "id_3")
   @doc """
   Updates finding given server and given assessment id and given finding id and given updates.
 
-iex> PrismaticCompliance.ComplianceContext.update_finding(arg_1, "id_1", "id_1", ~D[2024-01-01])
+    iex> PrismaticCompliance.ComplianceContext.update_finding(arg_1, "id_1", "id_1", ~D[2024-01-01])
     {:ok, updated}
 
-iex> PrismaticCompliance.ComplianceContext.update_finding(arg_2, "id_2", "id_2", ~D[2024-01-02])
+    iex> PrismaticCompliance.ComplianceContext.update_finding(arg_2, "id_2", "id_2", ~D[2024-01-02])
     {:ok, updated}
 
-iex> PrismaticCompliance.ComplianceContext.update_finding(arg_3, "id_3", "id_3", ~D[2024-01-03])
+    iex> PrismaticCompliance.ComplianceContext.update_finding(arg_3, "id_3", "id_3", ~D[2024-01-03])
     {:ok, updated}
   """
   def update_finding(server, assessment_id, finding_id, updates) when is_pid(server) or is_atom(server) do
@@ -161,13 +161,13 @@ iex> PrismaticCompliance.ComplianceContext.update_finding(arg_3, "id_3", "id_3",
   @doc """
   Initializes  given opts.
 
-iex> PrismaticCompliance.ComplianceContext.init([])
+    iex> PrismaticCompliance.ComplianceContext.init([])
     result
 
-iex> PrismaticCompliance.ComplianceContext.init([])
+    iex> PrismaticCompliance.ComplianceContext.init([])
     result
 
-iex> PrismaticCompliance.ComplianceContext.init([])
+    iex> PrismaticCompliance.ComplianceContext.init([])
     result
   """
   def init(opts) do
@@ -666,13 +666,13 @@ iex> PrismaticCompliance.ComplianceContext.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticCompliance.ComplianceContext.handle_info(:value, %{})
+    iex> PrismaticCompliance.ComplianceContext.handle_info(:value, %{})
     result
 
-iex> PrismaticCompliance.ComplianceContext.handle_info(:value, %{})
+    iex> PrismaticCompliance.ComplianceContext.handle_info(:value, %{})
     result
 
-iex> PrismaticCompliance.ComplianceContext.handle_info(:value, %{})
+    iex> PrismaticCompliance.ComplianceContext.handle_info(:value, %{})
     result
   """
   def handle_info(:periodic_cleanup, state) do

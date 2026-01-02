@@ -136,13 +136,13 @@ defmodule PrismaticClaude.Blackboard.QueryBuilder do
   @doc """
   Executes where.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.where(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.where(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.where(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.where(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.where(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.where(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def where(query, field, operator_or_value, value \\ nil)
@@ -170,13 +170,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.where(arg_3, arg_3, arg_3, arg_3)
   @doc """
   Executes and where.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.and_where(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.and_where(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.and_where(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.and_where(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.and_where(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.and_where(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def and_where(query, conditions, operator \\ nil, value \\ nil)
@@ -208,13 +208,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.and_where(arg_3, arg_3, arg_3, arg_
   @doc """
   Executes or where.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.or_where(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.or_where(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.or_where(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.or_where(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.or_where(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.or_where(arg_3, arg_3)
     result
   """
   def or_where(query, conditions) when is_list(conditions) do
@@ -232,13 +232,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.or_where(arg_3, arg_3)
   @doc """
   Executes not where.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.not_where(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.not_where(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.not_where(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.not_where(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.not_where(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.not_where(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def not_where(query, field, operator_or_value, value \\ nil) do
@@ -266,13 +266,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.not_where(arg_3, arg_3, arg_3, arg_
   @doc """
   Executes memory tier.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tier(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tier(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tier(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tier(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tier(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tier(arg_3, arg_3)
     result
   """
   def memory_tier(query, tier) when tier in [:hot, :warm, :cold] do
@@ -283,13 +283,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tier(arg_3, arg_3)
   @doc """
   Executes memory tiers.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tiers(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tiers(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tiers(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tiers(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tiers(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tiers(arg_3, arg_3)
     result
   """
   def memory_tiers(query, tiers) when is_list(tiers) do
@@ -308,13 +308,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.memory_tiers(arg_3, arg_3)
   @doc """
   Executes within hours.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.within_hours(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.within_hours(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.within_hours(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.within_hours(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.within_hours(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.within_hours(arg_3, arg_3)
     result
   """
   def within_hours(query, hours) when hours > 0 do
@@ -332,13 +332,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.within_hours(arg_3, arg_3)
   @doc """
   Executes within days.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.within_days(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.within_days(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.within_days(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.within_days(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.within_days(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.within_days(arg_3, arg_3)
     result
   """
   def within_days(query, days) when days > 0 do
@@ -356,13 +356,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.within_days(arg_3, arg_3)
   @doc """
   Executes since.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.since(arg_1, ~D[2024-01-01])
+    iex> PrismaticClaude.Blackboard.QueryBuilder.since(arg_1, ~D[2024-01-01])
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.since(arg_2, ~D[2024-01-02])
+    iex> PrismaticClaude.Blackboard.QueryBuilder.since(arg_2, ~D[2024-01-02])
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.since(arg_3, ~D[2024-01-03])
+    iex> PrismaticClaude.Blackboard.QueryBuilder.since(arg_3, ~D[2024-01-03])
     result
   """
   def since(query, datetime) do
@@ -380,13 +380,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.since(arg_3, ~D[2024-01-03])
   @doc """
   Executes until.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.until(arg_1, ~D[2024-01-01])
+    iex> PrismaticClaude.Blackboard.QueryBuilder.until(arg_1, ~D[2024-01-01])
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.until(arg_2, ~D[2024-01-02])
+    iex> PrismaticClaude.Blackboard.QueryBuilder.until(arg_2, ~D[2024-01-02])
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.until(arg_3, ~D[2024-01-03])
+    iex> PrismaticClaude.Blackboard.QueryBuilder.until(arg_3, ~D[2024-01-03])
     result
   """
   def until(query, datetime) do
@@ -410,13 +410,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.until(arg_3, ~D[2024-01-03])
   @doc """
   Executes search.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.search(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.search(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.search(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.search(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.search(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.search(arg_3, arg_3, arg_3)
     result
   """
   def search(query, text, opts \\ []) when is_binary(text) do
@@ -435,13 +435,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.search(arg_3, arg_3, arg_3)
   @doc """
   Executes min score.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.min_score(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.min_score(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.min_score(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.min_score(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.min_score(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.min_score(arg_3, arg_3)
     result
   """
   def min_score(query, score) when is_number(score) and score >= 0 do
@@ -461,13 +461,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.min_score(arg_3, arg_3)
   @doc """
   Executes order by.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.order_by(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.order_by(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.order_by(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.order_by(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.order_by(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.order_by(arg_3, arg_3, arg_3)
     result
   """
   def order_by(query, field, direction \\ :asc) when direction in [:asc, :desc] do
@@ -486,13 +486,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.order_by(arg_3, arg_3, arg_3)
   @doc """
   Executes limit.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.limit(arg_1, 1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.limit(arg_1, 1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.limit(arg_2, 2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.limit(arg_2, 2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.limit(arg_3, 3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.limit(arg_3, 3)
     result
   """
   def limit(query, count) when is_integer(count) and count > 0 do
@@ -510,13 +510,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.limit(arg_3, 3)
   @doc """
   Executes offset.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.offset(arg_1, 1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.offset(arg_1, 1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.offset(arg_2, 2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.offset(arg_2, 2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.offset(arg_3, 3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.offset(arg_3, 3)
     result
   """
   def offset(query, count) when is_integer(count) and count >= 0 do
@@ -535,13 +535,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.offset(arg_3, 3)
   @doc """
   Executes group by.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.group_by(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.group_by(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.group_by(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.group_by(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.group_by(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.group_by(arg_3, arg_3)
     result
   """
   def group_by(query, field) when is_atom(field) do
@@ -565,13 +565,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.group_by(arg_3, arg_3)
   @doc """
   Executes count.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.count(arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.count(arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.count(arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.count(arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.count(arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.count(arg_3)
     result
   """
   def count(query) do
@@ -582,13 +582,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.count(arg_3)
   @doc """
   Executes avg.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.avg(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.avg(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.avg(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.avg(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.avg(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.avg(arg_3, arg_3)
     result
   """
   def avg(query, field) do
@@ -599,13 +599,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.avg(arg_3, arg_3)
   @doc """
   Executes sum.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.sum(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.sum(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.sum(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.sum(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.sum(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.sum(arg_3, arg_3)
     result
   """
   def sum(query, field) do
@@ -616,13 +616,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.sum(arg_3, arg_3)
   @doc """
   Executes max.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.max(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.max(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.max(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.max(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.max(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.max(arg_3, arg_3)
     result
   """
   def max(query, field) do
@@ -648,13 +648,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.max(arg_3, arg_3)
   @doc """
   Executes having.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.having(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.having(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.having(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.having(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.having(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.having(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def having(query, field, operator, value) do
@@ -673,13 +673,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.having(arg_3, arg_3, arg_3, arg_3)
   @doc """
   Executes select.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.select(arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.select(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.select(arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.select(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.select(arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.select(arg_3, arg_3)
     result
   """
   def select(query, fields) when is_list(fields) do
@@ -697,13 +697,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.select(arg_3, arg_3)
   @doc """
   Executes join.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.join(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.join(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.join(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.join(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.join(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.join(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def join(query, table, local_field, foreign_field) do
@@ -722,13 +722,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.join(arg_3, arg_3, arg_3, arg_3)
   @doc """
   Executes compile.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.compile(arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.compile(arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.compile(arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.compile(arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.compile(arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.compile(arg_3)
     result
   """
   def compile(query) do
@@ -774,13 +774,13 @@ iex> PrismaticClaude.Blackboard.QueryBuilder.compile(arg_3)
   @doc """
   Executes validate.
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.validate(arg_1)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.validate(arg_1)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.validate(arg_2)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.validate(arg_2)
     result
 
-iex> PrismaticClaude.Blackboard.QueryBuilder.validate(arg_3)
+    iex> PrismaticClaude.Blackboard.QueryBuilder.validate(arg_3)
     result
   """
   def validate(query) do

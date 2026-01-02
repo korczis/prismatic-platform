@@ -44,13 +44,13 @@ defmodule LIR.Node do
   @doc """
   Executes new.
 
-iex> LIR.Node.new(arg_1)
+    iex> LIR.Node.new(arg_1)
     result
 
-iex> LIR.Node.new(arg_2)
+    iex> LIR.Node.new(arg_2)
     result
 
-iex> LIR.Node.new(arg_3)
+    iex> LIR.Node.new(arg_3)
     result
   """
   def new(attrs \\ []) do
@@ -73,13 +73,13 @@ iex> LIR.Node.new(arg_3)
   @doc """
   Converts to ir node.
 
-iex> LIR.Node.to_ir_node(match_1)
+    iex> LIR.Node.to_ir_node(match_1)
     converted_value
 
-iex> LIR.Node.to_ir_node(match_2)
+    iex> LIR.Node.to_ir_node(match_2)
     converted_value
 
-iex> LIR.Node.to_ir_node(match_3)
+    iex> LIR.Node.to_ir_node(match_3)
     converted_value
   """
   def to_ir_node(%__MODULE__{} = node) do
@@ -105,13 +105,13 @@ iex> LIR.Node.to_ir_node(match_3)
   @doc """
   Creates from ir node.
 
-iex> LIR.Node.from_ir_node(match_1)
+    iex> LIR.Node.from_ir_node(match_1)
     created_value
 
-iex> LIR.Node.from_ir_node(match_2)
+    iex> LIR.Node.from_ir_node(match_2)
     created_value
 
-iex> LIR.Node.from_ir_node(match_3)
+    iex> LIR.Node.from_ir_node(match_3)
     created_value
   """
   def from_ir_node(%IR.Node{} = node) do

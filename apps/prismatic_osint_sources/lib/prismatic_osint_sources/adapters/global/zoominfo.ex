@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomInfo do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.run(arg_3, %{})
   @doc """
   Executes search contacts.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_contacts(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_contacts(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_contacts(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_contacts(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_contacts(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_contacts(arg_3, arg_3, %{})
     result
   """
   def search_contacts(query, opts \\ [], state) do
@@ -144,13 +144,13 @@ iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_contacts(arg_3, arg_3
   @doc """
   Executes search companies.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_companies(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_companies(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_companies(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_companies(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_companies(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_companies(arg_3, arg_3, %{})
     result
   """
   def search_companies(query, opts \\ [], state) do

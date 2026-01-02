@@ -44,13 +44,13 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
   @doc """
   Starts link.
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.start_link(arg_1)
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.start_link(arg_1)
     result
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.start_link(arg_2)
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.start_link(arg_2)
     result
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.start_link(arg_3)
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -76,13 +76,13 @@ iex> PrismaticHawkeye.Enrichment.IPInfoServer.start_link(arg_3)
   @doc """
   Gets company given domain.
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_company(arg_1, arg_1)
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_company(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_company(arg_2, arg_2)
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_company(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_company(arg_3, arg_3)
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_company(arg_3, arg_3)
     {:ok, result}
   """
   def get_company(domain, opts \\ []) do
@@ -111,13 +111,13 @@ iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_company(arg_3, arg_3)
   @doc """
   Gets ip info given ip address.
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_ip_info(arg_1, arg_1)
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_ip_info(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_ip_info(arg_2, arg_2)
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_ip_info(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_ip_info(arg_3, arg_3)
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_ip_info(arg_3, arg_3)
     {:ok, result}
   """
   def get_ip_info(ip_address, opts \\ []) do
@@ -159,13 +159,13 @@ iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_ip_info(arg_3, arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.init([])
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.init([])
     result
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.init([])
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.init([])
     result
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.init([])
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.init([])
     result
   """
   def init(opts) do
@@ -318,13 +318,13 @@ iex> PrismaticHawkeye.Enrichment.IPInfoServer.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:health_check, _from, state) do
@@ -370,13 +370,13 @@ iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_call({:ok, 3, []}, arg_3, %
   @doc """
   Handles info from 3-element tuple and given state.
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_info({:ok, 1, []}, %{})
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_info({:ok, 1, []}, %{})
     result
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_info({:ok, 2, []}, %{})
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_info({:ok, 2, []}, %{})
     result
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_info({:ok, 3, []}, %{})
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_info({:ok, 3, []}, %{})
     result
   """
   def handle_info(msg, state) do
@@ -389,13 +389,13 @@ iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_info({:ok, 3, []}, %{})
   @doc """
   Executes terminate.
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.terminate(arg_1, %{})
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.terminate(arg_1, %{})
     result
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.terminate(arg_2, %{})
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.terminate(arg_2, %{})
     result
 
-iex> PrismaticHawkeye.Enrichment.IPInfoServer.terminate(arg_3, %{})
+    iex> PrismaticHawkeye.Enrichment.IPInfoServer.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

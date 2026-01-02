@@ -15,13 +15,13 @@ defmodule PrismaticModalities.Registry do
   @doc """
   Starts link.
 
-iex> PrismaticModalities.Registry.start_link(arg_1)
+    iex> PrismaticModalities.Registry.start_link(arg_1)
     result
 
-iex> PrismaticModalities.Registry.start_link(arg_2)
+    iex> PrismaticModalities.Registry.start_link(arg_2)
     result
 
-iex> PrismaticModalities.Registry.start_link(arg_3)
+    iex> PrismaticModalities.Registry.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -35,13 +35,13 @@ iex> PrismaticModalities.Registry.start_link(arg_3)
   @doc """
   Lists category given category.
 
-iex> PrismaticModalities.Registry.list_category(arg_1)
+    iex> PrismaticModalities.Registry.list_category(arg_1)
     [...]
 
-iex> PrismaticModalities.Registry.list_category(arg_2)
+    iex> PrismaticModalities.Registry.list_category(arg_2)
     [...]
 
-iex> PrismaticModalities.Registry.list_category(arg_3)
+    iex> PrismaticModalities.Registry.list_category(arg_3)
     [...]
   """
   def list_category(category) do
@@ -58,13 +58,13 @@ iex> PrismaticModalities.Registry.list_category(arg_3)
   @doc """
   Executes get.
 
-iex> PrismaticModalities.Registry.get(arg_1, "name_1")
+    iex> PrismaticModalities.Registry.get(arg_1, "name_1")
     result
 
-iex> PrismaticModalities.Registry.get(arg_2, "name_2")
+    iex> PrismaticModalities.Registry.get(arg_2, "name_2")
     result
 
-iex> PrismaticModalities.Registry.get(arg_3, "name_3")
+    iex> PrismaticModalities.Registry.get(arg_3, "name_3")
     result
   """
   def get(category, modality_name) do
@@ -91,13 +91,13 @@ iex> PrismaticModalities.Registry.get(arg_3, "name_3")
   @doc """
   Executes search.
 
-iex> PrismaticModalities.Registry.search(arg_1)
+    iex> PrismaticModalities.Registry.search(arg_1)
     result
 
-iex> PrismaticModalities.Registry.search(arg_2)
+    iex> PrismaticModalities.Registry.search(arg_2)
     result
 
-iex> PrismaticModalities.Registry.search(arg_3)
+    iex> PrismaticModalities.Registry.search(arg_3)
     result
   """
   def search(query) do
@@ -145,13 +145,13 @@ iex> PrismaticModalities.Registry.search(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticModalities.Registry.init([])
+    iex> PrismaticModalities.Registry.init([])
     result
 
-iex> PrismaticModalities.Registry.init([])
+    iex> PrismaticModalities.Registry.init([])
     result
 
-iex> PrismaticModalities.Registry.init([])
+    iex> PrismaticModalities.Registry.init([])
     result
   """
   def init(_opts) do
@@ -169,13 +169,13 @@ iex> PrismaticModalities.Registry.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticModalities.Registry.handle_call(:value, arg_1, %{})
+    iex> PrismaticModalities.Registry.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticModalities.Registry.handle_call(:value, arg_2, %{})
+    iex> PrismaticModalities.Registry.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticModalities.Registry.handle_call(:value, arg_3, %{})
+    iex> PrismaticModalities.Registry.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:refresh, _from, state) do

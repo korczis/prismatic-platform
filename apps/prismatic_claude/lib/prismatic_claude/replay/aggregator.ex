@@ -82,13 +82,13 @@ defmodule PrismaticClaude.Replay.Aggregator do
   @doc """
   Executes generate society report.
 
-iex> PrismaticClaude.Replay.Aggregator.generate_society_report("id_1")
+    iex> PrismaticClaude.Replay.Aggregator.generate_society_report("id_1")
     result
 
-iex> PrismaticClaude.Replay.Aggregator.generate_society_report("id_2")
+    iex> PrismaticClaude.Replay.Aggregator.generate_society_report("id_2")
     result
 
-iex> PrismaticClaude.Replay.Aggregator.generate_society_report("id_3")
+    iex> PrismaticClaude.Replay.Aggregator.generate_society_report("id_3")
     result
   """
   def generate_society_report(society_id) do
@@ -132,13 +132,13 @@ iex> PrismaticClaude.Replay.Aggregator.generate_society_report("id_3")
   @doc """
   Executes compare runs.
 
-iex> PrismaticClaude.Replay.Aggregator.compare_runs("id_1")
+    iex> PrismaticClaude.Replay.Aggregator.compare_runs("id_1")
     result
 
-iex> PrismaticClaude.Replay.Aggregator.compare_runs("id_2")
+    iex> PrismaticClaude.Replay.Aggregator.compare_runs("id_2")
     result
 
-iex> PrismaticClaude.Replay.Aggregator.compare_runs("id_3")
+    iex> PrismaticClaude.Replay.Aggregator.compare_runs("id_3")
     result
   """
   def compare_runs(run_ids) when is_list(run_ids) and run_ids != [] do
@@ -184,13 +184,13 @@ iex> PrismaticClaude.Replay.Aggregator.compare_runs("id_3")
   @doc """
   Executes analyze trends.
 
-iex> PrismaticClaude.Replay.Aggregator.analyze_trends("id_1", ~T[12:00:01])
+    iex> PrismaticClaude.Replay.Aggregator.analyze_trends("id_1", ~T[12:00:01])
     result
 
-iex> PrismaticClaude.Replay.Aggregator.analyze_trends("id_2", ~T[12:00:02])
+    iex> PrismaticClaude.Replay.Aggregator.analyze_trends("id_2", ~T[12:00:02])
     result
 
-iex> PrismaticClaude.Replay.Aggregator.analyze_trends("id_3", ~T[12:00:03])
+    iex> PrismaticClaude.Replay.Aggregator.analyze_trends("id_3", ~T[12:00:03])
     result
   """
   def analyze_trends(society_id, time_range) do
@@ -250,13 +250,13 @@ iex> PrismaticClaude.Replay.Aggregator.analyze_trends("id_3", ~T[12:00:03])
   @doc """
   Executes detect collaboration patterns.
 
-iex> PrismaticClaude.Replay.Aggregator.detect_collaboration_patterns("id_1")
+    iex> PrismaticClaude.Replay.Aggregator.detect_collaboration_patterns("id_1")
     result
 
-iex> PrismaticClaude.Replay.Aggregator.detect_collaboration_patterns("id_2")
+    iex> PrismaticClaude.Replay.Aggregator.detect_collaboration_patterns("id_2")
     result
 
-iex> PrismaticClaude.Replay.Aggregator.detect_collaboration_patterns("id_3")
+    iex> PrismaticClaude.Replay.Aggregator.detect_collaboration_patterns("id_3")
     result
   """
   def detect_collaboration_patterns(society_id) do

@@ -35,13 +35,13 @@ defmodule PrismaticClaude.Diff.Semantic do
   @doc """
   Executes merge.
 
-iex> PrismaticClaude.Diff.Semantic.merge(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.Diff.Semantic.merge(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Diff.Semantic.merge(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.Diff.Semantic.merge(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Diff.Semantic.merge(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.Diff.Semantic.merge(arg_3, arg_3, arg_3)
     result
   """
   def merge(base, current, patch) when is_map(base) and is_map(current) and is_map(patch) do
@@ -74,13 +74,13 @@ iex> PrismaticClaude.Diff.Semantic.merge(arg_3, arg_3, arg_3)
   @doc """
   Executes diff.
 
-iex> PrismaticClaude.Diff.Semantic.diff(arg_1, arg_1)
+    iex> PrismaticClaude.Diff.Semantic.diff(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Diff.Semantic.diff(arg_2, arg_2)
+    iex> PrismaticClaude.Diff.Semantic.diff(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Diff.Semantic.diff(arg_3, arg_3)
+    iex> PrismaticClaude.Diff.Semantic.diff(arg_3, arg_3)
     result
   """
   def diff(old, new) when is_map(old) and is_map(new) do
@@ -117,13 +117,13 @@ iex> PrismaticClaude.Diff.Semantic.diff(arg_3, arg_3)
   @doc """
   Executes apply patches.
 
-iex> PrismaticClaude.Diff.Semantic.apply_patches(arg_1, arg_1)
+    iex> PrismaticClaude.Diff.Semantic.apply_patches(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Diff.Semantic.apply_patches(arg_2, arg_2)
+    iex> PrismaticClaude.Diff.Semantic.apply_patches(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Diff.Semantic.apply_patches(arg_3, arg_3)
+    iex> PrismaticClaude.Diff.Semantic.apply_patches(arg_3, arg_3)
     result
   """
   def apply_patches(base, patches) when is_map(base) and is_list(patches) do
@@ -141,13 +141,13 @@ iex> PrismaticClaude.Diff.Semantic.apply_patches(arg_3, arg_3)
   @doc """
   Executes preview.
 
-iex> PrismaticClaude.Diff.Semantic.preview(arg_1, arg_1)
+    iex> PrismaticClaude.Diff.Semantic.preview(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.Diff.Semantic.preview(arg_2, arg_2)
+    iex> PrismaticClaude.Diff.Semantic.preview(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.Diff.Semantic.preview(arg_3, arg_3)
+    iex> PrismaticClaude.Diff.Semantic.preview(arg_3, arg_3)
     result
   """
   def preview(base, patches) when is_map(base) and is_list(patches) do

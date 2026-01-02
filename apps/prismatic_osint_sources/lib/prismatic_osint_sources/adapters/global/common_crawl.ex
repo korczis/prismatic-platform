@@ -53,13 +53,13 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.init([])
     result
   """
   def init(opts) do
@@ -75,13 +75,13 @@ iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -111,13 +111,13 @@ iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.run(arg_3, %{})
   @doc """
   Gets latest index given state.
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(%{})
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(%{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(%{})
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(%{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(%{})
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(%{})
     {:ok, result}
   """
   def get_latest_index(state) do
@@ -142,13 +142,13 @@ iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(%{})
   @doc """
   Executes search index.
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.search_index("https://example.com/1", arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.search_index("https://example.com/1", arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.search_index("https://example.com/2", arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.search_index("https://example.com/2", arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.search_index("https://example.com/3", arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.search_index("https://example.com/3", arg_3, %{})
     result
   """
   def search_index(url, index, state) do

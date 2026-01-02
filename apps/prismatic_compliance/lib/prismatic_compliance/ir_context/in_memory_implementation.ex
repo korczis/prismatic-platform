@@ -44,13 +44,13 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   @doc """
   Gets investigation given investigation id.
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_1")
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_2")
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_3")
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_3")
     {:ok, result}
   """
   def get_investigation(investigation_id) do
@@ -76,13 +76,13 @@ iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_
   @doc """
   Gets investigation artifacts given investigation id.
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation_artifacts("id_1")
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation_artifacts("id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation_artifacts("id_2")
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation_artifacts("id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation_artifacts("id_3")
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation_artifacts("id_3")
     {:ok, result}
   """
   def get_investigation_artifacts(investigation_id) do
@@ -98,13 +98,13 @@ iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation_arti
   @doc """
   Gets pvm execution data given investigation id.
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_pvm_execution_data("id_1")
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_pvm_execution_data("id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_pvm_execution_data("id_2")
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_pvm_execution_data("id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_pvm_execution_data("id_3")
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_pvm_execution_data("id_3")
     {:ok, result}
   """
   def get_pvm_execution_data(investigation_id) do
@@ -120,13 +120,13 @@ iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_pvm_execution_data
   @doc """
   Gets system health.
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
     {:ok, result}
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
     {:ok, result}
   """
   def get_system_health() do
@@ -164,13 +164,13 @@ iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.init([])
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.init([])
     result
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.init([])
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.init([])
     result
 
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.init([])
+    iex> PrismaticCompliance.IRContext.InMemoryImplementation.init([])
     result
   """
   def init(_opts) do

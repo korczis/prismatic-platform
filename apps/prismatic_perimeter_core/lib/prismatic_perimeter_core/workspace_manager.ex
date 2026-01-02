@@ -107,13 +107,13 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
   @doc """
   Executes create.
 
-iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
+    iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
+    iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
+    iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
     result
   """
   def create(config) when is_map(config) do
@@ -123,13 +123,13 @@ iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
   @doc """
   Gets status given workspace id.
 
-iex> PrismaticPerimeterCore.WorkspaceManager.get_status("id_1")
+    iex> PrismaticPerimeterCore.WorkspaceManager.get_status("id_1")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.WorkspaceManager.get_status("id_2")
+    iex> PrismaticPerimeterCore.WorkspaceManager.get_status("id_2")
     {:ok, result}
 
-iex> PrismaticPerimeterCore.WorkspaceManager.get_status("id_3")
+    iex> PrismaticPerimeterCore.WorkspaceManager.get_status("id_3")
     {:ok, result}
   """
   def get_status(workspace_id) when is_binary(workspace_id) do
@@ -147,13 +147,13 @@ iex> PrismaticPerimeterCore.WorkspaceManager.get_status("id_3")
   @doc """
   Executes suspend.
 
-iex> PrismaticPerimeterCore.WorkspaceManager.suspend("id_1")
+    iex> PrismaticPerimeterCore.WorkspaceManager.suspend("id_1")
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.suspend("id_2")
+    iex> PrismaticPerimeterCore.WorkspaceManager.suspend("id_2")
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.suspend("id_3")
+    iex> PrismaticPerimeterCore.WorkspaceManager.suspend("id_3")
     result
   """
   def suspend(workspace_id) when is_binary(workspace_id) do
@@ -163,13 +163,13 @@ iex> PrismaticPerimeterCore.WorkspaceManager.suspend("id_3")
   @doc """
   Executes resume.
 
-iex> PrismaticPerimeterCore.WorkspaceManager.resume("id_1")
+    iex> PrismaticPerimeterCore.WorkspaceManager.resume("id_1")
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.resume("id_2")
+    iex> PrismaticPerimeterCore.WorkspaceManager.resume("id_2")
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.resume("id_3")
+    iex> PrismaticPerimeterCore.WorkspaceManager.resume("id_3")
     result
   """
   def resume(workspace_id) when is_binary(workspace_id) do
@@ -179,13 +179,13 @@ iex> PrismaticPerimeterCore.WorkspaceManager.resume("id_3")
   @doc """
   Executes destroy.
 
-iex> PrismaticPerimeterCore.WorkspaceManager.destroy("id_1")
+    iex> PrismaticPerimeterCore.WorkspaceManager.destroy("id_1")
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.destroy("id_2")
+    iex> PrismaticPerimeterCore.WorkspaceManager.destroy("id_2")
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.destroy("id_3")
+    iex> PrismaticPerimeterCore.WorkspaceManager.destroy("id_3")
     result
   """
   def destroy(workspace_id) when is_binary(workspace_id) do
@@ -211,13 +211,13 @@ iex> PrismaticPerimeterCore.WorkspaceManager.destroy("id_3")
   @doc """
   Starts replay recording given workspace id.
 
-iex> PrismaticPerimeterCore.WorkspaceManager.start_replay_recording("id_1")
+    iex> PrismaticPerimeterCore.WorkspaceManager.start_replay_recording("id_1")
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.start_replay_recording("id_2")
+    iex> PrismaticPerimeterCore.WorkspaceManager.start_replay_recording("id_2")
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.start_replay_recording("id_3")
+    iex> PrismaticPerimeterCore.WorkspaceManager.start_replay_recording("id_3")
     result
   """
   def start_replay_recording(workspace_id) when is_binary(workspace_id) do
@@ -227,13 +227,13 @@ iex> PrismaticPerimeterCore.WorkspaceManager.start_replay_recording("id_3")
   @doc """
   Stops replay recording given workspace id.
 
-iex> PrismaticPerimeterCore.WorkspaceManager.stop_replay_recording("id_1")
+    iex> PrismaticPerimeterCore.WorkspaceManager.stop_replay_recording("id_1")
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.stop_replay_recording("id_2")
+    iex> PrismaticPerimeterCore.WorkspaceManager.stop_replay_recording("id_2")
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.stop_replay_recording("id_3")
+    iex> PrismaticPerimeterCore.WorkspaceManager.stop_replay_recording("id_3")
     result
   """
   def stop_replay_recording(workspace_id) when is_binary(workspace_id) do
@@ -251,13 +251,13 @@ iex> PrismaticPerimeterCore.WorkspaceManager.stop_replay_recording("id_3")
   @doc """
   Initializes  given opts.
 
-iex> PrismaticPerimeterCore.WorkspaceManager.init([])
+    iex> PrismaticPerimeterCore.WorkspaceManager.init([])
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.init([])
+    iex> PrismaticPerimeterCore.WorkspaceManager.init([])
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.init([])
+    iex> PrismaticPerimeterCore.WorkspaceManager.init([])
     result
   """
   def init(opts) do
@@ -470,13 +470,13 @@ iex> PrismaticPerimeterCore.WorkspaceManager.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticPerimeterCore.WorkspaceManager.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.WorkspaceManager.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.WorkspaceManager.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeterCore.WorkspaceManager.handle_info(:value, %{})
+    iex> PrismaticPerimeterCore.WorkspaceManager.handle_info(:value, %{})
     result
   """
   def handle_info(:cleanup_resources, state) do

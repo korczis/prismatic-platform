@@ -123,13 +123,13 @@ defmodule PrismaticIrPvm.Schemas.TrainingDataset do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.TrainingDataset.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.TrainingDataset.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.TrainingDataset.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.TrainingDataset.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.TrainingDataset.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.TrainingDataset.changeset(arg_3, %{})
     result
   """
   def changeset(dataset, attrs) do
@@ -179,13 +179,13 @@ iex> PrismaticIrPvm.Schemas.TrainingDataset.changeset(arg_3, %{})
   @doc """
   Adds session changeset given dataset and given session id and given features and given labels.
 
-iex> PrismaticIrPvm.Schemas.TrainingDataset.add_session_changeset(arg_1, "id_1", arg_1, arg_1)
+    iex> PrismaticIrPvm.Schemas.TrainingDataset.add_session_changeset(arg_1, "id_1", arg_1, arg_1)
     result
 
-iex> PrismaticIrPvm.Schemas.TrainingDataset.add_session_changeset(arg_2, "id_2", arg_2, arg_2)
+    iex> PrismaticIrPvm.Schemas.TrainingDataset.add_session_changeset(arg_2, "id_2", arg_2, arg_2)
     result
 
-iex> PrismaticIrPvm.Schemas.TrainingDataset.add_session_changeset(arg_3, "id_3", arg_3, arg_3)
+    iex> PrismaticIrPvm.Schemas.TrainingDataset.add_session_changeset(arg_3, "id_3", arg_3, arg_3)
     result
   """
   def add_session_changeset(dataset, session_id, features, labels) do

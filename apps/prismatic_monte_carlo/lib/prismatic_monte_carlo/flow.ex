@@ -193,13 +193,13 @@ defmodule PrismaticMonteCarlo.Flow do
   @doc """
   Executes stream.
 
-iex> PrismaticMonteCarlo.Flow.stream(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Flow.stream(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Flow.stream(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Flow.stream(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Flow.stream(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Flow.stream(arg_3, arg_3, arg_3)
     result
   """
   def stream(simulation_fn, params \\ %{}, opts \\ []) do

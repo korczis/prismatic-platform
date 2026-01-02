@@ -154,13 +154,13 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.SessionContext.DataAggregator.start_link(arg_1)
+    iex> PrismaticClaude.SessionContext.DataAggregator.start_link(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.start_link(arg_2)
+    iex> PrismaticClaude.SessionContext.DataAggregator.start_link(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.start_link(arg_3)
+    iex> PrismaticClaude.SessionContext.DataAggregator.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -174,13 +174,13 @@ iex> PrismaticClaude.SessionContext.DataAggregator.start_link(arg_3)
   @doc """
   Executes aggregate sessions.
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_sessions(arg_1)
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_sessions(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_sessions(arg_2)
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_sessions(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_sessions(arg_3)
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_sessions(arg_3)
     result
   """
   def aggregate_sessions(opts \\ []) do
@@ -194,13 +194,13 @@ iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_sessions(arg_3)
   @doc """
   Executes aggregate agents.
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_agents(arg_1)
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_agents(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_agents(arg_2)
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_agents(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_agents(arg_3)
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_agents(arg_3)
     result
   """
   def aggregate_agents(opts \\ []) do
@@ -214,13 +214,13 @@ iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_agents(arg_3)
   @doc """
   Executes aggregate quality debt.
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_quality_debt(arg_1)
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_quality_debt(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_quality_debt(arg_2)
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_quality_debt(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_quality_debt(arg_3)
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_quality_debt(arg_3)
     result
   """
   def aggregate_quality_debt(opts \\ []) do
@@ -234,13 +234,13 @@ iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_quality_debt(arg_3)
   @doc """
   Gets time series given opts.
 
-iex> PrismaticClaude.SessionContext.DataAggregator.get_time_series([])
+    iex> PrismaticClaude.SessionContext.DataAggregator.get_time_series([])
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.DataAggregator.get_time_series([])
+    iex> PrismaticClaude.SessionContext.DataAggregator.get_time_series([])
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.DataAggregator.get_time_series([])
+    iex> PrismaticClaude.SessionContext.DataAggregator.get_time_series([])
     {:ok, result}
   """
   def get_time_series(opts) do
@@ -254,13 +254,13 @@ iex> PrismaticClaude.SessionContext.DataAggregator.get_time_series([])
   @doc """
   Executes aggregate custom.
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_custom([])
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_custom([])
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_custom([])
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_custom([])
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_custom([])
+    iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_custom([])
     result
   """
   def aggregate_custom(opts) do
@@ -282,13 +282,13 @@ iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_custom([])
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.SessionContext.DataAggregator.init([])
+    iex> PrismaticClaude.SessionContext.DataAggregator.init([])
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.init([])
+    iex> PrismaticClaude.SessionContext.DataAggregator.init([])
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.init([])
+    iex> PrismaticClaude.SessionContext.DataAggregator.init([])
     result
   """
   def init(opts) do
@@ -362,13 +362,13 @@ iex> PrismaticClaude.SessionContext.DataAggregator.init([])
   @doc """
   Handles cast given state.
 
-iex> PrismaticClaude.SessionContext.DataAggregator.handle_cast(:value, %{})
+    iex> PrismaticClaude.SessionContext.DataAggregator.handle_cast(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.handle_cast(:value, %{})
+    iex> PrismaticClaude.SessionContext.DataAggregator.handle_cast(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.DataAggregator.handle_cast(:value, %{})
+    iex> PrismaticClaude.SessionContext.DataAggregator.handle_cast(:value, %{})
     result
   """
   def handle_cast(:invalidate_cache, state) do

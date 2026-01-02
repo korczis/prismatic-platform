@@ -69,13 +69,13 @@ defmodule Prismatic.Runtime.Event do
   @doc """
   Executes heartbeat.
 
-iex> Prismatic.Runtime.Event.heartbeat(arg_1)
+    iex> Prismatic.Runtime.Event.heartbeat(arg_1)
     result
 
-iex> Prismatic.Runtime.Event.heartbeat(arg_2)
+    iex> Prismatic.Runtime.Event.heartbeat(arg_2)
     result
 
-iex> Prismatic.Runtime.Event.heartbeat(arg_3)
+    iex> Prismatic.Runtime.Event.heartbeat(arg_3)
     result
   """
   def heartbeat(data) when is_map(data) do
@@ -104,13 +104,13 @@ iex> Prismatic.Runtime.Event.heartbeat(arg_3)
   @doc """
   Executes run.
 
-iex> Prismatic.Runtime.Event.run(arg_1, "id_1", arg_1)
+    iex> Prismatic.Runtime.Event.run(arg_1, "id_1", arg_1)
     result
 
-iex> Prismatic.Runtime.Event.run(arg_2, "id_2", arg_2)
+    iex> Prismatic.Runtime.Event.run(arg_2, "id_2", arg_2)
     result
 
-iex> Prismatic.Runtime.Event.run(arg_3, "id_3", arg_3)
+    iex> Prismatic.Runtime.Event.run(arg_3, "id_3", arg_3)
     result
   """
   def run(event, run_id, data \\ %{})
@@ -137,13 +137,13 @@ iex> Prismatic.Runtime.Event.run(arg_3, "id_3", arg_3)
   @doc """
   Executes step.
 
-iex> Prismatic.Runtime.Event.step(arg_1, "id_1", "id_1", arg_1)
+    iex> Prismatic.Runtime.Event.step(arg_1, "id_1", "id_1", arg_1)
     result
 
-iex> Prismatic.Runtime.Event.step(arg_2, "id_2", "id_2", arg_2)
+    iex> Prismatic.Runtime.Event.step(arg_2, "id_2", "id_2", arg_2)
     result
 
-iex> Prismatic.Runtime.Event.step(arg_3, "id_3", "id_3", arg_3)
+    iex> Prismatic.Runtime.Event.step(arg_3, "id_3", "id_3", arg_3)
     result
   """
   def step(event, run_id, step_id, data \\ %{})
@@ -182,13 +182,13 @@ iex> Prismatic.Runtime.Event.step(arg_3, "id_3", "id_3", arg_3)
   @doc """
   Executes command result.
 
-iex> Prismatic.Runtime.Event.command_result("id_1", arg_1, arg_1)
+    iex> Prismatic.Runtime.Event.command_result("id_1", arg_1, arg_1)
     result
 
-iex> Prismatic.Runtime.Event.command_result("id_2", arg_2, arg_2)
+    iex> Prismatic.Runtime.Event.command_result("id_2", arg_2, arg_2)
     result
 
-iex> Prismatic.Runtime.Event.command_result("id_3", arg_3, arg_3)
+    iex> Prismatic.Runtime.Event.command_result("id_3", arg_3, arg_3)
     result
   """
   def command_result(command_id, result, data \\ %{}) when is_binary(command_id) do
@@ -214,13 +214,13 @@ iex> Prismatic.Runtime.Event.command_result("id_3", arg_3, arg_3)
   @doc """
   Executes mendel policy.
 
-iex> Prismatic.Runtime.Event.mendel_policy(arg_1, arg_1)
+    iex> Prismatic.Runtime.Event.mendel_policy(arg_1, arg_1)
     result
 
-iex> Prismatic.Runtime.Event.mendel_policy(arg_2, arg_2)
+    iex> Prismatic.Runtime.Event.mendel_policy(arg_2, arg_2)
     result
 
-iex> Prismatic.Runtime.Event.mendel_policy(arg_3, arg_3)
+    iex> Prismatic.Runtime.Event.mendel_policy(arg_3, arg_3)
     result
   """
   def mendel_policy(policy_type, data \\ %{}) when is_binary(policy_type) do
@@ -245,13 +245,13 @@ iex> Prismatic.Runtime.Event.mendel_policy(arg_3, arg_3)
   @doc """
   Executes publish.
 
-iex> Prismatic.Runtime.Event.publish(arg_1, arg_1)
+    iex> Prismatic.Runtime.Event.publish(arg_1, arg_1)
     result
 
-iex> Prismatic.Runtime.Event.publish(arg_2, arg_2)
+    iex> Prismatic.Runtime.Event.publish(arg_2, arg_2)
     result
 
-iex> Prismatic.Runtime.Event.publish(arg_3, arg_3)
+    iex> Prismatic.Runtime.Event.publish(arg_3, arg_3)
     result
   """
   def publish(topic, data) when is_binary(topic) and is_map(data) do
@@ -278,13 +278,13 @@ iex> Prismatic.Runtime.Event.publish(arg_3, arg_3)
   @doc """
   Builds payload given data.
 
-iex> Prismatic.Runtime.Event.build_payload(arg_1)
+    iex> Prismatic.Runtime.Event.build_payload(arg_1)
     %{...}
 
-iex> Prismatic.Runtime.Event.build_payload(arg_2)
+    iex> Prismatic.Runtime.Event.build_payload(arg_2)
     %{...}
 
-iex> Prismatic.Runtime.Event.build_payload(arg_3)
+    iex> Prismatic.Runtime.Event.build_payload(arg_3)
     %{...}
   """
   def build_payload(data) when is_map(data) do
@@ -304,13 +304,13 @@ iex> Prismatic.Runtime.Event.build_payload(arg_3)
   @doc """
   Returns with agent given payload and given agent module and given agent id.
 
-iex> Prismatic.Runtime.Event.with_agent(arg_1, arg_1, "id_1")
+    iex> Prismatic.Runtime.Event.with_agent(arg_1, arg_1, "id_1")
     result
 
-iex> Prismatic.Runtime.Event.with_agent(arg_2, arg_2, "id_2")
+    iex> Prismatic.Runtime.Event.with_agent(arg_2, arg_2, "id_2")
     result
 
-iex> Prismatic.Runtime.Event.with_agent(arg_3, arg_3, "id_3")
+    iex> Prismatic.Runtime.Event.with_agent(arg_3, arg_3, "id_3")
     result
   """
   def with_agent(payload, agent_module, agent_id)
@@ -330,13 +330,13 @@ iex> Prismatic.Runtime.Event.with_agent(arg_3, arg_3, "id_3")
   @doc """
   Executes extract metadata.
 
-iex> Prismatic.Runtime.Event.extract_metadata(arg_1)
+    iex> Prismatic.Runtime.Event.extract_metadata(arg_1)
     result
 
-iex> Prismatic.Runtime.Event.extract_metadata(arg_2)
+    iex> Prismatic.Runtime.Event.extract_metadata(arg_2)
     result
 
-iex> Prismatic.Runtime.Event.extract_metadata(arg_3)
+    iex> Prismatic.Runtime.Event.extract_metadata(arg_3)
     result
   """
   def extract_metadata(payload) when is_map(payload) do

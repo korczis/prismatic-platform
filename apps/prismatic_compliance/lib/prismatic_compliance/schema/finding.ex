@@ -86,13 +86,13 @@ defmodule PrismaticCompliance.Schema.Finding do
   @doc """
   Executes new.
 
-iex> PrismaticCompliance.Schema.Finding.new(%{})
+    iex> PrismaticCompliance.Schema.Finding.new(%{})
     result
 
-iex> PrismaticCompliance.Schema.Finding.new(%{})
+    iex> PrismaticCompliance.Schema.Finding.new(%{})
     result
 
-iex> PrismaticCompliance.Schema.Finding.new(%{})
+    iex> PrismaticCompliance.Schema.Finding.new(%{})
     result
   """
   def new(attrs) do
@@ -230,13 +230,13 @@ iex> PrismaticCompliance.Schema.Finding.new(%{})
   @doc """
   Executes evidence count.
 
-iex> PrismaticCompliance.Schema.Finding.evidence_count(%nil{})
+    iex> PrismaticCompliance.Schema.Finding.evidence_count(%nil{})
     result
 
-iex> PrismaticCompliance.Schema.Finding.evidence_count(%nil{})
+    iex> PrismaticCompliance.Schema.Finding.evidence_count(%nil{})
     result
 
-iex> PrismaticCompliance.Schema.Finding.evidence_count(%nil{})
+    iex> PrismaticCompliance.Schema.Finding.evidence_count(%nil{})
     result
   """
   def evidence_count(%__MODULE__{supporting_evidence: evidence}) do
@@ -246,13 +246,13 @@ iex> PrismaticCompliance.Schema.Finding.evidence_count(%nil{})
   @doc """
   Executes gap count.
 
-iex> PrismaticCompliance.Schema.Finding.gap_count(%nil{})
+    iex> PrismaticCompliance.Schema.Finding.gap_count(%nil{})
     result
 
-iex> PrismaticCompliance.Schema.Finding.gap_count(%nil{})
+    iex> PrismaticCompliance.Schema.Finding.gap_count(%nil{})
     result
 
-iex> PrismaticCompliance.Schema.Finding.gap_count(%nil{})
+    iex> PrismaticCompliance.Schema.Finding.gap_count(%nil{})
     result
   """
   def gap_count(%__MODULE__{gaps: gaps}) do

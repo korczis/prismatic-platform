@@ -78,13 +78,13 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
   @doc """
   Executes generate.
 
-iex> PrismaticPerimeter.Reporting.ReportGenerator.generate(arg_1, arg_1)
+    iex> PrismaticPerimeter.Reporting.ReportGenerator.generate(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Reporting.ReportGenerator.generate(arg_2, arg_2)
+    iex> PrismaticPerimeter.Reporting.ReportGenerator.generate(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Reporting.ReportGenerator.generate(arg_3, arg_3)
+    iex> PrismaticPerimeter.Reporting.ReportGenerator.generate(arg_3, arg_3)
     result
   """
   def generate(domain, opts \\ []) do

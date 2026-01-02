@@ -133,13 +133,13 @@ defmodule PVM.CircuitBreaker do
   @doc """
   Starts link given opts.
 
-iex> PVM.CircuitBreaker.start_link([])
+    iex> PVM.CircuitBreaker.start_link([])
     result
 
-iex> PVM.CircuitBreaker.start_link([])
+    iex> PVM.CircuitBreaker.start_link([])
     result
 
-iex> PVM.CircuitBreaker.start_link([])
+    iex> PVM.CircuitBreaker.start_link([])
     result
   """
   def start_link(opts) do
@@ -169,13 +169,13 @@ iex> PVM.CircuitBreaker.start_link([])
   @doc """
   Executes call.
 
-iex> PVM.CircuitBreaker.call(arg_1, fn x -> x end)
+    iex> PVM.CircuitBreaker.call(arg_1, fn x -> x end)
     result
 
-iex> PVM.CircuitBreaker.call(arg_2, fn x -> x end)
+    iex> PVM.CircuitBreaker.call(arg_2, fn x -> x end)
     result
 
-iex> PVM.CircuitBreaker.call(arg_3, fn x -> x end)
+    iex> PVM.CircuitBreaker.call(arg_3, fn x -> x end)
     result
   """
   def call(breaker, fun) when is_function(fun, 0) do
@@ -189,13 +189,13 @@ iex> PVM.CircuitBreaker.call(arg_3, fn x -> x end)
   @doc """
   Gets state given breaker.
 
-iex> PVM.CircuitBreaker.get_state(arg_1)
+    iex> PVM.CircuitBreaker.get_state(arg_1)
     {:ok, result}
 
-iex> PVM.CircuitBreaker.get_state(arg_2)
+    iex> PVM.CircuitBreaker.get_state(arg_2)
     {:ok, result}
 
-iex> PVM.CircuitBreaker.get_state(arg_3)
+    iex> PVM.CircuitBreaker.get_state(arg_3)
     {:ok, result}
   """
   def get_state(breaker) do
@@ -209,13 +209,13 @@ iex> PVM.CircuitBreaker.get_state(arg_3)
   @doc """
   Gets stats given breaker.
 
-iex> PVM.CircuitBreaker.get_stats(arg_1)
+    iex> PVM.CircuitBreaker.get_stats(arg_1)
     {:ok, result}
 
-iex> PVM.CircuitBreaker.get_stats(arg_2)
+    iex> PVM.CircuitBreaker.get_stats(arg_2)
     {:ok, result}
 
-iex> PVM.CircuitBreaker.get_stats(arg_3)
+    iex> PVM.CircuitBreaker.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(breaker) do
@@ -232,13 +232,13 @@ iex> PVM.CircuitBreaker.get_stats(arg_3)
   @doc """
   Executes reset.
 
-iex> PVM.CircuitBreaker.reset(arg_1)
+    iex> PVM.CircuitBreaker.reset(arg_1)
     result
 
-iex> PVM.CircuitBreaker.reset(arg_2)
+    iex> PVM.CircuitBreaker.reset(arg_2)
     result
 
-iex> PVM.CircuitBreaker.reset(arg_3)
+    iex> PVM.CircuitBreaker.reset(arg_3)
     result
   """
   def reset(breaker) do
@@ -255,13 +255,13 @@ iex> PVM.CircuitBreaker.reset(arg_3)
   @doc """
   Executes open.
 
-iex> PVM.CircuitBreaker.open(arg_1)
+    iex> PVM.CircuitBreaker.open(arg_1)
     result
 
-iex> PVM.CircuitBreaker.open(arg_2)
+    iex> PVM.CircuitBreaker.open(arg_2)
     result
 
-iex> PVM.CircuitBreaker.open(arg_3)
+    iex> PVM.CircuitBreaker.open(arg_3)
     result
   """
   def open(breaker) do
@@ -278,13 +278,13 @@ iex> PVM.CircuitBreaker.open(arg_3)
   @doc """
   Executes health check.
 
-iex> PVM.CircuitBreaker.health_check(arg_1, fn x -> x end)
+    iex> PVM.CircuitBreaker.health_check(arg_1, fn x -> x end)
     result
 
-iex> PVM.CircuitBreaker.health_check(arg_2, fn x -> x end)
+    iex> PVM.CircuitBreaker.health_check(arg_2, fn x -> x end)
     result
 
-iex> PVM.CircuitBreaker.health_check(arg_3, fn x -> x end)
+    iex> PVM.CircuitBreaker.health_check(arg_3, fn x -> x end)
     result
   """
   def health_check(breaker, health_check_fun) do
@@ -305,13 +305,13 @@ iex> PVM.CircuitBreaker.health_check(arg_3, fn x -> x end)
   @doc """
   Executes stop.
 
-iex> PVM.CircuitBreaker.stop(arg_1)
+    iex> PVM.CircuitBreaker.stop(arg_1)
     result
 
-iex> PVM.CircuitBreaker.stop(arg_2)
+    iex> PVM.CircuitBreaker.stop(arg_2)
     result
 
-iex> PVM.CircuitBreaker.stop(arg_3)
+    iex> PVM.CircuitBreaker.stop(arg_3)
     result
   """
   def stop(breaker) do
@@ -325,13 +325,13 @@ iex> PVM.CircuitBreaker.stop(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PVM.CircuitBreaker.init([])
+    iex> PVM.CircuitBreaker.init([])
     result
 
-iex> PVM.CircuitBreaker.init([])
+    iex> PVM.CircuitBreaker.init([])
     result
 
-iex> PVM.CircuitBreaker.init([])
+    iex> PVM.CircuitBreaker.init([])
     result
   """
   def init(opts) do
@@ -389,13 +389,13 @@ iex> PVM.CircuitBreaker.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PVM.CircuitBreaker.handle_call(arg_1, arg_1, %{})
+    iex> PVM.CircuitBreaker.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PVM.CircuitBreaker.handle_call(arg_2, arg_2, %{})
+    iex> PVM.CircuitBreaker.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PVM.CircuitBreaker.handle_call(arg_3, arg_3, %{})
+    iex> PVM.CircuitBreaker.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_state, _from, state) do
@@ -472,13 +472,13 @@ iex> PVM.CircuitBreaker.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PVM.CircuitBreaker.handle_info(:value, %{})
+    iex> PVM.CircuitBreaker.handle_info(:value, %{})
     result
 
-iex> PVM.CircuitBreaker.handle_info(:value, %{})
+    iex> PVM.CircuitBreaker.handle_info(:value, %{})
     result
 
-iex> PVM.CircuitBreaker.handle_info(:value, %{})
+    iex> PVM.CircuitBreaker.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check_timer, state) do

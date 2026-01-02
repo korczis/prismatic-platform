@@ -158,13 +158,13 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.start_link(arg_1)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.start_link(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.start_link(arg_2)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.start_link(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.start_link(arg_3)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -190,13 +190,13 @@ iex> PrismaticClaude.SessionContext.PerformanceOptimizer.start_link(arg_3)
   @doc """
   Executes scale cluster.
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(arg_3, arg_3)
     result
   """
   def scale_cluster(action, opts \\ []) do
@@ -218,13 +218,13 @@ iex> PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(arg_3, ar
   @doc """
   Sets predictive scaling given enabled.
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(arg_1)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(arg_2)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(arg_3)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(arg_3)
     result
   """
   def set_predictive_scaling(enabled) do
@@ -238,13 +238,13 @@ iex> PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(
   @doc """
   Gets historical metrics given start time and given end time.
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(~T[12:00:01], ~T[12:00:01])
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(~T[12:00:01], ~T[12:00:01])
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(~T[12:00:02], ~T[12:00:02])
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(~T[12:00:02], ~T[12:00:02])
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(~T[12:00:03], ~T[12:00:03])
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(~T[12:00:03], ~T[12:00:03])
     {:ok, result}
   """
   def get_historical_metrics(start_time, end_time) do
@@ -266,13 +266,13 @@ iex> PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.init([])
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.init([])
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.init([])
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.init([])
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.init([])
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.init([])
     result
   """
   def init(_opts) do
@@ -353,13 +353,13 @@ iex> PrismaticClaude.SessionContext.PerformanceOptimizer.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_call(:value, arg_1, %{})
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_call(:value, arg_2, %{})
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_call(:value, arg_3, %{})
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_metrics, _from, state) do
@@ -412,13 +412,13 @@ iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_call(:value, arg
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_info(:value, %{})
     result
   """
   def handle_info(:collect_metrics, state) do
@@ -608,13 +608,13 @@ iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_info(:value, %{}
   @doc """
   Executes record latency.
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.record_latency(arg_1)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.record_latency(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.record_latency(arg_2)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.record_latency(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.PerformanceOptimizer.record_latency(arg_3)
+    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.record_latency(arg_3)
     result
   """
   def record_latency(latency_ms) when is_integer(latency_ms) and latency_ms >= 0 do

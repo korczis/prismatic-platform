@@ -101,13 +101,13 @@ defmodule PVM.Mycelium.Orchestrator do
   @doc """
   Executes execute.
 
-iex> PVM.Mycelium.Orchestrator.execute(match_1, arg_1)
+    iex> PVM.Mycelium.Orchestrator.execute(match_1, arg_1)
     result
 
-iex> PVM.Mycelium.Orchestrator.execute(match_2, arg_2)
+    iex> PVM.Mycelium.Orchestrator.execute(match_2, arg_2)
     result
 
-iex> PVM.Mycelium.Orchestrator.execute(match_3, arg_3)
+    iex> PVM.Mycelium.Orchestrator.execute(match_3, arg_3)
     result
   """
   def execute(%Program{} = program, opts \\ []) do
@@ -150,13 +150,13 @@ iex> PVM.Mycelium.Orchestrator.execute(match_3, arg_3)
   @doc """
   Gets progress given exec id.
 
-iex> PVM.Mycelium.Orchestrator.get_progress("id_1")
+    iex> PVM.Mycelium.Orchestrator.get_progress("id_1")
     {:ok, result}
 
-iex> PVM.Mycelium.Orchestrator.get_progress("id_2")
+    iex> PVM.Mycelium.Orchestrator.get_progress("id_2")
     {:ok, result}
 
-iex> PVM.Mycelium.Orchestrator.get_progress("id_3")
+    iex> PVM.Mycelium.Orchestrator.get_progress("id_3")
     {:ok, result}
   """
   def get_progress(exec_id) do
@@ -173,13 +173,13 @@ iex> PVM.Mycelium.Orchestrator.get_progress("id_3")
   @doc """
   Executes pause execution.
 
-iex> PVM.Mycelium.Orchestrator.pause_execution("id_1")
+    iex> PVM.Mycelium.Orchestrator.pause_execution("id_1")
     result
 
-iex> PVM.Mycelium.Orchestrator.pause_execution("id_2")
+    iex> PVM.Mycelium.Orchestrator.pause_execution("id_2")
     result
 
-iex> PVM.Mycelium.Orchestrator.pause_execution("id_3")
+    iex> PVM.Mycelium.Orchestrator.pause_execution("id_3")
     result
   """
   def pause_execution(exec_id) do
@@ -193,13 +193,13 @@ iex> PVM.Mycelium.Orchestrator.pause_execution("id_3")
   @doc """
   Executes resume execution.
 
-iex> PVM.Mycelium.Orchestrator.resume_execution("id_1")
+    iex> PVM.Mycelium.Orchestrator.resume_execution("id_1")
     result
 
-iex> PVM.Mycelium.Orchestrator.resume_execution("id_2")
+    iex> PVM.Mycelium.Orchestrator.resume_execution("id_2")
     result
 
-iex> PVM.Mycelium.Orchestrator.resume_execution("id_3")
+    iex> PVM.Mycelium.Orchestrator.resume_execution("id_3")
     result
   """
   def resume_execution(exec_id) do
@@ -213,13 +213,13 @@ iex> PVM.Mycelium.Orchestrator.resume_execution("id_3")
   @doc """
   Executes cancel execution.
 
-iex> PVM.Mycelium.Orchestrator.cancel_execution("id_1")
+    iex> PVM.Mycelium.Orchestrator.cancel_execution("id_1")
     result
 
-iex> PVM.Mycelium.Orchestrator.cancel_execution("id_2")
+    iex> PVM.Mycelium.Orchestrator.cancel_execution("id_2")
     result
 
-iex> PVM.Mycelium.Orchestrator.cancel_execution("id_3")
+    iex> PVM.Mycelium.Orchestrator.cancel_execution("id_3")
     result
   """
   def cancel_execution(exec_id) do
@@ -246,13 +246,13 @@ iex> PVM.Mycelium.Orchestrator.cancel_execution("id_3")
   @doc """
   Executes coordinate agents.
 
-iex> PVM.Mycelium.Orchestrator.coordinate_agents("id_1", arg_1)
+    iex> PVM.Mycelium.Orchestrator.coordinate_agents("id_1", arg_1)
     result
 
-iex> PVM.Mycelium.Orchestrator.coordinate_agents("id_2", arg_2)
+    iex> PVM.Mycelium.Orchestrator.coordinate_agents("id_2", arg_2)
     result
 
-iex> PVM.Mycelium.Orchestrator.coordinate_agents("id_3", arg_3)
+    iex> PVM.Mycelium.Orchestrator.coordinate_agents("id_3", arg_3)
     result
   """
   def coordinate_agents(exec_id, requirements) do
@@ -274,13 +274,13 @@ iex> PVM.Mycelium.Orchestrator.coordinate_agents("id_3", arg_3)
   @doc """
   Executes release agents.
 
-iex> PVM.Mycelium.Orchestrator.release_agents("id_1")
+    iex> PVM.Mycelium.Orchestrator.release_agents("id_1")
     result
 
-iex> PVM.Mycelium.Orchestrator.release_agents("id_2")
+    iex> PVM.Mycelium.Orchestrator.release_agents("id_2")
     result
 
-iex> PVM.Mycelium.Orchestrator.release_agents("id_3")
+    iex> PVM.Mycelium.Orchestrator.release_agents("id_3")
     result
   """
   def release_agents(exec_id) do
@@ -316,13 +316,13 @@ iex> PVM.Mycelium.Orchestrator.release_agents("id_3")
   @doc """
   Executes propagate signal.
 
-iex> PVM.Mycelium.Orchestrator.propagate_signal("id_1", arg_1, arg_1)
+    iex> PVM.Mycelium.Orchestrator.propagate_signal("id_1", arg_1, arg_1)
     result
 
-iex> PVM.Mycelium.Orchestrator.propagate_signal("id_2", arg_2, arg_2)
+    iex> PVM.Mycelium.Orchestrator.propagate_signal("id_2", arg_2, arg_2)
     result
 
-iex> PVM.Mycelium.Orchestrator.propagate_signal("id_3", arg_3, arg_3)
+    iex> PVM.Mycelium.Orchestrator.propagate_signal("id_3", arg_3, arg_3)
     result
   """
   def propagate_signal(exec_id, signal_type, payload) do
@@ -380,13 +380,13 @@ iex> PVM.Mycelium.Orchestrator.propagate_signal("id_3", arg_3, arg_3)
   @doc """
   Subscribes to signals given exec id and given signal types.
 
-iex> PVM.Mycelium.Orchestrator.subscribe_to_signals("id_1", arg_1)
+    iex> PVM.Mycelium.Orchestrator.subscribe_to_signals("id_1", arg_1)
     result
 
-iex> PVM.Mycelium.Orchestrator.subscribe_to_signals("id_2", arg_2)
+    iex> PVM.Mycelium.Orchestrator.subscribe_to_signals("id_2", arg_2)
     result
 
-iex> PVM.Mycelium.Orchestrator.subscribe_to_signals("id_3", arg_3)
+    iex> PVM.Mycelium.Orchestrator.subscribe_to_signals("id_3", arg_3)
     result
   """
   def subscribe_to_signals(exec_id, signal_types) do
@@ -404,13 +404,13 @@ iex> PVM.Mycelium.Orchestrator.subscribe_to_signals("id_3", arg_3)
   @doc """
   Executes track resource usage.
 
-iex> PVM.Mycelium.Orchestrator.track_resource_usage("id_1", arg_1, arg_1, arg_1)
+    iex> PVM.Mycelium.Orchestrator.track_resource_usage("id_1", arg_1, arg_1, arg_1)
     result
 
-iex> PVM.Mycelium.Orchestrator.track_resource_usage("id_2", arg_2, arg_2, arg_2)
+    iex> PVM.Mycelium.Orchestrator.track_resource_usage("id_2", arg_2, arg_2, arg_2)
     result
 
-iex> PVM.Mycelium.Orchestrator.track_resource_usage("id_3", arg_3, arg_3, arg_3)
+    iex> PVM.Mycelium.Orchestrator.track_resource_usage("id_3", arg_3, arg_3, arg_3)
     result
   """
   def track_resource_usage(exec_id, resource_type, amount, metadata \\ %{}) do
@@ -424,13 +424,13 @@ iex> PVM.Mycelium.Orchestrator.track_resource_usage("id_3", arg_3, arg_3, arg_3)
   @doc """
   Executes recommend resources.
 
-iex> PVM.Mycelium.Orchestrator.recommend_resources(match_1)
+    iex> PVM.Mycelium.Orchestrator.recommend_resources(match_1)
     result
 
-iex> PVM.Mycelium.Orchestrator.recommend_resources(match_2)
+    iex> PVM.Mycelium.Orchestrator.recommend_resources(match_2)
     result
 
-iex> PVM.Mycelium.Orchestrator.recommend_resources(match_3)
+    iex> PVM.Mycelium.Orchestrator.recommend_resources(match_3)
     result
   """
   def recommend_resources(%Program{} = program) do

@@ -157,13 +157,13 @@ defmodule PVM.Instruction do
   @doc """
   Executes new.
 
-iex> PVM.Instruction.new(%{})
+    iex> PVM.Instruction.new(%{})
     result
 
-iex> PVM.Instruction.new(%{})
+    iex> PVM.Instruction.new(%{})
     result
 
-iex> PVM.Instruction.new(%{})
+    iex> PVM.Instruction.new(%{})
     result
   """
   def new(attrs) do
@@ -223,13 +223,13 @@ iex> PVM.Instruction.new(%{})
   @doc """
   Executes category.
 
-iex> PVM.Instruction.category(%nil{})
+    iex> PVM.Instruction.category(%nil{})
     result
 
-iex> PVM.Instruction.category(%nil{})
+    iex> PVM.Instruction.category(%nil{})
     result
 
-iex> PVM.Instruction.category(%nil{})
+    iex> PVM.Instruction.category(%nil{})
     result
   """
   def category(%__MODULE__{op: op}) do
@@ -319,13 +319,13 @@ iex> PVM.Instruction.category(%nil{})
   @doc """
   Executes validate.
 
-iex> PVM.Instruction.validate(match_1)
+    iex> PVM.Instruction.validate(match_1)
     result
 
-iex> PVM.Instruction.validate(match_2)
+    iex> PVM.Instruction.validate(match_2)
     result
 
-iex> PVM.Instruction.validate(match_3)
+    iex> PVM.Instruction.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = instruction) do
@@ -620,13 +620,13 @@ iex> PVM.Instruction.validate(match_3)
   @doc """
   Executes describe.
 
-iex> PVM.Instruction.describe(match_1)
+    iex> PVM.Instruction.describe(match_1)
     result
 
-iex> PVM.Instruction.describe(match_2)
+    iex> PVM.Instruction.describe(match_2)
     result
 
-iex> PVM.Instruction.describe(match_3)
+    iex> PVM.Instruction.describe(match_3)
     result
   """
   def describe(%__MODULE__{} = instruction) do

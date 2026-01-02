@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.IPStack do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPStack.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPStack.run(arg_3, %{})
   @doc """
   Executes lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.lookup(arg_3, %{})
     result
   """
   def lookup(ip, state) do
@@ -138,13 +138,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPStack.lookup(arg_3, %{})
   @doc """
   Executes bulk lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.bulk_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.bulk_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.bulk_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.bulk_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.bulk_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.bulk_lookup(arg_3, %{})
     result
   """
   def bulk_lookup(ips, state) when is_list(ips) do
@@ -160,13 +160,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPStack.bulk_lookup(arg_3, %{})
   @doc """
   Checks own ip given state.
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.check_own_ip(%{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.check_own_ip(%{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.check_own_ip(%{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.check_own_ip(%{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPStack.check_own_ip(%{})
+    iex> PrismaticOsintSources.Adapters.Global.IPStack.check_own_ip(%{})
     result
   """
   def check_own_ip(state) do

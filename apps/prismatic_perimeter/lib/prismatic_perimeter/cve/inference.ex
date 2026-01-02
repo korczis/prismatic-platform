@@ -65,13 +65,13 @@ defmodule PrismaticPerimeter.CVE.Inference do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.CVE.Inference.start_link(arg_1)
+    iex> PrismaticPerimeter.CVE.Inference.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.CVE.Inference.start_link(arg_2)
+    iex> PrismaticPerimeter.CVE.Inference.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.CVE.Inference.start_link(arg_3)
+    iex> PrismaticPerimeter.CVE.Inference.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -83,13 +83,13 @@ iex> PrismaticPerimeter.CVE.Inference.start_link(arg_3)
   @doc """
   Executes infer.
 
-iex> PrismaticPerimeter.CVE.Inference.infer(arg_1, arg_1)
+    iex> PrismaticPerimeter.CVE.Inference.infer(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.CVE.Inference.infer(arg_2, arg_2)
+    iex> PrismaticPerimeter.CVE.Inference.infer(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.CVE.Inference.infer(arg_3, arg_3)
+    iex> PrismaticPerimeter.CVE.Inference.infer(arg_3, arg_3)
     result
   """
   def infer(domain, opts \\ []) do
@@ -100,13 +100,13 @@ iex> PrismaticPerimeter.CVE.Inference.infer(arg_3, arg_3)
   @doc """
   Executes detect technologies.
 
-iex> PrismaticPerimeter.CVE.Inference.detect_technologies(arg_1)
+    iex> PrismaticPerimeter.CVE.Inference.detect_technologies(arg_1)
     result
 
-iex> PrismaticPerimeter.CVE.Inference.detect_technologies(arg_2)
+    iex> PrismaticPerimeter.CVE.Inference.detect_technologies(arg_2)
     result
 
-iex> PrismaticPerimeter.CVE.Inference.detect_technologies(arg_3)
+    iex> PrismaticPerimeter.CVE.Inference.detect_technologies(arg_3)
     result
   """
   def detect_technologies(domain) do
@@ -117,13 +117,13 @@ iex> PrismaticPerimeter.CVE.Inference.detect_technologies(arg_3)
   @doc """
   Executes lookup cves.
 
-iex> PrismaticPerimeter.CVE.Inference.lookup_cves(arg_1, arg_1)
+    iex> PrismaticPerimeter.CVE.Inference.lookup_cves(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.CVE.Inference.lookup_cves(arg_2, arg_2)
+    iex> PrismaticPerimeter.CVE.Inference.lookup_cves(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.CVE.Inference.lookup_cves(arg_3, arg_3)
+    iex> PrismaticPerimeter.CVE.Inference.lookup_cves(arg_3, arg_3)
     result
   """
   def lookup_cves(technology, version) do
@@ -142,13 +142,13 @@ iex> PrismaticPerimeter.CVE.Inference.lookup_cves(arg_3, arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticPerimeter.CVE.Inference.init([])
+    iex> PrismaticPerimeter.CVE.Inference.init([])
     result
 
-iex> PrismaticPerimeter.CVE.Inference.init([])
+    iex> PrismaticPerimeter.CVE.Inference.init([])
     result
 
-iex> PrismaticPerimeter.CVE.Inference.init([])
+    iex> PrismaticPerimeter.CVE.Inference.init([])
     result
   """
   def init(opts) do
@@ -184,13 +184,13 @@ iex> PrismaticPerimeter.CVE.Inference.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticPerimeter.CVE.Inference.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticPerimeter.CVE.Inference.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticPerimeter.CVE.Inference.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticPerimeter.CVE.Inference.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticPerimeter.CVE.Inference.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticPerimeter.CVE.Inference.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:status, _from, state) do

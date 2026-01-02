@@ -38,13 +38,13 @@ defmodule PrismaticCore.Schema.NablaConfidenceScore do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.NablaConfidenceScore.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.NablaConfidenceScore.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.NablaConfidenceScore.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.NablaConfidenceScore.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.NablaConfidenceScore.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.NablaConfidenceScore.changeset(arg_3, %{})
     result
   """
   def changeset(nabla_score, attrs) do
@@ -83,13 +83,13 @@ iex> PrismaticCore.Schema.NablaConfidenceScore.changeset(arg_3, %{})
   @doc """
   Creates changeset given attrs.
 
-iex> PrismaticCore.Schema.NablaConfidenceScore.create_changeset(%{})
+    iex> PrismaticCore.Schema.NablaConfidenceScore.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.NablaConfidenceScore.create_changeset(%{})
+    iex> PrismaticCore.Schema.NablaConfidenceScore.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.NablaConfidenceScore.create_changeset(%{})
+    iex> PrismaticCore.Schema.NablaConfidenceScore.create_changeset(%{})
     {:ok, struct}
   """
   def create_changeset(attrs) do
@@ -109,13 +109,13 @@ iex> PrismaticCore.Schema.NablaConfidenceScore.create_changeset(%{})
   @doc """
   Executes success changeset.
 
-iex> PrismaticCore.Schema.NablaConfidenceScore.success_changeset("id_1", "id_1", arg_1, "id_1", arg_1)
+    iex> PrismaticCore.Schema.NablaConfidenceScore.success_changeset("id_1", "id_1", arg_1, "id_1", arg_1)
     result
 
-iex> PrismaticCore.Schema.NablaConfidenceScore.success_changeset("id_2", "id_2", arg_2, "id_2", arg_2)
+    iex> PrismaticCore.Schema.NablaConfidenceScore.success_changeset("id_2", "id_2", arg_2, "id_2", arg_2)
     result
 
-iex> PrismaticCore.Schema.NablaConfidenceScore.success_changeset("id_3", "id_3", arg_3, "id_3", arg_3)
+    iex> PrismaticCore.Schema.NablaConfidenceScore.success_changeset("id_3", "id_3", arg_3, "id_3", arg_3)
     result
   """
   def success_changeset(result_id, evidence, beliefs, overall_confidence, opts \\ []) do

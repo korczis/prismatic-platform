@@ -113,13 +113,13 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrix do
   @doc """
   Executes generate.
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.generate(arg_1, arg_1, arg_1)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.generate(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.generate(arg_2, arg_2, arg_2)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.generate(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.generate(arg_3, arg_3, arg_3)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.generate(arg_3, arg_3, arg_3)
     result
   """
   def generate(domain, frameworks, opts \\ []) do
@@ -169,13 +169,13 @@ iex> PrismaticPerimeter.Reporting.ComplianceMatrix.generate(arg_3, arg_3, arg_3)
   @doc """
   Executes gap analysis.
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.gap_analysis(arg_1, arg_1)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.gap_analysis(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.gap_analysis(arg_2, arg_2)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.gap_analysis(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.gap_analysis(arg_3, arg_3)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.gap_analysis(arg_3, arg_3)
     result
   """
   def gap_analysis(domain, opts \\ []) do
@@ -213,13 +213,13 @@ iex> PrismaticPerimeter.Reporting.ComplianceMatrix.gap_analysis(arg_3, arg_3)
   @doc """
   Executes remediation roadmap.
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.remediation_roadmap(arg_1, arg_1)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.remediation_roadmap(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.remediation_roadmap(arg_2, arg_2)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.remediation_roadmap(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.remediation_roadmap(arg_3, arg_3)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.remediation_roadmap(arg_3, arg_3)
     result
   """
   def remediation_roadmap(domain, opts \\ []) do
@@ -249,13 +249,13 @@ iex> PrismaticPerimeter.Reporting.ComplianceMatrix.remediation_roadmap(arg_3, ar
   @doc """
   Executes executive summary.
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.executive_summary(arg_1, arg_1)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.executive_summary(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.executive_summary(arg_2, arg_2)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.executive_summary(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Reporting.ComplianceMatrix.executive_summary(arg_3, arg_3)
+    iex> PrismaticPerimeter.Reporting.ComplianceMatrix.executive_summary(arg_3, arg_3)
     result
   """
   def executive_summary(domain, opts \\ []) do

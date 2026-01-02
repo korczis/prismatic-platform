@@ -31,13 +31,13 @@ defmodule PrismaticModalities.AdaptationChange.TraditionBalance do
   @doc """
   Executes translate traits.
 
-iex> PrismaticModalities.AdaptationChange.TraditionBalance.translate_traits(arg_1, arg_1)
+    iex> PrismaticModalities.AdaptationChange.TraditionBalance.translate_traits(arg_1, arg_1)
     result
 
-iex> PrismaticModalities.AdaptationChange.TraditionBalance.translate_traits(arg_2, arg_2)
+    iex> PrismaticModalities.AdaptationChange.TraditionBalance.translate_traits(arg_2, arg_2)
     result
 
-iex> PrismaticModalities.AdaptationChange.TraditionBalance.translate_traits(arg_3, arg_3)
+    iex> PrismaticModalities.AdaptationChange.TraditionBalance.translate_traits(arg_3, arg_3)
     result
   """
   def translate_traits(trait_profile, context) do

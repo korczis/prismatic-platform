@@ -40,13 +40,13 @@ defmodule PrismaticClaude.McpAutoLoader do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.McpAutoLoader.start_link(arg_1)
+    iex> PrismaticClaude.McpAutoLoader.start_link(arg_1)
     result
 
-iex> PrismaticClaude.McpAutoLoader.start_link(arg_2)
+    iex> PrismaticClaude.McpAutoLoader.start_link(arg_2)
     result
 
-iex> PrismaticClaude.McpAutoLoader.start_link(arg_3)
+    iex> PrismaticClaude.McpAutoLoader.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -153,13 +153,13 @@ iex> PrismaticClaude.McpAutoLoader.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.McpAutoLoader.init([])
+    iex> PrismaticClaude.McpAutoLoader.init([])
     result
 
-iex> PrismaticClaude.McpAutoLoader.init([])
+    iex> PrismaticClaude.McpAutoLoader.init([])
     result
 
-iex> PrismaticClaude.McpAutoLoader.init([])
+    iex> PrismaticClaude.McpAutoLoader.init([])
     result
   """
   def init(_opts) do
@@ -236,13 +236,13 @@ iex> PrismaticClaude.McpAutoLoader.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.McpAutoLoader.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.McpAutoLoader.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.McpAutoLoader.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.McpAutoLoader.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.McpAutoLoader.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.McpAutoLoader.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:health_status, _from, state) do
@@ -293,13 +293,13 @@ iex> PrismaticClaude.McpAutoLoader.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
+    iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
+    iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
+    iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
     result
   """
   def handle_info(:auto_load_all, state) do

@@ -190,13 +190,13 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.start_link(arg_1)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.start_link(arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.start_link(arg_2)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.start_link(arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.start_link(arg_3)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -226,13 +226,13 @@ iex> PrismaticClaude.AutoHealing.HealingEngine.start_link(arg_3)
   @doc """
   Executes heal.
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.heal(arg_1, arg_1)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.heal(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.heal(arg_2, arg_2)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.heal(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.heal(arg_3, arg_3)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.heal(arg_3, arg_3)
     result
   """
   def heal(component, opts \\ []) do
@@ -246,13 +246,13 @@ iex> PrismaticClaude.AutoHealing.HealingEngine.heal(arg_3, arg_3)
   @doc """
   Gets healing history.
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.get_healing_history(arg_1)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.get_healing_history(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.get_healing_history(arg_2)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.get_healing_history(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.get_healing_history(arg_3)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.get_healing_history(arg_3)
     {:ok, result}
   """
   def get_healing_history(opts \\ []) do
@@ -274,13 +274,13 @@ iex> PrismaticClaude.AutoHealing.HealingEngine.get_healing_history(arg_3)
   @doc """
   Executes reset circuit breaker.
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.reset_circuit_breaker(arg_1)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.reset_circuit_breaker(arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.reset_circuit_breaker(arg_2)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.reset_circuit_breaker(arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.reset_circuit_breaker(arg_3)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.reset_circuit_breaker(arg_3)
     result
   """
   def reset_circuit_breaker(service) do
@@ -294,13 +294,13 @@ iex> PrismaticClaude.AutoHealing.HealingEngine.reset_circuit_breaker(arg_3)
   @doc """
   Executes register circuit breaker.
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.register_circuit_breaker(arg_1, arg_1)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.register_circuit_breaker(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.register_circuit_breaker(arg_2, arg_2)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.register_circuit_breaker(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.register_circuit_breaker(arg_3, arg_3)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.register_circuit_breaker(arg_3, arg_3)
     result
   """
   def register_circuit_breaker(service, opts \\ []) do
@@ -314,13 +314,13 @@ iex> PrismaticClaude.AutoHealing.HealingEngine.register_circuit_breaker(arg_3, a
   @doc """
   Executes record failure.
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.record_failure(arg_1, arg_1)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.record_failure(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.record_failure(arg_2, arg_2)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.record_failure(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.record_failure(arg_3, arg_3)
+    iex> PrismaticClaude.AutoHealing.HealingEngine.record_failure(arg_3, arg_3)
     result
   """
   def record_failure(service, error) do
@@ -342,13 +342,13 @@ iex> PrismaticClaude.AutoHealing.HealingEngine.record_failure(arg_3, arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.init([])
+    iex> PrismaticClaude.AutoHealing.HealingEngine.init([])
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.init([])
+    iex> PrismaticClaude.AutoHealing.HealingEngine.init([])
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.init([])
+    iex> PrismaticClaude.AutoHealing.HealingEngine.init([])
     result
   """
   def init(opts) do
@@ -406,13 +406,13 @@ iex> PrismaticClaude.AutoHealing.HealingEngine.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.handle_call(:value, arg_1, %{})
+    iex> PrismaticClaude.AutoHealing.HealingEngine.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.handle_call(:value, arg_2, %{})
+    iex> PrismaticClaude.AutoHealing.HealingEngine.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.handle_call(:value, arg_3, %{})
+    iex> PrismaticClaude.AutoHealing.HealingEngine.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:run_health_checks, _from, state) do
@@ -523,13 +523,13 @@ iex> PrismaticClaude.AutoHealing.HealingEngine.handle_call(:value, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.HealingEngine.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.HealingEngine.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.HealingEngine.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.HealingEngine.handle_info(:value, %{})
     result
   """
   def handle_info(:perform_health_check, state) do

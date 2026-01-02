@@ -53,13 +53,13 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailRep do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.init([])
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.init([])
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.init([])
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.init([])
     result
   """
   def init(opts) do
@@ -78,13 +78,13 @@ iex> PrismaticOsintSources.Adapters.Global.EmailRep.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -113,13 +113,13 @@ iex> PrismaticOsintSources.Adapters.Global.EmailRep.run(arg_3, %{})
   @doc """
   Executes query.
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.query("user1@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.query("user1@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.query("user2@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.query("user2@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.query("user3@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.query("user3@example.com", %{})
     result
   """
   def query(email, state) do
@@ -133,13 +133,13 @@ iex> PrismaticOsintSources.Adapters.Global.EmailRep.query("user3@example.com", %
   @doc """
   Executes report.
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.report("user1@example.com", arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.report("user1@example.com", arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.report("user2@example.com", arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.report("user2@example.com", arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.EmailRep.report("user3@example.com", arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.EmailRep.report("user3@example.com", arg_3, %{})
     result
   """
   def report(email, report_data, state) do

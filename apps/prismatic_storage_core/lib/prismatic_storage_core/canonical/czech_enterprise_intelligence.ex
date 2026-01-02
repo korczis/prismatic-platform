@@ -344,13 +344,13 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   @doc """
   Executes update.
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.update(match_1, ~D[2024-01-01])
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.update(match_1, ~D[2024-01-01])
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.update(match_2, ~D[2024-01-02])
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.update(match_2, ~D[2024-01-02])
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.update(match_3, ~D[2024-01-03])
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.update(match_3, ~D[2024-01-03])
     result
   """
   def update(%__MODULE__{} = profile, updates) do
@@ -366,13 +366,13 @@ iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.update(match_3, 
   @doc """
   Executes integrate czech government data.
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.integrate_czech_government_data(match_1, arg_1)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.integrate_czech_government_data(match_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.integrate_czech_government_data(match_2, arg_2)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.integrate_czech_government_data(match_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.integrate_czech_government_data(match_3, arg_3)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.integrate_czech_government_data(match_3, arg_3)
     result
   """
   def integrate_czech_government_data(%__MODULE__{} = profile, government_data) do
@@ -399,13 +399,13 @@ iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.integrate_czech_
   @doc """
   Executes consolidate financial intelligence.
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.consolidate_financial_intelligence(match_1, arg_1)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.consolidate_financial_intelligence(match_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.consolidate_financial_intelligence(match_2, arg_2)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.consolidate_financial_intelligence(match_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.consolidate_financial_intelligence(match_3, arg_3)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.consolidate_financial_intelligence(match_3, arg_3)
     result
   """
   def consolidate_financial_intelligence(%__MODULE__{} = profile, financial_data) do
@@ -430,13 +430,13 @@ iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.consolidate_fina
   @doc """
   Maps business dependencies given dependency data.
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.map_business_dependencies(match_1, arg_1)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.map_business_dependencies(match_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.map_business_dependencies(match_2, arg_2)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.map_business_dependencies(match_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.map_business_dependencies(match_3, arg_3)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.map_business_dependencies(match_3, arg_3)
     result
   """
   def map_business_dependencies(%__MODULE__{} = profile, dependency_data) do
@@ -461,13 +461,13 @@ iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.map_business_dep
   @doc """
   Calculates consolidation score.
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.calculate_consolidation_score(match_1)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.calculate_consolidation_score(match_1)
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.calculate_consolidation_score(match_2)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.calculate_consolidation_score(match_2)
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.calculate_consolidation_score(match_3)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.calculate_consolidation_score(match_3)
     result
   """
   def calculate_consolidation_score(%__MODULE__{} = profile) do
@@ -491,13 +491,13 @@ iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.calculate_consol
   @doc """
   Executes generate intelligence report.
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.generate_intelligence_report(match_1)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.generate_intelligence_report(match_1)
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.generate_intelligence_report(match_2)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.generate_intelligence_report(match_2)
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.generate_intelligence_report(match_3)
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.generate_intelligence_report(match_3)
     result
   """
   def generate_intelligence_report(%__MODULE__{} = profile) do
@@ -523,13 +523,13 @@ iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.generate_intelli
   @doc """
   Executes setup automated monitoring.
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.setup_automated_monitoring(match_1, %{})
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.setup_automated_monitoring(match_1, %{})
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.setup_automated_monitoring(match_2, %{})
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.setup_automated_monitoring(match_2, %{})
     result
 
-iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.setup_automated_monitoring(match_3, %{})
+    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.setup_automated_monitoring(match_3, %{})
     result
   """
   def setup_automated_monitoring(%__MODULE__{} = profile, monitoring_config) do

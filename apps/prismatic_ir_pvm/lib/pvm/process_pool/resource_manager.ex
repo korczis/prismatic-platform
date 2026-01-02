@@ -100,13 +100,13 @@ defmodule PVM.ProcessPool.ResourceManager do
   @doc """
   Starts link given opts.
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
   """
   def start_link(opts) do
@@ -121,13 +121,13 @@ iex> State.start_link([])
   @doc """
   Executes acquire resource.
 
-iex> State.acquire_resource("name_1", arg_1)
+    iex> State.acquire_resource("name_1", arg_1)
     result
 
-iex> State.acquire_resource("name_2", arg_2)
+    iex> State.acquire_resource("name_2", arg_2)
     result
 
-iex> State.acquire_resource("name_3", arg_3)
+    iex> State.acquire_resource("name_3", arg_3)
     result
   """
   def acquire_resource(pool_name, resource_type) do
@@ -142,13 +142,13 @@ iex> State.acquire_resource("name_3", arg_3)
   @doc """
   Executes release resource.
 
-iex> State.release_resource("name_1", arg_1, arg_1)
+    iex> State.release_resource("name_1", arg_1, arg_1)
     result
 
-iex> State.release_resource("name_2", arg_2, arg_2)
+    iex> State.release_resource("name_2", arg_2, arg_2)
     result
 
-iex> State.release_resource("name_3", arg_3, arg_3)
+    iex> State.release_resource("name_3", arg_3, arg_3)
     result
   """
   def release_resource(pool_name, resource_type, resource) do
@@ -163,13 +163,13 @@ iex> State.release_resource("name_3", arg_3, arg_3)
   @doc """
   Gets usage given pool name.
 
-iex> State.get_usage("name_1")
+    iex> State.get_usage("name_1")
     {:ok, result}
 
-iex> State.get_usage("name_2")
+    iex> State.get_usage("name_2")
     {:ok, result}
 
-iex> State.get_usage("name_3")
+    iex> State.get_usage("name_3")
     {:ok, result}
   """
   def get_usage(pool_name) do
@@ -184,13 +184,13 @@ iex> State.get_usage("name_3")
   @doc """
   Gets health given pool name.
 
-iex> State.get_health("name_1")
+    iex> State.get_health("name_1")
     {:ok, result}
 
-iex> State.get_health("name_2")
+    iex> State.get_health("name_2")
     {:ok, result}
 
-iex> State.get_health("name_3")
+    iex> State.get_health("name_3")
     {:ok, result}
   """
   def get_health(pool_name) do
@@ -205,13 +205,13 @@ iex> State.get_health("name_3")
   @doc """
   Adds resource pool given pool name and given resource type and given config.
 
-iex> State.add_resource_pool("name_1", arg_1, %{})
+    iex> State.add_resource_pool("name_1", arg_1, %{})
     result
 
-iex> State.add_resource_pool("name_2", arg_2, %{})
+    iex> State.add_resource_pool("name_2", arg_2, %{})
     result
 
-iex> State.add_resource_pool("name_3", arg_3, %{})
+    iex> State.add_resource_pool("name_3", arg_3, %{})
     result
   """
   def add_resource_pool(pool_name, resource_type, config) do
@@ -226,13 +226,13 @@ iex> State.add_resource_pool("name_3", arg_3, %{})
   @doc """
   Removes resource pool given pool name and given resource type.
 
-iex> State.remove_resource_pool("name_1", arg_1)
+    iex> State.remove_resource_pool("name_1", arg_1)
     result
 
-iex> State.remove_resource_pool("name_2", arg_2)
+    iex> State.remove_resource_pool("name_2", arg_2)
     result
 
-iex> State.remove_resource_pool("name_3", arg_3)
+    iex> State.remove_resource_pool("name_3", arg_3)
     result
   """
   def remove_resource_pool(pool_name, resource_type) do
@@ -247,13 +247,13 @@ iex> State.remove_resource_pool("name_3", arg_3)
   @doc """
   Returns with resource given pool name and given resource type and given fun.
 
-iex> State.with_resource("name_1", arg_1, fn x -> x end)
+    iex> State.with_resource("name_1", arg_1, fn x -> x end)
     result
 
-iex> State.with_resource("name_2", arg_2, fn x -> x end)
+    iex> State.with_resource("name_2", arg_2, fn x -> x end)
     result
 
-iex> State.with_resource("name_3", arg_3, fn x -> x end)
+    iex> State.with_resource("name_3", arg_3, fn x -> x end)
     result
   """
   def with_resource(pool_name, resource_type, fun) do
@@ -277,13 +277,13 @@ iex> State.with_resource("name_3", arg_3, fn x -> x end)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -338,13 +338,13 @@ iex> State.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> State.handle_call(arg_1, arg_1, %{})
+    iex> State.handle_call(arg_1, arg_1, %{})
     result
 
-iex> State.handle_call(arg_2, arg_2, %{})
+    iex> State.handle_call(arg_2, arg_2, %{})
     result
 
-iex> State.handle_call(arg_3, arg_3, %{})
+    iex> State.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_usage, _from, state) do
@@ -445,13 +445,13 @@ iex> State.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> State.handle_info(arg_1, %{})
+    iex> State.handle_info(arg_1, %{})
     result
 
-iex> State.handle_info(arg_2, %{})
+    iex> State.handle_info(arg_2, %{})
     result
 
-iex> State.handle_info(arg_3, %{})
+    iex> State.handle_info(arg_3, %{})
     result
   """
   def handle_info(:collect_stats, state) do
@@ -476,13 +476,13 @@ iex> State.handle_info(arg_3, %{})
   @doc """
   Executes terminate.
 
-iex> State.terminate(arg_1, %{})
+    iex> State.terminate(arg_1, %{})
     result
 
-iex> State.terminate(arg_2, %{})
+    iex> State.terminate(arg_2, %{})
     result
 
-iex> State.terminate(arg_3, %{})
+    iex> State.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

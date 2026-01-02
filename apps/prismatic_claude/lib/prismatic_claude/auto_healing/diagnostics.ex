@@ -197,13 +197,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   @doc """
   Runs checks given category.
 
-iex> PrismaticClaude.AutoHealing.Diagnostics.run_checks(arg_1)
+    iex> PrismaticClaude.AutoHealing.Diagnostics.run_checks(arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.Diagnostics.run_checks(arg_2)
+    iex> PrismaticClaude.AutoHealing.Diagnostics.run_checks(arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.Diagnostics.run_checks(arg_3)
+    iex> PrismaticClaude.AutoHealing.Diagnostics.run_checks(arg_3)
     result
   """
   def run_checks(category) do
@@ -250,13 +250,13 @@ iex> PrismaticClaude.AutoHealing.Diagnostics.run_checks(arg_3)
   @doc """
   Executes profile performance.
 
-iex> PrismaticClaude.AutoHealing.Diagnostics.profile_performance(arg_1)
+    iex> PrismaticClaude.AutoHealing.Diagnostics.profile_performance(arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.Diagnostics.profile_performance(arg_2)
+    iex> PrismaticClaude.AutoHealing.Diagnostics.profile_performance(arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.Diagnostics.profile_performance(arg_3)
+    iex> PrismaticClaude.AutoHealing.Diagnostics.profile_performance(arg_3)
     result
   """
   def profile_performance(opts \\ []) do

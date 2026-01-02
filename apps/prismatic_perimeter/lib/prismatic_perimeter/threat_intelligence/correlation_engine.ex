@@ -86,13 +86,13 @@ defmodule PrismaticPerimeter.ThreatIntelligence.CorrelationEngine do
   @doc """
   Executes correlate asset.
 
-iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlate_asset(arg_1, arg_1, "id_1")
+    iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlate_asset(arg_1, arg_1, "id_1")
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlate_asset(arg_2, arg_2, "id_2")
+    iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlate_asset(arg_2, arg_2, "id_2")
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlate_asset(arg_3, arg_3, "id_3")
+    iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlate_asset(arg_3, arg_3, "id_3")
     result
   """
   def correlate_asset(asset, iocs, workspace_id) do
@@ -121,13 +121,13 @@ iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlate_asset(arg
   @doc """
   Executes correlation freshness.
 
-iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlation_freshness(arg_1, arg_1)
+    iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlation_freshness(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlation_freshness(arg_2, arg_2)
+    iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlation_freshness(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlation_freshness(arg_3, arg_3)
+    iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlation_freshness(arg_3, arg_3)
     result
   """
   def correlation_freshness(asset_observed_at, ioc_last_seen) do
@@ -162,13 +162,13 @@ iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.correlation_freshne
   @doc """
   Builds correlation graph given asset and given iocs.
 
-iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.build_correlation_graph(arg_1, arg_1)
+    iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.build_correlation_graph(arg_1, arg_1)
     %{...}
 
-iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.build_correlation_graph(arg_2, arg_2)
+    iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.build_correlation_graph(arg_2, arg_2)
     %{...}
 
-iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.build_correlation_graph(arg_3, arg_3)
+    iex> PrismaticPerimeter.ThreatIntelligence.CorrelationEngine.build_correlation_graph(arg_3, arg_3)
     %{...}
   """
   def build_correlation_graph(asset, iocs) do

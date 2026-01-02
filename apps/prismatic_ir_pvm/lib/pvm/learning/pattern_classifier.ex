@@ -36,13 +36,13 @@ defmodule PVM.Learning.PatternClassifier do
   @doc """
   Starts link.
 
-iex> PVM.Learning.PatternClassifier.start_link(arg_1)
+    iex> PVM.Learning.PatternClassifier.start_link(arg_1)
     result
 
-iex> PVM.Learning.PatternClassifier.start_link(arg_2)
+    iex> PVM.Learning.PatternClassifier.start_link(arg_2)
     result
 
-iex> PVM.Learning.PatternClassifier.start_link(arg_3)
+    iex> PVM.Learning.PatternClassifier.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -55,13 +55,13 @@ iex> PVM.Learning.PatternClassifier.start_link(arg_3)
   @doc """
   Executes classify patterns.
 
-iex> PVM.Learning.PatternClassifier.classify_patterns(arg_1, arg_1)
+    iex> PVM.Learning.PatternClassifier.classify_patterns(arg_1, arg_1)
     result
 
-iex> PVM.Learning.PatternClassifier.classify_patterns(arg_2, arg_2)
+    iex> PVM.Learning.PatternClassifier.classify_patterns(arg_2, arg_2)
     result
 
-iex> PVM.Learning.PatternClassifier.classify_patterns(arg_3, arg_3)
+    iex> PVM.Learning.PatternClassifier.classify_patterns(arg_3, arg_3)
     result
   """
   def classify_patterns(server, executions) do
@@ -72,13 +72,13 @@ iex> PVM.Learning.PatternClassifier.classify_patterns(arg_3, arg_3)
   @doc """
   Executes predict performance.
 
-iex> PVM.Learning.PatternClassifier.predict_performance(arg_1, arg_1)
+    iex> PVM.Learning.PatternClassifier.predict_performance(arg_1, arg_1)
     result
 
-iex> PVM.Learning.PatternClassifier.predict_performance(arg_2, arg_2)
+    iex> PVM.Learning.PatternClassifier.predict_performance(arg_2, arg_2)
     result
 
-iex> PVM.Learning.PatternClassifier.predict_performance(arg_3, arg_3)
+    iex> PVM.Learning.PatternClassifier.predict_performance(arg_3, arg_3)
     result
   """
   def predict_performance(server, execution_context) do
@@ -89,13 +89,13 @@ iex> PVM.Learning.PatternClassifier.predict_performance(arg_3, arg_3)
   @doc """
   Executes train models.
 
-iex> PVM.Learning.PatternClassifier.train_models(arg_1, arg_1)
+    iex> PVM.Learning.PatternClassifier.train_models(arg_1, arg_1)
     result
 
-iex> PVM.Learning.PatternClassifier.train_models(arg_2, arg_2)
+    iex> PVM.Learning.PatternClassifier.train_models(arg_2, arg_2)
     result
 
-iex> PVM.Learning.PatternClassifier.train_models(arg_3, arg_3)
+    iex> PVM.Learning.PatternClassifier.train_models(arg_3, arg_3)
     result
   """
   def train_models(server, training_data) do
@@ -106,13 +106,13 @@ iex> PVM.Learning.PatternClassifier.train_models(arg_3, arg_3)
   @doc """
   Gets model stats given server.
 
-iex> PVM.Learning.PatternClassifier.get_model_stats(arg_1)
+    iex> PVM.Learning.PatternClassifier.get_model_stats(arg_1)
     {:ok, result}
 
-iex> PVM.Learning.PatternClassifier.get_model_stats(arg_2)
+    iex> PVM.Learning.PatternClassifier.get_model_stats(arg_2)
     {:ok, result}
 
-iex> PVM.Learning.PatternClassifier.get_model_stats(arg_3)
+    iex> PVM.Learning.PatternClassifier.get_model_stats(arg_3)
     {:ok, result}
   """
   def get_model_stats(server) do
@@ -123,13 +123,13 @@ iex> PVM.Learning.PatternClassifier.get_model_stats(arg_3)
   @doc """
   Executes adaptive threshold update.
 
-iex> PVM.Learning.PatternClassifier.adaptive_threshold_update(arg_1, arg_1, arg_1)
+    iex> PVM.Learning.PatternClassifier.adaptive_threshold_update(arg_1, arg_1, arg_1)
     result
 
-iex> PVM.Learning.PatternClassifier.adaptive_threshold_update(arg_2, arg_2, arg_2)
+    iex> PVM.Learning.PatternClassifier.adaptive_threshold_update(arg_2, arg_2, arg_2)
     result
 
-iex> PVM.Learning.PatternClassifier.adaptive_threshold_update(arg_3, arg_3, arg_3)
+    iex> PVM.Learning.PatternClassifier.adaptive_threshold_update(arg_3, arg_3, arg_3)
     result
   """
   def adaptive_threshold_update(server, pattern_type, feedback) do
@@ -145,13 +145,13 @@ iex> PVM.Learning.PatternClassifier.adaptive_threshold_update(arg_3, arg_3, arg_
   @doc """
   Initializes  given config.
 
-iex> PVM.Learning.PatternClassifier.init(%{})
+    iex> PVM.Learning.PatternClassifier.init(%{})
     result
 
-iex> PVM.Learning.PatternClassifier.init(%{})
+    iex> PVM.Learning.PatternClassifier.init(%{})
     result
 
-iex> PVM.Learning.PatternClassifier.init(%{})
+    iex> PVM.Learning.PatternClassifier.init(%{})
     result
   """
   def init(config) do
@@ -241,13 +241,13 @@ iex> PVM.Learning.PatternClassifier.init(%{})
   @doc """
   Handles call given  from and given state.
 
-iex> PVM.Learning.PatternClassifier.handle_call(arg_1, arg_1, %{})
+    iex> PVM.Learning.PatternClassifier.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PVM.Learning.PatternClassifier.handle_call(arg_2, arg_2, %{})
+    iex> PVM.Learning.PatternClassifier.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PVM.Learning.PatternClassifier.handle_call(arg_3, arg_3, %{})
+    iex> PVM.Learning.PatternClassifier.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_model_stats, _from, state) do

@@ -113,13 +113,13 @@ defmodule PrismaticCore.Schema.Agent.Execution do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.Agent.Execution.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.Agent.Execution.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.Agent.Execution.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.Agent.Execution.changeset(arg_3, %{})
     result
   """
   def changeset(execution, attrs) do
@@ -161,13 +161,13 @@ iex> PrismaticCore.Schema.Agent.Execution.changeset(arg_3, %{})
   @doc """
   Starts changeset given execution.
 
-iex> PrismaticCore.Schema.Agent.Execution.start_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.Agent.Execution.start_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.start_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.Agent.Execution.start_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.start_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.Agent.Execution.start_changeset(arg_3, arg_3)
     result
   """
   def start_changeset(execution, timestamp \\ nil) do
@@ -198,13 +198,13 @@ iex> PrismaticCore.Schema.Agent.Execution.start_changeset(arg_3, arg_3)
   @doc """
   Executes complete changeset.
 
-iex> PrismaticCore.Schema.Agent.Execution.complete_changeset(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.Agent.Execution.complete_changeset(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.complete_changeset(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.Agent.Execution.complete_changeset(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.complete_changeset(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.Agent.Execution.complete_changeset(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def complete_changeset(execution, output_data, metrics \\ %{}, timestamp \\ nil) do
@@ -240,13 +240,13 @@ iex> PrismaticCore.Schema.Agent.Execution.complete_changeset(arg_3, arg_3, arg_3
   @doc """
   Executes fail changeset.
 
-iex> PrismaticCore.Schema.Agent.Execution.fail_changeset(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.Agent.Execution.fail_changeset(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.fail_changeset(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.Agent.Execution.fail_changeset(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.fail_changeset(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.Agent.Execution.fail_changeset(arg_3, arg_3, arg_3)
     result
   """
   def fail_changeset(execution, error_info, timestamp \\ nil) do
@@ -280,13 +280,13 @@ iex> PrismaticCore.Schema.Agent.Execution.fail_changeset(arg_3, arg_3, arg_3)
   @doc """
   Executes cancel changeset.
 
-iex> PrismaticCore.Schema.Agent.Execution.cancel_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.Agent.Execution.cancel_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.cancel_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.Agent.Execution.cancel_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.cancel_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.Agent.Execution.cancel_changeset(arg_3, arg_3)
     result
   """
   def cancel_changeset(execution, timestamp \\ nil) do
@@ -322,13 +322,13 @@ iex> PrismaticCore.Schema.Agent.Execution.cancel_changeset(arg_3, arg_3)
   @doc """
   Executes create.
 
-iex> PrismaticCore.Schema.Agent.Execution.create("id_1", "id_1", arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.Agent.Execution.create("id_1", "id_1", arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.create("id_2", "id_2", arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.Agent.Execution.create("id_2", "id_2", arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.create("id_3", "id_3", arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.Agent.Execution.create("id_3", "id_3", arg_3, arg_3, arg_3)
     result
   """
   def create(agent_id, task_id, task_type, input_data, opts \\ []) do
@@ -360,13 +360,13 @@ iex> PrismaticCore.Schema.Agent.Execution.create("id_3", "id_3", arg_3, arg_3, a
   @doc """
   Executes duration ms.
 
-iex> PrismaticCore.Schema.Agent.Execution.duration_ms(%nil{})
+    iex> PrismaticCore.Schema.Agent.Execution.duration_ms(%nil{})
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.duration_ms(%nil{})
+    iex> PrismaticCore.Schema.Agent.Execution.duration_ms(%nil{})
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.duration_ms(%nil{})
+    iex> PrismaticCore.Schema.Agent.Execution.duration_ms(%nil{})
     result
   """
   def duration_ms(%__MODULE__{started_at: nil}), do: nil
@@ -439,13 +439,13 @@ iex> PrismaticCore.Schema.Agent.Execution.duration_ms(%nil{})
   @doc """
   Executes deterministic id.
 
-iex> PrismaticCore.Schema.Agent.Execution.deterministic_id("id_1")
+    iex> PrismaticCore.Schema.Agent.Execution.deterministic_id("id_1")
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.deterministic_id("id_2")
+    iex> PrismaticCore.Schema.Agent.Execution.deterministic_id("id_2")
     result
 
-iex> PrismaticCore.Schema.Agent.Execution.deterministic_id("id_3")
+    iex> PrismaticCore.Schema.Agent.Execution.deterministic_id("id_3")
     result
   """
   def deterministic_id(task_id) do

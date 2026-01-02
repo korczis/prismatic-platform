@@ -81,13 +81,13 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
   @doc """
   Runs all.
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_all(arg_1)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_all(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_all(arg_2)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_all(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_all(arg_3)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_all(arg_3)
     result
   """
   def run_all(opts \\ []) do
@@ -148,13 +148,13 @@ iex> PrismaticOsintSources.Benchmark.Runner.run_all(arg_3)
   @doc """
   Runs quick.
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_quick(arg_1)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_quick(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_quick(arg_2)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_quick(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_quick(arg_3)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_quick(arg_3)
     result
   """
   def run_quick(opts \\ []) do
@@ -169,13 +169,13 @@ iex> PrismaticOsintSources.Benchmark.Runner.run_quick(arg_3)
   @doc """
   Runs comprehensive.
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_comprehensive(arg_1)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_comprehensive(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_comprehensive(arg_2)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_comprehensive(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_comprehensive(arg_3)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_comprehensive(arg_3)
     result
   """
   def run_comprehensive(opts \\ []) do
@@ -190,13 +190,13 @@ iex> PrismaticOsintSources.Benchmark.Runner.run_comprehensive(arg_3)
   @doc """
   Runs category given category.
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_category(arg_1, arg_1)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_category(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_category(arg_2, arg_2)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_category(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_category(arg_3, arg_3)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_category(arg_3, arg_3)
     result
   """
   def run_category(category, opts \\ []) do
@@ -225,13 +225,13 @@ iex> PrismaticOsintSources.Benchmark.Runner.run_category(arg_3, arg_3)
   @doc """
   Executes category stats.
 
-iex> PrismaticOsintSources.Benchmark.Runner.category_stats(arg_1)
+    iex> PrismaticOsintSources.Benchmark.Runner.category_stats(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.category_stats(arg_2)
+    iex> PrismaticOsintSources.Benchmark.Runner.category_stats(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.category_stats(arg_3)
+    iex> PrismaticOsintSources.Benchmark.Runner.category_stats(arg_3)
     result
   """
   def category_stats(category) do
@@ -248,13 +248,13 @@ iex> PrismaticOsintSources.Benchmark.Runner.category_stats(arg_3)
   @doc """
   Executes analyze percentiles.
 
-iex> PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(arg_1)
+    iex> PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(arg_2)
+    iex> PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(arg_3)
+    iex> PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(arg_3)
     result
   """
   def analyze_percentiles(results) when is_map(results) do
@@ -360,13 +360,13 @@ iex> PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(arg_3)
   @doc """
   Runs all adapters.
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_all_adapters(arg_1)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_all_adapters(arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_all_adapters(arg_2)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_all_adapters(arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_all_adapters(arg_3)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_all_adapters(arg_3)
     result
   """
   def run_all_adapters(opts \\ []) do
@@ -392,13 +392,13 @@ iex> PrismaticOsintSources.Benchmark.Runner.run_all_adapters(arg_3)
   @doc """
   Runs adapter category given category.
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_adapter_category(arg_1, arg_1)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_adapter_category(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_adapter_category(arg_2, arg_2)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_adapter_category(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Benchmark.Runner.run_adapter_category(arg_3, arg_3)
+    iex> PrismaticOsintSources.Benchmark.Runner.run_adapter_category(arg_3, arg_3)
     result
   """
   def run_adapter_category(category, opts \\ []) do

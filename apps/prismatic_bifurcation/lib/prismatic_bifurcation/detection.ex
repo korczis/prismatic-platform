@@ -242,13 +242,13 @@ defmodule PrismaticBifurcation.Detection do
   @doc """
   Validates result.
 
-iex> PrismaticBifurcation.Detection.validate_result(match_1)
+    iex> PrismaticBifurcation.Detection.validate_result(match_1)
     {:ok, validated}
 
-iex> PrismaticBifurcation.Detection.validate_result(match_2)
+    iex> PrismaticBifurcation.Detection.validate_result(match_2)
     {:ok, validated}
 
-iex> PrismaticBifurcation.Detection.validate_result(match_3)
+    iex> PrismaticBifurcation.Detection.validate_result(match_3)
     {:ok, validated}
   """
   def validate_result(%{bifurcation_type: type} = result) do

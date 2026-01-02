@@ -129,13 +129,13 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   @doc """
   Executes call.
 
-iex> PrismaticCore.Auth.JWTMiddleware.call(conn, [])
+    iex> PrismaticCore.Auth.JWTMiddleware.call(conn, [])
     result
 
-iex> PrismaticCore.Auth.JWTMiddleware.call(conn, [])
+    iex> PrismaticCore.Auth.JWTMiddleware.call(conn, [])
     result
 
-iex> PrismaticCore.Auth.JWTMiddleware.call(conn, [])
+    iex> PrismaticCore.Auth.JWTMiddleware.call(conn, [])
     result
   """
   def call(conn, opts) do
@@ -311,13 +311,13 @@ iex> PrismaticCore.Auth.JWTMiddleware.call(conn, [])
   @doc """
   Executes current user id.
 
-iex> PrismaticCore.Auth.JWTMiddleware.current_user_id(conn)
+    iex> PrismaticCore.Auth.JWTMiddleware.current_user_id(conn)
     result
 
-iex> PrismaticCore.Auth.JWTMiddleware.current_user_id(conn)
+    iex> PrismaticCore.Auth.JWTMiddleware.current_user_id(conn)
     result
 
-iex> PrismaticCore.Auth.JWTMiddleware.current_user_id(conn)
+    iex> PrismaticCore.Auth.JWTMiddleware.current_user_id(conn)
     result
   """
   def current_user_id(conn) do
@@ -333,13 +333,13 @@ iex> PrismaticCore.Auth.JWTMiddleware.current_user_id(conn)
   @doc """
   Executes current user role.
 
-iex> PrismaticCore.Auth.JWTMiddleware.current_user_role(conn)
+    iex> PrismaticCore.Auth.JWTMiddleware.current_user_role(conn)
     result
 
-iex> PrismaticCore.Auth.JWTMiddleware.current_user_role(conn)
+    iex> PrismaticCore.Auth.JWTMiddleware.current_user_role(conn)
     result
 
-iex> PrismaticCore.Auth.JWTMiddleware.current_user_role(conn)
+    iex> PrismaticCore.Auth.JWTMiddleware.current_user_role(conn)
     result
   """
   def current_user_role(conn) do

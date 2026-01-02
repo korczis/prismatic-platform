@@ -296,13 +296,13 @@ defmodule IR.Node do
   @doc """
   Executes new.
 
-iex> IR.Node.new(arg_1)
+    iex> IR.Node.new(arg_1)
     result
 
-iex> IR.Node.new(arg_2)
+    iex> IR.Node.new(arg_2)
     result
 
-iex> IR.Node.new(arg_3)
+    iex> IR.Node.new(arg_3)
     result
   """
   def new(attrs \\ []) do
@@ -348,13 +348,13 @@ iex> IR.Node.new(arg_3)
   @doc """
   Executes artifacts.
 
-iex> IR.Node.artifacts(%nil{})
+    iex> IR.Node.artifacts(%nil{})
     result
 
-iex> IR.Node.artifacts(%nil{})
+    iex> IR.Node.artifacts(%nil{})
     result
 
-iex> IR.Node.artifacts(%nil{})
+    iex> IR.Node.artifacts(%nil{})
     result
   """
   def artifacts(%__MODULE__{outputs: outputs}) do

@@ -42,13 +42,13 @@ defmodule PrismaticCore.Schema.ValidationSession do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.ValidationSession.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.ValidationSession.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.ValidationSession.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.ValidationSession.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.ValidationSession.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.ValidationSession.changeset(arg_3, %{})
     result
   """
   def changeset(session, attrs) do
@@ -82,13 +82,13 @@ iex> PrismaticCore.Schema.ValidationSession.changeset(arg_3, %{})
   @doc """
   Creates changeset given attrs.
 
-iex> PrismaticCore.Schema.ValidationSession.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationSession.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.ValidationSession.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationSession.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.ValidationSession.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationSession.create_changeset(%{})
     {:ok, struct}
   """
   def create_changeset(attrs) do
@@ -108,13 +108,13 @@ iex> PrismaticCore.Schema.ValidationSession.create_changeset(%{})
   @doc """
   Updates progress changeset given session and given completed count and given failed count.
 
-iex> PrismaticCore.Schema.ValidationSession.update_progress_changeset(arg_1, 1, 1)
+    iex> PrismaticCore.Schema.ValidationSession.update_progress_changeset(arg_1, 1, 1)
     {:ok, updated}
 
-iex> PrismaticCore.Schema.ValidationSession.update_progress_changeset(arg_2, 2, 2)
+    iex> PrismaticCore.Schema.ValidationSession.update_progress_changeset(arg_2, 2, 2)
     {:ok, updated}
 
-iex> PrismaticCore.Schema.ValidationSession.update_progress_changeset(arg_3, 3, 3)
+    iex> PrismaticCore.Schema.ValidationSession.update_progress_changeset(arg_3, 3, 3)
     {:ok, updated}
   """
   def update_progress_changeset(session, completed_count, failed_count) do
@@ -143,13 +143,13 @@ iex> PrismaticCore.Schema.ValidationSession.update_progress_changeset(arg_3, 3, 
   @doc """
   Starts session changeset given session.
 
-iex> PrismaticCore.Schema.ValidationSession.start_session_changeset(arg_1)
+    iex> PrismaticCore.Schema.ValidationSession.start_session_changeset(arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationSession.start_session_changeset(arg_2)
+    iex> PrismaticCore.Schema.ValidationSession.start_session_changeset(arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationSession.start_session_changeset(arg_3)
+    iex> PrismaticCore.Schema.ValidationSession.start_session_changeset(arg_3)
     result
   """
   def start_session_changeset(session) do
@@ -166,13 +166,13 @@ iex> PrismaticCore.Schema.ValidationSession.start_session_changeset(arg_3)
   @doc """
   Executes complete session changeset.
 
-iex> PrismaticCore.Schema.ValidationSession.complete_session_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.ValidationSession.complete_session_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationSession.complete_session_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.ValidationSession.complete_session_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationSession.complete_session_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.ValidationSession.complete_session_changeset(arg_3, arg_3)
     result
   """
   def complete_session_changeset(session, final_metadata \\ %{}) do
@@ -192,13 +192,13 @@ iex> PrismaticCore.Schema.ValidationSession.complete_session_changeset(arg_3, ar
   @doc """
   Executes fail session changeset.
 
-iex> PrismaticCore.Schema.ValidationSession.fail_session_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.ValidationSession.fail_session_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationSession.fail_session_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.ValidationSession.fail_session_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationSession.fail_session_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.ValidationSession.fail_session_changeset(arg_3, arg_3)
     result
   """
   def fail_session_changeset(session, error_reason) do

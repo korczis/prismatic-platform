@@ -38,13 +38,13 @@ defmodule PrismaticAudio.STT.Router do
   @doc """
   Starts link given opts.
 
-iex> PrismaticAudio.STT.Router.start_link([])
+    iex> PrismaticAudio.STT.Router.start_link([])
     result
 
-iex> PrismaticAudio.STT.Router.start_link([])
+    iex> PrismaticAudio.STT.Router.start_link([])
     result
 
-iex> PrismaticAudio.STT.Router.start_link([])
+    iex> PrismaticAudio.STT.Router.start_link([])
     result
   """
   def start_link(opts) do
@@ -103,13 +103,13 @@ iex> PrismaticAudio.STT.Router.start_link([])
   @doc """
   Handles continue given state.
 
-iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
+    iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
     result
 
-iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
+    iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
     result
 
-iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
+    iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
     result
   """
   def handle_continue(:initial_health_check, state) do
@@ -151,13 +151,13 @@ iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticAudio.STT.Router.handle_info(:value, %{})
+    iex> PrismaticAudio.STT.Router.handle_info(:value, %{})
     result
 
-iex> PrismaticAudio.STT.Router.handle_info(:value, %{})
+    iex> PrismaticAudio.STT.Router.handle_info(:value, %{})
     result
 
-iex> PrismaticAudio.STT.Router.handle_info(:value, %{})
+    iex> PrismaticAudio.STT.Router.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check, state) do

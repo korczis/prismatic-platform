@@ -102,13 +102,13 @@ defmodule PrismaticCore.MCP.Tools.Blackboard do
   @doc """
   Executes tool given tool name and given params.
 
-iex> PrismaticCore.MCP.Tools.Blackboard.execute_tool("name_1", %{})
+    iex> PrismaticCore.MCP.Tools.Blackboard.execute_tool("name_1", %{})
     result
 
-iex> PrismaticCore.MCP.Tools.Blackboard.execute_tool("name_2", %{})
+    iex> PrismaticCore.MCP.Tools.Blackboard.execute_tool("name_2", %{})
     result
 
-iex> PrismaticCore.MCP.Tools.Blackboard.execute_tool("name_3", %{})
+    iex> PrismaticCore.MCP.Tools.Blackboard.execute_tool("name_3", %{})
     result
   """
   def execute_tool(tool_name, params) when is_binary(tool_name) and is_map(params) do
@@ -176,13 +176,13 @@ iex> PrismaticCore.MCP.Tools.Blackboard.execute_tool("name_3", %{})
   @doc """
   Validates params given tool name and given params.
 
-iex> PrismaticCore.MCP.Tools.Blackboard.validate_params("name_1", %{})
+    iex> PrismaticCore.MCP.Tools.Blackboard.validate_params("name_1", %{})
     {:ok, validated}
 
-iex> PrismaticCore.MCP.Tools.Blackboard.validate_params("name_2", %{})
+    iex> PrismaticCore.MCP.Tools.Blackboard.validate_params("name_2", %{})
     {:ok, validated}
 
-iex> PrismaticCore.MCP.Tools.Blackboard.validate_params("name_3", %{})
+    iex> PrismaticCore.MCP.Tools.Blackboard.validate_params("name_3", %{})
     {:ok, validated}
   """
   def validate_params(tool_name, params) when is_binary(tool_name) and is_map(params) do

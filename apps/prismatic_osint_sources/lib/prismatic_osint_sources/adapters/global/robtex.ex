@@ -52,13 +52,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Robtex do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.init([])
     result
   """
   def init(opts) do
@@ -74,13 +74,13 @@ iex> PrismaticOsintSources.Adapters.Global.Robtex.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -109,13 +109,13 @@ iex> PrismaticOsintSources.Adapters.Global.Robtex.run(arg_3, %{})
   @doc """
   Executes ip query.
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.ip_query(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.ip_query(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.ip_query(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.ip_query(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.ip_query(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.ip_query(arg_3, %{})
     result
   """
   def ip_query(ip, state) do
@@ -129,13 +129,13 @@ iex> PrismaticOsintSources.Adapters.Global.Robtex.ip_query(arg_3, %{})
   @doc """
   Executes pdns forward.
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(arg_3, %{})
     result
   """
   def pdns_forward(domain, state) do
@@ -149,13 +149,13 @@ iex> PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(arg_3, %{})
   @doc """
   Executes asn query.
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.asn_query(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.asn_query(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.asn_query(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.asn_query(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Robtex.asn_query(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Robtex.asn_query(arg_3, %{})
     result
   """
   def asn_query(asn, state) do

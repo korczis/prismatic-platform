@@ -119,13 +119,13 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.start_link(arg_1)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.start_link(arg_2)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.start_link(arg_3)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -150,13 +150,13 @@ iex> PrismaticPerimeter.Risk.UnifiedScorer.start_link(arg_3)
   @doc """
   Executes assess.
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.assess(arg_1, arg_1)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.assess(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.assess(arg_2, arg_2)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.assess(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.assess(arg_3, arg_3)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.assess(arg_3, arg_3)
     result
   """
   def assess(domain, opts \\ []) do
@@ -170,13 +170,13 @@ iex> PrismaticPerimeter.Risk.UnifiedScorer.assess(arg_3, arg_3)
   @doc """
   Gets trend given domain.
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.get_trend(arg_1, arg_1)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.get_trend(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.get_trend(arg_2, arg_2)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.get_trend(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.get_trend(arg_3, arg_3)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.get_trend(arg_3, arg_3)
     {:ok, result}
   """
   def get_trend(domain, opts \\ []) do
@@ -190,13 +190,13 @@ iex> PrismaticPerimeter.Risk.UnifiedScorer.get_trend(arg_3, arg_3)
   @doc """
   Executes compare.
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.compare(arg_1, arg_1)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.compare(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.compare(arg_2, arg_2)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.compare(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.compare(arg_3, arg_3)
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.compare(arg_3, arg_3)
     result
   """
   def compare(domains, opts \\ []) do
@@ -212,13 +212,13 @@ iex> PrismaticPerimeter.Risk.UnifiedScorer.compare(arg_3, arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.init([])
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.init([])
     result
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.init([])
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.init([])
     result
 
-iex> PrismaticPerimeter.Risk.UnifiedScorer.init([])
+    iex> PrismaticPerimeter.Risk.UnifiedScorer.init([])
     result
   """
   def init(_opts) do

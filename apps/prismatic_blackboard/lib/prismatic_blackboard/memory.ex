@@ -164,13 +164,13 @@ defmodule PrismaticBlackboard.Memory do
   @doc """
   Starts link.
 
-iex> State.start_link(arg_1)
+    iex> State.start_link(arg_1)
     result
 
-iex> State.start_link(arg_2)
+    iex> State.start_link(arg_2)
     result
 
-iex> State.start_link(arg_3)
+    iex> State.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -198,13 +198,13 @@ iex> State.start_link(arg_3)
   @doc """
   Executes put.
 
-iex> State.put(arg_1, arg_1)
+    iex> State.put(arg_1, arg_1)
     result
 
-iex> State.put(arg_2, arg_2)
+    iex> State.put(arg_2, arg_2)
     result
 
-iex> State.put(arg_3, arg_3)
+    iex> State.put(arg_3, arg_3)
     result
   """
   def put(server, frame) do
@@ -226,13 +226,13 @@ iex> State.put(arg_3, arg_3)
   @doc """
   Executes get.
 
-iex> State.get(arg_1, "id_1")
+    iex> State.get(arg_1, "id_1")
     result
 
-iex> State.get(arg_2, "id_2")
+    iex> State.get(arg_2, "id_2")
     result
 
-iex> State.get(arg_3, "id_3")
+    iex> State.get(arg_3, "id_3")
     result
   """
   def get(server, id) do
@@ -250,13 +250,13 @@ iex> State.get(arg_3, "id_3")
   @doc """
   Executes delete.
 
-iex> State.delete(arg_1, "id_1")
+    iex> State.delete(arg_1, "id_1")
     result
 
-iex> State.delete(arg_2, "id_2")
+    iex> State.delete(arg_2, "id_2")
     result
 
-iex> State.delete(arg_3, "id_3")
+    iex> State.delete(arg_3, "id_3")
     result
   """
   def delete(server, id) do
@@ -276,13 +276,13 @@ iex> State.delete(arg_3, "id_3")
   @doc """
   Executes trigger breathing cycle.
 
-iex> State.trigger_breathing_cycle(arg_1)
+    iex> State.trigger_breathing_cycle(arg_1)
     result
 
-iex> State.trigger_breathing_cycle(arg_2)
+    iex> State.trigger_breathing_cycle(arg_2)
     result
 
-iex> State.trigger_breathing_cycle(arg_3)
+    iex> State.trigger_breathing_cycle(arg_3)
     result
   """
   def trigger_breathing_cycle(server) do
@@ -302,13 +302,13 @@ iex> State.trigger_breathing_cycle(arg_3)
   @doc """
   Gets statistics given server.
 
-iex> State.get_statistics(arg_1)
+    iex> State.get_statistics(arg_1)
     {:ok, result}
 
-iex> State.get_statistics(arg_2)
+    iex> State.get_statistics(arg_2)
     {:ok, result}
 
-iex> State.get_statistics(arg_3)
+    iex> State.get_statistics(arg_3)
     {:ok, result}
   """
   def get_statistics(server) do
@@ -326,13 +326,13 @@ iex> State.get_statistics(arg_3)
   @doc """
   Executes clear all.
 
-iex> State.clear_all(arg_1)
+    iex> State.clear_all(arg_1)
     result
 
-iex> State.clear_all(arg_2)
+    iex> State.clear_all(arg_2)
     result
 
-iex> State.clear_all(arg_3)
+    iex> State.clear_all(arg_3)
     result
   """
   def clear_all(server) do
@@ -356,13 +356,13 @@ iex> State.clear_all(arg_3)
   @doc """
   Gets tables given server.
 
-iex> State.get_tables(arg_1)
+    iex> State.get_tables(arg_1)
     {:ok, result}
 
-iex> State.get_tables(arg_2)
+    iex> State.get_tables(arg_2)
     {:ok, result}
 
-iex> State.get_tables(arg_3)
+    iex> State.get_tables(arg_3)
     {:ok, result}
   """
   def get_tables(server) do
@@ -376,13 +376,13 @@ iex> State.get_tables(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -497,13 +497,13 @@ iex> State.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> State.handle_call(arg_1, arg_1, %{})
+    iex> State.handle_call(arg_1, arg_1, %{})
     result
 
-iex> State.handle_call(arg_2, arg_2, %{})
+    iex> State.handle_call(arg_2, arg_2, %{})
     result
 
-iex> State.handle_call(arg_3, arg_3, %{})
+    iex> State.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_statistics, _from, state) do
@@ -550,13 +550,13 @@ iex> State.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles cast given state.
 
-iex> State.handle_cast(:value, %{})
+    iex> State.handle_cast(:value, %{})
     result
 
-iex> State.handle_cast(:value, %{})
+    iex> State.handle_cast(:value, %{})
     result
 
-iex> State.handle_cast(:value, %{})
+    iex> State.handle_cast(:value, %{})
     result
   """
   def handle_cast(:breathing_cycle, state) do
@@ -569,13 +569,13 @@ iex> State.handle_cast(:value, %{})
   @doc """
   Handles info given state.
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
   """
   def handle_info(:breathing_cycle, state) do
@@ -762,13 +762,13 @@ iex> State.handle_info(:value, %{})
   @doc """
   Executes terminate.
 
-iex> State.terminate(arg_1, %{})
+    iex> State.terminate(arg_1, %{})
     result
 
-iex> State.terminate(arg_2, %{})
+    iex> State.terminate(arg_2, %{})
     result
 
-iex> State.terminate(arg_3, %{})
+    iex> State.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

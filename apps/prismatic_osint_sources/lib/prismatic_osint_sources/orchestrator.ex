@@ -104,13 +104,13 @@ defmodule PrismaticOsintSources.Orchestrator do
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Orchestrator.run("id_1", arg_1, arg_1)
+    iex> PrismaticOsintSources.Orchestrator.run("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Orchestrator.run("id_2", arg_2, arg_2)
+    iex> PrismaticOsintSources.Orchestrator.run("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Orchestrator.run("id_3", arg_3, arg_3)
+    iex> PrismaticOsintSources.Orchestrator.run("id_3", arg_3, arg_3)
     result
   """
   def run(provider, subject, opts \\ []) do
@@ -134,13 +134,13 @@ iex> PrismaticOsintSources.Orchestrator.run("id_3", arg_3, arg_3)
   @doc """
   Runs all given subject and given providers.
 
-iex> PrismaticOsintSources.Orchestrator.run_all(arg_1, "id_1", arg_1)
+    iex> PrismaticOsintSources.Orchestrator.run_all(arg_1, "id_1", arg_1)
     result
 
-iex> PrismaticOsintSources.Orchestrator.run_all(arg_2, "id_2", arg_2)
+    iex> PrismaticOsintSources.Orchestrator.run_all(arg_2, "id_2", arg_2)
     result
 
-iex> PrismaticOsintSources.Orchestrator.run_all(arg_3, "id_3", arg_3)
+    iex> PrismaticOsintSources.Orchestrator.run_all(arg_3, "id_3", arg_3)
     result
   """
   def run_all(subject, providers, opts \\ []) do
@@ -185,13 +185,13 @@ iex> PrismaticOsintSources.Orchestrator.run_all(arg_3, "id_3", arg_3)
   @doc """
   Executes auto run.
 
-iex> PrismaticOsintSources.Orchestrator.auto_run(arg_1, arg_1)
+    iex> PrismaticOsintSources.Orchestrator.auto_run(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Orchestrator.auto_run(arg_2, arg_2)
+    iex> PrismaticOsintSources.Orchestrator.auto_run(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Orchestrator.auto_run(arg_3, arg_3)
+    iex> PrismaticOsintSources.Orchestrator.auto_run(arg_3, arg_3)
     result
   """
   def auto_run(subject, opts \\ []) do
@@ -220,13 +220,13 @@ iex> PrismaticOsintSources.Orchestrator.auto_run(arg_3, arg_3)
   @doc """
   Gets provider module given provider.
 
-iex> PrismaticOsintSources.Orchestrator.get_provider_module("id_1")
+    iex> PrismaticOsintSources.Orchestrator.get_provider_module("id_1")
     {:ok, result}
 
-iex> PrismaticOsintSources.Orchestrator.get_provider_module("id_2")
+    iex> PrismaticOsintSources.Orchestrator.get_provider_module("id_2")
     {:ok, result}
 
-iex> PrismaticOsintSources.Orchestrator.get_provider_module("id_3")
+    iex> PrismaticOsintSources.Orchestrator.get_provider_module("id_3")
     {:ok, result}
   """
   def get_provider_module(provider) do
@@ -260,13 +260,13 @@ iex> PrismaticOsintSources.Orchestrator.get_provider_module("id_3")
   @doc """
   Executes recommended providers.
 
-iex> PrismaticOsintSources.Orchestrator.recommended_providers(arg_1)
+    iex> PrismaticOsintSources.Orchestrator.recommended_providers(arg_1)
     result
 
-iex> PrismaticOsintSources.Orchestrator.recommended_providers(arg_2)
+    iex> PrismaticOsintSources.Orchestrator.recommended_providers(arg_2)
     result
 
-iex> PrismaticOsintSources.Orchestrator.recommended_providers(arg_3)
+    iex> PrismaticOsintSources.Orchestrator.recommended_providers(arg_3)
     result
   """
   def recommended_providers(subject) do

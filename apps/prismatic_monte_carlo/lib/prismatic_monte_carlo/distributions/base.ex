@@ -141,13 +141,13 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   @doc """
   Executes gamma sample.
 
-iex> PrismaticMonteCarlo.Distributions.Base.gamma_sample(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.gamma_sample(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.gamma_sample(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.gamma_sample(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.gamma_sample(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.gamma_sample(arg_3)
     result
   """
   def gamma_sample(shape) when shape >= 1 do
@@ -187,13 +187,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.gamma_sample(arg_3)
   @doc """
   Executes beta sample.
 
-iex> PrismaticMonteCarlo.Distributions.Base.beta_sample(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.beta_sample(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.beta_sample(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.beta_sample(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.beta_sample(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.beta_sample(arg_3, arg_3)
     result
   """
   def beta_sample(alpha, beta) do
@@ -212,13 +212,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.beta_sample(arg_3, arg_3)
   @doc """
   Executes poisson sample.
 
-iex> PrismaticMonteCarlo.Distributions.Base.poisson_sample(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.poisson_sample(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.poisson_sample(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.poisson_sample(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.poisson_sample(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.poisson_sample(arg_3)
     result
   """
   def poisson_sample(lambda) when lambda < 30 do
@@ -318,13 +318,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.poisson_sample(arg_3)
   @doc """
   Executes lgamma.
 
-iex> PrismaticMonteCarlo.Distributions.Base.lgamma(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.lgamma(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.lgamma(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.lgamma(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.lgamma(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.lgamma(arg_3)
     result
   """
   def lgamma(x) when x > 0 do
@@ -343,13 +343,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.lgamma(arg_3)
   @doc """
   Executes beta function.
 
-iex> PrismaticMonteCarlo.Distributions.Base.beta_function(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.beta_function(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.beta_function(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.beta_function(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.beta_function(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.beta_function(arg_3, arg_3)
     result
   """
   def beta_function(a, b) do
@@ -363,13 +363,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.beta_function(arg_3, arg_3)
   @doc """
   Executes lbeta.
 
-iex> PrismaticMonteCarlo.Distributions.Base.lbeta(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.lbeta(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.lbeta(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.lbeta(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.lbeta(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.lbeta(arg_3, arg_3)
     result
   """
   def lbeta(a, b) do
@@ -383,13 +383,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.lbeta(arg_3, arg_3)
   @doc """
   Executes erf.
 
-iex> PrismaticMonteCarlo.Distributions.Base.erf(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.erf(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.erf(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.erf(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.erf(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.erf(arg_3)
     result
   """
   def erf(x) do
@@ -421,13 +421,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.erf(arg_3)
   @doc """
   Executes erfc.
 
-iex> PrismaticMonteCarlo.Distributions.Base.erfc(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.erfc(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.erfc(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.erfc(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.erfc(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.erfc(arg_3)
     result
   """
   def erfc(x), do: 1 - erf(x)
@@ -439,13 +439,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.erfc(arg_3)
   @doc """
   Executes erf inv.
 
-iex> PrismaticMonteCarlo.Distributions.Base.erf_inv(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.erf_inv(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.erf_inv(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.erf_inv(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.erf_inv(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.erf_inv(arg_3)
     result
   """
   def erf_inv(x) when x >= -1 and x <= 1 do
@@ -481,13 +481,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.erf_inv(arg_3)
   @doc """
   Executes incomplete beta.
 
-iex> PrismaticMonteCarlo.Distributions.Base.incomplete_beta(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.incomplete_beta(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.incomplete_beta(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.incomplete_beta(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.incomplete_beta(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.incomplete_beta(arg_3, arg_3, arg_3)
     result
   """
   def incomplete_beta(x, _a, _b) when x <= 0, do: 0.0
@@ -568,13 +568,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.incomplete_beta(arg_3, arg_3, arg_3)
   @doc """
   Executes incomplete gamma.
 
-iex> PrismaticMonteCarlo.Distributions.Base.incomplete_gamma(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.incomplete_gamma(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.incomplete_gamma(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.incomplete_gamma(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.incomplete_gamma(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.incomplete_gamma(arg_3, arg_3)
     result
   """
   def incomplete_gamma(_a, x) when x <= 0, do: 0.0
@@ -659,13 +659,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.incomplete_gamma(arg_3, arg_3)
   @doc """
   Executes standard normal cdf.
 
-iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_cdf(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_cdf(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_cdf(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_cdf(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_cdf(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_cdf(arg_3)
     result
   """
   def standard_normal_cdf(x) do
@@ -679,13 +679,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_cdf(arg_3)
   @doc """
   Executes standard normal quantile.
 
-iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg_3)
     result
   """
   def standard_normal_quantile(p) when p > 0 and p < 1 do
@@ -706,13 +706,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg_3)
   @doc """
   Validates positive given value and given  name.
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_positive(arg_1, "name_1")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_positive(arg_1, "name_1")
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_positive(arg_2, "name_2")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_positive(arg_2, "name_2")
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_positive(arg_3, "name_3")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_positive(arg_3, "name_3")
     {:ok, validated}
   """
   def validate_positive(value, _name) when value > 0, do: :ok
@@ -725,13 +725,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.validate_positive(arg_3, "name_3")
   @doc """
   Validates non negative given value and given  name.
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_non_negative(arg_1, "name_1")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_non_negative(arg_1, "name_1")
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_non_negative(arg_2, "name_2")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_non_negative(arg_2, "name_2")
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_non_negative(arg_3, "name_3")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_non_negative(arg_3, "name_3")
     {:ok, validated}
   """
   def validate_non_negative(value, _name) when value >= 0, do: :ok
@@ -744,13 +744,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.validate_non_negative(arg_3, "name_3
   @doc """
   Validates probability given value and given  name.
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_probability(arg_1, "name_1")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_probability(arg_1, "name_1")
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_probability(arg_2, "name_2")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_probability(arg_2, "name_2")
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_probability(arg_3, "name_3")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_probability(arg_3, "name_3")
     {:ok, validated}
   """
   def validate_probability(value, _name) when value >= 0 and value <= 1, do: :ok
@@ -763,13 +763,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.validate_probability(arg_3, "name_3"
   @doc """
   Validates bounds given lower and given upper.
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_bounds(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_bounds(arg_1, arg_1)
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_bounds(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_bounds(arg_2, arg_2)
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_bounds(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_bounds(arg_3, arg_3)
     {:ok, validated}
   """
   def validate_bounds(lower, upper) when lower < upper, do: :ok
@@ -782,13 +782,13 @@ iex> PrismaticMonteCarlo.Distributions.Base.validate_bounds(arg_3, arg_3)
   @doc """
   Validates all given validations.
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_all("id_1")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_all("id_1")
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_all("id_2")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_all("id_2")
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Base.validate_all("id_3")
+    iex> PrismaticMonteCarlo.Distributions.Base.validate_all("id_3")
     {:ok, validated}
   """
   def validate_all(validations) do

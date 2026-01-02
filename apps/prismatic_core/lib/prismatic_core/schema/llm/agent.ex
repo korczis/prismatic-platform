@@ -98,13 +98,13 @@ defmodule PrismaticCore.Schema.LLM.Agent do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.LLM.Agent.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.LLM.Agent.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.LLM.Agent.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.LLM.Agent.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.LLM.Agent.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.LLM.Agent.changeset(arg_3, %{})
     result
   """
   def changeset(agent, attrs) do
@@ -150,13 +150,13 @@ iex> PrismaticCore.Schema.LLM.Agent.changeset(arg_3, %{})
   @doc """
   Updates changeset given agent and given attrs.
 
-iex> PrismaticCore.Schema.LLM.Agent.update_changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.LLM.Agent.update_changeset(arg_1, %{})
     {:ok, updated}
 
-iex> PrismaticCore.Schema.LLM.Agent.update_changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.LLM.Agent.update_changeset(arg_2, %{})
     {:ok, updated}
 
-iex> PrismaticCore.Schema.LLM.Agent.update_changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.LLM.Agent.update_changeset(arg_3, %{})
     {:ok, updated}
   """
   def update_changeset(agent, attrs) do
@@ -203,13 +203,13 @@ iex> PrismaticCore.Schema.LLM.Agent.update_changeset(arg_3, %{})
   @doc """
   Validates memory policy data given policy.
 
-iex> PrismaticCore.Schema.LLM.Agent.validate_memory_policy_data(arg_1)
+    iex> PrismaticCore.Schema.LLM.Agent.validate_memory_policy_data(arg_1)
     {:ok, validated}
 
-iex> PrismaticCore.Schema.LLM.Agent.validate_memory_policy_data(arg_2)
+    iex> PrismaticCore.Schema.LLM.Agent.validate_memory_policy_data(arg_2)
     {:ok, validated}
 
-iex> PrismaticCore.Schema.LLM.Agent.validate_memory_policy_data(arg_3)
+    iex> PrismaticCore.Schema.LLM.Agent.validate_memory_policy_data(arg_3)
     {:ok, validated}
   """
   def validate_memory_policy_data(policy) when is_map(policy) do
@@ -239,13 +239,13 @@ iex> PrismaticCore.Schema.LLM.Agent.validate_memory_policy_data(arg_3)
   @doc """
   Executes default memory policy.
 
-iex> PrismaticCore.Schema.LLM.Agent.default_memory_policy(:value)
+    iex> PrismaticCore.Schema.LLM.Agent.default_memory_policy(:value)
     result
 
-iex> PrismaticCore.Schema.LLM.Agent.default_memory_policy(:value)
+    iex> PrismaticCore.Schema.LLM.Agent.default_memory_policy(:value)
     result
 
-iex> PrismaticCore.Schema.LLM.Agent.default_memory_policy(:value)
+    iex> PrismaticCore.Schema.LLM.Agent.default_memory_policy(:value)
     result
   """
   def default_memory_policy(:openai) do
@@ -299,13 +299,13 @@ iex> PrismaticCore.Schema.LLM.Agent.default_memory_policy(:value)
   @doc """
   Executes default provider config.
 
-iex> PrismaticCore.Schema.LLM.Agent.default_provider_config(:value)
+    iex> PrismaticCore.Schema.LLM.Agent.default_provider_config(:value)
     result
 
-iex> PrismaticCore.Schema.LLM.Agent.default_provider_config(:value)
+    iex> PrismaticCore.Schema.LLM.Agent.default_provider_config(:value)
     result
 
-iex> PrismaticCore.Schema.LLM.Agent.default_provider_config(:value)
+    iex> PrismaticCore.Schema.LLM.Agent.default_provider_config(:value)
     result
   """
   def default_provider_config(:openai) do

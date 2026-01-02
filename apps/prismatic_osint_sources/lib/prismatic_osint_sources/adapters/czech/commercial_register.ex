@@ -69,13 +69,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -116,13 +116,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search(arg_3, arg_3
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, _opts \\ []) do
@@ -235,13 +235,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details("id_3",
   @doc """
   Executes search by name.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_name("name_1")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_name("name_1")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_name("name_2")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_name("name_2")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_name("name_3")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_name("name_3")
     result
   """
   def search_by_name(company_name), do: search(company_name, search_type: :name)
@@ -253,13 +253,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_name("nam
   @doc """
   Executes search by ico.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_ico(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_ico(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_ico(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_ico(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_ico(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_ico(arg_3)
     result
   """
   def search_by_ico(ico), do: search(ico, search_type: :ico)
@@ -271,13 +271,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_ico(arg_3
   @doc """
   Gets company details given company id.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_company_details("id_1")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_company_details("id_1")
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_company_details("id_2")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_company_details("id_2")
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_company_details("id_3")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_company_details("id_3")
     {:ok, result}
   """
   def get_company_details(company_id), do: get_details(company_id)
@@ -357,13 +357,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_company_details
   @doc """
   Executes determine search type.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_search_type(arg_1, :value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_search_type(arg_1, :value)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_search_type(arg_2, :value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_search_type(arg_2, :value)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_search_type(arg_3, :value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_search_type(arg_3, :value)
     result
   """
   def determine_search_type(query, :auto_detect) do
@@ -430,13 +430,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_search_ty
   @doc """
   Executes sanitize query.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.sanitize_query(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.sanitize_query(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.sanitize_query(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.sanitize_query(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.sanitize_query(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.sanitize_query(arg_3)
     result
   """
   def sanitize_query(query) do
@@ -499,13 +499,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.sanitize_query(arg_
   @doc """
   Executes format search result.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.format_search_result(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.format_search_result(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.format_search_result(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.format_search_result(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.format_search_result(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.format_search_result(arg_3)
     result
   """
   def format_search_result(company) do
@@ -538,13 +538,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.format_search_resul
   @doc """
   Calculates confidence given company.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_confidence(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_confidence(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_confidence(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_confidence(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_confidence(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_confidence(arg_3)
     result
   """
   def calculate_confidence(company) do
@@ -660,13 +660,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_confidenc
   @doc """
   Executes log drift fingerprint.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.log_drift_fingerprint(arg_1, arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.log_drift_fingerprint(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.log_drift_fingerprint(arg_2, arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.log_drift_fingerprint(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.log_drift_fingerprint(arg_3, arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.log_drift_fingerprint(arg_3, arg_3, arg_3)
     result
   """
   def log_drift_fingerprint(html, document, search_term) do
@@ -803,13 +803,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.log_drift_fingerpri
   @doc """
   Executes extract company id.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_company_id(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_company_id(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_company_id(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_company_id(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_company_id(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_company_id(arg_3)
     result
   """
   def extract_company_id(row) do
@@ -873,13 +873,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_company_id(
   @doc """
   Executes extract id from url.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_id_from_url("https://example.com/1")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_id_from_url("https://example.com/1")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_id_from_url("https://example.com/2")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_id_from_url("https://example.com/2")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_id_from_url("https://example.com/3")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_id_from_url("https://example.com/3")
     result
   """
   def extract_id_from_url(url) do
@@ -954,13 +954,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_id_from_url
   @doc """
   Executes extract text from element.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_text_from_element(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_text_from_element(:value)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_text_from_element(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_text_from_element(:value)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_text_from_element(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_text_from_element(:value)
     result
   """
   def extract_text_from_element(nil), do: nil
@@ -981,13 +981,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_text_from_e
   @doc """
   Parses date.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_date(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_date(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_date(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_date(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_date(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_date(:value)
     {:ok, parsed}
   """
   def parse_date(nil), do: nil
@@ -1038,13 +1038,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_date(:value)
   @doc """
   Executes try parse date parts.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.try_parse_date_parts(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.try_parse_date_parts(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.try_parse_date_parts(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.try_parse_date_parts(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.try_parse_date_parts(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.try_parse_date_parts(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def try_parse_date_parts(regex, part1, part2, part3) do
@@ -1083,13 +1083,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.try_parse_date_part
   @doc """
   Parses share capital given document.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_capital(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_capital(arg_1)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_capital(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_capital(arg_2)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_capital(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_capital(arg_3)
     {:ok, parsed}
   """
   def parse_share_capital(document) do
@@ -1223,13 +1223,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_capital
   @doc """
   Executes extract structured shareholder.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_structured_shareholder(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_structured_shareholder(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_structured_shareholder(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_structured_shareholder(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_structured_shareholder(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_structured_shareholder(arg_3)
     result
   """
   def extract_structured_shareholder(element) do
@@ -1327,13 +1327,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_structured_
   @doc """
   Parses owner text given text.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_owner_text(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_owner_text(arg_1)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_owner_text(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_owner_text(arg_2)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_owner_text(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_owner_text(arg_3)
     {:ok, parsed}
   """
   def parse_owner_text(text) do
@@ -1364,13 +1364,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_owner_text(ar
   @doc """
   Parses share count.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_count(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_count(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_count(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_count(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_count(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_count(:value)
     {:ok, parsed}
   """
   def parse_share_count(nil), do: nil
@@ -1388,13 +1388,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_count(:
   @doc """
   Parses monetary value.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_monetary_value(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_monetary_value(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_monetary_value(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_monetary_value(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_monetary_value(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_monetary_value(:value)
     {:ok, parsed}
   """
   def parse_monetary_value(nil), do: nil
@@ -1417,13 +1417,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_monetary_valu
   @doc """
   Parses percentage.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_percentage(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_percentage(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_percentage(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_percentage(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_percentage(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_percentage(:value)
     {:ok, parsed}
   """
   def parse_percentage(nil), do: nil
@@ -1450,13 +1450,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_percentage(:v
   @doc """
   Executes clean name.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.clean_name("name_1")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.clean_name("name_1")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.clean_name("name_2")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.clean_name("name_2")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.clean_name("name_3")
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.clean_name("name_3")
     result
   """
   def clean_name(name) do
@@ -1484,13 +1484,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.clean_name("name_3"
   @doc """
   Executes enhance owner data.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.enhance_owner_data(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.enhance_owner_data(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.enhance_owner_data(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.enhance_owner_data(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.enhance_owner_data(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.enhance_owner_data(arg_3, arg_3)
     result
   """
   def enhance_owner_data(owner, share_capital) do
@@ -1508,13 +1508,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.enhance_owner_data(
   @doc """
   Executes determine confidence.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_confidence(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_confidence(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_confidence(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_confidence(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_confidence(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_confidence(arg_3)
     result
   """
   def determine_confidence(owner) do
@@ -1536,13 +1536,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_confidenc
   @doc """
   Executes identify executive owners.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.identify_executive_owners(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.identify_executive_owners(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.identify_executive_owners(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.identify_executive_owners(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.identify_executive_owners(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.identify_executive_owners(arg_3, arg_3)
     result
   """
   def identify_executive_owners(executives, owners) do
@@ -1571,13 +1571,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.identify_executive_
   @doc """
   Calculates final ownership percentages given owners and given share capital.
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_final_ownership_percentages(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_final_ownership_percentages(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_final_ownership_percentages(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_final_ownership_percentages(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_final_ownership_percentages(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_final_ownership_percentages(arg_3, arg_3)
     result
   """
   def calculate_final_ownership_percentages(owners, share_capital) do

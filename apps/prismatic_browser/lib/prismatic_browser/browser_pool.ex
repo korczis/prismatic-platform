@@ -47,13 +47,13 @@ defmodule PrismaticBrowser.BrowserPool do
   @doc """
   Starts link given opts.
 
-iex> PrismaticBrowser.BrowserPool.start_link([])
+    iex> PrismaticBrowser.BrowserPool.start_link([])
     result
 
-iex> PrismaticBrowser.BrowserPool.start_link([])
+    iex> PrismaticBrowser.BrowserPool.start_link([])
     result
 
-iex> PrismaticBrowser.BrowserPool.start_link([])
+    iex> PrismaticBrowser.BrowserPool.start_link([])
     result
   """
   def start_link(opts) do
@@ -74,18 +74,6 @@ iex> PrismaticBrowser.BrowserPool.start_link([])
       end)
   """
   @spec execute((session() -> term())) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Executes execute.
-
-iex> PrismaticBrowser.BrowserPool.execute(fn x -> x end)
-    result
-
-iex> PrismaticBrowser.BrowserPool.execute(fn x -> x end)
-    result
-
-iex> PrismaticBrowser.BrowserPool.execute(fn x -> x end)
-    result
-  """
   def execute(fun) when is_function(fun, 1) do
     GenServer.call(__MODULE__, {:execute, fun}, 60_000)
   end
@@ -113,13 +101,13 @@ iex> PrismaticBrowser.BrowserPool.execute(fn x -> x end)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticBrowser.BrowserPool.init([])
+    iex> PrismaticBrowser.BrowserPool.init([])
     result
 
-iex> PrismaticBrowser.BrowserPool.init([])
+    iex> PrismaticBrowser.BrowserPool.init([])
     result
 
-iex> PrismaticBrowser.BrowserPool.init([])
+    iex> PrismaticBrowser.BrowserPool.init([])
     result
   """
   def init(opts) do
@@ -229,13 +217,13 @@ iex> PrismaticBrowser.BrowserPool.init([])
   @doc """
   Handles cast given state.
 
-iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
+    iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
     result
 
-iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
+    iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
     result
 
-iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
+    iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
     result
   """
   def handle_cast(:warmup, state) do
@@ -255,13 +243,13 @@ iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
+    iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
     result
 
-iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
+    iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
     result
 
-iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
+    iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
     result
   """
   def handle_info(:initialize_pool, state) do

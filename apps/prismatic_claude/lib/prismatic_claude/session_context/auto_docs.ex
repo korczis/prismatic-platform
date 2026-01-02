@@ -300,13 +300,13 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
   @doc """
   Executes generate runbook.
 
-iex> PrismaticClaude.SessionContext.AutoDocs.generate_runbook("id_1", arg_1)
+    iex> PrismaticClaude.SessionContext.AutoDocs.generate_runbook("id_1", arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.AutoDocs.generate_runbook("id_2", arg_2)
+    iex> PrismaticClaude.SessionContext.AutoDocs.generate_runbook("id_2", arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.AutoDocs.generate_runbook("id_3", arg_3)
+    iex> PrismaticClaude.SessionContext.AutoDocs.generate_runbook("id_3", arg_3)
     result
   """
   def generate_runbook(session_ids, opts \\ []) do
@@ -780,13 +780,13 @@ iex> PrismaticClaude.SessionContext.AutoDocs.generate_runbook("id_3", arg_3)
   @doc """
   Creates from session given session content.
 
-iex> PrismaticClaude.SessionContext.AutoDocs.from_session(arg_1)
+    iex> PrismaticClaude.SessionContext.AutoDocs.from_session(arg_1)
     created_value
 
-iex> PrismaticClaude.SessionContext.AutoDocs.from_session(arg_2)
+    iex> PrismaticClaude.SessionContext.AutoDocs.from_session(arg_2)
     created_value
 
-iex> PrismaticClaude.SessionContext.AutoDocs.from_session(arg_3)
+    iex> PrismaticClaude.SessionContext.AutoDocs.from_session(arg_3)
     created_value
   """
   def from_session(session_content) do

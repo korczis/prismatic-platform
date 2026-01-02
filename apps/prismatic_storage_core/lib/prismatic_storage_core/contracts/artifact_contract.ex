@@ -161,13 +161,13 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContract do
   @doc """
   Validates and normalize given artifact.
 
-iex> PrismaticStorageCore.Contracts.ArtifactContract.validate_and_normalize(arg_1)
+    iex> PrismaticStorageCore.Contracts.ArtifactContract.validate_and_normalize(arg_1)
     {:ok, validated}
 
-iex> PrismaticStorageCore.Contracts.ArtifactContract.validate_and_normalize(arg_2)
+    iex> PrismaticStorageCore.Contracts.ArtifactContract.validate_and_normalize(arg_2)
     {:ok, validated}
 
-iex> PrismaticStorageCore.Contracts.ArtifactContract.validate_and_normalize(arg_3)
+    iex> PrismaticStorageCore.Contracts.ArtifactContract.validate_and_normalize(arg_3)
     {:ok, validated}
   """
   def validate_and_normalize(artifact) when is_map(artifact) do
@@ -221,13 +221,13 @@ iex> PrismaticStorageCore.Contracts.ArtifactContract.validate_and_normalize(arg_
   @doc """
   Computes hash given data.
 
-iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_hash(arg_1)
+    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_hash(arg_1)
     result
 
-iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_hash(arg_2)
+    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_hash(arg_2)
     result
 
-iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_hash(arg_3)
+    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_hash(arg_3)
     result
   """
   def compute_hash(data) when is_binary(data) do
@@ -251,13 +251,13 @@ iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_hash(arg_3)
   @doc """
   Computes request fingerprint given source id and given entity ref.
 
-iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_request_fingerprint("id_1", make_ref(), arg_1)
+    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_request_fingerprint("id_1", make_ref(), arg_1)
     result
 
-iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_request_fingerprint("id_2", make_ref(), arg_2)
+    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_request_fingerprint("id_2", make_ref(), arg_2)
     result
 
-iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_request_fingerprint("id_3", make_ref(), arg_3)
+    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_request_fingerprint("id_3", make_ref(), arg_3)
     result
   """
   def compute_request_fingerprint(source_id, entity_ref, opts \\ []) do

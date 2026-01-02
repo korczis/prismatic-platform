@@ -87,13 +87,13 @@ defmodule Darwinization.Storage.ETSStorage do
   @doc """
   Initializes.
 
-iex> Darwinization.Storage.ETSStorage.init(arg_1)
+    iex> Darwinization.Storage.ETSStorage.init(arg_1)
     result
 
-iex> Darwinization.Storage.ETSStorage.init(arg_2)
+    iex> Darwinization.Storage.ETSStorage.init(arg_2)
     result
 
-iex> Darwinization.Storage.ETSStorage.init(arg_3)
+    iex> Darwinization.Storage.ETSStorage.init(arg_3)
     result
   """
   def init(opts \\ []) do
@@ -170,13 +170,13 @@ iex> Darwinization.Storage.ETSStorage.init(arg_3)
   @doc """
   Executes shutdown.
 
-iex> Darwinization.Storage.ETSStorage.shutdown(match_1)
+    iex> Darwinization.Storage.ETSStorage.shutdown(match_1)
     result
 
-iex> Darwinization.Storage.ETSStorage.shutdown(match_2)
+    iex> Darwinization.Storage.ETSStorage.shutdown(match_2)
     result
 
-iex> Darwinization.Storage.ETSStorage.shutdown(match_3)
+    iex> Darwinization.Storage.ETSStorage.shutdown(match_3)
     result
   """
   def shutdown(%{table: table} = _state) do
@@ -198,13 +198,13 @@ iex> Darwinization.Storage.ETSStorage.shutdown(match_3)
   @doc """
   Puts lineage.
 
-iex> Darwinization.Storage.ETSStorage.put_lineage(match_1, match_1)
+    iex> Darwinization.Storage.ETSStorage.put_lineage(match_1, match_1)
     result
 
-iex> Darwinization.Storage.ETSStorage.put_lineage(match_2, match_2)
+    iex> Darwinization.Storage.ETSStorage.put_lineage(match_2, match_2)
     result
 
-iex> Darwinization.Storage.ETSStorage.put_lineage(match_3, match_3)
+    iex> Darwinization.Storage.ETSStorage.put_lineage(match_3, match_3)
     result
   """
   def put_lineage(%Lineage{id: lineage_id} = lineage, %{table: table} = state) do

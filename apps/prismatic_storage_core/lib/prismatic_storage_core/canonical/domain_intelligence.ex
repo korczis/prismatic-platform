@@ -334,13 +334,13 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   @doc """
   Executes analyze.
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.analyze(match_1)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.analyze(match_1)
     result
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.analyze(match_2)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.analyze(match_2)
     result
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.analyze(match_3)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.analyze(match_3)
     result
   """
   def analyze(%__MODULE__{} = profile) do
@@ -376,13 +376,13 @@ iex> PrismaticStorageCore.Canonical.DomainIntelligence.analyze(match_3)
   @doc """
   Calculates risk score.
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(match_1)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(match_1)
     result
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(match_2)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(match_2)
     result
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(match_3)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(match_3)
     result
   """
   def calculate_risk_score(%__MODULE__{} = profile) do
@@ -402,13 +402,13 @@ iex> PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(matc
   @doc """
   Executes extract subdomains.
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(match_1)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(match_1)
     result
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(match_2)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(match_2)
     result
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(match_3)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(match_3)
     result
   """
   def extract_subdomains(%__MODULE__{} = profile) do
@@ -429,13 +429,13 @@ iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(match_
   @doc """
   Executes extract searchable content.
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(match_1)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(match_1)
     result
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(match_2)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(match_2)
     result
 
-iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(match_3)
+    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(match_3)
     result
   """
   def extract_searchable_content(%__MODULE__{} = profile) do

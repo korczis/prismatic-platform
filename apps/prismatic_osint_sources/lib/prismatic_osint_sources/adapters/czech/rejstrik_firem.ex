@@ -62,13 +62,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   @doc """
   Gets company given ico.
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(arg_3)
     {:ok, result}
   """
   def get_company(ico) when is_binary(ico) do
@@ -93,13 +93,13 @@ iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(arg_3)
   @doc """
   Gets ownership given ico.
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(arg_3)
     {:ok, result}
   """
   def get_ownership(ico) when is_binary(ico) do
@@ -130,13 +130,13 @@ iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(arg_3)
   @doc """
   Gets executives given ico.
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(arg_3)
     {:ok, result}
   """
   def get_executives(ico) when is_binary(ico) do
@@ -487,13 +487,13 @@ iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(arg_3)
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -526,13 +526,13 @@ iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(arg_3, arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, _opts \\ []) do

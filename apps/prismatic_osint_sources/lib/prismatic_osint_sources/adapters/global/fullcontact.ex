@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.FullContact do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.init([])
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.init([])
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.init([])
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.FullContact.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.FullContact.run(arg_3, %{})
   @doc """
   Executes enrich person.
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_person("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_person("id_1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_person("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_person("id_2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_person("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_person("id_3", %{})
     result
   """
   def enrich_person(identifiers, state) do
@@ -139,13 +139,13 @@ iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_person("id_3", %{}
   @doc """
   Executes enrich company.
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_company(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_company(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_company(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_company(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_company(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_company(arg_3, %{})
     result
   """
   def enrich_company(domain, state) do

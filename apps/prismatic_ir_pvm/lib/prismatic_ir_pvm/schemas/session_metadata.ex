@@ -100,13 +100,13 @@ defmodule PrismaticIrPvm.Schemas.SessionMetadata do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.SessionMetadata.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.SessionMetadata.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.SessionMetadata.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.SessionMetadata.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.SessionMetadata.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.SessionMetadata.changeset(arg_3, %{})
     result
   """
   def changeset(session_metadata, attrs) do
@@ -146,13 +146,13 @@ iex> PrismaticIrPvm.Schemas.SessionMetadata.changeset(arg_3, %{})
   @doc """
   Updates compression changeset given session metadata and given attrs.
 
-iex> PrismaticIrPvm.Schemas.SessionMetadata.update_compression_changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.SessionMetadata.update_compression_changeset(arg_1, %{})
     {:ok, updated}
 
-iex> PrismaticIrPvm.Schemas.SessionMetadata.update_compression_changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.SessionMetadata.update_compression_changeset(arg_2, %{})
     {:ok, updated}
 
-iex> PrismaticIrPvm.Schemas.SessionMetadata.update_compression_changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.SessionMetadata.update_compression_changeset(arg_3, %{})
     {:ok, updated}
   """
   def update_compression_changeset(session_metadata, attrs) do

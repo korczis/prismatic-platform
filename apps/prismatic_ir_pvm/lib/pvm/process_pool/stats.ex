@@ -41,13 +41,13 @@ defmodule PVM.ProcessPool.Stats do
   @doc """
   Starts link given opts.
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
   """
   def start_link(opts) do
@@ -59,13 +59,13 @@ iex> State.start_link([])
   @doc """
   Executes record execution.
 
-iex> State.record_execution("name_1", arg_1, arg_1)
+    iex> State.record_execution("name_1", arg_1, arg_1)
     result
 
-iex> State.record_execution("name_2", arg_2, arg_2)
+    iex> State.record_execution("name_2", arg_2, arg_2)
     result
 
-iex> State.record_execution("name_3", arg_3, arg_3)
+    iex> State.record_execution("name_3", arg_3, arg_3)
     result
   """
   def record_execution(pool_name, execution_type, duration_us) do
@@ -87,13 +87,13 @@ iex> State.record_execution("name_3", arg_3, arg_3)
   @doc """
   Executes record worker termination.
 
-iex> State.record_worker_termination("name_1", "id_1", arg_1)
+    iex> State.record_worker_termination("name_1", "id_1", arg_1)
     result
 
-iex> State.record_worker_termination("name_2", "id_2", arg_2)
+    iex> State.record_worker_termination("name_2", "id_2", arg_2)
     result
 
-iex> State.record_worker_termination("name_3", "id_3", arg_3)
+    iex> State.record_worker_termination("name_3", "id_3", arg_3)
     result
   """
   def record_worker_termination(pool_name, worker_id, worker_stats) do
@@ -105,13 +105,13 @@ iex> State.record_worker_termination("name_3", "id_3", arg_3)
   @doc """
   Gets stats given pool name.
 
-iex> State.get_stats("name_1")
+    iex> State.get_stats("name_1")
     {:ok, result}
 
-iex> State.get_stats("name_2")
+    iex> State.get_stats("name_2")
     {:ok, result}
 
-iex> State.get_stats("name_3")
+    iex> State.get_stats("name_3")
     {:ok, result}
   """
   def get_stats(pool_name) do
@@ -123,13 +123,13 @@ iex> State.get_stats("name_3")
   @doc """
   Gets performance summary given pool name.
 
-iex> State.get_performance_summary("name_1")
+    iex> State.get_performance_summary("name_1")
     {:ok, result}
 
-iex> State.get_performance_summary("name_2")
+    iex> State.get_performance_summary("name_2")
     {:ok, result}
 
-iex> State.get_performance_summary("name_3")
+    iex> State.get_performance_summary("name_3")
     {:ok, result}
   """
   def get_performance_summary(pool_name) do
@@ -141,13 +141,13 @@ iex> State.get_performance_summary("name_3")
   @doc """
   Gets performance history given pool name.
 
-iex> State.get_performance_history("name_1")
+    iex> State.get_performance_history("name_1")
     {:ok, result}
 
-iex> State.get_performance_history("name_2")
+    iex> State.get_performance_history("name_2")
     {:ok, result}
 
-iex> State.get_performance_history("name_3")
+    iex> State.get_performance_history("name_3")
     {:ok, result}
   """
   def get_performance_history(pool_name) do
@@ -159,13 +159,13 @@ iex> State.get_performance_history("name_3")
   @doc """
   Executes reset stats.
 
-iex> State.reset_stats("name_1")
+    iex> State.reset_stats("name_1")
     result
 
-iex> State.reset_stats("name_2")
+    iex> State.reset_stats("name_2")
     result
 
-iex> State.reset_stats("name_3")
+    iex> State.reset_stats("name_3")
     result
   """
   def reset_stats(pool_name) do
@@ -180,13 +180,13 @@ iex> State.reset_stats("name_3")
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -214,13 +214,13 @@ iex> State.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> State.handle_call(:value, arg_1, %{})
+    iex> State.handle_call(:value, arg_1, %{})
     result
 
-iex> State.handle_call(:value, arg_2, %{})
+    iex> State.handle_call(:value, arg_2, %{})
     result
 
-iex> State.handle_call(:value, arg_3, %{})
+    iex> State.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do
@@ -263,13 +263,13 @@ iex> State.handle_call(:value, arg_3, %{})
   @doc """
   Handles cast from 5-element tuple and given state.
 
-iex> State.handle_cast({1, 1, 1, 1, 1}, %{})
+    iex> State.handle_cast({1, 1, 1, 1, 1}, %{})
     result
 
-iex> State.handle_cast({2, 2, 2, 2, 2}, %{})
+    iex> State.handle_cast({2, 2, 2, 2, 2}, %{})
     result
 
-iex> State.handle_cast({3, 3, 3, 3, 3}, %{})
+    iex> State.handle_cast({3, 3, 3, 3, 3}, %{})
     result
   """
   def handle_cast(:reset_stats, state) do
@@ -289,13 +289,13 @@ iex> State.handle_cast({3, 3, 3, 3, 3}, %{})
   @doc """
   Handles info given state.
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
   """
   def handle_info(:collect_performance_metrics, state) do

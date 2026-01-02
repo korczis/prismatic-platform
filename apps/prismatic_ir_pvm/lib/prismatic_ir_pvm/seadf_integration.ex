@@ -84,13 +84,13 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   @doc """
   Executes generate evolution ir.
 
-iex> PrismaticIrPvm.SeadfIntegration.generate_evolution_ir(arg_1)
+    iex> PrismaticIrPvm.SeadfIntegration.generate_evolution_ir(arg_1)
     result
 
-iex> PrismaticIrPvm.SeadfIntegration.generate_evolution_ir(arg_2)
+    iex> PrismaticIrPvm.SeadfIntegration.generate_evolution_ir(arg_2)
     result
 
-iex> PrismaticIrPvm.SeadfIntegration.generate_evolution_ir(arg_3)
+    iex> PrismaticIrPvm.SeadfIntegration.generate_evolution_ir(arg_3)
     result
   """
   def generate_evolution_ir(evolution_results) do
@@ -131,13 +131,13 @@ iex> PrismaticIrPvm.SeadfIntegration.generate_evolution_ir(arg_3)
   @doc """
   Creates seadf workflow given operation type.
 
-iex> PrismaticIrPvm.SeadfIntegration.create_seadf_workflow(arg_1, arg_1)
+    iex> PrismaticIrPvm.SeadfIntegration.create_seadf_workflow(arg_1, arg_1)
     {:ok, struct}
 
-iex> PrismaticIrPvm.SeadfIntegration.create_seadf_workflow(arg_2, arg_2)
+    iex> PrismaticIrPvm.SeadfIntegration.create_seadf_workflow(arg_2, arg_2)
     {:ok, struct}
 
-iex> PrismaticIrPvm.SeadfIntegration.create_seadf_workflow(arg_3, arg_3)
+    iex> PrismaticIrPvm.SeadfIntegration.create_seadf_workflow(arg_3, arg_3)
     {:ok, struct}
   """
   def create_seadf_workflow(operation_type, params \\ %{}) do
@@ -175,13 +175,13 @@ iex> PrismaticIrPvm.SeadfIntegration.create_seadf_workflow(arg_3, arg_3)
   @doc """
   Executes investigate subsystem.
 
-iex> PrismaticIrPvm.SeadfIntegration.investigate_subsystem(arg_1, arg_1)
+    iex> PrismaticIrPvm.SeadfIntegration.investigate_subsystem(arg_1, arg_1)
     result
 
-iex> PrismaticIrPvm.SeadfIntegration.investigate_subsystem(arg_2, arg_2)
+    iex> PrismaticIrPvm.SeadfIntegration.investigate_subsystem(arg_2, arg_2)
     result
 
-iex> PrismaticIrPvm.SeadfIntegration.investigate_subsystem(arg_3, arg_3)
+    iex> PrismaticIrPvm.SeadfIntegration.investigate_subsystem(arg_3, arg_3)
     result
   """
   def investigate_subsystem(subsystem, investigation_params \\ %{}) do
@@ -228,13 +228,13 @@ iex> PrismaticIrPvm.SeadfIntegration.investigate_subsystem(arg_3, arg_3)
   @doc """
   Executes generate cross domain ir.
 
-iex> PrismaticIrPvm.SeadfIntegration.generate_cross_domain_ir(arg_1, arg_1)
+    iex> PrismaticIrPvm.SeadfIntegration.generate_cross_domain_ir(arg_1, arg_1)
     result
 
-iex> PrismaticIrPvm.SeadfIntegration.generate_cross_domain_ir(arg_2, arg_2)
+    iex> PrismaticIrPvm.SeadfIntegration.generate_cross_domain_ir(arg_2, arg_2)
     result
 
-iex> PrismaticIrPvm.SeadfIntegration.generate_cross_domain_ir(arg_3, arg_3)
+    iex> PrismaticIrPvm.SeadfIntegration.generate_cross_domain_ir(arg_3, arg_3)
     result
   """
   def generate_cross_domain_ir(patterns, analysis_params \\ %{}) do
@@ -286,13 +286,13 @@ iex> PrismaticIrPvm.SeadfIntegration.generate_cross_domain_ir(arg_3, arg_3)
   @doc """
   Creates quality investigation given quality data.
 
-iex> PrismaticIrPvm.SeadfIntegration.create_quality_investigation(arg_1)
+    iex> PrismaticIrPvm.SeadfIntegration.create_quality_investigation(arg_1)
     {:ok, struct}
 
-iex> PrismaticIrPvm.SeadfIntegration.create_quality_investigation(arg_2)
+    iex> PrismaticIrPvm.SeadfIntegration.create_quality_investigation(arg_2)
     {:ok, struct}
 
-iex> PrismaticIrPvm.SeadfIntegration.create_quality_investigation(arg_3)
+    iex> PrismaticIrPvm.SeadfIntegration.create_quality_investigation(arg_3)
     {:ok, struct}
   """
   def create_quality_investigation(quality_data) do
@@ -350,13 +350,13 @@ iex> PrismaticIrPvm.SeadfIntegration.create_quality_investigation(arg_3)
   @doc """
   Executes generate autonomous reporting ir.
 
-iex> PrismaticIrPvm.SeadfIntegration.generate_autonomous_reporting_ir(arg_1)
+    iex> PrismaticIrPvm.SeadfIntegration.generate_autonomous_reporting_ir(arg_1)
     result
 
-iex> PrismaticIrPvm.SeadfIntegration.generate_autonomous_reporting_ir(arg_2)
+    iex> PrismaticIrPvm.SeadfIntegration.generate_autonomous_reporting_ir(arg_2)
     result
 
-iex> PrismaticIrPvm.SeadfIntegration.generate_autonomous_reporting_ir(arg_3)
+    iex> PrismaticIrPvm.SeadfIntegration.generate_autonomous_reporting_ir(arg_3)
     result
   """
   def generate_autonomous_reporting_ir(reporting_data) do

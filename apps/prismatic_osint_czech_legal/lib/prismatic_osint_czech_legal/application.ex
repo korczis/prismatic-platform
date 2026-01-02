@@ -10,13 +10,13 @@ defmodule PrismaticOsintCzechLegal.Application do
   @doc """
   Executes start.
 
-iex> PrismaticOsintCzechLegal.Application.start(arg_1, arg_1)
+    iex> PrismaticOsintCzechLegal.Application.start(arg_1, arg_1)
     result
 
-iex> PrismaticOsintCzechLegal.Application.start(arg_2, arg_2)
+    iex> PrismaticOsintCzechLegal.Application.start(arg_2, arg_2)
     result
 
-iex> PrismaticOsintCzechLegal.Application.start(arg_3, arg_3)
+    iex> PrismaticOsintCzechLegal.Application.start(arg_3, arg_3)
     result
   """
   def start(_type, _args) do

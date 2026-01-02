@@ -40,13 +40,13 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_1)
+    iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_1)
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_2)
+    iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_2)
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_3)
+    iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -58,13 +58,13 @@ iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.LiveCoordinationBridge.init([])
+    iex> PrismaticClaude.LiveCoordinationBridge.init([])
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.init([])
+    iex> PrismaticClaude.LiveCoordinationBridge.init([])
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.init([])
+    iex> PrismaticClaude.LiveCoordinationBridge.init([])
     result
   """
   def init(opts) do
@@ -101,13 +101,13 @@ iex> PrismaticClaude.LiveCoordinationBridge.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
+    iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
+    iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
+    iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
     result
   """
   def handle_info(:initialize_connection, state) do
@@ -236,13 +236,13 @@ iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.LiveCoordinationBridge.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.LiveCoordinationBridge.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.LiveCoordinationBridge.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.LiveCoordinationBridge.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_status, _from, state) do
@@ -266,13 +266,13 @@ iex> PrismaticClaude.LiveCoordinationBridge.handle_call(arg_3, arg_3, %{})
   @doc """
   Sends to claude given message.
 
-iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_1)
+    iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_1)
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_2)
+    iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_2)
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_3)
+    iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_3)
     result
   """
   def send_to_claude(message) do
@@ -286,13 +286,13 @@ iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_3)
   @doc """
   Executes query prismatic.
 
-iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_1)
+    iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_1)
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_2)
+    iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_2)
     result
 
-iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_3)
+    iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_3)
     result
   """
   def query_prismatic(query) do

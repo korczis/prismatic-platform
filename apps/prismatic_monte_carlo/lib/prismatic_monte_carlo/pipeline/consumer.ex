@@ -184,13 +184,13 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
   @doc """
   Gets running stats given consumer.
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(arg_1)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(arg_2)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(arg_3)
     {:ok, result}
   """
   def get_running_stats(consumer) do
@@ -218,13 +218,13 @@ iex> PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(arg_3)
   @doc """
   Gets consumer stats given consumer.
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(arg_1)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(arg_2)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(arg_3)
     {:ok, result}
   """
   def get_consumer_stats(consumer) do
@@ -238,13 +238,13 @@ iex> PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(arg_3)
   @doc """
   Executes clear.
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.clear(arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.clear(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.clear(arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.clear(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.clear(arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.clear(arg_3)
     result
   """
   def clear(consumer) do
@@ -258,13 +258,13 @@ iex> PrismaticMonteCarlo.Pipeline.Consumer.clear(arg_3)
   @doc """
   Gets histogram given consumer.
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(arg_3, arg_3)
     {:ok, result}
   """
   def get_histogram(consumer, bins \\ 50) do
@@ -278,13 +278,13 @@ iex> PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(arg_3, arg_3)
   @doc """
   Gets var given consumer.
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_var(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_var(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_var(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_var(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_var(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_var(arg_3, arg_3)
     {:ok, result}
   """
   def get_var(consumer, confidence_level \\ 0.95) do
@@ -298,13 +298,13 @@ iex> PrismaticMonteCarlo.Pipeline.Consumer.get_var(arg_3, arg_3)
   @doc """
   Gets cvar given consumer.
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(arg_3, arg_3)
     {:ok, result}
   """
   def get_cvar(consumer, confidence_level \\ 0.95) do
@@ -320,13 +320,13 @@ iex> PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(arg_3, arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.init([])
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.init([])
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.init([])
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.init([])
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.init([])
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.init([])
     result
   """
   def init(opts) do
@@ -363,13 +363,13 @@ iex> PrismaticMonteCarlo.Pipeline.Consumer.init([])
   @doc """
   Handles events given events and given  from and given state.
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_events(arg_1, arg_1, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_events(arg_1, arg_1, %{})
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_events(arg_2, arg_2, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_events(arg_2, arg_2, %{})
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_events(arg_3, arg_3, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_events(arg_3, arg_3, %{})
     result
   """
   def handle_events(events, _from, state) do
@@ -415,13 +415,13 @@ iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_events(arg_3, arg_3, %{})
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_call(:value, arg_1, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_call(:value, arg_2, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_call(:value, arg_3, %{})
+    iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_samples, _from, state) do

@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Snyk do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.Snyk.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.Snyk.run(arg_3, %{})
   @doc """
   Gets vulnerabilities given ecosystem and given package and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.get_vulnerabilities(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.get_vulnerabilities(arg_1, arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.get_vulnerabilities(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.get_vulnerabilities(arg_2, arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.get_vulnerabilities(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.get_vulnerabilities(arg_3, arg_3, %{})
     {:ok, result}
   """
   def get_vulnerabilities(ecosystem, package, state) do
@@ -141,13 +141,13 @@ iex> PrismaticOsintSources.Adapters.Global.Snyk.get_vulnerabilities(arg_3, arg_3
   @doc """
   Lists orgs given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.list_orgs(%{})
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.list_orgs(%{})
     [...]
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.list_orgs(%{})
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.list_orgs(%{})
     [...]
 
-iex> PrismaticOsintSources.Adapters.Global.Snyk.list_orgs(%{})
+    iex> PrismaticOsintSources.Adapters.Global.Snyk.list_orgs(%{})
     [...]
   """
   def list_orgs(state) do

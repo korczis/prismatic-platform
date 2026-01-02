@@ -24,13 +24,13 @@ defmodule PrismaticClaude.Tickets.CompressionWorker do
   @doc """
   Executes perform.
 
-iex> PrismaticClaude.Tickets.CompressionWorker.perform(%Oban.Job{})
+    iex> PrismaticClaude.Tickets.CompressionWorker.perform(%Oban.Job{})
     result
 
-iex> PrismaticClaude.Tickets.CompressionWorker.perform(%Oban.Job{})
+    iex> PrismaticClaude.Tickets.CompressionWorker.perform(%Oban.Job{})
     result
 
-iex> PrismaticClaude.Tickets.CompressionWorker.perform(%Oban.Job{})
+    iex> PrismaticClaude.Tickets.CompressionWorker.perform(%Oban.Job{})
     result
   """
   def perform(%Oban.Job{args: %{"compress_sessions" => age_days}}) do

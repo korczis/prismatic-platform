@@ -186,13 +186,13 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.start_link(arg_1)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.start_link(arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.start_link(arg_2)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.start_link(arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.start_link(arg_3)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -206,13 +206,13 @@ iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.start_link(arg_3)
   @doc """
   Executes schedule task.
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(arg_1, arg_1)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(arg_2, arg_2)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(arg_3, arg_3)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(arg_3, arg_3)
     result
   """
   def schedule_task(type, opts \\ []) do
@@ -226,13 +226,13 @@ iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(arg_3, arg_3
   @doc """
   Runs task given type.
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(arg_1, arg_1)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(arg_2, arg_2)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(arg_3, arg_3)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(arg_3, arg_3)
     result
   """
   def run_task(type, opts \\ []) do
@@ -254,13 +254,13 @@ iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(arg_3, arg_3)
   @doc """
   Gets task history.
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(arg_1)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(arg_2)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(arg_3)
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(arg_3)
     {:ok, result}
   """
   def get_task_history(opts \\ []) do
@@ -274,13 +274,13 @@ iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(arg_3)
   @doc """
   Executes cancel task.
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task("id_1")
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task("id_1")
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task("id_2")
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task("id_2")
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task("id_3")
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task("id_3")
     result
   """
   def cancel_task(task_id) do
@@ -294,13 +294,13 @@ iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task("id_3")
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.init([])
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.init([])
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.init([])
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.init([])
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.init([])
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.init([])
     result
   """
   def init(opts) do
@@ -372,13 +372,13 @@ iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:list_scheduled_tasks, _from, state) do

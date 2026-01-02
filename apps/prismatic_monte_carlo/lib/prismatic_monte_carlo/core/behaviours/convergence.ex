@@ -396,13 +396,13 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
   @doc """
   Executes process.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.process(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.process(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.process(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.process(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.process(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.process(arg_3, arg_3, arg_3)
     result
   """
   def process(module, samples, opts \\ []) do
@@ -446,13 +446,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.process(arg_3, arg_3, arg_3
   @doc """
   Executes converging stream.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(arg_3, arg_3, arg_3)
     result
   """
   def converging_stream(module, sample_stream, opts \\ []) do
@@ -487,13 +487,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(arg_3, ar
   @doc """
   Executes combine.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(arg_3)
     result
   """
   def combine(detectors) do
@@ -531,13 +531,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(arg_3)
   @doc """
   Returns with consecutive requirement given module.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(arg_3, arg_3)
     result
   """
   def with_consecutive_requirement(module, opts \\ []) do
@@ -594,13 +594,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requiremen
   @doc """
   Executes effective sample size.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(arg_3, arg_3)
     result
   """
   def effective_sample_size(samples, opts \\ []) do
@@ -669,13 +669,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(arg_3
   @doc """
   Executes geweke diagnostic.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.geweke_diagnostic(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.geweke_diagnostic(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.geweke_diagnostic(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.geweke_diagnostic(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.geweke_diagnostic(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.geweke_diagnostic(arg_3, arg_3)
     result
   """
   def geweke_diagnostic(samples, opts \\ []) do

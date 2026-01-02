@@ -307,13 +307,13 @@ defmodule PrismaticCore.Behaviour.Agent do
   @doc """
   Builds response given task id and given status and given output and given duration ms.
 
-iex> PrismaticCore.Behaviour.Agent.build_response("id_1", arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Behaviour.Agent.build_response("id_1", arg_1, arg_1, arg_1, arg_1)
     %{...}
 
-iex> PrismaticCore.Behaviour.Agent.build_response("id_2", arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Behaviour.Agent.build_response("id_2", arg_2, arg_2, arg_2, arg_2)
     %{...}
 
-iex> PrismaticCore.Behaviour.Agent.build_response("id_3", arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Behaviour.Agent.build_response("id_3", arg_3, arg_3, arg_3, arg_3)
     %{...}
   """
   def build_response(task_id, status, output, duration_ms, metadata \\ %{}) do
@@ -345,13 +345,13 @@ iex> PrismaticCore.Behaviour.Agent.build_response("id_3", arg_3, arg_3, arg_3, a
   @doc """
   Executes time task.
 
-iex> PrismaticCore.Behaviour.Agent.time_task(fn x -> x end, arg_1, arg_1)
+    iex> PrismaticCore.Behaviour.Agent.time_task(fn x -> x end, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Behaviour.Agent.time_task(fn x -> x end, arg_2, arg_2)
+    iex> PrismaticCore.Behaviour.Agent.time_task(fn x -> x end, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Behaviour.Agent.time_task(fn x -> x end, arg_3, arg_3)
+    iex> PrismaticCore.Behaviour.Agent.time_task(fn x -> x end, arg_3, arg_3)
     result
   """
   def time_task(fun, agent_type, task_type) when is_function(fun, 0) do
@@ -385,13 +385,13 @@ iex> PrismaticCore.Behaviour.Agent.time_task(fn x -> x end, arg_3, arg_3)
   @doc """
   Executes register agent.
 
-iex> PrismaticCore.Behaviour.Agent.register_agent("name_1", arg_1, "id_1", arg_1)
+    iex> PrismaticCore.Behaviour.Agent.register_agent("name_1", arg_1, "id_1", arg_1)
     result
 
-iex> PrismaticCore.Behaviour.Agent.register_agent("name_2", arg_2, "id_2", arg_2)
+    iex> PrismaticCore.Behaviour.Agent.register_agent("name_2", arg_2, "id_2", arg_2)
     result
 
-iex> PrismaticCore.Behaviour.Agent.register_agent("name_3", arg_3, "id_3", arg_3)
+    iex> PrismaticCore.Behaviour.Agent.register_agent("name_3", arg_3, "id_3", arg_3)
     result
   """
   def register_agent(name, type, pid, capabilities) when is_pid(pid) and is_list(capabilities) do
@@ -429,13 +429,13 @@ iex> PrismaticCore.Behaviour.Agent.register_agent("name_3", arg_3, "id_3", arg_3
   @doc """
   Executes unregister agent.
 
-iex> PrismaticCore.Behaviour.Agent.unregister_agent("name_1")
+    iex> PrismaticCore.Behaviour.Agent.unregister_agent("name_1")
     result
 
-iex> PrismaticCore.Behaviour.Agent.unregister_agent("name_2")
+    iex> PrismaticCore.Behaviour.Agent.unregister_agent("name_2")
     result
 
-iex> PrismaticCore.Behaviour.Agent.unregister_agent("name_3")
+    iex> PrismaticCore.Behaviour.Agent.unregister_agent("name_3")
     result
   """
   def unregister_agent(name) do
@@ -464,13 +464,13 @@ iex> PrismaticCore.Behaviour.Agent.unregister_agent("name_3")
   @doc """
   Finds agents by capability given capability.
 
-iex> PrismaticCore.Behaviour.Agent.find_agents_by_capability(arg_1)
+    iex> PrismaticCore.Behaviour.Agent.find_agents_by_capability(arg_1)
     {:ok, result}
 
-iex> PrismaticCore.Behaviour.Agent.find_agents_by_capability(arg_2)
+    iex> PrismaticCore.Behaviour.Agent.find_agents_by_capability(arg_2)
     {:ok, result}
 
-iex> PrismaticCore.Behaviour.Agent.find_agents_by_capability(arg_3)
+    iex> PrismaticCore.Behaviour.Agent.find_agents_by_capability(arg_3)
     {:ok, result}
   """
   def find_agents_by_capability(capability) when is_binary(capability) do
@@ -499,13 +499,13 @@ iex> PrismaticCore.Behaviour.Agent.find_agents_by_capability(arg_3)
   @doc """
   Finds agents by type given type.
 
-iex> PrismaticCore.Behaviour.Agent.find_agents_by_type(arg_1)
+    iex> PrismaticCore.Behaviour.Agent.find_agents_by_type(arg_1)
     {:ok, result}
 
-iex> PrismaticCore.Behaviour.Agent.find_agents_by_type(arg_2)
+    iex> PrismaticCore.Behaviour.Agent.find_agents_by_type(arg_2)
     {:ok, result}
 
-iex> PrismaticCore.Behaviour.Agent.find_agents_by_type(arg_3)
+    iex> PrismaticCore.Behaviour.Agent.find_agents_by_type(arg_3)
     {:ok, result}
   """
   def find_agents_by_type(type) when is_binary(type) do

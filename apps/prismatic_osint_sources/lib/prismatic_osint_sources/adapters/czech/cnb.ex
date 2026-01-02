@@ -66,13 +66,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Czech.CNB.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CNB.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CNB.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CNB.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CNB.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CNB.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -111,13 +111,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CNB.search(arg_3, arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Czech.CNB.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CNB.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.CNB.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CNB.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.CNB.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CNB.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, opts \\ []) do

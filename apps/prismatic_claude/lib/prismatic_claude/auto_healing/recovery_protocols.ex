@@ -152,13 +152,13 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   @doc """
   Executes execute.
 
-iex> PrismaticClaude.AutoHealing.RecoveryProtocols.execute(arg_1, arg_1)
+    iex> PrismaticClaude.AutoHealing.RecoveryProtocols.execute(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.RecoveryProtocols.execute(arg_2, arg_2)
+    iex> PrismaticClaude.AutoHealing.RecoveryProtocols.execute(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.RecoveryProtocols.execute(arg_3, arg_3)
+    iex> PrismaticClaude.AutoHealing.RecoveryProtocols.execute(arg_3, arg_3)
     result
   """
   def execute(component, opts \\ []) do
@@ -205,13 +205,13 @@ iex> PrismaticClaude.AutoHealing.RecoveryProtocols.execute(arg_3, arg_3)
   @doc """
   Gets success rate given component.
 
-iex> PrismaticClaude.AutoHealing.RecoveryProtocols.get_success_rate(arg_1)
+    iex> PrismaticClaude.AutoHealing.RecoveryProtocols.get_success_rate(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.RecoveryProtocols.get_success_rate(arg_2)
+    iex> PrismaticClaude.AutoHealing.RecoveryProtocols.get_success_rate(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.RecoveryProtocols.get_success_rate(arg_3)
+    iex> PrismaticClaude.AutoHealing.RecoveryProtocols.get_success_rate(arg_3)
     {:ok, result}
   """
   def get_success_rate(component) do
@@ -265,13 +265,13 @@ iex> PrismaticClaude.AutoHealing.RecoveryProtocols.get_success_rate(arg_3)
   @doc """
   Executes register protocol.
 
-iex> PrismaticClaude.AutoHealing.RecoveryProtocols.register_protocol(arg_1, arg_1)
+    iex> PrismaticClaude.AutoHealing.RecoveryProtocols.register_protocol(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.RecoveryProtocols.register_protocol(arg_2, arg_2)
+    iex> PrismaticClaude.AutoHealing.RecoveryProtocols.register_protocol(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.RecoveryProtocols.register_protocol(arg_3, arg_3)
+    iex> PrismaticClaude.AutoHealing.RecoveryProtocols.register_protocol(arg_3, arg_3)
     result
   """
   def register_protocol(component, protocol_fn) when is_function(protocol_fn, 1) do

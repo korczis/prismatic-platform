@@ -40,13 +40,13 @@ defmodule PrismaticIrPvm.Schemas.WorkflowVersion do
   @doc """
   Executes changeset.
 
-iex> PrismaticIrPvm.Schemas.WorkflowVersion.changeset(arg_1, %{})
+    iex> PrismaticIrPvm.Schemas.WorkflowVersion.changeset(arg_1, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.WorkflowVersion.changeset(arg_2, %{})
+    iex> PrismaticIrPvm.Schemas.WorkflowVersion.changeset(arg_2, %{})
     result
 
-iex> PrismaticIrPvm.Schemas.WorkflowVersion.changeset(arg_3, %{})
+    iex> PrismaticIrPvm.Schemas.WorkflowVersion.changeset(arg_3, %{})
     result
   """
   def changeset(version, attrs) do

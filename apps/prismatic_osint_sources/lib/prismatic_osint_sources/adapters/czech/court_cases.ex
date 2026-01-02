@@ -74,13 +74,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -120,13 +120,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search(arg_3, arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, _opts \\ []) do
@@ -203,13 +203,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_details("id_3", arg_3)
   @doc """
   Executes search civil.
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil("name_1")
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil("name_1")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil("name_2")
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil("name_2")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil("name_3")
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil("name_3")
     result
   """
   def search_civil(party_name), do: search(party_name, case_type: :civil)
@@ -221,13 +221,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil("name_3")
   @doc """
   Executes search criminal.
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal("name_1")
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal("name_1")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal("name_2")
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal("name_2")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal("name_3")
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal("name_3")
     result
   """
   def search_criminal(defendant_name), do: search(defendant_name, case_type: :criminal)
@@ -239,13 +239,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal("name_3")
   @doc """
   Executes search administrative.
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative("name_1")
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative("name_1")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative("name_2")
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative("name_2")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative("name_3")
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative("name_3")
     result
   """
   def search_administrative(party_name), do: search(party_name, case_type: :administrative)
@@ -257,13 +257,13 @@ iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative("name
   @doc """
   Gets case details given case number.
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_case_details(10)
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_case_details(10)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_case_details(20)
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_case_details(20)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_case_details(30)
+    iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_case_details(30)
     {:ok, result}
   """
   def get_case_details(case_number), do: get_details(case_number)

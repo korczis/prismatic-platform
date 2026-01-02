@@ -201,13 +201,13 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Benchmark do
   @doc """
   Runs sample benchmark given module and given distribution and given iterations.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.run_sample_benchmark(arg_1, arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.run_sample_benchmark(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.run_sample_benchmark(arg_2, arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.run_sample_benchmark(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.run_sample_benchmark(arg_3, arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.run_sample_benchmark(arg_3, arg_3, arg_3)
     result
   """
   def run_sample_benchmark(module, distribution, iterations) do
@@ -285,13 +285,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.run_sample_benchmark
   @doc """
   Executes default memory profile.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.default_memory_profile(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.default_memory_profile(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.default_memory_profile(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.default_memory_profile(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.default_memory_profile(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.default_memory_profile(arg_3, arg_3)
     result
   """
   def default_memory_profile(module, distribution) do
@@ -372,13 +372,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.default_memory_profi
   @doc """
   Executes format report.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.format_report(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.format_report(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.format_report(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.format_report(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.format_report(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.format_report(arg_3)
     result
   """
   def format_report(result) do

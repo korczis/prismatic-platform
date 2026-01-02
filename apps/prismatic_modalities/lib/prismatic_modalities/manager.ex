@@ -20,13 +20,13 @@ defmodule PrismaticModalities.Manager do
   @doc """
   Executes new.
 
-iex> PrismaticModalities.Manager.new(arg_1)
+    iex> PrismaticModalities.Manager.new(arg_1)
     result
 
-iex> PrismaticModalities.Manager.new(arg_2)
+    iex> PrismaticModalities.Manager.new(arg_2)
     result
 
-iex> PrismaticModalities.Manager.new(arg_3)
+    iex> PrismaticModalities.Manager.new(arg_3)
     result
   """
   def new(modalities \\ []) do
@@ -47,13 +47,13 @@ iex> PrismaticModalities.Manager.new(arg_3)
   @doc """
   Creates from traits given trait profile.
 
-iex> PrismaticModalities.Manager.from_traits(arg_1, arg_1)
+    iex> PrismaticModalities.Manager.from_traits(arg_1, arg_1)
     created_value
 
-iex> PrismaticModalities.Manager.from_traits(arg_2, arg_2)
+    iex> PrismaticModalities.Manager.from_traits(arg_2, arg_2)
     created_value
 
-iex> PrismaticModalities.Manager.from_traits(arg_3, arg_3)
+    iex> PrismaticModalities.Manager.from_traits(arg_3, arg_3)
     created_value
   """
   def from_traits(trait_profile, context \\ %{}) do
@@ -77,13 +77,13 @@ iex> PrismaticModalities.Manager.from_traits(arg_3, arg_3)
   @doc """
   Adds modality given collection and given modality module.
 
-iex> PrismaticModalities.Manager.add_modality(arg_1, arg_1)
+    iex> PrismaticModalities.Manager.add_modality(arg_1, arg_1)
     result
 
-iex> PrismaticModalities.Manager.add_modality(arg_2, arg_2)
+    iex> PrismaticModalities.Manager.add_modality(arg_2, arg_2)
     result
 
-iex> PrismaticModalities.Manager.add_modality(arg_3, arg_3)
+    iex> PrismaticModalities.Manager.add_modality(arg_3, arg_3)
     result
   """
   def add_modality(collection, modality_module) do
@@ -98,13 +98,13 @@ iex> PrismaticModalities.Manager.add_modality(arg_3, arg_3)
   @doc """
   Removes modality given collection and given modality module.
 
-iex> PrismaticModalities.Manager.remove_modality(arg_1, arg_1)
+    iex> PrismaticModalities.Manager.remove_modality(arg_1, arg_1)
     result
 
-iex> PrismaticModalities.Manager.remove_modality(arg_2, arg_2)
+    iex> PrismaticModalities.Manager.remove_modality(arg_2, arg_2)
     result
 
-iex> PrismaticModalities.Manager.remove_modality(arg_3, arg_3)
+    iex> PrismaticModalities.Manager.remove_modality(arg_3, arg_3)
     result
   """
   def remove_modality(collection, modality_module) do
@@ -118,13 +118,13 @@ iex> PrismaticModalities.Manager.remove_modality(arg_3, arg_3)
   @doc """
   Updates from traits given collection and given trait profile.
 
-iex> PrismaticModalities.Manager.update_from_traits(arg_1, arg_1, arg_1)
+    iex> PrismaticModalities.Manager.update_from_traits(arg_1, arg_1, arg_1)
     {:ok, updated}
 
-iex> PrismaticModalities.Manager.update_from_traits(arg_2, arg_2, arg_2)
+    iex> PrismaticModalities.Manager.update_from_traits(arg_2, arg_2, arg_2)
     {:ok, updated}
 
-iex> PrismaticModalities.Manager.update_from_traits(arg_3, arg_3, arg_3)
+    iex> PrismaticModalities.Manager.update_from_traits(arg_3, arg_3, arg_3)
     {:ok, updated}
   """
   def update_from_traits(collection, trait_profile, context \\ %{}) do
@@ -144,13 +144,13 @@ iex> PrismaticModalities.Manager.update_from_traits(arg_3, arg_3, arg_3)
   @doc """
   Executes express.
 
-iex> PrismaticModalities.Manager.express(arg_1, arg_1)
+    iex> PrismaticModalities.Manager.express(arg_1, arg_1)
     result
 
-iex> PrismaticModalities.Manager.express(arg_2, arg_2)
+    iex> PrismaticModalities.Manager.express(arg_2, arg_2)
     result
 
-iex> PrismaticModalities.Manager.express(arg_3, arg_3)
+    iex> PrismaticModalities.Manager.express(arg_3, arg_3)
     result
   """
   def express(collection, context) do
@@ -168,13 +168,13 @@ iex> PrismaticModalities.Manager.express(arg_3, arg_3)
   @doc """
   Executes dominant modality.
 
-iex> PrismaticModalities.Manager.dominant_modality(arg_1)
+    iex> PrismaticModalities.Manager.dominant_modality(arg_1)
     result
 
-iex> PrismaticModalities.Manager.dominant_modality(arg_2)
+    iex> PrismaticModalities.Manager.dominant_modality(arg_2)
     result
 
-iex> PrismaticModalities.Manager.dominant_modality(arg_3)
+    iex> PrismaticModalities.Manager.dominant_modality(arg_3)
     result
   """
   def dominant_modality(collection) when collection == %{}, do: nil
@@ -192,13 +192,13 @@ iex> PrismaticModalities.Manager.dominant_modality(arg_3)
   @doc """
   Executes by category.
 
-iex> PrismaticModalities.Manager.by_category(arg_1, arg_1)
+    iex> PrismaticModalities.Manager.by_category(arg_1, arg_1)
     result
 
-iex> PrismaticModalities.Manager.by_category(arg_2, arg_2)
+    iex> PrismaticModalities.Manager.by_category(arg_2, arg_2)
     result
 
-iex> PrismaticModalities.Manager.by_category(arg_3, arg_3)
+    iex> PrismaticModalities.Manager.by_category(arg_3, arg_3)
     result
   """
   def by_category(collection, category) do
@@ -214,13 +214,13 @@ iex> PrismaticModalities.Manager.by_category(arg_3, arg_3)
   @doc """
   Executes behavioral profile.
 
-iex> PrismaticModalities.Manager.behavioral_profile(arg_1)
+    iex> PrismaticModalities.Manager.behavioral_profile(arg_1)
     result
 
-iex> PrismaticModalities.Manager.behavioral_profile(arg_2)
+    iex> PrismaticModalities.Manager.behavioral_profile(arg_2)
     result
 
-iex> PrismaticModalities.Manager.behavioral_profile(arg_3)
+    iex> PrismaticModalities.Manager.behavioral_profile(arg_3)
     result
   """
   def behavioral_profile(collection) do
@@ -258,13 +258,13 @@ iex> PrismaticModalities.Manager.behavioral_profile(arg_3)
   @doc """
   Converts to behavioral prompt given collection.
 
-iex> PrismaticModalities.Manager.to_behavioral_prompt(arg_1, arg_1)
+    iex> PrismaticModalities.Manager.to_behavioral_prompt(arg_1, arg_1)
     converted_value
 
-iex> PrismaticModalities.Manager.to_behavioral_prompt(arg_2, arg_2)
+    iex> PrismaticModalities.Manager.to_behavioral_prompt(arg_2, arg_2)
     converted_value
 
-iex> PrismaticModalities.Manager.to_behavioral_prompt(arg_3, arg_3)
+    iex> PrismaticModalities.Manager.to_behavioral_prompt(arg_3, arg_3)
     converted_value
   """
   def to_behavioral_prompt(collection, opts \\ []) do
@@ -319,13 +319,13 @@ iex> PrismaticModalities.Manager.to_behavioral_prompt(arg_3, arg_3)
   @doc """
   Executes stats.
 
-iex> PrismaticModalities.Manager.stats(arg_1)
+    iex> PrismaticModalities.Manager.stats(arg_1)
     result
 
-iex> PrismaticModalities.Manager.stats(arg_2)
+    iex> PrismaticModalities.Manager.stats(arg_2)
     result
 
-iex> PrismaticModalities.Manager.stats(arg_3)
+    iex> PrismaticModalities.Manager.stats(arg_3)
     result
   """
   def stats(collection) do

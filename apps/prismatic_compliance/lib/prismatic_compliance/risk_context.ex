@@ -45,13 +45,13 @@ defmodule PrismaticCompliance.RiskContext do
   @doc """
   Gets risk given server and given risk id.
 
-iex> PrismaticCompliance.RiskContext.get_risk(arg_1, "id_1")
+    iex> PrismaticCompliance.RiskContext.get_risk(arg_1, "id_1")
     {:ok, result}
 
-iex> PrismaticCompliance.RiskContext.get_risk(arg_2, "id_2")
+    iex> PrismaticCompliance.RiskContext.get_risk(arg_2, "id_2")
     {:ok, result}
 
-iex> PrismaticCompliance.RiskContext.get_risk(arg_3, "id_3")
+    iex> PrismaticCompliance.RiskContext.get_risk(arg_3, "id_3")
     {:ok, result}
   """
   def get_risk(server, risk_id) when is_pid(server) or is_atom(server) do
@@ -69,13 +69,13 @@ iex> PrismaticCompliance.RiskContext.get_risk(arg_3, "id_3")
   @doc """
   Executes assess risk.
 
-iex> PrismaticCompliance.RiskContext.assess_risk(arg_1, "id_1", %{})
+    iex> PrismaticCompliance.RiskContext.assess_risk(arg_1, "id_1", %{})
     result
 
-iex> PrismaticCompliance.RiskContext.assess_risk(arg_2, "id_2", %{})
+    iex> PrismaticCompliance.RiskContext.assess_risk(arg_2, "id_2", %{})
     result
 
-iex> PrismaticCompliance.RiskContext.assess_risk(arg_3, "id_3", %{})
+    iex> PrismaticCompliance.RiskContext.assess_risk(arg_3, "id_3", %{})
     result
   """
   def assess_risk(server, risk_id, assessment_attrs) when is_pid(server) or is_atom(server) do
@@ -105,13 +105,13 @@ iex> PrismaticCompliance.RiskContext.assess_risk(arg_3, "id_3", %{})
   @doc """
   Adds mitigation action given server and given risk id and given action attrs.
 
-iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_1, "id_1", %{})
+    iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_1, "id_1", %{})
     result
 
-iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_2, "id_2", %{})
+    iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_2, "id_2", %{})
     result
 
-iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_3, "id_3", %{})
+    iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_3, "id_3", %{})
     result
   """
   def add_mitigation_action(server, risk_id, action_attrs) when is_pid(server) or is_atom(server) do
@@ -137,13 +137,13 @@ iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_3, "id_3", %{})
   @doc """
   Initializes  given opts.
 
-iex> PrismaticCompliance.RiskContext.init([])
+    iex> PrismaticCompliance.RiskContext.init([])
     result
 
-iex> PrismaticCompliance.RiskContext.init([])
+    iex> PrismaticCompliance.RiskContext.init([])
     result
 
-iex> PrismaticCompliance.RiskContext.init([])
+    iex> PrismaticCompliance.RiskContext.init([])
     result
   """
   def init(opts) do
@@ -543,13 +543,13 @@ iex> PrismaticCompliance.RiskContext.init([])
   @doc """
   Handles info given state.
 
-iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
+    iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
     result
 
-iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
+    iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
     result
 
-iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
+    iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
     result
   """
   def handle_info(:periodic_cleanup, state) do

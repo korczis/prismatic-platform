@@ -66,13 +66,13 @@ defmodule Mix.Tasks.Session.Sync do
   @doc """
   Executes run.
 
-iex> Mix.Tasks.Session.Sync.run(arg_1)
+    iex> Mix.Tasks.Session.Sync.run(arg_1)
     result
 
-iex> Mix.Tasks.Session.Sync.run(arg_2)
+    iex> Mix.Tasks.Session.Sync.run(arg_2)
     result
 
-iex> Mix.Tasks.Session.Sync.run(arg_3)
+    iex> Mix.Tasks.Session.Sync.run(arg_3)
     result
   """
   def run(args) do

@@ -135,13 +135,13 @@ defmodule PVM.Scheduler.Adaptive do
   @doc """
   Starts link.
 
-iex> State.start_link(arg_1)
+    iex> State.start_link(arg_1)
     result
 
-iex> State.start_link(arg_2)
+    iex> State.start_link(arg_2)
     result
 
-iex> State.start_link(arg_3)
+    iex> State.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -162,13 +162,13 @@ iex> State.start_link(arg_3)
   @doc """
   Executes schedule.
 
-iex> State.schedule(arg_1, arg_1, arg_1)
+    iex> State.schedule(arg_1, arg_1, arg_1)
     result
 
-iex> State.schedule(arg_2, arg_2, arg_2)
+    iex> State.schedule(arg_2, arg_2, arg_2)
     result
 
-iex> State.schedule(arg_3, arg_3, arg_3)
+    iex> State.schedule(arg_3, arg_3, arg_3)
     result
   """
   def schedule(scheduler, instruction, opts \\ []) do
@@ -182,13 +182,13 @@ iex> State.schedule(arg_3, arg_3, arg_3)
   @doc """
   Executes next.
 
-iex> State.next(arg_1, "id_1")
+    iex> State.next(arg_1, "id_1")
     result
 
-iex> State.next(arg_2, "id_2")
+    iex> State.next(arg_2, "id_2")
     result
 
-iex> State.next(arg_3, "id_3")
+    iex> State.next(arg_3, "id_3")
     result
   """
   def next(scheduler, worker_id) do
@@ -202,13 +202,13 @@ iex> State.next(arg_3, "id_3")
   @doc """
   Executes adapt strategy.
 
-iex> State.adapt_strategy(arg_1)
+    iex> State.adapt_strategy(arg_1)
     result
 
-iex> State.adapt_strategy(arg_2)
+    iex> State.adapt_strategy(arg_2)
     result
 
-iex> State.adapt_strategy(arg_3)
+    iex> State.adapt_strategy(arg_3)
     result
   """
   def adapt_strategy(scheduler) do
@@ -222,13 +222,13 @@ iex> State.adapt_strategy(arg_3)
   @doc """
   Gets metrics given scheduler.
 
-iex> State.get_metrics(arg_1)
+    iex> State.get_metrics(arg_1)
     {:ok, result}
 
-iex> State.get_metrics(arg_2)
+    iex> State.get_metrics(arg_2)
     {:ok, result}
 
-iex> State.get_metrics(arg_3)
+    iex> State.get_metrics(arg_3)
     {:ok, result}
   """
   def get_metrics(scheduler) do
@@ -242,13 +242,13 @@ iex> State.get_metrics(arg_3)
   @doc """
   Updates conditions given scheduler and given conditions.
 
-iex> State.update_conditions(arg_1, arg_1)
+    iex> State.update_conditions(arg_1, arg_1)
     {:ok, updated}
 
-iex> State.update_conditions(arg_2, arg_2)
+    iex> State.update_conditions(arg_2, arg_2)
     {:ok, updated}
 
-iex> State.update_conditions(arg_3, arg_3)
+    iex> State.update_conditions(arg_3, arg_3)
     {:ok, updated}
   """
   def update_conditions(scheduler, conditions) do
@@ -277,13 +277,13 @@ iex> State.update_conditions(arg_3, arg_3)
   @doc """
   Sets budget given scheduler and given budget config.
 
-iex> State.set_budget(arg_1, %{})
+    iex> State.set_budget(arg_1, %{})
     result
 
-iex> State.set_budget(arg_2, %{})
+    iex> State.set_budget(arg_2, %{})
     result
 
-iex> State.set_budget(arg_3, %{})
+    iex> State.set_budget(arg_3, %{})
     result
   """
   def set_budget(scheduler, budget_config) do
@@ -300,13 +300,13 @@ iex> State.set_budget(arg_3, %{})
   @doc """
   Gets budget status given scheduler.
 
-iex> State.get_budget_status(arg_1)
+    iex> State.get_budget_status(arg_1)
     {:ok, result}
 
-iex> State.get_budget_status(arg_2)
+    iex> State.get_budget_status(arg_2)
     {:ok, result}
 
-iex> State.get_budget_status(arg_3)
+    iex> State.get_budget_status(arg_3)
     {:ok, result}
   """
   def get_budget_status(scheduler) do
@@ -320,13 +320,13 @@ iex> State.get_budget_status(arg_3)
   @doc """
   Executes clear budget.
 
-iex> State.clear_budget(arg_1)
+    iex> State.clear_budget(arg_1)
     result
 
-iex> State.clear_budget(arg_2)
+    iex> State.clear_budget(arg_2)
     result
 
-iex> State.clear_budget(arg_3)
+    iex> State.clear_budget(arg_3)
     result
   """
   def clear_budget(scheduler) do
@@ -342,13 +342,13 @@ iex> State.clear_budget(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -413,13 +413,13 @@ iex> State.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> State.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> State.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> State.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> State.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> State.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> State.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_metrics, _from, state) do
@@ -475,13 +475,13 @@ iex> State.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Handles cast given state.
 
-iex> State.handle_cast(:value, %{})
+    iex> State.handle_cast(:value, %{})
     result
 
-iex> State.handle_cast(:value, %{})
+    iex> State.handle_cast(:value, %{})
     result
 
-iex> State.handle_cast(:value, %{})
+    iex> State.handle_cast(:value, %{})
     result
   """
   def handle_cast(:adapt_strategy, state) do
@@ -500,13 +500,13 @@ iex> State.handle_cast(:value, %{})
   @doc """
   Handles info given state.
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
   """
   def handle_info(:perform_adaptation, state) do

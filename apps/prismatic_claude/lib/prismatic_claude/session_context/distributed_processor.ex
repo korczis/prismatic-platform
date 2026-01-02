@@ -165,13 +165,13 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.start_link(arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.start_link(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.start_link(arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.start_link(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.start_link(arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -187,13 +187,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.start_link(arg_3)
   @doc """
   Executes join cluster.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.join_cluster(%{})
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.join_cluster(%{})
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.join_cluster(%{})
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.join_cluster(%{})
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.join_cluster(%{})
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.join_cluster(%{})
     result
   """
   def join_cluster(node_config) do
@@ -209,13 +209,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.join_cluster(%{})
   @doc """
   Processes session given session data.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session(arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session(arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session(arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session(arg_3)
     result
   """
   def process_session(session_data) do
@@ -231,13 +231,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session(arg_3)
   @doc """
   Executes migrate session.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_session("id_1", arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_session("id_1", arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_session("id_2", arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_session("id_2", arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_session("id_3", arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_session("id_3", arg_3)
     result
   """
   def migrate_session(session_id, target_node) do
@@ -267,13 +267,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_session("id_3",
   @doc """
   Gets node load given node id.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.get_node_load("id_1")
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.get_node_load("id_1")
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.get_node_load("id_2")
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.get_node_load("id_2")
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.get_node_load("id_3")
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.get_node_load("id_3")
     {:ok, result}
   """
   def get_node_load(node_id) do
@@ -297,13 +297,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.get_node_load("id_3")
   @doc """
   Adds nodes given count.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.add_nodes(1)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.add_nodes(1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.add_nodes(2)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.add_nodes(2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.add_nodes(3)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.add_nodes(3)
     result
   """
   def add_nodes(count) when is_integer(count) and count > 0 do
@@ -319,13 +319,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.add_nodes(3)
   @doc """
   Removes nodes given count.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.remove_nodes(1)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.remove_nodes(1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.remove_nodes(2)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.remove_nodes(2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.remove_nodes(3)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.remove_nodes(3)
     result
   """
   def remove_nodes(count) when is_integer(count) and count > 0 do
@@ -347,13 +347,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.remove_nodes(3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.init([])
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.init([])
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.init([])
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.init([])
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.init([])
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.init([])
     result
   """
   def init(_opts) do
@@ -424,13 +424,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:cluster_status, _from, state) do
@@ -556,13 +556,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_call(arg_3, arg_
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_info(:value, %{})
     result
   """
   def handle_info(:heartbeat, state) do
@@ -786,13 +786,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_info(:value, %{}
   @doc """
   Processes session remote given session data.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session_remote(arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session_remote(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session_remote(arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session_remote(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session_remote(arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session_remote(arg_3)
     result
   """
   def process_session_remote(session_data) do
@@ -887,13 +887,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session_remote(
   @doc """
   Executes accept migrated session.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.accept_migrated_session(arg_1)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.accept_migrated_session(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.accept_migrated_session(arg_2)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.accept_migrated_session(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.accept_migrated_session(arg_3)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.accept_migrated_session(arg_3)
     result
   """
   def accept_migrated_session(migration_data) do
@@ -908,13 +908,13 @@ iex> PrismaticClaude.SessionContext.DistributedProcessor.accept_migrated_session
   @doc """
   Executes migrate sessions to.
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_sessions_to("id_1", 1)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_sessions_to("id_1", 1)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_sessions_to("id_2", 2)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_sessions_to("id_2", 2)
     result
 
-iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_sessions_to("id_3", 3)
+    iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_sessions_to("id_3", 3)
     result
   """
   def migrate_sessions_to(target_node_id, count) do

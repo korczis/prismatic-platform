@@ -48,13 +48,13 @@ defmodule PrismaticCore.Schema.ValidationRequest do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.ValidationRequest.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.ValidationRequest.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.ValidationRequest.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.ValidationRequest.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.ValidationRequest.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.ValidationRequest.changeset(arg_3, %{})
     result
   """
   def changeset(request, attrs) do
@@ -93,13 +93,13 @@ iex> PrismaticCore.Schema.ValidationRequest.changeset(arg_3, %{})
   @doc """
   Creates changeset given attrs.
 
-iex> PrismaticCore.Schema.ValidationRequest.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationRequest.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.ValidationRequest.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationRequest.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.ValidationRequest.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationRequest.create_changeset(%{})
     {:ok, struct}
   """
   def create_changeset(attrs) do
@@ -121,13 +121,13 @@ iex> PrismaticCore.Schema.ValidationRequest.create_changeset(%{})
   @doc """
   Starts request changeset given request.
 
-iex> PrismaticCore.Schema.ValidationRequest.start_request_changeset(arg_1)
+    iex> PrismaticCore.Schema.ValidationRequest.start_request_changeset(arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationRequest.start_request_changeset(arg_2)
+    iex> PrismaticCore.Schema.ValidationRequest.start_request_changeset(arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationRequest.start_request_changeset(arg_3)
+    iex> PrismaticCore.Schema.ValidationRequest.start_request_changeset(arg_3)
     result
   """
   def start_request_changeset(request) do
@@ -144,13 +144,13 @@ iex> PrismaticCore.Schema.ValidationRequest.start_request_changeset(arg_3)
   @doc """
   Executes complete request changeset.
 
-iex> PrismaticCore.Schema.ValidationRequest.complete_request_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.ValidationRequest.complete_request_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationRequest.complete_request_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.ValidationRequest.complete_request_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationRequest.complete_request_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.ValidationRequest.complete_request_changeset(arg_3, arg_3)
     result
   """
   def complete_request_changeset(request, final_metadata \\ %{}) do
@@ -170,13 +170,13 @@ iex> PrismaticCore.Schema.ValidationRequest.complete_request_changeset(arg_3, ar
   @doc """
   Executes fail request changeset.
 
-iex> PrismaticCore.Schema.ValidationRequest.fail_request_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.ValidationRequest.fail_request_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationRequest.fail_request_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.ValidationRequest.fail_request_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationRequest.fail_request_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.ValidationRequest.fail_request_changeset(arg_3, arg_3)
     result
   """
   def fail_request_changeset(request, error_reason) do
@@ -194,13 +194,13 @@ iex> PrismaticCore.Schema.ValidationRequest.fail_request_changeset(arg_3, arg_3)
   @doc """
   Executes cancel request changeset.
 
-iex> PrismaticCore.Schema.ValidationRequest.cancel_request_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.ValidationRequest.cancel_request_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationRequest.cancel_request_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.ValidationRequest.cancel_request_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationRequest.cancel_request_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.ValidationRequest.cancel_request_changeset(arg_3, arg_3)
     result
   """
   def cancel_request_changeset(request, reason \\ nil) do
@@ -225,13 +225,13 @@ iex> PrismaticCore.Schema.ValidationRequest.cancel_request_changeset(arg_3, arg_
   @doc """
   Updates priority changeset given request and given new priority.
 
-iex> PrismaticCore.Schema.ValidationRequest.update_priority_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.ValidationRequest.update_priority_changeset(arg_1, arg_1)
     {:ok, updated}
 
-iex> PrismaticCore.Schema.ValidationRequest.update_priority_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.ValidationRequest.update_priority_changeset(arg_2, arg_2)
     {:ok, updated}
 
-iex> PrismaticCore.Schema.ValidationRequest.update_priority_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.ValidationRequest.update_priority_changeset(arg_3, arg_3)
     {:ok, updated}
   """
   def update_priority_changeset(request, new_priority) do

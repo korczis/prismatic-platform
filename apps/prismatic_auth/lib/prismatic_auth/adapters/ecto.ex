@@ -29,13 +29,13 @@ defmodule PrismaticAuth.Adapters.Ecto do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticAuth.Adapters.Ecto.init([])
+    iex> PrismaticAuth.Adapters.Ecto.init([])
     result
 
-iex> PrismaticAuth.Adapters.Ecto.init([])
+    iex> PrismaticAuth.Adapters.Ecto.init([])
     result
 
-iex> PrismaticAuth.Adapters.Ecto.init([])
+    iex> PrismaticAuth.Adapters.Ecto.init([])
     result
   """
   def init(opts) do
@@ -57,13 +57,13 @@ iex> PrismaticAuth.Adapters.Ecto.init([])
   @doc """
   Loads policies.
 
-iex> PrismaticAuth.Adapters.Ecto.load_policies(match_1)
+    iex> PrismaticAuth.Adapters.Ecto.load_policies(match_1)
     result
 
-iex> PrismaticAuth.Adapters.Ecto.load_policies(match_2)
+    iex> PrismaticAuth.Adapters.Ecto.load_policies(match_2)
     result
 
-iex> PrismaticAuth.Adapters.Ecto.load_policies(match_3)
+    iex> PrismaticAuth.Adapters.Ecto.load_policies(match_3)
     result
   """
   def load_policies(%{repo: nil} = state) do
@@ -142,13 +142,13 @@ iex> PrismaticAuth.Adapters.Ecto.load_policies(match_3)
   @doc """
   Loads groupings.
 
-iex> PrismaticAuth.Adapters.Ecto.load_groupings(match_1)
+    iex> PrismaticAuth.Adapters.Ecto.load_groupings(match_1)
     result
 
-iex> PrismaticAuth.Adapters.Ecto.load_groupings(match_2)
+    iex> PrismaticAuth.Adapters.Ecto.load_groupings(match_2)
     result
 
-iex> PrismaticAuth.Adapters.Ecto.load_groupings(match_3)
+    iex> PrismaticAuth.Adapters.Ecto.load_groupings(match_3)
     result
   """
   def load_groupings(%{repo: nil} = state) do
@@ -227,13 +227,13 @@ iex> PrismaticAuth.Adapters.Ecto.load_groupings(match_3)
   @doc """
   Executes clear all.
 
-iex> PrismaticAuth.Adapters.Ecto.clear_all(match_1)
+    iex> PrismaticAuth.Adapters.Ecto.clear_all(match_1)
     result
 
-iex> PrismaticAuth.Adapters.Ecto.clear_all(match_2)
+    iex> PrismaticAuth.Adapters.Ecto.clear_all(match_2)
     result
 
-iex> PrismaticAuth.Adapters.Ecto.clear_all(match_3)
+    iex> PrismaticAuth.Adapters.Ecto.clear_all(match_3)
     result
   """
   def clear_all(%{repo: nil} = state) do

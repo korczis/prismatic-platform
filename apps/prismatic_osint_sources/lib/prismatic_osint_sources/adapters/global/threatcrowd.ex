@@ -52,13 +52,13 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatCrowd do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.init([])
     result
   """
   def init(opts) do
@@ -74,13 +74,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -109,13 +109,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.run(arg_3, %{})
   @doc """
   Executes search domain.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_domain(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_domain(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_domain(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_domain(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_domain(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_domain(arg_3, %{})
     result
   """
   def search_domain(domain, state) do
@@ -129,13 +129,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_domain(arg_3, %{})
   @doc """
   Executes search ip.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_ip(arg_3, %{})
     result
   """
   def search_ip(ip, state) do
@@ -149,13 +149,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_ip(arg_3, %{})
   @doc """
   Executes search email.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_email("user1@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_email("user1@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_email("user2@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_email("user2@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_email("user3@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_email("user3@example.com", %{})
     result
   """
   def search_email(email, state) do
@@ -169,13 +169,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_email("user3@examp
   @doc """
   Executes search hash.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_hash(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_hash(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_hash(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_hash(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_hash(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatCrowd.search_hash(arg_3, %{})
     result
   """
   def search_hash(hash, state) do

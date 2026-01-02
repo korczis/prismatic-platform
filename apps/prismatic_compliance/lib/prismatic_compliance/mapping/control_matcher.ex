@@ -97,13 +97,13 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
   @doc """
   Executes evaluate control.
 
-iex> PrismaticCompliance.Mapping.ControlMatcher.evaluate_control(match_1, "id_1")
+    iex> PrismaticCompliance.Mapping.ControlMatcher.evaluate_control(match_1, "id_1")
     result
 
-iex> PrismaticCompliance.Mapping.ControlMatcher.evaluate_control(match_2, "id_2")
+    iex> PrismaticCompliance.Mapping.ControlMatcher.evaluate_control(match_2, "id_2")
     result
 
-iex> PrismaticCompliance.Mapping.ControlMatcher.evaluate_control(match_3, "id_3")
+    iex> PrismaticCompliance.Mapping.ControlMatcher.evaluate_control(match_3, "id_3")
     result
   """
   def evaluate_control(%Control{} = control, evidence) do
@@ -138,13 +138,13 @@ iex> PrismaticCompliance.Mapping.ControlMatcher.evaluate_control(match_3, "id_3"
   @doc """
   Executes match details.
 
-iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_1, "id_1")
+    iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_1, "id_1")
     result
 
-iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_2, "id_2")
+    iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_2, "id_2")
     result
 
-iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_3, "id_3")
+    iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_3, "id_3")
     result
   """
   def match_details(%Requirement{} = requirement, evidence) do

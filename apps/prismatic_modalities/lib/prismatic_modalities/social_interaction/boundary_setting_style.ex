@@ -31,13 +31,13 @@ defmodule PrismaticModalities.SocialInteraction.BoundarySettingStyle do
   @doc """
   Executes translate traits.
 
-iex> PrismaticModalities.SocialInteraction.BoundarySettingStyle.translate_traits(arg_1, arg_1)
+    iex> PrismaticModalities.SocialInteraction.BoundarySettingStyle.translate_traits(arg_1, arg_1)
     result
 
-iex> PrismaticModalities.SocialInteraction.BoundarySettingStyle.translate_traits(arg_2, arg_2)
+    iex> PrismaticModalities.SocialInteraction.BoundarySettingStyle.translate_traits(arg_2, arg_2)
     result
 
-iex> PrismaticModalities.SocialInteraction.BoundarySettingStyle.translate_traits(arg_3, arg_3)
+    iex> PrismaticModalities.SocialInteraction.BoundarySettingStyle.translate_traits(arg_3, arg_3)
     result
   """
   def translate_traits(trait_profile, context) do

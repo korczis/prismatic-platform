@@ -48,13 +48,13 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
   @doc """
   Starts link given opts.
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
   """
   def start_link(opts) do
@@ -66,13 +66,13 @@ iex> State.start_link([])
   @doc """
   Updates health given monitor and given resource type and given health status.
 
-iex> State.update_health(arg_1, arg_1, arg_1)
+    iex> State.update_health(arg_1, arg_1, arg_1)
     {:ok, updated}
 
-iex> State.update_health(arg_2, arg_2, arg_2)
+    iex> State.update_health(arg_2, arg_2, arg_2)
     {:ok, updated}
 
-iex> State.update_health(arg_3, arg_3, arg_3)
+    iex> State.update_health(arg_3, arg_3, arg_3)
     {:ok, updated}
   """
   def update_health(monitor, resource_type, health_status) do
@@ -83,13 +83,13 @@ iex> State.update_health(arg_3, arg_3, arg_3)
   @doc """
   Gets health given monitor and given resource type.
 
-iex> State.get_health(arg_1, arg_1)
+    iex> State.get_health(arg_1, arg_1)
     {:ok, result}
 
-iex> State.get_health(arg_2, arg_2)
+    iex> State.get_health(arg_2, arg_2)
     {:ok, result}
 
-iex> State.get_health(arg_3, arg_3)
+    iex> State.get_health(arg_3, arg_3)
     {:ok, result}
   """
   def get_health(monitor, resource_type) do
@@ -100,13 +100,13 @@ iex> State.get_health(arg_3, arg_3)
   @doc """
   Gets all health given monitor.
 
-iex> State.get_all_health(arg_1)
+    iex> State.get_all_health(arg_1)
     {:ok, result}
 
-iex> State.get_all_health(arg_2)
+    iex> State.get_all_health(arg_2)
     {:ok, result}
 
-iex> State.get_all_health(arg_3)
+    iex> State.get_all_health(arg_3)
     {:ok, result}
   """
   def get_all_health(monitor) do
@@ -117,13 +117,13 @@ iex> State.get_all_health(arg_3)
   @doc """
   Gets health history given monitor and given resource type.
 
-iex> State.get_health_history(arg_1, arg_1)
+    iex> State.get_health_history(arg_1, arg_1)
     {:ok, result}
 
-iex> State.get_health_history(arg_2, arg_2)
+    iex> State.get_health_history(arg_2, arg_2)
     {:ok, result}
 
-iex> State.get_health_history(arg_3, arg_3)
+    iex> State.get_health_history(arg_3, arg_3)
     {:ok, result}
   """
   def get_health_history(monitor, resource_type) do
@@ -134,13 +134,13 @@ iex> State.get_health_history(arg_3, arg_3)
   @doc """
   Executes trigger recovery.
 
-iex> State.trigger_recovery(arg_1, arg_1)
+    iex> State.trigger_recovery(arg_1, arg_1)
     result
 
-iex> State.trigger_recovery(arg_2, arg_2)
+    iex> State.trigger_recovery(arg_2, arg_2)
     result
 
-iex> State.trigger_recovery(arg_3, arg_3)
+    iex> State.trigger_recovery(arg_3, arg_3)
     result
   """
   def trigger_recovery(monitor, resource_type) do
@@ -151,13 +151,13 @@ iex> State.trigger_recovery(arg_3, arg_3)
   @doc """
   Sets alert threshold given monitor and given threshold type and given value.
 
-iex> State.set_alert_threshold(arg_1, arg_1, arg_1)
+    iex> State.set_alert_threshold(arg_1, arg_1, arg_1)
     result
 
-iex> State.set_alert_threshold(arg_2, arg_2, arg_2)
+    iex> State.set_alert_threshold(arg_2, arg_2, arg_2)
     result
 
-iex> State.set_alert_threshold(arg_3, arg_3, arg_3)
+    iex> State.set_alert_threshold(arg_3, arg_3, arg_3)
     result
   """
   def set_alert_threshold(monitor, threshold_type, value) do
@@ -171,13 +171,13 @@ iex> State.set_alert_threshold(arg_3, arg_3, arg_3)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -215,13 +215,13 @@ iex> State.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> State.handle_call(arg_1, arg_1, %{})
+    iex> State.handle_call(arg_1, arg_1, %{})
     result
 
-iex> State.handle_call(arg_2, arg_2, %{})
+    iex> State.handle_call(arg_2, arg_2, %{})
     result
 
-iex> State.handle_call(arg_3, arg_3, %{})
+    iex> State.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_all_health, _from, state) do
@@ -290,13 +290,13 @@ iex> State.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
   """
   def handle_info(:perform_health_monitoring, state) do
@@ -330,13 +330,13 @@ iex> State.handle_info(:value, %{})
   @doc """
   Executes terminate.
 
-iex> State.terminate(arg_1, %{})
+    iex> State.terminate(arg_1, %{})
     result
 
-iex> State.terminate(arg_2, %{})
+    iex> State.terminate(arg_2, %{})
     result
 
-iex> State.terminate(arg_3, %{})
+    iex> State.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

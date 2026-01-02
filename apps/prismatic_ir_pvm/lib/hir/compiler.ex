@@ -82,13 +82,13 @@ defmodule HIR.Compiler do
   @doc """
   Executes compile to mir.
 
-iex> HIR.Compiler.compile_to_mir(match_1)
+    iex> HIR.Compiler.compile_to_mir(match_1)
     result
 
-iex> HIR.Compiler.compile_to_mir(match_2)
+    iex> HIR.Compiler.compile_to_mir(match_2)
     result
 
-iex> HIR.Compiler.compile_to_mir(match_3)
+    iex> HIR.Compiler.compile_to_mir(match_3)
     result
   """
   def compile_to_mir(%Workflow{} = workflow) do

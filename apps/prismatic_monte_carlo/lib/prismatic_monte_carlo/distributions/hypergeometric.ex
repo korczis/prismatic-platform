@@ -230,13 +230,13 @@ defmodule PrismaticMonteCarlo.Distributions.Hypergeometric do
   @doc """
   Executes pdf.
 
-iex> PrismaticMonteCarlo.Distributions.Hypergeometric.pdf(match_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Hypergeometric.pdf(match_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Hypergeometric.pdf(match_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Hypergeometric.pdf(match_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Hypergeometric.pdf(match_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Hypergeometric.pdf(match_3, arg_3)
     result
   """
   def pdf(%__MODULE__{} = dist, x), do: pmf(dist, trunc(x))

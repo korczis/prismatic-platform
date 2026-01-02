@@ -83,13 +83,13 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.init([])
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.init([])
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.init([])
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.init([])
     result
   """
   def init(opts) do
@@ -112,13 +112,13 @@ iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -147,13 +147,13 @@ iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(arg_3, %{})
   @doc """
   Executes check.
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(arg_1, %{}, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(arg_2, %{}, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(arg_3, %{}, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(arg_3, %{}, arg_3)
     result
   """
   def check(ip, state, opts \\ []) do
@@ -167,13 +167,13 @@ iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(arg_3, %{}, arg_3)
   @doc """
   Checks cidr given cidr and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr("id_1", %{}, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr("id_1", %{}, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr("id_2", %{}, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr("id_2", %{}, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr("id_3", %{}, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr("id_3", %{}, arg_3)
     result
   """
   def check_cidr(cidr, state, opts \\ []) do
@@ -211,13 +211,13 @@ iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr("id_3", %{}, arg
   @doc """
   Gets blacklist given state.
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.get_blacklist(%{}, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.get_blacklist(%{}, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.get_blacklist(%{}, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.get_blacklist(%{}, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.get_blacklist(%{}, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.get_blacklist(%{}, arg_3)
     {:ok, result}
   """
   def get_blacklist(state, opts \\ []) do

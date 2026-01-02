@@ -173,13 +173,13 @@ defmodule Darwinization.Fitness do
   @doc """
   Computes score.
 
-iex> Darwinization.Fitness.compute_score(match_1)
+    iex> Darwinization.Fitness.compute_score(match_1)
     result
 
-iex> Darwinization.Fitness.compute_score(match_2)
+    iex> Darwinization.Fitness.compute_score(match_2)
     result
 
-iex> Darwinization.Fitness.compute_score(match_3)
+    iex> Darwinization.Fitness.compute_score(match_3)
     result
   """
   def compute_score(%FitnessStats{} = stats) do
@@ -234,13 +234,13 @@ iex> Darwinization.Fitness.compute_score(match_3)
   @doc """
   Executes score components.
 
-iex> Darwinization.Fitness.score_components(match_1)
+    iex> Darwinization.Fitness.score_components(match_1)
     result
 
-iex> Darwinization.Fitness.score_components(match_2)
+    iex> Darwinization.Fitness.score_components(match_2)
     result
 
-iex> Darwinization.Fitness.score_components(match_3)
+    iex> Darwinization.Fitness.score_components(match_3)
     result
   """
   def score_components(%FitnessStats{} = stats) do
@@ -291,13 +291,13 @@ iex> Darwinization.Fitness.score_components(match_3)
   @doc """
   Computes success rate score.
 
-iex> Darwinization.Fitness.compute_success_rate_score(match_1)
+    iex> Darwinization.Fitness.compute_success_rate_score(match_1)
     result
 
-iex> Darwinization.Fitness.compute_success_rate_score(match_2)
+    iex> Darwinization.Fitness.compute_success_rate_score(match_2)
     result
 
-iex> Darwinization.Fitness.compute_success_rate_score(match_3)
+    iex> Darwinization.Fitness.compute_success_rate_score(match_3)
     result
   """
   def compute_success_rate_score(%FitnessStats{} = stats) do
@@ -325,13 +325,13 @@ iex> Darwinization.Fitness.compute_success_rate_score(match_3)
   @doc """
   Computes performance score.
 
-iex> Darwinization.Fitness.compute_performance_score(match_1)
+    iex> Darwinization.Fitness.compute_performance_score(match_1)
     result
 
-iex> Darwinization.Fitness.compute_performance_score(match_2)
+    iex> Darwinization.Fitness.compute_performance_score(match_2)
     result
 
-iex> Darwinization.Fitness.compute_performance_score(match_3)
+    iex> Darwinization.Fitness.compute_performance_score(match_3)
     result
   """
   def compute_performance_score(%FitnessStats{} = stats) do
@@ -366,13 +366,13 @@ iex> Darwinization.Fitness.compute_performance_score(match_3)
   @doc """
   Computes cost score.
 
-iex> Darwinization.Fitness.compute_cost_score(match_1)
+    iex> Darwinization.Fitness.compute_cost_score(match_1)
     result
 
-iex> Darwinization.Fitness.compute_cost_score(match_2)
+    iex> Darwinization.Fitness.compute_cost_score(match_2)
     result
 
-iex> Darwinization.Fitness.compute_cost_score(match_3)
+    iex> Darwinization.Fitness.compute_cost_score(match_3)
     result
   """
   def compute_cost_score(%FitnessStats{} = stats) do
@@ -413,13 +413,13 @@ iex> Darwinization.Fitness.compute_cost_score(match_3)
   @doc """
   Computes quality score.
 
-iex> Darwinization.Fitness.compute_quality_score(match_1)
+    iex> Darwinization.Fitness.compute_quality_score(match_1)
     result
 
-iex> Darwinization.Fitness.compute_quality_score(match_2)
+    iex> Darwinization.Fitness.compute_quality_score(match_2)
     result
 
-iex> Darwinization.Fitness.compute_quality_score(match_3)
+    iex> Darwinization.Fitness.compute_quality_score(match_3)
     result
   """
   def compute_quality_score(%FitnessStats{} = stats) do
@@ -455,13 +455,13 @@ iex> Darwinization.Fitness.compute_quality_score(match_3)
   @doc """
   Executes rank lineages.
 
-iex> Darwinization.Fitness.rank_lineages(arg_1)
+    iex> Darwinization.Fitness.rank_lineages(arg_1)
     result
 
-iex> Darwinization.Fitness.rank_lineages(arg_2)
+    iex> Darwinization.Fitness.rank_lineages(arg_2)
     result
 
-iex> Darwinization.Fitness.rank_lineages(arg_3)
+    iex> Darwinization.Fitness.rank_lineages(arg_3)
     result
   """
   def rank_lineages(lineage_stats_pairs) when is_list(lineage_stats_pairs) do
@@ -560,13 +560,13 @@ iex> Darwinization.Fitness.rank_lineages(arg_3)
   @doc """
   Computes effective fitness.
 
-iex> Darwinization.Fitness.compute_effective_fitness(match_1)
+    iex> Darwinization.Fitness.compute_effective_fitness(match_1)
     result
 
-iex> Darwinization.Fitness.compute_effective_fitness(match_2)
+    iex> Darwinization.Fitness.compute_effective_fitness(match_2)
     result
 
-iex> Darwinization.Fitness.compute_effective_fitness(match_3)
+    iex> Darwinization.Fitness.compute_effective_fitness(match_3)
     result
   """
   def compute_effective_fitness(%FitnessStats{} = stats) do
@@ -604,13 +604,13 @@ iex> Darwinization.Fitness.compute_effective_fitness(match_3)
   @doc """
   Computes confidence factor.
 
-iex> Darwinization.Fitness.compute_confidence_factor(match_1)
+    iex> Darwinization.Fitness.compute_confidence_factor(match_1)
     result
 
-iex> Darwinization.Fitness.compute_confidence_factor(match_2)
+    iex> Darwinization.Fitness.compute_confidence_factor(match_2)
     result
 
-iex> Darwinization.Fitness.compute_confidence_factor(match_3)
+    iex> Darwinization.Fitness.compute_confidence_factor(match_3)
     result
   """
   def compute_confidence_factor(%FitnessStats{} = stats) do
@@ -701,13 +701,13 @@ iex> Darwinization.Fitness.compute_confidence_factor(match_3)
   @doc """
   Executes normalize.
 
-iex> Darwinization.Fitness.normalize(arg_1, arg_1)
+    iex> Darwinization.Fitness.normalize(arg_1, arg_1)
     result
 
-iex> Darwinization.Fitness.normalize(arg_2, arg_2)
+    iex> Darwinization.Fitness.normalize(arg_2, arg_2)
     result
 
-iex> Darwinization.Fitness.normalize(arg_3, arg_3)
+    iex> Darwinization.Fitness.normalize(arg_3, arg_3)
     result
   """
   def normalize(value, max_value) when is_number(value) and is_number(max_value) do
@@ -740,13 +740,13 @@ iex> Darwinization.Fitness.normalize(arg_3, arg_3)
   @doc """
   Executes normalize latency.
 
-iex> Darwinization.Fitness.normalize_latency(arg_1, arg_1)
+    iex> Darwinization.Fitness.normalize_latency(arg_1, arg_1)
     result
 
-iex> Darwinization.Fitness.normalize_latency(arg_2, arg_2)
+    iex> Darwinization.Fitness.normalize_latency(arg_2, arg_2)
     result
 
-iex> Darwinization.Fitness.normalize_latency(arg_3, arg_3)
+    iex> Darwinization.Fitness.normalize_latency(arg_3, arg_3)
     result
   """
   def normalize_latency(latency_ms, max_latency_ms) when is_number(latency_ms) do
@@ -774,13 +774,13 @@ iex> Darwinization.Fitness.normalize_latency(arg_3, arg_3)
   @doc """
   Executes normalize cost.
 
-iex> Darwinization.Fitness.normalize_cost(arg_1, arg_1)
+    iex> Darwinization.Fitness.normalize_cost(arg_1, arg_1)
     result
 
-iex> Darwinization.Fitness.normalize_cost(arg_2, arg_2)
+    iex> Darwinization.Fitness.normalize_cost(arg_2, arg_2)
     result
 
-iex> Darwinization.Fitness.normalize_cost(arg_3, arg_3)
+    iex> Darwinization.Fitness.normalize_cost(arg_3, arg_3)
     result
   """
   def normalize_cost(cost, max_cost) when is_number(cost) do

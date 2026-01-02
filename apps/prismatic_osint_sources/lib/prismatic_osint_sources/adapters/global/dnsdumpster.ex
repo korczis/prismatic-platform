@@ -53,13 +53,13 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.init([])
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.init([])
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.init([])
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.init([])
     result
   """
   def init(opts) do
@@ -75,13 +75,13 @@ iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -110,13 +110,13 @@ iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.run(arg_3, %{})
   @doc """
   Executes dns lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.dns_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.dns_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.dns_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.dns_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.dns_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.dns_lookup(arg_3, %{})
     result
   """
   def dns_lookup(domain, state) do
@@ -130,13 +130,13 @@ iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.dns_lookup(arg_3, %{})
   @doc """
   Finds subdomains given domain and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.find_subdomains(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.find_subdomains(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.find_subdomains(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.find_subdomains(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.find_subdomains(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.find_subdomains(arg_3, %{})
     {:ok, result}
   """
   def find_subdomains(domain, state) do
@@ -150,13 +150,13 @@ iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.find_subdomains(arg_3, %{
   @doc """
   Executes reverse dns.
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.reverse_dns(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.reverse_dns(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.reverse_dns(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.reverse_dns(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.reverse_dns(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.reverse_dns(arg_3, %{})
     result
   """
   def reverse_dns(ip, state) do
@@ -170,13 +170,13 @@ iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.reverse_dns(arg_3, %{})
   @doc """
   Executes zone transfer.
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.zone_transfer(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.zone_transfer(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.zone_transfer(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.zone_transfer(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.zone_transfer(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.zone_transfer(arg_3, %{})
     result
   """
   def zone_transfer(domain, state) do

@@ -235,13 +235,13 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   @doc """
   Executes enrich.
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.enrich(match_1, arg_1)
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.enrich(match_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.enrich(match_2, arg_2)
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.enrich(match_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.enrich(match_3, arg_3)
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.enrich(match_3, arg_3)
     result
   """
   def enrich(%__MODULE__{} = profile, enrichment_data) do
@@ -257,13 +257,13 @@ iex> PrismaticStorageCore.Canonical.EmailIntelligence.enrich(match_3, arg_3)
   @doc """
   Validates email given email address.
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.validate_email("user1@example.com")
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.validate_email("user1@example.com")
     {:ok, validated}
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.validate_email("user2@example.com")
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.validate_email("user2@example.com")
     {:ok, validated}
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.validate_email("user3@example.com")
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.validate_email("user3@example.com")
     {:ok, validated}
   """
   def validate_email(email_address) do
@@ -294,13 +294,13 @@ iex> PrismaticStorageCore.Canonical.EmailIntelligence.validate_email("user3@exam
   @doc """
   Calculates risk score.
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(match_1)
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(match_1)
     result
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(match_2)
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(match_2)
     result
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(match_3)
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(match_3)
     result
   """
   def calculate_risk_score(%__MODULE__{} = profile) do
@@ -320,13 +320,13 @@ iex> PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(match
   @doc """
   Executes extract searchable content.
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(match_1)
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(match_1)
     result
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(match_2)
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(match_2)
     result
 
-iex> PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(match_3)
+    iex> PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(match_3)
     result
   """
   def extract_searchable_content(%__MODULE__{} = profile) do

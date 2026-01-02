@@ -46,13 +46,13 @@ defmodule Prismatic.Blackboard do
   @doc """
   Executes child spec.
 
-iex> Prismatic.Blackboard.child_spec([])
+    iex> Prismatic.Blackboard.child_spec([])
     result
 
-iex> Prismatic.Blackboard.child_spec([])
+    iex> Prismatic.Blackboard.child_spec([])
     result
 
-iex> Prismatic.Blackboard.child_spec([])
+    iex> Prismatic.Blackboard.child_spec([])
     result
   """
   def child_spec(opts) do
@@ -70,13 +70,13 @@ iex> Prismatic.Blackboard.child_spec([])
   @doc """
   Starts link.
 
-iex> Prismatic.Blackboard.start_link(arg_1)
+    iex> Prismatic.Blackboard.start_link(arg_1)
     result
 
-iex> Prismatic.Blackboard.start_link(arg_2)
+    iex> Prismatic.Blackboard.start_link(arg_2)
     result
 
-iex> Prismatic.Blackboard.start_link(arg_3)
+    iex> Prismatic.Blackboard.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -88,13 +88,13 @@ iex> Prismatic.Blackboard.start_link(arg_3)
   @doc """
   Writes frame given frame id and given frame data.
 
-iex> Prismatic.Blackboard.write_frame("id_1", arg_1)
+    iex> Prismatic.Blackboard.write_frame("id_1", arg_1)
     result
 
-iex> Prismatic.Blackboard.write_frame("id_2", arg_2)
+    iex> Prismatic.Blackboard.write_frame("id_2", arg_2)
     result
 
-iex> Prismatic.Blackboard.write_frame("id_3", arg_3)
+    iex> Prismatic.Blackboard.write_frame("id_3", arg_3)
     result
   """
   def write_frame(frame_id, frame_data) when is_binary(frame_id) and is_map(frame_data) do
@@ -116,13 +116,13 @@ iex> Prismatic.Blackboard.write_frame("id_3", arg_3)
   @doc """
   Reads frame given frame id.
 
-iex> Prismatic.Blackboard.read_frame("id_1")
+    iex> Prismatic.Blackboard.read_frame("id_1")
     result
 
-iex> Prismatic.Blackboard.read_frame("id_2")
+    iex> Prismatic.Blackboard.read_frame("id_2")
     result
 
-iex> Prismatic.Blackboard.read_frame("id_3")
+    iex> Prismatic.Blackboard.read_frame("id_3")
     result
   """
   def read_frame(frame_id) when is_binary(frame_id) do
@@ -144,13 +144,13 @@ iex> Prismatic.Blackboard.read_frame("id_3")
   @doc """
   Lists frames detailed.
 
-iex> Prismatic.Blackboard.list_frames_detailed(arg_1)
+    iex> Prismatic.Blackboard.list_frames_detailed(arg_1)
     [...]
 
-iex> Prismatic.Blackboard.list_frames_detailed(arg_2)
+    iex> Prismatic.Blackboard.list_frames_detailed(arg_2)
     [...]
 
-iex> Prismatic.Blackboard.list_frames_detailed(arg_3)
+    iex> Prismatic.Blackboard.list_frames_detailed(arg_3)
     [...]
   """
   def list_frames_detailed(opts \\ []) do
@@ -172,13 +172,13 @@ iex> Prismatic.Blackboard.list_frames_detailed(arg_3)
   @doc """
   Updates frame detailed given frame id and given updates.
 
-iex> Prismatic.Blackboard.update_frame_detailed("id_1", ~D[2024-01-01])
+    iex> Prismatic.Blackboard.update_frame_detailed("id_1", ~D[2024-01-01])
     {:ok, updated}
 
-iex> Prismatic.Blackboard.update_frame_detailed("id_2", ~D[2024-01-02])
+    iex> Prismatic.Blackboard.update_frame_detailed("id_2", ~D[2024-01-02])
     {:ok, updated}
 
-iex> Prismatic.Blackboard.update_frame_detailed("id_3", ~D[2024-01-03])
+    iex> Prismatic.Blackboard.update_frame_detailed("id_3", ~D[2024-01-03])
     {:ok, updated}
   """
   def update_frame_detailed(frame_id, updates) when is_binary(frame_id) and is_map(updates) do
@@ -200,13 +200,13 @@ iex> Prismatic.Blackboard.update_frame_detailed("id_3", ~D[2024-01-03])
   @doc """
   Deletes frame given frame id.
 
-iex> Prismatic.Blackboard.delete_frame("id_1")
+    iex> Prismatic.Blackboard.delete_frame("id_1")
     :ok
 
-iex> Prismatic.Blackboard.delete_frame("id_2")
+    iex> Prismatic.Blackboard.delete_frame("id_2")
     :ok
 
-iex> Prismatic.Blackboard.delete_frame("id_3")
+    iex> Prismatic.Blackboard.delete_frame("id_3")
     :ok
   """
   def delete_frame(frame_id) when is_binary(frame_id) do
@@ -228,13 +228,13 @@ iex> Prismatic.Blackboard.delete_frame("id_3")
   @doc """
   Deletes frame detailed given frame id.
 
-iex> Prismatic.Blackboard.delete_frame_detailed("id_1")
+    iex> Prismatic.Blackboard.delete_frame_detailed("id_1")
     :ok
 
-iex> Prismatic.Blackboard.delete_frame_detailed("id_2")
+    iex> Prismatic.Blackboard.delete_frame_detailed("id_2")
     :ok
 
-iex> Prismatic.Blackboard.delete_frame_detailed("id_3")
+    iex> Prismatic.Blackboard.delete_frame_detailed("id_3")
     :ok
   """
   def delete_frame_detailed(frame_id) when is_binary(frame_id) do
@@ -256,13 +256,13 @@ iex> Prismatic.Blackboard.delete_frame_detailed("id_3")
   @doc """
   Executes clear frame.
 
-iex> Prismatic.Blackboard.clear_frame("id_1")
+    iex> Prismatic.Blackboard.clear_frame("id_1")
     result
 
-iex> Prismatic.Blackboard.clear_frame("id_2")
+    iex> Prismatic.Blackboard.clear_frame("id_2")
     result
 
-iex> Prismatic.Blackboard.clear_frame("id_3")
+    iex> Prismatic.Blackboard.clear_frame("id_3")
     result
   """
   def clear_frame(frame_id), do: delete_frame_detailed(frame_id)
@@ -272,13 +272,13 @@ iex> Prismatic.Blackboard.clear_frame("id_3")
   @doc """
   Executes subscribe.
 
-iex> Prismatic.Blackboard.subscribe(arg_1)
+    iex> Prismatic.Blackboard.subscribe(arg_1)
     result
 
-iex> Prismatic.Blackboard.subscribe(arg_2)
+    iex> Prismatic.Blackboard.subscribe(arg_2)
     result
 
-iex> Prismatic.Blackboard.subscribe(arg_3)
+    iex> Prismatic.Blackboard.subscribe(arg_3)
     result
   """
   def subscribe(frame_type) when is_atom(frame_type) do
@@ -301,13 +301,13 @@ iex> Prismatic.Blackboard.subscribe(arg_3)
   @doc """
   Executes unsubscribe.
 
-iex> Prismatic.Blackboard.unsubscribe("id_1")
+    iex> Prismatic.Blackboard.unsubscribe("id_1")
     result
 
-iex> Prismatic.Blackboard.unsubscribe("id_2")
+    iex> Prismatic.Blackboard.unsubscribe("id_2")
     result
 
-iex> Prismatic.Blackboard.unsubscribe("id_3")
+    iex> Prismatic.Blackboard.unsubscribe("id_3")
     result
   """
   def unsubscribe(subscription_id) when is_binary(subscription_id) do
@@ -356,13 +356,13 @@ iex> Prismatic.Blackboard.unsubscribe("id_3")
   @doc """
   Adds dependency given dependent key and given dependency key.
 
-iex> Prismatic.Blackboard.add_dependency(arg_1, arg_1)
+    iex> Prismatic.Blackboard.add_dependency(arg_1, arg_1)
     result
 
-iex> Prismatic.Blackboard.add_dependency(arg_2, arg_2)
+    iex> Prismatic.Blackboard.add_dependency(arg_2, arg_2)
     result
 
-iex> Prismatic.Blackboard.add_dependency(arg_3, arg_3)
+    iex> Prismatic.Blackboard.add_dependency(arg_3, arg_3)
     result
   """
   def add_dependency(dependent_key, dependency_key)
@@ -404,13 +404,13 @@ iex> Prismatic.Blackboard.add_dependency(arg_3, arg_3)
   @doc """
   Gets frames by type given frame type.
 
-iex> Prismatic.Blackboard.get_frames_by_type(arg_1)
+    iex> Prismatic.Blackboard.get_frames_by_type(arg_1)
     {:ok, result}
 
-iex> Prismatic.Blackboard.get_frames_by_type(arg_2)
+    iex> Prismatic.Blackboard.get_frames_by_type(arg_2)
     {:ok, result}
 
-iex> Prismatic.Blackboard.get_frames_by_type(arg_3)
+    iex> Prismatic.Blackboard.get_frames_by_type(arg_3)
     {:ok, result}
   """
   def get_frames_by_type(frame_type) when is_atom(frame_type) do
@@ -432,13 +432,13 @@ iex> Prismatic.Blackboard.get_frames_by_type(arg_3)
   @doc """
   Executes register ks.
 
-iex> Prismatic.Blackboard.register_ks(arg_1)
+    iex> Prismatic.Blackboard.register_ks(arg_1)
     result
 
-iex> Prismatic.Blackboard.register_ks(arg_2)
+    iex> Prismatic.Blackboard.register_ks(arg_2)
     result
 
-iex> Prismatic.Blackboard.register_ks(arg_3)
+    iex> Prismatic.Blackboard.register_ks(arg_3)
     result
   """
   def register_ks(module) when is_atom(module) do
@@ -461,13 +461,13 @@ iex> Prismatic.Blackboard.register_ks(arg_3)
   @doc """
   Executes unregister ks.
 
-iex> Prismatic.Blackboard.unregister_ks(arg_1)
+    iex> Prismatic.Blackboard.unregister_ks(arg_1)
     result
 
-iex> Prismatic.Blackboard.unregister_ks(arg_2)
+    iex> Prismatic.Blackboard.unregister_ks(arg_2)
     result
 
-iex> Prismatic.Blackboard.unregister_ks(arg_3)
+    iex> Prismatic.Blackboard.unregister_ks(arg_3)
     result
   """
   def unregister_ks(ks_atom) when is_atom(ks_atom) do
@@ -489,13 +489,13 @@ iex> Prismatic.Blackboard.unregister_ks(arg_3)
   @doc """
   Executes search frames.
 
-iex> Prismatic.Blackboard.search_frames(arg_1)
+    iex> Prismatic.Blackboard.search_frames(arg_1)
     result
 
-iex> Prismatic.Blackboard.search_frames(arg_2)
+    iex> Prismatic.Blackboard.search_frames(arg_2)
     result
 
-iex> Prismatic.Blackboard.search_frames(arg_3)
+    iex> Prismatic.Blackboard.search_frames(arg_3)
     result
   """
   def search_frames(filter_fn) when is_function(filter_fn) do
@@ -521,13 +521,13 @@ iex> Prismatic.Blackboard.search_frames(arg_3)
   @doc """
   Executes post frame.
 
-iex> Prismatic.Blackboard.post_frame(arg_1)
+    iex> Prismatic.Blackboard.post_frame(arg_1)
     result
 
-iex> Prismatic.Blackboard.post_frame(arg_2)
+    iex> Prismatic.Blackboard.post_frame(arg_2)
     result
 
-iex> Prismatic.Blackboard.post_frame(arg_3)
+    iex> Prismatic.Blackboard.post_frame(arg_3)
     result
   """
   def post_frame(frame) when is_map(frame) do
@@ -626,13 +626,13 @@ iex> Prismatic.Blackboard.post_frame(arg_3)
   @doc """
   Executes put.
 
-iex> Prismatic.Blackboard.put("name_1", arg_1, arg_1)
+    iex> Prismatic.Blackboard.put("name_1", arg_1, arg_1)
     result
 
-iex> Prismatic.Blackboard.put("name_2", arg_2, arg_2)
+    iex> Prismatic.Blackboard.put("name_2", arg_2, arg_2)
     result
 
-iex> Prismatic.Blackboard.put("name_3", arg_3, arg_3)
+    iex> Prismatic.Blackboard.put("name_3", arg_3, arg_3)
     result
   """
   def put(namespace, key, value) when is_atom(namespace) and is_atom(key) do
@@ -659,13 +659,13 @@ iex> Prismatic.Blackboard.put("name_3", arg_3, arg_3)
   @doc """
   Initializes  given opts.
 
-iex> Prismatic.Blackboard.init([])
+    iex> Prismatic.Blackboard.init([])
     result
 
-iex> Prismatic.Blackboard.init([])
+    iex> Prismatic.Blackboard.init([])
     result
 
-iex> Prismatic.Blackboard.init([])
+    iex> Prismatic.Blackboard.init([])
     result
   """
   def init(opts) do
@@ -696,13 +696,13 @@ iex> Prismatic.Blackboard.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> Prismatic.Blackboard.handle_call(:value, arg_1, %{})
+    iex> Prismatic.Blackboard.handle_call(:value, arg_1, %{})
     result
 
-iex> Prismatic.Blackboard.handle_call(:value, arg_2, %{})
+    iex> Prismatic.Blackboard.handle_call(:value, arg_2, %{})
     result
 
-iex> Prismatic.Blackboard.handle_call(:value, arg_3, %{})
+    iex> Prismatic.Blackboard.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_delegation_stats, _from, state) do
@@ -726,13 +726,13 @@ iex> Prismatic.Blackboard.handle_call(:value, arg_3, %{})
   @doc """
   Handles cast given  request and given state.
 
-iex> Prismatic.Blackboard.handle_cast(arg_1, %{})
+    iex> Prismatic.Blackboard.handle_cast(arg_1, %{})
     result
 
-iex> Prismatic.Blackboard.handle_cast(arg_2, %{})
+    iex> Prismatic.Blackboard.handle_cast(arg_2, %{})
     result
 
-iex> Prismatic.Blackboard.handle_cast(arg_3, %{})
+    iex> Prismatic.Blackboard.handle_cast(arg_3, %{})
     result
   """
   def handle_cast(_request, state) do
@@ -744,13 +744,13 @@ iex> Prismatic.Blackboard.handle_cast(arg_3, %{})
   @doc """
   Handles info given  info and given state.
 
-iex> Prismatic.Blackboard.handle_info(arg_1, %{})
+    iex> Prismatic.Blackboard.handle_info(arg_1, %{})
     result
 
-iex> Prismatic.Blackboard.handle_info(arg_2, %{})
+    iex> Prismatic.Blackboard.handle_info(arg_2, %{})
     result
 
-iex> Prismatic.Blackboard.handle_info(arg_3, %{})
+    iex> Prismatic.Blackboard.handle_info(arg_3, %{})
     result
   """
   def handle_info(_info, state) do

@@ -198,13 +198,13 @@ defmodule PrismaticMonteCarlo.Distributions.Geometric do
   @doc """
   Executes pdf.
 
-iex> PrismaticMonteCarlo.Distributions.Geometric.pdf(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Geometric.pdf(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Geometric.pdf(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Geometric.pdf(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Geometric.pdf(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Geometric.pdf(arg_3, arg_3)
     result
   """
   def pdf(dist, x) when is_integer(x), do: pmf(dist, x)

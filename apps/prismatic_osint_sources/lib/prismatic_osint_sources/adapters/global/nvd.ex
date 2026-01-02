@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.NVD do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.init([])
+    iex> PrismaticOsintSources.Adapters.Global.NVD.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.init([])
+    iex> PrismaticOsintSources.Adapters.Global.NVD.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.init([])
+    iex> PrismaticOsintSources.Adapters.Global.NVD.init([])
     result
   """
   def init(opts) do
@@ -79,13 +79,13 @@ iex> PrismaticOsintSources.Adapters.Global.NVD.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -114,13 +114,13 @@ iex> PrismaticOsintSources.Adapters.Global.NVD.run(arg_3, %{})
   @doc """
   Gets cve given cve id and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.get_cve("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.get_cve("id_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.get_cve("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.get_cve("id_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.get_cve("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.get_cve("id_3", %{})
     {:ok, result}
   """
   def get_cve(cve_id, state) do
@@ -135,13 +135,13 @@ iex> PrismaticOsintSources.Adapters.Global.NVD.get_cve("id_3", %{})
   @doc """
   Executes search keyword.
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.search_keyword(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.search_keyword(arg_1, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.search_keyword(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.search_keyword(arg_2, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.search_keyword(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.search_keyword(arg_3, [], %{})
     result
   """
   def search_keyword(keyword, opts, state) do
@@ -165,13 +165,13 @@ iex> PrismaticOsintSources.Adapters.Global.NVD.search_keyword(arg_3, [], %{})
   @doc """
   Executes search cpe.
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.search_cpe("name_1", [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.search_cpe("name_1", [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.search_cpe("name_2", [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.search_cpe("name_2", [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.search_cpe("name_3", [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.search_cpe("name_3", [], %{})
     result
   """
   def search_cpe(cpe_name, opts, state) do
@@ -193,13 +193,13 @@ iex> PrismaticOsintSources.Adapters.Global.NVD.search_cpe("name_3", [], %{})
   @doc """
   Executes search severity.
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.search_severity(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.search_severity(arg_1, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.search_severity(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.search_severity(arg_2, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NVD.search_severity(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NVD.search_severity(arg_3, [], %{})
     result
   """
   def search_severity(severity, opts, state) do

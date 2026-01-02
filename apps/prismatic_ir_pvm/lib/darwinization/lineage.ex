@@ -110,13 +110,13 @@ defmodule Darwinization.Lineage do
   @doc """
   Executes new.
 
-iex> Darwinization.Lineage.new(%{})
+    iex> Darwinization.Lineage.new(%{})
     result
 
-iex> Darwinization.Lineage.new(%{})
+    iex> Darwinization.Lineage.new(%{})
     result
 
-iex> Darwinization.Lineage.new(%{})
+    iex> Darwinization.Lineage.new(%{})
     result
   """
   def new(attrs) do
@@ -151,13 +151,13 @@ iex> Darwinization.Lineage.new(%{})
   @doc """
   Executes validate.
 
-iex> Darwinization.Lineage.validate(match_1)
+    iex> Darwinization.Lineage.validate(match_1)
     result
 
-iex> Darwinization.Lineage.validate(match_2)
+    iex> Darwinization.Lineage.validate(match_2)
     result
 
-iex> Darwinization.Lineage.validate(match_3)
+    iex> Darwinization.Lineage.validate(match_3)
     result
   """
   def validate(%Lineage{} = lineage) do
@@ -178,13 +178,13 @@ iex> Darwinization.Lineage.validate(match_3)
   @doc """
   Executes touch.
 
-iex> Darwinization.Lineage.touch(match_1)
+    iex> Darwinization.Lineage.touch(match_1)
     result
 
-iex> Darwinization.Lineage.touch(match_2)
+    iex> Darwinization.Lineage.touch(match_2)
     result
 
-iex> Darwinization.Lineage.touch(match_3)
+    iex> Darwinization.Lineage.touch(match_3)
     result
   """
   def touch(%Lineage{} = lineage) do
@@ -218,13 +218,13 @@ iex> Darwinization.Lineage.touch(match_3)
   @doc """
   Executes derive.
 
-iex> Darwinization.Lineage.derive(match_1, "id_1", arg_1)
+    iex> Darwinization.Lineage.derive(match_1, "id_1", arg_1)
     result
 
-iex> Darwinization.Lineage.derive(match_2, "id_2", arg_2)
+    iex> Darwinization.Lineage.derive(match_2, "id_2", arg_2)
     result
 
-iex> Darwinization.Lineage.derive(match_3, "id_3", arg_3)
+    iex> Darwinization.Lineage.derive(match_3, "id_3", arg_3)
     result
   """
   def derive(%Lineage{} = parent, overrides, version) when is_binary(version) do

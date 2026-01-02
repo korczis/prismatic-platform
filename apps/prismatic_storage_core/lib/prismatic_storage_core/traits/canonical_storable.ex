@@ -233,13 +233,13 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
   @doc """
   Executes default optimize cache.
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(arg_1, "id_1")
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(arg_1, "id_1")
     result
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(arg_2, "id_2")
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(arg_2, "id_2")
     result
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(arg_3, "id_3")
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(arg_3, "id_3")
     result
   """
   def default_optimize_cache(adapter, canonical_id) do
@@ -256,13 +256,13 @@ iex> PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(arg_3,
   @doc """
   Executes default refresh semantics.
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(arg_1, "id_1")
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(arg_1, "id_1")
     result
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(arg_2, "id_2")
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(arg_2, "id_2")
     result
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(arg_3, "id_3")
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(arg_3, "id_3")
     result
   """
   def default_refresh_semantics(adapter, canonical_id) do
@@ -281,13 +281,13 @@ iex> PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(arg
   @doc """
   Executes default validate integrity.
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(arg_1, arg_1)
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(arg_1, arg_1)
     result
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(arg_2, arg_2)
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(arg_2, arg_2)
     result
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(arg_3, arg_3)
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(arg_3, arg_3)
     result
   """
   def default_validate_integrity(adapter, target) do
@@ -334,13 +334,13 @@ iex> PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(ar
   @doc """
   Builds semantic query given text.
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(arg_1, arg_1, arg_1)
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(arg_1, arg_1, arg_1)
     %{...}
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(arg_2, arg_2, arg_2)
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(arg_2, arg_2, arg_2)
     %{...}
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(arg_3, arg_3, arg_3)
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(arg_3, arg_3, arg_3)
     %{...}
   """
   def build_semantic_query(text, categories \\ [], opts \\ []) do
@@ -369,13 +369,13 @@ iex> PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(arg_3, a
   @doc """
   Builds relationship query given source id.
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query("id_1", arg_1)
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query("id_1", arg_1)
     %{...}
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query("id_2", arg_2)
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query("id_2", arg_2)
     %{...}
 
-iex> PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query("id_3", arg_3)
+    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query("id_3", arg_3)
     %{...}
   """
   def build_relationship_query(source_id, opts \\ []) do

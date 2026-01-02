@@ -23,13 +23,13 @@ defmodule Mix.Tasks.Prismatic.Claude.Launch do
   @doc """
   Executes run.
 
-iex> Mix.Tasks.Prismatic.Claude.Launch.run(arg_1)
+    iex> Mix.Tasks.Prismatic.Claude.Launch.run(arg_1)
     result
 
-iex> Mix.Tasks.Prismatic.Claude.Launch.run(arg_2)
+    iex> Mix.Tasks.Prismatic.Claude.Launch.run(arg_2)
     result
 
-iex> Mix.Tasks.Prismatic.Claude.Launch.run(arg_3)
+    iex> Mix.Tasks.Prismatic.Claude.Launch.run(arg_3)
     result
   """
   def run(args) do

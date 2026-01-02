@@ -30,13 +30,13 @@ defmodule Mix.Tasks.Mcp.Load do
   @doc """
   Executes run.
 
-iex> Mix.Tasks.Mcp.Load.run(arg_1)
+    iex> Mix.Tasks.Mcp.Load.run(arg_1)
     result
 
-iex> Mix.Tasks.Mcp.Load.run(arg_2)
+    iex> Mix.Tasks.Mcp.Load.run(arg_2)
     result
 
-iex> Mix.Tasks.Mcp.Load.run(arg_3)
+    iex> Mix.Tasks.Mcp.Load.run(arg_3)
     result
   """
   def run(args) do

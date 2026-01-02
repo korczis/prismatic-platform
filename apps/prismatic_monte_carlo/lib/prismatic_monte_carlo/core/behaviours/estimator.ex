@@ -452,13 +452,13 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Estimator do
   @doc """
   Executes stream processor.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.stream_processor(arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.stream_processor(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.stream_processor(arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.stream_processor(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.stream_processor(arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.stream_processor(arg_3)
     result
   """
   def stream_processor(module) do
@@ -487,13 +487,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.stream_processor(arg_3)
   @doc """
   Starts accumulator given module.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.start_accumulator(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.start_accumulator(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.start_accumulator(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.start_accumulator(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.start_accumulator(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.start_accumulator(arg_3, arg_3)
     result
   """
   def start_accumulator(module, opts \\ []) do
@@ -519,13 +519,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.start_accumulator(arg_3, arg_
   @doc """
   Executes accumulator update.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_update([], arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_update([], arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_update([], arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_update([], arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_update([], arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_update([], arg_3)
     result
   """
   def accumulator_update(accumulator, value) do
@@ -549,13 +549,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_update([], arg_3)
   @doc """
   Executes accumulator get.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_get([])
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_get([])
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_get([])
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_get([])
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_get([])
+    iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_get([])
     result
   """
   def accumulator_get(accumulator) do

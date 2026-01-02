@@ -58,13 +58,13 @@ defmodule PrismaticCore.Agent.Metadata do
   @doc """
   Executes put.
 
-iex> PrismaticCore.Agent.Metadata.put("id_1", arg_1)
+    iex> PrismaticCore.Agent.Metadata.put("id_1", arg_1)
     result
 
-iex> PrismaticCore.Agent.Metadata.put("id_2", arg_2)
+    iex> PrismaticCore.Agent.Metadata.put("id_2", arg_2)
     result
 
-iex> PrismaticCore.Agent.Metadata.put("id_3", arg_3)
+    iex> PrismaticCore.Agent.Metadata.put("id_3", arg_3)
     result
   """
   def put(agent_id, metadata) do
@@ -81,13 +81,13 @@ iex> PrismaticCore.Agent.Metadata.put("id_3", arg_3)
   @doc """
   Executes get.
 
-iex> PrismaticCore.Agent.Metadata.get("id_1")
+    iex> PrismaticCore.Agent.Metadata.get("id_1")
     result
 
-iex> PrismaticCore.Agent.Metadata.get("id_2")
+    iex> PrismaticCore.Agent.Metadata.get("id_2")
     result
 
-iex> PrismaticCore.Agent.Metadata.get("id_3")
+    iex> PrismaticCore.Agent.Metadata.get("id_3")
     result
   """
   def get(agent_id) do
@@ -105,13 +105,13 @@ iex> PrismaticCore.Agent.Metadata.get("id_3")
   @doc """
   Executes delete.
 
-iex> PrismaticCore.Agent.Metadata.delete("id_1")
+    iex> PrismaticCore.Agent.Metadata.delete("id_1")
     result
 
-iex> PrismaticCore.Agent.Metadata.delete("id_2")
+    iex> PrismaticCore.Agent.Metadata.delete("id_2")
     result
 
-iex> PrismaticCore.Agent.Metadata.delete("id_3")
+    iex> PrismaticCore.Agent.Metadata.delete("id_3")
     result
   """
   def delete(agent_id) do

@@ -55,13 +55,13 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifTool do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.ExifTool.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ExifTool.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ExifTool.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ExifTool.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ExifTool.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ExifTool.init([])
     result
   """
   def init(opts) do
@@ -84,13 +84,13 @@ iex> PrismaticOsintSources.Adapters.Global.ExifTool.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.ExifTool.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ExifTool.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ExifTool.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ExifTool.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ExifTool.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ExifTool.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -120,13 +120,13 @@ iex> PrismaticOsintSources.Adapters.Global.ExifTool.run(arg_3, %{})
   @doc """
   Executes extract exif.
 
-iex> PrismaticOsintSources.Adapters.Global.ExifTool.extract_exif("/path/to/file_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ExifTool.extract_exif("/path/to/file_1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ExifTool.extract_exif("/path/to/file_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ExifTool.extract_exif("/path/to/file_2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ExifTool.extract_exif("/path/to/file_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ExifTool.extract_exif("/path/to/file_3", %{})
     result
   """
   def extract_exif(file_path, state) do

@@ -143,13 +143,13 @@ defmodule Prismatic.IR.BEAM.Capability do
   @doc """
   Executes new.
 
-iex> Prismatic.IR.BEAM.Capability.new(arg_1, fn x -> x end, arg_1, arg_1)
+    iex> Prismatic.IR.BEAM.Capability.new(arg_1, fn x -> x end, arg_1, arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Capability.new(arg_2, fn x -> x end, arg_2, arg_2)
+    iex> Prismatic.IR.BEAM.Capability.new(arg_2, fn x -> x end, arg_2, arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Capability.new(arg_3, fn x -> x end, arg_3, arg_3)
+    iex> Prismatic.IR.BEAM.Capability.new(arg_3, fn x -> x end, arg_3, arg_3)
     result
   """
   def new(module, function, arity, opts \\ []) do
@@ -186,13 +186,13 @@ iex> Prismatic.IR.BEAM.Capability.new(arg_3, fn x -> x end, arg_3, arg_3)
   @doc """
   Executes touch.
 
-iex> Prismatic.IR.BEAM.Capability.touch(match_1)
+    iex> Prismatic.IR.BEAM.Capability.touch(match_1)
     result
 
-iex> Prismatic.IR.BEAM.Capability.touch(match_2)
+    iex> Prismatic.IR.BEAM.Capability.touch(match_2)
     result
 
-iex> Prismatic.IR.BEAM.Capability.touch(match_3)
+    iex> Prismatic.IR.BEAM.Capability.touch(match_3)
     result
   """
   def touch(%__MODULE__{} = capability) do
@@ -206,13 +206,13 @@ iex> Prismatic.IR.BEAM.Capability.touch(match_3)
   @doc """
   Executes merge metadata.
 
-iex> Prismatic.IR.BEAM.Capability.merge_metadata(match_1, arg_1)
+    iex> Prismatic.IR.BEAM.Capability.merge_metadata(match_1, arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Capability.merge_metadata(match_2, arg_2)
+    iex> Prismatic.IR.BEAM.Capability.merge_metadata(match_2, arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Capability.merge_metadata(match_3, arg_3)
+    iex> Prismatic.IR.BEAM.Capability.merge_metadata(match_3, arg_3)
     result
   """
   def merge_metadata(%__MODULE__{beam_metadata: existing} = capability, new_metadata) do
@@ -239,13 +239,13 @@ iex> Prismatic.IR.BEAM.Capability.merge_metadata(match_3, arg_3)
   @doc """
   Converts to map.
 
-iex> Prismatic.IR.BEAM.Capability.to_map(match_1)
+    iex> Prismatic.IR.BEAM.Capability.to_map(match_1)
     converted_value
 
-iex> Prismatic.IR.BEAM.Capability.to_map(match_2)
+    iex> Prismatic.IR.BEAM.Capability.to_map(match_2)
     converted_value
 
-iex> Prismatic.IR.BEAM.Capability.to_map(match_3)
+    iex> Prismatic.IR.BEAM.Capability.to_map(match_3)
     converted_value
   """
   def to_map(%__MODULE__{} = capability) do
@@ -262,13 +262,13 @@ iex> Prismatic.IR.BEAM.Capability.to_map(match_3)
   @doc """
   Creates from map given map.
 
-iex> Prismatic.IR.BEAM.Capability.from_map(%{})
+    iex> Prismatic.IR.BEAM.Capability.from_map(%{})
     created_value
 
-iex> Prismatic.IR.BEAM.Capability.from_map(%{})
+    iex> Prismatic.IR.BEAM.Capability.from_map(%{})
     created_value
 
-iex> Prismatic.IR.BEAM.Capability.from_map(%{})
+    iex> Prismatic.IR.BEAM.Capability.from_map(%{})
     created_value
   """
   def from_map(map) when is_map(map) do

@@ -56,13 +56,13 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.init([])
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.init([])
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.init([])
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.init([])
     result
   """
   def init(opts) do
@@ -85,13 +85,13 @@ iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -120,13 +120,13 @@ iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.run(arg_3, %{}
   @doc """
   Executes search people.
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_people(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_people(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_people(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_people(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_people(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_people(arg_3, arg_3, %{})
     result
   """
   def search_people(query, opts \\ [], state) do
@@ -150,13 +150,13 @@ iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_people(
   @doc """
   Executes search companies.
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_companies(arg_1, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_companies(arg_1, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_companies(arg_2, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_companies(arg_2, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_companies(arg_3, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_companies(arg_3, arg_3, %{})
     result
   """
   def search_companies(query, opts \\ [], state) do

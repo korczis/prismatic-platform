@@ -14,13 +14,13 @@ defmodule PrismaticOsintCzechLegal.EntityResolver do
   @doc """
   Executes resolve person entities.
 
-iex> PrismaticOsintCzechLegal.EntityResolver.resolve_person_entities(arg_1)
+    iex> PrismaticOsintCzechLegal.EntityResolver.resolve_person_entities(arg_1)
     result
 
-iex> PrismaticOsintCzechLegal.EntityResolver.resolve_person_entities(arg_2)
+    iex> PrismaticOsintCzechLegal.EntityResolver.resolve_person_entities(arg_2)
     result
 
-iex> PrismaticOsintCzechLegal.EntityResolver.resolve_person_entities(arg_3)
+    iex> PrismaticOsintCzechLegal.EntityResolver.resolve_person_entities(arg_3)
     result
   """
   def resolve_person_entities(results) when is_map(results) do

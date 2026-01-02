@@ -43,13 +43,13 @@ defmodule PrismaticCore.Schema.ValidationChain do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.ValidationChain.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.ValidationChain.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.ValidationChain.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.ValidationChain.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.ValidationChain.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.ValidationChain.changeset(arg_3, %{})
     result
   """
   def changeset(chain, attrs) do
@@ -90,13 +90,13 @@ iex> PrismaticCore.Schema.ValidationChain.changeset(arg_3, %{})
   @doc """
   Creates changeset given attrs.
 
-iex> PrismaticCore.Schema.ValidationChain.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationChain.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.ValidationChain.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationChain.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.ValidationChain.create_changeset(%{})
+    iex> PrismaticCore.Schema.ValidationChain.create_changeset(%{})
     {:ok, struct}
   """
   def create_changeset(attrs) do
@@ -116,13 +116,13 @@ iex> PrismaticCore.Schema.ValidationChain.create_changeset(%{})
   @doc """
   Starts chain changeset given chain.
 
-iex> PrismaticCore.Schema.ValidationChain.start_chain_changeset(arg_1)
+    iex> PrismaticCore.Schema.ValidationChain.start_chain_changeset(arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationChain.start_chain_changeset(arg_2)
+    iex> PrismaticCore.Schema.ValidationChain.start_chain_changeset(arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationChain.start_chain_changeset(arg_3)
+    iex> PrismaticCore.Schema.ValidationChain.start_chain_changeset(arg_3)
     result
   """
   def start_chain_changeset(chain) do
@@ -138,13 +138,13 @@ iex> PrismaticCore.Schema.ValidationChain.start_chain_changeset(arg_3)
   @doc """
   Updates progress changeset given chain and given completed steps and given failed steps.
 
-iex> PrismaticCore.Schema.ValidationChain.update_progress_changeset(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.ValidationChain.update_progress_changeset(arg_1, arg_1, arg_1, arg_1)
     {:ok, updated}
 
-iex> PrismaticCore.Schema.ValidationChain.update_progress_changeset(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.ValidationChain.update_progress_changeset(arg_2, arg_2, arg_2, arg_2)
     {:ok, updated}
 
-iex> PrismaticCore.Schema.ValidationChain.update_progress_changeset(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.ValidationChain.update_progress_changeset(arg_3, arg_3, arg_3, arg_3)
     {:ok, updated}
   """
   def update_progress_changeset(chain, completed_steps, failed_steps, confidence_aggregate \\ nil) do
@@ -182,13 +182,13 @@ iex> PrismaticCore.Schema.ValidationChain.update_progress_changeset(arg_3, arg_3
   @doc """
   Executes complete chain changeset.
 
-iex> PrismaticCore.Schema.ValidationChain.complete_chain_changeset(arg_1, arg_1, "id_1", "id_1")
+    iex> PrismaticCore.Schema.ValidationChain.complete_chain_changeset(arg_1, arg_1, "id_1", "id_1")
     result
 
-iex> PrismaticCore.Schema.ValidationChain.complete_chain_changeset(arg_2, arg_2, "id_2", "id_2")
+    iex> PrismaticCore.Schema.ValidationChain.complete_chain_changeset(arg_2, arg_2, "id_2", "id_2")
     result
 
-iex> PrismaticCore.Schema.ValidationChain.complete_chain_changeset(arg_3, arg_3, "id_3", "id_3")
+    iex> PrismaticCore.Schema.ValidationChain.complete_chain_changeset(arg_3, arg_3, "id_3", "id_3")
     result
   """
   def complete_chain_changeset(chain, final_result, confidence_aggregate, weakest_link_confidence) do

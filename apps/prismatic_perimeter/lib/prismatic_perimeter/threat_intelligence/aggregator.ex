@@ -138,13 +138,13 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.start_link(arg_1)
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.start_link(arg_2)
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.start_link(arg_3)
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -169,13 +169,13 @@ iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.start_link(arg_3)
   @doc """
   Executes query.
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query(arg_1, arg_1)
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query(arg_2, arg_2)
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query(arg_3, arg_3)
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query(arg_3, arg_3)
     result
   """
   def query(domain, opts \\ []) do
@@ -202,13 +202,13 @@ iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query(arg_3, arg_3)
   @doc """
   Executes query ioc.
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query_ioc(arg_1, arg_1, arg_1)
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query_ioc(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query_ioc(arg_2, arg_2, arg_2)
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query_ioc(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query_ioc(arg_3, arg_3, arg_3)
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query_ioc(arg_3, arg_3, arg_3)
     result
   """
   def query_ioc(type, value, opts \\ []) do
@@ -240,13 +240,13 @@ iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query_ioc(arg_3, arg_3, ar
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.init([])
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.init([])
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.init([])
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.init([])
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.init([])
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.init([])
     result
   """
   def init(_opts) do
@@ -309,13 +309,13 @@ iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:feed_status, _from, state) do
@@ -327,13 +327,13 @@ iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_call({:ok, 3, []}, 
   @doc """
   Handles cast given state.
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_cast(:value, %{})
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_cast(:value, %{})
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_cast(:value, %{})
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_cast(:value, %{})
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_cast(:value, %{})
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_cast(:value, %{})
     result
   """
   def handle_cast(:refresh_feeds, state) do
@@ -347,13 +347,13 @@ iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_cast(:value, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_info(:value, %{})
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_info(:value, %{})
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_info(:value, %{})
     result
 
-iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_info(:value, %{})
+    iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_info(:value, %{})
     result
   """
   def handle_info(:refresh_feeds, state) do

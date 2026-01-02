@@ -25,13 +25,13 @@ defmodule LIR.Edge do
   @doc """
   Executes new.
 
-iex> LIR.Edge.new(arg_1)
+    iex> LIR.Edge.new(arg_1)
     result
 
-iex> LIR.Edge.new(arg_2)
+    iex> LIR.Edge.new(arg_2)
     result
 
-iex> LIR.Edge.new(arg_3)
+    iex> LIR.Edge.new(arg_3)
     result
   """
   def new(attrs \\ []) do
@@ -46,13 +46,13 @@ iex> LIR.Edge.new(arg_3)
   @doc """
   Converts to ir edge.
 
-iex> LIR.Edge.to_ir_edge(match_1)
+    iex> LIR.Edge.to_ir_edge(match_1)
     converted_value
 
-iex> LIR.Edge.to_ir_edge(match_2)
+    iex> LIR.Edge.to_ir_edge(match_2)
     converted_value
 
-iex> LIR.Edge.to_ir_edge(match_3)
+    iex> LIR.Edge.to_ir_edge(match_3)
     converted_value
   """
   def to_ir_edge(%__MODULE__{} = edge) do
@@ -72,13 +72,13 @@ iex> LIR.Edge.to_ir_edge(match_3)
   @doc """
   Creates from ir edge.
 
-iex> LIR.Edge.from_ir_edge(match_1)
+    iex> LIR.Edge.from_ir_edge(match_1)
     created_value
 
-iex> LIR.Edge.from_ir_edge(match_2)
+    iex> LIR.Edge.from_ir_edge(match_2)
     created_value
 
-iex> LIR.Edge.from_ir_edge(match_3)
+    iex> LIR.Edge.from_ir_edge(match_3)
     created_value
   """
   def from_ir_edge(%IR.Edge{} = edge) do

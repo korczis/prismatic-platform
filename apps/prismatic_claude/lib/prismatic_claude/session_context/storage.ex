@@ -106,13 +106,13 @@ defmodule PrismaticClaude.SessionContext.Storage do
   @doc """
   Gets session given id.
 
-iex> PrismaticClaude.SessionContext.Storage.get_session("id_1")
+    iex> PrismaticClaude.SessionContext.Storage.get_session("id_1")
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.Storage.get_session("id_2")
+    iex> PrismaticClaude.SessionContext.Storage.get_session("id_2")
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.Storage.get_session("id_3")
+    iex> PrismaticClaude.SessionContext.Storage.get_session("id_3")
     {:ok, result}
   """
   def get_session(id) do
@@ -134,13 +134,13 @@ iex> PrismaticClaude.SessionContext.Storage.get_session("id_3")
   @doc """
   Gets session by path given file path.
 
-iex> PrismaticClaude.SessionContext.Storage.get_session_by_path("/path/to/file_1")
+    iex> PrismaticClaude.SessionContext.Storage.get_session_by_path("/path/to/file_1")
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.Storage.get_session_by_path("/path/to/file_2")
+    iex> PrismaticClaude.SessionContext.Storage.get_session_by_path("/path/to/file_2")
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.Storage.get_session_by_path("/path/to/file_3")
+    iex> PrismaticClaude.SessionContext.Storage.get_session_by_path("/path/to/file_3")
     {:ok, result}
   """
   def get_session_by_path(file_path) do
@@ -204,13 +204,13 @@ iex> PrismaticClaude.SessionContext.Storage.get_session_by_path("/path/to/file_3
   @doc """
   Lists sessions.
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions(arg_1)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions(arg_1)
     [...]
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions(arg_2)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions(arg_2)
     [...]
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions(arg_3)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions(arg_3)
     [...]
   """
   def list_sessions(opts \\ []) do
@@ -239,13 +239,13 @@ iex> PrismaticClaude.SessionContext.Storage.list_sessions(arg_3)
   @doc """
   Lists sessions by date range given start date and given end date.
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_date_range(~D[2024-01-01], ~D[2024-01-01])
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_date_range(~D[2024-01-01], ~D[2024-01-01])
     [...]
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_date_range(~D[2024-01-02], ~D[2024-01-02])
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_date_range(~D[2024-01-02], ~D[2024-01-02])
     [...]
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_date_range(~D[2024-01-03], ~D[2024-01-03])
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_date_range(~D[2024-01-03], ~D[2024-01-03])
     [...]
   """
   def list_sessions_by_date_range(start_date, end_date) do
@@ -270,13 +270,13 @@ iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_date_range(~D[2024-
   @doc """
   Lists sessions by level given level.
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_level(arg_1)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_level(arg_1)
     [...]
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_level(arg_2)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_level(arg_2)
     [...]
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_level(arg_3)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_level(arg_3)
     [...]
   """
   def list_sessions_by_level(level) when level in 1..4 do
@@ -301,13 +301,13 @@ iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_level(arg_3)
   @doc """
   Lists sessions by tags given tags.
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_tags(arg_1)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_tags(arg_1)
     [...]
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_tags(arg_2)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_tags(arg_2)
     [...]
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_tags(arg_3)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_tags(arg_3)
     [...]
   """
   def list_sessions_by_tags(tags) when is_list(tags) do
@@ -332,13 +332,13 @@ iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_tags(arg_3)
   @doc """
   Lists sessions by quality given min score.
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_quality(arg_1)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_quality(arg_1)
     [...]
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_quality(arg_2)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_quality(arg_2)
     [...]
 
-iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_quality(arg_3)
+    iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_quality(arg_3)
     [...]
   """
   def list_sessions_by_quality(min_score) when min_score in 0..100 do
@@ -437,13 +437,13 @@ iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_quality(arg_3)
   @doc """
   Gets path for level given level.
 
-iex> PrismaticClaude.SessionContext.Storage.get_path_for_level(match_1, arg_1)
+    iex> PrismaticClaude.SessionContext.Storage.get_path_for_level(match_1, arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.Storage.get_path_for_level(match_2, arg_2)
+    iex> PrismaticClaude.SessionContext.Storage.get_path_for_level(match_2, arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.Storage.get_path_for_level(match_3, arg_3)
+    iex> PrismaticClaude.SessionContext.Storage.get_path_for_level(match_3, arg_3)
     {:ok, result}
   """
   def get_path_for_level(%SessionMetadata{} = session_metadata, level) do
@@ -503,13 +503,13 @@ iex> PrismaticClaude.SessionContext.Storage.get_path_for_level(match_3, arg_3)
   @doc """
   Gets directory for level given level.
 
-iex> PrismaticClaude.SessionContext.Storage.get_directory_for_level(arg_1)
+    iex> PrismaticClaude.SessionContext.Storage.get_directory_for_level(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.Storage.get_directory_for_level(arg_2)
+    iex> PrismaticClaude.SessionContext.Storage.get_directory_for_level(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.Storage.get_directory_for_level(arg_3)
+    iex> PrismaticClaude.SessionContext.Storage.get_directory_for_level(arg_3)
     {:ok, result}
   """
   def get_directory_for_level(level) do
@@ -624,13 +624,13 @@ iex> PrismaticClaude.SessionContext.Storage.get_directory_for_level(arg_3)
   @doc """
   Executes store ir.
 
-iex> PrismaticClaude.SessionContext.Storage.store_ir(arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.Storage.store_ir(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.Storage.store_ir(arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.Storage.store_ir(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.Storage.store_ir(arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.Storage.store_ir(arg_3, arg_3)
     result
   """
   def store_ir(ir_case, opts \\ []) do
@@ -683,13 +683,13 @@ iex> PrismaticClaude.SessionContext.Storage.store_ir(arg_3, arg_3)
   @doc """
   Loads ir given file path.
 
-iex> PrismaticClaude.SessionContext.Storage.load_ir("/path/to/file_1")
+    iex> PrismaticClaude.SessionContext.Storage.load_ir("/path/to/file_1")
     result
 
-iex> PrismaticClaude.SessionContext.Storage.load_ir("/path/to/file_2")
+    iex> PrismaticClaude.SessionContext.Storage.load_ir("/path/to/file_2")
     result
 
-iex> PrismaticClaude.SessionContext.Storage.load_ir("/path/to/file_3")
+    iex> PrismaticClaude.SessionContext.Storage.load_ir("/path/to/file_3")
     result
   """
   def load_ir(file_path) do

@@ -171,13 +171,13 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
   @doc """
   Executes filter.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.filter(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.filter(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.filter(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.filter(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.filter(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.filter(arg_3, arg_3)
     result
   """
   def filter(pipeline, pred) when is_function(pred, 1) do
@@ -208,13 +208,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.filter(arg_3, arg_3)
   @doc """
   Executes aggregate.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.aggregate(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.aggregate(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.aggregate(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.aggregate(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.aggregate(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.aggregate(arg_3, arg_3)
     result
   """
   def aggregate(pipeline, agg) when is_function(agg, 1) do
@@ -240,13 +240,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.aggregate(arg_3, arg_3)
   @doc """
   Executes tap.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.tap(arg_1, fn x -> x end)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.tap(arg_1, fn x -> x end)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.tap(arg_2, fn x -> x end)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.tap(arg_2, fn x -> x end)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.tap(arg_3, fn x -> x end)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.tap(arg_3, fn x -> x end)
     result
   """
   def tap(pipeline, fun) when is_function(fun, 1) do
@@ -422,13 +422,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.tap(arg_3, fn x -> x end)
   @doc """
   Executes sum.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.sum(arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.sum(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.sum(arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.sum(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.sum(arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.sum(arg_3)
     result
   """
   def sum(pipeline), do: aggregate(pipeline, &Enum.sum/1)
@@ -446,13 +446,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.sum(arg_3)
   @doc """
   Executes min max.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.min_max(arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.min_max(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.min_max(arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.min_max(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.min_max(arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.min_max(arg_3)
     result
   """
   def min_max(pipeline) do
@@ -468,13 +468,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.min_max(arg_3)
   @doc """
   Executes variance.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.variance(arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.variance(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.variance(arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.variance(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.variance(arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.variance(arg_3)
     result
   """
   def variance(pipeline) do
@@ -499,13 +499,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.variance(arg_3)
   @doc """
   Executes std dev.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.std_dev(arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.std_dev(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.std_dev(arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.std_dev(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.std_dev(arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.std_dev(arg_3)
     result
   """
   def std_dev(pipeline) do
@@ -560,13 +560,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.std_dev(arg_3)
   @doc """
   Executes statistics.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.statistics(arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.statistics(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.statistics(arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.statistics(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.statistics(arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.statistics(arg_3)
     result
   """
   def statistics(pipeline) do
@@ -664,13 +664,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.statistics(arg_3)
   @doc """
   Runs with checkpoints given pipeline and given n.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.run_with_checkpoints(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.run_with_checkpoints(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.run_with_checkpoints(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.run_with_checkpoints(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.run_with_checkpoints(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.run_with_checkpoints(arg_3, arg_3)
     result
   """
   def run_with_checkpoints(pipeline, n) when n > 0 do
@@ -784,13 +784,13 @@ iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.run_with_checkpoints(arg_3, arg_3
   @doc """
   Maps transforms given pipeline and given mapper.
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.map_transforms(arg_1, %{})
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.map_transforms(arg_1, %{})
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.map_transforms(arg_2, %{})
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.map_transforms(arg_2, %{})
     result
 
-iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.map_transforms(arg_3, %{})
+    iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.map_transforms(arg_3, %{})
     result
   """
   def map_transforms(pipeline, mapper) when is_function(mapper, 1) do

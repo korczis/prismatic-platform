@@ -116,13 +116,13 @@ defmodule PVM.PhoenixHealthDashboard do
   @doc """
   Starts link given opts.
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
   """
   def start_link(opts) do
@@ -137,13 +137,13 @@ iex> State.start_link([])
   @doc """
   Gets system status given dashboard.
 
-iex> State.get_system_status(arg_1)
+    iex> State.get_system_status(arg_1)
     {:ok, result}
 
-iex> State.get_system_status(arg_2)
+    iex> State.get_system_status(arg_2)
     {:ok, result}
 
-iex> State.get_system_status(arg_3)
+    iex> State.get_system_status(arg_3)
     {:ok, result}
   """
   def get_system_status(dashboard) when is_pid(dashboard) do
@@ -161,13 +161,13 @@ iex> State.get_system_status(arg_3)
   @doc """
   Gets component health given dashboard and given component.
 
-iex> State.get_component_health(arg_1, arg_1)
+    iex> State.get_component_health(arg_1, arg_1)
     {:ok, result}
 
-iex> State.get_component_health(arg_2, arg_2)
+    iex> State.get_component_health(arg_2, arg_2)
     {:ok, result}
 
-iex> State.get_component_health(arg_3, arg_3)
+    iex> State.get_component_health(arg_3, arg_3)
     {:ok, result}
   """
   def get_component_health(dashboard, component) when is_pid(dashboard) do
@@ -185,13 +185,13 @@ iex> State.get_component_health(arg_3, arg_3)
   @doc """
   Gets alerts given dashboard.
 
-iex> State.get_alerts(arg_1)
+    iex> State.get_alerts(arg_1)
     {:ok, result}
 
-iex> State.get_alerts(arg_2)
+    iex> State.get_alerts(arg_2)
     {:ok, result}
 
-iex> State.get_alerts(arg_3)
+    iex> State.get_alerts(arg_3)
     {:ok, result}
   """
   def get_alerts(dashboard) when is_pid(dashboard) do
@@ -209,13 +209,13 @@ iex> State.get_alerts(arg_3)
   @doc """
   Gets metrics given dashboard.
 
-iex> State.get_metrics(arg_1)
+    iex> State.get_metrics(arg_1)
     {:ok, result}
 
-iex> State.get_metrics(arg_2)
+    iex> State.get_metrics(arg_2)
     {:ok, result}
 
-iex> State.get_metrics(arg_3)
+    iex> State.get_metrics(arg_3)
     {:ok, result}
   """
   def get_metrics(dashboard) when is_pid(dashboard) do
@@ -245,13 +245,13 @@ iex> State.get_metrics(arg_3)
   @doc """
   Executes establish baseline.
 
-iex> State.establish_baseline(arg_1)
+    iex> State.establish_baseline(arg_1)
     result
 
-iex> State.establish_baseline(arg_2)
+    iex> State.establish_baseline(arg_2)
     result
 
-iex> State.establish_baseline(arg_3)
+    iex> State.establish_baseline(arg_3)
     result
   """
   def establish_baseline(dashboard) when is_pid(dashboard) do
@@ -269,13 +269,13 @@ iex> State.establish_baseline(arg_3)
   @doc """
   Executes generate health report.
 
-iex> State.generate_health_report(arg_1)
+    iex> State.generate_health_report(arg_1)
     result
 
-iex> State.generate_health_report(arg_2)
+    iex> State.generate_health_report(arg_2)
     result
 
-iex> State.generate_health_report(arg_3)
+    iex> State.generate_health_report(arg_3)
     result
   """
   def generate_health_report(dashboard) when is_pid(dashboard) do
@@ -293,13 +293,13 @@ iex> State.generate_health_report(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -334,13 +334,13 @@ iex> State.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> State.handle_call(:value, arg_1, %{})
+    iex> State.handle_call(:value, arg_1, %{})
     result
 
-iex> State.handle_call(:value, arg_2, %{})
+    iex> State.handle_call(:value, arg_2, %{})
     result
 
-iex> State.handle_call(:value, arg_3, %{})
+    iex> State.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_system_status, _from, state) do
@@ -388,13 +388,13 @@ iex> State.handle_call(:value, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
 
-iex> State.handle_info(:value, %{})
+    iex> State.handle_info(:value, %{})
     result
   """
   def handle_info(:perform_health_check, state) do
@@ -414,13 +414,13 @@ iex> State.handle_info(:value, %{})
   @doc """
   Executes terminate.
 
-iex> State.terminate(arg_1, %{})
+    iex> State.terminate(arg_1, %{})
     result
 
-iex> State.terminate(arg_2, %{})
+    iex> State.terminate(arg_2, %{})
     result
 
-iex> State.terminate(arg_3, %{})
+    iex> State.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

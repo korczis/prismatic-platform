@@ -71,13 +71,13 @@ defmodule PrismaticHawkeye.MultiTenant.Context do
   @doc """
   Sets tenant given tenant id.
 
-iex> PrismaticHawkeye.MultiTenant.Context.set_tenant("id_1")
+    iex> PrismaticHawkeye.MultiTenant.Context.set_tenant("id_1")
     result
 
-iex> PrismaticHawkeye.MultiTenant.Context.set_tenant("id_2")
+    iex> PrismaticHawkeye.MultiTenant.Context.set_tenant("id_2")
     result
 
-iex> PrismaticHawkeye.MultiTenant.Context.set_tenant("id_3")
+    iex> PrismaticHawkeye.MultiTenant.Context.set_tenant("id_3")
     result
   """
   def set_tenant(tenant_id) when is_binary(tenant_id) do
@@ -179,13 +179,13 @@ iex> PrismaticHawkeye.MultiTenant.Context.set_tenant("id_3")
   @doc """
   Returns with tenant given tenant id and given fun.
 
-iex> PrismaticHawkeye.MultiTenant.Context.with_tenant("id_1", fn x -> x end)
+    iex> PrismaticHawkeye.MultiTenant.Context.with_tenant("id_1", fn x -> x end)
     result
 
-iex> PrismaticHawkeye.MultiTenant.Context.with_tenant("id_2", fn x -> x end)
+    iex> PrismaticHawkeye.MultiTenant.Context.with_tenant("id_2", fn x -> x end)
     result
 
-iex> PrismaticHawkeye.MultiTenant.Context.with_tenant("id_3", fn x -> x end)
+    iex> PrismaticHawkeye.MultiTenant.Context.with_tenant("id_3", fn x -> x end)
     result
   """
   def with_tenant(tenant_id, fun) when is_binary(tenant_id) and is_function(fun, 0) do
@@ -217,13 +217,13 @@ iex> PrismaticHawkeye.MultiTenant.Context.with_tenant("id_3", fn x -> x end)
   @doc """
   Verifies tenant given expected tenant id.
 
-iex> PrismaticHawkeye.MultiTenant.Context.verify_tenant("id_1")
+    iex> PrismaticHawkeye.MultiTenant.Context.verify_tenant("id_1")
     result
 
-iex> PrismaticHawkeye.MultiTenant.Context.verify_tenant("id_2")
+    iex> PrismaticHawkeye.MultiTenant.Context.verify_tenant("id_2")
     result
 
-iex> PrismaticHawkeye.MultiTenant.Context.verify_tenant("id_3")
+    iex> PrismaticHawkeye.MultiTenant.Context.verify_tenant("id_3")
     result
   """
   def verify_tenant(expected_tenant_id) when is_binary(expected_tenant_id) do

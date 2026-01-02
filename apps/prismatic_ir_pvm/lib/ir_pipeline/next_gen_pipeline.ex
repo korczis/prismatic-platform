@@ -238,13 +238,13 @@ defmodule IRPipeline.NextGen do
   @doc """
   Starts link.
 
-iex> IRPipeline.NextGen.start_link(arg_1)
+    iex> IRPipeline.NextGen.start_link(arg_1)
     result
 
-iex> IRPipeline.NextGen.start_link(arg_2)
+    iex> IRPipeline.NextGen.start_link(arg_2)
     result
 
-iex> IRPipeline.NextGen.start_link(arg_3)
+    iex> IRPipeline.NextGen.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -281,13 +281,13 @@ iex> IRPipeline.NextGen.start_link(arg_3)
   @doc """
   Executes execute.
 
-iex> IRPipeline.NextGen.execute(arg_1, arg_1)
+    iex> IRPipeline.NextGen.execute(arg_1, arg_1)
     result
 
-iex> IRPipeline.NextGen.execute(arg_2, arg_2)
+    iex> IRPipeline.NextGen.execute(arg_2, arg_2)
     result
 
-iex> IRPipeline.NextGen.execute(arg_3, arg_3)
+    iex> IRPipeline.NextGen.execute(arg_3, arg_3)
     result
   """
   def execute(intent, opts \\ []) do
@@ -313,13 +313,13 @@ iex> IRPipeline.NextGen.execute(arg_3, arg_3)
   @doc """
   Executes evolve best case.
 
-iex> IRPipeline.NextGen.evolve_best_case(arg_1, arg_1)
+    iex> IRPipeline.NextGen.evolve_best_case(arg_1, arg_1)
     result
 
-iex> IRPipeline.NextGen.evolve_best_case(arg_2, arg_2)
+    iex> IRPipeline.NextGen.evolve_best_case(arg_2, arg_2)
     result
 
-iex> IRPipeline.NextGen.evolve_best_case(arg_3, arg_3)
+    iex> IRPipeline.NextGen.evolve_best_case(arg_3, arg_3)
     result
   """
   def evolve_best_case(task_type, opts \\ []) do
@@ -343,13 +343,13 @@ iex> IRPipeline.NextGen.evolve_best_case(arg_3, arg_3)
   @doc """
   Executes propagate pattern.
 
-iex> IRPipeline.NextGen.propagate_pattern(match_1, arg_1)
+    iex> IRPipeline.NextGen.propagate_pattern(match_1, arg_1)
     result
 
-iex> IRPipeline.NextGen.propagate_pattern(match_2, arg_2)
+    iex> IRPipeline.NextGen.propagate_pattern(match_2, arg_2)
     result
 
-iex> IRPipeline.NextGen.propagate_pattern(match_3, arg_3)
+    iex> IRPipeline.NextGen.propagate_pattern(match_3, arg_3)
     result
   """
   def propagate_pattern(%IRCase{} = ir_case, opts \\ []) do
@@ -367,13 +367,13 @@ iex> IRPipeline.NextGen.propagate_pattern(match_3, arg_3)
   @doc """
   Gets status.
 
-iex> IRPipeline.NextGen.get_status(arg_1)
+    iex> IRPipeline.NextGen.get_status(arg_1)
     {:ok, result}
 
-iex> IRPipeline.NextGen.get_status(arg_2)
+    iex> IRPipeline.NextGen.get_status(arg_2)
     {:ok, result}
 
-iex> IRPipeline.NextGen.get_status(arg_3)
+    iex> IRPipeline.NextGen.get_status(arg_3)
     {:ok, result}
   """
   def get_status(server \\ __MODULE__) do
@@ -387,13 +387,13 @@ iex> IRPipeline.NextGen.get_status(arg_3)
   @doc """
   Gets evolution trajectory given task type.
 
-iex> IRPipeline.NextGen.get_evolution_trajectory(arg_1)
+    iex> IRPipeline.NextGen.get_evolution_trajectory(arg_1)
     {:ok, result}
 
-iex> IRPipeline.NextGen.get_evolution_trajectory(arg_2)
+    iex> IRPipeline.NextGen.get_evolution_trajectory(arg_2)
     {:ok, result}
 
-iex> IRPipeline.NextGen.get_evolution_trajectory(arg_3)
+    iex> IRPipeline.NextGen.get_evolution_trajectory(arg_3)
     {:ok, result}
   """
   def get_evolution_trajectory(task_type) do
@@ -417,13 +417,13 @@ iex> IRPipeline.NextGen.get_evolution_trajectory(arg_3)
   @doc """
   Executes coordinate agents.
 
-iex> IRPipeline.NextGen.coordinate_agents(arg_1, arg_1)
+    iex> IRPipeline.NextGen.coordinate_agents(arg_1, arg_1)
     result
 
-iex> IRPipeline.NextGen.coordinate_agents(arg_2, arg_2)
+    iex> IRPipeline.NextGen.coordinate_agents(arg_2, arg_2)
     result
 
-iex> IRPipeline.NextGen.coordinate_agents(arg_3, arg_3)
+    iex> IRPipeline.NextGen.coordinate_agents(arg_3, arg_3)
     result
   """
   def coordinate_agents(task, opts \\ []) do
@@ -439,13 +439,13 @@ iex> IRPipeline.NextGen.coordinate_agents(arg_3, arg_3)
   @doc """
   Initializes  given opts.
 
-iex> IRPipeline.NextGen.init([])
+    iex> IRPipeline.NextGen.init([])
     result
 
-iex> IRPipeline.NextGen.init([])
+    iex> IRPipeline.NextGen.init([])
     result
 
-iex> IRPipeline.NextGen.init([])
+    iex> IRPipeline.NextGen.init([])
     result
   """
   def init(opts) do
@@ -596,13 +596,13 @@ iex> IRPipeline.NextGen.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> IRPipeline.NextGen.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> IRPipeline.NextGen.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> IRPipeline.NextGen.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> IRPipeline.NextGen.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> IRPipeline.NextGen.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> IRPipeline.NextGen.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_status, _from, state) do

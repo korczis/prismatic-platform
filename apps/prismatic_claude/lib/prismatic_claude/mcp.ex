@@ -58,13 +58,13 @@ defmodule PrismaticClaude.MCP do
   @doc """
   Executes route energy.
 
-iex> PrismaticClaude.MCP.route_energy(match_1)
+    iex> PrismaticClaude.MCP.route_energy(match_1)
     result
 
-iex> PrismaticClaude.MCP.route_energy(match_2)
+    iex> PrismaticClaude.MCP.route_energy(match_2)
     result
 
-iex> PrismaticClaude.MCP.route_energy(match_3)
+    iex> PrismaticClaude.MCP.route_energy(match_3)
     result
   """
   def route_energy(%TaskContext{} = task_context) do
@@ -116,13 +116,13 @@ iex> PrismaticClaude.MCP.route_energy(match_3)
   @doc """
   Executes analyze and plan.
 
-iex> PrismaticClaude.MCP.analyze_and_plan(match_1)
+    iex> PrismaticClaude.MCP.analyze_and_plan(match_1)
     result
 
-iex> PrismaticClaude.MCP.analyze_and_plan(match_2)
+    iex> PrismaticClaude.MCP.analyze_and_plan(match_2)
     result
 
-iex> PrismaticClaude.MCP.analyze_and_plan(match_3)
+    iex> PrismaticClaude.MCP.analyze_and_plan(match_3)
     result
   """
   def analyze_and_plan(%TaskContext{} = context) do
@@ -309,13 +309,13 @@ iex> PrismaticClaude.MCP.analyze_and_plan(match_3)
   @doc """
   Executes routing plan given routing plan.
 
-iex> PrismaticClaude.MCP.execute_routing_plan(match_1, arg_1)
+    iex> PrismaticClaude.MCP.execute_routing_plan(match_1, arg_1)
     result
 
-iex> PrismaticClaude.MCP.execute_routing_plan(match_2, arg_2)
+    iex> PrismaticClaude.MCP.execute_routing_plan(match_2, arg_2)
     result
 
-iex> PrismaticClaude.MCP.execute_routing_plan(match_3, arg_3)
+    iex> PrismaticClaude.MCP.execute_routing_plan(match_3, arg_3)
     result
   """
   def execute_routing_plan(%TaskContext{} = context, routing_plan) do
@@ -441,13 +441,13 @@ iex> PrismaticClaude.MCP.execute_routing_plan(match_3, arg_3)
   @doc """
   Executes agent given agent spec and given context.
 
-iex> PrismaticClaude.MCP.execute_agent(arg_1, arg_1)
+    iex> PrismaticClaude.MCP.execute_agent(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.MCP.execute_agent(arg_2, arg_2)
+    iex> PrismaticClaude.MCP.execute_agent(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.MCP.execute_agent(arg_3, arg_3)
+    iex> PrismaticClaude.MCP.execute_agent(arg_3, arg_3)
     result
   """
   def execute_agent(agent_spec, context) when is_map(agent_spec) and is_map(context) do
@@ -575,13 +575,13 @@ iex> PrismaticClaude.MCP.execute_agent(arg_3, arg_3)
   @doc """
   Executes route to agent.
 
-iex> PrismaticClaude.MCP.route_to_agent(match_1, "id_1")
+    iex> PrismaticClaude.MCP.route_to_agent(match_1, "id_1")
     result
 
-iex> PrismaticClaude.MCP.route_to_agent(match_2, "id_2")
+    iex> PrismaticClaude.MCP.route_to_agent(match_2, "id_2")
     result
 
-iex> PrismaticClaude.MCP.route_to_agent(match_3, "id_3")
+    iex> PrismaticClaude.MCP.route_to_agent(match_3, "id_3")
     result
   """
   def route_to_agent(%TaskContext{} = context, agent_id) do
@@ -1058,13 +1058,13 @@ iex> PrismaticClaude.MCP.route_to_agent(match_3, "id_3")
   @doc """
   Executes maybe switch model.
 
-iex> PrismaticClaude.MCP.maybe_switch_model(match_1, arg_1)
+    iex> PrismaticClaude.MCP.maybe_switch_model(match_1, arg_1)
     result
 
-iex> PrismaticClaude.MCP.maybe_switch_model(match_2, arg_2)
+    iex> PrismaticClaude.MCP.maybe_switch_model(match_2, arg_2)
     result
 
-iex> PrismaticClaude.MCP.maybe_switch_model(match_3, arg_3)
+    iex> PrismaticClaude.MCP.maybe_switch_model(match_3, arg_3)
     result
   """
   def maybe_switch_model(%TaskContext{} = context, current_model) do

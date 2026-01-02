@@ -125,13 +125,13 @@ defmodule EpRun.V1 do
   @doc """
   Adds artifact.
 
-iex> EpRun.V1.add_artifact(match_1, match_1)
+    iex> EpRun.V1.add_artifact(match_1, match_1)
     result
 
-iex> EpRun.V1.add_artifact(match_2, match_2)
+    iex> EpRun.V1.add_artifact(match_2, match_2)
     result
 
-iex> EpRun.V1.add_artifact(match_3, match_3)
+    iex> EpRun.V1.add_artifact(match_3, match_3)
     result
   """
   def add_artifact(%__MODULE__{artifacts: artifacts} = run, %Artifact{} = artifact) do
@@ -156,13 +156,13 @@ iex> EpRun.V1.add_artifact(match_3, match_3)
   @doc """
   Updates scores given new scores.
 
-iex> EpRun.V1.update_scores(match_1, arg_1)
+    iex> EpRun.V1.update_scores(match_1, arg_1)
     {:ok, updated}
 
-iex> EpRun.V1.update_scores(match_2, arg_2)
+    iex> EpRun.V1.update_scores(match_2, arg_2)
     {:ok, updated}
 
-iex> EpRun.V1.update_scores(match_3, arg_3)
+    iex> EpRun.V1.update_scores(match_3, arg_3)
     {:ok, updated}
   """
   def update_scores(%__MODULE__{} = run, new_scores) when is_map(new_scores) do
@@ -190,13 +190,13 @@ iex> EpRun.V1.update_scores(match_3, arg_3)
   @doc """
   Executes current stage.
 
-iex> EpRun.V1.current_stage(%nil{})
+    iex> EpRun.V1.current_stage(%nil{})
     result
 
-iex> EpRun.V1.current_stage(%nil{})
+    iex> EpRun.V1.current_stage(%nil{})
     result
 
-iex> EpRun.V1.current_stage(%nil{})
+    iex> EpRun.V1.current_stage(%nil{})
     result
   """
   def current_stage(%__MODULE__{timeline: []}) do
@@ -223,13 +223,13 @@ iex> EpRun.V1.current_stage(%nil{})
   @doc """
   Executes total duration ms.
 
-iex> EpRun.V1.total_duration_ms(%nil{})
+    iex> EpRun.V1.total_duration_ms(%nil{})
     result
 
-iex> EpRun.V1.total_duration_ms(%nil{})
+    iex> EpRun.V1.total_duration_ms(%nil{})
     result
 
-iex> EpRun.V1.total_duration_ms(%nil{})
+    iex> EpRun.V1.total_duration_ms(%nil{})
     result
   """
   def total_duration_ms(%__MODULE__{timeline: timeline}) when length(timeline) < 2 do

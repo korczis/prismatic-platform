@@ -68,13 +68,13 @@ defmodule PrismaticClaude.SessionContext.Compressor.Summarizer do
   @doc """
   Executes summarize verbose.
 
-iex> PrismaticClaude.SessionContext.Compressor.Summarizer.summarize_verbose(arg_1)
+    iex> PrismaticClaude.SessionContext.Compressor.Summarizer.summarize_verbose(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.Compressor.Summarizer.summarize_verbose(arg_2)
+    iex> PrismaticClaude.SessionContext.Compressor.Summarizer.summarize_verbose(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.Compressor.Summarizer.summarize_verbose(arg_3)
+    iex> PrismaticClaude.SessionContext.Compressor.Summarizer.summarize_verbose(arg_3)
     result
   """
   def summarize_verbose(sections) when is_map(sections) do

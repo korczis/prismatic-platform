@@ -237,13 +237,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
   @doc """
   Gets politician connections given ico.
 
-iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections(arg_3)
     {:ok, result}
   """
   def get_politician_connections(ico) when is_binary(ico) do
@@ -280,13 +280,13 @@ iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections
   @doc """
   Executes search subsidies.
 
-iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(arg_3, arg_3)
     result
   """
   def search_subsidies(ico, opts \\ []) do
@@ -395,13 +395,13 @@ iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(arg_3, ar
   @doc """
   Gets company profile given ico.
 
-iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company_profile(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company_profile(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company_profile(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company_profile(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company_profile(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company_profile(arg_3)
     {:ok, result}
   """
   def get_company_profile(ico) when is_binary(ico) do

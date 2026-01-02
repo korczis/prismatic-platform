@@ -37,13 +37,13 @@ defmodule PrismaticModalities.TraitBridge do
   @doc """
   Executes traits to profile.
 
-iex> PrismaticModalities.TraitBridge.traits_to_profile(arg_1)
+    iex> PrismaticModalities.TraitBridge.traits_to_profile(arg_1)
     result
 
-iex> PrismaticModalities.TraitBridge.traits_to_profile(arg_2)
+    iex> PrismaticModalities.TraitBridge.traits_to_profile(arg_2)
     result
 
-iex> PrismaticModalities.TraitBridge.traits_to_profile(arg_3)
+    iex> PrismaticModalities.TraitBridge.traits_to_profile(arg_3)
     result
   """
   def traits_to_profile(traits) when is_map(traits) do
@@ -62,13 +62,13 @@ iex> PrismaticModalities.TraitBridge.traits_to_profile(arg_3)
   @doc """
   Executes translate to modalities.
 
-iex> PrismaticModalities.TraitBridge.translate_to_modalities(arg_1, arg_1)
+    iex> PrismaticModalities.TraitBridge.translate_to_modalities(arg_1, arg_1)
     result
 
-iex> PrismaticModalities.TraitBridge.translate_to_modalities(arg_2, arg_2)
+    iex> PrismaticModalities.TraitBridge.translate_to_modalities(arg_2, arg_2)
     result
 
-iex> PrismaticModalities.TraitBridge.translate_to_modalities(arg_3, arg_3)
+    iex> PrismaticModalities.TraitBridge.translate_to_modalities(arg_3, arg_3)
     result
   """
   def translate_to_modalities(traits, context \\ %{}) do
@@ -83,13 +83,13 @@ iex> PrismaticModalities.TraitBridge.translate_to_modalities(arg_3, arg_3)
   @doc """
   Executes behavioral description.
 
-iex> PrismaticModalities.TraitBridge.behavioral_description(arg_1, arg_1, arg_1)
+    iex> PrismaticModalities.TraitBridge.behavioral_description(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticModalities.TraitBridge.behavioral_description(arg_2, arg_2, arg_2)
+    iex> PrismaticModalities.TraitBridge.behavioral_description(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticModalities.TraitBridge.behavioral_description(arg_3, arg_3, arg_3)
+    iex> PrismaticModalities.TraitBridge.behavioral_description(arg_3, arg_3, arg_3)
     result
   """
   def behavioral_description(traits, context \\ %{}, opts \\ []) do
@@ -104,13 +104,13 @@ iex> PrismaticModalities.TraitBridge.behavioral_description(arg_3, arg_3, arg_3)
   @doc """
   Executes dominant modalities.
 
-iex> PrismaticModalities.TraitBridge.dominant_modalities(arg_1, arg_1, arg_1)
+    iex> PrismaticModalities.TraitBridge.dominant_modalities(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticModalities.TraitBridge.dominant_modalities(arg_2, arg_2, arg_2)
+    iex> PrismaticModalities.TraitBridge.dominant_modalities(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticModalities.TraitBridge.dominant_modalities(arg_3, arg_3, arg_3)
+    iex> PrismaticModalities.TraitBridge.dominant_modalities(arg_3, arg_3, arg_3)
     result
   """
   def dominant_modalities(traits, context \\ %{}, count \\ 5) do
@@ -129,13 +129,13 @@ iex> PrismaticModalities.TraitBridge.dominant_modalities(arg_3, arg_3, arg_3)
   @doc """
   Executes behavioral profile.
 
-iex> PrismaticModalities.TraitBridge.behavioral_profile(arg_1, arg_1)
+    iex> PrismaticModalities.TraitBridge.behavioral_profile(arg_1, arg_1)
     result
 
-iex> PrismaticModalities.TraitBridge.behavioral_profile(arg_2, arg_2)
+    iex> PrismaticModalities.TraitBridge.behavioral_profile(arg_2, arg_2)
     result
 
-iex> PrismaticModalities.TraitBridge.behavioral_profile(arg_3, arg_3)
+    iex> PrismaticModalities.TraitBridge.behavioral_profile(arg_3, arg_3)
     result
   """
   def behavioral_profile(traits, context \\ %{}) do
@@ -150,13 +150,13 @@ iex> PrismaticModalities.TraitBridge.behavioral_profile(arg_3, arg_3)
   @doc """
   Executes express in situation.
 
-iex> PrismaticModalities.TraitBridge.express_in_situation(arg_1, arg_1)
+    iex> PrismaticModalities.TraitBridge.express_in_situation(arg_1, arg_1)
     result
 
-iex> PrismaticModalities.TraitBridge.express_in_situation(arg_2, arg_2)
+    iex> PrismaticModalities.TraitBridge.express_in_situation(arg_2, arg_2)
     result
 
-iex> PrismaticModalities.TraitBridge.express_in_situation(arg_3, arg_3)
+    iex> PrismaticModalities.TraitBridge.express_in_situation(arg_3, arg_3)
     result
   """
   def express_in_situation(traits, situation) do

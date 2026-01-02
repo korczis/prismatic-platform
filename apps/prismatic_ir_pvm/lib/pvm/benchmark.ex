@@ -127,13 +127,13 @@ defmodule PVM.Benchmark do
   @doc """
   Runs all.
 
-iex> PVM.Benchmark.run_all(arg_1)
+    iex> PVM.Benchmark.run_all(arg_1)
     result
 
-iex> PVM.Benchmark.run_all(arg_2)
+    iex> PVM.Benchmark.run_all(arg_2)
     result
 
-iex> PVM.Benchmark.run_all(arg_3)
+    iex> PVM.Benchmark.run_all(arg_3)
     result
   """
   def run_all(opts \\ []) do
@@ -820,13 +820,13 @@ iex> PVM.Benchmark.run_all(arg_3)
   @doc """
   Executes generate report.
 
-iex> PVM.Benchmark.generate_report(arg_1)
+    iex> PVM.Benchmark.generate_report(arg_1)
     result
 
-iex> PVM.Benchmark.generate_report(arg_2)
+    iex> PVM.Benchmark.generate_report(arg_2)
     result
 
-iex> PVM.Benchmark.generate_report(arg_3)
+    iex> PVM.Benchmark.generate_report(arg_3)
     result
   """
   def generate_report(results) do

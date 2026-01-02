@@ -112,13 +112,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   @doc """
   Starts link.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.start_link(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.start_link(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.start_link(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.start_link(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.start_link(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -130,13 +130,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.init([])
     result
   """
   def init(_opts) do
@@ -179,13 +179,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.init([])
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -221,13 +221,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.search(arg_3, arg_3)
   @doc """
   Executes search enhanced.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.search_enhanced(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.search_enhanced(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.search_enhanced(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.search_enhanced(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.search_enhanced(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.search_enhanced(arg_3, arg_3)
     result
   """
   def search_enhanced(query, opts \\ []) do
@@ -258,13 +258,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.search_enhanced(arg_3, arg_3)
   @doc """
   Gets enhanced details given company id.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_enhanced_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_enhanced_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_enhanced_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_enhanced_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_enhanced_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_enhanced_details("id_3", arg_3)
     {:ok, result}
   """
   def get_enhanced_details(company_id, opts \\ []) do
@@ -297,13 +297,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.get_enhanced_details("id_3", a
   @doc """
   Executes bulk search.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.bulk_search("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.bulk_search("id_1", arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.bulk_search("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.bulk_search("id_2", arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.bulk_search("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.bulk_search("id_3", arg_3)
     result
   """
   def bulk_search(identifiers, opts \\ []) do
@@ -324,13 +324,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.bulk_search("id_3", arg_3)
   @doc """
   Gets ml insights given company id.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights("id_3", arg_3)
     {:ok, result}
   """
   def get_ml_insights(company_id, _opts \\ []) do
@@ -342,13 +342,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights("id_3", arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, opts \\ []) do
@@ -419,13 +419,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.get_details("id_3", arg_3)
   @doc """
   Gets ownership structure given company id.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ownership_structure("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ownership_structure("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ownership_structure("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ownership_structure("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ownership_structure("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ownership_structure("id_3", arg_3)
     {:ok, result}
   """
   def get_ownership_structure(company_id, opts \\ []) do
@@ -442,13 +442,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ownership_structure("id_3"
   @doc """
   Gets documents given company id.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_documents("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_documents("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_documents("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_documents("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.get_documents("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.get_documents("id_3", arg_3)
     {:ok, result}
   """
   def get_documents(company_id, opts \\ []) do
@@ -528,13 +528,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.get_documents("id_3", arg_3)
   @doc """
   Executes determine search type.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(arg_1, :value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(arg_1, :value)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(arg_2, :value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(arg_2, :value)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(arg_3, :value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(arg_3, :value)
     result
   """
   def determine_search_type(query, :auto_detect) do
@@ -590,13 +590,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(arg_3, :
   @doc """
   Executes extract cookies.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_cookies(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_cookies(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_cookies(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_cookies(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_cookies(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_cookies(arg_3)
     result
   """
   def extract_cookies(headers) do
@@ -612,13 +612,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_cookies(arg_3)
   @doc """
   Parses cookie given cookie string.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(arg_1)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(arg_2)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(arg_3)
     {:ok, parsed}
   """
   def parse_cookie(cookie_string) when is_binary(cookie_string) do
@@ -670,13 +670,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(arg_3)
   @doc """
   Builds search params given query.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.build_search_params(arg_1, :value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.build_search_params(arg_1, :value)
     %{...}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.build_search_params(arg_2, :value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.build_search_params(arg_2, :value)
     %{...}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.build_search_params(arg_3, :value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.build_search_params(arg_3, :value)
     %{...}
   """
   def build_search_params(query, :name) do
@@ -701,13 +701,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.build_search_params(arg_3, :va
   @doc """
   Builds headers given session.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.build_headers(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.build_headers(arg_1)
     %{...}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.build_headers(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.build_headers(arg_2)
     %{...}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.build_headers(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.build_headers(arg_3)
     %{...}
   """
   def build_headers(session) do
@@ -727,13 +727,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.build_headers(arg_3)
   @doc """
   Executes lookup cache.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.lookup_cache(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.lookup_cache(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.lookup_cache(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.lookup_cache(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.lookup_cache(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.lookup_cache(arg_3)
     result
   """
   def lookup_cache(cache_key) do
@@ -869,13 +869,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.lookup_cache(arg_3)
   @doc """
   Executes extract company id from link.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(:value)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(:value)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(:value)
     result
   """
   def extract_company_id_from_link(nil), do: "UNKNOWN_#{:rand.uniform(99999)}"
@@ -902,13 +902,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(:
   @doc """
   Executes extract ico from row.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_ico_from_row(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_ico_from_row(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_ico_from_row(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_ico_from_row(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_ico_from_row(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_ico_from_row(arg_3)
     result
   """
   def extract_ico_from_row(cells) do
@@ -929,13 +929,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_ico_from_row(arg_3)
   @doc """
   Executes extract legal form.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_legal_form(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_legal_form(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_legal_form(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_legal_form(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_legal_form(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_legal_form(arg_3)
     result
   """
   def extract_legal_form(cells) do
@@ -953,13 +953,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_legal_form(arg_3)
   @doc """
   Executes extract court from row.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_court_from_row(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_court_from_row(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_court_from_row(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_court_from_row(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_court_from_row(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_court_from_row(arg_3)
     result
   """
   def extract_court_from_row(cells) do
@@ -1026,13 +1026,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_court_from_row(arg_3)
   @doc """
   Executes extract text.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_text(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_text(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_text(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_text(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_text(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_text(arg_3, arg_3)
     result
   """
   def extract_text(document, selectors) when is_binary(selectors) do
@@ -1126,13 +1126,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_text(arg_3, arg_3)
   @doc """
   Executes extract executive info.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_executive_info(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_executive_info(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_executive_info(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_executive_info(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_executive_info(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_executive_info(arg_3)
     result
   """
   def extract_executive_info(element) do
@@ -1304,13 +1304,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_executive_info(arg_3)
   @doc """
   Executes extract structured owner.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_structured_owner(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_structured_owner(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_structured_owner(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_structured_owner(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_structured_owner(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_structured_owner(arg_3)
     result
   """
   def extract_structured_owner(element) do
@@ -1347,13 +1347,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_structured_owner(arg_3
   @doc """
   Executes extract company status.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_status(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_status(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_status(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_status(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_status(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_status(arg_3)
     result
   """
   def extract_company_status(document) do
@@ -1380,13 +1380,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_status(arg_3)
   @doc """
   Parses czech date.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(:value)
     {:ok, parsed}
   """
   def parse_czech_date(nil), do: nil
@@ -1419,13 +1419,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(:value)
   @doc """
   Parses share capital amount.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(:value)
     {:ok, parsed}
   """
   def parse_share_capital_amount(nil), do: Decimal.new("0")
@@ -1449,13 +1449,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(:va
   @doc """
   Parses share count.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(:value)
     {:ok, parsed}
   """
   def parse_share_count(nil), do: nil
@@ -1474,13 +1474,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(:value)
   @doc """
   Parses monetary value.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(:value)
     {:ok, parsed}
   """
   def parse_monetary_value(nil), do: nil
@@ -1504,13 +1504,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(:value)
   @doc """
   Parses percentage.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(:value)
     {:ok, parsed}
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(:value)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(:value)
     {:ok, parsed}
   """
   def parse_percentage(nil), do: nil
@@ -1538,13 +1538,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(:value)
   @doc """
   Executes clean name.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.clean_name("name_1")
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.clean_name("name_1")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.clean_name("name_2")
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.clean_name("name_2")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.clean_name("name_3")
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.clean_name("name_3")
     result
   """
   def clean_name(name) do
@@ -1575,13 +1575,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.clean_name("name_3")
   @doc """
   Executes extract document info.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_document_info(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_document_info(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_document_info(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_document_info(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_document_info(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_document_info(arg_3)
     result
   """
   def extract_document_info(element) do
@@ -1619,13 +1619,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_document_info(arg_3)
   @doc """
   Calculates ownership percentages given owners and given  share capital.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(arg_3, arg_3)
     result
   """
   def calculate_ownership_percentages(owners, _share_capital)
@@ -1654,13 +1654,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentage
   @doc """
   Executes format search result.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.format_search_result(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.format_search_result(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.format_search_result(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.format_search_result(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.format_search_result(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.format_search_result(arg_3)
     result
   """
   def format_search_result(company) do
@@ -1694,13 +1694,13 @@ iex> PrismaticOsintSources.Adapters.Czech.Justice.format_search_result(arg_3)
   @doc """
   Calculates confidence given company.
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_confidence(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_confidence(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_confidence(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_confidence(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_confidence(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_confidence(arg_3)
     result
   """
   def calculate_confidence(company) do

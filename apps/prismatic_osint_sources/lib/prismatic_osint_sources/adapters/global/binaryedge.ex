@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.init([])
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.run(arg_3, %{})
   @doc """
   Executes query host.
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(arg_3, %{})
     result
   """
   def query_host(ip, state) do
@@ -138,13 +138,13 @@ iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(arg_3, %{})
   @doc """
   Executes query host historical.
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(arg_3, %{})
     result
   """
   def query_host_historical(ip, state) do
@@ -158,13 +158,13 @@ iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(arg_
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.search(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.search(arg_1, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.search(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.search(arg_2, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.search(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.search(arg_3, [], %{})
     result
   """
   def search(query, opts, state) do
@@ -180,13 +180,13 @@ iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.search(arg_3, [], %{})
   @doc """
   Executes subdomains.
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(arg_3, %{})
     result
   """
   def subdomains(domain, state) do
@@ -200,13 +200,13 @@ iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(arg_3, %{})
   @doc """
   Executes domain dns.
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(arg_3, %{})
     result
   """
   def domain_dns(domain, state) do
@@ -220,13 +220,13 @@ iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(arg_3, %{})
   @doc """
   Executes dataleaks email.
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email("user1@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email("user1@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email("user2@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email("user2@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email("user3@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email("user3@example.com", %{})
     result
   """
   def dataleaks_email(email, state) do
@@ -240,13 +240,13 @@ iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email("user3@exa
   @doc """
   Executes torrents ip.
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.torrents_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.torrents_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.torrents_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.torrents_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.torrents_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.torrents_ip(arg_3, %{})
     result
   """
   def torrents_ip(ip, state) do

@@ -15,13 +15,13 @@ defmodule PrismaticLean4.TheoremLoader do
   @doc """
   Starts link given opts.
 
-iex> PrismaticLean4.TheoremLoader.start_link([])
+    iex> PrismaticLean4.TheoremLoader.start_link([])
     result
 
-iex> PrismaticLean4.TheoremLoader.start_link([])
+    iex> PrismaticLean4.TheoremLoader.start_link([])
     result
 
-iex> PrismaticLean4.TheoremLoader.start_link([])
+    iex> PrismaticLean4.TheoremLoader.start_link([])
     result
   """
   def start_link(opts) do
@@ -47,13 +47,13 @@ iex> PrismaticLean4.TheoremLoader.start_link([])
   @doc """
   Gets theorem given file name.
 
-iex> PrismaticLean4.TheoremLoader.get_theorem("name_1")
+    iex> PrismaticLean4.TheoremLoader.get_theorem("name_1")
     {:ok, result}
 
-iex> PrismaticLean4.TheoremLoader.get_theorem("name_2")
+    iex> PrismaticLean4.TheoremLoader.get_theorem("name_2")
     {:ok, result}
 
-iex> PrismaticLean4.TheoremLoader.get_theorem("name_3")
+    iex> PrismaticLean4.TheoremLoader.get_theorem("name_3")
     {:ok, result}
   """
   def get_theorem(file_name) do
@@ -75,13 +75,13 @@ iex> PrismaticLean4.TheoremLoader.get_theorem("name_3")
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticLean4.TheoremLoader.init([])
+    iex> PrismaticLean4.TheoremLoader.init([])
     result
 
-iex> PrismaticLean4.TheoremLoader.init([])
+    iex> PrismaticLean4.TheoremLoader.init([])
     result
 
-iex> PrismaticLean4.TheoremLoader.init([])
+    iex> PrismaticLean4.TheoremLoader.init([])
     result
   """
   def init(_opts) do
@@ -134,13 +134,13 @@ iex> PrismaticLean4.TheoremLoader.init([])
   @doc """
   Handles cast given state.
 
-iex> PrismaticLean4.TheoremLoader.handle_cast(:value, %{})
+    iex> PrismaticLean4.TheoremLoader.handle_cast(:value, %{})
     result
 
-iex> PrismaticLean4.TheoremLoader.handle_cast(:value, %{})
+    iex> PrismaticLean4.TheoremLoader.handle_cast(:value, %{})
     result
 
-iex> PrismaticLean4.TheoremLoader.handle_cast(:value, %{})
+    iex> PrismaticLean4.TheoremLoader.handle_cast(:value, %{})
     result
   """
   def handle_cast(:reload, state) do
@@ -154,13 +154,13 @@ iex> PrismaticLean4.TheoremLoader.handle_cast(:value, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticLean4.TheoremLoader.handle_info(:value, %{})
+    iex> PrismaticLean4.TheoremLoader.handle_info(:value, %{})
     result
 
-iex> PrismaticLean4.TheoremLoader.handle_info(:value, %{})
+    iex> PrismaticLean4.TheoremLoader.handle_info(:value, %{})
     result
 
-iex> PrismaticLean4.TheoremLoader.handle_info(:value, %{})
+    iex> PrismaticLean4.TheoremLoader.handle_info(:value, %{})
     result
   """
   def handle_info(:load_initial_theorems, state) do

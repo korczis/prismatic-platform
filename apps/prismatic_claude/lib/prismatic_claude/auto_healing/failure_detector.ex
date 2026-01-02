@@ -187,13 +187,13 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.start_link(arg_1)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.start_link(arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.start_link(arg_2)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.start_link(arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.start_link(arg_3)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -207,13 +207,13 @@ iex> PrismaticClaude.AutoHealing.FailureDetector.start_link(arg_3)
   @doc """
   Checks component given component.
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.check_component(arg_1)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.check_component(arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.check_component(arg_2)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.check_component(arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.check_component(arg_3)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.check_component(arg_3)
     result
   """
   def check_component(component) do
@@ -227,13 +227,13 @@ iex> PrismaticClaude.AutoHealing.FailureDetector.check_component(arg_3)
   @doc """
   Executes report failure.
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.report_failure(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.report_failure(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.report_failure(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.report_failure(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.report_failure(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.report_failure(arg_3, arg_3, arg_3)
     result
   """
   def report_failure(component, message, opts \\ []) do
@@ -247,13 +247,13 @@ iex> PrismaticClaude.AutoHealing.FailureDetector.report_failure(arg_3, arg_3, ar
   @doc """
   Gets failure history.
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(arg_1)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(arg_2)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(arg_3)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(arg_3)
     {:ok, result}
   """
   def get_failure_history(opts \\ []) do
@@ -291,13 +291,13 @@ iex> PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(arg_3)
   @doc """
   Gets component baseline given component.
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(arg_1)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(arg_1)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(arg_2)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(arg_2)
     {:ok, result}
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(arg_3)
+    iex> PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(arg_3)
     {:ok, result}
   """
   def get_component_baseline(component) do
@@ -311,13 +311,13 @@ iex> PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.init([])
+    iex> PrismaticClaude.AutoHealing.FailureDetector.init([])
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.init([])
+    iex> PrismaticClaude.AutoHealing.FailureDetector.init([])
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.init([])
+    iex> PrismaticClaude.AutoHealing.FailureDetector.init([])
     result
   """
   def init(opts) do
@@ -372,13 +372,13 @@ iex> PrismaticClaude.AutoHealing.FailureDetector.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:detect_anomalies, _from, state) do
@@ -449,13 +449,13 @@ iex> PrismaticClaude.AutoHealing.FailureDetector.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.AutoHealing.FailureDetector.handle_info(:value, %{})
+    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_info(:value, %{})
     result
   """
   def handle_info(:perform_detection, state) do

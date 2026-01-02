@@ -73,13 +73,13 @@ defmodule PVM.ProcessPool do
   @doc """
   Starts link.
 
-iex> PVM.ProcessPool.start_link(arg_1)
+    iex> PVM.ProcessPool.start_link(arg_1)
     result
 
-iex> PVM.ProcessPool.start_link(arg_2)
+    iex> PVM.ProcessPool.start_link(arg_2)
     result
 
-iex> PVM.ProcessPool.start_link(arg_3)
+    iex> PVM.ProcessPool.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -96,13 +96,13 @@ iex> PVM.ProcessPool.start_link(arg_3)
   @doc """
   Executes execute.
 
-iex> PVM.ProcessPool.execute("name_1", ~T[12:00:01], arg_1)
+    iex> PVM.ProcessPool.execute("name_1", ~T[12:00:01], arg_1)
     result
 
-iex> PVM.ProcessPool.execute("name_2", ~T[12:00:02], arg_2)
+    iex> PVM.ProcessPool.execute("name_2", ~T[12:00:02], arg_2)
     result
 
-iex> PVM.ProcessPool.execute("name_3", ~T[12:00:03], arg_3)
+    iex> PVM.ProcessPool.execute("name_3", ~T[12:00:03], arg_3)
     result
   """
   def execute(pool_name, runtime, instruction) do
@@ -167,13 +167,13 @@ iex> PVM.ProcessPool.execute("name_3", ~T[12:00:03], arg_3)
   @doc """
   Executes pipeline given pool name and given runtime and given instructions.
 
-iex> PVM.ProcessPool.execute_pipeline("name_1", ~T[12:00:01], arg_1, arg_1)
+    iex> PVM.ProcessPool.execute_pipeline("name_1", ~T[12:00:01], arg_1, arg_1)
     result
 
-iex> PVM.ProcessPool.execute_pipeline("name_2", ~T[12:00:02], arg_2, arg_2)
+    iex> PVM.ProcessPool.execute_pipeline("name_2", ~T[12:00:02], arg_2, arg_2)
     result
 
-iex> PVM.ProcessPool.execute_pipeline("name_3", ~T[12:00:03], arg_3, arg_3)
+    iex> PVM.ProcessPool.execute_pipeline("name_3", ~T[12:00:03], arg_3, arg_3)
     result
   """
   def execute_pipeline(pool_name, runtime, instructions, opts \\ []) do
@@ -214,13 +214,13 @@ iex> PVM.ProcessPool.execute_pipeline("name_3", ~T[12:00:03], arg_3, arg_3)
   @doc """
   Gets stats given pool name.
 
-iex> PVM.ProcessPool.get_stats("name_1")
+    iex> PVM.ProcessPool.get_stats("name_1")
     {:ok, result}
 
-iex> PVM.ProcessPool.get_stats("name_2")
+    iex> PVM.ProcessPool.get_stats("name_2")
     {:ok, result}
 
-iex> PVM.ProcessPool.get_stats("name_3")
+    iex> PVM.ProcessPool.get_stats("name_3")
     {:ok, result}
   """
   def get_stats(pool_name) do
@@ -237,13 +237,13 @@ iex> PVM.ProcessPool.get_stats("name_3")
   @doc """
   Gets info given pool name.
 
-iex> PVM.ProcessPool.get_info("name_1")
+    iex> PVM.ProcessPool.get_info("name_1")
     {:ok, result}
 
-iex> PVM.ProcessPool.get_info("name_2")
+    iex> PVM.ProcessPool.get_info("name_2")
     {:ok, result}
 
-iex> PVM.ProcessPool.get_info("name_3")
+    iex> PVM.ProcessPool.get_info("name_3")
     {:ok, result}
   """
   def get_info(pool_name) do
@@ -267,13 +267,13 @@ iex> PVM.ProcessPool.get_info("name_3")
   @doc """
   Executes adjust pool size.
 
-iex> PVM.ProcessPool.adjust_pool_size("name_1", arg_1)
+    iex> PVM.ProcessPool.adjust_pool_size("name_1", arg_1)
     result
 
-iex> PVM.ProcessPool.adjust_pool_size("name_2", arg_2)
+    iex> PVM.ProcessPool.adjust_pool_size("name_2", arg_2)
     result
 
-iex> PVM.ProcessPool.adjust_pool_size("name_3", arg_3)
+    iex> PVM.ProcessPool.adjust_pool_size("name_3", arg_3)
     result
   """
   def adjust_pool_size(pool_name, new_size) when new_size > 0 do
@@ -295,13 +295,13 @@ iex> PVM.ProcessPool.adjust_pool_size("name_3", arg_3)
   @doc """
   Executes stop.
 
-iex> PVM.ProcessPool.stop("name_1")
+    iex> PVM.ProcessPool.stop("name_1")
     result
 
-iex> PVM.ProcessPool.stop("name_2")
+    iex> PVM.ProcessPool.stop("name_2")
     result
 
-iex> PVM.ProcessPool.stop("name_3")
+    iex> PVM.ProcessPool.stop("name_3")
     result
   """
   def stop(pool_name) do
@@ -322,13 +322,13 @@ iex> PVM.ProcessPool.stop("name_3")
   @doc """
   Initializes  given config.
 
-iex> PVM.ProcessPool.init(%{})
+    iex> PVM.ProcessPool.init(%{})
     result
 
-iex> PVM.ProcessPool.init(%{})
+    iex> PVM.ProcessPool.init(%{})
     result
 
-iex> PVM.ProcessPool.init(%{})
+    iex> PVM.ProcessPool.init(%{})
     result
   """
   def init(config) do

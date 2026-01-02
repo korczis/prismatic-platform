@@ -53,13 +53,13 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainBigData do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.init([])
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.init([])
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.init([])
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.init([])
     result
   """
   def init(opts) do
@@ -75,13 +75,13 @@ iex> PrismaticOsintSources.Adapters.Global.DomainBigData.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -110,13 +110,13 @@ iex> PrismaticOsintSources.Adapters.Global.DomainBigData.run(arg_3, %{})
   @doc """
   Executes domain lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.domain_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.domain_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.domain_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.domain_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.domain_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.domain_lookup(arg_3, %{})
     result
   """
   def domain_lookup(domain, state) do
@@ -130,13 +130,13 @@ iex> PrismaticOsintSources.Adapters.Global.DomainBigData.domain_lookup(arg_3, %{
   @doc """
   Executes ip lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.ip_lookup(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.ip_lookup(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.ip_lookup(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.ip_lookup(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.ip_lookup(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.ip_lookup(arg_3, %{})
     result
   """
   def ip_lookup(ip, state) do
@@ -150,13 +150,13 @@ iex> PrismaticOsintSources.Adapters.Global.DomainBigData.ip_lookup(arg_3, %{})
   @doc """
   Executes email lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.email_lookup("user1@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.email_lookup("user1@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.email_lookup("user2@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.email_lookup("user2@example.com", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.email_lookup("user3@example.com", %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.email_lookup("user3@example.com", %{})
     result
   """
   def email_lookup(email, state) do
@@ -170,13 +170,13 @@ iex> PrismaticOsintSources.Adapters.Global.DomainBigData.email_lookup("user3@exa
   @doc """
   Executes name lookup.
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.name_lookup("name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.name_lookup("name_1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.name_lookup("name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.name_lookup("name_2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DomainBigData.name_lookup("name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.DomainBigData.name_lookup("name_3", %{})
     result
   """
   def name_lookup(name, state) do

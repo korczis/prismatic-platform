@@ -298,13 +298,13 @@ defmodule PrismaticCompliance.MonitoringContext do
   @doc """
   Executes unregister adapter.
 
-iex> ApplicationAdapter.unregister_adapter(arg_1, "id_1")
+    iex> ApplicationAdapter.unregister_adapter(arg_1, "id_1")
     result
 
-iex> ApplicationAdapter.unregister_adapter(arg_2, "id_2")
+    iex> ApplicationAdapter.unregister_adapter(arg_2, "id_2")
     result
 
-iex> ApplicationAdapter.unregister_adapter(arg_3, "id_3")
+    iex> ApplicationAdapter.unregister_adapter(arg_3, "id_3")
     result
   """
   def unregister_adapter(server \\ __MODULE__, adapter_id) when is_atom(adapter_id) do
@@ -354,13 +354,13 @@ iex> ApplicationAdapter.unregister_adapter(arg_3, "id_3")
   @doc """
   Initializes  given opts.
 
-iex> ApplicationAdapter.init([])
+    iex> ApplicationAdapter.init([])
     result
 
-iex> ApplicationAdapter.init([])
+    iex> ApplicationAdapter.init([])
     result
 
-iex> ApplicationAdapter.init([])
+    iex> ApplicationAdapter.init([])
     result
   """
   def init(opts) do
@@ -468,13 +468,13 @@ iex> ApplicationAdapter.init([])
   @doc """
   Handles info given state.
 
-iex> ApplicationAdapter.handle_info(:value, %{})
+    iex> ApplicationAdapter.handle_info(:value, %{})
     result
 
-iex> ApplicationAdapter.handle_info(:value, %{})
+    iex> ApplicationAdapter.handle_info(:value, %{})
     result
 
-iex> ApplicationAdapter.handle_info(:value, %{})
+    iex> ApplicationAdapter.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check, state) do

@@ -85,13 +85,13 @@ defmodule PVM.StateManager do
   @doc """
   Starts link given opts.
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
   """
   def start_link(opts) do
@@ -107,13 +107,13 @@ iex> State.start_link([])
   @doc """
   Gets register given manager or id and given register.
 
-iex> State.get_register("id_1", arg_1)
+    iex> State.get_register("id_1", arg_1)
     {:ok, result}
 
-iex> State.get_register("id_2", arg_2)
+    iex> State.get_register("id_2", arg_2)
     {:ok, result}
 
-iex> State.get_register("id_3", arg_3)
+    iex> State.get_register("id_3", arg_3)
     {:ok, result}
   """
   def get_register(manager_or_id, register) when is_binary(manager_or_id) do
@@ -158,13 +158,13 @@ iex> State.get_register("id_3", arg_3)
   @doc """
   Puts register given manager or id and given register and given value.
 
-iex> State.put_register("id_1", arg_1, arg_1)
+    iex> State.put_register("id_1", arg_1, arg_1)
     result
 
-iex> State.put_register("id_2", arg_2, arg_2)
+    iex> State.put_register("id_2", arg_2, arg_2)
     result
 
-iex> State.put_register("id_3", arg_3, arg_3)
+    iex> State.put_register("id_3", arg_3, arg_3)
     result
   """
   def put_register(manager_or_id, register, value) when is_binary(manager_or_id) do
@@ -188,13 +188,13 @@ iex> State.put_register("id_3", arg_3, arg_3)
   @doc """
   Executes batch update.
 
-iex> State.batch_update("id_1", arg_1)
+    iex> State.batch_update("id_1", arg_1)
     result
 
-iex> State.batch_update("id_2", arg_2)
+    iex> State.batch_update("id_2", arg_2)
     result
 
-iex> State.batch_update("id_3", arg_3)
+    iex> State.batch_update("id_3", arg_3)
     result
   """
   def batch_update(manager_or_id, operations) when is_binary(manager_or_id) do
@@ -218,13 +218,13 @@ iex> State.batch_update("id_3", arg_3)
   @doc """
   Creates snapshot given manager or id.
 
-iex> State.create_snapshot("id_1")
+    iex> State.create_snapshot("id_1")
     {:ok, struct}
 
-iex> State.create_snapshot("id_2")
+    iex> State.create_snapshot("id_2")
     {:ok, struct}
 
-iex> State.create_snapshot("id_3")
+    iex> State.create_snapshot("id_3")
     {:ok, struct}
   """
   def create_snapshot(manager_or_id) when is_binary(manager_or_id) do
@@ -248,13 +248,13 @@ iex> State.create_snapshot("id_3")
   @doc """
   Executes restore snapshot.
 
-iex> State.restore_snapshot("id_1", arg_1)
+    iex> State.restore_snapshot("id_1", arg_1)
     result
 
-iex> State.restore_snapshot("id_2", arg_2)
+    iex> State.restore_snapshot("id_2", arg_2)
     result
 
-iex> State.restore_snapshot("id_3", arg_3)
+    iex> State.restore_snapshot("id_3", arg_3)
     result
   """
   def restore_snapshot(manager_or_id, snapshot) when is_binary(manager_or_id) do
@@ -278,13 +278,13 @@ iex> State.restore_snapshot("id_3", arg_3)
   @doc """
   Gets metrics given manager or id.
 
-iex> State.get_metrics("id_1")
+    iex> State.get_metrics("id_1")
     {:ok, result}
 
-iex> State.get_metrics("id_2")
+    iex> State.get_metrics("id_2")
     {:ok, result}
 
-iex> State.get_metrics("id_3")
+    iex> State.get_metrics("id_3")
     {:ok, result}
   """
   def get_metrics(manager_or_id) when is_binary(manager_or_id) do
@@ -308,13 +308,13 @@ iex> State.get_metrics("id_3")
   @doc """
   Executes stop.
 
-iex> State.stop("id_1")
+    iex> State.stop("id_1")
     result
 
-iex> State.stop("id_2")
+    iex> State.stop("id_2")
     result
 
-iex> State.stop("id_3")
+    iex> State.stop("id_3")
     result
   """
   def stop(manager_or_id) when is_binary(manager_or_id) do
@@ -362,13 +362,13 @@ iex> State.stop("id_3")
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -506,13 +506,13 @@ iex> State.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> State.handle_call(arg_1, arg_1, %{})
+    iex> State.handle_call(arg_1, arg_1, %{})
     result
 
-iex> State.handle_call(arg_2, arg_2, %{})
+    iex> State.handle_call(arg_2, arg_2, %{})
     result
 
-iex> State.handle_call(arg_3, arg_3, %{})
+    iex> State.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:create_snapshot, _from, state) do
@@ -592,13 +592,13 @@ iex> State.handle_call(arg_3, arg_3, %{})
   @doc """
   Executes terminate.
 
-iex> State.terminate(arg_1, %{})
+    iex> State.terminate(arg_1, %{})
     result
 
-iex> State.terminate(arg_2, %{})
+    iex> State.terminate(arg_2, %{})
     result
 
-iex> State.terminate(arg_3, %{})
+    iex> State.terminate(arg_3, %{})
     result
   """
   def terminate(_reason, state) do

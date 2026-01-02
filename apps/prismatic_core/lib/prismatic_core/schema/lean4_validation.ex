@@ -37,13 +37,13 @@ defmodule PrismaticCore.Schema.Lean4Validation do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.Lean4Validation.changeset("id_1", %{})
+    iex> PrismaticCore.Schema.Lean4Validation.changeset("id_1", %{})
     result
 
-iex> PrismaticCore.Schema.Lean4Validation.changeset("id_2", %{})
+    iex> PrismaticCore.Schema.Lean4Validation.changeset("id_2", %{})
     result
 
-iex> PrismaticCore.Schema.Lean4Validation.changeset("id_3", %{})
+    iex> PrismaticCore.Schema.Lean4Validation.changeset("id_3", %{})
     result
   """
   def changeset(lean4_validation, attrs) do
@@ -80,13 +80,13 @@ iex> PrismaticCore.Schema.Lean4Validation.changeset("id_3", %{})
   @doc """
   Creates changeset given attrs.
 
-iex> PrismaticCore.Schema.Lean4Validation.create_changeset(%{})
+    iex> PrismaticCore.Schema.Lean4Validation.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.Lean4Validation.create_changeset(%{})
+    iex> PrismaticCore.Schema.Lean4Validation.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.Lean4Validation.create_changeset(%{})
+    iex> PrismaticCore.Schema.Lean4Validation.create_changeset(%{})
     {:ok, struct}
   """
   def create_changeset(attrs) do
@@ -110,13 +110,13 @@ iex> PrismaticCore.Schema.Lean4Validation.create_changeset(%{})
   @doc """
   Executes success changeset.
 
-iex> PrismaticCore.Schema.Lean4Validation.success_changeset("id_1", arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.Lean4Validation.success_changeset("id_1", arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.Lean4Validation.success_changeset("id_2", arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.Lean4Validation.success_changeset("id_2", arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.Lean4Validation.success_changeset("id_3", arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.Lean4Validation.success_changeset("id_3", arg_3, arg_3, arg_3, arg_3)
     result
   """
   def success_changeset(result_id, theorems_attempted, theorems_proven, theorems_failed, opts \\ []) do

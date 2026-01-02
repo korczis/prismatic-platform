@@ -52,13 +52,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PhishTank do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.PhishTank.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PhishTank.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PhishTank.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PhishTank.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PhishTank.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PhishTank.init([])
     result
   """
   def init(opts) do
@@ -77,13 +77,13 @@ iex> PrismaticOsintSources.Adapters.Global.PhishTank.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.PhishTank.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PhishTank.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PhishTank.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PhishTank.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PhishTank.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PhishTank.run(arg_3, %{})
     result
   """
   def run(subject, state) do

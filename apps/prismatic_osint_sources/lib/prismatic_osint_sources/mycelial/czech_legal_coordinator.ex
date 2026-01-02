@@ -130,13 +130,13 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   @doc """
   Starts link.
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.start_link(arg_1)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.start_link(arg_1)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.start_link(arg_2)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.start_link(arg_2)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.start_link(arg_3)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -158,13 +158,13 @@ iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.start_link(arg_3)
   @doc """
   Gets adapter status given adapter id.
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status("id_1")
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status("id_1")
     {:ok, result}
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status("id_2")
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status("id_2")
     {:ok, result}
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status("id_3")
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status("id_3")
     {:ok, result}
   """
   def get_adapter_status(adapter_id) do
@@ -178,13 +178,13 @@ iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status("id
   @doc """
   Gets similar adapters given adapter id.
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters("id_1")
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters("id_1")
     {:ok, result}
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters("id_2")
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters("id_2")
     {:ok, result}
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters("id_3")
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters("id_3")
     {:ok, result}
   """
   def get_similar_adapters(adapter_id) do
@@ -198,13 +198,13 @@ iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters("
   @doc """
   Executes propagate fix.
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.propagate_fix(arg_1, arg_1, arg_1)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.propagate_fix(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.propagate_fix(arg_2, arg_2, arg_2)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.propagate_fix(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.propagate_fix(arg_3, arg_3, arg_3)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.propagate_fix(arg_3, arg_3, arg_3)
     result
   """
   def propagate_fix(source_adapter, fix_type, fix_data) do
@@ -218,13 +218,13 @@ iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.propagate_fix(arg_3, a
   @doc """
   Executes record drift.
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.record_drift("id_1", arg_1, arg_1)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.record_drift("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.record_drift("id_2", arg_2, arg_2)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.record_drift("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.record_drift("id_3", arg_3, arg_3)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.record_drift("id_3", arg_3, arg_3)
     result
   """
   def record_drift(adapter_id, drift_type, details) do
@@ -238,13 +238,13 @@ iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.record_drift("id_3", a
   @doc """
   Executes apply learned pattern.
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.apply_learned_pattern("id_1", arg_1)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.apply_learned_pattern("id_1", arg_1)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.apply_learned_pattern("id_2", arg_2)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.apply_learned_pattern("id_2", arg_2)
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.apply_learned_pattern("id_3", arg_3)
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.apply_learned_pattern("id_3", arg_3)
     result
   """
   def apply_learned_pattern(adapter_id, pattern) do
@@ -274,13 +274,13 @@ iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.apply_learned_pattern(
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.init([])
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.init([])
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.init([])
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.init([])
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.init([])
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.init([])
     result
   """
   def init(_opts) do
@@ -330,13 +330,13 @@ iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_call(:value, arg_1, %{})
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_call(:value, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_call(:value, arg_2, %{})
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_call(:value, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_call(:value, arg_3, %{})
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_call(:value, arg_3, %{})
     result
   """
   def handle_call(:get_domain_health, _from, state) do
@@ -419,13 +419,13 @@ iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_call(:value, ar
   @doc """
   Handles info given state.
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_info(:value, %{})
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_info(:value, %{})
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_info(:value, %{})
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_info(:value, %{})
     result
 
-iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_info(:value, %{})
+    iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_info(:value, %{})
     result
   """
   def handle_info(:health_check, state) do

@@ -99,13 +99,13 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.EU.EBR.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.EU.EBR.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.EU.EBR.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.EU.EBR.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.EU.EBR.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.EU.EBR.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -141,13 +141,13 @@ iex> PrismaticOsintSources.Adapters.EU.EBR.search(arg_3, arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.EU.EBR.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.EU.EBR.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.EU.EBR.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.EU.EBR.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.EU.EBR.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.EU.EBR.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, opts \\ []) do
@@ -210,13 +210,13 @@ iex> PrismaticOsintSources.Adapters.EU.EBR.get_details("id_3", arg_3)
   @doc """
   Gets by id given id.
 
-iex> PrismaticOsintSources.Adapters.EU.EBR.get_by_id("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.EU.EBR.get_by_id("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.EU.EBR.get_by_id("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.EU.EBR.get_by_id("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.EU.EBR.get_by_id("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.EU.EBR.get_by_id("id_3", arg_3)
     {:ok, result}
   """
   def get_by_id(id, opts \\ []) do

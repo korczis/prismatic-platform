@@ -177,13 +177,13 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   @doc """
   Starts link.
 
-iex> PVM.Learning.ExecutionAnalyzer.start_link(arg_1)
+    iex> PVM.Learning.ExecutionAnalyzer.start_link(arg_1)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.start_link(arg_2)
+    iex> PVM.Learning.ExecutionAnalyzer.start_link(arg_2)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.start_link(arg_3)
+    iex> PVM.Learning.ExecutionAnalyzer.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -198,13 +198,13 @@ iex> PVM.Learning.ExecutionAnalyzer.start_link(arg_3)
   @doc """
   Executes record execution.
 
-iex> PVM.Learning.ExecutionAnalyzer.record_execution(arg_1, arg_1)
+    iex> PVM.Learning.ExecutionAnalyzer.record_execution(arg_1, arg_1)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.record_execution(arg_2, arg_2)
+    iex> PVM.Learning.ExecutionAnalyzer.record_execution(arg_2, arg_2)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.record_execution(arg_3, arg_3)
+    iex> PVM.Learning.ExecutionAnalyzer.record_execution(arg_3, arg_3)
     result
   """
   def record_execution(server, execution_data) do
@@ -227,13 +227,13 @@ iex> PVM.Learning.ExecutionAnalyzer.record_execution(arg_3, arg_3)
   @doc """
   Executes detect patterns.
 
-iex> PVM.Learning.ExecutionAnalyzer.detect_patterns(arg_1, arg_1)
+    iex> PVM.Learning.ExecutionAnalyzer.detect_patterns(arg_1, arg_1)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.detect_patterns(arg_2, arg_2)
+    iex> PVM.Learning.ExecutionAnalyzer.detect_patterns(arg_2, arg_2)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.detect_patterns(arg_3, arg_3)
+    iex> PVM.Learning.ExecutionAnalyzer.detect_patterns(arg_3, arg_3)
     result
   """
   def detect_patterns(server, opts \\ []) do
@@ -247,13 +247,13 @@ iex> PVM.Learning.ExecutionAnalyzer.detect_patterns(arg_3, arg_3)
   @doc """
   Gets recommendations given server.
 
-iex> PVM.Learning.ExecutionAnalyzer.get_recommendations(arg_1, arg_1)
+    iex> PVM.Learning.ExecutionAnalyzer.get_recommendations(arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.Learning.ExecutionAnalyzer.get_recommendations(arg_2, arg_2)
+    iex> PVM.Learning.ExecutionAnalyzer.get_recommendations(arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.Learning.ExecutionAnalyzer.get_recommendations(arg_3, arg_3)
+    iex> PVM.Learning.ExecutionAnalyzer.get_recommendations(arg_3, arg_3)
     {:ok, result}
   """
   def get_recommendations(server, opts \\ []) do
@@ -267,13 +267,13 @@ iex> PVM.Learning.ExecutionAnalyzer.get_recommendations(arg_3, arg_3)
   @doc """
   Gets analysis report given server.
 
-iex> PVM.Learning.ExecutionAnalyzer.get_analysis_report(arg_1, arg_1)
+    iex> PVM.Learning.ExecutionAnalyzer.get_analysis_report(arg_1, arg_1)
     {:ok, result}
 
-iex> PVM.Learning.ExecutionAnalyzer.get_analysis_report(arg_2, arg_2)
+    iex> PVM.Learning.ExecutionAnalyzer.get_analysis_report(arg_2, arg_2)
     {:ok, result}
 
-iex> PVM.Learning.ExecutionAnalyzer.get_analysis_report(arg_3, arg_3)
+    iex> PVM.Learning.ExecutionAnalyzer.get_analysis_report(arg_3, arg_3)
     {:ok, result}
   """
   def get_analysis_report(server, opts \\ []) do
@@ -287,13 +287,13 @@ iex> PVM.Learning.ExecutionAnalyzer.get_analysis_report(arg_3, arg_3)
   @doc """
   Gets stats given server.
 
-iex> PVM.Learning.ExecutionAnalyzer.get_stats(arg_1)
+    iex> PVM.Learning.ExecutionAnalyzer.get_stats(arg_1)
     {:ok, result}
 
-iex> PVM.Learning.ExecutionAnalyzer.get_stats(arg_2)
+    iex> PVM.Learning.ExecutionAnalyzer.get_stats(arg_2)
     {:ok, result}
 
-iex> PVM.Learning.ExecutionAnalyzer.get_stats(arg_3)
+    iex> PVM.Learning.ExecutionAnalyzer.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(server) do
@@ -307,13 +307,13 @@ iex> PVM.Learning.ExecutionAnalyzer.get_stats(arg_3)
   @doc """
   Executes clear data.
 
-iex> PVM.Learning.ExecutionAnalyzer.clear_data(arg_1)
+    iex> PVM.Learning.ExecutionAnalyzer.clear_data(arg_1)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.clear_data(arg_2)
+    iex> PVM.Learning.ExecutionAnalyzer.clear_data(arg_2)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.clear_data(arg_3)
+    iex> PVM.Learning.ExecutionAnalyzer.clear_data(arg_3)
     result
   """
   def clear_data(server) do
@@ -327,13 +327,13 @@ iex> PVM.Learning.ExecutionAnalyzer.clear_data(arg_3)
   @doc """
   Executes export data.
 
-iex> PVM.Learning.ExecutionAnalyzer.export_data(arg_1)
+    iex> PVM.Learning.ExecutionAnalyzer.export_data(arg_1)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.export_data(arg_2)
+    iex> PVM.Learning.ExecutionAnalyzer.export_data(arg_2)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.export_data(arg_3)
+    iex> PVM.Learning.ExecutionAnalyzer.export_data(arg_3)
     result
   """
   def export_data(server) do
@@ -347,13 +347,13 @@ iex> PVM.Learning.ExecutionAnalyzer.export_data(arg_3)
   @doc """
   Executes import data.
 
-iex> PVM.Learning.ExecutionAnalyzer.import_data(arg_1, arg_1)
+    iex> PVM.Learning.ExecutionAnalyzer.import_data(arg_1, arg_1)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.import_data(arg_2, arg_2)
+    iex> PVM.Learning.ExecutionAnalyzer.import_data(arg_2, arg_2)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.import_data(arg_3, arg_3)
+    iex> PVM.Learning.ExecutionAnalyzer.import_data(arg_3, arg_3)
     result
   """
   def import_data(server, data) do
@@ -367,13 +367,13 @@ iex> PVM.Learning.ExecutionAnalyzer.import_data(arg_3, arg_3)
   @doc """
   Runs pattern analysis given server.
 
-iex> PVM.Learning.ExecutionAnalyzer.run_pattern_analysis(arg_1)
+    iex> PVM.Learning.ExecutionAnalyzer.run_pattern_analysis(arg_1)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.run_pattern_analysis(arg_2)
+    iex> PVM.Learning.ExecutionAnalyzer.run_pattern_analysis(arg_2)
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.run_pattern_analysis(arg_3)
+    iex> PVM.Learning.ExecutionAnalyzer.run_pattern_analysis(arg_3)
     result
   """
   def run_pattern_analysis(server) do
@@ -389,13 +389,13 @@ iex> PVM.Learning.ExecutionAnalyzer.run_pattern_analysis(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PVM.Learning.ExecutionAnalyzer.init([])
+    iex> PVM.Learning.ExecutionAnalyzer.init([])
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.init([])
+    iex> PVM.Learning.ExecutionAnalyzer.init([])
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.init([])
+    iex> PVM.Learning.ExecutionAnalyzer.init([])
     result
   """
   def init(opts) do
@@ -471,13 +471,13 @@ iex> PVM.Learning.ExecutionAnalyzer.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PVM.Learning.ExecutionAnalyzer.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PVM.Learning.ExecutionAnalyzer.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PVM.Learning.ExecutionAnalyzer.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PVM.Learning.ExecutionAnalyzer.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do
@@ -569,13 +569,13 @@ iex> PVM.Learning.ExecutionAnalyzer.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PVM.Learning.ExecutionAnalyzer.handle_info(:value, %{})
+    iex> PVM.Learning.ExecutionAnalyzer.handle_info(:value, %{})
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.handle_info(:value, %{})
+    iex> PVM.Learning.ExecutionAnalyzer.handle_info(:value, %{})
     result
 
-iex> PVM.Learning.ExecutionAnalyzer.handle_info(:value, %{})
+    iex> PVM.Learning.ExecutionAnalyzer.handle_info(:value, %{})
     result
   """
   def handle_info(:pattern_analysis, state) do

@@ -412,13 +412,13 @@ defmodule PrismaticCompliance do
   @doc """
   Loads framework given framework id.
 
-iex> PrismaticCompliance.load_framework("id_1")
+    iex> PrismaticCompliance.load_framework("id_1")
     result
 
-iex> PrismaticCompliance.load_framework("id_2")
+    iex> PrismaticCompliance.load_framework("id_2")
     result
 
-iex> PrismaticCompliance.load_framework("id_3")
+    iex> PrismaticCompliance.load_framework("id_3")
     result
   """
   def load_framework(framework_id) do
@@ -428,13 +428,13 @@ iex> PrismaticCompliance.load_framework("id_3")
   @doc """
   Executes summarize.
 
-iex> PrismaticCompliance.summarize(match_1)
+    iex> PrismaticCompliance.summarize(match_1)
     result
 
-iex> PrismaticCompliance.summarize(match_2)
+    iex> PrismaticCompliance.summarize(match_2)
     result
 
-iex> PrismaticCompliance.summarize(match_3)
+    iex> PrismaticCompliance.summarize(match_3)
     result
   """
   def summarize(%Assessment{} = assessment) do

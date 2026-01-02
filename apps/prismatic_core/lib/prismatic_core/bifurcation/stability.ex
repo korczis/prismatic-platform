@@ -12,13 +12,13 @@ defmodule PrismaticCore.Bifurcation.Stability do
   @doc """
   Executes classify.
 
-iex> PrismaticCore.Bifurcation.Stability.classify(arg_1)
+    iex> PrismaticCore.Bifurcation.Stability.classify(arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Stability.classify(arg_2)
+    iex> PrismaticCore.Bifurcation.Stability.classify(arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Stability.classify(arg_3)
+    iex> PrismaticCore.Bifurcation.Stability.classify(arg_3)
     result
   """
   def classify(jacobian) when is_list(jacobian) do
@@ -34,13 +34,13 @@ iex> PrismaticCore.Bifurcation.Stability.classify(arg_3)
   @doc """
   Computes eigenvalues from the list.
 
-iex> PrismaticCore.Bifurcation.Stability.compute_eigenvalues([1])
+    iex> PrismaticCore.Bifurcation.Stability.compute_eigenvalues([1])
     result
 
-iex> PrismaticCore.Bifurcation.Stability.compute_eigenvalues([1])
+    iex> PrismaticCore.Bifurcation.Stability.compute_eigenvalues([1])
     result
 
-iex> PrismaticCore.Bifurcation.Stability.compute_eigenvalues([1])
+    iex> PrismaticCore.Bifurcation.Stability.compute_eigenvalues([1])
     result
   """
   def compute_eigenvalues([[a]]) when is_number(a), do: [a * 1.0]
@@ -62,13 +62,13 @@ iex> PrismaticCore.Bifurcation.Stability.compute_eigenvalues([1])
   @doc """
   Executes margin.
 
-iex> PrismaticCore.Bifurcation.Stability.margin(arg_1)
+    iex> PrismaticCore.Bifurcation.Stability.margin(arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Stability.margin(arg_2)
+    iex> PrismaticCore.Bifurcation.Stability.margin(arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Stability.margin(arg_3)
+    iex> PrismaticCore.Bifurcation.Stability.margin(arg_3)
     result
   """
   def margin(jacobian) do
@@ -88,13 +88,13 @@ iex> PrismaticCore.Bifurcation.Stability.margin(arg_3)
   @doc """
   Executes detect bifurcation.
 
-iex> PrismaticCore.Bifurcation.Stability.detect_bifurcation(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Stability.detect_bifurcation(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Stability.detect_bifurcation(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Stability.detect_bifurcation(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Stability.detect_bifurcation(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Stability.detect_bifurcation(arg_3, arg_3)
     result
   """
   def detect_bifurcation(eigenvalues, tolerance \\ 1.0e-10) do
@@ -132,13 +132,13 @@ iex> PrismaticCore.Bifurcation.Stability.detect_bifurcation(arg_3, arg_3)
   @doc """
   Executes spectral abscissa.
 
-iex> PrismaticCore.Bifurcation.Stability.spectral_abscissa(arg_1)
+    iex> PrismaticCore.Bifurcation.Stability.spectral_abscissa(arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Stability.spectral_abscissa(arg_2)
+    iex> PrismaticCore.Bifurcation.Stability.spectral_abscissa(arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Stability.spectral_abscissa(arg_3)
+    iex> PrismaticCore.Bifurcation.Stability.spectral_abscissa(arg_3)
     result
   """
   def spectral_abscissa(jacobian) do
@@ -150,13 +150,13 @@ iex> PrismaticCore.Bifurcation.Stability.spectral_abscissa(arg_3)
   @doc """
   Executes spectral radius.
 
-iex> PrismaticCore.Bifurcation.Stability.spectral_radius(arg_1)
+    iex> PrismaticCore.Bifurcation.Stability.spectral_radius(arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Stability.spectral_radius(arg_2)
+    iex> PrismaticCore.Bifurcation.Stability.spectral_radius(arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Stability.spectral_radius(arg_3)
+    iex> PrismaticCore.Bifurcation.Stability.spectral_radius(arg_3)
     result
   """
   def spectral_radius(jacobian) do

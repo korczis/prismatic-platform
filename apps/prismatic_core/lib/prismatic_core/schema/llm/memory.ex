@@ -103,13 +103,13 @@ defmodule PrismaticCore.Schema.LLM.Memory do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.LLM.Memory.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.LLM.Memory.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.LLM.Memory.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.LLM.Memory.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.LLM.Memory.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.LLM.Memory.changeset(arg_3, %{})
     result
   """
   def changeset(memory, attrs) do
@@ -150,13 +150,13 @@ iex> PrismaticCore.Schema.LLM.Memory.changeset(arg_3, %{})
   @doc """
   Executes score changeset.
 
-iex> PrismaticCore.Schema.LLM.Memory.score_changeset(arg_1, arg_1)
+    iex> PrismaticCore.Schema.LLM.Memory.score_changeset(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.LLM.Memory.score_changeset(arg_2, arg_2)
+    iex> PrismaticCore.Schema.LLM.Memory.score_changeset(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.LLM.Memory.score_changeset(arg_3, arg_3)
+    iex> PrismaticCore.Schema.LLM.Memory.score_changeset(arg_3, arg_3)
     result
   """
   def score_changeset(memory, new_score) do
@@ -185,13 +185,13 @@ iex> PrismaticCore.Schema.LLM.Memory.score_changeset(arg_3, arg_3)
   @doc """
   Creates short term given agent id and given session id and given content.
 
-iex> PrismaticCore.Schema.LLM.Memory.create_short_term("id_1", "id_1", arg_1, arg_1)
+    iex> PrismaticCore.Schema.LLM.Memory.create_short_term("id_1", "id_1", arg_1, arg_1)
     {:ok, struct}
 
-iex> PrismaticCore.Schema.LLM.Memory.create_short_term("id_2", "id_2", arg_2, arg_2)
+    iex> PrismaticCore.Schema.LLM.Memory.create_short_term("id_2", "id_2", arg_2, arg_2)
     {:ok, struct}
 
-iex> PrismaticCore.Schema.LLM.Memory.create_short_term("id_3", "id_3", arg_3, arg_3)
+    iex> PrismaticCore.Schema.LLM.Memory.create_short_term("id_3", "id_3", arg_3, arg_3)
     {:ok, struct}
   """
   def create_short_term(agent_id, session_id, content, opts \\ []) do
@@ -225,13 +225,13 @@ iex> PrismaticCore.Schema.LLM.Memory.create_short_term("id_3", "id_3", arg_3, ar
   @doc """
   Creates long term given agent id and given content.
 
-iex> PrismaticCore.Schema.LLM.Memory.create_long_term("id_1", arg_1, arg_1)
+    iex> PrismaticCore.Schema.LLM.Memory.create_long_term("id_1", arg_1, arg_1)
     {:ok, struct}
 
-iex> PrismaticCore.Schema.LLM.Memory.create_long_term("id_2", arg_2, arg_2)
+    iex> PrismaticCore.Schema.LLM.Memory.create_long_term("id_2", arg_2, arg_2)
     {:ok, struct}
 
-iex> PrismaticCore.Schema.LLM.Memory.create_long_term("id_3", arg_3, arg_3)
+    iex> PrismaticCore.Schema.LLM.Memory.create_long_term("id_3", arg_3, arg_3)
     {:ok, struct}
   """
   def create_long_term(agent_id, content, opts \\ []) do
@@ -265,13 +265,13 @@ iex> PrismaticCore.Schema.LLM.Memory.create_long_term("id_3", arg_3, arg_3)
   @doc """
   Creates vector given agent id and given content and given embedding.
 
-iex> PrismaticCore.Schema.LLM.Memory.create_vector("id_1", arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.LLM.Memory.create_vector("id_1", arg_1, arg_1, arg_1)
     {:ok, struct}
 
-iex> PrismaticCore.Schema.LLM.Memory.create_vector("id_2", arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.LLM.Memory.create_vector("id_2", arg_2, arg_2, arg_2)
     {:ok, struct}
 
-iex> PrismaticCore.Schema.LLM.Memory.create_vector("id_3", arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.LLM.Memory.create_vector("id_3", arg_3, arg_3, arg_3)
     {:ok, struct}
   """
   def create_vector(agent_id, content, embedding, opts \\ []) do
@@ -306,13 +306,13 @@ iex> PrismaticCore.Schema.LLM.Memory.create_vector("id_3", arg_3, arg_3, arg_3)
   @doc """
   Creates episodic given agent id and given session id and given content.
 
-iex> PrismaticCore.Schema.LLM.Memory.create_episodic("id_1", "id_1", arg_1, arg_1)
+    iex> PrismaticCore.Schema.LLM.Memory.create_episodic("id_1", "id_1", arg_1, arg_1)
     {:ok, struct}
 
-iex> PrismaticCore.Schema.LLM.Memory.create_episodic("id_2", "id_2", arg_2, arg_2)
+    iex> PrismaticCore.Schema.LLM.Memory.create_episodic("id_2", "id_2", arg_2, arg_2)
     {:ok, struct}
 
-iex> PrismaticCore.Schema.LLM.Memory.create_episodic("id_3", "id_3", arg_3, arg_3)
+    iex> PrismaticCore.Schema.LLM.Memory.create_episodic("id_3", "id_3", arg_3, arg_3)
     {:ok, struct}
   """
   def create_episodic(agent_id, session_id, content, opts \\ []) do
@@ -356,13 +356,13 @@ iex> PrismaticCore.Schema.LLM.Memory.create_episodic("id_3", "id_3", arg_3, arg_
   @doc """
   Calculates similarity given embedding1 and given embedding2.
 
-iex> PrismaticCore.Schema.LLM.Memory.calculate_similarity(arg_1, arg_1)
+    iex> PrismaticCore.Schema.LLM.Memory.calculate_similarity(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.LLM.Memory.calculate_similarity(arg_2, arg_2)
+    iex> PrismaticCore.Schema.LLM.Memory.calculate_similarity(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.LLM.Memory.calculate_similarity(arg_3, arg_3)
+    iex> PrismaticCore.Schema.LLM.Memory.calculate_similarity(arg_3, arg_3)
     result
   """
   def calculate_similarity(embedding1, embedding2) when is_list(embedding1) and is_list(embedding2) do
@@ -418,13 +418,13 @@ iex> PrismaticCore.Schema.LLM.Memory.calculate_similarity(arg_3, arg_3)
   @doc """
   Executes default ttl.
 
-iex> PrismaticCore.Schema.LLM.Memory.default_ttl(:value)
+    iex> PrismaticCore.Schema.LLM.Memory.default_ttl(:value)
     result
 
-iex> PrismaticCore.Schema.LLM.Memory.default_ttl(:value)
+    iex> PrismaticCore.Schema.LLM.Memory.default_ttl(:value)
     result
 
-iex> PrismaticCore.Schema.LLM.Memory.default_ttl(:value)
+    iex> PrismaticCore.Schema.LLM.Memory.default_ttl(:value)
     result
   """
   def default_ttl(:short), do: 1       # 1 hour

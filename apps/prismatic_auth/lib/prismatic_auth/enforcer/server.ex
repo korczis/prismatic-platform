@@ -43,13 +43,13 @@ defmodule PrismaticAuth.Enforcer.Server do
   @doc """
   Starts link given opts.
 
-iex> PrismaticAuth.Enforcer.Server.start_link([])
+    iex> PrismaticAuth.Enforcer.Server.start_link([])
     result
 
-iex> PrismaticAuth.Enforcer.Server.start_link([])
+    iex> PrismaticAuth.Enforcer.Server.start_link([])
     result
 
-iex> PrismaticAuth.Enforcer.Server.start_link([])
+    iex> PrismaticAuth.Enforcer.Server.start_link([])
     result
   """
   def start_link(opts) do
@@ -156,13 +156,13 @@ iex> PrismaticAuth.Enforcer.Server.start_link([])
   @doc """
   Initializes  given opts.
 
-iex> PrismaticAuth.Enforcer.Server.init([])
+    iex> PrismaticAuth.Enforcer.Server.init([])
     result
 
-iex> PrismaticAuth.Enforcer.Server.init([])
+    iex> PrismaticAuth.Enforcer.Server.init([])
     result
 
-iex> PrismaticAuth.Enforcer.Server.init([])
+    iex> PrismaticAuth.Enforcer.Server.init([])
     result
   """
   def init(opts) do

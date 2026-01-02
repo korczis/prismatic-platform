@@ -36,13 +36,13 @@ defmodule PrismaticCore.Schema.PrologValidation do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.PrologValidation.changeset("id_1", %{})
+    iex> PrismaticCore.Schema.PrologValidation.changeset("id_1", %{})
     result
 
-iex> PrismaticCore.Schema.PrologValidation.changeset("id_2", %{})
+    iex> PrismaticCore.Schema.PrologValidation.changeset("id_2", %{})
     result
 
-iex> PrismaticCore.Schema.PrologValidation.changeset("id_3", %{})
+    iex> PrismaticCore.Schema.PrologValidation.changeset("id_3", %{})
     result
   """
   def changeset(prolog_validation, attrs) do
@@ -74,13 +74,13 @@ iex> PrismaticCore.Schema.PrologValidation.changeset("id_3", %{})
   @doc """
   Creates changeset given attrs.
 
-iex> PrismaticCore.Schema.PrologValidation.create_changeset(%{})
+    iex> PrismaticCore.Schema.PrologValidation.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.PrologValidation.create_changeset(%{})
+    iex> PrismaticCore.Schema.PrologValidation.create_changeset(%{})
     {:ok, struct}
 
-iex> PrismaticCore.Schema.PrologValidation.create_changeset(%{})
+    iex> PrismaticCore.Schema.PrologValidation.create_changeset(%{})
     {:ok, struct}
   """
   def create_changeset(attrs) do
@@ -102,13 +102,13 @@ iex> PrismaticCore.Schema.PrologValidation.create_changeset(%{})
   @doc """
   Executes success changeset.
 
-iex> PrismaticCore.Schema.PrologValidation.success_changeset("id_1", arg_1, arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Schema.PrologValidation.success_changeset("id_1", arg_1, arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Schema.PrologValidation.success_changeset("id_2", arg_2, arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Schema.PrologValidation.success_changeset("id_2", arg_2, arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Schema.PrologValidation.success_changeset("id_3", arg_3, arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Schema.PrologValidation.success_changeset("id_3", arg_3, arg_3, arg_3, arg_3, arg_3)
     result
   """
   def success_changeset(result_id, facts, rules, queries, logical_consistency, opts \\ []) do

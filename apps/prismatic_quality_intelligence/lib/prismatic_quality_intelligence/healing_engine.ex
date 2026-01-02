@@ -123,13 +123,13 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   @doc """
   Starts link.
 
-iex> PrismaticQualityIntelligence.HealingEngine.start_link(arg_1)
+    iex> PrismaticQualityIntelligence.HealingEngine.start_link(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.start_link(arg_2)
+    iex> PrismaticQualityIntelligence.HealingEngine.start_link(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.start_link(arg_3)
+    iex> PrismaticQualityIntelligence.HealingEngine.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -146,13 +146,13 @@ iex> PrismaticQualityIntelligence.HealingEngine.start_link(arg_3)
   @doc """
   Executes heal.
 
-iex> PrismaticQualityIntelligence.HealingEngine.heal(arg_1, arg_1)
+    iex> PrismaticQualityIntelligence.HealingEngine.heal(arg_1, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.heal(arg_2, arg_2)
+    iex> PrismaticQualityIntelligence.HealingEngine.heal(arg_2, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.heal(arg_3, arg_3)
+    iex> PrismaticQualityIntelligence.HealingEngine.heal(arg_3, arg_3)
     result
   """
   def heal(violations, opts \\ []) do
@@ -166,13 +166,13 @@ iex> PrismaticQualityIntelligence.HealingEngine.heal(arg_3, arg_3)
   @doc """
   Executes heal one.
 
-iex> PrismaticQualityIntelligence.HealingEngine.heal_one(arg_1, arg_1)
+    iex> PrismaticQualityIntelligence.HealingEngine.heal_one(arg_1, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.heal_one(arg_2, arg_2)
+    iex> PrismaticQualityIntelligence.HealingEngine.heal_one(arg_2, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.heal_one(arg_3, arg_3)
+    iex> PrismaticQualityIntelligence.HealingEngine.heal_one(arg_3, arg_3)
     result
   """
   def heal_one(violation, opts \\ []) do
@@ -189,13 +189,13 @@ iex> PrismaticQualityIntelligence.HealingEngine.heal_one(arg_3, arg_3)
   @doc """
   Runs cycle.
 
-iex> PrismaticQualityIntelligence.HealingEngine.run_cycle(arg_1, arg_1)
+    iex> PrismaticQualityIntelligence.HealingEngine.run_cycle(arg_1, arg_1)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.run_cycle(arg_2, arg_2)
+    iex> PrismaticQualityIntelligence.HealingEngine.run_cycle(arg_2, arg_2)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.run_cycle(arg_3, arg_3)
+    iex> PrismaticQualityIntelligence.HealingEngine.run_cycle(arg_3, arg_3)
     result
   """
   def run_cycle(level \\ :reactive, opts \\ []) do
@@ -209,13 +209,13 @@ iex> PrismaticQualityIntelligence.HealingEngine.run_cycle(arg_3, arg_3)
   @doc """
   Executes rollback.
 
-iex> PrismaticQualityIntelligence.HealingEngine.rollback(arg_1)
+    iex> PrismaticQualityIntelligence.HealingEngine.rollback(arg_1)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.rollback(arg_2)
+    iex> PrismaticQualityIntelligence.HealingEngine.rollback(arg_2)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.rollback(arg_3)
+    iex> PrismaticQualityIntelligence.HealingEngine.rollback(arg_3)
     result
   """
   def rollback(count \\ 1) do
@@ -237,13 +237,13 @@ iex> PrismaticQualityIntelligence.HealingEngine.rollback(arg_3)
   @doc """
   Gets history.
 
-iex> PrismaticQualityIntelligence.HealingEngine.get_history(arg_1)
+    iex> PrismaticQualityIntelligence.HealingEngine.get_history(arg_1)
     {:ok, result}
 
-iex> PrismaticQualityIntelligence.HealingEngine.get_history(arg_2)
+    iex> PrismaticQualityIntelligence.HealingEngine.get_history(arg_2)
     {:ok, result}
 
-iex> PrismaticQualityIntelligence.HealingEngine.get_history(arg_3)
+    iex> PrismaticQualityIntelligence.HealingEngine.get_history(arg_3)
     {:ok, result}
   """
   def get_history(opts \\ []) do
@@ -254,13 +254,13 @@ iex> PrismaticQualityIntelligence.HealingEngine.get_history(arg_3)
   @doc """
   Executes register fix template.
 
-iex> PrismaticQualityIntelligence.HealingEngine.register_fix_template("name_1", arg_1)
+    iex> PrismaticQualityIntelligence.HealingEngine.register_fix_template("name_1", arg_1)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.register_fix_template("name_2", arg_2)
+    iex> PrismaticQualityIntelligence.HealingEngine.register_fix_template("name_2", arg_2)
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.register_fix_template("name_3", arg_3)
+    iex> PrismaticQualityIntelligence.HealingEngine.register_fix_template("name_3", arg_3)
     result
   """
   def register_fix_template(name, template) do
@@ -276,13 +276,13 @@ iex> PrismaticQualityIntelligence.HealingEngine.register_fix_template("name_3", 
   @doc """
   Initializes  given opts.
 
-iex> PrismaticQualityIntelligence.HealingEngine.init([])
+    iex> PrismaticQualityIntelligence.HealingEngine.init([])
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.init([])
+    iex> PrismaticQualityIntelligence.HealingEngine.init([])
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.init([])
+    iex> PrismaticQualityIntelligence.HealingEngine.init([])
     result
   """
   def init(opts) do
@@ -434,13 +434,13 @@ iex> PrismaticQualityIntelligence.HealingEngine.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticQualityIntelligence.HealingEngine.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticQualityIntelligence.HealingEngine.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticQualityIntelligence.HealingEngine.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticQualityIntelligence.HealingEngine.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticQualityIntelligence.HealingEngine.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_status, _from, state) do

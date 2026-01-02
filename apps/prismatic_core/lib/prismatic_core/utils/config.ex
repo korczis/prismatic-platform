@@ -172,13 +172,13 @@ defmodule PrismaticCore.Utils.Config do
   @doc """
   Executes validate.
 
-iex> PrismaticCore.Utils.Config.validate(arg_1, %{}, arg_1)
+    iex> PrismaticCore.Utils.Config.validate(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticCore.Utils.Config.validate(arg_2, %{}, arg_2)
+    iex> PrismaticCore.Utils.Config.validate(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticCore.Utils.Config.validate(arg_3, %{}, arg_3)
+    iex> PrismaticCore.Utils.Config.validate(arg_3, %{}, arg_3)
     result
   """
   def validate(context, config, spec) when is_atom(context) and is_map(config) and is_list(spec) do
@@ -215,13 +215,13 @@ iex> PrismaticCore.Utils.Config.validate(arg_3, %{}, arg_3)
   @doc """
   Creates from env given prefix and given mappings.
 
-iex> PrismaticCore.Utils.Config.from_env(make_ref(), %{})
+    iex> PrismaticCore.Utils.Config.from_env(make_ref(), %{})
     created_value
 
-iex> PrismaticCore.Utils.Config.from_env(make_ref(), %{})
+    iex> PrismaticCore.Utils.Config.from_env(make_ref(), %{})
     created_value
 
-iex> PrismaticCore.Utils.Config.from_env(make_ref(), %{})
+    iex> PrismaticCore.Utils.Config.from_env(make_ref(), %{})
     created_value
   """
   def from_env(prefix, mappings) when is_binary(prefix) and is_map(mappings) do
@@ -261,13 +261,13 @@ iex> PrismaticCore.Utils.Config.from_env(make_ref(), %{})
   @doc """
   Executes merge.
 
-iex> PrismaticCore.Utils.Config.merge(arg_1, "id_1")
+    iex> PrismaticCore.Utils.Config.merge(arg_1, "id_1")
     result
 
-iex> PrismaticCore.Utils.Config.merge(arg_2, "id_2")
+    iex> PrismaticCore.Utils.Config.merge(arg_2, "id_2")
     result
 
-iex> PrismaticCore.Utils.Config.merge(arg_3, "id_3")
+    iex> PrismaticCore.Utils.Config.merge(arg_3, "id_3")
     result
   """
   def merge(base, override) when is_map(base) and is_map(override) do
@@ -344,13 +344,13 @@ iex> PrismaticCore.Utils.Config.merge(arg_3, "id_3")
   @doc """
   Subscribes to changes given subscriber pid.
 
-iex> PrismaticCore.Utils.Config.subscribe_to_changes("id_1")
+    iex> PrismaticCore.Utils.Config.subscribe_to_changes("id_1")
     result
 
-iex> PrismaticCore.Utils.Config.subscribe_to_changes("id_2")
+    iex> PrismaticCore.Utils.Config.subscribe_to_changes("id_2")
     result
 
-iex> PrismaticCore.Utils.Config.subscribe_to_changes("id_3")
+    iex> PrismaticCore.Utils.Config.subscribe_to_changes("id_3")
     result
   """
   def subscribe_to_changes(subscriber_pid) when is_pid(subscriber_pid) do

@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.init([])
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.init([])
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.init([])
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(arg_3, %{})
   @doc """
   Executes lookup domain.
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(arg_3, %{})
     result
   """
   def lookup_domain(domain, state) do
@@ -138,13 +138,13 @@ iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(arg_3, %{})
   @doc """
   Executes lookup analytics.
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics("id_1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics("id_2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics("id_3", %{})
     result
   """
   def lookup_analytics(analytics_id, state) do
@@ -161,13 +161,13 @@ iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics("id_3", %{}
   @doc """
   Executes lookup adsense.
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense("id_1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense("id_2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense("id_3", %{})
     result
   """
   def lookup_adsense(adsense_id, state) do
@@ -184,13 +184,13 @@ iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense("id_3", %{})
   @doc """
   Executes lookup ip.
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_ip(arg_3, %{})
     result
   """
   def lookup_ip(ip, state) do

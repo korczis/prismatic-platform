@@ -159,13 +159,13 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   @doc """
   Executes resolve conflicts.
 
-iex> PrismaticClaude.SessionContext.SyncEngine.resolve_conflicts("id_1", [])
+    iex> PrismaticClaude.SessionContext.SyncEngine.resolve_conflicts("id_1", [])
     result
 
-iex> PrismaticClaude.SessionContext.SyncEngine.resolve_conflicts("id_2", [])
+    iex> PrismaticClaude.SessionContext.SyncEngine.resolve_conflicts("id_2", [])
     result
 
-iex> PrismaticClaude.SessionContext.SyncEngine.resolve_conflicts("id_3", [])
+    iex> PrismaticClaude.SessionContext.SyncEngine.resolve_conflicts("id_3", [])
     result
   """
   def resolve_conflicts(session_id, opts) do
@@ -349,13 +349,13 @@ iex> PrismaticClaude.SessionContext.SyncEngine.resolve_conflicts("id_3", [])
   @doc """
   Executes generate diff.
 
-iex> PrismaticClaude.SessionContext.SyncEngine.generate_diff("id_1", arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.SyncEngine.generate_diff("id_1", arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.SyncEngine.generate_diff("id_2", arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.SyncEngine.generate_diff("id_2", arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.SyncEngine.generate_diff("id_3", arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.SyncEngine.generate_diff("id_3", arg_3, arg_3)
     result
   """
   def generate_diff(session_id, version_1, version_2) do
@@ -779,13 +779,13 @@ iex> PrismaticClaude.SessionContext.SyncEngine.generate_diff("id_3", arg_3, arg_
   @doc """
   Executes release lock.
 
-iex> PrismaticClaude.SessionContext.SyncEngine.release_lock("id_1", arg_1, "id_1")
+    iex> PrismaticClaude.SessionContext.SyncEngine.release_lock("id_1", arg_1, "id_1")
     result
 
-iex> PrismaticClaude.SessionContext.SyncEngine.release_lock("id_2", arg_2, "id_2")
+    iex> PrismaticClaude.SessionContext.SyncEngine.release_lock("id_2", arg_2, "id_2")
     result
 
-iex> PrismaticClaude.SessionContext.SyncEngine.release_lock("id_3", arg_3, "id_3")
+    iex> PrismaticClaude.SessionContext.SyncEngine.release_lock("id_3", arg_3, "id_3")
     result
   """
   def release_lock(session_id, section, user_id) do
@@ -823,13 +823,13 @@ iex> PrismaticClaude.SessionContext.SyncEngine.release_lock("id_3", arg_3, "id_3
   @doc """
   Executes release user locks.
 
-iex> PrismaticClaude.SessionContext.SyncEngine.release_user_locks("id_1", "id_1")
+    iex> PrismaticClaude.SessionContext.SyncEngine.release_user_locks("id_1", "id_1")
     result
 
-iex> PrismaticClaude.SessionContext.SyncEngine.release_user_locks("id_2", "id_2")
+    iex> PrismaticClaude.SessionContext.SyncEngine.release_user_locks("id_2", "id_2")
     result
 
-iex> PrismaticClaude.SessionContext.SyncEngine.release_user_locks("id_3", "id_3")
+    iex> PrismaticClaude.SessionContext.SyncEngine.release_user_locks("id_3", "id_3")
     result
   """
   def release_user_locks(session_id, user_id) do

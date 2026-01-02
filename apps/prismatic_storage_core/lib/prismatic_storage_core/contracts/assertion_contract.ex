@@ -203,13 +203,13 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
   @doc """
   Validates and normalize given assertion.
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.validate_and_normalize(arg_1)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.validate_and_normalize(arg_1)
     {:ok, validated}
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.validate_and_normalize(arg_2)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.validate_and_normalize(arg_2)
     {:ok, validated}
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.validate_and_normalize(arg_3)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.validate_and_normalize(arg_3)
     {:ok, validated}
   """
   def validate_and_normalize(assertion) when is_map(assertion) do
@@ -265,13 +265,13 @@ iex> PrismaticStorageCore.Contracts.AssertionContract.validate_and_normalize(arg
   @doc """
   Executes detect conflicts.
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.detect_conflicts(arg_1)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.detect_conflicts(arg_1)
     result
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.detect_conflicts(arg_2)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.detect_conflicts(arg_2)
     result
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.detect_conflicts(arg_3)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.detect_conflicts(arg_3)
     result
   """
   def detect_conflicts(assertions) when is_list(assertions) do
@@ -316,13 +316,13 @@ iex> PrismaticStorageCore.Contracts.AssertionContract.detect_conflicts(arg_3)
   @doc """
   Executes group by claim.
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_claim(arg_1)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_claim(arg_1)
     result
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_claim(arg_2)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_claim(arg_2)
     result
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_claim(arg_3)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_claim(arg_3)
     result
   """
   def group_by_claim(assertions) when is_list(assertions) do
@@ -344,13 +344,13 @@ iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_claim(arg_3)
   @doc """
   Executes group by subject.
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_subject(arg_1)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_subject(arg_1)
     result
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_subject(arg_2)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_subject(arg_2)
     result
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_subject(arg_3)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_subject(arg_3)
     result
   """
   def group_by_subject(assertions) when is_list(assertions) do
@@ -374,13 +374,13 @@ iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_subject(arg_3)
   @doc """
   Executes combined confidence.
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.combined_confidence(arg_1)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.combined_confidence(arg_1)
     result
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.combined_confidence(arg_2)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.combined_confidence(arg_2)
     result
 
-iex> PrismaticStorageCore.Contracts.AssertionContract.combined_confidence(arg_3)
+    iex> PrismaticStorageCore.Contracts.AssertionContract.combined_confidence(arg_3)
     result
   """
   def combined_confidence([]), do: 0.0

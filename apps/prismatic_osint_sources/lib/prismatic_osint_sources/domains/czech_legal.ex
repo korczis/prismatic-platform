@@ -116,13 +116,13 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   @doc """
   Gets company profile given ico.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_company_profile(arg_1, arg_1)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_company_profile(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_company_profile(arg_2, arg_2)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_company_profile(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_company_profile(arg_3, arg_3)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_company_profile(arg_3, arg_3)
     {:ok, result}
   """
   def get_company_profile(ico, opts \\ []) do
@@ -155,13 +155,13 @@ iex> PrismaticOsintSources.Domains.CzechLegal.get_company_profile(arg_3, arg_3)
   @doc """
   Executes search all.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.search_all(arg_1, arg_1)
+    iex> PrismaticOsintSources.Domains.CzechLegal.search_all(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Domains.CzechLegal.search_all(arg_2, arg_2)
+    iex> PrismaticOsintSources.Domains.CzechLegal.search_all(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Domains.CzechLegal.search_all(arg_3, arg_3)
+    iex> PrismaticOsintSources.Domains.CzechLegal.search_all(arg_3, arg_3)
     result
   """
   def search_all(query, opts \\ []) do
@@ -202,13 +202,13 @@ iex> PrismaticOsintSources.Domains.CzechLegal.search_all(arg_3, arg_3)
   @doc """
   Gets person connections given person name.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_person_connections("name_1", arg_1)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_person_connections("name_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_person_connections("name_2", arg_2)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_person_connections("name_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_person_connections("name_3", arg_3)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_person_connections("name_3", arg_3)
     {:ok, result}
   """
   def get_person_connections(person_name, opts \\ []) do
@@ -252,13 +252,13 @@ iex> PrismaticOsintSources.Domains.CzechLegal.get_person_connections("name_3", a
   @doc """
   Calculates risk score given ico.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.calculate_risk_score(arg_1, arg_1)
+    iex> PrismaticOsintSources.Domains.CzechLegal.calculate_risk_score(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Domains.CzechLegal.calculate_risk_score(arg_2, arg_2)
+    iex> PrismaticOsintSources.Domains.CzechLegal.calculate_risk_score(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Domains.CzechLegal.calculate_risk_score(arg_3, arg_3)
+    iex> PrismaticOsintSources.Domains.CzechLegal.calculate_risk_score(arg_3, arg_3)
     result
   """
   def calculate_risk_score(ico, opts \\ []) do
@@ -275,13 +275,13 @@ iex> PrismaticOsintSources.Domains.CzechLegal.calculate_risk_score(arg_3, arg_3)
   @doc """
   Gets entity graph given ico.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_entity_graph(arg_1, arg_1)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_entity_graph(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_entity_graph(arg_2, arg_2)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_entity_graph(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_entity_graph(arg_3, arg_3)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_entity_graph(arg_3, arg_3)
     {:ok, result}
   """
   def get_entity_graph(ico, opts \\ []) do
@@ -313,13 +313,13 @@ iex> PrismaticOsintSources.Domains.CzechLegal.get_entity_graph(arg_3, arg_3)
   @doc """
   Executes search indexed.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.search_indexed(arg_1, arg_1)
+    iex> PrismaticOsintSources.Domains.CzechLegal.search_indexed(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Domains.CzechLegal.search_indexed(arg_2, arg_2)
+    iex> PrismaticOsintSources.Domains.CzechLegal.search_indexed(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Domains.CzechLegal.search_indexed(arg_3, arg_3)
+    iex> PrismaticOsintSources.Domains.CzechLegal.search_indexed(arg_3, arg_3)
     result
   """
   def search_indexed(query, opts \\ []) do
@@ -1142,13 +1142,13 @@ iex> PrismaticOsintSources.Domains.CzechLegal.search_indexed(arg_3, arg_3)
   @doc """
   Validates ico given ico.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.validate_ico(arg_1)
+    iex> PrismaticOsintSources.Domains.CzechLegal.validate_ico(arg_1)
     {:ok, validated}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.validate_ico(arg_2)
+    iex> PrismaticOsintSources.Domains.CzechLegal.validate_ico(arg_2)
     {:ok, validated}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.validate_ico(arg_3)
+    iex> PrismaticOsintSources.Domains.CzechLegal.validate_ico(arg_3)
     {:ok, validated}
   """
   def validate_ico(ico), do: validate_and_normalize_ico(ico)
@@ -1160,13 +1160,13 @@ iex> PrismaticOsintSources.Domains.CzechLegal.validate_ico(arg_3)
   @doc """
   Gets company timeline given ico.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_company_timeline(arg_1, arg_1)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_company_timeline(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_company_timeline(arg_2, arg_2)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_company_timeline(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_company_timeline(arg_3, arg_3)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_company_timeline(arg_3, arg_3)
     {:ok, result}
   """
   def get_company_timeline(ico, opts \\ []) do
@@ -1182,13 +1182,13 @@ iex> PrismaticOsintSources.Domains.CzechLegal.get_company_timeline(arg_3, arg_3)
   @doc """
   Executes clear cache.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.clear_cache(:value)
+    iex> PrismaticOsintSources.Domains.CzechLegal.clear_cache(:value)
     result
 
-iex> PrismaticOsintSources.Domains.CzechLegal.clear_cache(:value)
+    iex> PrismaticOsintSources.Domains.CzechLegal.clear_cache(:value)
     result
 
-iex> PrismaticOsintSources.Domains.CzechLegal.clear_cache(:value)
+    iex> PrismaticOsintSources.Domains.CzechLegal.clear_cache(:value)
     result
   """
   def clear_cache(nil) do
@@ -1217,13 +1217,13 @@ iex> PrismaticOsintSources.Domains.CzechLegal.clear_cache(:value)
   @doc """
   Executes fulltext search.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.fulltext_search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Domains.CzechLegal.fulltext_search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Domains.CzechLegal.fulltext_search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Domains.CzechLegal.fulltext_search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Domains.CzechLegal.fulltext_search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Domains.CzechLegal.fulltext_search(arg_3, arg_3)
     result
   """
   def fulltext_search(query, opts \\ []) do
@@ -1303,13 +1303,13 @@ iex> PrismaticOsintSources.Domains.CzechLegal.fulltext_search(arg_3, arg_3)
   @doc """
   Gets details given ico.
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_details(arg_1, arg_1)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_details(arg_1, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_details(arg_2, arg_2)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_details(arg_2, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Domains.CzechLegal.get_details(arg_3, arg_3)
+    iex> PrismaticOsintSources.Domains.CzechLegal.get_details(arg_3, arg_3)
     {:ok, result}
   """
   def get_details(ico, opts \\ []) do

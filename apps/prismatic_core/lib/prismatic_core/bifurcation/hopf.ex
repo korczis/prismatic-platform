@@ -14,13 +14,13 @@ defmodule PrismaticCore.Bifurcation.Hopf do
   @doc """
   Executes amplitude.
 
-iex> PrismaticCore.Bifurcation.Hopf.amplitude(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Hopf.amplitude(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.amplitude(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Hopf.amplitude(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.amplitude(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Hopf.amplitude(arg_3, arg_3)
     result
   """
   def amplitude(mu, opts \\ []) do
@@ -37,13 +37,13 @@ iex> PrismaticCore.Bifurcation.Hopf.amplitude(arg_3, arg_3)
   @doc """
   Executes period.
 
-iex> PrismaticCore.Bifurcation.Hopf.period(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Hopf.period(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.period(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Hopf.period(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.period(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Hopf.period(arg_3, arg_3, arg_3)
     result
   """
   def period(omega, mu \\ 0.0, opts \\ []) do
@@ -62,13 +62,13 @@ iex> PrismaticCore.Bifurcation.Hopf.period(arg_3, arg_3, arg_3)
   @doc """
   Executes analyze.
 
-iex> PrismaticCore.Bifurcation.Hopf.analyze(arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Hopf.analyze(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.analyze(arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Hopf.analyze(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.analyze(arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Hopf.analyze(arg_3, arg_3, arg_3)
     result
   """
   def analyze(mu, omega, opts \\ []) do
@@ -106,13 +106,13 @@ iex> PrismaticCore.Bifurcation.Hopf.analyze(arg_3, arg_3, arg_3)
   @doc """
   Executes eigenvalues.
 
-iex> PrismaticCore.Bifurcation.Hopf.eigenvalues(arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Hopf.eigenvalues(arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.eigenvalues(arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Hopf.eigenvalues(arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.eigenvalues(arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Hopf.eigenvalues(arg_3, arg_3)
     result
   """
   def eigenvalues(mu, omega) when is_number(mu) and is_number(omega) do
@@ -123,13 +123,13 @@ iex> PrismaticCore.Bifurcation.Hopf.eigenvalues(arg_3, arg_3)
   @doc """
   Executes type from lyapunov.
 
-iex> PrismaticCore.Bifurcation.Hopf.type_from_lyapunov(arg_1)
+    iex> PrismaticCore.Bifurcation.Hopf.type_from_lyapunov(arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.type_from_lyapunov(arg_2)
+    iex> PrismaticCore.Bifurcation.Hopf.type_from_lyapunov(arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.type_from_lyapunov(arg_3)
+    iex> PrismaticCore.Bifurcation.Hopf.type_from_lyapunov(arg_3)
     result
   """
   def type_from_lyapunov(l1) when is_number(l1), do: if(l1 < 0, do: :supercritical, else: :subcritical)
@@ -138,13 +138,13 @@ iex> PrismaticCore.Bifurcation.Hopf.type_from_lyapunov(arg_3)
   @doc """
   Executes vector field.
 
-iex> PrismaticCore.Bifurcation.Hopf.vector_field(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Hopf.vector_field(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.vector_field(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Hopf.vector_field(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.vector_field(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Hopf.vector_field(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def vector_field(x, y, mu, omega) when is_number(x) and is_number(y) and is_number(mu) and is_number(omega) do
@@ -156,13 +156,13 @@ iex> PrismaticCore.Bifurcation.Hopf.vector_field(arg_3, arg_3, arg_3, arg_3)
   @doc """
   Executes jacobian.
 
-iex> PrismaticCore.Bifurcation.Hopf.jacobian(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticCore.Bifurcation.Hopf.jacobian(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.jacobian(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticCore.Bifurcation.Hopf.jacobian(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.Bifurcation.Hopf.jacobian(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticCore.Bifurcation.Hopf.jacobian(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def jacobian(x, y, mu, omega) when is_number(x) and is_number(y) and is_number(mu) and is_number(omega) do

@@ -59,13 +59,13 @@ defmodule PrismaticPerimeter.AttackSurface.ChangeDetector do
   @doc """
   Executes detect.
 
-iex> PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg_1, arg_1)
+    iex> PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg_2, arg_2)
+    iex> PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg_3, arg_3)
+    iex> PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg_3, arg_3)
     result
   """
   def detect(old_surface, new_surface) when is_map(old_surface) and is_map(new_surface) do
@@ -91,13 +91,13 @@ iex> PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg_3, arg_3)
   @doc """
   Executes summarize.
 
-iex> PrismaticPerimeter.AttackSurface.ChangeDetector.summarize(arg_1)
+    iex> PrismaticPerimeter.AttackSurface.ChangeDetector.summarize(arg_1)
     result
 
-iex> PrismaticPerimeter.AttackSurface.ChangeDetector.summarize(arg_2)
+    iex> PrismaticPerimeter.AttackSurface.ChangeDetector.summarize(arg_2)
     result
 
-iex> PrismaticPerimeter.AttackSurface.ChangeDetector.summarize(arg_3)
+    iex> PrismaticPerimeter.AttackSurface.ChangeDetector.summarize(arg_3)
     result
   """
   def summarize(changes) do

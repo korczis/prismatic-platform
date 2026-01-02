@@ -99,13 +99,13 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.start_link(arg_1)
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.start_link(arg_2)
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.start_link(arg_3)
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -123,13 +123,13 @@ iex> PrismaticPerimeter.Risk.EvidenceGraph.start_link(arg_3)
   @doc """
   Executes build.
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.build(arg_1, "id_1")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.build(arg_1, "id_1")
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.build(arg_2, "id_2")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.build(arg_2, "id_2")
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.build(arg_3, "id_3")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.build(arg_3, "id_3")
     result
   """
   def build(domain, evidence_list) do
@@ -146,13 +146,13 @@ iex> PrismaticPerimeter.Risk.EvidenceGraph.build(arg_3, "id_3")
   @doc """
   Executes risk paths.
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.risk_paths(arg_1, "id_1")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.risk_paths(arg_1, "id_1")
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.risk_paths(arg_2, "id_2")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.risk_paths(arg_2, "id_2")
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.risk_paths(arg_3, "id_3")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.risk_paths(arg_3, "id_3")
     result
   """
   def risk_paths(graph, finding_id) do
@@ -169,13 +169,13 @@ iex> PrismaticPerimeter.Risk.EvidenceGraph.risk_paths(arg_3, "id_3")
   @doc """
   Executes explain finding.
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.explain_finding(arg_1, "id_1")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.explain_finding(arg_1, "id_1")
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.explain_finding(arg_2, "id_2")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.explain_finding(arg_2, "id_2")
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.explain_finding(arg_3, "id_3")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.explain_finding(arg_3, "id_3")
     result
   """
   def explain_finding(graph, finding_id) do
@@ -192,13 +192,13 @@ iex> PrismaticPerimeter.Risk.EvidenceGraph.explain_finding(arg_3, "id_3")
   @doc """
   Executes aggregate confidence.
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.aggregate_confidence(arg_1, "id_1")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.aggregate_confidence(arg_1, "id_1")
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.aggregate_confidence(arg_2, "id_2")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.aggregate_confidence(arg_2, "id_2")
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.aggregate_confidence(arg_3, "id_3")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.aggregate_confidence(arg_3, "id_3")
     result
   """
   def aggregate_confidence(graph, finding_id) do
@@ -215,13 +215,13 @@ iex> PrismaticPerimeter.Risk.EvidenceGraph.aggregate_confidence(arg_3, "id_3")
   @doc """
   Executes connected nodes.
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.connected_nodes(arg_1, "id_1")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.connected_nodes(arg_1, "id_1")
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.connected_nodes(arg_2, "id_2")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.connected_nodes(arg_2, "id_2")
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.connected_nodes(arg_3, "id_3")
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.connected_nodes(arg_3, "id_3")
     result
   """
   def connected_nodes(graph, node_id) do
@@ -238,13 +238,13 @@ iex> PrismaticPerimeter.Risk.EvidenceGraph.connected_nodes(arg_3, "id_3")
   @doc """
   Executes graph risk score.
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.graph_risk_score(arg_1)
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.graph_risk_score(arg_1)
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.graph_risk_score(arg_2)
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.graph_risk_score(arg_2)
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.graph_risk_score(arg_3)
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.graph_risk_score(arg_3)
     result
   """
   def graph_risk_score(graph) do
@@ -258,13 +258,13 @@ iex> PrismaticPerimeter.Risk.EvidenceGraph.graph_risk_score(arg_3)
   @doc """
   Converts to visualization given graph.
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(arg_1)
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(arg_1)
     converted_value
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(arg_2)
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(arg_2)
     converted_value
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(arg_3)
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(arg_3)
     converted_value
   """
   def to_visualization(graph) do
@@ -280,13 +280,13 @@ iex> PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.init([])
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.init([])
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.init([])
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.init([])
     result
 
-iex> PrismaticPerimeter.Risk.EvidenceGraph.init([])
+    iex> PrismaticPerimeter.Risk.EvidenceGraph.init([])
     result
   """
   def init(_opts) do

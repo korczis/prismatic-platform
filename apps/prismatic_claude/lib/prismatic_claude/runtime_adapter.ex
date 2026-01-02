@@ -108,13 +108,13 @@ defmodule PrismaticClaude.RuntimeAdapter do
   @doc """
   Executes run.
 
-iex> PrismaticClaude.RuntimeAdapter.run(~T[12:00:01], arg_1)
+    iex> PrismaticClaude.RuntimeAdapter.run(~T[12:00:01], arg_1)
     result
 
-iex> PrismaticClaude.RuntimeAdapter.run(~T[12:00:02], arg_2)
+    iex> PrismaticClaude.RuntimeAdapter.run(~T[12:00:02], arg_2)
     result
 
-iex> PrismaticClaude.RuntimeAdapter.run(~T[12:00:03], arg_3)
+    iex> PrismaticClaude.RuntimeAdapter.run(~T[12:00:03], arg_3)
     result
   """
   def run(runtime, task) do
@@ -190,13 +190,13 @@ iex> PrismaticClaude.RuntimeAdapter.run(~T[12:00:03], arg_3)
   @doc """
   Executes health check.
 
-iex> PrismaticClaude.RuntimeAdapter.health_check(~T[12:00:01])
+    iex> PrismaticClaude.RuntimeAdapter.health_check(~T[12:00:01])
     result
 
-iex> PrismaticClaude.RuntimeAdapter.health_check(~T[12:00:02])
+    iex> PrismaticClaude.RuntimeAdapter.health_check(~T[12:00:02])
     result
 
-iex> PrismaticClaude.RuntimeAdapter.health_check(~T[12:00:03])
+    iex> PrismaticClaude.RuntimeAdapter.health_check(~T[12:00:03])
     result
   """
   def health_check(runtime) do
@@ -231,13 +231,13 @@ iex> PrismaticClaude.RuntimeAdapter.health_check(~T[12:00:03])
   @doc """
   Gets metrics given runtime.
 
-iex> PrismaticClaude.RuntimeAdapter.get_metrics(~T[12:00:01])
+    iex> PrismaticClaude.RuntimeAdapter.get_metrics(~T[12:00:01])
     {:ok, result}
 
-iex> PrismaticClaude.RuntimeAdapter.get_metrics(~T[12:00:02])
+    iex> PrismaticClaude.RuntimeAdapter.get_metrics(~T[12:00:02])
     {:ok, result}
 
-iex> PrismaticClaude.RuntimeAdapter.get_metrics(~T[12:00:03])
+    iex> PrismaticClaude.RuntimeAdapter.get_metrics(~T[12:00:03])
     {:ok, result}
   """
   def get_metrics(runtime) do

@@ -56,13 +56,13 @@ defmodule PrismaticOsintSources.Adapters.Global.DuckDuckGo do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.init([])
+    iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.init([])
+    iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.init([])
+    iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.init([])
     result
   """
   def init(opts) do
@@ -78,13 +78,13 @@ iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -113,13 +113,13 @@ iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.run(arg_3, %{})
   @doc """
   Executes instant answer.
 
-iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.instant_answer(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.instant_answer(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.instant_answer(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.instant_answer(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.instant_answer(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.instant_answer(arg_3, %{})
     result
   """
   def instant_answer(query, state) do

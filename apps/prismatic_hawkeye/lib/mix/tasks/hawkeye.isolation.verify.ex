@@ -20,13 +20,13 @@ defmodule Mix.Tasks.Hawkeye.Isolation.Verify do
   @doc """
   Executes run.
 
-iex> Mix.Tasks.Hawkeye.Isolation.Verify.run(arg_1)
+    iex> Mix.Tasks.Hawkeye.Isolation.Verify.run(arg_1)
     result
 
-iex> Mix.Tasks.Hawkeye.Isolation.Verify.run(arg_2)
+    iex> Mix.Tasks.Hawkeye.Isolation.Verify.run(arg_2)
     result
 
-iex> Mix.Tasks.Hawkeye.Isolation.Verify.run(arg_3)
+    iex> Mix.Tasks.Hawkeye.Isolation.Verify.run(arg_3)
     result
   """
   def run(_args) do

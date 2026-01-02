@@ -137,13 +137,13 @@ defmodule PrismaticClaude.SessionContext.IRGenerator do
   @doc """
   Executes generate from markdown.
 
-iex> PrismaticClaude.SessionContext.IRGenerator.generate_from_markdown(arg_1)
+    iex> PrismaticClaude.SessionContext.IRGenerator.generate_from_markdown(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.IRGenerator.generate_from_markdown(arg_2)
+    iex> PrismaticClaude.SessionContext.IRGenerator.generate_from_markdown(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.IRGenerator.generate_from_markdown(arg_3)
+    iex> PrismaticClaude.SessionContext.IRGenerator.generate_from_markdown(arg_3)
     result
   """
   def generate_from_markdown(markdown) when is_binary(markdown) do

@@ -306,13 +306,13 @@ defmodule PrismaticCore.MonteCarlo.DSL.Testing do
   @doc """
   Executes test given samples and given config.
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_test(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_test(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_test(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_test(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_test(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_test(arg_3, %{})
     result
   """
   def execute_test(samples, config) do
@@ -353,13 +353,13 @@ iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_test(arg_3, %{})
   @doc """
   Executes two sample test given sample1 and given sample2 and given config.
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_two_sample_test(arg_1, arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_two_sample_test(arg_1, arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_two_sample_test(arg_2, arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_two_sample_test(arg_2, arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_two_sample_test(arg_3, arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_two_sample_test(arg_3, arg_3, %{})
     result
   """
   def execute_two_sample_test(sample1, sample2, config) do
@@ -468,13 +468,13 @@ iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_two_sample_test(arg_3, arg_3, 
   @doc """
   Executes hedges g.
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.hedges_g(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.hedges_g(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.hedges_g(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.hedges_g(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.hedges_g(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.hedges_g(arg_3, arg_3)
     result
   """
   def hedges_g(sample1, sample2) do
@@ -503,13 +503,13 @@ iex> PrismaticCore.MonteCarlo.DSL.Testing.hedges_g(arg_3, arg_3)
   @doc """
   Executes glass delta.
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.glass_delta(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.glass_delta(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.glass_delta(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.glass_delta(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.glass_delta(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.glass_delta(arg_3, arg_3)
     result
   """
   def glass_delta(sample1, sample2) do
@@ -526,13 +526,13 @@ iex> PrismaticCore.MonteCarlo.DSL.Testing.glass_delta(arg_3, arg_3)
   @doc """
   Executes eta squared.
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.eta_squared(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.eta_squared(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.eta_squared(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.eta_squared(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.eta_squared(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.eta_squared(arg_3, arg_3)
     result
   """
   def eta_squared(ss_between, ss_total) do
@@ -546,13 +546,13 @@ iex> PrismaticCore.MonteCarlo.DSL.Testing.eta_squared(arg_3, arg_3)
   @doc """
   Executes omega squared.
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.omega_squared(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.omega_squared(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.omega_squared(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.omega_squared(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.DSL.Testing.omega_squared(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.DSL.Testing.omega_squared(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def omega_squared(ss_between, ss_total, df_between, ms_error) do

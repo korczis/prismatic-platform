@@ -528,13 +528,13 @@ defmodule PrismaticMonteCarlo.Mycelial do
   @doc """
   Executes make dormant.
 
-iex> PrismaticMonteCarlo.Mycelial.make_dormant(match_1)
+    iex> PrismaticMonteCarlo.Mycelial.make_dormant(match_1)
     result
 
-iex> PrismaticMonteCarlo.Mycelial.make_dormant(match_2)
+    iex> PrismaticMonteCarlo.Mycelial.make_dormant(match_2)
     result
 
-iex> PrismaticMonteCarlo.Mycelial.make_dormant(match_3)
+    iex> PrismaticMonteCarlo.Mycelial.make_dormant(match_3)
     result
   """
   def make_dormant(%{id: id} = spore) do
@@ -565,13 +565,13 @@ iex> PrismaticMonteCarlo.Mycelial.make_dormant(match_3)
   @doc """
   Executes awaken.
 
-iex> PrismaticMonteCarlo.Mycelial.awaken("id_1")
+    iex> PrismaticMonteCarlo.Mycelial.awaken("id_1")
     result
 
-iex> PrismaticMonteCarlo.Mycelial.awaken("id_2")
+    iex> PrismaticMonteCarlo.Mycelial.awaken("id_2")
     result
 
-iex> PrismaticMonteCarlo.Mycelial.awaken("id_3")
+    iex> PrismaticMonteCarlo.Mycelial.awaken("id_3")
     result
   """
   def awaken(spore_id) do
@@ -600,13 +600,13 @@ iex> PrismaticMonteCarlo.Mycelial.awaken("id_3")
   @doc """
   Gets spore given spore id.
 
-iex> PrismaticMonteCarlo.Mycelial.get_spore("id_1")
+    iex> PrismaticMonteCarlo.Mycelial.get_spore("id_1")
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Mycelial.get_spore("id_2")
+    iex> PrismaticMonteCarlo.Mycelial.get_spore("id_2")
     {:ok, result}
 
-iex> PrismaticMonteCarlo.Mycelial.get_spore("id_3")
+    iex> PrismaticMonteCarlo.Mycelial.get_spore("id_3")
     {:ok, result}
   """
   def get_spore(spore_id) do
@@ -638,13 +638,13 @@ iex> PrismaticMonteCarlo.Mycelial.get_spore("id_3")
   @doc """
   Lists spores.
 
-iex> PrismaticMonteCarlo.Mycelial.list_spores(arg_1)
+    iex> PrismaticMonteCarlo.Mycelial.list_spores(arg_1)
     [...]
 
-iex> PrismaticMonteCarlo.Mycelial.list_spores(arg_2)
+    iex> PrismaticMonteCarlo.Mycelial.list_spores(arg_2)
     [...]
 
-iex> PrismaticMonteCarlo.Mycelial.list_spores(arg_3)
+    iex> PrismaticMonteCarlo.Mycelial.list_spores(arg_3)
     [...]
   """
   def list_spores(opts \\ []) do
@@ -792,13 +792,13 @@ iex> PrismaticMonteCarlo.Mycelial.list_spores(arg_3)
   @doc """
   Executes unsubscribe.
 
-iex> PrismaticMonteCarlo.Mycelial.unsubscribe(arg_1)
+    iex> PrismaticMonteCarlo.Mycelial.unsubscribe(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Mycelial.unsubscribe(arg_2)
+    iex> PrismaticMonteCarlo.Mycelial.unsubscribe(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Mycelial.unsubscribe(arg_3)
+    iex> PrismaticMonteCarlo.Mycelial.unsubscribe(arg_3)
     result
   """
   def unsubscribe(pattern_type) do
@@ -1040,13 +1040,13 @@ iex> PrismaticMonteCarlo.Mycelial.unsubscribe(arg_3)
   @doc """
   Verifies pattern given pattern and given expected checksum.
 
-iex> PrismaticMonteCarlo.Mycelial.verify_pattern(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Mycelial.verify_pattern(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Mycelial.verify_pattern(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Mycelial.verify_pattern(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Mycelial.verify_pattern(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Mycelial.verify_pattern(arg_3, arg_3)
     result
   """
   def verify_pattern(pattern, expected_checksum) do
@@ -1195,13 +1195,13 @@ iex> PrismaticMonteCarlo.Mycelial.verify_pattern(arg_3, arg_3)
   @doc """
   Computes local metric given samples and given metric and given confidence and given  opts.
 
-iex> PrismaticMonteCarlo.Mycelial.compute_local_metric(arg_1, arg_1, "id_1", [])
+    iex> PrismaticMonteCarlo.Mycelial.compute_local_metric(arg_1, arg_1, "id_1", [])
     result
 
-iex> PrismaticMonteCarlo.Mycelial.compute_local_metric(arg_2, arg_2, "id_2", [])
+    iex> PrismaticMonteCarlo.Mycelial.compute_local_metric(arg_2, arg_2, "id_2", [])
     result
 
-iex> PrismaticMonteCarlo.Mycelial.compute_local_metric(arg_3, arg_3, "id_3", [])
+    iex> PrismaticMonteCarlo.Mycelial.compute_local_metric(arg_3, arg_3, "id_3", [])
     result
   """
   def compute_local_metric(samples, metric, confidence, _opts) do

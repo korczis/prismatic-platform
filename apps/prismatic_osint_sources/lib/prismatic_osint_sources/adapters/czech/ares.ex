@@ -251,13 +251,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   @doc """
   Gets vat info given dic.
 
-iex> PrismaticOsintSources.Adapters.Czech.Ares.get_vat_info(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.Ares.get_vat_info(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Ares.get_vat_info(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.Ares.get_vat_info(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.Ares.get_vat_info(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.Ares.get_vat_info(arg_3)
     {:ok, result}
   """
   def get_vat_info(dic) when is_binary(dic) do

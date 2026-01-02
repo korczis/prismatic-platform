@@ -75,13 +75,13 @@ defmodule PVM.Runtime do
   @doc """
   Executes new.
 
-iex> PVM.Runtime.new(match_1)
+    iex> PVM.Runtime.new(match_1)
     result
 
-iex> PVM.Runtime.new(match_2)
+    iex> PVM.Runtime.new(match_2)
     result
 
-iex> PVM.Runtime.new(match_3)
+    iex> PVM.Runtime.new(match_3)
     result
   """
   def new(%Program{} = program) do
@@ -105,13 +105,13 @@ iex> PVM.Runtime.new(match_3)
   @doc """
   Executes start.
 
-iex> PVM.Runtime.start(match_1)
+    iex> PVM.Runtime.start(match_1)
     result
 
-iex> PVM.Runtime.start(match_2)
+    iex> PVM.Runtime.start(match_2)
     result
 
-iex> PVM.Runtime.start(match_3)
+    iex> PVM.Runtime.start(match_3)
     result
   """
   def start(%__MODULE__{} = runtime) do
@@ -125,13 +125,13 @@ iex> PVM.Runtime.start(match_3)
   @doc """
   Executes complete.
 
-iex> PVM.Runtime.complete(match_1)
+    iex> PVM.Runtime.complete(match_1)
     result
 
-iex> PVM.Runtime.complete(match_2)
+    iex> PVM.Runtime.complete(match_2)
     result
 
-iex> PVM.Runtime.complete(match_3)
+    iex> PVM.Runtime.complete(match_3)
     result
   """
   def complete(%__MODULE__{} = runtime) do
@@ -145,13 +145,13 @@ iex> PVM.Runtime.complete(match_3)
   @doc """
   Executes fail.
 
-iex> PVM.Runtime.fail(match_1, arg_1)
+    iex> PVM.Runtime.fail(match_1, arg_1)
     result
 
-iex> PVM.Runtime.fail(match_2, arg_2)
+    iex> PVM.Runtime.fail(match_2, arg_2)
     result
 
-iex> PVM.Runtime.fail(match_3, arg_3)
+    iex> PVM.Runtime.fail(match_3, arg_3)
     result
   """
   def fail(%__MODULE__{} = runtime, error) do
@@ -170,13 +170,13 @@ iex> PVM.Runtime.fail(match_3, arg_3)
   @doc """
   Executes execute.
 
-iex> PVM.Runtime.execute(match_1)
+    iex> PVM.Runtime.execute(match_1)
     result
 
-iex> PVM.Runtime.execute(match_2)
+    iex> PVM.Runtime.execute(match_2)
     result
 
-iex> PVM.Runtime.execute(match_3)
+    iex> PVM.Runtime.execute(match_3)
     result
   """
   def execute(%Program{} = program) do
@@ -194,13 +194,13 @@ iex> PVM.Runtime.execute(match_3)
   @doc """
   Gets register from nil struct and given register name.
 
-iex> PVM.Runtime.get_register(%nil{}, "name_1")
+    iex> PVM.Runtime.get_register(%nil{}, "name_1")
     {:ok, result}
 
-iex> PVM.Runtime.get_register(%nil{}, "name_2")
+    iex> PVM.Runtime.get_register(%nil{}, "name_2")
     {:ok, result}
 
-iex> PVM.Runtime.get_register(%nil{}, "name_3")
+    iex> PVM.Runtime.get_register(%nil{}, "name_3")
     {:ok, result}
   """
   def get_register(%__MODULE__{registers: registers}, register_name) do
@@ -217,13 +217,13 @@ iex> PVM.Runtime.get_register(%nil{}, "name_3")
   @doc """
   Gets registers from nil struct.
 
-iex> PVM.Runtime.get_registers(%nil{})
+    iex> PVM.Runtime.get_registers(%nil{})
     {:ok, result}
 
-iex> PVM.Runtime.get_registers(%nil{})
+    iex> PVM.Runtime.get_registers(%nil{})
     {:ok, result}
 
-iex> PVM.Runtime.get_registers(%nil{})
+    iex> PVM.Runtime.get_registers(%nil{})
     {:ok, result}
   """
   def get_registers(%__MODULE__{registers: registers}), do: registers
@@ -235,13 +235,13 @@ iex> PVM.Runtime.get_registers(%nil{})
   @doc """
   Sets register given register name and given value.
 
-iex> PVM.Runtime.set_register(match_1, "name_1", arg_1)
+    iex> PVM.Runtime.set_register(match_1, "name_1", arg_1)
     result
 
-iex> PVM.Runtime.set_register(match_2, "name_2", arg_2)
+    iex> PVM.Runtime.set_register(match_2, "name_2", arg_2)
     result
 
-iex> PVM.Runtime.set_register(match_3, "name_3", arg_3)
+    iex> PVM.Runtime.set_register(match_3, "name_3", arg_3)
     result
   """
   def set_register(%__MODULE__{} = runtime, register_name, value) do
@@ -255,13 +255,13 @@ iex> PVM.Runtime.set_register(match_3, "name_3", arg_3)
   @doc """
   Gets register optimized from nil struct and given register name.
 
-iex> PVM.Runtime.get_register_optimized(%nil{}, "name_1")
+    iex> PVM.Runtime.get_register_optimized(%nil{}, "name_1")
     {:ok, result}
 
-iex> PVM.Runtime.get_register_optimized(%nil{}, "name_2")
+    iex> PVM.Runtime.get_register_optimized(%nil{}, "name_2")
     {:ok, result}
 
-iex> PVM.Runtime.get_register_optimized(%nil{}, "name_3")
+    iex> PVM.Runtime.get_register_optimized(%nil{}, "name_3")
     {:ok, result}
   """
   def get_register_optimized(%__MODULE__{registers: registers}, register_name) do
@@ -278,13 +278,13 @@ iex> PVM.Runtime.get_register_optimized(%nil{}, "name_3")
   @doc """
   Sets register optimized given register name and given value.
 
-iex> PVM.Runtime.set_register_optimized(match_1, "name_1", arg_1)
+    iex> PVM.Runtime.set_register_optimized(match_1, "name_1", arg_1)
     result
 
-iex> PVM.Runtime.set_register_optimized(match_2, "name_2", arg_2)
+    iex> PVM.Runtime.set_register_optimized(match_2, "name_2", arg_2)
     result
 
-iex> PVM.Runtime.set_register_optimized(match_3, "name_3", arg_3)
+    iex> PVM.Runtime.set_register_optimized(match_3, "name_3", arg_3)
     result
   """
   def set_register_optimized(%__MODULE__{} = runtime, register_name, value) do
@@ -298,13 +298,13 @@ iex> PVM.Runtime.set_register_optimized(match_3, "name_3", arg_3)
   @doc """
   Executes advance pointer.
 
-iex> PVM.Runtime.advance_pointer(match_1)
+    iex> PVM.Runtime.advance_pointer(match_1)
     result
 
-iex> PVM.Runtime.advance_pointer(match_2)
+    iex> PVM.Runtime.advance_pointer(match_2)
     result
 
-iex> PVM.Runtime.advance_pointer(match_3)
+    iex> PVM.Runtime.advance_pointer(match_3)
     result
   """
   def advance_pointer(%__MODULE__{} = runtime) do
@@ -330,13 +330,13 @@ iex> PVM.Runtime.advance_pointer(match_3)
   @doc """
   Executes log event.
 
-iex> PVM.Runtime.log_event(match_1, arg_1)
+    iex> PVM.Runtime.log_event(match_1, arg_1)
     result
 
-iex> PVM.Runtime.log_event(match_2, arg_2)
+    iex> PVM.Runtime.log_event(match_2, arg_2)
     result
 
-iex> PVM.Runtime.log_event(match_3, arg_3)
+    iex> PVM.Runtime.log_event(match_3, arg_3)
     result
   """
   def log_event(%__MODULE__{} = runtime, event) do
@@ -350,13 +350,13 @@ iex> PVM.Runtime.log_event(match_3, arg_3)
   @doc """
   Starts event.
 
-iex> PVM.Runtime.start_event(match_1)
+    iex> PVM.Runtime.start_event(match_1)
     result
 
-iex> PVM.Runtime.start_event(match_2)
+    iex> PVM.Runtime.start_event(match_2)
     result
 
-iex> PVM.Runtime.start_event(match_3)
+    iex> PVM.Runtime.start_event(match_3)
     result
   """
   def start_event(%Instruction{} = instruction) do
@@ -377,13 +377,13 @@ iex> PVM.Runtime.start_event(match_3)
   @doc """
   Executes complete event.
 
-iex> PVM.Runtime.complete_event(match_1, arg_1)
+    iex> PVM.Runtime.complete_event(match_1, arg_1)
     result
 
-iex> PVM.Runtime.complete_event(match_2, arg_2)
+    iex> PVM.Runtime.complete_event(match_2, arg_2)
     result
 
-iex> PVM.Runtime.complete_event(match_3, arg_3)
+    iex> PVM.Runtime.complete_event(match_3, arg_3)
     result
   """
   def complete_event(%Instruction{} = instruction, duration_ms) do
@@ -404,13 +404,13 @@ iex> PVM.Runtime.complete_event(match_3, arg_3)
   @doc """
   Executes fail event.
 
-iex> PVM.Runtime.fail_event(match_1, arg_1, arg_1)
+    iex> PVM.Runtime.fail_event(match_1, arg_1, arg_1)
     result
 
-iex> PVM.Runtime.fail_event(match_2, arg_2, arg_2)
+    iex> PVM.Runtime.fail_event(match_2, arg_2, arg_2)
     result
 
-iex> PVM.Runtime.fail_event(match_3, arg_3, arg_3)
+    iex> PVM.Runtime.fail_event(match_3, arg_3, arg_3)
     result
   """
   def fail_event(%Instruction{} = instruction, error, duration_ms) do
@@ -431,13 +431,13 @@ iex> PVM.Runtime.fail_event(match_3, arg_3, arg_3)
   @doc """
   Executes stats.
 
-iex> PVM.Runtime.stats(match_1)
+    iex> PVM.Runtime.stats(match_1)
     result
 
-iex> PVM.Runtime.stats(match_2)
+    iex> PVM.Runtime.stats(match_2)
     result
 
-iex> PVM.Runtime.stats(match_3)
+    iex> PVM.Runtime.stats(match_3)
     result
   """
   def stats(%__MODULE__{} = runtime) do

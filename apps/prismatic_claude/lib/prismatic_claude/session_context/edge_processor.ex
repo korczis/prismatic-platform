@@ -131,13 +131,13 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   @doc """
   Starts link given opts.
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.start_link([])
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.start_link([])
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.start_link([])
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.start_link([])
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.start_link([])
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.start_link([])
     result
   """
   def start_link(opts) do
@@ -157,13 +157,13 @@ iex> PrismaticClaude.SessionContext.EdgeProcessor.start_link([])
   @doc """
   Processes at edge given session data and given client location.
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.process_at_edge(arg_1, arg_1)
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.process_at_edge(arg_1, arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.process_at_edge(arg_2, arg_2)
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.process_at_edge(arg_2, arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.process_at_edge(arg_3, arg_3)
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.process_at_edge(arg_3, arg_3)
     result
   """
   def process_at_edge(session_data, client_location) do
@@ -189,13 +189,13 @@ iex> PrismaticClaude.SessionContext.EdgeProcessor.process_at_edge(arg_3, arg_3)
   @doc """
   Executes select edge node.
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.select_edge_node(arg_1)
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.select_edge_node(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.select_edge_node(arg_2)
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.select_edge_node(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.select_edge_node(arg_3)
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.select_edge_node(arg_3)
     result
   """
   def select_edge_node(client_location) do
@@ -245,13 +245,13 @@ iex> PrismaticClaude.SessionContext.EdgeProcessor.select_edge_node(arg_3)
   @doc """
   Executes sync to global.
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.sync_to_global("id_1", arg_1)
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.sync_to_global("id_1", arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.sync_to_global("id_2", arg_2)
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.sync_to_global("id_2", arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.sync_to_global("id_3", arg_3)
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.sync_to_global("id_3", arg_3)
     result
   """
   def sync_to_global(session_id, data) do
@@ -266,13 +266,13 @@ iex> PrismaticClaude.SessionContext.EdgeProcessor.sync_to_global("id_3", arg_3)
   @doc """
   Gets sync status given session id.
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.get_sync_status("id_1")
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.get_sync_status("id_1")
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.get_sync_status("id_2")
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.get_sync_status("id_2")
     {:ok, result}
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.get_sync_status("id_3")
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.get_sync_status("id_3")
     {:ok, result}
   """
   def get_sync_status(session_id) do
@@ -302,13 +302,13 @@ iex> PrismaticClaude.SessionContext.EdgeProcessor.get_sync_status("id_3")
   @doc """
   Initializes  given opts.
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.init([])
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.init([])
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.init([])
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.init([])
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.init([])
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.init([])
     result
   """
   def init(opts) do
@@ -400,13 +400,13 @@ iex> PrismaticClaude.SessionContext.EdgeProcessor.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:force_sync, _from, state) do
@@ -443,13 +443,13 @@ iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_call(arg_3, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_info(:value, %{})
+    iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_info(:value, %{})
     result
   """
   def handle_info(:sync_to_global, state) do

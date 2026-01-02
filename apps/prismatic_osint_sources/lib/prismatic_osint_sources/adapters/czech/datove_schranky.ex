@@ -306,13 +306,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
   @doc """
   Executes search by id.
 
-iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_id("id_1")
+    iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_id("id_1")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_id("id_2")
+    iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_id("id_2")
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_id("id_3")
+    iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_id("id_3")
     result
   """
   def search_by_id(isds_id) when is_binary(isds_id) do
@@ -332,13 +332,13 @@ iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_id("id_3")
   @doc """
   Gets status given isds id.
 
-iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.get_status("id_1")
+    iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.get_status("id_1")
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.get_status("id_2")
+    iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.get_status("id_2")
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.get_status("id_3")
+    iex> PrismaticOsintSources.Adapters.Czech.DatoveSchranky.get_status("id_3")
     {:ok, result}
   """
   def get_status(isds_id) when is_binary(isds_id) do

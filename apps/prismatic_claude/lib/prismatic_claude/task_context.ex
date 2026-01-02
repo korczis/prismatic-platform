@@ -67,13 +67,13 @@ defmodule PrismaticClaude.TaskContext do
   @doc """
   Executes create.
 
-iex> PrismaticClaude.TaskContext.create(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.TaskContext.create(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.TaskContext.create(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.TaskContext.create(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.TaskContext.create(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.TaskContext.create(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def create(content, origin, purpose, opts \\ %{}) do
@@ -106,13 +106,13 @@ iex> PrismaticClaude.TaskContext.create(arg_3, arg_3, arg_3, arg_3)
   @doc """
   Adds trace given stage and given agent id.
 
-iex> PrismaticClaude.TaskContext.add_trace(match_1, arg_1, "id_1", arg_1)
+    iex> PrismaticClaude.TaskContext.add_trace(match_1, arg_1, "id_1", arg_1)
     result
 
-iex> PrismaticClaude.TaskContext.add_trace(match_2, arg_2, "id_2", arg_2)
+    iex> PrismaticClaude.TaskContext.add_trace(match_2, arg_2, "id_2", arg_2)
     result
 
-iex> PrismaticClaude.TaskContext.add_trace(match_3, arg_3, "id_3", arg_3)
+    iex> PrismaticClaude.TaskContext.add_trace(match_3, arg_3, "id_3", arg_3)
     result
   """
   def add_trace(%__MODULE__{} = context, stage, agent_id, data \\ %{}) do
@@ -133,13 +133,13 @@ iex> PrismaticClaude.TaskContext.add_trace(match_3, arg_3, "id_3", arg_3)
   @doc """
   Executes mark processing.
 
-iex> PrismaticClaude.TaskContext.mark_processing(match_1)
+    iex> PrismaticClaude.TaskContext.mark_processing(match_1)
     result
 
-iex> PrismaticClaude.TaskContext.mark_processing(match_2)
+    iex> PrismaticClaude.TaskContext.mark_processing(match_2)
     result
 
-iex> PrismaticClaude.TaskContext.mark_processing(match_3)
+    iex> PrismaticClaude.TaskContext.mark_processing(match_3)
     result
   """
   def mark_processing(%__MODULE__{} = context) do
@@ -153,13 +153,13 @@ iex> PrismaticClaude.TaskContext.mark_processing(match_3)
   @doc """
   Executes mark completed.
 
-iex> PrismaticClaude.TaskContext.mark_completed(match_1)
+    iex> PrismaticClaude.TaskContext.mark_completed(match_1)
     result
 
-iex> PrismaticClaude.TaskContext.mark_completed(match_2)
+    iex> PrismaticClaude.TaskContext.mark_completed(match_2)
     result
 
-iex> PrismaticClaude.TaskContext.mark_completed(match_3)
+    iex> PrismaticClaude.TaskContext.mark_completed(match_3)
     result
   """
   def mark_completed(%__MODULE__{} = context) do
@@ -251,13 +251,13 @@ iex> PrismaticClaude.TaskContext.mark_completed(match_3)
   @doc """
   Executes suggest agents.
 
-iex> PrismaticClaude.TaskContext.suggest_agents(match_1)
+    iex> PrismaticClaude.TaskContext.suggest_agents(match_1)
     result
 
-iex> PrismaticClaude.TaskContext.suggest_agents(match_2)
+    iex> PrismaticClaude.TaskContext.suggest_agents(match_2)
     result
 
-iex> PrismaticClaude.TaskContext.suggest_agents(match_3)
+    iex> PrismaticClaude.TaskContext.suggest_agents(match_3)
     result
   """
   def suggest_agents(%__MODULE__{} = context) do
@@ -310,13 +310,13 @@ iex> PrismaticClaude.TaskContext.suggest_agents(match_3)
   @doc """
   Converts to blackboard entry.
 
-iex> PrismaticClaude.TaskContext.to_blackboard_entry(match_1)
+    iex> PrismaticClaude.TaskContext.to_blackboard_entry(match_1)
     converted_value
 
-iex> PrismaticClaude.TaskContext.to_blackboard_entry(match_2)
+    iex> PrismaticClaude.TaskContext.to_blackboard_entry(match_2)
     converted_value
 
-iex> PrismaticClaude.TaskContext.to_blackboard_entry(match_3)
+    iex> PrismaticClaude.TaskContext.to_blackboard_entry(match_3)
     converted_value
   """
   def to_blackboard_entry(%__MODULE__{} = context) do
@@ -345,13 +345,13 @@ iex> PrismaticClaude.TaskContext.to_blackboard_entry(match_3)
   @doc """
   Executes minimal.
 
-iex> PrismaticClaude.TaskContext.minimal(arg_1, arg_1, arg_1)
+    iex> PrismaticClaude.TaskContext.minimal(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticClaude.TaskContext.minimal(arg_2, arg_2, arg_2)
+    iex> PrismaticClaude.TaskContext.minimal(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticClaude.TaskContext.minimal(arg_3, arg_3, arg_3)
+    iex> PrismaticClaude.TaskContext.minimal(arg_3, arg_3, arg_3)
     result
   """
   def minimal(text, origin \\ "test", purpose \\ "generate") do
@@ -370,13 +370,13 @@ iex> PrismaticClaude.TaskContext.minimal(arg_3, arg_3, arg_3)
   @doc """
   Creates from api params given params and for the string and for the string.
 
-iex> PrismaticClaude.TaskContext.from_api_params(%{}, "literal_1", "literal_1")
+    iex> PrismaticClaude.TaskContext.from_api_params(%{}, "literal_1", "literal_1")
     created_value
 
-iex> PrismaticClaude.TaskContext.from_api_params(%{}, "literal_2", "literal_2")
+    iex> PrismaticClaude.TaskContext.from_api_params(%{}, "literal_2", "literal_2")
     created_value
 
-iex> PrismaticClaude.TaskContext.from_api_params(%{}, "literal_3", "literal_3")
+    iex> PrismaticClaude.TaskContext.from_api_params(%{}, "literal_3", "literal_3")
     created_value
   """
   def from_api_params(params, "openai", "chat") do

@@ -84,13 +84,13 @@ defmodule PVM.MCPBridge do
   @doc """
   Executes http fetch given url.
 
-iex> PVM.MCPBridge.execute_http_fetch("https://example.com/1", arg_1)
+    iex> PVM.MCPBridge.execute_http_fetch("https://example.com/1", arg_1)
     result
 
-iex> PVM.MCPBridge.execute_http_fetch("https://example.com/2", arg_2)
+    iex> PVM.MCPBridge.execute_http_fetch("https://example.com/2", arg_2)
     result
 
-iex> PVM.MCPBridge.execute_http_fetch("https://example.com/3", arg_3)
+    iex> PVM.MCPBridge.execute_http_fetch("https://example.com/3", arg_3)
     result
   """
   def execute_http_fetch(url, opts \\ []) do
@@ -137,13 +137,13 @@ iex> PVM.MCPBridge.execute_http_fetch("https://example.com/3", arg_3)
   @doc """
   Executes browser script given script.
 
-iex> PVM.MCPBridge.execute_browser_script(arg_1, arg_1)
+    iex> PVM.MCPBridge.execute_browser_script(arg_1, arg_1)
     result
 
-iex> PVM.MCPBridge.execute_browser_script(arg_2, arg_2)
+    iex> PVM.MCPBridge.execute_browser_script(arg_2, arg_2)
     result
 
-iex> PVM.MCPBridge.execute_browser_script(arg_3, arg_3)
+    iex> PVM.MCPBridge.execute_browser_script(arg_3, arg_3)
     result
   """
   def execute_browser_script(script, opts \\ []) do
@@ -189,13 +189,13 @@ iex> PVM.MCPBridge.execute_browser_script(arg_3, arg_3)
   @doc """
   Executes download file given url.
 
-iex> PVM.MCPBridge.execute_download_file("https://example.com/1", arg_1)
+    iex> PVM.MCPBridge.execute_download_file("https://example.com/1", arg_1)
     result
 
-iex> PVM.MCPBridge.execute_download_file("https://example.com/2", arg_2)
+    iex> PVM.MCPBridge.execute_download_file("https://example.com/2", arg_2)
     result
 
-iex> PVM.MCPBridge.execute_download_file("https://example.com/3", arg_3)
+    iex> PVM.MCPBridge.execute_download_file("https://example.com/3", arg_3)
     result
   """
   def execute_download_file(url, opts \\ []) do
@@ -231,13 +231,13 @@ iex> PVM.MCPBridge.execute_download_file("https://example.com/3", arg_3)
   @doc """
   Executes upload data given data.
 
-iex> PVM.MCPBridge.execute_upload_data(arg_1, arg_1)
+    iex> PVM.MCPBridge.execute_upload_data(arg_1, arg_1)
     result
 
-iex> PVM.MCPBridge.execute_upload_data(arg_2, arg_2)
+    iex> PVM.MCPBridge.execute_upload_data(arg_2, arg_2)
     result
 
-iex> PVM.MCPBridge.execute_upload_data(arg_3, arg_3)
+    iex> PVM.MCPBridge.execute_upload_data(arg_3, arg_3)
     result
   """
   def execute_upload_data(data, opts \\ []) do
@@ -282,13 +282,13 @@ iex> PVM.MCPBridge.execute_upload_data(arg_3, arg_3)
   @doc """
   Executes websocket connect given url.
 
-iex> PVM.MCPBridge.execute_websocket_connect("https://example.com/1", arg_1)
+    iex> PVM.MCPBridge.execute_websocket_connect("https://example.com/1", arg_1)
     result
 
-iex> PVM.MCPBridge.execute_websocket_connect("https://example.com/2", arg_2)
+    iex> PVM.MCPBridge.execute_websocket_connect("https://example.com/2", arg_2)
     result
 
-iex> PVM.MCPBridge.execute_websocket_connect("https://example.com/3", arg_3)
+    iex> PVM.MCPBridge.execute_websocket_connect("https://example.com/3", arg_3)
     result
   """
   def execute_websocket_connect(url, opts \\ []) do
@@ -331,13 +331,13 @@ iex> PVM.MCPBridge.execute_websocket_connect("https://example.com/3", arg_3)
   @doc """
   Executes api auth given provider.
 
-iex> PVM.MCPBridge.execute_api_auth("id_1", arg_1)
+    iex> PVM.MCPBridge.execute_api_auth("id_1", arg_1)
     result
 
-iex> PVM.MCPBridge.execute_api_auth("id_2", arg_2)
+    iex> PVM.MCPBridge.execute_api_auth("id_2", arg_2)
     result
 
-iex> PVM.MCPBridge.execute_api_auth("id_3", arg_3)
+    iex> PVM.MCPBridge.execute_api_auth("id_3", arg_3)
     result
   """
   def execute_api_auth(provider, opts \\ []) do
@@ -373,13 +373,13 @@ iex> PVM.MCPBridge.execute_api_auth("id_3", arg_3)
   @doc """
   Executes parse html given html.
 
-iex> PVM.MCPBridge.execute_parse_html(arg_1, arg_1)
+    iex> PVM.MCPBridge.execute_parse_html(arg_1, arg_1)
     result
 
-iex> PVM.MCPBridge.execute_parse_html(arg_2, arg_2)
+    iex> PVM.MCPBridge.execute_parse_html(arg_2, arg_2)
     result
 
-iex> PVM.MCPBridge.execute_parse_html(arg_3, arg_3)
+    iex> PVM.MCPBridge.execute_parse_html(arg_3, arg_3)
     result
   """
   def execute_parse_html(html, opts \\ []) do
@@ -428,13 +428,13 @@ iex> PVM.MCPBridge.execute_parse_html(arg_3, arg_3)
   @doc """
   Executes extract pattern given text.
 
-iex> PVM.MCPBridge.execute_extract_pattern(arg_1, arg_1)
+    iex> PVM.MCPBridge.execute_extract_pattern(arg_1, arg_1)
     result
 
-iex> PVM.MCPBridge.execute_extract_pattern(arg_2, arg_2)
+    iex> PVM.MCPBridge.execute_extract_pattern(arg_2, arg_2)
     result
 
-iex> PVM.MCPBridge.execute_extract_pattern(arg_3, arg_3)
+    iex> PVM.MCPBridge.execute_extract_pattern(arg_3, arg_3)
     result
   """
   def execute_extract_pattern(text, opts \\ []) do
@@ -476,13 +476,13 @@ iex> PVM.MCPBridge.execute_extract_pattern(arg_3, arg_3)
   @doc """
   Executes json transform given data.
 
-iex> PVM.MCPBridge.execute_json_transform(arg_1, arg_1)
+    iex> PVM.MCPBridge.execute_json_transform(arg_1, arg_1)
     result
 
-iex> PVM.MCPBridge.execute_json_transform(arg_2, arg_2)
+    iex> PVM.MCPBridge.execute_json_transform(arg_2, arg_2)
     result
 
-iex> PVM.MCPBridge.execute_json_transform(arg_3, arg_3)
+    iex> PVM.MCPBridge.execute_json_transform(arg_3, arg_3)
     result
   """
   def execute_json_transform(data, opts \\ []) do
@@ -512,13 +512,13 @@ iex> PVM.MCPBridge.execute_json_transform(arg_3, arg_3)
   @doc """
   Executes csv parse given csv data.
 
-iex> PVM.MCPBridge.execute_csv_parse(arg_1, arg_1)
+    iex> PVM.MCPBridge.execute_csv_parse(arg_1, arg_1)
     result
 
-iex> PVM.MCPBridge.execute_csv_parse(arg_2, arg_2)
+    iex> PVM.MCPBridge.execute_csv_parse(arg_2, arg_2)
     result
 
-iex> PVM.MCPBridge.execute_csv_parse(arg_3, arg_3)
+    iex> PVM.MCPBridge.execute_csv_parse(arg_3, arg_3)
     result
   """
   def execute_csv_parse(csv_data, opts \\ []) do
@@ -546,13 +546,13 @@ iex> PVM.MCPBridge.execute_csv_parse(arg_3, arg_3)
   @doc """
   Executes xml extract given  xml.
 
-iex> PVM.MCPBridge.execute_xml_extract(arg_1, arg_1)
+    iex> PVM.MCPBridge.execute_xml_extract(arg_1, arg_1)
     result
 
-iex> PVM.MCPBridge.execute_xml_extract(arg_2, arg_2)
+    iex> PVM.MCPBridge.execute_xml_extract(arg_2, arg_2)
     result
 
-iex> PVM.MCPBridge.execute_xml_extract(arg_3, arg_3)
+    iex> PVM.MCPBridge.execute_xml_extract(arg_3, arg_3)
     result
   """
   def execute_xml_extract(_xml, opts \\ []) do
@@ -580,13 +580,13 @@ iex> PVM.MCPBridge.execute_xml_extract(arg_3, arg_3)
   @doc """
   Executes pdf extract given pdf path.
 
-iex> PVM.MCPBridge.execute_pdf_extract("/path/to/file_1", arg_1)
+    iex> PVM.MCPBridge.execute_pdf_extract("/path/to/file_1", arg_1)
     result
 
-iex> PVM.MCPBridge.execute_pdf_extract("/path/to/file_2", arg_2)
+    iex> PVM.MCPBridge.execute_pdf_extract("/path/to/file_2", arg_2)
     result
 
-iex> PVM.MCPBridge.execute_pdf_extract("/path/to/file_3", arg_3)
+    iex> PVM.MCPBridge.execute_pdf_extract("/path/to/file_3", arg_3)
     result
   """
   def execute_pdf_extract(pdf_path, opts \\ []) do
@@ -614,13 +614,13 @@ iex> PVM.MCPBridge.execute_pdf_extract("/path/to/file_3", arg_3)
   @doc """
   Executes image ocr given image path.
 
-iex> PVM.MCPBridge.execute_image_ocr("/path/to/file_1", arg_1)
+    iex> PVM.MCPBridge.execute_image_ocr("/path/to/file_1", arg_1)
     result
 
-iex> PVM.MCPBridge.execute_image_ocr("/path/to/file_2", arg_2)
+    iex> PVM.MCPBridge.execute_image_ocr("/path/to/file_2", arg_2)
     result
 
-iex> PVM.MCPBridge.execute_image_ocr("/path/to/file_3", arg_3)
+    iex> PVM.MCPBridge.execute_image_ocr("/path/to/file_3", arg_3)
     result
   """
   def execute_image_ocr(image_path, opts \\ []) do
@@ -647,13 +647,13 @@ iex> PVM.MCPBridge.execute_image_ocr("/path/to/file_3", arg_3)
   @doc """
   Executes validate format given  data.
 
-iex> PVM.MCPBridge.execute_validate_format(arg_1, arg_1)
+    iex> PVM.MCPBridge.execute_validate_format(arg_1, arg_1)
     result
 
-iex> PVM.MCPBridge.execute_validate_format(arg_2, arg_2)
+    iex> PVM.MCPBridge.execute_validate_format(arg_2, arg_2)
     result
 
-iex> PVM.MCPBridge.execute_validate_format(arg_3, arg_3)
+    iex> PVM.MCPBridge.execute_validate_format(arg_3, arg_3)
     result
   """
   def execute_validate_format(_data, opts \\ []) do
@@ -681,13 +681,13 @@ iex> PVM.MCPBridge.execute_validate_format(arg_3, arg_3)
   @doc """
   Executes schema validate given  data.
 
-iex> PVM.MCPBridge.execute_schema_validate(arg_1, arg_1)
+    iex> PVM.MCPBridge.execute_schema_validate(arg_1, arg_1)
     result
 
-iex> PVM.MCPBridge.execute_schema_validate(arg_2, arg_2)
+    iex> PVM.MCPBridge.execute_schema_validate(arg_2, arg_2)
     result
 
-iex> PVM.MCPBridge.execute_schema_validate(arg_3, arg_3)
+    iex> PVM.MCPBridge.execute_schema_validate(arg_3, arg_3)
     result
   """
   def execute_schema_validate(_data, opts \\ []) do
@@ -713,13 +713,13 @@ iex> PVM.MCPBridge.execute_schema_validate(arg_3, arg_3)
   @doc """
   Executes store in memory.
 
-iex> PVM.MCPBridge.store_in_memory(arg_1, arg_1, arg_1)
+    iex> PVM.MCPBridge.store_in_memory(arg_1, arg_1, arg_1)
     result
 
-iex> PVM.MCPBridge.store_in_memory(arg_2, arg_2, arg_2)
+    iex> PVM.MCPBridge.store_in_memory(arg_2, arg_2, arg_2)
     result
 
-iex> PVM.MCPBridge.store_in_memory(arg_3, arg_3, arg_3)
+    iex> PVM.MCPBridge.store_in_memory(arg_3, arg_3, arg_3)
     result
   """
   def store_in_memory(key, value, opts \\ []) do
@@ -737,13 +737,13 @@ iex> PVM.MCPBridge.store_in_memory(arg_3, arg_3, arg_3)
   @doc """
   Executes retrieve from memory.
 
-iex> PVM.MCPBridge.retrieve_from_memory(arg_1)
+    iex> PVM.MCPBridge.retrieve_from_memory(arg_1)
     result
 
-iex> PVM.MCPBridge.retrieve_from_memory(arg_2)
+    iex> PVM.MCPBridge.retrieve_from_memory(arg_2)
     result
 
-iex> PVM.MCPBridge.retrieve_from_memory(arg_3)
+    iex> PVM.MCPBridge.retrieve_from_memory(arg_3)
     result
   """
   def retrieve_from_memory(key) do

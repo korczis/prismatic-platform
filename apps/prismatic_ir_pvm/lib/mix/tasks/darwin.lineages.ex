@@ -58,13 +58,13 @@ defmodule Mix.Tasks.Darwin.Lineages do
   @doc """
   Executes run.
 
-iex> Mix.Tasks.Darwin.Lineages.run(arg_1)
+    iex> Mix.Tasks.Darwin.Lineages.run(arg_1)
     result
 
-iex> Mix.Tasks.Darwin.Lineages.run(arg_2)
+    iex> Mix.Tasks.Darwin.Lineages.run(arg_2)
     result
 
-iex> Mix.Tasks.Darwin.Lineages.run(arg_3)
+    iex> Mix.Tasks.Darwin.Lineages.run(arg_3)
     result
   """
   def run(argv) do

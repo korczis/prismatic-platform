@@ -62,13 +62,13 @@ defmodule Prismatic.IR.BEAM.Scanner do
   @doc """
   Executes scan all.
 
-iex> Prismatic.IR.BEAM.Scanner.scan_all(arg_1)
+    iex> Prismatic.IR.BEAM.Scanner.scan_all(arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Scanner.scan_all(arg_2)
+    iex> Prismatic.IR.BEAM.Scanner.scan_all(arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Scanner.scan_all(arg_3)
+    iex> Prismatic.IR.BEAM.Scanner.scan_all(arg_3)
     result
   """
   def scan_all(opts \\ []) do
@@ -116,13 +116,13 @@ iex> Prismatic.IR.BEAM.Scanner.scan_all(arg_3)
   @doc """
   Executes scan modules.
 
-iex> Prismatic.IR.BEAM.Scanner.scan_modules(arg_1, arg_1)
+    iex> Prismatic.IR.BEAM.Scanner.scan_modules(arg_1, arg_1)
     result
 
-iex> Prismatic.IR.BEAM.Scanner.scan_modules(arg_2, arg_2)
+    iex> Prismatic.IR.BEAM.Scanner.scan_modules(arg_2, arg_2)
     result
 
-iex> Prismatic.IR.BEAM.Scanner.scan_modules(arg_3, arg_3)
+    iex> Prismatic.IR.BEAM.Scanner.scan_modules(arg_3, arg_3)
     result
   """
   def scan_modules(modules, opts \\ []) when is_list(modules) do

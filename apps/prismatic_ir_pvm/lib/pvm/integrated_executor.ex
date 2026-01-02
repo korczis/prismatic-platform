@@ -88,13 +88,13 @@ defmodule PVM.IntegratedExecutor do
   @doc """
   Starts link given opts.
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
 
-iex> State.start_link([])
+    iex> State.start_link([])
     result
   """
   def start_link(opts) do
@@ -109,13 +109,13 @@ iex> State.start_link([])
   @doc """
   Executes execute.
 
-iex> State.execute(arg_1, arg_1)
+    iex> State.execute(arg_1, arg_1)
     result
 
-iex> State.execute(arg_2, arg_2)
+    iex> State.execute(arg_2, arg_2)
     result
 
-iex> State.execute(arg_3, arg_3)
+    iex> State.execute(arg_3, arg_3)
     result
   """
   def execute(executor, program) when is_pid(executor) do
@@ -133,13 +133,13 @@ iex> State.execute(arg_3, arg_3)
   @doc """
   Gets stats given executor.
 
-iex> State.get_stats(arg_1)
+    iex> State.get_stats(arg_1)
     {:ok, result}
 
-iex> State.get_stats(arg_2)
+    iex> State.get_stats(arg_2)
     {:ok, result}
 
-iex> State.get_stats(arg_3)
+    iex> State.get_stats(arg_3)
     {:ok, result}
   """
   def get_stats(executor) when is_pid(executor) do
@@ -157,13 +157,13 @@ iex> State.get_stats(arg_3)
   @doc """
   Gets performance breakdown given executor.
 
-iex> State.get_performance_breakdown(arg_1)
+    iex> State.get_performance_breakdown(arg_1)
     {:ok, result}
 
-iex> State.get_performance_breakdown(arg_2)
+    iex> State.get_performance_breakdown(arg_2)
     {:ok, result}
 
-iex> State.get_performance_breakdown(arg_3)
+    iex> State.get_performance_breakdown(arg_3)
     {:ok, result}
   """
   def get_performance_breakdown(executor) when is_pid(executor) do
@@ -181,13 +181,13 @@ iex> State.get_performance_breakdown(arg_3)
   @doc """
   Executes stop.
 
-iex> State.stop(arg_1)
+    iex> State.stop(arg_1)
     result
 
-iex> State.stop(arg_2)
+    iex> State.stop(arg_2)
     result
 
-iex> State.stop(arg_3)
+    iex> State.stop(arg_3)
     result
   """
   def stop(executor) when is_pid(executor) do
@@ -205,13 +205,13 @@ iex> State.stop(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -307,13 +307,13 @@ iex> State.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> State.handle_call(arg_1, arg_1, %{})
+    iex> State.handle_call(arg_1, arg_1, %{})
     result
 
-iex> State.handle_call(arg_2, arg_2, %{})
+    iex> State.handle_call(arg_2, arg_2, %{})
     result
 
-iex> State.handle_call(arg_3, arg_3, %{})
+    iex> State.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:get_stats, _from, state) do
@@ -332,13 +332,13 @@ iex> State.handle_call(arg_3, arg_3, %{})
   @doc """
   Executes terminate.
 
-iex> State.terminate(arg_1, %{})
+    iex> State.terminate(arg_1, %{})
     result
 
-iex> State.terminate(arg_2, %{})
+    iex> State.terminate(arg_2, %{})
     result
 
-iex> State.terminate(arg_3, %{})
+    iex> State.terminate(arg_3, %{})
     result
   """
   def terminate(reason, state) do

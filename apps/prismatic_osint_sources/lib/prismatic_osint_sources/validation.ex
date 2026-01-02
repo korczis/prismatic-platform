@@ -14,13 +14,13 @@ defmodule PrismaticOsintSources.Validation do
   @doc """
   Validates osint data given data.
 
-iex> PrismaticOsintSources.Validation.validate_osint_data(arg_1)
+    iex> PrismaticOsintSources.Validation.validate_osint_data(arg_1)
     {:ok, validated}
 
-iex> PrismaticOsintSources.Validation.validate_osint_data(arg_2)
+    iex> PrismaticOsintSources.Validation.validate_osint_data(arg_2)
     {:ok, validated}
 
-iex> PrismaticOsintSources.Validation.validate_osint_data(arg_3)
+    iex> PrismaticOsintSources.Validation.validate_osint_data(arg_3)
     {:ok, validated}
   """
   def validate_osint_data(data) do

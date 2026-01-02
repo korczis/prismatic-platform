@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.PublicWWW do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.PublicWWW.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PublicWWW.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PublicWWW.init([])
+    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.PublicWWW.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.PublicWWW.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PublicWWW.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PublicWWW.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.PublicWWW.run(arg_3, %{})
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.PublicWWW.search(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.search(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PublicWWW.search(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.search(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.PublicWWW.search(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.search(arg_3, %{})
     result
   """
   def search(query, state) do

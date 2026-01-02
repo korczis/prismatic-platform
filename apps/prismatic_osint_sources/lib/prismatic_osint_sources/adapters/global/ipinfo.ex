@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.init([])
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.init([])
     result
   """
   def init(opts) do
@@ -79,13 +79,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPinfo.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -114,13 +114,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPinfo.run(arg_3, %{})
   @doc """
   Executes lookup ip.
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_ip(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_ip(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_ip(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_ip(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_ip(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_ip(arg_3, %{})
     result
   """
   def lookup_ip(ip, state) do
@@ -134,13 +134,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_ip(arg_3, %{})
   @doc """
   Executes lookup asn.
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_asn(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_asn(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_asn(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_asn(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_asn(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_asn(arg_3, %{})
     result
   """
   def lookup_asn(asn, state) do
@@ -154,13 +154,13 @@ iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_asn(arg_3, %{})
   @doc """
   Gets hosted domains given ip and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.get_hosted_domains(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.get_hosted_domains(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.get_hosted_domains(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.get_hosted_domains(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.IPinfo.get_hosted_domains(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.IPinfo.get_hosted_domains(arg_3, %{})
     {:ok, result}
   """
   def get_hosted_domains(ip, state) do

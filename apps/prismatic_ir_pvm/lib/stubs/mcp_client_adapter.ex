@@ -75,13 +75,13 @@ defmodule PrismaticIRPVM.MCPClientAdapter do
   @doc """
   Executes store.
 
-iex> PrismaticIRPVM.MCPClientAdapter.store(arg_1, arg_1, arg_1)
+    iex> PrismaticIRPVM.MCPClientAdapter.store(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.store(arg_2, arg_2, arg_2)
+    iex> PrismaticIRPVM.MCPClientAdapter.store(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.store(arg_3, arg_3, arg_3)
+    iex> PrismaticIRPVM.MCPClientAdapter.store(arg_3, arg_3, arg_3)
     result
   """
   def store(key, value, opts \\ []) do
@@ -117,13 +117,13 @@ iex> PrismaticIRPVM.MCPClientAdapter.store(arg_3, arg_3, arg_3)
   @doc """
   Executes retrieve.
 
-iex> PrismaticIRPVM.MCPClientAdapter.retrieve(arg_1, arg_1)
+    iex> PrismaticIRPVM.MCPClientAdapter.retrieve(arg_1, arg_1)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.retrieve(arg_2, arg_2)
+    iex> PrismaticIRPVM.MCPClientAdapter.retrieve(arg_2, arg_2)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.retrieve(arg_3, arg_3)
+    iex> PrismaticIRPVM.MCPClientAdapter.retrieve(arg_3, arg_3)
     result
   """
   def retrieve(key, opts \\ []) do
@@ -152,13 +152,13 @@ iex> PrismaticIRPVM.MCPClientAdapter.retrieve(arg_3, arg_3)
   @doc """
   Executes query.
 
-iex> PrismaticIRPVM.MCPClientAdapter.query(arg_1, arg_1)
+    iex> PrismaticIRPVM.MCPClientAdapter.query(arg_1, arg_1)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.query(arg_2, arg_2)
+    iex> PrismaticIRPVM.MCPClientAdapter.query(arg_2, arg_2)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.query(arg_3, arg_3)
+    iex> PrismaticIRPVM.MCPClientAdapter.query(arg_3, arg_3)
     result
   """
   def query(frame, opts \\ []) do
@@ -185,13 +185,13 @@ iex> PrismaticIRPVM.MCPClientAdapter.query(arg_3, arg_3)
   @doc """
   Executes delete.
 
-iex> PrismaticIRPVM.MCPClientAdapter.delete(arg_1, arg_1)
+    iex> PrismaticIRPVM.MCPClientAdapter.delete(arg_1, arg_1)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.delete(arg_2, arg_2)
+    iex> PrismaticIRPVM.MCPClientAdapter.delete(arg_2, arg_2)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.delete(arg_3, arg_3)
+    iex> PrismaticIRPVM.MCPClientAdapter.delete(arg_3, arg_3)
     result
   """
   def delete(key, opts \\ []) do
@@ -213,13 +213,13 @@ iex> PrismaticIRPVM.MCPClientAdapter.delete(arg_3, arg_3)
   @doc """
   Executes update.
 
-iex> PrismaticIRPVM.MCPClientAdapter.update(arg_1, ~D[2024-01-01], arg_1)
+    iex> PrismaticIRPVM.MCPClientAdapter.update(arg_1, ~D[2024-01-01], arg_1)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.update(arg_2, ~D[2024-01-02], arg_2)
+    iex> PrismaticIRPVM.MCPClientAdapter.update(arg_2, ~D[2024-01-02], arg_2)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.update(arg_3, ~D[2024-01-03], arg_3)
+    iex> PrismaticIRPVM.MCPClientAdapter.update(arg_3, ~D[2024-01-03], arg_3)
     result
   """
   def update(key, update_fn, opts \\ []) when is_function(update_fn, 1) do
@@ -234,13 +234,13 @@ iex> PrismaticIRPVM.MCPClientAdapter.update(arg_3, ~D[2024-01-03], arg_3)
   @doc """
   Executes store batch.
 
-iex> PrismaticIRPVM.MCPClientAdapter.store_batch(arg_1, arg_1)
+    iex> PrismaticIRPVM.MCPClientAdapter.store_batch(arg_1, arg_1)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.store_batch(arg_2, arg_2)
+    iex> PrismaticIRPVM.MCPClientAdapter.store_batch(arg_2, arg_2)
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.store_batch(arg_3, arg_3)
+    iex> PrismaticIRPVM.MCPClientAdapter.store_batch(arg_3, arg_3)
     result
   """
   def store_batch(items, opts \\ []) when is_list(items) do
@@ -289,13 +289,13 @@ iex> PrismaticIRPVM.MCPClientAdapter.store_batch(arg_3, arg_3)
   @doc """
   Executes call tool.
 
-iex> PrismaticIRPVM.MCPClientAdapter.call_tool("name_1", %{})
+    iex> PrismaticIRPVM.MCPClientAdapter.call_tool("name_1", %{})
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.call_tool("name_2", %{})
+    iex> PrismaticIRPVM.MCPClientAdapter.call_tool("name_2", %{})
     result
 
-iex> PrismaticIRPVM.MCPClientAdapter.call_tool("name_3", %{})
+    iex> PrismaticIRPVM.MCPClientAdapter.call_tool("name_3", %{})
     result
   """
   def call_tool(tool_name, params) do

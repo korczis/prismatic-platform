@@ -84,13 +84,13 @@ defmodule PrismaticCompliance.Schema.Evidence do
   @doc """
   Executes new.
 
-iex> PrismaticCompliance.Schema.Evidence.new(%{})
+    iex> PrismaticCompliance.Schema.Evidence.new(%{})
     result
 
-iex> PrismaticCompliance.Schema.Evidence.new(%{})
+    iex> PrismaticCompliance.Schema.Evidence.new(%{})
     result
 
-iex> PrismaticCompliance.Schema.Evidence.new(%{})
+    iex> PrismaticCompliance.Schema.Evidence.new(%{})
     result
   """
   def new(attrs) do
@@ -173,13 +173,13 @@ iex> PrismaticCompliance.Schema.Evidence.new(%{})
   @doc """
   Gets data field from nil struct and given path.
 
-iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_1")
+    iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_1")
     {:ok, result}
 
-iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_2")
+    iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_2")
     {:ok, result}
 
-iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_3")
+    iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_3")
     {:ok, result}
   """
   def get_data_field(%__MODULE__{data: data}, path) when is_binary(path) do
@@ -191,13 +191,13 @@ iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_3
   @doc """
   Executes compare timestamp.
 
-iex> PrismaticCompliance.Schema.Evidence.compare_timestamp(%nil{}, %nil{})
+    iex> PrismaticCompliance.Schema.Evidence.compare_timestamp(%nil{}, %nil{})
     result
 
-iex> PrismaticCompliance.Schema.Evidence.compare_timestamp(%nil{}, %nil{})
+    iex> PrismaticCompliance.Schema.Evidence.compare_timestamp(%nil{}, %nil{})
     result
 
-iex> PrismaticCompliance.Schema.Evidence.compare_timestamp(%nil{}, %nil{})
+    iex> PrismaticCompliance.Schema.Evidence.compare_timestamp(%nil{}, %nil{})
     result
   """
   def compare_timestamp(%__MODULE__{timestamp: t1}, %__MODULE__{timestamp: t2}) do

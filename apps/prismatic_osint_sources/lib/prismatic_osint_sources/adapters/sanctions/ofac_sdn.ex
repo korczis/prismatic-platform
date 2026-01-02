@@ -114,13 +114,13 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -154,13 +154,13 @@ iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(arg_3, arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, _opts \\ []) do
@@ -231,13 +231,13 @@ iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details("id_3", arg_3)
   @doc """
   Executes screen individual.
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual("name_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual("name_1", arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual("name_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual("name_2", arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual("name_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual("name_3", arg_3)
     result
   """
   def screen_individual(name, opts \\ []) do
@@ -284,13 +284,13 @@ iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual("name_3"
   @doc """
   Executes screen entity.
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity("name_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity("name_1", arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity("name_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity("name_2", arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity("name_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity("name_3", arg_3)
     result
   """
   def screen_entity(name, opts \\ []) do
@@ -325,13 +325,13 @@ iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity("name_3", ar
   @doc """
   Gets full list.
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_full_list(arg_1)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_full_list(arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_full_list(arg_2)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_full_list(arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_full_list(arg_3)
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_full_list(arg_3)
     {:ok, result}
   """
   def get_full_list(opts \\ []) do
@@ -351,13 +351,13 @@ iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_full_list(arg_3)
   @doc """
   Gets sdn entry given sdn id.
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_sdn_entry("id_1")
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_sdn_entry("id_1")
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_sdn_entry("id_2")
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_sdn_entry("id_2")
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_sdn_entry("id_3")
+    iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_sdn_entry("id_3")
     {:ok, result}
   """
   def get_sdn_entry(sdn_id) do

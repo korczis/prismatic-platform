@@ -14,13 +14,13 @@ defmodule PrismaticLogicProlog.Application do
   @doc """
   Executes start.
 
-iex> PrismaticLogicProlog.Application.start(arg_1, arg_1)
+    iex> PrismaticLogicProlog.Application.start(arg_1, arg_1)
     result
 
-iex> PrismaticLogicProlog.Application.start(arg_2, arg_2)
+    iex> PrismaticLogicProlog.Application.start(arg_2, arg_2)
     result
 
-iex> PrismaticLogicProlog.Application.start(arg_3, arg_3)
+    iex> PrismaticLogicProlog.Application.start(arg_3, arg_3)
     result
   """
   def start(_type, _args) do

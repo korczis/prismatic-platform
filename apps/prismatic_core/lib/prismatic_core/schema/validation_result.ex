@@ -47,13 +47,13 @@ defmodule PrismaticCore.Schema.ValidationResult do
   @doc """
   Executes changeset.
 
-iex> PrismaticCore.Schema.ValidationResult.changeset(arg_1, %{})
+    iex> PrismaticCore.Schema.ValidationResult.changeset(arg_1, %{})
     result
 
-iex> PrismaticCore.Schema.ValidationResult.changeset(arg_2, %{})
+    iex> PrismaticCore.Schema.ValidationResult.changeset(arg_2, %{})
     result
 
-iex> PrismaticCore.Schema.ValidationResult.changeset(arg_3, %{})
+    iex> PrismaticCore.Schema.ValidationResult.changeset(arg_3, %{})
     result
   """
   def changeset(result, attrs) do
@@ -129,13 +129,13 @@ iex> PrismaticCore.Schema.ValidationResult.changeset(arg_3, %{})
   @doc """
   Executes failure changeset.
 
-iex> PrismaticCore.Schema.ValidationResult.failure_changeset("id_1", "id_1", "id_1", arg_1, ~T[12:00:01], arg_1)
+    iex> PrismaticCore.Schema.ValidationResult.failure_changeset("id_1", "id_1", "id_1", arg_1, ~T[12:00:01], arg_1)
     result
 
-iex> PrismaticCore.Schema.ValidationResult.failure_changeset("id_2", "id_2", "id_2", arg_2, ~T[12:00:02], arg_2)
+    iex> PrismaticCore.Schema.ValidationResult.failure_changeset("id_2", "id_2", "id_2", arg_2, ~T[12:00:02], arg_2)
     result
 
-iex> PrismaticCore.Schema.ValidationResult.failure_changeset("id_3", "id_3", "id_3", arg_3, ~T[12:00:03], arg_3)
+    iex> PrismaticCore.Schema.ValidationResult.failure_changeset("id_3", "id_3", "id_3", arg_3, ~T[12:00:03], arg_3)
     result
   """
   def failure_changeset(request_id, validator_type, agent_id, error_details, execution_time_ms, opts \\ []) do

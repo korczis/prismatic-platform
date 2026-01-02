@@ -79,13 +79,13 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Gamma do
   @doc """
   Executes sample.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample(%{})
     result
   """
   def sample(params) do
@@ -100,13 +100,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample(%{})
   @doc """
   Executes sample n.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample_n(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample_n(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample_n(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample_n(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample_n(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample_n(arg_3, %{})
     result
   """
   def sample_n(n, params) when is_integer(n) and n >= 0 do
@@ -123,13 +123,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.sample_n(arg_3, %{})
   @doc """
   Executes pdf.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.pdf(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.pdf(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.pdf(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.pdf(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.pdf(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.pdf(arg_3, %{})
     result
   """
   def pdf(x, _params) when x <= 0, do: 0.0
@@ -148,13 +148,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.pdf(arg_3, %{})
   @doc """
   Executes log pdf.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.log_pdf(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.log_pdf(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.log_pdf(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.log_pdf(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.log_pdf(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.log_pdf(arg_3, %{})
     result
   """
   def log_pdf(x, _params) when x <= 0, do: :neg_infinity
@@ -171,13 +171,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.log_pdf(arg_3, %{})
   @doc """
   Executes cdf.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cdf(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cdf(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cdf(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cdf(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cdf(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cdf(arg_3, %{})
     result
   """
   def cdf(x, _params) when x <= 0, do: 0.0
@@ -194,13 +194,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cdf(arg_3, %{})
   @doc """
   Executes quantile.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.quantile(arg_1, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.quantile(arg_1, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.quantile(arg_2, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.quantile(arg_2, %{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.quantile(arg_3, %{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.quantile(arg_3, %{})
     result
   """
   def quantile(p, _params) when p <= 0, do: 0.0
@@ -219,13 +219,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.quantile(arg_3, %{})
   @doc """
   Executes mean.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mean(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mean(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mean(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mean(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mean(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mean(%{})
     result
   """
   def mean(params) do
@@ -237,13 +237,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mean(%{})
   @doc """
   Executes variance.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.variance(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.variance(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.variance(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.variance(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.variance(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.variance(%{})
     result
   """
   def variance(params) do
@@ -257,13 +257,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.variance(%{})
   @doc """
   Executes validate.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.validate(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.validate(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.validate(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.validate(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.validate(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.validate(%{})
     result
   """
   def validate(params) do
@@ -302,13 +302,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.validate(%{})
   @doc """
   Executes skewness.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.skewness(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.skewness(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.skewness(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.skewness(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.skewness(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.skewness(%{})
     result
   """
   def skewness(params) do
@@ -326,13 +326,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.skewness(%{})
   @doc """
   Executes kurtosis.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.kurtosis(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.kurtosis(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.kurtosis(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.kurtosis(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.kurtosis(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.kurtosis(%{})
     result
   """
   def kurtosis(params) do
@@ -349,13 +349,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.kurtosis(%{})
   @doc """
   Executes mode.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mode(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mode(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mode(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mode(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mode(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mode(%{})
     result
   """
   def mode(params) do
@@ -379,13 +379,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.mode(%{})
   @doc """
   Executes entropy.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.entropy(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.entropy(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.entropy(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.entropy(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.entropy(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.entropy(%{})
     result
   """
   def entropy(params) do
@@ -403,13 +403,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.entropy(%{})
   @doc """
   Executes support.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.support(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.support(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.support(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.support(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.support(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.support(%{})
     result
   """
   def support(_params), do: {0.0, :infinity}
@@ -439,13 +439,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.support(%{})
   @doc """
   Creates from shape rate given shape and given rate.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.from_shape_rate(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.from_shape_rate(arg_1, arg_1)
     created_value
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.from_shape_rate(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.from_shape_rate(arg_2, arg_2)
     created_value
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.from_shape_rate(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.from_shape_rate(arg_3, arg_3)
     created_value
   """
   def from_shape_rate(shape, rate) when shape > 0 and rate > 0 do
@@ -459,13 +459,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.from_shape_rate(arg_3, arg_3)
   @doc """
   Executes exponential.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.exponential(arg_1)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.exponential(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.exponential(arg_2)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.exponential(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.exponential(arg_3)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.exponential(arg_3)
     result
   """
   def exponential(scale) when scale > 0 do
@@ -481,13 +481,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.exponential(arg_3)
   @doc """
   Executes chi squared.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.chi_squared(arg_1)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.chi_squared(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.chi_squared(arg_2)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.chi_squared(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.chi_squared(arg_3)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.chi_squared(arg_3)
     result
   """
   def chi_squared(df) when is_integer(df) and df > 0 do
@@ -501,13 +501,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.chi_squared(arg_3)
   @doc """
   Executes erlang.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.erlang(arg_1, arg_1)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.erlang(arg_1, arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.erlang(arg_2, arg_2)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.erlang(arg_2, arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.erlang(arg_3, arg_3)
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.erlang(arg_3, arg_3)
     result
   """
   def erlang(shape, scale) when is_integer(shape) and shape > 0 and scale > 0 do
@@ -527,13 +527,13 @@ iex> PrismaticCore.MonteCarlo.Distributions.Gamma.erlang(arg_3, arg_3)
   @doc """
   Executes cv.
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cv(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cv(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cv(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cv(%{})
     result
 
-iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cv(%{})
+    iex> PrismaticCore.MonteCarlo.Distributions.Gamma.cv(%{})
     result
   """
   def cv(params) do

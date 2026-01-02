@@ -705,13 +705,13 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Distribution do
   @doc """
   Executes create.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.create(arg_1, %{})
+    iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.create(arg_1, %{})
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.create(arg_2, %{})
+    iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.create(arg_2, %{})
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.create(arg_3, %{})
+    iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.create(arg_3, %{})
     result
   """
   def create(module, params) do
@@ -768,13 +768,13 @@ iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.create(arg_3, %{})
   @doc """
   Executes std dev.
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.std_dev(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.std_dev(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.std_dev(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.std_dev(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.std_dev(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.std_dev(arg_3, arg_3)
     result
   """
   def std_dev(module, distribution) do

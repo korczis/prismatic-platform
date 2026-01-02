@@ -210,13 +210,13 @@ defmodule PrismaticAudio.Session do
   @doc """
   Handles info given state.
 
-iex> PrismaticAudio.Session.handle_info(:value, %{})
+    iex> PrismaticAudio.Session.handle_info(:value, %{})
     result
 
-iex> PrismaticAudio.Session.handle_info(:value, %{})
+    iex> PrismaticAudio.Session.handle_info(:value, %{})
     result
 
-iex> PrismaticAudio.Session.handle_info(:value, %{})
+    iex> PrismaticAudio.Session.handle_info(:value, %{})
     result
   """
   def handle_info(:check_idle, state) do

@@ -57,13 +57,13 @@ defmodule PrismaticPerimeter.Telemetry do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.Telemetry.start_link(arg_1)
+    iex> PrismaticPerimeter.Telemetry.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.Telemetry.start_link(arg_2)
+    iex> PrismaticPerimeter.Telemetry.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.Telemetry.start_link(arg_3)
+    iex> PrismaticPerimeter.Telemetry.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -75,13 +75,13 @@ iex> PrismaticPerimeter.Telemetry.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticPerimeter.Telemetry.init([])
+    iex> PrismaticPerimeter.Telemetry.init([])
     result
 
-iex> PrismaticPerimeter.Telemetry.init([])
+    iex> PrismaticPerimeter.Telemetry.init([])
     result
 
-iex> PrismaticPerimeter.Telemetry.init([])
+    iex> PrismaticPerimeter.Telemetry.init([])
     result
   """
   def init(_opts) do
@@ -170,13 +170,13 @@ iex> PrismaticPerimeter.Telemetry.init([])
   @doc """
   Emits discovery start given domain and given opts.
 
-iex> PrismaticPerimeter.Telemetry.emit_discovery_start(arg_1, [])
+    iex> PrismaticPerimeter.Telemetry.emit_discovery_start(arg_1, [])
     result
 
-iex> PrismaticPerimeter.Telemetry.emit_discovery_start(arg_2, [])
+    iex> PrismaticPerimeter.Telemetry.emit_discovery_start(arg_2, [])
     result
 
-iex> PrismaticPerimeter.Telemetry.emit_discovery_start(arg_3, [])
+    iex> PrismaticPerimeter.Telemetry.emit_discovery_start(arg_3, [])
     result
   """
   def emit_discovery_start(domain, opts) do
@@ -194,13 +194,13 @@ iex> PrismaticPerimeter.Telemetry.emit_discovery_start(arg_3, [])
   @doc """
   Emits discovery stop given domain and given duration ms and given results.
 
-iex> PrismaticPerimeter.Telemetry.emit_discovery_stop(arg_1, arg_1, arg_1)
+    iex> PrismaticPerimeter.Telemetry.emit_discovery_stop(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Telemetry.emit_discovery_stop(arg_2, arg_2, arg_2)
+    iex> PrismaticPerimeter.Telemetry.emit_discovery_stop(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Telemetry.emit_discovery_stop(arg_3, arg_3, arg_3)
+    iex> PrismaticPerimeter.Telemetry.emit_discovery_stop(arg_3, arg_3, arg_3)
     result
   """
   def emit_discovery_stop(domain, duration_ms, results) do
@@ -218,13 +218,13 @@ iex> PrismaticPerimeter.Telemetry.emit_discovery_stop(arg_3, arg_3, arg_3)
   @doc """
   Emits monitor alert given domain and given severity and given details.
 
-iex> PrismaticPerimeter.Telemetry.emit_monitor_alert(arg_1, arg_1, arg_1)
+    iex> PrismaticPerimeter.Telemetry.emit_monitor_alert(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Telemetry.emit_monitor_alert(arg_2, arg_2, arg_2)
+    iex> PrismaticPerimeter.Telemetry.emit_monitor_alert(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Telemetry.emit_monitor_alert(arg_3, arg_3, arg_3)
+    iex> PrismaticPerimeter.Telemetry.emit_monitor_alert(arg_3, arg_3, arg_3)
     result
   """
   def emit_monitor_alert(domain, severity, details) do
@@ -242,13 +242,13 @@ iex> PrismaticPerimeter.Telemetry.emit_monitor_alert(arg_3, arg_3, arg_3)
   @doc """
   Emits ioc match given domain and given ioc type and given severity and given ioc details.
 
-iex> PrismaticPerimeter.Telemetry.emit_ioc_match(arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticPerimeter.Telemetry.emit_ioc_match(arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Telemetry.emit_ioc_match(arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticPerimeter.Telemetry.emit_ioc_match(arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Telemetry.emit_ioc_match(arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticPerimeter.Telemetry.emit_ioc_match(arg_3, arg_3, arg_3, arg_3)
     result
   """
   def emit_ioc_match(domain, ioc_type, severity, ioc_details) do
@@ -266,13 +266,13 @@ iex> PrismaticPerimeter.Telemetry.emit_ioc_match(arg_3, arg_3, arg_3, arg_3)
   @doc """
   Emits compliance finding given domain and given framework and given severity and given category and given finding.
 
-iex> PrismaticPerimeter.Telemetry.emit_compliance_finding(arg_1, arg_1, arg_1, arg_1, arg_1)
+    iex> PrismaticPerimeter.Telemetry.emit_compliance_finding(arg_1, arg_1, arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Telemetry.emit_compliance_finding(arg_2, arg_2, arg_2, arg_2, arg_2)
+    iex> PrismaticPerimeter.Telemetry.emit_compliance_finding(arg_2, arg_2, arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Telemetry.emit_compliance_finding(arg_3, arg_3, arg_3, arg_3, arg_3)
+    iex> PrismaticPerimeter.Telemetry.emit_compliance_finding(arg_3, arg_3, arg_3, arg_3, arg_3)
     result
   """
   def emit_compliance_finding(domain, framework, severity, category, finding) do

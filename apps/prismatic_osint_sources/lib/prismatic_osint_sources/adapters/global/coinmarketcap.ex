@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(arg_3, %{})
   @doc """
   Gets quotes given symbol and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(arg_3, %{})
     {:ok, result}
   """
   def get_quotes(symbol, state) do
@@ -139,13 +139,13 @@ iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(arg_3, %{})
   @doc """
   Gets info given symbol and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(arg_3, %{})
     {:ok, result}
   """
   def get_info(symbol, state) do
@@ -160,13 +160,13 @@ iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(arg_3, %{})
   @doc """
   Gets listings given state.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(arg_3, %{})
     {:ok, result}
   """
   def get_listings(limit \\ 100, state) do
@@ -181,13 +181,13 @@ iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(arg_3, %{}
   @doc """
   Gets global metrics given state.
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_global_metrics(%{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_global_metrics(%{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_global_metrics(%{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_global_metrics(%{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_global_metrics(%{})
+    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_global_metrics(%{})
     {:ok, result}
   """
   def get_global_metrics(state) do

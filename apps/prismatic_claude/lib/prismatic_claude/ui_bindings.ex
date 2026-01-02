@@ -21,13 +21,13 @@ defmodule PrismaticClaude.UIBindings do
   @doc """
   Executes validate.
 
-iex> PrismaticClaude.UIBindings.validate(match_1)
+    iex> PrismaticClaude.UIBindings.validate(match_1)
     result
 
-iex> PrismaticClaude.UIBindings.validate(match_2)
+    iex> PrismaticClaude.UIBindings.validate(match_2)
     result
 
-iex> PrismaticClaude.UIBindings.validate(match_3)
+    iex> PrismaticClaude.UIBindings.validate(match_3)
     result
   """
   def validate(%{"UI_BINDINGS" => _} = _plan), do: :ok
@@ -42,13 +42,13 @@ iex> PrismaticClaude.UIBindings.validate(match_3)
   @doc """
   Executes push events from plan.
 
-iex> PrismaticClaude.UIBindings.push_events_from_plan(match_1)
+    iex> PrismaticClaude.UIBindings.push_events_from_plan(match_1)
     result
 
-iex> PrismaticClaude.UIBindings.push_events_from_plan(match_2)
+    iex> PrismaticClaude.UIBindings.push_events_from_plan(match_2)
     result
 
-iex> PrismaticClaude.UIBindings.push_events_from_plan(match_3)
+    iex> PrismaticClaude.UIBindings.push_events_from_plan(match_3)
     result
   """
   def push_events_from_plan(%{assigns: %{mendel_plan: plan}} = socket) do

@@ -55,13 +55,13 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.init([])
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.init([])
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.init([])
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.init([])
     result
   """
   def init(opts) do
@@ -78,13 +78,13 @@ iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -113,13 +113,13 @@ iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.run(arg_3, %{})
   @doc """
   Executes search snapshots.
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots("https://example.com/1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots("https://example.com/1", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots("https://example.com/2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots("https://example.com/2", %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots("https://example.com/3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots("https://example.com/3", %{})
     result
   """
   def search_snapshots(url, state) do
@@ -135,13 +135,13 @@ iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots("http
   @doc """
   Gets latest given url and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest("https://example.com/1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest("https://example.com/1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest("https://example.com/2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest("https://example.com/2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest("https://example.com/3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest("https://example.com/3", %{})
     {:ok, result}
   """
   def get_latest(url, state) do
@@ -156,13 +156,13 @@ iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest("https://ex
   @doc """
   Gets calendar given url and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_calendar("https://example.com/1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_calendar("https://example.com/1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_calendar("https://example.com/2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_calendar("https://example.com/2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_calendar("https://example.com/3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_calendar("https://example.com/3", %{})
     {:ok, result}
   """
   def get_calendar(url, state) do

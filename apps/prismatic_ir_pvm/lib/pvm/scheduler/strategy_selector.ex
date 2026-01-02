@@ -157,13 +157,13 @@ defmodule PVM.Scheduler.StrategySelector do
   @doc """
   Executes record outcome.
 
-iex> PVM.Scheduler.StrategySelector.record_outcome(arg_1, arg_1, arg_1)
+    iex> PVM.Scheduler.StrategySelector.record_outcome(arg_1, arg_1, arg_1)
     result
 
-iex> PVM.Scheduler.StrategySelector.record_outcome(arg_2, arg_2, arg_2)
+    iex> PVM.Scheduler.StrategySelector.record_outcome(arg_2, arg_2, arg_2)
     result
 
-iex> PVM.Scheduler.StrategySelector.record_outcome(arg_3, arg_3, arg_3)
+    iex> PVM.Scheduler.StrategySelector.record_outcome(arg_3, arg_3, arg_3)
     result
   """
   def record_outcome(strategy, outcome_metrics, history) do
@@ -225,13 +225,13 @@ iex> PVM.Scheduler.StrategySelector.record_outcome(arg_3, arg_3, arg_3)
   @doc """
   Executes record strategy change.
 
-iex> PVM.Scheduler.StrategySelector.record_strategy_change(arg_1, arg_1)
+    iex> PVM.Scheduler.StrategySelector.record_strategy_change(arg_1, arg_1)
     result
 
-iex> PVM.Scheduler.StrategySelector.record_strategy_change(arg_2, arg_2)
+    iex> PVM.Scheduler.StrategySelector.record_strategy_change(arg_2, arg_2)
     result
 
-iex> PVM.Scheduler.StrategySelector.record_strategy_change(arg_3, arg_3)
+    iex> PVM.Scheduler.StrategySelector.record_strategy_change(arg_3, arg_3)
     result
   """
   def record_strategy_change(new_strategy, history) do

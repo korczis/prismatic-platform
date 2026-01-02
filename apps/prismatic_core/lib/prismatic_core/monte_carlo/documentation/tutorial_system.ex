@@ -181,13 +181,13 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystem do
   @doc """
   Gets tutorial given tutorial id.
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_tutorial("id_1")
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_tutorial("id_1")
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_tutorial("id_2")
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_tutorial("id_2")
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_tutorial("id_3")
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_tutorial("id_3")
     {:ok, result}
   """
   def get_tutorial(tutorial_id) do
@@ -209,13 +209,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_tutorial("id_3")
   @doc """
   Gets learning path given track.
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_learning_path(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_learning_path(arg_1)
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_learning_path(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_learning_path(arg_2)
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_learning_path(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_learning_path(arg_3)
     {:ok, result}
   """
   def get_learning_path(track) do
@@ -229,13 +229,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_learning_path(arg
   @doc """
   Executes generate all.
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.generate_all(arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.generate_all(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.generate_all(arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.generate_all(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.generate_all(arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.generate_all(arg_3)
     result
   """
   def generate_all(opts \\ []) do
@@ -293,13 +293,13 @@ iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.generate_all(arg_3)
   @doc """
   Gets exercise hints given exercise id.
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_exercise_hints("id_1", arg_1)
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_exercise_hints("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_exercise_hints("id_2", arg_2)
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_exercise_hints("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_exercise_hints("id_3", arg_3)
+    iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_exercise_hints("id_3", arg_3)
     {:ok, result}
   """
   def get_exercise_hints(exercise_id, num_hints \\ 1) do

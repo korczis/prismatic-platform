@@ -53,13 +53,13 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.init([])
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.init([])
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.init([])
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.init([])
     result
   """
   def init(opts) do
@@ -75,13 +75,13 @@ iex> PrismaticOsintSources.Adapters.Global.RIPEStat.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -110,13 +110,13 @@ iex> PrismaticOsintSources.Adapters.Global.RIPEStat.run(arg_3, %{})
   @doc """
   Executes geolocation.
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(arg_3, %{})
     result
   """
   def geolocation(ip, state) do
@@ -130,13 +130,13 @@ iex> PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(arg_3, %{})
   @doc """
   Executes prefix overview.
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(arg_3, %{})
     result
   """
   def prefix_overview(resource, state) do
@@ -150,13 +150,13 @@ iex> PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(arg_3, %{})
   @doc """
   Executes asn neighbours.
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(arg_3, %{})
     result
   """
   def asn_neighbours(asn, state) do
@@ -170,13 +170,13 @@ iex> PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(arg_3, %{})
   @doc """
   Executes abuse contact.
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(arg_3, %{})
     result
   """
   def abuse_contact(resource, state) do
@@ -190,13 +190,13 @@ iex> PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(arg_3, %{})
   @doc """
   Executes network info.
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(arg_3, %{})
     result
   """
   def network_info(ip, state) do
@@ -210,13 +210,13 @@ iex> PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(arg_3, %{})
   @doc """
   Executes routing status.
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.routing_status(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.routing_status(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.routing_status(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.routing_status(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.RIPEStat.routing_status(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.routing_status(arg_3, %{})
     result
   """
   def routing_status(resource, state) do

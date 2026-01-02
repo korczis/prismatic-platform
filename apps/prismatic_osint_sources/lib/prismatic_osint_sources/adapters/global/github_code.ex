@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.init([])
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.init([])
     result
   """
   def init(opts) do
@@ -79,13 +79,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitHubCode.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -114,13 +114,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitHubCode.run(arg_3, %{})
   @doc """
   Executes search code.
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_code(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_code(arg_1, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_code(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_code(arg_2, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_code(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_code(arg_3, [], %{})
     result
   """
   def search_code(query, opts, state) do
@@ -146,13 +146,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_code(arg_3, [], %{}
   @doc """
   Executes search repos.
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_repos(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_repos(arg_1, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_repos(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_repos(arg_2, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_repos(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_repos(arg_3, [], %{})
     result
   """
   def search_repos(query, opts, state) do
@@ -170,13 +170,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_repos(arg_3, [], %{
   @doc """
   Executes search users.
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_users(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_users(arg_1, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_users(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_users(arg_2, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_users(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_users(arg_3, [], %{})
     result
   """
   def search_users(query, opts, state) do
@@ -194,13 +194,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_users(arg_3, [], %{
   @doc """
   Executes search commits.
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_commits(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_commits(arg_1, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_commits(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_commits(arg_2, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_commits(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_commits(arg_3, [], %{})
     result
   """
   def search_commits(query, opts, state) do
@@ -218,13 +218,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_commits(arg_3, [], 
   @doc """
   Gets user given username and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user("name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user("name_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user("name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user("name_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user("name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user("name_3", %{})
     {:ok, result}
   """
   def get_user(username, state) do
@@ -238,13 +238,13 @@ iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user("name_3", %{})
   @doc """
   Gets user repos given username and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user_repos("name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user_repos("name_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user_repos("name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user_repos("name_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user_repos("name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user_repos("name_3", %{})
     {:ok, result}
   """
   def get_user_repos(username, state) do

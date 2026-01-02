@@ -124,13 +124,13 @@ defmodule PrismaticIrPvm.LLM.ProviderProfileExecutor do
   @doc """
   Executes execute.
 
-iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute([])
+    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute([])
     result
 
-iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute([])
+    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute([])
     result
 
-iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute([])
+    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute([])
     result
   """
   def execute(opts) do
@@ -172,13 +172,13 @@ iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute([])
   @doc """
   Executes stream given opts.
 
-iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute_stream([])
+    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute_stream([])
     result
 
-iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute_stream([])
+    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute_stream([])
     result
 
-iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute_stream([])
+    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute_stream([])
     result
   """
   def execute_stream(opts) do
@@ -219,13 +219,13 @@ iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute_stream([])
   @doc """
   Gets workflow runs given workflow id.
 
-iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.get_workflow_runs("id_1")
+    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.get_workflow_runs("id_1")
     {:ok, result}
 
-iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.get_workflow_runs("id_2")
+    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.get_workflow_runs("id_2")
     {:ok, result}
 
-iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.get_workflow_runs("id_3")
+    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.get_workflow_runs("id_3")
     {:ok, result}
   """
   def get_workflow_runs(workflow_id) do

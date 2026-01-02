@@ -142,13 +142,13 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   @doc """
   Executes generate executive summary.
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_executive_summary(arg_1)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_executive_summary(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_executive_summary(arg_2)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_executive_summary(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_executive_summary(arg_3)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_executive_summary(arg_3)
     result
   """
   def generate_executive_summary(opts \\ []) do
@@ -186,13 +186,13 @@ iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_executive_summa
   @doc """
   Executes generate detailed report.
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_detailed_report(arg_1)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_detailed_report(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_detailed_report(arg_2)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_detailed_report(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_detailed_report(arg_3)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_detailed_report(arg_3)
     result
   """
   def generate_detailed_report(opts \\ []) do
@@ -245,13 +245,13 @@ iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_detailed_report
   @doc """
   Executes generate predictive report.
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_predictive_report(arg_1)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_predictive_report(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_predictive_report(arg_2)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_predictive_report(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_predictive_report(arg_3)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_predictive_report(arg_3)
     result
   """
   def generate_predictive_report(opts \\ []) do
@@ -280,13 +280,13 @@ iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_predictive_repo
   @doc """
   Executes generate quality report.
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_quality_report(arg_1)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_quality_report(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_quality_report(arg_2)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_quality_report(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_quality_report(arg_3)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_quality_report(arg_3)
     result
   """
   def generate_quality_report(_opts \\ []) do
@@ -313,13 +313,13 @@ iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_quality_report(
   @doc """
   Executes export report.
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_report(arg_1, :value)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_report(arg_1, :value)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_report(arg_2, :value)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_report(arg_2, :value)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_report(arg_3, :value)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_report(arg_3, :value)
     result
   """
   def export_report(report, :html) do
@@ -345,13 +345,13 @@ iex> PrismaticClaude.SessionContext.IntelligenceReports.export_report(arg_3, :va
   @doc """
   Executes export to html.
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_html(arg_1)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_html(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_html(arg_2)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_html(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_html(arg_3)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_html(arg_3)
     result
   """
   def export_to_html(report) do
@@ -398,13 +398,13 @@ iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_html(arg_3)
   @doc """
   Executes export to pdf.
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_pdf(arg_1)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_pdf(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_pdf(arg_2)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_pdf(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_pdf(arg_3)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_pdf(arg_3)
     result
   """
   def export_to_pdf(report) do
@@ -423,13 +423,13 @@ iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_pdf(arg_3)
   @doc """
   Executes export to csv.
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_csv(arg_1)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_csv(arg_1)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_csv(arg_2)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_csv(arg_2)
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_csv(arg_3)
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_csv(arg_3)
     result
   """
   def export_to_csv(report) do
@@ -457,13 +457,13 @@ iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_csv(arg_3)
   @doc """
   Executes schedule report.
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.schedule_report([])
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.schedule_report([])
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.schedule_report([])
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.schedule_report([])
     result
 
-iex> PrismaticClaude.SessionContext.IntelligenceReports.schedule_report([])
+    iex> PrismaticClaude.SessionContext.IntelligenceReports.schedule_report([])
     result
   """
   def schedule_report(opts) do

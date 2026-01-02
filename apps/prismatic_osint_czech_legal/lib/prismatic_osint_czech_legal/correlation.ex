@@ -28,13 +28,13 @@ defmodule PrismaticOsintCzechLegal.Correlation do
   @doc """
   Executes correlate results.
 
-iex> PrismaticOsintCzechLegal.Correlation.correlate_results(arg_1)
+    iex> PrismaticOsintCzechLegal.Correlation.correlate_results(arg_1)
     result
 
-iex> PrismaticOsintCzechLegal.Correlation.correlate_results(arg_2)
+    iex> PrismaticOsintCzechLegal.Correlation.correlate_results(arg_2)
     result
 
-iex> PrismaticOsintCzechLegal.Correlation.correlate_results(arg_3)
+    iex> PrismaticOsintCzechLegal.Correlation.correlate_results(arg_3)
     result
   """
   def correlate_results(results) when is_map(results) do
@@ -58,13 +58,13 @@ iex> PrismaticOsintCzechLegal.Correlation.correlate_results(arg_3)
   @doc """
   Executes correlate all.
 
-iex> PrismaticOsintCzechLegal.Correlation.correlate_all(arg_1)
+    iex> PrismaticOsintCzechLegal.Correlation.correlate_all(arg_1)
     result
 
-iex> PrismaticOsintCzechLegal.Correlation.correlate_all(arg_2)
+    iex> PrismaticOsintCzechLegal.Correlation.correlate_all(arg_2)
     result
 
-iex> PrismaticOsintCzechLegal.Correlation.correlate_all(arg_3)
+    iex> PrismaticOsintCzechLegal.Correlation.correlate_all(arg_3)
     result
   """
   def correlate_all(results) when is_map(results) do

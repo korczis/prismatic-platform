@@ -55,13 +55,13 @@ defmodule PrismaticOsintSources.Adapters.Global.NPMRegistry do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.init([])
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.init([])
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.init([])
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.init([])
     result
   """
   def init(opts) do
@@ -78,13 +78,13 @@ iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -113,13 +113,13 @@ iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.run(arg_3, %{})
   @doc """
   Gets package given name and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package("name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package("name_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package("name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package("name_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package("name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package("name_3", %{})
     {:ok, result}
   """
   def get_package(name, state) do
@@ -134,13 +134,13 @@ iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package("name_3", %{}
   @doc """
   Gets version given name and given version and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version("name_1", arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version("name_1", arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version("name_2", arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version("name_2", arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version("name_3", arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version("name_3", arg_3, %{})
     {:ok, result}
   """
   def get_version(name, version, state) do
@@ -155,13 +155,13 @@ iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version("name_3", arg
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.search(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.search(arg_1, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.search(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.search(arg_2, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.search(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.search(arg_3, [], %{})
     result
   """
   def search(query, opts, state) do
@@ -180,13 +180,13 @@ iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.search(arg_3, [], %{})
   @doc """
   Gets analysis given name and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis("name_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis("name_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis("name_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis("name_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis("name_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis("name_3", %{})
     {:ok, result}
   """
   def get_analysis(name, state) do
@@ -201,13 +201,13 @@ iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis("name_3", %{
   @doc """
   Gets downloads given name and given period and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads("name_1", arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads("name_1", arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads("name_2", arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads("name_2", arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads("name_3", arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads("name_3", arg_3, %{})
     {:ok, result}
   """
   def get_downloads(name, period, state) do

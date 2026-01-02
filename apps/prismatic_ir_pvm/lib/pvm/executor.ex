@@ -67,13 +67,13 @@ defmodule PVM.Executor do
   @doc """
   Executes execute.
 
-iex> PVM.Executor.execute(match_1, arg_1)
+    iex> PVM.Executor.execute(match_1, arg_1)
     result
 
-iex> PVM.Executor.execute(match_2, arg_2)
+    iex> PVM.Executor.execute(match_2, arg_2)
     result
 
-iex> PVM.Executor.execute(match_3, arg_3)
+    iex> PVM.Executor.execute(match_3, arg_3)
     result
   """
   def execute(%Program{} = program, opts \\ []) do

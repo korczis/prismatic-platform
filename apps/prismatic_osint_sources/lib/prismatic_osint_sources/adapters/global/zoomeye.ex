@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomEye do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.ZoomEye.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.ZoomEye.run(arg_3, %{})
   @doc """
   Executes host search.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_search(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_search(arg_1, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_search(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_search(arg_2, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_search(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_search(arg_3, [], %{})
     result
   """
   def host_search(query, opts, state) do
@@ -148,13 +148,13 @@ iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_search(arg_3, [], %{})
   @doc """
   Executes web search.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.web_search(arg_1, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.web_search(arg_1, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.web_search(arg_2, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.web_search(arg_2, [], %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.web_search(arg_3, [], %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.web_search(arg_3, [], %{})
     result
   """
   def web_search(query, opts, state) do
@@ -171,13 +171,13 @@ iex> PrismaticOsintSources.Adapters.Global.ZoomEye.web_search(arg_3, [], %{})
   @doc """
   Executes resources info.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.resources_info(%{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.resources_info(%{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.resources_info(%{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.resources_info(%{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.resources_info(%{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.resources_info(%{})
     result
   """
   def resources_info(state) do
@@ -191,13 +191,13 @@ iex> PrismaticOsintSources.Adapters.Global.ZoomEye.resources_info(%{})
   @doc """
   Executes host details.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_details(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_details(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_details(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_details(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_details(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_details(arg_3, %{})
     result
   """
   def host_details(ip, state) do
@@ -211,13 +211,13 @@ iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_details(arg_3, %{})
   @doc """
   Executes domain search.
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.domain_search(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.domain_search(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.domain_search(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.domain_search(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ZoomEye.domain_search(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ZoomEye.domain_search(arg_3, %{})
     result
   """
   def domain_search(domain, state) do

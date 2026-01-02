@@ -14,13 +14,13 @@ defmodule PrismaticAudio.Telemetry do
   @doc """
   Starts link given opts.
 
-iex> PrismaticAudio.Telemetry.start_link([])
+    iex> PrismaticAudio.Telemetry.start_link([])
     result
 
-iex> PrismaticAudio.Telemetry.start_link([])
+    iex> PrismaticAudio.Telemetry.start_link([])
     result
 
-iex> PrismaticAudio.Telemetry.start_link([])
+    iex> PrismaticAudio.Telemetry.start_link([])
     result
   """
   def start_link(opts) do
@@ -32,13 +32,13 @@ iex> PrismaticAudio.Telemetry.start_link([])
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticAudio.Telemetry.init([])
+    iex> PrismaticAudio.Telemetry.init([])
     result
 
-iex> PrismaticAudio.Telemetry.init([])
+    iex> PrismaticAudio.Telemetry.init([])
     result
 
-iex> PrismaticAudio.Telemetry.init([])
+    iex> PrismaticAudio.Telemetry.init([])
     result
   """
   def init(_opts) do

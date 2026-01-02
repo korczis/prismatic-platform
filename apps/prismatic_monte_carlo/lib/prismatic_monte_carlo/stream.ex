@@ -282,13 +282,13 @@ defmodule PrismaticMonteCarlo.Stream do
   @doc """
   Returns with statistics given stream.
 
-iex> PrismaticMonteCarlo.Stream.with_statistics(arg_1)
+    iex> PrismaticMonteCarlo.Stream.with_statistics(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Stream.with_statistics(arg_2)
+    iex> PrismaticMonteCarlo.Stream.with_statistics(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Stream.with_statistics(arg_3)
+    iex> PrismaticMonteCarlo.Stream.with_statistics(arg_3)
     result
   """
   def with_statistics(stream) do
@@ -346,13 +346,13 @@ iex> PrismaticMonteCarlo.Stream.with_statistics(arg_3)
   @doc """
   Executes windowed.
 
-iex> PrismaticMonteCarlo.Stream.windowed(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Stream.windowed(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Stream.windowed(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Stream.windowed(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Stream.windowed(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Stream.windowed(arg_3, arg_3)
     result
   """
   def windowed(stream, window_size \\ @default_window_size)
@@ -404,13 +404,13 @@ iex> PrismaticMonteCarlo.Stream.windowed(arg_3, arg_3)
   @doc """
   Executes periodic stats.
 
-iex> PrismaticMonteCarlo.Stream.periodic_stats(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Stream.periodic_stats(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Stream.periodic_stats(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Stream.periodic_stats(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Stream.periodic_stats(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Stream.periodic_stats(arg_3, arg_3)
     result
   """
   def periodic_stats(stream, interval) when is_integer(interval) and interval > 0 do
@@ -471,13 +471,13 @@ iex> PrismaticMonteCarlo.Stream.periodic_stats(arg_3, arg_3)
   @doc """
   Executes until converged.
 
-iex> PrismaticMonteCarlo.Stream.until_converged(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Stream.until_converged(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Stream.until_converged(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Stream.until_converged(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Stream.until_converged(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Stream.until_converged(arg_3, arg_3)
     result
   """
   def until_converged(stream, opts \\ []) do
@@ -537,13 +537,13 @@ iex> PrismaticMonteCarlo.Stream.until_converged(arg_3, arg_3)
   @doc """
   Executes convergence monitor.
 
-iex> PrismaticMonteCarlo.Stream.convergence_monitor(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Stream.convergence_monitor(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Stream.convergence_monitor(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Stream.convergence_monitor(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Stream.convergence_monitor(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Stream.convergence_monitor(arg_3, arg_3)
     result
   """
   def convergence_monitor(stream, opts \\ []) do
@@ -633,13 +633,13 @@ iex> PrismaticMonteCarlo.Stream.convergence_monitor(arg_3, arg_3)
   @doc """
   Executes chain transforms.
 
-iex> PrismaticMonteCarlo.Stream.chain_transforms(arg_1, fn x -> x end)
+    iex> PrismaticMonteCarlo.Stream.chain_transforms(arg_1, fn x -> x end)
     result
 
-iex> PrismaticMonteCarlo.Stream.chain_transforms(arg_2, fn x -> x end)
+    iex> PrismaticMonteCarlo.Stream.chain_transforms(arg_2, fn x -> x end)
     result
 
-iex> PrismaticMonteCarlo.Stream.chain_transforms(arg_3, fn x -> x end)
+    iex> PrismaticMonteCarlo.Stream.chain_transforms(arg_3, fn x -> x end)
     result
   """
   def chain_transforms(stream, funs) when is_list(funs) do
@@ -664,13 +664,13 @@ iex> PrismaticMonteCarlo.Stream.chain_transforms(arg_3, fn x -> x end)
   @doc """
   Executes filter.
 
-iex> PrismaticMonteCarlo.Stream.filter(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Stream.filter(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Stream.filter(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Stream.filter(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Stream.filter(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Stream.filter(arg_3, arg_3)
     result
   """
   def filter(stream, predicate) when is_function(predicate, 1) do
@@ -692,13 +692,13 @@ iex> PrismaticMonteCarlo.Stream.filter(arg_3, arg_3)
   @doc """
   Executes map.
 
-iex> PrismaticMonteCarlo.Stream.map(arg_1, %{})
+    iex> PrismaticMonteCarlo.Stream.map(arg_1, %{})
     result
 
-iex> PrismaticMonteCarlo.Stream.map(arg_2, %{})
+    iex> PrismaticMonteCarlo.Stream.map(arg_2, %{})
     result
 
-iex> PrismaticMonteCarlo.Stream.map(arg_3, %{})
+    iex> PrismaticMonteCarlo.Stream.map(arg_3, %{})
     result
   """
   def map(stream, mapper) when is_function(mapper, 1) do
@@ -840,13 +840,13 @@ iex> PrismaticMonteCarlo.Stream.map(arg_3, %{})
   @doc """
   Reduces stats given stream and given limit.
 
-iex> PrismaticMonteCarlo.Stream.reduce_stats(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Stream.reduce_stats(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Stream.reduce_stats(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Stream.reduce_stats(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Stream.reduce_stats(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Stream.reduce_stats(arg_3, arg_3)
     result
   """
   def reduce_stats(stream, limit) when is_integer(limit) and limit > 0 do
@@ -871,13 +871,13 @@ iex> PrismaticMonteCarlo.Stream.reduce_stats(arg_3, arg_3)
   @doc """
   Executes batched.
 
-iex> PrismaticMonteCarlo.Stream.batched(arg_1, arg_1)
+    iex> PrismaticMonteCarlo.Stream.batched(arg_1, arg_1)
     result
 
-iex> PrismaticMonteCarlo.Stream.batched(arg_2, arg_2)
+    iex> PrismaticMonteCarlo.Stream.batched(arg_2, arg_2)
     result
 
-iex> PrismaticMonteCarlo.Stream.batched(arg_3, arg_3)
+    iex> PrismaticMonteCarlo.Stream.batched(arg_3, arg_3)
     result
   """
   def batched(stream, batch_size) when is_integer(batch_size) and batch_size > 0 do

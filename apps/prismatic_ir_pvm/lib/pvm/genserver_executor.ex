@@ -82,13 +82,13 @@ defmodule PVM.GenServerExecutor do
   @doc """
   Starts link.
 
-iex> State.start_link(arg_1)
+    iex> State.start_link(arg_1)
     result
 
-iex> State.start_link(arg_2)
+    iex> State.start_link(arg_2)
     result
 
-iex> State.start_link(arg_3)
+    iex> State.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -112,13 +112,13 @@ iex> State.start_link(arg_3)
   @doc """
   Executes execute.
 
-iex> State.execute(arg_1, match_1, arg_1)
+    iex> State.execute(arg_1, match_1, arg_1)
     result
 
-iex> State.execute(arg_2, match_2, arg_2)
+    iex> State.execute(arg_2, match_2, arg_2)
     result
 
-iex> State.execute(arg_3, match_3, arg_3)
+    iex> State.execute(arg_3, match_3, arg_3)
     result
   """
   def execute(executor, %Program{} = program, opts \\ []) do
@@ -134,13 +134,13 @@ iex> State.execute(arg_3, match_3, arg_3)
   @doc """
   Executes stats.
 
-iex> State.stats(arg_1)
+    iex> State.stats(arg_1)
     result
 
-iex> State.stats(arg_2)
+    iex> State.stats(arg_2)
     result
 
-iex> State.stats(arg_3)
+    iex> State.stats(arg_3)
     result
   """
   def stats(executor) do
@@ -154,13 +154,13 @@ iex> State.stats(arg_3)
   @doc """
   Executes stop.
 
-iex> State.stop(arg_1)
+    iex> State.stop(arg_1)
     result
 
-iex> State.stop(arg_2)
+    iex> State.stop(arg_2)
     result
 
-iex> State.stop(arg_3)
+    iex> State.stop(arg_3)
     result
   """
   def stop(executor) do
@@ -202,13 +202,13 @@ iex> State.stop(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
 
-iex> State.init([])
+    iex> State.init([])
     result
   """
   def init(opts) do
@@ -297,13 +297,13 @@ iex> State.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> State.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> State.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> State.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> State.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> State.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> State.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:stats, _from, state) do
@@ -322,13 +322,13 @@ iex> State.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Executes terminate.
 
-iex> State.terminate(arg_1, %{})
+    iex> State.terminate(arg_1, %{})
     result
 
-iex> State.terminate(arg_2, %{})
+    iex> State.terminate(arg_2, %{})
     result
 
-iex> State.terminate(arg_3, %{})
+    iex> State.terminate(arg_3, %{})
     result
   """
   def terminate(_reason, state) do

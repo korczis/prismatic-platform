@@ -53,13 +53,13 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.init([])
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.init([])
     result
   """
   def init(opts) do
@@ -75,13 +75,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatFox.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -110,13 +110,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatFox.run(arg_3, %{})
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search(arg_3, %{})
     result
   """
   def search(ioc, state) do
@@ -130,13 +130,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search(arg_3, %{})
   @doc """
   Gets ioc given ioc id and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_ioc("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_ioc("id_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_ioc("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_ioc("id_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_ioc("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_ioc("id_3", %{})
     {:ok, result}
   """
   def get_ioc(ioc_id, state) do
@@ -150,13 +150,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_ioc("id_3", %{})
   @doc """
   Executes search malware.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_malware(arg_1, %{}, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_malware(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_malware(arg_2, %{}, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_malware(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_malware(arg_3, %{}, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_malware(arg_3, %{}, arg_3)
     result
   """
   def search_malware(malware, state, opts \\ []) do
@@ -171,13 +171,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_malware(arg_3, %{}, 
   @doc """
   Executes search tag.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_tag(arg_1, %{}, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_tag(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_tag(arg_2, %{}, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_tag(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_tag(arg_3, %{}, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_tag(arg_3, %{}, arg_3)
     result
   """
   def search_tag(tag, state, opts \\ []) do
@@ -192,13 +192,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_tag(arg_3, %{}, arg_
   @doc """
   Gets recent given state.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_recent(%{}, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_recent(%{}, arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_recent(%{}, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_recent(%{}, arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_recent(%{}, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_recent(%{}, arg_3)
     {:ok, result}
   """
   def get_recent(state, opts \\ []) do
@@ -213,13 +213,13 @@ iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_recent(%{}, arg_3)
   @doc """
   Gets types given state.
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_types(%{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_types(%{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_types(%{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_types(%{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_types(%{})
+    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_types(%{})
     {:ok, result}
   """
   def get_types(state) do

@@ -8,13 +8,13 @@ defmodule PrismaticBlackboard.Storage.Supervisor do
   @doc """
   Starts link given opts.
 
-iex> PrismaticBlackboard.Storage.Supervisor.start_link([])
+    iex> PrismaticBlackboard.Storage.Supervisor.start_link([])
     result
 
-iex> PrismaticBlackboard.Storage.Supervisor.start_link([])
+    iex> PrismaticBlackboard.Storage.Supervisor.start_link([])
     result
 
-iex> PrismaticBlackboard.Storage.Supervisor.start_link([])
+    iex> PrismaticBlackboard.Storage.Supervisor.start_link([])
     result
   """
   def start_link(opts) do
@@ -26,13 +26,13 @@ iex> PrismaticBlackboard.Storage.Supervisor.start_link([])
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticBlackboard.Storage.Supervisor.init([])
+    iex> PrismaticBlackboard.Storage.Supervisor.init([])
     result
 
-iex> PrismaticBlackboard.Storage.Supervisor.init([])
+    iex> PrismaticBlackboard.Storage.Supervisor.init([])
     result
 
-iex> PrismaticBlackboard.Storage.Supervisor.init([])
+    iex> PrismaticBlackboard.Storage.Supervisor.init([])
     result
   """
   def init(_opts) do

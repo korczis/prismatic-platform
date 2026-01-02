@@ -63,13 +63,13 @@ defmodule LLM.ClaudeClient do
   @doc """
   Executes generate.
 
-iex> LLM.ClaudeClient.generate(arg_1, arg_1)
+    iex> LLM.ClaudeClient.generate(arg_1, arg_1)
     result
 
-iex> LLM.ClaudeClient.generate(arg_2, arg_2)
+    iex> LLM.ClaudeClient.generate(arg_2, arg_2)
     result
 
-iex> LLM.ClaudeClient.generate(arg_3, arg_3)
+    iex> LLM.ClaudeClient.generate(arg_3, arg_3)
     result
   """
   def generate(prompt, opts \\ []) do

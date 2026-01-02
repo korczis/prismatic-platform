@@ -172,13 +172,13 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Bridges.MCPBridge.start_link(arg_1)
+    iex> PrismaticClaude.Bridges.MCPBridge.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Bridges.MCPBridge.start_link(arg_2)
+    iex> PrismaticClaude.Bridges.MCPBridge.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Bridges.MCPBridge.start_link(arg_3)
+    iex> PrismaticClaude.Bridges.MCPBridge.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -190,13 +190,13 @@ iex> PrismaticClaude.Bridges.MCPBridge.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Bridges.MCPBridge.init([])
+    iex> PrismaticClaude.Bridges.MCPBridge.init([])
     result
 
-iex> PrismaticClaude.Bridges.MCPBridge.init([])
+    iex> PrismaticClaude.Bridges.MCPBridge.init([])
     result
 
-iex> PrismaticClaude.Bridges.MCPBridge.init([])
+    iex> PrismaticClaude.Bridges.MCPBridge.init([])
     result
   """
   def init(_opts) do
@@ -317,13 +317,13 @@ iex> PrismaticClaude.Bridges.MCPBridge.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticClaude.Bridges.MCPBridge.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticClaude.Bridges.MCPBridge.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticClaude.Bridges.MCPBridge.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticClaude.Bridges.MCPBridge.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticClaude.Bridges.MCPBridge.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticClaude.Bridges.MCPBridge.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:list_available_tools, _from, state) do
@@ -337,13 +337,13 @@ iex> PrismaticClaude.Bridges.MCPBridge.handle_call({:ok, 3, []}, arg_3, %{})
   @doc """
   Handles info given state.
 
-iex> PrismaticClaude.Bridges.MCPBridge.handle_info(:value, %{})
+    iex> PrismaticClaude.Bridges.MCPBridge.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Bridges.MCPBridge.handle_info(:value, %{})
+    iex> PrismaticClaude.Bridges.MCPBridge.handle_info(:value, %{})
     result
 
-iex> PrismaticClaude.Bridges.MCPBridge.handle_info(:value, %{})
+    iex> PrismaticClaude.Bridges.MCPBridge.handle_info(:value, %{})
     result
   """
   def handle_info(:cleanup_evidence, state) do

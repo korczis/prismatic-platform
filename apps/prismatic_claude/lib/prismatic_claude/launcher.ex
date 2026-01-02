@@ -48,13 +48,13 @@ defmodule PrismaticClaude.Launcher do
   @doc """
   Starts link.
 
-iex> PrismaticClaude.Launcher.start_link(arg_1)
+    iex> PrismaticClaude.Launcher.start_link(arg_1)
     result
 
-iex> PrismaticClaude.Launcher.start_link(arg_2)
+    iex> PrismaticClaude.Launcher.start_link(arg_2)
     result
 
-iex> PrismaticClaude.Launcher.start_link(arg_3)
+    iex> PrismaticClaude.Launcher.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -78,13 +78,13 @@ iex> PrismaticClaude.Launcher.start_link(arg_3)
   @doc """
   Starts run given config.
 
-iex> PrismaticClaude.Launcher.start_run(%{})
+    iex> PrismaticClaude.Launcher.start_run(%{})
     result
 
-iex> PrismaticClaude.Launcher.start_run(%{})
+    iex> PrismaticClaude.Launcher.start_run(%{})
     result
 
-iex> PrismaticClaude.Launcher.start_run(%{})
+    iex> PrismaticClaude.Launcher.start_run(%{})
     result
   """
   def start_run(config) do
@@ -106,13 +106,13 @@ iex> PrismaticClaude.Launcher.start_run(%{})
   @doc """
   Executes cancel run.
 
-iex> PrismaticClaude.Launcher.cancel_run("id_1")
+    iex> PrismaticClaude.Launcher.cancel_run("id_1")
     result
 
-iex> PrismaticClaude.Launcher.cancel_run("id_2")
+    iex> PrismaticClaude.Launcher.cancel_run("id_2")
     result
 
-iex> PrismaticClaude.Launcher.cancel_run("id_3")
+    iex> PrismaticClaude.Launcher.cancel_run("id_3")
     result
   """
   def cancel_run(run_id) do
@@ -140,13 +140,13 @@ iex> PrismaticClaude.Launcher.cancel_run("id_3")
   @doc """
   Gets run status given run id.
 
-iex> PrismaticClaude.Launcher.get_run_status("id_1")
+    iex> PrismaticClaude.Launcher.get_run_status("id_1")
     {:ok, result}
 
-iex> PrismaticClaude.Launcher.get_run_status("id_2")
+    iex> PrismaticClaude.Launcher.get_run_status("id_2")
     {:ok, result}
 
-iex> PrismaticClaude.Launcher.get_run_status("id_3")
+    iex> PrismaticClaude.Launcher.get_run_status("id_3")
     {:ok, result}
   """
   def get_run_status(run_id) do
@@ -188,13 +188,13 @@ iex> PrismaticClaude.Launcher.get_run_status("id_3")
   @doc """
   Lists runs by status given status.
 
-iex> PrismaticClaude.Launcher.list_runs_by_status(arg_1)
+    iex> PrismaticClaude.Launcher.list_runs_by_status(arg_1)
     [...]
 
-iex> PrismaticClaude.Launcher.list_runs_by_status(arg_2)
+    iex> PrismaticClaude.Launcher.list_runs_by_status(arg_2)
     [...]
 
-iex> PrismaticClaude.Launcher.list_runs_by_status(arg_3)
+    iex> PrismaticClaude.Launcher.list_runs_by_status(arg_3)
     [...]
   """
   def list_runs_by_status(status) do
@@ -214,13 +214,13 @@ iex> PrismaticClaude.Launcher.list_runs_by_status(arg_3)
   @doc """
   Lists runs by agent given agent id.
 
-iex> PrismaticClaude.Launcher.list_runs_by_agent("id_1")
+    iex> PrismaticClaude.Launcher.list_runs_by_agent("id_1")
     [...]
 
-iex> PrismaticClaude.Launcher.list_runs_by_agent("id_2")
+    iex> PrismaticClaude.Launcher.list_runs_by_agent("id_2")
     [...]
 
-iex> PrismaticClaude.Launcher.list_runs_by_agent("id_3")
+    iex> PrismaticClaude.Launcher.list_runs_by_agent("id_3")
     [...]
   """
   def list_runs_by_agent(agent_id) do
@@ -250,13 +250,13 @@ iex> PrismaticClaude.Launcher.list_runs_by_agent("id_3")
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticClaude.Launcher.init([])
+    iex> PrismaticClaude.Launcher.init([])
     result
 
-iex> PrismaticClaude.Launcher.init([])
+    iex> PrismaticClaude.Launcher.init([])
     result
 
-iex> PrismaticClaude.Launcher.init([])
+    iex> PrismaticClaude.Launcher.init([])
     result
   """
   def init(_opts) do
@@ -363,13 +363,13 @@ iex> PrismaticClaude.Launcher.init([])
   @doc """
   Handles call given  from and given state.
 
-iex> PrismaticClaude.Launcher.handle_call(arg_1, arg_1, %{})
+    iex> PrismaticClaude.Launcher.handle_call(arg_1, arg_1, %{})
     result
 
-iex> PrismaticClaude.Launcher.handle_call(arg_2, arg_2, %{})
+    iex> PrismaticClaude.Launcher.handle_call(arg_2, arg_2, %{})
     result
 
-iex> PrismaticClaude.Launcher.handle_call(arg_3, arg_3, %{})
+    iex> PrismaticClaude.Launcher.handle_call(arg_3, arg_3, %{})
     result
   """
   def handle_call(:list_active_runs, _from, state) do

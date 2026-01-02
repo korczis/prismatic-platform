@@ -34,13 +34,13 @@ defmodule PrismaticAuth.Enforcer.Supervisor do
   @doc """
   Stops enforcer given name.
 
-iex> PrismaticAuth.Enforcer.Supervisor.stop_enforcer("name_1")
+    iex> PrismaticAuth.Enforcer.Supervisor.stop_enforcer("name_1")
     result
 
-iex> PrismaticAuth.Enforcer.Supervisor.stop_enforcer("name_2")
+    iex> PrismaticAuth.Enforcer.Supervisor.stop_enforcer("name_2")
     result
 
-iex> PrismaticAuth.Enforcer.Supervisor.stop_enforcer("name_3")
+    iex> PrismaticAuth.Enforcer.Supervisor.stop_enforcer("name_3")
     result
   """
   def stop_enforcer(name) when is_atom(name) do
@@ -56,13 +56,13 @@ iex> PrismaticAuth.Enforcer.Supervisor.stop_enforcer("name_3")
   @doc """
   Gets enforcer given name.
 
-iex> PrismaticAuth.Enforcer.Supervisor.get_enforcer("name_1")
+    iex> PrismaticAuth.Enforcer.Supervisor.get_enforcer("name_1")
     {:ok, result}
 
-iex> PrismaticAuth.Enforcer.Supervisor.get_enforcer("name_2")
+    iex> PrismaticAuth.Enforcer.Supervisor.get_enforcer("name_2")
     {:ok, result}
 
-iex> PrismaticAuth.Enforcer.Supervisor.get_enforcer("name_3")
+    iex> PrismaticAuth.Enforcer.Supervisor.get_enforcer("name_3")
     {:ok, result}
   """
   def get_enforcer(name) when is_atom(name) do

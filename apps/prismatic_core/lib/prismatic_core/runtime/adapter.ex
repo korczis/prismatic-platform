@@ -21,13 +21,13 @@ defmodule Prismatic.Runtime.Adapter do
   @doc """
   Executes step enqueued.
 
-iex> Prismatic.Runtime.Adapter.step_enqueued("id_1", "id_1", "id_1", %{}, arg_1)
+    iex> Prismatic.Runtime.Adapter.step_enqueued("id_1", "id_1", "id_1", %{}, arg_1)
     result
 
-iex> Prismatic.Runtime.Adapter.step_enqueued("id_2", "id_2", "id_2", %{}, arg_2)
+    iex> Prismatic.Runtime.Adapter.step_enqueued("id_2", "id_2", "id_2", %{}, arg_2)
     result
 
-iex> Prismatic.Runtime.Adapter.step_enqueued("id_3", "id_3", "id_3", %{}, arg_3)
+    iex> Prismatic.Runtime.Adapter.step_enqueued("id_3", "id_3", "id_3", %{}, arg_3)
     result
   """
   def step_enqueued(agent_id, execution_id, step_id, params, opts \\ []) do
@@ -45,13 +45,13 @@ iex> Prismatic.Runtime.Adapter.step_enqueued("id_3", "id_3", "id_3", %{}, arg_3)
   @doc """
   Executes step started.
 
-iex> Prismatic.Runtime.Adapter.step_started("id_1", "id_1", "id_1", %{}, arg_1)
+    iex> Prismatic.Runtime.Adapter.step_started("id_1", "id_1", "id_1", %{}, arg_1)
     result
 
-iex> Prismatic.Runtime.Adapter.step_started("id_2", "id_2", "id_2", %{}, arg_2)
+    iex> Prismatic.Runtime.Adapter.step_started("id_2", "id_2", "id_2", %{}, arg_2)
     result
 
-iex> Prismatic.Runtime.Adapter.step_started("id_3", "id_3", "id_3", %{}, arg_3)
+    iex> Prismatic.Runtime.Adapter.step_started("id_3", "id_3", "id_3", %{}, arg_3)
     result
   """
   def step_started(agent_id, execution_id, step_id, params, opts \\ []) do
@@ -69,13 +69,13 @@ iex> Prismatic.Runtime.Adapter.step_started("id_3", "id_3", "id_3", %{}, arg_3)
   @doc """
   Executes step finished.
 
-iex> Prismatic.Runtime.Adapter.step_finished("id_1", "id_1", "id_1", %{}, arg_1, arg_1, arg_1)
+    iex> Prismatic.Runtime.Adapter.step_finished("id_1", "id_1", "id_1", %{}, arg_1, arg_1, arg_1)
     result
 
-iex> Prismatic.Runtime.Adapter.step_finished("id_2", "id_2", "id_2", %{}, arg_2, arg_2, arg_2)
+    iex> Prismatic.Runtime.Adapter.step_finished("id_2", "id_2", "id_2", %{}, arg_2, arg_2, arg_2)
     result
 
-iex> Prismatic.Runtime.Adapter.step_finished("id_3", "id_3", "id_3", %{}, arg_3, arg_3, arg_3)
+    iex> Prismatic.Runtime.Adapter.step_finished("id_3", "id_3", "id_3", %{}, arg_3, arg_3, arg_3)
     result
   """
   def step_finished(agent_id, execution_id, step_id, params, result, opts \\ [], metadata \\ %{}) do
@@ -95,13 +95,13 @@ iex> Prismatic.Runtime.Adapter.step_finished("id_3", "id_3", "id_3", %{}, arg_3,
   @doc """
   Executes step failed.
 
-iex> Prismatic.Runtime.Adapter.step_failed("id_1", "id_1", "id_1", %{}, arg_1, arg_1)
+    iex> Prismatic.Runtime.Adapter.step_failed("id_1", "id_1", "id_1", %{}, arg_1, arg_1)
     result
 
-iex> Prismatic.Runtime.Adapter.step_failed("id_2", "id_2", "id_2", %{}, arg_2, arg_2)
+    iex> Prismatic.Runtime.Adapter.step_failed("id_2", "id_2", "id_2", %{}, arg_2, arg_2)
     result
 
-iex> Prismatic.Runtime.Adapter.step_failed("id_3", "id_3", "id_3", %{}, arg_3, arg_3)
+    iex> Prismatic.Runtime.Adapter.step_failed("id_3", "id_3", "id_3", %{}, arg_3, arg_3)
     result
   """
   def step_failed(agent_id, execution_id, step_id, params, error, opts \\ []) do
@@ -120,13 +120,13 @@ iex> Prismatic.Runtime.Adapter.step_failed("id_3", "id_3", "id_3", %{}, arg_3, a
   @doc """
   Executes step retry.
 
-iex> Prismatic.Runtime.Adapter.step_retry("id_1", "id_1", "id_1", %{}, arg_1, arg_1, arg_1)
+    iex> Prismatic.Runtime.Adapter.step_retry("id_1", "id_1", "id_1", %{}, arg_1, arg_1, arg_1)
     result
 
-iex> Prismatic.Runtime.Adapter.step_retry("id_2", "id_2", "id_2", %{}, arg_2, arg_2, arg_2)
+    iex> Prismatic.Runtime.Adapter.step_retry("id_2", "id_2", "id_2", %{}, arg_2, arg_2, arg_2)
     result
 
-iex> Prismatic.Runtime.Adapter.step_retry("id_3", "id_3", "id_3", %{}, arg_3, arg_3, arg_3)
+    iex> Prismatic.Runtime.Adapter.step_retry("id_3", "id_3", "id_3", %{}, arg_3, arg_3, arg_3)
     result
   """
   def step_retry(agent_id, execution_id, step_id, params, error, opts \\ [], metadata \\ %{}) do

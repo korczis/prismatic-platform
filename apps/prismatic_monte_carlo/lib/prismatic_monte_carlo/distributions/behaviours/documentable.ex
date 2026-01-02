@@ -218,13 +218,13 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Documentable do
   @doc """
   Executes generate markdown.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown(arg_3)
     result
   """
   def generate_markdown(module) do
@@ -258,13 +258,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown
   @doc """
   Executes generate moduledoc.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(arg_3)
     result
   """
   def generate_moduledoc(module) do
@@ -292,13 +292,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledo
   @doc """
   Executes format parameter table.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(%{})
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(%{})
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(%{})
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(%{})
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(%{})
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(%{})
     result
   """
   def format_parameter_table(params) do
@@ -320,13 +320,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_
   @doc """
   Executes quick reference.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(arg_1)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(arg_2)
     result
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(arg_3)
     result
   """
   def quick_reference(module) do
@@ -358,13 +358,13 @@ iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(a
   @doc """
   Validates documentation given module.
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(arg_1)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(arg_1)
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(arg_2)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(arg_2)
     {:ok, validated}
 
-iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(arg_3)
+    iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(arg_3)
     {:ok, validated}
   """
   def validate_documentation(module) do

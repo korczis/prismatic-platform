@@ -143,13 +143,13 @@ defmodule PrismaticBifurcation.Core.Behaviours.Detector do
   @doc """
   Computes stability measure given time series.
 
-iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_stability_measure(~T[12:00:01])
+    iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_stability_measure(~T[12:00:01])
     result
 
-iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_stability_measure(~T[12:00:02])
+    iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_stability_measure(~T[12:00:02])
     result
 
-iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_stability_measure(~T[12:00:03])
+    iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_stability_measure(~T[12:00:03])
     result
   """
   def compute_stability_measure(time_series) do
@@ -196,13 +196,13 @@ iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_stability_measure(~T[
   @doc """
   Validates time series given time series.
 
-iex> PrismaticBifurcation.Core.Behaviours.Detector.validate_time_series(~T[12:00:01])
+    iex> PrismaticBifurcation.Core.Behaviours.Detector.validate_time_series(~T[12:00:01])
     {:ok, validated}
 
-iex> PrismaticBifurcation.Core.Behaviours.Detector.validate_time_series(~T[12:00:02])
+    iex> PrismaticBifurcation.Core.Behaviours.Detector.validate_time_series(~T[12:00:02])
     {:ok, validated}
 
-iex> PrismaticBifurcation.Core.Behaviours.Detector.validate_time_series(~T[12:00:03])
+    iex> PrismaticBifurcation.Core.Behaviours.Detector.validate_time_series(~T[12:00:03])
     {:ok, validated}
   """
   def validate_time_series(time_series) when is_list(time_series) do

@@ -113,13 +113,13 @@ defmodule Darwinization.Schemas.LineageSchema do
   @doc """
   Executes changeset.
 
-iex> Darwinization.Schemas.LineageSchema.changeset(arg_1, %{})
+    iex> Darwinization.Schemas.LineageSchema.changeset(arg_1, %{})
     result
 
-iex> Darwinization.Schemas.LineageSchema.changeset(arg_2, %{})
+    iex> Darwinization.Schemas.LineageSchema.changeset(arg_2, %{})
     result
 
-iex> Darwinization.Schemas.LineageSchema.changeset(arg_3, %{})
+    iex> Darwinization.Schemas.LineageSchema.changeset(arg_3, %{})
     result
   """
   def changeset(lineage, attrs) do
@@ -156,13 +156,13 @@ iex> Darwinization.Schemas.LineageSchema.changeset(arg_3, %{})
   @doc """
   Converts to domain.
 
-iex> Darwinization.Schemas.LineageSchema.to_domain(match_1)
+    iex> Darwinization.Schemas.LineageSchema.to_domain(match_1)
     converted_value
 
-iex> Darwinization.Schemas.LineageSchema.to_domain(match_2)
+    iex> Darwinization.Schemas.LineageSchema.to_domain(match_2)
     converted_value
 
-iex> Darwinization.Schemas.LineageSchema.to_domain(match_3)
+    iex> Darwinization.Schemas.LineageSchema.to_domain(match_3)
     converted_value
   """
   def to_domain(%__MODULE__{} = record) do
@@ -193,13 +193,13 @@ iex> Darwinization.Schemas.LineageSchema.to_domain(match_3)
   @doc """
   Creates from domain.
 
-iex> Darwinization.Schemas.LineageSchema.from_domain(match_1)
+    iex> Darwinization.Schemas.LineageSchema.from_domain(match_1)
     created_value
 
-iex> Darwinization.Schemas.LineageSchema.from_domain(match_2)
+    iex> Darwinization.Schemas.LineageSchema.from_domain(match_2)
     created_value
 
-iex> Darwinization.Schemas.LineageSchema.from_domain(match_3)
+    iex> Darwinization.Schemas.LineageSchema.from_domain(match_3)
     created_value
   """
   def from_domain(%Lineage{} = lineage) do

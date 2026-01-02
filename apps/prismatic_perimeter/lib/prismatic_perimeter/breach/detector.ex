@@ -62,13 +62,13 @@ defmodule PrismaticPerimeter.Breach.Detector do
   @doc """
   Starts link.
 
-iex> PrismaticPerimeter.Breach.Detector.start_link(arg_1)
+    iex> PrismaticPerimeter.Breach.Detector.start_link(arg_1)
     result
 
-iex> PrismaticPerimeter.Breach.Detector.start_link(arg_2)
+    iex> PrismaticPerimeter.Breach.Detector.start_link(arg_2)
     result
 
-iex> PrismaticPerimeter.Breach.Detector.start_link(arg_3)
+    iex> PrismaticPerimeter.Breach.Detector.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -80,13 +80,13 @@ iex> PrismaticPerimeter.Breach.Detector.start_link(arg_3)
   @doc """
   Executes detect.
 
-iex> PrismaticPerimeter.Breach.Detector.detect(arg_1, arg_1)
+    iex> PrismaticPerimeter.Breach.Detector.detect(arg_1, arg_1)
     result
 
-iex> PrismaticPerimeter.Breach.Detector.detect(arg_2, arg_2)
+    iex> PrismaticPerimeter.Breach.Detector.detect(arg_2, arg_2)
     result
 
-iex> PrismaticPerimeter.Breach.Detector.detect(arg_3, arg_3)
+    iex> PrismaticPerimeter.Breach.Detector.detect(arg_3, arg_3)
     result
   """
   def detect(domain, opts \\ []) do
@@ -102,13 +102,13 @@ iex> PrismaticPerimeter.Breach.Detector.detect(arg_3, arg_3)
   @doc """
   Executes breach count.
 
-iex> PrismaticPerimeter.Breach.Detector.breach_count(arg_1)
+    iex> PrismaticPerimeter.Breach.Detector.breach_count(arg_1)
     result
 
-iex> PrismaticPerimeter.Breach.Detector.breach_count(arg_2)
+    iex> PrismaticPerimeter.Breach.Detector.breach_count(arg_2)
     result
 
-iex> PrismaticPerimeter.Breach.Detector.breach_count(arg_3)
+    iex> PrismaticPerimeter.Breach.Detector.breach_count(arg_3)
     result
   """
   def breach_count(domain) do
@@ -127,13 +127,13 @@ iex> PrismaticPerimeter.Breach.Detector.breach_count(arg_3)
   @doc """
   Initializes  given opts.
 
-iex> PrismaticPerimeter.Breach.Detector.init([])
+    iex> PrismaticPerimeter.Breach.Detector.init([])
     result
 
-iex> PrismaticPerimeter.Breach.Detector.init([])
+    iex> PrismaticPerimeter.Breach.Detector.init([])
     result
 
-iex> PrismaticPerimeter.Breach.Detector.init([])
+    iex> PrismaticPerimeter.Breach.Detector.init([])
     result
   """
   def init(opts) do
@@ -170,13 +170,13 @@ iex> PrismaticPerimeter.Breach.Detector.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticPerimeter.Breach.Detector.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticPerimeter.Breach.Detector.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticPerimeter.Breach.Detector.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticPerimeter.Breach.Detector.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticPerimeter.Breach.Detector.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticPerimeter.Breach.Detector.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:status, _from, state) do

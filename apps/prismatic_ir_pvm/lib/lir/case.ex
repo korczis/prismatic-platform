@@ -115,13 +115,13 @@ defmodule LIR.Case do
   @doc """
   Executes new.
 
-iex> LIR.Case.new(arg_1)
+    iex> LIR.Case.new(arg_1)
     result
 
-iex> LIR.Case.new(arg_2)
+    iex> LIR.Case.new(arg_2)
     result
 
-iex> LIR.Case.new(arg_3)
+    iex> LIR.Case.new(arg_3)
     result
   """
   def new(attrs \\ []) do
@@ -137,13 +137,13 @@ iex> LIR.Case.new(arg_3)
   @doc """
   Executes validate.
 
-iex> LIR.Case.validate(match_1)
+    iex> LIR.Case.validate(match_1)
     result
 
-iex> LIR.Case.validate(match_2)
+    iex> LIR.Case.validate(match_2)
     result
 
-iex> LIR.Case.validate(match_3)
+    iex> LIR.Case.validate(match_3)
     result
   """
   def validate(%__MODULE__{} = lir_case) do
@@ -161,13 +161,13 @@ iex> LIR.Case.validate(match_3)
   @doc """
   Executes compile to pvm.
 
-iex> LIR.Case.compile_to_pvm(match_1)
+    iex> LIR.Case.compile_to_pvm(match_1)
     result
 
-iex> LIR.Case.compile_to_pvm(match_2)
+    iex> LIR.Case.compile_to_pvm(match_2)
     result
 
-iex> LIR.Case.compile_to_pvm(match_3)
+    iex> LIR.Case.compile_to_pvm(match_3)
     result
   """
   def compile_to_pvm(%__MODULE__{} = lir_case) do
@@ -192,13 +192,13 @@ iex> LIR.Case.compile_to_pvm(match_3)
   @doc """
   Converts to ir case.
 
-iex> LIR.Case.to_ir_case(match_1)
+    iex> LIR.Case.to_ir_case(match_1)
     converted_value
 
-iex> LIR.Case.to_ir_case(match_2)
+    iex> LIR.Case.to_ir_case(match_2)
     converted_value
 
-iex> LIR.Case.to_ir_case(match_3)
+    iex> LIR.Case.to_ir_case(match_3)
     converted_value
   """
   def to_ir_case(%__MODULE__{} = lir_case) do
@@ -223,13 +223,13 @@ iex> LIR.Case.to_ir_case(match_3)
   @doc """
   Creates from ir case.
 
-iex> LIR.Case.from_ir_case(match_1)
+    iex> LIR.Case.from_ir_case(match_1)
     created_value
 
-iex> LIR.Case.from_ir_case(match_2)
+    iex> LIR.Case.from_ir_case(match_2)
     created_value
 
-iex> LIR.Case.from_ir_case(match_3)
+    iex> LIR.Case.from_ir_case(match_3)
     created_value
   """
   def from_ir_case(%IR.Case{} = ir_case) do

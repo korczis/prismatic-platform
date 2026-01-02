@@ -146,13 +146,13 @@ defmodule PrismaticPerimeterCore.Application do
   @doc """
   Executes stop.
 
-iex> PrismaticPerimeterCore.Application.stop(%{})
+    iex> PrismaticPerimeterCore.Application.stop(%{})
     result
 
-iex> PrismaticPerimeterCore.Application.stop(%{})
+    iex> PrismaticPerimeterCore.Application.stop(%{})
     result
 
-iex> PrismaticPerimeterCore.Application.stop(%{})
+    iex> PrismaticPerimeterCore.Application.stop(%{})
     result
   """
   def stop(_state) do

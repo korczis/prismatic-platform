@@ -18,13 +18,13 @@ defmodule PrismaticAuth.Adapters.Ets do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticAuth.Adapters.Ets.init([])
+    iex> PrismaticAuth.Adapters.Ets.init([])
     result
 
-iex> PrismaticAuth.Adapters.Ets.init([])
+    iex> PrismaticAuth.Adapters.Ets.init([])
     result
 
-iex> PrismaticAuth.Adapters.Ets.init([])
+    iex> PrismaticAuth.Adapters.Ets.init([])
     result
   """
   def init(opts) do
@@ -53,13 +53,13 @@ iex> PrismaticAuth.Adapters.Ets.init([])
   @doc """
   Loads policies given state.
 
-iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
+    iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
     result
 
-iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
+    iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
     result
 
-iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
+    iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
     result
   """
   def load_policies(state) do
@@ -113,13 +113,13 @@ iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
   @doc """
   Loads groupings given state.
 
-iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
+    iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
     result
 
-iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
+    iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
     result
 
-iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
+    iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
     result
   """
   def load_groupings(state) do
@@ -173,13 +173,13 @@ iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
   @doc """
   Executes clear all.
 
-iex> PrismaticAuth.Adapters.Ets.clear_all(%{})
+    iex> PrismaticAuth.Adapters.Ets.clear_all(%{})
     result
 
-iex> PrismaticAuth.Adapters.Ets.clear_all(%{})
+    iex> PrismaticAuth.Adapters.Ets.clear_all(%{})
     result
 
-iex> PrismaticAuth.Adapters.Ets.clear_all(%{})
+    iex> PrismaticAuth.Adapters.Ets.clear_all(%{})
     result
   """
   def clear_all(state) do

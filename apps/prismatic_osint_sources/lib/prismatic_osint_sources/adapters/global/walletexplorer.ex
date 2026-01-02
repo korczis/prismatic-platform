@@ -53,13 +53,13 @@ defmodule PrismaticOsintSources.Adapters.Global.WalletExplorer do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.init([])
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.init([])
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.init([])
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.init([])
     result
   """
   def init(opts) do
@@ -75,13 +75,13 @@ iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -110,13 +110,13 @@ iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.run(arg_3, %{})
   @doc """
   Gets address info given address and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_address_info(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_address_info(arg_1, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_address_info(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_address_info(arg_2, %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_address_info(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_address_info(arg_3, %{})
     {:ok, result}
   """
   def get_address_info(address, state) do
@@ -131,13 +131,13 @@ iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_address_info(arg_3
   @doc """
   Gets wallet given wallet id and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_wallet("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_wallet("id_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_wallet("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_wallet("id_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_wallet("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_wallet("id_3", %{})
     {:ok, result}
   """
   def get_wallet(wallet_id, state) do

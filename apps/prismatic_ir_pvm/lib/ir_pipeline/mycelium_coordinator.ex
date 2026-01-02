@@ -67,13 +67,13 @@ defmodule IRPipeline.MyceliumCoordinator do
   @doc """
   Initializes investigation.
 
-iex> IRPipeline.MyceliumCoordinator.init_investigation(match_1)
+    iex> IRPipeline.MyceliumCoordinator.init_investigation(match_1)
     result
 
-iex> IRPipeline.MyceliumCoordinator.init_investigation(match_2)
+    iex> IRPipeline.MyceliumCoordinator.init_investigation(match_2)
     result
 
-iex> IRPipeline.MyceliumCoordinator.init_investigation(match_3)
+    iex> IRPipeline.MyceliumCoordinator.init_investigation(match_3)
     result
   """
   def init_investigation(%HIR.Workflow{} = hir) do
@@ -188,13 +188,13 @@ iex> IRPipeline.MyceliumCoordinator.init_investigation(match_3)
   @doc """
   Executes track execution.
 
-iex> IRPipeline.MyceliumCoordinator.track_execution(match_1, arg_1, "id_1")
+    iex> IRPipeline.MyceliumCoordinator.track_execution(match_1, arg_1, "id_1")
     result
 
-iex> IRPipeline.MyceliumCoordinator.track_execution(match_2, arg_2, "id_2")
+    iex> IRPipeline.MyceliumCoordinator.track_execution(match_2, arg_2, "id_2")
     result
 
-iex> IRPipeline.MyceliumCoordinator.track_execution(match_3, arg_3, "id_3")
+    iex> IRPipeline.MyceliumCoordinator.track_execution(match_3, arg_3, "id_3")
     result
   """
   def track_execution(%LIR.Case{} = lir, results, coordination_id) do
@@ -231,13 +231,13 @@ iex> IRPipeline.MyceliumCoordinator.track_execution(match_3, arg_3, "id_3")
   @doc """
   Executes complete investigation.
 
-iex> IRPipeline.MyceliumCoordinator.complete_investigation(arg_1, "id_1")
+    iex> IRPipeline.MyceliumCoordinator.complete_investigation(arg_1, "id_1")
     result
 
-iex> IRPipeline.MyceliumCoordinator.complete_investigation(arg_2, "id_2")
+    iex> IRPipeline.MyceliumCoordinator.complete_investigation(arg_2, "id_2")
     result
 
-iex> IRPipeline.MyceliumCoordinator.complete_investigation(arg_3, "id_3")
+    iex> IRPipeline.MyceliumCoordinator.complete_investigation(arg_3, "id_3")
     result
   """
   def complete_investigation(results, coordination_id) do

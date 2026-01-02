@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Adapters.Global.Numverify do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.Numverify.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Numverify.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Numverify.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Numverify.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Numverify.init([])
+    iex> PrismaticOsintSources.Adapters.Global.Numverify.init([])
     result
   """
   def init(opts) do
@@ -83,13 +83,13 @@ iex> PrismaticOsintSources.Adapters.Global.Numverify.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.Numverify.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Numverify.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Numverify.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Numverify.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.Numverify.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Numverify.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -118,13 +118,13 @@ iex> PrismaticOsintSources.Adapters.Global.Numverify.run(arg_3, %{})
   @doc """
   Validates phone given phone and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.Numverify.validate_phone(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Numverify.validate_phone(arg_1, %{})
     {:ok, validated}
 
-iex> PrismaticOsintSources.Adapters.Global.Numverify.validate_phone(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Numverify.validate_phone(arg_2, %{})
     {:ok, validated}
 
-iex> PrismaticOsintSources.Adapters.Global.Numverify.validate_phone(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.Numverify.validate_phone(arg_3, %{})
     {:ok, validated}
   """
   def validate_phone(phone, state) do

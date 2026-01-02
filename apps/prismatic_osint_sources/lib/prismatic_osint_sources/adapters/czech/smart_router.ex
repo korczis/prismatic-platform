@@ -91,13 +91,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   @doc """
   Starts link.
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.start_link(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.start_link(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.start_link(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.start_link(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.start_link(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -109,13 +109,13 @@ iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.start_link(arg_3)
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.init([])
     result
   """
   def init(_opts) do
@@ -159,13 +159,13 @@ iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.init([])
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.search(arg_3, arg_3)
     result
   """
   def search(query, opts \\ []) do
@@ -222,13 +222,13 @@ iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.search(arg_3, arg_3)
   @doc """
   Gets details given source id.
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.get_details("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.get_details("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.get_details("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.get_details("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.get_details("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.get_details("id_3", arg_3)
     {:ok, result}
   """
   def get_details(source_id, opts \\ []) do
@@ -306,13 +306,13 @@ iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.get_details("id_3", arg_3)
   @doc """
   Executes recommend source.
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.recommend_source(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.recommend_source(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.recommend_source(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.recommend_source(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.recommend_source(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.recommend_source(arg_3, arg_3)
     result
   """
   def recommend_source(query, opts \\ []) do
@@ -326,13 +326,13 @@ iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.recommend_source(arg_3, ar
   @doc """
   Executes comprehensive search.
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.comprehensive_search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.comprehensive_search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.comprehensive_search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.comprehensive_search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.comprehensive_search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.comprehensive_search(arg_3, arg_3)
     result
   """
   def comprehensive_search(query, opts \\ []) do
@@ -361,13 +361,13 @@ iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.comprehensive_search(arg_3
   @doc """
   Executes ml search.
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.ml_search(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.ml_search(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.ml_search(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.ml_search(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.ml_search(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.ml_search(arg_3, arg_3)
     result
   """
   def ml_search(query, opts \\ []) do
@@ -405,13 +405,13 @@ iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.ml_search(arg_3, arg_3)
   @doc """
   Executes cross validate.
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.cross_validate("id_1", arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.cross_validate("id_1", arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.cross_validate("id_2", arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.cross_validate("id_2", arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.cross_validate("id_3", arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.cross_validate("id_3", arg_3)
     result
   """
   def cross_validate(identifier, opts \\ []) do

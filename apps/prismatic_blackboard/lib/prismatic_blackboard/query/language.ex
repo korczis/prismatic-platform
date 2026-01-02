@@ -155,13 +155,13 @@ defmodule PrismaticBlackboard.Query.Language do
   @doc """
   Executes parse.
 
-iex> PrismaticBlackboard.Query.Language.parse(arg_1, arg_1)
+    iex> PrismaticBlackboard.Query.Language.parse(arg_1, arg_1)
     result
 
-iex> PrismaticBlackboard.Query.Language.parse(arg_2, arg_2)
+    iex> PrismaticBlackboard.Query.Language.parse(arg_2, arg_2)
     result
 
-iex> PrismaticBlackboard.Query.Language.parse(arg_3, arg_3)
+    iex> PrismaticBlackboard.Query.Language.parse(arg_3, arg_3)
     result
   """
   def parse(query_string, opts \\ []) do
@@ -192,13 +192,13 @@ iex> PrismaticBlackboard.Query.Language.parse(arg_3, arg_3)
   @doc """
   Executes explain.
 
-iex> PrismaticBlackboard.Query.Language.explain(arg_1, arg_1)
+    iex> PrismaticBlackboard.Query.Language.explain(arg_1, arg_1)
     result
 
-iex> PrismaticBlackboard.Query.Language.explain(arg_2, arg_2)
+    iex> PrismaticBlackboard.Query.Language.explain(arg_2, arg_2)
     result
 
-iex> PrismaticBlackboard.Query.Language.explain(arg_3, arg_3)
+    iex> PrismaticBlackboard.Query.Language.explain(arg_3, arg_3)
     result
   """
   def explain(query, opts \\ []) do
@@ -223,13 +223,13 @@ iex> PrismaticBlackboard.Query.Language.explain(arg_3, arg_3)
   @doc """
   Gets query stats given  blackboard pid.
 
-iex> PrismaticBlackboard.Query.Language.get_query_stats("id_1", arg_1)
+    iex> PrismaticBlackboard.Query.Language.get_query_stats("id_1", arg_1)
     {:ok, result}
 
-iex> PrismaticBlackboard.Query.Language.get_query_stats("id_2", arg_2)
+    iex> PrismaticBlackboard.Query.Language.get_query_stats("id_2", arg_2)
     {:ok, result}
 
-iex> PrismaticBlackboard.Query.Language.get_query_stats("id_3", arg_3)
+    iex> PrismaticBlackboard.Query.Language.get_query_stats("id_3", arg_3)
     {:ok, result}
   """
   def get_query_stats(_blackboard_pid, opts \\ []) do

@@ -195,13 +195,13 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
   @doc """
   Executes persist intelligence.
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.persist_intelligence("user1@example.com", arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.persist_intelligence("user1@example.com", arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.persist_intelligence("user2@example.com", arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.persist_intelligence("user2@example.com", arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.persist_intelligence("user3@example.com", arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.persist_intelligence("user3@example.com", arg_3, arg_3)
     result
   """
   def persist_intelligence(email, intelligence, opts \\ []) do
@@ -217,13 +217,13 @@ iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.persist_intellig
   @doc """
   Executes search indexed.
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.search_indexed(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.search_indexed(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.search_indexed(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.search_indexed(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.search_indexed(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.search_indexed(arg_3, arg_3)
     result
   """
   def search_indexed(query, opts \\ []) do
@@ -248,13 +248,13 @@ iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.search_indexed(a
   @doc """
   Gets relationship graph given email.
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.get_relationship_graph("user1@example.com", arg_1)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.get_relationship_graph("user1@example.com", arg_1)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.get_relationship_graph("user2@example.com", arg_2)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.get_relationship_graph("user2@example.com", arg_2)
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.get_relationship_graph("user3@example.com", arg_3)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.get_relationship_graph("user3@example.com", arg_3)
     {:ok, result}
   """
   def get_relationship_graph(email, opts \\ []) do
@@ -341,13 +341,13 @@ iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.get_relationship
   @doc """
   Validates email comprehensive given email.
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.validate_email_comprehensive("user1@example.com", arg_1)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.validate_email_comprehensive("user1@example.com", arg_1)
     {:ok, validated}
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.validate_email_comprehensive("user2@example.com", arg_2)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.validate_email_comprehensive("user2@example.com", arg_2)
     {:ok, validated}
 
-iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.validate_email_comprehensive("user3@example.com", arg_3)
+    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.validate_email_comprehensive("user3@example.com", arg_3)
     {:ok, validated}
   """
   def validate_email_comprehensive(email, opts \\ []) do

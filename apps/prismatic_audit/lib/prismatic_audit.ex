@@ -236,13 +236,13 @@ defmodule PrismaticAudit do
   @doc """
   Executes diff.
 
-iex> PrismaticAudit.diff(match_1, match_1)
+    iex> PrismaticAudit.diff(match_1, match_1)
     result
 
-iex> PrismaticAudit.diff(match_2, match_2)
+    iex> PrismaticAudit.diff(match_2, match_2)
     result
 
-iex> PrismaticAudit.diff(match_3, match_3)
+    iex> PrismaticAudit.diff(match_3, match_3)
     result
   """
   def diff(%Version{} = v1, %Version{} = v2) do

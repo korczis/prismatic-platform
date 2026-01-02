@@ -53,13 +53,13 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
   @doc """
   Initializes  given opts.
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.init([])
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.init([])
     result
   """
   def init(opts) do
@@ -75,13 +75,13 @@ iex> PrismaticOsintSources.Adapters.Global.CrtSh.init([])
   @doc """
   Executes run.
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.run(arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.run(arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.run(arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.run(arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.run(arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.run(arg_3, %{})
     result
   """
   def run(subject, state) do
@@ -110,13 +110,13 @@ iex> PrismaticOsintSources.Adapters.Global.CrtSh.run(arg_3, %{})
   @doc """
   Executes search.
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.search(arg_1, %{}, arg_1)
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.search(arg_1, %{}, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.search(arg_2, %{}, arg_2)
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.search(arg_2, %{}, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.search(arg_3, %{}, arg_3)
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.search(arg_3, %{}, arg_3)
     result
   """
   def search(domain, state, opts \\ []) do
@@ -131,13 +131,13 @@ iex> PrismaticOsintSources.Adapters.Global.CrtSh.search(arg_3, %{}, arg_3)
   @doc """
   Gets certificate given cert id and given state.
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.get_certificate("id_1", %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.get_certificate("id_1", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.get_certificate("id_2", %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.get_certificate("id_2", %{})
     {:ok, result}
 
-iex> PrismaticOsintSources.Adapters.Global.CrtSh.get_certificate("id_3", %{})
+    iex> PrismaticOsintSources.Adapters.Global.CrtSh.get_certificate("id_3", %{})
     {:ok, result}
   """
   def get_certificate(cert_id, state) do

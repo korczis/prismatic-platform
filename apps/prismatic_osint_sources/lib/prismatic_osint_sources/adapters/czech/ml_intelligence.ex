@@ -123,13 +123,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   @doc """
   Starts link.
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.start_link(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.start_link(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.start_link(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.start_link(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.start_link(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.start_link(arg_3)
     result
   """
   def start_link(opts \\ []) do
@@ -156,13 +156,13 @@ iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.start_link(arg_3)
   @doc """
   Executes route query.
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(arg_3, arg_3)
     result
   """
   def route_query(query, opts \\ []) do
@@ -178,13 +178,13 @@ iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(arg_3, arg_
   @doc """
   Executes extract features.
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(arg_3)
     result
   """
   def extract_features(query) do
@@ -198,13 +198,13 @@ iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(arg_3)
   @doc """
   Executes source confidence.
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(arg_3, arg_3)
     result
   """
   def source_confidence(source, query_type) do
@@ -220,13 +220,13 @@ iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(arg_3
   @doc """
   Executes record outcome.
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(arg_1, arg_1, arg_1)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(arg_1, arg_1, arg_1)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(arg_2, arg_2, arg_2)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(arg_2, arg_2, arg_2)
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(arg_3, arg_3, arg_3)
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(arg_3, arg_3, arg_3)
     result
   """
   def record_outcome(query, source, outcome) do
@@ -256,13 +256,13 @@ iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(arg_3, a
   @doc """
   Initializes  given  opts.
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.init([])
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.init([])
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.init([])
     result
   """
   def init(_opts) do
@@ -305,13 +305,13 @@ iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.init([])
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.handle_call({:ok, 1, []}, arg_1, %{})
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.handle_call({:ok, 1, []}, arg_1, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.handle_call({:ok, 2, []}, arg_2, %{})
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.handle_call({:ok, 2, []}, arg_2, %{})
     result
 
-iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.handle_call({:ok, 3, []}, arg_3, %{})
+    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.handle_call({:ok, 3, []}, arg_3, %{})
     result
   """
   def handle_call(:get_weights, _from, state) do

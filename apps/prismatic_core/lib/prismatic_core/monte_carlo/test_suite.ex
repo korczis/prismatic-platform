@@ -152,13 +152,13 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   @doc """
   Runs unit tests.
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_unit_tests(arg_1)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_unit_tests(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_unit_tests(arg_2)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_unit_tests(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_unit_tests(arg_3)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_unit_tests(arg_3)
     result
   """
   def run_unit_tests(opts \\ []) do
@@ -213,13 +213,13 @@ iex> PrismaticCore.MonteCarlo.TestSuite.run_unit_tests(arg_3)
   @doc """
   Runs integration tests.
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_integration_tests(arg_1)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_integration_tests(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_integration_tests(arg_2)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_integration_tests(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_integration_tests(arg_3)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_integration_tests(arg_3)
     result
   """
   def run_integration_tests(opts \\ []) do
@@ -256,13 +256,13 @@ iex> PrismaticCore.MonteCarlo.TestSuite.run_integration_tests(arg_3)
   @doc """
   Runs performance tests.
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_performance_tests(arg_1)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_performance_tests(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_performance_tests(arg_2)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_performance_tests(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_performance_tests(arg_3)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_performance_tests(arg_3)
     result
   """
   def run_performance_tests(opts \\ []) do
@@ -320,13 +320,13 @@ iex> PrismaticCore.MonteCarlo.TestSuite.run_performance_tests(arg_3)
   @doc """
   Runs fuzz tests.
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_fuzz_tests(arg_1)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_fuzz_tests(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_fuzz_tests(arg_2)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_fuzz_tests(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.run_fuzz_tests(arg_3)
+    iex> PrismaticCore.MonteCarlo.TestSuite.run_fuzz_tests(arg_3)
     result
   """
   def run_fuzz_tests(opts \\ []) do
@@ -361,13 +361,13 @@ iex> PrismaticCore.MonteCarlo.TestSuite.run_fuzz_tests(arg_3)
   @doc """
   Executes generate coverage report.
 
-iex> PrismaticCore.MonteCarlo.TestSuite.generate_coverage_report(arg_1)
+    iex> PrismaticCore.MonteCarlo.TestSuite.generate_coverage_report(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.generate_coverage_report(arg_2)
+    iex> PrismaticCore.MonteCarlo.TestSuite.generate_coverage_report(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.generate_coverage_report(arg_3)
+    iex> PrismaticCore.MonteCarlo.TestSuite.generate_coverage_report(arg_3)
     result
   """
   def generate_coverage_report(opts \\ []) do
@@ -419,13 +419,13 @@ iex> PrismaticCore.MonteCarlo.TestSuite.generate_coverage_report(arg_3)
   @doc """
   Verifies test quality.
 
-iex> PrismaticCore.MonteCarlo.TestSuite.verify_test_quality(arg_1)
+    iex> PrismaticCore.MonteCarlo.TestSuite.verify_test_quality(arg_1)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.verify_test_quality(arg_2)
+    iex> PrismaticCore.MonteCarlo.TestSuite.verify_test_quality(arg_2)
     result
 
-iex> PrismaticCore.MonteCarlo.TestSuite.verify_test_quality(arg_3)
+    iex> PrismaticCore.MonteCarlo.TestSuite.verify_test_quality(arg_3)
     result
   """
   def verify_test_quality(opts \\ []) do
