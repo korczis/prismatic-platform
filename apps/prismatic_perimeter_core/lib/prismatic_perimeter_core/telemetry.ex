@@ -90,6 +90,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
   Start the Telemetry GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticPerimeterCore.Telemetry.start_link(arg_1)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.start_link(arg_2)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: @name)
   end
@@ -117,6 +129,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
   """
   @spec emit(event_name(), measurements()) :: :ok
   @spec emit(event_name(), measurements(), metadata()) :: :ok
+  @doc """
+  Executes emit.
+
+iex> PrismaticPerimeterCore.Telemetry.emit("name_1", arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.emit("name_2", arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.emit("name_3", arg_3, arg_3)
+    result
+  """
   def emit(event_name, measurements, metadata \\ %{})
 
   def emit(event_name, measurements, metadata) when is_list(event_name) and is_map(measurements) and is_map(metadata) do
@@ -133,6 +157,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
   """
   @spec execute(event_name(), measurements()) :: :ok
   @spec execute(event_name(), measurements(), metadata()) :: :ok
+  @doc """
+  Executes execute.
+
+iex> PrismaticPerimeterCore.Telemetry.execute("name_1", arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.execute("name_2", arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.execute("name_3", arg_3, arg_3)
+    result
+  """
   def execute(event_name, measurements, metadata \\ %{})
 
   def execute(event_name, measurements, metadata) do
@@ -154,6 +190,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec register_metric(metric_config()) :: :ok | {:error, term()}
+  @doc """
+  Executes register metric.
+
+iex> PrismaticPerimeterCore.Telemetry.register_metric(%{})
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.register_metric(%{})
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.register_metric(%{})
+    result
+  """
   def register_metric(metric_config) when is_map(metric_config) do
     GenServer.call(@name, {:register_metric, metric_config})
   end
@@ -170,6 +218,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec increment_counter(String.t(), map()) :: :ok
+  @doc """
+  Executes increment counter.
+
+iex> PrismaticPerimeterCore.Telemetry.increment_counter("name_1", arg_1)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.increment_counter("name_2", arg_2)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.increment_counter("name_3", arg_3)
+    result
+  """
   def increment_counter(metric_name, tags \\ %{}) when is_binary(metric_name) do
     GenServer.cast(@name, {:increment_counter, metric_name, tags})
   end
@@ -183,6 +243,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec set_gauge(String.t(), number(), map()) :: :ok
+  @doc """
+  Sets gauge given metric name and given value.
+
+iex> PrismaticPerimeterCore.Telemetry.set_gauge("name_1", arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.set_gauge("name_2", arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.set_gauge("name_3", arg_3, arg_3)
+    result
+  """
   def set_gauge(metric_name, value, tags \\ %{}) when is_binary(metric_name) and is_number(value) do
     GenServer.cast(@name, {:set_gauge, metric_name, value, tags})
   end
@@ -198,6 +270,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec timing(String.t(), number(), map()) :: :ok
+  @doc """
+  Executes timing.
+
+iex> PrismaticPerimeterCore.Telemetry.timing("name_1", arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.timing("name_2", arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.timing("name_3", arg_3, arg_3)
+    result
+  """
   def timing(metric_name, duration, tags \\ %{}) when is_binary(metric_name) and is_number(duration) do
     GenServer.cast(@name, {:timing, metric_name, duration, tags})
   end
@@ -213,6 +297,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec histogram(String.t(), number(), map()) :: :ok
+  @doc """
+  Executes histogram.
+
+iex> PrismaticPerimeterCore.Telemetry.histogram("name_1", arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.histogram("name_2", arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.histogram("name_3", arg_3, arg_3)
+    result
+  """
   def histogram(metric_name, value, tags \\ %{}) when is_binary(metric_name) and is_number(value) do
     GenServer.cast(@name, {:histogram, metric_name, value, tags})
   end
@@ -239,6 +335,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec get_metrics(String.t()) :: {:ok, map()} | {:error, :not_found}
+  @doc """
+  Gets metrics given metric name.
+
+iex> PrismaticPerimeterCore.Telemetry.get_metrics("name_1")
+    {:ok, result}
+
+iex> PrismaticPerimeterCore.Telemetry.get_metrics("name_2")
+    {:ok, result}
+
+iex> PrismaticPerimeterCore.Telemetry.get_metrics("name_3")
+    {:ok, result}
+  """
   def get_metrics(metric_name) when is_binary(metric_name) do
     GenServer.call(@name, {:get_metrics, metric_name})
   end
@@ -280,6 +388,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec register_handler(String.t(), event_name(), function()) :: :ok | {:error, term()}
+  @doc """
+  Executes register handler.
+
+iex> PrismaticPerimeterCore.Telemetry.register_handler("id_1", arg_1, fn x -> x end)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.register_handler("id_2", arg_2, fn x -> x end)
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.register_handler("id_3", arg_3, fn x -> x end)
+    result
+  """
   def register_handler(handler_id, event_pattern, handler_function)
       when is_binary(handler_id) and is_list(event_pattern) and is_function(handler_function) do
     GenServer.call(@name, {:register_handler, handler_id, event_pattern, handler_function})
@@ -294,6 +414,18 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec unregister_handler(String.t()) :: :ok
+  @doc """
+  Executes unregister handler.
+
+iex> PrismaticPerimeterCore.Telemetry.unregister_handler("id_1")
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.unregister_handler("id_2")
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.unregister_handler("id_3")
+    result
+  """
   def unregister_handler(handler_id) when is_binary(handler_id) do
     GenServer.call(@name, {:unregister_handler, handler_id})
   end
@@ -327,6 +459,19 @@ defmodule PrismaticPerimeterCore.Telemetry do
   ## GenServer Implementation
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticPerimeterCore.Telemetry.init([])
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.init([])
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.init([])
+    result
+  """
   def init(opts) do
     Logger.info("[Telemetry] Starting telemetry system")
 
@@ -462,6 +607,19 @@ defmodule PrismaticPerimeterCore.Telemetry do
   end
 
   @impl GenServer
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticPerimeterCore.Telemetry.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:get_stats, _from, state) do
     current_stats = state.stats
     |> Map.put(:buffer_size, length(state.buffer))
@@ -577,6 +735,19 @@ defmodule PrismaticPerimeterCore.Telemetry do
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticPerimeterCore.Telemetry.handle_info(:value, %{})
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.handle_info(:value, %{})
+    result
+
+iex> PrismaticPerimeterCore.Telemetry.handle_info(:value, %{})
+    result
+  """
   def handle_info(:flush_buffer, state) do
     Logger.debug("[Telemetry] Performing scheduled buffer flush")
 

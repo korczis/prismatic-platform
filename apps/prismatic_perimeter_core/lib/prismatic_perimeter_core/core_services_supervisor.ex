@@ -57,6 +57,18 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
 
   """
   @spec start_link(keyword()) :: Supervisor.on_start()
+  @doc """
+  Starts link given config.
+
+iex> PrismaticPerimeterCore.CoreServicesSupervisor.start_link(%{})
+    result
+
+iex> PrismaticPerimeterCore.CoreServicesSupervisor.start_link(%{})
+    result
+
+iex> PrismaticPerimeterCore.CoreServicesSupervisor.start_link(%{})
+    result
+  """
   def start_link(config) when is_list(config) do
     Logger.info("[CoreServicesSupervisor] Starting core services supervisor")
 
@@ -64,6 +76,19 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
   end
 
   @impl true
+  @spec init(keyword() | map()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given config.
+
+iex> PrismaticPerimeterCore.CoreServicesSupervisor.init(%{})
+    result
+
+iex> PrismaticPerimeterCore.CoreServicesSupervisor.init(%{})
+    result
+
+iex> PrismaticPerimeterCore.CoreServicesSupervisor.init(%{})
+    result
+  """
   def init(config) do
     Logger.debug("[CoreServicesSupervisor] Initializing with config: #{inspect(sanitize_config(config))}")
 
@@ -151,6 +176,18 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
 
   """
   @spec restart_service(atom()) :: :ok | {:error, term()}
+  @doc """
+  Executes restart service.
+
+iex> PrismaticPerimeterCore.CoreServicesSupervisor.restart_service("id_1")
+    result
+
+iex> PrismaticPerimeterCore.CoreServicesSupervisor.restart_service("id_2")
+    result
+
+iex> PrismaticPerimeterCore.CoreServicesSupervisor.restart_service("id_3")
+    result
+  """
   def restart_service(service_id) when is_atom(service_id) do
     Logger.warning("[CoreServicesSupervisor] Restarting service: #{service_id}")
 

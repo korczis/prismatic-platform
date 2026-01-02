@@ -133,6 +133,18 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   Start the TrustBoundary GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticPerimeterCore.TrustBoundary.start_link(arg_1)
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.start_link(arg_2)
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: @name)
   end
@@ -167,6 +179,18 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
 
   """
   @spec execute(String.t(), function(), keyword()) :: execution_result()
+  @doc """
+  Executes execute.
+
+iex> PrismaticPerimeterCore.TrustBoundary.execute("id_1", fn x -> x end, arg_1)
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.execute("id_2", fn x -> x end, arg_2)
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.execute("id_3", fn x -> x end, arg_3)
+    result
+  """
   def execute(workspace_id, fun, opts \\ []) when is_binary(workspace_id) and is_function(fun) do
     GenServer.call(@name, {:execute, workspace_id, fun, opts}, opts[:timeout] || @default_timeout_ms)
   end
@@ -180,6 +204,18 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
 
   """
   @spec create_sandbox(String.t(), trust_level(), keyword()) :: {:ok, sandbox_id()} | {:error, term()}
+  @doc """
+  Creates sandbox given workspace id and given trust level.
+
+iex> PrismaticPerimeterCore.TrustBoundary.create_sandbox("id_1", arg_1, arg_1)
+    {:ok, struct}
+
+iex> PrismaticPerimeterCore.TrustBoundary.create_sandbox("id_2", arg_2, arg_2)
+    {:ok, struct}
+
+iex> PrismaticPerimeterCore.TrustBoundary.create_sandbox("id_3", arg_3, arg_3)
+    {:ok, struct}
+  """
   def create_sandbox(workspace_id, trust_level, opts \\ [])
       when is_binary(workspace_id) and trust_level in @trust_levels do
     GenServer.call(@name, {:create_sandbox, workspace_id, trust_level, opts})
@@ -196,6 +232,18 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
 
   """
   @spec execute_in_sandbox(sandbox_id(), function(), keyword()) :: execution_result()
+  @doc """
+  Executes in sandbox given sandbox id and given fun.
+
+iex> PrismaticPerimeterCore.TrustBoundary.execute_in_sandbox("id_1", fn x -> x end, arg_1)
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.execute_in_sandbox("id_2", fn x -> x end, arg_2)
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.execute_in_sandbox("id_3", fn x -> x end, arg_3)
+    result
+  """
   def execute_in_sandbox(sandbox_id, fun, opts \\ [])
       when is_binary(sandbox_id) and is_function(fun) do
     GenServer.call(@name, {:execute_in_sandbox, sandbox_id, fun, opts})
@@ -210,6 +258,18 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
 
   """
   @spec get_sandbox_status(sandbox_id()) :: {:ok, sandbox_state()} | {:error, :not_found}
+  @doc """
+  Gets sandbox status given sandbox id.
+
+iex> PrismaticPerimeterCore.TrustBoundary.get_sandbox_status("id_1")
+    {:ok, result}
+
+iex> PrismaticPerimeterCore.TrustBoundary.get_sandbox_status("id_2")
+    {:ok, result}
+
+iex> PrismaticPerimeterCore.TrustBoundary.get_sandbox_status("id_3")
+    {:ok, result}
+  """
   def get_sandbox_status(sandbox_id) when is_binary(sandbox_id) do
     GenServer.call(@name, {:get_sandbox_status, sandbox_id})
   end
@@ -223,6 +283,18 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
 
   """
   @spec destroy_sandbox(sandbox_id()) :: :ok | {:error, term()}
+  @doc """
+  Executes destroy sandbox.
+
+iex> PrismaticPerimeterCore.TrustBoundary.destroy_sandbox("id_1")
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.destroy_sandbox("id_2")
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.destroy_sandbox("id_3")
+    result
+  """
   def destroy_sandbox(sandbox_id) when is_binary(sandbox_id) do
     GenServer.call(@name, {:destroy_sandbox, sandbox_id})
   end
@@ -236,6 +308,18 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
 
   """
   @spec emergency_shutdown(String.t()) :: :ok
+  @doc """
+  Executes emergency shutdown.
+
+iex> PrismaticPerimeterCore.TrustBoundary.emergency_shutdown(arg_1)
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.emergency_shutdown(arg_2)
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.emergency_shutdown(arg_3)
+    result
+  """
   def emergency_shutdown(reason) when is_binary(reason) do
     GenServer.call(@name, {:emergency_shutdown, reason}, @emergency_shutdown_timeout_ms)
   end
@@ -301,6 +385,18 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
 
   """
   @spec update_config(map()) :: :ok | {:error, term()}
+  @doc """
+  Updates config given new config.
+
+iex> PrismaticPerimeterCore.TrustBoundary.update_config(%{})
+    {:ok, updated}
+
+iex> PrismaticPerimeterCore.TrustBoundary.update_config(%{})
+    {:ok, updated}
+
+iex> PrismaticPerimeterCore.TrustBoundary.update_config(%{})
+    {:ok, updated}
+  """
   def update_config(new_config) when is_map(new_config) do
     GenServer.call(@name, {:update_config, new_config})
   end
@@ -308,6 +404,19 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   ## GenServer Implementation
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticPerimeterCore.TrustBoundary.init([])
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.init([])
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.init([])
+    result
+  """
   def init(opts) do
     Logger.info("[TrustBoundary] Starting trust boundary system")
 
@@ -558,6 +667,19 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   end
 
   @impl GenServer
+  @spec handle_call(tuple(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 4-element tuple and given  from and given state.
+
+iex> PrismaticPerimeterCore.TrustBoundary.handle_call({1, 1, 1, 1}, arg_1, %{})
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.handle_call({2, 2, 2, 2}, arg_2, %{})
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.handle_call({3, 3, 3, 3}, arg_3, %{})
+    result
+  """
   def handle_call(:list_sandboxes, _from, state) do
     sandboxes = Map.values(state.sandboxes)
     {:reply, {:ok, sandboxes}, state}
@@ -636,6 +758,19 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
+    result
+
+iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
+    result
+  """
   def handle_info(:resource_monitoring, state) do
     Logger.debug("[TrustBoundary] Performing resource monitoring")
 
