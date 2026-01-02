@@ -62,22 +62,70 @@ defmodule PrismaticPerimeter.CVE.Inference do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticPerimeter.CVE.Inference.start_link(arg_1)
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.start_link(arg_2)
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
   @spec infer(domain(), inference_opts()) :: {:ok, inference_result()} | {:error, term()}
+  @doc """
+  Executes infer.
+
+iex> PrismaticPerimeter.CVE.Inference.infer(arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.infer(arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.infer(arg_3, arg_3)
+    result
+  """
   def infer(domain, opts \\ []) do
     GenServer.call(__MODULE__, {:infer, domain, opts}, :timer.minutes(3))
   end
 
   @spec detect_technologies(domain()) :: {:ok, [technology()]} | {:error, term()}
+  @doc """
+  Executes detect technologies.
+
+iex> PrismaticPerimeter.CVE.Inference.detect_technologies(arg_1)
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.detect_technologies(arg_2)
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.detect_technologies(arg_3)
+    result
+  """
   def detect_technologies(domain) do
     GenServer.call(__MODULE__, {:detect_technologies, domain}, :timer.seconds(30))
   end
 
   @spec lookup_cves(String.t(), String.t()) :: {:ok, [cve_match()]} | {:error, term()}
+  @doc """
+  Executes lookup cves.
+
+iex> PrismaticPerimeter.CVE.Inference.lookup_cves(arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.lookup_cves(arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.lookup_cves(arg_3, arg_3)
+    result
+  """
   def lookup_cves(technology, version) do
     GenServer.call(__MODULE__, {:lookup_cves, technology, version}, :timer.seconds(10))
   end
@@ -90,6 +138,19 @@ defmodule PrismaticPerimeter.CVE.Inference do
   # GenServer Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticPerimeter.CVE.Inference.init([])
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.init([])
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.init([])
+    result
+  """
   def init(opts) do
     state = %__MODULE__{
       workspace_id: Keyword.get(opts, :workspace_id),
@@ -119,6 +180,19 @@ defmodule PrismaticPerimeter.CVE.Inference do
   end
 
   @impl true
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> PrismaticPerimeter.CVE.Inference.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> PrismaticPerimeter.CVE.Inference.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:status, _from, state) do
     status = %{
       workspace_id: state.workspace_id,

@@ -62,6 +62,19 @@ defmodule Mix.Tasks.Session.Sync do
   @valid_commands ~w[start stop status save list compress]
 
   @impl Mix.Task
+  @spec run(list()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Session.Sync.run(arg_1)
+    result
+
+iex> Mix.Tasks.Session.Sync.run(arg_2)
+    result
+
+iex> Mix.Tasks.Session.Sync.run(arg_3)
+    result
+  """
   def run(args) do
     {opts, rest, _invalid} =
       OptionParser.parse(args,

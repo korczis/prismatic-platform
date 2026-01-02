@@ -56,6 +56,18 @@ defmodule PrismaticPerimeter.AttackSurface.ChangeDetector do
   Detects all changes between two attack surface snapshots.
   """
   @spec detect(surface(), surface()) :: [change()]
+  @doc """
+  Executes detect.
+
+iex> PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg_3, arg_3)
+    result
+  """
   def detect(old_surface, new_surface) when is_map(old_surface) and is_map(new_surface) do
     timestamp = DateTime.utc_now()
 
@@ -76,6 +88,18 @@ defmodule PrismaticPerimeter.AttackSurface.ChangeDetector do
   Calculates a summary of changes by severity.
   """
   @spec summarize([change()]) :: map()
+  @doc """
+  Executes summarize.
+
+iex> PrismaticPerimeter.AttackSurface.ChangeDetector.summarize(arg_1)
+    result
+
+iex> PrismaticPerimeter.AttackSurface.ChangeDetector.summarize(arg_2)
+    result
+
+iex> PrismaticPerimeter.AttackSurface.ChangeDetector.summarize(arg_3)
+    result
+  """
   def summarize(changes) do
     %{
       total: length(changes),

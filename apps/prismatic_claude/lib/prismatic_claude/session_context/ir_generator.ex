@@ -134,6 +134,18 @@ defmodule PrismaticClaude.SessionContext.IRGenerator do
   Alias for `from_markdown/2` to match expected API.
   """
   @spec generate_from_markdown(String.t()) :: ir_generation_result()
+  @doc """
+  Executes generate from markdown.
+
+iex> PrismaticClaude.SessionContext.IRGenerator.generate_from_markdown(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.IRGenerator.generate_from_markdown(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.IRGenerator.generate_from_markdown(arg_3)
+    result
+  """
   def generate_from_markdown(markdown) when is_binary(markdown) do
     from_markdown(markdown, [])
   end

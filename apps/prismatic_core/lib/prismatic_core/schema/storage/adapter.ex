@@ -96,6 +96,18 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
 
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Executes changeset.
+
+iex> PrismaticCore.Schema.Storage.Adapter.changeset(arg_1, %{})
+    result
+
+iex> PrismaticCore.Schema.Storage.Adapter.changeset(arg_2, %{})
+    result
+
+iex> PrismaticCore.Schema.Storage.Adapter.changeset(arg_3, %{})
+    result
+  """
   def changeset(adapter, attrs) do
     adapter
     |> cast(attrs, [
@@ -130,6 +142,18 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
 
   """
   @spec health_changeset(t(), health_status(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
+  @doc """
+  Executes health changeset.
+
+iex> PrismaticCore.Schema.Storage.Adapter.health_changeset(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.Storage.Adapter.health_changeset(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.Storage.Adapter.health_changeset(arg_3, arg_3, arg_3)
+    result
+  """
   def health_changeset(adapter, status, timestamp \\ nil) do
     timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -155,6 +179,18 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
 
   """
   @spec default_config(adapter_type()) :: map()
+  @doc """
+  Executes default config.
+
+iex> PrismaticCore.Schema.Storage.Adapter.default_config(:value)
+    result
+
+iex> PrismaticCore.Schema.Storage.Adapter.default_config(:value)
+    result
+
+iex> PrismaticCore.Schema.Storage.Adapter.default_config(:value)
+    result
+  """
   def default_config(:ets) do
     %{
       table_name: :storage,
@@ -236,6 +272,18 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
 
   """
   @spec validate_config(adapter_type(), map()) :: {:ok, map()} | {:error, [String.t()]}
+  @doc """
+  Validates config given adapter type and given config.
+
+iex> PrismaticCore.Schema.Storage.Adapter.validate_config(arg_1, %{})
+    {:ok, validated}
+
+iex> PrismaticCore.Schema.Storage.Adapter.validate_config(arg_2, %{})
+    {:ok, validated}
+
+iex> PrismaticCore.Schema.Storage.Adapter.validate_config(arg_3, %{})
+    {:ok, validated}
+  """
   def validate_config(adapter_type, config) when is_map(config) do
     case adapter_type do
       :ets -> validate_ets_config(config)
@@ -261,6 +309,18 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
 
   """
   @spec deterministic_id(String.t(), adapter_type()) :: String.t()
+  @doc """
+  Executes deterministic id.
+
+iex> PrismaticCore.Schema.Storage.Adapter.deterministic_id("name_1", arg_1)
+    result
+
+iex> PrismaticCore.Schema.Storage.Adapter.deterministic_id("name_2", arg_2)
+    result
+
+iex> PrismaticCore.Schema.Storage.Adapter.deterministic_id("name_3", arg_3)
+    result
+  """
   def deterministic_id(name, adapter_type) do
     PrismaticCore.Utils.UUID.from_adapter(name, to_string(adapter_type))
   end

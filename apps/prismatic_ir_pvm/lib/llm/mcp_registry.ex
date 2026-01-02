@@ -62,6 +62,18 @@ defmodule LLM.MCPRegistry do
   - `:config_path` - Path to MCP servers JSON file (default: `.claude/mcp-servers.json`)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> LLM.MCPRegistry.start_link(arg_1)
+    result
+
+iex> LLM.MCPRegistry.start_link(arg_2)
+    result
+
+iex> LLM.MCPRegistry.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -82,6 +94,18 @@ defmodule LLM.MCPRegistry do
       # => :error
   """
   @spec lookup(String.t()) :: {:ok, map()} | :error
+  @doc """
+  Executes lookup.
+
+iex> LLM.MCPRegistry.lookup("name_1")
+    result
+
+iex> LLM.MCPRegistry.lookup("name_2")
+    result
+
+iex> LLM.MCPRegistry.lookup("name_3")
+    result
+  """
   def lookup(server_name) do
     GenServer.call(__MODULE__, {:lookup, server_name}, 30_000)
   end
@@ -176,6 +200,19 @@ defmodule LLM.MCPRegistry do
   # Server Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> LLM.MCPRegistry.init([])
+    result
+
+iex> LLM.MCPRegistry.init([])
+    result
+
+iex> LLM.MCPRegistry.init([])
+    result
+  """
   def init(opts) do
     config_path = Keyword.get(opts, :config_path, @config_path)
     servers = load_mcp_servers(config_path)
@@ -199,6 +236,19 @@ defmodule LLM.MCPRegistry do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> LLM.MCPRegistry.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> LLM.MCPRegistry.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> LLM.MCPRegistry.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:list_servers, _from, state) do
     servers = Map.keys(state.servers)
     {:reply, servers, state}

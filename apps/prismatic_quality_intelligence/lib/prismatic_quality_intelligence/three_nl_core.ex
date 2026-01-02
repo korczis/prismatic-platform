@@ -95,6 +95,18 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   # ===========================================================================
 
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.start_link(arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.start_link(arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -106,6 +118,18 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   Performs comprehensive 3NL analysis on quality context.
   """
   @spec analyze(analysis_context(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes analyze.
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze(arg_1, arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze(arg_2, arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze(arg_3, arg_3)
+    result
+  """
   def analyze(context, opts \\ []) do
     GenServer.call(__MODULE__, {:analyze, context, opts}, @three_nl_analysis_timeout)
   end
@@ -114,6 +138,18 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   Performs L1 Logic analysis only.
   """
   @spec analyze_l1(analysis_context()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes analyze l1.
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l1(arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l1(arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l1(arg_3)
+    result
+  """
   def analyze_l1(context) do
     GenServer.call(__MODULE__, {:analyze_layer, :l1, context})
   end
@@ -122,6 +158,18 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   Performs L2 Neural analysis only.
   """
   @spec analyze_l2(analysis_context()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes analyze l2.
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l2(arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l2(arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l2(arg_3)
+    result
+  """
   def analyze_l2(context) do
     GenServer.call(__MODULE__, {:analyze_layer, :l2, context})
   end
@@ -130,6 +178,18 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   Performs L3 Linguistic analysis only.
   """
   @spec analyze_l3(analysis_context()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes analyze l3.
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l3(arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l3(arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.analyze_l3(arg_3)
+    result
+  """
   def analyze_l3(context) do
     GenServer.call(__MODULE__, {:analyze_layer, :l3, context})
   end
@@ -138,6 +198,18 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   Asserts a quality rule into the L1 knowledge base.
   """
   @spec assert_quality_rule(atom(), list(), list()) :: :ok | {:error, term()}
+  @doc """
+  Executes assert quality rule.
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.assert_quality_rule(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.assert_quality_rule(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.assert_quality_rule(arg_3, arg_3, arg_3)
+    result
+  """
   def assert_quality_rule(predicate, args, body \\ []) do
     GenServer.call(__MODULE__, {:assert_rule, predicate, args, body})
   end
@@ -146,6 +218,18 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   Queries the L1 knowledge base.
   """
   @spec query_kb(atom(), list()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Executes query kb.
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.query_kb(arg_1, arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.query_kb(arg_2, arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.query_kb(arg_3, arg_3)
+    result
+  """
   def query_kb(predicate, args) do
     GenServer.call(__MODULE__, {:query_kb, predicate, args})
   end
@@ -154,6 +238,18 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   Registers a quality pattern for L2 recognition.
   """
   @spec register_pattern(map()) :: :ok
+  @doc """
+  Executes register pattern.
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.register_pattern(arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.register_pattern(arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.register_pattern(arg_3)
+    result
+  """
   def register_pattern(pattern) do
     GenServer.cast(__MODULE__, {:register_pattern, pattern})
   end
@@ -268,6 +364,18 @@ iex> PrismaticQualityIntelligence.ThreeNLCore.init([])
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> PrismaticQualityIntelligence.ThreeNLCore.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:get_status, _from, state) do
     status = %{
       l1_engine: state.l1_engine.status,

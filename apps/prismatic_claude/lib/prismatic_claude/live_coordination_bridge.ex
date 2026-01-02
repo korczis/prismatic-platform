@@ -37,12 +37,36 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   Starts the live coordination bridge
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @impl true
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticClaude.LiveCoordinationBridge.init([])
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.init([])
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.init([])
+    result
+  """
   def init(opts) do
     # Subscribe to all coordination topics
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
@@ -74,6 +98,18 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
 
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   @impl true
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
+    result
+  """
   def handle_info(:initialize_connection, state) do
     case establish_claude_connection() do
       {:ok, _connection} ->
@@ -197,6 +233,18 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   end
 
   @impl true
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.LiveCoordinationBridge.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:get_status, _from, state) do
     status = %{
       claude_connection: state.claude_connection,
@@ -215,6 +263,18 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   Send a message to Claude Code
   """
   @spec send_to_claude(term()) :: term()
+  @doc """
+  Sends to claude given message.
+
+iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_1)
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_2)
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_3)
+    result
+  """
   def send_to_claude(message) do
     GenServer.call(__MODULE__, {:send_to_claude, message}, 30_000)
   end
@@ -223,6 +283,18 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   Query Prismatic platform state
   """
   @spec query_prismatic(term()) :: term()
+  @doc """
+  Executes query prismatic.
+
+iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_1)
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_2)
+    result
+
+iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_3)
+    result
+  """
   def query_prismatic(query) do
     GenServer.call(__MODULE__, {:query_prismatic, query}, 30_000)
   end

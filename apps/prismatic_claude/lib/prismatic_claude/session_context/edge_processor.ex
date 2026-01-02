@@ -128,6 +128,18 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   Starts the edge processor for a specific region/zone.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link given opts.
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.start_link([])
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.start_link([])
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.start_link([])
+    result
+  """
   def start_link(opts) do
     region = Keyword.fetch!(opts, :region)
     zone = Keyword.get(opts, :zone)
@@ -142,6 +154,18 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   Returns `{:ok, result}` or `{:error, reason}`.
   """
   @spec process_at_edge(map(), client_location()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Processes at edge given session data and given client location.
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.process_at_edge(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.process_at_edge(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.process_at_edge(arg_3, arg_3)
+    result
+  """
   def process_at_edge(session_data, client_location) do
     # Select optimal edge node
     case select_edge_node(client_location) do
@@ -162,6 +186,18 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   Returns `{:ok, edge_node}` or `{:error, reason}`.
   """
   @spec select_edge_node(client_location()) :: {:ok, edge_node()} | {:error, term()}
+  @doc """
+  Executes select edge node.
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.select_edge_node(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.select_edge_node(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.select_edge_node(arg_3)
+    result
+  """
   def select_edge_node(client_location) do
     # Fetch available edge nodes from database
     import Ecto.Query
@@ -206,6 +242,18 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   Synchronizes session data from edge to global store.
   """
   @spec sync_to_global(String.t(), map()) :: :ok | {:error, term()}
+  @doc """
+  Executes sync to global.
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.sync_to_global("id_1", arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.sync_to_global("id_2", arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.sync_to_global("id_3", arg_3)
+    result
+  """
   def sync_to_global(session_id, data) do
     # This would be called by the edge processor
     GenServer.cast(__MODULE__, {:sync_to_global, session_id, data})
@@ -215,6 +263,18 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   Gets current sync status for a session.
   """
   @spec get_sync_status(String.t()) :: {:ok, sync_status()} | {:error, term()}
+  @doc """
+  Gets sync status given session id.
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.get_sync_status("id_1")
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.get_sync_status("id_2")
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.get_sync_status("id_3")
+    {:ok, result}
+  """
   def get_sync_status(session_id) do
     GenServer.call(__MODULE__, {:get_sync_status, session_id}, 30_000)
   end
@@ -238,6 +298,19 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   # Server Callbacks
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.init([])
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.init([])
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.init([])
+    result
+  """
   def init(opts) do
     region = Keyword.fetch!(opts, :region)
     zone = Keyword.get(opts, :zone)
@@ -323,6 +396,19 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   end
 
   @impl GenServer
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:force_sync, _from, state) do
     :ok = perform_global_sync(state.sync_queue)
     {:reply, :ok, %{state | sync_queue: []}}
@@ -353,6 +439,19 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.EdgeProcessor.handle_info(:value, %{})
+    result
+  """
   def handle_info(:sync_to_global, state) do
     # Perform periodic global sync - always returns :ok
     :ok = perform_global_sync(state.sync_queue)

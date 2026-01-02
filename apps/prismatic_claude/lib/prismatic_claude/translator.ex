@@ -23,6 +23,18 @@ defmodule PrismaticClaude.Translator do
           tools: [ToolSpec.t()]
         }
   @spec to_canonical(term()) :: term()
+  @doc """
+  Converts to canonical given items.
+
+iex> PrismaticClaude.Translator.to_canonical(arg_1)
+    converted_value
+
+iex> PrismaticClaude.Translator.to_canonical(arg_2)
+    converted_value
+
+iex> PrismaticClaude.Translator.to_canonical(arg_3)
+    converted_value
+  """
   def to_canonical(items) do
     Enum.reduce(items, %{agents: [], flows: [], tools: []}, fn it, acc ->
       source_ref = %{

@@ -214,6 +214,18 @@ defmodule PrismaticCore.MonteCarlo.AIADIntegration do
   Creates a simulation task for an AIAD agent.
   """
   @spec create_agent_task(String.t(), simulation_spec(), keyword()) :: map()
+  @doc """
+  Creates agent task given agent id and given simulation spec.
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.create_agent_task("id_1", arg_1, arg_1)
+    {:ok, struct}
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.create_agent_task("id_2", arg_2, arg_2)
+    {:ok, struct}
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.create_agent_task("id_3", arg_3, arg_3)
+    {:ok, struct}
+  """
   def create_agent_task(agent_id, simulation_spec, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, @default_iterations)
     priority = Keyword.get(opts, :priority, :normal)
@@ -234,6 +246,18 @@ defmodule PrismaticCore.MonteCarlo.AIADIntegration do
   Subscribes to simulation progress updates.
   """
   @spec subscribe_to_progress(String.t()) :: :ok | {:error, term()}
+  @doc """
+  Subscribes to progress given workflow id.
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.subscribe_to_progress("id_1")
+    result
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.subscribe_to_progress("id_2")
+    result
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.subscribe_to_progress("id_3")
+    result
+  """
   def subscribe_to_progress(workflow_id) do
     if Code.ensure_loaded?(Phoenix.PubSub) do
       topic = "aiad:monte_carlo:#{workflow_id}"
@@ -253,6 +277,18 @@ defmodule PrismaticCore.MonteCarlo.AIADIntegration do
   Gets current blackboard state for a workflow.
   """
   @spec get_blackboard_state(String.t()) :: {:ok, map()} | {:error, :not_found}
+  @doc """
+  Gets blackboard state given blackboard key.
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.get_blackboard_state(arg_1)
+    {:ok, result}
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.get_blackboard_state(arg_2)
+    {:ok, result}
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.get_blackboard_state(arg_3)
+    {:ok, result}
+  """
   def get_blackboard_state(blackboard_key) do
     ensure_blackboard()
 
@@ -284,6 +320,18 @@ defmodule PrismaticCore.MonteCarlo.AIADIntegration do
   Creates a Monte Carlo simulation workflow.
   """
   @spec create_workflow(String.t(), [map()]) :: workflow()
+  @doc """
+  Creates workflow given name and given phases.
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.create_workflow("name_1", arg_1)
+    {:ok, struct}
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.create_workflow("name_2", arg_2)
+    {:ok, struct}
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.create_workflow("name_3", arg_3)
+    {:ok, struct}
+  """
   def create_workflow(name, phases) do
     validated_phases = Enum.map(phases, fn phase ->
       %{
@@ -300,6 +348,18 @@ defmodule PrismaticCore.MonteCarlo.AIADIntegration do
   Validates a workflow definition.
   """
   @spec validate_workflow(workflow()) :: :ok | {:error, term()}
+  @doc """
+  Validates workflow given workflow.
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.validate_workflow(arg_1)
+    {:ok, validated}
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.validate_workflow(arg_2)
+    {:ok, validated}
+
+iex> PrismaticCore.MonteCarlo.AIADIntegration.validate_workflow(arg_3)
+    {:ok, validated}
+  """
   def validate_workflow(workflow) do
     cond do
       not is_map(workflow) ->

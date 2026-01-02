@@ -107,6 +107,18 @@ defmodule IRPipeline do
   - `{:error, {stage, reason}}` - Failure at specific stage
   """
   @spec execute_from_intent(String.t(), keyword()) :: {:ok, map()} | {:error, {atom(), any()}}
+  @doc """
+  Executes from intent given intent text.
+
+iex> IRPipeline.execute_from_intent(arg_1, arg_1)
+    result
+
+iex> IRPipeline.execute_from_intent(arg_2, arg_2)
+    result
+
+iex> IRPipeline.execute_from_intent(arg_3, arg_3)
+    result
+  """
   def execute_from_intent(intent_text, opts \\ []) do
     trace = Keyword.get(opts, :trace, false)
 
@@ -197,6 +209,18 @@ defmodule IRPipeline do
   Compiles HIR.Workflow to MIR.Plan.
   """
   @spec compile_hir_to_mir(Workflow.t()) :: {:ok, Plan.t()} | {:error, {:mir_compilation, String.t()}}
+  @doc """
+  Executes compile hir to mir.
+
+iex> IRPipeline.compile_hir_to_mir(match_1)
+    result
+
+iex> IRPipeline.compile_hir_to_mir(match_2)
+    result
+
+iex> IRPipeline.compile_hir_to_mir(match_3)
+    result
+  """
   def compile_hir_to_mir(%Workflow{} = hir) do
     Logger.info("Compiling HIR to MIR: #{hir.id}")
 
@@ -218,6 +242,18 @@ defmodule IRPipeline do
   Compiles MIR.Plan to LIR.Case.
   """
   @spec compile_mir_to_lir(Plan.t()) :: {:ok, Case.t()} | {:error, {:lir_compilation, String.t()}}
+  @doc """
+  Executes compile mir to lir.
+
+iex> IRPipeline.compile_mir_to_lir(match_1)
+    result
+
+iex> IRPipeline.compile_mir_to_lir(match_2)
+    result
+
+iex> IRPipeline.compile_mir_to_lir(match_3)
+    result
+  """
   def compile_mir_to_lir(%Plan{} = mir) do
     Logger.info("Compiling MIR to LIR: #{mir.id}")
 
@@ -239,6 +275,18 @@ defmodule IRPipeline do
   Compiles LIR.Case to PVM.Program.
   """
   @spec compile_lir_to_pvm(Case.t()) :: {:ok, Program.t()} | {:error, {:pvm_compilation, String.t()}}
+  @doc """
+  Executes compile lir to pvm.
+
+iex> IRPipeline.compile_lir_to_pvm(match_1)
+    result
+
+iex> IRPipeline.compile_lir_to_pvm(match_2)
+    result
+
+iex> IRPipeline.compile_lir_to_pvm(match_3)
+    result
+  """
   def compile_lir_to_pvm(%Case{} = lir) do
     Logger.info("Compiling LIR to PVM: #{lir.id}")
 
@@ -260,6 +308,18 @@ defmodule IRPipeline do
   Executes PVM.Program and returns results.
   """
   @spec execute_pvm(Program.t(), keyword()) :: {:ok, map()} | {:error, {:execution, any()}}
+  @doc """
+  Executes pvm.
+
+iex> IRPipeline.execute_pvm(match_1, arg_1)
+    result
+
+iex> IRPipeline.execute_pvm(match_2, arg_2)
+    result
+
+iex> IRPipeline.execute_pvm(match_3, arg_3)
+    result
+  """
   def execute_pvm(%Program{} = pvm, opts \\ []) do
     Logger.info("Executing PVM program")
 
@@ -292,6 +352,18 @@ defmodule IRPipeline do
   This provides backward compatibility with existing IR cases.
   """
   @spec execute_ir_case(IR.Case.t(), keyword()) :: {:ok, map()} | {:error, {:execution, any()}}
+  @doc """
+  Executes ir case.
+
+iex> IRPipeline.execute_ir_case(match_1, arg_1)
+    result
+
+iex> IRPipeline.execute_ir_case(match_2, arg_2)
+    result
+
+iex> IRPipeline.execute_ir_case(match_3, arg_3)
+    result
+  """
   def execute_ir_case(%IR.Case{} = ir_case, opts \\ []) do
     Logger.info("Executing IR.Case directly: #{ir_case.case_id}")
 
@@ -452,6 +524,18 @@ defmodule IRPipeline do
       )
   """
   @spec execute_pvm_with_mycelium(Program.t(), keyword()) :: {:ok, map()} | {:error, any()}
+  @doc """
+  Executes pvm with mycelium.
+
+iex> IRPipeline.execute_pvm_with_mycelium(match_1, arg_1)
+    result
+
+iex> IRPipeline.execute_pvm_with_mycelium(match_2, arg_2)
+    result
+
+iex> IRPipeline.execute_pvm_with_mycelium(match_3, arg_3)
+    result
+  """
   def execute_pvm_with_mycelium(%Program{} = pvm, opts \\ []) do
     Logger.info("[IRPipeline] Executing PVM with mycelium orchestration: #{pvm.id}")
     PVM.Mycelium.Orchestrator.execute(pvm, opts)

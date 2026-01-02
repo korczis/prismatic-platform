@@ -50,6 +50,18 @@ defmodule PrismaticIrPvm.Cache do
   Starts the cache GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticIrPvm.Cache.start_link(arg_1)
+    result
+
+iex> PrismaticIrPvm.Cache.start_link(arg_2)
+    result
+
+iex> PrismaticIrPvm.Cache.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -137,6 +149,18 @@ defmodule PrismaticIrPvm.Cache do
 
   """
   @spec fetch(atom(), term(), (-> term()), non_neg_integer()) :: term()
+  @doc """
+  Executes fetch.
+
+iex> PrismaticIrPvm.Cache.fetch("name_1", arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticIrPvm.Cache.fetch("name_2", arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticIrPvm.Cache.fetch("name_3", arg_3, arg_3, arg_3)
+    result
+  """
   def fetch(namespace, key, fallback_fn, ttl \\ @default_ttl) do
     case get(namespace, key) do
       {:ok, value} ->
@@ -217,6 +241,19 @@ defmodule PrismaticIrPvm.Cache do
   # Server callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticIrPvm.Cache.init([])
+    result
+
+iex> PrismaticIrPvm.Cache.init([])
+    result
+
+iex> PrismaticIrPvm.Cache.init([])
+    result
+  """
   def init(_opts) do
     table_opts = [
       :named_table,
@@ -235,6 +272,19 @@ defmodule PrismaticIrPvm.Cache do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticIrPvm.Cache.handle_info(:value, %{})
+    result
+
+iex> PrismaticIrPvm.Cache.handle_info(:value, %{})
+    result
+
+iex> PrismaticIrPvm.Cache.handle_info(:value, %{})
+    result
+  """
   def handle_info(:cleanup, state) do
     cleanup_expired()
     schedule_cleanup()

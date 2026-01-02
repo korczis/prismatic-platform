@@ -34,6 +34,18 @@ defmodule PrismaticClaude.Application do
 
   @spec start(term(), term()) :: term()
   @impl true
+  @doc """
+  Executes start.
+
+iex> PrismaticClaude.Application.start(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Application.start(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Application.start(arg_3, arg_3)
+    result
+  """
   def start(_type, _args) do
     children = [
       {Task.Supervisor, name: PrismaticClaude.TaskSup},

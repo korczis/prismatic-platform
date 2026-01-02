@@ -119,6 +119,18 @@ defmodule PrismaticIrPvm.Schemas.ModelPerformance do
   - `metadata`
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Executes changeset.
+
+iex> PrismaticIrPvm.Schemas.ModelPerformance.changeset(arg_1, %{})
+    result
+
+iex> PrismaticIrPvm.Schemas.ModelPerformance.changeset(arg_2, %{})
+    result
+
+iex> PrismaticIrPvm.Schemas.ModelPerformance.changeset(arg_3, %{})
+    result
+  """
   def changeset(performance, attrs) do
     performance
     |> cast(attrs, [

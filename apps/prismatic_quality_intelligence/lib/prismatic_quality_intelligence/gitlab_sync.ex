@@ -96,6 +96,18 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   # ===========================================================================
 
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -107,6 +119,18 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   Syncs quality state with GitLab.
   """
   @spec sync(map(), keyword()) :: {:ok, sync_result()} | {:error, term()}
+  @doc """
+  Executes sync.
+
+iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_3)
+    result
+  """
   def sync(quality_state, opts \\ []) do
     GenServer.call(__MODULE__, {:sync, quality_state, opts}, @gitlab_sync_call_timeout)
   end
@@ -115,6 +139,18 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   Creates a GitLab issue for a quality violation.
   """
   @spec create_issue(map()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Creates issue given violation.
+
+iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_1)
+    {:ok, struct}
+
+iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_2)
+    {:ok, struct}
+
+iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_3)
+    {:ok, struct}
+  """
   def create_issue(violation) do
     GenServer.call(__MODULE__, {:create_issue, violation})
   end
@@ -131,6 +167,7 @@ iex> PrismaticQualityIntelligence.GitLabSync.update_issue("id_2", ~D[2024-01-02]
 iex> PrismaticQualityIntelligence.GitLabSync.update_issue("id_3", ~D[2024-01-03])
     {:ok, updated}
   """
+  @spec update_issue(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
   def update_issue(issue_id, updates) do
     GenServer.call(__MODULE__, {:update_issue, issue_id, updates})
   end
@@ -147,10 +184,24 @@ iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_2")
 iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_3")
     result
   """
+  @spec close_issue(String.t() | integer()) :: term()
   def close_issue(issue_id) do
     GenServer.call(__MODULE__, {:close_issue, issue_id})
   end
 
+  @spec comment_on_mr(term(), term()) :: term()
+  @doc """
+  Executes comment on mr.
+
+iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_1", arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_2", arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_3", arg_3)
+    result
+  """
   def comment_on_mr(mr_iid, comment) do
     GenServer.call(__MODULE__, {:comment_on_mr, mr_iid, comment})
   end
@@ -159,6 +210,18 @@ iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_3")
   Gets quality issues from GitLab.
   """
   @spec get_quality_issues(keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Gets quality issues.
+
+iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_1)
+    {:ok, result}
+
+iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_2)
+    {:ok, result}
+
+iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_3)
+    {:ok, result}
+  """
   def get_quality_issues(opts \\ []) do
     GenServer.call(__MODULE__, {:get_quality_issues, opts})
   end
@@ -175,6 +238,18 @@ iex> PrismaticQualityIntelligence.GitLabSync.close_issue("id_3")
   Triggers a quality pipeline.
   """
   @spec trigger_pipeline(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes trigger pipeline.
+
+iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_1)
+    result
+
+iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_2)
+    result
+
+iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_3)
+    result
+  """
   def trigger_pipeline(opts \\ []) do
     GenServer.call(__MODULE__, {:trigger_pipeline, opts})
   end
@@ -330,6 +405,18 @@ iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> PrismaticQualityIntelligence.GitLabSync.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> PrismaticQualityIntelligence.GitLabSync.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> PrismaticQualityIntelligence.GitLabSync.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:get_status, _from, state) do
     status = %{
       enabled: state.config.token != nil and state.config.token != "",

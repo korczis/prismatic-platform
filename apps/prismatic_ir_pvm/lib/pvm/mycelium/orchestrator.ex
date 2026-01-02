@@ -97,6 +97,19 @@ defmodule PVM.Mycelium.Orchestrator do
   - `{:ok, results}` - Execution completed successfully
   - `{:error, reason}` - Execution failed
   """
+  @spec execute(term(), list()) :: term()
+  @doc """
+  Executes execute.
+
+iex> PVM.Mycelium.Orchestrator.execute(match_1, arg_1)
+    result
+
+iex> PVM.Mycelium.Orchestrator.execute(match_2, arg_2)
+    result
+
+iex> PVM.Mycelium.Orchestrator.execute(match_3, arg_3)
+    result
+  """
   def execute(%Program{} = program, opts \\ []) do
     Logger.info("[PVM.Mycelium] Starting orchestrated execution for program: #{program.id}")
 
@@ -133,6 +146,19 @@ defmodule PVM.Mycelium.Orchestrator do
   - Resource usage
   - Allocated agents
   """
+  @spec get_progress(String.t() | integer()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets progress given exec id.
+
+iex> PVM.Mycelium.Orchestrator.get_progress("id_1")
+    {:ok, result}
+
+iex> PVM.Mycelium.Orchestrator.get_progress("id_2")
+    {:ok, result}
+
+iex> PVM.Mycelium.Orchestrator.get_progress("id_3")
+    {:ok, result}
+  """
   def get_progress(exec_id) do
     with {:ok, progress} <- Blackboard.get_progress(exec_id),
          {:ok, resources} <- Blackboard.get_resource_usage(exec_id) do
@@ -143,6 +169,19 @@ defmodule PVM.Mycelium.Orchestrator do
   @doc """
   Pause execution (can be resumed later).
   """
+  @spec pause_execution(String.t() | integer()) :: term()
+  @doc """
+  Executes pause execution.
+
+iex> PVM.Mycelium.Orchestrator.pause_execution("id_1")
+    result
+
+iex> PVM.Mycelium.Orchestrator.pause_execution("id_2")
+    result
+
+iex> PVM.Mycelium.Orchestrator.pause_execution("id_3")
+    result
+  """
   def pause_execution(exec_id) do
     Blackboard.update_status(exec_id, :paused, %{paused_at: DateTime.utc_now() |> DateTime.truncate(:second)})
   end
@@ -150,12 +189,38 @@ defmodule PVM.Mycelium.Orchestrator do
   @doc """
   Resume paused execution.
   """
+  @spec resume_execution(String.t() | integer()) :: term()
+  @doc """
+  Executes resume execution.
+
+iex> PVM.Mycelium.Orchestrator.resume_execution("id_1")
+    result
+
+iex> PVM.Mycelium.Orchestrator.resume_execution("id_2")
+    result
+
+iex> PVM.Mycelium.Orchestrator.resume_execution("id_3")
+    result
+  """
   def resume_execution(exec_id) do
     Blackboard.update_status(exec_id, :running, %{resumed_at: DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   @doc """
   Cancel execution (not resumable).
+  """
+  @spec cancel_execution(String.t() | integer()) :: term()
+  @doc """
+  Executes cancel execution.
+
+iex> PVM.Mycelium.Orchestrator.cancel_execution("id_1")
+    result
+
+iex> PVM.Mycelium.Orchestrator.cancel_execution("id_2")
+    result
+
+iex> PVM.Mycelium.Orchestrator.cancel_execution("id_3")
+    result
   """
   def cancel_execution(exec_id) do
     with :ok <- Blackboard.update_status(exec_id, :cancelled, %{cancelled_at: DateTime.utc_now() |> DateTime.truncate(:second)}),
@@ -177,6 +242,19 @@ defmodule PVM.Mycelium.Orchestrator do
   - Execution priority
   - Mycelium network topology
   """
+  @spec coordinate_agents(String.t() | integer(), list()) :: term()
+  @doc """
+  Executes coordinate agents.
+
+iex> PVM.Mycelium.Orchestrator.coordinate_agents("id_1", arg_1)
+    result
+
+iex> PVM.Mycelium.Orchestrator.coordinate_agents("id_2", arg_2)
+    result
+
+iex> PVM.Mycelium.Orchestrator.coordinate_agents("id_3", arg_3)
+    result
+  """
   def coordinate_agents(exec_id, requirements) do
     Logger.info("[PVM.Mycelium] Coordinating agents for #{exec_id}")
 
@@ -191,6 +269,19 @@ defmodule PVM.Mycelium.Orchestrator do
 
   BRAVO-4: Now integrates with AgentSociety for proper agent release.
   Falls back gracefully if mycelium is not available.
+  """
+  @spec release_agents(String.t() | integer()) :: term()
+  @doc """
+  Executes release agents.
+
+iex> PVM.Mycelium.Orchestrator.release_agents("id_1")
+    result
+
+iex> PVM.Mycelium.Orchestrator.release_agents("id_2")
+    result
+
+iex> PVM.Mycelium.Orchestrator.release_agents("id_3")
+    result
   """
   def release_agents(exec_id) do
     # Get allocated agents from progress data
@@ -220,6 +311,19 @@ defmodule PVM.Mycelium.Orchestrator do
   - Error notifications
   - Cancellation requests
   - Result availability
+  """
+  @spec propagate_signal(String.t() | integer(), atom(), map()) :: term()
+  @doc """
+  Executes propagate signal.
+
+iex> PVM.Mycelium.Orchestrator.propagate_signal("id_1", arg_1, arg_1)
+    result
+
+iex> PVM.Mycelium.Orchestrator.propagate_signal("id_2", arg_2, arg_2)
+    result
+
+iex> PVM.Mycelium.Orchestrator.propagate_signal("id_3", arg_3, arg_3)
+    result
   """
   def propagate_signal(exec_id, signal_type, payload) do
     Logger.debug("[PVM.Mycelium] Propagating signal: #{signal_type} for #{exec_id}")
@@ -272,6 +376,19 @@ defmodule PVM.Mycelium.Orchestrator do
   @doc """
   Subscribe to signals for an execution.
   """
+  @spec subscribe_to_signals(String.t() | integer(), list()) :: term()
+  @doc """
+  Subscribes to signals given exec id and given signal types.
+
+iex> PVM.Mycelium.Orchestrator.subscribe_to_signals("id_1", arg_1)
+    result
+
+iex> PVM.Mycelium.Orchestrator.subscribe_to_signals("id_2", arg_2)
+    result
+
+iex> PVM.Mycelium.Orchestrator.subscribe_to_signals("id_3", arg_3)
+    result
+  """
   def subscribe_to_signals(exec_id, signal_types) do
     Blackboard.subscribe_to_signals(exec_id, signal_types, self())
   end
@@ -283,12 +400,38 @@ defmodule PVM.Mycelium.Orchestrator do
   @doc """
   Track resource usage for an execution.
   """
+  @spec track_resource_usage(String.t() | integer(), atom(), number(), list() | map()) :: term()
+  @doc """
+  Executes track resource usage.
+
+iex> PVM.Mycelium.Orchestrator.track_resource_usage("id_1", arg_1, arg_1, arg_1)
+    result
+
+iex> PVM.Mycelium.Orchestrator.track_resource_usage("id_2", arg_2, arg_2, arg_2)
+    result
+
+iex> PVM.Mycelium.Orchestrator.track_resource_usage("id_3", arg_3, arg_3, arg_3)
+    result
+  """
   def track_resource_usage(exec_id, resource_type, amount, metadata \\ %{}) do
     Blackboard.track_resource_usage(exec_id, resource_type, amount, metadata)
   end
 
   @doc """
   Get resource allocation recommendations based on program analysis.
+  """
+  @spec recommend_resources(term()) :: term()
+  @doc """
+  Executes recommend resources.
+
+iex> PVM.Mycelium.Orchestrator.recommend_resources(match_1)
+    result
+
+iex> PVM.Mycelium.Orchestrator.recommend_resources(match_2)
+    result
+
+iex> PVM.Mycelium.Orchestrator.recommend_resources(match_3)
+    result
   """
   def recommend_resources(%Program{} = program) do
     # Analyze program to determine resource requirements

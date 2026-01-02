@@ -86,6 +86,18 @@ defmodule PrismaticClaude.SessionSync do
 
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.SessionSync.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.SessionSync.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.SessionSync.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -112,6 +124,18 @@ defmodule PrismaticClaude.SessionSync do
 
   """
   @spec force_save(String.t() | nil) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes force save.
+
+iex> PrismaticClaude.SessionSync.force_save(arg_1)
+    result
+
+iex> PrismaticClaude.SessionSync.force_save(arg_2)
+    result
+
+iex> PrismaticClaude.SessionSync.force_save(arg_3)
+    result
+  """
   def force_save(description \\ nil) do
     GenServer.call(__MODULE__, {:force_save, description})
   end
@@ -146,6 +170,18 @@ defmodule PrismaticClaude.SessionSync do
 
   """
   @spec list_sessions(keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Lists sessions.
+
+iex> PrismaticClaude.SessionSync.list_sessions(arg_1)
+    [...]
+
+iex> PrismaticClaude.SessionSync.list_sessions(arg_2)
+    [...]
+
+iex> PrismaticClaude.SessionSync.list_sessions(arg_3)
+    [...]
+  """
   def list_sessions(opts \\ []) do
     GenServer.call(__MODULE__, {:list_sessions, opts})
   end
@@ -156,6 +192,18 @@ defmodule PrismaticClaude.SessionSync do
   Called by file system monitoring or manually when files are modified.
   """
   @spec record_file_change(String.t()) :: :ok
+  @doc """
+  Executes record file change.
+
+iex> PrismaticClaude.SessionSync.record_file_change("/path/to/file_1")
+    result
+
+iex> PrismaticClaude.SessionSync.record_file_change("/path/to/file_2")
+    result
+
+iex> PrismaticClaude.SessionSync.record_file_change("/path/to/file_3")
+    result
+  """
   def record_file_change(file_path) do
     GenServer.cast(__MODULE__, {:file_changed, file_path})
   end
@@ -166,6 +214,18 @@ defmodule PrismaticClaude.SessionSync do
   Called after git commits are made.
   """
   @spec record_git_commit(String.t()) :: :ok
+  @doc """
+  Executes record git commit.
+
+iex> PrismaticClaude.SessionSync.record_git_commit(arg_1)
+    result
+
+iex> PrismaticClaude.SessionSync.record_git_commit(arg_2)
+    result
+
+iex> PrismaticClaude.SessionSync.record_git_commit(arg_3)
+    result
+  """
   def record_git_commit(commit_sha) do
     GenServer.cast(__MODULE__, {:git_commit, commit_sha})
   end
@@ -174,6 +234,18 @@ defmodule PrismaticClaude.SessionSync do
   Updates the session description.
   """
   @spec set_description(String.t()) :: :ok
+  @doc """
+  Sets description given description.
+
+iex> PrismaticClaude.SessionSync.set_description(arg_1)
+    result
+
+iex> PrismaticClaude.SessionSync.set_description(arg_2)
+    result
+
+iex> PrismaticClaude.SessionSync.set_description(arg_3)
+    result
+  """
   def set_description(description) do
     GenServer.cast(__MODULE__, {:set_description, description})
   end
@@ -193,6 +265,19 @@ defmodule PrismaticClaude.SessionSync do
   # ============================================================================
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticClaude.SessionSync.init([])
+    result
+
+iex> PrismaticClaude.SessionSync.init([])
+    result
+
+iex> PrismaticClaude.SessionSync.init([])
+    result
+  """
   def init(opts) do
     session_dir = Keyword.get(opts, :session_dir, get_config(:session_dir, @default_session_dir))
     interval_ms = Keyword.get(opts, :interval_ms, get_config(:interval_ms, @default_interval_ms))
@@ -271,6 +356,19 @@ defmodule PrismaticClaude.SessionSync do
     end
   end
 
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.SessionSync.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticClaude.SessionSync.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticClaude.SessionSync.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:status, _from, state) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     uptime_seconds = DateTime.diff(now, state.started_at, :second)
@@ -353,6 +451,19 @@ defmodule PrismaticClaude.SessionSync do
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.SessionSync.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionSync.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionSync.handle_info(:value, %{})
+    result
+  """
   def handle_info(:auto_save, state) do
     new_state =
       if state.active and (MapSet.size(state.modified_files) > 0 or state.save_count == 0) do
@@ -388,6 +499,19 @@ defmodule PrismaticClaude.SessionSync do
   end
 
   @impl GenServer
+  @spec terminate(atom() | term(), map() | term()) :: :ok
+  @doc """
+  Executes terminate.
+
+iex> PrismaticClaude.SessionSync.terminate(arg_1, %{})
+    result
+
+iex> PrismaticClaude.SessionSync.terminate(arg_2, %{})
+    result
+
+iex> PrismaticClaude.SessionSync.terminate(arg_3, %{})
+    result
+  """
   def terminate(reason, state) do
     Logger.info("[SessionSync] Terminating session #{state.session_id}: #{inspect(reason)}")
 

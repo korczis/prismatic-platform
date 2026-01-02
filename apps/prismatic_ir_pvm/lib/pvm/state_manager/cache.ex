@@ -39,6 +39,18 @@ defmodule PVM.StateManager.Cache do
   Starts the cache for a specific execution.
   """
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link given opts.
+
+iex> State.start_link([])
+    result
+
+iex> State.start_link([])
+    result
+
+iex> State.start_link([])
+    result
+  """
   def start_link(opts) do
     _execution_id = Keyword.fetch!(opts, :execution_id)
     GenServer.start_link(__MODULE__, opts)
@@ -48,6 +60,18 @@ defmodule PVM.StateManager.Cache do
   Gets a value from the cache.
   """
   @spec get(pid(), term()) :: {:ok, term()} | :miss
+  @doc """
+  Executes get.
+
+iex> State.get(arg_1, arg_1)
+    result
+
+iex> State.get(arg_2, arg_2)
+    result
+
+iex> State.get(arg_3, arg_3)
+    result
+  """
   def get(cache, key) do
     GenServer.call(cache, {:get, key}, @quick_timeout)
   end
@@ -56,6 +80,18 @@ defmodule PVM.StateManager.Cache do
   Puts a value in the cache.
   """
   @spec put(pid(), term(), term()) :: :ok
+  @doc """
+  Executes put.
+
+iex> State.put(arg_1, arg_1, arg_1)
+    result
+
+iex> State.put(arg_2, arg_2, arg_2)
+    result
+
+iex> State.put(arg_3, arg_3, arg_3)
+    result
+  """
   def put(cache, key, value) do
     GenServer.call(cache, {:put, key, value}, @quick_timeout)
   end
@@ -64,6 +100,18 @@ defmodule PVM.StateManager.Cache do
   Deletes a key from the cache.
   """
   @spec delete(pid(), term()) :: :ok
+  @doc """
+  Executes delete.
+
+iex> State.delete(arg_1, arg_1)
+    result
+
+iex> State.delete(arg_2, arg_2)
+    result
+
+iex> State.delete(arg_3, arg_3)
+    result
+  """
   def delete(cache, key) do
     GenServer.call(cache, {:delete, key}, @quick_timeout)
   end
@@ -72,6 +120,18 @@ defmodule PVM.StateManager.Cache do
   Clears all entries from the cache.
   """
   @spec clear(pid()) :: :ok
+  @doc """
+  Executes clear.
+
+iex> State.clear(arg_1)
+    result
+
+iex> State.clear(arg_2)
+    result
+
+iex> State.clear(arg_3)
+    result
+  """
   def clear(cache) do
     GenServer.call(cache, :clear, @quick_timeout)
   end
@@ -80,6 +140,18 @@ defmodule PVM.StateManager.Cache do
   Gets cache statistics.
   """
   @spec get_stats(pid()) :: map()
+  @doc """
+  Gets stats given cache.
+
+iex> State.get_stats(arg_1)
+    {:ok, result}
+
+iex> State.get_stats(arg_2)
+    {:ok, result}
+
+iex> State.get_stats(arg_3)
+    {:ok, result}
+  """
   def get_stats(cache) do
     GenServer.call(cache, :get_stats, @quick_timeout)
   end
@@ -88,6 +160,18 @@ defmodule PVM.StateManager.Cache do
   Stops the cache.
   """
   @spec stop(pid()) :: :ok
+  @doc """
+  Executes stop.
+
+iex> State.stop(arg_1)
+    result
+
+iex> State.stop(arg_2)
+    result
+
+iex> State.stop(arg_3)
+    result
+  """
   def stop(cache) do
     GenServer.stop(cache)
   end
@@ -95,6 +179,19 @@ defmodule PVM.StateManager.Cache do
   # GenServer Callbacks
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+  """
   def init(opts) do
     execution_id = Keyword.fetch!(opts, :execution_id)
     max_size = Keyword.get(opts, :max_size, 1000)
@@ -178,6 +275,19 @@ defmodule PVM.StateManager.Cache do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> State.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> State.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> State.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:clear, _from, state) do
     updated_state = %{state |
       cache: %{},

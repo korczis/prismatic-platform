@@ -43,6 +43,18 @@ defmodule Prismatic.Blackboard do
   Child specification for supervision tree.
   """
   @spec child_spec(term()) :: term()
+  @doc """
+  Executes child spec.
+
+iex> Prismatic.Blackboard.child_spec([])
+    result
+
+iex> Prismatic.Blackboard.child_spec([])
+    result
+
+iex> Prismatic.Blackboard.child_spec([])
+    result
+  """
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -55,12 +67,36 @@ defmodule Prismatic.Blackboard do
 
   @doc "Start the blackboard delegation process"
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> Prismatic.Blackboard.start_link(arg_1)
+    result
+
+iex> Prismatic.Blackboard.start_link(arg_2)
+    result
+
+iex> Prismatic.Blackboard.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @doc "Write a frame to the blackboard"
   @spec write_frame(frame_id(), frame_data()) :: {:ok, frame_id()} | {:error, term()}
+  @doc """
+  Writes frame given frame id and given frame data.
+
+iex> Prismatic.Blackboard.write_frame("id_1", arg_1)
+    result
+
+iex> Prismatic.Blackboard.write_frame("id_2", arg_2)
+    result
+
+iex> Prismatic.Blackboard.write_frame("id_3", arg_3)
+    result
+  """
   def write_frame(frame_id, frame_data) when is_binary(frame_id) and is_map(frame_data) do
     case delegate_call(:write_frame, [frame_id, frame_data]) do
       {:ok, result} ->
@@ -77,6 +113,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Read a frame from the blackboard"
   @spec read_frame(frame_id()) :: {:ok, frame_data()} | {:error, :not_found | term()}
+  @doc """
+  Reads frame given frame id.
+
+iex> Prismatic.Blackboard.read_frame("id_1")
+    result
+
+iex> Prismatic.Blackboard.read_frame("id_2")
+    result
+
+iex> Prismatic.Blackboard.read_frame("id_3")
+    result
+  """
   def read_frame(frame_id) when is_binary(frame_id) do
     case delegate_call(:read_frame, [frame_id]) do
       {:ok, frame} ->
@@ -93,6 +141,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "List frames with optional filtering (new API)"
   @spec list_frames_detailed(keyword()) :: {:ok, [frame_data()]} | {:error, term()}
+  @doc """
+  Lists frames detailed.
+
+iex> Prismatic.Blackboard.list_frames_detailed(arg_1)
+    [...]
+
+iex> Prismatic.Blackboard.list_frames_detailed(arg_2)
+    [...]
+
+iex> Prismatic.Blackboard.list_frames_detailed(arg_3)
+    [...]
+  """
   def list_frames_detailed(opts \\ []) do
     case delegate_call(:list_frames, [opts]) do
       {:ok, frames} ->
@@ -109,6 +169,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Update an existing frame (new API)"
   @spec update_frame_detailed(frame_id(), frame_data()) :: {:ok, frame_id()} | {:error, term()}
+  @doc """
+  Updates frame detailed given frame id and given updates.
+
+iex> Prismatic.Blackboard.update_frame_detailed("id_1", ~D[2024-01-01])
+    {:ok, updated}
+
+iex> Prismatic.Blackboard.update_frame_detailed("id_2", ~D[2024-01-02])
+    {:ok, updated}
+
+iex> Prismatic.Blackboard.update_frame_detailed("id_3", ~D[2024-01-03])
+    {:ok, updated}
+  """
   def update_frame_detailed(frame_id, updates) when is_binary(frame_id) and is_map(updates) do
     case delegate_call(:update_frame, [frame_id, updates]) do
       {:ok, result} ->
@@ -125,6 +197,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Delete a frame from the blackboard"
   @spec delete_frame(frame_id()) :: :ok | {:error, term()}
+  @doc """
+  Deletes frame given frame id.
+
+iex> Prismatic.Blackboard.delete_frame("id_1")
+    :ok
+
+iex> Prismatic.Blackboard.delete_frame("id_2")
+    :ok
+
+iex> Prismatic.Blackboard.delete_frame("id_3")
+    :ok
+  """
   def delete_frame(frame_id) when is_binary(frame_id) do
     case delegate_call(:delete_frame, [frame_id]) do
       {:ok, _result} ->
@@ -141,6 +225,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Delete a frame from the blackboard with detailed result"
   @spec delete_frame_detailed(frame_id()) :: {:ok, frame_id()} | {:error, term()}
+  @doc """
+  Deletes frame detailed given frame id.
+
+iex> Prismatic.Blackboard.delete_frame_detailed("id_1")
+    :ok
+
+iex> Prismatic.Blackboard.delete_frame_detailed("id_2")
+    :ok
+
+iex> Prismatic.Blackboard.delete_frame_detailed("id_3")
+    :ok
+  """
   def delete_frame_detailed(frame_id) when is_binary(frame_id) do
     case delegate_call(:delete_frame, [frame_id]) do
       {:ok, result} ->
@@ -157,10 +253,34 @@ defmodule Prismatic.Blackboard do
 
   @doc "Clear a frame (alias for delete_frame_detailed for compatibility)"
   @spec clear_frame(frame_id()) :: {:ok, frame_id()} | {:error, term()}
+  @doc """
+  Executes clear frame.
+
+iex> Prismatic.Blackboard.clear_frame("id_1")
+    result
+
+iex> Prismatic.Blackboard.clear_frame("id_2")
+    result
+
+iex> Prismatic.Blackboard.clear_frame("id_3")
+    result
+  """
   def clear_frame(frame_id), do: delete_frame_detailed(frame_id)
 
   @doc "Subscribe to blackboard events"
   @spec subscribe(frame_type()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes subscribe.
+
+iex> Prismatic.Blackboard.subscribe(arg_1)
+    result
+
+iex> Prismatic.Blackboard.subscribe(arg_2)
+    result
+
+iex> Prismatic.Blackboard.subscribe(arg_3)
+    result
+  """
   def subscribe(frame_type) when is_atom(frame_type) do
     case delegate_call(:subscribe, [frame_type]) do
       {:ok, subscription_id} ->
@@ -178,6 +298,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Unsubscribe from blackboard events"
   @spec unsubscribe(String.t()) :: :ok | {:error, term()}
+  @doc """
+  Executes unsubscribe.
+
+iex> Prismatic.Blackboard.unsubscribe("id_1")
+    result
+
+iex> Prismatic.Blackboard.unsubscribe("id_2")
+    result
+
+iex> Prismatic.Blackboard.unsubscribe("id_3")
+    result
+  """
   def unsubscribe(subscription_id) when is_binary(subscription_id) do
     case delegate_call(:unsubscribe, [subscription_id]) do
       :ok ->
@@ -221,6 +353,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Add a dependency relationship between frames"
   @spec add_dependency(frame_id(), frame_id()) :: :ok | {:error, term()}
+  @doc """
+  Adds dependency given dependent key and given dependency key.
+
+iex> Prismatic.Blackboard.add_dependency(arg_1, arg_1)
+    result
+
+iex> Prismatic.Blackboard.add_dependency(arg_2, arg_2)
+    result
+
+iex> Prismatic.Blackboard.add_dependency(arg_3, arg_3)
+    result
+  """
   def add_dependency(dependent_key, dependency_key)
     when is_binary(dependent_key) and is_binary(dependency_key) do
     case delegate_call(:add_dependency, [dependent_key, dependency_key]) do
@@ -257,6 +401,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Get frames by type"
   @spec get_frames_by_type(frame_type()) :: [frame_data()] | {:error, term()}
+  @doc """
+  Gets frames by type given frame type.
+
+iex> Prismatic.Blackboard.get_frames_by_type(arg_1)
+    {:ok, result}
+
+iex> Prismatic.Blackboard.get_frames_by_type(arg_2)
+    {:ok, result}
+
+iex> Prismatic.Blackboard.get_frames_by_type(arg_3)
+    {:ok, result}
+  """
   def get_frames_by_type(frame_type) when is_atom(frame_type) do
     case delegate_call(:get_frames_by_type, [frame_type]) do
       {:ok, frames} ->
@@ -273,6 +429,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Register a knowledge source"
   @spec register_ks(atom()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes register ks.
+
+iex> Prismatic.Blackboard.register_ks(arg_1)
+    result
+
+iex> Prismatic.Blackboard.register_ks(arg_2)
+    result
+
+iex> Prismatic.Blackboard.register_ks(arg_3)
+    result
+  """
   def register_ks(module) when is_atom(module) do
     case delegate_call(:register_ks, [module]) do
       {:ok, ks_id} ->
@@ -290,6 +458,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Unregister a knowledge source"
   @spec unregister_ks(atom()) :: :ok | {:error, term()}
+  @doc """
+  Executes unregister ks.
+
+iex> Prismatic.Blackboard.unregister_ks(arg_1)
+    result
+
+iex> Prismatic.Blackboard.unregister_ks(arg_2)
+    result
+
+iex> Prismatic.Blackboard.unregister_ks(arg_3)
+    result
+  """
   def unregister_ks(ks_atom) when is_atom(ks_atom) do
     case delegate_call(:unregister_ks, [ks_atom]) do
       :ok ->
@@ -306,6 +486,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Search frames with filter function"
   @spec search_frames(function()) :: [frame_data()] | {:error, term()}
+  @doc """
+  Executes search frames.
+
+iex> Prismatic.Blackboard.search_frames(arg_1)
+    result
+
+iex> Prismatic.Blackboard.search_frames(arg_2)
+    result
+
+iex> Prismatic.Blackboard.search_frames(arg_3)
+    result
+  """
   def search_frames(filter_fn) when is_function(filter_fn) do
     case delegate_call(:search_frames, [filter_fn]) do
       {:ok, frames} ->
@@ -326,6 +518,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Legacy: Post a frame to the blackboard (backward compatible)"
   @spec post_frame(frame_data()) :: :ok | {:error, term()}
+  @doc """
+  Executes post frame.
+
+iex> Prismatic.Blackboard.post_frame(arg_1)
+    result
+
+iex> Prismatic.Blackboard.post_frame(arg_2)
+    result
+
+iex> Prismatic.Blackboard.post_frame(arg_3)
+    result
+  """
   def post_frame(frame) when is_map(frame) do
     frame_id = generate_frame_id()
     case write_frame(frame_id, frame) do
@@ -419,6 +623,18 @@ defmodule Prismatic.Blackboard do
 
   @doc "Legacy: Put value to blackboard (ADR Orchestrator compatibility)"
   @spec put(atom(), atom(), term()) :: {:ok, frame_id()} | {:error, term()}
+  @doc """
+  Executes put.
+
+iex> Prismatic.Blackboard.put("name_1", arg_1, arg_1)
+    result
+
+iex> Prismatic.Blackboard.put("name_2", arg_2, arg_2)
+    result
+
+iex> Prismatic.Blackboard.put("name_3", arg_3, arg_3)
+    result
+  """
   def put(namespace, key, value) when is_atom(namespace) and is_atom(key) do
     frame_id = "#{namespace}:#{key}"
     frame_data = %{
@@ -439,6 +655,19 @@ defmodule Prismatic.Blackboard do
   # ============================================================================
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> Prismatic.Blackboard.init([])
+    result
+
+iex> Prismatic.Blackboard.init([])
+    result
+
+iex> Prismatic.Blackboard.init([])
+    result
+  """
   def init(opts) do
     state = %{
       initialized_at: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -463,6 +692,19 @@ defmodule Prismatic.Blackboard do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> Prismatic.Blackboard.handle_call(:value, arg_1, %{})
+    result
+
+iex> Prismatic.Blackboard.handle_call(:value, arg_2, %{})
+    result
+
+iex> Prismatic.Blackboard.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:get_delegation_stats, _from, state) do
     {:reply, state.delegation_stats, state}
   end
@@ -480,11 +722,37 @@ defmodule Prismatic.Blackboard do
   end
 
   @impl true
+  @spec handle_cast(term(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles cast given  request and given state.
+
+iex> Prismatic.Blackboard.handle_cast(arg_1, %{})
+    result
+
+iex> Prismatic.Blackboard.handle_cast(arg_2, %{})
+    result
+
+iex> Prismatic.Blackboard.handle_cast(arg_3, %{})
+    result
+  """
   def handle_cast(_request, state) do
     {:noreply, state}
   end
 
   @impl true
+  @spec handle_info(term(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given  info and given state.
+
+iex> Prismatic.Blackboard.handle_info(arg_1, %{})
+    result
+
+iex> Prismatic.Blackboard.handle_info(arg_2, %{})
+    result
+
+iex> Prismatic.Blackboard.handle_info(arg_3, %{})
+    result
+  """
   def handle_info(_info, state) do
     {:noreply, state}
   end

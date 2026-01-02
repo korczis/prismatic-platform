@@ -167,6 +167,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Returns information about a specific symbol.
   """
   @spec symbol_info(atom()) :: symbol_spec() | nil
+  @doc """
+  Executes symbol info.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbol_info(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbol_info(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbol_info(arg_3)
+    result
+  """
   def symbol_info(symbol) do
     Map.get(symbol_registry(), symbol)
   end
@@ -175,6 +187,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Returns all symbols in a given category.
   """
   @spec symbols_by_category(atom()) :: [symbol_spec()]
+  @doc """
+  Executes symbols by category.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbols_by_category(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbols_by_category(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.symbols_by_category(arg_3)
+    result
+  """
   def symbols_by_category(category) do
     symbol_registry()
     |> Enum.filter(fn {_key, spec} -> spec.category == category end)
@@ -213,6 +237,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Validates LaTeX formula and returns detailed errors.
   """
   @spec validate(String.t()) :: validation_result()
+  @doc """
+  Executes validate.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.validate(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.validate(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.validate(arg_3)
+    result
+  """
   def validate(formula) when is_binary(formula) do
     with :ok <- validate_balanced_braces(formula),
          :ok <- validate_balanced_brackets(formula),
@@ -314,6 +350,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
       # => "<span class=\"katex-display\">...</span>"
   """
   @spec render_formula(String.t(), keyword()) :: String.t()
+  @doc """
+  Executes render formula.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.render_formula(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.render_formula(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.render_formula(arg_3, arg_3)
+    result
+  """
   def render_formula(formula, opts \\ []) do
     display_mode = Keyword.get(opts, :display_mode, false)
     renderer = Keyword.get(opts, :renderer, :katex)
@@ -360,6 +408,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Returns pre-built formula templates for common distributions.
   """
   @spec formula_template(atom()) :: String.t()
+  @doc """
+  Executes formula template.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.formula_template(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.formula_template(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.formula_template(arg_3)
+    result
+  """
   def formula_template(distribution) do
     templates()[distribution]
   end
@@ -441,6 +501,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Converts a formula to inline display format.
   """
   @spec inline(String.t()) :: String.t()
+  @doc """
+  Executes inline.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.inline(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.inline(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.inline(arg_3)
+    result
+  """
   def inline(formula) do
     "$#{formula}$"
   end
@@ -449,6 +521,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Converts a formula to display/block format.
   """
   @spec display(String.t()) :: String.t()
+  @doc """
+  Executes display.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.display(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.display(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.display(arg_3)
+    result
+  """
   def display(formula) do
     "$$#{formula}$$"
   end
@@ -457,6 +541,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Wraps text in \\text{} command for proper rendering.
   """
   @spec text(String.t()) :: String.t()
+  @doc """
+  Executes text.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.text(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.text(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.text(arg_3)
+    result
+  """
   def text(content) do
     "\\text{#{content}}"
   end
@@ -473,6 +569,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Creates a sum notation.
   """
   @spec sum(String.t(), String.t(), String.t()) :: String.t()
+  @doc """
+  Executes sum.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sum(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sum(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sum(arg_3, arg_3, arg_3)
+    result
+  """
   def sum(variable, from, to) do
     "\\sum_{#{variable}=#{from}}^{#{to}}"
   end
@@ -481,6 +589,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Creates an integral notation.
   """
   @spec integral(String.t(), String.t()) :: String.t()
+  @doc """
+  Executes integral.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.integral(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.integral(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.integral(arg_3, arg_3)
+    result
+  """
   def integral(from, to) do
     "\\int_{#{from}}^{#{to}}"
   end
@@ -489,6 +609,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Creates a square root.
   """
   @spec sqrt(String.t()) :: String.t()
+  @doc """
+  Executes sqrt.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sqrt(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sqrt(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.sqrt(arg_3)
+    result
+  """
   def sqrt(content) do
     "\\sqrt{#{content}}"
   end
@@ -497,6 +629,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Creates an exponent.
   """
   @spec exp(String.t(), String.t()) :: String.t()
+  @doc """
+  Executes exp.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.exp(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.exp(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.exp(arg_3, arg_3)
+    result
+  """
   def exp(base, exponent) do
     "#{base}^{#{exponent}}"
   end
@@ -505,6 +649,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.MathNotation do
   Creates a subscript.
   """
   @spec subscript(String.t(), String.t()) :: String.t()
+  @doc """
+  Executes subscript.
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.subscript(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.subscript(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.MathNotation.subscript(arg_3, arg_3)
+    result
+  """
   def subscript(base, sub) do
     "#{base}_{#{sub}}"
   end

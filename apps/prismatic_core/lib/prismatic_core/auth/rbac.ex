@@ -97,6 +97,18 @@ defmodule PrismaticCore.Auth.RBAC do
     * `:ets_table` - The name for the ETS table (default: `:rbac_data`)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticCore.Auth.RBAC.start_link(arg_1)
+    result
+
+iex> PrismaticCore.Auth.RBAC.start_link(arg_2)
+    result
+
+iex> PrismaticCore.Auth.RBAC.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -301,6 +313,19 @@ defmodule PrismaticCore.Auth.RBAC do
   end
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticCore.Auth.RBAC.init([])
+    result
+
+iex> PrismaticCore.Auth.RBAC.init([])
+    result
+
+iex> PrismaticCore.Auth.RBAC.init([])
+    result
+  """
   def init(opts) do
     ets_table = Keyword.get(opts, :ets_table, :rbac_data)
 
@@ -399,6 +424,19 @@ defmodule PrismaticCore.Auth.RBAC do
   end
 
   @impl true
+  @spec handle_call(tuple(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 4-element tuple and given  from and given state.
+
+iex> PrismaticCore.Auth.RBAC.handle_call({1, 1, 1, 1}, arg_1, %{})
+    result
+
+iex> PrismaticCore.Auth.RBAC.handle_call({2, 2, 2, 2}, arg_2, %{})
+    result
+
+iex> PrismaticCore.Auth.RBAC.handle_call({3, 3, 3, 3}, arg_3, %{})
+    result
+  """
   def handle_call(:list_roles, _from, state) do
     roles =
       :ets.tab2list(state.ets_table)
@@ -458,6 +496,18 @@ defmodule PrismaticCore.Auth.RBAC do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
+  @doc """
+  Executes code change.
+
+iex> PrismaticCore.Auth.RBAC.code_change(arg_1, %{}, arg_1)
+    result
+
+iex> PrismaticCore.Auth.RBAC.code_change(arg_2, %{}, arg_2)
+    result
+
+iex> PrismaticCore.Auth.RBAC.code_change(arg_3, %{}, arg_3)
+    result
+  """
   def code_change(_old_vsn, state, _extra) do
     Logger.info("RBAC code changed, reloading configuration")
     {:ok, state}

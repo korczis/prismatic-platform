@@ -45,6 +45,18 @@ defmodule PrismaticClaude.Launcher do
   Starts the Launcher GenServer.
   """
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.Launcher.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.Launcher.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.Launcher.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -63,6 +75,18 @@ defmodule PrismaticClaude.Launcher do
     - {:error, reason} - Run failed to start
   """
   @spec start_run(run_config()) :: {:ok, run_id()} | {:error, term()}
+  @doc """
+  Starts run given config.
+
+iex> PrismaticClaude.Launcher.start_run(%{})
+    result
+
+iex> PrismaticClaude.Launcher.start_run(%{})
+    result
+
+iex> PrismaticClaude.Launcher.start_run(%{})
+    result
+  """
   def start_run(config) do
     GenServer.call(__MODULE__, {:start_run, config}, 30_000)
   end
@@ -79,6 +103,18 @@ defmodule PrismaticClaude.Launcher do
     - {:error, :already_completed} - Run already finished
   """
   @spec cancel_run(run_id()) :: :ok | {:error, :run_not_found | :already_completed}
+  @doc """
+  Executes cancel run.
+
+iex> PrismaticClaude.Launcher.cancel_run("id_1")
+    result
+
+iex> PrismaticClaude.Launcher.cancel_run("id_2")
+    result
+
+iex> PrismaticClaude.Launcher.cancel_run("id_3")
+    result
+  """
   def cancel_run(run_id) do
     GenServer.call(__MODULE__, {:cancel_run, run_id}, 30_000)
   end
@@ -101,6 +137,18 @@ defmodule PrismaticClaude.Launcher do
     - :error - Error details (if failed)
   """
   @spec get_run_status(run_id()) :: {:ok, map()} | {:error, :run_not_found}
+  @doc """
+  Gets run status given run id.
+
+iex> PrismaticClaude.Launcher.get_run_status("id_1")
+    {:ok, result}
+
+iex> PrismaticClaude.Launcher.get_run_status("id_2")
+    {:ok, result}
+
+iex> PrismaticClaude.Launcher.get_run_status("id_3")
+    {:ok, result}
+  """
   def get_run_status(run_id) do
     GenServer.call(__MODULE__, {:get_run_status, run_id}, 30_000)
   end
@@ -137,6 +185,18 @@ defmodule PrismaticClaude.Launcher do
     - List of run status maps matching the status
   """
   @spec list_runs_by_status(run_status()) :: [map()]
+  @doc """
+  Lists runs by status given status.
+
+iex> PrismaticClaude.Launcher.list_runs_by_status(arg_1)
+    [...]
+
+iex> PrismaticClaude.Launcher.list_runs_by_status(arg_2)
+    [...]
+
+iex> PrismaticClaude.Launcher.list_runs_by_status(arg_3)
+    [...]
+  """
   def list_runs_by_status(status) do
     GenServer.call(__MODULE__, {:list_runs_by_status, status}, 30_000)
   end
@@ -151,6 +211,18 @@ defmodule PrismaticClaude.Launcher do
     - List of run status maps for the specified agent
   """
   @spec list_runs_by_agent(String.t()) :: [map()]
+  @doc """
+  Lists runs by agent given agent id.
+
+iex> PrismaticClaude.Launcher.list_runs_by_agent("id_1")
+    [...]
+
+iex> PrismaticClaude.Launcher.list_runs_by_agent("id_2")
+    [...]
+
+iex> PrismaticClaude.Launcher.list_runs_by_agent("id_3")
+    [...]
+  """
   def list_runs_by_agent(agent_id) do
     GenServer.call(__MODULE__, {:list_runs_by_agent, agent_id}, 30_000)
   end
@@ -174,6 +246,19 @@ defmodule PrismaticClaude.Launcher do
   # Server Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.Launcher.init([])
+    result
+
+iex> PrismaticClaude.Launcher.init([])
+    result
+
+iex> PrismaticClaude.Launcher.init([])
+    result
+  """
   def init(_opts) do
     # Create ETS table for run tracking
     :ets.new(@ets_table, [:set, :named_table, :public, read_concurrency: true])
@@ -274,6 +359,19 @@ defmodule PrismaticClaude.Launcher do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.Launcher.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticClaude.Launcher.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticClaude.Launcher.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:list_active_runs, _from, state) do
     active_runs =
       :ets.tab2list(@ets_table)

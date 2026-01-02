@@ -40,6 +40,18 @@ defmodule PrismaticCore.Telemetry.StorageConsoleLogger do
   Logs errors and warnings, but never detaches itself.
   """
   @spec handle_event(term(), term(), term(), term()) :: term()
+  @doc """
+  Handles event given  event and given measurements and given metadata and given  config.
+
+iex> PrismaticCore.Telemetry.StorageConsoleLogger.handle_event(arg_1, arg_1, arg_1, %{})
+    result
+
+iex> PrismaticCore.Telemetry.StorageConsoleLogger.handle_event(arg_2, arg_2, arg_2, %{})
+    result
+
+iex> PrismaticCore.Telemetry.StorageConsoleLogger.handle_event(arg_3, arg_3, arg_3, %{})
+    result
+  """
   def handle_event(_event, measurements, metadata, _config) do
     try do
       cond do

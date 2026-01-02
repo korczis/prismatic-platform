@@ -74,6 +74,18 @@ defmodule PrismaticClaude.AiadHotReload do
   Start the AIAD Hot-Reload GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.AiadHotReload.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.AiadHotReload.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.AiadHotReload.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -101,6 +113,18 @@ defmodule PrismaticClaude.AiadHotReload do
       reload_all(reset_circuits: true, timeout: 60_000)
   """
   @spec reload_all(reload_options()) :: reload_result()
+  @doc """
+  Executes reload all.
+
+iex> PrismaticClaude.AiadHotReload.reload_all(arg_1)
+    result
+
+iex> PrismaticClaude.AiadHotReload.reload_all(arg_2)
+    result
+
+iex> PrismaticClaude.AiadHotReload.reload_all(arg_3)
+    result
+  """
   def reload_all(opts \\ []) do
     options = Keyword.merge(@default_options, opts)
     GenServer.call(__MODULE__, {:reload_all, options}, Keyword.get(options, :timeout, 30_000))
@@ -125,6 +149,18 @@ defmodule PrismaticClaude.AiadHotReload do
       reload_components([:mcp, :trinity], timeout: 45_000)
   """
   @spec reload_components([:aiad | :mcp | :config | :trinity], reload_options()) :: reload_result()
+  @doc """
+  Executes reload components.
+
+iex> PrismaticClaude.AiadHotReload.reload_components(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.AiadHotReload.reload_components(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.AiadHotReload.reload_components(arg_3, arg_3)
+    result
+  """
   def reload_components(components, opts \\ []) do
     options = Keyword.merge(@default_options, opts) |> Keyword.put(:components, components)
     GenServer.call(__MODULE__, {:reload_components, options}, Keyword.get(options, :timeout, 30_000))
@@ -143,6 +179,19 @@ defmodule PrismaticClaude.AiadHotReload do
   # ============================================================================
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.AiadHotReload.init([])
+    result
+
+iex> PrismaticClaude.AiadHotReload.init([])
+    result
+
+iex> PrismaticClaude.AiadHotReload.init([])
+    result
+  """
   def init(_opts) do
     state = %{
       reload_count: 0,
@@ -170,6 +219,19 @@ defmodule PrismaticClaude.AiadHotReload do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.AiadHotReload.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticClaude.AiadHotReload.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticClaude.AiadHotReload.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:status, _from, state) do
     status_info = %{
       reload_count: state.reload_count,

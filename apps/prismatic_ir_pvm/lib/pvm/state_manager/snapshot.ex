@@ -62,6 +62,18 @@ defmodule PVM.StateManager.Snapshot do
   Validates a snapshot for integrity and correctness.
   """
   @spec validate(t()) :: :ok | {:error, term()}
+  @doc """
+  Executes validate.
+
+iex> PVM.StateManager.Snapshot.validate(match_1)
+    result
+
+iex> PVM.StateManager.Snapshot.validate(match_2)
+    result
+
+iex> PVM.StateManager.Snapshot.validate(match_3)
+    result
+  """
   def validate(%__MODULE__{} = snapshot) do
     with :ok <- validate_structure(snapshot),
          :ok <- validate_checksum(snapshot),
@@ -90,6 +102,18 @@ defmodule PVM.StateManager.Snapshot do
   Serializes a snapshot for storage or transmission.
   """
   @spec serialize(t()) :: binary()
+  @doc """
+  Executes serialize.
+
+iex> PVM.StateManager.Snapshot.serialize(match_1)
+    result
+
+iex> PVM.StateManager.Snapshot.serialize(match_2)
+    result
+
+iex> PVM.StateManager.Snapshot.serialize(match_3)
+    result
+  """
   def serialize(%__MODULE__{} = snapshot) do
     :erlang.term_to_binary(snapshot, [:compressed])
   end
@@ -98,6 +122,18 @@ defmodule PVM.StateManager.Snapshot do
   Deserializes a snapshot from binary data.
   """
   @spec deserialize(binary()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Executes deserialize.
+
+iex> PVM.StateManager.Snapshot.deserialize(arg_1)
+    result
+
+iex> PVM.StateManager.Snapshot.deserialize(arg_2)
+    result
+
+iex> PVM.StateManager.Snapshot.deserialize(arg_3)
+    result
+  """
   def deserialize(binary) when is_binary(binary) do
     try do
       snapshot = :erlang.binary_to_term(binary)
@@ -157,6 +193,18 @@ defmodule PVM.StateManager.Snapshot do
   Gets snapshot size information.
   """
   @spec size_info(t()) :: map()
+  @doc """
+  Executes size info.
+
+iex> PVM.StateManager.Snapshot.size_info(match_1)
+    result
+
+iex> PVM.StateManager.Snapshot.size_info(match_2)
+    result
+
+iex> PVM.StateManager.Snapshot.size_info(match_3)
+    result
+  """
   def size_info(%__MODULE__{} = snapshot) do
     binary_size = :erlang.external_size(snapshot)
     register_count = length(snapshot.registers)
@@ -174,6 +222,18 @@ defmodule PVM.StateManager.Snapshot do
   Compares two snapshots for differences.
   """
   @spec diff(t(), t()) :: map()
+  @doc """
+  Executes diff.
+
+iex> PVM.StateManager.Snapshot.diff(match_1, match_1)
+    result
+
+iex> PVM.StateManager.Snapshot.diff(match_2, match_2)
+    result
+
+iex> PVM.StateManager.Snapshot.diff(match_3, match_3)
+    result
+  """
   def diff(%__MODULE__{} = snapshot1, %__MODULE__{} = snapshot2) do
     registers1 = get_registers(snapshot1) |> Enum.into(%{})
     registers2 = get_registers(snapshot2) |> Enum.into(%{})

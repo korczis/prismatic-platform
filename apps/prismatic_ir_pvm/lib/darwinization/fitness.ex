@@ -170,6 +170,18 @@ defmodule Darwinization.Fitness do
       # => 0.87
   """
   @spec compute_score(FitnessStats.t()) :: score()
+  @doc """
+  Computes score.
+
+iex> Darwinization.Fitness.compute_score(match_1)
+    result
+
+iex> Darwinization.Fitness.compute_score(match_2)
+    result
+
+iex> Darwinization.Fitness.compute_score(match_3)
+    result
+  """
   def compute_score(%FitnessStats{} = stats) do
     if stats.sample_count == 0 do
       0.0
@@ -219,6 +231,18 @@ defmodule Darwinization.Fitness do
       # }
   """
   @spec score_components(FitnessStats.t()) :: score_components()
+  @doc """
+  Executes score components.
+
+iex> Darwinization.Fitness.score_components(match_1)
+    result
+
+iex> Darwinization.Fitness.score_components(match_2)
+    result
+
+iex> Darwinization.Fitness.score_components(match_3)
+    result
+  """
   def score_components(%FitnessStats{} = stats) do
     if stats.sample_count == 0 do
       %{
@@ -264,6 +288,18 @@ defmodule Darwinization.Fitness do
       # => 0.95
   """
   @spec compute_success_rate_score(FitnessStats.t()) :: score()
+  @doc """
+  Computes success rate score.
+
+iex> Darwinization.Fitness.compute_success_rate_score(match_1)
+    result
+
+iex> Darwinization.Fitness.compute_success_rate_score(match_2)
+    result
+
+iex> Darwinization.Fitness.compute_success_rate_score(match_3)
+    result
+  """
   def compute_success_rate_score(%FitnessStats{} = stats) do
     total_executions = stats.success_count + stats.failure_count
 
@@ -286,6 +322,18 @@ defmodule Darwinization.Fitness do
       # => 0.78
   """
   @spec compute_performance_score(FitnessStats.t()) :: score()
+  @doc """
+  Computes performance score.
+
+iex> Darwinization.Fitness.compute_performance_score(match_1)
+    result
+
+iex> Darwinization.Fitness.compute_performance_score(match_2)
+    result
+
+iex> Darwinization.Fitness.compute_performance_score(match_3)
+    result
+  """
   def compute_performance_score(%FitnessStats{} = stats) do
     config = get_config()
     decay_factor = config.decay_factors.latency
@@ -315,6 +363,18 @@ defmodule Darwinization.Fitness do
       # => 0.89
   """
   @spec compute_cost_score(FitnessStats.t()) :: score()
+  @doc """
+  Computes cost score.
+
+iex> Darwinization.Fitness.compute_cost_score(match_1)
+    result
+
+iex> Darwinization.Fitness.compute_cost_score(match_2)
+    result
+
+iex> Darwinization.Fitness.compute_cost_score(match_3)
+    result
+  """
   def compute_cost_score(%FitnessStats{} = stats) do
     config = get_config()
     decay_factor = config.decay_factors.cost
@@ -350,6 +410,18 @@ defmodule Darwinization.Fitness do
       # With 10 errors: 1.0 - (10 * 0.1) = 0.0 (clamped)
   """
   @spec compute_quality_score(FitnessStats.t()) :: score()
+  @doc """
+  Computes quality score.
+
+iex> Darwinization.Fitness.compute_quality_score(match_1)
+    result
+
+iex> Darwinization.Fitness.compute_quality_score(match_2)
+    result
+
+iex> Darwinization.Fitness.compute_quality_score(match_3)
+    result
+  """
   def compute_quality_score(%FitnessStats{} = stats) do
     config = get_config()
     penalties = config.penalties
@@ -380,6 +452,18 @@ defmodule Darwinization.Fitness do
       # => [{best_lineage, best_stats}, {second_lineage, second_stats}]
   """
   @spec rank_lineages([{any(), FitnessStats.t()}]) :: [{any(), FitnessStats.t()}]
+  @doc """
+  Executes rank lineages.
+
+iex> Darwinization.Fitness.rank_lineages(arg_1)
+    result
+
+iex> Darwinization.Fitness.rank_lineages(arg_2)
+    result
+
+iex> Darwinization.Fitness.rank_lineages(arg_3)
+    result
+  """
   def rank_lineages(lineage_stats_pairs) when is_list(lineage_stats_pairs) do
     lineage_stats_pairs
     |> Enum.map(fn {lineage, stats} ->
@@ -473,6 +557,18 @@ defmodule Darwinization.Fitness do
       # => %{raw_fitness: 0.87, confidence: 0.2, effective_fitness: 0.174}
   """
   @spec compute_effective_fitness(FitnessStats.t()) :: effective_fitness()
+  @doc """
+  Computes effective fitness.
+
+iex> Darwinization.Fitness.compute_effective_fitness(match_1)
+    result
+
+iex> Darwinization.Fitness.compute_effective_fitness(match_2)
+    result
+
+iex> Darwinization.Fitness.compute_effective_fitness(match_3)
+    result
+  """
   def compute_effective_fitness(%FitnessStats{} = stats) do
     raw_fitness = compute_score(stats)
     confidence = compute_confidence_factor(stats)
@@ -505,6 +601,18 @@ defmodule Darwinization.Fitness do
       # => 0.5 (when sample_count = 50, full_confidence_samples = 100)
   """
   @spec compute_confidence_factor(FitnessStats.t()) :: score()
+  @doc """
+  Computes confidence factor.
+
+iex> Darwinization.Fitness.compute_confidence_factor(match_1)
+    result
+
+iex> Darwinization.Fitness.compute_confidence_factor(match_2)
+    result
+
+iex> Darwinization.Fitness.compute_confidence_factor(match_3)
+    result
+  """
   def compute_confidence_factor(%FitnessStats{} = stats) do
     config = get_config()
     full_confidence_samples = config.confidence.full_confidence_samples
@@ -590,6 +698,18 @@ defmodule Darwinization.Fitness do
       # => 0.5
   """
   @spec normalize(number(), number()) :: score()
+  @doc """
+  Executes normalize.
+
+iex> Darwinization.Fitness.normalize(arg_1, arg_1)
+    result
+
+iex> Darwinization.Fitness.normalize(arg_2, arg_2)
+    result
+
+iex> Darwinization.Fitness.normalize(arg_3, arg_3)
+    result
+  """
   def normalize(value, max_value) when is_number(value) and is_number(max_value) do
     cond do
       max_value <= 0 -> 0.0
@@ -617,6 +737,18 @@ defmodule Darwinization.Fitness do
       # => 0.9
   """
   @spec normalize_latency(number(), number()) :: score()
+  @doc """
+  Executes normalize latency.
+
+iex> Darwinization.Fitness.normalize_latency(arg_1, arg_1)
+    result
+
+iex> Darwinization.Fitness.normalize_latency(arg_2, arg_2)
+    result
+
+iex> Darwinization.Fitness.normalize_latency(arg_3, arg_3)
+    result
+  """
   def normalize_latency(latency_ms, max_latency_ms) when is_number(latency_ms) do
     1.0 - normalize(latency_ms, max_latency_ms)
   end
@@ -639,6 +771,18 @@ defmodule Darwinization.Fitness do
       # => 0.9
   """
   @spec normalize_cost(number(), number()) :: score()
+  @doc """
+  Executes normalize cost.
+
+iex> Darwinization.Fitness.normalize_cost(arg_1, arg_1)
+    result
+
+iex> Darwinization.Fitness.normalize_cost(arg_2, arg_2)
+    result
+
+iex> Darwinization.Fitness.normalize_cost(arg_3, arg_3)
+    result
+  """
   def normalize_cost(cost, max_cost) when is_number(cost) do
     1.0 - normalize(cost, max_cost)
   end

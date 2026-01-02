@@ -253,6 +253,18 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
   Adds a discussion point to an ongoing deliberation.
   """
   @spec add_discussion_point(map(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Adds discussion point given deliberation and given agent id and given point.
+
+iex> PrismaticMonteCarlo.SocietiesIntegration.add_discussion_point(arg_1, "id_1", arg_1)
+    result
+
+iex> PrismaticMonteCarlo.SocietiesIntegration.add_discussion_point(arg_2, "id_2", arg_2)
+    result
+
+iex> PrismaticMonteCarlo.SocietiesIntegration.add_discussion_point(arg_3, "id_3", arg_3)
+    result
+  """
   def add_discussion_point(deliberation, agent_id, point) do
     discussion_point = %{
       agent_id: agent_id,
@@ -272,6 +284,18 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
   Finalizes a deliberation and produces a summary.
   """
   @spec finalize_deliberation(map()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes finalize deliberation.
+
+iex> PrismaticMonteCarlo.SocietiesIntegration.finalize_deliberation(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.SocietiesIntegration.finalize_deliberation(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.SocietiesIntegration.finalize_deliberation(arg_3)
+    result
+  """
   def finalize_deliberation(deliberation) do
     summary = %{
       total_votes: length(deliberation.agent_votes),
@@ -292,6 +316,18 @@ defmodule PrismaticMonteCarlo.SocietiesIntegration do
   Gets society configuration for Monte Carlo simulations.
   """
   @spec get_society_config(String.t()) :: {:ok, map()} | {:error, :not_found}
+  @doc """
+  Gets society config given society id.
+
+iex> PrismaticMonteCarlo.SocietiesIntegration.get_society_config("id_1")
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.SocietiesIntegration.get_society_config("id_2")
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.SocietiesIntegration.get_society_config("id_3")
+    {:ok, result}
+  """
   def get_society_config(society_id) do
     # Default configurations for common society types
     configs = %{

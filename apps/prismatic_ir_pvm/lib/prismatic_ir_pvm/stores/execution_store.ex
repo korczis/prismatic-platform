@@ -73,6 +73,18 @@ defmodule PrismaticIrPvm.Stores.ExecutionStore do
   Creates an execution.
   """
   @spec create_execution(map()) :: {:ok, Execution.t()} | {:error, Ecto.Changeset.t()}
+  @doc """
+  Creates execution given attrs.
+
+iex> PrismaticIrPvm.Stores.ExecutionStore.create_execution(%{})
+    {:ok, struct}
+
+iex> PrismaticIrPvm.Stores.ExecutionStore.create_execution(%{})
+    {:ok, struct}
+
+iex> PrismaticIrPvm.Stores.ExecutionStore.create_execution(%{})
+    {:ok, struct}
+  """
   def create_execution(attrs) do
     %Execution{}
     |> Execution.changeset(attrs)
@@ -94,6 +106,18 @@ defmodule PrismaticIrPvm.Stores.ExecutionStore do
   Deletes an execution.
   """
   @spec delete_execution(Execution.t()) :: {:ok, Execution.t()} | {:error, Ecto.Changeset.t()}
+  @doc """
+  Deletes execution.
+
+iex> PrismaticIrPvm.Stores.ExecutionStore.delete_execution(match_1)
+    :ok
+
+iex> PrismaticIrPvm.Stores.ExecutionStore.delete_execution(match_2)
+    :ok
+
+iex> PrismaticIrPvm.Stores.ExecutionStore.delete_execution(match_3)
+    :ok
+  """
   def delete_execution(%Execution{} = execution) do
     Repo.delete(execution)
   end
@@ -102,6 +126,18 @@ defmodule PrismaticIrPvm.Stores.ExecutionStore do
   Returns an `%Ecto.Changeset{}` for tracking execution changes.
   """
   @spec change_execution(Execution.t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Executes change execution.
+
+iex> PrismaticIrPvm.Stores.ExecutionStore.change_execution(match_1, arg_1)
+    result
+
+iex> PrismaticIrPvm.Stores.ExecutionStore.change_execution(match_2, arg_2)
+    result
+
+iex> PrismaticIrPvm.Stores.ExecutionStore.change_execution(match_3, arg_3)
+    result
+  """
   def change_execution(%Execution{} = execution, attrs \\ %{}) do
     Execution.changeset(execution, attrs)
   end

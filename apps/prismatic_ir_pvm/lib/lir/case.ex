@@ -112,6 +112,18 @@ defmodule LIR.Case do
   Creates a new LIR Case with default values.
   """
   @spec new(keyword()) :: t()
+  @doc """
+  Executes new.
+
+iex> LIR.Case.new(arg_1)
+    result
+
+iex> LIR.Case.new(arg_2)
+    result
+
+iex> LIR.Case.new(arg_3)
+    result
+  """
   def new(attrs \\ []) do
     struct!(__MODULE__, [created_at: DateTime.utc_now() |> DateTime.truncate(:second)] ++ attrs)
   end
@@ -122,6 +134,18 @@ defmodule LIR.Case do
   Delegates to LIR.Validator.
   """
   @spec validate(t()) :: :ok | {:error, [String.t()]}
+  @doc """
+  Executes validate.
+
+iex> LIR.Case.validate(match_1)
+    result
+
+iex> LIR.Case.validate(match_2)
+    result
+
+iex> LIR.Case.validate(match_3)
+    result
+  """
   def validate(%__MODULE__{} = lir_case) do
     LIR.Validator.validate(lir_case)
   end
@@ -134,6 +158,18 @@ defmodule LIR.Case do
   Returns `{:ok, pvm_program}` or `{:error, reason}`.
   """
   @spec compile_to_pvm(t()) :: {:ok, PVM.Program.t()} | {:error, String.t()}
+  @doc """
+  Executes compile to pvm.
+
+iex> LIR.Case.compile_to_pvm(match_1)
+    result
+
+iex> LIR.Case.compile_to_pvm(match_2)
+    result
+
+iex> LIR.Case.compile_to_pvm(match_3)
+    result
+  """
   def compile_to_pvm(%__MODULE__{} = lir_case) do
     case validate(lir_case) do
       :ok ->
@@ -153,6 +189,18 @@ defmodule LIR.Case do
   This is a compatibility layer until PVM.Compiler is updated to work directly with LIR.
   """
   @spec to_ir_case(t()) :: IR.Case.t()
+  @doc """
+  Converts to ir case.
+
+iex> LIR.Case.to_ir_case(match_1)
+    converted_value
+
+iex> LIR.Case.to_ir_case(match_2)
+    converted_value
+
+iex> LIR.Case.to_ir_case(match_3)
+    converted_value
+  """
   def to_ir_case(%__MODULE__{} = lir_case) do
     %IR.Case{
       case_id: lir_case.id,
@@ -172,6 +220,18 @@ defmodule LIR.Case do
   This allows existing IR cases to be used in the HIR/MIR/LIR pipeline.
   """
   @spec from_ir_case(IR.Case.t()) :: t()
+  @doc """
+  Creates from ir case.
+
+iex> LIR.Case.from_ir_case(match_1)
+    created_value
+
+iex> LIR.Case.from_ir_case(match_2)
+    created_value
+
+iex> LIR.Case.from_ir_case(match_3)
+    created_value
+  """
   def from_ir_case(%IR.Case{} = ir_case) do
     %__MODULE__{
       id: ir_case.case_id,

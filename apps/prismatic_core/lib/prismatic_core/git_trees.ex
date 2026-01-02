@@ -70,6 +70,18 @@ defmodule PrismaticCore.GitTrees do
       {:ok, entries} = GitTrees.list_dir(".aiad/agents/")
   """
   @spec list_dir(String.t(), keyword()) :: {:ok, file_list()} | {:error, term()}
+  @doc """
+  Lists dir given path.
+
+iex> PrismaticCore.GitTrees.list_dir("/path/to/file_1", arg_1)
+    [...]
+
+iex> PrismaticCore.GitTrees.list_dir("/path/to/file_2", arg_2)
+    [...]
+
+iex> PrismaticCore.GitTrees.list_dir("/path/to/file_3", arg_3)
+    [...]
+  """
   def list_dir(path, opts \\ []) do
     case git_ls_tree_dir(path) do
       {:ok, entries} ->
@@ -104,6 +116,18 @@ defmodule PrismaticCore.GitTrees do
       {:ok, files} = GitTrees.find_files("apps/", ~r/controller.*\\.ex$/)
   """
   @spec find_files(String.t(), Regex.t()) :: {:ok, file_list()} | {:error, term()}
+  @doc """
+  Finds files given path and given regex.
+
+iex> PrismaticCore.GitTrees.find_files("/path/to/file_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticCore.GitTrees.find_files("/path/to/file_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticCore.GitTrees.find_files("/path/to/file_3", arg_3)
+    {:ok, result}
+  """
   def find_files(path, regex) do
     case list_files(path) do
       {:ok, files} ->
@@ -123,6 +147,18 @@ defmodule PrismaticCore.GitTrees do
       {:ok, dirs} = GitTrees.list_subdirs("apps/")
   """
   @spec list_subdirs(String.t()) :: {:ok, file_list()} | {:error, term()}
+  @doc """
+  Lists subdirs given path.
+
+iex> PrismaticCore.GitTrees.list_subdirs("/path/to/file_1")
+    [...]
+
+iex> PrismaticCore.GitTrees.list_subdirs("/path/to/file_2")
+    [...]
+
+iex> PrismaticCore.GitTrees.list_subdirs("/path/to/file_3")
+    [...]
+  """
   def list_subdirs(path) do
     case git_ls_tree_dirs(path) do
       {:ok, dirs} -> {:ok, dirs}

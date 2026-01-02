@@ -176,6 +176,18 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   Starts the cluster coordinator GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -184,6 +196,18 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   Joins the cluster with specified node configuration.
   """
   @spec join_cluster(map()) :: :ok | {:error, term()}
+  @doc """
+  Executes join cluster.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.join_cluster(%{})
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.join_cluster(%{})
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.join_cluster(%{})
+    result
+  """
   def join_cluster(node_config) do
     GenServer.call(__MODULE__, {:join_cluster, node_config}, 30_000)
   end
@@ -208,6 +232,18 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   Transfers leadership to another node.
   """
   @spec transfer_leadership(node_id()) :: :ok | {:error, term()}
+  @doc """
+  Executes transfer leadership.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.transfer_leadership("id_1")
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.transfer_leadership("id_2")
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.transfer_leadership("id_3")
+    result
+  """
   def transfer_leadership(target_node_id) do
     GenServer.call(__MODULE__, {:transfer_leadership, target_node_id}, 30_000)
   end
@@ -216,6 +252,18 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   Notifies coordinator that a node joined the cluster.
   """
   @spec notify_node_joined(node_id()) :: :ok
+  @doc """
+  Notifies node joined given node id.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_joined("id_1")
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_joined("id_2")
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_joined("id_3")
+    result
+  """
   def notify_node_joined(node_id) do
     GenServer.cast(__MODULE__, {:node_joined, node_id})
   end
@@ -224,6 +272,18 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   Notifies coordinator that a node left the cluster.
   """
   @spec notify_node_left(node_id()) :: :ok
+  @doc """
+  Notifies node left given node id.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_left("id_1")
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_left("id_2")
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.notify_node_left("id_3")
+    result
+  """
   def notify_node_left(node_id) do
     GenServer.cast(__MODULE__, {:node_left, node_id})
   end
@@ -232,6 +292,18 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   Submits work item for orchestration.
   """
   @spec submit_work(work_item()) :: :ok | {:error, term()}
+  @doc """
+  Executes submit work.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.submit_work(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.submit_work(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.submit_work(arg_3)
+    result
+  """
   def submit_work(work_item) do
     GenServer.call(__MODULE__, {:submit_work, work_item}, 30_000)
   end
@@ -255,6 +327,19 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   # Server Callbacks
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.init([])
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.init([])
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.init([])
+    result
+  """
   def init(_opts) do
     Logger.info("[ClusterCoordinator] Initializing cluster coordinator")
 
@@ -314,6 +399,19 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   end
 
   @impl GenServer
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:get_topology, _from, state) do
     topology = build_topology(state)
     {:reply, {:ok, topology}, %{state | topology_cache: topology}}
@@ -454,6 +552,19 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.handle_info(:value, %{})
+    result
+  """
   def handle_info(:election_timeout, state) do
     if state.role == :follower and state.leader_id == nil do
       Logger.info("[ClusterCoordinator] Election timeout, becoming candidate")
@@ -636,6 +747,18 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   Receives heartbeat from leader. Called via RPC from remote nodes.
   """
   @spec receive_heartbeat(map()) :: :ok
+  @doc """
+  Receives heartbeat given heartbeat message.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_heartbeat(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_heartbeat(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_heartbeat(arg_3)
+    result
+  """
   def receive_heartbeat(heartbeat_message) do
     GenServer.cast(__MODULE__, {:receive_heartbeat, heartbeat_message})
   end
@@ -668,6 +791,18 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   Accepts leadership transfer. Called via RPC from outgoing leader.
   """
   @spec accept_leadership(map()) :: :ok
+  @doc """
+  Executes accept leadership.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.accept_leadership(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.accept_leadership(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.accept_leadership(arg_3)
+    result
+  """
   def accept_leadership(notification) do
     GenServer.cast(__MODULE__, {:accept_leadership, notification})
   end
@@ -728,6 +863,18 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   Executes work on this node. Called via RPC from leader.
   """
   @spec execute_work(map()) :: :ok | {:error, term()}
+  @doc """
+  Executes work given work message.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.execute_work(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.execute_work(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.execute_work(arg_3)
+    result
+  """
   def execute_work(work_message) do
     Logger.info("[ClusterCoordinator] Executing work #{work_message.work_item.id}")
     process_work_locally(work_message.work_item)
@@ -850,6 +997,18 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   Receives topology update from leader. Called via RPC.
   """
   @spec receive_topology(map()) :: :ok
+  @doc """
+  Receives topology given topology message.
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_topology(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_topology(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.ClusterCoordinator.receive_topology(arg_3)
+    result
+  """
   def receive_topology(topology_message) do
     GenServer.cast(__MODULE__, {:receive_topology, topology_message})
   end

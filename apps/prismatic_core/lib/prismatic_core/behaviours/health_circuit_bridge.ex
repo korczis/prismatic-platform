@@ -361,6 +361,18 @@ defmodule PrismaticCore.Behaviours.HealthCircuitBridge do
   Updated bridge state.
   """
   @spec sync(module()) :: bridge_state()
+  @doc """
+  Executes sync.
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.sync(arg_1)
+    result
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.sync(arg_2)
+    result
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.sync(arg_3)
+    result
+  """
   def sync(module) do
     config = module.config()
 
@@ -437,6 +449,18 @@ defmodule PrismaticCore.Behaviours.HealthCircuitBridge do
   `{:ok, result}` or `{:error, reason}`.
   """
   @spec execute(module(), (-> term()), keyword()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes execute.
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.execute(arg_1, fn x -> x end, arg_1)
+    result
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.execute(arg_2, fn x -> x end, arg_2)
+    result
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.execute(arg_3, fn x -> x end, arg_3)
+    result
+  """
   def execute(module, fun, opts \\ []) do
     fallback = Keyword.get(opts, :fallback, fn -> {:error, :circuit_open} end)
     timeout = Keyword.get(opts, :timeout, 5_000)
@@ -483,6 +507,18 @@ defmodule PrismaticCore.Behaviours.HealthCircuitBridge do
   Current bridge state.
   """
   @spec get_state(module()) :: bridge_state()
+  @doc """
+  Gets state given module.
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.get_state(arg_1)
+    {:ok, result}
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.get_state(arg_2)
+    {:ok, result}
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.get_state(arg_3)
+    {:ok, result}
+  """
   def get_state(module) do
     key = state_key(module)
 
@@ -510,6 +546,18 @@ defmodule PrismaticCore.Behaviours.HealthCircuitBridge do
   `{:ok, pid}` or `{:error, reason}`.
   """
   @spec start_monitor(module(), keyword()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts monitor given module.
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.start_monitor(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.start_monitor(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Behaviours.HealthCircuitBridge.start_monitor(arg_3, arg_3)
+    result
+  """
   def start_monitor(module, opts \\ []) do
     config = module.config()
     interval = Keyword.get(opts, :interval_ms, config.sync_interval_ms)

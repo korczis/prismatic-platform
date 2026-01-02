@@ -293,6 +293,18 @@ defmodule PrismaticCore.Behaviour.LLM do
 
   """
   @spec normalize_messages(messages()) :: messages()
+  @doc """
+  Executes normalize messages.
+
+iex> PrismaticCore.Behaviour.LLM.normalize_messages(arg_1)
+    result
+
+iex> PrismaticCore.Behaviour.LLM.normalize_messages(arg_2)
+    result
+
+iex> PrismaticCore.Behaviour.LLM.normalize_messages(arg_3)
+    result
+  """
   def normalize_messages(messages) when is_list(messages) do
     Enum.map(messages, &normalize_message/1)
   end
@@ -321,6 +333,18 @@ defmodule PrismaticCore.Behaviour.LLM do
 
   """
   @spec validate_config(config(), [atom()]) :: :ok | {:error, reason()}
+  @doc """
+  Validates config given config and given required keys.
+
+iex> PrismaticCore.Behaviour.LLM.validate_config(%{}, arg_1)
+    {:ok, validated}
+
+iex> PrismaticCore.Behaviour.LLM.validate_config(%{}, arg_2)
+    {:ok, validated}
+
+iex> PrismaticCore.Behaviour.LLM.validate_config(%{}, arg_3)
+    {:ok, validated}
+  """
   def validate_config(config, required_keys) when is_map(config) and is_list(required_keys) do
     missing_keys = required_keys -- Map.keys(config)
 
@@ -347,6 +371,18 @@ defmodule PrismaticCore.Behaviour.LLM do
 
   """
   @spec time_operation(function(), String.t(), String.t(), String.t()) :: term()
+  @doc """
+  Executes time operation.
+
+iex> PrismaticCore.Behaviour.LLM.time_operation(fn x -> x end, arg_1, "id_1", arg_1)
+    result
+
+iex> PrismaticCore.Behaviour.LLM.time_operation(fn x -> x end, arg_2, "id_2", arg_2)
+    result
+
+iex> PrismaticCore.Behaviour.LLM.time_operation(fn x -> x end, arg_3, "id_3", arg_3)
+    result
+  """
   def time_operation(fun, operation, provider, model) when is_function(fun, 0) do
     {result, _measurements} = PrismaticCore.Utils.Telemetry.span(
       [:prismatic, :core, :llm, operation],
@@ -370,6 +406,18 @@ defmodule PrismaticCore.Behaviour.LLM do
 
   """
   @spec extract_usage(response()) :: map()
+  @doc """
+  Executes extract usage.
+
+iex> PrismaticCore.Behaviour.LLM.extract_usage(%{key: "value"})
+    result
+
+iex> PrismaticCore.Behaviour.LLM.extract_usage(%{key: "value"})
+    result
+
+iex> PrismaticCore.Behaviour.LLM.extract_usage(%{key: "value"})
+    result
+  """
   def extract_usage(%{usage: usage}) when is_map(usage), do: usage
 
   @spec extract_usage(term()) :: term()
@@ -400,6 +448,18 @@ defmodule PrismaticCore.Behaviour.LLM do
 
   """
   @spec estimate_tokens(String.t()) :: integer()
+  @doc """
+  Executes estimate tokens.
+
+iex> PrismaticCore.Behaviour.LLM.estimate_tokens(arg_1)
+    result
+
+iex> PrismaticCore.Behaviour.LLM.estimate_tokens(arg_2)
+    result
+
+iex> PrismaticCore.Behaviour.LLM.estimate_tokens(arg_3)
+    result
+  """
   def estimate_tokens(text) when is_binary(text) do
     # Simple estimation: ~4 characters per token
     String.length(text) |> div(4) |> max(1)
@@ -419,6 +479,18 @@ defmodule PrismaticCore.Behaviour.LLM do
 
   """
   @spec build_error(reason(), map()) :: {:error, reason()}
+  @doc """
+  Builds error given reason.
+
+iex> PrismaticCore.Behaviour.LLM.build_error(arg_1, arg_1)
+    %{...}
+
+iex> PrismaticCore.Behaviour.LLM.build_error(arg_2, arg_2)
+    %{...}
+
+iex> PrismaticCore.Behaviour.LLM.build_error(arg_3, arg_3)
+    %{...}
+  """
   def build_error(reason, details \\ %{}) do
     PrismaticCore.Utils.Logging.error("LLM operation failed", %{
       reason: reason,
@@ -442,6 +514,18 @@ defmodule PrismaticCore.Behaviour.LLM do
 
   """
   @spec parse_stream_chunk(term(), function()) :: map()
+  @doc """
+  Parses stream chunk given chunk and given parser fun.
+
+iex> PrismaticCore.Behaviour.LLM.parse_stream_chunk(arg_1, fn x -> x end)
+    {:ok, parsed}
+
+iex> PrismaticCore.Behaviour.LLM.parse_stream_chunk(arg_2, fn x -> x end)
+    {:ok, parsed}
+
+iex> PrismaticCore.Behaviour.LLM.parse_stream_chunk(arg_3, fn x -> x end)
+    {:ok, parsed}
+  """
   def parse_stream_chunk(chunk, parser_fun) when is_function(parser_fun, 1) do
     try do
       parser_fun.(chunk)

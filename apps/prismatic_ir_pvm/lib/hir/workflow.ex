@@ -225,6 +225,18 @@ defmodule HIR.Workflow do
   - Constraints must be reasonable
   """
   @spec validate(t()) :: :ok | {:error, [String.t()]}
+  @doc """
+  Executes validate.
+
+iex> HIR.Workflow.validate(match_1)
+    result
+
+iex> HIR.Workflow.validate(match_2)
+    result
+
+iex> HIR.Workflow.validate(match_3)
+    result
+  """
   def validate(%__MODULE__{} = workflow) do
     errors = []
 
@@ -251,6 +263,18 @@ defmodule HIR.Workflow do
   Returns `{:ok, mir_plan}` or `{:error, reason}`.
   """
   @spec compile_to_mir(t()) :: {:ok, MIR.Plan.t()} | {:error, String.t()}
+  @doc """
+  Executes compile to mir.
+
+iex> HIR.Workflow.compile_to_mir(match_1)
+    result
+
+iex> HIR.Workflow.compile_to_mir(match_2)
+    result
+
+iex> HIR.Workflow.compile_to_mir(match_3)
+    result
+  """
   def compile_to_mir(%__MODULE__{} = workflow) do
     case validate(workflow) do
       :ok ->

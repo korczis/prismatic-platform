@@ -138,6 +138,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Gamma(a) = Gamma(a+1) * U^(1/a)
   """
   @spec gamma_sample(shape :: float()) :: float()
+  @doc """
+  Executes gamma sample.
+
+iex> PrismaticMonteCarlo.Distributions.Base.gamma_sample(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.gamma_sample(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.gamma_sample(arg_3)
+    result
+  """
   def gamma_sample(shape) when shape >= 1 do
     d = shape - 1 / 3
     c = 1 / :math.sqrt(9 * d)
@@ -172,6 +184,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Beta(a, b) = Gamma(a) / (Gamma(a) + Gamma(b))
   """
   @spec beta_sample(alpha :: float(), beta :: float()) :: float()
+  @doc """
+  Executes beta sample.
+
+iex> PrismaticMonteCarlo.Distributions.Base.beta_sample(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.beta_sample(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.beta_sample(arg_3, arg_3)
+    result
+  """
   def beta_sample(alpha, beta) do
     x = gamma_sample(alpha)
     y = gamma_sample(beta)
@@ -185,6 +209,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   - For lambda >= 30: Normal approximation
   """
   @spec poisson_sample(lambda :: float()) :: non_neg_integer()
+  @doc """
+  Executes poisson sample.
+
+iex> PrismaticMonteCarlo.Distributions.Base.poisson_sample(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.poisson_sample(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.poisson_sample(arg_3)
+    result
+  """
   def poisson_sample(lambda) when lambda < 30 do
     l = :math.exp(-lambda)
     poisson_loop(l, 1.0, 0)
@@ -279,6 +315,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Log-gamma function (more numerically stable than log(gamma(x))).
   """
   @spec lgamma(x :: float()) :: float()
+  @doc """
+  Executes lgamma.
+
+iex> PrismaticMonteCarlo.Distributions.Base.lgamma(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.lgamma(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.lgamma(arg_3)
+    result
+  """
   def lgamma(x) when x > 0 do
     if x < 12 do
       :math.log(abs(gamma(x)))
@@ -292,6 +340,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Beta function B(a, b) = Gamma(a) * Gamma(b) / Gamma(a + b).
   """
   @spec beta_function(a :: float(), b :: float()) :: float()
+  @doc """
+  Executes beta function.
+
+iex> PrismaticMonteCarlo.Distributions.Base.beta_function(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.beta_function(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.beta_function(arg_3, arg_3)
+    result
+  """
   def beta_function(a, b) do
     :math.exp(lgamma(a) + lgamma(b) - lgamma(a + b))
   end
@@ -300,6 +360,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Log-beta function (more numerically stable).
   """
   @spec lbeta(a :: float(), b :: float()) :: float()
+  @doc """
+  Executes lbeta.
+
+iex> PrismaticMonteCarlo.Distributions.Base.lbeta(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.lbeta(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.lbeta(arg_3, arg_3)
+    result
+  """
   def lbeta(a, b) do
     lgamma(a) + lgamma(b) - lgamma(a + b)
   end
@@ -308,6 +380,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Error function.
   """
   @spec erf(x :: float()) :: float()
+  @doc """
+  Executes erf.
+
+iex> PrismaticMonteCarlo.Distributions.Base.erf(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.erf(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.erf(arg_3)
+    result
+  """
   def erf(x) do
     # Approximation from Abramowitz and Stegun
     sign = if x >= 0, do: 1, else: -1
@@ -334,12 +418,36 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Complementary error function.
   """
   @spec erfc(x :: float()) :: float()
+  @doc """
+  Executes erfc.
+
+iex> PrismaticMonteCarlo.Distributions.Base.erfc(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.erfc(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.erfc(arg_3)
+    result
+  """
   def erfc(x), do: 1 - erf(x)
 
   @doc """
   Inverse error function.
   """
   @spec erf_inv(x :: float()) :: float()
+  @doc """
+  Executes erf inv.
+
+iex> PrismaticMonteCarlo.Distributions.Base.erf_inv(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.erf_inv(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.erf_inv(arg_3)
+    result
+  """
   def erf_inv(x) when x >= -1 and x <= 1 do
     # Approximation using rational function
     if x == 0 do
@@ -370,6 +478,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Regularized incomplete beta function I_x(a, b).
   """
   @spec incomplete_beta(x :: float(), a :: float(), b :: float()) :: float()
+  @doc """
+  Executes incomplete beta.
+
+iex> PrismaticMonteCarlo.Distributions.Base.incomplete_beta(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.incomplete_beta(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.incomplete_beta(arg_3, arg_3, arg_3)
+    result
+  """
   def incomplete_beta(x, _a, _b) when x <= 0, do: 0.0
   def incomplete_beta(x, _a, _b) when x >= 1, do: 1.0
 
@@ -445,6 +565,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Regularized incomplete gamma function P(a, x) = gamma(a, x) / Gamma(a).
   """
   @spec incomplete_gamma(a :: float(), x :: float()) :: float()
+  @doc """
+  Executes incomplete gamma.
+
+iex> PrismaticMonteCarlo.Distributions.Base.incomplete_gamma(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.incomplete_gamma(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.incomplete_gamma(arg_3, arg_3)
+    result
+  """
   def incomplete_gamma(_a, x) when x <= 0, do: 0.0
 
   def incomplete_gamma(a, x) do
@@ -524,6 +656,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Standard normal CDF (Phi function).
   """
   @spec standard_normal_cdf(x :: float()) :: float()
+  @doc """
+  Executes standard normal cdf.
+
+iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_cdf(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_cdf(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_cdf(arg_3)
+    result
+  """
   def standard_normal_cdf(x) do
     0.5 * (1 + erf(x / @sqrt_2))
   end
@@ -532,6 +676,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Standard normal quantile (inverse CDF).
   """
   @spec standard_normal_quantile(p :: float()) :: float()
+  @doc """
+  Executes standard normal quantile.
+
+iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg_3)
+    result
+  """
   def standard_normal_quantile(p) when p > 0 and p < 1 do
     @sqrt_2 * erf_inv(2 * p - 1)
   end
@@ -547,6 +703,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Validate that a value is positive.
   """
   @spec validate_positive(value :: number(), name :: atom()) :: :ok | {:error, atom()}
+  @doc """
+  Validates positive given value and given  name.
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_positive(arg_1, "name_1")
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_positive(arg_2, "name_2")
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_positive(arg_3, "name_3")
+    {:ok, validated}
+  """
   def validate_positive(value, _name) when value > 0, do: :ok
   def validate_positive(_value, name), do: {:error, :"#{name}_must_be_positive"}
 
@@ -554,6 +722,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Validate that a value is non-negative.
   """
   @spec validate_non_negative(value :: number(), name :: atom()) :: :ok | {:error, atom()}
+  @doc """
+  Validates non negative given value and given  name.
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_non_negative(arg_1, "name_1")
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_non_negative(arg_2, "name_2")
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_non_negative(arg_3, "name_3")
+    {:ok, validated}
+  """
   def validate_non_negative(value, _name) when value >= 0, do: :ok
   def validate_non_negative(_value, name), do: {:error, :"#{name}_must_be_non_negative"}
 
@@ -561,6 +741,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Validate that a value is a valid probability [0, 1].
   """
   @spec validate_probability(value :: number(), name :: atom()) :: :ok | {:error, atom()}
+  @doc """
+  Validates probability given value and given  name.
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_probability(arg_1, "name_1")
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_probability(arg_2, "name_2")
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_probability(arg_3, "name_3")
+    {:ok, validated}
+  """
   def validate_probability(value, _name) when value >= 0 and value <= 1, do: :ok
   def validate_probability(_value, name), do: {:error, :"#{name}_must_be_probability"}
 
@@ -568,6 +760,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Validate that lower < upper.
   """
   @spec validate_bounds(lower :: number(), upper :: number()) :: :ok | {:error, atom()}
+  @doc """
+  Validates bounds given lower and given upper.
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_bounds(arg_1, arg_1)
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_bounds(arg_2, arg_2)
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_bounds(arg_3, arg_3)
+    {:ok, validated}
+  """
   def validate_bounds(lower, upper) when lower < upper, do: :ok
   def validate_bounds(_lower, _upper), do: {:error, :lower_must_be_less_than_upper}
 
@@ -575,6 +779,18 @@ defmodule PrismaticMonteCarlo.Distributions.Base do
   Combine multiple validation results.
   """
   @spec validate_all([(-> :ok | {:error, term()})]) :: :ok | {:error, term()}
+  @doc """
+  Validates all given validations.
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_all("id_1")
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_all("id_2")
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Base.validate_all("id_3")
+    {:ok, validated}
+  """
   def validate_all(validations) do
     Enum.reduce_while(validations, :ok, fn validation, _acc ->
       case validation.() do

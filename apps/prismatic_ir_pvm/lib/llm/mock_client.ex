@@ -16,6 +16,18 @@ defmodule LLM.MockClient do
   """
   @impl true
   @spec generate(String.t(), keyword()) :: {:ok, String.t()} | {:error, String.t()}
+  @doc """
+  Executes generate.
+
+iex> LLM.MockClient.generate(arg_1, arg_1)
+    result
+
+iex> LLM.MockClient.generate(arg_2, arg_2)
+    result
+
+iex> LLM.MockClient.generate(arg_3, arg_3)
+    result
+  """
   def generate(prompt, _opts \\ []) do
     # Extract workflow description from prompt
     workflow = extract_workflow(prompt)

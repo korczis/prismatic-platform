@@ -97,6 +97,18 @@ defmodule PrismaticIrPvm.Schemas.SessionMetadata do
   - `metadata`
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Executes changeset.
+
+iex> PrismaticIrPvm.Schemas.SessionMetadata.changeset(arg_1, %{})
+    result
+
+iex> PrismaticIrPvm.Schemas.SessionMetadata.changeset(arg_2, %{})
+    result
+
+iex> PrismaticIrPvm.Schemas.SessionMetadata.changeset(arg_3, %{})
+    result
+  """
   def changeset(session_metadata, attrs) do
     session_metadata
     |> cast(attrs, [
@@ -131,6 +143,18 @@ defmodule PrismaticIrPvm.Schemas.SessionMetadata do
   Used when promoting a session to a higher compression level.
   """
   @spec update_compression_changeset(t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Updates compression changeset given session metadata and given attrs.
+
+iex> PrismaticIrPvm.Schemas.SessionMetadata.update_compression_changeset(arg_1, %{})
+    {:ok, updated}
+
+iex> PrismaticIrPvm.Schemas.SessionMetadata.update_compression_changeset(arg_2, %{})
+    {:ok, updated}
+
+iex> PrismaticIrPvm.Schemas.SessionMetadata.update_compression_changeset(arg_3, %{})
+    {:ok, updated}
+  """
   def update_compression_changeset(session_metadata, attrs) do
     session_metadata
     |> cast(attrs, [

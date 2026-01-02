@@ -77,6 +77,18 @@ defmodule PVM.Checkpoint.Serializer do
   - `:include_metadata` - Include timestamp and other metadata (default: true)
   """
   @spec serialize(map(), keyword()) :: {:ok, binary()} | {:error, term()}
+  @doc """
+  Executes serialize.
+
+iex> PVM.Checkpoint.Serializer.serialize(%{}, arg_1)
+    result
+
+iex> PVM.Checkpoint.Serializer.serialize(%{}, arg_2)
+    result
+
+iex> PVM.Checkpoint.Serializer.serialize(%{}, arg_3)
+    result
+  """
   def serialize(state, opts \\ []) do
     format = Keyword.get(opts, :format, :erlang_term)
     compress = Keyword.get(opts, :compress, format == :compressed_term)
@@ -136,6 +148,18 @@ defmodule PVM.Checkpoint.Serializer do
   Automatically detects format from magic bytes.
   """
   @spec deserialize(binary()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes deserialize.
+
+iex> PVM.Checkpoint.Serializer.deserialize(arg_1)
+    result
+
+iex> PVM.Checkpoint.Serializer.deserialize(arg_2)
+    result
+
+iex> PVM.Checkpoint.Serializer.deserialize(arg_3)
+    result
+  """
   def deserialize(binary) when is_binary(binary) and byte_size(binary) > 2 do
     try do
       # Extract magic bytes
@@ -179,6 +203,18 @@ defmodule PVM.Checkpoint.Serializer do
   Exports execution state to JSON string.
   """
   @spec to_json(map()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Converts to json given state.
+
+iex> PVM.Checkpoint.Serializer.to_json(%{})
+    converted_value
+
+iex> PVM.Checkpoint.Serializer.to_json(%{})
+    converted_value
+
+iex> PVM.Checkpoint.Serializer.to_json(%{})
+    converted_value
+  """
   def to_json(state) do
     case serialize(state, format: :json, compress: false) do
       {:ok, binary} ->
@@ -196,6 +232,18 @@ defmodule PVM.Checkpoint.Serializer do
   Imports execution state from JSON string.
   """
   @spec from_json(String.t()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Creates from json given json string.
+
+iex> PVM.Checkpoint.Serializer.from_json(arg_1)
+    created_value
+
+iex> PVM.Checkpoint.Serializer.from_json(arg_2)
+    created_value
+
+iex> PVM.Checkpoint.Serializer.from_json(arg_3)
+    created_value
+  """
   def from_json(json_string) when is_binary(json_string) do
     try do
       decoded = Jason.decode!(json_string)
@@ -233,6 +281,18 @@ defmodule PVM.Checkpoint.Serializer do
   Gets format information from serialized binary.
   """
   @spec get_format_info(binary()) :: {:ok, map()} | {:error, :invalid_binary}
+  @doc """
+  Gets format info given binary.
+
+iex> PVM.Checkpoint.Serializer.get_format_info(arg_1)
+    {:ok, result}
+
+iex> PVM.Checkpoint.Serializer.get_format_info(arg_2)
+    {:ok, result}
+
+iex> PVM.Checkpoint.Serializer.get_format_info(arg_3)
+    {:ok, result}
+  """
   def get_format_info(binary) when is_binary(binary) and byte_size(binary) > 2 do
     <<magic::binary-size(2), rest::binary>> = binary
     {format, compressed} = identify_format(magic)
@@ -260,6 +320,18 @@ defmodule PVM.Checkpoint.Serializer do
   Migrates state from an older version to current version.
   """
   @spec migrate(map(), version()) :: {:ok, map()} | {:error, :unsupported_version}
+  @doc """
+  Executes migrate.
+
+iex> PVM.Checkpoint.Serializer.migrate(%{}, arg_1)
+    result
+
+iex> PVM.Checkpoint.Serializer.migrate(%{}, arg_2)
+    result
+
+iex> PVM.Checkpoint.Serializer.migrate(%{}, arg_3)
+    result
+  """
   def migrate(state, version) do
     case version do
       {1, 0, 0} ->

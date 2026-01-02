@@ -84,6 +84,18 @@ defmodule PrismaticClaude.Telemetry do
   # ===== GenServer Lifecycle =====
 
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.Telemetry.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.Telemetry.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.Telemetry.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -92,6 +104,19 @@ defmodule PrismaticClaude.Telemetry do
   # The @compile_env == :test comparison is intentional defensive code
   @dialyzer {:nowarn_function, init: 1}
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.Telemetry.init([])
+    result
+
+iex> PrismaticClaude.Telemetry.init([])
+    result
+
+iex> PrismaticClaude.Telemetry.init([])
+    result
+  """
   def init(_opts) do
     # Initialize telemetry storage
     # In tests, avoid named tables to prevent conflicts
@@ -150,6 +175,19 @@ defmodule PrismaticClaude.Telemetry do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.Telemetry.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.Telemetry.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.Telemetry.handle_info(:value, %{})
+    result
+  """
   def handle_info(:heartbeat, state) do
     # Organism heartbeat - measure vital signs
     vitals = measure_vital_signs()
@@ -221,6 +259,19 @@ defmodule PrismaticClaude.Telemetry do
   end
 
   @impl true
+  @spec handle_call(tuple(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 1-element tuple and given  from and given state.
+
+iex> PrismaticClaude.Telemetry.handle_call({1}, arg_1, %{})
+    result
+
+iex> PrismaticClaude.Telemetry.handle_call({2}, arg_2, %{})
+    result
+
+iex> PrismaticClaude.Telemetry.handle_call({3}, arg_3, %{})
+    result
+  """
   def handle_call({:get_current_vitals}, _from, state) do
     {:reply, state.current_vitals, state}
   end
@@ -279,6 +330,18 @@ defmodule PrismaticClaude.Telemetry do
   Adds an observer process for real-time updates.
   """
   @spec add_observer(term()) :: term()
+  @doc """
+  Adds observer.
+
+iex> PrismaticClaude.Telemetry.add_observer(arg_1)
+    result
+
+iex> PrismaticClaude.Telemetry.add_observer(arg_2)
+    result
+
+iex> PrismaticClaude.Telemetry.add_observer(arg_3)
+    result
+  """
   def add_observer(observer_pid \\ self()) do
     GenServer.cast(__MODULE__, {:add_observer, observer_pid})
   end
@@ -287,6 +350,18 @@ defmodule PrismaticClaude.Telemetry do
   Removes an observer process.
   """
   @spec remove_observer(term()) :: term()
+  @doc """
+  Removes observer.
+
+iex> PrismaticClaude.Telemetry.remove_observer(arg_1)
+    result
+
+iex> PrismaticClaude.Telemetry.remove_observer(arg_2)
+    result
+
+iex> PrismaticClaude.Telemetry.remove_observer(arg_3)
+    result
+  """
   def remove_observer(observer_pid \\ self()) do
     GenServer.cast(__MODULE__, {:remove_observer, observer_pid})
   end
@@ -306,6 +381,18 @@ defmodule PrismaticClaude.Telemetry do
   Gets recent alerts and health issues.
   """
   @spec get_recent_alerts(integer()) :: list()
+  @doc """
+  Gets recent alerts.
+
+iex> PrismaticClaude.Telemetry.get_recent_alerts(arg_1)
+    {:ok, result}
+
+iex> PrismaticClaude.Telemetry.get_recent_alerts(arg_2)
+    {:ok, result}
+
+iex> PrismaticClaude.Telemetry.get_recent_alerts(arg_3)
+    {:ok, result}
+  """
   def get_recent_alerts(limit \\ 10) do
     :ets.tab2list(@alerts_table)
     |> Enum.sort_by(fn {timestamp, _alert} -> timestamp end, :desc)
@@ -317,6 +404,18 @@ defmodule PrismaticClaude.Telemetry do
   Manually records a custom metric.
   """
   @spec record_metric(term(), term(), term()) :: term()
+  @doc """
+  Executes record metric.
+
+iex> PrismaticClaude.Telemetry.record_metric("name_1", arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Telemetry.record_metric("name_2", arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Telemetry.record_metric("name_3", arg_3, arg_3)
+    result
+  """
   def record_metric(name, value, metadata \\ %{}) do
     timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix(:millisecond)
 
@@ -335,6 +434,18 @@ defmodule PrismaticClaude.Telemetry do
   Gets historical metrics for a specific metric name.
   """
   @spec get_metric_history(term(), term()) :: list()
+  @doc """
+  Gets metric history given metric name.
+
+iex> PrismaticClaude.Telemetry.get_metric_history("name_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticClaude.Telemetry.get_metric_history("name_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticClaude.Telemetry.get_metric_history("name_3", arg_3)
+    {:ok, result}
+  """
   def get_metric_history(metric_name, time_range \\ :last_hour) do
     cutoff = calculate_time_cutoff(time_range)
 

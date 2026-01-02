@@ -122,6 +122,18 @@ defmodule PVM.Profiler do
   - `:max_samples` - Maximum samples to keep (default: 10000)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PVM.Profiler.start_link(arg_1)
+    result
+
+iex> PVM.Profiler.start_link(arg_2)
+    result
+
+iex> PVM.Profiler.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -136,6 +148,18 @@ defmodule PVM.Profiler do
       end)
   """
   @spec profile(atom(), function()) :: {term(), profile_result()}
+  @doc """
+  Executes profile.
+
+iex> PVM.Profiler.profile("name_1", fn x -> x end)
+    result
+
+iex> PVM.Profiler.profile("name_2", fn x -> x end)
+    result
+
+iex> PVM.Profiler.profile("name_3", fn x -> x end)
+    result
+  """
   def profile(name, fun) when is_atom(name) and is_function(fun, 0) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -168,6 +192,18 @@ defmodule PVM.Profiler do
       end)
   """
   @spec profile_silent(atom(), function()) :: term()
+  @doc """
+  Executes profile silent.
+
+iex> PVM.Profiler.profile_silent("name_1", fn x -> x end)
+    result
+
+iex> PVM.Profiler.profile_silent("name_2", fn x -> x end)
+    result
+
+iex> PVM.Profiler.profile_silent("name_3", fn x -> x end)
+    result
+  """
   def profile_silent(name, fun) do
     {result, _profile} = profile(name, fun)
     result
@@ -184,6 +220,18 @@ defmodule PVM.Profiler do
   - `:interval` - Sampling interval in milliseconds (default: 100)
   """
   @spec profile_process(GenServer.server(), pid(), keyword()) :: :ok
+  @doc """
+  Executes profile process.
+
+iex> PVM.Profiler.profile_process(arg_1, "id_1", arg_1)
+    result
+
+iex> PVM.Profiler.profile_process(arg_2, "id_2", arg_2)
+    result
+
+iex> PVM.Profiler.profile_process(arg_3, "id_3", arg_3)
+    result
+  """
   def profile_process(profiler \\ __MODULE__, pid, opts \\ []) do
     GenServer.call(profiler, {:profile_process, pid, opts})
   end
@@ -199,6 +247,18 @@ defmodule PVM.Profiler do
   - `:interval` - Sampling interval in milliseconds (default: 100)
   """
   @spec profile_ets(GenServer.server(), atom(), keyword()) :: :ok
+  @doc """
+  Executes profile ets.
+
+iex> PVM.Profiler.profile_ets(arg_1, "name_1", arg_1)
+    result
+
+iex> PVM.Profiler.profile_ets(arg_2, "name_2", arg_2)
+    result
+
+iex> PVM.Profiler.profile_ets(arg_3, "name_3", arg_3)
+    result
+  """
   def profile_ets(profiler \\ __MODULE__, table_name, opts \\ []) do
     GenServer.call(profiler, {:profile_ets, table_name, opts})
   end
@@ -216,6 +276,18 @@ defmodule PVM.Profiler do
       ])
   """
   @spec attach_telemetry([list()]) :: :ok
+  @doc """
+  Executes attach telemetry.
+
+iex> PVM.Profiler.attach_telemetry(arg_1)
+    result
+
+iex> PVM.Profiler.attach_telemetry(arg_2)
+    result
+
+iex> PVM.Profiler.attach_telemetry(arg_3)
+    result
+  """
   def attach_telemetry(events) when is_list(events) do
     GenServer.call(__MODULE__, {:attach_telemetry, events}, 30_000)
   end
@@ -234,6 +306,18 @@ defmodule PVM.Profiler do
   Returns comprehensive profiling data collected so far.
   """
   @spec get_report(GenServer.server()) :: profiler_report()
+  @doc """
+  Gets report.
+
+iex> PVM.Profiler.get_report(arg_1)
+    {:ok, result}
+
+iex> PVM.Profiler.get_report(arg_2)
+    {:ok, result}
+
+iex> PVM.Profiler.get_report(arg_3)
+    {:ok, result}
+  """
   def get_report(profiler \\ __MODULE__) do
     GenServer.call(profiler, :get_report)
   end
@@ -244,6 +328,18 @@ defmodule PVM.Profiler do
   Clears all collected profiling information.
   """
   @spec reset(GenServer.server()) :: :ok
+  @doc """
+  Executes reset.
+
+iex> PVM.Profiler.reset(arg_1)
+    result
+
+iex> PVM.Profiler.reset(arg_2)
+    result
+
+iex> PVM.Profiler.reset(arg_3)
+    result
+  """
   def reset(profiler \\ __MODULE__) do
     GenServer.call(profiler, :reset)
   end
@@ -258,6 +354,18 @@ defmodule PVM.Profiler do
       PVM.Profiler.generate_flame_graph("/tmp/flame.svg")
   """
   @spec generate_flame_graph(GenServer.server(), String.t()) :: :ok | {:error, term()}
+  @doc """
+  Executes generate flame graph.
+
+iex> PVM.Profiler.generate_flame_graph(arg_1, "/path/to/file_1")
+    result
+
+iex> PVM.Profiler.generate_flame_graph(arg_2, "/path/to/file_2")
+    result
+
+iex> PVM.Profiler.generate_flame_graph(arg_3, "/path/to/file_3")
+    result
+  """
   def generate_flame_graph(profiler \\ __MODULE__, output_path) do
     GenServer.call(profiler, {:generate_flame_graph, output_path})
   end
@@ -268,6 +376,18 @@ defmodule PVM.Profiler do
   Returns current profiling metrics without full report generation.
   """
   @spec get_stats(GenServer.server()) :: map()
+  @doc """
+  Gets stats.
+
+iex> PVM.Profiler.get_stats(arg_1)
+    {:ok, result}
+
+iex> PVM.Profiler.get_stats(arg_2)
+    {:ok, result}
+
+iex> PVM.Profiler.get_stats(arg_3)
+    {:ok, result}
+  """
   def get_stats(profiler \\ __MODULE__) do
     GenServer.call(profiler, :get_stats)
   end
@@ -276,6 +396,18 @@ defmodule PVM.Profiler do
   Stops the profiler.
   """
   @spec stop(GenServer.server()) :: :ok
+  @doc """
+  Executes stop.
+
+iex> PVM.Profiler.stop(arg_1)
+    result
+
+iex> PVM.Profiler.stop(arg_2)
+    result
+
+iex> PVM.Profiler.stop(arg_3)
+    result
+  """
   def stop(profiler \\ __MODULE__) do
     GenServer.stop(profiler)
   end
@@ -283,6 +415,19 @@ defmodule PVM.Profiler do
   ## GenServer Implementation
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PVM.Profiler.init([])
+    result
+
+iex> PVM.Profiler.init([])
+    result
+
+iex> PVM.Profiler.init([])
+    result
+  """
   def init(opts) do
     config = Keyword.merge(@default_config, opts) |> Enum.into(%{})
 
@@ -377,6 +522,19 @@ defmodule PVM.Profiler do
   end
 
   @impl GenServer
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> PVM.Profiler.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> PVM.Profiler.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> PVM.Profiler.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:detach_telemetry, _from, state) do
     if state.telemetry_handler_id do
       :telemetry.detach(state.telemetry_handler_id)

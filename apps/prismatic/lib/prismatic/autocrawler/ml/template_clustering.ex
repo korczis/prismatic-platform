@@ -201,6 +201,129 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     GenServer.cast(clustering, :reset_clustering)
   end
 
+  @doc """
+  Check if a URL/HTML combination is a duplicate of an existing template.
+
+  This is a convenience function that extracts features from HTML and checks
+  for template similarity.
+
+  ## Parameters
+
+    * `clustering` - TemplateClustering GenServer PID or name
+    * `url` - URL of the page
+    * `html` - HTML content of the page
+
+  Returns `{:ok, %{is_duplicate: boolean, similarity: float}}` on success.
+  """
+  @spec check_duplicate(GenServer.server(), String.t(), String.t()) ::
+          {:ok, %{is_duplicate: boolean(), similarity: float()}} | {:error, atom()}
+  def check_duplicate(clustering, url, html) do
+    # Extract basic DOM features from HTML
+    feature_vector = extract_dom_features(html)
+
+    case analyze_page(clustering, feature_vector, url) do
+      {:ok, result} ->
+        {:ok, %{
+          is_duplicate: result.is_duplicate,
+          similarity: result.similarity,
+          template_id: result.template_id,
+          cluster_size: result.cluster_size,
+          confidence: result.confidence
+        }}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc false
+  @spec extract_dom_features(String.t()) :: map()
+  defp extract_dom_features(html) when is_binary(html) do
+    # Basic DOM feature extraction without full parsing
+    # This provides approximate structural features for clustering
+
+    element_count = count_pattern(html, ~r/<[a-z][^>]*>/i)
+    link_count = count_pattern(html, ~r/<a\s/i)
+    form_count = count_pattern(html, ~r/<form\s/i)
+    image_count = count_pattern(html, ~r/<img\s/i)
+    table_count = count_pattern(html, ~r/<table\s/i)
+    list_count = count_pattern(html, ~r/<[uo]l\s/i)
+    heading_count = count_pattern(html, ~r/<h[1-6]\s/i)
+    script_count = count_pattern(html, ~r/<script\s/i)
+    style_count = count_pattern(html, ~r/<style\s/i)
+    meta_count = count_pattern(html, ~r/<meta\s/i)
+
+    # Approximate unique tags
+    unique_tags = html
+      |> String.downcase()
+      |> then(&Regex.scan(~r/<([a-z][a-z0-9]*)\s/i, &1))
+      |> Enum.map(fn [_, tag] -> tag end)
+      |> Enum.uniq()
+      |> length()
+
+    # Approximate nesting depth by counting nested div/section tags
+    max_depth = estimate_nesting_depth(html)
+
+    # Text to HTML ratio
+    text_length = html |> String.replace(~r/<[^>]+>/, "") |> String.length()
+    text_to_html_ratio = if String.length(html) > 0, do: text_length / String.length(html), else: 0.0
+
+    # ID and class attribute counts
+    id_count = count_pattern(html, ~r/\sid\s*=/i)
+    class_count = count_pattern(html, ~r/\sclass\s*=/i)
+
+    # Attribute diversity (approximate)
+    attr_diversity = min(1.0, (id_count + class_count) / max(element_count, 1) * 2)
+
+    %{
+      features: %{
+        dom_structural: %{
+          element_count: element_count,
+          unique_tag_count: unique_tags,
+          max_nesting_depth: max_depth,
+          avg_nesting_depth: max_depth / 2,
+          link_count: link_count,
+          form_count: form_count,
+          image_count: image_count,
+          table_count: table_count,
+          list_count: list_count,
+          heading_count: heading_count,
+          script_count: script_count,
+          style_count: style_count,
+          meta_count: meta_count,
+          attribute_diversity: attr_diversity,
+          id_attribute_count: id_count,
+          class_attribute_count: class_count,
+          text_to_html_ratio: text_to_html_ratio
+        }
+      }
+    }
+  end
+
+  defp extract_dom_features(_), do: %{features: %{dom_structural: %{}}}
+
+  @spec count_pattern(String.t(), Regex.t()) :: non_neg_integer()
+  defp count_pattern(html, pattern) do
+    case Regex.scan(pattern, html) do
+      matches when is_list(matches) -> length(matches)
+      _ -> 0
+    end
+  end
+
+  @spec estimate_nesting_depth(String.t()) :: non_neg_integer()
+  defp estimate_nesting_depth(html) do
+    # Simple heuristic: count maximum consecutive opening tags
+    html
+    |> String.split(~r/<\/[a-z][^>]*>/i)
+    |> Enum.map(fn chunk ->
+      chunk
+      |> then(&Regex.scan(~r/<[a-z][^>]*>/i, &1))
+      |> length()
+    end)
+    |> Enum.max(fn -> 0 end)
+    |> min(20)
+  end
+
   ## GenServer Implementation
 
   @impl GenServer

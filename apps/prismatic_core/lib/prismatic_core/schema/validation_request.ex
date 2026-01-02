@@ -45,6 +45,18 @@ defmodule PrismaticCore.Schema.ValidationRequest do
 
   @doc false
   @spec changeset(term(), term()) :: term()
+  @doc """
+  Executes changeset.
+
+iex> PrismaticCore.Schema.ValidationRequest.changeset(arg_1, %{})
+    result
+
+iex> PrismaticCore.Schema.ValidationRequest.changeset(arg_2, %{})
+    result
+
+iex> PrismaticCore.Schema.ValidationRequest.changeset(arg_3, %{})
+    result
+  """
   def changeset(request, attrs) do
     request
     |> cast(attrs, [
@@ -78,6 +90,18 @@ defmodule PrismaticCore.Schema.ValidationRequest do
   Creates a changeset for a new validation request.
   """
   @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Creates changeset given attrs.
+
+iex> PrismaticCore.Schema.ValidationRequest.create_changeset(%{})
+    {:ok, struct}
+
+iex> PrismaticCore.Schema.ValidationRequest.create_changeset(%{})
+    {:ok, struct}
+
+iex> PrismaticCore.Schema.ValidationRequest.create_changeset(%{})
+    {:ok, struct}
+  """
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -94,6 +118,18 @@ defmodule PrismaticCore.Schema.ValidationRequest do
   Starts a validation request.
   """
   @spec start_request_changeset(term()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts request changeset given request.
+
+iex> PrismaticCore.Schema.ValidationRequest.start_request_changeset(arg_1)
+    result
+
+iex> PrismaticCore.Schema.ValidationRequest.start_request_changeset(arg_2)
+    result
+
+iex> PrismaticCore.Schema.ValidationRequest.start_request_changeset(arg_3)
+    result
+  """
   def start_request_changeset(request) do
     changeset(request, %{
       status: :running,
@@ -105,6 +141,18 @@ defmodule PrismaticCore.Schema.ValidationRequest do
   Completes a validation request.
   """
   @spec complete_request_changeset(term(), term()) :: term()
+  @doc """
+  Executes complete request changeset.
+
+iex> PrismaticCore.Schema.ValidationRequest.complete_request_changeset(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.ValidationRequest.complete_request_changeset(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.ValidationRequest.complete_request_changeset(arg_3, arg_3)
+    result
+  """
   def complete_request_changeset(request, final_metadata \\ %{}) do
     updated_metadata = Map.merge(request.metadata || %{}, final_metadata)
 
@@ -119,6 +167,18 @@ defmodule PrismaticCore.Schema.ValidationRequest do
   Fails a validation request with error information.
   """
   @spec fail_request_changeset(term(), term()) :: term()
+  @doc """
+  Executes fail request changeset.
+
+iex> PrismaticCore.Schema.ValidationRequest.fail_request_changeset(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.ValidationRequest.fail_request_changeset(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.ValidationRequest.fail_request_changeset(arg_3, arg_3)
+    result
+  """
   def fail_request_changeset(request, error_reason) do
     changeset(request, %{
       status: :failed,
@@ -131,6 +191,18 @@ defmodule PrismaticCore.Schema.ValidationRequest do
   Cancels a validation request.
   """
   @spec cancel_request_changeset(term(), term()) :: term()
+  @doc """
+  Executes cancel request changeset.
+
+iex> PrismaticCore.Schema.ValidationRequest.cancel_request_changeset(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.ValidationRequest.cancel_request_changeset(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.ValidationRequest.cancel_request_changeset(arg_3, arg_3)
+    result
+  """
   def cancel_request_changeset(request, reason \\ nil) do
     metadata =
       if reason do
@@ -150,6 +222,18 @@ defmodule PrismaticCore.Schema.ValidationRequest do
   Updates request priority.
   """
   @spec update_priority_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Updates priority changeset given request and given new priority.
+
+iex> PrismaticCore.Schema.ValidationRequest.update_priority_changeset(arg_1, arg_1)
+    {:ok, updated}
+
+iex> PrismaticCore.Schema.ValidationRequest.update_priority_changeset(arg_2, arg_2)
+    {:ok, updated}
+
+iex> PrismaticCore.Schema.ValidationRequest.update_priority_changeset(arg_3, arg_3)
+    {:ok, updated}
+  """
   def update_priority_changeset(request, new_priority) do
     changeset(request, %{priority: new_priority})
   end

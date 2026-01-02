@@ -72,6 +72,18 @@ defmodule PrismaticIRPVM.MCPClientAdapter do
       {:ok, _} = MCPClientAdapter.store("key", "value", frame: "my_frame", metadata: %{})
   """
   @spec store(String.t(), term(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes store.
+
+iex> PrismaticIRPVM.MCPClientAdapter.store(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.store(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.store(arg_3, arg_3, arg_3)
+    result
+  """
   def store(key, value, opts \\ []) do
     frame = Keyword.get(opts, :frame, "default")
     metadata = Keyword.get(opts, :metadata, %{})
@@ -102,6 +114,18 @@ defmodule PrismaticIRPVM.MCPClientAdapter do
       {:error, :not_found} = MCPClientAdapter.retrieve("nonexistent", frame: "my_frame")
   """
   @spec retrieve(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes retrieve.
+
+iex> PrismaticIRPVM.MCPClientAdapter.retrieve(arg_1, arg_1)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.retrieve(arg_2, arg_2)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.retrieve(arg_3, arg_3)
+    result
+  """
   def retrieve(key, opts \\ []) do
     frame = Keyword.get(opts, :frame, "default")
 
@@ -125,6 +149,18 @@ defmodule PrismaticIRPVM.MCPClientAdapter do
       {:ok, entries} = MCPClientAdapter.query("my_frame", filter: fn e -> e.value.status == :active end)
   """
   @spec query(String.t(), keyword()) :: {:ok, list()} | {:error, term()}
+  @doc """
+  Executes query.
+
+iex> PrismaticIRPVM.MCPClientAdapter.query(arg_1, arg_1)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.query(arg_2, arg_2)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.query(arg_3, arg_3)
+    result
+  """
   def query(frame, opts \\ []) do
     emit_telemetry(:query, :start, %{frame: frame})
 
@@ -146,6 +182,18 @@ defmodule PrismaticIRPVM.MCPClientAdapter do
   Maps to Blackboard.delete/2 with backwards-compatible API.
   """
   @spec delete(String.t(), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Executes delete.
+
+iex> PrismaticIRPVM.MCPClientAdapter.delete(arg_1, arg_1)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.delete(arg_2, arg_2)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.delete(arg_3, arg_3)
+    result
+  """
   def delete(key, opts \\ []) do
     frame = Keyword.get(opts, :frame, "default")
 
@@ -162,6 +210,18 @@ defmodule PrismaticIRPVM.MCPClientAdapter do
   Update a value in the blackboard atomically.
   """
   @spec update(String.t(), (term() -> term()), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes update.
+
+iex> PrismaticIRPVM.MCPClientAdapter.update(arg_1, ~D[2024-01-01], arg_1)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.update(arg_2, ~D[2024-01-02], arg_2)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.update(arg_3, ~D[2024-01-03], arg_3)
+    result
+  """
   def update(key, update_fn, opts \\ []) when is_function(update_fn, 1) do
     frame = Keyword.get(opts, :frame, "default")
     Blackboard.update(frame, key, update_fn)
@@ -171,6 +231,18 @@ defmodule PrismaticIRPVM.MCPClientAdapter do
   Store multiple entries in batch.
   """
   @spec store_batch(list({String.t(), term()}), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Executes store batch.
+
+iex> PrismaticIRPVM.MCPClientAdapter.store_batch(arg_1, arg_1)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.store_batch(arg_2, arg_2)
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.store_batch(arg_3, arg_3)
+    result
+  """
   def store_batch(items, opts \\ []) when is_list(items) do
     frame = Keyword.get(opts, :frame, "default")
     Blackboard.put_batch(frame, items, opts)
@@ -214,6 +286,18 @@ defmodule PrismaticIRPVM.MCPClientAdapter do
       {:ok, result} = MCPClientAdapter.call_tool("mcp__puppeteer__screenshot", %{url: "..."})
   """
   @spec call_tool(String.t(), map()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes call tool.
+
+iex> PrismaticIRPVM.MCPClientAdapter.call_tool("name_1", %{})
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.call_tool("name_2", %{})
+    result
+
+iex> PrismaticIRPVM.MCPClientAdapter.call_tool("name_3", %{})
+    result
+  """
   def call_tool(tool_name, params) do
     emit_telemetry(:call_tool, :start, %{tool: tool_name})
 

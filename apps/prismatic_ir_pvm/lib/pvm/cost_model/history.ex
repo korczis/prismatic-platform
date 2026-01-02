@@ -75,6 +75,18 @@ defmodule PVM.CostModel.History do
   Starts the History GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PVM.CostModel.History.start_link(arg_1)
+    result
+
+iex> PVM.CostModel.History.start_link(arg_2)
+    result
+
+iex> PVM.CostModel.History.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -92,6 +104,18 @@ defmodule PVM.CostModel.History do
       )
   """
   @spec record_execution(String.t(), atom(), Estimate.t(), Estimate.t(), keyword()) :: :ok
+  @doc """
+  Executes record execution.
+
+iex> PVM.CostModel.History.record_execution("id_1", arg_1, arg_1, arg_1, arg_1)
+    result
+
+iex> PVM.CostModel.History.record_execution("id_2", arg_2, arg_2, arg_2, arg_2)
+    result
+
+iex> PVM.CostModel.History.record_execution("id_3", arg_3, arg_3, arg_3, arg_3)
+    result
+  """
   def record_execution(execution_id, instruction_op, estimated, actual, opts \\ []) do
     GenServer.cast(__MODULE__, {:record, execution_id, instruction_op, estimated, actual, opts})
   end
@@ -100,6 +124,18 @@ defmodule PVM.CostModel.History do
   Records multiple executions in batch.
   """
   @spec record_batch([{String.t(), atom(), Estimate.t(), Estimate.t()}]) :: :ok
+  @doc """
+  Executes record batch.
+
+iex> PVM.CostModel.History.record_batch(arg_1)
+    result
+
+iex> PVM.CostModel.History.record_batch(arg_2)
+    result
+
+iex> PVM.CostModel.History.record_batch(arg_3)
+    result
+  """
   def record_batch(records) do
     GenServer.cast(__MODULE__, {:record_batch, records})
   end
@@ -113,6 +149,18 @@ defmodule PVM.CostModel.History do
       # => %{time_ms: 523.4, financial_usd: 0.00012, ...}
   """
   @spec get_average_cost(atom()) :: map() | nil
+  @doc """
+  Gets average cost given instruction op.
+
+iex> PVM.CostModel.History.get_average_cost(arg_1)
+    {:ok, result}
+
+iex> PVM.CostModel.History.get_average_cost(arg_2)
+    {:ok, result}
+
+iex> PVM.CostModel.History.get_average_cost(arg_3)
+    {:ok, result}
+  """
   def get_average_cost(instruction_op) do
     GenServer.call(__MODULE__, {:get_average, instruction_op}, 30_000)
   end
@@ -130,6 +178,18 @@ defmodule PVM.CostModel.History do
       # => 1.15  # Actual costs are 15% higher than estimated
   """
   @spec get_calibration_factor(atom()) :: float()
+  @doc """
+  Gets calibration factor given instruction op.
+
+iex> PVM.CostModel.History.get_calibration_factor(arg_1)
+    {:ok, result}
+
+iex> PVM.CostModel.History.get_calibration_factor(arg_2)
+    {:ok, result}
+
+iex> PVM.CostModel.History.get_calibration_factor(arg_3)
+    {:ok, result}
+  """
   def get_calibration_factor(instruction_op) do
     GenServer.call(__MODULE__, {:get_calibration_factor, instruction_op}, 30_000)
   end
@@ -168,6 +228,18 @@ defmodule PVM.CostModel.History do
   - `:since` - Only records after this DateTime
   """
   @spec get_history(atom(), keyword()) :: [execution_record()]
+  @doc """
+  Gets history given instruction op.
+
+iex> PVM.CostModel.History.get_history(arg_1, arg_1)
+    {:ok, result}
+
+iex> PVM.CostModel.History.get_history(arg_2, arg_2)
+    {:ok, result}
+
+iex> PVM.CostModel.History.get_history(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_history(instruction_op, opts \\ []) do
     GenServer.call(__MODULE__, {:get_history, instruction_op, opts}, 30_000)
   end
@@ -201,6 +273,19 @@ defmodule PVM.CostModel.History do
   # ============================================================================
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PVM.CostModel.History.init([])
+    result
+
+iex> PVM.CostModel.History.init([])
+    result
+
+iex> PVM.CostModel.History.init([])
+    result
+  """
   def init(_opts) do
     # Create ETS tables
     :ets.new(@table_name, [:named_table, :bag, :public, read_concurrency: true])
@@ -250,6 +335,19 @@ defmodule PVM.CostModel.History do
   end
 
   @impl GenServer
+  @spec handle_cast(tuple(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles cast from 6-element tuple and given state.
+
+iex> PVM.CostModel.History.handle_cast({1, 1, 1, 1, 1, 1}, %{})
+    result
+
+iex> PVM.CostModel.History.handle_cast({2, 2, 2, 2, 2, 2}, %{})
+    result
+
+iex> PVM.CostModel.History.handle_cast({3, 3, 3, 3, 3, 3}, %{})
+    result
+  """
   def handle_cast(:calibrate, state) do
     perform_calibration()
 
@@ -284,6 +382,19 @@ defmodule PVM.CostModel.History do
   end
 
   @impl GenServer
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PVM.CostModel.History.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PVM.CostModel.History.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PVM.CostModel.History.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:get_all_calibration_factors, _from, state) do
     factors =
       :ets.tab2list(@stats_table)
@@ -351,6 +462,19 @@ defmodule PVM.CostModel.History do
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PVM.CostModel.History.handle_info(:value, %{})
+    result
+
+iex> PVM.CostModel.History.handle_info(:value, %{})
+    result
+
+iex> PVM.CostModel.History.handle_info(:value, %{})
+    result
+  """
   def handle_info(:periodic_calibration, state) do
     perform_calibration()
     schedule_calibration()

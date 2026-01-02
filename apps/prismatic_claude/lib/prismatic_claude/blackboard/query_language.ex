@@ -145,6 +145,18 @@ defmodule PrismaticClaude.Blackboard.QueryLanguage do
       }|)
   """
   @spec parse(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes parse.
+
+iex> PrismaticClaude.Blackboard.QueryLanguage.parse(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.QueryLanguage.parse(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.QueryLanguage.parse(arg_3, arg_3)
+    result
+  """
   def parse(query_string, opts \\ []) do
     try do
       with {:ok, parsed} <- Jason.decode(query_string),
@@ -170,6 +182,18 @@ defmodule PrismaticClaude.Blackboard.QueryLanguage do
   - `{:ok, explanation}` - Query execution plan and cost estimates
   """
   @spec explain(QueryBuilder.t() | map(), keyword()) :: {:ok, map()}
+  @doc """
+  Executes explain.
+
+iex> PrismaticClaude.Blackboard.QueryLanguage.explain(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.QueryLanguage.explain(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.QueryLanguage.explain(arg_3, arg_3)
+    result
+  """
   def explain(query, opts \\ []) do
     with {:ok, compiled_query} <- compile_query(query),
          {:ok, optimized_query} <- optimize_query(compiled_query, opts),
@@ -200,6 +224,18 @@ defmodule PrismaticClaude.Blackboard.QueryLanguage do
   - `{:ok, stats}` - Query performance statistics
   """
   @spec get_query_stats(pid(), keyword()) :: {:ok, map()}
+  @doc """
+  Gets query stats given  blackboard pid.
+
+iex> PrismaticClaude.Blackboard.QueryLanguage.get_query_stats("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticClaude.Blackboard.QueryLanguage.get_query_stats("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticClaude.Blackboard.QueryLanguage.get_query_stats("id_3", arg_3)
+    {:ok, result}
+  """
   def get_query_stats(_blackboard_pid, opts \\ []) do
     timeframe = Keyword.get(opts, :timeframe, [hours: 24])
 

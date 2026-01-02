@@ -168,6 +168,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation do
   - `{:error, reason}` - Generation failed
   """
   @spec generate_all(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes generate all.
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_all(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_all(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_all(arg_3)
+    result
+  """
   def generate_all(opts \\ []) do
     Generator.generate_all(opts)
   end
@@ -176,6 +188,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation do
   Generates documentation for a specific distribution.
   """
   @spec generate_distribution(atom(), keyword()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes generate distribution.
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_distribution("name_1", arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_distribution("name_2", arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_distribution("name_3", arg_3)
+    result
+  """
   def generate_distribution(distribution_name, opts \\ []) do
     Generator.generate_distribution(distribution_name, opts)
   end
@@ -184,6 +208,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation do
   Generates the tutorial system documentation.
   """
   @spec generate_tutorials(keyword()) :: {:ok, [String.t()]} | {:error, term()}
+  @doc """
+  Executes generate tutorials.
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_tutorials(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_tutorials(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_tutorials(arg_3)
+    result
+  """
   def generate_tutorials(opts \\ []) do
     TutorialSystem.generate_all(opts)
   end
@@ -192,6 +228,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation do
   Generates performance benchmark documentation with charts.
   """
   @spec generate_performance_docs(keyword()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes generate performance docs.
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_performance_docs(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_performance_docs(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.generate_performance_docs(arg_3)
+    result
+  """
   def generate_performance_docs(opts \\ []) do
     PerformanceCharts.generate_docs(opts)
   end

@@ -79,6 +79,18 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   Changeset for creating a new tenant.
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Executes changeset.
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.changeset(match_1, %{})
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.changeset(match_2, %{})
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.changeset(match_3, %{})
+    result
+  """
   def changeset(%Tenant{} = tenant, attrs) do
     tenant
     |> cast(attrs, [:name, :slug, :status, :plan, :settings, :metadata, :resource_quotas])
@@ -95,6 +107,18 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   Changeset for updating tenant status.
   """
   @spec status_changeset(t(), atom()) :: Ecto.Changeset.t()
+  @doc """
+  Executes status changeset.
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.status_changeset(match_1, arg_1)
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.status_changeset(match_2, arg_2)
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.status_changeset(match_3, arg_3)
+    result
+  """
   def status_changeset(%Tenant{} = tenant, new_status) when new_status in [:active, :suspended, :archived] do
     changes = %{status: new_status}
 
@@ -116,6 +140,18 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   Create a new tenant.
   """
   @spec create(map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
+  @doc """
+  Executes create.
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.create(%{})
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.create(%{})
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.create(%{})
+    result
+  """
   def create(attrs) when is_map(attrs) do
     %Tenant{}
     |> changeset(attrs)
@@ -126,6 +162,18 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   Get tenant by ID.
   """
   @spec get(Ecto.UUID.t()) :: {:ok, t()} | {:error, :not_found}
+  @doc """
+  Executes get.
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.get("id_1")
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.get("id_2")
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.get("id_3")
+    result
+  """
   def get(id) when is_binary(id) do
     case Repo.get(Tenant, id) do
       nil -> {:error, :not_found}
@@ -137,6 +185,18 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   Get tenant by slug.
   """
   @spec get_by_slug(String.t()) :: {:ok, t()} | {:error, :not_found}
+  @doc """
+  Gets by slug given slug.
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.get_by_slug(arg_1)
+    {:ok, result}
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.get_by_slug(arg_2)
+    {:ok, result}
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.get_by_slug(arg_3)
+    {:ok, result}
+  """
   def get_by_slug(slug) when is_binary(slug) do
     case Repo.get_by(Tenant, slug: slug) do
       nil -> {:error, :not_found}
@@ -148,6 +208,18 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   Update tenant.
   """
   @spec update(Ecto.UUID.t(), map()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Executes update.
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.update("id_1", %{})
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.update("id_2", %{})
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.update("id_3", %{})
+    result
+  """
   def update(id, attrs) when is_binary(id) and is_map(attrs) do
     with {:ok, tenant} <- get(id) do
       # Use status_changeset for status changes to set timestamps
@@ -166,6 +238,18 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   Delete tenant (permanent).
   """
   @spec delete(Ecto.UUID.t()) :: :ok | {:error, term()}
+  @doc """
+  Executes delete.
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.delete("id_1")
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.delete("id_2")
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.delete("id_3")
+    result
+  """
   def delete(id) when is_binary(id) do
     with {:ok, tenant} <- get(id) do
       case Repo.delete(tenant) do
@@ -186,6 +270,18 @@ defmodule PrismaticHawkeye.MultiTenant.Tenant do
   * `:offset` - Number of results to skip
   """
   @spec list(keyword()) :: {:ok, [t()]}
+  @doc """
+  Executes list.
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.list(arg_1)
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.list(arg_2)
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Tenant.list(arg_3)
+    result
+  """
   def list(opts \\ []) do
     query = from t in Tenant, order_by: [desc: t.inserted_at]
 

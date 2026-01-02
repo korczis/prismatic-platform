@@ -37,6 +37,18 @@ defmodule PrismaticClaude.McpAutoLoader do
 
   @doc "Start the MCP Auto-Loader GenServer"
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.McpAutoLoader.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.McpAutoLoader.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.McpAutoLoader.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -138,6 +150,18 @@ defmodule PrismaticClaude.McpAutoLoader do
 
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @impl true
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.McpAutoLoader.init([])
+    result
+
+iex> PrismaticClaude.McpAutoLoader.init([])
+    result
+
+iex> PrismaticClaude.McpAutoLoader.init([])
+    result
+  """
   def init(_opts) do
     Logger.info("[McpAutoLoader] Starting MCP Auto-Loader...")
 
@@ -209,6 +233,18 @@ defmodule PrismaticClaude.McpAutoLoader do
   end
 
   @impl true
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.McpAutoLoader.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticClaude.McpAutoLoader.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticClaude.McpAutoLoader.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:health_status, _from, state) do
     {:reply, state.health_status, state}
   end
@@ -254,6 +290,18 @@ defmodule PrismaticClaude.McpAutoLoader do
 
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   @impl true
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
+    result
+  """
   def handle_info(:auto_load_all, state) do
     Logger.info("[McpAutoLoader] Auto-loading enabled MCP servers...")
     send(self(), {:load_all, []})

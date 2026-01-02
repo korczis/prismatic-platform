@@ -168,6 +168,18 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
       2
   """
   @spec filter(t(), function()) :: t()
+  @doc """
+  Executes filter.
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.filter(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.filter(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.filter(arg_3, arg_3)
+    result
+  """
   def filter(pipeline, pred) when is_function(pred, 1) do
     step = {:filter, pred}
     %{pipeline | steps: pipeline.steps ++ [step]}
@@ -193,6 +205,18 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
       2
   """
   @spec aggregate(t(), function()) :: t()
+  @doc """
+  Executes aggregate.
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.aggregate(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.aggregate(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.aggregate(arg_3, arg_3)
+    result
+  """
   def aggregate(pipeline, agg) when is_function(agg, 1) do
     step = {:aggregate, agg}
     %{pipeline | steps: pipeline.steps ++ [step]}
@@ -213,6 +237,18 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
       2
   """
   @spec tap(t(), function()) :: t()
+  @doc """
+  Executes tap.
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.tap(arg_1, fn x -> x end)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.tap(arg_2, fn x -> x end)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.tap(arg_3, fn x -> x end)
+    result
+  """
   def tap(pipeline, fun) when is_function(fun, 1) do
     step = {:tap, fun}
     %{pipeline | steps: pipeline.steps ++ [step]}
@@ -383,6 +419,18 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
       true
   """
   @spec sum(t()) :: t()
+  @doc """
+  Executes sum.
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.sum(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.sum(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.sum(arg_3)
+    result
+  """
   def sum(pipeline), do: aggregate(pipeline, &Enum.sum/1)
 
   @doc """
@@ -395,6 +443,18 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
   Add min/max aggregation.
   """
   @spec min_max(t()) :: t()
+  @doc """
+  Executes min max.
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.min_max(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.min_max(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.min_max(arg_3)
+    result
+  """
   def min_max(pipeline) do
     aggregate(pipeline, fn samples ->
       {Enum.min(samples), Enum.max(samples)}
@@ -405,6 +465,18 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
   Add variance aggregation.
   """
   @spec variance(t()) :: t()
+  @doc """
+  Executes variance.
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.variance(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.variance(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.variance(arg_3)
+    result
+  """
   def variance(pipeline) do
     aggregate(pipeline, fn samples ->
       n = length(samples)
@@ -424,6 +496,18 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
   Add standard deviation aggregation.
   """
   @spec std_dev(t()) :: t()
+  @doc """
+  Executes std dev.
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.std_dev(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.std_dev(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.std_dev(arg_3)
+    result
+  """
   def std_dev(pipeline) do
     aggregate(pipeline, fn samples ->
       n = length(samples)
@@ -473,6 +557,18 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
   Add full statistics aggregation.
   """
   @spec statistics(t()) :: t()
+  @doc """
+  Executes statistics.
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.statistics(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.statistics(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.statistics(arg_3)
+    result
+  """
   def statistics(pipeline) do
     aggregate(pipeline, fn samples ->
       n = length(samples)
@@ -565,6 +661,18 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
       true
   """
   @spec run_with_checkpoints(t(), pos_integer()) :: {any(), map()}
+  @doc """
+  Runs with checkpoints given pipeline and given n.
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.run_with_checkpoints(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.run_with_checkpoints(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.run_with_checkpoints(arg_3, arg_3)
+    result
+  """
   def run_with_checkpoints(pipeline, n) when n > 0 do
     execute_pipeline_with_checkpoints(pipeline.steps, nil, n, %{})
   end
@@ -673,6 +781,18 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
   Useful for modifying all transformations.
   """
   @spec map_transforms(t(), (function() -> function())) :: t()
+  @doc """
+  Maps transforms given pipeline and given mapper.
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.map_transforms(arg_1, %{})
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.map_transforms(arg_2, %{})
+    result
+
+iex> PrismaticMonteCarlo.Core.Lambda.Pipelines.map_transforms(arg_3, %{})
+    result
+  """
   def map_transforms(pipeline, mapper) when is_function(mapper, 1) do
     new_steps =
       Enum.map(pipeline.steps, fn

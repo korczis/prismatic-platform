@@ -30,6 +30,19 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfig do
   @shortdoc "Verify Hawkeye runtime configuration"
 
   @impl Mix.Task
+  @spec run(list()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_1)
+    result
+
+iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_2)
+    result
+
+iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_3)
+    result
+  """
   def run(args) do
     {opts, _argv, _errors} = OptionParser.parse(args,
       switches: [env: :string],

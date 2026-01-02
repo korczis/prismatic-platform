@@ -66,6 +66,18 @@ defmodule Prismatic.Runtime.Event do
   - agents: map of agent_id => agent_status
   """
   @spec heartbeat(term()) :: term()
+  @doc """
+  Executes heartbeat.
+
+iex> Prismatic.Runtime.Event.heartbeat(arg_1)
+    result
+
+iex> Prismatic.Runtime.Event.heartbeat(arg_2)
+    result
+
+iex> Prismatic.Runtime.Event.heartbeat(arg_3)
+    result
+  """
   def heartbeat(data) when is_map(data) do
     payload = build_payload(data)
 
@@ -88,6 +100,19 @@ defmodule Prismatic.Runtime.Event do
 
   Events include run_id and run-specific context.
   """
+  @spec run(atom() | term(), String.t() | integer(), list() | map()) :: term()
+  @doc """
+  Executes run.
+
+iex> Prismatic.Runtime.Event.run(arg_1, "id_1", arg_1)
+    result
+
+iex> Prismatic.Runtime.Event.run(arg_2, "id_2", arg_2)
+    result
+
+iex> Prismatic.Runtime.Event.run(arg_3, "id_3", arg_3)
+    result
+  """
   def run(event, run_id, data \\ %{})
       when event in ~w(started status finished)a and is_binary(run_id) do
     payload =
@@ -107,6 +132,19 @@ defmodule Prismatic.Runtime.Event do
   Publish step execution events: enqueued, started, finished, failed, timeout, retry.
 
   Events include run_id, step_id, and step-specific context.
+  """
+  @spec step(atom() | term(), String.t() | integer(), String.t() | integer(), list() | map()) :: term()
+  @doc """
+  Executes step.
+
+iex> Prismatic.Runtime.Event.step(arg_1, "id_1", "id_1", arg_1)
+    result
+
+iex> Prismatic.Runtime.Event.step(arg_2, "id_2", "id_2", arg_2)
+    result
+
+iex> Prismatic.Runtime.Event.step(arg_3, "id_3", "id_3", arg_3)
+    result
   """
   def step(event, run_id, step_id, data \\ %{})
       when event in ~w(enqueued started finished failed timeout retry)a and
@@ -141,6 +179,18 @@ defmodule Prismatic.Runtime.Event do
   and responses are published to same topic with result data.
   """
   @spec command_result(term(), term(), term()) :: term()
+  @doc """
+  Executes command result.
+
+iex> Prismatic.Runtime.Event.command_result("id_1", arg_1, arg_1)
+    result
+
+iex> Prismatic.Runtime.Event.command_result("id_2", arg_2, arg_2)
+    result
+
+iex> Prismatic.Runtime.Event.command_result("id_3", arg_3, arg_3)
+    result
+  """
   def command_result(command_id, result, data \\ %{}) when is_binary(command_id) do
     payload =
       build_payload(data)
@@ -161,6 +211,18 @@ defmodule Prismatic.Runtime.Event do
   Used for policy updates, rollbacks, and optimization progress.
   """
   @spec mendel_policy(term(), term()) :: term()
+  @doc """
+  Executes mendel policy.
+
+iex> Prismatic.Runtime.Event.mendel_policy(arg_1, arg_1)
+    result
+
+iex> Prismatic.Runtime.Event.mendel_policy(arg_2, arg_2)
+    result
+
+iex> Prismatic.Runtime.Event.mendel_policy(arg_3, arg_3)
+    result
+  """
   def mendel_policy(policy_type, data \\ %{}) when is_binary(policy_type) do
     payload =
       build_payload(data)
@@ -180,6 +242,18 @@ defmodule Prismatic.Runtime.Event do
   Use this for custom events that don't fit the standard patterns.
   """
   @spec publish(term(), term()) :: term()
+  @doc """
+  Executes publish.
+
+iex> Prismatic.Runtime.Event.publish(arg_1, arg_1)
+    result
+
+iex> Prismatic.Runtime.Event.publish(arg_2, arg_2)
+    result
+
+iex> Prismatic.Runtime.Event.publish(arg_3, arg_3)
+    result
+  """
   def publish(topic, data) when is_binary(topic) and is_map(data) do
     if Topics.valid_topic?(topic) do
       payload = build_payload(data)
@@ -201,6 +275,18 @@ defmodule Prismatic.Runtime.Event do
   Ensures all events follow the v=1 contract for consistency.
   """
   @spec build_payload(term()) :: term()
+  @doc """
+  Builds payload given data.
+
+iex> Prismatic.Runtime.Event.build_payload(arg_1)
+    %{...}
+
+iex> Prismatic.Runtime.Event.build_payload(arg_2)
+    %{...}
+
+iex> Prismatic.Runtime.Event.build_payload(arg_3)
+    %{...}
+  """
   def build_payload(data) when is_map(data) do
     %{
       "v" => @version,
@@ -213,6 +299,19 @@ defmodule Prismatic.Runtime.Event do
   Add agent identity to payload for agent-specific events.
 
   Agent identity format: %{"mod" => "Module.Name", "id" => "uuid"}
+  """
+  @spec with_agent(map(), term(), String.t() | integer()) :: struct() | map()
+  @doc """
+  Returns with agent given payload and given agent module and given agent id.
+
+iex> Prismatic.Runtime.Event.with_agent(arg_1, arg_1, "id_1")
+    result
+
+iex> Prismatic.Runtime.Event.with_agent(arg_2, arg_2, "id_2")
+    result
+
+iex> Prismatic.Runtime.Event.with_agent(arg_3, arg_3, "id_3")
+    result
   """
   def with_agent(payload, agent_module, agent_id)
       when is_map(payload) and is_atom(agent_module) and is_binary(agent_id) do
@@ -228,6 +327,18 @@ defmodule Prismatic.Runtime.Event do
   Returns structured metadata for :telemetry.execute/3 calls.
   """
   @spec extract_metadata(term()) :: term()
+  @doc """
+  Executes extract metadata.
+
+iex> Prismatic.Runtime.Event.extract_metadata(arg_1)
+    result
+
+iex> Prismatic.Runtime.Event.extract_metadata(arg_2)
+    result
+
+iex> Prismatic.Runtime.Event.extract_metadata(arg_3)
+    result
+  """
   def extract_metadata(payload) when is_map(payload) do
     %{
       version: Map.get(payload, "v"),

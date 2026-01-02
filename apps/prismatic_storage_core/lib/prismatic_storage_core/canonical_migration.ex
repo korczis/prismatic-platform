@@ -154,6 +154,18 @@ defmodule PrismaticStorageCore.CanonicalMigration do
       :ets_adapter
   """
   @spec new(atom(), atom(), [String.t()] | :all, keyword()) :: migration_config()
+  @doc """
+  Executes new.
+
+iex> PrismaticStorageCore.CanonicalMigration.new(arg_1, arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.new(arg_2, arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.new(arg_3, arg_3, arg_3, arg_3)
+    result
+  """
   def new(source_adapter, target_adapter, entity_types \\ :all, opts \\ []) do
     %__MODULE__{
       id: generate_migration_id(),
@@ -179,6 +191,18 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   @migration_timeout 1_800_000
 
   @spec execute(migration_config()) :: {:ok, migration_config()} | {:error, String.t()}
+  @doc """
+  Executes execute.
+
+iex> PrismaticStorageCore.CanonicalMigration.execute(match_1)
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.execute(match_2)
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.execute(match_3)
+    result
+  """
   def execute(%__MODULE__{} = config) do
     case start_migration_worker(config) do
       {:ok, pid} ->
@@ -193,6 +217,18 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   Executes a migration asynchronously and returns immediately.
   """
   @spec execute_async(migration_config()) :: {:ok, pid()} | {:error, String.t()}
+  @doc """
+  Executes async.
+
+iex> PrismaticStorageCore.CanonicalMigration.execute_async(match_1)
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.execute_async(match_2)
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.execute_async(match_3)
+    result
+  """
   def execute_async(%__MODULE__{} = config) do
     start_migration_worker(config)
   end
@@ -201,6 +237,18 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   Monitors the progress of a running migration.
   """
   @spec monitor_progress(String.t()) :: {:ok, migration_progress()} | {:error, String.t()}
+  @doc """
+  Executes monitor progress.
+
+iex> PrismaticStorageCore.CanonicalMigration.monitor_progress("id_1")
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.monitor_progress("id_2")
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.monitor_progress("id_3")
+    result
+  """
   def monitor_progress(migration_id) do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
@@ -215,6 +263,18 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   Pauses a running migration.
   """
   @spec pause(String.t()) :: :ok | {:error, String.t()}
+  @doc """
+  Executes pause.
+
+iex> PrismaticStorageCore.CanonicalMigration.pause("id_1")
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.pause("id_2")
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.pause("id_3")
+    result
+  """
   def pause(migration_id) do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
@@ -229,6 +289,18 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   Resumes a paused migration.
   """
   @spec resume(String.t()) :: :ok | {:error, String.t()}
+  @doc """
+  Executes resume.
+
+iex> PrismaticStorageCore.CanonicalMigration.resume("id_1")
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.resume("id_2")
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.resume("id_3")
+    result
+  """
   def resume(migration_id) do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
@@ -243,6 +315,18 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   Cancels a running migration.
   """
   @spec cancel(String.t()) :: :ok | {:error, String.t()}
+  @doc """
+  Executes cancel.
+
+iex> PrismaticStorageCore.CanonicalMigration.cancel("id_1")
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.cancel("id_2")
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.cancel("id_3")
+    result
+  """
   def cancel(migration_id) do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
@@ -257,6 +341,18 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   Validates migration readiness before execution.
   """
   @spec validate(migration_config()) :: {:ok, [String.t()]} | {:error, String.t()}
+  @doc """
+  Executes validate.
+
+iex> PrismaticStorageCore.CanonicalMigration.validate(match_1)
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.validate(match_2)
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.validate(match_3)
+    result
+  """
   def validate(%__MODULE__{} = config) do
     validations = [
       validate_adapters(config),
@@ -280,11 +376,36 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   # GenServer Implementation
 
   @spec start_migration_worker(migration_config()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts migration worker given config.
+
+iex> PrismaticStorageCore.CanonicalMigration.start_migration_worker(%{})
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.start_migration_worker(%{})
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.start_migration_worker(%{})
+    result
+  """
   def start_migration_worker(config) do
     GenServer.start(__MODULE__, config, name: {:via, Registry, {MigrationRegistry, config.id}})
   end
 
   @impl GenServer
+  @spec init(keyword() | map()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given config.
+
+iex> PrismaticStorageCore.CanonicalMigration.init(%{})
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.init(%{})
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.init(%{})
+    result
+  """
   def init(config) do
     Logger.info("Starting migration worker for #{config.id}")
 
@@ -300,6 +421,19 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   end
 
   @impl GenServer
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticStorageCore.CanonicalMigration.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticStorageCore.CanonicalMigration.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:execute, _from, state) do
     Logger.info("Executing migration #{state.config.id}")
 

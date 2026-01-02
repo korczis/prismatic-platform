@@ -82,6 +82,19 @@ defmodule Mix.Tasks.Pvm.Estimate do
   ]
 
   @impl Mix.Task
+  @spec run(list()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Pvm.Estimate.run(arg_1)
+    result
+
+iex> Mix.Tasks.Pvm.Estimate.run(arg_2)
+    result
+
+iex> Mix.Tasks.Pvm.Estimate.run(arg_3)
+    result
+  """
   def run(args) do
     {opts, files, _} = OptionParser.parse(args, switches: @switches)
 

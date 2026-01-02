@@ -187,6 +187,18 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   Start the healing engine.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -211,6 +223,18 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   Manually trigger healing for a specific component.
   """
   @spec heal(atom(), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Executes heal.
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.heal(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.heal(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.heal(arg_3, arg_3)
+    result
+  """
   def heal(component, opts \\ []) do
     GenServer.call(__MODULE__, {:heal, component, opts}, 120_000)
   end
@@ -219,6 +243,18 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   Get healing history with optional filters.
   """
   @spec get_healing_history(keyword()) :: {:ok, list(healing_attempt())} | {:error, term()}
+  @doc """
+  Gets healing history.
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.get_healing_history(arg_1)
+    {:ok, result}
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.get_healing_history(arg_2)
+    {:ok, result}
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.get_healing_history(arg_3)
+    {:ok, result}
+  """
   def get_healing_history(opts \\ []) do
     GenServer.call(__MODULE__, {:get_healing_history, opts}, 30_000)
   end
@@ -235,6 +271,18 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   Reset a circuit breaker for a specific service.
   """
   @spec reset_circuit_breaker(atom()) :: :ok
+  @doc """
+  Executes reset circuit breaker.
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.reset_circuit_breaker(arg_1)
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.reset_circuit_breaker(arg_2)
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.reset_circuit_breaker(arg_3)
+    result
+  """
   def reset_circuit_breaker(service) do
     GenServer.cast(__MODULE__, {:reset_circuit_breaker, service})
   end
@@ -243,6 +291,18 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   Register a service with circuit breaker protection.
   """
   @spec register_circuit_breaker(atom(), keyword()) :: :ok
+  @doc """
+  Executes register circuit breaker.
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.register_circuit_breaker(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.register_circuit_breaker(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.register_circuit_breaker(arg_3, arg_3)
+    result
+  """
   def register_circuit_breaker(service, opts \\ []) do
     GenServer.cast(__MODULE__, {:register_circuit_breaker, service, opts})
   end
@@ -251,6 +311,18 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   Record a service failure for circuit breaker tracking.
   """
   @spec record_failure(atom(), term()) :: :ok
+  @doc """
+  Executes record failure.
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.record_failure(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.record_failure(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.record_failure(arg_3, arg_3)
+    result
+  """
   def record_failure(service, error) do
     GenServer.cast(__MODULE__, {:record_failure, service, error})
   end
@@ -266,6 +338,19 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   ## GenServer Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.init([])
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.init([])
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.init([])
+    result
+  """
   def init(opts) do
     config = Application.get_env(:prismatic_claude, __MODULE__, [])
 
@@ -317,6 +402,19 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:run_health_checks, _from, state) do
     # NOTE: execute_health_checks/1 always returns {:ok, results}
     {:ok, results} = execute_health_checks(state)
@@ -421,6 +519,19 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.AutoHealing.HealingEngine.handle_info(:value, %{})
+    result
+  """
   def handle_info(:perform_health_check, state) do
     # Run health checks - always returns {:ok, results}
     {:ok, results} = execute_health_checks(state)

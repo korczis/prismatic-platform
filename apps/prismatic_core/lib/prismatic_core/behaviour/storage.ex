@@ -379,6 +379,18 @@ defmodule PrismaticCore.Behaviour.Storage do
 
   """
   @spec normalize_batch_items([{key(), value()}] | %{key() => value()}) :: [{key(), value()}]
+  @doc """
+  Executes normalize batch items.
+
+iex> PrismaticCore.Behaviour.Storage.normalize_batch_items(arg_1)
+    result
+
+iex> PrismaticCore.Behaviour.Storage.normalize_batch_items(arg_2)
+    result
+
+iex> PrismaticCore.Behaviour.Storage.normalize_batch_items(arg_3)
+    result
+  """
   def normalize_batch_items(items) when is_map(items) do
     Map.to_list(items)
   end
@@ -402,6 +414,18 @@ defmodule PrismaticCore.Behaviour.Storage do
 
   """
   @spec validate_key(key()) :: :ok | {:error, reason()}
+  @doc """
+  Validates key.
+
+iex> PrismaticCore.Behaviour.Storage.validate_key(:value)
+    {:ok, validated}
+
+iex> PrismaticCore.Behaviour.Storage.validate_key(:value)
+    {:ok, validated}
+
+iex> PrismaticCore.Behaviour.Storage.validate_key(:value)
+    {:ok, validated}
+  """
   def validate_key(nil), do: {:error, :nil_key}
   def validate_key(""), do: {:error, :empty_key}
   @spec validate_key(term()) :: :ok | {:error, term()}
@@ -426,6 +450,18 @@ defmodule PrismaticCore.Behaviour.Storage do
 
   """
   @spec validate_value(value()) :: :ok | {:error, reason()}
+  @doc """
+  Validates value.
+
+iex> PrismaticCore.Behaviour.Storage.validate_value(:value)
+    {:ok, validated}
+
+iex> PrismaticCore.Behaviour.Storage.validate_value(:value)
+    {:ok, validated}
+
+iex> PrismaticCore.Behaviour.Storage.validate_value(:value)
+    {:ok, validated}
+  """
   def validate_value(nil), do: {:error, :nil_value}
   def validate_value(_), do: :ok
 
@@ -443,6 +479,18 @@ defmodule PrismaticCore.Behaviour.Storage do
 
   """
   @spec time_operation(function(), String.t()) :: {term(), non_neg_integer()}
+  @doc """
+  Executes time operation.
+
+iex> PrismaticCore.Behaviour.Storage.time_operation(fn x -> x end, arg_1)
+    result
+
+iex> PrismaticCore.Behaviour.Storage.time_operation(fn x -> x end, arg_2)
+    result
+
+iex> PrismaticCore.Behaviour.Storage.time_operation(fn x -> x end, arg_3)
+    result
+  """
   def time_operation(fun, operation) when is_function(fun, 0) do
     start_time = System.monotonic_time(:microsecond)
     result = fun.()

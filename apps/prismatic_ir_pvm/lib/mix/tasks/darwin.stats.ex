@@ -61,6 +61,19 @@ defmodule Mix.Tasks.Darwin.Stats do
   alias IO.ANSI
 
   @impl true
+  @spec run(term()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Darwin.Stats.run(arg_1)
+    result
+
+iex> Mix.Tasks.Darwin.Stats.run(arg_2)
+    result
+
+iex> Mix.Tasks.Darwin.Stats.run(arg_3)
+    result
+  """
   def run(argv) do
     {opts, _args, _invalid} = OptionParser.parse(argv,
       strict: [

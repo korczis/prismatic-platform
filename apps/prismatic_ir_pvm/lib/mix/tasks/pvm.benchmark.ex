@@ -66,6 +66,18 @@ defmodule Mix.Tasks.Pvm.Benchmark do
 
   @impl Mix.Task
   @spec run(term()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Pvm.Benchmark.run(arg_1)
+    result
+
+iex> Mix.Tasks.Pvm.Benchmark.run(arg_2)
+    result
+
+iex> Mix.Tasks.Pvm.Benchmark.run(arg_3)
+    result
+  """
   def run(args) do
     # Start application dependencies
     Application.ensure_all_started(:prismatic_ir_pvm)

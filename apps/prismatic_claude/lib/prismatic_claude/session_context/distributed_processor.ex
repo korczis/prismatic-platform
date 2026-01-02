@@ -162,6 +162,18 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   Starts the distributed processor GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -172,6 +184,18 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   Returns `:ok` on success or `{:error, reason}` on failure.
   """
   @spec join_cluster(node_config()) :: :ok | {:error, term()}
+  @doc """
+  Executes join cluster.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.join_cluster(%{})
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.join_cluster(%{})
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.join_cluster(%{})
+    result
+  """
   def join_cluster(node_config) do
     GenServer.call(__MODULE__, {:join_cluster, node_config}, 30_000)
   end
@@ -182,6 +206,18 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   Returns `{:ok, result}` on success or `{:error, reason}` on failure.
   """
   @spec process_session(session_data()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Processes session given session data.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session(arg_3)
+    result
+  """
   def process_session(session_data) do
     GenServer.call(__MODULE__, {:process_session, session_data}, :timer.minutes(5))
   end
@@ -192,6 +228,18 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   Returns `:ok` on success or `{:error, reason}` on failure.
   """
   @spec migrate_session(session_id(), node_id()) :: :ok | {:error, term()}
+  @doc """
+  Executes migrate session.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_session("id_1", arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_session("id_2", arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_session("id_3", arg_3)
+    result
+  """
   def migrate_session(session_id, target_node) do
     GenServer.call(__MODULE__, {:migrate_session, session_id, target_node}, 30_000)
   end
@@ -216,6 +264,18 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   Gets load information for a specific node.
   """
   @spec get_node_load(node_id()) :: {:ok, current_load()} | {:error, term()}
+  @doc """
+  Gets node load given node id.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.get_node_load("id_1")
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.get_node_load("id_2")
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.get_node_load("id_3")
+    {:ok, result}
+  """
   def get_node_load(node_id) do
     GenServer.call(__MODULE__, {:get_node_load, node_id}, 30_000)
   end
@@ -234,6 +294,18 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   Used by PerformanceOptimizer for scale-out operations.
   """
   @spec add_nodes(pos_integer()) :: {:ok, pos_integer()} | {:error, term()}
+  @doc """
+  Adds nodes given count.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.add_nodes(1)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.add_nodes(2)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.add_nodes(3)
+    result
+  """
   def add_nodes(count) when is_integer(count) and count > 0 do
     GenServer.call(__MODULE__, {:add_nodes, count}, 30_000)
   end
@@ -244,6 +316,18 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   Gracefully migrates sessions before node removal.
   """
   @spec remove_nodes(pos_integer()) :: {:ok, pos_integer()} | {:error, term()}
+  @doc """
+  Removes nodes given count.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.remove_nodes(1)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.remove_nodes(2)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.remove_nodes(3)
+    result
+  """
   def remove_nodes(count) when is_integer(count) and count > 0 do
     GenServer.call(__MODULE__, {:remove_nodes, count}, 30_000)
   end
@@ -259,6 +343,19 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   # Server Callbacks
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.init([])
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.init([])
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.init([])
+    result
+  """
   def init(_opts) do
     Logger.info("[DistributedProcessor] Initializing distributed session processor")
 
@@ -323,6 +420,19 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   end
 
   @impl GenServer
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:cluster_status, _from, state) do
     # fetch_cluster_status/0 always returns {:ok, status}
     case fetch_cluster_status() do
@@ -442,6 +552,19 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.handle_info(:value, %{})
+    result
+  """
   def handle_info(:heartbeat, state) do
     if state.node_id do
       # Update node heartbeat in database
@@ -660,6 +783,18 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   Processes a session routed from another node. Called via RPC.
   """
   @spec process_session_remote(session_data()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Processes session remote given session data.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session_remote(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session_remote(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.process_session_remote(arg_3)
+    result
+  """
   def process_session_remote(session_data) do
     Logger.info("[DistributedProcessor] Processing remote session #{session_data.session_id}")
     GenServer.call(__MODULE__, {:process_session_local, session_data}, 300_000)
@@ -749,6 +884,18 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   Accepts a migrated session. Called via RPC.
   """
   @spec accept_migrated_session(map()) :: :ok | {:error, term()}
+  @doc """
+  Executes accept migrated session.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.accept_migrated_session(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.accept_migrated_session(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.accept_migrated_session(arg_3)
+    result
+  """
   def accept_migrated_session(migration_data) do
     Logger.info("[DistributedProcessor] Accepting session #{migration_data.session_id}")
     GenServer.call(__MODULE__, {:accept_migration, migration_data}, 30_000)
@@ -758,6 +905,18 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   Migrates multiple sessions to target node. Called via RPC from ClusterCoordinator.
   """
   @spec migrate_sessions_to(node_id(), non_neg_integer()) :: :ok | {:error, term()}
+  @doc """
+  Executes migrate sessions to.
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_sessions_to("id_1", 1)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_sessions_to("id_2", 2)
+    result
+
+iex> PrismaticClaude.SessionContext.DistributedProcessor.migrate_sessions_to("id_3", 3)
+    result
+  """
   def migrate_sessions_to(target_node_id, count) do
     GenServer.call(__MODULE__, {:migrate_sessions_to, target_node_id, count}, 60_000)
   end

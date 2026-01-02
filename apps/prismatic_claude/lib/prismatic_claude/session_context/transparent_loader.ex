@@ -65,6 +65,19 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
 
   Called automatically by application supervisor.
   """
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -95,6 +108,18 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
 
   """
   @spec load(String.t()) :: {:ok, session_context()} | {:error, term()}
+  @doc """
+  Executes load.
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.load("id_1")
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.load("id_2")
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.load("id_3")
+    result
+  """
   def load(session_id) when is_binary(session_id) do
     GenServer.call(__MODULE__, {:load, session_id}, 30_000)
   end
@@ -116,6 +141,18 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
 
   """
   @spec save(String.t(), String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes save.
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.save("id_1", arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.save("id_2", arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.save("id_3", arg_3, arg_3)
+    result
+  """
   def save(session_id, content, opts \\ []) when is_binary(session_id) and is_binary(content) do
     GenServer.call(__MODULE__, {:save, session_id, content, opts}, 30_000)
   end
@@ -132,6 +169,18 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
 
   """
   @spec metadata(String.t()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes metadata.
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.metadata("id_1")
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.metadata("id_2")
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.metadata("id_3")
+    result
+  """
   def metadata(session_id) when is_binary(session_id) do
     GenServer.call(__MODULE__, {:metadata, session_id}, 10_000)
   end
@@ -150,6 +199,18 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
 
   """
   @spec list(keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Executes list.
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.list(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.list(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.list(arg_3)
+    result
+  """
   def list(opts \\ []) do
     GenServer.call(__MODULE__, {:list, opts}, 10_000)
   end
@@ -196,6 +257,18 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
 
   """
   @spec preload_cache(keyword()) :: {:ok, non_neg_integer()}
+  @doc """
+  Executes preload cache.
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.preload_cache(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.preload_cache(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.preload_cache(arg_3)
+    result
+  """
   def preload_cache(opts \\ []) do
     GenServer.call(__MODULE__, {:preload_cache, opts}, 60_000)
   end
@@ -205,6 +278,19 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
   # ============================================================================
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.init([])
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.init([])
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.init([])
+    result
+  """
   def init(_opts) do
     # Create ETS cache table
     :ets.new(@cache_table, [:named_table, :set, :public, read_concurrency: true])
@@ -218,6 +304,19 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
   end
 
   @impl GenServer
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:load_latest, _from, state) do
     result = do_load_latest()
     new_state = update_load_stats(state, result)
@@ -302,6 +401,19 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.TransparentLoader.handle_info(:value, %{})
+    result
+  """
   def handle_info(:cleanup_cache, state) do
     cleanup_expired_cache()
     schedule_cache_cleanup()

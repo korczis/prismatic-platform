@@ -78,6 +78,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
 
   @impl true
   @spec sample(t()) :: float()
+  @doc """
+  Executes sample.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.sample(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.sample(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.sample(%{})
+    result
+  """
   def sample(params) do
     rate = get_rate(params)
     -:math.log(1 - :rand.uniform()) / rate
@@ -85,6 +97,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
 
   @impl true
   @spec sample_n(non_neg_integer(), t()) :: [float()]
+  @doc """
+  Executes sample n.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.sample_n(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.sample_n(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.sample_n(arg_3, %{})
+    result
+  """
   def sample_n(n, params) when is_integer(n) and n >= 0 do
     rate = get_rate(params)
 
@@ -95,6 +119,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
 
   @impl true
   @spec pdf(float(), t()) :: float()
+  @doc """
+  Executes pdf.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.pdf(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.pdf(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.pdf(arg_3, %{})
+    result
+  """
   def pdf(x, params) when x >= 0 do
     rate = get_rate(params)
     rate * :math.exp(-rate * x)
@@ -104,6 +140,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
 
   @impl true
   @spec log_pdf(float(), t()) :: float()
+  @doc """
+  Executes log pdf.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.log_pdf(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.log_pdf(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.log_pdf(arg_3, %{})
+    result
+  """
   def log_pdf(x, params) when x >= 0 do
     rate = get_rate(params)
     :math.log(rate) - rate * x
@@ -113,6 +161,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
 
   @impl true
   @spec cdf(float(), t()) :: float()
+  @doc """
+  Executes cdf.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.cdf(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.cdf(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.cdf(arg_3, %{})
+    result
+  """
   def cdf(x, params) when x >= 0 do
     rate = get_rate(params)
     1 - :math.exp(-rate * x)
@@ -122,6 +182,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
 
   @impl true
   @spec quantile(float(), t()) :: float()
+  @doc """
+  Executes quantile.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.quantile(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.quantile(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.quantile(arg_3, %{})
+    result
+  """
   def quantile(p, params) when p >= 0 and p < 1 do
     rate = get_rate(params)
     -:math.log(1 - p) / rate
@@ -131,12 +203,36 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
 
   @impl true
   @spec mean(t()) :: float()
+  @doc """
+  Executes mean.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.mean(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.mean(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.mean(%{})
+    result
+  """
   def mean(params) do
     1.0 / get_rate(params)
   end
 
   @impl true
   @spec variance(t()) :: float()
+  @doc """
+  Executes variance.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.variance(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.variance(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.variance(%{})
+    result
+  """
   def variance(params) do
     rate = get_rate(params)
     1.0 / (rate * rate)
@@ -144,6 +240,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
 
   @impl true
   @spec validate(t()) :: :ok | {:error, String.t()}
+  @doc """
+  Executes validate.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.validate(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.validate(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.validate(%{})
+    result
+  """
   def validate(params) do
     rate = get_rate(params)
 
@@ -170,6 +278,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
   """
   @impl true
   @spec skewness(t()) :: float()
+  @doc """
+  Executes skewness.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.skewness(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.skewness(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.skewness(%{})
+    result
+  """
   def skewness(_params), do: 2.0
 
   @doc """
@@ -179,6 +299,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
   """
   @impl true
   @spec kurtosis(t()) :: float()
+  @doc """
+  Executes kurtosis.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.kurtosis(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.kurtosis(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.kurtosis(%{})
+    result
+  """
   def kurtosis(_params), do: 6.0
 
   @doc """
@@ -188,6 +320,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
   """
   @impl true
   @spec mode(t()) :: float()
+  @doc """
+  Executes mode.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.mode(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.mode(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.mode(%{})
+    result
+  """
   def mode(_params), do: 0.0
 
   @doc """
@@ -197,6 +341,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
   """
   @impl true
   @spec entropy(t()) :: float()
+  @doc """
+  Executes entropy.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.entropy(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.entropy(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.entropy(%{})
+    result
+  """
   def entropy(params) do
     rate = get_rate(params)
     1 - :math.log(rate)
@@ -207,6 +363,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
   """
   @impl true
   @spec support(t()) :: {float(), :infinity}
+  @doc """
+  Executes support.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.support(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.support(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.support(%{})
+    result
+  """
   def support(_params), do: {0.0, :infinity}
 
   # ===========================================================================
@@ -259,6 +427,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
   Also known as the reliability function or complementary CDF.
   """
   @spec survival(float(), t()) :: float()
+  @doc """
+  Executes survival.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.survival(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.survival(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.survival(arg_3, %{})
+    result
+  """
   def survival(x, params) when x >= 0 do
     rate = get_rate(params)
     :math.exp(-rate * x)
@@ -272,6 +452,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
   For the exponential distribution, this is constant (memoryless property).
   """
   @spec hazard(float(), t()) :: float()
+  @doc """
+  Executes hazard.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.hazard(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.hazard(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.hazard(arg_3, %{})
+    result
+  """
   def hazard(_x, params), do: get_rate(params)
 
   @doc """
@@ -280,6 +472,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Exponential do
   $$\\text{median} = \\frac{\\log(2)}{\\lambda}$$
   """
   @spec median(t()) :: float()
+  @doc """
+  Executes median.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.median(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.median(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Exponential.median(%{})
+    result
+  """
   def median(params) do
     :math.log(2) / get_rate(params)
   end

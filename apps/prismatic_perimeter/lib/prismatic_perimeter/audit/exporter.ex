@@ -57,32 +57,104 @@ defmodule PrismaticPerimeter.Audit.Exporter do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticPerimeter.Audit.Exporter.start_link(arg_1)
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.start_link(arg_2)
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
   @spec export(workspace_id(), export_opts()) :: {:ok, export_result()} | {:error, term()}
+  @doc """
+  Executes export.
+
+iex> PrismaticPerimeter.Audit.Exporter.export("id_1", arg_1)
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.export("id_2", arg_2)
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.export("id_3", arg_3)
+    result
+  """
   def export(workspace_id, opts \\ []) do
     GenServer.call(__MODULE__, {:export, workspace_id, opts}, :timer.minutes(5))
   end
 
   @spec export_json(workspace_id()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes export json.
+
+iex> PrismaticPerimeter.Audit.Exporter.export_json("id_1")
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.export_json("id_2")
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.export_json("id_3")
+    result
+  """
   def export_json(workspace_id) do
     GenServer.call(__MODULE__, {:export_json, workspace_id}, :timer.minutes(2))
   end
 
   @spec export_csv(workspace_id()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes export csv.
+
+iex> PrismaticPerimeter.Audit.Exporter.export_csv("id_1")
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.export_csv("id_2")
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.export_csv("id_3")
+    result
+  """
   def export_csv(workspace_id) do
     GenServer.call(__MODULE__, {:export_csv, workspace_id}, :timer.minutes(2))
   end
 
   @spec verify_integrity(String.t()) :: {:ok, boolean()} | {:error, term()}
+  @doc """
+  Verifies integrity given hash.
+
+iex> PrismaticPerimeter.Audit.Exporter.verify_integrity(arg_1)
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.verify_integrity(arg_2)
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.verify_integrity(arg_3)
+    result
+  """
   def verify_integrity(hash) do
     GenServer.call(__MODULE__, {:verify_integrity, hash})
   end
 
   @spec replay(workspace_id(), DateTime.t(), DateTime.t()) :: {:ok, [audit_record()]} | {:error, term()}
+  @doc """
+  Executes replay.
+
+iex> PrismaticPerimeter.Audit.Exporter.replay("id_1", arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.replay("id_2", arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.replay("id_3", arg_3, arg_3)
+    result
+  """
   def replay(workspace_id, from, to) do
     GenServer.call(__MODULE__, {:replay, workspace_id, from, to}, :timer.minutes(5))
   end
@@ -93,6 +165,18 @@ defmodule PrismaticPerimeter.Audit.Exporter do
   end
 
   @spec create_snapshot(String.t(), map()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Creates snapshot given domain and given assessment.
+
+iex> PrismaticPerimeter.Audit.Exporter.create_snapshot(arg_1, arg_1)
+    {:ok, struct}
+
+iex> PrismaticPerimeter.Audit.Exporter.create_snapshot(arg_2, arg_2)
+    {:ok, struct}
+
+iex> PrismaticPerimeter.Audit.Exporter.create_snapshot(arg_3, arg_3)
+    {:ok, struct}
+  """
   def create_snapshot(domain, assessment) do
     snapshot_id = "SNAP-#{:erlang.unique_integer([:positive])}"
     content = :erlang.term_to_binary({domain, assessment})
@@ -135,6 +219,19 @@ defmodule PrismaticPerimeter.Audit.Exporter do
   # GenServer Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticPerimeter.Audit.Exporter.init([])
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.init([])
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.init([])
+    result
+  """
   def init(opts) do
     state = %__MODULE__{
       workspace_id: Keyword.get(opts, :workspace_id),
@@ -188,6 +285,19 @@ defmodule PrismaticPerimeter.Audit.Exporter do
   end
 
   @impl true
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> PrismaticPerimeter.Audit.Exporter.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> PrismaticPerimeter.Audit.Exporter.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:status, _from, state) do
     status = %{
       workspace_id: state.workspace_id,

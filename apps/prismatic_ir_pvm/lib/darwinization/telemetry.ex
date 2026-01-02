@@ -156,6 +156,18 @@ defmodule Darwinization.Telemetry do
   Emits lineage selection start event.
   """
   @spec emit_selection_start(String.t(), map()) :: :ok
+  @doc """
+  Emits selection start given task type.
+
+iex> Darwinization.Telemetry.emit_selection_start(arg_1, arg_1)
+    result
+
+iex> Darwinization.Telemetry.emit_selection_start(arg_2, arg_2)
+    result
+
+iex> Darwinization.Telemetry.emit_selection_start(arg_3, arg_3)
+    result
+  """
   def emit_selection_start(task_type, metadata \\ %{}) do
     :telemetry.execute(
       [:darwinization, :selection, :start],
@@ -168,6 +180,18 @@ defmodule Darwinization.Telemetry do
   Emits lineage selection completion event.
   """
   @spec emit_selection_stop(String.t(), String.t(), float(), map()) :: :ok
+  @doc """
+  Emits selection stop given task type and given lineage id and given duration ms.
+
+iex> Darwinization.Telemetry.emit_selection_stop(arg_1, "id_1", arg_1, arg_1)
+    result
+
+iex> Darwinization.Telemetry.emit_selection_stop(arg_2, "id_2", arg_2, arg_2)
+    result
+
+iex> Darwinization.Telemetry.emit_selection_stop(arg_3, "id_3", arg_3, arg_3)
+    result
+  """
   def emit_selection_stop(task_type, lineage_id, duration_ms, metadata \\ %{}) do
     :telemetry.execute(
       [:darwinization, :selection, :stop],
@@ -183,6 +207,18 @@ defmodule Darwinization.Telemetry do
   Emits lineage selection fallback event.
   """
   @spec emit_selection_fallback(String.t(), atom(), map()) :: :ok
+  @doc """
+  Emits selection fallback given task type and given reason.
+
+iex> Darwinization.Telemetry.emit_selection_fallback(arg_1, arg_1, arg_1)
+    result
+
+iex> Darwinization.Telemetry.emit_selection_fallback(arg_2, arg_2, arg_2)
+    result
+
+iex> Darwinization.Telemetry.emit_selection_fallback(arg_3, arg_3, arg_3)
+    result
+  """
   def emit_selection_fallback(task_type, reason, metadata \\ %{}) do
     :telemetry.execute(
       [:darwinization, :selection, :fallback],
@@ -198,6 +234,18 @@ defmodule Darwinization.Telemetry do
   Emits outcome recording event.
   """
   @spec emit_outcome_recorded(Darwinization.FitnessSample.t(), float()) :: :ok
+  @doc """
+  Emits outcome recorded given sample.
+
+iex> Darwinization.Telemetry.emit_outcome_recorded(arg_1, arg_1)
+    result
+
+iex> Darwinization.Telemetry.emit_outcome_recorded(arg_2, arg_2)
+    result
+
+iex> Darwinization.Telemetry.emit_outcome_recorded(arg_3, arg_3)
+    result
+  """
   def emit_outcome_recorded(sample, fitness_delta \\ 0.0) do
     :telemetry.execute(
       [:darwinization, :outcome, :recorded],
@@ -221,6 +269,18 @@ defmodule Darwinization.Telemetry do
   Emits fitness stats update event.
   """
   @spec emit_fitness_updated(String.t(), String.t(), float(), float()) :: :ok
+  @doc """
+  Emits fitness updated given lineage id and given task type and given old score and given new score.
+
+iex> Darwinization.Telemetry.emit_fitness_updated("id_1", arg_1, arg_1, arg_1)
+    result
+
+iex> Darwinization.Telemetry.emit_fitness_updated("id_2", arg_2, arg_2, arg_2)
+    result
+
+iex> Darwinization.Telemetry.emit_fitness_updated("id_3", arg_3, arg_3, arg_3)
+    result
+  """
   def emit_fitness_updated(lineage_id, task_type, old_score, new_score) do
     :telemetry.execute(
       [:darwinization, :fitness, :updated],
@@ -240,6 +300,18 @@ defmodule Darwinization.Telemetry do
   Emits lineage derivation event.
   """
   @spec emit_lineage_derived(String.t(), String.t(), String.t(), float()) :: :ok
+  @doc """
+  Emits lineage derived given parent id and given child id and given reason.
+
+iex> Darwinization.Telemetry.emit_lineage_derived("id_1", "id_1", arg_1, arg_1)
+    result
+
+iex> Darwinization.Telemetry.emit_lineage_derived("id_2", "id_2", arg_2, arg_2)
+    result
+
+iex> Darwinization.Telemetry.emit_lineage_derived("id_3", "id_3", arg_3, arg_3)
+    result
+  """
   def emit_lineage_derived(parent_id, child_id, reason, initial_fitness \\ 0.0) do
     :telemetry.execute(
       [:darwinization, :evolution, :derived],
@@ -259,6 +331,18 @@ defmodule Darwinization.Telemetry do
   Emits lineage promotion event.
   """
   @spec emit_lineage_promoted(String.t(), String.t(), float()) :: :ok
+  @doc """
+  Emits lineage promoted given lineage id and given task type and given fitness score.
+
+iex> Darwinization.Telemetry.emit_lineage_promoted("id_1", arg_1, arg_1)
+    result
+
+iex> Darwinization.Telemetry.emit_lineage_promoted("id_2", arg_2, arg_2)
+    result
+
+iex> Darwinization.Telemetry.emit_lineage_promoted("id_3", arg_3, arg_3)
+    result
+  """
   def emit_lineage_promoted(lineage_id, task_type, fitness_score) do
     :telemetry.execute(
       [:darwinization, :evolution, :promoted],

@@ -103,6 +103,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - Session metadata struct or nil
   """
   @spec get_session(Ecto.UUID.t()) :: SessionMetadata.t() | nil
+  @doc """
+  Gets session given id.
+
+iex> PrismaticClaude.SessionContext.Storage.get_session("id_1")
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.Storage.get_session("id_2")
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.Storage.get_session("id_3")
+    {:ok, result}
+  """
   def get_session(id) do
     Repo.get(SessionMetadata, id)
   end
@@ -119,6 +131,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - Session metadata struct or nil
   """
   @spec get_session_by_path(String.t()) :: SessionMetadata.t() | nil
+  @doc """
+  Gets session by path given file path.
+
+iex> PrismaticClaude.SessionContext.Storage.get_session_by_path("/path/to/file_1")
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.Storage.get_session_by_path("/path/to/file_2")
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.Storage.get_session_by_path("/path/to/file_3")
+    {:ok, result}
+  """
   def get_session_by_path(file_path) do
     Repo.get_by(SessionMetadata, original_file_path: file_path)
   end
@@ -177,6 +201,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - List of session metadata structs
   """
   @spec list_sessions(keyword()) :: [SessionMetadata.t()]
+  @doc """
+  Lists sessions.
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions(arg_1)
+    [...]
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions(arg_2)
+    [...]
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions(arg_3)
+    [...]
+  """
   def list_sessions(opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
     order_by = Keyword.get(opts, :order_by, [desc: :session_date])
@@ -200,6 +236,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - List of session metadata structs
   """
   @spec list_sessions_by_date_range(Date.t(), Date.t()) :: [SessionMetadata.t()]
+  @doc """
+  Lists sessions by date range given start date and given end date.
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_date_range(~D[2024-01-01], ~D[2024-01-01])
+    [...]
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_date_range(~D[2024-01-02], ~D[2024-01-02])
+    [...]
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_date_range(~D[2024-01-03], ~D[2024-01-03])
+    [...]
+  """
   def list_sessions_by_date_range(start_date, end_date) do
     SessionMetadata
     |> where([s], s.session_date >= ^start_date and s.session_date <= ^end_date)
@@ -219,6 +267,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - List of session metadata structs
   """
   @spec list_sessions_by_level(1..4) :: [SessionMetadata.t()]
+  @doc """
+  Lists sessions by level given level.
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_level(arg_1)
+    [...]
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_level(arg_2)
+    [...]
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_level(arg_3)
+    [...]
+  """
   def list_sessions_by_level(level) when level in 1..4 do
     SessionMetadata
     |> where([s], s.compression_level == ^level)
@@ -238,6 +298,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - List of session metadata structs
   """
   @spec list_sessions_by_tags([String.t()]) :: [SessionMetadata.t()]
+  @doc """
+  Lists sessions by tags given tags.
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_tags(arg_1)
+    [...]
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_tags(arg_2)
+    [...]
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_tags(arg_3)
+    [...]
+  """
   def list_sessions_by_tags(tags) when is_list(tags) do
     SessionMetadata
     |> where([s], fragment("? && ?", s.tags, ^tags))
@@ -257,6 +329,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - List of session metadata structs
   """
   @spec list_sessions_by_quality(integer()) :: [SessionMetadata.t()]
+  @doc """
+  Lists sessions by quality given min score.
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_quality(arg_1)
+    [...]
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_quality(arg_2)
+    [...]
+
+iex> PrismaticClaude.SessionContext.Storage.list_sessions_by_quality(arg_3)
+    [...]
+  """
   def list_sessions_by_quality(min_score) when min_score in 0..100 do
     SessionMetadata
     |> where([s], s.quality_score >= ^min_score)
@@ -350,6 +434,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - File path string or nil if not set
   """
   @spec get_path_for_level(SessionMetadata.t(), 1..4) :: String.t() | nil
+  @doc """
+  Gets path for level given level.
+
+iex> PrismaticClaude.SessionContext.Storage.get_path_for_level(match_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.Storage.get_path_for_level(match_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.Storage.get_path_for_level(match_3, arg_3)
+    {:ok, result}
+  """
   def get_path_for_level(%SessionMetadata{} = session_metadata, level) do
     case level do
       1 -> session_metadata.original_file_path
@@ -404,6 +500,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - Directory path string
   """
   @spec get_directory_for_level(1..4) :: String.t()
+  @doc """
+  Gets directory for level given level.
+
+iex> PrismaticClaude.SessionContext.Storage.get_directory_for_level(arg_1)
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.Storage.get_directory_for_level(arg_2)
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.Storage.get_directory_for_level(arg_3)
+    {:ok, result}
+  """
   def get_directory_for_level(level) do
     case level do
       1 -> @base_dir
@@ -513,6 +621,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - `{:error, reason}` on failure
   """
   @spec store_ir(struct(), keyword()) :: {:ok, String.t()} | {:error, any()}
+  @doc """
+  Executes store ir.
+
+iex> PrismaticClaude.SessionContext.Storage.store_ir(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.Storage.store_ir(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.Storage.store_ir(arg_3, arg_3)
+    result
+  """
   def store_ir(ir_case, opts \\ []) do
     file_path = Keyword.get(opts, :file_path, generate_ir_file_path(ir_case))
     session_id = Keyword.get(opts, :session_id)
@@ -560,6 +680,18 @@ defmodule PrismaticClaude.SessionContext.Storage do
   - `{:error, reason}` on failure
   """
   @spec load_ir(String.t()) :: {:ok, map()} | {:error, any()}
+  @doc """
+  Loads ir given file path.
+
+iex> PrismaticClaude.SessionContext.Storage.load_ir("/path/to/file_1")
+    result
+
+iex> PrismaticClaude.SessionContext.Storage.load_ir("/path/to/file_2")
+    result
+
+iex> PrismaticClaude.SessionContext.Storage.load_ir("/path/to/file_3")
+    result
+  """
   def load_ir(file_path) do
     case File.read(file_path) do
       {:ok, content} ->

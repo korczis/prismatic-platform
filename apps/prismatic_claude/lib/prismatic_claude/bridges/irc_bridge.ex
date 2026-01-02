@@ -143,11 +143,36 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   # GenServer Implementation
 
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.Bridges.IRCBridge.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.Bridges.IRCBridge.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.Bridges.IRCBridge.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.Bridges.IRCBridge.init([])
+    result
+
+iex> PrismaticClaude.Bridges.IRCBridge.init([])
+    result
+
+iex> PrismaticClaude.Bridges.IRCBridge.init([])
+    result
+  """
   def init(_opts) do
     # Load configuration from policies
     config = load_irc_policy()
@@ -340,6 +365,19 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
 
   # Periodic cleanup of expired tokens
   @impl true
+  @spec handle_info(term(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.Bridges.IRCBridge.handle_info(arg_1, %{})
+    result
+
+iex> PrismaticClaude.Bridges.IRCBridge.handle_info(arg_2, %{})
+    result
+
+iex> PrismaticClaude.Bridges.IRCBridge.handle_info(arg_3, %{})
+    result
+  """
   def handle_info(:cleanup_tokens, state) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 

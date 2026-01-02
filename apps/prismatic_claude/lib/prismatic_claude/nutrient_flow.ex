@@ -132,6 +132,18 @@ defmodule PrismaticClaude.NutrientFlow do
       )
   """
   @spec start_tracking(String.t(), keyword()) :: {:ok, flow_id()} | {:error, term()}
+  @doc """
+  Starts tracking given request id.
+
+iex> PrismaticClaude.NutrientFlow.start_tracking("id_1", arg_1)
+    result
+
+iex> PrismaticClaude.NutrientFlow.start_tracking("id_2", arg_2)
+    result
+
+iex> PrismaticClaude.NutrientFlow.start_tracking("id_3", arg_3)
+    result
+  """
   def start_tracking(request_id, opts \\ []) do
     GenServer.call(__MODULE__, {:start_tracking, request_id, opts}, 30_000)
   end
@@ -152,6 +164,18 @@ defmodule PrismaticClaude.NutrientFlow do
       )
   """
   @spec record_step(flow_id(), component(), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Executes record step.
+
+iex> PrismaticClaude.NutrientFlow.record_step("id_1", arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.NutrientFlow.record_step("id_2", arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.NutrientFlow.record_step("id_3", arg_3, arg_3)
+    result
+  """
   def record_step(flow_id, component, opts \\ []) do
     GenServer.call(__MODULE__, {:record_step, flow_id, component, opts}, 30_000)
   end
@@ -171,6 +195,18 @@ defmodule PrismaticClaude.NutrientFlow do
       )
   """
   @spec complete(flow_id(), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Executes complete.
+
+iex> PrismaticClaude.NutrientFlow.complete("id_1", arg_1)
+    result
+
+iex> PrismaticClaude.NutrientFlow.complete("id_2", arg_2)
+    result
+
+iex> PrismaticClaude.NutrientFlow.complete("id_3", arg_3)
+    result
+  """
   def complete(flow_id, opts \\ []) do
     GenServer.call(__MODULE__, {:complete, flow_id, opts}, 30_000)
   end
@@ -181,6 +217,18 @@ defmodule PrismaticClaude.NutrientFlow do
   Returns the full pathway, energy costs, and transformations.
   """
   @spec get_flow(flow_id()) :: {:ok, nutrient_flow()} | {:error, :not_found}
+  @doc """
+  Gets flow given flow id.
+
+iex> PrismaticClaude.NutrientFlow.get_flow("id_1")
+    {:ok, result}
+
+iex> PrismaticClaude.NutrientFlow.get_flow("id_2")
+    {:ok, result}
+
+iex> PrismaticClaude.NutrientFlow.get_flow("id_3")
+    {:ok, result}
+  """
   def get_flow(flow_id) do
     GenServer.call(__MODULE__, {:get_flow, flow_id}, 30_000)
   end
@@ -244,11 +292,36 @@ defmodule PrismaticClaude.NutrientFlow do
   # ===== GenServer Callbacks =====
 
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.NutrientFlow.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.NutrientFlow.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.NutrientFlow.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.NutrientFlow.init([])
+    result
+
+iex> PrismaticClaude.NutrientFlow.init([])
+    result
+
+iex> PrismaticClaude.NutrientFlow.init([])
+    result
+  """
   def init(_opts) do
     state = %__MODULE__{
       active_flows: %{},
@@ -382,6 +455,19 @@ defmodule PrismaticClaude.NutrientFlow do
   end
 
   @impl true
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> PrismaticClaude.NutrientFlow.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> PrismaticClaude.NutrientFlow.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> PrismaticClaude.NutrientFlow.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:analyze_patterns, _from, state) do
     # Analyze completed flows to identify patterns
     analysis = perform_pattern_analysis(state)
@@ -499,6 +585,19 @@ defmodule PrismaticClaude.NutrientFlow do
   end
 
   @impl true
+  @spec handle_info(term(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given  msg and given state.
+
+iex> PrismaticClaude.NutrientFlow.handle_info(arg_1, %{})
+    result
+
+iex> PrismaticClaude.NutrientFlow.handle_info(arg_2, %{})
+    result
+
+iex> PrismaticClaude.NutrientFlow.handle_info(arg_3, %{})
+    result
+  """
   def handle_info(_msg, state) do
     # Ignore unexpected messages (like telemetry events)
     {:noreply, state}

@@ -21,7 +21,6 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
   use Guardian, otp_app: :prismatic_web
 
   alias PrismaticWeb.Accounts
-  alias PrismaticWeb.Accounts.ApiToken
   alias PrismaticWeb.Accounts.User
 
   require Logger

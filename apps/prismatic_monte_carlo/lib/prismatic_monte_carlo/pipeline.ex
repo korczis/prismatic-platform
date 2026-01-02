@@ -229,6 +229,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
       :ok = PrismaticMonteCarlo.Pipeline.subscribe(pipeline)
   """
   @spec subscribe(pipeline()) :: :ok
+  @doc """
+  Executes subscribe.
+
+iex> PrismaticMonteCarlo.Pipeline.subscribe(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.subscribe(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.subscribe(arg_3)
+    result
+  """
   def subscribe(pipeline) do
     # Subscribe to consumer updates
     Enum.each(pipeline.consumers, fn consumer ->
@@ -250,6 +262,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
       IO.puts("Mean: \#{stats.mean}")
   """
   @spec await(pipeline(), pos_integer() | nil) :: {:ok, map()} | {:error, :timeout}
+  @doc """
+  Executes await.
+
+iex> PrismaticMonteCarlo.Pipeline.await(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.await(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.await(arg_3, arg_3)
+    result
+  """
   def await(pipeline, timeout \\ nil) do
     timeout = timeout || pipeline.config.timeout
 
@@ -272,6 +296,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
       IO.puts("Running mean: \#{stats.mean}")
   """
   @spec statistics(pipeline()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes statistics.
+
+iex> PrismaticMonteCarlo.Pipeline.statistics(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.statistics(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.statistics(arg_3)
+    result
+  """
   def statistics(pipeline) do
     # Aggregate statistics from all consumers
     consumer_stats =
@@ -293,6 +329,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
       IO.puts("Producer throughput: \#{stats.producer.samples_per_second}")
   """
   @spec full_statistics(pipeline()) :: pipeline_stats()
+  @doc """
+  Executes full statistics.
+
+iex> PrismaticMonteCarlo.Pipeline.full_statistics(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.full_statistics(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.full_statistics(arg_3)
+    result
+  """
   def full_statistics(pipeline) do
     producer_stats = Producer.get_stats(pipeline.producer)
 
@@ -320,6 +368,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
   Gets collected samples from all consumers.
   """
   @spec samples(pipeline()) :: [term()]
+  @doc """
+  Executes samples.
+
+iex> PrismaticMonteCarlo.Pipeline.samples(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.samples(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.samples(arg_3)
+    result
+  """
   def samples(pipeline) do
     Enum.flat_map(pipeline.consumers, fn consumer ->
       Consumer.get_samples(consumer)
@@ -330,6 +390,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
   Pauses sample generation in the pipeline.
   """
   @spec pause(pipeline()) :: :ok
+  @doc """
+  Executes pause.
+
+iex> PrismaticMonteCarlo.Pipeline.pause(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.pause(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.pause(arg_3)
+    result
+  """
   def pause(pipeline) do
     Producer.pause(pipeline.producer)
   end
@@ -338,6 +410,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
   Resumes sample generation in the pipeline.
   """
   @spec resume(pipeline()) :: :ok
+  @doc """
+  Executes resume.
+
+iex> PrismaticMonteCarlo.Pipeline.resume(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.resume(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.resume(arg_3)
+    result
+  """
   def resume(pipeline) do
     Producer.resume(pipeline.producer)
   end
@@ -350,6 +434,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
       :ok = PrismaticMonteCarlo.Pipeline.stop(pipeline)
   """
   @spec stop(pipeline()) :: :ok
+  @doc """
+  Executes stop.
+
+iex> PrismaticMonteCarlo.Pipeline.stop(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.stop(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.stop(arg_3)
+    result
+  """
   def stop(pipeline) do
     # Stop in reverse order: consumers -> processors -> producer
     Enum.each(pipeline.consumers, &GenStage.stop/1)
@@ -364,6 +460,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
   Resets the pipeline to initial state.
   """
   @spec reset(pipeline(), keyword()) :: :ok
+  @doc """
+  Executes reset.
+
+iex> PrismaticMonteCarlo.Pipeline.reset(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.reset(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.reset(arg_3, arg_3)
+    result
+  """
   def reset(pipeline, opts \\ []) do
     Producer.reset(pipeline.producer, opts)
 
@@ -385,6 +493,18 @@ defmodule PrismaticMonteCarlo.Pipeline do
   before the consumers.
   """
   @spec add_processor(pipeline(), function() | keyword()) :: {:ok, pipeline()} | {:error, term()}
+  @doc """
+  Adds processor given pipeline and given processor spec.
+
+iex> PrismaticMonteCarlo.Pipeline.add_processor(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.add_processor(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.add_processor(arg_3, arg_3)
+    result
+  """
   def add_processor(pipeline, processor_spec) do
     # Determine the upstream stage
     upstream =

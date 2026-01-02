@@ -11,6 +11,19 @@ defmodule PrismaticModalities.Registry do
 
   # Client API
 
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticModalities.Registry.start_link(arg_1)
+    result
+
+iex> PrismaticModalities.Registry.start_link(arg_2)
+    result
+
+iex> PrismaticModalities.Registry.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -19,6 +32,18 @@ defmodule PrismaticModalities.Registry do
   Lists all modality modules in a category.
   """
   @spec list_category(atom()) :: [module()]
+  @doc """
+  Lists category given category.
+
+iex> PrismaticModalities.Registry.list_category(arg_1)
+    [...]
+
+iex> PrismaticModalities.Registry.list_category(arg_2)
+    [...]
+
+iex> PrismaticModalities.Registry.list_category(arg_3)
+    [...]
+  """
   def list_category(category) do
     case :ets.lookup(@table_name, {:category, category}) do
       [{_, modules}] -> modules
@@ -30,6 +55,18 @@ defmodule PrismaticModalities.Registry do
   Gets a specific modality module.
   """
   @spec get(atom(), atom()) :: {:ok, module()} | {:error, :not_found}
+  @doc """
+  Executes get.
+
+iex> PrismaticModalities.Registry.get(arg_1, "name_1")
+    result
+
+iex> PrismaticModalities.Registry.get(arg_2, "name_2")
+    result
+
+iex> PrismaticModalities.Registry.get(arg_3, "name_3")
+    result
+  """
   def get(category, modality_name) do
     case :ets.lookup(@table_name, {:modality, category, modality_name}) do
       [{_, module}] -> {:ok, module}
@@ -51,6 +88,18 @@ defmodule PrismaticModalities.Registry do
   Searches modalities by query string.
   """
   @spec search(String.t()) :: [module()]
+  @doc """
+  Executes search.
+
+iex> PrismaticModalities.Registry.search(arg_1)
+    result
+
+iex> PrismaticModalities.Registry.search(arg_2)
+    result
+
+iex> PrismaticModalities.Registry.search(arg_3)
+    result
+  """
   def search(query) do
     normalized_query = String.downcase(query)
 
@@ -92,6 +141,19 @@ defmodule PrismaticModalities.Registry do
   # Server callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticModalities.Registry.init([])
+    result
+
+iex> PrismaticModalities.Registry.init([])
+    result
+
+iex> PrismaticModalities.Registry.init([])
+    result
+  """
   def init(_opts) do
     # Create ETS table
     :ets.new(@table_name, [:named_table, :public, :set, read_concurrency: true])
@@ -103,6 +165,19 @@ defmodule PrismaticModalities.Registry do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticModalities.Registry.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticModalities.Registry.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticModalities.Registry.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:refresh, _from, state) do
     :ets.delete_all_objects(@table_name)
     discover_all()

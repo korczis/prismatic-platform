@@ -59,6 +59,18 @@ defmodule Prismatic.IR.BEAM.Scanner do
   Scans all loaded modules and extracts capabilities.
   """
   @spec scan_all(scan_opts()) :: scan_result()
+  @doc """
+  Executes scan all.
+
+iex> Prismatic.IR.BEAM.Scanner.scan_all(arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Scanner.scan_all(arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Scanner.scan_all(arg_3)
+    result
+  """
   def scan_all(opts \\ []) do
     telemetry_enabled = Keyword.get(opts, :telemetry, true)
 
@@ -101,6 +113,18 @@ defmodule Prismatic.IR.BEAM.Scanner do
   Scans specific modules and extracts capabilities.
   """
   @spec scan_modules([module()], scan_opts()) :: scan_result()
+  @doc """
+  Executes scan modules.
+
+iex> Prismatic.IR.BEAM.Scanner.scan_modules(arg_1, arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Scanner.scan_modules(arg_2, arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Scanner.scan_modules(arg_3, arg_3)
+    result
+  """
   def scan_modules(modules, opts \\ []) when is_list(modules) do
     telemetry_enabled = Keyword.get(opts, :telemetry, true)
     include_private = Keyword.get(opts, :include_private, false)

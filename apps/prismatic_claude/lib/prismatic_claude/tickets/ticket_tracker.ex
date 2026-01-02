@@ -38,6 +38,19 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   @doc """
   Starts the ticket tracker GenServer.
   """
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.Tickets.TicketTracker.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.Tickets.TicketTracker.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.Tickets.TicketTracker.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -100,6 +113,18 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   Gets current ticket status.
   """
   @spec get_status(ticket_id :: String.t()) :: {:ok, map()} | {:error, :not_found}
+  @doc """
+  Gets status given ticket id.
+
+iex> PrismaticClaude.Tickets.TicketTracker.get_status("id_1")
+    {:ok, result}
+
+iex> PrismaticClaude.Tickets.TicketTracker.get_status("id_2")
+    {:ok, result}
+
+iex> PrismaticClaude.Tickets.TicketTracker.get_status("id_3")
+    {:ok, result}
+  """
   def get_status(ticket_id) do
     GenServer.call(__MODULE__, {:get_status, ticket_id}, 30_000)
   end
@@ -108,6 +133,18 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   Broadcasts ticket update via Mycelium.
   """
   @spec broadcast_update(ticket_id :: String.t(), update :: map()) :: :ok
+  @doc """
+  Executes broadcast update.
+
+iex> PrismaticClaude.Tickets.TicketTracker.broadcast_update("id_1", ~D[2024-01-01])
+    result
+
+iex> PrismaticClaude.Tickets.TicketTracker.broadcast_update("id_2", ~D[2024-01-02])
+    result
+
+iex> PrismaticClaude.Tickets.TicketTracker.broadcast_update("id_3", ~D[2024-01-03])
+    result
+  """
   def broadcast_update(ticket_id, update) do
     GenServer.cast(__MODULE__, {:broadcast, ticket_id, update})
   end
@@ -115,6 +152,19 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   # Server Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.Tickets.TicketTracker.init([])
+    result
+
+iex> PrismaticClaude.Tickets.TicketTracker.init([])
+    result
+
+iex> PrismaticClaude.Tickets.TicketTracker.init([])
+    result
+  """
   def init(_opts) do
     # Load all tickets into state
     tickets = load_all_tickets()
@@ -201,6 +251,19 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.Tickets.TicketTracker.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.Tickets.TicketTracker.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.Tickets.TicketTracker.handle_info(:value, %{})
+    result
+  """
   def handle_info(:health_check, state) do
     # Verify all tickets are in valid state
     issues = run_health_check(state.tickets)

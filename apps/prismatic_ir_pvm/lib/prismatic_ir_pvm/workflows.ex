@@ -83,6 +83,18 @@ defmodule PrismaticIrPvm.Workflows do
       # => nil
   """
   @spec get_workflow(Ecto.UUID.t(), String.t()) :: IRCase.t() | nil
+  @doc """
+  Gets workflow given tenant id and given case id.
+
+iex> PrismaticIrPvm.Workflows.get_workflow("id_1", "id_1")
+    {:ok, result}
+
+iex> PrismaticIrPvm.Workflows.get_workflow("id_2", "id_2")
+    {:ok, result}
+
+iex> PrismaticIrPvm.Workflows.get_workflow("id_3", "id_3")
+    {:ok, result}
+  """
   def get_workflow(tenant_id, case_id) do
     cache_key = {:workflow_detail, tenant_id, case_id}
 
@@ -278,6 +290,18 @@ defmodule PrismaticIrPvm.Workflows do
   Used after create/delete operations.
   """
   @spec invalidate_workflow_cache(Ecto.UUID.t()) :: :ok
+  @doc """
+  Executes invalidate workflow cache.
+
+iex> PrismaticIrPvm.Workflows.invalidate_workflow_cache("id_1")
+    result
+
+iex> PrismaticIrPvm.Workflows.invalidate_workflow_cache("id_2")
+    result
+
+iex> PrismaticIrPvm.Workflows.invalidate_workflow_cache("id_3")
+    result
+  """
   def invalidate_workflow_cache(tenant_id) do
     Cache.invalidate_pattern({:workflows_list, tenant_id, :_})
     Cache.invalidate_pattern({:workflow_stats, tenant_id})
@@ -299,6 +323,18 @@ defmodule PrismaticIrPvm.Workflows do
   Invalidates all execution cache entries for a tenant.
   """
   @spec invalidate_execution_cache_for_tenant(Ecto.UUID.t()) :: :ok
+  @doc """
+  Executes invalidate execution cache for tenant.
+
+iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_tenant("id_1")
+    result
+
+iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_tenant("id_2")
+    result
+
+iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_tenant("id_3")
+    result
+  """
   def invalidate_execution_cache_for_tenant(tenant_id) do
     Cache.invalidate_pattern({:executions_list, tenant_id, :_})
     Cache.invalidate_pattern({:executions_recent, tenant_id, :_, :_})
@@ -310,6 +346,18 @@ defmodule PrismaticIrPvm.Workflows do
   Invalidates specific execution cache entry by execution ID.
   """
   @spec invalidate_execution_cache_for_execution(Ecto.UUID.t()) :: :ok
+  @doc """
+  Executes invalidate execution cache for execution.
+
+iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_execution("id_1")
+    result
+
+iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_execution("id_2")
+    result
+
+iex> PrismaticIrPvm.Workflows.invalidate_execution_cache_for_execution("id_3")
+    result
+  """
   def invalidate_execution_cache_for_execution(execution_id) do
     Cache.delete(:execution, {:execution_detail, execution_id})
     :ok

@@ -44,6 +44,18 @@ defmodule PrismaticIrPvm.Schemas.User do
   Creates a changeset for creating or updating a user.
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Executes changeset.
+
+iex> PrismaticIrPvm.Schemas.User.changeset(arg_1, %{})
+    result
+
+iex> PrismaticIrPvm.Schemas.User.changeset(arg_2, %{})
+    result
+
+iex> PrismaticIrPvm.Schemas.User.changeset(arg_3, %{})
+    result
+  """
   def changeset(user, attrs) do
     user
     |> cast(attrs, [:email, :role, :tenant_id])

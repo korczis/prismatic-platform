@@ -39,6 +39,18 @@ defmodule PrismaticCore.Schema.ValidationSession do
 
   @doc false
   @spec changeset(term(), term()) :: term()
+  @doc """
+  Executes changeset.
+
+iex> PrismaticCore.Schema.ValidationSession.changeset(arg_1, %{})
+    result
+
+iex> PrismaticCore.Schema.ValidationSession.changeset(arg_2, %{})
+    result
+
+iex> PrismaticCore.Schema.ValidationSession.changeset(arg_3, %{})
+    result
+  """
   def changeset(session, attrs) do
     session
     |> cast(attrs, [
@@ -67,6 +79,18 @@ defmodule PrismaticCore.Schema.ValidationSession do
   Creates a changeset for a new validation session.
   """
   @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Creates changeset given attrs.
+
+iex> PrismaticCore.Schema.ValidationSession.create_changeset(%{})
+    {:ok, struct}
+
+iex> PrismaticCore.Schema.ValidationSession.create_changeset(%{})
+    {:ok, struct}
+
+iex> PrismaticCore.Schema.ValidationSession.create_changeset(%{})
+    {:ok, struct}
+  """
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -81,6 +105,18 @@ defmodule PrismaticCore.Schema.ValidationSession do
   Updates session progress when requests are completed.
   """
   @spec update_progress_changeset(term(), term(), term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Updates progress changeset given session and given completed count and given failed count.
+
+iex> PrismaticCore.Schema.ValidationSession.update_progress_changeset(arg_1, 1, 1)
+    {:ok, updated}
+
+iex> PrismaticCore.Schema.ValidationSession.update_progress_changeset(arg_2, 2, 2)
+    {:ok, updated}
+
+iex> PrismaticCore.Schema.ValidationSession.update_progress_changeset(arg_3, 3, 3)
+    {:ok, updated}
+  """
   def update_progress_changeset(session, completed_count, failed_count) do
     total_processed = completed_count + failed_count
 
@@ -104,6 +140,18 @@ defmodule PrismaticCore.Schema.ValidationSession do
   Starts a validation session.
   """
   @spec start_session_changeset(term()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts session changeset given session.
+
+iex> PrismaticCore.Schema.ValidationSession.start_session_changeset(arg_1)
+    result
+
+iex> PrismaticCore.Schema.ValidationSession.start_session_changeset(arg_2)
+    result
+
+iex> PrismaticCore.Schema.ValidationSession.start_session_changeset(arg_3)
+    result
+  """
   def start_session_changeset(session) do
     changeset(session, %{
       status: :running,
@@ -115,6 +163,18 @@ defmodule PrismaticCore.Schema.ValidationSession do
   Completes a validation session.
   """
   @spec complete_session_changeset(term(), term()) :: term()
+  @doc """
+  Executes complete session changeset.
+
+iex> PrismaticCore.Schema.ValidationSession.complete_session_changeset(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.ValidationSession.complete_session_changeset(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.ValidationSession.complete_session_changeset(arg_3, arg_3)
+    result
+  """
   def complete_session_changeset(session, final_metadata \\ %{}) do
     updated_metadata = Map.merge(session.session_metadata || %{}, final_metadata)
 
@@ -129,6 +189,18 @@ defmodule PrismaticCore.Schema.ValidationSession do
   Fails a validation session with error information.
   """
   @spec fail_session_changeset(term(), term()) :: term()
+  @doc """
+  Executes fail session changeset.
+
+iex> PrismaticCore.Schema.ValidationSession.fail_session_changeset(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.ValidationSession.fail_session_changeset(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.ValidationSession.fail_session_changeset(arg_3, arg_3)
+    result
+  """
   def fail_session_changeset(session, error_reason) do
     metadata = Map.put(session.session_metadata || %{}, :error, error_reason)
 

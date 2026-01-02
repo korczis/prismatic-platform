@@ -181,6 +181,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
   Gets current running statistics.
   """
   @spec get_running_stats(GenServer.server()) :: running_stats()
+  @doc """
+  Gets running stats given consumer.
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(arg_1)
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(arg_2)
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(arg_3)
+    {:ok, result}
+  """
   def get_running_stats(consumer) do
     GenStage.call(consumer, :get_running_stats)
   end
@@ -203,6 +215,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
   Gets consumer performance statistics.
   """
   @spec get_consumer_stats(GenServer.server()) :: consumer_stats()
+  @doc """
+  Gets consumer stats given consumer.
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(arg_1)
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(arg_2)
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(arg_3)
+    {:ok, result}
+  """
   def get_consumer_stats(consumer) do
     GenStage.call(consumer, :get_consumer_stats)
   end
@@ -211,6 +235,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
   Clears collected samples and resets statistics.
   """
   @spec clear(GenServer.server()) :: :ok
+  @doc """
+  Executes clear.
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.clear(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.clear(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.clear(arg_3)
+    result
+  """
   def clear(consumer) do
     GenStage.call(consumer, :clear)
   end
@@ -219,6 +255,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
   Computes histogram from collected samples.
   """
   @spec get_histogram(GenServer.server(), pos_integer()) :: [map()]
+  @doc """
+  Gets histogram given consumer.
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_histogram(consumer, bins \\ 50) do
     GenStage.call(consumer, {:get_histogram, bins})
   end
@@ -227,6 +275,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
   Computes Value at Risk.
   """
   @spec get_var(GenServer.server(), float()) :: float()
+  @doc """
+  Gets var given consumer.
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_var(arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_var(arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_var(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_var(consumer, confidence_level \\ 0.95) do
     GenStage.call(consumer, {:get_var, confidence_level})
   end
@@ -235,6 +295,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
   Computes Expected Shortfall (CVaR).
   """
   @spec get_cvar(GenServer.server(), float()) :: float()
+  @doc """
+  Gets cvar given consumer.
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_cvar(consumer, confidence_level \\ 0.95) do
     GenStage.call(consumer, {:get_cvar, confidence_level})
   end
@@ -245,6 +317,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
 
   @impl true
   @spec init(start_opts()) :: {:consumer, t(), [subscribe_to: list()]}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.init([])
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.init([])
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.init([])
+    result
+  """
   def init(opts) do
     max_samples = Keyword.get(opts, :max_samples, 100_000)
     callback = Keyword.get(opts, :callback)
@@ -275,6 +359,19 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
   end
 
   @impl true
+  @spec handle_events(list(), term(), map() | term()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+  @doc """
+  Handles events given events and given  from and given state.
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_events(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_events(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_events(arg_3, arg_3, %{})
+    result
+  """
   def handle_events(events, _from, state) do
     # Extract values from events
     values = extract_values(events)
@@ -314,6 +411,19 @@ defmodule PrismaticMonteCarlo.Pipeline.Consumer do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Consumer.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:get_samples, _from, state) do
     {:reply, state.samples, [], state}
   end

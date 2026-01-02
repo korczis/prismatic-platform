@@ -72,6 +72,18 @@ defmodule PVM.ExecutionSupervisor do
 
   """
   @spec start_link(keyword()) :: Supervisor.on_start()
+  @doc """
+  Starts link.
+
+iex> PVM.ExecutionSupervisor.start_link(arg_1)
+    result
+
+iex> PVM.ExecutionSupervisor.start_link(arg_2)
+    result
+
+iex> PVM.ExecutionSupervisor.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, @name)
 
@@ -86,6 +98,19 @@ defmodule PVM.ExecutionSupervisor do
   end
 
   @impl Supervisor
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PVM.ExecutionSupervisor.init([])
+    result
+
+iex> PVM.ExecutionSupervisor.init([])
+    result
+
+iex> PVM.ExecutionSupervisor.init([])
+    result
+  """
   def init(opts) do
     max_restarts = Keyword.get(opts, :max_restarts, 3)
     max_seconds = Keyword.get(opts, :max_seconds, 5)
@@ -151,6 +176,18 @@ defmodule PVM.ExecutionSupervisor do
 
   """
   @spec get_child_pid(Supervisor.child_id()) :: {:ok, pid()} | {:error, :not_found}
+  @doc """
+  Gets child pid given child id.
+
+iex> PVM.ExecutionSupervisor.get_child_pid("id_1")
+    {:ok, result}
+
+iex> PVM.ExecutionSupervisor.get_child_pid("id_2")
+    {:ok, result}
+
+iex> PVM.ExecutionSupervisor.get_child_pid("id_3")
+    {:ok, result}
+  """
   def get_child_pid(child_id) do
     case Supervisor.which_children(@name) do
       children when is_list(children) ->
@@ -212,6 +249,18 @@ defmodule PVM.ExecutionSupervisor do
 
   """
   @spec restart_child(Supervisor.child_id()) :: :ok | {:error, term()}
+  @doc """
+  Executes restart child.
+
+iex> PVM.ExecutionSupervisor.restart_child("id_1")
+    result
+
+iex> PVM.ExecutionSupervisor.restart_child("id_2")
+    result
+
+iex> PVM.ExecutionSupervisor.restart_child("id_3")
+    result
+  """
   def restart_child(child_id) do
     Logger.warning("Restarting PVM child process", child_id: child_id)
 
@@ -349,6 +398,18 @@ defmodule PVM.ExecutionSupervisor do
       ])
   """
   @spec start_runtime_ets(String.t(), keyword()) :: DynamicSupervisor.on_start_child()
+  @doc """
+  Starts runtime ets given execution id.
+
+iex> PVM.ExecutionSupervisor.start_runtime_ets("id_1", arg_1)
+    result
+
+iex> PVM.ExecutionSupervisor.start_runtime_ets("id_2", arg_2)
+    result
+
+iex> PVM.ExecutionSupervisor.start_runtime_ets("id_3", arg_3)
+    result
+  """
   def start_runtime_ets(execution_id, opts \\ []) do
     child_spec = %{
       id: {:runtime_ets, execution_id},
@@ -388,6 +449,18 @@ defmodule PVM.ExecutionSupervisor do
       :ok = PVM.ExecutionSupervisor.stop_runtime_ets("exec-123")
   """
   @spec stop_runtime_ets(String.t()) :: :ok | {:error, term()}
+  @doc """
+  Stops runtime ets given execution id.
+
+iex> PVM.ExecutionSupervisor.stop_runtime_ets("id_1")
+    result
+
+iex> PVM.ExecutionSupervisor.stop_runtime_ets("id_2")
+    result
+
+iex> PVM.ExecutionSupervisor.stop_runtime_ets("id_3")
+    result
+  """
   def stop_runtime_ets(execution_id) do
     case Registry.lookup(PVM.ExecutionRegistry, {:runtime_ets, execution_id}) do
       [{pid, _}] when is_pid(pid) ->

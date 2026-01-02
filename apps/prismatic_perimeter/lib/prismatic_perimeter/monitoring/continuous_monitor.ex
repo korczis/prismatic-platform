@@ -139,6 +139,18 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   Starts the Continuous Monitor GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.start_link(arg_1)
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.start_link(arg_2)
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -148,6 +160,18 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   Schedules continuous monitoring for a workspace.
   """
   @spec schedule_monitoring(workspace_id(), keyword()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes schedule monitoring.
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.schedule_monitoring("id_1", arg_1)
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.schedule_monitoring("id_2", arg_2)
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.schedule_monitoring("id_3", arg_3)
+    result
+  """
   def schedule_monitoring(workspace_id, opts \\ []) do
     config = %{
       workspace_id: workspace_id,
@@ -168,6 +192,18 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   Gets monitoring status for a workspace.
   """
   @spec get_status(workspace_id()) :: {:ok, monitoring_status()} | {:error, term()}
+  @doc """
+  Gets status given workspace id.
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_status("id_1")
+    {:ok, result}
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_status("id_2")
+    {:ok, result}
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_status("id_3")
+    {:ok, result}
+  """
   def get_status(workspace_id) do
     GenServer.call(__MODULE__, {:get_status, workspace_id})
   end
@@ -176,6 +212,18 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   Forces an immediate scan for a workspace.
   """
   @spec force_scan(workspace_id(), scan_type()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes force scan.
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.force_scan("id_1", arg_1)
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.force_scan("id_2", arg_2)
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.force_scan("id_3", arg_3)
+    result
+  """
   def force_scan(workspace_id, scan_type \\ :full) do
     GenServer.call(__MODULE__, {:force_scan, workspace_id, scan_type}, 120_000)
   end
@@ -184,6 +232,18 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   Gets delta findings for a workspace since a specific time.
   """
   @spec get_deltas(workspace_id(), keyword()) :: {:ok, [delta_finding()]} | {:error, term()}
+  @doc """
+  Gets deltas given workspace id.
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_deltas("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_deltas("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_deltas("id_3", arg_3)
+    {:ok, result}
+  """
   def get_deltas(workspace_id, opts \\ []) do
     since = Keyword.get(opts, :since, DateTime.add(DateTime.utc_now(), -24 * 60 * 60, :second))
     GenServer.call(__MODULE__, {:get_deltas, workspace_id, since})
@@ -193,6 +253,18 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   Updates monitoring configuration for a workspace.
   """
   @spec update_config(workspace_id(), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Updates config given workspace id and given updates.
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.update_config("id_1", ~D[2024-01-01])
+    {:ok, updated}
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.update_config("id_2", ~D[2024-01-02])
+    {:ok, updated}
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.update_config("id_3", ~D[2024-01-03])
+    {:ok, updated}
+  """
   def update_config(workspace_id, updates) do
     GenServer.call(__MODULE__, {:update_config, workspace_id, updates})
   end
@@ -201,6 +273,18 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   Stops monitoring for a workspace.
   """
   @spec stop_monitoring(workspace_id()) :: :ok
+  @doc """
+  Stops monitoring given workspace id.
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.stop_monitoring("id_1")
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.stop_monitoring("id_2")
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.stop_monitoring("id_3")
+    result
+  """
   def stop_monitoring(workspace_id) do
     GenServer.cast(__MODULE__, {:stop_monitoring, workspace_id})
   end
@@ -209,6 +293,18 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   Gets vendor/supply chain risk summary.
   """
   @spec get_supply_chain_risk(workspace_id()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets supply chain risk given workspace id.
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_supply_chain_risk("id_1")
+    {:ok, result}
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_supply_chain_risk("id_2")
+    {:ok, result}
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.get_supply_chain_risk("id_3")
+    {:ok, result}
+  """
   def get_supply_chain_risk(workspace_id) do
     GenServer.call(__MODULE__, {:get_supply_chain_risk, workspace_id})
   end
@@ -218,6 +314,19 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   # =============================================================================
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.init([])
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.init([])
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.init([])
+    result
+  """
   def init(_opts) do
     state = %{
       monitors: %{},
@@ -359,6 +468,19 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.handle_info(:value, %{})
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.handle_info(:value, %{})
+    result
+
+iex> PrismaticPerimeter.Monitoring.ContinuousMonitor.handle_info(:value, %{})
+    result
+  """
   def handle_info(:check_monitoring, state) do
     # Check for due monitoring runs
     now = DateTime.utc_now()

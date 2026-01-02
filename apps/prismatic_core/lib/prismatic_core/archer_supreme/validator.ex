@@ -11,6 +11,18 @@ defmodule PrismaticCore.ArcherSupreme.Validator do
   Returns :ok if valid, {:error, reason} otherwise.
   """
   @spec validate(:strategic | :operational | :health_compliance) :: :ok | {:error, term()}
+  @doc """
+  Executes validate.
+
+iex> PrismaticCore.ArcherSupreme.Validator.validate(arg_1)
+    result
+
+iex> PrismaticCore.ArcherSupreme.Validator.validate(arg_2)
+    result
+
+iex> PrismaticCore.ArcherSupreme.Validator.validate(arg_3)
+    result
+  """
   def validate(type) do
     path = ReportLogger.report_path(type)
 

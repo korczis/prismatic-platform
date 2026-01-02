@@ -15,6 +15,18 @@ Responsible for logging actions, generating, and updating markdown reports.
   Logs an action and updates the appropriate markdown report.
   """
   @spec log_action(:strategic | :operational | :health_compliance, map()) :: :ok | {:error, term()}
+  @doc """
+  Executes log action.
+
+iex> PrismaticCore.ArcherSupreme.ReportLogger.log_action(arg_1, %{})
+    result
+
+iex> PrismaticCore.ArcherSupreme.ReportLogger.log_action(arg_2, %{})
+    result
+
+iex> PrismaticCore.ArcherSupreme.ReportLogger.log_action(arg_3, %{})
+    result
+  """
   def log_action(type, params) do
     with {:ok, report} <- ReportTypes.build(type, params),
          {:ok, markdown} <- to_markdown(type, report),
@@ -90,6 +102,18 @@ Responsible for logging actions, generating, and updating markdown reports.
   Returns the path to the generated report for a given type.
   """
   @spec report_path(:strategic | :operational | :health_compliance) :: String.t()
+  @doc """
+  Executes report path.
+
+iex> PrismaticCore.ArcherSupreme.ReportLogger.report_path(:value)
+    result
+
+iex> PrismaticCore.ArcherSupreme.ReportLogger.report_path(:value)
+    result
+
+iex> PrismaticCore.ArcherSupreme.ReportLogger.report_path(:value)
+    result
+  """
   def report_path(:strategic), do: @strategic_report
   def report_path(:operational), do: @operational_report
   def report_path(:health_compliance), do: @health_compliance_report

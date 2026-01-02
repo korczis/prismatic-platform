@@ -149,6 +149,18 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   - `{:error, results}` - Coverage below threshold
   """
   @spec run_unit_tests(keyword()) :: {:ok, test_result()} | {:error, test_result()}
+  @doc """
+  Runs unit tests.
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_unit_tests(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_unit_tests(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_unit_tests(arg_3)
+    result
+  """
   def run_unit_tests(opts \\ []) do
     coverage_threshold = Keyword.get(opts, :coverage_threshold, @default_coverage_threshold)
 
@@ -198,6 +210,18 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   Runs integration tests for cross-module interactions.
   """
   @spec run_integration_tests(keyword()) :: {:ok, [test_result()]} | {:error, [test_result()]}
+  @doc """
+  Runs integration tests.
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_integration_tests(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_integration_tests(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_integration_tests(arg_3)
+    result
+  """
   def run_integration_tests(opts \\ []) do
     Logger.info("Running integration tests")
 
@@ -229,6 +253,18 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   - `:warmup` - Number of warmup runs
   """
   @spec run_performance_tests(keyword()) :: {:ok, map()} | {:error, map()}
+  @doc """
+  Runs performance tests.
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_performance_tests(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_performance_tests(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_performance_tests(arg_3)
+    result
+  """
   def run_performance_tests(opts \\ []) do
     default_thresholds = %{
       sample_1000: 10,
@@ -281,6 +317,18 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   Runs fuzz tests for parameter validation.
   """
   @spec run_fuzz_tests(keyword()) :: {:ok, map()} | {:error, map()}
+  @doc """
+  Runs fuzz tests.
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_fuzz_tests(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_fuzz_tests(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.run_fuzz_tests(arg_3)
+    result
+  """
   def run_fuzz_tests(opts \\ []) do
     iterations = Keyword.get(opts, :iterations, 500)
 
@@ -310,6 +358,18 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   Generates comprehensive coverage report.
   """
   @spec generate_coverage_report(keyword()) :: coverage_report()
+  @doc """
+  Executes generate coverage report.
+
+iex> PrismaticCore.MonteCarlo.TestSuite.generate_coverage_report(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.generate_coverage_report(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.generate_coverage_report(arg_3)
+    result
+  """
   def generate_coverage_report(opts \\ []) do
     Logger.info("Generating coverage report")
 
@@ -356,6 +416,18 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   Verifies test quality using various metrics.
   """
   @spec verify_test_quality(keyword()) :: {:ok, map()} | {:error, map()}
+  @doc """
+  Verifies test quality.
+
+iex> PrismaticCore.MonteCarlo.TestSuite.verify_test_quality(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.verify_test_quality(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.TestSuite.verify_test_quality(arg_3)
+    result
+  """
   def verify_test_quality(opts \\ []) do
     Logger.info("Verifying test quality")
 

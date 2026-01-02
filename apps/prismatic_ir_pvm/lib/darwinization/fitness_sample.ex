@@ -105,6 +105,18 @@ defmodule Darwinization.FitnessSample do
       })
   """
   @spec new(map()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Executes new.
+
+iex> Darwinization.FitnessSample.new(%{})
+    result
+
+iex> Darwinization.FitnessSample.new(%{})
+    result
+
+iex> Darwinization.FitnessSample.new(%{})
+    result
+  """
   def new(attrs) do
     sample = attrs
     |> put_timestamp()
@@ -134,6 +146,18 @@ defmodule Darwinization.FitnessSample do
       )
   """
   @spec success(lineage_id(), task_type(), float(), keyword()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Executes success.
+
+iex> Darwinization.FitnessSample.success("id_1", arg_1, arg_1, arg_1)
+    result
+
+iex> Darwinization.FitnessSample.success("id_2", arg_2, arg_2, arg_2)
+    result
+
+iex> Darwinization.FitnessSample.success("id_3", arg_3, arg_3, arg_3)
+    result
+  """
   def success(lineage_id, task_type, latency_ms, opts \\ []) do
     attrs = opts
     |> Keyword.put(:lineage_id, lineage_id)
@@ -163,6 +187,18 @@ defmodule Darwinization.FitnessSample do
       )
   """
   @spec failure(lineage_id(), task_type(), float(), keyword()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Executes failure.
+
+iex> Darwinization.FitnessSample.failure("id_1", arg_1, arg_1, arg_1)
+    result
+
+iex> Darwinization.FitnessSample.failure("id_2", arg_2, arg_2, arg_2)
+    result
+
+iex> Darwinization.FitnessSample.failure("id_3", arg_3, arg_3, arg_3)
+    result
+  """
   def failure(lineage_id, task_type, latency_ms, opts \\ []) do
     attrs = opts
     |> Keyword.put(:lineage_id, lineage_id)
@@ -190,6 +226,18 @@ defmodule Darwinization.FitnessSample do
       {:error, :invalid_lineage_id} = FitnessSample.validate(bad_sample)
   """
   @spec validate(t()) :: :ok | {:error, term()}
+  @doc """
+  Executes validate.
+
+iex> Darwinization.FitnessSample.validate(match_1)
+    result
+
+iex> Darwinization.FitnessSample.validate(match_2)
+    result
+
+iex> Darwinization.FitnessSample.validate(match_3)
+    result
+  """
   def validate(%__MODULE__{} = sample) do
     with :ok <- validate_required_fields(sample),
          :ok <- validate_lineage_id(sample.lineage_id),
@@ -209,6 +257,18 @@ defmodule Darwinization.FitnessSample do
       # => %{lineage_id: "lin_123", ...}
   """
   @spec to_map(t()) :: map()
+  @doc """
+  Converts to map.
+
+iex> Darwinization.FitnessSample.to_map(match_1)
+    converted_value
+
+iex> Darwinization.FitnessSample.to_map(match_2)
+    converted_value
+
+iex> Darwinization.FitnessSample.to_map(match_3)
+    converted_value
+  """
   def to_map(%__MODULE__{} = sample) do
     Map.from_struct(sample)
   end
@@ -221,6 +281,18 @@ defmodule Darwinization.FitnessSample do
       {:ok, sample} = FitnessSample.from_map(map)
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Creates from map given map.
+
+iex> Darwinization.FitnessSample.from_map(%{})
+    created_value
+
+iex> Darwinization.FitnessSample.from_map(%{})
+    created_value
+
+iex> Darwinization.FitnessSample.from_map(%{})
+    created_value
+  """
   def from_map(map) when is_map(map) do
     # Convert string keys to atom keys if needed
     attrs = map

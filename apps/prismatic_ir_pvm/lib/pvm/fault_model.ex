@@ -142,6 +142,18 @@ defmodule PVM.FaultModel do
   Determines the recovery strategy for a given fault.
   """
   @spec recovery_strategy(fault()) :: recovery_strategy()
+  @doc """
+  Executes recovery strategy.
+
+iex> PVM.FaultModel.recovery_strategy(%{key: "value"})
+    result
+
+iex> PVM.FaultModel.recovery_strategy(%{key: "value"})
+    result
+
+iex> PVM.FaultModel.recovery_strategy(%{key: "value"})
+    result
+  """
   def recovery_strategy(%{strategy: strategy}), do: strategy
 
   @doc """
@@ -266,6 +278,18 @@ defmodule PVM.FaultModel do
   Returns fault statistics for analysis.
   """
   @spec fault_stats(PVM.Runtime.t()) :: map()
+  @doc """
+  Executes fault stats.
+
+iex> PVM.FaultModel.fault_stats(~T[12:00:01])
+    result
+
+iex> PVM.FaultModel.fault_stats(~T[12:00:02])
+    result
+
+iex> PVM.FaultModel.fault_stats(~T[12:00:03])
+    result
+  """
   def fault_stats(runtime) do
     failed_events =
       Enum.filter(runtime.audit_trail, fn event -> event.status == :failed end)

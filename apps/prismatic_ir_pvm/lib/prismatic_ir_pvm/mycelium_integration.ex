@@ -53,6 +53,19 @@ defmodule PrismaticIrPvm.MyceliumIntegration do
   @doc """
   Start the Mycelium Integration adapter.
   """
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticIrPvm.MyceliumIntegration.start_link(arg_1)
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.start_link(arg_2)
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -153,6 +166,18 @@ defmodule PrismaticIrPvm.MyceliumIntegration do
   Release agent through Mycelium network.
   """
   @spec release_agent(String.t(), String.t(), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Executes release agent.
+
+iex> PrismaticIrPvm.MyceliumIntegration.release_agent("id_1", "id_1", arg_1)
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.release_agent("id_2", "id_2", arg_2)
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.release_agent("id_3", "id_3", arg_3)
+    result
+  """
   def release_agent(agent_id, coordination_id, opts \\ []) do
     correlation_id = generate_correlation_id()
 
@@ -199,6 +224,18 @@ defmodule PrismaticIrPvm.MyceliumIntegration do
   Emit signal through Mycelium network.
   """
   @spec emit_signal(atom(), atom(), map(), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Emits signal given signal type and given strength and given metadata.
+
+iex> PrismaticIrPvm.MyceliumIntegration.emit_signal(arg_1, arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.emit_signal(arg_2, arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.emit_signal(arg_3, arg_3, arg_3, arg_3)
+    result
+  """
   def emit_signal(signal_type, strength, metadata, opts \\ []) do
     correlation_id = generate_correlation_id()
 
@@ -237,6 +274,18 @@ defmodule PrismaticIrPvm.MyceliumIntegration do
   Report resource usage to Mycelium optimizer.
   """
   @spec report_resource_usage(String.t(), map(), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Executes report resource usage.
+
+iex> PrismaticIrPvm.MyceliumIntegration.report_resource_usage("id_1", arg_1, arg_1)
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.report_resource_usage("id_2", arg_2, arg_2)
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.report_resource_usage("id_3", arg_3, arg_3)
+    result
+  """
   def report_resource_usage(exec_id, usage_data, opts \\ []) do
     correlation_id = generate_correlation_id()
 
@@ -266,6 +315,19 @@ defmodule PrismaticIrPvm.MyceliumIntegration do
   ## GenServer Implementation
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticIrPvm.MyceliumIntegration.init([])
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.init([])
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.init([])
+    result
+  """
   def init(_opts) do
     # Schedule health checks
     :timer.send_interval(@health_check_interval, :health_check)
@@ -289,6 +351,19 @@ defmodule PrismaticIrPvm.MyceliumIntegration do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticIrPvm.MyceliumIntegration.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:health_status, _from, state) do
     health = %{
       circuit_breaker_state: state.circuit_breaker_state,
@@ -351,6 +426,19 @@ defmodule PrismaticIrPvm.MyceliumIntegration do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticIrPvm.MyceliumIntegration.handle_info(:value, %{})
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.handle_info(:value, %{})
+    result
+
+iex> PrismaticIrPvm.MyceliumIntegration.handle_info(:value, %{})
+    result
+  """
   def handle_info(:health_check, state) do
     health_status = perform_health_check()
     new_state = %{state | health_status: health_status}

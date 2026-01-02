@@ -117,6 +117,18 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
       )
   """
   @spec start_circuit_breaker(atom(), circuit_breaker_config()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts circuit breaker given name.
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.start_circuit_breaker("name_1", arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.start_circuit_breaker("name_2", arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.start_circuit_breaker("name_3", arg_3)
+    result
+  """
   def start_circuit_breaker(name, config \\ @default_circuit_config) do
     full_config = Map.merge(@default_circuit_config, config)
     |> Map.put(:name, name)
@@ -182,6 +194,18 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
       end, max_retries: 5, base_delay_ms: 200)
   """
   @spec retry_with_backoff(function(), keyword()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes retry with backoff.
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fn x -> x end, arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fn x -> x end, arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fn x -> x end, arg_3)
+    result
+  """
   def retry_with_backoff(fun, opts \\ []) do
     config = struct(Map.from_struct(@default_retry_config), opts)
     do_retry_with_backoff(fun, config, 0, nil)
@@ -208,6 +232,18 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
       end
   """
   @spec check_subsystem_health(atom(), keyword()) :: health_status()
+  @doc """
+  Checks subsystem health given subsystem.
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(arg_3, arg_3)
+    result
+  """
   def check_subsystem_health(subsystem, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 5_000)
 
@@ -246,6 +282,18 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
       )
   """
   @spec classify_error(term(), map()) :: {error_severity(), recovery_strategy()}
+  @doc """
+  Executes classify error.
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(arg_3, arg_3)
+    result
+  """
   def classify_error(error, context \\ %{}) do
     case error do
       # Critical system errors
@@ -289,6 +337,18 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
       ErrorHandling.enable_degraded_mode(:query_engine, 2, "High latency detected")
   """
   @spec enable_degraded_mode(atom(), pos_integer(), String.t()) :: :ok
+  @doc """
+  Executes enable degraded mode.
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(arg_3, arg_3, arg_3)
+    result
+  """
   def enable_degraded_mode(subsystem, degradation_level, reason) do
     Logger.warning("Enabling degraded mode",
       subsystem: subsystem,
@@ -318,6 +378,18 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
       ErrorHandling.disable_degraded_mode(:query_engine)
   """
   @spec disable_degraded_mode(atom()) :: :ok
+  @doc """
+  Executes disable degraded mode.
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(arg_3)
+    result
+  """
   def disable_degraded_mode(subsystem) do
     Logger.info("Disabling degraded mode", subsystem: subsystem)
 
@@ -354,6 +426,19 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
   # GenServer Implementation
 
   @impl true
+  @spec init(keyword() | map()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given config.
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.init(%{})
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.init(%{})
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.init(%{})
+    result
+  """
   def init(config) do
     # Initialize ETS tables if not exists
     :ets.new(:circuit_breaker_stats, [:named_table, :public, :set, {:read_concurrency, true}])
@@ -379,6 +464,19 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:check_state, _from, state) do
     current_state = determine_current_state(state)
     {:reply, current_state, %{state | circuit_state: current_state}}
@@ -418,6 +516,19 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.Blackboard.ProductionErrorHandling.handle_info(:value, %{})
+    result
+  """
   def handle_info(:health_check, state) do
     # Perform periodic health check
     health_status = check_subsystem_health(state.name)

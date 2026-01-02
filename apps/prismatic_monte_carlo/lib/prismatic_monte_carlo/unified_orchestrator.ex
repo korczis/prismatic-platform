@@ -113,6 +113,18 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
       {:ok, result} = UnifiedOrchestrator.full_platform_verification(request)
   """
   @spec full_platform_verification(map(), keyword()) :: {:ok, orchestration_result()}
+  @doc """
+  Executes full platform verification.
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(arg_3, arg_3)
+    result
+  """
   def full_platform_verification(request, opts \\ []) do
     mode = Keyword.get(opts, :mode, :full)
     iterations = Keyword.get(opts, :iterations, @default_iterations)
@@ -237,6 +249,18 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
       )
   """
   @spec evolutionary_optimize(function(), map(), keyword()) :: {:ok, evolution_result()}
+  @doc """
+  Executes evolutionary optimize.
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(arg_1, %{}, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(arg_2, %{}, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(arg_3, %{}, arg_3)
+    result
+  """
   def evolutionary_optimize(simulation_fn, initial_params, opts \\ []) do
     generations = Keyword.get(opts, :generations, 50)
     population_size = Keyword.get(opts, :population_size, 100)
@@ -329,6 +353,18 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
   - `iterations` - Monte Carlo iterations for bootstrap analysis
   """
   @spec cross_domain_analysis(map(), [atom()], keyword()) :: {:ok, map()}
+  @doc """
+  Executes cross domain analysis.
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(arg_3, arg_3, arg_3)
+    result
+  """
   def cross_domain_analysis(data, domains, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, @default_iterations)
     correlation_threshold = Keyword.get(opts, :correlation_threshold, 0.3)
@@ -401,6 +437,18 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
   Automatically selects appropriate tests based on data characteristics.
   """
   @spec hypothesis_test_suite([number()] | map(), keyword()) :: {:ok, map()}
+  @doc """
+  Executes hypothesis test suite.
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(arg_3, arg_3)
+    result
+  """
   def hypothesis_test_suite(data, opts \\ []) do
     alpha = Keyword.get(opts, :alpha, 0.05)
 
@@ -460,6 +508,18 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
   and validated using statistical consensus.
   """
   @spec agent_coordinated_simulate(function(), map(), keyword()) :: {:ok, map()}
+  @doc """
+  Executes agent coordinated simulate.
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(arg_1, %{}, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(arg_2, %{}, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(arg_3, %{}, arg_3)
+    result
+  """
   def agent_coordinated_simulate(simulation_fn, params, opts \\ []) do
     agents = Keyword.get(opts, :agents, 4)
     iterations = Keyword.get(opts, :iterations, @default_iterations)

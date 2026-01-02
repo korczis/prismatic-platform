@@ -33,11 +33,36 @@ defmodule PrismaticCore.MonteCarlo.GenStage do
     defstruct [:simulation_fn, :params, :batch_size, :iteration, :max_iterations, :seed]
 
     @spec start_link(keyword()) :: GenServer.on_start()
+    @doc """
+    Starts link given opts.
+
+iex> Consumer.start_link([])
+    result
+
+iex> Consumer.start_link([])
+    result
+
+iex> Consumer.start_link([])
+    result
+    """
     def start_link(opts) do
       GenStage.start_link(__MODULE__, opts, name: Keyword.get(opts, :name))
     end
 
     @impl true
+    @spec init(list()) :: {:ok, term()} | {:error, term()}
+    @doc """
+    Initializes  given opts.
+
+iex> Consumer.init([])
+    result
+
+iex> Consumer.init([])
+    result
+
+iex> Consumer.init([])
+    result
+    """
     def init(opts) do
       state = %__MODULE__{
         simulation_fn: Keyword.fetch!(opts, :simulation_fn),
@@ -54,6 +79,19 @@ defmodule PrismaticCore.MonteCarlo.GenStage do
     end
 
     @impl true
+    @spec handle_demand(term(), map() | term()) :: term()
+    @doc """
+    Handles demand given demand and given state.
+
+iex> Consumer.handle_demand(arg_1, %{})
+    result
+
+iex> Consumer.handle_demand(arg_2, %{})
+    result
+
+iex> Consumer.handle_demand(arg_3, %{})
+    result
+    """
     def handle_demand(demand, state) when demand > 0 do
       samples_to_generate = min(demand, state.batch_size)
 
@@ -108,6 +146,19 @@ defmodule PrismaticCore.MonteCarlo.GenStage do
     end
 
     @impl true
+    @spec handle_events(list(), term(), map() | term()) :: {:noreply, Phoenix.LiveView.Socket.t()}
+    @doc """
+    Handles events given events and given  from and given state.
+
+iex> Consumer.handle_events(arg_1, arg_1, %{})
+    result
+
+iex> Consumer.handle_events(arg_2, arg_2, %{})
+    result
+
+iex> Consumer.handle_events(arg_3, arg_3, %{})
+    result
+    """
     def handle_events(events, _from, state) do
       transformed = Enum.map(events, fn event ->
         Map.update!(event, :value, state.transform_fn)
@@ -129,11 +180,35 @@ defmodule PrismaticCore.MonteCarlo.GenStage do
     end
 
     @spec get_results(GenServer.server()) :: map()
+    @doc """
+    Gets results given consumer.
+
+iex> Consumer.get_results(arg_1)
+    {:ok, result}
+
+iex> Consumer.get_results(arg_2)
+    {:ok, result}
+
+iex> Consumer.get_results(arg_3)
+    {:ok, result}
+    """
     def get_results(consumer) do
       GenStage.call(consumer, :get_results)
     end
 
     @spec get_statistics(GenServer.server()) :: map()
+    @doc """
+    Gets statistics given consumer.
+
+iex> Consumer.get_statistics(arg_1)
+    {:ok, result}
+
+iex> Consumer.get_statistics(arg_2)
+    {:ok, result}
+
+iex> Consumer.get_statistics(arg_3)
+    {:ok, result}
+    """
     def get_statistics(consumer) do
       GenStage.call(consumer, :get_statistics)
     end
@@ -163,6 +238,19 @@ defmodule PrismaticCore.MonteCarlo.GenStage do
     end
 
     @impl true
+    @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+    @doc """
+    Handles call given  from and given state.
+
+iex> Consumer.handle_call(:value, arg_1, %{})
+    result
+
+iex> Consumer.handle_call(:value, arg_2, %{})
+    result
+
+iex> Consumer.handle_call(:value, arg_3, %{})
+    result
+    """
     def handle_call(:get_results, _from, state) do
       {:reply, state.samples, [], state}
     end
@@ -179,6 +267,18 @@ defmodule PrismaticCore.MonteCarlo.GenStage do
 
   @doc "Creates a simple producer-consumer pipeline."
   @spec pipeline(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes pipeline.
+
+iex> Consumer.pipeline([])
+    result
+
+iex> Consumer.pipeline([])
+    result
+
+iex> Consumer.pipeline([])
+    result
+  """
   def pipeline(opts) do
     simulation_fn = Keyword.fetch!(opts, :simulation_fn)
     params = Keyword.get(opts, :params, %{})

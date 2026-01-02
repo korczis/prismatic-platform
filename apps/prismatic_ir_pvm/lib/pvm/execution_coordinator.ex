@@ -150,6 +150,18 @@ defmodule PVM.ExecutionCoordinator do
   - `:health_check_interval` - Health check interval in ms (default: 30,000)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link given opts.
+
+iex> PVM.ExecutionCoordinator.start_link([])
+    result
+
+iex> PVM.ExecutionCoordinator.start_link([])
+    result
+
+iex> PVM.ExecutionCoordinator.start_link([])
+    result
+  """
   def start_link(opts) do
     name = Keyword.fetch!(opts, :name)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -195,6 +207,18 @@ defmodule PVM.ExecutionCoordinator do
   Cancels a queued or running execution.
   """
   @spec cancel_execution(GenServer.server(), String.t()) :: :ok | {:error, term()}
+  @doc """
+  Executes cancel execution.
+
+iex> PVM.ExecutionCoordinator.cancel_execution(arg_1, "id_1")
+    result
+
+iex> PVM.ExecutionCoordinator.cancel_execution(arg_2, "id_2")
+    result
+
+iex> PVM.ExecutionCoordinator.cancel_execution(arg_3, "id_3")
+    result
+  """
   def cancel_execution(coordinator, execution_id) do
     GenServer.call(coordinator, {:cancel_execution, execution_id})
   end
@@ -203,6 +227,18 @@ defmodule PVM.ExecutionCoordinator do
   Lists all active and queued executions.
   """
   @spec list_executions(GenServer.server()) :: {:ok, [active_execution()]}
+  @doc """
+  Lists executions given coordinator.
+
+iex> PVM.ExecutionCoordinator.list_executions(arg_1)
+    [...]
+
+iex> PVM.ExecutionCoordinator.list_executions(arg_2)
+    [...]
+
+iex> PVM.ExecutionCoordinator.list_executions(arg_3)
+    [...]
+  """
   def list_executions(coordinator) do
     GenServer.call(coordinator, :list_executions)
   end
@@ -211,6 +247,18 @@ defmodule PVM.ExecutionCoordinator do
   Gets comprehensive coordinator statistics.
   """
   @spec get_stats(GenServer.server()) :: coordinator_stats()
+  @doc """
+  Gets stats given coordinator.
+
+iex> PVM.ExecutionCoordinator.get_stats(arg_1)
+    {:ok, result}
+
+iex> PVM.ExecutionCoordinator.get_stats(arg_2)
+    {:ok, result}
+
+iex> PVM.ExecutionCoordinator.get_stats(arg_3)
+    {:ok, result}
+  """
   def get_stats(coordinator) do
     GenServer.call(coordinator, :get_stats)
   end
@@ -219,6 +267,18 @@ defmodule PVM.ExecutionCoordinator do
   Forces cleanup of stale resources and completed executions.
   """
   @spec force_cleanup(GenServer.server()) :: :ok
+  @doc """
+  Executes force cleanup.
+
+iex> PVM.ExecutionCoordinator.force_cleanup(arg_1)
+    result
+
+iex> PVM.ExecutionCoordinator.force_cleanup(arg_2)
+    result
+
+iex> PVM.ExecutionCoordinator.force_cleanup(arg_3)
+    result
+  """
   def force_cleanup(coordinator) do
     GenServer.cast(coordinator, :force_cleanup)
   end
@@ -227,6 +287,18 @@ defmodule PVM.ExecutionCoordinator do
   Performs health check on the coordinator and all active executions.
   """
   @spec health_check(GenServer.server()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes health check.
+
+iex> PVM.ExecutionCoordinator.health_check(arg_1)
+    result
+
+iex> PVM.ExecutionCoordinator.health_check(arg_2)
+    result
+
+iex> PVM.ExecutionCoordinator.health_check(arg_3)
+    result
+  """
   def health_check(coordinator) do
     GenServer.call(coordinator, :health_check)
   end
@@ -242,6 +314,18 @@ defmodule PVM.ExecutionCoordinator do
       :ok = ExecutionCoordinator.stop(coordinator)
   """
   @spec stop(GenServer.server()) :: :ok
+  @doc """
+  Executes stop.
+
+iex> PVM.ExecutionCoordinator.stop(arg_1)
+    result
+
+iex> PVM.ExecutionCoordinator.stop(arg_2)
+    result
+
+iex> PVM.ExecutionCoordinator.stop(arg_3)
+    result
+  """
   def stop(coordinator) do
     GenServer.stop(coordinator, :normal, 5000)
   end
@@ -249,6 +333,19 @@ defmodule PVM.ExecutionCoordinator do
   # GenServer implementation
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PVM.ExecutionCoordinator.init([])
+    result
+
+iex> PVM.ExecutionCoordinator.init([])
+    result
+
+iex> PVM.ExecutionCoordinator.init([])
+    result
+  """
   def init(opts) do
     name = Keyword.fetch!(opts, :name)
 
@@ -364,6 +461,19 @@ defmodule PVM.ExecutionCoordinator do
   end
 
   @impl GenServer
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> PVM.ExecutionCoordinator.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> PVM.ExecutionCoordinator.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> PVM.ExecutionCoordinator.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:list_executions, _from, state) do
     active = Map.values(state.active_executions)
     {:reply, {:ok, active}, state}
@@ -398,12 +508,38 @@ defmodule PVM.ExecutionCoordinator do
   end
 
   @impl GenServer
+  @spec handle_cast(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles cast given state.
+
+iex> PVM.ExecutionCoordinator.handle_cast(:value, %{})
+    result
+
+iex> PVM.ExecutionCoordinator.handle_cast(:value, %{})
+    result
+
+iex> PVM.ExecutionCoordinator.handle_cast(:value, %{})
+    result
+  """
   def handle_cast(:force_cleanup, state) do
     new_state = cleanup_resources(state)
     {:noreply, new_state}
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PVM.ExecutionCoordinator.handle_info(:value, %{})
+    result
+
+iex> PVM.ExecutionCoordinator.handle_info(:value, %{})
+    result
+
+iex> PVM.ExecutionCoordinator.handle_info(:value, %{})
+    result
+  """
   def handle_info(:cleanup_timer, state) do
     new_state = cleanup_resources(state)
 

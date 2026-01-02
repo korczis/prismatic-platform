@@ -339,6 +339,18 @@ defmodule PVM.CostModel do
   Returns a human-readable summary of the cost estimate.
   """
   @spec summary(Estimate.t()) :: String.t()
+  @doc """
+  Executes summary.
+
+iex> Estimate.summary(match_1)
+    result
+
+iex> Estimate.summary(match_2)
+    result
+
+iex> Estimate.summary(match_3)
+    result
+  """
   def summary(%Estimate{} = estimate) do
     """
     Cost Estimate Summary

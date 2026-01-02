@@ -35,6 +35,18 @@ defmodule Mix.Tasks.Prismatic.Claude.Diff.Preview do
 
   @impl Mix.Task
   @spec run(term()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Prismatic.Claude.Diff.Preview.run(arg_1)
+    result
+
+iex> Mix.Tasks.Prismatic.Claude.Diff.Preview.run(arg_2)
+    result
+
+iex> Mix.Tasks.Prismatic.Claude.Diff.Preview.run(arg_3)
+    result
+  """
   def run(args) do
     {opts, _remaining, _invalid} =
       OptionParser.parse(args,

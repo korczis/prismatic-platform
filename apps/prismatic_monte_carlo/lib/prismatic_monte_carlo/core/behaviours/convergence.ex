@@ -393,6 +393,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
   Map with `:converged`, `:samples_processed`, `:confidence`, `:state`.
   """
   @spec process(module(), Enumerable.t(), opts()) :: map()
+  @doc """
+  Executes process.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.process(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.process(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.process(arg_3, arg_3, arg_3)
+    result
+  """
   def process(module, samples, opts \\ []) do
     initial_state = module.init(opts)
 
@@ -431,6 +443,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
   Stream that stops when converged.
   """
   @spec converging_stream(module(), Enumerable.t(), opts()) :: Enumerable.t()
+  @doc """
+  Executes converging stream.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(arg_3, arg_3, arg_3)
+    result
+  """
   def converging_stream(module, sample_stream, opts \\ []) do
     initial_state = module.init(opts)
 
@@ -460,6 +484,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
   Combined check function and initial states.
   """
   @spec combine([{module(), state()}]) :: {(value() -> check_result()), [state()]}
+  @doc """
+  Executes combine.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(arg_3)
+    result
+  """
   def combine(detectors) do
     states = Enum.map(detectors, fn {_module, state} -> state end)
     modules = Enum.map(detectors, fn {module, _state} -> module end)
@@ -492,6 +528,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
   Wrapped detector functions.
   """
   @spec with_consecutive_requirement(module(), opts()) :: map()
+  @doc """
+  Returns with consecutive requirement given module.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(arg_3, arg_3)
+    result
+  """
   def with_consecutive_requirement(module, opts \\ []) do
     required = Keyword.get(opts, :required_consecutive, 5)
     base_opts = Keyword.delete(opts, :required_consecutive)
@@ -543,6 +591,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
   Effective sample size estimate.
   """
   @spec effective_sample_size([number()], keyword()) :: float()
+  @doc """
+  Executes effective sample size.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(arg_3, arg_3)
+    result
+  """
   def effective_sample_size(samples, opts \\ []) do
     n = length(samples)
     max_lag = Keyword.get(opts, :max_lag, div(n, 2))
@@ -606,6 +666,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Convergence do
   Map with `:z_score` and `:converged` (|z| < 2 suggests convergence).
   """
   @spec geweke_diagnostic([number()], opts()) :: map()
+  @doc """
+  Executes geweke diagnostic.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.geweke_diagnostic(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.geweke_diagnostic(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Convergence.geweke_diagnostic(arg_3, arg_3)
+    result
+  """
   def geweke_diagnostic(samples, opts \\ []) do
     first_frac = Keyword.get(opts, :first_fraction, 0.1)
     last_frac = Keyword.get(opts, :last_fraction, 0.5)

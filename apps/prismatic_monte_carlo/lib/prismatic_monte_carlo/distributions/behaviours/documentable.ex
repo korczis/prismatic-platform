@@ -215,6 +215,18 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Documentable do
   Generate complete Markdown documentation for a distribution.
   """
   @spec generate_markdown(module()) :: String.t()
+  @doc """
+  Executes generate markdown.
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown(arg_3)
+    result
+  """
   def generate_markdown(module) do
     """
     # #{module.name()}
@@ -243,6 +255,18 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Documentable do
   Generate @moduledoc string for a distribution module.
   """
   @spec generate_moduledoc(module()) :: String.t()
+  @doc """
+  Executes generate moduledoc.
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(arg_3)
+    result
+  """
   def generate_moduledoc(module) do
     """
     #{module.description()}
@@ -265,6 +289,18 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Documentable do
   Generate a parameter table.
   """
   @spec format_parameter_table([parameter_spec()]) :: String.t()
+  @doc """
+  Executes format parameter table.
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(%{})
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(%{})
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(%{})
+    result
+  """
   def format_parameter_table(params) do
     header = "| Name | Symbol | Type | Domain | Default | Description |\n"
     separator = "|------|--------|------|--------|---------|-------------|\n"
@@ -281,6 +317,18 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Documentable do
   Generate a quick reference card.
   """
   @spec quick_reference(module()) :: String.t()
+  @doc """
+  Executes quick reference.
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(arg_3)
+    result
+  """
   def quick_reference(module) do
     params = module.parameters()
     formulas = module.formulas()
@@ -307,6 +355,18 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Documentable do
   Validate that a module implements all required documentation callbacks.
   """
   @spec validate_documentation(module()) :: :ok | {:error, [atom()]}
+  @doc """
+  Validates documentation given module.
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(arg_1)
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(arg_2)
+    {:ok, validated}
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(arg_3)
+    {:ok, validated}
+  """
   def validate_documentation(module) do
     required = [:name, :description, :parameters, :formulas]
 

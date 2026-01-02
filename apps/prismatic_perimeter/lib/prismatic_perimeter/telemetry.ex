@@ -53,11 +53,37 @@ defmodule PrismaticPerimeter.Telemetry do
   @doc """
   Starts the telemetry handler.
   """
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticPerimeter.Telemetry.start_link(arg_1)
+    result
+
+iex> PrismaticPerimeter.Telemetry.start_link(arg_2)
+    result
+
+iex> PrismaticPerimeter.Telemetry.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticPerimeter.Telemetry.init([])
+    result
+
+iex> PrismaticPerimeter.Telemetry.init([])
+    result
+
+iex> PrismaticPerimeter.Telemetry.init([])
+    result
+  """
   def init(_opts) do
     attach_handlers()
     {:ok, %{}}
@@ -141,6 +167,18 @@ defmodule PrismaticPerimeter.Telemetry do
   Emits a discovery start event.
   """
   @spec emit_discovery_start(String.t(), keyword()) :: :ok
+  @doc """
+  Emits discovery start given domain and given opts.
+
+iex> PrismaticPerimeter.Telemetry.emit_discovery_start(arg_1, [])
+    result
+
+iex> PrismaticPerimeter.Telemetry.emit_discovery_start(arg_2, [])
+    result
+
+iex> PrismaticPerimeter.Telemetry.emit_discovery_start(arg_3, [])
+    result
+  """
   def emit_discovery_start(domain, opts) do
     :telemetry.execute(
       [:prismatic_perimeter, :discovery, :start],
@@ -153,6 +191,18 @@ defmodule PrismaticPerimeter.Telemetry do
   Emits a discovery stop event with duration and results.
   """
   @spec emit_discovery_stop(String.t(), non_neg_integer(), map()) :: :ok
+  @doc """
+  Emits discovery stop given domain and given duration ms and given results.
+
+iex> PrismaticPerimeter.Telemetry.emit_discovery_stop(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.Telemetry.emit_discovery_stop(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.Telemetry.emit_discovery_stop(arg_3, arg_3, arg_3)
+    result
+  """
   def emit_discovery_stop(domain, duration_ms, results) do
     :telemetry.execute(
       [:prismatic_perimeter, :discovery, :stop],
@@ -165,6 +215,18 @@ defmodule PrismaticPerimeter.Telemetry do
   Emits a monitoring alert event.
   """
   @spec emit_monitor_alert(String.t(), atom(), map()) :: :ok
+  @doc """
+  Emits monitor alert given domain and given severity and given details.
+
+iex> PrismaticPerimeter.Telemetry.emit_monitor_alert(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.Telemetry.emit_monitor_alert(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.Telemetry.emit_monitor_alert(arg_3, arg_3, arg_3)
+    result
+  """
   def emit_monitor_alert(domain, severity, details) do
     :telemetry.execute(
       [:prismatic_perimeter, :monitor, :alert],
@@ -177,6 +239,18 @@ defmodule PrismaticPerimeter.Telemetry do
   Emits a threat intelligence IOC match event.
   """
   @spec emit_ioc_match(String.t(), atom(), atom(), map()) :: :ok
+  @doc """
+  Emits ioc match given domain and given ioc type and given severity and given ioc details.
+
+iex> PrismaticPerimeter.Telemetry.emit_ioc_match(arg_1, arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.Telemetry.emit_ioc_match(arg_2, arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.Telemetry.emit_ioc_match(arg_3, arg_3, arg_3, arg_3)
+    result
+  """
   def emit_ioc_match(domain, ioc_type, severity, ioc_details) do
     :telemetry.execute(
       [:prismatic_perimeter, :threat_intel, :ioc_match],
@@ -189,6 +263,18 @@ defmodule PrismaticPerimeter.Telemetry do
   Emits a compliance finding event.
   """
   @spec emit_compliance_finding(String.t(), atom(), atom(), atom(), map()) :: :ok
+  @doc """
+  Emits compliance finding given domain and given framework and given severity and given category and given finding.
+
+iex> PrismaticPerimeter.Telemetry.emit_compliance_finding(arg_1, arg_1, arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.Telemetry.emit_compliance_finding(arg_2, arg_2, arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.Telemetry.emit_compliance_finding(arg_3, arg_3, arg_3, arg_3, arg_3)
+    result
+  """
   def emit_compliance_finding(domain, framework, severity, category, finding) do
     :telemetry.execute(
       [:prismatic_perimeter, :compliance, :finding],

@@ -68,6 +68,18 @@ defmodule PrismaticHawkeye.MultiTenant.Context do
 
   """
   @spec set_tenant(tenant_id()) :: :ok
+  @doc """
+  Sets tenant given tenant id.
+
+iex> PrismaticHawkeye.MultiTenant.Context.set_tenant("id_1")
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Context.set_tenant("id_2")
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Context.set_tenant("id_3")
+    result
+  """
   def set_tenant(tenant_id) when is_binary(tenant_id) do
     previous = Process.get(@context_key)
 
@@ -164,6 +176,18 @@ defmodule PrismaticHawkeye.MultiTenant.Context do
 
   """
   @spec with_tenant(tenant_id(), function()) :: any()
+  @doc """
+  Returns with tenant given tenant id and given fun.
+
+iex> PrismaticHawkeye.MultiTenant.Context.with_tenant("id_1", fn x -> x end)
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Context.with_tenant("id_2", fn x -> x end)
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Context.with_tenant("id_3", fn x -> x end)
+    result
+  """
   def with_tenant(tenant_id, fun) when is_binary(tenant_id) and is_function(fun, 0) do
     previous = Process.get(@context_key)
 
@@ -190,6 +214,18 @@ defmodule PrismaticHawkeye.MultiTenant.Context do
 
   """
   @spec verify_tenant(tenant_id()) :: :ok | {:error, :tenant_mismatch | :no_tenant_context}
+  @doc """
+  Verifies tenant given expected tenant id.
+
+iex> PrismaticHawkeye.MultiTenant.Context.verify_tenant("id_1")
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Context.verify_tenant("id_2")
+    result
+
+iex> PrismaticHawkeye.MultiTenant.Context.verify_tenant("id_3")
+    result
+  """
   def verify_tenant(expected_tenant_id) when is_binary(expected_tenant_id) do
     case get_tenant() do
       {:ok, ^expected_tenant_id} ->

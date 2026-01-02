@@ -177,6 +177,18 @@ defmodule PrismaticStorageCore.Traits.Transactional do
 
   """
   @spec associated_types(module()) :: map()
+  @doc """
+  Executes associated types.
+
+iex> PrismaticStorageCore.Traits.Transactional.associated_types(arg_1)
+    result
+
+iex> PrismaticStorageCore.Traits.Transactional.associated_types(arg_2)
+    result
+
+iex> PrismaticStorageCore.Traits.Transactional.associated_types(arg_3)
+    result
+  """
   def associated_types(_adapter_module) do
     %{
       transaction: :term,
@@ -195,6 +207,18 @@ defmodule PrismaticStorageCore.Traits.Transactional do
 
   """
   @spec associated_constants(module()) :: map()
+  @doc """
+  Executes associated constants.
+
+iex> PrismaticStorageCore.Traits.Transactional.associated_constants(arg_1)
+    result
+
+iex> PrismaticStorageCore.Traits.Transactional.associated_constants(arg_2)
+    result
+
+iex> PrismaticStorageCore.Traits.Transactional.associated_constants(arg_3)
+    result
+  """
   def associated_constants(_adapter_module) do
     %{
       isolation_level: :read_committed,

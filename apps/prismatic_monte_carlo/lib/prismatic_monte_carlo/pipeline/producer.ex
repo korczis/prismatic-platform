@@ -161,6 +161,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Producer do
   Pauses sample generation.
   """
   @spec pause(GenServer.server()) :: :ok
+  @doc """
+  Executes pause.
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.pause(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.pause(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.pause(arg_3)
+    result
+  """
   def pause(producer) do
     GenStage.call(producer, :pause)
   end
@@ -169,6 +181,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Producer do
   Resumes sample generation.
   """
   @spec resume(GenServer.server()) :: :ok
+  @doc """
+  Executes resume.
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.resume(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.resume(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.resume(arg_3)
+    result
+  """
   def resume(producer) do
     GenStage.call(producer, :resume)
   end
@@ -177,6 +201,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Producer do
   Resets the iteration counter and optionally sets a new seed.
   """
   @spec reset(GenServer.server(), keyword()) :: :ok
+  @doc """
+  Executes reset.
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.reset(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.reset(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.reset(arg_3, arg_3)
+    result
+  """
   def reset(producer, opts \\ []) do
     GenStage.call(producer, {:reset, opts})
   end
@@ -185,6 +221,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Producer do
   Updates distribution parameters at runtime.
   """
   @spec update_params(GenServer.server(), map() | keyword()) :: :ok
+  @doc """
+  Updates params given producer and given new params.
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.update_params(arg_1, %{})
+    {:ok, updated}
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.update_params(arg_2, %{})
+    {:ok, updated}
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.update_params(arg_3, %{})
+    {:ok, updated}
+  """
   def update_params(producer, new_params) do
     GenStage.call(producer, {:update_params, new_params})
   end
@@ -195,6 +243,18 @@ defmodule PrismaticMonteCarlo.Pipeline.Producer do
 
   @impl true
   @spec init(start_opts()) :: {:producer, t()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.init([])
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.init([])
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.init([])
+    result
+  """
   def init(opts) do
     sampler = build_sampler(opts)
     params = normalize_params(Keyword.get(opts, :params, %{}))
@@ -229,6 +289,19 @@ defmodule PrismaticMonteCarlo.Pipeline.Producer do
   end
 
   @impl true
+  @spec handle_demand(term(), map() | term()) :: term()
+  @doc """
+  Handles demand given  demand.
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.handle_demand(arg_1, match_1)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.handle_demand(arg_2, match_2)
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.handle_demand(arg_3, match_3)
+    result
+  """
   def handle_demand(_demand, %{paused: true} = state) do
     # When paused, don't produce anything
     {:noreply, [], state}
@@ -260,6 +333,19 @@ defmodule PrismaticMonteCarlo.Pipeline.Producer do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticMonteCarlo.Pipeline.Producer.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:get_stats, _from, state) do
     elapsed_us = System.monotonic_time(:microsecond) - state.stats.start_time
 

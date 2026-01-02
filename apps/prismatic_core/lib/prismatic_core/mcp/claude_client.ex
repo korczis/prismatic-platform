@@ -57,6 +57,18 @@ defmodule PrismaticCore.MCP.ClaudeClient do
   Child specification for supervision tree.
   """
   @spec child_spec(term()) :: term()
+  @doc """
+  Executes child spec.
+
+iex> PrismaticCore.MCP.ClaudeClient.child_spec([])
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.child_spec([])
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.child_spec([])
+    result
+  """
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -74,6 +86,18 @@ defmodule PrismaticCore.MCP.ClaudeClient do
   when available.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticCore.MCP.ClaudeClient.start_link(arg_1)
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.start_link(arg_2)
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -127,6 +151,18 @@ defmodule PrismaticCore.MCP.ClaudeClient do
   `execute_tool/2` instead.
   """
   @spec execute_self_check(String.t()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes self check given tool name.
+
+iex> PrismaticCore.MCP.ClaudeClient.execute_self_check("name_1")
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.execute_self_check("name_2")
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.execute_self_check("name_3")
+    result
+  """
   def execute_self_check(tool_name) when is_binary(tool_name) do
     Logger.debug("MCP.ClaudeClient.execute_self_check: #{tool_name}")
 
@@ -184,6 +220,18 @@ defmodule PrismaticCore.MCP.ClaudeClient do
   end
 
   @impl true
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> PrismaticCore.MCP.ClaudeClient.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:get_state, _from, state) do
     {:reply, state, state}
   end
@@ -195,12 +243,36 @@ defmodule PrismaticCore.MCP.ClaudeClient do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @doc """
+  Handles cast given  request and given state.
+
+iex> PrismaticCore.MCP.ClaudeClient.handle_cast(arg_1, %{})
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.handle_cast(arg_2, %{})
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.handle_cast(arg_3, %{})
+    result
+  """
   def handle_cast(_request, state) do
     {:noreply, state}
   end
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @doc """
+  Handles info given  info and given state.
+
+iex> PrismaticCore.MCP.ClaudeClient.handle_info(arg_1, %{})
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.handle_info(arg_2, %{})
+    result
+
+iex> PrismaticCore.MCP.ClaudeClient.handle_info(arg_3, %{})
+    result
+  """
   def handle_info(_info, state) do
     {:noreply, state}
   end

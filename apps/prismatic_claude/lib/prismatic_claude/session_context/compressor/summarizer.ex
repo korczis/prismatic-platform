@@ -65,6 +65,18 @@ defmodule PrismaticClaude.SessionContext.Compressor.Summarizer do
   - `{:error, reason}` - Summarization failure
   """
   @spec summarize_verbose(map()) :: {:ok, summarized_content()} | {:error, term()}
+  @doc """
+  Executes summarize verbose.
+
+iex> PrismaticClaude.SessionContext.Compressor.Summarizer.summarize_verbose(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.Compressor.Summarizer.summarize_verbose(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.Compressor.Summarizer.summarize_verbose(arg_3)
+    result
+  """
   def summarize_verbose(sections) when is_map(sections) do
     try do
       summarized = %{

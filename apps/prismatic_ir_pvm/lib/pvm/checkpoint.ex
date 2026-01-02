@@ -116,6 +116,18 @@ defmodule PVM.Checkpoint do
   - `:dets_file` - Path to DETS file (required for :dets backend)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> State.start_link(arg_1)
+    result
+
+iex> State.start_link(arg_2)
+    result
+
+iex> State.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     {name, opts} = Keyword.pop(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -148,6 +160,18 @@ defmodule PVM.Checkpoint do
   Lists all checkpoints for a session.
   """
   @spec list_checkpoints(GenServer.server(), String.t()) :: [checkpoint_metadata()]
+  @doc """
+  Lists checkpoints given server and given session id.
+
+iex> State.list_checkpoints(arg_1, "id_1")
+    [...]
+
+iex> State.list_checkpoints(arg_2, "id_2")
+    [...]
+
+iex> State.list_checkpoints(arg_3, "id_3")
+    [...]
+  """
   def list_checkpoints(server, session_id) do
     GenServer.call(server, {:list_checkpoints, session_id}, 30_000)
   end
@@ -165,6 +189,18 @@ defmodule PVM.Checkpoint do
   Deletes a checkpoint.
   """
   @spec delete(GenServer.server(), String.t()) :: :ok | {:error, :not_found}
+  @doc """
+  Executes delete.
+
+iex> State.delete(arg_1, "id_1")
+    result
+
+iex> State.delete(arg_2, "id_2")
+    result
+
+iex> State.delete(arg_3, "id_3")
+    result
+  """
   def delete(server, checkpoint_id) do
     GenServer.call(server, {:delete_checkpoint, checkpoint_id}, 30_000)
   end
@@ -173,6 +209,18 @@ defmodule PVM.Checkpoint do
   Deletes all checkpoints for a session.
   """
   @spec delete_session_checkpoints(GenServer.server(), String.t()) :: :ok
+  @doc """
+  Deletes session checkpoints given server and given session id.
+
+iex> State.delete_session_checkpoints(arg_1, "id_1")
+    :ok
+
+iex> State.delete_session_checkpoints(arg_2, "id_2")
+    :ok
+
+iex> State.delete_session_checkpoints(arg_3, "id_3")
+    :ok
+  """
   def delete_session_checkpoints(server, session_id) do
     GenServer.call(server, {:delete_session_checkpoints, session_id}, 30_000)
   end
@@ -181,6 +229,18 @@ defmodule PVM.Checkpoint do
   Prunes old checkpoints, keeping only the most recent ones.
   """
   @spec prune(GenServer.server(), String.t(), non_neg_integer()) :: :ok
+  @doc """
+  Executes prune.
+
+iex> State.prune(arg_1, "id_1", 1)
+    result
+
+iex> State.prune(arg_2, "id_2", 2)
+    result
+
+iex> State.prune(arg_3, "id_3", 3)
+    result
+  """
   def prune(server, session_id, keep_count) do
     GenServer.call(server, {:prune_checkpoints, session_id, keep_count}, 30_000)
   end
@@ -189,6 +249,18 @@ defmodule PVM.Checkpoint do
   Gets checkpoint manager statistics.
   """
   @spec get_stats(GenServer.server()) :: map()
+  @doc """
+  Gets stats given server.
+
+iex> State.get_stats(arg_1)
+    {:ok, result}
+
+iex> State.get_stats(arg_2)
+    {:ok, result}
+
+iex> State.get_stats(arg_3)
+    {:ok, result}
+  """
   def get_stats(server) do
     GenServer.call(server, :get_stats, 30_000)
   end
@@ -198,6 +270,19 @@ defmodule PVM.Checkpoint do
   # ============================================================================
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+  """
   def init(opts) do
     config = build_config(opts)
 
@@ -273,6 +358,19 @@ defmodule PVM.Checkpoint do
   end
 
   @impl GenServer
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> State.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> State.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> State.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:get_stats, _from, state) do
     stats = %{
       backend: state.config.storage_backend,
@@ -286,6 +384,19 @@ defmodule PVM.Checkpoint do
   end
 
   @impl GenServer
+  @spec terminate(atom() | term(), map() | term()) :: :ok
+  @doc """
+  Executes terminate.
+
+iex> State.terminate(arg_1, %{})
+    result
+
+iex> State.terminate(arg_2, %{})
+    result
+
+iex> State.terminate(arg_3, %{})
+    result
+  """
   def terminate(_reason, state) do
     # Close DETS if open
     if state.dets_table do

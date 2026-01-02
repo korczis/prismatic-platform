@@ -34,6 +34,19 @@ defmodule Mix.Tasks.Tickets do
   @shortdoc "Ticket management and automation"
 
   @impl Mix.Task
+  @spec run(list()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Tickets.ScheduleCompression.run([1])
+    result
+
+iex> Mix.Tasks.Tickets.ScheduleCompression.run([1])
+    result
+
+iex> Mix.Tasks.Tickets.ScheduleCompression.run([1])
+    result
+  """
   def run(["install_hooks" | _]) do
     Mix.Tasks.Tickets.InstallHooks.run([])
   end

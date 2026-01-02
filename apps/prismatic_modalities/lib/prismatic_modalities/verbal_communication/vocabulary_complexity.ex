@@ -77,6 +77,7 @@ defmodule PrismaticModalities.VerbalCommunication.VocabularyComplexity do
       0.57
   """
   @impl true
+  @spec translate_traits(term(), String.t()) :: term()
   def translate_traits(trait_profile, context) do
     base_level = calculate_weighted_traits(trait_profile)
     apply_context_modifier(base_level, context)
@@ -96,6 +97,7 @@ defmodule PrismaticModalities.VerbalCommunication.VocabularyComplexity do
       :sophisticated
   """
   @impl true
+  @spec express(map() | term(), String.t()) :: term()
   def express(state, context) do
     level = Map.get(state, :expression_level, 0.5)
 

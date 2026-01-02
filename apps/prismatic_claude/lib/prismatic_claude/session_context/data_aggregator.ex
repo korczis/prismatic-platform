@@ -151,6 +151,18 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   Start the data aggregator.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.SessionContext.DataAggregator.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -159,6 +171,18 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   Aggregate session data for given time range.
   """
   @spec aggregate_sessions(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes aggregate sessions.
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_sessions(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_sessions(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_sessions(arg_3)
+    result
+  """
   def aggregate_sessions(opts \\ []) do
     GenServer.call(__MODULE__, {:aggregate_sessions, opts}, 30_000)
   end
@@ -167,6 +191,18 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   Aggregate agent performance metrics.
   """
   @spec aggregate_agents(keyword()) :: {:ok, list(map())} | {:error, term()}
+  @doc """
+  Executes aggregate agents.
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_agents(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_agents(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_agents(arg_3)
+    result
+  """
   def aggregate_agents(opts \\ []) do
     GenServer.call(__MODULE__, {:aggregate_agents, opts}, 30_000)
   end
@@ -175,6 +211,18 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   Aggregate quality debt metrics.
   """
   @spec aggregate_quality_debt(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes aggregate quality debt.
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_quality_debt(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_quality_debt(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_quality_debt(arg_3)
+    result
+  """
   def aggregate_quality_debt(opts \\ []) do
     GenServer.call(__MODULE__, {:aggregate_quality_debt, opts}, 30_000)
   end
@@ -183,6 +231,18 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   Get time-series data for specific metric.
   """
   @spec get_time_series(keyword()) :: {:ok, list(time_series_point())} | {:error, term()}
+  @doc """
+  Gets time series given opts.
+
+iex> PrismaticClaude.SessionContext.DataAggregator.get_time_series([])
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.DataAggregator.get_time_series([])
+    {:ok, result}
+
+iex> PrismaticClaude.SessionContext.DataAggregator.get_time_series([])
+    {:ok, result}
+  """
   def get_time_series(opts) do
     GenServer.call(__MODULE__, {:get_time_series, opts}, 30_000)
   end
@@ -191,6 +251,18 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   Perform custom aggregation.
   """
   @spec aggregate_custom(keyword()) :: {:ok, aggregation_result()} | {:error, term()}
+  @doc """
+  Executes aggregate custom.
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_custom([])
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_custom([])
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.aggregate_custom([])
+    result
+  """
   def aggregate_custom(opts) do
     GenServer.call(__MODULE__, {:aggregate_custom, opts}, 30_000)
   end
@@ -206,6 +278,19 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   ## GenServer Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticClaude.SessionContext.DataAggregator.init([])
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.init([])
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.init([])
+    result
+  """
   def init(opts) do
     config = Application.get_env(:prismatic_claude, __MODULE__, [])
 
@@ -273,6 +358,19 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   @impl true
+  @spec handle_cast(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles cast given state.
+
+iex> PrismaticClaude.SessionContext.DataAggregator.handle_cast(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.handle_cast(:value, %{})
+    result
+
+iex> PrismaticClaude.SessionContext.DataAggregator.handle_cast(:value, %{})
+    result
+  """
   def handle_cast(:invalidate_cache, state) do
     :ets.delete_all_objects(state.cache_table)
     Logger.debug("[DataAggregator] Cache invalidated")

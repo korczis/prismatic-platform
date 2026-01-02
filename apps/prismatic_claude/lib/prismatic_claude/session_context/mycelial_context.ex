@@ -125,6 +125,18 @@ defmodule PrismaticClaude.SessionContext.MycelialContext do
 
   """
   @spec save_context(session_id(), String.t(), keyword()) :: save_result()
+  @doc """
+  Saves context given session id and given content.
+
+iex> PrismaticClaude.SessionContext.MycelialContext.save_context("id_1", arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.MycelialContext.save_context("id_2", arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.MycelialContext.save_context("id_3", arg_3, arg_3)
+    result
+  """
   def save_context(session_id, content, opts \\ []) when is_binary(session_id) and is_binary(content) do
     start_time = System.monotonic_time(:microsecond)
     emit_telemetry = Keyword.get(opts, :emit_telemetry, true)
@@ -172,6 +184,18 @@ defmodule PrismaticClaude.SessionContext.MycelialContext do
 
   """
   @spec load_context(session_id()) :: load_result()
+  @doc """
+  Loads context given session id.
+
+iex> PrismaticClaude.SessionContext.MycelialContext.load_context("id_1")
+    result
+
+iex> PrismaticClaude.SessionContext.MycelialContext.load_context("id_2")
+    result
+
+iex> PrismaticClaude.SessionContext.MycelialContext.load_context("id_3")
+    result
+  """
   def load_context(session_id) when is_binary(session_id) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -239,6 +263,18 @@ defmodule PrismaticClaude.SessionContext.MycelialContext do
 
   """
   @spec compress_old_sessions(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes compress old sessions.
+
+iex> PrismaticClaude.SessionContext.MycelialContext.compress_old_sessions(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.MycelialContext.compress_old_sessions(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.MycelialContext.compress_old_sessions(arg_3)
+    result
+  """
   def compress_old_sessions(opts \\ []) do
     age_days = Keyword.get(opts, :age_days, 30)
     dry_run = Keyword.get(opts, :dry_run, false)
@@ -281,6 +317,18 @@ defmodule PrismaticClaude.SessionContext.MycelialContext do
 
   """
   @spec list_sessions(keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Lists sessions.
+
+iex> PrismaticClaude.SessionContext.MycelialContext.list_sessions(arg_1)
+    [...]
+
+iex> PrismaticClaude.SessionContext.MycelialContext.list_sessions(arg_2)
+    [...]
+
+iex> PrismaticClaude.SessionContext.MycelialContext.list_sessions(arg_3)
+    [...]
+  """
   def list_sessions(opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
     filter_level = Keyword.get(opts, :level, nil)
@@ -310,6 +358,18 @@ defmodule PrismaticClaude.SessionContext.MycelialContext do
 
   """
   @spec search_sessions(keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Executes search sessions.
+
+iex> PrismaticClaude.SessionContext.MycelialContext.search_sessions(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.MycelialContext.search_sessions(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.MycelialContext.search_sessions(arg_3)
+    result
+  """
   def search_sessions(opts \\ []) do
     pattern = Keyword.get(opts, :pattern, ~r/./)
     search_in = Keyword.get(opts, :in, :title)

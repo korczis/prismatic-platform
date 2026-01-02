@@ -17,6 +17,18 @@ defmodule PrismaticModalities.Manager do
   Creates a new modality collection from a list of modality modules.
   """
   @spec new([module()] | [{module(), map()}]) :: modality_collection()
+  @doc """
+  Executes new.
+
+iex> PrismaticModalities.Manager.new(arg_1)
+    result
+
+iex> PrismaticModalities.Manager.new(arg_2)
+    result
+
+iex> PrismaticModalities.Manager.new(arg_3)
+    result
+  """
   def new(modalities \\ []) do
     modalities
     |> Enum.map(fn
@@ -32,6 +44,18 @@ defmodule PrismaticModalities.Manager do
   Selects and initializes modalities based on trait strengths.
   """
   @spec from_traits(trait_profile(), context()) :: modality_collection()
+  @doc """
+  Creates from traits given trait profile.
+
+iex> PrismaticModalities.Manager.from_traits(arg_1, arg_1)
+    created_value
+
+iex> PrismaticModalities.Manager.from_traits(arg_2, arg_2)
+    created_value
+
+iex> PrismaticModalities.Manager.from_traits(arg_3, arg_3)
+    created_value
+  """
   def from_traits(trait_profile, context \\ %{}) do
     PrismaticModalities.all()
     |> Enum.map(fn modality_module ->
@@ -50,6 +74,18 @@ defmodule PrismaticModalities.Manager do
   Adds a modality to the collection.
   """
   @spec add_modality(modality_collection(), module()) :: modality_collection()
+  @doc """
+  Adds modality given collection and given modality module.
+
+iex> PrismaticModalities.Manager.add_modality(arg_1, arg_1)
+    result
+
+iex> PrismaticModalities.Manager.add_modality(arg_2, arg_2)
+    result
+
+iex> PrismaticModalities.Manager.add_modality(arg_3, arg_3)
+    result
+  """
   def add_modality(collection, modality_module) do
     state = modality_module.new_state()
     Map.put(collection, modality_module, state)
@@ -59,6 +95,18 @@ defmodule PrismaticModalities.Manager do
   Removes a modality from the collection.
   """
   @spec remove_modality(modality_collection(), module()) :: modality_collection()
+  @doc """
+  Removes modality given collection and given modality module.
+
+iex> PrismaticModalities.Manager.remove_modality(arg_1, arg_1)
+    result
+
+iex> PrismaticModalities.Manager.remove_modality(arg_2, arg_2)
+    result
+
+iex> PrismaticModalities.Manager.remove_modality(arg_3, arg_3)
+    result
+  """
   def remove_modality(collection, modality_module) do
     Map.delete(collection, modality_module)
   end
@@ -67,6 +115,18 @@ defmodule PrismaticModalities.Manager do
   Updates modality expressions based on a trait profile.
   """
   @spec update_from_traits(modality_collection(), trait_profile(), context()) :: modality_collection()
+  @doc """
+  Updates from traits given collection and given trait profile.
+
+iex> PrismaticModalities.Manager.update_from_traits(arg_1, arg_1, arg_1)
+    {:ok, updated}
+
+iex> PrismaticModalities.Manager.update_from_traits(arg_2, arg_2, arg_2)
+    {:ok, updated}
+
+iex> PrismaticModalities.Manager.update_from_traits(arg_3, arg_3, arg_3)
+    {:ok, updated}
+  """
   def update_from_traits(collection, trait_profile, context \\ %{}) do
     collection
     |> Enum.map(fn {modality_module, state} ->
@@ -81,6 +141,18 @@ defmodule PrismaticModalities.Manager do
   Generates behavioral expressions for a given situation.
   """
   @spec express(modality_collection(), context()) :: [map()]
+  @doc """
+  Executes express.
+
+iex> PrismaticModalities.Manager.express(arg_1, arg_1)
+    result
+
+iex> PrismaticModalities.Manager.express(arg_2, arg_2)
+    result
+
+iex> PrismaticModalities.Manager.express(arg_3, arg_3)
+    result
+  """
   def express(collection, context) do
     collection
     |> Enum.map(fn {modality_module, state} ->
@@ -93,6 +165,18 @@ defmodule PrismaticModalities.Manager do
   Gets the dominant modality in the collection.
   """
   @spec dominant_modality(modality_collection()) :: {module(), float()} | nil
+  @doc """
+  Executes dominant modality.
+
+iex> PrismaticModalities.Manager.dominant_modality(arg_1)
+    result
+
+iex> PrismaticModalities.Manager.dominant_modality(arg_2)
+    result
+
+iex> PrismaticModalities.Manager.dominant_modality(arg_3)
+    result
+  """
   def dominant_modality(collection) when collection == %{}, do: nil
 
   def dominant_modality(collection) do
@@ -105,6 +189,18 @@ defmodule PrismaticModalities.Manager do
   Gets modalities by category.
   """
   @spec by_category(modality_collection(), atom()) :: modality_collection()
+  @doc """
+  Executes by category.
+
+iex> PrismaticModalities.Manager.by_category(arg_1, arg_1)
+    result
+
+iex> PrismaticModalities.Manager.by_category(arg_2, arg_2)
+    result
+
+iex> PrismaticModalities.Manager.by_category(arg_3, arg_3)
+    result
+  """
   def by_category(collection, category) do
     collection
     |> Enum.filter(fn {module, _state} -> module.category() == category end)
@@ -115,6 +211,18 @@ defmodule PrismaticModalities.Manager do
   Calculates behavioral profile from modality collection.
   """
   @spec behavioral_profile(modality_collection()) :: map()
+  @doc """
+  Executes behavioral profile.
+
+iex> PrismaticModalities.Manager.behavioral_profile(arg_1)
+    result
+
+iex> PrismaticModalities.Manager.behavioral_profile(arg_2)
+    result
+
+iex> PrismaticModalities.Manager.behavioral_profile(arg_3)
+    result
+  """
   def behavioral_profile(collection) do
     categories = [
       :verbal_communication,
@@ -147,6 +255,18 @@ defmodule PrismaticModalities.Manager do
   Generates a behavioral description for LLM system messages.
   """
   @spec to_behavioral_prompt(modality_collection(), keyword()) :: String.t()
+  @doc """
+  Converts to behavioral prompt given collection.
+
+iex> PrismaticModalities.Manager.to_behavioral_prompt(arg_1, arg_1)
+    converted_value
+
+iex> PrismaticModalities.Manager.to_behavioral_prompt(arg_2, arg_2)
+    converted_value
+
+iex> PrismaticModalities.Manager.to_behavioral_prompt(arg_3, arg_3)
+    converted_value
+  """
   def to_behavioral_prompt(collection, opts \\ []) do
     name = Keyword.get(opts, :name, "Agent")
     format = Keyword.get(opts, :format, :detailed)
@@ -196,6 +316,18 @@ defmodule PrismaticModalities.Manager do
   Returns statistics about the modality collection.
   """
   @spec stats(modality_collection()) :: map()
+  @doc """
+  Executes stats.
+
+iex> PrismaticModalities.Manager.stats(arg_1)
+    result
+
+iex> PrismaticModalities.Manager.stats(arg_2)
+    result
+
+iex> PrismaticModalities.Manager.stats(arg_3)
+    result
+  """
   def stats(collection) do
     by_cat = collection
     |> Enum.group_by(fn {m, _s} -> m.category() end)

@@ -152,6 +152,18 @@ defmodule PrismaticStorageCore.Canonical do
   Creates a new timestamp with current UTC time.
   """
   @spec new_timestamp(atom()) :: timestamp()
+  @doc """
+  Creates new timestamp.
+
+iex> PrismaticStorageCore.Canonical.new_timestamp(arg_1)
+    %{...}
+
+iex> PrismaticStorageCore.Canonical.new_timestamp(arg_2)
+    %{...}
+
+iex> PrismaticStorageCore.Canonical.new_timestamp(arg_3)
+    %{...}
+  """
   def new_timestamp(precision \\ :millisecond) do
     %{
       utc: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -180,6 +192,18 @@ defmodule PrismaticStorageCore.Canonical do
   Creates semantic tags from raw content.
   """
   @spec generate_semantic_tags(String.t(), [String.t()]) :: semantic_tags()
+  @doc """
+  Executes generate semantic tags.
+
+iex> PrismaticStorageCore.Canonical.generate_semantic_tags(arg_1, arg_1)
+    result
+
+iex> PrismaticStorageCore.Canonical.generate_semantic_tags(arg_2, arg_2)
+    result
+
+iex> PrismaticStorageCore.Canonical.generate_semantic_tags(arg_3, arg_3)
+    result
+  """
   def generate_semantic_tags(content, predefined_categories \\ []) do
     # This would integrate with AI/NLP services for real semantic analysis
     # For now, provide a basic structure

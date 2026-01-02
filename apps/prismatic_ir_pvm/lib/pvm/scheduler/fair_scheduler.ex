@@ -28,6 +28,18 @@ defmodule PVM.Scheduler.FairScheduler do
   Creates a new fair scheduler.
   """
   @spec new(map()) :: t()
+  @doc """
+  Executes new.
+
+iex> PVM.Scheduler.FairScheduler.new(arg_1)
+    result
+
+iex> PVM.Scheduler.FairScheduler.new(arg_2)
+    result
+
+iex> PVM.Scheduler.FairScheduler.new(arg_3)
+    result
+  """
   def new(config \\ %{}) do
     quantum_ms = Map.get(config, :quantum_ms, @default_quantum_ms)
 
@@ -44,6 +56,18 @@ defmodule PVM.Scheduler.FairScheduler do
   Enqueues an instruction for fair scheduling.
   """
   @spec enqueue(t(), PVM.Instruction.t(), atom()) :: t()
+  @doc """
+  Executes enqueue.
+
+iex> PVM.Scheduler.FairScheduler.enqueue(arg_1, arg_1, arg_1)
+    result
+
+iex> PVM.Scheduler.FairScheduler.enqueue(arg_2, arg_2, arg_2)
+    result
+
+iex> PVM.Scheduler.FairScheduler.enqueue(arg_3, arg_3, arg_3)
+    result
+  """
   def enqueue(fs, instruction, priority) do
     # Use priority as a weight factor
     weight = priority_to_weight(priority)
@@ -63,6 +87,18 @@ defmodule PVM.Scheduler.FairScheduler do
   Dequeues the next fair instruction for a worker.
   """
   @spec dequeue(t(), term()) :: {:ok, PVM.Instruction.t(), t()} | {:error, :empty}
+  @doc """
+  Executes dequeue.
+
+iex> PVM.Scheduler.FairScheduler.dequeue(arg_1, "id_1")
+    result
+
+iex> PVM.Scheduler.FairScheduler.dequeue(arg_2, "id_2")
+    result
+
+iex> PVM.Scheduler.FairScheduler.dequeue(arg_3, "id_3")
+    result
+  """
   def dequeue(fs, worker_id) do
     # Simple implementation: use virtual time to ensure fairness
     case Map.get(fs.queues, :global) do
@@ -96,12 +132,36 @@ defmodule PVM.Scheduler.FairScheduler do
   Gets the current queue size.
   """
   @spec size(t()) :: non_neg_integer()
+  @doc """
+  Executes size.
+
+iex> PVM.Scheduler.FairScheduler.size(arg_1)
+    result
+
+iex> PVM.Scheduler.FairScheduler.size(arg_2)
+    result
+
+iex> PVM.Scheduler.FairScheduler.size(arg_3)
+    result
+  """
   def size(fs), do: fs.total_size
 
   @doc """
   Registers a worker with a specific weight.
   """
   @spec register_worker(t(), term(), float()) :: t()
+  @doc """
+  Executes register worker.
+
+iex> PVM.Scheduler.FairScheduler.register_worker(arg_1, "id_1", arg_1)
+    result
+
+iex> PVM.Scheduler.FairScheduler.register_worker(arg_2, "id_2", arg_2)
+    result
+
+iex> PVM.Scheduler.FairScheduler.register_worker(arg_3, "id_3", arg_3)
+    result
+  """
   def register_worker(fs, worker_id, weight) do
     %{fs |
       worker_weights: Map.put(fs.worker_weights, worker_id, weight),

@@ -59,6 +59,19 @@ defmodule Mix.Tasks.Hawkeye.Tenants do
   @shortdoc "Manage multi-tenant workspaces"
 
   @impl Mix.Task
+  @spec run(list()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Hawkeye.Tenants.run(arg_1)
+    result
+
+iex> Mix.Tasks.Hawkeye.Tenants.run(arg_2)
+    result
+
+iex> Mix.Tasks.Hawkeye.Tenants.run(arg_3)
+    result
+  """
   def run(args) do
     Mix.Task.run("app.start")
 

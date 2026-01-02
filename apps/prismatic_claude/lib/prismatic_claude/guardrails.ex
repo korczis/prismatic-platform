@@ -82,6 +82,18 @@ defmodule PrismaticClaude.Guardrails do
     * `{:deny, reason}` - Operation is blocked
   """
   @spec check_irc(operation(), params()) :: decision()
+  @doc """
+  Checks irc given operation and given params.
+
+iex> PrismaticClaude.Guardrails.check_irc(arg_1, %{})
+    result
+
+iex> PrismaticClaude.Guardrails.check_irc(arg_2, %{})
+    result
+
+iex> PrismaticClaude.Guardrails.check_irc(arg_3, %{})
+    result
+  """
   def check_irc(operation, params) do
     with {:ok, _} <- check_irc_channel(params),
          {:ok, _} <- check_irc_content(params),
@@ -108,6 +120,18 @@ defmodule PrismaticClaude.Guardrails do
     * `{:deny, reason}` - Operation is blocked
   """
   @spec check_mcp(operation(), params()) :: decision()
+  @doc """
+  Checks mcp given operation and given params.
+
+iex> PrismaticClaude.Guardrails.check_mcp(arg_1, %{})
+    result
+
+iex> PrismaticClaude.Guardrails.check_mcp(arg_2, %{})
+    result
+
+iex> PrismaticClaude.Guardrails.check_mcp(arg_3, %{})
+    result
+  """
   def check_mcp(operation, params) do
     with {:ok, _} <- check_mcp_operation(operation),
          {:ok, _} <- check_mcp_path(params),

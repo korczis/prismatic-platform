@@ -76,6 +76,18 @@ defmodule PVM.Program do
   Creates a new PVM program.
   """
   @spec new(keyword()) :: t()
+  @doc """
+  Executes new.
+
+iex> PVM.Program.new(%{})
+    result
+
+iex> PVM.Program.new(%{})
+    result
+
+iex> PVM.Program.new(%{})
+    result
+  """
   def new(attrs) do
     defaults = [
       version: "1.0.0",
@@ -92,6 +104,18 @@ defmodule PVM.Program do
   Validates PVM program structure.
   """
   @spec validate(t()) :: :ok | {:error, [String.t()]}
+  @doc """
+  Executes validate.
+
+iex> PVM.Program.validate(match_1)
+    result
+
+iex> PVM.Program.validate(match_2)
+    result
+
+iex> PVM.Program.validate(match_3)
+    result
+  """
   def validate(%__MODULE__{} = program) do
     errors =
       []
@@ -166,12 +190,36 @@ defmodule PVM.Program do
   Returns total instruction count.
   """
   @spec instruction_count(t()) :: non_neg_integer()
+  @doc """
+  Executes instruction count.
+
+iex> PVM.Program.instruction_count(%nil{})
+    result
+
+iex> PVM.Program.instruction_count(%nil{})
+    result
+
+iex> PVM.Program.instruction_count(%nil{})
+    result
+  """
   def instruction_count(%__MODULE__{instructions: instructions}), do: length(instructions)
 
   @doc """
   Returns parallel group by ID.
   """
   @spec get_parallel_group(t(), String.t()) :: parallel_group() | nil
+  @doc """
+  Gets parallel group from nil struct and given group id.
+
+iex> PVM.Program.get_parallel_group(%nil{}, "id_1")
+    {:ok, result}
+
+iex> PVM.Program.get_parallel_group(%nil{}, "id_2")
+    {:ok, result}
+
+iex> PVM.Program.get_parallel_group(%nil{}, "id_3")
+    {:ok, result}
+  """
   def get_parallel_group(%__MODULE__{parallel_groups: groups}, group_id) do
     Enum.find(groups, fn group -> group.id == group_id end)
   end
@@ -180,6 +228,18 @@ defmodule PVM.Program do
   Returns all registers used by program.
   """
   @spec all_registers(t()) :: [String.t()]
+  @doc """
+  Executes all registers.
+
+iex> PVM.Program.all_registers(%nil{})
+    result
+
+iex> PVM.Program.all_registers(%nil{})
+    result
+
+iex> PVM.Program.all_registers(%nil{})
+    result
+  """
   def all_registers(%__MODULE__{registers: registers}) do
     Map.values(registers) |> Enum.uniq()
   end
@@ -188,6 +248,18 @@ defmodule PVM.Program do
   Returns register allocation for artifact.
   """
   @spec get_register(t(), String.t()) :: String.t() | nil
+  @doc """
+  Gets register from nil struct and given artifact name.
+
+iex> PVM.Program.get_register(%nil{}, "name_1")
+    {:ok, result}
+
+iex> PVM.Program.get_register(%nil{}, "name_2")
+    {:ok, result}
+
+iex> PVM.Program.get_register(%nil{}, "name_3")
+    {:ok, result}
+  """
   def get_register(%__MODULE__{registers: registers}, artifact_name) do
     Map.get(registers, artifact_name)
   end
@@ -196,6 +268,18 @@ defmodule PVM.Program do
   Returns program statistics.
   """
   @spec stats(t()) :: map()
+  @doc """
+  Executes stats.
+
+iex> PVM.Program.stats(match_1)
+    result
+
+iex> PVM.Program.stats(match_2)
+    result
+
+iex> PVM.Program.stats(match_3)
+    result
+  """
   def stats(%__MODULE__{} = program) do
     instruction_types =
       program.instructions
@@ -215,6 +299,18 @@ defmodule PVM.Program do
   Returns human-readable program summary.
   """
   @spec summary(t()) :: String.t()
+  @doc """
+  Executes summary.
+
+iex> PVM.Program.summary(match_1)
+    result
+
+iex> PVM.Program.summary(match_2)
+    result
+
+iex> PVM.Program.summary(match_3)
+    result
+  """
   def summary(%__MODULE__{} = program) do
     stats = stats(program)
 

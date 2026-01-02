@@ -34,6 +34,18 @@ defmodule PrismaticModalities.TraitBridge do
   Takes trait states and extracts relevant trait scores for modality calculation.
   """
   @spec traits_to_profile(map()) :: map()
+  @doc """
+  Executes traits to profile.
+
+iex> PrismaticModalities.TraitBridge.traits_to_profile(arg_1)
+    result
+
+iex> PrismaticModalities.TraitBridge.traits_to_profile(arg_2)
+    result
+
+iex> PrismaticModalities.TraitBridge.traits_to_profile(arg_3)
+    result
+  """
   def traits_to_profile(traits) when is_map(traits) do
     traits
     |> Enum.reduce(%{}, fn {trait_module, state}, acc ->
@@ -47,6 +59,18 @@ defmodule PrismaticModalities.TraitBridge do
   Translates a PrismaticTraits collection to modality expressions.
   """
   @spec translate_to_modalities(map(), map()) :: map()
+  @doc """
+  Executes translate to modalities.
+
+iex> PrismaticModalities.TraitBridge.translate_to_modalities(arg_1, arg_1)
+    result
+
+iex> PrismaticModalities.TraitBridge.translate_to_modalities(arg_2, arg_2)
+    result
+
+iex> PrismaticModalities.TraitBridge.translate_to_modalities(arg_3, arg_3)
+    result
+  """
   def translate_to_modalities(traits, context \\ %{}) do
     trait_profile = traits_to_profile(traits)
     ModalityManager.from_traits(trait_profile, context)
@@ -56,6 +80,18 @@ defmodule PrismaticModalities.TraitBridge do
   Generates a combined behavioral description from traits.
   """
   @spec behavioral_description(map(), map(), keyword()) :: String.t()
+  @doc """
+  Executes behavioral description.
+
+iex> PrismaticModalities.TraitBridge.behavioral_description(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticModalities.TraitBridge.behavioral_description(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticModalities.TraitBridge.behavioral_description(arg_3, arg_3, arg_3)
+    result
+  """
   def behavioral_description(traits, context \\ %{}, opts \\ []) do
     modalities = translate_to_modalities(traits, context)
     ModalityManager.to_behavioral_prompt(modalities, opts)
@@ -65,6 +101,18 @@ defmodule PrismaticModalities.TraitBridge do
   Gets the dominant behavioral modalities for a trait profile.
   """
   @spec dominant_modalities(map(), map(), non_neg_integer()) :: [{module(), float()}]
+  @doc """
+  Executes dominant modalities.
+
+iex> PrismaticModalities.TraitBridge.dominant_modalities(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticModalities.TraitBridge.dominant_modalities(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticModalities.TraitBridge.dominant_modalities(arg_3, arg_3, arg_3)
+    result
+  """
   def dominant_modalities(traits, context \\ %{}, count \\ 5) do
     modalities = translate_to_modalities(traits, context)
 
@@ -78,6 +126,18 @@ defmodule PrismaticModalities.TraitBridge do
   Calculates behavioral profile categories from traits.
   """
   @spec behavioral_profile(map(), map()) :: map()
+  @doc """
+  Executes behavioral profile.
+
+iex> PrismaticModalities.TraitBridge.behavioral_profile(arg_1, arg_1)
+    result
+
+iex> PrismaticModalities.TraitBridge.behavioral_profile(arg_2, arg_2)
+    result
+
+iex> PrismaticModalities.TraitBridge.behavioral_profile(arg_3, arg_3)
+    result
+  """
   def behavioral_profile(traits, context \\ %{}) do
     modalities = translate_to_modalities(traits, context)
     ModalityManager.behavioral_profile(modalities)
@@ -87,6 +147,18 @@ defmodule PrismaticModalities.TraitBridge do
   Generates situation-specific behavioral expressions.
   """
   @spec express_in_situation(map(), map()) :: [map()]
+  @doc """
+  Executes express in situation.
+
+iex> PrismaticModalities.TraitBridge.express_in_situation(arg_1, arg_1)
+    result
+
+iex> PrismaticModalities.TraitBridge.express_in_situation(arg_2, arg_2)
+    result
+
+iex> PrismaticModalities.TraitBridge.express_in_situation(arg_3, arg_3)
+    result
+  """
   def express_in_situation(traits, situation) do
     modalities = translate_to_modalities(traits, situation)
     ModalityManager.express(modalities, situation)

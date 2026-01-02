@@ -114,6 +114,18 @@ defmodule Darwinization.DarwinEngine do
       )
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> Darwinization.DarwinEngine.start_link(arg_1)
+    result
+
+iex> Darwinization.DarwinEngine.start_link(arg_2)
+    result
+
+iex> Darwinization.DarwinEngine.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -144,6 +156,18 @@ defmodule Darwinization.DarwinEngine do
       {:ok, lineage} = DarwinEngine.select_lineage("osint_analysis", exclude_experimental: true)
   """
   @spec select_lineage(task_type(), selection_opts()) :: {:ok, Lineage.t()} | {:error, term()}
+  @doc """
+  Executes select lineage.
+
+iex> Darwinization.DarwinEngine.select_lineage(arg_1, arg_1)
+    result
+
+iex> Darwinization.DarwinEngine.select_lineage(arg_2, arg_2)
+    result
+
+iex> Darwinization.DarwinEngine.select_lineage(arg_3, arg_3)
+    result
+  """
   def select_lineage(task_type, opts \\ []) when is_binary(task_type) do
     GenServer.call(__MODULE__, {:select_lineage, task_type, opts})
   end
@@ -176,6 +200,18 @@ defmodule Darwinization.DarwinEngine do
       :ok = DarwinEngine.record_outcome(sample)
   """
   @spec record_outcome(FitnessSample.t()) :: :ok | {:error, term()}
+  @doc """
+  Executes record outcome.
+
+iex> Darwinization.DarwinEngine.record_outcome(match_1)
+    result
+
+iex> Darwinization.DarwinEngine.record_outcome(match_2)
+    result
+
+iex> Darwinization.DarwinEngine.record_outcome(match_3)
+    result
+  """
   def record_outcome(%FitnessSample{} = sample) do
     GenServer.call(__MODULE__, {:record_outcome, sample})
   end
@@ -206,6 +242,18 @@ defmodule Darwinization.DarwinEngine do
       }, "2.0.0")
   """
   @spec derive_lineage(lineage_id(), map(), String.t()) :: {:ok, Lineage.t()} | {:error, term()}
+  @doc """
+  Executes derive lineage.
+
+iex> Darwinization.DarwinEngine.derive_lineage("id_1", "id_1", arg_1)
+    result
+
+iex> Darwinization.DarwinEngine.derive_lineage("id_2", "id_2", arg_2)
+    result
+
+iex> Darwinization.DarwinEngine.derive_lineage("id_3", "id_3", arg_3)
+    result
+  """
   def derive_lineage(parent_lineage_id, overrides, version) do
     GenServer.call(__MODULE__, {:derive_lineage, parent_lineage_id, overrides, version})
   end
@@ -231,6 +279,18 @@ defmodule Darwinization.DarwinEngine do
       {:error, :insufficient_samples} = DarwinEngine.promote_lineage("lin_new")
   """
   @spec promote_lineage(lineage_id()) :: :ok | {:error, term()}
+  @doc """
+  Executes promote lineage.
+
+iex> Darwinization.DarwinEngine.promote_lineage("id_1")
+    result
+
+iex> Darwinization.DarwinEngine.promote_lineage("id_2")
+    result
+
+iex> Darwinization.DarwinEngine.promote_lineage("id_3")
+    result
+  """
   def promote_lineage(lineage_id) when is_binary(lineage_id) do
     GenServer.call(__MODULE__, {:promote_lineage, lineage_id})
   end
@@ -249,6 +309,18 @@ defmodule Darwinization.DarwinEngine do
       :ok = DarwinEngine.deprecate_lineage("lin_old_123")
   """
   @spec deprecate_lineage(lineage_id()) :: :ok | {:error, term()}
+  @doc """
+  Executes deprecate lineage.
+
+iex> Darwinization.DarwinEngine.deprecate_lineage("id_1")
+    result
+
+iex> Darwinization.DarwinEngine.deprecate_lineage("id_2")
+    result
+
+iex> Darwinization.DarwinEngine.deprecate_lineage("id_3")
+    result
+  """
   def deprecate_lineage(lineage_id) when is_binary(lineage_id) do
     GenServer.call(__MODULE__, {:deprecate_lineage, lineage_id})
   end
@@ -274,6 +346,18 @@ defmodule Darwinization.DarwinEngine do
       good_email = DarwinEngine.list_lineages(task_type: "email_investigation", min_fitness: 0.8)
   """
   @spec list_lineages(keyword()) :: [{Lineage.t(), FitnessStats.t()}]
+  @doc """
+  Lists lineages.
+
+iex> Darwinization.DarwinEngine.list_lineages(arg_1)
+    [...]
+
+iex> Darwinization.DarwinEngine.list_lineages(arg_2)
+    [...]
+
+iex> Darwinization.DarwinEngine.list_lineages(arg_3)
+    [...]
+  """
   def list_lineages(filters \\ []) do
     GenServer.call(__MODULE__, {:list_lineages, filters})
   end
@@ -314,6 +398,18 @@ defmodule Darwinization.DarwinEngine do
       {:ok, lineage} = DarwinEngine.get_lineage("lin_abc123")
   """
   @spec get_lineage(lineage_id()) :: {:ok, Lineage.t()} | {:error, term()}
+  @doc """
+  Gets lineage given lineage id.
+
+iex> Darwinization.DarwinEngine.get_lineage("id_1")
+    {:ok, result}
+
+iex> Darwinization.DarwinEngine.get_lineage("id_2")
+    {:ok, result}
+
+iex> Darwinization.DarwinEngine.get_lineage("id_3")
+    {:ok, result}
+  """
   def get_lineage(lineage_id) when is_binary(lineage_id) do
     GenServer.call(__MODULE__, {:get_lineage, lineage_id})
   end
@@ -339,6 +435,18 @@ defmodule Darwinization.DarwinEngine do
       # }}
   """
   @spec get_stats(lineage_id()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets stats given lineage id.
+
+iex> Darwinization.DarwinEngine.get_stats("id_1")
+    {:ok, result}
+
+iex> Darwinization.DarwinEngine.get_stats("id_2")
+    {:ok, result}
+
+iex> Darwinization.DarwinEngine.get_stats("id_3")
+    {:ok, result}
+  """
   def get_stats(lineage_id) when is_binary(lineage_id) do
     GenServer.call(__MODULE__, {:get_stats, lineage_id})
   end
@@ -375,6 +483,18 @@ defmodule Darwinization.DarwinEngine do
       # }}
   """
   @spec evolve_once(task_type(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes evolve once.
+
+iex> Darwinization.DarwinEngine.evolve_once(arg_1, arg_1)
+    result
+
+iex> Darwinization.DarwinEngine.evolve_once(arg_2, arg_2)
+    result
+
+iex> Darwinization.DarwinEngine.evolve_once(arg_3, arg_3)
+    result
+  """
   def evolve_once(task_type, opts \\ []) when is_binary(task_type) do
     GenServer.call(__MODULE__, {:evolve_once, task_type, opts}, 30_000)
   end
@@ -382,6 +502,19 @@ defmodule Darwinization.DarwinEngine do
   # GenServer implementation
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> Darwinization.DarwinEngine.init([])
+    result
+
+iex> Darwinization.DarwinEngine.init([])
+    result
+
+iex> Darwinization.DarwinEngine.init([])
+    result
+  """
   def init(opts) do
     storage_opts = Keyword.get(opts, :storage_opts, [])
 
@@ -449,6 +582,19 @@ defmodule Darwinization.DarwinEngine do
   end
 
   @impl true
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> Darwinization.DarwinEngine.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> Darwinization.DarwinEngine.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> Darwinization.DarwinEngine.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:stats, _from, state) do
     result = do_get_stats(state)
     {:reply, result, state}

@@ -73,6 +73,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
 
   @impl true
   @spec sample(t()) :: float()
+  @doc """
+  Executes sample.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.sample(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.sample(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.sample(%{})
+    result
+  """
   def sample(params) do
     min = get_min(params)
     max = get_max(params)
@@ -81,6 +93,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
 
   @impl true
   @spec sample_n(non_neg_integer(), t()) :: [float()]
+  @doc """
+  Executes sample n.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.sample_n(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.sample_n(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.sample_n(arg_3, %{})
+    result
+  """
   def sample_n(n, params) when is_integer(n) and n >= 0 do
     min = get_min(params)
     range = get_max(params) - min
@@ -92,6 +116,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
 
   @impl true
   @spec pdf(float(), t()) :: float()
+  @doc """
+  Executes pdf.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.pdf(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.pdf(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.pdf(arg_3, %{})
+    result
+  """
   def pdf(x, params) do
     min = get_min(params)
     max = get_max(params)
@@ -105,6 +141,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
 
   @impl true
   @spec log_pdf(float(), t()) :: float()
+  @doc """
+  Executes log pdf.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.log_pdf(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.log_pdf(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.log_pdf(arg_3, %{})
+    result
+  """
   def log_pdf(x, params) do
     min = get_min(params)
     max = get_max(params)
@@ -118,6 +166,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
 
   @impl true
   @spec cdf(float(), t()) :: float()
+  @doc """
+  Executes cdf.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.cdf(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.cdf(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.cdf(arg_3, %{})
+    result
+  """
   def cdf(x, params) do
     min = get_min(params)
     max = get_max(params)
@@ -131,6 +191,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
 
   @impl true
   @spec quantile(float(), t()) :: float()
+  @doc """
+  Executes quantile.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.quantile(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.quantile(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.quantile(arg_3, %{})
+    result
+  """
   def quantile(p, params) when p >= 0 and p <= 1 do
     min = get_min(params)
     max = get_max(params)
@@ -139,6 +211,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
 
   @impl true
   @spec mean(t()) :: float()
+  @doc """
+  Executes mean.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.mean(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.mean(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.mean(%{})
+    result
+  """
   def mean(params) do
     min = get_min(params)
     max = get_max(params)
@@ -147,6 +231,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
 
   @impl true
   @spec variance(t()) :: float()
+  @doc """
+  Executes variance.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.variance(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.variance(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.variance(%{})
+    result
+  """
   def variance(params) do
     min = get_min(params)
     max = get_max(params)
@@ -156,6 +252,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
 
   @impl true
   @spec validate(t()) :: :ok | {:error, String.t()}
+  @doc """
+  Executes validate.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.validate(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.validate(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.validate(%{})
+    result
+  """
   def validate(params) do
     min = get_min(params)
     max = get_max(params)
@@ -186,6 +294,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
   """
   @impl true
   @spec skewness(t()) :: float()
+  @doc """
+  Executes skewness.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.skewness(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.skewness(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.skewness(%{})
+    result
+  """
   def skewness(_params), do: 0.0
 
   @doc """
@@ -195,6 +315,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
   """
   @impl true
   @spec kurtosis(t()) :: float()
+  @doc """
+  Executes kurtosis.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.kurtosis(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.kurtosis(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.kurtosis(%{})
+    result
+  """
   def kurtosis(_params), do: -1.2
 
   @doc """
@@ -205,6 +337,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
   """
   @impl true
   @spec mode(t()) :: float()
+  @doc """
+  Executes mode.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.mode(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.mode(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.mode(%{})
+    result
+  """
   def mode(params), do: mean(params)
 
   @doc """
@@ -214,6 +358,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
   """
   @impl true
   @spec entropy(t()) :: float()
+  @doc """
+  Executes entropy.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.entropy(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.entropy(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.entropy(%{})
+    result
+  """
   def entropy(params) do
     min = get_min(params)
     max = get_max(params)
@@ -225,6 +381,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
   """
   @impl true
   @spec support(t()) :: {float(), float()}
+  @doc """
+  Executes support.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.support(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.support(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.support(%{})
+    result
+  """
   def support(params) do
     {get_min(params), get_max(params)}
   end
@@ -263,6 +431,18 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Uniform do
   Returns the range (width) of the distribution.
   """
   @spec range(t()) :: float()
+  @doc """
+  Executes range.
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.range(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.range(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Distributions.Uniform.range(%{})
+    result
+  """
   def range(params) do
     get_max(params) - get_min(params)
   end

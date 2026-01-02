@@ -109,6 +109,34 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
     GenServer.cast(via_tuple(), :reset_monthly_usage)
   end
 
+  @doc """
+  Tracks usage for a specific enrichment type.
+
+  This is a convenience wrapper around record_enrichment/3 for simpler tracking.
+
+  ## Parameters
+  - workspace_id: The workspace making the enrichment request
+  - enrichment_type: Type of enrichment (:ip_info | :email | :company)
+  - count: Number of enrichments to record (typically 1)
+
+  ## Returns
+  - :ok on success
+  - {:error, :limit_exceeded} if monthly limit exceeded
+  """
+  @spec track_usage(String.t(), atom(), non_neg_integer()) :: :ok | {:error, :limit_exceeded}
+  def track_usage(workspace_id, enrichment_type, count) when is_integer(count) and count > 0 do
+    # Track each usage increment
+    Enum.reduce_while(1..count, :ok, fn _, _acc ->
+      case record_enrichment(workspace_id, enrichment_type, %{tracked: true}) do
+        {:ok, _} -> {:cont, :ok}
+        {:error, :limit_exceeded} = error -> {:halt, error}
+        {:error, _} -> {:cont, :ok}
+      end
+    end)
+  end
+
+  def track_usage(_workspace_id, _enrichment_type, 0), do: :ok
+
   # Server Callbacks
 
   @impl true

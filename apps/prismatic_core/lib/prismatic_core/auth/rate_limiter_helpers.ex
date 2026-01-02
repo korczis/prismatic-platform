@@ -120,6 +120,18 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   @spec rate_limit_user(Plug.Conn.t(), String.t(), keyword()) ::
     :ok | {:error, :rate_limited, non_neg_integer()} | {:error, :no_user} | {:error, :disabled}
   @spec rate_limit_user(term(), term(), term()) :: term()
+  @doc """
+  Executes rate limit user.
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_user(conn, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_user(conn, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_user(conn, arg_3, arg_3)
+    result
+  """
   def rate_limit_user(conn, category, opts \\ []) do
     case get_user_id(conn) do
       {:ok, user_id} ->
@@ -155,6 +167,18 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   @spec rate_limit_ip(Plug.Conn.t(), String.t(), keyword()) ::
     :ok | {:error, :rate_limited, non_neg_integer()} | {:error, :disabled}
   @spec rate_limit_ip(term(), term(), term()) :: term()
+  @doc """
+  Executes rate limit ip.
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_ip(conn, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_ip(conn, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_ip(conn, arg_3, arg_3)
+    result
+  """
   def rate_limit_ip(conn, category, opts \\ []) do
     ip_address = get_client_ip(conn)
     identifier = "ip:#{ip_address}"
@@ -185,6 +209,18 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   @spec rate_limit_custom(String.t(), String.t(), keyword()) ::
     :ok | {:error, :rate_limited, non_neg_integer()} | {:error, :disabled}
   @spec rate_limit_custom(term(), term(), term()) :: term()
+  @doc """
+  Executes rate limit custom.
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_custom("id_1", arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_custom("id_2", arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_custom("id_3", arg_3, arg_3)
+    result
+  """
   def rate_limit_custom(identifier, category, opts \\ []) do
     RateLimiter.check_rate_limit(identifier, category, opts)
   end
@@ -229,6 +265,18 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   @spec rate_limit_request(Plug.Conn.t(), String.t(), keyword()) ::
     :ok | {:error, :rate_limited, non_neg_integer()} | {:error, :disabled}
   @spec rate_limit_request(term(), term(), term()) :: term()
+  @doc """
+  Executes rate limit request.
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_request(conn, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_request(conn, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_request(conn, arg_3, arg_3)
+    result
+  """
   def rate_limit_request(conn, category, opts \\ []) do
     strategies = Keyword.get(opts, :strategies, [:user, :ip])
     user_multiplier = Keyword.get(opts, :user_multiplier, 1.0)
@@ -280,6 +328,18 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   @spec get_rate_limit_status(Plug.Conn.t(), String.t(), :user | :ip | String.t()) ::
     {:ok, map()} | {:error, :no_user} | {:error, :disabled}
   @spec get_rate_limit_status(term(), term(), term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets rate limit status given conn and given category and given strategy.
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.get_rate_limit_status(conn, arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.get_rate_limit_status(conn, arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.get_rate_limit_status(conn, arg_3, arg_3)
+    {:ok, result}
+  """
   def get_rate_limit_status(conn, category, strategy) do
     identifier = case strategy do
       :user ->
@@ -331,6 +391,18 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
       |> json(%{data: results})
   """
   @spec rate_limit_headers(Plug.Conn.t(), String.t(), :user | :ip | String.t()) :: map()
+  @doc """
+  Executes rate limit headers.
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_headers(conn, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_headers(conn, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_headers(conn, arg_3, arg_3)
+    result
+  """
   def rate_limit_headers(conn, category, strategy \\ :user) do
     case get_rate_limit_status(conn, category, strategy) do
       {:ok, status} ->
@@ -386,6 +458,18 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
       end
   """
   @spec rate_limit_plug(Plug.Conn.t(), keyword()) :: Plug.Conn.t()
+  @doc """
+  Executes rate limit plug.
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_plug(conn, [])
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_plug(conn, [])
+    result
+
+iex> PrismaticCore.Auth.RateLimiterHelpers.rate_limit_plug(conn, [])
+    result
+  """
   def rate_limit_plug(conn, opts) do
     category = Keyword.get(opts, :category, "api:general")
     rate_limit_opts = Keyword.take(opts, [:max_requests, :window_ms, :strategies])

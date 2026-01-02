@@ -62,6 +62,18 @@ defmodule Prismatic.IR.BEAM.Registry do
   Starts the capability registry GenServer.
   """
   @spec start_link(start_opts()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> Prismatic.IR.BEAM.Registry.start_link(arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.start_link(arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -71,6 +83,18 @@ defmodule Prismatic.IR.BEAM.Registry do
   Registers a capability in the registry.
   """
   @spec register(Capability.t()) :: :ok | {:error, term()}
+  @doc """
+  Executes register.
+
+iex> Prismatic.IR.BEAM.Registry.register(match_1)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.register(match_2)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.register(match_3)
+    result
+  """
   def register(%Capability{} = capability) do
     GenServer.call(__MODULE__, {:register, capability})
   end
@@ -79,6 +103,18 @@ defmodule Prismatic.IR.BEAM.Registry do
   Registers multiple capabilities in a batch.
   """
   @spec register_batch([Capability.t()]) :: :ok | {:error, term()}
+  @doc """
+  Executes register batch.
+
+iex> Prismatic.IR.BEAM.Registry.register_batch(arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.register_batch(arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.register_batch(arg_3)
+    result
+  """
   def register_batch(capabilities) when is_list(capabilities) do
     GenServer.call(__MODULE__, {:register_batch, capabilities})
   end
@@ -87,6 +123,18 @@ defmodule Prismatic.IR.BEAM.Registry do
   Looks up a capability by module, function, and arity.
   """
   @spec lookup(module(), atom(), non_neg_integer()) :: {:ok, Capability.t()} | {:error, :not_found}
+  @doc """
+  Executes lookup.
+
+iex> Prismatic.IR.BEAM.Registry.lookup(arg_1, fn x -> x end, arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.lookup(arg_2, fn x -> x end, arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.lookup(arg_3, fn x -> x end, arg_3)
+    result
+  """
   def lookup(module, function, arity) do
     case :ets.lookup(@table_name, {module, function, arity}) do
       [{_key, capability}] -> {:ok, capability}
@@ -109,6 +157,18 @@ defmodule Prismatic.IR.BEAM.Registry do
   Finds all capabilities for a specific domain.
   """
   @spec by_domain(Capability.domain()) :: [Capability.t()]
+  @doc """
+  Executes by domain.
+
+iex> Prismatic.IR.BEAM.Registry.by_domain(arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.by_domain(arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.by_domain(arg_3)
+    result
+  """
   def by_domain(domain) do
     :ets.match_object(@index_table, {{:domain, domain}, :"$1"})
     |> Enum.flat_map(fn {_index_key, mfa} ->
@@ -123,6 +183,18 @@ defmodule Prismatic.IR.BEAM.Registry do
   Finds all capabilities for a specific category.
   """
   @spec by_category(Capability.category()) :: [Capability.t()]
+  @doc """
+  Executes by category.
+
+iex> Prismatic.IR.BEAM.Registry.by_category(arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.by_category(arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.by_category(arg_3)
+    result
+  """
   def by_category(category) do
     :ets.match_object(@index_table, {{:category, category}, :"$1"})
     |> Enum.flat_map(fn {_index_key, mfa} ->
@@ -137,6 +209,18 @@ defmodule Prismatic.IR.BEAM.Registry do
   Finds all capabilities for a specific performance class.
   """
   @spec by_performance_class(Capability.performance_class()) :: [Capability.t()]
+  @doc """
+  Executes by performance class.
+
+iex> Prismatic.IR.BEAM.Registry.by_performance_class(arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.by_performance_class(arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.by_performance_class(arg_3)
+    result
+  """
   def by_performance_class(performance_class) do
     :ets.match_object(@index_table, {{:performance_class, performance_class}, :"$1"})
     |> Enum.flat_map(fn {_index_key, mfa} ->
@@ -151,6 +235,18 @@ defmodule Prismatic.IR.BEAM.Registry do
   Finds capabilities matching all specified filters.
   """
   @spec query(keyword()) :: [Capability.t()]
+  @doc """
+  Executes query.
+
+iex> Prismatic.IR.BEAM.Registry.query(arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.query(arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.query(arg_3)
+    result
+  """
   def query(filters) do
     all()
     |> Enum.filter(fn capability ->
@@ -204,6 +300,19 @@ defmodule Prismatic.IR.BEAM.Registry do
   # GenServer Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> Prismatic.IR.BEAM.Registry.init([])
+    result
+
+iex> Prismatic.IR.BEAM.Registry.init([])
+    result
+
+iex> Prismatic.IR.BEAM.Registry.init([])
+    result
+  """
   def init(opts) do
     telemetry_enabled = Keyword.get(opts, :telemetry, true)
 
@@ -309,6 +418,19 @@ defmodule Prismatic.IR.BEAM.Registry do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from.
+
+iex> Prismatic.IR.BEAM.Registry.handle_call(arg_1, arg_1, match_1)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.handle_call(arg_2, arg_2, match_2)
+    result
+
+iex> Prismatic.IR.BEAM.Registry.handle_call(arg_3, arg_3, match_3)
+    result
+  """
   def handle_call(:clear, _from, %{telemetry_enabled: telemetry_enabled} = state) do
     count_before = :ets.info(@table_name, :size) || 0
 
@@ -327,6 +449,19 @@ defmodule Prismatic.IR.BEAM.Registry do
   end
 
   @impl true
+  @spec terminate(atom() | term(), map()) :: :ok
+  @doc """
+  Executes terminate.
+
+iex> Prismatic.IR.BEAM.Registry.terminate(arg_1, %{key: "value"})
+    result
+
+iex> Prismatic.IR.BEAM.Registry.terminate(arg_2, %{key: "value"})
+    result
+
+iex> Prismatic.IR.BEAM.Registry.terminate(arg_3, %{key: "value"})
+    result
+  """
   def terminate(_reason, %{telemetry_enabled: telemetry_enabled}) do
     if telemetry_enabled do
       :telemetry.execute(

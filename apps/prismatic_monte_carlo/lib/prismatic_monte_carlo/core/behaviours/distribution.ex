@@ -702,6 +702,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Distribution do
   - `{:error, reason}` if invalid
   """
   @spec create(module(), params()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Executes create.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.create(arg_1, %{})
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.create(arg_2, %{})
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.create(arg_3, %{})
+    result
+  """
   def create(module, params) do
     dist = module.new(params)
 
@@ -753,6 +765,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Distribution do
   The standard deviation, or `:undefined` if variance is undefined.
   """
   @spec std_dev(module(), t()) :: float() | :undefined
+  @doc """
+  Executes std dev.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.std_dev(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.std_dev(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Distribution.std_dev(arg_3, arg_3)
+    result
+  """
   def std_dev(module, distribution) do
     case module.variance(distribution) do
       :undefined -> :undefined

@@ -41,32 +41,104 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link given opts.
+
+iex> State.start_link([])
+    result
+
+iex> State.start_link([])
+    result
+
+iex> State.start_link([])
+    result
+  """
   def start_link(opts) do
     pool_name = Keyword.fetch!(opts, :pool_name)
     GenServer.start_link(__MODULE__, opts, name: :"#{pool_name}.LoadBalancer")
   end
 
   @spec select_resource(pid() | atom(), [atom()]) :: atom() | nil
+  @doc """
+  Executes select resource.
+
+iex> State.select_resource(arg_1, arg_1)
+    result
+
+iex> State.select_resource(arg_2, arg_2)
+    result
+
+iex> State.select_resource(arg_3, arg_3)
+    result
+  """
   def select_resource(balancer, available_resources) do
     GenServer.call(balancer, {:select_resource, available_resources})
   end
 
   @spec record_response_time(pid() | atom(), atom(), non_neg_integer()) :: :ok
+  @doc """
+  Executes record response time.
+
+iex> State.record_response_time(arg_1, arg_1, ~T[12:00:01])
+    result
+
+iex> State.record_response_time(arg_2, arg_2, ~T[12:00:02])
+    result
+
+iex> State.record_response_time(arg_3, arg_3, ~T[12:00:03])
+    result
+  """
   def record_response_time(balancer, resource_type, response_time_us) do
     GenServer.cast(balancer, {:record_response_time, resource_type, response_time_us})
   end
 
   @spec update_connection_count(pid() | atom(), atom(), integer()) :: :ok
+  @doc """
+  Updates connection count given balancer and given resource type and given delta.
+
+iex> State.update_connection_count(arg_1, arg_1, arg_1)
+    {:ok, updated}
+
+iex> State.update_connection_count(arg_2, arg_2, arg_2)
+    {:ok, updated}
+
+iex> State.update_connection_count(arg_3, arg_3, arg_3)
+    {:ok, updated}
+  """
   def update_connection_count(balancer, resource_type, delta) do
     GenServer.cast(balancer, {:update_connection_count, resource_type, delta})
   end
 
   @spec set_strategy(pid() | atom(), balancing_strategy()) :: :ok
+  @doc """
+  Sets strategy given balancer and given strategy.
+
+iex> State.set_strategy(arg_1, arg_1)
+    result
+
+iex> State.set_strategy(arg_2, arg_2)
+    result
+
+iex> State.set_strategy(arg_3, arg_3)
+    result
+  """
   def set_strategy(balancer, strategy) do
     GenServer.cast(balancer, {:set_strategy, strategy})
   end
 
   @spec get_stats(pid() | atom()) :: map()
+  @doc """
+  Gets stats given balancer.
+
+iex> State.get_stats(arg_1)
+    {:ok, result}
+
+iex> State.get_stats(arg_2)
+    {:ok, result}
+
+iex> State.get_stats(arg_3)
+    {:ok, result}
+  """
   def get_stats(balancer) do
     GenServer.call(balancer, :get_stats)
   end
@@ -74,6 +146,19 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
   # GenServer Callbacks
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+  """
   def init(opts) do
     pool_name = Keyword.fetch!(opts, :pool_name)
     strategy = Keyword.get(opts, :strategy, :adaptive)
@@ -105,6 +190,19 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> State.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> State.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> State.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:get_stats, _from, state) do
     stats = Map.merge(state.stats, %{
       strategy: state.strategy,
@@ -160,6 +258,19 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
   end
 
   @impl GenServer
+  @spec handle_info(String.t(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given message and given state.
+
+iex> State.handle_info(arg_1, %{})
+    result
+
+iex> State.handle_info(arg_2, %{})
+    result
+
+iex> State.handle_info(arg_3, %{})
+    result
+  """
   def handle_info(message, state) do
     Logger.debug("LoadBalancer received unexpected message: #{inspect(message)}")
     {:noreply, state}

@@ -176,7 +176,7 @@ defmodule PrismaticWeb.Api.EnrichmentController do
       })
     else
       # Get current usage from EnrichmentUsage module
-      case EnrichmentUsage.get_usage_summary(workspace_id) do
+      case EnrichmentUsage.get_usage(workspace_id) do
         {:ok, usage_data} ->
           conn
           |> put_status(:ok)
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.Api.EnrichmentController do
         case EntitlementEnforcer.check_enrichment_entitlement(workspace_id, enrichment_type) do
           :allowed ->
             # Get additional usage details
-            {:ok, usage_data} = EnrichmentUsage.get_usage_for_type(workspace_id, enrichment_type)
+            {:ok, usage_data} = EnrichmentUsage.get_usage(workspace_id)
 
             conn
             |> put_status(:ok)
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.Api.EnrichmentController do
 
           {:denied, reason, _http_status} ->
             # Get usage details to show why denied
-            {:ok, usage_data} = EnrichmentUsage.get_usage_for_type(workspace_id, enrichment_type)
+            {:ok, usage_data} = EnrichmentUsage.get_usage(workspace_id)
 
             response_data = %{
               status: "denied",

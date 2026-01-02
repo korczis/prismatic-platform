@@ -343,6 +343,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
   Checks for non-empty list of numbers.
   """
   @spec default_validate(samples()) :: :ok | {:error, term()}
+  @doc """
+  Executes default validate.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg_3)
+    result
+  """
   def default_validate([]), do: {:error, :empty_samples}
 
   def default_validate(samples) do
@@ -448,6 +460,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
   Map of metric IDs to `%{value, lower, upper}` maps.
   """
   @spec compute_all_with_confidence(samples(), [module()], opts()) :: map()
+  @doc """
+  Computes all with confidence given samples and given metrics.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(arg_3, arg_3, arg_3)
+    result
+  """
   def compute_all_with_confidence(samples, metrics, opts \\ []) do
     Map.new(metrics, fn module ->
       id =
@@ -484,6 +508,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
   Formatted report map.
   """
   @spec risk_report(samples(), [module()], opts()) :: map()
+  @doc """
+  Executes risk report.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(arg_3, arg_3, arg_3)
+    result
+  """
   def risk_report(samples, metrics, opts \\ []) do
     include_confidence = Keyword.get(opts, :include_confidence, false)
 
@@ -576,6 +612,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetric do
   List of `{name, value}` tuples sorted by metric value.
   """
   @spec rank(%{atom() => samples()}, module(), opts()) :: [{atom(), metric_value()}]
+  @doc """
+  Executes rank.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.rank(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.rank(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.RiskMetric.rank(arg_3, arg_3, arg_3)
+    result
+  """
   def rank(sample_sets, metric, opts \\ []) do
     higher_is_better =
       if function_exported?(metric, :higher_is_better?, 0) do

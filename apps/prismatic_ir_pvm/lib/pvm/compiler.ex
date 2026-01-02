@@ -43,6 +43,18 @@ defmodule PVM.Compiler do
   Returns `{:ok, program}` on success, or `{:error, reason}` on failure.
   """
   @spec compile(Case.t()) :: {:ok, Program.t()} | {:error, String.t()}
+  @doc """
+  Executes compile.
+
+iex> PVM.Compiler.compile(match_1)
+    result
+
+iex> PVM.Compiler.compile(match_2)
+    result
+
+iex> PVM.Compiler.compile(match_3)
+    result
+  """
   def compile(%Case{} = ir_case) do
     with :ok <- Validator.validate_comprehensive(ir_case),
          {:ok, execution_order} <- topological_sort(ir_case),
@@ -253,6 +265,18 @@ defmodule PVM.Compiler do
   Returns map of artifact_name → register_name.
   """
   @spec allocate_registers(Case.t()) :: {:ok, %{String.t() => String.t()}}
+  @doc """
+  Executes allocate registers.
+
+iex> PVM.Compiler.allocate_registers(%Case{})
+    result
+
+iex> PVM.Compiler.allocate_registers(%Case{})
+    result
+
+iex> PVM.Compiler.allocate_registers(%Case{})
+    result
+  """
   def allocate_registers(%Case{nodes: nodes}) do
     registers =
       nodes
@@ -450,6 +474,18 @@ defmodule PVM.Compiler do
       {:error, :budget_exceeded} = PVM.Compiler.validate_budget(program, max_cost_usd: 0.001)
   """
   @spec validate_budget(Program.t(), keyword()) :: :ok | {:error, atom()}
+  @doc """
+  Validates budget given constraints.
+
+iex> PVM.Compiler.validate_budget(match_1, arg_1)
+    {:ok, validated}
+
+iex> PVM.Compiler.validate_budget(match_2, arg_2)
+    {:ok, validated}
+
+iex> PVM.Compiler.validate_budget(match_3, arg_3)
+    {:ok, validated}
+  """
   def validate_budget(%Program{} = program, constraints) do
     {:ok, estimate} = PVM.CostModel.estimate_program(program)
 

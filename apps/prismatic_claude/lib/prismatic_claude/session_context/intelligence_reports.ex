@@ -139,6 +139,18 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   Generate executive summary report.
   """
   @spec generate_executive_summary(keyword()) :: {:ok, report()} | {:error, term()}
+  @doc """
+  Executes generate executive summary.
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_executive_summary(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_executive_summary(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_executive_summary(arg_3)
+    result
+  """
   def generate_executive_summary(opts \\ []) do
     period = Keyword.get(opts, :period, :last_24h)
 
@@ -171,6 +183,18 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   Generate detailed analytics report.
   """
   @spec generate_detailed_report(keyword()) :: {:ok, report()} | {:error, term()}
+  @doc """
+  Executes generate detailed report.
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_detailed_report(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_detailed_report(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_detailed_report(arg_3)
+    result
+  """
   def generate_detailed_report(opts \\ []) do
     period = Keyword.get(opts, :period, :last_30d)
     include_forecasts = Keyword.get(opts, :include_forecasts, true)
@@ -218,6 +242,18 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   Generate predictive analysis report.
   """
   @spec generate_predictive_report(keyword()) :: {:ok, report()} | {:error, term()}
+  @doc """
+  Executes generate predictive report.
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_predictive_report(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_predictive_report(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_predictive_report(arg_3)
+    result
+  """
   def generate_predictive_report(opts \\ []) do
     horizon = Keyword.get(opts, :horizon, :next_30d)
 
@@ -241,6 +277,18 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   Generate quality-focused report.
   """
   @spec generate_quality_report(keyword()) :: {:ok, report()} | {:error, term()}
+  @doc """
+  Executes generate quality report.
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_quality_report(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_quality_report(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.generate_quality_report(arg_3)
+    result
+  """
   def generate_quality_report(_opts \\ []) do
     with {:ok, debt} <- DataAggregator.aggregate_quality_debt() do
       report = %{
@@ -262,6 +310,18 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   Export report to specified format.
   """
   @spec export_report(report(), export_format()) :: {:ok, String.t() | binary()} | {:error, term()}
+  @doc """
+  Executes export report.
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_report(arg_1, :value)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_report(arg_2, :value)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_report(arg_3, :value)
+    result
+  """
   def export_report(report, :html) do
     export_to_html(report)
   end
@@ -282,6 +342,18 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   Export report to HTML format.
   """
   @spec export_to_html(report()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes export to html.
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_html(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_html(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_html(arg_3)
+    result
+  """
   def export_to_html(report) do
     # See module-level TODO(CLAUDE-24000) for full HTML export implementation
 
@@ -323,6 +395,18 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   Export report to PDF format.
   """
   @spec export_to_pdf(report()) :: {:ok, binary()} | {:error, term()}
+  @doc """
+  Executes export to pdf.
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_pdf(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_pdf(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_pdf(arg_3)
+    result
+  """
   def export_to_pdf(report) do
     # See module-level TODO(CLAUDE-24000) for PDF export using Puppeteer
 
@@ -336,6 +420,18 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   Export report data to CSV format.
   """
   @spec export_to_csv(report()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes export to csv.
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_csv(arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_csv(arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.export_to_csv(arg_3)
+    result
+  """
   def export_to_csv(report) do
     # See module-level TODO(CLAUDE-24000) for CSV export implementation
 
@@ -358,6 +454,18 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   Schedule automated report generation.
   """
   @spec schedule_report(keyword()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes schedule report.
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.schedule_report([])
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.schedule_report([])
+    result
+
+iex> PrismaticClaude.SessionContext.IntelligenceReports.schedule_report([])
+    result
+  """
   def schedule_report(opts) do
     # See module-level TODO(CLAUDE-24000) for Oban-based report scheduling
 

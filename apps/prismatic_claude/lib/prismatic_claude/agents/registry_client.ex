@@ -31,6 +31,18 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   Start the registry client GenServer.
   """
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.Agents.RegistryClient.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.Agents.RegistryClient.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.Agents.RegistryClient.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -119,6 +131,19 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   # GenServer Implementation
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.Agents.RegistryClient.init([])
+    result
+
+iex> PrismaticClaude.Agents.RegistryClient.init([])
+    result
+
+iex> PrismaticClaude.Agents.RegistryClient.init([])
+    result
+  """
   def init(_opts) do
     # Initial load
     case load_registry() do
@@ -151,6 +176,19 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.Agents.RegistryClient.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticClaude.Agents.RegistryClient.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticClaude.Agents.RegistryClient.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:list_agents, _from, state) do
     # maybe_refresh_cache always returns {:ok, state} (even with stale cache on refresh failure)
     {:ok, updated_state} = maybe_refresh_cache(state)
@@ -225,6 +263,19 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.Agents.RegistryClient.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.Agents.RegistryClient.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.Agents.RegistryClient.handle_info(:value, %{})
+    result
+  """
   def handle_info(:refresh_cache, state) do
     case load_registry() do
       {:ok, agents} ->

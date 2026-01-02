@@ -26,6 +26,18 @@ defmodule LLM.Prompts do
   Generates complete prompt for IR generation from workflow description.
   """
   @spec generate_ir_prompt(String.t(), keyword()) :: String.t()
+  @doc """
+  Executes generate ir prompt.
+
+iex> LLM.Prompts.generate_ir_prompt(arg_1, arg_1)
+    result
+
+iex> LLM.Prompts.generate_ir_prompt(arg_2, arg_2)
+    result
+
+iex> LLM.Prompts.generate_ir_prompt(arg_3, arg_3)
+    result
+  """
   def generate_ir_prompt(workflow_description, opts \\ []) do
     include_examples = Keyword.get(opts, :include_examples, true)
     validation_errors = Keyword.get(opts, :validation_errors, [])
@@ -351,6 +363,19 @@ defmodule LLM.Prompts do
   @doc """
   User prompt template with workflow description.
   """
+  @spec user_prompt(String.t()) :: term()
+  @doc """
+  Executes user prompt.
+
+iex> LLM.Prompts.user_prompt(arg_1)
+    result
+
+iex> LLM.Prompts.user_prompt(arg_2)
+    result
+
+iex> LLM.Prompts.user_prompt(arg_3)
+    result
+  """
   def user_prompt(workflow_description) do
     """
     # Task
@@ -365,6 +390,19 @@ defmodule LLM.Prompts do
 
   @doc """
   Validation feedback template for refinement iterations.
+  """
+  @spec validation_feedback(list()) :: boolean()
+  @doc """
+  Executes validation feedback.
+
+iex> LLM.Prompts.validation_feedback(arg_1)
+    result
+
+iex> LLM.Prompts.validation_feedback(arg_2)
+    result
+
+iex> LLM.Prompts.validation_feedback(arg_3)
+    result
   """
   def validation_feedback(errors) when is_list(errors) do
     error_list = Enum.map_join(errors, "\n", fn error -> "- #{error}" end)
@@ -384,6 +422,18 @@ defmodule LLM.Prompts do
   Generates refinement prompt with validation errors.
   """
   @spec refinement_prompt(String.t(), [String.t()]) :: String.t()
+  @doc """
+  Executes refinement prompt.
+
+iex> LLM.Prompts.refinement_prompt(arg_1, "id_1")
+    result
+
+iex> LLM.Prompts.refinement_prompt(arg_2, "id_2")
+    result
+
+iex> LLM.Prompts.refinement_prompt(arg_3, "id_3")
+    result
+  """
   def refinement_prompt(original_workflow, validation_errors) do
     """
     # IR Refinement Task

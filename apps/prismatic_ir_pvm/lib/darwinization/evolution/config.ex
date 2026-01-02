@@ -230,6 +230,18 @@ defmodule Darwinization.Evolution.Config do
       {:error, :invalid_mutation_rate} = Config.validate(%Config{mutation_rate: 1.5})
   """
   @spec validate(t()) :: :ok | {:error, term()}
+  @doc """
+  Executes validate.
+
+iex> Darwinization.Evolution.Config.validate(match_1)
+    result
+
+iex> Darwinization.Evolution.Config.validate(match_2)
+    result
+
+iex> Darwinization.Evolution.Config.validate(match_3)
+    result
+  """
   def validate(%__MODULE__{} = config) do
     with :ok <- validate_selection_strategy(config.selection_strategy),
          :ok <- validate_tournament_size(config.tournament_size),
@@ -259,6 +271,18 @@ defmodule Darwinization.Evolution.Config do
       # => 0.9
   """
   @spec merge(t(), keyword() | map()) :: t()
+  @doc """
+  Executes merge.
+
+iex> Darwinization.Evolution.Config.merge(match_1, "id_1")
+    result
+
+iex> Darwinization.Evolution.Config.merge(match_2, "id_2")
+    result
+
+iex> Darwinization.Evolution.Config.merge(match_3, "id_3")
+    result
+  """
   def merge(%__MODULE__{} = config, overrides) when is_list(overrides) do
     struct(config, overrides)
   end

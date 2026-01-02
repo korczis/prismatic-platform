@@ -130,6 +130,18 @@ defmodule PVM.BlackboardTracer do
       {:ok, pid} = PVM.BlackboardTracer.start_link(session_id: "session-abc123")
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link given opts.
+
+iex> PVM.BlackboardTracer.start_link([])
+    result
+
+iex> PVM.BlackboardTracer.start_link([])
+    result
+
+iex> PVM.BlackboardTracer.start_link([])
+    result
+  """
   def start_link(opts) do
     session_id = Keyword.fetch!(opts, :session_id)
     name = Keyword.get(opts, :name)
@@ -164,6 +176,18 @@ defmodule PVM.BlackboardTracer do
       })
   """
   @spec trace_event(GenServer.server(), atom(), map()) :: :ok
+  @doc """
+  Executes trace event.
+
+iex> PVM.BlackboardTracer.trace_event(arg_1, arg_1, arg_1)
+    result
+
+iex> PVM.BlackboardTracer.trace_event(arg_2, arg_2, arg_2)
+    result
+
+iex> PVM.BlackboardTracer.trace_event(arg_3, arg_3, arg_3)
+    result
+  """
   def trace_event(tracer, event_type, data) when is_atom(event_type) and is_map(data) do
     GenServer.cast(tracer, {:trace_event, event_type, data})
   end
@@ -185,6 +209,18 @@ defmodule PVM.BlackboardTracer do
       {:ok, traces} = PVM.BlackboardTracer.get_traces("session-abc123")
   """
   @spec get_traces(String.t()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Gets traces given session id.
+
+iex> PVM.BlackboardTracer.get_traces("id_1")
+    {:ok, result}
+
+iex> PVM.BlackboardTracer.get_traces("id_2")
+    {:ok, result}
+
+iex> PVM.BlackboardTracer.get_traces("id_3")
+    {:ok, result}
+  """
   def get_traces(session_id) when is_binary(session_id) do
     trace_key = "pvm:traces:session:#{session_id}:list"
 
@@ -230,6 +266,18 @@ defmodule PVM.BlackboardTracer do
       {:ok, slow_traces} = PVM.BlackboardTracer.query_by_performance(:p99)
   """
   @spec query_by_performance(atom()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Executes query by performance.
+
+iex> PVM.BlackboardTracer.query_by_performance(arg_1)
+    result
+
+iex> PVM.BlackboardTracer.query_by_performance(arg_2)
+    result
+
+iex> PVM.BlackboardTracer.query_by_performance(arg_3)
+    result
+  """
   def query_by_performance(percentile) when percentile in [:p50, :p95, :p99] do
     index_key = "pvm:traces:performance:#{percentile}:list"
 
@@ -296,6 +344,18 @@ defmodule PVM.BlackboardTracer do
       # }
   """
   @spec analyze_patterns(String.t()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes analyze patterns.
+
+iex> PVM.BlackboardTracer.analyze_patterns("id_1")
+    result
+
+iex> PVM.BlackboardTracer.analyze_patterns("id_2")
+    result
+
+iex> PVM.BlackboardTracer.analyze_patterns("id_3")
+    result
+  """
   def analyze_patterns(session_id) when is_binary(session_id) do
     case get_traces(session_id) do
       {:ok, traces} ->
@@ -332,6 +392,18 @@ defmodule PVM.BlackboardTracer do
       :ok = PVM.BlackboardTracer.flush(pid)
   """
   @spec flush(GenServer.server()) :: :ok
+  @doc """
+  Executes flush.
+
+iex> PVM.BlackboardTracer.flush(arg_1)
+    result
+
+iex> PVM.BlackboardTracer.flush(arg_2)
+    result
+
+iex> PVM.BlackboardTracer.flush(arg_3)
+    result
+  """
   def flush(tracer) do
     GenServer.call(tracer, :flush)
   end
@@ -339,6 +411,19 @@ defmodule PVM.BlackboardTracer do
   # === GenServer Callbacks ===
 
   @impl true
+  @spec init(map()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  from the map.
+
+iex> PVM.BlackboardTracer.init(%{key: "value"})
+    result
+
+iex> PVM.BlackboardTracer.init(%{key: "value"})
+    result
+
+iex> PVM.BlackboardTracer.init(%{key: "value"})
+    result
+  """
   def init(%{session_id: session_id}) do
     Logger.info("[PVM.BlackboardTracer] Starting tracer",
       session_id: session_id
@@ -385,12 +470,38 @@ defmodule PVM.BlackboardTracer do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PVM.BlackboardTracer.handle_call(:value, arg_1, %{})
+    result
+
+iex> PVM.BlackboardTracer.handle_call(:value, arg_2, %{})
+    result
+
+iex> PVM.BlackboardTracer.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:flush, _from, state) do
     new_state = flush_buffer(state)
     {:reply, :ok, new_state}
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PVM.BlackboardTracer.handle_info(:value, %{})
+    result
+
+iex> PVM.BlackboardTracer.handle_info(:value, %{})
+    result
+
+iex> PVM.BlackboardTracer.handle_info(:value, %{})
+    result
+  """
   def handle_info(:flush_buffer, state) do
     # Flush buffer
     new_state = flush_buffer(state)
@@ -402,6 +513,19 @@ defmodule PVM.BlackboardTracer do
   end
 
   @impl true
+  @spec terminate(atom() | term(), map() | term()) :: :ok
+  @doc """
+  Executes terminate.
+
+iex> PVM.BlackboardTracer.terminate(arg_1, %{})
+    result
+
+iex> PVM.BlackboardTracer.terminate(arg_2, %{})
+    result
+
+iex> PVM.BlackboardTracer.terminate(arg_3, %{})
+    result
+  """
   def terminate(reason, state) do
     Logger.info("[PVM.BlackboardTracer] Terminating tracer",
       session_id: state.session_id,

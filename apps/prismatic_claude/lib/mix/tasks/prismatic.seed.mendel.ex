@@ -34,6 +34,18 @@ defmodule Mix.Tasks.Prismatic.Seed.Mendel do
 
   @impl Mix.Task
   @spec run(term()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Prismatic.Seed.Mendel.run(arg_1)
+    result
+
+iex> Mix.Tasks.Prismatic.Seed.Mendel.run(arg_2)
+    result
+
+iex> Mix.Tasks.Prismatic.Seed.Mendel.run(arg_3)
+    result
+  """
   def run(args) do
     # Start the application to ensure all processes are running
     Mix.Task.run("app.start")

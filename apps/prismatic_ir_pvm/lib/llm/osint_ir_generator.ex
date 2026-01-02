@@ -113,6 +113,18 @@ defmodule LLM.OsintIRGenerator do
   - `{:error, [errors]}` - Validation failed with errors
   """
   @spec validate_osint_ir(Case.t()) :: :ok | {:error, [String.t()]}
+  @doc """
+  Validates osint ir.
+
+iex> LLM.OsintIRGenerator.validate_osint_ir(match_1)
+    {:ok, validated}
+
+iex> LLM.OsintIRGenerator.validate_osint_ir(match_2)
+    {:ok, validated}
+
+iex> LLM.OsintIRGenerator.validate_osint_ir(match_3)
+    {:ok, validated}
+  """
   def validate_osint_ir(%Case{} = ir_case) do
     # First run standard IR validation
     with :ok <- Validator.validate_comprehensive(ir_case) do

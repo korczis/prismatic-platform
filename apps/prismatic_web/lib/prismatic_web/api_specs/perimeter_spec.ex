@@ -13,8 +13,9 @@ defmodule PrismaticWeb.ApiSpecs.PerimeterSpec do
   alias OpenApiSpex.Paths
   alias OpenApiSpex.SecurityScheme
   alias OpenApiSpex.Server
-  alias PrismaticWeb.Endpoint
   alias PrismaticWeb.Router
+
+  # Note: Endpoint alias previously unused - removed per ZERO-WARNING compliance
 
   @impl OpenApi
   def spec do

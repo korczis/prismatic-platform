@@ -79,6 +79,18 @@ defmodule PrismaticClaude.Replay.Aggregator do
   @spec generate_society_report(society_id()) ::
           {:ok, report()} | {:error, :not_found | term()}
   @spec generate_society_report(term()) :: term()
+  @doc """
+  Executes generate society report.
+
+iex> PrismaticClaude.Replay.Aggregator.generate_society_report("id_1")
+    result
+
+iex> PrismaticClaude.Replay.Aggregator.generate_society_report("id_2")
+    result
+
+iex> PrismaticClaude.Replay.Aggregator.generate_society_report("id_3")
+    result
+  """
   def generate_society_report(society_id) do
     Logger.info("Generating society report for: #{society_id}")
 
@@ -117,6 +129,18 @@ defmodule PrismaticClaude.Replay.Aggregator do
     - {:error, reason} - Comparison failed
   """
   @spec compare_runs([run_id()]) :: {:ok, comparison()} | {:error, term()}
+  @doc """
+  Executes compare runs.
+
+iex> PrismaticClaude.Replay.Aggregator.compare_runs("id_1")
+    result
+
+iex> PrismaticClaude.Replay.Aggregator.compare_runs("id_2")
+    result
+
+iex> PrismaticClaude.Replay.Aggregator.compare_runs("id_3")
+    result
+  """
   def compare_runs(run_ids) when is_list(run_ids) and run_ids != [] do
     Logger.info("Comparing #{length(run_ids)} runs")
 
@@ -157,6 +181,18 @@ defmodule PrismaticClaude.Replay.Aggregator do
     - {:error, reason} - Analysis failed
   """
   @spec analyze_trends(society_id(), time_range()) :: {:ok, trends()} | {:error, term()}
+  @doc """
+  Executes analyze trends.
+
+iex> PrismaticClaude.Replay.Aggregator.analyze_trends("id_1", ~T[12:00:01])
+    result
+
+iex> PrismaticClaude.Replay.Aggregator.analyze_trends("id_2", ~T[12:00:02])
+    result
+
+iex> PrismaticClaude.Replay.Aggregator.analyze_trends("id_3", ~T[12:00:03])
+    result
+  """
   def analyze_trends(society_id, time_range) do
     Logger.info("Analyzing trends for #{society_id} over #{time_range}")
 
@@ -211,6 +247,18 @@ defmodule PrismaticClaude.Replay.Aggregator do
     - {:error, reason} - Detection failed
   """
   @spec detect_collaboration_patterns(society_id()) :: {:ok, patterns()} | {:error, term()}
+  @doc """
+  Executes detect collaboration patterns.
+
+iex> PrismaticClaude.Replay.Aggregator.detect_collaboration_patterns("id_1")
+    result
+
+iex> PrismaticClaude.Replay.Aggregator.detect_collaboration_patterns("id_2")
+    result
+
+iex> PrismaticClaude.Replay.Aggregator.detect_collaboration_patterns("id_3")
+    result
+  """
   def detect_collaboration_patterns(society_id) do
     Logger.info("Detecting collaboration patterns for: #{society_id}")
 

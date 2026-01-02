@@ -887,32 +887,38 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     end
   end
 
-  defp record_visitor_event(event, session_id, event_attrs) do
-    event_type = Map.get(event, :type)
-
-    cond do
-      event_type == "pageview" && function_exported?(Prismatic.VisitorIntelligence, :record_pageview, 2) ->
-        apply(Prismatic.VisitorIntelligence, :record_pageview, [session_id, event_attrs])
-
-      event_type == "click" && function_exported?(Prismatic.VisitorIntelligence, :record_click, 2) ->
-        apply(Prismatic.VisitorIntelligence, :record_click, [session_id, event_attrs])
-
-      event_type == "conversion" && is_map_key(event_attrs, :conversion_type) &&
-          function_exported?(Prismatic.VisitorIntelligence, :record_conversion, 2) ->
-        apply(Prismatic.VisitorIntelligence, :record_conversion, [session_id, event_attrs])
-
-      function_exported?(Prismatic.VisitorIntelligence, :record_event, 1) ->
-        apply(Prismatic.VisitorIntelligence, :record_event, [Map.put(event_attrs, :session_id, session_id)])
-
-      true ->
-        Logger.debug("No matching record function for event type: #{event_type}")
-        :ok
-    end
-  rescue
-    _e ->
-      Logger.debug("Error recording visitor event")
-      :ok
-  end
+  # Reserved for future integration with Prismatic.VisitorIntelligence event recording
+  # This function is commented out to avoid unused function warnings
+  # Functionality has been integrated inline in persist_event_to_db/1
+  #
+  # @doc false
+  # @spec record_visitor_event(map(), String.t(), map()) :: :ok
+  # defp record_visitor_event(event, session_id, event_attrs) do
+  #   event_type = Map.get(event, :type)
+  #
+  #   cond do
+  #     event_type == "pageview" && function_exported?(Prismatic.VisitorIntelligence, :record_pageview, 2) ->
+  #       apply(Prismatic.VisitorIntelligence, :record_pageview, [session_id, event_attrs])
+  #
+  #     event_type == "click" && function_exported?(Prismatic.VisitorIntelligence, :record_click, 2) ->
+  #       apply(Prismatic.VisitorIntelligence, :record_click, [session_id, event_attrs])
+  #
+  #     event_type == "conversion" && is_map_key(event_attrs, :conversion_type) &&
+  #         function_exported?(Prismatic.VisitorIntelligence, :record_conversion, 2) ->
+  #       apply(Prismatic.VisitorIntelligence, :record_conversion, [session_id, event_attrs])
+  #
+  #     function_exported?(Prismatic.VisitorIntelligence, :record_event, 1) ->
+  #       apply(Prismatic.VisitorIntelligence, :record_event, [Map.put(event_attrs, :session_id, session_id)])
+  #
+  #     true ->
+  #       Logger.debug("No matching record function for event type: #{event_type}")
+  #       :ok
+  #   end
+  # rescue
+  #   _e ->
+  #     Logger.debug("Error recording visitor event")
+  #     :ok
+  # end
 
   defp persist_fingerprint_to_db(fingerprint) do
     # Store fingerprint components in session metadata

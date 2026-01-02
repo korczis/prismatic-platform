@@ -29,6 +29,18 @@ defmodule IR.Examples.E2EOSINT do
   Builds a complete IR Case for the E2E OSINT pilot scenario.
   """
   @spec build(keyword()) :: {:ok, Case.t()} | {:error, String.t()}
+  @doc """
+  Executes build.
+
+iex> IR.Examples.E2EOSINT.build(arg_1)
+    result
+
+iex> IR.Examples.E2EOSINT.build(arg_2)
+    result
+
+iex> IR.Examples.E2EOSINT.build(arg_3)
+    result
+  """
   def build(overrides \\ []) do
     case_id = Keyword.get(overrides, :case_id, "ir-case-2025-11-14-0001")
     case_identifier = Keyword.get(overrides, :case_identifier, "jan.hladik@example.com")

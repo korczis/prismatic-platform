@@ -159,6 +159,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
   - `{:ok, %{distribution: results, statistical: results, memory: results, ...}}`
   """
   @spec run_all(benchmark_opts()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Runs all.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_all(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_all(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_all(arg_3)
+    result
+  """
   def run_all(opts \\ []) do
     Logger.info("[MonteCarlo.Benchmark] Starting comprehensive benchmark suite")
 
@@ -209,6 +221,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
   performance characteristics.
   """
   @spec run_distribution_benchmarks(keyword() | :all) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Runs distribution benchmarks.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_distribution_benchmarks(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_distribution_benchmarks(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_distribution_benchmarks(arg_3)
+    result
+  """
   def run_distribution_benchmarks(distributions \\ :all) do
     {:ok, run_distribution_benchmarks_internal(distributions: distributions)}
   end
@@ -242,6 +266,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
   regressions that exceed the configured threshold.
   """
   @spec run_regression_suite(benchmark_opts()) :: {:ok, regression_result()} | {:error, term()}
+  @doc """
+  Runs regression suite.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_regression_suite(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_regression_suite(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_regression_suite(arg_3)
+    result
+  """
   def run_regression_suite(opts \\ []) do
     Logger.info("[MonteCarlo.Benchmark] Running regression suite")
 
@@ -264,6 +300,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
   regression analysis, and recommendations.
   """
   @spec generate_performance_report(map() | nil) :: {:ok, String.t()}
+  @doc """
+  Executes generate performance report.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.generate_performance_report(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.generate_performance_report(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.generate_performance_report(arg_3)
+    result
+  """
   def generate_performance_report(results \\ nil) do
     results = results || elem(run_all(warmup: 1, time: 2), 1)
 
@@ -314,6 +362,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
   - `:output_format` - Output format (:console, :json, :junit) (default: :console)
   """
   @spec run_ci_suite(benchmark_opts()) :: :ok | {:error, :regression_detected}
+  @doc """
+  Runs ci suite.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_ci_suite(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_ci_suite(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.run_ci_suite(arg_3)
+    result
+  """
   def run_ci_suite(opts \\ []) do
     Logger.info("[MonteCarlo.Benchmark] Running CI/CD benchmark suite")
 

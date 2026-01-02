@@ -178,6 +178,18 @@ defmodule PVM.ProcessPool.Monitor do
   Starts the pool monitor.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link given opts.
+
+iex> State.start_link([])
+    result
+
+iex> State.start_link([])
+    result
+
+iex> State.start_link([])
+    result
+  """
   def start_link(opts) do
     pool_name = Keyword.fetch!(opts, :pool_name)
     name = Keyword.get(opts, :name, :"#{pool_name}.Monitor")
@@ -195,6 +207,18 @@ defmodule PVM.ProcessPool.Monitor do
   - Uptime information
   """
   @spec get_health(pool_name :: atom()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets health given pool name.
+
+iex> State.get_health("name_1")
+    {:ok, result}
+
+iex> State.get_health("name_2")
+    {:ok, result}
+
+iex> State.get_health("name_3")
+    {:ok, result}
+  """
   def get_health(pool_name) do
     call_monitor(pool_name, :get_health)
   end
@@ -210,6 +234,18 @@ defmodule PVM.ProcessPool.Monitor do
   - Memory usage per worker
   """
   @spec get_metrics(pool_name :: atom()) :: {:ok, Metrics.t()} | {:error, term()}
+  @doc """
+  Gets metrics given pool name.
+
+iex> State.get_metrics("name_1")
+    {:ok, result}
+
+iex> State.get_metrics("name_2")
+    {:ok, result}
+
+iex> State.get_metrics("name_3")
+    {:ok, result}
+  """
   def get_metrics(pool_name) do
     call_monitor(pool_name, :get_metrics)
   end
@@ -218,6 +254,18 @@ defmodule PVM.ProcessPool.Monitor do
   Gets information about all workers in the pool.
   """
   @spec get_workers(pool_name :: atom()) :: {:ok, list(WorkerInfo.t())} | {:error, term()}
+  @doc """
+  Gets workers given pool name.
+
+iex> State.get_workers("name_1")
+    {:ok, result}
+
+iex> State.get_workers("name_2")
+    {:ok, result}
+
+iex> State.get_workers("name_3")
+    {:ok, result}
+  """
   def get_workers(pool_name) do
     call_monitor(pool_name, :get_workers)
   end
@@ -242,6 +290,18 @@ defmodule PVM.ProcessPool.Monitor do
   Useful for testing or when immediate status update is needed.
   """
   @spec force_health_check(pool_name :: atom()) :: :ok | {:error, term()}
+  @doc """
+  Executes force health check.
+
+iex> State.force_health_check("name_1")
+    result
+
+iex> State.force_health_check("name_2")
+    result
+
+iex> State.force_health_check("name_3")
+    result
+  """
   def force_health_check(pool_name) do
     call_monitor(pool_name, :force_health_check)
   end
@@ -261,6 +321,18 @@ defmodule PVM.ProcessPool.Monitor do
   Reports a task failure to the monitor.
   """
   @spec report_task_failed(pool_name :: atom(), worker_pid :: pid(), reason :: term()) :: :ok
+  @doc """
+  Executes report task failed.
+
+iex> State.report_task_failed("name_1", "id_1", arg_1)
+    result
+
+iex> State.report_task_failed("name_2", "id_2", arg_2)
+    result
+
+iex> State.report_task_failed("name_3", "id_3", arg_3)
+    result
+  """
   def report_task_failed(pool_name, worker_pid, reason) do
     cast_monitor(pool_name, {:task_failed, worker_pid, reason})
   end
@@ -269,6 +341,18 @@ defmodule PVM.ProcessPool.Monitor do
   Gets detected anomalies.
   """
   @spec get_anomalies(pool_name :: atom()) :: {:ok, list(map())} | {:error, term()}
+  @doc """
+  Gets anomalies given pool name.
+
+iex> State.get_anomalies("name_1")
+    {:ok, result}
+
+iex> State.get_anomalies("name_2")
+    {:ok, result}
+
+iex> State.get_anomalies("name_3")
+    {:ok, result}
+  """
   def get_anomalies(pool_name) do
     call_monitor(pool_name, :get_anomalies)
   end
@@ -277,6 +361,18 @@ defmodule PVM.ProcessPool.Monitor do
   Resets the circuit breaker to closed state.
   """
   @spec reset_circuit_breaker(pool_name :: atom()) :: :ok | {:error, term()}
+  @doc """
+  Executes reset circuit breaker.
+
+iex> State.reset_circuit_breaker("name_1")
+    result
+
+iex> State.reset_circuit_breaker("name_2")
+    result
+
+iex> State.reset_circuit_breaker("name_3")
+    result
+  """
   def reset_circuit_breaker(pool_name) do
     call_monitor(pool_name, :reset_circuit_breaker)
   end
@@ -286,6 +382,19 @@ defmodule PVM.ProcessPool.Monitor do
   # ============================================================================
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+  """
   def init(opts) do
     pool_name = Keyword.fetch!(opts, :pool_name)
 
@@ -325,6 +434,19 @@ defmodule PVM.ProcessPool.Monitor do
   end
 
   @impl GenServer
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> State.handle_call(:value, arg_1, %{})
+    result
+
+iex> State.handle_call(:value, arg_2, %{})
+    result
+
+iex> State.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:get_health, _from, state) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -455,6 +577,19 @@ defmodule PVM.ProcessPool.Monitor do
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> State.handle_info(:value, %{})
+    result
+
+iex> State.handle_info(:value, %{})
+    result
+
+iex> State.handle_info(:value, %{})
+    result
+  """
   def handle_info(:health_check, state) do
     new_state = perform_health_check(state)
     schedule_health_check(state.config.health_check_interval)

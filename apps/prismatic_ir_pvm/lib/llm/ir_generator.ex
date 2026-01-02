@@ -52,6 +52,18 @@ defmodule LLM.IRGenerator do
   - `:include_examples` - Include few-shot examples (default: true)
   """
   @spec generate(String.t(), keyword()) :: generation_result()
+  @doc """
+  Executes generate.
+
+iex> LLM.IRGenerator.generate(arg_1, arg_1)
+    result
+
+iex> LLM.IRGenerator.generate(arg_2, arg_2)
+    result
+
+iex> LLM.IRGenerator.generate(arg_3, arg_3)
+    result
+  """
   def generate(workflow_description, opts \\ []) do
     max_iterations = Keyword.get(opts, :max_iterations, 3)
     llm_client = Keyword.get(opts, :llm_client, LLM.MockClient)
@@ -81,6 +93,19 @@ defmodule LLM.IRGenerator do
 
   @doc """
   Generates IR with validation feedback loop.
+  """
+  @spec generate_with_refinement(String.t(), list()) :: term()
+  @doc """
+  Executes generate with refinement.
+
+iex> LLM.IRGenerator.generate_with_refinement(arg_1, arg_1)
+    result
+
+iex> LLM.IRGenerator.generate_with_refinement(arg_2, arg_2)
+    result
+
+iex> LLM.IRGenerator.generate_with_refinement(arg_3, arg_3)
+    result
   """
   def generate_with_refinement(workflow_description, opts \\ []) do
     generate(workflow_description, Keyword.put(opts, :max_iterations, 5))

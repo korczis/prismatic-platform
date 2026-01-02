@@ -126,6 +126,18 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   """
   @impl true
   @spec call(Plug.Conn.t(), opts()) :: Plug.Conn.t()
+  @doc """
+  Executes call.
+
+iex> PrismaticCore.Auth.JWTMiddleware.call(conn, [])
+    result
+
+iex> PrismaticCore.Auth.JWTMiddleware.call(conn, [])
+    result
+
+iex> PrismaticCore.Auth.JWTMiddleware.call(conn, [])
+    result
+  """
   def call(conn, opts) do
     # Check if MCP is enabled via feature flags
     unless FeatureFlags.enabled?(:mcp) do
@@ -296,6 +308,18 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   Returns the user ID from the connection assigns, or `nil` if not authenticated.
   """
   @spec current_user_id(Plug.Conn.t()) :: String.t() | nil
+  @doc """
+  Executes current user id.
+
+iex> PrismaticCore.Auth.JWTMiddleware.current_user_id(conn)
+    result
+
+iex> PrismaticCore.Auth.JWTMiddleware.current_user_id(conn)
+    result
+
+iex> PrismaticCore.Auth.JWTMiddleware.current_user_id(conn)
+    result
+  """
   def current_user_id(conn) do
     Map.get(conn.assigns, :current_user_id)
   end
@@ -306,6 +330,18 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   Returns the user role from the connection assigns, or `nil` if not authenticated.
   """
   @spec current_user_role(Plug.Conn.t()) :: String.t() | nil
+  @doc """
+  Executes current user role.
+
+iex> PrismaticCore.Auth.JWTMiddleware.current_user_role(conn)
+    result
+
+iex> PrismaticCore.Auth.JWTMiddleware.current_user_role(conn)
+    result
+
+iex> PrismaticCore.Auth.JWTMiddleware.current_user_role(conn)
+    result
+  """
   def current_user_role(conn) do
     Map.get(conn.assigns, :current_user_role)
   end

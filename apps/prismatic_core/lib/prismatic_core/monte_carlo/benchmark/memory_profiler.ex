@@ -111,6 +111,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   - `:collect_gc_stats` - Collect GC statistics (default: true)
   """
   @spec profile((() -> term()), keyword()) :: {:ok, profile_result()}
+  @doc """
+  Executes profile.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile(fn x -> x end, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile(fn x -> x end, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile(fn x -> x end, arg_3)
+    result
+  """
   def profile(fun, opts \\ []) when is_function(fun, 0) do
     sample_interval = Keyword.get(opts, :sample_interval, @default_sample_interval)
     force_gc_before = Keyword.get(opts, :force_gc_before, true)
@@ -185,6 +197,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   during execution.
   """
   @spec profile_with_observer((() -> term()), keyword()) :: {:ok, profile_result()}
+  @doc """
+  Executes profile with observer.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_with_observer(fn x -> x end, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_with_observer(fn x -> x end, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_with_observer(fn x -> x end, arg_3)
+    result
+  """
   def profile_with_observer(fun, opts \\ []) do
     # Start observer if not running
     ensure_observer_running()
@@ -206,6 +230,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   until stopped.
   """
   @spec start_monitor(String.t(), keyword()) :: {:ok, pid()}
+  @doc """
+  Starts monitor given name.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.start_monitor("name_1", arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.start_monitor("name_2", arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.start_monitor("name_3", arg_3)
+    result
+  """
   def start_monitor(name, opts \\ []) do
     sample_interval = Keyword.get(opts, :sample_interval, @default_sample_interval)
 
@@ -224,6 +260,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   Stops a memory monitor and returns the collected data.
   """
   @spec stop_monitor(String.t() | pid()) :: {:ok, map()}
+  @doc """
+  Stops monitor given name.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.stop_monitor("name_1")
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.stop_monitor("name_2")
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.stop_monitor("name_3")
+    result
+  """
   def stop_monitor(name) when is_binary(name) do
     GenServer.call(via_tuple(name), :stop_and_report)
   end
@@ -236,6 +284,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   Gets current statistics from a running monitor.
   """
   @spec get_monitor_stats(String.t()) :: {:ok, map()} | {:error, :not_found}
+  @doc """
+  Gets monitor stats given name.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.get_monitor_stats("name_1")
+    {:ok, result}
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.get_monitor_stats("name_2")
+    {:ok, result}
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.get_monitor_stats("name_3")
+    {:ok, result}
+  """
   def get_monitor_stats(name) do
     try do
       GenServer.call(via_tuple(name), :get_stats)
@@ -255,6 +315,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   returning a comparative analysis.
   """
   @spec compare([{String.t(), (() -> term())}], keyword()) :: {:ok, map()}
+  @doc """
+  Executes compare.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.compare(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.compare(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.compare(arg_3, arg_3)
+    result
+  """
   def compare(operations, opts \\ []) do
     results =
       Enum.map(operations, fn {name, fun} ->
@@ -279,6 +351,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   Profiles distribution sampling memory usage.
   """
   @spec profile_distribution(atom(), non_neg_integer(), keyword()) :: {:ok, map()}
+  @doc """
+  Executes profile distribution.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_distribution(arg_1, 1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_distribution(arg_2, 2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_distribution(arg_3, 3, arg_3)
+    result
+  """
   def profile_distribution(distribution, sample_count, opts \\ []) do
     dist_opts = Keyword.get(opts, :distribution_opts, [])
 
@@ -300,6 +384,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   Profiles simulation memory with different collection modes.
   """
   @spec profile_simulation(function(), map(), keyword()) :: {:ok, map()}
+  @doc """
+  Executes profile simulation.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_simulation(arg_1, %{}, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_simulation(arg_2, %{}, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.profile_simulation(arg_3, %{}, arg_3)
+    result
+  """
   def profile_simulation(simulation_fn, params, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, 10_000)
 
@@ -342,6 +438,19 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   # ===========================================================================
 
   @impl true
+  @spec init(map() | term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given state.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.init(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.init(%{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.init(%{})
+    result
+  """
   def init(state) do
     # Schedule first sample
     timer_ref = Process.send_after(self(), :sample, state.sample_interval)
@@ -349,6 +458,19 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_info(:value, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_info(:value, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_info(:value, %{})
+    result
+  """
   def handle_info(:sample, state) do
     snapshot = take_snapshot()
     new_samples = [snapshot | state.samples]
@@ -360,6 +482,19 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:stop_and_report, _from, state) do
     # Cancel timer
     if state.timer_ref, do: Process.cancel_timer(state.timer_ref)

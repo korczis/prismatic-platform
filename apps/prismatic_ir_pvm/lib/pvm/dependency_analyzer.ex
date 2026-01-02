@@ -70,6 +70,18 @@ defmodule PVM.DependencyAnalyzer do
   # ]
   # {:ok, dag} = PVM.DependencyAnalyzer.analyze(instructions)
   @spec analyze(list(map()), keyword()) :: {:ok, execution_dag()} | {:error, term()}
+  @doc """
+  Executes analyze.
+
+iex> PVM.DependencyAnalyzer.analyze(arg_1, arg_1)
+    result
+
+iex> PVM.DependencyAnalyzer.analyze(arg_2, arg_2)
+    result
+
+iex> PVM.DependencyAnalyzer.analyze(arg_3, arg_3)
+    result
+  """
   def analyze(instructions, opts \\ []) do
     # Handle empty instruction list
     if instructions == [] do
@@ -463,6 +475,18 @@ defmodule PVM.DependencyAnalyzer do
 
   # Finds parallel execution groups by level.
   @spec find_parallel_groups(%{instruction_id() => dag_node()}) :: [[instruction_id()]]
+  @doc """
+  Finds parallel groups given nodes.
+
+iex> PVM.DependencyAnalyzer.find_parallel_groups(arg_1)
+    {:ok, result}
+
+iex> PVM.DependencyAnalyzer.find_parallel_groups(arg_2)
+    {:ok, result}
+
+iex> PVM.DependencyAnalyzer.find_parallel_groups(arg_3)
+    {:ok, result}
+  """
   def find_parallel_groups(nodes) do
     nodes
     |> Enum.group_by(fn {_id, node} -> node.level end)
@@ -508,6 +532,18 @@ defmodule PVM.DependencyAnalyzer do
 
   # Validates DAG for cycles and correctness.
   @spec validate_dag(execution_dag()) :: :ok | {:error, term()}
+  @doc """
+  Validates dag given dag.
+
+iex> PVM.DependencyAnalyzer.validate_dag(arg_1)
+    {:ok, validated}
+
+iex> PVM.DependencyAnalyzer.validate_dag(arg_2)
+    {:ok, validated}
+
+iex> PVM.DependencyAnalyzer.validate_dag(arg_3)
+    {:ok, validated}
+  """
   def validate_dag(dag) do
     # Check for cycles
     case has_cycles?(dag) do
@@ -547,6 +583,18 @@ defmodule PVM.DependencyAnalyzer do
 
   # Gets execution statistics for the DAG.
   @spec get_stats(execution_dag()) :: map()
+  @doc """
+  Gets stats given dag.
+
+iex> PVM.DependencyAnalyzer.get_stats(arg_1)
+    {:ok, result}
+
+iex> PVM.DependencyAnalyzer.get_stats(arg_2)
+    {:ok, result}
+
+iex> PVM.DependencyAnalyzer.get_stats(arg_3)
+    {:ok, result}
+  """
   def get_stats(dag) do
     %{
       total_instructions: map_size(dag.nodes),

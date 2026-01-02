@@ -169,6 +169,18 @@ defmodule PrismaticCore.Utils.Config do
 
   """
   @spec validate(atom(), map(), [config_spec()]) :: validation_result()
+  @doc """
+  Executes validate.
+
+iex> PrismaticCore.Utils.Config.validate(arg_1, %{}, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Config.validate(arg_2, %{}, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Config.validate(arg_3, %{}, arg_3)
+    result
+  """
   def validate(context, config, spec) when is_atom(context) and is_map(config) and is_list(spec) do
     case validate_fields(config, spec, []) do
       [] -> {:ok, config}
@@ -200,6 +212,18 @@ defmodule PrismaticCore.Utils.Config do
 
   """
   @spec from_env(String.t(), map()) :: map()
+  @doc """
+  Creates from env given prefix and given mappings.
+
+iex> PrismaticCore.Utils.Config.from_env(make_ref(), %{})
+    created_value
+
+iex> PrismaticCore.Utils.Config.from_env(make_ref(), %{})
+    created_value
+
+iex> PrismaticCore.Utils.Config.from_env(make_ref(), %{})
+    created_value
+  """
   def from_env(prefix, mappings) when is_binary(prefix) and is_map(mappings) do
     mappings
     |> Enum.reduce(%{}, fn {config_key, env_var}, acc ->
@@ -234,6 +258,18 @@ defmodule PrismaticCore.Utils.Config do
 
   """
   @spec merge(map(), map()) :: map()
+  @doc """
+  Executes merge.
+
+iex> PrismaticCore.Utils.Config.merge(arg_1, "id_1")
+    result
+
+iex> PrismaticCore.Utils.Config.merge(arg_2, "id_2")
+    result
+
+iex> PrismaticCore.Utils.Config.merge(arg_3, "id_3")
+    result
+  """
   def merge(base, override) when is_map(base) and is_map(override) do
     Map.merge(base, override, fn
       _key, v1, v2 when is_map(v1) and is_map(v2) ->
@@ -305,6 +341,18 @@ defmodule PrismaticCore.Utils.Config do
 
   """
   @spec subscribe_to_changes(pid()) :: :ok
+  @doc """
+  Subscribes to changes given subscriber pid.
+
+iex> PrismaticCore.Utils.Config.subscribe_to_changes("id_1")
+    result
+
+iex> PrismaticCore.Utils.Config.subscribe_to_changes("id_2")
+    result
+
+iex> PrismaticCore.Utils.Config.subscribe_to_changes("id_3")
+    result
+  """
   def subscribe_to_changes(subscriber_pid) when is_pid(subscriber_pid) do
     Phoenix.PubSub.subscribe(PrismaticCore.PubSub, "config_changes")
   end

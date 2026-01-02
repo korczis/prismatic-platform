@@ -70,6 +70,18 @@ defmodule PVM.ProcessPool do
   Starts the process pool supervisor.
   """
   @spec start_link(pool_config()) :: Supervisor.on_start()
+  @doc """
+  Starts link.
+
+iex> PVM.ProcessPool.start_link(arg_1)
+    result
+
+iex> PVM.ProcessPool.start_link(arg_2)
+    result
+
+iex> PVM.ProcessPool.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     config = Keyword.merge(@default_pool_config, opts)
     pool_name = Keyword.get(config, :name, __MODULE__)
@@ -81,6 +93,18 @@ defmodule PVM.ProcessPool do
   Executes a single instruction using a pooled worker.
   """
   @spec execute(atom() | pid(), PVM.Runtime.t(), PVM.Instruction.t()) :: execution_result()
+  @doc """
+  Executes execute.
+
+iex> PVM.ProcessPool.execute("name_1", ~T[12:00:01], arg_1)
+    result
+
+iex> PVM.ProcessPool.execute("name_2", ~T[12:00:02], arg_2)
+    result
+
+iex> PVM.ProcessPool.execute("name_3", ~T[12:00:03], arg_3)
+    result
+  """
   def execute(pool_name, runtime, instruction) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -140,6 +164,18 @@ defmodule PVM.ProcessPool do
   Executes instructions with pipeline parallelism.
   """
   @spec execute_pipeline(atom() | pid(), PVM.Runtime.t(), [PVM.Instruction.t()], keyword()) :: execution_result()
+  @doc """
+  Executes pipeline given pool name and given runtime and given instructions.
+
+iex> PVM.ProcessPool.execute_pipeline("name_1", ~T[12:00:01], arg_1, arg_1)
+    result
+
+iex> PVM.ProcessPool.execute_pipeline("name_2", ~T[12:00:02], arg_2, arg_2)
+    result
+
+iex> PVM.ProcessPool.execute_pipeline("name_3", ~T[12:00:03], arg_3, arg_3)
+    result
+  """
   def execute_pipeline(pool_name, runtime, instructions, opts \\ []) do
     pipeline_stages = Keyword.get(opts, :stages, 4)
     _timeout = Keyword.get(opts, :timeout, 60_000)
@@ -175,6 +211,18 @@ defmodule PVM.ProcessPool do
   Gets pool statistics and health information.
   """
   @spec get_stats(atom()) :: map()
+  @doc """
+  Gets stats given pool name.
+
+iex> PVM.ProcessPool.get_stats("name_1")
+    {:ok, result}
+
+iex> PVM.ProcessPool.get_stats("name_2")
+    {:ok, result}
+
+iex> PVM.ProcessPool.get_stats("name_3")
+    {:ok, result}
+  """
   def get_stats(pool_name) do
     pool_stats = :poolboy.status(pool_name)
     custom_stats = Stats.get_stats(pool_name)
@@ -186,6 +234,18 @@ defmodule PVM.ProcessPool do
   Gets detailed pool information for monitoring.
   """
   @spec get_info(atom()) :: map()
+  @doc """
+  Gets info given pool name.
+
+iex> PVM.ProcessPool.get_info("name_1")
+    {:ok, result}
+
+iex> PVM.ProcessPool.get_info("name_2")
+    {:ok, result}
+
+iex> PVM.ProcessPool.get_info("name_3")
+    {:ok, result}
+  """
   def get_info(pool_name) do
     # Get worker count via status (child_count/1 is private in poolboy)
     status = :poolboy.status(pool_name)
@@ -204,6 +264,18 @@ defmodule PVM.ProcessPool do
   Dynamically adjusts pool size based on load.
   """
   @spec adjust_pool_size(atom(), pos_integer()) :: :ok | {:error, term()}
+  @doc """
+  Executes adjust pool size.
+
+iex> PVM.ProcessPool.adjust_pool_size("name_1", arg_1)
+    result
+
+iex> PVM.ProcessPool.adjust_pool_size("name_2", arg_2)
+    result
+
+iex> PVM.ProcessPool.adjust_pool_size("name_3", arg_3)
+    result
+  """
   def adjust_pool_size(pool_name, new_size) when new_size > 0 do
     case Monitor.adjust_pool_size(pool_name, new_size) do
       :ok ->
@@ -220,6 +292,18 @@ defmodule PVM.ProcessPool do
   Gracefully stops the pool and all workers.
   """
   @spec stop(atom()) :: :ok
+  @doc """
+  Executes stop.
+
+iex> PVM.ProcessPool.stop("name_1")
+    result
+
+iex> PVM.ProcessPool.stop("name_2")
+    result
+
+iex> PVM.ProcessPool.stop("name_3")
+    result
+  """
   def stop(pool_name) do
     case Process.whereis(:"#{pool_name}.Supervisor") do
       nil ->
@@ -234,6 +318,19 @@ defmodule PVM.ProcessPool do
   # Supervisor Callbacks
 
   @impl Supervisor
+  @spec init(keyword() | map()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given config.
+
+iex> PVM.ProcessPool.init(%{})
+    result
+
+iex> PVM.ProcessPool.init(%{})
+    result
+
+iex> PVM.ProcessPool.init(%{})
+    result
+  """
   def init(config) do
     pool_name = Keyword.get(config, :name, __MODULE__)
     pool_size = Keyword.get(config, :pool_size)

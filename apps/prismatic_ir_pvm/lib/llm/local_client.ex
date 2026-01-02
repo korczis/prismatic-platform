@@ -54,6 +54,18 @@ defmodule LLM.LocalClient do
 
   @impl true
   @spec generate(String.t(), keyword()) :: generation_result()
+  @doc """
+  Executes generate.
+
+iex> LLM.LocalClient.generate(arg_1, arg_1)
+    result
+
+iex> LLM.LocalClient.generate(arg_2, arg_2)
+    result
+
+iex> LLM.LocalClient.generate(arg_3, arg_3)
+    result
+  """
   def generate(prompt, opts \\ []) do
     endpoint = get_endpoint(opts)
     model = get_model(opts)
@@ -81,6 +93,18 @@ defmodule LLM.LocalClient do
   or {:error, reason} otherwise.
   """
   @spec test_connection(keyword()) :: :ok | {:error, String.t()}
+  @doc """
+  Executes test connection.
+
+iex> LLM.LocalClient.test_connection(arg_1)
+    result
+
+iex> LLM.LocalClient.test_connection(arg_2)
+    result
+
+iex> LLM.LocalClient.test_connection(arg_3)
+    result
+  """
   def test_connection(opts \\ []) do
     endpoint = get_endpoint(opts)
     model = get_model(opts)

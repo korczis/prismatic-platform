@@ -27,7 +27,6 @@ defmodule PrismaticWeb.SparklineAnalyzeController do
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
-  alias OpenApiSpex.Schema
   alias PrismaticWeb.Schemas.SparklineAnalyzeApi
   alias Sparkline.Core.Orchestrator
 

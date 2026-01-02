@@ -161,6 +161,18 @@ defmodule PrismaticStorageCore.Traits.Queryable do
 
   """
   @spec associated_types(module()) :: map()
+  @doc """
+  Executes associated types.
+
+iex> PrismaticStorageCore.Traits.Queryable.associated_types(arg_1)
+    result
+
+iex> PrismaticStorageCore.Traits.Queryable.associated_types(arg_2)
+    result
+
+iex> PrismaticStorageCore.Traits.Queryable.associated_types(arg_3)
+    result
+  """
   def associated_types(_adapter_module) do
     %{
       query_spec: :term,
@@ -179,6 +191,18 @@ defmodule PrismaticStorageCore.Traits.Queryable do
 
   """
   @spec associated_constants(module()) :: map()
+  @doc """
+  Executes associated constants.
+
+iex> PrismaticStorageCore.Traits.Queryable.associated_constants(arg_1)
+    result
+
+iex> PrismaticStorageCore.Traits.Queryable.associated_constants(arg_2)
+    result
+
+iex> PrismaticStorageCore.Traits.Queryable.associated_constants(arg_3)
+    result
+  """
   def associated_constants(_adapter_module) do
     %{
       max_query_size: 10_000,

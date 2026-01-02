@@ -85,6 +85,18 @@ defmodule PVM.IntegratedExecutor do
   Starts the integrated executor.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link given opts.
+
+iex> State.start_link([])
+    result
+
+iex> State.start_link([])
+    result
+
+iex> State.start_link([])
+    result
+  """
   def start_link(opts) do
     execution_id = Keyword.fetch!(opts, :execution_id)
     GenServer.start_link(__MODULE__, opts, name: via_tuple(execution_id))
@@ -94,6 +106,18 @@ defmodule PVM.IntegratedExecutor do
   Executes a program with all Phase 2 optimizations.
   """
   @spec execute(pid() | String.t(), Program.t()) :: {:ok, Runtime.t()} | {:error, term()}
+  @doc """
+  Executes execute.
+
+iex> State.execute(arg_1, arg_1)
+    result
+
+iex> State.execute(arg_2, arg_2)
+    result
+
+iex> State.execute(arg_3, arg_3)
+    result
+  """
   def execute(executor, program) when is_pid(executor) do
     GenServer.call(executor, {:execute, program}, 600_000)
   end
@@ -106,6 +130,18 @@ defmodule PVM.IntegratedExecutor do
   Gets execution statistics and performance metrics.
   """
   @spec get_stats(pid() | String.t()) :: map()
+  @doc """
+  Gets stats given executor.
+
+iex> State.get_stats(arg_1)
+    {:ok, result}
+
+iex> State.get_stats(arg_2)
+    {:ok, result}
+
+iex> State.get_stats(arg_3)
+    {:ok, result}
+  """
   def get_stats(executor) when is_pid(executor) do
     GenServer.call(executor, :get_stats)
   end
@@ -118,6 +154,18 @@ defmodule PVM.IntegratedExecutor do
   Gets detailed performance breakdown by component.
   """
   @spec get_performance_breakdown(pid() | String.t()) :: map()
+  @doc """
+  Gets performance breakdown given executor.
+
+iex> State.get_performance_breakdown(arg_1)
+    {:ok, result}
+
+iex> State.get_performance_breakdown(arg_2)
+    {:ok, result}
+
+iex> State.get_performance_breakdown(arg_3)
+    {:ok, result}
+  """
   def get_performance_breakdown(executor) when is_pid(executor) do
     GenServer.call(executor, :get_performance_breakdown)
   end
@@ -130,6 +178,18 @@ defmodule PVM.IntegratedExecutor do
   Stops the integrated executor.
   """
   @spec stop(pid() | String.t()) :: :ok
+  @doc """
+  Executes stop.
+
+iex> State.stop(arg_1)
+    result
+
+iex> State.stop(arg_2)
+    result
+
+iex> State.stop(arg_3)
+    result
+  """
   def stop(executor) when is_pid(executor) do
     GenServer.stop(executor)
   end
@@ -141,6 +201,19 @@ defmodule PVM.IntegratedExecutor do
   # GenServer Callbacks
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+  """
   def init(opts) do
     execution_id = Keyword.fetch!(opts, :execution_id)
     custom_config = Keyword.get(opts, :config, %{})
@@ -230,6 +303,19 @@ defmodule PVM.IntegratedExecutor do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> State.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> State.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> State.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:get_stats, _from, state) do
     stats = calculate_current_stats(state)
     {:reply, stats, state}
@@ -242,6 +328,19 @@ defmodule PVM.IntegratedExecutor do
   end
 
   @impl GenServer
+  @spec terminate(atom() | term(), map() | term()) :: :ok
+  @doc """
+  Executes terminate.
+
+iex> State.terminate(arg_1, %{})
+    result
+
+iex> State.terminate(arg_2, %{})
+    result
+
+iex> State.terminate(arg_3, %{})
+    result
+  """
   def terminate(reason, state) do
     Logger.info("IntegratedExecutor #{state.execution_id} terminating: #{inspect(reason)}")
 

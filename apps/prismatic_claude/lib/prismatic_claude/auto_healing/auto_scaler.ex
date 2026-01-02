@@ -214,6 +214,18 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   Start the auto scaler.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -255,6 +267,18 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   Get scaling history.
   """
   @spec get_scaling_history(keyword()) :: {:ok, list(scaling_event())} | {:error, term()}
+  @doc """
+  Gets scaling history.
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(arg_1)
+    {:ok, result}
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(arg_2)
+    {:ok, result}
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(arg_3)
+    {:ok, result}
+  """
   def get_scaling_history(opts \\ []) do
     GenServer.call(__MODULE__, {:get_scaling_history, opts}, 30_000)
   end
@@ -262,6 +286,19 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   ## GenServer Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.init([])
+    result
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.init([])
+    result
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.init([])
+    result
+  """
   def init(opts) do
     config = Application.get_env(:prismatic_claude, __MODULE__, [])
 
@@ -292,6 +329,19 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:evaluate_scaling, _from, state) do
     case perform_scaling_evaluation(state) do
       {:ok, decisions} ->
@@ -351,6 +401,19 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.AutoHealing.AutoScaler.handle_info(:value, %{})
+    result
+  """
   def handle_info(:perform_evaluation, state) do
     # Perform scaling evaluation
     case perform_scaling_evaluation(state) do

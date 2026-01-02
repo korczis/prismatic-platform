@@ -147,6 +147,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
   Returns `{:ok, ci_result}` with status, benchmarks, and any regressions found.
   """
   @spec run_ci_pipeline(ci_opts()) :: {:ok, ci_result()} | {:error, term()}
+  @doc """
+  Runs ci pipeline.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.run_ci_pipeline(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.run_ci_pipeline(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.run_ci_pipeline(arg_3)
+    result
+  """
   def run_ci_pipeline(opts \\ []) do
     Logger.info("[CI] Starting Monte Carlo benchmark pipeline")
 
@@ -212,6 +224,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
   or when establishing initial baseline.
   """
   @spec update_baseline(ci_opts()) :: :ok | {:error, term()}
+  @doc """
+  Updates baseline.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.update_baseline(arg_1)
+    {:ok, updated}
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.update_baseline(arg_2)
+    {:ok, updated}
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.update_baseline(arg_3)
+    {:ok, updated}
+  """
   def update_baseline(opts \\ []) do
     Logger.info("[CI] Updating baseline...")
 
@@ -266,6 +290,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
   - Summary statistics
   """
   @spec compare_branches(String.t(), String.t(), ci_opts()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes compare branches.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.compare_branches(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.compare_branches(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.compare_branches(arg_3, arg_3, arg_3)
+    result
+  """
   def compare_branches(base_branch, compare_branch, opts \\ []) do
     Logger.info("[CI] Comparing #{compare_branch} against #{base_branch}")
 
@@ -518,6 +554,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
   Returns SVG badge data or URL for shields.io.
   """
   @spec generate_badge(ci_result()) :: String.t()
+  @doc """
+  Executes generate badge.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.generate_badge(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.generate_badge(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.generate_badge(arg_3)
+    result
+  """
   def generate_badge(ci_result) do
     {color, label} =
       case ci_result.status do
@@ -535,6 +583,18 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.CI do
   Returns list of budget violations.
   """
   @spec check_budgets(map()) :: {:ok, [map()]}
+  @doc """
+  Checks budgets given benchmark results.
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.check_budgets(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.check_budgets(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Benchmark.CI.check_budgets(arg_3)
+    result
+  """
   def check_budgets(benchmark_results) do
     violations =
       benchmark_results

@@ -217,11 +217,12 @@ defmodule PrismaticWeb.Auth.SSOProvider do
     internal_roles = map_sso_groups_to_roles(sso_groups, provider)
 
     # Sync roles (add missing, keep existing)
+    # Note: Accounts.assign_role/2 is the correct function - add_role_to_user was deprecated
     Enum.each(internal_roles, fn role_name ->
       case Accounts.get_role_by_name(role_name) do
         # Role doesn't exist in system
         nil -> :ok
-        role -> Accounts.add_role_to_user(user, role)
+        role -> Accounts.assign_role(user, role)
       end
     end)
 

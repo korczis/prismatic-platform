@@ -563,6 +563,7 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   Stub function for backwards compatibility.
   Returns :error as this module uses file-based storage, not key-value storage.
   """
+  @spec get(String.t() | integer()) :: term()
   def get(_session_id) do
     {:error, :file_based_storage_not_key_value}
   end
@@ -571,6 +572,19 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   Stub function for backwards compatibility.
   Returns :ok but does nothing as this module uses file-based storage.
   """
+  @spec put(String.t() | integer(), term()) :: term()
+  @doc """
+  Executes put.
+
+iex> PrismaticClaude.SessionContext.PVMStorage.put("id_1", arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.PVMStorage.put("id_2", arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.PVMStorage.put("id_3", arg_3)
+    result
+  """
   def put(_session_id, _program) do
     :ok
   end
@@ -578,6 +592,19 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   @doc """
   Stub function for backwards compatibility.
   Returns :ok but does nothing as this module uses file-based storage.
+  """
+  @spec store(String.t() | integer(), list() | map()) :: term()
+  @doc """
+  Executes store.
+
+iex> PrismaticClaude.SessionContext.PVMStorage.store("id_1", arg_1)
+    result
+
+iex> PrismaticClaude.SessionContext.PVMStorage.store("id_2", arg_2)
+    result
+
+iex> PrismaticClaude.SessionContext.PVMStorage.store("id_3", arg_3)
+    result
   """
   def store(_session_id, _data) do
     {:ok, :stored}

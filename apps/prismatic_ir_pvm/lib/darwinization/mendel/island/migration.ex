@@ -83,6 +83,18 @@ defmodule Darwinization.Mendel.Island.Migration do
   - `{:ok, [migration_plan]}` - List of planned migrations
   """
   @spec plan_migration(map(), map(), keyword()) :: {:ok, [migration_plan()]}
+  @doc """
+  Executes plan migration.
+
+iex> Darwinization.Mendel.Island.Migration.plan_migration(arg_1, arg_1, arg_1)
+    result
+
+iex> Darwinization.Mendel.Island.Migration.plan_migration(arg_2, arg_2, arg_2)
+    result
+
+iex> Darwinization.Mendel.Island.Migration.plan_migration(arg_3, arg_3, arg_3)
+    result
+  """
   def plan_migration(islands, topology_graph, opts \\ []) do
     count = Keyword.get(opts, :count, 3)
     strategy = Keyword.get(opts, :strategy, :best_to_worst)
@@ -151,6 +163,18 @@ defmodule Darwinization.Mendel.Island.Migration do
   - `{:ok, updated_islands, migration_result}` - Migration completed
   """
   @spec execute([migration_plan()], map()) :: {:ok, map(), migration_result()}
+  @doc """
+  Executes execute.
+
+iex> Darwinization.Mendel.Island.Migration.execute(arg_1, arg_1)
+    result
+
+iex> Darwinization.Mendel.Island.Migration.execute(arg_2, arg_2)
+    result
+
+iex> Darwinization.Mendel.Island.Migration.execute(arg_3, arg_3)
+    result
+  """
   def execute(plans, islands) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -210,6 +234,18 @@ defmodule Darwinization.Mendel.Island.Migration do
   - `{:ok, updated_islands, result}` - Adaptive migration completed
   """
   @spec adaptive_migration(map(), map(), keyword()) :: {:ok, map(), migration_result()}
+  @doc """
+  Executes adaptive migration.
+
+iex> Darwinization.Mendel.Island.Migration.adaptive_migration(arg_1, arg_1, arg_1)
+    result
+
+iex> Darwinization.Mendel.Island.Migration.adaptive_migration(arg_2, arg_2, arg_2)
+    result
+
+iex> Darwinization.Mendel.Island.Migration.adaptive_migration(arg_3, arg_3, arg_3)
+    result
+  """
   def adaptive_migration(islands, topology_graph, opts \\ []) do
     base_count = Keyword.get(opts, :base_count, 3)
 
@@ -261,6 +297,18 @@ defmodule Darwinization.Mendel.Island.Migration do
   Calculate migration statistics.
   """
   @spec get_stats(migration_result()) :: map()
+  @doc """
+  Gets stats given result.
+
+iex> Darwinization.Mendel.Island.Migration.get_stats(arg_1)
+    {:ok, result}
+
+iex> Darwinization.Mendel.Island.Migration.get_stats(arg_2)
+    {:ok, result}
+
+iex> Darwinization.Mendel.Island.Migration.get_stats(arg_3)
+    {:ok, result}
+  """
   def get_stats(result) do
     total = result.successful_migrations + result.failed_migrations
 

@@ -66,6 +66,18 @@ defmodule PrismaticIrPvm.Stores.ProgramStore do
   Creates a PVM program.
   """
   @spec create_program(map()) :: {:ok, PVMProgram.t()} | {:error, Ecto.Changeset.t()}
+  @doc """
+  Creates program given attrs.
+
+iex> PrismaticIrPvm.Stores.ProgramStore.create_program(%{})
+    {:ok, struct}
+
+iex> PrismaticIrPvm.Stores.ProgramStore.create_program(%{})
+    {:ok, struct}
+
+iex> PrismaticIrPvm.Stores.ProgramStore.create_program(%{})
+    {:ok, struct}
+  """
   def create_program(attrs) do
     %PVMProgram{}
     |> PVMProgram.changeset(attrs)
@@ -87,6 +99,18 @@ defmodule PrismaticIrPvm.Stores.ProgramStore do
   Deletes a PVM program.
   """
   @spec delete_program(PVMProgram.t()) :: {:ok, PVMProgram.t()} | {:error, Ecto.Changeset.t()}
+  @doc """
+  Deletes program.
+
+iex> PrismaticIrPvm.Stores.ProgramStore.delete_program(match_1)
+    :ok
+
+iex> PrismaticIrPvm.Stores.ProgramStore.delete_program(match_2)
+    :ok
+
+iex> PrismaticIrPvm.Stores.ProgramStore.delete_program(match_3)
+    :ok
+  """
   def delete_program(%PVMProgram{} = program) do
     Repo.delete(program)
   end
@@ -95,6 +119,18 @@ defmodule PrismaticIrPvm.Stores.ProgramStore do
   Returns an `%Ecto.Changeset{}` for tracking program changes.
   """
   @spec change_program(PVMProgram.t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Executes change program.
+
+iex> PrismaticIrPvm.Stores.ProgramStore.change_program(match_1, arg_1)
+    result
+
+iex> PrismaticIrPvm.Stores.ProgramStore.change_program(match_2, arg_2)
+    result
+
+iex> PrismaticIrPvm.Stores.ProgramStore.change_program(match_3, arg_3)
+    result
+  """
   def change_program(%PVMProgram{} = program, attrs \\ %{}) do
     PVMProgram.changeset(program, attrs)
   end

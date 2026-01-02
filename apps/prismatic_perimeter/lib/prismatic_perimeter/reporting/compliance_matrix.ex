@@ -110,6 +110,18 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrix do
       {:ok, report} = ComplianceMatrix.generate("example.com", [:nis2, :zkb_264_2025])
   """
   @spec generate(String.t(), [atom()], keyword()) :: {:ok, matrix_report()} | {:error, term()}
+  @doc """
+  Executes generate.
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.generate(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.generate(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.generate(arg_3, arg_3, arg_3)
+    result
+  """
   def generate(domain, frameworks, opts \\ []) do
     include_evidence = Keyword.get(opts, :include_evidence, true)
     include_remediation = Keyword.get(opts, :include_remediation, true)
@@ -154,6 +166,18 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrix do
   with prioritized remediation guidance.
   """
   @spec gap_analysis(String.t(), keyword()) :: {:ok, gap_report()} | {:error, term()}
+  @doc """
+  Executes gap analysis.
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.gap_analysis(arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.gap_analysis(arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.gap_analysis(arg_3, arg_3)
+    result
+  """
   def gap_analysis(domain, opts \\ []) do
     frameworks = Keyword.get(opts, :frameworks, [:nis2, :zkb_264_2025])
 
@@ -186,6 +210,18 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrix do
   dependencies, and resource requirements.
   """
   @spec remediation_roadmap(String.t(), keyword()) :: {:ok, roadmap()} | {:error, term()}
+  @doc """
+  Executes remediation roadmap.
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.remediation_roadmap(arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.remediation_roadmap(arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.remediation_roadmap(arg_3, arg_3)
+    result
+  """
   def remediation_roadmap(domain, opts \\ []) do
     with {:ok, gap_report} <- gap_analysis(domain, opts) do
       phases = build_remediation_phases(gap_report.gaps)
@@ -210,6 +246,18 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrix do
   High-level overview suitable for management and board reporting.
   """
   @spec executive_summary(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes executive summary.
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.executive_summary(arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.executive_summary(arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.Reporting.ComplianceMatrix.executive_summary(arg_3, arg_3)
+    result
+  """
   def executive_summary(domain, opts \\ []) do
     with {:ok, report} <- generate(domain, Keyword.get(opts, :frameworks, [:nis2, :zkb_264_2025]), opts),
          {:ok, gap_report} <- gap_analysis(domain, opts) do

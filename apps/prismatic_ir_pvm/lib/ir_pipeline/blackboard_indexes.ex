@@ -95,6 +95,18 @@ defmodule IRPipeline.BlackboardIndexes do
       })
   """
   @spec update_composite_indexes(String.t(), map()) :: :ok | {:error, term()}
+  @doc """
+  Updates composite indexes given graph id and given attributes.
+
+iex> IRPipeline.BlackboardIndexes.update_composite_indexes("id_1", arg_1)
+    {:ok, updated}
+
+iex> IRPipeline.BlackboardIndexes.update_composite_indexes("id_2", arg_2)
+    {:ok, updated}
+
+iex> IRPipeline.BlackboardIndexes.update_composite_indexes("id_3", arg_3)
+    {:ok, updated}
+  """
   def update_composite_indexes(graph_id, attributes)
       when is_binary(graph_id) and is_map(attributes) do
     with :ok <- update_complexity_domain_index(graph_id, attributes),
@@ -140,6 +152,18 @@ defmodule IRPipeline.BlackboardIndexes do
       )
   """
   @spec query_composite(atom(), keyword()) :: {:ok, [String.t()]} | {:error, term()}
+  @doc """
+  Executes query composite.
+
+iex> IRPipeline.BlackboardIndexes.query_composite(arg_1, %{})
+    result
+
+iex> IRPipeline.BlackboardIndexes.query_composite(arg_2, %{})
+    result
+
+iex> IRPipeline.BlackboardIndexes.query_composite(arg_3, %{})
+    result
+  """
   def query_composite(index_type, query_params) do
     case index_type do
       :complexity_domain ->
@@ -181,6 +205,18 @@ defmodule IRPipeline.BlackboardIndexes do
       :ok = BlackboardIndexes.remove_from_all_indexes("graph-123")
   """
   @spec remove_from_all_indexes(String.t()) :: :ok | {:error, term()}
+  @doc """
+  Removes from all indexes given graph id.
+
+iex> IRPipeline.BlackboardIndexes.remove_from_all_indexes("id_1")
+    result
+
+iex> IRPipeline.BlackboardIndexes.remove_from_all_indexes("id_2")
+    result
+
+iex> IRPipeline.BlackboardIndexes.remove_from_all_indexes("id_3")
+    result
+  """
   def remove_from_all_indexes(graph_id) when is_binary(graph_id) do
     # Get inverted index to find which indexes contain this graph
     inverted_key = "ir:inverted:graph:#{graph_id}:indexes"

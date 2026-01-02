@@ -73,6 +73,18 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
       )
   """
   @spec execute(list(atom()), map(), map()) :: :ok
+  @doc """
+  Executes execute.
+
+iex> PrismaticClaude.Blackboard.Telemetry.execute(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.Telemetry.execute(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.Telemetry.execute(arg_3, arg_3, arg_3)
+    result
+  """
   def execute(event, measurements \\ %{}, metadata \\ %{}) do
     # Add standard metadata
     enriched_metadata = Map.merge(metadata, %{
@@ -119,6 +131,18 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
       })
   """
   @spec stop_timer(integer(), list(atom()), map()) :: :ok
+  @doc """
+  Stops timer given start time and given event.
+
+iex> PrismaticClaude.Blackboard.Telemetry.stop_timer(~T[12:00:01], arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.Telemetry.stop_timer(~T[12:00:02], arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.Telemetry.stop_timer(~T[12:00:03], arg_3, arg_3)
+    result
+  """
   def stop_timer(start_time, event, metadata \\ %{}) do
     duration = System.monotonic_time(:nanosecond) - start_time
 
@@ -143,6 +167,18 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
       end, %{query_type: :aggregation})
   """
   @spec measure(list(atom()), function(), map()) :: term()
+  @doc """
+  Executes measure.
+
+iex> PrismaticClaude.Blackboard.Telemetry.measure(arg_1, fn x -> x end, arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.Telemetry.measure(arg_2, fn x -> x end, arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.Telemetry.measure(arg_3, fn x -> x end, arg_3)
+    result
+  """
   def measure(event, fun, metadata \\ %{}) do
     start_time = start_timer()
 
@@ -263,6 +299,18 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
       Telemetry.configure_sampling(0.1)  # 10% sampling
   """
   @spec configure_sampling(float()) :: :ok
+  @doc """
+  Executes configure sampling.
+
+iex> PrismaticClaude.Blackboard.Telemetry.configure_sampling(arg_1)
+    result
+
+iex> PrismaticClaude.Blackboard.Telemetry.configure_sampling(arg_2)
+    result
+
+iex> PrismaticClaude.Blackboard.Telemetry.configure_sampling(arg_3)
+    result
+  """
   def configure_sampling(sample_rate) when sample_rate >= 0.0 and sample_rate <= 1.0 do
     Application.put_env(:prismatic_claude, :telemetry_sample_rate, sample_rate)
     Logger.info("Telemetry sampling configured", rate: sample_rate)

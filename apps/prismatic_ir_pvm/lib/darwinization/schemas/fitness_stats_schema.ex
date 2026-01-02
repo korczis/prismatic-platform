@@ -131,6 +131,18 @@ defmodule Darwinization.Schemas.FitnessStatsSchema do
   - Fitness score must be between 0.0 and 1.0
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Executes changeset.
+
+iex> Darwinization.Schemas.FitnessStatsSchema.changeset(arg_1, %{})
+    result
+
+iex> Darwinization.Schemas.FitnessStatsSchema.changeset(arg_2, %{})
+    result
+
+iex> Darwinization.Schemas.FitnessStatsSchema.changeset(arg_3, %{})
+    result
+  """
   def changeset(stats, attrs) do
     stats
     |> cast(attrs, [
@@ -173,6 +185,18 @@ defmodule Darwinization.Schemas.FitnessStatsSchema do
       # => %Darwinization.FitnessStats{...}
   """
   @spec to_domain(t()) :: FitnessStats.t()
+  @doc """
+  Converts to domain.
+
+iex> Darwinization.Schemas.FitnessStatsSchema.to_domain(match_1)
+    converted_value
+
+iex> Darwinization.Schemas.FitnessStatsSchema.to_domain(match_2)
+    converted_value
+
+iex> Darwinization.Schemas.FitnessStatsSchema.to_domain(match_3)
+    converted_value
+  """
   def to_domain(%__MODULE__{} = record) do
     %FitnessStats{
       success_count: record.success_count,
@@ -207,6 +231,18 @@ defmodule Darwinization.Schemas.FitnessStatsSchema do
       changeset = FitnessStatsSchema.changeset(%FitnessStatsSchema{}, attrs)
   """
   @spec from_domain(FitnessStats.t(), String.t()) :: map()
+  @doc """
+  Creates from domain given lineage id.
+
+iex> Darwinization.Schemas.FitnessStatsSchema.from_domain(match_1, "id_1")
+    created_value
+
+iex> Darwinization.Schemas.FitnessStatsSchema.from_domain(match_2, "id_2")
+    created_value
+
+iex> Darwinization.Schemas.FitnessStatsSchema.from_domain(match_3, "id_3")
+    created_value
+  """
   def from_domain(%FitnessStats{} = stats, lineage_id) when is_binary(lineage_id) do
     %{
       lineage_id: lineage_id,
@@ -235,6 +271,18 @@ defmodule Darwinization.Schemas.FitnessStatsSchema do
       empty_attrs = FitnessStatsSchema.empty_attrs("lin_abc123")
   """
   @spec empty_attrs(String.t()) :: map()
+  @doc """
+  Executes empty attrs.
+
+iex> Darwinization.Schemas.FitnessStatsSchema.empty_attrs("id_1")
+    result
+
+iex> Darwinization.Schemas.FitnessStatsSchema.empty_attrs("id_2")
+    result
+
+iex> Darwinization.Schemas.FitnessStatsSchema.empty_attrs("id_3")
+    result
+  """
   def empty_attrs(lineage_id) when is_binary(lineage_id) do
     from_domain(FitnessStats.empty(), lineage_id)
   end

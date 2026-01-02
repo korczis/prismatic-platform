@@ -41,6 +41,18 @@ defmodule LIR.Node do
   Creates a new LIR Node.
   """
   @spec new(keyword()) :: t()
+  @doc """
+  Executes new.
+
+iex> LIR.Node.new(arg_1)
+    result
+
+iex> LIR.Node.new(arg_2)
+    result
+
+iex> LIR.Node.new(arg_3)
+    result
+  """
   def new(attrs \\ []) do
     defaults = [
       params: %{},
@@ -58,6 +70,18 @@ defmodule LIR.Node do
   Converts LIR.Node to IR.Node.
   """
   @spec to_ir_node(t()) :: IR.Node.t()
+  @doc """
+  Converts to ir node.
+
+iex> LIR.Node.to_ir_node(match_1)
+    converted_value
+
+iex> LIR.Node.to_ir_node(match_2)
+    converted_value
+
+iex> LIR.Node.to_ir_node(match_3)
+    converted_value
+  """
   def to_ir_node(%__MODULE__{} = node) do
     %IR.Node{
       id: node.id,
@@ -78,6 +102,18 @@ defmodule LIR.Node do
   Converts IR.Node to LIR.Node.
   """
   @spec from_ir_node(IR.Node.t()) :: t()
+  @doc """
+  Creates from ir node.
+
+iex> LIR.Node.from_ir_node(match_1)
+    created_value
+
+iex> LIR.Node.from_ir_node(match_2)
+    created_value
+
+iex> LIR.Node.from_ir_node(match_3)
+    created_value
+  """
   def from_ir_node(%IR.Node{} = node) do
     %__MODULE__{
       id: node.id,

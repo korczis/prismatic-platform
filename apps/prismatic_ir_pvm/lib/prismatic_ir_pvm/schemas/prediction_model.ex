@@ -111,6 +111,18 @@ defmodule PrismaticIrPvm.Schemas.PredictionModel do
   - `metadata`
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Executes changeset.
+
+iex> PrismaticIrPvm.Schemas.PredictionModel.changeset(arg_1, %{})
+    result
+
+iex> PrismaticIrPvm.Schemas.PredictionModel.changeset(arg_2, %{})
+    result
+
+iex> PrismaticIrPvm.Schemas.PredictionModel.changeset(arg_3, %{})
+    result
+  """
   def changeset(model, attrs) do
     model
     |> cast(attrs, [
@@ -165,6 +177,18 @@ defmodule PrismaticIrPvm.Schemas.PredictionModel do
   Creates a changeset for deploying a model to production.
   """
   @spec deploy_changeset(t()) :: Ecto.Changeset.t()
+  @doc """
+  Executes deploy changeset.
+
+iex> PrismaticIrPvm.Schemas.PredictionModel.deploy_changeset(arg_1)
+    result
+
+iex> PrismaticIrPvm.Schemas.PredictionModel.deploy_changeset(arg_2)
+    result
+
+iex> PrismaticIrPvm.Schemas.PredictionModel.deploy_changeset(arg_3)
+    result
+  """
   def deploy_changeset(model) do
     model
     |> cast(%{status: "deployed", deployed_at: DateTime.utc_now() |> DateTime.truncate(:second)}, [
@@ -178,6 +202,18 @@ defmodule PrismaticIrPvm.Schemas.PredictionModel do
   Creates a changeset for deprecating a model.
   """
   @spec deprecate_changeset(t()) :: Ecto.Changeset.t()
+  @doc """
+  Executes deprecate changeset.
+
+iex> PrismaticIrPvm.Schemas.PredictionModel.deprecate_changeset(arg_1)
+    result
+
+iex> PrismaticIrPvm.Schemas.PredictionModel.deprecate_changeset(arg_2)
+    result
+
+iex> PrismaticIrPvm.Schemas.PredictionModel.deprecate_changeset(arg_3)
+    result
+  """
   def deprecate_changeset(model) do
     model
     |> cast(%{status: "deprecated"}, [:status])

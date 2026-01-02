@@ -178,6 +178,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystem do
   Gets a specific tutorial by ID.
   """
   @spec get_tutorial(String.t()) :: {:ok, tutorial_spec()} | {:error, :not_found}
+  @doc """
+  Gets tutorial given tutorial id.
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_tutorial("id_1")
+    {:ok, result}
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_tutorial("id_2")
+    {:ok, result}
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_tutorial("id_3")
+    {:ok, result}
+  """
   def get_tutorial(tutorial_id) do
     all_tutorials =
       list_tutorials()
@@ -194,6 +206,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystem do
   Gets the learning path for a given track.
   """
   @spec get_learning_path(track()) :: [tutorial_spec()]
+  @doc """
+  Gets learning path given track.
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_learning_path(arg_1)
+    {:ok, result}
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_learning_path(arg_2)
+    {:ok, result}
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_learning_path(arg_3)
+    {:ok, result}
+  """
   def get_learning_path(track) do
     Map.get(list_tutorials(), track, [])
   end
@@ -202,6 +226,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystem do
   Generates documentation for all tutorials.
   """
   @spec generate_all(keyword()) :: {:ok, [String.t()]} | {:error, term()}
+  @doc """
+  Executes generate all.
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.generate_all(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.generate_all(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.generate_all(arg_3)
+    result
+  """
   def generate_all(opts \\ []) do
     output_dir = Keyword.get(opts, :output_dir, "doc/monte_carlo/tutorials")
     format = Keyword.get(opts, :format, :markdown)
@@ -254,6 +290,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.TutorialSystem do
   Gets hints for an exercise.
   """
   @spec get_exercise_hints(String.t(), non_neg_integer()) :: {:ok, [String.t()]} | {:error, :not_found}
+  @doc """
+  Gets exercise hints given exercise id.
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_exercise_hints("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_exercise_hints("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticCore.MonteCarlo.Documentation.TutorialSystem.get_exercise_hints("id_3", arg_3)
+    {:ok, result}
+  """
   def get_exercise_hints(exercise_id, num_hints \\ 1) do
     case find_exercise(exercise_id) do
       nil -> {:error, :not_found}

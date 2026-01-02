@@ -46,6 +46,18 @@ defmodule PrismaticClaude.Storage do
   @spec write(scope :: String.t(), key :: String.t(), content :: iodata()) ::
           :ok | {:error, term()}
   @spec write(term(), term(), term()) :: term()
+  @doc """
+  Executes write.
+
+iex> PrismaticClaude.Storage.write(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Storage.write(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Storage.write(arg_3, arg_3, arg_3)
+    result
+  """
   def write(scope, key, content) do
     {latency_us, result} = :timer.tc(fn ->
       dir = Path.join(@root, scope)
@@ -70,6 +82,18 @@ defmodule PrismaticClaude.Storage do
   end
 
   @spec read(scope :: String.t(), key :: String.t()) :: {:ok, binary()} | {:error, term()}
+  @doc """
+  Executes read.
+
+iex> PrismaticClaude.Storage.read(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Storage.read(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Storage.read(arg_3, arg_3)
+    result
+  """
   def read(scope, key) do
     {latency_us, result} = :timer.tc(fn ->
       file_path = Path.join([@root, scope, key])
@@ -99,6 +123,18 @@ defmodule PrismaticClaude.Storage do
   end
 
   @spec list_keys(scope :: String.t()) :: {:ok, [String.t()]} | {:error, term()}
+  @doc """
+  Lists keys given scope.
+
+iex> PrismaticClaude.Storage.list_keys(arg_1)
+    [...]
+
+iex> PrismaticClaude.Storage.list_keys(arg_2)
+    [...]
+
+iex> PrismaticClaude.Storage.list_keys(arg_3)
+    [...]
+  """
   def list_keys(scope) do
     {latency_us, result} = :timer.tc(fn ->
       dir = Path.join(@root, scope)
@@ -127,6 +163,18 @@ defmodule PrismaticClaude.Storage do
   end
 
   @spec delete(scope :: String.t(), key :: String.t()) :: :ok | {:error, term()}
+  @doc """
+  Executes delete.
+
+iex> PrismaticClaude.Storage.delete(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Storage.delete(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Storage.delete(arg_3, arg_3)
+    result
+  """
   def delete(scope, key) do
     {latency_us, result} = :timer.tc(fn ->
       file_path = Path.join([@root, scope, key])
@@ -453,6 +501,18 @@ defmodule PrismaticClaude.Storage do
   Put a value into storage (wrapper for write/3).
   """
   @spec put(String.t(), term(), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Executes put.
+
+iex> PrismaticClaude.Storage.put(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Storage.put(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Storage.put(arg_3, arg_3, arg_3)
+    result
+  """
   def put(key, value, _opts \\ []) do
     [scope | rest] = String.split(key, "/", parts: 2)
     file_key = List.first(rest) || key
@@ -466,11 +526,35 @@ defmodule PrismaticClaude.Storage do
   Currently not supported by file-based backend.
   """
   @spec append(String.t(), term(), keyword()) :: {:error, :not_supported}
+  @doc """
+  Executes append.
+
+iex> PrismaticClaude.Storage.append(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Storage.append(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Storage.append(arg_3, arg_3, arg_3)
+    result
+  """
   def append(_key, _value, _opts \\ []) do
     {:error, :not_supported}
   end
 
   @spec clear_scope(scope :: String.t()) :: :ok | {:error, term()}
+  @doc """
+  Executes clear scope.
+
+iex> PrismaticClaude.Storage.clear_scope(arg_1)
+    result
+
+iex> PrismaticClaude.Storage.clear_scope(arg_2)
+    result
+
+iex> PrismaticClaude.Storage.clear_scope(arg_3)
+    result
+  """
   def clear_scope(scope) do
     dir = Path.join(@root, scope)
 

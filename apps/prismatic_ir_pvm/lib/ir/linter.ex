@@ -123,6 +123,18 @@ defmodule IR.Linter do
   - Memory: O(n) where n = nodes + edges
   """
   @spec lint(Case.t()) :: {:ok, [issue()]}
+  @doc """
+  Executes lint.
+
+iex> IR.Linter.lint(match_1)
+    result
+
+iex> IR.Linter.lint(match_2)
+    result
+
+iex> IR.Linter.lint(match_3)
+    result
+  """
   def lint(%Case{} = ir_case) do
     lint(ir_case, default_rules())
   end
@@ -168,6 +180,18 @@ defmodule IR.Linter do
   - `{:error, message}` - File read or parse error
   """
   @spec lint_file(Path.t()) :: {:ok, [issue()]} | {:error, String.t()}
+  @doc """
+  Executes lint file.
+
+iex> IR.Linter.lint_file("/path/to/file_1")
+    result
+
+iex> IR.Linter.lint_file("/path/to/file_2")
+    result
+
+iex> IR.Linter.lint_file("/path/to/file_3")
+    result
+  """
   def lint_file(path) do
     case File.read(path) do
       {:ok, json} ->

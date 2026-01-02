@@ -153,6 +153,18 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Sampler do
   Implementations can use this if they don't have a specialized version.
   """
   @spec default_sample_with_seed(module(), distribution(), seed()) :: sample_value()
+  @doc """
+  Executes default sample with seed.
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(arg_3, arg_3, arg_3)
+    result
+  """
   def default_sample_with_seed(module, distribution, seed) do
     seed_tuple = normalize_seed(seed)
     :rand.seed(:exsplus, seed_tuple)
@@ -165,6 +177,18 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Sampler do
   Creates an infinite stream using `Stream.repeatedly/1`.
   """
   @spec default_sample_stream(module(), distribution()) :: Enumerable.t()
+  @doc """
+  Executes default sample stream.
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(arg_3, arg_3)
+    result
+  """
   def default_sample_stream(module, distribution) do
     Stream.repeatedly(fn -> module.sample(distribution) end)
   end
@@ -175,6 +199,18 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Sampler do
   Simple list comprehension calling sample/1.
   """
   @spec default_sample_n(module(), distribution(), pos_integer()) :: [sample_value()]
+  @doc """
+  Executes default sample n.
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(arg_3, arg_3, arg_3)
+    result
+  """
   def default_sample_n(module, distribution, n) when n > 0 do
     for _ <- 1..n, do: module.sample(distribution)
   end

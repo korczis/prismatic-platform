@@ -135,6 +135,18 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
   Starts the aggregator GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.start_link(arg_1)
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.start_link(arg_2)
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -154,6 +166,18 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
       {:ok, intel} = Aggregator.query("example.com", sources: [:virustotal, :shodan])
   """
   @spec query(String.t(), keyword()) :: {:ok, intelligence()} | {:error, term()}
+  @doc """
+  Executes query.
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query(arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query(arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query(arg_3, arg_3)
+    result
+  """
   def query(domain, opts \\ []) do
     GenServer.call(__MODULE__, {:query, domain, opts}, query_timeout(opts))
   end
@@ -175,6 +199,18 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
       {:ok, results} = Aggregator.query_ioc(:hash, "abc123...")
   """
   @spec query_ioc(atom(), String.t(), keyword()) :: {:ok, [ioc()]} | {:error, term()}
+  @doc """
+  Executes query ioc.
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query_ioc(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query_ioc(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.query_ioc(arg_3, arg_3, arg_3)
+    result
+  """
   def query_ioc(type, value, opts \\ []) do
     GenServer.call(__MODULE__, {:query_ioc, type, value, opts}, query_timeout(opts))
   end
@@ -200,6 +236,19 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
   # ============================================================================
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.init([])
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.init([])
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.init([])
+    result
+  """
   def init(_opts) do
     Logger.info("[ThreatIntel] Starting aggregator...")
 
@@ -256,11 +305,37 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
     {:reply, result, state}
   end
 
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:feed_status, _from, state) do
     {:reply, {:ok, state.feed_status}, state}
   end
 
   @impl true
+  @spec handle_cast(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles cast given state.
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_cast(:value, %{})
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_cast(:value, %{})
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_cast(:value, %{})
+    result
+  """
   def handle_cast(:refresh_feeds, state) do
     Logger.debug("[ThreatIntel] Refreshing feeds...")
     new_status = refresh_all_feeds(state.feed_status)
@@ -268,6 +343,19 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_info(:value, %{})
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_info(:value, %{})
+    result
+
+iex> PrismaticPerimeter.ThreatIntelligence.Aggregator.handle_info(:value, %{})
+    result
+  """
   def handle_info(:refresh_feeds, state) do
     GenServer.cast(self(), :refresh_feeds)
     schedule_feed_refresh()

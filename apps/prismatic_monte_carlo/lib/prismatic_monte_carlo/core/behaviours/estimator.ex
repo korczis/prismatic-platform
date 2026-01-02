@@ -449,6 +449,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Estimator do
   A function `(Enumerable.t()) -> result()`
   """
   @spec stream_processor(module()) :: (Enumerable.t() -> result())
+  @doc """
+  Executes stream processor.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.stream_processor(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.stream_processor(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.stream_processor(arg_3)
+    result
+  """
   def stream_processor(module) do
     fn stream ->
       stream
@@ -472,6 +484,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Estimator do
   `{:ok, pid}` of the estimator process.
   """
   @spec start_accumulator(module(), keyword()) :: {:ok, pid()}
+  @doc """
+  Starts accumulator given module.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.start_accumulator(arg_1, arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.start_accumulator(arg_2, arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.start_accumulator(arg_3, arg_3)
+    result
+  """
   def start_accumulator(module, opts \\ []) do
     initial_state =
       if function_exported?(module, :init, 1) do
@@ -492,6 +516,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Estimator do
   - `value` - Value to incorporate
   """
   @spec accumulator_update(pid(), value()) :: :ok
+  @doc """
+  Executes accumulator update.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_update([], arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_update([], arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_update([], arg_3)
+    result
+  """
   def accumulator_update(accumulator, value) do
     Agent.update(accumulator, fn {module, state} ->
       {module, module.update(state, value)}
@@ -510,6 +546,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Estimator do
   The current estimate.
   """
   @spec accumulator_get(pid()) :: result()
+  @doc """
+  Executes accumulator get.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_get([])
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_get([])
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Estimator.accumulator_get([])
+    result
+  """
   def accumulator_get(accumulator) do
     Agent.get(accumulator, fn {module, state} ->
       module.finalize(state)

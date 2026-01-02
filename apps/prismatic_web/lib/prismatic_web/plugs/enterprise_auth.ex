@@ -26,7 +26,6 @@ defmodule PrismaticWeb.Plugs.EnterpriseAuth do
   import Phoenix.Controller
   import Plug.Conn
 
-  alias PrismaticWeb.Accounts
   alias PrismaticWeb.Auth.EnterpriseGuardian
 
   require Logger

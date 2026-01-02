@@ -105,6 +105,18 @@ defmodule PrismaticClaude.RuntimeAdapter do
   @spec run(runtime(), task()) ::
           {:ok, term()} | {:error, :not_implemented | :runtime_unavailable | term()}
   @spec run(term(), term()) :: term()
+  @doc """
+  Executes run.
+
+iex> PrismaticClaude.RuntimeAdapter.run(~T[12:00:01], arg_1)
+    result
+
+iex> PrismaticClaude.RuntimeAdapter.run(~T[12:00:02], arg_2)
+    result
+
+iex> PrismaticClaude.RuntimeAdapter.run(~T[12:00:03], arg_3)
+    result
+  """
   def run(runtime, task) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -175,6 +187,18 @@ defmodule PrismaticClaude.RuntimeAdapter do
   Returns the health status and diagnostic information.
   """
   @spec health_check(runtime()) :: {:ok, :healthy | :degraded | :unhealthy, map()} | {:error, term()}
+  @doc """
+  Executes health check.
+
+iex> PrismaticClaude.RuntimeAdapter.health_check(~T[12:00:01])
+    result
+
+iex> PrismaticClaude.RuntimeAdapter.health_check(~T[12:00:02])
+    result
+
+iex> PrismaticClaude.RuntimeAdapter.health_check(~T[12:00:03])
+    result
+  """
   def health_check(runtime) do
     case runtime do
       :local ->
@@ -204,6 +228,18 @@ defmodule PrismaticClaude.RuntimeAdapter do
   Includes execution counts, latency percentiles, and error rates.
   """
   @spec get_metrics(runtime()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets metrics given runtime.
+
+iex> PrismaticClaude.RuntimeAdapter.get_metrics(~T[12:00:01])
+    {:ok, result}
+
+iex> PrismaticClaude.RuntimeAdapter.get_metrics(~T[12:00:02])
+    {:ok, result}
+
+iex> PrismaticClaude.RuntimeAdapter.get_metrics(~T[12:00:03])
+    {:ok, result}
+  """
   def get_metrics(runtime) do
     # In production, this would query telemetry metrics
     # For now, return stub metrics

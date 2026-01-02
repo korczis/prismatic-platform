@@ -423,6 +423,18 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
   Map with statistics.
   """
   @spec default_summarize([number()]) :: map()
+  @doc """
+  Executes default summarize.
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_1)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_2)
+    result
+
+iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_3)
+    result
+  """
   def default_summarize([]), do: %{count: 0, mean: nil, std_dev: nil}
 
   def default_summarize(results) do

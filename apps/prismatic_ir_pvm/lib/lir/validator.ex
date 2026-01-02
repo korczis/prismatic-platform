@@ -14,6 +14,18 @@ defmodule LIR.Validator do
   Returns `:ok` if valid, `{:error, reasons}` otherwise.
   """
   @spec validate(Case.t()) :: :ok | {:error, [String.t()]}
+  @doc """
+  Executes validate.
+
+iex> LIR.Validator.validate(match_1)
+    result
+
+iex> LIR.Validator.validate(match_2)
+    result
+
+iex> LIR.Validator.validate(match_3)
+    result
+  """
   def validate(%Case{} = lir_case) do
     # Convert to IR.Case and use existing validator
     ir_case = Case.to_ir_case(lir_case)

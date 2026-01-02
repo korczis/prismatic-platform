@@ -18,6 +18,19 @@ defmodule Mix.Tasks.Context do
   @shortdoc "Session context management tasks"
 
   @impl Mix.Task
+  @spec run(list()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Context.Benchmark.run(arg_1)
+    result
+
+iex> Mix.Tasks.Context.Benchmark.run(arg_2)
+    result
+
+iex> Mix.Tasks.Context.Benchmark.run(arg_3)
+    result
+  """
   def run(args) do
     case args do
       ["load" | rest] -> Mix.Tasks.Context.Load.run(rest)

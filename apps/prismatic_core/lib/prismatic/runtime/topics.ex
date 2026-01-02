@@ -52,6 +52,18 @@ defmodule Prismatic.Runtime.Topics do
   # Run Lifecycle Topics
   @doc "Run lifecycle events: started, status, finished"
   @spec run(term()) :: term()
+  @doc """
+  Executes run.
+
+iex> Prismatic.Runtime.Topics.run(arg_1)
+    result
+
+iex> Prismatic.Runtime.Topics.run(arg_2)
+    result
+
+iex> Prismatic.Runtime.Topics.run(arg_3)
+    result
+  """
   def run(event) when event in ~w(started status finished)a do
     "#{@prefix}:run:#{event}"
   end
@@ -64,6 +76,18 @@ defmodule Prismatic.Runtime.Topics do
   # Step Execution Topics
   @doc "Step execution events: enqueued, started, finished, failed, timeout, retry"
   @spec step(term()) :: term()
+  @doc """
+  Executes step.
+
+iex> Prismatic.Runtime.Topics.step(arg_1)
+    result
+
+iex> Prismatic.Runtime.Topics.step(arg_2)
+    result
+
+iex> Prismatic.Runtime.Topics.step(arg_3)
+    result
+  """
   def step(event) when event in ~w(enqueued started finished failed timeout retry)a do
     "#{@prefix}:step:#{event}"
   end
@@ -116,6 +140,18 @@ defmodule Prismatic.Runtime.Topics do
 
   @doc "Extract event type from a topic"
   @spec extract_event(term()) :: term()
+  @doc """
+  Executes extract event.
+
+iex> Prismatic.Runtime.Topics.extract_event(arg_1)
+    result
+
+iex> Prismatic.Runtime.Topics.extract_event(arg_2)
+    result
+
+iex> Prismatic.Runtime.Topics.extract_event(arg_3)
+    result
+  """
   def extract_event(topic) when is_binary(topic) do
     case String.split(topic, ":") do
       ["prismatic", "run", event] -> {:run, event}

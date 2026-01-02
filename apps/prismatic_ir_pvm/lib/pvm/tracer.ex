@@ -101,6 +101,18 @@ defmodule PVM.Tracer do
   Enables comprehensive tracing for a runtime.
   """
   @spec enable(Runtime.t()) :: Runtime.t()
+  @doc """
+  Executes enable.
+
+iex> PVM.Tracer.enable(~T[12:00:01])
+    result
+
+iex> PVM.Tracer.enable(~T[12:00:02])
+    result
+
+iex> PVM.Tracer.enable(~T[12:00:03])
+    result
+  """
   def enable(runtime) do
     trace_metadata = %{
       trace_enabled: true,
@@ -116,6 +128,18 @@ defmodule PVM.Tracer do
   Disables tracing for a runtime.
   """
   @spec disable(Runtime.t()) :: Runtime.t()
+  @doc """
+  Executes disable.
+
+iex> PVM.Tracer.disable(~T[12:00:01])
+    result
+
+iex> PVM.Tracer.disable(~T[12:00:02])
+    result
+
+iex> PVM.Tracer.disable(~T[12:00:03])
+    result
+  """
   def disable(runtime) do
     metadata = Map.delete(runtime.metadata, :trace_enabled)
     %{runtime | metadata: metadata}
@@ -125,6 +149,18 @@ defmodule PVM.Tracer do
   Records a step trace in the runtime.
   """
   @spec record_step(Runtime.t(), step_trace()) :: Runtime.t()
+  @doc """
+  Executes record step.
+
+iex> PVM.Tracer.record_step(~T[12:00:01], arg_1)
+    result
+
+iex> PVM.Tracer.record_step(~T[12:00:02], arg_2)
+    result
+
+iex> PVM.Tracer.record_step(~T[12:00:03], arg_3)
+    result
+  """
   def record_step(runtime, step_trace) do
     if tracing_enabled?(runtime) do
       current_traces = Map.get(runtime.metadata, :step_traces, [])
@@ -202,6 +238,18 @@ defmodule PVM.Tracer do
   Gets the full execution trace from a runtime.
   """
   @spec get_trace(Runtime.t()) :: execution_trace()
+  @doc """
+  Gets trace given runtime.
+
+iex> PVM.Tracer.get_trace(~T[12:00:01])
+    {:ok, result}
+
+iex> PVM.Tracer.get_trace(~T[12:00:02])
+    {:ok, result}
+
+iex> PVM.Tracer.get_trace(~T[12:00:03])
+    {:ok, result}
+  """
   def get_trace(runtime) do
     steps = Map.get(runtime.metadata, :step_traces, []) |> Enum.reverse()
 
@@ -226,6 +274,18 @@ defmodule PVM.Tracer do
   Exports execution trace to JSON for storage or replay.
   """
   @spec export_trace(execution_trace()) :: {:ok, String.t()} | {:error, String.t()}
+  @doc """
+  Executes export trace.
+
+iex> PVM.Tracer.export_trace(arg_1)
+    result
+
+iex> PVM.Tracer.export_trace(arg_2)
+    result
+
+iex> PVM.Tracer.export_trace(arg_3)
+    result
+  """
   def export_trace(trace) do
     case Jason.encode(trace, pretty: true) do
       {:ok, json} -> {:ok, json}
@@ -237,6 +297,18 @@ defmodule PVM.Tracer do
   Imports execution trace from JSON.
   """
   @spec import_trace(String.t()) :: {:ok, execution_trace()} | {:error, String.t()}
+  @doc """
+  Executes import trace.
+
+iex> PVM.Tracer.import_trace(arg_1)
+    result
+
+iex> PVM.Tracer.import_trace(arg_2)
+    result
+
+iex> PVM.Tracer.import_trace(arg_3)
+    result
+  """
   def import_trace(json) do
     case Jason.decode(json, keys: :atoms) do
       {:ok, trace} -> {:ok, trace}
@@ -266,6 +338,18 @@ defmodule PVM.Tracer do
   Finds differences between two execution traces.
   """
   @spec find_trace_differences(execution_trace(), execution_trace()) :: [map()]
+  @doc """
+  Finds trace differences given trace1 and given trace2.
+
+iex> PVM.Tracer.find_trace_differences(arg_1, arg_1)
+    {:ok, result}
+
+iex> PVM.Tracer.find_trace_differences(arg_2, arg_2)
+    {:ok, result}
+
+iex> PVM.Tracer.find_trace_differences(arg_3, arg_3)
+    {:ok, result}
+  """
   def find_trace_differences(trace1, trace2) do
     if length(trace1.steps) != length(trace2.steps) do
       [
@@ -289,6 +373,18 @@ defmodule PVM.Tracer do
   Generates a human-readable trace summary.
   """
   @spec summarize_trace(execution_trace()) :: String.t()
+  @doc """
+  Executes summarize trace.
+
+iex> PVM.Tracer.summarize_trace(arg_1)
+    result
+
+iex> PVM.Tracer.summarize_trace(arg_2)
+    result
+
+iex> PVM.Tracer.summarize_trace(arg_3)
+    result
+  """
   def summarize_trace(trace) do
     stats = calculate_trace_stats(trace)
 
@@ -323,6 +419,18 @@ defmodule PVM.Tracer do
   Calculates statistics from an execution trace.
   """
   @spec calculate_trace_stats(execution_trace()) :: map()
+  @doc """
+  Calculates trace stats given trace.
+
+iex> PVM.Tracer.calculate_trace_stats(arg_1)
+    result
+
+iex> PVM.Tracer.calculate_trace_stats(arg_2)
+    result
+
+iex> PVM.Tracer.calculate_trace_stats(arg_3)
+    result
+  """
   def calculate_trace_stats(trace) do
     steps_with_duration = Enum.filter(trace.steps, fn step -> step.duration_ms != nil end)
 

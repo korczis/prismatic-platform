@@ -140,6 +140,18 @@ defmodule Prismatic.IR.BEAM.Capability do
   Creates a new capability with default values and current timestamp.
   """
   @spec new(module(), atom(), non_neg_integer(), keyword()) :: t()
+  @doc """
+  Executes new.
+
+iex> Prismatic.IR.BEAM.Capability.new(arg_1, fn x -> x end, arg_1, arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Capability.new(arg_2, fn x -> x end, arg_2, arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Capability.new(arg_3, fn x -> x end, arg_3, arg_3)
+    result
+  """
   def new(module, function, arity, opts \\ []) do
     now = DateTime.utc_now()
 
@@ -171,6 +183,18 @@ defmodule Prismatic.IR.BEAM.Capability do
   Updates the last_updated_at timestamp.
   """
   @spec touch(t()) :: t()
+  @doc """
+  Executes touch.
+
+iex> Prismatic.IR.BEAM.Capability.touch(match_1)
+    result
+
+iex> Prismatic.IR.BEAM.Capability.touch(match_2)
+    result
+
+iex> Prismatic.IR.BEAM.Capability.touch(match_3)
+    result
+  """
   def touch(%__MODULE__{} = capability) do
     %{capability | last_updated_at: DateTime.utc_now()}
   end
@@ -179,6 +203,18 @@ defmodule Prismatic.IR.BEAM.Capability do
   Merges new metadata while preserving existing structure.
   """
   @spec merge_metadata(t(), map()) :: t()
+  @doc """
+  Executes merge metadata.
+
+iex> Prismatic.IR.BEAM.Capability.merge_metadata(match_1, arg_1)
+    result
+
+iex> Prismatic.IR.BEAM.Capability.merge_metadata(match_2, arg_2)
+    result
+
+iex> Prismatic.IR.BEAM.Capability.merge_metadata(match_3, arg_3)
+    result
+  """
   def merge_metadata(%__MODULE__{beam_metadata: existing} = capability, new_metadata) do
     %{capability |
       beam_metadata: Map.merge(existing || %{}, new_metadata),
@@ -200,6 +236,18 @@ defmodule Prismatic.IR.BEAM.Capability do
   Converts capability to a map for JSON serialization.
   """
   @spec to_map(t()) :: map()
+  @doc """
+  Converts to map.
+
+iex> Prismatic.IR.BEAM.Capability.to_map(match_1)
+    converted_value
+
+iex> Prismatic.IR.BEAM.Capability.to_map(match_2)
+    converted_value
+
+iex> Prismatic.IR.BEAM.Capability.to_map(match_3)
+    converted_value
+  """
   def to_map(%__MODULE__{} = capability) do
     capability
     |> Map.from_struct()
@@ -211,6 +259,18 @@ defmodule Prismatic.IR.BEAM.Capability do
   Creates capability from a map (JSON deserialization).
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Creates from map given map.
+
+iex> Prismatic.IR.BEAM.Capability.from_map(%{})
+    created_value
+
+iex> Prismatic.IR.BEAM.Capability.from_map(%{})
+    created_value
+
+iex> Prismatic.IR.BEAM.Capability.from_map(%{})
+    created_value
+  """
   def from_map(map) when is_map(map) do
     try do
       capability = struct!(__MODULE__, map

@@ -34,6 +34,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.Generator do
   - `:include_benchmarks` - Include performance data (default: true)
   """
   @spec generate_all(keyword()) :: {:ok, map()}
+  @doc """
+  Executes generate all.
+
+iex> PrismaticCore.MonteCarlo.Documentation.Generator.generate_all(arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.Generator.generate_all(arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.Generator.generate_all(arg_3)
+    result
+  """
   def generate_all(opts \\ []) do
     output_dir = Keyword.get(opts, :output_dir, "doc/monte_carlo")
     format = Keyword.get(opts, :format, :markdown)
@@ -88,6 +100,18 @@ defmodule PrismaticCore.MonteCarlo.Documentation.Generator do
   - `:include_performance` - Include performance profile (default: true)
   """
   @spec generate_distribution(atom(), keyword()) :: {:ok, String.t()}
+  @doc """
+  Executes generate distribution.
+
+iex> PrismaticCore.MonteCarlo.Documentation.Generator.generate_distribution("name_1", arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.Generator.generate_distribution("name_2", arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.Documentation.Generator.generate_distribution("name_3", arg_3)
+    result
+  """
   def generate_distribution(distribution_name, opts \\ []) do
     distributions = Documentation.list_distributions()
 

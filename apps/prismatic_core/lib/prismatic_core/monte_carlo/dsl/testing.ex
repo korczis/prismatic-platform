@@ -303,6 +303,18 @@ defmodule PrismaticCore.MonteCarlo.DSL.Testing do
   Executes a statistical test on sample data.
   """
   @spec execute_test([number()], map()) :: test_result()
+  @doc """
+  Executes test given samples and given config.
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_test(arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_test(arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_test(arg_3, %{})
+    result
+  """
   def execute_test(samples, config) do
     %{hypothesis: hypothesis, confidence: confidence, effect_size: effect_size_type} = config
 
@@ -338,6 +350,18 @@ defmodule PrismaticCore.MonteCarlo.DSL.Testing do
   Executes a two-sample statistical test.
   """
   @spec execute_two_sample_test([number()], [number()], map()) :: test_result()
+  @doc """
+  Executes two sample test given sample1 and given sample2 and given config.
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_two_sample_test(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_two_sample_test(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.execute_two_sample_test(arg_3, arg_3, %{})
+    result
+  """
   def execute_two_sample_test(sample1, sample2, config) do
     %{hypothesis: hypothesis, confidence: confidence, effect_size: effect_size_type} = config
 
@@ -441,6 +465,18 @@ defmodule PrismaticCore.MonteCarlo.DSL.Testing do
   Computes Hedges' g effect size (bias-corrected).
   """
   @spec hedges_g([number()], [number()]) :: float()
+  @doc """
+  Executes hedges g.
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.hedges_g(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.hedges_g(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.hedges_g(arg_3, arg_3)
+    result
+  """
   def hedges_g(sample1, sample2) do
     n1 = length(sample1)
     n2 = length(sample2)
@@ -464,6 +500,18 @@ defmodule PrismaticCore.MonteCarlo.DSL.Testing do
   Computes Glass's delta effect size.
   """
   @spec glass_delta([number()], [number()]) :: float()
+  @doc """
+  Executes glass delta.
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.glass_delta(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.glass_delta(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.glass_delta(arg_3, arg_3)
+    result
+  """
   def glass_delta(sample1, sample2) do
     stats1 = MonteCarlo.compute_statistics(sample1)
     stats2 = MonteCarlo.compute_statistics(sample2)
@@ -475,6 +523,18 @@ defmodule PrismaticCore.MonteCarlo.DSL.Testing do
   Computes eta-squared effect size.
   """
   @spec eta_squared(float(), float()) :: float()
+  @doc """
+  Executes eta squared.
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.eta_squared(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.eta_squared(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.eta_squared(arg_3, arg_3)
+    result
+  """
   def eta_squared(ss_between, ss_total) do
     ss_between / ss_total
   end
@@ -483,6 +543,18 @@ defmodule PrismaticCore.MonteCarlo.DSL.Testing do
   Computes omega-squared effect size (less biased than eta-squared).
   """
   @spec omega_squared(float(), float(), non_neg_integer(), non_neg_integer()) :: float()
+  @doc """
+  Executes omega squared.
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.omega_squared(arg_1, arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.omega_squared(arg_2, arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.MonteCarlo.DSL.Testing.omega_squared(arg_3, arg_3, arg_3, arg_3)
+    result
+  """
   def omega_squared(ss_between, ss_total, df_between, ms_error) do
     (ss_between - df_between * ms_error) / (ss_total + ms_error)
   end

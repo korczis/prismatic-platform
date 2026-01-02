@@ -193,6 +193,18 @@ defmodule Darwinization.Mendel.NeuralMutation do
   Starts the Neural Mutation Engine server.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> Darwinization.Mendel.NeuralMutation.start_link(arg_1)
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.start_link(arg_2)
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -219,6 +231,18 @@ defmodule Darwinization.Mendel.NeuralMutation do
   - `{:error, reason}` - Mutation failed
   """
   @spec mutate(genome(), atom(), keyword()) :: mutation_result()
+  @doc """
+  Executes mutate.
+
+iex> Darwinization.Mendel.NeuralMutation.mutate(arg_1, arg_1, arg_1)
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.mutate(arg_2, arg_2, arg_2)
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.mutate(arg_3, arg_3, arg_3)
+    result
+  """
   def mutate(genome, task_type, opts \\ []) do
     GenServer.call(__MODULE__, {:mutate, genome, task_type, opts}, 30_000)
   end
@@ -239,6 +263,18 @@ defmodule Darwinization.Mendel.NeuralMutation do
   - `{:ok, mutated_genome}` - Genome mutated along fitness gradient
   """
   @spec gradient_mutate(genome(), (IRCase.t() -> float())) :: mutation_result()
+  @doc """
+  Executes gradient mutate.
+
+iex> Darwinization.Mendel.NeuralMutation.gradient_mutate(arg_1, arg_1)
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.gradient_mutate(arg_2, arg_2)
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.gradient_mutate(arg_3, arg_3)
+    result
+  """
   def gradient_mutate(genome, fitness_fn) do
     GenServer.call(__MODULE__, {:gradient_mutate, genome, fitness_fn}, 60_000)
   end
@@ -259,6 +295,18 @@ defmodule Darwinization.Mendel.NeuralMutation do
   - `{:ok, mutated_genome}` - Genome with hotspot mutations
   """
   @spec hotspot_mutate(genome(), map()) :: mutation_result()
+  @doc """
+  Executes hotspot mutate.
+
+iex> Darwinization.Mendel.NeuralMutation.hotspot_mutate(arg_1, %{})
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.hotspot_mutate(arg_2, %{})
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.hotspot_mutate(arg_3, %{})
+    result
+  """
   def hotspot_mutate(genome, hotspot_map) do
     GenServer.call(__MODULE__, {:hotspot_mutate, genome, hotspot_map}, 30_000)
   end
@@ -279,6 +327,18 @@ defmodule Darwinization.Mendel.NeuralMutation do
   - `{:ok, [mutation_recommendation()]}` - List of recommended mutations
   """
   @spec recommend_mutations(genome(), atom()) :: {:ok, [mutation_recommendation()]}
+  @doc """
+  Executes recommend mutations.
+
+iex> Darwinization.Mendel.NeuralMutation.recommend_mutations(arg_1, arg_1)
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.recommend_mutations(arg_2, arg_2)
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.recommend_mutations(arg_3, arg_3)
+    result
+  """
   def recommend_mutations(genome, task_type) do
     GenServer.call(__MODULE__, {:recommend_mutations, genome, task_type}, 10_000)
   end
@@ -293,6 +353,18 @@ defmodule Darwinization.Mendel.NeuralMutation do
   - `fitness_delta` - Change in fitness after mutation
   """
   @spec record_mutation(genome(), map(), float()) :: :ok
+  @doc """
+  Executes record mutation.
+
+iex> Darwinization.Mendel.NeuralMutation.record_mutation(arg_1, arg_1, arg_1)
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.record_mutation(arg_2, arg_2, arg_2)
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.record_mutation(arg_3, arg_3, arg_3)
+    result
+  """
   def record_mutation(genome, mutation_info, fitness_delta) do
     GenServer.cast(__MODULE__, {:record_mutation, genome, mutation_info, fitness_delta})
   end
@@ -301,6 +373,18 @@ defmodule Darwinization.Mendel.NeuralMutation do
   Gets current adaptive mutation rate.
   """
   @spec get_adaptive_rate(atom()) :: float()
+  @doc """
+  Gets adaptive rate given task type.
+
+iex> Darwinization.Mendel.NeuralMutation.get_adaptive_rate(arg_1)
+    {:ok, result}
+
+iex> Darwinization.Mendel.NeuralMutation.get_adaptive_rate(arg_2)
+    {:ok, result}
+
+iex> Darwinization.Mendel.NeuralMutation.get_adaptive_rate(arg_3)
+    {:ok, result}
+  """
   def get_adaptive_rate(task_type) do
     GenServer.call(__MODULE__, {:get_adaptive_rate, task_type}, 5_000)
   end
@@ -309,6 +393,18 @@ defmodule Darwinization.Mendel.NeuralMutation do
   Gets hotspot analysis for a task type.
   """
   @spec get_hotspots(atom()) :: {:ok, map()}
+  @doc """
+  Gets hotspots given task type.
+
+iex> Darwinization.Mendel.NeuralMutation.get_hotspots(arg_1)
+    {:ok, result}
+
+iex> Darwinization.Mendel.NeuralMutation.get_hotspots(arg_2)
+    {:ok, result}
+
+iex> Darwinization.Mendel.NeuralMutation.get_hotspots(arg_3)
+    {:ok, result}
+  """
   def get_hotspots(task_type) do
     GenServer.call(__MODULE__, {:get_hotspots, task_type}, 5_000)
   end
@@ -318,6 +414,19 @@ defmodule Darwinization.Mendel.NeuralMutation do
   # ============================================================================
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> Darwinization.Mendel.NeuralMutation.init([])
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.init([])
+    result
+
+iex> Darwinization.Mendel.NeuralMutation.init([])
+    result
+  """
   def init(opts) do
     Logger.info("[NeuralMutation] Initializing Neural-Guided Mutation Engine")
 

@@ -141,6 +141,19 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
   # Server Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticLogicProlog.KnowledgeBase.init([])
+    result
+
+iex> PrismaticLogicProlog.KnowledgeBase.init([])
+    result
+
+iex> PrismaticLogicProlog.KnowledgeBase.init([])
+    result
+  """
   def init(_opts) do
     # Create ETS table for clause storage
     table = :ets.new(:prolog_kb, [:bag, :private])
@@ -249,6 +262,19 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:clear, _from, state) do
     :ets.delete_all_objects(state.table)
 

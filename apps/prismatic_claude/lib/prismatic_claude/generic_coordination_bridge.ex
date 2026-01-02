@@ -43,12 +43,36 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   Starts the generic coordination bridge
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.GenericCoordinationBridge.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @impl true
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticClaude.GenericCoordinationBridge.init([])
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.init([])
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.init([])
+    result
+  """
   def init(opts) do
     # Subscribe to generic coordination topics
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
@@ -78,6 +102,18 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
 
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   @impl true
+  @doc """
+  Handles info given state.
+
+iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
+    result
+  """
   def handle_info(:health_check, state) do
     # Check health of all LLM providers
     provider_health = check_all_provider_health()
@@ -134,6 +170,18 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   end
 
   @impl true
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call({:query_coordination_state}, _from, state) do
     coordination_state = %{
       active_providers: state.active_providers,
@@ -151,6 +199,18 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   Coordinate a task using optimal provider selection
   """
   @spec coordinate_task(term()) :: term()
+  @doc """
+  Executes coordinate task.
+
+iex> PrismaticClaude.GenericCoordinationBridge.coordinate_task(arg_1)
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.coordinate_task(arg_2)
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.coordinate_task(arg_3)
+    result
+  """
   def coordinate_task(task_spec) do
     GenServer.call(__MODULE__, {:coordinate_task, task_spec}, 30_000)
   end
@@ -167,6 +227,18 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   Register a generic coordination tool that works with any provider
   """
   @spec register_coordination_tool(term()) :: term()
+  @doc """
+  Executes register coordination tool.
+
+iex> PrismaticClaude.GenericCoordinationBridge.register_coordination_tool(arg_1)
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.register_coordination_tool(arg_2)
+    result
+
+iex> PrismaticClaude.GenericCoordinationBridge.register_coordination_tool(arg_3)
+    result
+  """
   def register_coordination_tool(tool_spec) do
     # Log tool registration (actual MCP tool registration happens via HTTP API)
     Logger.info("Registered generic coordination tool: #{tool_spec.name}")

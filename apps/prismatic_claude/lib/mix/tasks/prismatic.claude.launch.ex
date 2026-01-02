@@ -20,6 +20,18 @@ defmodule Mix.Tasks.Prismatic.Claude.Launch do
 
   @impl true
   @spec run(term()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Prismatic.Claude.Launch.run(arg_1)
+    result
+
+iex> Mix.Tasks.Prismatic.Claude.Launch.run(arg_2)
+    result
+
+iex> Mix.Tasks.Prismatic.Claude.Launch.run(arg_3)
+    result
+  """
   def run(args) do
     Mix.Task.run("app.start")
 

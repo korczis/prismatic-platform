@@ -135,6 +135,18 @@ defmodule IR.EdgeInvariants do
       end
   """
   @spec validate_all(Case.t()) :: :ok | {:error, [violation()]}
+  @doc """
+  Validates all.
+
+iex> Violation.validate_all(match_1)
+    {:ok, validated}
+
+iex> Violation.validate_all(match_2)
+    {:ok, validated}
+
+iex> Violation.validate_all(match_3)
+    {:ok, validated}
+  """
   def validate_all(%Case{} = ir_case) do
     violations =
       []

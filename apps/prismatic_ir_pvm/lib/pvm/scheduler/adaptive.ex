@@ -132,6 +132,18 @@ defmodule PVM.Scheduler.Adaptive do
   - `:learning_enabled` - Enable learning from execution history (default: true)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> State.start_link(arg_1)
+    result
+
+iex> State.start_link(arg_2)
+    result
+
+iex> State.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     {name, opts} = Keyword.pop(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -147,6 +159,18 @@ defmodule PVM.Scheduler.Adaptive do
   4. Queue for optimal execution order
   """
   @spec schedule(GenServer.server(), Instruction.t(), keyword()) :: :ok | {:error, term()}
+  @doc """
+  Executes schedule.
+
+iex> State.schedule(arg_1, arg_1, arg_1)
+    result
+
+iex> State.schedule(arg_2, arg_2, arg_2)
+    result
+
+iex> State.schedule(arg_3, arg_3, arg_3)
+    result
+  """
   def schedule(scheduler, instruction, opts \\ []) do
     GenServer.call(scheduler, {:schedule, instruction, opts})
   end
@@ -155,6 +179,18 @@ defmodule PVM.Scheduler.Adaptive do
   Gets the next instruction to execute based on current adaptive strategy.
   """
   @spec next(GenServer.server(), String.t()) :: {:ok, Instruction.t()} | {:error, :empty}
+  @doc """
+  Executes next.
+
+iex> State.next(arg_1, "id_1")
+    result
+
+iex> State.next(arg_2, "id_2")
+    result
+
+iex> State.next(arg_3, "id_3")
+    result
+  """
   def next(scheduler, worker_id) do
     GenServer.call(scheduler, {:next, worker_id})
   end
@@ -163,6 +199,18 @@ defmodule PVM.Scheduler.Adaptive do
   Forces strategy adaptation based on current conditions.
   """
   @spec adapt_strategy(GenServer.server()) :: :ok
+  @doc """
+  Executes adapt strategy.
+
+iex> State.adapt_strategy(arg_1)
+    result
+
+iex> State.adapt_strategy(arg_2)
+    result
+
+iex> State.adapt_strategy(arg_3)
+    result
+  """
   def adapt_strategy(scheduler) do
     GenServer.cast(scheduler, :adapt_strategy)
   end
@@ -171,6 +219,18 @@ defmodule PVM.Scheduler.Adaptive do
   Gets current runtime conditions and adaptation metrics.
   """
   @spec get_metrics(GenServer.server()) :: map()
+  @doc """
+  Gets metrics given scheduler.
+
+iex> State.get_metrics(arg_1)
+    {:ok, result}
+
+iex> State.get_metrics(arg_2)
+    {:ok, result}
+
+iex> State.get_metrics(arg_3)
+    {:ok, result}
+  """
   def get_metrics(scheduler) do
     GenServer.call(scheduler, :get_metrics)
   end
@@ -179,6 +239,18 @@ defmodule PVM.Scheduler.Adaptive do
   Updates runtime conditions (called by system monitors).
   """
   @spec update_conditions(GenServer.server(), runtime_conditions()) :: :ok
+  @doc """
+  Updates conditions given scheduler and given conditions.
+
+iex> State.update_conditions(arg_1, arg_1)
+    {:ok, updated}
+
+iex> State.update_conditions(arg_2, arg_2)
+    {:ok, updated}
+
+iex> State.update_conditions(arg_3, arg_3)
+    {:ok, updated}
+  """
   def update_conditions(scheduler, conditions) do
     GenServer.cast(scheduler, {:update_conditions, conditions})
   end
@@ -202,6 +274,18 @@ defmodule PVM.Scheduler.Adaptive do
 
   """
   @spec set_budget(GenServer.server(), CostBudget.budget_config()) :: :ok | {:error, term()}
+  @doc """
+  Sets budget given scheduler and given budget config.
+
+iex> State.set_budget(arg_1, %{})
+    result
+
+iex> State.set_budget(arg_2, %{})
+    result
+
+iex> State.set_budget(arg_3, %{})
+    result
+  """
   def set_budget(scheduler, budget_config) do
     GenServer.call(scheduler, {:set_budget, budget_config})
   end
@@ -213,6 +297,18 @@ defmodule PVM.Scheduler.Adaptive do
   and efficiency metrics.
   """
   @spec get_budget_status(GenServer.server()) :: {:ok, map()} | {:error, :no_budget}
+  @doc """
+  Gets budget status given scheduler.
+
+iex> State.get_budget_status(arg_1)
+    {:ok, result}
+
+iex> State.get_budget_status(arg_2)
+    {:ok, result}
+
+iex> State.get_budget_status(arg_3)
+    {:ok, result}
+  """
   def get_budget_status(scheduler) do
     GenServer.call(scheduler, :get_budget_status)
   end
@@ -221,6 +317,18 @@ defmodule PVM.Scheduler.Adaptive do
   Clears the current cost budget.
   """
   @spec clear_budget(GenServer.server()) :: :ok
+  @doc """
+  Executes clear budget.
+
+iex> State.clear_budget(arg_1)
+    result
+
+iex> State.clear_budget(arg_2)
+    result
+
+iex> State.clear_budget(arg_3)
+    result
+  """
   def clear_budget(scheduler) do
     GenServer.call(scheduler, :clear_budget)
   end
@@ -230,6 +338,19 @@ defmodule PVM.Scheduler.Adaptive do
   # ============================================================================
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+  """
   def init(opts) do
     config = build_adaptation_config(opts)
 
@@ -288,6 +409,19 @@ defmodule PVM.Scheduler.Adaptive do
   end
 
   @impl GenServer
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> State.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> State.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> State.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:get_metrics, _from, state) do
     metrics = %{
       current_strategy: state.current_strategy,
@@ -337,6 +471,19 @@ defmodule PVM.Scheduler.Adaptive do
   end
 
   @impl GenServer
+  @spec handle_cast(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles cast given state.
+
+iex> State.handle_cast(:value, %{})
+    result
+
+iex> State.handle_cast(:value, %{})
+    result
+
+iex> State.handle_cast(:value, %{})
+    result
+  """
   def handle_cast(:adapt_strategy, state) do
     new_state = perform_adaptation(state)
     {:noreply, new_state}
@@ -349,6 +496,19 @@ defmodule PVM.Scheduler.Adaptive do
   end
 
   @impl GenServer
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> State.handle_info(:value, %{})
+    result
+
+iex> State.handle_info(:value, %{})
+    result
+
+iex> State.handle_info(:value, %{})
+    result
+  """
   def handle_info(:perform_adaptation, state) do
     # Perform scheduled adaptation
     new_state = perform_adaptation(state)

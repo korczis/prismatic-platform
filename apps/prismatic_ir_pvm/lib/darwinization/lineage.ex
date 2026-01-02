@@ -107,6 +107,18 @@ defmodule Darwinization.Lineage do
       })
   """
   @spec new(map()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Executes new.
+
+iex> Darwinization.Lineage.new(%{})
+    result
+
+iex> Darwinization.Lineage.new(%{})
+    result
+
+iex> Darwinization.Lineage.new(%{})
+    result
+  """
   def new(attrs) do
     lineage = struct(__MODULE__, attrs)
     |> put_id()
@@ -136,6 +148,18 @@ defmodule Darwinization.Lineage do
       {:error, :invalid_version} = Lineage.validate(bad_lineage)
   """
   @spec validate(t()) :: :ok | {:error, term()}
+  @doc """
+  Executes validate.
+
+iex> Darwinization.Lineage.validate(match_1)
+    result
+
+iex> Darwinization.Lineage.validate(match_2)
+    result
+
+iex> Darwinization.Lineage.validate(match_3)
+    result
+  """
   def validate(%Lineage{} = lineage) do
     with :ok <- validate_lineage(lineage),
          :ok <- validate_ir_case(lineage.ir_case_ref) do
@@ -151,6 +175,18 @@ defmodule Darwinization.Lineage do
       updated_lineage = Lineage.touch(lineage)
   """
   @spec touch(t()) :: t()
+  @doc """
+  Executes touch.
+
+iex> Darwinization.Lineage.touch(match_1)
+    result
+
+iex> Darwinization.Lineage.touch(match_2)
+    result
+
+iex> Darwinization.Lineage.touch(match_3)
+    result
+  """
   def touch(%Lineage{} = lineage) do
     %{lineage | updated_at: DateTime.utc_now()}
   end
@@ -179,6 +215,18 @@ defmodule Darwinization.Lineage do
       })
   """
   @spec derive(t(), map(), String.t()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Executes derive.
+
+iex> Darwinization.Lineage.derive(match_1, "id_1", arg_1)
+    result
+
+iex> Darwinization.Lineage.derive(match_2, "id_2", arg_2)
+    result
+
+iex> Darwinization.Lineage.derive(match_3, "id_3", arg_3)
+    result
+  """
   def derive(%Lineage{} = parent, overrides, version) when is_binary(version) do
     attrs = parent
     |> Map.from_struct()

@@ -307,6 +307,18 @@ defmodule PrismaticCore.Behaviours.UniversalConvergence do
   Convergence result with final state.
   """
   @spec process(module(), Enumerable.t(), opts()) :: convergence_result()
+  @doc """
+  Executes process.
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.process(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.process(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.process(arg_3, arg_3, arg_3)
+    result
+  """
   def process(module, observations, opts \\ []) do
     initial_state = module.init(opts)
 
@@ -390,6 +402,18 @@ defmodule PrismaticCore.Behaviours.UniversalConvergence do
   Aggregate confidence level.
   """
   @spec aggregate_confidence([{module(), state()}], keyword()) :: confidence_level()
+  @doc """
+  Executes aggregate confidence.
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.aggregate_confidence(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.aggregate_confidence(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.aggregate_confidence(arg_3, arg_3)
+    result
+  """
   def aggregate_confidence(detectors, opts \\ []) do
     method = Keyword.get(opts, :method, :mean)
 
@@ -440,6 +464,18 @@ defmodule PrismaticCore.Behaviours.UniversalConvergence do
   Stream that stops when converged.
   """
   @spec converging_stream(module(), Enumerable.t(), opts()) :: Enumerable.t()
+  @doc """
+  Executes converging stream.
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.converging_stream(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.converging_stream(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.converging_stream(arg_3, arg_3, arg_3)
+    result
+  """
   def converging_stream(module, observations, opts \\ []) do
     initial_state = module.init(opts)
 
@@ -469,6 +505,18 @@ defmodule PrismaticCore.Behaviours.UniversalConvergence do
   Monitor state for use with `update_monitor/2` and `monitor_status/1`.
   """
   @spec create_monitor(%{domain() => {module(), opts()}}) :: map()
+  @doc """
+  Creates monitor given detectors.
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.create_monitor(arg_1)
+    {:ok, struct}
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.create_monitor(arg_2)
+    {:ok, struct}
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.create_monitor(arg_3)
+    {:ok, struct}
+  """
   def create_monitor(detectors) do
     states =
       detectors
@@ -498,6 +546,18 @@ defmodule PrismaticCore.Behaviours.UniversalConvergence do
   Updated monitor state.
   """
   @spec update_monitor(map(), domain(), observation()) :: map()
+  @doc """
+  Updates monitor given monitor and given domain and given observation.
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.update_monitor(arg_1, arg_1, arg_1)
+    {:ok, updated}
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.update_monitor(arg_2, arg_2, arg_2)
+    {:ok, updated}
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.update_monitor(arg_3, arg_3, arg_3)
+    {:ok, updated}
+  """
   def update_monitor(monitor, domain, observation) do
     case Map.get(monitor.states, domain) do
       nil ->
@@ -527,6 +587,18 @@ defmodule PrismaticCore.Behaviours.UniversalConvergence do
   Map of domain -> convergence_result.
   """
   @spec monitor_status(map()) :: %{domain() => convergence_result()}
+  @doc """
+  Executes monitor status.
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.monitor_status(arg_1)
+    result
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.monitor_status(arg_2)
+    result
+
+iex> PrismaticCore.Behaviours.UniversalConvergence.monitor_status(arg_3)
+    result
+  """
   def monitor_status(monitor) do
     monitor.states
     |> Enum.map(fn {domain, %{module: module, state: state}} ->

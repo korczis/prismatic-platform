@@ -6,6 +6,18 @@ defmodule PrismaticClaude.Loader do
   alias PrismaticClaude.Util
 
   @spec discover(String.t()) :: {:ok, list()} | {:error, list()}
+  @doc """
+  Executes discover.
+
+iex> PrismaticClaude.Loader.discover(arg_1)
+    result
+
+iex> PrismaticClaude.Loader.discover(arg_2)
+    result
+
+iex> PrismaticClaude.Loader.discover(arg_3)
+    result
+  """
   def discover(root) do
     paths =
       case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", root],

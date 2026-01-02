@@ -80,6 +80,19 @@ defmodule PVM.MCPBridge do
   - `:retry` - Retry options (default: 3 attempts)
   - `:cache` - Cache response (default: true)
   """
+  @spec execute_http_fetch(String.t(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes http fetch given url.
+
+iex> PVM.MCPBridge.execute_http_fetch("https://example.com/1", arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_http_fetch("https://example.com/2", arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_http_fetch("https://example.com/3", arg_3)
+    result
+  """
   def execute_http_fetch(url, opts \\ []) do
     method = Keyword.get(opts, :method, "GET")
     _timeout = Keyword.get(opts, :timeout, @http_timeout)
@@ -120,6 +133,19 @@ defmodule PVM.MCPBridge do
   - `:headless` - Run in headless mode (default: true)
   - `:viewport` - Viewport configuration
   """
+  @spec execute_browser_script(term(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes browser script given script.
+
+iex> PVM.MCPBridge.execute_browser_script(arg_1, arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_browser_script(arg_2, arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_browser_script(arg_3, arg_3)
+    result
+  """
   def execute_browser_script(script, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, @browser_timeout)
     exec_id = Keyword.get(opts, :execution_id)
@@ -159,6 +185,19 @@ defmodule PVM.MCPBridge do
   - `:expected_checksum` - Expected checksum value
   - `:chunk_size` - Download chunk size (default: 1MB)
   """
+  @spec execute_download_file(String.t(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes download file given url.
+
+iex> PVM.MCPBridge.execute_download_file("https://example.com/1", arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_download_file("https://example.com/2", arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_download_file("https://example.com/3", arg_3)
+    result
+  """
   def execute_download_file(url, opts \\ []) do
     destination = Keyword.get(opts, :destination, generate_temp_path())
     exec_id = Keyword.get(opts, :execution_id)
@@ -187,6 +226,19 @@ defmodule PVM.MCPBridge do
   - `:compress` - Compress before upload (default: false)
   - `:encryption` - Encryption algorithm (optional)
   - `:metadata` - Upload metadata
+  """
+  @spec execute_upload_data(list() | map(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes upload data given data.
+
+iex> PVM.MCPBridge.execute_upload_data(arg_1, arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_upload_data(arg_2, arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_upload_data(arg_3, arg_3)
+    result
   """
   def execute_upload_data(data, opts \\ []) do
     destination = Keyword.fetch!(opts, :destination)
@@ -226,6 +278,19 @@ defmodule PVM.MCPBridge do
   - `:reconnect_interval` - Reconnect interval in ms (default: 5000)
   - `:ping_interval` - Ping interval in ms (default: 30000)
   """
+  @spec execute_websocket_connect(String.t(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes websocket connect given url.
+
+iex> PVM.MCPBridge.execute_websocket_connect("https://example.com/1", arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_websocket_connect("https://example.com/2", arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_websocket_connect("https://example.com/3", arg_3)
+    result
+  """
   def execute_websocket_connect(url, opts \\ []) do
     exec_id = Keyword.get(opts, :execution_id)
 
@@ -262,6 +327,19 @@ defmodule PVM.MCPBridge do
   - `:scope` - OAuth2 scopes
   - `:cache_token` - Cache authentication token (default: true)
   """
+  @spec execute_api_auth(term(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes api auth given provider.
+
+iex> PVM.MCPBridge.execute_api_auth("id_1", arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_api_auth("id_2", arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_api_auth("id_3", arg_3)
+    result
+  """
   def execute_api_auth(provider, opts \\ []) do
     auth_type = Keyword.fetch!(opts, :auth_type)
     exec_id = Keyword.get(opts, :execution_id)
@@ -290,6 +368,19 @@ defmodule PVM.MCPBridge do
   - `:selector` - CSS selector for extraction
   - `:extract` - What to extract: :text, :attr, :html
   - `:parser` - Parser to use (default: "floki")
+  """
+  @spec execute_parse_html(term(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes parse html given html.
+
+iex> PVM.MCPBridge.execute_parse_html(arg_1, arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_parse_html(arg_2, arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_parse_html(arg_3, arg_3)
+    result
   """
   def execute_parse_html(html, opts \\ []) do
     selector = Keyword.get(opts, :selector)
@@ -333,6 +424,19 @@ defmodule PVM.MCPBridge do
   - `:capture_groups` - Capture regex groups (default: true)
   - `:multiline` - Multiline matching (default: false)
   """
+  @spec execute_extract_pattern(String.t(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes extract pattern given text.
+
+iex> PVM.MCPBridge.execute_extract_pattern(arg_1, arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_extract_pattern(arg_2, arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_extract_pattern(arg_3, arg_3)
+    result
+  """
   def execute_extract_pattern(text, opts \\ []) do
     patterns = Keyword.fetch!(opts, :patterns)
     capture_groups = Keyword.get(opts, :capture_groups, true)
@@ -368,6 +472,19 @@ defmodule PVM.MCPBridge do
   - `:transform` - JMESPath transformation expressions
   - `:validate` - Validate JSON schema (default: false)
   """
+  @spec execute_json_transform(list() | map(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes json transform given data.
+
+iex> PVM.MCPBridge.execute_json_transform(arg_1, arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_json_transform(arg_2, arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_json_transform(arg_3, arg_3)
+    result
+  """
   def execute_json_transform(data, opts \\ []) do
     transform = Keyword.fetch!(opts, :transform)
     exec_id = Keyword.get(opts, :execution_id)
@@ -391,6 +508,19 @@ defmodule PVM.MCPBridge do
   - `:skip_empty` - Skip empty rows (default: true)
   - `:type_inference` - Infer column types (default: true)
   """
+  @spec execute_csv_parse(list() | map(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes csv parse given csv data.
+
+iex> PVM.MCPBridge.execute_csv_parse(arg_1, arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_csv_parse(arg_2, arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_csv_parse(arg_3, arg_3)
+    result
+  """
   def execute_csv_parse(csv_data, opts \\ []) do
     exec_id = Keyword.get(opts, :execution_id)
 
@@ -411,6 +541,19 @@ defmodule PVM.MCPBridge do
   - `:xpath` - XPath expression
   - `:namespaces` - XML namespaces map
   - `:parse_attributes` - Parse element attributes (default: true)
+  """
+  @spec execute_xml_extract(term(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes xml extract given  xml.
+
+iex> PVM.MCPBridge.execute_xml_extract(arg_1, arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_xml_extract(arg_2, arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_xml_extract(arg_3, arg_3)
+    result
   """
   def execute_xml_extract(_xml, opts \\ []) do
     xpath = Keyword.fetch!(opts, :xpath)
@@ -433,6 +576,19 @@ defmodule PVM.MCPBridge do
   - `:ocr_fallback` - Use OCR if text extraction fails (default: true)
   - `:preserve_layout` - Preserve document layout (default: true)
   """
+  @spec execute_pdf_extract(String.t(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes pdf extract given pdf path.
+
+iex> PVM.MCPBridge.execute_pdf_extract("/path/to/file_1", arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_pdf_extract("/path/to/file_2", arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_pdf_extract("/path/to/file_3", arg_3)
+    result
+  """
   def execute_pdf_extract(pdf_path, opts \\ []) do
     exec_id = Keyword.get(opts, :execution_id)
 
@@ -454,6 +610,19 @@ defmodule PVM.MCPBridge do
   - `:preprocessing` - Image preprocessing steps
   - `:confidence_threshold` - Minimum confidence (default: 0.8)
   """
+  @spec execute_image_ocr(String.t(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes image ocr given image path.
+
+iex> PVM.MCPBridge.execute_image_ocr("/path/to/file_1", arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_image_ocr("/path/to/file_2", arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_image_ocr("/path/to/file_3", arg_3)
+    result
+  """
   def execute_image_ocr(image_path, opts \\ []) do
     exec_id = Keyword.get(opts, :execution_id)
 
@@ -473,6 +642,19 @@ defmodule PVM.MCPBridge do
   - `:format` - Expected format (json, xml, csv, etc.)
   - `:strict` - Strict validation (default: true)
   - `:on_error` - Error handling: :reject or :report (default: :reject)
+  """
+  @spec execute_validate_format(list() | map(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes validate format given  data.
+
+iex> PVM.MCPBridge.execute_validate_format(arg_1, arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_validate_format(arg_2, arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_validate_format(arg_3, arg_3)
+    result
   """
   def execute_validate_format(_data, opts \\ []) do
     format = Keyword.fetch!(opts, :format)
@@ -495,6 +677,19 @@ defmodule PVM.MCPBridge do
   - `:format` - Schema format (json_schema, xml_schema, etc.)
   - `:strict` - Strict validation (default: true)
   """
+  @spec execute_schema_validate(list() | map(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes schema validate given  data.
+
+iex> PVM.MCPBridge.execute_schema_validate(arg_1, arg_1)
+    result
+
+iex> PVM.MCPBridge.execute_schema_validate(arg_2, arg_2)
+    result
+
+iex> PVM.MCPBridge.execute_schema_validate(arg_3, arg_3)
+    result
+  """
   def execute_schema_validate(_data, opts \\ []) do
     schema = Keyword.fetch!(opts, :schema)
     exec_id = Keyword.get(opts, :execution_id)
@@ -514,6 +709,19 @@ defmodule PVM.MCPBridge do
   @doc """
   Store data in MCP memory for persistence across sessions.
   """
+  @spec store_in_memory(String.t() | atom(), term(), list()) :: term()
+  @doc """
+  Executes store in memory.
+
+iex> PVM.MCPBridge.store_in_memory(arg_1, arg_1, arg_1)
+    result
+
+iex> PVM.MCPBridge.store_in_memory(arg_2, arg_2, arg_2)
+    result
+
+iex> PVM.MCPBridge.store_in_memory(arg_3, arg_3, arg_3)
+    result
+  """
   def store_in_memory(key, value, opts \\ []) do
     MCPClient.call_tool("mcp__memory__store", %{
       key: key,
@@ -524,6 +732,19 @@ defmodule PVM.MCPBridge do
 
   @doc """
   Retrieve data from MCP memory.
+  """
+  @spec retrieve_from_memory(String.t() | atom()) :: term()
+  @doc """
+  Executes retrieve from memory.
+
+iex> PVM.MCPBridge.retrieve_from_memory(arg_1)
+    result
+
+iex> PVM.MCPBridge.retrieve_from_memory(arg_2)
+    result
+
+iex> PVM.MCPBridge.retrieve_from_memory(arg_3)
+    result
   """
   def retrieve_from_memory(key) do
     MCPClient.call_tool("mcp__memory__retrieve", %{key: key})

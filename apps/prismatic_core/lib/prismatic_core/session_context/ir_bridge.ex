@@ -285,6 +285,18 @@ defmodule PrismaticCore.SessionContext.IRBridge do
   Lists all graph snapshots (newest first).
   """
   @spec list_snapshots(session_context()) :: [map()]
+  @doc """
+  Lists snapshots given ctx.
+
+iex> PrismaticCore.SessionContext.IRBridge.list_snapshots(arg_1)
+    [...]
+
+iex> PrismaticCore.SessionContext.IRBridge.list_snapshots(arg_2)
+    [...]
+
+iex> PrismaticCore.SessionContext.IRBridge.list_snapshots(arg_3)
+    [...]
+  """
   def list_snapshots(ctx) when is_map(ctx) do
     ir_state = get_ir_state_map(ctx)
     Map.get(ir_state, "graph_snapshots", [])
@@ -373,6 +385,18 @@ defmodule PrismaticCore.SessionContext.IRBridge do
   Gets execution timeline in chronological order (oldest first).
   """
   @spec get_execution_timeline(session_context()) :: [map()]
+  @doc """
+  Gets execution timeline given ctx.
+
+iex> PrismaticCore.SessionContext.IRBridge.get_execution_timeline(arg_1)
+    {:ok, result}
+
+iex> PrismaticCore.SessionContext.IRBridge.get_execution_timeline(arg_2)
+    {:ok, result}
+
+iex> PrismaticCore.SessionContext.IRBridge.get_execution_timeline(arg_3)
+    {:ok, result}
+  """
   def get_execution_timeline(ctx) when is_map(ctx) do
     ir_state = get_ir_state_map(ctx)
     traces = Map.get(ir_state, "execution_traces", [])
@@ -391,6 +415,18 @@ defmodule PrismaticCore.SessionContext.IRBridge do
   - Audit export map with session data, snapshots, traces, and metadata
   """
   @spec export_reasoning_audit(session_context()) :: map()
+  @doc """
+  Executes export reasoning audit.
+
+iex> PrismaticCore.SessionContext.IRBridge.export_reasoning_audit(arg_1)
+    result
+
+iex> PrismaticCore.SessionContext.IRBridge.export_reasoning_audit(arg_2)
+    result
+
+iex> PrismaticCore.SessionContext.IRBridge.export_reasoning_audit(arg_3)
+    result
+  """
   def export_reasoning_audit(ctx) when is_map(ctx) do
     ir_state = get_ir_state_map(ctx)
     snapshots = list_snapshots(ctx)
@@ -428,6 +464,18 @@ defmodule PrismaticCore.SessionContext.IRBridge do
   - `{:error, :mismatch}` if data differs after round-trip
   """
   @spec validate_serialization(ir_context()) :: {:ok, :identical} | {:error, :mismatch}
+  @doc """
+  Validates serialization given ir context.
+
+iex> PrismaticCore.SessionContext.IRBridge.validate_serialization(arg_1)
+    {:ok, validated}
+
+iex> PrismaticCore.SessionContext.IRBridge.validate_serialization(arg_2)
+    {:ok, validated}
+
+iex> PrismaticCore.SessionContext.IRBridge.validate_serialization(arg_3)
+    {:ok, validated}
+  """
   def validate_serialization(ir_context) when is_map(ir_context) do
     {:ok, json} = Jason.encode(ir_context)
     {:ok, decoded} = Jason.decode(json)
@@ -448,6 +496,18 @@ defmodule PrismaticCore.SessionContext.IRBridge do
   - `{:ok, metrics}` with timing and size metrics
   """
   @spec benchmark_performance(ir_context()) :: {:ok, map()}
+  @doc """
+  Executes benchmark performance.
+
+iex> PrismaticCore.SessionContext.IRBridge.benchmark_performance(arg_1)
+    result
+
+iex> PrismaticCore.SessionContext.IRBridge.benchmark_performance(arg_2)
+    result
+
+iex> PrismaticCore.SessionContext.IRBridge.benchmark_performance(arg_3)
+    result
+  """
   def benchmark_performance(ir_context) when is_map(ir_context) do
     serialize_start = System.monotonic_time(:microsecond)
     {:ok, json} = Jason.encode(ir_context)

@@ -49,6 +49,19 @@ defmodule Mix.Tasks.Pvm.Baseline do
   @shortdoc "Establishes PVM performance baseline measurements"
 
   @impl Mix.Task
+  @spec run(list()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Pvm.Baseline.run(arg_1)
+    result
+
+iex> Mix.Tasks.Pvm.Baseline.run(arg_2)
+    result
+
+iex> Mix.Tasks.Pvm.Baseline.run(arg_3)
+    result
+  """
   def run(args) do
     # Start required applications
     Mix.Task.run("app.start")

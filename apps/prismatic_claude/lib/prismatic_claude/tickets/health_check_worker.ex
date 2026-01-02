@@ -21,6 +21,19 @@ defmodule PrismaticClaude.Tickets.HealthCheckWorker do
   alias PrismaticClaude.Tickets.TicketTracker
 
   @impl Oban.Worker
+  @spec perform(Oban.Job.t()) :: term()
+  @doc """
+  Executes perform.
+
+iex> PrismaticClaude.Tickets.HealthCheckWorker.perform(%Oban.Job{})
+    result
+
+iex> PrismaticClaude.Tickets.HealthCheckWorker.perform(%Oban.Job{})
+    result
+
+iex> PrismaticClaude.Tickets.HealthCheckWorker.perform(%Oban.Job{})
+    result
+  """
   def perform(%Oban.Job{args: %{"ticket_tracker_health" => "check"}}) do
     Logger.info("[HealthCheckWorker] Starting ticket health check")
 

@@ -110,6 +110,18 @@ defmodule PrismaticCore.Schema.Agent.Execution do
 
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
+  @doc """
+  Executes changeset.
+
+iex> PrismaticCore.Schema.Agent.Execution.changeset(arg_1, %{})
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.changeset(arg_2, %{})
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.changeset(arg_3, %{})
+    result
+  """
   def changeset(execution, attrs) do
     execution
     |> cast(attrs, [
@@ -146,6 +158,18 @@ defmodule PrismaticCore.Schema.Agent.Execution do
 
   """
   @spec start_changeset(t(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
+  @doc """
+  Starts changeset given execution.
+
+iex> PrismaticCore.Schema.Agent.Execution.start_changeset(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.start_changeset(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.start_changeset(arg_3, arg_3)
+    result
+  """
   def start_changeset(execution, timestamp \\ nil) do
     timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -171,6 +195,18 @@ defmodule PrismaticCore.Schema.Agent.Execution do
 
   """
   @spec complete_changeset(t(), map(), map(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
+  @doc """
+  Executes complete changeset.
+
+iex> PrismaticCore.Schema.Agent.Execution.complete_changeset(arg_1, arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.complete_changeset(arg_2, arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.complete_changeset(arg_3, arg_3, arg_3, arg_3)
+    result
+  """
   def complete_changeset(execution, output_data, metrics \\ %{}, timestamp \\ nil) do
     timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
     updated_metrics = calculate_final_metrics(execution, metrics, timestamp)
@@ -201,6 +237,18 @@ defmodule PrismaticCore.Schema.Agent.Execution do
 
   """
   @spec fail_changeset(t(), map(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
+  @doc """
+  Executes fail changeset.
+
+iex> PrismaticCore.Schema.Agent.Execution.fail_changeset(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.fail_changeset(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.fail_changeset(arg_3, arg_3, arg_3)
+    result
+  """
   def fail_changeset(execution, error_info, timestamp \\ nil) do
     timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
     updated_metrics = calculate_final_metrics(execution, %{}, timestamp)
@@ -229,6 +277,18 @@ defmodule PrismaticCore.Schema.Agent.Execution do
 
   """
   @spec cancel_changeset(t(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
+  @doc """
+  Executes cancel changeset.
+
+iex> PrismaticCore.Schema.Agent.Execution.cancel_changeset(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.cancel_changeset(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.cancel_changeset(arg_3, arg_3)
+    result
+  """
   def cancel_changeset(execution, timestamp \\ nil) do
     timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
     updated_metrics = calculate_final_metrics(execution, %{}, timestamp)
@@ -259,6 +319,18 @@ defmodule PrismaticCore.Schema.Agent.Execution do
 
   """
   @spec create(String.t(), String.t(), String.t(), map(), keyword()) :: Ecto.Changeset.t()
+  @doc """
+  Executes create.
+
+iex> PrismaticCore.Schema.Agent.Execution.create("id_1", "id_1", arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.create("id_2", "id_2", arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.create("id_3", "id_3", arg_3, arg_3, arg_3)
+    result
+  """
   def create(agent_id, task_id, task_type, input_data, opts \\ []) do
     attrs = %{
       agent_id: agent_id,
@@ -285,6 +357,18 @@ defmodule PrismaticCore.Schema.Agent.Execution do
 
   """
   @spec duration_ms(t()) :: integer() | nil
+  @doc """
+  Executes duration ms.
+
+iex> PrismaticCore.Schema.Agent.Execution.duration_ms(%nil{})
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.duration_ms(%nil{})
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.duration_ms(%nil{})
+    result
+  """
   def duration_ms(%__MODULE__{started_at: nil}), do: nil
   def duration_ms(%__MODULE__{completed_at: nil}), do: nil
 
@@ -352,6 +436,18 @@ defmodule PrismaticCore.Schema.Agent.Execution do
 
   """
   @spec deterministic_id(String.t()) :: String.t()
+  @doc """
+  Executes deterministic id.
+
+iex> PrismaticCore.Schema.Agent.Execution.deterministic_id("id_1")
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.deterministic_id("id_2")
+    result
+
+iex> PrismaticCore.Schema.Agent.Execution.deterministic_id("id_3")
+    result
+  """
   def deterministic_id(task_id) do
     PrismaticCore.Utils.UUID.from_domain("execution", task_id)
   end

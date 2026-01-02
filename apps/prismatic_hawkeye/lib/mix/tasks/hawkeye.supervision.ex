@@ -31,6 +31,19 @@ defmodule Mix.Tasks.Hawkeye.Supervision do
   ]
 
   @impl Mix.Task
+  @spec run(list()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Hawkeye.Supervision.run(arg_1)
+    result
+
+iex> Mix.Tasks.Hawkeye.Supervision.run(arg_2)
+    result
+
+iex> Mix.Tasks.Hawkeye.Supervision.run(arg_3)
+    result
+  """
   def run(args) do
     {opts, _} = OptionParser.parse!(args, switches: @switches)
 

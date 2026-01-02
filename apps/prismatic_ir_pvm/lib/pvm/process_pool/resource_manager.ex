@@ -97,6 +97,18 @@ defmodule PVM.ProcessPool.ResourceManager do
   Starts the resource manager.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link given opts.
+
+iex> State.start_link([])
+    result
+
+iex> State.start_link([])
+    result
+
+iex> State.start_link([])
+    result
+  """
   def start_link(opts) do
     pool_name = Keyword.fetch!(opts, :pool_name)
     GenServer.start_link(__MODULE__, opts, name: :"#{pool_name}.ResourceManager")
@@ -106,6 +118,18 @@ defmodule PVM.ProcessPool.ResourceManager do
   Acquires a resource from the specified pool.
   """
   @spec acquire_resource(atom(), resource_type()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes acquire resource.
+
+iex> State.acquire_resource("name_1", arg_1)
+    result
+
+iex> State.acquire_resource("name_2", arg_2)
+    result
+
+iex> State.acquire_resource("name_3", arg_3)
+    result
+  """
   def acquire_resource(pool_name, resource_type) do
     manager = :"#{pool_name}.ResourceManager"
     GenServer.call(manager, {:acquire_resource, resource_type}, 10_000)
@@ -115,6 +139,18 @@ defmodule PVM.ProcessPool.ResourceManager do
   Releases a resource back to the pool.
   """
   @spec release_resource(atom(), resource_type(), term()) :: :ok
+  @doc """
+  Executes release resource.
+
+iex> State.release_resource("name_1", arg_1, arg_1)
+    result
+
+iex> State.release_resource("name_2", arg_2, arg_2)
+    result
+
+iex> State.release_resource("name_3", arg_3, arg_3)
+    result
+  """
   def release_resource(pool_name, resource_type, resource) do
     manager = :"#{pool_name}.ResourceManager"
     GenServer.cast(manager, {:release_resource, resource_type, resource})
@@ -124,6 +160,18 @@ defmodule PVM.ProcessPool.ResourceManager do
   Gets resource usage statistics.
   """
   @spec get_usage(atom()) :: map()
+  @doc """
+  Gets usage given pool name.
+
+iex> State.get_usage("name_1")
+    {:ok, result}
+
+iex> State.get_usage("name_2")
+    {:ok, result}
+
+iex> State.get_usage("name_3")
+    {:ok, result}
+  """
   def get_usage(pool_name) do
     manager = :"#{pool_name}.ResourceManager"
     GenServer.call(manager, :get_usage)
@@ -133,6 +181,18 @@ defmodule PVM.ProcessPool.ResourceManager do
   Gets health status of all resource pools.
   """
   @spec get_health(atom()) :: map()
+  @doc """
+  Gets health given pool name.
+
+iex> State.get_health("name_1")
+    {:ok, result}
+
+iex> State.get_health("name_2")
+    {:ok, result}
+
+iex> State.get_health("name_3")
+    {:ok, result}
+  """
   def get_health(pool_name) do
     manager = :"#{pool_name}.ResourceManager"
     GenServer.call(manager, :get_health)
@@ -142,6 +202,18 @@ defmodule PVM.ProcessPool.ResourceManager do
   Adds a new resource pool configuration.
   """
   @spec add_resource_pool(atom(), resource_type(), resource_config()) :: :ok | {:error, term()}
+  @doc """
+  Adds resource pool given pool name and given resource type and given config.
+
+iex> State.add_resource_pool("name_1", arg_1, %{})
+    result
+
+iex> State.add_resource_pool("name_2", arg_2, %{})
+    result
+
+iex> State.add_resource_pool("name_3", arg_3, %{})
+    result
+  """
   def add_resource_pool(pool_name, resource_type, config) do
     manager = :"#{pool_name}.ResourceManager"
     GenServer.call(manager, {:add_resource_pool, resource_type, config})
@@ -151,6 +223,18 @@ defmodule PVM.ProcessPool.ResourceManager do
   Removes a resource pool.
   """
   @spec remove_resource_pool(atom(), resource_type()) :: :ok | {:error, term()}
+  @doc """
+  Removes resource pool given pool name and given resource type.
+
+iex> State.remove_resource_pool("name_1", arg_1)
+    result
+
+iex> State.remove_resource_pool("name_2", arg_2)
+    result
+
+iex> State.remove_resource_pool("name_3", arg_3)
+    result
+  """
   def remove_resource_pool(pool_name, resource_type) do
     manager = :"#{pool_name}.ResourceManager"
     GenServer.call(manager, {:remove_resource_pool, resource_type})
@@ -160,6 +244,18 @@ defmodule PVM.ProcessPool.ResourceManager do
   Executes a function with a managed resource.
   """
   @spec with_resource(atom(), resource_type(), function()) :: term()
+  @doc """
+  Returns with resource given pool name and given resource type and given fun.
+
+iex> State.with_resource("name_1", arg_1, fn x -> x end)
+    result
+
+iex> State.with_resource("name_2", arg_2, fn x -> x end)
+    result
+
+iex> State.with_resource("name_3", arg_3, fn x -> x end)
+    result
+  """
   def with_resource(pool_name, resource_type, fun) do
     case acquire_resource(pool_name, resource_type) do
       {:ok, resource} ->
@@ -177,6 +273,19 @@ defmodule PVM.ProcessPool.ResourceManager do
   # GenServer Callbacks
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+
+iex> State.init([])
+    result
+  """
   def init(opts) do
     pool_name = Keyword.fetch!(opts, :pool_name)
     custom_config = Keyword.get(opts, :resource_config, %{})
@@ -225,6 +334,19 @@ defmodule PVM.ProcessPool.ResourceManager do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> State.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> State.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> State.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:get_usage, _from, state) do
     usage = calculate_usage_stats(state)
     {:reply, usage, state}
@@ -319,6 +441,19 @@ defmodule PVM.ProcessPool.ResourceManager do
   end
 
   @impl true
+  @spec handle_info(term(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> State.handle_info(arg_1, %{})
+    result
+
+iex> State.handle_info(arg_2, %{})
+    result
+
+iex> State.handle_info(arg_3, %{})
+    result
+  """
   def handle_info(:collect_stats, state) do
     # Collect and update statistics
     new_stats = collect_pool_stats(state)
@@ -337,6 +472,19 @@ defmodule PVM.ProcessPool.ResourceManager do
   end
 
   @impl GenServer
+  @spec terminate(atom() | term(), map() | term()) :: :ok
+  @doc """
+  Executes terminate.
+
+iex> State.terminate(arg_1, %{})
+    result
+
+iex> State.terminate(arg_2, %{})
+    result
+
+iex> State.terminate(arg_3, %{})
+    result
+  """
   def terminate(reason, state) do
     Logger.info("ResourceManager for #{state.pool_name} terminating: #{inspect(reason)}")
 

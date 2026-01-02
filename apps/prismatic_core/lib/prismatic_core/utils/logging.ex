@@ -15,6 +15,18 @@ defmodule PrismaticCore.Utils.Logging do
   Logs a message at the specified level with metadata.
   """
   @spec log(log_level(), String.t(), map()) :: :ok
+  @doc """
+  Executes log.
+
+iex> PrismaticCore.Utils.Logging.log(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Logging.log(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Logging.log(arg_3, arg_3, arg_3)
+    result
+  """
   def log(level, msg, meta \\ %{}) when is_atom(level) and is_binary(msg) do
     context = get_context()
     full_meta = Map.merge(context, meta)
@@ -32,18 +44,66 @@ defmodule PrismaticCore.Utils.Logging do
 
   @doc "Logs a warning message with metadata."
   @spec warn(String.t(), map()) :: :ok
+  @doc """
+  Executes warn.
+
+iex> PrismaticCore.Utils.Logging.warn(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Logging.warn(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Logging.warn(arg_3, arg_3)
+    result
+  """
   def warn(msg, meta \\ %{}), do: log(:warn, msg, meta)
 
   @doc "Logs an error message with metadata."
   @spec error(String.t(), map()) :: :ok
+  @doc """
+  Executes error.
+
+iex> PrismaticCore.Utils.Logging.error(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Logging.error(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Logging.error(arg_3, arg_3)
+    result
+  """
   def error(msg, meta \\ %{}), do: log(:error, msg, meta)
 
   @doc "Logs an info message with metadata."
   @spec info(String.t(), map()) :: :ok
+  @doc """
+  Executes info.
+
+iex> PrismaticCore.Utils.Logging.info(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Logging.info(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Logging.info(arg_3, arg_3)
+    result
+  """
   def info(msg, meta \\ %{}), do: log(:info, msg, meta)
 
   @doc "Logs a debug message with metadata."
   @spec debug(String.t(), map()) :: :ok
+  @doc """
+  Executes debug.
+
+iex> PrismaticCore.Utils.Logging.debug(arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Logging.debug(arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Logging.debug(arg_3, arg_3)
+    result
+  """
   def debug(msg, meta \\ %{}), do: log(:debug, msg, meta)
 
   @doc """
@@ -51,6 +111,18 @@ defmodule PrismaticCore.Utils.Logging do
   The context metadata is automatically added to all log calls within the block.
   """
   @spec with_context(map(), (-> result)) :: result when result: any()
+  @doc """
+  Returns with context given context and given fun.
+
+iex> PrismaticCore.Utils.Logging.with_context(arg_1, fn x -> x end)
+    result
+
+iex> PrismaticCore.Utils.Logging.with_context(arg_2, fn x -> x end)
+    result
+
+iex> PrismaticCore.Utils.Logging.with_context(arg_3, fn x -> x end)
+    result
+  """
   def with_context(context, fun) when is_map(context) and is_function(fun, 0) do
     old_context = get_context()
     new_context = Map.merge(old_context, context)
@@ -67,6 +139,18 @@ defmodule PrismaticCore.Utils.Logging do
   Measures the execution time of a function and returns {result, duration_microseconds}.
   """
   @spec measure((-> result), keyword()) :: {result, non_neg_integer()} when result: any()
+  @doc """
+  Executes measure.
+
+iex> PrismaticCore.Utils.Logging.measure(fn x -> x end, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Logging.measure(fn x -> x end, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Logging.measure(fn x -> x end, arg_3)
+    result
+  """
   def measure(fun, opts \\ []) when is_function(fun, 0) do
     should_log = Keyword.get(opts, :log, true)
     start_time = System.monotonic_time(:microsecond)
@@ -90,6 +174,18 @@ defmodule PrismaticCore.Utils.Logging do
   Logs an exception with its stacktrace and generates an error_id for tracking.
   """
   @spec log_exception(Exception.t(), list(), map()) :: :ok
+  @doc """
+  Executes log exception.
+
+iex> PrismaticCore.Utils.Logging.log_exception(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Logging.log_exception(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Logging.log_exception(arg_3, arg_3, arg_3)
+    result
+  """
   def log_exception(exception, stacktrace, meta \\ %{}) do
     error_id = generate_id()
     formatted = Exception.format(:error, exception, stacktrace)
@@ -104,6 +200,18 @@ defmodule PrismaticCore.Utils.Logging do
   Logs an operation with start/complete tracking and duration measurement.
   """
   @spec log_operation(String.t(), (-> result), map()) :: result when result: any()
+  @doc """
+  Executes log operation.
+
+iex> PrismaticCore.Utils.Logging.log_operation("name_1", fn x -> x end, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Logging.log_operation("name_2", fn x -> x end, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Logging.log_operation("name_3", fn x -> x end, arg_3)
+    result
+  """
   def log_operation(name, fun, meta \\ %{}) when is_binary(name) and is_function(fun, 0) do
     operation_id = generate_id()
 

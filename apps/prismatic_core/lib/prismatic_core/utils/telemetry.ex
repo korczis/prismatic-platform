@@ -111,6 +111,18 @@ defmodule PrismaticCore.Utils.Telemetry do
 
   """
   @spec span(event_name(), metadata(), function()) :: telemetry_span()
+  @doc """
+  Executes span.
+
+iex> PrismaticCore.Utils.Telemetry.span(make_ref(), arg_1, fn x -> x end)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.span(make_ref(), arg_2, fn x -> x end)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.span(make_ref(), arg_3, fn x -> x end)
+    result
+  """
   def span(event_prefix, metadata \\ %{}, fun) when is_function(fun, 0) do
     start_time = System.monotonic_time()
     start_system_time = System.system_time()
@@ -173,6 +185,18 @@ defmodule PrismaticCore.Utils.Telemetry do
 
   """
   @spec increment(event_name(), metadata(), number()) :: :ok
+  @doc """
+  Executes increment.
+
+iex> PrismaticCore.Utils.Telemetry.increment("name_1", arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.increment("name_2", arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.increment("name_3", arg_3, arg_3)
+    result
+  """
   def increment(event_name, metadata \\ %{}, value \\ 1) do
     emit(event_name, %{value: value}, metadata)
   end
@@ -196,6 +220,18 @@ defmodule PrismaticCore.Utils.Telemetry do
 
   """
   @spec gauge(event_name(), number(), metadata()) :: :ok
+  @doc """
+  Executes gauge.
+
+iex> PrismaticCore.Utils.Telemetry.gauge("name_1", arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.gauge("name_2", arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.gauge("name_3", arg_3, arg_3)
+    result
+  """
   def gauge(event_name, value, metadata \\ %{}) do
     emit(event_name, %{value: value}, metadata)
   end
@@ -219,6 +255,18 @@ defmodule PrismaticCore.Utils.Telemetry do
 
   """
   @spec histogram(event_name(), number(), metadata()) :: :ok
+  @doc """
+  Executes histogram.
+
+iex> PrismaticCore.Utils.Telemetry.histogram("name_1", arg_1, arg_1)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.histogram("name_2", arg_2, arg_2)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.histogram("name_3", arg_3, arg_3)
+    result
+  """
   def histogram(event_name, value, metadata \\ %{}) do
     emit(event_name, %{value: value}, metadata)
   end
@@ -249,6 +297,18 @@ defmodule PrismaticCore.Utils.Telemetry do
 
   """
   @spec attach(String.t(), [event_name()], function()) :: :ok | {:error, :already_exists}
+  @doc """
+  Executes attach.
+
+iex> PrismaticCore.Utils.Telemetry.attach("id_1", arg_1, fn x -> x end)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.attach("id_2", arg_2, fn x -> x end)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.attach("id_3", arg_3, fn x -> x end)
+    result
+  """
   def attach(handler_id, events, handler_function) when is_function(handler_function, 4) do
     :telemetry.attach_many(handler_id, events, handler_function, nil)
   end
@@ -278,6 +338,18 @@ defmodule PrismaticCore.Utils.Telemetry do
 
   """
   @spec attach_many(String.t(), [event_name()], function()) :: :ok | {:error, :already_exists}
+  @doc """
+  Executes attach many.
+
+iex> PrismaticCore.Utils.Telemetry.attach_many("id_1", arg_1, fn x -> x end)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.attach_many("id_2", arg_2, fn x -> x end)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.attach_many("id_3", arg_3, fn x -> x end)
+    result
+  """
   def attach_many(handler_id, events, handler_function) when is_function(handler_function, 4) do
     :telemetry.attach_many(handler_id, events, handler_function, nil)
   end
@@ -295,6 +367,18 @@ defmodule PrismaticCore.Utils.Telemetry do
 
   """
   @spec detach(String.t()) :: :ok | {:error, :not_found}
+  @doc """
+  Executes detach.
+
+iex> PrismaticCore.Utils.Telemetry.detach("id_1")
+    result
+
+iex> PrismaticCore.Utils.Telemetry.detach("id_2")
+    result
+
+iex> PrismaticCore.Utils.Telemetry.detach("id_3")
+    result
+  """
   def detach(handler_id) do
     :telemetry.detach(handler_id)
   end
@@ -347,6 +431,18 @@ defmodule PrismaticCore.Utils.Telemetry do
 
   """
   @spec middleware(event_name(), function()) :: function()
+  @doc """
+  Executes middleware.
+
+iex> PrismaticCore.Utils.Telemetry.middleware(make_ref(), fn x -> x end)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.middleware(make_ref(), fn x -> x end)
+    result
+
+iex> PrismaticCore.Utils.Telemetry.middleware(make_ref(), fn x -> x end)
+    result
+  """
   def middleware(event_prefix, metadata_fun) when is_function(metadata_fun, 1) do
     fn args, fun ->
       metadata = metadata_fun.(args)
@@ -367,6 +463,18 @@ defmodule PrismaticCore.Utils.Telemetry do
 
   """
   @spec emit_startup(atom()) :: :ok
+  @doc """
+  Emits startup given app name.
+
+iex> PrismaticCore.Utils.Telemetry.emit_startup("name_1")
+    result
+
+iex> PrismaticCore.Utils.Telemetry.emit_startup("name_2")
+    result
+
+iex> PrismaticCore.Utils.Telemetry.emit_startup("name_3")
+    result
+  """
   def emit_startup(app_name) when is_atom(app_name) do
     system_info = %{
       elixir_version: System.version(),
@@ -396,6 +504,18 @@ defmodule PrismaticCore.Utils.Telemetry do
 
   """
   @spec emit_shutdown(atom()) :: :ok
+  @doc """
+  Emits shutdown given app name.
+
+iex> PrismaticCore.Utils.Telemetry.emit_shutdown("name_1")
+    result
+
+iex> PrismaticCore.Utils.Telemetry.emit_shutdown("name_2")
+    result
+
+iex> PrismaticCore.Utils.Telemetry.emit_shutdown("name_3")
+    result
+  """
   def emit_shutdown(app_name) when is_atom(app_name) do
     emit(
       [:prismatic, app_name, :application, :shutdown],

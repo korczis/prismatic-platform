@@ -56,6 +56,18 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   ```
   """
   @spec launch_society(map()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes launch society.
+
+iex> PrismaticClaude.Societies.Orchestrator.launch_society(arg_1)
+    result
+
+iex> PrismaticClaude.Societies.Orchestrator.launch_society(arg_2)
+    result
+
+iex> PrismaticClaude.Societies.Orchestrator.launch_society(arg_3)
+    result
+  """
   def launch_society(plan) do
     with :ok <- validate_plan(plan),
          {:ok, session_id} <- start_orchestration_session(plan) do
@@ -78,6 +90,18 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   Get current status of a society orchestration session.
   """
   @spec get_status(String.t()) :: {:ok, map()} | {:error, :not_found}
+  @doc """
+  Gets status given session id.
+
+iex> PrismaticClaude.Societies.Orchestrator.get_status("id_1")
+    {:ok, result}
+
+iex> PrismaticClaude.Societies.Orchestrator.get_status("id_2")
+    {:ok, result}
+
+iex> PrismaticClaude.Societies.Orchestrator.get_status("id_3")
+    {:ok, result}
+  """
   def get_status(session_id) do
     case Storage.get(@storage_base, "#{session_id}/status.json") do
       {:ok, status_json} -> {:ok, Jason.decode!(status_json)}
@@ -89,6 +113,18 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   Cancel an active society orchestration session.
   """
   @spec cancel_session(String.t()) :: :ok | {:error, term()}
+  @doc """
+  Executes cancel session.
+
+iex> PrismaticClaude.Societies.Orchestrator.cancel_session("id_1")
+    result
+
+iex> PrismaticClaude.Societies.Orchestrator.cancel_session("id_2")
+    result
+
+iex> PrismaticClaude.Societies.Orchestrator.cancel_session("id_3")
+    result
+  """
   def cancel_session(session_id) do
     GenServer.call(__MODULE__, {:cancel_session, session_id}, 30_000)
   end
@@ -104,11 +140,36 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   # GenServer Implementation
 
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticClaude.Societies.Orchestrator.start_link(arg_1)
+    result
+
+iex> PrismaticClaude.Societies.Orchestrator.start_link(arg_2)
+    result
+
+iex> PrismaticClaude.Societies.Orchestrator.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticClaude.Societies.Orchestrator.init([])
+    result
+
+iex> PrismaticClaude.Societies.Orchestrator.init([])
+    result
+
+iex> PrismaticClaude.Societies.Orchestrator.init([])
+    result
+  """
   def init(_opts) do
     # Subscribe to launcher events for progress tracking
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "launcher:progress")
@@ -154,6 +215,19 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticClaude.Societies.Orchestrator.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticClaude.Societies.Orchestrator.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticClaude.Societies.Orchestrator.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:list_active_sessions, _from, state) do
     sessions = state.active_sessions |> Map.values() |> Enum.map(&session_summary/1)
     {:reply, sessions, state}

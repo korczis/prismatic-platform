@@ -104,6 +104,18 @@ defmodule PrismaticClaude.Repo do
 
   @doc false
   @spec generate_id(module()) :: binary()
+  @doc """
+  Executes generate id.
+
+iex> PrismaticClaude.Repo.generate_id(arg_1)
+    result
+
+iex> PrismaticClaude.Repo.generate_id(arg_2)
+    result
+
+iex> PrismaticClaude.Repo.generate_id(arg_3)
+    result
+  """
   def generate_id(schema) when is_atom(schema) do
     ensure_tables()
     table_name = get_table_name(schema)
@@ -187,6 +199,18 @@ defmodule PrismaticClaude.Repo do
   Raises if more than one entry.
   """
   @spec one(queryable :: Ecto.Queryable.t(), opts :: keyword()) :: Ecto.Schema.t() | nil
+  @doc """
+  Executes one.
+
+iex> PrismaticClaude.Repo.one(arg_1, arg_1)
+    result
+
+iex> PrismaticClaude.Repo.one(arg_2, arg_2)
+    result
+
+iex> PrismaticClaude.Repo.one(arg_3, arg_3)
+    result
+  """
   def one(queryable, opts \\ [])
 
   def one(queryable, opts) when is_atom(queryable) do
