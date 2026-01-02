@@ -65,8 +65,6 @@ defmodule Prismatic.Quantum.QuantumRollback do
   use GenServer
   require Logger
 
-  alias Prismatic.SafetyTheorems.TheoremBehaviour
-
   # Configuration
   @ets_table :quantum_rollback_checkpoints
   @wal_table :quantum_rollback_wal

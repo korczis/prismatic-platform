@@ -1,10 +1,35 @@
 defmodule Prismatic.SafetyTheorems.TheoremBehaviour do
   @moduledoc """
-  GENERATION 18 SAFETY THEOREM BEHAVIOUR
+  GENERATION 18/19 SAFETY THEOREM BEHAVIOUR
 
   Defines the interface that all safety theorems must implement.
   This behaviour ensures consistent verification, property testing,
   and runtime validation across all safety theorems.
+
+  ## Generation 18 Theorems (Foundation)
+
+  1. `HumanOverridePreservation` - Axiom: Human override always available
+  2. `QualityPreservation` - Quality never degrades below floor
+  3. `SafetyBoundedness` - All metrics within configured bounds
+  4. `RegressionPrevention` - No regressions from evolutions
+  5. `TerminationGuarantee` - All operations terminate
+
+  ## Generation 19 Theorems (Advanced Safety)
+
+  1. `QuantumSafetyCoherence` - Safety preserved across quantum collapse
+     Formal: forall(q : QuantumState), safe(q) -> safe(collapse(q))
+
+  2. `CrossSessionInvariance` - Safety invariants persist across sessions
+     Formal: forall(s1, s2 : Session), safety_invariants(s1) = safety_invariants(s2)
+
+  3. `ZeroDowntimeGuarantee` - Evolution never interrupts availability
+     Formal: forall(e : Evolution), service_available_during(e) = true
+
+  4. `MultiDimensionalBoundedness` - Evolution bounded in all 7 consciousness dimensions
+     Formal: forall(d : Dimension), evolution_delta(d) <= MAX_SAFE_DELTA(d)
+
+  5. `PlanetaryConsensusConvergence` - Global AI consensus converges safely
+     Formal: forall(agents : GlobalAINetwork), consensus_converges_safely(agents)
 
   ## Required Callbacks
 
