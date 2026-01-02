@@ -10,14 +10,12 @@ defmodule PrismaticLean.Application do
   @doc """
   Executes start.
 
-iex> PrismaticLean.Application.start(arg_1, arg_1)
-    result
+  ## Examples
 
-iex> PrismaticLean.Application.start(arg_2, arg_2)
-    result
+      iex> {:ok, _pid} = PrismaticLean.Application.start(:normal, [])
+      iex> is_pid(_pid)
+      true
 
-iex> PrismaticLean.Application.start(arg_3, arg_3)
-    result
   """
   def start(_type, _args) do
     children = [
