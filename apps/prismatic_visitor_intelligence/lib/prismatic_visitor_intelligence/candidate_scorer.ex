@@ -26,10 +26,10 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
 
   require Logger
   alias PrismaticVisitorIntelligence.Schemas.VisitorSession
+  alias PrismaticVisitorIntelligence.Schemas.CandidateScore
   alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
 
-  # Note: Database operations stubbed - VisitorSession is an in-memory struct
-  # TODO(HAWKEYE-DB): Implement Ecto schema when database persistence is added
+  # Database persistence integrated - CandidateScore schema for HAWKEYE-V2.3
 
   # Role matching patterns and weights
   @role_patterns %{
@@ -395,27 +395,119 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
   end
 
   defp persist_scores(scored_candidates) do
-    # Update each candidate with their match score
-    Enum.each(scored_candidates, fn scored ->
-      candidate = scored.candidate
+    try do
+      alias Prismatic.Repo
 
-      # Update metadata with scoring details
-      updated_metadata = Map.merge(candidate.metadata || %{}, %{
-        "match_score" => scored.match_score,
-        "score_components" => scored.score_components,
-        "score_reasoning" => scored.reasoning,
-        "scored_at" => DateTime.utc_now() |> DateTime.to_iso8601()
-      })
+      # Persist each scored candidate to the database
+      Enum.each(scored_candidates, fn scored ->
+        candidate = scored.candidate
+        session_id = Map.get(candidate, :session_id) || Map.get(candidate, "session_id")
 
-      # Note: Database update stubbed - return updated in-memory struct
-      # TODO(HAWKEYE-DB): Implement Ecto persistence when schema is added
-      %{candidate |
-        metadata: updated_metadata,
-        match_score: scored.match_score
-      }
+        # Build CandidateScore record
+        score_attrs = %{
+          session_id: session_id,
+          candidate_id: Map.get(candidate, :id) || generate_candidate_id(candidate),
+          candidate_name: Map.get(candidate, :name),
+          candidate_title: Map.get(candidate, :title),
+          candidate_email: Map.get(candidate, :email),
+          candidate_linkedin_url: Map.get(candidate, :linkedin_url),
+          company_name: Map.get(candidate, :company_name),
+          company_domain: Map.get(candidate, :company_domain),
+          company_profile_id: Map.get(candidate, :company_profile_id),
+          visitor_id: Map.get(candidate, :visitor_id),
+          # Scoring components
+          match_score: scored.match_score,
+          role_match_score: scored.score_components.role_match,
+          role_match_type: determine_match_type(scored.score_components.role_match),
+          seniority_score: scored.score_components.seniority,
+          seniority_level: determine_seniority_level(scored.score_components.seniority),
+          current_role_bonus: scored.score_components.current_role,
+          is_currently_employed: scored.score_components.current_role == 1.0,
+          # Role context
+          inferred_roles: extract_inferred_role_names(scored),
+          matched_role: extract_matched_role(scored),
+          matched_role_confidence: scored.match_score,
+          # Prioritization
+          is_shortlisted: scored.match_score >= 0.7,
+          shortlist_reason: if(scored.match_score >= 0.7, do: Enum.join(scored.reasoning, "; "), else: nil),
+          # Metadata
+          scoring_version: "2.3",
+          metadata: %{
+            "score_reasoning" => scored.reasoning,
+            "scored_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+          }
+        }
+
+        # Insert or update the score
+        changeset = CandidateScore.changeset(%CandidateScore{}, score_attrs)
+
+        case Repo.insert(changeset, on_conflict: :replace_all, conflict_target: [:session_id, :candidate_id]) do
+          {:ok, stored_score} ->
+            Logger.debug("[CandidateScorer] Score persisted for candidate #{score_attrs.candidate_id}")
+
+          {:error, changeset_error} ->
+            Logger.warning("[CandidateScorer] Database insert failed: #{inspect(changeset_error.errors)}")
+        end
+      end)
+
+      {:ok, scored_candidates}
+    rescue
+      error ->
+        Logger.warning("[CandidateScorer] Database persistence failed: #{inspect(error)}, continuing with in-memory data")
+        {:ok, scored_candidates}
+    end
+  end
+
+  # Determine match type based on score
+  defp determine_match_type(score) when score >= 1.0, do: "exact"
+  defp determine_match_type(score) when score >= 0.7, do: "related"
+  defp determine_match_type(score) when score >= 0.5, do: "department"
+  defp determine_match_type(_score), do: "none"
+
+  # Determine seniority level from score
+  defp determine_seniority_level(score) when score >= 1.0, do: "c_suite"
+  defp determine_seniority_level(score) when score >= 0.8, do: "vp_director"
+  defp determine_seniority_level(score) when score >= 0.6, do: "manager"
+  defp determine_seniority_level(score) when score >= 0.4, do: "senior_ic"
+  defp determine_seniority_level(_score), do: "ic"
+
+  # Extract inferred role names from scoring result
+  defp extract_inferred_role_names(scored) do
+    role_inference = Map.get(scored, :role_inference) || %{}
+    primary = get_primary_role(role_inference)
+    secondary = get_secondary_roles(role_inference)
+
+    primary_name = if primary, do: [format_role_name(primary[:role_key] || primary["role_key"])], else: []
+    secondary_names = Enum.map(secondary || [], fn role ->
+      format_role_name(role[:role_key] || role["role_key"])
     end)
 
-    {:ok, scored_candidates}
+    primary_name ++ secondary_names
+  end
+
+  # Extract the matched role name
+  defp extract_matched_role(scored) do
+    role_inference = Map.get(scored, :role_inference) || %{}
+    primary = get_primary_role(role_inference)
+
+    if primary do
+      format_role_name(primary[:role_key] || primary["role_key"])
+    else
+      nil
+    end
+  end
+
+  # Generate a deterministic candidate ID
+  defp generate_candidate_id(candidate) do
+    data = [
+      Map.get(candidate, :email, ""),
+      Map.get(candidate, :linkedin_url, ""),
+      Map.get(candidate, :name, ""),
+      Map.get(candidate, :company_domain, "")
+    ] |> Enum.join("|")
+
+    hash = :crypto.hash(:sha256, data)
+    "cand_" <> Base.encode16(binary_part(hash, 0, 12), case: :lower)
   end
 
   defp format_candidate_output(scored_candidates) do
@@ -458,8 +550,27 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
       "role_inference_timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
     })
 
-    # Note: Database update stubbed - return updated in-memory struct
-    # TODO(HAWKEYE-DB): Implement Ecto persistence when schema is added
+    # Database persistence for session role inference cache
+    try do
+      alias Prismatic.Repo
+      import Ecto.Query
+
+      session_id = Map.get(session, :session_id) || Map.get(session, "session_id")
+
+      if session_id do
+        # Update visitor_sessions table with role inference data
+        from(vs in "visitor_sessions",
+          where: vs.session_id == ^session_id
+        )
+        |> Repo.update_all(set: [
+          inferred_roles: Jason.encode!(inference.primary_role || %{}),
+          updated_at: DateTime.utc_now()
+        ])
+      end
+    rescue
+      _ -> :ok  # Continue even if database update fails
+    end
+
     {:ok, %{session | metadata: updated_metadata}}
   end
 

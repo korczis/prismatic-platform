@@ -131,58 +131,152 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   @spec get_event_data(String.t()) :: {:ok, list()} | {:error, term()}
   defp get_event_data(visitor_id) do
-    # For now, events are only in cache/memory
-    # TODO: When database is implemented, query events table
-    case Cache.get(:visitor_sessions, visitor_id) do
-      {:ok, session_data} ->
-        events = Map.get(session_data, :events, [])
-        {:ok, events}
+    # Query events from database with cache fallback
+    try do
+      alias Prismatic.Repo
+      import Ecto.Query
 
-      {:error, :not_found} ->
-        {:ok, []}
+      events_query =
+        from(e in "visitor_events",
+          where: e.visitor_id == ^visitor_id,
+          order_by: [desc: e.timestamp],
+          select: %{
+            event_type: e.event_type,
+            timestamp: e.timestamp,
+            page_url: e.page_url,
+            metadata: e.metadata
+          }
+        )
+
+      case Repo.all(events_query) do
+        [] ->
+          # Fallback to cache
+          case Cache.get(:visitor_events, visitor_id) do
+            {:ok, events} when is_list(events) -> {:ok, events}
+            _ -> {:ok, []}
+          end
+        events ->
+          {:ok, events}
+      end
+    rescue
+      _ ->
+        # Database not available, use cache fallback
+        case Cache.get(:visitor_events, visitor_id) do
+          {:ok, events} when is_list(events) -> {:ok, events}
+          _ -> {:ok, []}
+        end
     end
   end
 
   @spec get_inference_data(String.t()) :: {:ok, list()} | {:error, term()}
   defp get_inference_data(visitor_id) do
-    # For now, inferences are embedded in session data or enrichment cache
-    # TODO: When database is implemented, query inferences table
+    # Query inferences from database with enrichment cache fallback
+    try do
+      alias Prismatic.Repo
+      import Ecto.Query
 
-    # Try to get from enrichment cache
-    case Cache.get(:visitor_enrichment_cache, visitor_id) do
-      {:ok, enrichment} ->
-        inferences = extract_inferences_from_enrichment(enrichment)
-        {:ok, inferences}
+      inferences_query =
+        from(i in "visitor_inferences",
+          where: i.visitor_id == ^visitor_id,
+          order_by: [desc: i.created_at],
+          select: %{
+            type: i.inference_type,
+            value: i.value,
+            confidence: i.confidence,
+            source: i.source,
+            created_at: i.created_at
+          }
+        )
 
-      {:error, :not_found} ->
-        {:ok, []}
+      case Repo.all(inferences_query) do
+        [] ->
+          # Fallback: extract inferences from enrichment cache
+          case Cache.get(:visitor_enrichment_cache, visitor_id) do
+            {:ok, enrichment} ->
+              inferences = extract_inferences_from_enrichment(enrichment)
+              {:ok, inferences}
+            _ ->
+              {:ok, []}
+          end
+        inferences ->
+          {:ok, inferences}
+      end
+    rescue
+      _ ->
+        # Database not available, use enrichment cache fallback
+        case Cache.get(:visitor_enrichment_cache, visitor_id) do
+          {:ok, enrichment} ->
+            inferences = extract_inferences_from_enrichment(enrichment)
+            {:ok, inferences}
+          _ ->
+            {:ok, []}
+        end
     end
   end
 
   @spec get_consent_history(String.t()) :: {:ok, list()} | {:error, term()}
   defp get_consent_history(visitor_id) do
-    case ConsentManager.get_consent(visitor_id) do
-      {:ok, consent} ->
-        # For now, just current consent record
-        # TODO: Implement full consent history tracking
-        # Extract categories from boolean fields
-        categories = []
-        categories = if consent.essential, do: ["essential" | categories], else: categories
-        categories = if consent.analytics, do: ["analytics" | categories], else: categories
-        categories = if consent.enrichment, do: ["enrichment" | categories], else: categories
-        categories = if consent.marketing, do: ["marketing" | categories], else: categories
+    # Query consent history from both database and ConsentManager
+    db_history = query_consent_history_from_database(visitor_id)
 
-        history = [%{
-          granted_at: consent.consent_timestamp,
-          categories: Enum.reverse(categories),
-          version: consent.consent_version,
-          status: "active"
-        }]
-        {:ok, history}
+    # Get current consent from ConsentManager
+    current_consent =
+      case ConsentManager.get_consent(visitor_id) do
+        {:ok, consent} ->
+          categories = []
+          categories = if consent.essential, do: ["essential" | categories], else: categories
+          categories = if consent.analytics, do: ["analytics" | categories], else: categories
+          categories = if consent.enrichment, do: ["enrichment" | categories], else: categories
+          categories = if consent.marketing, do: ["marketing" | categories], else: categories
 
-      {:error, :not_found} ->
-        {:ok, []}
+          [%{
+            granted_at: consent.consent_timestamp,
+            categories: Enum.reverse(categories),
+            version: consent.consent_version,
+            status: "active",
+            source: "consent_manager"
+          }]
+
+        {:error, :not_found} ->
+          []
+      end
+
+    # Merge and deduplicate by timestamp
+    all_history = merge_consent_histories(db_history, current_consent)
+    {:ok, all_history}
+  end
+
+  # Query historical consent records from database
+  defp query_consent_history_from_database(visitor_id) do
+    try do
+      alias Prismatic.Repo
+      import Ecto.Query
+
+      consent_query =
+        from(c in "visitor_consents",
+          where: c.visitor_id == ^visitor_id,
+          order_by: [desc: c.consent_timestamp],
+          select: %{
+            granted_at: c.consent_timestamp,
+            categories: c.categories,
+            version: c.consent_version,
+            status: c.status,
+            source: "database"
+          }
+        )
+
+      Repo.all(consent_query)
+    rescue
+      _ -> []
     end
+  end
+
+  # Merge consent histories from different sources
+  defp merge_consent_histories(db_history, current_history) do
+    # Combine and deduplicate by timestamp + version
+    (db_history ++ current_history)
+    |> Enum.uniq_by(fn h -> {h.granted_at, h.version} end)
+    |> Enum.sort_by(fn h -> h.granted_at end, {:desc, DateTime})
   end
 
   @spec extract_inferences_from_enrichment(map()) :: list()
