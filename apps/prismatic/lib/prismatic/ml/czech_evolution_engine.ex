@@ -69,6 +69,9 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   alias Axon
   # alias Nx.Tensor
 
+  # Real genetic algorithm implementation
+  alias Prismatic.AutoCrawler.ML.GeneticAlgorithm, as: GA
+
   # Evolution every 8 hours
   @evolution_cycle_interval :timer.hours(8)
   # Retrain when we have 1000+ new samples
@@ -588,98 +591,186 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   end
 
   defp evolve_population(population, performance_analysis, {registry, pattern_type}) do
-    # 1. Update fitness scores based on performance
-    updated_population =
-      update_fitness_scores(population, performance_analysis, registry, pattern_type)
+    # Convert legacy population format to GA format
+    ga_population = convert_to_ga_format(population)
 
-    # 2. Selection - choose parents
-    parents = select_parents(updated_population)
+    # Define fitness function based on performance analysis
+    fitness_fn = fn chromosome ->
+      evaluate_pattern_fitness(chromosome, performance_analysis, registry, pattern_type)
+    end
 
-    # 3. Crossover - create offspring
-    offspring = create_offspring(parents)
+    # Use real genetic algorithm with proper configuration
+    ga_config = [
+      population_size: @genetic_population_size,
+      elite_count: 2,
+      tournament_size: 3,
+      crossover_rate: @crossover_rate,
+      mutation_rate: @mutation_rate,
+      adaptive_mutation: true,
+      diversity_threshold: 0.15
+    ]
 
-    # 4. Mutation - introduce variations
-    mutated_offspring = mutate_offspring(offspring)
+    case GA.evolve_generation(ga_population, fitness_fn, ga_config) do
+      {:ok, evolved_ga_population, stats} ->
+        Logger.debug(
+          "Evolution for #{registry}/#{pattern_type}: " <>
+            "best=#{Float.round(stats.best_fitness, 3)}, " <>
+            "avg=#{Float.round(stats.avg_fitness, 3)}, " <>
+            "diversity=#{Float.round(stats.diversity, 3)}"
+        )
 
-    # 5. Replace worst performers
-    new_population = replace_worst_performers(updated_population, mutated_offspring)
+        # Convert back to legacy format
+        convert_from_ga_format(evolved_ga_population)
 
-    # 6. Age the population
-    Enum.map(new_population, fn individual ->
-      %{individual | age: individual.age + 1}
-    end)
-  end
-
-  defp update_fitness_scores(population, _performance_analysis, _registry, _pattern_type) do
-    # Update fitness based on real-world performance
-    # Placeholder implementation
-    population
-  end
-
-  defp select_parents(population) do
-    # Tournament selection
-    population
-    |> Enum.sort_by(& &1.fitness, :desc)
-    |> Enum.take(div(length(population), 2))
-  end
-
-  defp create_offspring(parents) do
-    # Create offspring through crossover
-    parents
-    |> Enum.chunk_every(2)
-    |> Enum.flat_map(fn
-      [parent1, parent2] -> crossover(parent1, parent2)
-      # Odd number case
-      [parent] -> [parent]
-    end)
-  end
-
-  defp crossover(parent1, parent2) do
-    if :rand.uniform() < @crossover_rate do
-      # Perform crossover
-      child_pattern = combine_patterns(parent1.pattern, parent2.pattern)
-
-      child = %{
-        id: generate_pattern_id(),
-        pattern: child_pattern,
-        fitness: (parent1.fitness + parent2.fitness) / 2,
-        age: 0,
-        mutations: 0
-      }
-
-      [child]
-    else
-      [parent1, parent2]
+      {:error, reason} ->
+        Logger.warning("Evolution failed for #{registry}/#{pattern_type}: #{inspect(reason)}")
+        # Return aged population on error
+        Enum.map(population, fn ind -> %{ind | age: ind.age + 1} end)
     end
   end
 
-  defp mutate_offspring(offspring) do
-    Enum.map(offspring, fn individual ->
-      if :rand.uniform() < @mutation_rate do
-        mutated_pattern = mutate_pattern(individual.pattern)
-
-        %{
-          individual
-          | pattern: mutated_pattern,
-            mutations: individual.mutations + 1
-        }
-      else
-        individual
-      end
+  defp convert_to_ga_format(population) do
+    Enum.map(population, fn ind ->
+      %{
+        id: ind.id,
+        chromosome: pattern_to_chromosome(ind.pattern),
+        fitness: ind.fitness,
+        age: ind.age,
+        parent_ids: []
+      }
     end)
   end
 
-  defp replace_worst_performers(population, offspring) do
-    combined = population ++ offspring
-
-    combined
-    |> Enum.sort_by(& &1.fitness, :desc)
-    |> Enum.take(@genetic_population_size)
+  defp convert_from_ga_format(ga_population) do
+    Enum.map(ga_population, fn ind ->
+      %{
+        id: ind.id,
+        pattern: chromosome_to_pattern(ind.chromosome),
+        fitness: ind.fitness,
+        age: ind.age,
+        mutations: 0
+      }
+    end)
   end
 
-  defp evolve_genetic_patterns(populations, _pattern_data) do
-    # Evolve populations based on new pattern data
+  defp pattern_to_chromosome(pattern) do
+    %{
+      confidence: pattern.confidence,
+      selector_count: length(pattern.selectors || []),
+      regex_complexity: estimate_regex_complexity(pattern.regex),
+      has_regex: pattern.regex != nil,
+      has_selectors: not Enum.empty?(pattern.selectors || [])
+    }
+  end
+
+  defp chromosome_to_pattern(chromosome) do
+    %{
+      regex: if(chromosome.has_regex, do: generate_random_regex(), else: nil),
+      selectors: generate_random_selectors_n(chromosome.selector_count),
+      confidence: clamp(chromosome.confidence, 0.0, 1.0)
+    }
+  end
+
+  defp estimate_regex_complexity(nil), do: 0.0
+
+  defp estimate_regex_complexity(regex) do
+    pattern = Regex.source(regex)
+    # Estimate complexity based on pattern length and special chars
+    base = min(String.length(pattern) / 20.0, 1.0)
+    special_chars = length(Regex.scan(~r/[\[\]\(\)\*\+\?\{\}\\]/, pattern))
+    complexity = base + special_chars * 0.05
+    min(complexity, 1.0)
+  end
+
+  defp generate_random_selectors_n(count) when count <= 0, do: []
+
+  defp generate_random_selectors_n(count) do
+    all_selectors = [
+      ".company-name",
+      "#ico",
+      "td:nth-child(2)",
+      ".legal-form",
+      ".address",
+      "#registration-number",
+      ".date-founded",
+      "span.status"
+    ]
+
+    Enum.take_random(all_selectors, min(count, length(all_selectors)))
+  end
+
+  defp clamp(value, min_val, max_val) do
+    value
+    |> max(min_val)
+    |> min(max_val)
+  end
+
+  defp evaluate_pattern_fitness(chromosome, performance_analysis, _registry, _pattern_type) do
+    # Base fitness from confidence
+    base_fitness = chromosome.confidence * 0.4
+
+    # Complexity bonus (moderate complexity is good)
+    complexity = chromosome.regex_complexity
+    complexity_bonus = if complexity > 0.2 and complexity < 0.8, do: 0.2, else: 0.1
+
+    # Selector coverage
+    selector_count = chromosome.selector_count
+    selector_bonus = min(selector_count * 0.05, 0.2)
+
+    # Performance-based adjustment
+    success_rate = Map.get(performance_analysis, :success_rate, 0.5)
+    performance_bonus = success_rate * 0.2
+
+    # Calculate total fitness
+    total = base_fitness + complexity_bonus + selector_bonus + performance_bonus
+
+    # Add some noise for exploration
+    noise = :rand.normal() * 0.05
+
+    clamp(total + noise, 0.0, 1.0)
+  end
+
+  defp evolve_genetic_patterns(populations, pattern_data) do
+    # Evolve populations based on new pattern effectiveness data
+    pattern_type = Map.get(pattern_data, :type, :html_extraction)
+    effectiveness = Map.get(pattern_data, :effectiveness, 0.5)
+
+    # Update fitness for matching populations
     populations
+    |> Enum.map(fn {{registry, ptype}, population} ->
+      if ptype == pattern_type do
+        # Boost fitness for patterns similar to effective one
+        updated_population =
+          Enum.map(population, fn ind ->
+            if similar_pattern?(ind.pattern, pattern_data.data) do
+              %{ind | fitness: min(ind.fitness + effectiveness * 0.1, 1.0)}
+            else
+              ind
+            end
+          end)
+
+        {{registry, ptype}, updated_population}
+      else
+        {{registry, ptype}, population}
+      end
+    end)
+    |> Map.new()
+  end
+
+  defp similar_pattern?(pattern1, pattern2) do
+    # Simple similarity check based on shared selectors
+    selectors1 = MapSet.new(pattern1.selectors || [])
+    selectors2 = MapSet.new(pattern2[:selectors] || [])
+
+    intersection = MapSet.intersection(selectors1, selectors2)
+    union = MapSet.union(selectors1, selectors2)
+
+    if MapSet.size(union) == 0 do
+      false
+    else
+      jaccard = MapSet.size(intersection) / MapSet.size(union)
+      jaccard > 0.3
+    end
   end
 
   ## Helper Functions
