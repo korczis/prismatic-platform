@@ -393,17 +393,17 @@ defmodule Mix.Tasks.Hawkeye.Tenants do
   ## Parsing Helpers
 
   defp parse_create_opts(opts) do
-    name = OptionParser.parse(opts, strict: [name: :string])
-           |> elem(0)
-           |> Keyword.get(:name)
+    parsed_name = OptionParser.parse(opts, strict: [name: :string])
+                  |> elem(0)
+    name = Keyword.get(parsed_name, :name)
 
-    slug = OptionParser.parse(opts, strict: [slug: :string])
-           |> elem(0)
-           |> Keyword.get(:slug)
+    parsed_slug = OptionParser.parse(opts, strict: [slug: :string])
+                  |> elem(0)
+    slug = Keyword.get(parsed_slug, :slug)
 
-    plan = OptionParser.parse(opts, strict: [plan: :string])
-           |> elem(0)
-           |> Keyword.get(:plan, "professional")
+    parsed_plan = OptionParser.parse(opts, strict: [plan: :string])
+                  |> elem(0)
+    plan = Keyword.get(parsed_plan, :plan, "professional")
            |> String.to_existing_atom()
 
     case {name, slug} do
@@ -428,7 +428,12 @@ defmodule Mix.Tasks.Hawkeye.Tenants do
       email: :string
     ])
 
-    case {parsed[:name], parsed[:slug], parsed[:email]} do
+    name = Keyword.get(parsed, :name)
+    slug = Keyword.get(parsed, :slug)
+    email = Keyword.get(parsed, :email)
+    plan = Keyword.get(parsed, :plan, "professional")
+
+    case {name, slug, email} do
       {nil, _, _} -> {:error, "--name required"}
       {_, nil, _} -> {:error, "--slug required"}
       {_, _, nil} -> {:error, "--email required"}
@@ -436,7 +441,7 @@ defmodule Mix.Tasks.Hawkeye.Tenants do
         {:ok, %{
           name: name,
           slug: slug,
-          plan: String.to_existing_atom(parsed[:plan] || "professional"),
+          plan: String.to_existing_atom(plan),
           admin_email: email,
           admin_password: generate_password()
         }}

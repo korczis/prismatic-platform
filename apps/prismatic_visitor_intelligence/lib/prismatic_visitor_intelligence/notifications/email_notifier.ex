@@ -30,12 +30,12 @@ defmodule PrismaticVisitorIntelligence.Notifications.EmailNotifier do
     user_name = Keyword.get(options, :user_name)
 
     # Extract key information from visitor data
-    ip_address = get_in(visitor_data, [:ip_info, :ip]) || visitor_data[:ip] || "Unknown IP"
+    ip_address = get_in(visitor_data, [:ip_info, :ip]) || Map.get(visitor_data, :ip) || "Unknown IP"
     city = get_in(visitor_data, [:ip_info, :city]) || "Unknown"
     country = get_in(visitor_data, [:ip_info, :country]) || "Unknown"
     company_name = get_in(visitor_data, [:company, :name]) || "Unknown Company"
     company_domain = get_in(visitor_data, [:company, :domain]) || "N/A"
-    enrichment_timestamp = visitor_data[:enriched_at] || DateTime.utc_now()
+    enrichment_timestamp = Map.get(visitor_data, :enriched_at) || DateTime.utc_now()
 
     # Format timestamp
     formatted_timestamp = format_timestamp(enrichment_timestamp)
@@ -86,7 +86,7 @@ defmodule PrismaticVisitorIntelligence.Notifications.EmailNotifier do
   @spec send_high_value_alert(String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
   def send_high_value_alert(to_email, visitor_data, options \\ []) do
     company_name = get_in(visitor_data, [:company, :name]) || "Unknown Company"
-    score = visitor_data[:score] || 0
+    score = Map.get(visitor_data, :score) || 0
 
     email =
       new()
@@ -152,7 +152,7 @@ defmodule PrismaticVisitorIntelligence.Notifications.EmailNotifier do
     Visitor Details:
     ---------------
     Company: #{get_in(visitor_data, [:company, :name]) || "Unknown"}
-    Score: #{visitor_data[:score] || 0}
+    Score: #{Map.get(visitor_data, :score) || 0}
     Location: #{get_in(visitor_data, [:ip_info, :city])}, #{get_in(visitor_data, [:ip_info, :country])}
     Time: #{format_timestamp(DateTime.utc_now())}
 

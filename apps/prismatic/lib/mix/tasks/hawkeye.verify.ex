@@ -86,22 +86,22 @@ defmodule Mix.Tasks.Hawkeye.Verify do
       )
 
     cond do
-      opts[:help] ->
+      Keyword.get(opts, :help) ->
         show_help()
 
-      opts[:enrichment] ->
+      Keyword.get(opts, :enrichment) ->
         verify_enrichment()
 
-      opts[:scoring] ->
+      Keyword.get(opts, :scoring) ->
         verify_scoring()
 
-      opts[:pipeline] ->
+      Keyword.get(opts, :pipeline) ->
         verify_pipeline()
 
-      opts[:performance] ->
+      Keyword.get(opts, :performance) ->
         verify_performance()
 
-      opts[:health] ->
+      Keyword.get(opts, :health) ->
         verify_health()
 
       true ->
@@ -714,9 +714,9 @@ defmodule Mix.Tasks.Hawkeye.Verify do
 
       {:ok,
        %{
-         total_mb: Float.round(memory_info[:total] / 1024 / 1024, 2),
-         process_mb: Float.round(memory_info[:processes] / 1024 / 1024, 2),
-         system_mb: Float.round(memory_info[:system] / 1024 / 1024, 2)
+         total_mb: Float.round(Keyword.get(memory_info, :total) / 1024 / 1024, 2),
+         process_mb: Float.round(Keyword.get(memory_info, :processes) / 1024 / 1024, 2),
+         system_mb: Float.round(Keyword.get(memory_info, :system) / 1024 / 1024, 2)
        }}
     rescue
       error -> {:error, "Memory benchmark failed: #{inspect(error)}"}

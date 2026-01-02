@@ -477,9 +477,9 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
     primary = get_primary_role(role_inference)
     secondary = get_secondary_roles(role_inference)
 
-    primary_name = if primary, do: [format_role_name(primary[:role_key] || primary["role_key"])], else: []
+    primary_name = if primary, do: [format_role_name(Map.get(primary, :role_key) || Map.get(primary, "role_key"))], else: []
     secondary_names = Enum.map(secondary || [], fn role ->
-      format_role_name(role[:role_key] || role["role_key"])
+      format_role_name(Map.get(role, :role_key) || Map.get(role, "role_key"))
     end)
 
     primary_name ++ secondary_names
@@ -491,7 +491,7 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
     primary = get_primary_role(role_inference)
 
     if primary do
-      format_role_name(primary[:role_key] || primary["role_key"])
+      format_role_name(Map.get(primary, :role_key) || Map.get(primary, "role_key"))
     else
       nil
     end
