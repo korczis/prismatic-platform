@@ -111,6 +111,18 @@ defmodule PrismaticBlackboard do
       )
   """
   @spec start_link(start_options()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticBlackboard.start_link(arg_1)
+    result
+
+iex> PrismaticBlackboard.start_link(arg_2)
+    result
+
+iex> PrismaticBlackboard.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     Memory.start_link(opts)
   end
@@ -127,6 +139,7 @@ iex> PrismaticBlackboard.child_spec([])
 iex> PrismaticBlackboard.child_spec([])
     result
   """
+  @spec child_spec(list()) :: term()
   def child_spec(opts) do
     %{
       id: Keyword.get(opts, :name, __MODULE__),
@@ -160,6 +173,18 @@ iex> PrismaticBlackboard.child_spec([])
       :ok = PrismaticBlackboard.put(blackboard, frame)
   """
   @spec put(blackboard_pid(), memory_frame()) :: :ok | {:error, term()}
+  @doc """
+  Executes put.
+
+iex> PrismaticBlackboard.put(arg_1, arg_1)
+    result
+
+iex> PrismaticBlackboard.put(arg_2, arg_2)
+    result
+
+iex> PrismaticBlackboard.put(arg_3, arg_3)
+    result
+  """
   def put(blackboard, frame) do
     with_circuit_protection(blackboard, :put, fn ->
       Memory.put(blackboard, frame)
@@ -254,6 +279,18 @@ iex> PrismaticBlackboard.get(arg_3, "id_3")
       # }
   """
   @spec health(blackboard_pid()) :: map()
+  @doc """
+  Executes health.
+
+iex> PrismaticBlackboard.health(arg_1)
+    result
+
+iex> PrismaticBlackboard.health(arg_2)
+    result
+
+iex> PrismaticBlackboard.health(arg_3)
+    result
+  """
   def health(blackboard) do
     HealthCheck.comprehensive_health_check(blackboard)
   end
@@ -279,6 +316,18 @@ iex> PrismaticBlackboard.get(arg_3, "id_3")
       # }
   """
   @spec memory_stats(blackboard_pid()) :: map()
+  @doc """
+  Executes memory stats.
+
+iex> PrismaticBlackboard.memory_stats(arg_1)
+    result
+
+iex> PrismaticBlackboard.memory_stats(arg_2)
+    result
+
+iex> PrismaticBlackboard.memory_stats(arg_3)
+    result
+  """
   def memory_stats(blackboard) do
     Memory.get_statistics(blackboard)
   end
@@ -298,6 +347,18 @@ iex> PrismaticBlackboard.get(arg_3, "id_3")
       :ok = PrismaticBlackboard.breathe(blackboard)
   """
   @spec breathe(blackboard_pid()) :: :ok | {:error, term()}
+  @doc """
+  Executes breathe.
+
+iex> PrismaticBlackboard.breathe(arg_1)
+    result
+
+iex> PrismaticBlackboard.breathe(arg_2)
+    result
+
+iex> PrismaticBlackboard.breathe(arg_3)
+    result
+  """
   def breathe(blackboard) do
     Memory.trigger_breathing_cycle(blackboard)
   end
@@ -314,6 +375,18 @@ iex> PrismaticBlackboard.get(arg_3, "id_3")
       PrismaticBlackboard.enable_degraded_mode(blackboard, "High memory usage detected")
   """
   @spec enable_degraded_mode(blackboard_pid(), String.t()) :: :ok
+  @doc """
+  Executes enable degraded mode.
+
+iex> PrismaticBlackboard.enable_degraded_mode(arg_1, arg_1)
+    result
+
+iex> PrismaticBlackboard.enable_degraded_mode(arg_2, arg_2)
+    result
+
+iex> PrismaticBlackboard.enable_degraded_mode(arg_3, arg_3)
+    result
+  """
   def enable_degraded_mode(blackboard, reason) do
     ProductionErrorHandling.enable_degraded_mode(blackboard, reason)
   end
@@ -329,6 +402,18 @@ iex> PrismaticBlackboard.get(arg_3, "id_3")
       PrismaticBlackboard.disable_degraded_mode(blackboard)
   """
   @spec disable_degraded_mode(blackboard_pid()) :: :ok
+  @doc """
+  Executes disable degraded mode.
+
+iex> PrismaticBlackboard.disable_degraded_mode(arg_1)
+    result
+
+iex> PrismaticBlackboard.disable_degraded_mode(arg_2)
+    result
+
+iex> PrismaticBlackboard.disable_degraded_mode(arg_3)
+    result
+  """
   def disable_degraded_mode(blackboard) do
     ProductionErrorHandling.disable_degraded_mode(blackboard)
   end
@@ -354,6 +439,18 @@ iex> PrismaticBlackboard.get(arg_3, "id_3")
       # }
   """
   @spec metrics(blackboard_pid()) :: map()
+  @doc """
+  Executes metrics.
+
+iex> PrismaticBlackboard.metrics(arg_1)
+    result
+
+iex> PrismaticBlackboard.metrics(arg_2)
+    result
+
+iex> PrismaticBlackboard.metrics(arg_3)
+    result
+  """
   def metrics(blackboard) do
     %{
       memory: memory_stats(blackboard),

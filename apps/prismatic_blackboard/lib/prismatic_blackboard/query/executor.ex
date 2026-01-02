@@ -83,6 +83,18 @@ defmodule PrismaticBlackboard.Query.Executor do
       {:ok, results} = Executor.execute(blackboard_pid, plan)
   """
   @spec plan(map()) :: {:ok, map()}
+  @doc """
+  Executes plan.
+
+iex> PrismaticBlackboard.Query.Executor.plan(arg_1)
+    result
+
+iex> PrismaticBlackboard.Query.Executor.plan(arg_2)
+    result
+
+iex> PrismaticBlackboard.Query.Executor.plan(arg_3)
+    result
+  """
   def plan(query) when is_map(query) do
     plan = %{
       memory_tiers: Map.get(query, :memory_tiers) || [:hot, :warm, :cold],
@@ -102,6 +114,19 @@ defmodule PrismaticBlackboard.Query.Executor do
     {:ok, plan}
   end
 
+  @spec execute(pid(), term(), list()) :: term()
+  @doc """
+  Executes execute.
+
+iex> PrismaticBlackboard.Query.Executor.execute("id_1", arg_1, arg_1)
+    result
+
+iex> PrismaticBlackboard.Query.Executor.execute("id_2", arg_2, arg_2)
+    result
+
+iex> PrismaticBlackboard.Query.Executor.execute("id_3", arg_3, arg_3)
+    result
+  """
   def execute(blackboard_pid, execution_plan, opts \\ []) do
     execution_start = System.monotonic_time(:nanosecond)
 

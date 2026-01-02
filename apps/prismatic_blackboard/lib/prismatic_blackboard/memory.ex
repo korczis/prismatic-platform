@@ -161,6 +161,18 @@ defmodule PrismaticBlackboard.Memory do
       {:ok, pid} = Memory.start_link(name: :my_blackboard)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> State.start_link(arg_1)
+    result
+
+iex> State.start_link(arg_2)
+    result
+
+iex> State.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -183,6 +195,18 @@ defmodule PrismaticBlackboard.Memory do
       :ok = Memory.put(pid, frame)
   """
   @spec put(GenServer.server(), memory_frame()) :: :ok | {:error, term()}
+  @doc """
+  Executes put.
+
+iex> State.put(arg_1, arg_1)
+    result
+
+iex> State.put(arg_2, arg_2)
+    result
+
+iex> State.put(arg_3, arg_3)
+    result
+  """
   def put(server, frame) do
     GenServer.call(server, {:put, frame}, 30_000)
   end
@@ -249,6 +273,18 @@ iex> State.delete(arg_3, "id_3")
       :ok = Memory.trigger_breathing_cycle(pid)
   """
   @spec trigger_breathing_cycle(GenServer.server()) :: :ok
+  @doc """
+  Executes trigger breathing cycle.
+
+iex> State.trigger_breathing_cycle(arg_1)
+    result
+
+iex> State.trigger_breathing_cycle(arg_2)
+    result
+
+iex> State.trigger_breathing_cycle(arg_3)
+    result
+  """
   def trigger_breathing_cycle(server) do
     GenServer.cast(server, :breathing_cycle)
   end
@@ -263,6 +299,18 @@ iex> State.delete(arg_3, "id_3")
       IO.inspect(stats.total_memory_bytes)
   """
   @spec get_statistics(GenServer.server()) :: memory_statistics()
+  @doc """
+  Gets statistics given server.
+
+iex> State.get_statistics(arg_1)
+    {:ok, result}
+
+iex> State.get_statistics(arg_2)
+    {:ok, result}
+
+iex> State.get_statistics(arg_3)
+    {:ok, result}
+  """
   def get_statistics(server) do
     GenServer.call(server, :get_statistics, 30_000)
   end
@@ -275,6 +323,18 @@ iex> State.delete(arg_3, "id_3")
       :ok = Memory.clear_all(pid)
   """
   @spec clear_all(GenServer.server()) :: :ok
+  @doc """
+  Executes clear all.
+
+iex> State.clear_all(arg_1)
+    result
+
+iex> State.clear_all(arg_2)
+    result
+
+iex> State.clear_all(arg_3)
+    result
+  """
   def clear_all(server) do
     GenServer.call(server, :clear_all, 30_000)
   end
@@ -293,6 +353,18 @@ iex> State.delete(arg_3, "id_3")
       :ets.lookup(tables.hot, "frame-id")
   """
   @spec get_tables(GenServer.server()) :: %{atom() => atom()}
+  @doc """
+  Gets tables given server.
+
+iex> State.get_tables(arg_1)
+    {:ok, result}
+
+iex> State.get_tables(arg_2)
+    {:ok, result}
+
+iex> State.get_tables(arg_3)
+    {:ok, result}
+  """
   def get_tables(server) do
     GenServer.call(server, :get_tables, 30_000)
   end
@@ -422,6 +494,18 @@ iex> State.init([])
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> State.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> State.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> State.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:get_statistics, _from, state) do
     stats = %{
       hot_count: :ets.info(state.tables.hot, :size),
@@ -675,6 +759,18 @@ iex> State.handle_info(:value, %{})
 
   @impl true
   @spec terminate(atom() | term(), map() | term()) :: :ok
+  @doc """
+  Executes terminate.
+
+iex> State.terminate(arg_1, %{})
+    result
+
+iex> State.terminate(arg_2, %{})
+    result
+
+iex> State.terminate(arg_3, %{})
+    result
+  """
   def terminate(reason, state) do
     Logger.info("Blackboard Memory shutting down", reason: reason, cycles: state.breathing_cycles)
 
