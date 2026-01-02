@@ -16,9 +16,9 @@ defmodule PrismaticSafety.Dependency.MetricsExporterPropertyTest do
   alias PrismaticSafety.Dependency.MetricsExporter
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "export_metrics/3 satisfies properties" do
@@ -38,7 +38,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporterPropertyTest do
     check all time_range <- StreamData.term(),
             privacy_level <- StreamData.term(),
             feature_selection <- StreamData.term(),
-            sample_limit <- positive_integer() do
+            sample_limit <- gen_positive_integer() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.Dependency.MetricsExporter.generate_training_dataset(time_range, privacy_level, feature_selection, sample_limit)
       assert result != nil or is_nil(result)

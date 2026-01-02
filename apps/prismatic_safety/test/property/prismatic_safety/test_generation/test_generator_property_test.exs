@@ -16,13 +16,13 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorPropertyTest do
   alias PrismaticSafety.TestGeneration.TestGenerator
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "generate_for_module/2 satisfies properties" do
-    check all module_path <- non_empty_string(),
+    check all module_path <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.TestGenerator.generate_for_module(module_path, opts)
@@ -57,7 +57,7 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorPropertyTest do
 
   @tag :property
   property "generate_property_tests/2 satisfies properties" do
-    check all module_path <- non_empty_string(),
+    check all module_path <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.TestGenerator.generate_property_tests(module_path, opts)
@@ -69,7 +69,7 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorPropertyTest do
 
   @tag :property
   property "suggest_tests/1 satisfies properties" do
-    check all module_path <- non_empty_string() do
+    check all module_path <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.TestGenerator.suggest_tests(module_path)
       assert result != nil or is_nil(result)
@@ -80,8 +80,8 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorPropertyTest do
 
   @tag :property
   property "generate_missing_tests/3 satisfies properties" do
-    check all module_path <- non_empty_string(),
-            test_path <- non_empty_string(),
+    check all module_path <- gen_non_empty_string(),
+            test_path <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.TestGenerator.generate_missing_tests(module_path, test_path, opts)

@@ -16,9 +16,9 @@ defmodule PrismaticSafety.AgentChannelRestrictionsPropertyTest do
   alias PrismaticSafety.AgentChannelRestrictions
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "authorize_channel/1 satisfies properties" do
@@ -33,7 +33,7 @@ defmodule PrismaticSafety.AgentChannelRestrictionsPropertyTest do
 
   @tag :property
   property "revoke_channel/2 satisfies properties" do
-    check all token_id <- non_empty_string(),
+    check all token_id <- gen_non_empty_string(),
             reason <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Message.revoke_channel(token_id, reason)
@@ -45,7 +45,7 @@ defmodule PrismaticSafety.AgentChannelRestrictionsPropertyTest do
 
   @tag :property
   property "block_agent/3 satisfies properties" do
-    check all agent_id <- non_empty_string(),
+    check all agent_id <- gen_non_empty_string(),
             reason <- StreamData.term(),
             duration_minutes <- StreamData.float(min: 0.0, max: 1.0) do
       # Type preservation: function returns without crashing
@@ -58,7 +58,7 @@ defmodule PrismaticSafety.AgentChannelRestrictionsPropertyTest do
 
   @tag :property
   property "unblock_agent/2 satisfies properties" do
-    check all agent_id <- non_empty_string(),
+    check all agent_id <- gen_non_empty_string(),
             authorization <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Message.unblock_agent(agent_id, authorization)
@@ -70,7 +70,7 @@ defmodule PrismaticSafety.AgentChannelRestrictionsPropertyTest do
 
   @tag :property
   property "get_audit_trail/2 satisfies properties" do
-    check all agent_id <- non_empty_string(),
+    check all agent_id <- gen_non_empty_string(),
             filters <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Message.get_audit_trail(agent_id, filters)
@@ -105,7 +105,7 @@ defmodule PrismaticSafety.AgentChannelRestrictionsPropertyTest do
 
   @tag :property
   property "register_agent/3 satisfies properties" do
-    check all agent_id <- non_empty_string(),
+    check all agent_id <- gen_non_empty_string(),
             agent_type <- StreamData.term(),
             authority_level <- StreamData.term() do
       # Type preservation: function returns without crashing

@@ -16,9 +16,9 @@ defmodule PrismaticSafety.TranscendentTrinityGatePropertyTest do
   alias PrismaticSafety.TranscendentTrinityGate
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "validate_transcendent_operation/2 satisfies properties" do

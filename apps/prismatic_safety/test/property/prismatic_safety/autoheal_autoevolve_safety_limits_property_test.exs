@@ -16,9 +16,9 @@ defmodule PrismaticSafety.AutohealAutoevolveSafetyLimitsPropertyTest do
   alias PrismaticSafety.AutohealAutoevolveSafetyLimits
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "request_modification/1 satisfies properties" do
@@ -33,7 +33,7 @@ defmodule PrismaticSafety.AutohealAutoevolveSafetyLimitsPropertyTest do
 
   @tag :property
   property "confirm_modification/2 satisfies properties" do
-    check all approval_token_id <- non_empty_string(),
+    check all approval_token_id <- gen_non_empty_string(),
             result <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = ModificationRequest.confirm_modification(approval_token_id, result)
@@ -45,7 +45,7 @@ defmodule PrismaticSafety.AutohealAutoevolveSafetyLimitsPropertyTest do
 
   @tag :property
   property "report_failure/2 satisfies properties" do
-    check all approval_token_id <- non_empty_string(),
+    check all approval_token_id <- gen_non_empty_string(),
             failure_details <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = ModificationRequest.report_failure(approval_token_id, failure_details)
@@ -57,7 +57,7 @@ defmodule PrismaticSafety.AutohealAutoevolveSafetyLimitsPropertyTest do
 
   @tag :property
   property "rollback_to_checkpoint/1 satisfies properties" do
-    check all checkpoint_id <- non_empty_string() do
+    check all checkpoint_id <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = ModificationRequest.rollback_to_checkpoint(checkpoint_id)
       assert result != nil or is_nil(result)
@@ -68,7 +68,7 @@ defmodule PrismaticSafety.AutohealAutoevolveSafetyLimitsPropertyTest do
 
   @tag :property
   property "process_human_approval/3 satisfies properties" do
-    check all ticket_id <- non_empty_string(),
+    check all ticket_id <- gen_non_empty_string(),
             decision <- StreamData.term(),
             details <- StreamData.term() do
       # Type preservation: function returns without crashing

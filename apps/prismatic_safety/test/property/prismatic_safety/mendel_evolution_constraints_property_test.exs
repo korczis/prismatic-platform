@@ -16,9 +16,9 @@ defmodule PrismaticSafety.MendelEvolutionConstraintsPropertyTest do
   alias PrismaticSafety.MendelEvolutionConstraints
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "evaluate_mutation/2 satisfies properties" do
@@ -34,9 +34,9 @@ defmodule PrismaticSafety.MendelEvolutionConstraintsPropertyTest do
 
   @tag :property
   property "constrained_fitness/3 satisfies properties" do
-    check all individual <- non_empty_string(),
+    check all individual <- gen_non_empty_string(),
             base_fitness <- StreamData.term(),
-            session_id <- non_empty_string() do
+            session_id <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = Config.constrained_fitness(individual, base_fitness, session_id)
       assert result != nil or is_nil(result)
@@ -47,8 +47,8 @@ defmodule PrismaticSafety.MendelEvolutionConstraintsPropertyTest do
 
   @tag :property
   property "rollback_to_checkpoint/2 satisfies properties" do
-    check all checkpoint_id <- non_empty_string(),
-            session_id <- non_empty_string() do
+    check all checkpoint_id <- gen_non_empty_string(),
+            session_id <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = Config.rollback_to_checkpoint(checkpoint_id, session_id)
       assert result != nil or is_nil(result)
@@ -59,7 +59,7 @@ defmodule PrismaticSafety.MendelEvolutionConstraintsPropertyTest do
 
   @tag :property
   property "get_audit_trail/2 satisfies properties" do
-    check all session_id <- non_empty_string(),
+    check all session_id <- gen_non_empty_string(),
             filter <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Config.get_audit_trail(session_id, filter)

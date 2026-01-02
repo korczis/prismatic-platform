@@ -16,14 +16,14 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifierPropertyTest do
   alias PrismaticSafety.Dependency.DependencyQuantifier
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "quantify_dependency/3 satisfies properties" do
     check all feature_vector <- StreamData.term(),
-            user_id <- non_empty_string(),
+            user_id <- gen_non_empty_string(),
             config <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.Dependency.DependencyQuantifier.quantify_dependency(feature_vector, user_id, config)
@@ -35,7 +35,7 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifierPropertyTest do
 
   @tag :property
   property "get_adaptive_thresholds/2 satisfies properties" do
-    check all user_id <- non_empty_string(),
+    check all user_id <- gen_non_empty_string(),
             config <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.Dependency.DependencyQuantifier.get_adaptive_thresholds(user_id, config)

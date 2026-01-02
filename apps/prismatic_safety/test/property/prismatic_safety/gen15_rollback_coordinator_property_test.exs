@@ -16,13 +16,13 @@ defmodule PrismaticSafety.Gen15RollbackCoordinatorPropertyTest do
   alias PrismaticSafety.Gen15RollbackCoordinator
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "rollback_to_checkpoint/2 satisfies properties" do
-    check all checkpoint_id <- non_empty_string(),
+    check all checkpoint_id <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.Gen15RollbackCoordinator.rollback_to_checkpoint(checkpoint_id, opts)
@@ -34,7 +34,7 @@ defmodule PrismaticSafety.Gen15RollbackCoordinatorPropertyTest do
 
   @tag :property
   property "commit_checkpoint/1 satisfies properties" do
-    check all checkpoint_id <- non_empty_string() do
+    check all checkpoint_id <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.Gen15RollbackCoordinator.commit_checkpoint(checkpoint_id)
       assert result != nil or is_nil(result)
@@ -57,7 +57,7 @@ defmodule PrismaticSafety.Gen15RollbackCoordinatorPropertyTest do
 
   @tag :property
   property "end_transaction/2 satisfies properties" do
-    check all transaction_id <- non_empty_string(),
+    check all transaction_id <- gen_non_empty_string(),
             action <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.Gen15RollbackCoordinator.end_transaction(transaction_id, action)
@@ -92,7 +92,7 @@ defmodule PrismaticSafety.Gen15RollbackCoordinatorPropertyTest do
 
   @tag :property
   property "verify_against_checkpoint/1 satisfies properties" do
-    check all checkpoint_id <- non_empty_string() do
+    check all checkpoint_id <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.Gen15RollbackCoordinator.verify_against_checkpoint(checkpoint_id)
       assert result != nil or is_nil(result)

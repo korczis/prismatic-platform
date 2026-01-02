@@ -16,9 +16,9 @@ defmodule PrismaticSafety.RealityTestingFrameworkPropertyTest do
   alias PrismaticSafety.RealityTestingFramework
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "register_anchor/1 satisfies properties" do
@@ -33,7 +33,7 @@ defmodule PrismaticSafety.RealityTestingFrameworkPropertyTest do
 
   @tag :property
   property "register_anchor/1 satisfies properties" do
-    check all _invalid_data <- non_empty_string() do
+    check all _invalid_data <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = VerificationResult.register_anchor(_invalid_data)
       assert result != nil or is_nil(result)
@@ -101,7 +101,7 @@ defmodule PrismaticSafety.RealityTestingFrameworkPropertyTest do
 
   @tag :property
   property "validate_evidence/2 satisfies properties" do
-    check all evidence_list <- non_empty_string(),
+    check all evidence_list <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = VerificationResult.validate_evidence(evidence_list, opts)

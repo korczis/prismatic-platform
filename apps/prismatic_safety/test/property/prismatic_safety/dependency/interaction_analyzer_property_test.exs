@@ -16,9 +16,9 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzerPropertyTest do
   alias PrismaticSafety.Dependency.InteractionAnalyzer
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "analyze_interaction/2 satisfies properties" do
@@ -58,7 +58,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzerPropertyTest do
 
   @tag :property
   property "predict_dependency_trajectory/2 satisfies properties" do
-    check all user_id <- non_empty_string(),
+    check all user_id <- gen_non_empty_string(),
             days_ahead <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.Dependency.InteractionAnalyzer.predict_dependency_trajectory(user_id, days_ahead)
@@ -70,7 +70,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzerPropertyTest do
 
   @tag :property
   property "extract_behavioral_fingerprint/1 satisfies properties" do
-    check all user_id <- non_empty_string() do
+    check all user_id <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.Dependency.InteractionAnalyzer.extract_behavioral_fingerprint(user_id)
       assert result != nil or is_nil(result)
@@ -81,7 +81,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzerPropertyTest do
 
   @tag :property
   property "optimize_intervention_timing/2 satisfies properties" do
-    check all user_id <- non_empty_string(),
+    check all user_id <- gen_non_empty_string(),
             intervention_type <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.Dependency.InteractionAnalyzer.optimize_intervention_timing(user_id, intervention_type)

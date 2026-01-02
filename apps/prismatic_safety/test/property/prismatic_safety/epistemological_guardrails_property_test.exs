@@ -16,9 +16,9 @@ defmodule PrismaticSafety.EpistemologicalGuardrailsPropertyTest do
   alias PrismaticSafety.EpistemologicalGuardrails
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "analyze_operation/1 satisfies properties" do
@@ -55,7 +55,7 @@ defmodule PrismaticSafety.EpistemologicalGuardrailsPropertyTest do
 
   @tag :property
   property "monitor_cognitive_load/2 satisfies properties" do
-    check all target_id <- non_empty_string(),
+    check all target_id <- gen_non_empty_string(),
             operation <- StreamData.float(min: 0.0, max: 1.0) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.EpistemologicalGuardrails.monitor_cognitive_load(target_id, operation)

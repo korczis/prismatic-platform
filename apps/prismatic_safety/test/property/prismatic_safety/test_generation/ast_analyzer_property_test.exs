@@ -16,13 +16,13 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzerPropertyTest do
   alias PrismaticSafety.TestGeneration.AstAnalyzer
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "analyze_file/1 satisfies properties" do
-    check all file_path <- non_empty_string() do
+    check all file_path <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.AstAnalyzer.analyze_file(file_path)
       assert result != nil or is_nil(result)
@@ -34,7 +34,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzerPropertyTest do
   @tag :property
   property "analyze_ast/2 satisfies properties" do
     check all ast <- StreamData.term(),
-            file_path <- non_empty_string() do
+            file_path <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.AstAnalyzer.analyze_ast(ast, file_path)
       assert result != nil or is_nil(result)
@@ -45,7 +45,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzerPropertyTest do
 
   @tag :property
   property "extract_public_functions/1 satisfies properties" do
-    check all module_path <- non_empty_string() do
+    check all module_path <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.AstAnalyzer.extract_public_functions(module_path)
       assert result != nil or is_nil(result)
@@ -56,7 +56,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzerPropertyTest do
 
   @tag :property
   property "extract_specs/1 satisfies properties" do
-    check all module_path <- non_empty_string() do
+    check all module_path <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.AstAnalyzer.extract_specs(module_path)
       assert result != nil or is_nil(result)
@@ -89,7 +89,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzerPropertyTest do
 
   @tag :property
   property "detect_pure_functions/1 satisfies properties" do
-    check all module_path <- non_empty_string() do
+    check all module_path <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.AstAnalyzer.detect_pure_functions(module_path)
       assert result != nil or is_nil(result)

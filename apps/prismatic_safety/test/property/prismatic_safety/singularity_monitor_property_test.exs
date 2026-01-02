@@ -16,13 +16,13 @@ defmodule PrismaticSafety.SingularityMonitorPropertyTest do
   alias PrismaticSafety.SingularityMonitor
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "get_history/1 satisfies properties" do
-    check all count <- non_neg_integer() do
+    check all count <- gen_non_neg_integer() do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.SingularityMonitor.get_history(count)
       assert result != nil or is_nil(result)

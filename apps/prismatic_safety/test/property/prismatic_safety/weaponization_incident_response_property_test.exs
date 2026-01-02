@@ -16,13 +16,13 @@ defmodule PrismaticSafety.WeaponizationIncidentResponsePropertyTest do
   alias PrismaticSafety.WeaponizationIncidentResponse
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "report_incident/1 satisfies properties" do
-    check all incident_data <- non_empty_string() do
+    check all incident_data <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = ContainmentAction.report_incident(incident_data)
       assert result != nil or is_nil(result)
@@ -33,7 +33,7 @@ defmodule PrismaticSafety.WeaponizationIncidentResponsePropertyTest do
 
   @tag :property
   property "report_incident/1 satisfies properties" do
-    check all _invalid_data <- non_empty_string() do
+    check all _invalid_data <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = ContainmentAction.report_incident(_invalid_data)
       assert result != nil or is_nil(result)
@@ -44,7 +44,7 @@ defmodule PrismaticSafety.WeaponizationIncidentResponsePropertyTest do
 
   @tag :property
   property "get_incident_status/1 satisfies properties" do
-    check all incident_id <- non_empty_string() do
+    check all incident_id <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = ContainmentAction.get_incident_status(incident_id)
       assert result != nil or is_nil(result)
@@ -55,9 +55,9 @@ defmodule PrismaticSafety.WeaponizationIncidentResponsePropertyTest do
 
   @tag :property
   property "preserve_evidence/3 satisfies properties" do
-    check all incident_id <- non_empty_string(),
-            evidence_data <- non_empty_string(),
-            evidence_type <- non_empty_string() do
+    check all incident_id <- gen_non_empty_string(),
+            evidence_data <- gen_non_empty_string(),
+            evidence_type <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = ContainmentAction.preserve_evidence(incident_id, evidence_data, evidence_type)
       assert result != nil or is_nil(result)
@@ -68,7 +68,7 @@ defmodule PrismaticSafety.WeaponizationIncidentResponsePropertyTest do
 
   @tag :property
   property "escalate_incident/2 satisfies properties" do
-    check all incident_id <- non_empty_string(),
+    check all incident_id <- gen_non_empty_string(),
             reason <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = ContainmentAction.escalate_incident(incident_id, reason)
@@ -80,7 +80,7 @@ defmodule PrismaticSafety.WeaponizationIncidentResponsePropertyTest do
 
   @tag :property
   property "resolve_incident/2 satisfies properties" do
-    check all incident_id <- non_empty_string(),
+    check all incident_id <- gen_non_empty_string(),
             resolution_notes <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = ContainmentAction.resolve_incident(incident_id, resolution_notes)
@@ -103,7 +103,7 @@ defmodule PrismaticSafety.WeaponizationIncidentResponsePropertyTest do
 
   @tag :property
   property "get_evidence/1 satisfies properties" do
-    check all incident_id <- non_empty_string() do
+    check all incident_id <- gen_non_empty_string() do
       # Type preservation: function returns without crashing
       result = ContainmentAction.get_evidence(incident_id)
       assert result != nil or is_nil(result)
@@ -126,7 +126,7 @@ defmodule PrismaticSafety.WeaponizationIncidentResponsePropertyTest do
 
   @tag :property
   property "deactivate_emergency_protocol/2 satisfies properties" do
-    check all emergency_id <- non_empty_string(),
+    check all emergency_id <- gen_non_empty_string(),
             authorization <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = ContainmentAction.deactivate_emergency_protocol(emergency_id, authorization)
