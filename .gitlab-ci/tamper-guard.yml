@@ -70,35 +70,27 @@ tamper_guard:critical_check:
       # Get files changed in this MR
       CHANGED_FILES=$(git diff --name-only origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME...HEAD 2>/dev/null || git diff --name-only HEAD~10 2>/dev/null || echo "")
 
-      # Critical file patterns
-      CRITICAL_PATTERNS=(
-        ".github/CODEOWNERS"
-        ".gitlab-ci.yml"
-        ".aiad/policies/"
-        ".aiad/doctrine/"
-        "apps/prismatic/lib/prismatic/aiad/quality_guards.ex"
-        "apps/prismatic_safety/lib/prismatic_safety/"
-      )
+      # Check for critical file patterns without using bash arrays
+      CRITICAL_CHANGES=""
 
-      CRITICAL_CHANGES=()
-
-      for pattern in "${CRITICAL_PATTERNS[@]}"; do
+      for pattern in ".github/CODEOWNERS" ".gitlab-ci.yml" ".aiad/policies/" ".aiad/doctrine/" "apps/prismatic/lib/prismatic/aiad/quality_guards.ex" "apps/prismatic_safety/lib/prismatic_safety/"; do
         matching=$(echo "$CHANGED_FILES" | grep -E "^${pattern}" || true)
         if [ -n "$matching" ]; then
-          while IFS= read -r file; do
-            CRITICAL_CHANGES+=("$file")
-          done <<< "$matching"
+          CRITICAL_CHANGES="${CRITICAL_CHANGES}${matching}
+      "
         fi
       done
 
-      if [ ${#CRITICAL_CHANGES[@]} -gt 0 ]; then
+      if [ -n "$CRITICAL_CHANGES" ]; then
         echo ""
         echo "========================================"
         echo "CRITICAL FILES CHANGED"
         echo "========================================"
         echo ""
-        for file in "${CRITICAL_CHANGES[@]}"; do
-          echo "  [CRITICAL] $file"
+        echo "$CRITICAL_CHANGES" | while read -r file; do
+          if [ -n "$file" ]; then
+            echo "  [CRITICAL] $file"
+          fi
         done
         echo ""
         echo "This MR modifies CRITICAL protected files."
@@ -108,7 +100,7 @@ tamper_guard:critical_check:
 
         # Record to artifacts
         mkdir -p .aiad/reports/tamper-guard
-        echo "{\"critical_files\":$(printf '%s\n' "${CRITICAL_CHANGES[@]}" | jq -R . | jq -s .),\"mr\":\"$CI_MERGE_REQUEST_IID\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > .aiad/reports/tamper-guard/critical-changes.json
+        echo "{\"critical_files\":$(echo "$CRITICAL_CHANGES" | grep -v '^$' | jq -R . | jq -s .),\"mr\":\"$CI_MERGE_REQUEST_IID\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > .aiad/reports/tamper-guard/critical-changes.json
 
         # Don't fail - CODEOWNERS enforcement handles approval
         exit 0

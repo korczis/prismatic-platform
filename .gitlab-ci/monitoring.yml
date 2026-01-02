@@ -192,14 +192,9 @@ verify:production-health:
   script:
     - echo "Verifying production health..."
     - |
-      ENDPOINTS=(
-        "https://prismatic-prod.fly.dev/health"
-        "https://prismatic-prod.fly.dev/api/health"
-      )
-
       FAILED=0
 
-      for endpoint in "${ENDPOINTS[@]}"; do
+      for endpoint in "https://prismatic-prod.fly.dev/health" "https://prismatic-prod.fly.dev/api/health"; do
         echo "Checking $endpoint..."
 
         # Retry up to 5 times with exponential backoff
@@ -222,7 +217,7 @@ verify:production-health:
       done
 
       if [ "$FAILED" -gt 0 ]; then
-        echo "Production health check failed: $FAILED endpoints unhealthy"
+        echo "Production health check failed - $FAILED endpoints unhealthy"
         exit 1
       fi
 
