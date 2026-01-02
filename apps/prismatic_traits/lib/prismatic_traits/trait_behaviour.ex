@@ -210,7 +210,8 @@ defmodule PrismaticTraits.TraitBehaviour do
       # Validate base_strength at compile time
       unless is_integer(base_strength) and base_strength >= 0 and base_strength <= 100 do
         raise CompileError,
-          description: ":base_strength must be an integer between 0 and 100, got: #{inspect(base_strength)}"
+          description:
+            ":base_strength must be an integer between 0 and 100, got: #{inspect(base_strength)}"
       end
 
       # Define module attributes (persisted for introspection)

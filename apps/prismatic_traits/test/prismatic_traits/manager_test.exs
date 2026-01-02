@@ -33,10 +33,11 @@ defmodule PrismaticTraits.ManagerTest do
 
   describe "new/1" do
     test "creates trait collection from list" do
-      traits = Manager.new([
-        {TraitA, TraitA.new_state()},
-        {TraitB, TraitB.new_state()}
-      ])
+      traits =
+        Manager.new([
+          {TraitA, TraitA.new_state()},
+          {TraitB, TraitB.new_state()}
+        ])
 
       assert map_size(traits) == 2
       assert Map.has_key?(traits, TraitA)
@@ -68,10 +69,11 @@ defmodule PrismaticTraits.ManagerTest do
 
   describe "remove_trait/2" do
     test "removes trait from collection" do
-      traits = Manager.new([
-        {TraitA, TraitA.new_state()},
-        {TraitB, TraitB.new_state()}
-      ])
+      traits =
+        Manager.new([
+          {TraitA, TraitA.new_state()},
+          {TraitB, TraitB.new_state()}
+        ])
 
       updated = Manager.remove_trait(traits, TraitA)
 
@@ -98,10 +100,11 @@ defmodule PrismaticTraits.ManagerTest do
 
   describe "process_event/2" do
     test "processes event through all traits" do
-      traits = Manager.new([
-        {TraitA, TraitA.new_state()},
-        {TraitB, TraitB.new_state()}
-      ])
+      traits =
+        Manager.new([
+          {TraitA, TraitA.new_state()},
+          {TraitB, TraitB.new_state()}
+        ])
 
       updated = Manager.process_event(traits, %{type: :boost})
 
@@ -114,10 +117,11 @@ defmodule PrismaticTraits.ManagerTest do
 
   describe "calculate_weights/2" do
     test "calculates weights for all traits" do
-      traits = Manager.new([
-        {TraitA, TraitA.new_state()},
-        {TraitB, TraitB.new_state()}
-      ])
+      traits =
+        Manager.new([
+          {TraitA, TraitA.new_state()},
+          {TraitB, TraitB.new_state()}
+        ])
 
       weights = Manager.calculate_weights(traits, %{})
 
@@ -131,10 +135,11 @@ defmodule PrismaticTraits.ManagerTest do
 
   describe "to_system_message/3" do
     test "generates default system message" do
-      traits = Manager.new([
-        {TraitA, TraitA.new_state()},
-        {TraitB, TraitB.new_state()}
-      ])
+      traits =
+        Manager.new([
+          {TraitA, TraitA.new_state()},
+          {TraitB, TraitB.new_state()}
+        ])
 
       message = Manager.to_system_message(traits, %{}, name: "TestBot")
 
@@ -155,10 +160,11 @@ defmodule PrismaticTraits.ManagerTest do
 
   describe "dominant_trait/2" do
     test "returns highest weighted trait" do
-      traits = Manager.new([
-        {TraitA, TraitA.new_state()},
-        {TraitB, TraitB.new_state()}
-      ])
+      traits =
+        Manager.new([
+          {TraitA, TraitA.new_state()},
+          {TraitB, TraitB.new_state()}
+        ])
 
       {module, weight} = Manager.dominant_trait(traits, %{})
 
@@ -169,10 +175,11 @@ defmodule PrismaticTraits.ManagerTest do
 
   describe "filter_by_type/2" do
     test "filters traits by type" do
-      traits = Manager.new([
-        {TraitA, TraitA.new_state()},
-        {TraitB, TraitB.new_state()}
-      ])
+      traits =
+        Manager.new([
+          {TraitA, TraitA.new_state()},
+          {TraitB, TraitB.new_state()}
+        ])
 
       cognitive = Manager.filter_by_type(traits, :cognitive)
       emotional = Manager.filter_by_type(traits, :emotional)
@@ -186,10 +193,11 @@ defmodule PrismaticTraits.ManagerTest do
 
   describe "stats/1" do
     test "returns collection statistics" do
-      traits = Manager.new([
-        {TraitA, TraitA.new_state()},
-        {TraitB, TraitB.new_state()}
-      ])
+      traits =
+        Manager.new([
+          {TraitA, TraitA.new_state()},
+          {TraitB, TraitB.new_state()}
+        ])
 
       stats = Manager.stats(traits)
 

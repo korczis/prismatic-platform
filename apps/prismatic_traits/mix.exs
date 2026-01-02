@@ -75,7 +75,7 @@ defmodule PrismaticTraits.MixProject do
       source_url: @source_url,
       extras: ["README.md", "TRAITS.md"],
       groups_for_modules: [
-        "Core": [
+        Core: [
           PrismaticTraits,
           PrismaticTraits.TraitBehaviour,
           PrismaticTraits.Manager,
