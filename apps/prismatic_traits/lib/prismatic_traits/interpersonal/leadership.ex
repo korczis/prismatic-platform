@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
   @moduledoc """
   Leadership trait implementation representing the capacity to guide, influence, and inspire others towards achieving common goals.
 
-  This trait reflects a tendency toward decisiveness, vision, and charisma and influences behaviors such as motivating team members, establishing a strong presence, and effectively managing conflicts.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance the leader's ability to inspire and motivate, reinforcing their confidence.
-      positive: 1.2,
-      # Baseline, where the leader maintains steady influence without additional boosts or detriments.
-      neutral: 1.0,
-      # Negative interactions challenge a leader's resilience, potentially diminishing their influence.
-      negative: 0.8,
-      # During conflict, a leader's ability to mediate and resolve issues is tested, often requiring greater effort to maintain authority.
-      conflict: 0.7
-    },
-    team_dynamics: %{
-      # A cohesive team amplifies a leader's effectiveness, as trust and collaboration are high.
-      cohesive: 1.3,
-      # Fragmented dynamics require the leader to exert more effort to unify the team.
-      fragmented: 0.9,
-      # Innovative environments encourage leaders to harness creativity and forward-thinking.
-      innovative: 1.4,
-      # In a stagnant setting, a leader might struggle to inspire change and innovation.
-      stagnant: 0.6
-    },
-    decision_environment: %{
-      # Supportive environments bolster a leader's confidence in decision-making.
-      supportive: 1.5,
-      # Baseline, where the environment neither aids nor hinders decision-making.
-      neutral: 1.0,
-      # Critical environments require leaders to be more cautious and deliberate in their actions.
-      critical: 0.8,
-      # Chaotic settings test a leader's ability to maintain order and focus under pressure.
-      chaotic: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :interpersonal,
-    category: :leadership,
-    base_strength: 75,
-    description: """
-    Leadership involves the ability to influence, motivate, and guide others toward achieving a common vision or goal. It encompasses skills such as strategic thinking, effective communication, and emotional intelligence. Leaders are often seen as role models who inspire trust and confidence in their followers, facilitating a positive and productive team environment.
-    """,
+  This trait reflects a tendency toward decisiveness, vision, and charisma and influences behaviors such as motivating team members, establishing a strong presence, and effectively managing conflicts.Leadership involves the ability to influence, motivate, and guide others toward achieving a common vision or goal. It encompasses skills such as strategic thinking, effective communication, and emotional intelligence. Leaders are often seen as role models who inspire trust and confidence in their followers, facilitating a positive and productive team environment.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.StrategicThinking,
       PrismaticTraits.Emotional.Empathy,

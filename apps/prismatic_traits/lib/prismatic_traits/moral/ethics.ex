@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Moral.Ethics do
   @moduledoc """
   Ethics trait implementation representing the intrinsic principles that guide moral behavior and decision-making.
 
-  This trait reflects a tendency toward justice, fairness, and integrity, influencing behaviors and responses that prioritize ethical considerations in interactions and decision-making.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions reinforce ethical behavior, enhancing the trait's influence.
-      positive: 1.2,
-      # Baseline interaction with no significant ethical challenge or reinforcement.
-      neutral: 1.0,
-      # Negative interactions may cause ethical considerations to be challenged or suppressed.
-      negative: 0.8,
-      # Conflicts often test ethical boundaries and may decrease the trait's influence if unresolved.
-      conflict: 0.7
-    },
-    decision_making: %{
-      # Collaborative environments enhance the expression of ethics through shared values.
-      collaborative: 1.3,
-      # Baseline where ethics are applied within structured authority.
-      hierarchical: 1.0,
-      # Competitive settings may challenge ethical consistency in favor of personal gain.
-      competitive: 0.9,
-      # Isolation can diminish ethical application due to lack of accountability.
-      isolated: 0.8
-    },
-    stress_level: %{
-      # Lower stress levels facilitate clearer ethical thinking and decision-making.
-      low: 1.1,
-      # Baseline where ethical considerations are maintained.
-      moderate: 1.0,
-      # High stress can compromise ethical judgments as survival instincts take precedence.
-      high: 0.85,
-      # Crisis conditions often push ethical considerations aside for immediate resolution.
-      crisis: 0.75
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :moral,
-    category: :ethics,
-    # Reflects a strong tendency towards ethical behavior and decision-making.
-    base_strength: 70,
-    description: """
-    The Ethics trait represents a commitment to doing what is right, fair, and just. It involves a deep consideration of moral values and principles in decision-making processes. This trait influences behaviors such as honesty, transparency, and accountability, and it affects how individuals communicate and collaborate with others, often prioritizing ethical integrity over personal gain.
-    """,
+  This trait reflects a tendency toward justice, fairness, and integrity, influencing behaviors and responses that prioritize ethical considerations in interactions and decision-making.The Ethics trait represents a commitment to doing what is right, fair, and just. It involves a deep consideration of moral values and principles in decision-making processes. This trait influences behaviors such as honesty, transparency, and accountability, and it affects how individuals communicate and collaborate with others, often prioritizing ethical integrity over personal gain.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Empathy,
       PrismaticTraits.Social.Collaboration,

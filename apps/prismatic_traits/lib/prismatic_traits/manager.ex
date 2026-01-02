@@ -76,17 +76,8 @@ defmodule PrismaticTraits.Manager do
       iex> Map.has_key?(updated, String)
       false
       iex> Map.size(updated)
-      1
-
-  """
-  @spec remove_trait(trait_collection(), trait_module()) :: trait_collection()
-  def remove_trait(traits, module) do
-    Map.delete(traits, module)
-  end
-
-  @doc """
-  Updates a trait's state in the collection.
-  """
+      1Updates a trait's state in the collection.
+ """
   @spec update_trait(trait_collection(), trait_module(), trait_state()) :: trait_collection()
   def update_trait(traits, module, new_state) do
     if Map.has_key?(traits, module) do
@@ -170,18 +161,8 @@ defmodule PrismaticTraits.Manager do
   end
 
   @doc """
-  Returns the dominant trait in the collection for a given context.
-  """
-  @spec dominant_trait(trait_collection(), context()) :: {trait_module(), float()} | nil
-  def dominant_trait(traits, context) do
-    traits
-    |> calculate_weights(context)
-    |> Enum.max_by(fn {_, weight} -> weight end, fn -> nil end)
-  end
-
-  @doc """
-  Returns traits compatible with a given trait.
-  """
+  Returns the dominant trait in the collection for a given context.Returns traits compatible with a given trait.
+ """
   @spec compatible_with(trait_collection(), trait_module()) :: [trait_module()]
   def compatible_with(traits, target_module) do
     target_compatible = target_module.compatible_traits()
@@ -194,22 +175,8 @@ defmodule PrismaticTraits.Manager do
   end
 
   @doc """
-  Returns traits opposing a given trait.
-  """
-  @spec opposing_to(trait_collection(), trait_module()) :: [trait_module()]
-  def opposing_to(traits, target_module) do
-    target_opposing = target_module.opposing_traits()
-
-    traits
-    |> Map.keys()
-    |> Enum.filter(fn module ->
-      module in target_opposing or target_module in module.opposing_traits()
-    end)
-  end
-
-  @doc """
-  Filters traits by type.
-  """
+  Returns traits opposing a given trait.Filters traits by type.
+ """
   @spec filter_by_type(trait_collection(), atom()) :: trait_collection()
   def filter_by_type(traits, trait_type) do
     traits

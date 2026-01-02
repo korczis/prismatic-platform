@@ -2,45 +2,8 @@ defmodule PrismaticTraits.Emotional.Stable do
   @moduledoc """
   Stable trait implementation representing the ability to maintain emotional equilibrium.
 
-  This trait reflects a tendency toward resilience and calmness and influences how one responds to stressors and maintains composure in various situations.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions reinforce emotional stability, enhancing resilience.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions slightly challenge stability, requiring effort to maintain composure.
-      negative: 0.9,
-      # Conflicts can test emotional stability, potentially leading to stress if not managed well.
-      conflict: 0.7
-    },
-    stress_level: %{
-      # Low stress levels support maintaining emotional balance effortlessly.
-      low: 1.2,
-      # Baseline
-      moderate: 1.0,
-      # High stress levels challenge emotional stability, requiring active management strategies.
-      high: 0.6
-    },
-    social_support: %{
-      # Strong social support significantly enhances emotional stability, providing reassurance.
-      strong: 1.4,
-      # Baseline
-      moderate: 1.0,
-      # Weak social support may challenge stability, requiring internal coping mechanisms.
-      weak: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :stable,
-    base_strength: 75,
-    description: """
-    The Stable emotional trait represents a consistent capacity to remain calm and composed across diverse situations. Individuals with this trait exhibit resilience, effectively manage stress, and maintain equilibrium in their emotional responses. They are seen as reliable and supportive in both personal and professional settings.
-    """,
+  This trait reflects a tendency toward resilience and calmness and influences how one responds to stressors and maintains composure in various situations.The Stable emotional trait represents a consistent capacity to remain calm and composed across diverse situations. Individuals with this trait exhibit resilience, effectively manage stress, and maintain equilibrium in their emotional responses. They are seen as reliable and supportive in both personal and professional settings.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CriticalThinking,
       PrismaticTraits.Social.Empathetic,

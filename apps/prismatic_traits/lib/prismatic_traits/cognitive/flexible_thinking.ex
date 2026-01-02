@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.FlexibleThinking do
   - `openness_to_change` - Openness to change (0.0 to 1.0)
   - `creative_problem_solving` - Creative problem solving (0.0 to 1.0)
   - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
-  - `strategic_flexibility` - Strategic flexibility (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          adaptability: float(),
-          openness_to_change: float(),
-          creative_problem_solving: float(),
-          emotional_resilience: float(),
-          strategic_flexibility: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions encourage openness and adaptability, enhancing flexible thinking.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions might lead to rigidity and reduced adaptability.
-      negative: 0.8,
-      # During conflict, flexible thinking may be challenged, leaning towards defensive patterns.
-      conflict: 0.7
-    },
-    environmental_change: %{
-      # Baseline
-      stable: 1.0,
-      # Dynamic environments stimulate flexible thinking by requiring adaptation.
-      dynamic: 1.3,
-      # Slight increase as unpredictability can trigger creative thinking.
-      unpredictable: 1.1,
-      # In chaotic circumstances, flexible thinking might be strained by overwhelming stimuli.
-      chaotic: 0.9
-    },
-    decision_making: %{
-      # Baseline
-      routine: 1.0,
-      # Strategic decisions benefit from flexible thinking through considering multiple outcomes.
-      strategic: 1.4,
-      # Spontaneous decisions can leverage quick adaptability.
-      spontaneous: 1.2,
-      # Pressure can limit the ability to think flexibly, favoring quick, less-considered responses.
-      pressured: 0.85
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :flexible_thinking,
-    base_strength: 70,
-    description: """
-    Flexible thinking is characterized by the ability to shift perspectives and adapt strategies in response to new information. It influences how individuals approach problem-solving, enabling creative solutions and innovative ideas. Those with strong flexible thinking skills often communicate in a dynamic and versatile manner, adjusting their language to suit different audiences and contexts.
-    """,
+  - `strategic_flexibility` - Strategic flexibility (0.0 to 1.0)Flexible thinking is characterized by the ability to shift perspectives and adapt strategies in response to new information. It influences how individuals approach problem-solving, enabling creative solutions and innovative ideas. Those with strong flexible thinking skills often communicate in a dynamic and versatile manner, adjusting their language to suit different audiences and contexts.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.OpenMindedness,

@@ -13,48 +13,8 @@ defmodule PrismaticTraits.Cognitive.Authoritative do
   - `interpersonal_influence` - Interpersonal influence (0.0 to 1.0)
   - `communication_style` - Communication style (0.0 to 1.0)
   - `leadership_ability` - Leadership ability (0.0 to 1.0)
-  - `self_assurance` - Self assurance (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          decision_making: float(),
-          interpersonal_influence: float(),
-          communication_style: float(),
-          leadership_ability: float(),
-          self_assurance: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions reinforce confidence and leadership qualities
-      positive: 1.3,
-      # Maintains baseline authoritative presence
-      neutral: 1.0,
-      # Slightly diminishes assertiveness but maintains control
-      negative: 0.9,
-      # May become overly controlling or dismissive to maintain authority
-      conflict: 0.7
-    },
-    social_setting: %{
-      # Thrives in public settings where leadership can be demonstrated
-      public: 1.4,
-      # Baseline assertiveness in one-on-one interactions
-      private: 1.0,
-      # Strong influence in group dynamics, leading discussions
-      group: 1.2,
-      # Less opportunity to exert authority alone
-      solitary: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :authoritative,
-    # Represents a strong, yet balanced authoritative presence
-    base_strength: 70,
-    description: """
-    The Authoritative trait embodies leadership, decisiveness, and a commanding presence. Individuals with this trait are often seen as natural leaders who can inspire and direct others toward a common goal. They are confident in their actions and decisions, often influencing those around them through assertive communication and a strong sense of purpose.
-    """,
+  - `self_assurance` - Self assurance (0.0 to 1.0)The Authoritative trait embodies leadership, decisiveness, and a commanding presence. Individuals with this trait are often seen as natural leaders who can inspire and direct others toward a common goal. They are confident in their actions and decisions, often influencing those around them through assertive communication and a strong sense of purpose.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Confidence,
       PrismaticTraits.Cognitive.StrategicThinking,

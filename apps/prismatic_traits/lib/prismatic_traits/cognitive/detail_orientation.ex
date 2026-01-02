@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.DetailOrientation do
   - `thorough_analysis` - Thorough analysis (0.0 to 1.0)
   - `precision_in_communication` - Precision in communication (0.0 to 1.0)
   - `meticulous_planning` - Meticulous planning (0.0 to 1.0)
-  - `focus_on_details` - Focus on details (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          accuracy_in_tasks: float(),
-          thorough_analysis: float(),
-          precision_in_communication: float(),
-          meticulous_planning: float(),
-          focus_on_details: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction boosts the focus and effectiveness of detail-oriented tasks, reaffirming the value of precision.
-      positive: 1.2,
-      # Baseline response where detail orientation remains steady.
-      neutral: 1.0,
-      # Negative interactions may slightly disrupt focus, leading to decreased attention to detail.
-      negative: 0.8,
-      # Conflict situations can significantly challenge a detail-oriented approach, as stress may hinder precision.
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks may not fully engage a detail-oriented individual, resulting in slightly reduced focus.
-      simple: 0.9,
-      # Moderate complexity tasks are ideal, maintaining baseline detail orientation.
-      moderate: 1.0,
-      # High complexity tasks enhance engagement and stimulate a detail-oriented approach.
-      complex: 1.3,
-      # Chaotic environments severely challenge detail-oriented individuals, reducing their effectiveness.
-      chaotic: 0.6
-    },
-    time_pressure: %{
-      # With minimal time pressure, individuals can fully engage in detail-focused activities.
-      low: 1.1,
-      # Standard time constraints do not affect the baseline detail orientation.
-      moderate: 1.0,
-      # High time pressure may disrupt the ability to focus on details.
-      high: 0.7,
-      # Extreme time constraints can significantly impair a detail-oriented approach.
-      extreme: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :detail_orientation,
-    base_strength: 70,
-    description: """
-    The detail_orientation trait embodies a person's proclivity for precision, accuracy, and thorough examination. Individuals with this trait excel in environments that require meticulous planning and careful scrutiny of information. This trait influences behaviors such as careful analysis, attention to minute details, and an emphasis on precision in communication and problem-solving.
-    """,
+  - `focus_on_details` - Focus on details (0.0 to 1.0)The detail_orientation trait embodies a person's proclivity for precision, accuracy, and thorough examination. Individuals with this trait excel in environments that require meticulous planning and careful scrutiny of information. This trait influences behaviors such as careful analysis, attention to minute details, and an emphasis on precision in communication and problem-solving.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.OrganizationalSkill,
       PrismaticTraits.Cognitive.AnalyticalThinking,

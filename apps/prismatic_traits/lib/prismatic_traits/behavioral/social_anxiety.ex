@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Behavioral.SocialAnxiety do
   @moduledoc """
   Social_anxiety trait implementation representing the heightened levels of nervousness and self-consciousness in social situations.
 
-  This trait reflects a tendency toward avoiding social interactions and influences behaviors such as withdrawal, excessive worry about being judged, and discomfort in group settings.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions temporarily ease anxiety, boosting confidence.
-      positive: 1.2,
-      # Baseline where social anxiety remains stable with no external influence.
-      neutral: 1.0,
-      # Negative interactions reinforce anxiety, increasing avoidance behaviors.
-      negative: 0.8,
-      # Conflicts heighten anxiety, leading to significant stress and withdrawal.
-      conflict: 0.7
-    },
-    environment_familiarity: %{
-      # Familiar environments slightly reduce anxiety, providing comfort.
-      familiar: 1.1,
-      # Unfamiliar settings increase anxiety due to unpredictability.
-      unfamiliar: 0.9,
-      # Crowded places amplify anxiety due to overstimulation and lack of control.
-      crowded: 0.8,
-      # Intimate settings keep anxiety at baseline due to a controlled atmosphere.
-      intimate: 1.0
-    },
-    social_role: %{
-      # Leadership roles increase pressure, exacerbating anxiety.
-      leader: 0.8,
-      # Participation without pressure maintains baseline anxiety levels.
-      participant: 1.0,
-      # Observing rather than participating slightly reduces anxiety.
-      observer: 1.1,
-      # Isolation may briefly reduce anxiety but can lead to longer-term issues.
-      isolated: 0.9
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :social_anxiety,
-    # Reflects a strong baseline intensity for social anxiety
-    base_strength: 70,
-    description: """
-    Social anxiety encapsulates a complex blend of fear and apprehension about social interactions. It influences behaviors such as avoiding social gatherings, overthinking past interactions, and feeling overwhelmed in crowded places. Individuals with this trait often struggle with initiating conversations and may exhibit significant distress in public speaking scenarios.
-    """,
+  This trait reflects a tendency toward avoiding social interactions and influences behaviors such as withdrawal, excessive worry about being judged, and discomfort in group settings.Social anxiety encapsulates a complex blend of fear and apprehension about social interactions. It influences behaviors such as avoiding social gatherings, overthinking past interactions, and feeling overwhelmed in crowded places. Individuals with this trait often struggle with initiating conversations and may exhibit significant distress in public speaking scenarios.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Introspection,
       PrismaticTraits.Emotional.Empathy,

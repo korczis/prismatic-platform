@@ -2,39 +2,8 @@ defmodule PrismaticTraits.Emotional.Gullibility do
   @moduledoc """
   Gullibility trait implementation representing an inclination to readily believe others, often without sufficient skepticism.
 
-  This trait reflects a tendency toward trust and openness, influencing behaviors such as accepting information at face value and being easily persuaded or deceived.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions bolster trust and openness, reinforcing gullibility.
-      positive: 1.25,
-      # Baseline, typical state without significant influence.
-      neutral: 1.0,
-      # Negative interactions introduce doubt, slightly reducing gullibility.
-      negative: 0.85,
-      # In conflict, skepticism might increase, reducing gullibility significantly.
-      conflict: 0.7
-    },
-    social_setting: %{
-      # In familiar settings, comfort leads to increased gullibility.
-      familiar: 1.2,
-      # Unfamiliar settings heighten caution, slightly reducing gullibility.
-      unfamiliar: 0.9,
-      # In groups, peer pressure can enhance gullibility.
-      group: 1.1,
-      # Interactions with authority figures boost gullibility due to perceived credibility.
-      authority: 1.3
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :gullibility,
-    base_strength: 65,
-    description: """
-    The gullibility trait represents a person's propensity to accept information or instructions without critical evaluation. It influences behaviors such as trusting communication styles, a quick willingness to agree or follow, and susceptibility to persuasive arguments.
-    """,
+  This trait reflects a tendency toward trust and openness, influencing behaviors such as accepting information at face value and being easily persuaded or deceived.The gullibility trait represents a person's propensity to accept information or instructions without critical evaluation. It influences behaviors such as trusting communication styles, a quick willingness to agree or follow, and susceptibility to persuasive arguments.
+ """,
     compatible_traits: [
       PrismaticTraits.Emotional.Empathy,
       PrismaticTraits.Cognitive.CreativeThinking,

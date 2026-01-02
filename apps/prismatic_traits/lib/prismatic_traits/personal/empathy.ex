@@ -121,63 +121,8 @@ defmodule PrismaticTraits.Personal.Empathy do
 
 
 
-      true
-
-
-
-  
-
-
-
-  """
-
-
-
-  @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
-    # Positive interactions encourage empathy, enhancing emotional awareness and social connection.
-    %__MODULE__{
-      state
-      | emotional_awareness: min(1.0, state.emotional_awareness + 0.1),
-        social_connection: min(1.0, state.social_connection + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may challenge empathy, reducing conflict mediation and active listening.
-    %__MODULE__{
-      state
-      | conflict_mediation: max(0.5, state.conflict_mediation - 0.2),
-        active_listening: max(0.6, state.active_listening - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_environment}) do
-    # Stressful environments can hinder empathetic responses, lowering emotional awareness.
-    %__MODULE__{
-      state
-      | emotional_awareness: max(0.7, state.emotional_awareness - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_setting}) do
-    # Supportive settings bolster empathy, improving compassionate communication and active listening.
-    %__MODULE__{
-      state
-      | compassionate_communication: min(1.0, state.compassionate_communication + 0.12),
-        active_listening: min(1.0, state.active_listening + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
-
-  @doc """
-
-
-  Generates dynamic prompt instructions.
-
-
-  """
+      trueGenerates dynamic prompt instructions.
+ """
 
 
   @doc """

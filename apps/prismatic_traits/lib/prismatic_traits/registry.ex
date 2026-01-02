@@ -55,35 +55,8 @@ defmodule PrismaticTraits.Registry do
   ## Options
   - `:category` - Filter by category
   - `:trait_type` - Filter by trait type
-  - `:min_strength` - Minimum base strength
-  """
-  @spec search(String.t(), keyword()) :: [module()]
-  def search(query, opts \\ []) do
-    category_filter = Keyword.get(opts, :category)
-    type_filter = Keyword.get(opts, :trait_type)
-    min_strength = Keyword.get(opts, :min_strength, 0)
-
-    query_downcase = String.downcase(query)
-
-    categories =
-      if category_filter do
-        [category_filter]
-      else
-        PrismaticTraits.categories()
-      end
-
-    categories
-    |> Enum.flat_map(&list_category/1)
-    |> Enum.filter(fn module ->
-      matches_query?(module, query_downcase) and
-        matches_type?(module, type_filter) and
-        matches_strength?(module, min_strength)
-    end)
-  end
-
-  @doc """
-  Returns all registered trait modules.
-  """
+  - `:min_strength` - Minimum base strengthReturns all registered trait modules.
+ """
   @spec all() :: [module()]
   def all do
     PrismaticTraits.categories()

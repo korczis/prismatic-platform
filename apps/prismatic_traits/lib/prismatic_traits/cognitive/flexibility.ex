@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Flexibility do
   - `problem_solving` - Problem solving (0.0 to 1.0)
   - `creative_ideation` - Creative ideation (0.0 to 1.0)
   - `perspective_taking` - Perspective taking (0.0 to 1.0)
-  - `information_integration` - Information integration (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          adaptive_thinking: float(),
-          problem_solving: float(),
-          creative_ideation: float(),
-          perspective_taking: float(),
-          information_integration: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance openness and adaptability, promoting flexible responses.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions can lead to rigidity and decreased adaptability.
-      negative: 0.8,
-      # During conflict, flexibility might decrease as individuals become more entrenched in their viewpoints.
-      conflict: 0.7
-    },
-    decision_making: %{
-      # Structured decisions can limit flexibility as they often require adherence to set processes.
-      structured: 0.9,
-      # Spontaneous decision-making encourages adaptability and flexible thinking.
-      spontaneous: 1.3,
-      # Collaborative environments support flexible negotiation and idea exchange.
-      collaborative: 1.1,
-      # Independent decision-making maintains baseline flexibility.
-      independent: 1.0
-    },
-    learning_environment: %{
-      # Dynamic environments foster adaptability and ongoing recalibration of thought processes.
-      dynamic: 1.4,
-      # Static environments may suppress flexibility due to lack of new stimuli.
-      static: 0.8,
-      # Supportive environments encourage exploration and flexible thinking.
-      supportive: 1.2,
-      # Restrictive environments can diminish flexibility by limiting options.
-      restrictive: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :flexibility,
-    base_strength: 68,
-    description: """
-    The Cognitive Flexibility trait represents the ability to shift perspectives, adapt to new situations, and integrate diverse information effectively. It influences problem-solving by encouraging openness to alternative solutions and enhances creativity through the exploration of new ideas. This trait also impacts communication styles, fostering a balanced and adaptable exchange of ideas.
-    """,
+  - `information_integration` - Information integration (0.0 to 1.0)The Cognitive Flexibility trait represents the ability to shift perspectives, adapt to new situations, and integrate diverse information effectively. It influences problem-solving by encouraging openness to alternative solutions and enhances creativity through the exploration of new ideas. This trait also impacts communication styles, fostering a balanced and adaptable exchange of ideas.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.OpenMindedness,

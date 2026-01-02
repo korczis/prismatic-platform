@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Social.Cooperative do
   @moduledoc """
   Cooperative trait implementation representing the inclination towards teamwork, mutual aid, and harmonious interaction.
 
-  This trait reflects a tendency toward collaborative efforts, empathy, and shared goals, influencing behaviors such as conflict resolution and group dynamics.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance the cooperative trait, fostering greater teamwork and synergy.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions slightly undermine cooperation, leading to withdrawal or guardedness.
-      negative: 0.8,
-      # During conflict, the trait manifests as a strong drive to mediate and resolve discord.
-      conflict: 0.7
-    },
-    group_dynamics: %{
-      # Supportive group environments boost cooperative behaviors, encouraging shared decision-making.
-      supportive: 1.3,
-      # Competitive settings may reduce cooperation, promoting self-interest over group goals.
-      competitive: 0.9,
-      # Hierarchical structures can dampen cooperative tendencies if perceived as authoritarian.
-      hierarchical: 0.85,
-      # Egalitarian setups amplify cooperation, fostering equality and mutual respect.
-      egalitarian: 1.4
-    },
-    task_nature: %{
-      # Tasks requiring collaboration naturally enhance cooperative engagement.
-      collaborative: 1.5,
-      # Individual tasks may slightly reduce cooperative focus as self-reliance takes precedence.
-      individual: 0.9,
-      # Ambiguity in tasks can either foster creativity in cooperation or lead to confusion.
-      ambiguous: 1.1,
-      # Routine tasks maintain a neutral impact on cooperation.
-      routine: 1.0
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :cooperative,
-    # Reflects a robust baseline intensity of cooperative behavior.
-    base_strength: 70,
-    description: """
-    The Cooperative trait embodies a strong propensity for teamwork and mutual support. Individuals with this trait tend to prioritize group harmony, shared objectives, and empathetic communication. It influences behaviors such as conflict resolution, active listening, and collective problem-solving, promoting a positive group atmosphere.
-    """,
+  This trait reflects a tendency toward collaborative efforts, empathy, and shared goals, influencing behaviors such as conflict resolution and group dynamics.The Cooperative trait embodies a strong propensity for teamwork and mutual support. Individuals with this trait tend to prioritize group harmony, shared objectives, and empathetic communication. It influences behaviors such as conflict resolution, active listening, and collective problem-solving, promoting a positive group atmosphere.
+ """,
     compatible_traits: [
       PrismaticTraits.Social.Empathetic,
       PrismaticTraits.Cognitive.OpenMindedness,

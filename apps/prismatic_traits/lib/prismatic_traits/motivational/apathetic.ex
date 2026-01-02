@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Motivational.Apathetic do
   @moduledoc """
   Apathetic trait implementation representing a lack of enthusiasm and motivation in response to stimuli.
 
-  This trait reflects a tendency toward indifference and influences behaviors such as disengagement and minimal emotional response.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions do not significantly alter the disposition of an apathetic individual.
-      positive: 1.0,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may slightly dampen engagement further.
-      negative: 0.9,
-      # During conflict, this trait tends to lead to withdrawal and avoidance.
-      conflict: 0.7
-    },
-    task_nature: %{
-      # Routine tasks might slightly engage the individual due to familiarity.
-      routine: 1.1,
-      # Novel tasks are often met with disinterest unless highly compelling.
-      novel: 0.8,
-      # Challenging tasks do not significantly motivate unless personally relevant.
-      challenging: 0.9,
-      # Trivial tasks maintain baseline disinterest.
-      trivial: 1.0
-    },
-    emotional_tone: %{
-      # Optimistic tones do not significantly affect apathetic responses.
-      optimistic: 1.0,
-      # Pessimistic tones might slightly reinforce disengagement.
-      pessimistic: 0.9,
-      # Baseline
-      neutral: 1.0,
-      # Critical tones can lead to further withdrawal and indifference.
-      critical: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :motivational,
-    category: :apathetic,
-    base_strength: 60,
-    description: """
-    The apathetic trait characterizes individuals who exhibit a general lack of interest or concern in various situations. This trait often results in passive behaviors, limited emotional expression, and a tendency to avoid active participation.
-    """,
+  This trait reflects a tendency toward indifference and influences behaviors such as disengagement and minimal emotional response.The apathetic trait characterizes individuals who exhibit a general lack of interest or concern in various situations. This trait often results in passive behaviors, limited emotional expression, and a tendency to avoid active participation.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.PessimisticThinking,
       PrismaticTraits.Emotional.Resilience,

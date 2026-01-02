@@ -75,23 +75,8 @@ defmodule PrismaticTraits.Personal.Charisma do
     - Choose words that evoke emotion and connection
     - Frame narratives from a perspective of empowerment and possibility
     - Exude warmth and enthusiasm in emotional expression
-    - Approach interactions with openness and genuine interest
-    """,
-    state: [
-      public_speaking: 0.85,
-      emotional_connection: 0.9,
-      persuasive_communication: 0.8,
-      social_engagement: 0.75,
-      confidence_in_presence: 0.8
-    ]
-
-  @doc """
-
-
-  Handles event and updates trait state.
-
-
-  """
+    - Approach interactions with openness and genuine interestHandles event and updates trait state.
+ """
 
 
   @doc """
@@ -130,64 +115,8 @@ defmodule PrismaticTraits.Personal.Charisma do
 
 
 
-      true
-
-
-
-  
-
-
-
-  """
-
-
-
-  @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_presentation}) do
-    # A successful presentation boosts charisma, enhancing public speaking and confidence.
-    %__MODULE__{
-      state
-      | public_speaking: min(1.0, state.public_speaking + 0.1),
-        confidence_in_presence: min(1.0, state.confidence_in_presence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may challenge charisma, reducing emotional connection and engagement.
-    %__MODULE__{
-      state
-      | emotional_connection: max(0.2, state.emotional_connection - 0.15),
-        social_engagement: max(0.2, state.social_engagement - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :networking_event}) do
-    # Networking events provide opportunities to shine, boosting social engagement and persuasive skills.
-    %__MODULE__{
-      state
-      | social_engagement: min(1.0, state.social_engagement + 0.15),
-        persuasive_communication: min(1.0, state.persuasive_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High stress can dampen charisma, affecting confidence and public speaking.
-    %__MODULE__{
-      state
-      | confidence_in_presence: max(0.2, state.confidence_in_presence - 0.2),
-        public_speaking: max(0.2, state.public_speaking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
-
-  @doc """
-
-
-  Generates dynamic prompt instructions.
-
-
-  """
+      trueGenerates dynamic prompt instructions.
+ """
 
 
   @doc """

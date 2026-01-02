@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Behavioral.Proactivity do
   @moduledoc """
   Proactivity trait implementation representing a forward-thinking and initiative-driven mindset.
 
-  This trait reflects a tendency toward anticipating future needs and actively seeking solutions, influencing behaviors such as problem-solving, goal setting, and time management.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions boost proactive behavior by reinforcing confidence and encouragement.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may dampen proactivity due to discouragement or criticism.
-      negative: 0.9,
-      # Conflicts can hinder proactive tendencies as they may shift focus to resolution rather than forward action.
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks can enhance proactivity by allowing quick wins and momentum.
-      simple: 1.1,
-      # Baseline
-      moderate: 1.0,
-      # Complex tasks might slow down proactivity as they require more careful planning.
-      complex: 0.85,
-      # Chaotic situations may overwhelm proactive tendencies, leading to hesitation.
-      chaotic: 0.75
-    },
-    time_pressure: %{
-      # Low time pressure allows for more proactive planning and execution.
-      low: 1.2,
-      # Baseline
-      medium: 1.0,
-      # High time pressure can either enhance or hinder proactivity depending on stress levels.
-      high: 0.9,
-      # Critical time pressure often results in reactive rather than proactive behavior.
-      critical: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :proactivity,
-    base_strength: 75,
-    description: """
-    Proactivity represents an individual's readiness and enthusiasm for initiating change and addressing future challenges. It influences behaviors such as strategic planning, resourcefulness, and a preference for taking control of situations rather than waiting for them to unfold.
-    """,
+  This trait reflects a tendency toward anticipating future needs and actively seeking solutions, influencing behaviors such as problem-solving, goal setting, and time management.Proactivity represents an individual's readiness and enthusiasm for initiating change and addressing future challenges. It influences behaviors such as strategic planning, resourcefulness, and a preference for taking control of situations rather than waiting for them to unfold.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Resilience,

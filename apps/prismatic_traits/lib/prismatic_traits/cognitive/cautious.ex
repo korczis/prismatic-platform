@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Cautious do
   - `strategic_planning` - Strategic planning (0.0 to 1.0)
   - `detail_orientation` - Detail orientation (0.0 to 1.0)
   - `careful_decision_making` - Careful decision making (0.0 to 1.0)
-  - `information_gathering` - Information gathering (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          risk_assessment: float(),
-          strategic_planning: float(),
-          detail_orientation: float(),
-          careful_decision_making: float(),
-          information_gathering: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction reinforces cautious behavior by validating careful approaches.
-      positive: 1.1,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions lead to heightened caution and increased risk aversion.
-      negative: 0.7,
-      # In conflict, the cautious trait manifests as heightened deliberation and avoidance of hasty decisions.
-      conflict: 0.6
-    },
-    decision_making: %{
-      # High stakes necessitate greater caution to mitigate potential risks.
-      high_stakes: 1.3,
-      # In low stakes, cautious behavior is less pronounced.
-      low_stakes: 0.9,
-      # Urgent situations challenge cautious trait by forcing quicker decisions.
-      urgent: 0.8,
-      # Exploratory contexts encourage cautious evaluation of unknowns.
-      exploratory: 1.2
-    },
-    information_availability: %{
-      # With abundant information, cautious individuals feel more secure in their analysis.
-      abundant: 1.2,
-      # Limited information heightens cautious tendencies due to uncertainty.
-      limited: 0.8,
-      # Contradictory information requires extra careful assessment.
-      contradictory: 0.7,
-      # Clear information provides a baseline for cautious analysis.
-      clear: 1.0
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :cautious,
-    base_strength: 70,
-    description: """
-    The cautious trait is characterized by a methodical and deliberate approach to situations. Individuals with this trait tend to analyze details meticulously and prefer to avoid unnecessary risks. This trait influences behaviors such as strategic planning, risk assessment, and the tendency to gather comprehensive information before making decisions.
-    """,
+  - `information_gathering` - Information gathering (0.0 to 1.0)The cautious trait is characterized by a methodical and deliberate approach to situations. Individuals with this trait tend to analyze details meticulously and prefer to avoid unnecessary risks. This trait influences behaviors such as strategic planning, risk assessment, and the tendency to gather comprehensive information before making decisions.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Analytical,
       PrismaticTraits.Cognitive.StrategicThinking,

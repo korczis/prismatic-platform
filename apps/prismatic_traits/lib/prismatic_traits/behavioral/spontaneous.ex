@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Behavioral.Spontaneous do
   @moduledoc """
   Spontaneous trait implementation representing an individual’s propensity for unplanned and impromptu actions.
 
-  This trait reflects a tendency toward flexibility, openness to new experiences, and an ability to act on impulse. It influences decision-making processes, social interactions, and adaptability in unpredictable situations.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions boost spontaneity, encouraging more impromptu actions and decisions.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negativity slightly dampens spontaneity, leading to more cautious behavior.
-      negative: 0.9,
-      # During conflict, spontaneous actions may decrease as the individual becomes more defensive.
-      conflict: 0.7
-    },
-    environmental_stimuli: %{
-      # High stimulation environments fuel spontaneous actions and creative thinking.
-      high_stimulation: 1.4,
-      # Baseline
-      moderate_stimulation: 1.0,
-      # Low stimulation environments may lead to reduced spontaneous activity.
-      low_stimulation: 0.8,
-      # Overstimulation can overwhelm, reducing impulsive actions.
-      overstimulation: 0.6
-    },
-    emotional_state: %{
-      # Joyful emotions amplify spontaneity, leading to more adventurous behavior.
-      joyful: 1.5,
-      # Contentment slightly increases spontaneous actions.
-      content: 1.1,
-      # Anxiety can suppress spontaneous tendencies, as the focus shifts to managing stress.
-      anxious: 0.9,
-      # Distress significantly reduces spontaneity, as self-preservation becomes priority.
-      distressed: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :spontaneous,
-    # Reflects a high baseline intensity for spontaneous behavior
-    base_strength: 70,
-    description: """
-    The Spontaneous trait represents a natural inclination towards flexibility and impulsivity. Individuals with this trait often thrive in dynamic environments where quick decisions are needed, and they are comfortable with uncertainty. This trait influences how one approaches problem-solving, often opting for creative and novel solutions rather than conventional methods.
-    """,
+  This trait reflects a tendency toward flexibility, openness to new experiences, and an ability to act on impulse. It influences decision-making processes, social interactions, and adaptability in unpredictable situations.The Spontaneous trait represents a natural inclination towards flexibility and impulsivity. Individuals with this trait often thrive in dynamic environments where quick decisions are needed, and they are comfortable with uncertainty. This trait influences how one approaches problem-solving, often opting for creative and novel solutions rather than conventional methods.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Behavioral.Adventurous,

@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Personality.Patience do
   @moduledoc """
   Patience trait implementation representing a deep-seated tendency toward calm and measured responses.
 
-  This trait reflects a tendency toward enduring difficult circumstances without annoyance or anxiety and influences behaviors such as waiting calmly, tolerating delays, and maintaining composure in stressful situations.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In positive interactions, patience enhances cooperative and understanding communication.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # In negative interactions, patience helps to maintain composure but may be strained.
-      negative: 0.8,
-      # During conflict, patience is tested, often requiring more effort to maintain.
-      conflict: 0.7
-    },
-    stress_level: %{
-      # Low stress levels bolster the ability to remain patient.
-      low: 1.3,
-      # Baseline
-      moderate: 1.0,
-      # High stress levels significantly challenge the patience trait.
-      high: 0.6,
-      # Acute stress severely tests patience, often leading to a decrease in tolerance.
-      acute: 0.5
-    },
-    task_complexity: %{
-      # Simple tasks allow patience to be maintained more easily.
-      simple: 1.1,
-      # Baseline
-      moderate: 1.0,
-      # Complex tasks require more patience to handle without frustration.
-      complex: 0.9,
-      # Overwhelming tasks can erode patience, leading to potential frustration.
-      overwhelming: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :personality,
-    category: :patience,
-    # Reflects a strong baseline intensity for patience
-    base_strength: 72,
-    description: """
-    The Patience trait embodies a calm and steady demeanor, characterized by the ability to tolerate delays and frustrations without losing composure. It influences how individuals manage stress, interact in social settings, and approach complex tasks, fostering a tranquil and resilient mindset.
-    """,
+  This trait reflects a tendency toward enduring difficult circumstances without annoyance or anxiety and influences behaviors such as waiting calmly, tolerating delays, and maintaining composure in stressful situations.The Patience trait embodies a calm and steady demeanor, characterized by the ability to tolerate delays and frustrations without losing composure. It influences how individuals manage stress, interact in social settings, and approach complex tasks, fostering a tranquil and resilient mindset.
+ """,
     compatible_traits: [
       PrismaticTraits.Personality.Empathy,
       PrismaticTraits.Cognitive.StrategicThinking,

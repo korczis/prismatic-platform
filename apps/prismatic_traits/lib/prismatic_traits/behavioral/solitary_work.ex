@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Behavioral.SolitaryWork do
   @moduledoc """
   Solitary_work trait implementation representing the preference for working alone and independently.
 
-  This trait reflects a tendency toward self-directed focus, deep concentration, and a preference for minimal social interaction. It influences behaviors such as task completion, creative problem-solving, and response to collaborative efforts.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction provides a slight boost, reinforcing independence.
-      positive: 1.1,
-      # Baseline where solitary work remains unaffected by external interactions.
-      neutral: 1.0,
-      # Solitary workers might feel drained by negative interactions, slightly reducing focus.
-      negative: 0.9,
-      # Conflict significantly reduces the ability to concentrate alone.
-      conflict: 0.7
-    },
-    work_environment: %{
-      # A quiet environment greatly enhances focus and productivity.
-      quiet: 1.3,
-      # Baseline; moderate noise has no significant impact.
-      moderate_noise: 1.0,
-      # Loud environments can distract and disrupt solitary work.
-      loud: 0.8,
-      # Chaotic settings severely impede the ability to work alone effectively.
-      chaotic: 0.6
-    },
-    task_nature: %{
-      # Routine tasks do not significantly affect the solitary nature.
-      routine: 1.0,
-      # Complex tasks enhance the focus of solitary workers.
-      complex: 1.2,
-      # Creativity thrives in solitude, boosting engagement.
-      creative: 1.3,
-      # Collaborative tasks may diminish the solitary worker's effectiveness.
-      collaborative: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :solitary_work,
-    # Reflects a strong inclination towards solitary work.
-    base_strength: 72,
-    description: """
-    Solitary Work encapsulates the preference for independently tackling tasks and projects. Individuals with this trait often excel in environments where they can focus deeply without distractions. They are inclined towards introspective thinking and may display a preference for minimal social interaction, influencing their approach to communication and problem-solving.
-    """,
+  This trait reflects a tendency toward self-directed focus, deep concentration, and a preference for minimal social interaction. It influences behaviors such as task completion, creative problem-solving, and response to collaborative efforts.Solitary Work encapsulates the preference for independently tackling tasks and projects. Individuals with this trait often excel in environments where they can focus deeply without distractions. They are inclined towards introspective thinking and may display a preference for minimal social interaction, influencing their approach to communication and problem-solving.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.DeepFocus,
       PrismaticTraits.Creative.ImaginativeThinking,

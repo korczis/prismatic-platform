@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Impulsivity do
   - `risk_assessment` - Risk assessment (0.0 to 1.0)
   - `social_interaction` - Social interaction (0.0 to 1.0)
   - `emotional_reaction` - Emotional reaction (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          decision_making: float(),
-          risk_assessment: float(),
-          social_interaction: float(),
-          emotional_reaction: float(),
-          problem_solving: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction encourages a sense of freedom, amplifying impulsive responses.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions can slightly dampen impulsive tendencies as caution is triggered.
-      negative: 0.8,
-      # During conflict, impulsivity might be subdued as the focus shifts to resolution or defense.
-      conflict: 0.7
-    },
-    environment: %{
-      # In familiar settings, comfort can enhance impulsivity.
-      familiar: 1.3,
-      # New environments may invoke caution, reducing impulsive actions.
-      unfamiliar: 0.9,
-      # High stress often leads to more calculated responses, tempering impulsivity.
-      high_stress: 0.6,
-      # Low stress environments can foster uninhibited and impulsive decision-making.
-      low_stress: 1.4
-    },
-    task_nature: %{
-      # Routine tasks maintain the baseline impulsivity level.
-      routine: 1.0,
-      # Creative tasks can significantly heighten impulsive and innovative actions.
-      creative: 1.5,
-      # Analytical tasks necessitate more deliberation, reducing impulsive behaviors.
-      analytical: 0.7,
-      # Collaborative tasks can enhance impulsivity due to shared enthusiasm.
-      collaborative: 1.2
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :impulsivity,
-    base_strength: 70,
-    description: """
-    Impulsivity is characterized by quick, often unreflective decision-making processes that prioritize immediate outcomes over long-term consequences. It influences behaviors such as risk-taking, spontaneity in social interactions, and a preference for novel experiences.
-    """,
+  - `problem_solving` - Problem solving (0.0 to 1.0)Impulsivity is characterized by quick, often unreflective decision-making processes that prioritize immediate outcomes over long-term consequences. It influences behaviors such as risk-taking, spontaneity in social interactions, and a preference for novel experiences.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Empathy,

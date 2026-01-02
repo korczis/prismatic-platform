@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.DisorganizedThinking do
   - `focus_duration` - Focus duration (0.0 to 1.0)
   - `problem_solving_approach` - Problem solving approach (0.0 to 1.0)
   - `communication_style` - Communication style (0.0 to 1.0)
-  - `creative_expression` - Creative expression (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          abstract_thinking: float(),
-          focus_duration: float(),
-          problem_solving_approach: float(),
-          communication_style: float(),
-          creative_expression: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions provide a supportive environment, allowing disorganized thoughts to be expressed creatively.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # In the face of negativity, this trait may exacerbate confusion and disjointed communication.
-      negative: 0.8,
-      # During conflict, disorganized thinking is likely to manifest as erratic or unfocused responses.
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks may not stimulate enough focus, leading to wandering thoughts.
-      simple: 0.9,
-      # Baseline
-      moderate: 1.0,
-      # Complex tasks might trigger creative but disordered approaches to problem-solving.
-      complex: 1.3,
-      # Overwhelming tasks can cause mental overload and further disorganization.
-      overwhelming: 0.6
-    },
-    emotional_state: %{
-      # A calm emotional state can help in organizing thoughts more coherently.
-      calm: 1.1,
-      # Anxiety often leads to increased cognitive disorganization.
-      anxious: 0.7,
-      # Excitement may enhance creative, though scattered, thinking.
-      excited: 1.2,
-      # Withdrawal can lead to internal chaos and disjointed thought processes.
-      withdrawn: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :disorganized_thinking,
-    base_strength: 68,
-    description: """
-    The disorganized_thinking trait encapsulates a cognitive style where thoughts are fragmented and non-linear. Individuals with this trait often struggle with structured tasks but excel in creative and abstract thinking. Their communication style may appear erratic, and they might find it challenging to follow conventional problem-solving methods.
-    """,
+  - `creative_expression` - Creative expression (0.0 to 1.0)The disorganized_thinking trait encapsulates a cognitive style where thoughts are fragmented and non-linear. Individuals with this trait often struggle with structured tasks but excel in creative and abstract thinking. Their communication style may appear erratic, and they might find it challenging to follow conventional problem-solving methods.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.OpenMindedness,

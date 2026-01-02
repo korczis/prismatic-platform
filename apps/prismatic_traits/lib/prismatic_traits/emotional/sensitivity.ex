@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Emotional.Sensitivity do
   @moduledoc """
   Sensitivity trait implementation representing a heightened emotional awareness and responsiveness.
 
-  This trait reflects a tendency toward perceiving subtle emotional cues and influences empathetic behaviors or responses, making individuals more attuned to their own and others' emotional states.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions bolster the trait's empathetic and receptive qualities, enhancing emotional resonance.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may cause withdrawal or heightened emotional reactivity.
-      negative: 0.8,
-      # During conflict, sensitivity may lead to emotional overwhelm and a need for resolution or retreat.
-      conflict: 0.7
-    },
-    environment: %{
-      # Calm environments enhance emotional processing and introspection.
-      calm: 1.3,
-      # Chaos can disrupt emotional balance, leading to stress responses.
-      chaotic: 0.9,
-      # Supportive settings amplify empathetic engagement and emotional sharing.
-      supportive: 1.4,
-      # Lack of support may result in emotional withdrawal or defensiveness.
-      unsupportive: 0.6
-    },
-    personal_state: %{
-      # A well-rested state supports emotional clarity and resilience.
-      rested: 1.1,
-      # Fatigue can impair emotional regulation and increase sensitivity to stress.
-      fatigued: 0.7,
-      # Stress heightens sensitivity, potentially leading to overwhelm.
-      stressed: 0.8,
-      # Relaxation fosters open emotional engagement and receptivity.
-      relaxed: 1.3
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :sensitivity,
-    base_strength: 70,
-    description: """
-    Sensitivity involves an acute awareness of emotional nuances and a deep empathetic capacity. Individuals with this trait are often perceptive of others' emotions and their own, leading to compassionate and considerate interactions. This trait influences behaviors such as empathetic listening, emotional support, and reflective communication styles.
-    """,
+  This trait reflects a tendency toward perceiving subtle emotional cues and influences empathetic behaviors or responses, making individuals more attuned to their own and others' emotional states.Sensitivity involves an acute awareness of emotional nuances and a deep empathetic capacity. Individuals with this trait are often perceptive of others' emotions and their own, leading to compassionate and considerate interactions. This trait influences behaviors such as empathetic listening, emotional support, and reflective communication styles.
+ """,
     compatible_traits: [
       PrismaticTraits.Emotional.Empathy,
       PrismaticTraits.Social.Communication,

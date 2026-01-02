@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Social.Diplomacy do
   @moduledoc """
   Diplomacy trait implementation representing the art of managing and navigating complex social interactions with tact and sensitivity.
 
-  This trait reflects a tendency toward harmonious communication and influences conflict resolution, negotiation skills, and the ability to build consensus.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction enhances the trait's ability to foster agreement and understanding.
-      positive: 1.2,
-      # Baseline interaction assumes an average level of diplomacy.
-      neutral: 1.0,
-      # Negative interactions challenge the trait, requiring more effort to maintain harmony.
-      negative: 0.8,
-      # During conflict, the trait focuses on de-escalation and finding common ground.
-      conflict: 0.7
-    },
-    cultural_context: %{
-      # Thrives in multicultural settings, leveraging diverse perspectives.
-      multicultural: 1.3,
-      # Neutral impact in culturally homogeneous environments.
-      monocultural: 1.0,
-      # Enhances the trait's ability to mediate and translate across cultural lines.
-      cross_cultural: 1.2,
-      # Slightly reduced effectiveness in insular or isolated communities.
-      insular: 0.9
-    },
-    emotional_tone: %{
-      # A calm environment amplifies the trait's ability to mediate effectively.
-      calm: 1.3,
-      # Tension requires extra diplomatic effort to soothe and resolve.
-      tense: 0.8,
-      # Aggressive tones significantly challenge diplomatic approaches.
-      aggressive: 0.6,
-      # Supportive tones boost the trait's capacity to build alliances.
-      supportive: 1.4
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :diplomacy,
-    base_strength: 70,
-    description: """
-    The Diplomacy trait embodies the fine art of navigating social interactions with grace and sensitivity. It influences one's ability to mediate conflicts, negotiate agreements, and build consensus through empathetic and strategic communication. Adherents of this trait are often seen as peacemakers, skilled in fostering collaboration and understanding.
-    """,
+  This trait reflects a tendency toward harmonious communication and influences conflict resolution, negotiation skills, and the ability to build consensus.The Diplomacy trait embodies the fine art of navigating social interactions with grace and sensitivity. It influences one's ability to mediate conflicts, negotiate agreements, and build consensus through empathetic and strategic communication. Adherents of this trait are often seen as peacemakers, skilled in fostering collaboration and understanding.
+ """,
     compatible_traits: [
       PrismaticTraits.Social.Empathy,
       PrismaticTraits.Cognitive.StrategicThinking,

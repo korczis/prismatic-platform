@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Communicative.EffectiveCommunication do
   @moduledoc """
   Effective communication trait implementation representing the ability to convey ideas clearly and persuasively.
 
-  This trait reflects a tendency toward articulate expression, active listening, and adaptability in communication styles, influencing how individuals engage in discussions and resolve conflicts.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance expression and clarity.
-      positive: 1.2,
-      # Baseline communication without significant external influence.
-      neutral: 1.0,
-      # Negativity may hinder expression but encourages reflection.
-      negative: 0.8,
-      # During conflicts, the focus shifts to resolution and understanding.
-      conflict: 0.7
-    },
-    audience_type: %{
-      # Engaged and responsive audiences boost confidence and clarity.
-      receptive: 1.3,
-      # Indifferent audiences may reduce enthusiasm.
-      indifferent: 0.9,
-      # Hostile audiences require careful, strategic communication.
-      hostile: 0.6,
-      # Diverse audiences encourage adaptable and inclusive communication.
-      diverse: 1.1
-    },
-    subject_matter: %{
-      # Familiar topics allow for more fluid and confident communication.
-      familiar: 1.4,
-      # Unfamiliar topics may require more caution and preparation.
-      unfamiliar: 0.9,
-      # Technical subjects demand precise and clear communication.
-      technical: 1.0,
-      # Abstract subjects encourage creative and expansive expression.
-      abstract: 1.2
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :communicative,
-    category: :effective_communication,
-    base_strength: 72,
-    description: """
-    Effective communication is characterized by the ability to convey thoughts and ideas with clarity, empathy, and adaptability. This trait influences how individuals express themselves, resolve misunderstandings, and engage in active listening.
-    """,
+  This trait reflects a tendency toward articulate expression, active listening, and adaptability in communication styles, influencing how individuals engage in discussions and resolve conflicts.Effective communication is characterized by the ability to convey thoughts and ideas with clarity, empathy, and adaptability. This trait influences how individuals express themselves, resolve misunderstandings, and engage in active listening.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.EmotionalIntelligence,

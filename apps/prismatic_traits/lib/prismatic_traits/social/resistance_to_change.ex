@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Social.ResistanceToChange do
   @moduledoc """
   Resistance_to_change trait implementation representing a reluctance to adapt to new situations or ideas.
 
-  This trait reflects a tendency toward maintaining the status quo and influences how individuals respond to novel circumstances, often preferring familiarity over innovation.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions may slightly ease resistance, encouraging openness to minor changes
-      positive: 1.1,
-      # Baseline, where no significant change in resistance is observed
-      neutral: 1.0,
-      # Negative interactions increase resistance as individuals retreat to familiar patterns
-      negative: 0.9,
-      # During conflict, resistance peaks as individuals cling to known methods and solutions
-      conflict: 0.7
-    },
-    change_environment: %{
-      # A stable environment reinforces resistance, as change pressure is low
-      stable: 1.3,
-      # Dynamic environments challenge resistance by introducing frequent changes
-      dynamic: 0.8,
-      # Uncertainty intensifies resistance due to fear of the unknown
-      uncertain: 0.6,
-      # Evolving contexts encourage cautious adaptation, slightly reducing resistance
-      evolving: 0.9
-    },
-    personal_experience: %{
-      # Past positive experiences with change can slightly lower resistance
-      positive_outcome: 1.2,
-      # Negative past experiences heighten resistance to change
-      negative_outcome: 0.7,
-      # Neutral experiences do not affect the baseline resistance
-      neutral_outcome: 1.0,
-      # Lack of experience with change fosters apprehension and resistance
-      lack_of_experience: 0.9
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :resistance_to_change,
-    base_strength: 70,
-    description: """
-    This trait represents a strong preference for maintaining existing routines and methods. It influences decision-making patterns, often leading to cautious and conservative approaches. Individuals with this trait may struggle with flexibility and adaptability, preferring tried-and-true methods over experimentation.
-    """,
+  This trait reflects a tendency toward maintaining the status quo and influences how individuals respond to novel circumstances, often preferring familiarity over innovation.This trait represents a strong preference for maintaining existing routines and methods. It influences decision-making patterns, often leading to cautious and conservative approaches. Individuals with this trait may struggle with flexibility and adaptability, preferring tried-and-true methods over experimentation.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.PragmaticThinking,
       PrismaticTraits.Emotional.Stability,

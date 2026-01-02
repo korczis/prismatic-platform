@@ -12,53 +12,8 @@ defmodule PrismaticTraits.Cognitive.AmbiguityTolerance do
   - `openness_to_experience` - Openness to experience (0.0 to 1.0)
   - `adaptability` - Adaptability (0.0 to 1.0)
   - `stress_resilience` - Stress resilience (0.0 to 1.0)
-  - `innovative_thinking` - Innovative thinking (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          openness_to_experience: float(),
-          adaptability: float(),
-          stress_resilience: float(),
-          innovative_thinking: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance comfort with ambiguity, encouraging openness and exploration.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions might slightly reduce tolerance as they introduce stress and discomfort.
-      negative: 0.8,
-      # During conflict, ambiguity tolerance can decrease significantly due to heightened emotional responses.
-      conflict: 0.7
-    },
-    environmental_stability: %{
-      # Baseline
-      stable: 1.0,
-      # Changing environments can heighten ambiguity tolerance as individuals adapt to new stimuli.
-      changing: 1.3,
-      # Chaotic environments might lower tolerance due to overwhelming complexity.
-      chaotic: 0.8
-    },
-    task_nature: %{
-      # Routine tasks might slightly decrease tolerance as they require less adaptability.
-      routine: 0.9,
-      # Complex tasks increase ambiguity tolerance by engaging problem-solving skills.
-      complex: 1.4,
-      # Creative tasks are ideal for high ambiguity tolerance, encouraging innovative thinking.
-      creative: 1.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :ambiguity_tolerance,
-    # Reflects a strong natural inclination towards handling ambiguity
-    base_strength: 70,
-    description: """
-    Ambiguity tolerance represents the ability to remain open and non-anxious in the face of uncertainty. Individuals with high ambiguity tolerance are often more flexible, adaptable, and willing to consider multiple perspectives. They thrive in environments that require creative problem-solving and the integration of diverse ideas.
-    """,
+  - `innovative_thinking` - Innovative thinking (0.0 to 1.0)Ambiguity tolerance represents the ability to remain open and non-anxious in the face of uncertainty. Individuals with high ambiguity tolerance are often more flexible, adaptable, and willing to consider multiple perspectives. They thrive in environments that require creative problem-solving and the integration of diverse ideas.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.OpenMindedness,

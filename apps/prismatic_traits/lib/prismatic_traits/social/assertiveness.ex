@@ -2,39 +2,8 @@ defmodule PrismaticTraits.Social.Assertiveness do
   @moduledoc """
   Assertiveness trait implementation representing a person's ability to confidently express their thoughts and needs while respecting others.
 
-  This trait reflects a tendency toward clear communication, self-assurance, and proactive engagement, influencing how individuals assert boundaries, express opinions, and navigate social dynamics.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions bolster confidence and clarity in communication.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may lead to reduced willingness to assert oneself.
-      negative: 0.7,
-      # During conflict, assertiveness might manifest as defensive or overly aggressive behavior.
-      conflict: 0.6
-    },
-    environment: %{
-      # A supportive environment encourages more assertive expression.
-      supportive: 1.4,
-      # A competitive environment can increase assertiveness to achieve goals.
-      competitive: 1.1,
-      # A hostile environment may suppress assertive behaviors.
-      hostile: 0.6,
-      # An indifferent environment has a slight dampening effect.
-      indifferent: 0.9
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :assertiveness,
-    base_strength: 70,
-    description: """
-    Assertiveness is characterized by a person's ability to confidently express their thoughts and needs while respecting others. It influences behaviors such as setting boundaries, negotiating needs, and engaging in clear communication. Those with strong assertiveness are often perceived as confident and proactive in their interpersonal interactions.
-    """,
+  This trait reflects a tendency toward clear communication, self-assurance, and proactive engagement, influencing how individuals assert boundaries, express opinions, and navigate social dynamics.Assertiveness is characterized by a person's ability to confidently express their thoughts and needs while respecting others. It influences behaviors such as setting boundaries, negotiating needs, and engaging in clear communication. Those with strong assertiveness are often perceived as confident and proactive in their interpersonal interactions.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.EmotionalIntelligence,
       PrismaticTraits.Social.Empathy,

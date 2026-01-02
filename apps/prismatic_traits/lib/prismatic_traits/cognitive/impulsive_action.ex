@@ -12,57 +12,8 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveAction do
   - `quick_decision_making` - Quick decision making (0.0 to 1.0)
   - `emotional_intensity` - Emotional intensity (0.0 to 1.0)
   - `spontaneity` - Spontaneity (0.0 to 1.0)
-  - `risk_tolerance` - Risk tolerance (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          quick_decision_making: float(),
-          emotional_intensity: float(),
-          spontaneity: float(),
-          risk_tolerance: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions boost confidence and spur impulsive decisions.
-      positive: 1.2,
-      # Baseline where impulsivity is stable.
-      neutral: 1.0,
-      # Negative interactions may slightly dampen impulsive actions.
-      negative: 0.8,
-      # Conflict situations can suppress impulsivity as caution increases.
-      conflict: 0.7
-    },
-    decision_environment: %{
-      # High-pressure situations heighten impulsive responses.
-      high_pressure: 1.3,
-      # Standard response rate.
-      low_pressure: 1.0,
-      # Ambiguity can enhance impulsive actions due to lack of clarity.
-      ambiguous: 1.1,
-      # Structured environments may reduce impulsiveness by providing clarity.
-      structured: 0.9
-    },
-    emotional_state: %{
-      # Excitement significantly boosts impulsive action.
-      excited: 1.4,
-      # Calmness maintains baseline impulsivity.
-      calm: 1.0,
-      # Anxiety slightly reduces impulsivity due to heightened caution.
-      anxious: 0.9,
-      # Frustration can reduce impulsivity as individuals become more deliberate.
-      frustrated: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :impulsive_action,
-    # Represents a strong inclination toward impulsivity.
-    base_strength: 70,
-    description: """
-    Impulsive_action embodies a cognitive style characterized by rapid decision-making and a preference for immediate outcomes. This trait influences behaviors such as spontaneous risk-taking, quick emotional reactions, and a tendency to prioritize short-term rewards over long-term planning. Individuals with this trait often exhibit a dynamic and energetic communication style, favoring direct and unfiltered expression.
-    """,
+  - `risk_tolerance` - Risk tolerance (0.0 to 1.0)Impulsive_action embodies a cognitive style characterized by rapid decision-making and a preference for immediate outcomes. This trait influences behaviors such as spontaneous risk-taking, quick emotional reactions, and a tendency to prioritize short-term rewards over long-term planning. Individuals with this trait often exhibit a dynamic and energetic communication style, favoring direct and unfiltered expression.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Adaptability,

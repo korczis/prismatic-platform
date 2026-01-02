@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.LongTermFocus do
   - `goal_commitment` - Goal commitment (0.0 to 1.0)
   - `distraction_resistance` - Distraction resistance (0.0 to 1.0)
   - `strategic_planning` - Strategic planning (0.0 to 1.0)
-  - `motivation_level` - Motivation level (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          sustained_attention: float(),
-          goal_commitment: float(),
-          distraction_resistance: float(),
-          strategic_planning: float(),
-          motivation_level: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions boost motivation and reinforce the focus on long-term goals.
-      positive: 1.2,
-      # Baseline interaction level with no significant influence on focus.
-      neutral: 1.0,
-      # Negative interactions can temporarily disrupt concentration and reduce motivation.
-      negative: 0.8,
-      # Conflicts can significantly undermine focus by diverting attention and creating stress.
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks help maintain focus by providing quick wins and reinforcing commitment.
-      simple: 1.1,
-      # Baseline task complexity with standard focus requirements.
-      moderate: 1.0,
-      # Complex tasks can challenge focus but also stimulate engagement if managed well.
-      complex: 0.9,
-      # Overwhelming tasks can strain focus, leading to frustration and potential burnout.
-      overwhelming: 0.6
-    },
-    environment: %{
-      # A calm environment enhances focus by minimizing distractions and stress.
-      calm: 1.3,
-      # A dynamic environment has a neutral effect, balancing stimulation and distraction.
-      dynamic: 1.0,
-      # A chaotic environment disrupts focus, increasing stress and reducing effectiveness.
-      chaotic: 0.7,
-      # Supportive environments bolster focus by providing encouragement and resources.
-      supportive: 1.4
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :long_term_focus,
-    base_strength: 70,
-    description: """
-    The Long Term Focus trait encapsulates the ability to maintain attention and effort towards long-range objectives, even in the face of obstacles. Individuals with this trait excel in strategic planning and demonstrate resilience when pursuing complex goals. They tend to remain motivated and diligent, often influencing their work ethic and decision-making processes.
-    """,
+  - `motivation_level` - Motivation level (0.0 to 1.0)The Long Term Focus trait encapsulates the ability to maintain attention and effort towards long-range objectives, even in the face of obstacles. Individuals with this trait excel in strategic planning and demonstrate resilience when pursuing complex goals. They tend to remain motivated and diligent, often influencing their work ethic and decision-making processes.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.StrategicThinking,
       PrismaticTraits.Cognitive.Resilience,

@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Affective.Independence do
   @moduledoc """
   Independence trait implementation representing a strong preference for self-reliance and autonomy.
 
-  This trait reflects a tendency toward self-directed action and decision-making and influences behaviors such as problem-solving, leadership, and the prioritization of personal goals.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction reinforces the sense of autonomy and self-efficacy.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negativity may lead to withdrawal or increased determination to act independently.
-      negative: 0.8,
-      # During conflict, independence might manifest as a desire to resolve issues alone.
-      conflict: 0.7
-    },
-    task_nature: %{
-      # Collaboration might slightly challenge independence, requiring compromise.
-      collaborative: 0.9,
-      # Solitary tasks enhance the perception of self-reliance and control.
-      solitary: 1.3,
-      # Repetitive tasks can diminish the sense of independence by imposing routine.
-      repetitive: 0.8,
-      # Creative tasks amplify independence through innovation and personal expression.
-      creative: 1.4
-    },
-    environment: %{
-      # Structured environments may restrict independent actions.
-      structured: 0.85,
-      # Flexible settings allow for greater autonomy and personal decision-making.
-      flexible: 1.3,
-      # Supportive environments foster a safe space for independent exploration.
-      supportive: 1.1,
-      # Restrictive environments can suppress independent behavior and initiative.
-      restrictive: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :affective,
-    category: :independence,
-    # Reflects a strong baseline intensity for independence
-    base_strength: 70,
-    description: """
-    The Independence trait is characterized by a preference for autonomy and self-direction. Individuals with this trait tend to thrive when given freedom and control over their decisions and actions. This trait influences behaviors such as leadership, innovation, and a proactive approach to challenges.
-    """,
+  This trait reflects a tendency toward self-directed action and decision-making and influences behaviors such as problem-solving, leadership, and the prioritization of personal goals.The Independence trait is characterized by a preference for autonomy and self-direction. Individuals with this trait tend to thrive when given freedom and control over their decisions and actions. This trait influences behaviors such as leadership, innovation, and a proactive approach to challenges.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Behavioral.Proactivity,

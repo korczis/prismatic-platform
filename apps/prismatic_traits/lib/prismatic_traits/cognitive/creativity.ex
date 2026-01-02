@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Creativity do
   - `problem_solving` - Problem solving (0.0 to 1.0)
   - `artistic_expression` - Artistic expression (0.0 to 1.0)
   - `adaptive_reasoning` - Adaptive reasoning (0.0 to 1.0)
-  - `innovative_communication` - Innovative communication (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          divergent_thinking: float(),
-          problem_solving: float(),
-          artistic_expression: float(),
-          adaptive_reasoning: float(),
-          innovative_communication: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Encouraging and supportive interactions enhance creative thinking
-      positive: 1.2,
-      # Baseline, no significant impact on creativity
-      neutral: 1.0,
-      # Criticism or discouragement can stifle creative expression
-      negative: 0.8,
-      # Conflict can hinder creativity by increasing stress and reducing openness
-      conflict: 0.7
-    },
-    environment: %{
-      # A rich sensory environment boosts creativity
-      stimulating: 1.5,
-      # Baseline, typical environmental influence
-      mundane: 1.0,
-      # Restrictive environments limit creative exploration
-      restrictive: 0.6,
-      # Chaotic settings can either inspire or overwhelm creative processes
-      chaotic: 0.9
-    },
-    mood: %{
-      # Inspiration enhances the flow of creative ideas
-      inspired: 1.3,
-      # Baseline, mood does not specifically impact creativity
-      neutral: 1.0,
-      # Stress can inhibit creativity by narrowing focus
-      stressed: 0.7,
-      # A relaxed state of mind fosters openness to new ideas
-      relaxed: 1.2
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :creativity,
-    base_strength: 72,
-    description: """
-    Creativity is the cognitive trait that enables individuals to generate original ideas and concepts, often by thinking divergently and making novel connections between seemingly unrelated things. It influences behaviors such as problem-solving, artistic endeavors, and the ability to adapt to new situations with fresh perspectives. Individuals high in creativity often exhibit a flexible communication style, utilizing metaphors and analogies to convey complex ideas.
-    """,
+  - `innovative_communication` - Innovative communication (0.0 to 1.0)Creativity is the cognitive trait that enables individuals to generate original ideas and concepts, often by thinking divergently and making novel connections between seemingly unrelated things. It influences behaviors such as problem-solving, artistic endeavors, and the ability to adapt to new situations with fresh perspectives. Individuals high in creativity often exhibit a flexible communication style, utilizing metaphors and analogies to convey complex ideas.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Curiosity,
       PrismaticTraits.Cognitive.OpenMindedness,

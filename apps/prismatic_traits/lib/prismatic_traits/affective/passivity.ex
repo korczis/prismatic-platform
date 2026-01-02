@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Affective.Passivity do
   @moduledoc """
   Passivity trait implementation representing a tendency to remain inactive or uninvolved in situations.
 
-  This trait reflects a tendency toward non-confrontation, avoidance, and acceptance of circumstances, influencing behaviors such as indecision, yielding in group dynamics, and a reluctance to take initiative.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In positive interactions, passivity tends to slightly increase as the person may become more agreeable and less assertive.
-      positive: 1.1,
-      # Baseline
-      neutral: 1.0,
-      # In negative interactions, passivity may decrease slightly due to stress, but often still leads to avoidance.
-      negative: 0.9,
-      # During conflict, passivity significantly decreases as the individual may become withdrawn or avoidant.
-      conflict: 0.7
-    },
-    social_setting: %{
-      # In group settings, this trait often increases as individuals may defer to group consensus.
-      group: 1.2,
-      # Baseline
-      one_on_one: 1.0,
-      # In public settings, passivity may decrease as the individual might feel pressured to act.
-      public: 0.8,
-      # In private, the trait may increase as individuals feel safer to remain passive.
-      private: 1.1
-    },
-    task_type: %{
-      # Creative tasks may slightly decrease passivity as they encourage initiative and expression.
-      creative: 0.9,
-      # Baseline
-      analytical: 1.0,
-      # Repetitive tasks often increase passivity due to their routine nature.
-      repetitive: 1.2,
-      # Challenging tasks decrease passivity as they require active engagement.
-      challenging: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :affective,
-    category: :passivity,
-    base_strength: 68,
-    description: """
-    Passivity represents a behavioral tendency toward non-confrontation and acceptance. Individuals with this trait often avoid conflict, preferring to remain in the background and go along with others' decisions. This trait influences behaviors such as yielding in discussions, hesitance to make independent decisions, and a general preference for routine over change.
-    """,
+  This trait reflects a tendency toward non-confrontation, avoidance, and acceptance of circumstances, influencing behaviors such as indecision, yielding in group dynamics, and a reluctance to take initiative.Passivity represents a behavioral tendency toward non-confrontation and acceptance. Individuals with this trait often avoid conflict, preferring to remain in the background and go along with others' decisions. This trait influences behaviors such as yielding in discussions, hesitance to make independent decisions, and a general preference for routine over change.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.OpenMindedness,
       PrismaticTraits.Social.Empathy,

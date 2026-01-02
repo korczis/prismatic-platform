@@ -12,54 +12,8 @@ defmodule PrismaticTraits.Cognitive.Resilient do
   - `emotional_stability` - Emotional stability (0.0 to 1.0)
   - `problem_solving` - Problem solving (0.0 to 1.0)
   - `focus_under_pressure` - Focus under pressure (0.0 to 1.0)
-  - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          emotional_stability: float(),
-          problem_solving: float(),
-          focus_under_pressure: float(),
-          adaptive_thinking: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions bolster resilience by reinforcing confidence and support.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Resilience may be challenged by negativity but often finds ways to maintain stability.
-      negative: 0.7,
-      # During conflict, resilience manifests as calmness and a focus on resolution.
-      conflict: 0.6
-    },
-    environmental_stress: %{
-      # Low stress environments allow resilience to thrive, increasing adaptability.
-      low: 1.2,
-      # Baseline
-      medium: 1.0,
-      # High stress can test resilience, possibly reducing short-term adaptability.
-      high: 0.5
-    },
-    support_system: %{
-      # A strong support system significantly enhances resilience, providing emotional and practical support.
-      strong: 1.4,
-      # Moderate support maintains baseline resilience.
-      moderate: 1.1,
-      # Weak support could slightly undermine resilience but not entirely deplete it.
-      weak: 0.8,
-      # Absence of support requires resilience to be self-sustaining, often decreasing its effectiveness.
-      absent: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :resilient,
-    base_strength: 70,
-    description: """
-    The Resilient trait encapsulates an individual's ability to withstand and recover from difficulties and setbacks. It promotes a proactive problem-solving mindset, allowing for adaptive thinking and emotional regulation during challenging times. Resilient individuals often demonstrate a calm demeanor under pressure and are skilled at maintaining focus and optimism.
-    """,
+  - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)The Resilient trait encapsulates an individual's ability to withstand and recover from difficulties and setbacks. It promotes a proactive problem-solving mindset, allowing for adaptive thinking and emotional regulation during challenging times. Resilient individuals often demonstrate a calm demeanor under pressure and are skilled at maintaining focus and optimism.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Adaptable,
       PrismaticTraits.Cognitive.Optimistic,

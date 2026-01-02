@@ -13,56 +13,8 @@ defmodule PrismaticTraits.Cognitive.GrowthMindset do
   - `adaptability` - Adaptability (0.0 to 1.0)
   - `perseverance` - Perseverance (0.0 to 1.0)
   - `learning_orientation` - Learning orientation (0.0 to 1.0)
-  - `innovative_thinking` - Innovative thinking (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          problem_solving: float(),
-          adaptability: float(),
-          perseverance: float(),
-          learning_orientation: float(),
-          innovative_thinking: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction reinforces the belief in learning from experiences and enhances motivation.
-      positive: 1.3,
-      # Baseline, no significant impact on the growth mindset trait.
-      neutral: 1.0,
-      # Negative interactions slightly deter the trait, though individuals maintain a belief in growth.
-      negative: 0.9,
-      # During conflict, the trait encourages finding constructive solutions and learning from differences.
-      conflict: 0.7
-    },
-    feedback: %{
-      # Constructive feedback is highly valued and promotes growth and improvement.
-      constructive: 1.4,
-      # Vague feedback has no significant effect, maintaining the trait's baseline.
-      vague: 1.0,
-      # Negative feedback is processed as a learning opportunity, though may slightly dampen enthusiasm.
-      negative: 0.8,
-      # Positive feedback boosts confidence and encourages further effort and persistence.
-      positive: 1.2
-    },
-    challenge_level: %{
-      # High challenges are seen as opportunities for significant growth and learning.
-      high: 1.5,
-      # Moderate challenges are comfortably tackled, promoting steady growth.
-      moderate: 1.2,
-      # Low challenges may lead to complacency, slightly reducing the drive for improvement.
-      low: 0.9
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :growth_mindset,
-    # Reflects a strong baseline intensity of the growth mindset trait
-    base_strength: 70,
-    description: """
-    Growth mindset represents an individual's belief in their ability to develop and improve through effort and learning. It influences the ability to embrace challenges, persist in the face of setbacks, and view effort as a necessary path to mastery. This trait encourages a proactive approach to learning and personal development.
-    """,
+  - `innovative_thinking` - Innovative thinking (0.0 to 1.0)Growth mindset represents an individual's belief in their ability to develop and improve through effort and learning. It influences the ability to embrace challenges, persist in the face of setbacks, and view effort as a necessary path to mastery. This trait encourages a proactive approach to learning and personal development.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Resilience,
       PrismaticTraits.Social.Empathy,

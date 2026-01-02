@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Emotional.Flexibility do
   @moduledoc """
   Flexibility trait implementation representing the capacity to adapt emotional responses based on context and situational demands.
 
-  This trait reflects a tendency toward adaptability and resilience, influencing how individuals respond to changing emotional landscapes and interpersonal dynamics.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions reinforce emotional adaptability, enhancing mood and openness.
-      positive: 1.2,
-      # Neutral interactions maintain baseline emotional responses without significant change.
-      neutral: 1.0,
-      # Negative interactions challenge emotional flexibility, potentially causing stress or withdrawal.
-      negative: 0.8,
-      # Conflict situations test emotional resilience, requiring the balancing of assertiveness and compromise.
-      conflict: 0.7
-    },
-    emotional_intensity: %{
-      # Low-intensity situations allow for easier emotional adjustment.
-      low: 1.1,
-      # Moderate intensity supports stable emotional engagement.
-      moderate: 1.0,
-      # High intensity may overwhelm flexibility, leading to rigidity or overreaction.
-      high: 0.7,
-      # Extreme emotional intensity can severely limit adaptability, necessitating coping mechanisms.
-      extreme: 0.5
-    },
-    social_context: %{
-      # Supportive environments enhance emotional exploration and growth.
-      supportive: 1.3,
-      # Indifferent contexts lead to neutral emotional engagement.
-      indifferent: 1.0,
-      # Competitive settings may hinder emotional openness, promoting guardedness.
-      competitive: 0.8,
-      # Hostile environments challenge flexibility, often resulting in defensive emotional postures.
-      hostile: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :flexibility,
-    base_strength: 70,
-    description: """
-    Emotional flexibility is characterized by the ability to adapt emotional responses to fit the demands of various situations. It involves a balance of resilience and openness, allowing individuals to navigate complex social and emotional landscapes effectively. This trait supports adaptive thinking patterns and constructive communication styles.
-    """,
+  This trait reflects a tendency toward adaptability and resilience, influencing how individuals respond to changing emotional landscapes and interpersonal dynamics.Emotional flexibility is characterized by the ability to adapt emotional responses to fit the demands of various situations. It involves a balance of resilience and openness, allowing individuals to navigate complex social and emotional landscapes effectively. This trait supports adaptive thinking patterns and constructive communication styles.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AdaptiveThinking,
       PrismaticTraits.Social.Empathy,

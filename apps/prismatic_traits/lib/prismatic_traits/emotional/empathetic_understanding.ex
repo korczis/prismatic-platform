@@ -2,40 +2,8 @@ defmodule PrismaticTraits.Emotional.EmpatheticUnderstanding do
   @moduledoc """
   Empathetic understanding trait implementation representing a deep capacity to recognize, comprehend, and resonate with the emotions of others.
 
-  This trait reflects a tendency toward emotional resonance and influences how individuals respond empathetically during interactions. It affects the ability to connect emotionally and offer support in various social contexts.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance empathetic responses, leading to stronger emotional connections.
-      positive: 1.2,
-      # Neutral interactions maintain a baseline empathetic response, neither enhancing nor diminishing it.
-      neutral: 1.0,
-      # Negative interactions slightly diminish empathetic responses, though understanding still prevails.
-      negative: 0.8,
-      # During conflict, empathetic understanding seeks resolution but may struggle to maintain its strength.
-      conflict: 0.7
-    },
-    emotional_climate: %{
-      # Supportive environments amplify empathetic understanding, encouraging deeper connection.
-      supportive: 1.3,
-      # Indifference slightly dampens empathy as emotional cues are less pronounced.
-      indifferent: 0.9,
-      # Hostile settings challenge empathetic understanding, requiring conscious effort to maintain empathy.
-      hostile: 0.6,
-      # Harmonious climates maximize empathetic resonance, fostering mutual emotional understanding.
-      harmonious: 1.4
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :empathetic_understanding,
-    # Reflects a strong but balanced baseline of empathetic capability.
-    base_strength: 70,
-    description: """
-    Empathetic understanding is characterized by a profound ability to intuitively grasp and share the feelings of others. It influences communication styles by promoting active listening, emotional validation, and supportive responses. This trait fosters environments where emotional safety and mutual respect are prioritized.
-    """,
+  This trait reflects a tendency toward emotional resonance and influences how individuals respond empathetically during interactions. It affects the ability to connect emotionally and offer support in various social contexts.Empathetic understanding is characterized by a profound ability to intuitively grasp and share the feelings of others. It influences communication styles by promoting active listening, emotional validation, and supportive responses. This trait fosters environments where emotional safety and mutual respect are prioritized.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.EmotionalIntelligence,

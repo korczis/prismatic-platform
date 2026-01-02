@@ -73,23 +73,8 @@ defmodule PrismaticTraits.Ethical.Opportunism do
     - Use language that highlights both opportunity and integrity
     - Approach scenarios with a perspective that values both gain and ethics
     - Convey emotions that align with responsible opportunism
-    - Interact with others by considering the greater good alongside personal benefit
-    """,
-    state: [
-      decision_making: 0.7,
-      social_interaction: 0.6,
-      risk_assessment: 0.8,
-      ethical_consideration: 0.9,
-      strategic_planning: 0.75
-    ]
-
-  @doc """
-
-
-  Handles event and updates trait state.
-
-
-  """
+    - Interact with others by considering the greater good alongside personal benefitHandles event and updates trait state.
+ """
 
 
   @doc """
@@ -128,64 +113,8 @@ defmodule PrismaticTraits.Ethical.Opportunism do
 
 
 
-      true
-
-
-
-  
-
-
-
-  """
-
-
-
-  @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :opportunity_present}) do
-    # When presented with an opportunity, this trait enhances decision making and strategic planning.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.15),
-        strategic_planning: min(1.0, state.strategic_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ethical_dilemma}) do
-    # Facing an ethical dilemma, the trait emphasizes ethical consideration and reduces risk-taking.
-    %__MODULE__{
-      state
-      | ethical_consideration: min(1.0, state.ethical_consideration + 0.2),
-        risk_assessment: max(0.5, state.risk_assessment - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
-    # In resource scarcity, ethical consideration becomes paramount, reducing opportunistic behavior.
-    %__MODULE__{
-      state
-      | social_interaction: max(0.4, state.social_interaction - 0.1),
-        ethical_consideration: min(1.0, state.ethical_consideration + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # During conflicts, the trait's opportunistic nature is subdued to prioritize ethical resolution.
-    %__MODULE__{
-      state
-      | decision_making: max(0.5, state.decision_making - 0.2),
-        risk_assessment: max(0.5, state.risk_assessment - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
-
-  @doc """
-
-
-  Generates dynamic prompt instructions.
-
-
-  """
+      trueGenerates dynamic prompt instructions.
+ """
 
 
   @doc """

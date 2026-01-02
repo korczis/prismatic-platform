@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.CriticalCynicism do
   - `motivation_doubt` - Motivation doubt (0.0 to 1.0)
   - `assumption_challenging` - Assumption challenging (0.0 to 1.0)
   - `questioning_attitude` - Questioning attitude (0.0 to 1.0)
-  - `probing_communication` - Probing communication (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          skeptical_analysis: float(),
-          motivation_doubt: float(),
-          assumption_challenging: float(),
-          questioning_attitude: float(),
-          probing_communication: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions can slightly soften the high skepticism this trait entails.
-      positive: 1.2,
-      # Baseline level of skepticism when interactions are neutral.
-      neutral: 1.0,
-      # Negative interactions reinforce the tendency to doubt and question.
-      negative: 0.8,
-      # During conflict, this trait intensifies, increasing scrutiny and suspicion.
-      conflict: 0.7
-    },
-    decision_making: %{
-      # A tendency to question consensus leads to higher skepticism.
-      consensus: 1.1,
-      # Heightened skepticism in uncertain situations, prompting deeper analysis.
-      uncertainty: 1.3,
-      # Routine decisions see less skepticism, as they're seen as less consequential.
-      routine: 0.9,
-      # Innovative decisions trigger intense scrutiny and critical evaluation.
-      innovation: 1.4
-    },
-    information_source: %{
-      # Authority figures are met with skepticism, questioning their motives.
-      authority: 0.9,
-      # Peer information is taken with a standard level of skepticism.
-      peers: 1.0,
-      # Media sources are often viewed with heightened skepticism.
-      media: 0.8,
-      # Personal experiences are scrutinized to understand underlying truths.
-      personal_experience: 1.2
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :critical_cynicism,
-    base_strength: 72,
-    description: """
-    Critical cynicism encompasses a mindset that is perpetually questioning and skeptical, often doubting the motives behind information and actions. It influences decision-making by encouraging individuals to scrutinize details and challenge assumptions, and affects communication by fostering a probing and often confrontational style.
-    """,
+  - `probing_communication` - Probing communication (0.0 to 1.0)Critical cynicism encompasses a mindset that is perpetually questioning and skeptical, often doubting the motives behind information and actions. It influences decision-making by encouraging individuals to scrutinize details and challenge assumptions, and affects communication by fostering a probing and often confrontational style.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AnalyticalThinking,
       PrismaticTraits.Cognitive.StrategicPlanning,

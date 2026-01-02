@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Behavioral.Patience do
   @moduledoc """
   Patience trait implementation representing the ability to remain calm and composed in various situations.
 
-  This trait reflects a tendency toward calmness, delayed gratification, and measured responses, and influences behaviors such as stress management, conflict resolution, and decision-making under pressure.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction reinforces patience, encouraging calm and thoughtful responses.
-      positive: 1.2,
-      # Baseline where patience is maintained without additional influences.
-      neutral: 1.0,
-      # Negative interactions test patience, potentially leading to quicker frustration.
-      negative: 0.8,
-      # During conflict, patience might be strained, requiring greater effort to maintain composure.
-      conflict: 0.7
-    },
-    environment: %{
-      # A calm environment supports patience by reducing stressors.
-      calm: 1.3,
-      # Chaotic settings challenge patience, demanding more effort to stay composed.
-      chaotic: 0.9,
-      # Familiar environments foster patience through predictability.
-      familiar: 1.1,
-      # Unfamiliar settings may challenge patience due to unpredictability.
-      unfamiliar: 0.85
-    },
-    task_complexity: %{
-      # Simple tasks allow for more patience as they are less taxing.
-      simple: 1.1,
-      # Baseline patience level for tasks of moderate complexity.
-      moderate: 1.0,
-      # Complex tasks require more effort, slightly testing patience.
-      complex: 0.9,
-      # Overwhelming tasks significantly test patience, requiring strong management skills.
-      overwhelming: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :patience,
-    base_strength: 70,
-    description: """
-    The Patience trait embodies a calm and composed approach to life's challenges and interactions. Individuals with a strong patience trait are often able to wait for outcomes without frustration, consider long-term benefits over immediate gratification, and manage stress effectively. This trait influences one's approach to decision-making, conflict resolution, and communication, often resulting in thoughtful and measured responses.
-    """,
+  This trait reflects a tendency toward calmness, delayed gratification, and measured responses, and influences behaviors such as stress management, conflict resolution, and decision-making under pressure.The Patience trait embodies a calm and composed approach to life's challenges and interactions. Individuals with a strong patience trait are often able to wait for outcomes without frustration, consider long-term benefits over immediate gratification, and manage stress effectively. This trait influences one's approach to decision-making, conflict resolution, and communication, often resulting in thoughtful and measured responses.
+ """,
     compatible_traits: [
       PrismaticTraits.Emotional.Empathy,
       PrismaticTraits.Cognitive.StrategicThinking,

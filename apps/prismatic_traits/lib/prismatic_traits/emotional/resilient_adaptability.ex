@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Emotional.ResilientAdaptability do
   @moduledoc """
   Resilient_adaptability trait implementation representing the strength to bounce back from emotional challenges and adapt to new situations with ease.
 
-  This trait reflects a tendency toward emotional stability and flexibility, influencing behaviors such as quick recovery from setbacks, openness to change, and maintaining positive outlooks even in adversity.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance resilience, boosting adaptability and optimism.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may slightly diminish resilience, but recovery is quick.
-      negative: 0.8,
-      # During conflict, this trait helps maintain calm, though adaptability may be tested.
-      conflict: 0.7
-    },
-    environmental_change: %{
-      # Stable environments support baseline resilience and adaptability.
-      stable: 1.1,
-      # Dynamic changes can enhance adaptive strategies, boosting resilience.
-      dynamic: 1.3,
-      # Chaotic environments challenge resilience, but adaptability aids in navigation.
-      chaotic: 0.9,
-      # Crises require strong resilience, potentially straining adaptability.
-      crisis: 0.6
-    },
-    stress_level: %{
-      # Low stress allows for optimal resilience and adaptability.
-      low: 1.1,
-      # Baseline
-      moderate: 1.0,
-      # High stress may reduce adaptability, though resilience aids in recovery.
-      high: 0.7,
-      # Extreme stress tests the limits of resilience and adaptability.
-      extreme: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :resilient_adaptability,
-    # Reflects a robust baseline intensity for handling emotional fluctuations
-    base_strength: 72,
-    description: """
-    Resilient Adaptability represents the ability to recover swiftly from emotional disturbances and adjust to new circumstances with minimal distress. This trait influences behaviors such as maintaining composure under pressure, embracing change willingly, and fostering a positive outlook in challenging times.
-    """,
+  This trait reflects a tendency toward emotional stability and flexibility, influencing behaviors such as quick recovery from setbacks, openness to change, and maintaining positive outlooks even in adversity.Resilient Adaptability represents the ability to recover swiftly from emotional disturbances and adjust to new circumstances with minimal distress. This trait influences behaviors such as maintaining composure under pressure, embracing change willingly, and fostering a positive outlook in challenging times.
+ """,
     compatible_traits: [
       PrismaticTraits.Emotional.Empathy,
       PrismaticTraits.Cognitive.FlexibleThinking,

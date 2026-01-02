@@ -68,22 +68,8 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
     - Choose precise and unambiguous language
     - Frame perspectives as logical and well-founded
     - Express emotions with restraint and control
-    - Approach interactions with a focus on maintaining order and clarity
-    """,
-    state: [
-      decision_making: 0.8,
-      adaptability: 0.6,
-      communication_style: 0.7,
-      emotional_resilience: 0.75
-    ]
-
-  @doc """
-
-
-  Handles event and updates trait state.
-
-
-  """
+    - Approach interactions with a focus on maintaining order and clarityHandles event and updates trait state.
+ """
 
 
   @doc """
@@ -122,55 +108,8 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
 
 
 
-      true
-
-
-
-  
-
-
-
-  """
-
-
-
-  @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback reinforces rigidity, boosting decision-making confidence and emotional resilience.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        emotional_resilience: min(1.0, state.emotional_resilience + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes challenge rigidity, requiring more adaptability and flexible communication.
-    %__MODULE__{
-      state
-      | adaptability: max(0.2, state.adaptability - 0.15),
-        communication_style: max(0.2, state.communication_style - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflicts stress the rigidity trait, impacting decision-making and emotional resilience.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.1),
-        emotional_resilience: max(0.2, state.emotional_resilience - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
-
-  @doc """
-
-
-  Generates dynamic prompt instructions.
-
-
-  """
+      trueGenerates dynamic prompt instructions.
+ """
 
 
   @doc """

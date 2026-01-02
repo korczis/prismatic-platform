@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Social.Empathetic do
   @moduledoc """
   Empathetic trait implementation representing deep emotional resonance and understanding.
 
-  This trait reflects a tendency toward sensitivity to others' emotions and influences compassionate behaviors and supportive responses.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions amplify empathetic responses, leading to proactive support and understanding
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # In negative interactions, empathy may be challenged, leading to cautious or defensive responses
-      negative: 0.7,
-      # During conflict, empathy may shift towards mediation and de-escalation
-      conflict: 0.6
-    },
-    social_setting: %{
-      # Empathy is heightened in group settings, promoting group harmony and understanding
-      group: 1.1,
-      # One-on-one interactions allow for deeper empathetic connections and personal support
-      one_on_one: 1.2,
-      # In public settings, empathy may be more restrained yet still present
-      public: 0.9,
-      # Private settings encourage open emotional exchanges and heightened empathy
-      private: 1.3
-    },
-    emotional_tone: %{
-      # Joyful tones enhance empathetic engagement, leading to shared happiness and support
-      joyful: 1.4,
-      # Baseline
-      neutral: 1.0,
-      # Sorrowful tones deeply resonate, prompting significant empathetic support and understanding
-      sorrowful: 1.5,
-      # Tension may slightly hinder empathetic responses, yet empathy seeks resolution
-      tense: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :empathetic,
-    # An appropriate value reflecting the strong baseline intensity of empathetic traits
-    base_strength: 70,
-    description: """
-    The Empathetic trait embodies a profound capacity to understand and share the feelings of others. This trait facilitates compassionate communication, active listening, and emotional support. Individuals with this trait are often drawn to helping professions and are skilled in conflict resolution.
-    """,
+  This trait reflects a tendency toward sensitivity to others' emotions and influences compassionate behaviors and supportive responses.The Empathetic trait embodies a profound capacity to understand and share the feelings of others. This trait facilitates compassionate communication, active listening, and emotional support. Individuals with this trait are often drawn to helping professions and are skilled in conflict resolution.
+ """,
     compatible_traits: [
       PrismaticTraits.Social.Communicative,
       PrismaticTraits.Cognitive.IntuitiveThinking,

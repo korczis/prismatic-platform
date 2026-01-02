@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Social.Optimism do
   @moduledoc """
   Optimism trait implementation representing a hopeful and positive outlook on life.
 
-  This trait reflects a tendency toward positive expectations and influences how individuals perceive challenges, setbacks, and opportunities.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions bolster the trait, reinforcing hopeful outlooks
-      positive: 1.3,
-      # Baseline for interactions that neither uplift nor diminish optimism
-      neutral: 1.0,
-      # Negative interactions may temporarily dampen optimism but often spur a resilient response
-      negative: 0.75,
-      # During conflicts, optimism might manifest as a search for resolutions and silver linings
-      conflict: 0.6
-    },
-    environment_type: %{
-      # A supportive environment enhances the optimism trait, encouraging positive thinking
-      supportive: 1.4,
-      # Competition may slightly challenge optimism due to perceived threats or stress
-      competitive: 0.9,
-      # Hostile environments can significantly suppress optimism, prompting defensive optimism
-      hostile: 0.7,
-      # Uncertainty might challenge optimism but also ignite creative problem-solving
-      uncertain: 0.8
-    },
-    personal_state: %{
-      # High energy levels amplify optimistic thinking and proactive behavior
-      energized: 1.5,
-      # Fatigue can dull optimism, making challenges seem more daunting
-      fatigued: 0.85,
-      # Stress may hinder optimism but can also trigger a determined optimism
-      stressed: 0.8,
-      # A relaxed state enhances the natural flow of optimistic thoughts
-      relaxed: 1.2
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :optimism,
-    base_strength: 70,
-    description: """
-    Optimism embodies a hopeful and positive outlook, characterized by an expectation of favorable outcomes and a focus on potential solutions over problems. It influences behaviors such as resilience in the face of adversity, a tendency to offer encouragement, and proactive engagement in opportunities.
-    """,
+  This trait reflects a tendency toward positive expectations and influences how individuals perceive challenges, setbacks, and opportunities.Optimism embodies a hopeful and positive outlook, characterized by an expectation of favorable outcomes and a focus on potential solutions over problems. It influences behaviors such as resilience in the face of adversity, a tendency to offer encouragement, and proactive engagement in opportunities.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Empathy,

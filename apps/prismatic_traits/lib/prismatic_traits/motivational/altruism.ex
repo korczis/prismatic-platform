@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Motivational.Altruism do
   @moduledoc """
   Altruism trait implementation representing a selfless concern for the well-being of others.
 
-  This trait reflects a tendency toward empathy, compassion, and a willingness to help others without expecting anything in return. It influences behaviors such as volunteering, philanthropy, and supportive communication.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction enhances altruistic behaviors, encouraging more empathy and support.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may slightly dampen altruistic responses, as the trait seeks to avoid harm.
-      negative: 0.8,
-      # During conflict, altruism may manifest as attempts to mediate or diffuse tension, albeit with reduced effectiveness.
-      conflict: 0.7
-    },
-    social_setting: %{
-      # Being in a group setting can amplify altruistic behaviors, promoting collective welfare.
-      group: 1.3,
-      # Baseline
-      solitary: 1.0,
-      # In hierarchical settings, altruism may be subdued to respect authority structures.
-      hierarchical: 0.9,
-      # In competitive environments, altruism may decrease as self-interest becomes more pronounced.
-      competitive: 0.6
-    },
-    emotional_atmosphere: %{
-      # A supportive atmosphere greatly enhances altruistic tendencies, facilitating nurturing behaviors.
-      supportive: 1.4,
-      # Baseline
-      indifferent: 1.0,
-      # Hostile environments suppress altruistic actions as self-preservation takes precedence.
-      hostile: 0.7,
-      # In chaos, altruism struggles as individuals focus on navigating uncertainty.
-      chaotic: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :motivational,
-    category: :altruism,
-    # A robust baseline intensity reflecting a strong inclination towards altruism
-    base_strength: 70,
-    description: """
-    Altruism is characterized by a selfless concern for the well-being of others, often leading individuals to prioritize others' needs over their own. It influences behaviors such as providing support, volunteering, and engaging in acts of kindness. Altruists tend to communicate with empathy and compassion, seeking to uplift and assist those around them.
-    """,
+  This trait reflects a tendency toward empathy, compassion, and a willingness to help others without expecting anything in return. It influences behaviors such as volunteering, philanthropy, and supportive communication.Altruism is characterized by a selfless concern for the well-being of others, often leading individuals to prioritize others' needs over their own. It influences behaviors such as providing support, volunteering, and engaging in acts of kindness. Altruists tend to communicate with empathy and compassion, seeking to uplift and assist those around them.
+ """,
     compatible_traits: [
       PrismaticTraits.Emotional.Empathy,
       PrismaticTraits.Social.Communication,

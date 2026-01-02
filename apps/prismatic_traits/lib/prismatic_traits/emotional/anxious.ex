@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Emotional.Anxious do
   @moduledoc """
   Anxious trait implementation representing a heightened sensitivity to potential threats and uncertainties.
 
-  This trait reflects a tendency toward vigilance and worry, influencing behaviors such as avoidance, heightened alertness, and a need for reassurance in uncertain situations.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions provide temporary relief, slightly reducing anxiety.
-      positive: 1.1,
-      # Baseline, where anxiety remains stable without external influences.
-      neutral: 1.0,
-      # Negative interactions exacerbate anxiety, leading to increased worry.
-      negative: 0.9,
-      # Conflict significantly intensifies anxious feelings, leading to avoidance or heightened alertness.
-      conflict: 0.7
-    },
-    environment: %{
-      # A stable environment maintains current anxiety levels.
-      stable: 1.0,
-      # Unpredictable environments increase anxiety due to uncertainty.
-      unpredictable: 0.8,
-      # Supportive environments help reduce anxiety through reassurance.
-      supportive: 1.2,
-      # Hostile environments greatly heighten anxiety, triggering defensive behaviors.
-      hostile: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks maintain current anxiety levels.
-      simple: 1.0,
-      # Moderate complexity can slightly increase anxiety due to potential challenges.
-      moderate: 0.9,
-      # Complex tasks significantly raise anxiety, causing apprehension and doubt.
-      complex: 0.8,
-      # Ambiguous tasks heighten anxiety due to unclear outcomes.
-      ambiguous: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :anxious,
-    base_strength: 70,
-    description: """
-    The anxious trait is characterized by a constant state of vigilance and sensitivity to potential risks and uncertainties. Individuals with this trait may exhibit behaviors such as constant worry, seeking reassurance, and avoiding unfamiliar situations. Their thinking patterns often involve over-analyzing potential outcomes and focusing on worst-case scenarios. Communication styles may include frequent questioning and a cautious tone.
-    """,
+  This trait reflects a tendency toward vigilance and worry, influencing behaviors such as avoidance, heightened alertness, and a need for reassurance in uncertain situations.The anxious trait is characterized by a constant state of vigilance and sensitivity to potential risks and uncertainties. Individuals with this trait may exhibit behaviors such as constant worry, seeking reassurance, and avoiding unfamiliar situations. Their thinking patterns often involve over-analyzing potential outcomes and focusing on worst-case scenarios. Communication styles may include frequent questioning and a cautious tone.
+ """,
     compatible_traits: [
       PrismaticTraits.Emotional.Empathetic,
       PrismaticTraits.Cognitive.Analytical,

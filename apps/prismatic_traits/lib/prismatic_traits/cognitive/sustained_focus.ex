@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.SustainedFocus do
   - `distraction_resistance` - Distraction resistance (0.0 to 1.0)
   - `task_engagement` - Task engagement (0.0 to 1.0)
   - `detail_orientation` - Detail orientation (0.0 to 1.0)
-  - `mental_endurance` - Mental endurance (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          concentration_level: float(),
-          distraction_resistance: float(),
-          task_engagement: float(),
-          detail_orientation: float(),
-          mental_endurance: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction reinforces focus, leading to heightened attentiveness and engagement.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may slightly detract from focus, causing minor distraction.
-      negative: 0.8,
-      # Conflict situations can significantly disrupt focus, leading to decreased concentration.
-      conflict: 0.7
-    },
-    task_nature: %{
-      # Routine tasks bolster focus by creating a stable cognitive environment.
-      routine: 1.1,
-      # Challenging tasks stimulate sustained focus through increased engagement.
-      challenging: 1.3,
-      # Monotonous tasks may slightly lower the ability to maintain focus over time.
-      monotonous: 0.9,
-      # Novel tasks can enhance focus by introducing stimulating new information.
-      novel: 1.15
-    },
-    environment: %{
-      # Quiet environments enhance the ability to concentrate deeply and sustain focus.
-      quiet: 1.25,
-      # Noisy environments disrupt focus, causing attention to waver.
-      noisy: 0.75,
-      # Dynamic environments may challenge sustained focus with frequent stimuli.
-      dynamic: 0.85,
-      # Stable environments support long-term concentration by minimizing disturbances.
-      stable: 1.2
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :sustained_focus,
-    base_strength: 70,
-    description: """
-    The Sustained Focus trait represents an individual's capacity to concentrate on tasks for prolonged periods without succumbing to distractions. It influences behaviors such as meticulous attention to detail, persistent effort towards goals, and the ability to work efficiently in quiet or routine settings.
-    """,
+  - `mental_endurance` - Mental endurance (0.0 to 1.0)The Sustained Focus trait represents an individual's capacity to concentrate on tasks for prolonged periods without succumbing to distractions. It influences behaviors such as meticulous attention to detail, persistent effort towards goals, and the ability to work efficiently in quiet or routine settings.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Attentiveness,
       PrismaticTraits.Cognitive.Diligence,

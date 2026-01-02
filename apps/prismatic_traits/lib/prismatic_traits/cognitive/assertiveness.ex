@@ -13,53 +13,8 @@ defmodule PrismaticTraits.Cognitive.Assertiveness do
   - `decision_making` - Decision making (0.0 to 1.0)
   - `boundary_setting` - Boundary setting (0.0 to 1.0)
   - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
-  - `social_influence` - Social influence (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          verbal_communication: float(),
-          decision_making: float(),
-          boundary_setting: float(),
-          conflict_resolution: float(),
-          social_influence: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions encourage assertive expression and confidence.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may lead to more cautious assertiveness.
-      negative: 0.8,
-      # During conflict, assertiveness may become subdued by defensive mechanisms.
-      conflict: 0.7
-    },
-    power_dynamics: %{
-      # Assertiveness is expressed diplomatically with superiors.
-      superior: 1.1,
-      # Assertiveness is most freely expressed among peers.
-      peer: 1.3,
-      # Assertiveness is tempered with subordinates to avoid dominance.
-      subordinate: 0.9
-    },
-    stress_level: %{
-      # Low stress enhances assertive clarity and confidence.
-      low: 1.3,
-      # Baseline
-      medium: 1.0,
-      # High stress may reduce the expression of assertiveness.
-      high: 0.75
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :assertiveness,
-    base_strength: 70,
-    description: """
-    Assertiveness represents a confident approach to communicating one's needs and opinions. It involves clear verbal and non-verbal communication, boundary-setting, and proactive involvement in decision-making processes. This trait helps in navigating interpersonal dynamics effectively by balancing self-expression with respect for others.
-    """,
+  - `social_influence` - Social influence (0.0 to 1.0)Assertiveness represents a confident approach to communicating one's needs and opinions. It involves clear verbal and non-verbal communication, boundary-setting, and proactive involvement in decision-making processes. This trait helps in navigating interpersonal dynamics effectively by balancing self-expression with respect for others.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.SelfConfidence,
       PrismaticTraits.Cognitive.EmotionalIntelligence,

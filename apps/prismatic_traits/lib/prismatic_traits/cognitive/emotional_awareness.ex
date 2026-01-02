@@ -12,57 +12,8 @@ defmodule PrismaticTraits.Cognitive.EmotionalAwareness do
   - `emotional_perception` - Emotional perception (0.0 to 1.0)
   - `empathetic_response` - Empathetic response (0.0 to 1.0)
   - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
-  - `stress_adaptability` - Stress adaptability (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          emotional_perception: float(),
-          empathetic_response: float(),
-          emotional_regulation: float(),
-          stress_adaptability: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction enhances emotional awareness, promoting empathy and understanding.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may temporarily hinder emotional awareness, leading to defensive behaviors.
-      negative: 0.7,
-      # During conflict, emotional awareness might struggle, requiring conscious effort to maintain.
-      conflict: 0.6
-    },
-    stress_level: %{
-      # Low stress levels foster a better emotional understanding and response adaptability.
-      low: 1.2,
-      # Baseline
-      moderate: 1.0,
-      # High stress levels can impair emotional processing and reduce empathetic responses.
-      high: 0.6,
-      # During a crisis, emotional awareness is challenged, often leading to reactive behaviors.
-      crisis: 0.5
-    },
-    social_setting: %{
-      # Supportive settings enhance emotional awareness, encouraging openness and empathy.
-      supportive: 1.4,
-      # Competitive settings may slightly hinder emotional awareness, focusing more on self.
-      competitive: 0.9,
-      # Isolation can reduce emotional engagement and awareness.
-      isolated: 0.7,
-      # Hostile environments challenge emotional awareness, often triggering defensive mechanisms.
-      hostile: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :emotional_awareness,
-    # Reflects a strong baseline intensity of emotional understanding and empathy.
-    base_strength: 70,
-    description: """
-    Emotional awareness represents the cognitive ability to perceive and interpret emotional signals in oneself and others. It influences behaviors like empathetic communication, effective conflict resolution, and adaptive stress management, often promoting harmonious interactions and emotional balance.
-    """,
+  - `stress_adaptability` - Stress adaptability (0.0 to 1.0)Emotional awareness represents the cognitive ability to perceive and interpret emotional signals in oneself and others. It influences behaviors like empathetic communication, effective conflict resolution, and adaptive stress management, often promoting harmonious interactions and emotional balance.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Empathy,
       PrismaticTraits.Cognitive.Adaptability,

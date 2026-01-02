@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Collaboration do
   - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
   - `relationship_building` - Relationship building (0.0 to 1.0)
   - `communication_clarity` - Communication clarity (0.0 to 1.0)
-  - `shared_goal_focus` - Shared goal focus (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          teamwork_efficiency: float(),
-          conflict_resolution: float(),
-          relationship_building: float(),
-          communication_clarity: float(),
-          shared_goal_focus: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction, such as constructive feedback or encouragement, enhances collaborative efforts.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions, like criticism without support, can hinder collaboration.
-      negative: 0.8,
-      # During conflict, collaboration might suffer as focus shifts to resolving issues rather than teamwork.
-      conflict: 0.7
-    },
-    team_dynamics: %{
-      # In a cohesive team, collaboration flourishes as trust and understanding are high.
-      cohesive: 1.3,
-      # Baseline
-      mixed: 1.0,
-      # Competitive dynamics may reduce collaborative efforts in favor of individual achievements.
-      competitive: 0.9,
-      # In fragmented teams, collaboration is challenging due to lack of unity and communication.
-      fragmented: 0.6
-    },
-    project_phase: %{
-      # Early stages require high collaboration to set objectives and roles.
-      initiation: 1.1,
-      # Baseline
-      development: 1.0,
-      # In crisis, collaboration might decrease as stress levels rise and focus narrows.
-      crisis: 0.75,
-      # As a project nears completion, collaboration may shift towards finalizing tasks.
-      completion: 0.9
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :collaboration,
-    base_strength: 70,
-    description: """
-    The collaboration trait represents an individual's propensity to engage in cooperative efforts with others. It encourages open communication, active listening, and a shared vision to achieve common goals. This trait influences behaviors such as empathy, adaptability, and effective teamwork.
-    """,
+  - `shared_goal_focus` - Shared goal focus (0.0 to 1.0)The collaboration trait represents an individual's propensity to engage in cooperative efforts with others. It encourages open communication, active listening, and a shared vision to achieve common goals. This trait influences behaviors such as empathy, adaptability, and effective teamwork.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Communication,
       PrismaticTraits.Cognitive.Empathy,

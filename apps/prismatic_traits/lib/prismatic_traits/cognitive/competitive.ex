@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Competitive do
   - `performance_motivation` - Performance motivation (0.0 to 1.0)
   - `competitive_edge` - Competitive edge (0.0 to 1.0)
   - `risk_taking` - Risk taking (0.0 to 1.0)
-  - `strategic_planning` - Strategic planning (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          goal_setting: float(),
-          performance_motivation: float(),
-          competitive_edge: float(),
-          risk_taking: float(),
-          strategic_planning: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions encourage the display of competitive spirit, enhancing motivation and performance.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may hinder competitive motivation, leading to a slight reduction in drive.
-      negative: 0.8,
-      # During conflict, competitive traits may become more pronounced but can also lead to over-aggression or stress.
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks may not fully engage competitive individuals, slightly reducing their drive.
-      simple: 0.9,
-      # Baseline
-      moderate: 1.0,
-      # Complex tasks trigger competitive instincts, pushing individuals to excel and prove their capabilities.
-      complex: 1.3,
-      # Overly complex tasks may demotivate or frustrate competitive individuals, diminishing their effectiveness.
-      overwhelming: 0.6
-    },
-    group_dynamics: %{
-      # A supportive group environment enhances competitiveness by fostering a sense of camaraderie and shared goals.
-      supportive: 1.4,
-      # Baseline
-      neutral: 1.0,
-      # Being in a competitive group maximizes the expression of this trait, leading to peak performance levels.
-      competitive: 1.5,
-      # Hostility within a group can dampen competitive spirit, leading to withdrawal or counterproductive behavior.
-      hostile: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :competitive,
-    base_strength: 70,
-    description: """
-    The competitive trait is characterized by a strong desire to achieve and outperform others. Individuals with this trait often set high standards for themselves and are driven by goals and challenges. Their thinking patterns are strategic, often focused on how to gain an advantage or improve efficiency, and their communication style tends to be assertive and results-oriented.
-    """,
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)The competitive trait is characterized by a strong desire to achieve and outperform others. Individuals with this trait often set high standards for themselves and are driven by goals and challenges. Their thinking patterns are strategic, often focused on how to gain an advantage or improve efficiency, and their communication style tends to be assertive and results-oriented.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.StrategicThinking,
       PrismaticTraits.Cognitive.Ambitious,

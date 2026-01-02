@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Restlessness do
   - `focus_duration` - Focus duration (0.0 to 1.0)
   - `impulsive_tendencies` - Impulsive tendencies (0.0 to 1.0)
   - `adaptability` - Adaptability (0.0 to 1.0)
-  - `emotional_volatility` - Emotional volatility (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          mental_agility: float(),
-          focus_duration: float(),
-          impulsive_tendencies: float(),
-          adaptability: float(),
-          emotional_volatility: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions stimulate curiosity and engagement, enhancing energy and exploration.
-      positive: 1.2,
-      # Baseline level of restlessness without significant external influence.
-      neutral: 1.0,
-      # Negative interactions may lead to frustration, reducing the ability to focus.
-      negative: 0.8,
-      # Conflict can cause distraction and anxiety, leading to decreased mental clarity.
-      conflict: 0.7
-    },
-    environment: %{
-      # A dynamic environment with diverse stimuli enhances mental activity and engagement.
-      stimulating: 1.3,
-      # A lack of stimuli can lead to boredom and reduced cognitive engagement.
-      monotonous: 0.6,
-      # Unpredictable settings heighten alertness and adaptability, increasing restlessness.
-      unpredictable: 1.1,
-      # Highly structured environments may dampen spontaneous thought patterns.
-      structured: 0.9
-    },
-    task_nature: %{
-      # Creative tasks that require innovation boost energy and cognitive exploration.
-      creative: 1.4,
-      # Repetitive tasks may lead to disengagement and reduced focus.
-      repetitive: 0.7,
-      # Challenging tasks that require problem-solving enhance mental stimulation.
-      challenging: 1.2,
-      # Simple tasks may not sustain attention, leading to distraction.
-      simple: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :restlessness,
-    base_strength: 70,
-    description: """
-    Restlessness manifests as a perpetual search for novelty and excitement, often leading to rapid shifts in attention and ideas. This trait influences thinking patterns by promoting quick, lateral thinking and creativity, but it may hinder sustained focus and deep concentration.
-    """,
+  - `emotional_volatility` - Emotional volatility (0.0 to 1.0)Restlessness manifests as a perpetual search for novelty and excitement, often leading to rapid shifts in attention and ideas. This trait influences thinking patterns by promoting quick, lateral thinking and creativity, but it may hinder sustained focus and deep concentration.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.Adaptability,

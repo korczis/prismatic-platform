@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Social.Responsibility do
   @moduledoc """
   Responsibility trait implementation representing a deep commitment to ethical behavior and accountability.
 
-  This trait reflects a tendency toward conscientiousness, dependability, and influences behaviors such as reliability in commitments and adherence to moral principles.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance the sense of duty and commitment.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Responsibility can endure negativity but with reduced motivation.
-      negative: 0.9,
-      # Conflicts may challenge one's sense of responsibility, leading to inner turmoil.
-      conflict: 0.7
-    },
-    social_role: %{
-      # Leadership roles amplify responsibility as accountability increases.
-      leadership: 1.4,
-      # Responsibility remains stable among peers with slight enhancement.
-      peer: 1.1,
-      # Slight reduction as responsibility may feel constrained by authority.
-      subordinate: 0.95,
-      # Isolation significantly reduces the expression of responsibility.
-      isolation: 0.6
-    },
-    task_type: %{
-      # Collaborative tasks boost responsibility through shared goals.
-      collaborative: 1.2,
-      # Baseline
-      independent: 1.0,
-      # Routine tasks may diminish the sense of responsibility due to lack of novelty.
-      routine: 0.8,
-      # In crises, responsibility is heightened due to urgency and stakes involved.
-      crisis: 1.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :responsibility,
-    base_strength: 70,
-    description: """
-    Responsibility is characterized by a strong adherence to ethical principles and a commitment to fulfilling obligations. Individuals with this trait are seen as reliable and trustworthy, often taking on leadership roles and ensuring tasks are completed with integrity. This trait influences decision-making, moral reasoning, and communication styles that emphasize clarity and accountability.
-    """,
+  This trait reflects a tendency toward conscientiousness, dependability, and influences behaviors such as reliability in commitments and adherence to moral principles.Responsibility is characterized by a strong adherence to ethical principles and a commitment to fulfilling obligations. Individuals with this trait are seen as reliable and trustworthy, often taking on leadership roles and ensuring tasks are completed with integrity. This trait influences decision-making, moral reasoning, and communication styles that emphasize clarity and accountability.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AnalyticalThinking,
       PrismaticTraits.Emotional.Empathy,

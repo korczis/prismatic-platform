@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Emotional.Sensitive do
   @moduledoc """
   Sensitive trait implementation representing a heightened awareness and responsiveness to emotional stimuli.
 
-  This trait reflects a tendency toward empathy, emotional depth, and perceptiveness, influencing behaviors such as sensitivity to others' feelings and heightened emotional responses to environmental stimuli.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In positive interactions, sensitivity enhances connection and empathy.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # In negative interactions, sensitivity may lead to feeling hurt or overwhelmed.
-      negative: 0.8,
-      # During conflict, sensitivity may manifest as avoidance or heightened emotional distress.
-      conflict: 0.7
-    },
-    environment: %{
-      # A calm environment soothes and stabilizes emotional sensitivity.
-      calm: 1.3,
-      # A chaotic environment can overwhelm and destabilize sensitive individuals.
-      chaotic: 0.6,
-      # Supportive settings enhance the positive aspects of sensitivity.
-      supportive: 1.4,
-      # Critical environments can trigger defensive or withdrawn behaviors.
-      critical: 0.7
-    },
-    emotional_cues: %{
-      # Sensitivity to subtle cues allows for deep understanding and empathy.
-      subtle: 1.5,
-      # Baseline
-      obvious: 1.0,
-      # Misleading cues can confuse and distress the sensitive individual.
-      misleading: 0.5,
-      # Absence of cues may cause uncertainty or self-doubt.
-      absent: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :sensitive,
-    base_strength: 70,
-    description: """
-    The Sensitive trait encapsulates a profound emotional awareness and responsiveness. Individuals with this trait are often empathetic, deeply perceptive of others' feelings, and attuned to emotional nuances in their environment. This sensitivity influences their communication style, often making them considerate and gentle in their interactions.
-    """,
+  This trait reflects a tendency toward empathy, emotional depth, and perceptiveness, influencing behaviors such as sensitivity to others' feelings and heightened emotional responses to environmental stimuli.The Sensitive trait encapsulates a profound emotional awareness and responsiveness. Individuals with this trait are often empathetic, deeply perceptive of others' feelings, and attuned to emotional nuances in their environment. This sensitivity influences their communication style, often making them considerate and gentle in their interactions.
+ """,
     compatible_traits: [
       PrismaticTraits.Emotional.Empathic,
       PrismaticTraits.Cognitive.CreativeThinking,

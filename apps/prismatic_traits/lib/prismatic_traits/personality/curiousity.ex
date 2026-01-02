@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Personality.Curiousity do
   @moduledoc """
   Curiousity trait implementation representing an intrinsic desire to learn and explore.
 
-  This trait reflects a tendency toward seeking new experiences, exploring novel ideas, and influences how an individual engages with the world around them, often leading to inquisitive questioning, open-mindedness, and a willingness to embrace uncertainty.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction provides new information, stimulating curiosity and exploration.
-      positive: 1.3,
-      # Baseline; no significant change in curiosity level.
-      neutral: 1.0,
-      # Negative interactions may slightly dampen curiosity but often lead to further questioning.
-      negative: 0.9,
-      # During conflict, curiosity might be redirected to understanding different viewpoints.
-      conflict: 0.7
-    },
-    learning_environment: %{
-      # A dynamic environment full of new stimuli enhances curiosity.
-      dynamic: 1.4,
-      # A structured environment maintains a balanced level of curiosity.
-      structured: 1.0,
-      # Restrictive environments suppress curiosity by limiting exploration.
-      restrictive: 0.6,
-      # Supportive environments encourage asking questions and exploring.
-      supportive: 1.2
-    },
-    task_complexity: %{
-      # Simple tasks may not sufficiently engage curiosity.
-      simple: 0.8,
-      # Moderate complexity is ideal for maintaining curiosity.
-      moderate: 1.0,
-      # Complex tasks stimulate curiosity by offering challenges.
-      complex: 1.3,
-      # Chaotic tasks may overwhelm and slightly reduce curiosity.
-      chaotic: 0.9
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :personality,
-    category: :curiousity,
-    base_strength: 70,
-    description: """
-    The Curiousity trait embodies a deep-seated desire to explore and learn. Individuals with this trait are naturally inclined to seek out new experiences and knowledge, often displaying open-mindedness and a readiness to question the status quo. This trait influences behaviors such as inquisitive questioning, active listening, and a persistent search for understanding.
-    """,
+  This trait reflects a tendency toward seeking new experiences, exploring novel ideas, and influences how an individual engages with the world around them, often leading to inquisitive questioning, open-mindedness, and a willingness to embrace uncertainty.The Curiousity trait embodies a deep-seated desire to explore and learn. Individuals with this trait are naturally inclined to seek out new experiences and knowledge, often displaying open-mindedness and a readiness to question the status quo. This trait influences behaviors such as inquisitive questioning, active listening, and a persistent search for understanding.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Social.Empathy,

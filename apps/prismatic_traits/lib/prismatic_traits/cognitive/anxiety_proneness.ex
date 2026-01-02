@@ -12,56 +12,8 @@ defmodule PrismaticTraits.Cognitive.AnxietyProneness do
   - `worry_level` - Worry level (0.0 to 1.0)
   - `stress_sensitivity` - Stress sensitivity (0.0 to 1.0)
   - `decision_ambiguity` - Decision ambiguity (0.0 to 1.0)
-  - `social_reactivity` - Social reactivity (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          worry_level: float(),
-          stress_sensitivity: float(),
-          decision_ambiguity: float(),
-          social_reactivity: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions can temporarily alleviate anxiety, providing reassurance and support.
-      positive: 1.2,
-      # Baseline, where anxiety is neither aggravated nor soothed by the interaction.
-      neutral: 1.0,
-      # Negative interactions can increase anxiety, leading to increased stress and worry.
-      negative: 0.8,
-      # Conflict situations significantly heighten anxiety, often resulting in avoidance or withdrawal.
-      conflict: 0.7
-    },
-    environment: %{
-      # Familiar environments maintain baseline levels of anxiety.
-      familiar: 1.0,
-      # Unfamiliar environments slightly increase anxiety due to uncertainty.
-      unfamiliar: 0.9,
-      # Chaotic environments significantly increase anxiety due to lack of control.
-      chaotic: 0.7,
-      # Calm environments help in soothing anxiety, providing a sense of peace and security.
-      calm: 1.3
-    },
-    task_complexity: %{
-      # Simple tasks can slightly reduce anxiety by providing a sense of accomplishment.
-      simple: 1.1,
-      # Baseline for tasks that are neither too easy nor too difficult.
-      moderate: 1.0,
-      # Complex tasks can increase anxiety due to fear of failure or overwhelming details.
-      complex: 0.8,
-      # Overwhelming tasks significantly heighten anxiety, often leading to procrastination or avoidance.
-      overwhelming: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :anxiety_proneness,
-    base_strength: 70,
-    description: """
-    Anxiety proneness is characterized by a pervasive state of worry and heightened alertness. Individuals with this trait often exhibit behaviors such as overthinking, difficulty in decision-making, and a tendency to anticipate negative outcomes. This trait influences social interactions by making individuals more sensitive to criticism and conflict, often leading to avoidance or withdrawal in challenging situations.
-    """,
+  - `social_reactivity` - Social reactivity (0.0 to 1.0)Anxiety proneness is characterized by a pervasive state of worry and heightened alertness. Individuals with this trait often exhibit behaviors such as overthinking, difficulty in decision-making, and a tendency to anticipate negative outcomes. This trait influences social interactions by making individuals more sensitive to criticism and conflict, often leading to avoidance or withdrawal in challenging situations.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Empathy,
       PrismaticTraits.Cognitive.Reflection,

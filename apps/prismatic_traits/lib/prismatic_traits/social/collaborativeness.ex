@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Social.Collaborativeness do
   @moduledoc """
   Collaborativeness trait implementation representing an individual's propensity to work well within groups and prioritize group goals over individual achievements.
 
-  This trait reflects a tendency toward cooperation, empathy, and supportiveness, and influences behaviors such as effective teamwork, conflict resolution, and group harmony.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In positive interactions, collaborativeness enhances group cohesion and shared goal pursuit.
-      positive: 1.3,
-      # Baseline: Collaborativeness maintains steady group integration without significant change.
-      neutral: 1.0,
-      # In negative interactions, collaborativeness might struggle, causing withdrawal or decreased engagement.
-      negative: 0.7,
-      # During conflict, collaborativeness may decrease as focus shifts to resolving tensions rather than collaboration.
-      conflict: 0.6
-    },
-    group_size: %{
-      # Smaller groups foster a more intimate setting, increasing collaborativeness through stronger personal connections.
-      small: 1.1,
-      # Baseline: Collaborativeness remains stable in moderately sized groups.
-      medium: 1.0,
-      # Larger groups can dilute personal interactions, slightly reducing collaborativeness.
-      large: 0.8,
-      # Constantly changing group compositions can challenge consistent collaboration.
-      dynamic: 0.9
-    },
-    task_complexity: %{
-      # Baseline: Simple tasks do not significantly affect collaborativeness.
-      simple: 1.0,
-      # Moderate complexity encourages collaboration to share ideas and solutions.
-      moderate: 1.2,
-      # Complex tasks increase reliance on group input, boosting collaborativeness.
-      complex: 1.3,
-      # Ambiguous tasks may lead to increased collaborativeness as clarity is sought through group discussion.
-      ambiguous: 1.1
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :collaborativeness,
-    # Reflects a strong inclination towards collaborative behavior.
-    base_strength: 70,
-    description: """
-    Collaborativeness embodies a willingness and ability to work effectively with others to achieve common goals. It influences behaviors such as open communication, mutual support, and adaptive conflict resolution strategies. Individuals with high collaborativeness often excel in environments that require teamwork and collective problem-solving.
-    """,
+  This trait reflects a tendency toward cooperation, empathy, and supportiveness, and influences behaviors such as effective teamwork, conflict resolution, and group harmony.Collaborativeness embodies a willingness and ability to work effectively with others to achieve common goals. It influences behaviors such as open communication, mutual support, and adaptive conflict resolution strategies. Individuals with high collaborativeness often excel in environments that require teamwork and collective problem-solving.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Empathy,
       PrismaticTraits.Social.Communicativeness,

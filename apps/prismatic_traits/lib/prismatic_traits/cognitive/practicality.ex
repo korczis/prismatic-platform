@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Practicality do
   - `task_management` - Task management (0.0 to 1.0)
   - `decision_making` - Decision making (0.0 to 1.0)
   - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `goal_orientation` - Goal orientation (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          logical_reasoning: float(),
-          task_management: float(),
-          decision_making: float(),
-          problem_solving: float(),
-          goal_orientation: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction enhances practicality by reinforcing effective communication and cooperation.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may lead to a reduction in practical decision-making as emotional responses interfere.
-      negative: 0.8,
-      # During conflict, practicality might decrease as focus shifts from solutions to emotional management.
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks reinforce practicality by providing opportunities for quick wins.
-      simple: 1.1,
-      # Baseline
-      moderate: 1.0,
-      # Complexity can decrease practical thinking when overwhelmed by intricate details.
-      complex: 0.9,
-      # Chaotic environments heavily reduce practical effectiveness as order and logic dissipate.
-      chaotic: 0.8
-    },
-    resource_availability: %{
-      # Abundance of resources boosts practicality by allowing more exploratory solutions.
-      abundant: 1.3,
-      # Baseline
-      limited: 1.0,
-      # Scarcity imposes constraints, reducing flexibility and practical application.
-      scarce: 0.7,
-      # Lack of resources severely hampers practicality as it restricts action.
-      none: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :practicality,
-    base_strength: 70,
-    description: """
-    Practicality represents a focus on tangible results and efficient problem-solving. Individuals with this trait prefer clear, structured approaches and value real-world applications over theoretical considerations. This trait influences decision-making by prioritizing logical outcomes and practical benefits.
-    """,
+  - `goal_orientation` - Goal orientation (0.0 to 1.0)Practicality represents a focus on tangible results and efficient problem-solving. Individuals with this trait prefer clear, structured approaches and value real-world applications over theoretical considerations. This trait influences decision-making by prioritizing logical outcomes and practical benefits.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Analytical,
       PrismaticTraits.Cognitive.SolutionOriented,

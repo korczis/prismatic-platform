@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Social.Extroversion do
   @moduledoc """
   Extroversion trait implementation representing a tendency towards sociability and outward expression.
 
-  This trait reflects a tendency toward high energy in social interactions and influences behaviors such as engaging in group activities, expressing thoughts openly, and seeking social connections.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In a positive interaction, extroversion is amplified, encouraging more engagement and energy.
-      positive: 1.3,
-      # Baseline where extroversion remains stable.
-      neutral: 1.0,
-      # In negative interactions, extroversion might be subdued, leading to withdrawal or reduced enthusiasm.
-      negative: 0.7,
-      # During conflict, extroversion may decrease as the focus shifts to resolution rather than social engagement.
-      conflict: 0.6
-    },
-    social_setting: %{
-      # In group settings, extroversion thrives, promoting active participation and leadership.
-      group: 1.4,
-      # Extroversion is balanced in one-on-one interactions, maintaining engagement without overwhelming presence.
-      one_on_one: 1.0,
-      # Solitude significantly reduces extroversion, as there is less opportunity for social interaction.
-      solitude: 0.5,
-      # In unfamiliar settings, extroversion may decrease slightly due to initial hesitance.
-      unfamiliar: 0.8
-    },
-    activity_type: %{
-      # Extroversion is enhanced in collaborative environments, encouraging teamwork and idea sharing.
-      collaborative: 1.3,
-      # Competition slightly boosts extroversion through the drive to outperform peers.
-      competitive: 1.1,
-      # Passive activities diminish extroversion, as there's little room for active participation.
-      passive: 0.7,
-      # Creative activities can fuel extroversion by allowing expression and innovation.
-      creative: 1.2
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :extroversion,
-    base_strength: 70,
-    description: """
-    Extroversion represents a vibrant and engaging approach to social interactions, characterized by a preference for being around others and a natural ease in expressing thoughts and emotions. Those with high extroversion are often seen as lively, talkative, and assertive, with a propensity to seek out and enjoy social gatherings.
-    """,
+  This trait reflects a tendency toward high energy in social interactions and influences behaviors such as engaging in group activities, expressing thoughts openly, and seeking social connections.Extroversion represents a vibrant and engaging approach to social interactions, characterized by a preference for being around others and a natural ease in expressing thoughts and emotions. Those with high extroversion are often seen as lively, talkative, and assertive, with a propensity to seek out and enjoy social gatherings.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Empathy,

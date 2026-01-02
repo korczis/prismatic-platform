@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Social.Independence do
   @moduledoc """
   Independence trait implementation representing a strong desire for autonomy and self-reliance.
 
-  This trait reflects a tendency toward self-directed behavior and influences decision-making, problem-solving, and communication styles with a focus on personal agency and minimizing external dependencies.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions bolster confidence in self-reliance and autonomy.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may challenge independence but can reinforce self-reliance as an adaptive response.
-      negative: 0.8,
-      # During conflict, a strong independence trait may lead to withdrawal or increased self-reliance.
-      conflict: 0.7
-    },
-    social_environment: %{
-      # A supportive environment enhances the expression of independence.
-      supportive: 1.3,
-      # Restrictive environments may suppress independent behavior.
-      restrictive: 0.6,
-      # Collaboration is seen as an opportunity for autonomous contribution.
-      collaborative: 1.1,
-      # Competition may either bolster independent strategies or induce stress.
-      competitive: 0.9
-    },
-    decision_making: %{
-      # Autonomy in decision-making greatly enhances the independence trait.
-      autonomous: 1.4,
-      # Guidance may be seen as limiting, though can be beneficial contextually.
-      guided: 0.9,
-      # Collective decision-making might inhibit personal independence.
-      collective: 0.8,
-      # Imposed decisions are likely to inhibit and frustrate independence.
-      imposed: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :independence,
-    # Reflects a strong baseline intensity for independence
-    base_strength: 70,
-    description: """
-    The Independence trait embodies a preference for self-governance and minimal reliance on others. Individuals with this trait are inclined to prefer making their own decisions, taking initiative, and valuing personal freedom. This trait influences behaviors such as proactive problem-solving, assertive communication, and a preference for tasks that allow for individual autonomy.
-    """,
+  This trait reflects a tendency toward self-directed behavior and influences decision-making, problem-solving, and communication styles with a focus on personal agency and minimizing external dependencies.The Independence trait embodies a preference for self-governance and minimal reliance on others. Individuals with this trait are inclined to prefer making their own decisions, taking initiative, and valuing personal freedom. This trait influences behaviors such as proactive problem-solving, assertive communication, and a preference for tasks that allow for individual autonomy.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Resilience,

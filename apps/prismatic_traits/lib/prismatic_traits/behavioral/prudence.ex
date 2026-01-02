@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Behavioral.Prudence do
   @moduledoc """
   Prudence trait implementation representing a careful and thoughtful approach to decision-making and action.
 
-  This trait reflects a tendency toward cautiousness, risk aversion, and deliberate consideration and influences decision-making processes, interactions with others, and response to new information.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance confidence in cautious decision-making.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions can increase hesitancy and reduce assertiveness.
-      negative: 0.8,
-      # Conflicts may lead to withdrawal or increased caution to avoid mistakes.
-      conflict: 0.7
-    },
-    decision_context: %{
-      # High-stakes situations amplify prudence, leading to more careful analysis.
-      high_stakes: 1.3,
-      # Routine decisions maintain baseline prudence.
-      routine: 1.0,
-      # Uncertainty makes prudence more pronounced, possibly slowing decisions.
-      uncertain: 0.9,
-      # Critical decisions enhance prudence to ensure thorough evaluation.
-      critical: 1.4
-    },
-    social_dynamics: %{
-      # Supportive environments encourage balanced, prudent actions.
-      supportive: 1.2,
-      # Competitive settings might reduce prudence in favor of assertiveness.
-      competitive: 0.9,
-      # Collaboration slightly enhances prudence through shared responsibility.
-      collaborative: 1.1,
-      # Isolation can lead to excessive caution and reduced decisiveness.
-      isolating: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :prudence,
-    # Reflects a strong baseline intensity for cautious and deliberate behavior
-    base_strength: 70,
-    description: """
-    Prudence involves careful consideration and a thoughtful approach to decision-making. Individuals with this trait tend to evaluate risks thoroughly and prioritize long-term outcomes over immediate gains. This trait influences behaviors such as risk assessment, cautious communication, and strategic planning.
-    """,
+  This trait reflects a tendency toward cautiousness, risk aversion, and deliberate consideration and influences decision-making processes, interactions with others, and response to new information.Prudence involves careful consideration and a thoughtful approach to decision-making. Individuals with this trait tend to evaluate risks thoroughly and prioritize long-term outcomes over immediate gains. This trait influences behaviors such as risk assessment, cautious communication, and strategic planning.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AnalyticalThinking,
       PrismaticTraits.Behavioral.Diligence,

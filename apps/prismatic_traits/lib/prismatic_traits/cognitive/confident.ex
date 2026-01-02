@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Confident do
   - `decision_making` - Decision making (0.0 to 1.0)
   - `risk_tolerance` - Risk tolerance (0.0 to 1.0)
   - `leadership_approach` - Leadership approach (0.0 to 1.0)
-  - `self_presentation` - Self presentation (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          assertiveness: float(),
-          decision_making: float(),
-          risk_tolerance: float(),
-          leadership_approach: float(),
-          self_presentation: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions reinforce self-belief, enhancing confidence.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative feedback might slightly undermine confidence, prompting reflection.
-      negative: 0.8,
-      # During conflict, confidence might be challenged, leading to defensive assertiveness.
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks are executed with ease, bolstering confidence.
-      simple: 1.1,
-      # Baseline
-      moderate: 1.0,
-      # Complex tasks require more effort, which may test confidence levels.
-      complex: 0.9,
-      # Ambiguity can lead to hesitation and reduced confidence.
-      ambiguous: 0.8
-    },
-    social_setting: %{
-      # Familiar settings boost self-assurance and ease in interactions.
-      familiar: 1.2,
-      # Unfamiliar environments may induce cautiousness.
-      unfamiliar: 0.9,
-      # Supportive environments greatly enhance confidence.
-      supportive: 1.3,
-      # Competitive settings might either challenge or bolster confidence, depending on context.
-      competitive: 0.85
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :confident,
-    base_strength: 75,
-    description: """
-    This trait embodies a robust belief in one's capabilities and judgments. Individuals with high confidence are often proactive, assertive, and decisive. They tend to approach challenges with optimism and are more likely to inspire trust and motivation in others.
-    """,
+  - `self_presentation` - Self presentation (0.0 to 1.0)This trait embodies a robust belief in one's capabilities and judgments. Individuals with high confidence are often proactive, assertive, and decisive. They tend to approach challenges with optimism and are more likely to inspire trust and motivation in others.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.Decisive,

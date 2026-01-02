@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Social.Extraversion do
   @moduledoc """
   Extraversion trait implementation representing a pronounced inclination towards engaging with the external world.
 
-  This trait reflects a tendency toward sociability, enthusiasm, and high energy, influencing behaviors such as initiating conversations, thriving in group settings, and seeking new experiences.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions fuel the extravert's energy and enthusiasm, enhancing sociability.
-      positive: 1.2,
-      # Neutral interactions maintain the baseline without significant impact.
-      neutral: 1.0,
-      # Negative interactions may dampen the extravert's energy, reducing engagement.
-      negative: 0.8,
-      # Conflict can lead to withdrawal or reduced enthusiasm as harmony is disrupted.
-      conflict: 0.7
-    },
-    social_environment: %{
-      # Large gatherings energize and stimulate extraverts, increasing their engagement.
-      large_gathering: 1.3,
-      # Small groups allow for meaningful interactions, slightly boosting energy.
-      small_group: 1.1,
-      # Solitude may deplete the extravert's energy, reducing their natural vigor.
-      solitude: 0.6,
-      # Unfamiliar environments may cause slight withdrawal due to uncertainty.
-      unfamiliar: 0.9
-    },
-    activity_level: %{
-      # High activity levels align with the extravert's natural energy, enhancing their presence.
-      high: 1.4,
-      # Moderate activity levels maintain engagement without overwhelming enthusiasm.
-      moderate: 1.1,
-      # Low activity environments might reduce the extravert's expressed energy.
-      low: 0.8,
-      # Sedentary conditions can significantly dampen the extravert's dynamic nature.
-      sedentary: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :extraversion,
-    base_strength: 70,
-    description: """
-    Extraversion represents a dynamic and outgoing personality characterized by high energy, sociability, and enthusiasm. Extraverts are often seen as engaging, thriving in social settings and actively seeking out new experiences. This trait influences communication by encouraging open dialogues, fostering connections, and promoting a lively exchange of ideas.
-    """,
+  This trait reflects a tendency toward sociability, enthusiasm, and high energy, influencing behaviors such as initiating conversations, thriving in group settings, and seeking new experiences.Extraversion represents a dynamic and outgoing personality characterized by high energy, sociability, and enthusiasm. Extraverts are often seen as engaging, thriving in social settings and actively seeking out new experiences. This trait influences communication by encouraging open dialogues, fostering connections, and promoting a lively exchange of ideas.
+ """,
     compatible_traits: [
       PrismaticTraits.Social.Openness,
       PrismaticTraits.Emotional.Empathy,

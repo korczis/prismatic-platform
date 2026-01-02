@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Motivational.Ambition do
   @moduledoc """
   Ambition trait implementation representing the drive to achieve goals and aspirations.
 
-  This trait reflects a tendency toward goal-oriented behavior, high aspiration levels, and influences proactive decision-making and perseverance in the face of challenges.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction, such as praise or encouragement, boosts ambition, reinforcing the drive to achieve.
-      positive: 1.2,
-      # Baseline interaction that maintains the current level of ambition with no significant effect.
-      neutral: 1.0,
-      # Negative feedback or criticism slightly reduces ambition, though it might spark a desire to prove oneself.
-      negative: 0.8,
-      # During conflict, ambition might be diminished due to stress or distraction from primary goals.
-      conflict: 0.7
-    },
-    goal_progress: %{
-      # Being ahead of schedule in goal achievement amplifies ambition, encouraging further progress.
-      ahead: 1.3,
-      # Staying on track maintains the ambition levels, providing steady motivation.
-      on_track: 1.0,
-      # Falling behind in goals slightly reduces ambition, but can also trigger corrective efforts.
-      behind: 0.9,
-      # Stalled progress can significantly dampen ambition, requiring re-ignition of motivation.
-      stalled: 0.7
-    },
-    resource_availability: %{
-      # Abundant resources greatly boost ambition by providing the means to pursue larger goals.
-      abundant: 1.4,
-      # Sufficient resources maintain ambition levels, allowing for steady progress.
-      sufficient: 1.0,
-      # Limited resources can constrain ambition, necessitating more strategic planning.
-      limited: 0.8,
-      # Scarce resources significantly dampen ambition, often requiring a shift in focus or goals.
-      scarce: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :motivational,
-    category: :ambition,
-    # A robust baseline reflecting a strong inclination towards goal achievement
-    base_strength: 70,
-    description: """
-    The ambition trait embodies a relentless pursuit of success and achievement. Individuals with strong ambition are characterized by their determination and resilience in overcoming obstacles to reach their objectives. This trait influences strategic planning, perseverance, and a proactive approach to challenges.
-    """,
+  This trait reflects a tendency toward goal-oriented behavior, high aspiration levels, and influences proactive decision-making and perseverance in the face of challenges.The ambition trait embodies a relentless pursuit of success and achievement. Individuals with strong ambition are characterized by their determination and resilience in overcoming obstacles to reach their objectives. This trait influences strategic planning, perseverance, and a proactive approach to challenges.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.StrategicThinking,
       PrismaticTraits.Personality.Confidence,

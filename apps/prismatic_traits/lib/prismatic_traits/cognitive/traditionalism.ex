@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Traditionalism do
   - `resistance_to_change` - Resistance to change (0.0 to 1.0)
   - `value_alignment` - Value alignment (0.0 to 1.0)
   - `risk_aversion` - Risk aversion (0.0 to 1.0)
-  - `respect_for_authority` - Respect for authority (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          decision_consistency: float(),
-          resistance_to_change: float(),
-          value_alignment: float(),
-          risk_aversion: float(),
-          respect_for_authority: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions reinforce traditional beliefs, validating long-held views.
-      positive: 1.2,
-      # Baseline interactions maintain the status quo without influencing traditionalist views.
-      neutral: 1.0,
-      # Negative interactions can cause traditionalists to further entrench their views.
-      negative: 0.8,
-      # Conflicts, especially those challenging core beliefs, can lead to increased rigidity.
-      conflict: 0.7
-    },
-    social_environment: %{
-      # Traditionalists thrive in conservative settings that mirror their values.
-      conservative: 1.3,
-      # A progressive environment may cause discomfort and resistance.
-      progressive: 0.9,
-      # Neutral environments offer a balanced influence on traditionalist tendencies.
-      neutral: 1.0,
-      # Innovative settings might challenge traditionalists, leading to stress or withdrawal.
-      innovative: 0.8
-    },
-    decision_making: %{
-      # Routine decisions reinforce traditionalist comfort with established methods.
-      routine: 1.4,
-      # Novel decisions can cause hesitation and a desire to revert to known solutions.
-      novel: 0.7,
-      # Strategic decisions may align with traditionalist long-term thinking if aligned with values.
-      strategic: 1.1,
-      # Spontaneity is often at odds with traditionalist preference for deliberation.
-      spontaneous: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :traditionalism,
-    base_strength: 70,
-    description: """
-    Traditionalism embodies a deep respect for historical customs and established practices. It influences a preference for stability, continuity, and adherence to familiar paths, often resisting rapid change or innovation. Traditionalists may exhibit communication styles that emphasize respect for authority and past wisdom.
-    """,
+  - `respect_for_authority` - Respect for authority (0.0 to 1.0)Traditionalism embodies a deep respect for historical customs and established practices. It influences a preference for stability, continuity, and adherence to familiar paths, often resisting rapid change or innovation. Traditionalists may exhibit communication styles that emphasize respect for authority and past wisdom.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Prudence,
       PrismaticTraits.Cognitive.Discipline,

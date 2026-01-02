@@ -2,47 +2,8 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
   @moduledoc """
   Conflict_aversion trait implementation representing a natural inclination to avoid disputes and seek harmonious interactions.
 
-  This trait reflects a tendency toward maintaining peace and influences behaviors that prioritize consensus and understanding over confrontation.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In a positive interaction, this trait thrives, enhancing cooperative behavior
-      positive: 1.3,
-      # Baseline where the trait's influence remains steady
-      neutral: 1.0,
-      # In negative interactions, the trait might cause withdrawal or avoidance
-      negative: 0.85,
-      # During conflicts, this trait leads to efforts to de-escalate or avoid confrontation
-      conflict: 0.7
-    },
-    social_dynamics: %{
-      # Supportive environments amplify cooperative tendencies
-      supportive: 1.4,
-      # Competition may suppress the trait's natural inclinations
-      competitive: 0.75,
-      # In hierarchical settings, the trait may manifest as deference to authority
-      hierarchical: 0.9,
-      # Egalitarian settings enhance trait expression due to perceived safety
-      egalitarian: 1.2
-    },
-    group_size: %{
-      # In small groups, the trait can more effectively influence dynamics
-      small: 1.1,
-      # Baseline influence in medium-sized groups
-      medium: 1.0,
-      # In large groups, the trait's influence might be diluted
-      large: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :interpersonal,
-    category: :conflict_aversion,
-    base_strength: 68,
-    description: """
-    Conflict aversion embodies a preference for harmonious interactions and a tendency to avoid disputes. Individuals with this trait often prioritize consensus and seek peaceful resolutions to disagreements. This trait influences communication styles by encouraging diplomatic language and an emphasis on mutual understanding.
-    """,
+  This trait reflects a tendency toward maintaining peace and influences behaviors that prioritize consensus and understanding over confrontation.Conflict aversion embodies a preference for harmonious interactions and a tendency to avoid disputes. Individuals with this trait often prioritize consensus and seek peaceful resolutions to disagreements. This trait influences communication styles by encouraging diplomatic language and an emphasis on mutual understanding.
+ """,
     compatible_traits: [
       PrismaticTraits.Interpersonal.Empathy,
       PrismaticTraits.Cognitive.FlexibleThinking,

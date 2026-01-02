@@ -13,56 +13,8 @@ defmodule PrismaticTraits.Cognitive.Caution do
   - `decision_making` - Decision making (0.0 to 1.0)
   - `problem_solving` - Problem solving (0.0 to 1.0)
   - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
-  - `communication_style` - Communication style (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          risk_assessment: float(),
-          decision_making: float(),
-          problem_solving: float(),
-          emotional_regulation: float(),
-          communication_style: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction encourages a cautious individual to open up slightly, feeling more secure.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions reinforce cautious behavior, increasing wariness and skepticism.
-      negative: 0.8,
-      # During conflict, caution manifests as heightened alertness and a tendency to withdraw or seek resolution through careful negotiation.
-      conflict: 0.7
-    },
-    decision_environment: %{
-      # In a stable environment, cautious individuals feel more at ease, allowing for more balanced decisions.
-      stable: 1.1,
-      # Uncertainty amplifies cautious tendencies, leading to more conservative decision-making.
-      uncertain: 0.9,
-      # High stakes situations demand heightened caution, resulting in slower and more deliberate actions.
-      high_stakes: 0.8,
-      # In low stakes scenarios, caution remains but is less pronounced, allowing for moderate risk-taking.
-      low_stakes: 1.0
-    },
-    time_pressure: %{
-      # With ample time, caution is expressed through thorough analysis and consideration of all options.
-      ample: 1.0,
-      # Moderate time pressure slightly reduces caution, requiring quicker decisions.
-      moderate: 0.9,
-      # Severe time pressure significantly reduces cautious behavior, as decisions must be made rapidly.
-      severe: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :caution,
-    # This reflects a strong baseline intensity for the caution trait
-    base_strength: 72,
-    description: """
-    The caution trait embodies a careful and deliberate approach to decision-making and problem-solving. Individuals with this trait are highly aware of potential risks and are inclined to evaluate situations thoroughly before taking action. This trait influences behaviors such as risk assessment, meticulous planning, and a preference for stability and predictability.
-    """,
+  - `communication_style` - Communication style (0.0 to 1.0)The caution trait embodies a careful and deliberate approach to decision-making and problem-solving. Individuals with this trait are highly aware of potential risks and are inclined to evaluate situations thoroughly before taking action. This trait influences behaviors such as risk assessment, meticulous planning, and a preference for stability and predictability.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AnalyticalThinking,
       PrismaticTraits.Cognitive.Prudence,

@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Emotional.Regulation do
   @moduledoc """
   Regulation trait implementation representing an individual's ability to manage and modulate their emotional responses effectively.
 
-  This trait reflects a tendency toward emotional stability, adaptability, and resilience and influences behaviors such as maintaining composure in stressful situations, effectively managing stress, and responding constructively to feedback.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance emotional regulation by reinforcing calmness and control.
-      positive: 1.2,
-      # Baseline level of regulation without external influence.
-      neutral: 1.0,
-      # Negative interactions challenge emotional regulation, potentially leading to stress or frustration.
-      negative: 0.8,
-      # During conflict, regulation is tested, requiring greater effort to maintain calm.
-      conflict: 0.7
-    },
-    environment: %{
-      # A supportive environment bolsters emotional regulation by reducing stressors.
-      supportive: 1.3,
-      # Chaotic environments make regulation difficult, potentially overwhelming the individual.
-      chaotic: 0.6,
-      # A stable environment provides a neutral ground for maintaining regulation.
-      stable: 1.0,
-      # Unpredictability challenges the ability to remain emotionally steady.
-      unpredictable: 0.7
-    },
-    stress_level: %{
-      # Low stress levels allow for optimal emotional regulation and decision-making.
-      low: 1.4,
-      # Moderate stress is manageable and does not significantly disrupt regulation.
-      moderate: 1.0,
-      # High stress requires more effort to regulate emotions effectively.
-      high: 0.5,
-      # Extreme stress may overwhelm the regulation mechanisms, leading to emotional outbursts.
-      extreme: 0.3
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :regulation,
-    base_strength: 75,
-    description: """
-    Emotional regulation represents the capacity to manage and modulate one's emotional responses to external stimuli. It is crucial in maintaining composure under stress, adapting to changes, and responding constructively to feedback. It influences behaviors such as stress management, resilience, and the ability to remain calm during conflict.
-    """,
+  This trait reflects a tendency toward emotional stability, adaptability, and resilience and influences behaviors such as maintaining composure in stressful situations, effectively managing stress, and responding constructively to feedback.Emotional regulation represents the capacity to manage and modulate one's emotional responses to external stimuli. It is crucial in maintaining composure under stress, adapting to changes, and responding constructively to feedback. It influences behaviors such as stress management, resilience, and the ability to remain calm during conflict.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Adaptability,
       PrismaticTraits.Emotional.Resilience,

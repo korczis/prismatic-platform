@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Social.Introversion do
   @moduledoc """
   Introversion trait implementation representing a focus on internal thoughts and feelings.
 
-  This trait reflects a tendency toward introspection, deep thinking, and a preference for less stimulating environments. It influences social interactions by favoring quality over quantity and often results in a reserved demeanor.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions reinforce comfort and can energize introverts.
-      positive: 1.2,
-      # Maintains the baseline state without significant change.
-      neutral: 1.0,
-      # Negative interactions can be draining and require recovery time.
-      negative: 0.8,
-      # Conflict situations are particularly taxing and can lead to withdrawal.
-      conflict: 0.7
-    },
-    social_setting: %{
-      # Introverts thrive in one-on-one interactions, enhancing engagement.
-      one_on_one: 1.3,
-      # Small groups are manageable and allow for meaningful contributions.
-      small_group: 1.1,
-      # Large groups can be overwhelming and lead to reduced participation.
-      large_group: 0.9,
-      # Public speaking is challenging and often avoided, impacting energy levels.
-      public_speaking: 0.6
-    },
-    environment: %{
-      # Quiet environments support concentration and introspection.
-      quiet: 1.4,
-      # Moderate noise is tolerable but not ideal.
-      moderate_noise: 1.0,
-      # Loud environments are distracting and exhausting.
-      loud: 0.8,
-      # Chaotic settings are extremely draining and lead to withdrawal.
-      chaotic: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :introversion,
-    base_strength: 70,
-    description: """
-    Introversion is characterized by a preference for solitary activities, deep thinking, and introspective reflection. It influences behaviors by prioritizing meaningful interactions over superficial ones, and it often manifests in a reserved communication style that values listening and thoughtfulness.
-    """,
+  This trait reflects a tendency toward introspection, deep thinking, and a preference for less stimulating environments. It influences social interactions by favoring quality over quantity and often results in a reserved demeanor.Introversion is characterized by a preference for solitary activities, deep thinking, and introspective reflection. It influences behaviors by prioritizing meaningful interactions over superficial ones, and it often manifests in a reserved communication style that values listening and thoughtfulness.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Empathy,

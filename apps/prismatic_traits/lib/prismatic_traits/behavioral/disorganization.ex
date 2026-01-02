@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Behavioral.Disorganization do
   @moduledoc """
   Disorganization trait implementation representing a tendency towards chaotic and unstructured behavior.
 
-  This trait reflects a propensity for unpredictability, a lack of systematic planning, and influences behaviors like impulsiveness and difficulty in following schedules.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions can lead to a temporary boost in organization due to external motivation.
-      positive: 1.2,
-      # Baseline level of disorganization remains unchanged in neutral contexts.
-      neutral: 1.0,
-      # Negative interactions can exacerbate disorganization as stress disrupts focus.
-      negative: 0.8,
-      # Conflict situations often worsen this trait, leading to increased chaos and confusion.
-      conflict: 0.7
-    },
-    environmental_factors: %{
-      # Structured environments slightly mitigate disorganization by providing external order.
-      structured: 0.9,
-      # Chaotic environments amplify disorganization, reinforcing the lack of structure.
-      chaotic: 1.3,
-      # Flexible environments encourage disorganization by allowing more freedom and less rigidity.
-      flexible: 1.1,
-      # Restrictive environments can slightly reduce disorganization as they impose order.
-      restrictive: 0.8
-    },
-    task_type: %{
-      # Creative tasks can enhance disorganization as they allow for more freedom and less structure.
-      creative: 1.2,
-      # Routine tasks can slightly decrease disorganization by providing predictable patterns.
-      routine: 0.9,
-      # Complex tasks may increase disorganization due to overwhelming details.
-      complex: 1.1,
-      # Simple tasks maintain the baseline level of disorganization.
-      simple: 1.0
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :disorganization,
-    # Reflects a moderate to high baseline intensity of disorganization
-    base_strength: 70,
-    description: """
-    Disorganization represents a tendency towards chaos and lack of structure. Individuals with this trait often find themselves struggling with time management, adherence to schedules, and maintaining order in their surroundings. They might exhibit impulsive behaviors, struggle with prioritization, and find joy in spontaneous actions.
-    """,
+  This trait reflects a propensity for unpredictability, a lack of systematic planning, and influences behaviors like impulsiveness and difficulty in following schedules.Disorganization represents a tendency towards chaos and lack of structure. Individuals with this trait often find themselves struggling with time management, adherence to schedules, and maintaining order in their surroundings. They might exhibit impulsive behaviors, struggle with prioritization, and find joy in spontaneous actions.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Behavioral.Flexibility,

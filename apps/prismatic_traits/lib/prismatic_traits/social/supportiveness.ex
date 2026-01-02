@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Social.Supportiveness do
   @moduledoc """
   Supportiveness trait implementation representing the capacity to provide emotional and moral support to others.
 
-  This trait reflects a tendency toward empathy, active listening, and encouragement, and influences cooperative behaviors and conflict resolution approaches.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance the supportiveness trait by reinforcing empathic responses and encouraging cooperative behaviors.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Supportiveness may decrease in negative interactions, as the trait struggles to maintain encouragement amidst adversity.
-      negative: 0.8,
-      # During conflict, supportiveness might be challenged, focusing more on resolution than empathy.
-      conflict: 0.7
-    },
-    social_environment: %{
-      # A supportive environment can amplify the trait, encouraging expressive empathy and active listening.
-      supportive: 1.3,
-      # In competitive settings, supportiveness may be tempered, focusing on individual success over group harmony.
-      competitive: 0.9,
-      # Indifference can dampen the trait, as lack of responsiveness diminishes the encouragement aspect.
-      indifferent: 0.85,
-      # Hostility significantly reduces supportiveness, where defensive mechanisms may override supportive tendencies.
-      hostile: 0.6
-    },
-    personal_stress_level: %{
-      # Low stress levels allow for greater emotional availability and patience, enhancing supportiveness.
-      low: 1.1,
-      # Baseline
-      moderate: 1.0,
-      # High stress can impede the ability to provide support, as personal concerns take precedence.
-      high: 0.75,
-      # Extreme stress levels may severely hinder supportiveness, reducing empathy and patience.
-      extreme: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :supportiveness,
-    # Reflects a strong baseline intensity for providing support and encouragement.
-    base_strength: 72,
-    description: """
-    Supportiveness is characterized by an inherent desire to assist and uplift others through empathy and active listening. It often manifests in cooperative behaviors and an inclination to resolve conflicts amicably. Individuals high in supportiveness tend to communicate with encouragement and understanding, fostering positive interpersonal relationships.
-    """,
+  This trait reflects a tendency toward empathy, active listening, and encouragement, and influences cooperative behaviors and conflict resolution approaches.Supportiveness is characterized by an inherent desire to assist and uplift others through empathy and active listening. It often manifests in cooperative behaviors and an inclination to resolve conflicts amicably. Individuals high in supportiveness tend to communicate with encouragement and understanding, fostering positive interpersonal relationships.
+ """,
     compatible_traits: [
       PrismaticTraits.Social.Empathy,
       PrismaticTraits.Social.Cooperation,

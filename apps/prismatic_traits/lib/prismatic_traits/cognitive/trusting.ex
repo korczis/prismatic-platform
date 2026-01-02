@@ -12,57 +12,8 @@ defmodule PrismaticTraits.Cognitive.Trusting do
   - `trust_level` - Trust level (0.0 to 1.0)
   - `openness_to_others` - Openness to others (0.0 to 1.0)
   - `conflict_avoidance` - Conflict avoidance (0.0 to 1.0)
-  - `relationship_investment` - Relationship investment (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          trust_level: float(),
-          openness_to_others: float(),
-          conflict_avoidance: float(),
-          relationship_investment: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions reinforce trust, making the individual more open and cooperative.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions can lead to skepticism, reducing the individual's inclination to trust.
-      negative: 0.7,
-      # During conflict, this trait may cause an individual to either seek resolution or become overly agreeable to avoid discord.
-      conflict: 0.6
-    },
-    social_environment: %{
-      # A supportive environment enhances trust, reinforcing positive social behaviors.
-      supportive: 1.4,
-      # In competitive settings, trust may be tempered by caution and self-preservation.
-      competitive: 0.9,
-      # Hostile environments can significantly diminish trust, leading to withdrawal or defensive behaviors.
-      hostile: 0.6,
-      # Unfamiliar settings may cause a cautious approach, impacting trust levels.
-      unfamiliar: 0.8
-    },
-    personal_experience: %{
-      # Consistent positive experiences build a strong foundation for trust.
-      consistent: 1.2,
-      # Inconsistency introduces doubt, slightly reducing trust levels.
-      inconsistent: 0.9,
-      # Experiencing betrayal can severely damage trust, leading to a protective stance.
-      betrayal: 0.5,
-      # Validation of trust can strengthen and solidify trusting behaviors.
-      validation: 1.3
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :trusting,
-    # Trusting individuals generally have a strong baseline of openness and belief in others.
-    base_strength: 70,
-    description: """
-    The Trusting trait embodies a fundamental belief in the goodness and reliability of others. Individuals with this trait tend to approach social interactions with openness and a willingness to engage cooperatively. This trait influences communication styles to be more inclusive and empathetic, often prioritizing harmony and mutual understanding.
-    """,
+  - `relationship_investment` - Relationship investment (0.0 to 1.0)The Trusting trait embodies a fundamental belief in the goodness and reliability of others. Individuals with this trait tend to approach social interactions with openness and a willingness to engage cooperatively. This trait influences communication styles to be more inclusive and empathetic, often prioritizing harmony and mutual understanding.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Empathetic,
       PrismaticTraits.Cognitive.Collaborative,

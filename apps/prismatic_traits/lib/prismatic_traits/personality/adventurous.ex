@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Personality.Adventurous do
   @moduledoc """
   Adventurous trait implementation representing a bold and daring approach to life.
 
-  This trait reflects a tendency toward exploration, risk-taking, and an eagerness for new experiences. It influences behaviors such as seeking novelty, embracing change, and displaying resilience in the face of uncertainty.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions fuel an adventurous spirit, encouraging further exploration and engagement.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negative feedback may slightly dampen enthusiasm but not significantly deter adventurous impulses.
-      negative: 0.9,
-      # During conflict, adventurous individuals may become more defensive or seek quick resolutions to move forward.
-      conflict: 0.75
-    },
-    environmental_change: %{
-      # Stability can sometimes stagnate adventurous impulses.
-      stable: 0.9,
-      # Dynamic environments stimulate curiosity and prompt exploratory behavior.
-      dynamic: 1.4,
-      # Unpredictability can excite, though it might also prompt caution depending on the situation.
-      unpredictable: 1.2,
-      # Excessive chaos might overwhelm and temporarily suppress adventurous tendencies.
-      chaotic: 0.8
-    },
-    personal_challenge: %{
-      # Lack of challenge might lead to boredom for an adventurous spirit.
-      low: 0.9,
-      # Moderate challenges are embraced and tackled with enthusiasm.
-      moderate: 1.3,
-      # High challenges excite and invigorate, pushing the limits of adventurous behavior.
-      high: 1.5,
-      # Extreme challenges can be thrilling but may also require strategic withdrawal.
-      extreme: 0.95
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :personality,
-    category: :adventurous,
-    base_strength: 70,
-    description: """
-    The Adventurous trait embodies a vibrant zest for life, characterized by a willingness to take risks and explore the unknown. Individuals with this trait often display a proactive approach to seeking new experiences and tend to thrive in dynamic and ever-changing environments. They communicate with enthusiasm and often encourage others to break free from their comfort zones.
-    """,
+  This trait reflects a tendency toward exploration, risk-taking, and an eagerness for new experiences. It influences behaviors such as seeking novelty, embracing change, and displaying resilience in the face of uncertainty.The Adventurous trait embodies a vibrant zest for life, characterized by a willingness to take risks and explore the unknown. Individuals with this trait often display a proactive approach to seeking new experiences and tend to thrive in dynamic and ever-changing environments. They communicate with enthusiasm and often encourage others to break free from their comfort zones.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Personality.Courageous,

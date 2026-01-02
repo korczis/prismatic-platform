@@ -2,47 +2,8 @@ defmodule PrismaticTraits.Behavioral.Leadership do
   @moduledoc """
   Leadership trait implementation representing the ability to guide, inspire, and influence others toward achieving common goals.
 
-  This trait reflects a tendency toward decisive action, strategic thinking, and effective communication, and influences decision-making processes, team dynamics, and conflict resolution.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction enhances leadership, boosting confidence and receptivity.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions challenge leadership, potentially undermining authority.
-      negative: 0.8,
-      # During conflict, leadership may struggle to maintain harmony and focus.
-      conflict: 0.7
-    },
-    team_composition: %{
-      # Diverse teams inspire innovative leadership approaches.
-      diverse: 1.3,
-      # Baseline
-      homogeneous: 1.0,
-      # Hierarchical teams may limit leadership flexibility.
-      hierarchical: 0.9,
-      # Flat structures encourage collaborative leadership styles.
-      flat: 1.1
-    },
-    decision_urgency: %{
-      # Urgent decisions catalyze decisive leadership actions.
-      high: 1.4,
-      # Moderate urgency supports balanced decision-making.
-      moderate: 1.1,
-      # Low urgency might lead to leadership complacency.
-      low: 0.9
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :leadership,
-    base_strength: 70,
-    description: """
-    Leadership is characterized by the ability to guide and influence others towards achieving common objectives. It involves strategic thinking, decisiveness, and effective communication, shaping decision-making processes, team dynamics, and conflict resolution.
-    """,
+  This trait reflects a tendency toward decisive action, strategic thinking, and effective communication, and influences decision-making processes, team dynamics, and conflict resolution.Leadership is characterized by the ability to guide and influence others towards achieving common objectives. It involves strategic thinking, decisiveness, and effective communication, shaping decision-making processes, team dynamics, and conflict resolution.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.StrategicThinking,
       PrismaticTraits.Behavioral.Empathy,

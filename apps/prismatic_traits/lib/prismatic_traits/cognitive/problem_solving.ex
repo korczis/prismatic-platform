@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.ProblemSolving do
   - `strategic_planning` - Strategic planning (0.0 to 1.0)
   - `adaptive_decision_making` - Adaptive decision making (0.0 to 1.0)
   - `innovative_thinking` - Innovative thinking (0.0 to 1.0)
-  - `logical_analysis` - Logical analysis (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          critical_thinking: float(),
-          strategic_planning: float(),
-          adaptive_decision_making: float(),
-          innovative_thinking: float(),
-          logical_analysis: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance this trait by promoting open-mindedness and collaborative problem-solving.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions might hinder cognitive clarity, reducing problem-solving effectiveness.
-      negative: 0.8,
-      # Conflicts can cause stress, often leading to reduced problem-solving capacity and increased emotional responses.
-      conflict: 0.7
-    },
-    environmental_pressure: %{
-      # High-pressure environments might initially inhibit but can sharpen problem-solving under sustained exposure.
-      high_pressure: 0.9,
-      # Low-pressure environments allow for more creative and expansive thinking, enhancing problem-solving.
-      low_pressure: 1.1,
-      # Chaotic environments can distract and overwhelm, leading to decreased problem-solving efficiency.
-      chaotic: 0.8,
-      # Stable environments provide the cognitive space necessary for thorough analysis and effective problem-solving.
-      stable: 1.3
-    },
-    resource_availability: %{
-      # Abundant resources enable more thorough exploration of solutions, enhancing problem-solving.
-      abundant: 1.4,
-      # Limited resources require more strategic thinking, potentially challenging but also honing problem-solving skills.
-      limited: 0.9,
-      # Scarce resources can significantly inhibit the ability to develop solutions, as options are constrained.
-      scarce: 0.7,
-      # A balanced resource environment maintains standard problem-solving capabilities.
-      balanced: 1.0
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :problem_solving,
-    base_strength: 70,
-    description: """
-    The problem_solving trait encapsulates the ability to identify, analyze, and resolve challenges through logical reasoning and innovative thinking. It influences an individual's capacity for strategic planning and adaptive decision-making, often resulting in effective and efficient solutions to complex issues.
-    """,
+  - `logical_analysis` - Logical analysis (0.0 to 1.0)The problem_solving trait encapsulates the ability to identify, analyze, and resolve challenges through logical reasoning and innovative thinking. It influences an individual's capacity for strategic planning and adaptive decision-making, often resulting in effective and efficient solutions to complex issues.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.CriticalThinking,

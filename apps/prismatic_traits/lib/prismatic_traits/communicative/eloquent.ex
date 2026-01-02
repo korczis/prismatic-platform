@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Communicative.Eloquent do
   @moduledoc """
   Eloquent trait implementation representing a sophisticated and articulate communication style.
 
-  This trait reflects a tendency toward articulate expression, clarity of thought, and the ability to convey complex ideas effectively. It influences verbal communication, persuasion, and the capacity to inspire through words.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions encourage confidence and enhance expressive capabilities.
-      positive: 1.3,
-      # Baseline represents a typical communicative state.
-      neutral: 1.0,
-      # Negative interactions may slightly hinder expressiveness.
-      negative: 0.9,
-      # During conflict, eloquence may be challenged, but can also shine in resolving misunderstandings.
-      conflict: 0.7
-    },
-    audience_size: %{
-      # Eloquent speakers excel in intimate settings, tailoring their language effectively.
-      one_on_one: 1.1,
-      # Small groups allow for dynamic exchanges and nuanced expression.
-      small_group: 1.2,
-      # In larger groups, eloquence may be diluted due to less personal engagement.
-      large_group: 0.9,
-      # Public speaking scenarios amplify eloquent traits significantly.
-      public_speaking: 1.4
-    },
-    topic_familiarity: %{
-      # Familiar topics enhance confidence and fluency in expression.
-      familiar: 1.5,
-      # Some familiarity aids in maintaining an eloquent discourse.
-      somewhat_familiar: 1.2,
-      # Unfamiliar topics might reduce eloquence due to uncertainty.
-      unfamiliar: 0.8,
-      # Expertise allows for authoritative and compelling communication.
-      expert_level: 1.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :communicative,
-    category: :eloquent,
-    # Reflects a strong baseline intensity for eloquence
-    base_strength: 72,
-    description: """
-    The eloquent trait encapsulates the ability to communicate with clarity, precision, and persuasive power. It is characterized by a rich vocabulary, structured thought, and an innate talent for engaging storytelling. This trait influences public speaking abilities, persuasive communication, and the capacity to inspire and motivate others through articulate expression.
-    """,
+  This trait reflects a tendency toward articulate expression, clarity of thought, and the ability to convey complex ideas effectively. It influences verbal communication, persuasion, and the capacity to inspire through words.The eloquent trait encapsulates the ability to communicate with clarity, precision, and persuasive power. It is characterized by a rich vocabulary, structured thought, and an innate talent for engaging storytelling. This trait influences public speaking abilities, persuasive communication, and the capacity to inspire and motivate others through articulate expression.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Empathy,

@@ -12,56 +12,8 @@ defmodule PrismaticTraits.Cognitive.InnovativeMindset do
   - `creative_ideation` - Creative ideation (0.0 to 1.0)
   - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)
   - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          creative_ideation: float(),
-          adaptive_thinking: float(),
-          pattern_recognition: float(),
-          problem_solving: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions bolster creativity and openness to new ideas.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negativity may stifle creativity and limit openness to novel ideas.
-      negative: 0.8,
-      # Conflict can hinder innovative thought by causing stress and distraction.
-      conflict: 0.7
-    },
-    environment: %{
-      # Environments rich with stimuli enhance innovative thinking.
-      stimulating: 1.3,
-      # Routine settings offer no particular advantage or disadvantage.
-      routine: 1.0,
-      # Restrictive environments suppress creativity and innovation.
-      restrictive: 0.6,
-      # Collaborative settings foster idea exchange and innovation.
-      collaborative: 1.4
-    },
-    task_type: %{
-      # Complex tasks engage deeper cognitive resources, enhancing innovation.
-      complex: 1.5,
-      # Simple tasks may not engage this trait as fully.
-      simple: 0.9,
-      # Ambiguity can spark creative problem-solving and innovation.
-      ambiguous: 1.3,
-      # Routine tasks may lead to cognitive stagnation if not varied.
-      routine: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :innovative_mindset,
-    base_strength: 70,
-    description: """
-    The innovative_mindset trait embodies a rich capacity for creativity and original thinking. Individuals with this trait excel in identifying novel solutions and embracing change. They often challenge conventional methods and are driven by curiosity and the pursuit of new ideas.
-    """,
+  - `problem_solving` - Problem solving (0.0 to 1.0)The innovative_mindset trait embodies a rich capacity for creativity and original thinking. Individuals with this trait excel in identifying novel solutions and embracing change. They often challenge conventional methods and are driven by curiosity and the pursuit of new ideas.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.AdaptiveLearning,

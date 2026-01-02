@@ -2,37 +2,8 @@ defmodule PrismaticTraits.Communicative.AggressiveDebate do
   @moduledoc """
   Aggressive_debate trait implementation representing a strong inclination towards assertive and confrontational communication.
 
-  This trait reflects a tendency toward rigorous argumentation, dominance in discussion, and influences behaviors such as initiating debates and challenging opposing views.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In positive interactions, this trait thrives, leading to more spirited debates.
-      positive: 1.3,
-      # Baseline interaction where the trait is expressed at its natural intensity.
-      neutral: 1.0,
-      # In negative situations, the trait may become defensive but maintains assertiveness.
-      negative: 0.9,
-      # During conflict, this trait may lead to heightened confrontational tactics.
-      conflict: 0.7
-    },
-    audience_size: %{
-      # Engaging with a small group can intensify the focus and depth of debate.
-      small: 1.1,
-      # Baseline where the trait is expressed normally.
-      medium: 1.0,
-      # In large groups, the trait may be moderated to avoid overwhelming others.
-      large: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :communicative,
-    category: :aggressive_debate,
-    base_strength: 70,
-    description: """
-    The Aggressive Debate trait represents a communication style characterized by assertiveness and a drive to challenge and persuade others. Individuals with this trait are adept at navigating complex arguments and are often seen as dominant in discussions. This trait influences behaviors such as initiating discussions, questioning assumptions, and persisting in debates until a resolution is found.
-    """,
+  This trait reflects a tendency toward rigorous argumentation, dominance in discussion, and influences behaviors such as initiating debates and challenging opposing views.The Aggressive Debate trait represents a communication style characterized by assertiveness and a drive to challenge and persuade others. Individuals with this trait are adept at navigating complex arguments and are often seen as dominant in discussions. This trait influences behaviors such as initiating discussions, questioning assumptions, and persisting in debates until a resolution is found.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CriticalThinking,
       PrismaticTraits.Emotional.Resilience,

@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Humility do
   - `collaborative_communication` - Collaborative communication (0.0 to 1.0)
   - `adaptive_learning` - Adaptive learning (0.0 to 1.0)
   - `self_reflection` - Self reflection (0.0 to 1.0)
-  - `empathy_expression` - Empathy expression (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          open_mindedness: float(),
-          collaborative_communication: float(),
-          adaptive_learning: float(),
-          self_reflection: float(),
-          empathy_expression: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions reinforce the trait's openness and willingness to learn from others.
-      positive: 1.2,
-      # Baseline; the trait maintains its natural state without enhancement or detriment.
-      neutral: 1.0,
-      # Negative interactions challenge the trait's resilience, potentially causing withdrawal.
-      negative: 0.8,
-      # During conflict, this trait may lead to prioritizing harmony over winning arguments.
-      conflict: 0.7
-    },
-    feedback_scenario: %{
-      # Constructive feedback enhances humility by encouraging growth and reflection.
-      constructive: 1.3,
-      # Dismissive feedback can decrease the trait's positive influence by reducing openness.
-      dismissive: 0.9,
-      # Harsh feedback may cause defensiveness, reducing the trait's effectiveness.
-      harsh: 0.7,
-      # Supportive feedback significantly boosts the trait by fostering a secure environment.
-      supportive: 1.4
-    },
-    task_nature: %{
-      # Collaborative tasks enhance the trait by promoting shared learning and input.
-      collaborative: 1.5,
-      # Neutral; the trait operates at its natural baseline.
-      independent: 1.0,
-      # Competitive tasks may suppress the trait by encouraging self-focus over teamwork.
-      competitive: 0.6,
-      # Routine tasks slightly reduce the trait's prominence due to lack of new challenges.
-      routine: 0.9
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :humility,
-    base_strength: 65,
-    description: """
-    Cognitive Humility represents a balanced understanding of one's own limitations and strengths. It involves an openness to new ideas and a willingness to consider others' perspectives. This trait influences behaviors such as active listening, adaptive learning, and collaborative communication styles.
-    """,
+  - `empathy_expression` - Empathy expression (0.0 to 1.0)Cognitive Humility represents a balanced understanding of one's own limitations and strengths. It involves an openness to new ideas and a willingness to consider others' perspectives. This trait influences behaviors such as active listening, adaptive learning, and collaborative communication styles.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.ActiveListening,
       PrismaticTraits.Cognitive.AdaptiveLearning,

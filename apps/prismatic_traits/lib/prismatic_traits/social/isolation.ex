@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Social.Isolation do
   @moduledoc """
   Isolation trait implementation representing a withdrawal from social interactions and a preference for solitude.
 
-  This trait reflects a tendency toward introspection and self-reliance and influences behaviors such as avoiding large social gatherings, hesitance in forming new relationships, and a preference for solitary activities.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions can offer comfort but may not significantly alter isolation preference.
-      positive: 1.1,
-      # Baseline, regular interactions do not affect the trait significantly.
-      neutral: 1.0,
-      # Negative interactions reinforce the desire to withdraw.
-      negative: 0.7,
-      # Conflict situations significantly increase the tendency to isolate.
-      conflict: 0.6
-    },
-    environment: %{
-      # Crowded environments trigger a stronger desire to isolate.
-      crowded: 0.8,
-      # Quiet environments are conducive to solitude and introspection.
-      quiet: 1.2,
-      # Familiar settings do not impact the trait's baseline.
-      familiar: 1.0,
-      # Unfamiliar settings may mildly increase isolation tendencies.
-      unfamiliar: 0.9
-    },
-    task_type: %{
-      # Collaborative tasks are challenging and may enhance isolation.
-      collaborative: 0.75,
-      # Independent tasks align well with the isolation trait.
-      independent: 1.3,
-      # Creative tasks might offer outlets for introspection.
-      creative: 1.1,
-      # Routine tasks maintain the status quo.
-      routine: 1.0
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :isolation,
-    base_strength: 70,
-    description: """
-    The Social Isolation trait is characterized by a marked preference for solitude and introspection. Individuals with this trait often feel more comfortable in solitary settings and prefer minimal social interactions. This trait influences behaviors such as avoiding large gatherings, hesitance in forming new connections, and a inclination towards solitary activities.
-    """,
+  This trait reflects a tendency toward introspection and self-reliance and influences behaviors such as avoiding large social gatherings, hesitance in forming new relationships, and a preference for solitary activities.The Social Isolation trait is characterized by a marked preference for solitude and introspection. Individuals with this trait often feel more comfortable in solitary settings and prefer minimal social interactions. This trait influences behaviors such as avoiding large gatherings, hesitance in forming new connections, and a inclination towards solitary activities.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.DeepThinking,
       PrismaticTraits.Emotional.SelfAwareness,

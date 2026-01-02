@@ -2,40 +2,8 @@ defmodule PrismaticTraits.Behavioral.Passivity do
   @moduledoc """
   Passivity trait implementation representing a tendency to remain inactive or inert.
 
-  This trait reflects a tendency toward avoidance of conflict and influences a person's overall engagement with their environment, often exhibiting a preference for indirect communication and non-confrontational behavior.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction encourages a more relaxed and open demeanor, enhancing passivity.
-      positive: 1.1,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions can diminish the expression of passivity, leading to withdrawal.
-      negative: 0.9,
-      # During conflict, passivity may manifest as avoidance or submission.
-      conflict: 0.7
-    },
-    social_setting: %{
-      # In familiar settings, passivity may be more pronounced due to comfort and security.
-      familiar: 1.3,
-      # In unfamiliar settings, individuals may become less passive as they navigate new dynamics.
-      unfamiliar: 0.9,
-      # In group settings, passivity can increase as individuals prefer to follow rather than lead.
-      group: 1.2,
-      # Solitude maintains baseline passivity as there are fewer external stimuli.
-      solitary: 1.0
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :passivity,
-    # Reflects a moderate intensity of passivity
-    base_strength: 70,
-    description: """
-    Passivity represents a behavioral tendency towards non-aggression and minimal engagement in contentious situations. Individuals with this trait often show a preference for indirect communication, finding comfort in routines and avoiding overt conflicts.
-    """,
+  This trait reflects a tendency toward avoidance of conflict and influences a person's overall engagement with their environment, often exhibiting a preference for indirect communication and non-confrontational behavior.Passivity represents a behavioral tendency towards non-aggression and minimal engagement in contentious situations. Individuals with this trait often show a preference for indirect communication, finding comfort in routines and avoiding overt conflicts.
+ """,
     compatible_traits: [
       PrismaticTraits.Emotional.Empathy,
       PrismaticTraits.Cognitive.Intuition,

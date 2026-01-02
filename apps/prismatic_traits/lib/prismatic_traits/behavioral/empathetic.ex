@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Behavioral.Empathetic do
   @moduledoc """
   Empathetic trait implementation representing the ability to understand and share the feelings of others.
 
-  This trait reflects a tendency toward high emotional intelligence, compassion, and sensitivity, and influences behaviors or responses such as offering support, understanding perspectives, and building strong interpersonal connections.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance empathetic connections, leading to deeper emotional bonds.
-      positive: 1.2,
-      # Neutral interactions maintain baseline empathy levels without significant enhancement or detriment.
-      neutral: 1.0,
-      # Negative interactions may challenge empathetic responses, requiring more effort to maintain understanding.
-      negative: 0.8,
-      # During conflict, empathetic trait may struggle, requiring conscious efforts to uphold empathy.
-      conflict: 0.7
-    },
-    emotional_state: %{
-      # A calm emotional state enhances empathetic understanding and responsiveness.
-      calm: 1.3,
-      # Stress can reduce the ability to empathize effectively.
-      stressed: 0.9,
-      # Joy enhances the empathetic trait, making it easier to connect emotionally.
-      joyful: 1.4,
-      # Being upset can hinder empathetic responses, making it harder to relate to others.
-      upset: 0.8
-    },
-    social_context: %{
-      # Familiar social contexts enhance empathetic connections due to established trust.
-      familiar: 1.2,
-      # Unfamiliar contexts may reduce empathy as one navigates new dynamics.
-      unfamiliar: 0.9,
-      # Supportive environments bolster empathetic exchanges.
-      supportive: 1.3,
-      # Competitive settings can challenge empathy, focusing more on self-interest.
-      competitive: 0.75
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :empathetic,
-    base_strength: 75,
-    description: """
-    The Empathetic trait embodies the ability to deeply understand and share the feelings of others. It influences behaviors by fostering emotional connections, encouraging supportive interactions, and nurturing a compassionate outlook. Individuals with this trait are often seen as caring, understanding, and approachable, capable of building strong relationships through genuine empathy.
-    """,
+  This trait reflects a tendency toward high emotional intelligence, compassion, and sensitivity, and influences behaviors or responses such as offering support, understanding perspectives, and building strong interpersonal connections.The Empathetic trait embodies the ability to deeply understand and share the feelings of others. It influences behaviors by fostering emotional connections, encouraging supportive interactions, and nurturing a compassionate outlook. Individuals with this trait are often seen as caring, understanding, and approachable, capable of building strong relationships through genuine empathy.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.EmotionalIntelligence,
       PrismaticTraits.Behavioral.Supportive,

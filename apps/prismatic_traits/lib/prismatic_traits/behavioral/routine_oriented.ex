@@ -2,45 +2,8 @@ defmodule PrismaticTraits.Behavioral.RoutineOriented do
   @moduledoc """
   Routine_oriented trait implementation representing a structured and predictable approach to tasks and environments.
 
-  This trait reflects a tendency toward systematic behaviors and influences how individuals organize their daily activities and respond to changes.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance the trait, reinforcing systematic behavior.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions introduce uncertainty, slightly disrupting routines.
-      negative: 0.8,
-      # During conflict, routines may be disrupted, leading to decreased trait expression.
-      conflict: 0.7
-    },
-    environmental_change: %{
-      # Stability enhances routine adherence, strengthening the trait.
-      stable: 1.3,
-      # Moderate changes maintain baseline routine behaviors.
-      moderate_change: 1.0,
-      # High changes challenge routine adherence, weakening the trait.
-      high_change: 0.6
-    },
-    task_nature: %{
-      # Repetitive tasks align well with routine-oriented behaviors.
-      repetitive: 1.4,
-      # Varied tasks require adaptation, slightly reducing routine focus.
-      varied: 0.9,
-      # Unpredictable tasks disrupt routines, challenging this trait.
-      unpredictable: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :routine_oriented,
-    base_strength: 70,
-    description: """
-    The Routine Oriented trait represents individuals who thrive on structure and predictability. They tend to organize their environments and activities systematically, preferring consistency and routine over novelty. This trait influences their approach to problem-solving, decision-making, and communication, often favoring methods that have been tested and proven reliable.
-    """,
+  This trait reflects a tendency toward systematic behaviors and influences how individuals organize their daily activities and respond to changes.The Routine Oriented trait represents individuals who thrive on structure and predictability. They tend to organize their environments and activities systematically, preferring consistency and routine over novelty. This trait influences their approach to problem-solving, decision-making, and communication, often favoring methods that have been tested and proven reliable.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AnalyticalThinking,
       PrismaticTraits.Behavioral.Responsibility,

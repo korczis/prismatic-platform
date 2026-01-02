@@ -13,48 +13,8 @@ defmodule PrismaticTraits.Cognitive.ReflectiveJudgment do
   - `problem_solving` - Problem solving (0.0 to 1.0)
   - `abstract_reasoning` - Abstract reasoning (0.0 to 1.0)
   - `decision_making` - Decision making (0.0 to 1.0)
-  - `perspective_taking` - Perspective taking (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          critical_thinking: float(),
-          problem_solving: float(),
-          abstract_reasoning: float(),
-          decision_making: float(),
-          perspective_taking: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Increases depth of analysis and openness to new ideas in supportive environments
-      positive: 1.2,
-      # Baseline state where reflective judgment is neither enhanced nor diminished
-      neutral: 1.0,
-      # Reduces ability to process information critically in a hostile environment
-      negative: 0.8,
-      # Diminishes reflective thought due to stress and emotional distraction
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Reflective judgment may not be fully engaged with overly simple tasks
-      simple: 0.9,
-      # Optimal engagement where complexity is balanced
-      moderate: 1.0,
-      # Enhances reflective capacity due to challenging scenarios requiring in-depth analysis
-      complex: 1.3,
-      # Heightens reflective processes as ambiguity demands nuanced evaluation
-      ambiguous: 1.4
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :reflective_judgment,
-    # Reflects a strong capacity for reflective judgment
-    base_strength: 72,
-    description: """
-    Reflective judgment embodies the ability to engage in deep critical thinking and synthesize information from various sources. It influences a person's approach to complex problem-solving and decision-making, encouraging them to consider multiple perspectives and theoretical possibilities.
-    """,
+  - `perspective_taking` - Perspective taking (0.0 to 1.0)Reflective judgment embodies the ability to engage in deep critical thinking and synthesize information from various sources. It influences a person's approach to complex problem-solving and decision-making, encouraging them to consider multiple perspectives and theoretical possibilities.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.CriticalAnalysis,

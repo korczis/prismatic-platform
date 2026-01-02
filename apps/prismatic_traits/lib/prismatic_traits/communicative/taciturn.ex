@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Communicative.Taciturn do
   @moduledoc """
   Taciturn trait implementation representing a reserved and reticent communication style.
 
-  This trait reflects a tendency toward minimal verbal expression and influences interactions by promoting listening over speaking, and subtlety over directness.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In positive interactions, the taciturn individual may become slightly more responsive.
-      positive: 1.1,
-      # Baseline
-      neutral: 1.0,
-      # In negative settings, this trait may withdraw even further into non-verbal cues.
-      negative: 0.9,
-      # During conflict, the taciturn trait increases silence and may avoid confrontation.
-      conflict: 0.7
-    },
-    social_setting: %{
-      # Comfortable in small groups, maintaining baseline behavior.
-      small_group: 1.0,
-      # Less verbal in larger groups, preferring to observe.
-      large_group: 0.8,
-      # Significantly reduces verbal output in public speaking scenarios.
-      public_speaking: 0.6,
-      # In intimate settings, may become slightly more expressive.
-      intimate_setting: 1.2
-    },
-    familiarity: %{
-      # More likely to engage with familiar individuals or contexts.
-      familiar: 1.1,
-      # Less verbal engagement in unfamiliar situations.
-      unfamiliar: 0.8,
-      # Slightly reserved around authority figures.
-      authority: 0.9,
-      # Baseline with peers.
-      peer: 1.0
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :communicative,
-    category: :taciturn,
-    base_strength: 65,
-    description: """
-    The Taciturn trait represents a reserved and understated style of communication. Individuals with this trait prefer listening to speaking and often convey their thoughts through non-verbal cues rather than words. This trait influences a person's tendency to remain silent in group settings, contribute minimally in conversations, and often reflect deeply before responding.
-    """,
+  This trait reflects a tendency toward minimal verbal expression and influences interactions by promoting listening over speaking, and subtlety over directness.The Taciturn trait represents a reserved and understated style of communication. Individuals with this trait prefer listening to speaking and often convey their thoughts through non-verbal cues rather than words. This trait influences a person's tendency to remain silent in group settings, contribute minimally in conversations, and often reflect deeply before responding.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Introspective,
       PrismaticTraits.Emotional.Steady,

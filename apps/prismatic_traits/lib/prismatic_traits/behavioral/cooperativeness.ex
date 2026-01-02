@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Behavioral.Cooperativeness do
   @moduledoc """
   Cooperativeness trait implementation representing a tendency to work harmoniously with others towards common goals.
 
-  This trait reflects a tendency toward collaboration, empathy, and openness to others' ideas and influences how individuals engage in teamwork, handle conflict, and offer support to peers.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance cooperativeness by reinforcing collaborative behaviors
-      positive: 1.3,
-      # Baseline indicating standard cooperative engagement without additional stimuli
-      neutral: 1.0,
-      # Negative interactions can dampen cooperative tendencies due to perceived mistrust
-      negative: 0.7,
-      # During conflict, the trait might struggle, but can also manifest in peacemaking efforts
-      conflict: 0.6
-    },
-    team_dynamics: %{
-      # In harmonious teams, cooperativeness flourishes, leading to increased synergy
-      harmony: 1.4,
-      # High competition may reduce cooperativeness as individuals focus on personal gains
-      competition: 0.8,
-      # Diversity may enhance cooperativeness by encouraging inclusivity and understanding
-      diversity: 1.2,
-      # Dysfunctional dynamics can significantly reduce cooperative behaviors
-      dysfunction: 0.6
-    },
-    task_nature: %{
-      # Tasks requiring collaboration naturally boost cooperative engagement
-      collaborative: 1.5,
-      # Independent tasks slightly reduce the need for cooperativeness
-      independent: 0.9,
-      # Structured tasks can provide a framework that supports cooperative efforts
-      structured: 1.1,
-      # Chaotic tasks may hinder effective cooperation due to lack of clarity
-      chaotic: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :cooperativeness,
-    # A balanced level indicating a strong but adaptable baseline of cooperativeness
-    base_strength: 70,
-    description: """
-    Cooperativeness is the propensity to work effectively with others, characterized by a willingness to listen, adapt, and integrate diverse perspectives. It influences behaviors such as conflict resolution, team collaboration, and mutual support, promoting a cohesive and productive environment.
-    """,
+  This trait reflects a tendency toward collaboration, empathy, and openness to others' ideas and influences how individuals engage in teamwork, handle conflict, and offer support to peers.Cooperativeness is the propensity to work effectively with others, characterized by a willingness to listen, adapt, and integrate diverse perspectives. It influences behaviors such as conflict resolution, team collaboration, and mutual support, promoting a cohesive and productive environment.
+ """,
     compatible_traits: [
       PrismaticTraits.Behavioral.Empathy,
       PrismaticTraits.Cognitive.OpenMindedness,

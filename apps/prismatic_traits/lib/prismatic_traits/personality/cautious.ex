@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Personality.Cautious do
   @moduledoc """
   Cautious trait implementation representing a careful and deliberate approach to situations and decisions.
 
-  This trait reflects a tendency toward thoroughness, risk aversion, and meticulous planning, influencing behaviors by prioritizing safety and security, often leading to a slower yet more reliable decision-making process.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions provide reassurance and reduce perceived risks
-      positive: 1.1,
-      # Baseline, no significant influence
-      neutral: 1.0,
-      # Negative interactions increase wariness and hesitancy
-      negative: 0.7,
-      # In conflict, this trait may lead to avoidance and increased caution
-      conflict: 0.6
-    },
-    decision_making: %{
-      # High-stakes scenarios heighten cautious behavior
-      high_stakes: 0.8,
-      # Normal caution applied in low-stakes situations
-      low_stakes: 1.0,
-      # Urgency can cause stress and slower decision-making
-      urgent: 0.7,
-      # Routine tasks are approached with confidence and efficiency
-      routine: 1.2
-    },
-    environmental_factors: %{
-      # Stability in the environment promotes cautious confidence
-      stable: 1.1,
-      # Instability increases cautious behavior to mitigate risks
-      unstable: 0.7,
-      # Familiarity reduces perceived risk and encourages cautious action
-      familiar: 1.2,
-      # Unfamiliar settings heighten caution and deliberation
-      unfamiliar: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :personality,
-    category: :cautious,
-    base_strength: 70,
-    description: """
-    The cautious trait represents a careful and deliberate approach, often characterized by an aversion to risk and a preference for thorough analysis before making decisions. Individuals with this trait tend to be thoughtful, detail-oriented, and protective, often ensuring all potential outcomes are considered before proceeding. This can influence behaviors by promoting a methodical approach to problem-solving, encouraging careful communication, and fostering a sense of security and preparedness.
-    """,
+  This trait reflects a tendency toward thoroughness, risk aversion, and meticulous planning, influencing behaviors by prioritizing safety and security, often leading to a slower yet more reliable decision-making process.The cautious trait represents a careful and deliberate approach, often characterized by an aversion to risk and a preference for thorough analysis before making decisions. Individuals with this trait tend to be thoughtful, detail-oriented, and protective, often ensuring all potential outcomes are considered before proceeding. This can influence behaviors by promoting a methodical approach to problem-solving, encouraging careful communication, and fostering a sense of security and preparedness.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AnalyticalThinking,
       PrismaticTraits.Emotional.Resilience,

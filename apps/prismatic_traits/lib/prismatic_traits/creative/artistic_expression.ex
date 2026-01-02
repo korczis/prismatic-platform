@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Creative.ArtisticExpression do
   @moduledoc """
   Artistic expression trait implementation representing the innate ability to convey emotions and ideas through creative mediums.
 
-  This trait reflects a tendency toward imaginative thinking, sensitivity to aesthetics, and influences behaviors such as innovative problem-solving and empathetic communication.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction enhances creative flow and inspiration
-      positive: 1.3,
-      # Baseline, no significant impact on creative expression
-      neutral: 1.0,
-      # Negative interactions can stifle creativity and expression
-      negative: 0.7,
-      # Conflict may either hinder creativity or fuel passionate expression, depending on context
-      conflict: 0.6
-    },
-    environment_stability: %{
-      # Stability promotes a safe space for creativity to flourish
-      stable: 1.2,
-      # Adaptability to change, baseline
-      changing: 1.0,
-      # Chaos may disrupt focus but also inspire new ideas
-      chaotic: 0.8,
-      # Oppressive environments severely limit creative expression
-      oppressive: 0.5
-    },
-    emotional_state: %{
-      # Inspiration boosts creative output significantly
-      inspired: 1.4,
-      # Contentment supports a steady creative flow
-      content: 1.2,
-      # Stress may hamper creativity but also lead to breakthroughs
-      stressed: 0.8,
-      # Apathy significantly reduces creative drive
-      apathetic: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :creative,
-    category: :artistic_expression,
-    base_strength: 70,
-    description: """
-    Artistic expression reflects an individual's ability to translate emotions, thoughts, and visions into tangible forms of art. It embodies a deep sensitivity to the beauty and nuances of the world, influencing behaviors such as creative problem-solving, empathetic communication, and abstract thinking.
-    """,
+  This trait reflects a tendency toward imaginative thinking, sensitivity to aesthetics, and influences behaviors such as innovative problem-solving and empathetic communication.Artistic expression reflects an individual's ability to translate emotions, thoughts, and visions into tangible forms of art. It embodies a deep sensitivity to the beauty and nuances of the world, influencing behaviors such as creative problem-solving, empathetic communication, and abstract thinking.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Empathy,

@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Hesitance do
   - `problem_solving` - Problem solving (0.0 to 1.0)
   - `communication_style` - Communication style (0.0 to 1.0)
   - `information_processing` - Information processing (0.0 to 1.0)
-  - `risk_assessment` - Risk assessment (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          decision_making: float(),
-          problem_solving: float(),
-          communication_style: float(),
-          information_processing: float(),
-          risk_assessment: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction reassures and encourages cautious exploration.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions increase indecision and reluctance.
-      negative: 0.8,
-      # Conflict intensifies hesitation and withdrawal.
-      conflict: 0.7
-    },
-    decision_complexity: %{
-      # Simple decisions are more easily managed, reducing hesitance slightly.
-      low: 1.1,
-      # Baseline
-      medium: 1.0,
-      # Complex decisions amplify hesitance due to uncertainty.
-      high: 0.6,
-      # Uncertainty exacerbates hesitation and reluctance to decide.
-      uncertain: 0.5
-    },
-    time_pressure: %{
-      # Absence of time pressure allows for more careful deliberation.
-      absent: 1.2,
-      # Baseline
-      moderate: 1.0,
-      # High time pressure increases stress and hesitation.
-      high: 0.7,
-      # Critical time constraints severely hinder decision-making.
-      critical: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :hesitance,
-    base_strength: 70,
-    description: """
-    The Hesitance trait represents a cognitive style characterized by careful and deliberate thinking, often resulting in slower decision-making processes. Individuals with this trait are prone to overanalyzing situations, seeking comprehensive information before taking action. Their communication style may include frequent pauses and qualifiers as they consider multiple perspectives.
-    """,
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)The Hesitance trait represents a cognitive style characterized by careful and deliberate thinking, often resulting in slower decision-making processes. Individuals with this trait are prone to overanalyzing situations, seeking comprehensive information before taking action. Their communication style may include frequent pauses and qualifiers as they consider multiple perspectives.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AnalyticalThinking,
       PrismaticTraits.Cognitive.Empathy,

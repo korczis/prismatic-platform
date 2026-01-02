@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Behavioral.IndependentWork do
   @moduledoc """
   Independent_work trait implementation representing the ability to perform tasks and solve problems autonomously, with minimal supervision.
 
-  This trait reflects a tendency toward self-motivation, self-discipline, and a preference for solitude in work settings, influencing behaviors such as taking initiative, focusing deeply, and managing tasks independently.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction encourages collaboration when needed, enhancing productivity.
-      positive: 1.2,
-      # Baseline, where interactions neither hinder nor enhance autonomous work.
-      neutral: 1.0,
-      # Negative interactions might cause temporary focus loss but not deter overall independence.
-      negative: 0.8,
-      # During conflicts, independence may increase as retreat to solitude becomes preferable.
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks are handled efficiently without altering independence.
-      simple: 1.0,
-      # Moderate tasks slightly enhance focus, as they provide a manageable challenge.
-      moderate: 1.1,
-      # Complex tasks significantly boost independence by engaging problem-solving skills.
-      complex: 1.3,
-      # Overwhelming tasks can slightly reduce efficiency due to potential stress.
-      overwhelming: 0.9
-    },
-    work_environment: %{
-      # Quiet environments enhance concentration and foster independent work.
-      quiet: 1.2,
-      # Moderate noise maintains baseline productivity.
-      moderate_noise: 1.0,
-      # Noisy environments can disrupt focus, reducing the effectiveness of independent work.
-      noisy: 0.8,
-      # Chaotic settings significantly hinder the ability to work independently.
-      chaotic: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :independent_work,
-    base_strength: 75,
-    description: """
-    The Independent Work trait encapsulates an individual's ability to operate autonomously, relying on internal motivation and discipline to complete tasks. This trait often manifests in behaviors such as proactive problem-solving, strategic planning, and the capacity to focus deeply for extended periods. Individuals with high levels of this trait typically prefer working alone and exhibit strong organizational skills.
-    """,
+  This trait reflects a tendency toward self-motivation, self-discipline, and a preference for solitude in work settings, influencing behaviors such as taking initiative, focusing deeply, and managing tasks independently.The Independent Work trait encapsulates an individual's ability to operate autonomously, relying on internal motivation and discipline to complete tasks. This trait often manifests in behaviors such as proactive problem-solving, strategic planning, and the capacity to focus deeply for extended periods. Individuals with high levels of this trait typically prefer working alone and exhibit strong organizational skills.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.StrategicPlanning,

@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Communicative.Aggression do
   @moduledoc """
   Aggression trait implementation representing a propensity for assertive and forceful communication.
 
-  This trait reflects a tendency toward directness, competitiveness, and a high-energy approach to interactions. It influences behaviors like confrontation, resilience in debates, and a drive to dominate conversations.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions heighten the assertive energy, encouraging more engagement.
-      positive: 1.2,
-      # Baseline, where aggression remains steady without external provocation.
-      neutral: 1.0,
-      # Negative interactions can slightly dampen aggressive tendencies, leading to possible withdrawal.
-      negative: 0.8,
-      # During conflict, aggression might escalate, impacting the ability to communicate effectively.
-      conflict: 0.7
-    },
-    social_setting: %{
-      # Public settings amplify aggression due to increased social stakes.
-      public: 1.3,
-      # Private settings maintain a baseline, where aggression is moderated.
-      private: 1.0,
-      # Group interactions can increase aggression as competition for attention rises.
-      group: 1.1,
-      # In one-on-one settings, aggression might decrease due to personalized interaction.
-      one_on_one: 0.9
-    },
-    emotional_state: %{
-      # A calm emotional state can slightly reduce aggressive tendencies.
-      calm: 0.9,
-      # Excitement boosts aggression, encouraging more forceful communication.
-      excited: 1.4,
-      # Frustration can increase aggression, pushing towards more confrontational dialogue.
-      frustrated: 1.2,
-      # Anxiety can suppress aggression, leading to more reserved communication.
-      anxious: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :communicative,
-    category: :aggression,
-    # Reflects a strong baseline intensity for aggressive communication
-    base_strength: 70,
-    description: """
-    The Aggression trait embodies a direct and forceful communication style. It often manifests in assertive language, a competitive spirit, and a tendency to dominate conversations. Individuals with this trait may excel in debates but struggle with collaborative dialogues where patience and listening are essential.
-    """,
+  This trait reflects a tendency toward directness, competitiveness, and a high-energy approach to interactions. It influences behaviors like confrontation, resilience in debates, and a drive to dominate conversations.The Aggression trait embodies a direct and forceful communication style. It often manifests in assertive language, a competitive spirit, and a tendency to dominate conversations. Individuals with this trait may excel in debates but struggle with collaborative dialogues where patience and listening are essential.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Decisiveness,
       PrismaticTraits.Interpersonal.Assertiveness,

@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Behavioral.Trust do
   @moduledoc """
   Trust trait implementation representing a deep-seated belief in the reliability, truth, or ability of others.
 
-  This trait reflects a tendency toward openness and vulnerability, influencing how individuals form connections and respond to social cues.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions, such as affirming feedback or supportive dialogue, enhance trust.
-      positive: 1.2,
-      # Baseline interactions that are neither supportive nor critical maintain the current level of trust.
-      neutral: 1.0,
-      # Negative interactions, such as criticism or dismissive behavior, erode trust.
-      negative: 0.8,
-      # During conflict, trust is further tested, often decreasing unless resolved positively.
-      conflict: 0.7
-    },
-    relationship_duration: %{
-      # New relationships may start with cautious trust, slightly lower than established ones.
-      new: 0.9,
-      # Established relationships with a history of reliability strengthen trust.
-      established: 1.1,
-      # Previously broken relationships significantly lower the base level of trust.
-      broken: 0.6,
-      # Rebuilding relationships require effort, gradually restoring trust.
-      rebuilding: 0.8
-    },
-    communication_tone: %{
-      # Supportive tones foster a sense of safety and increase trust.
-      supportive: 1.3,
-      # Neutral tones do not impact the current trust levels.
-      neutral: 1.0,
-      # Critical tones can diminish trust, especially if persistent.
-      critical: 0.7,
-      # Empathetic communication greatly enhances trust by showing understanding and care.
-      empathetic: 1.4
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :trust,
-    # Represents a generally trusting nature, open to forming connections.
-    base_strength: 70,
-    description: """
-    Trust represents a predisposition to believe in the integrity and reliability of others. It influences how individuals perceive actions and intentions, often leading to openness in communication and a willingness to engage collaboratively. This trait encourages positive social interactions and fosters deeper connections.
-    """,
+  This trait reflects a tendency toward openness and vulnerability, influencing how individuals form connections and respond to social cues.Trust represents a predisposition to believe in the integrity and reliability of others. It influences how individuals perceive actions and intentions, often leading to openness in communication and a willingness to engage collaboratively. This trait encourages positive social interactions and fosters deeper connections.
+ """,
     compatible_traits: [
       PrismaticTraits.Behavioral.Empathy,
       PrismaticTraits.Behavioral.Collaboration,

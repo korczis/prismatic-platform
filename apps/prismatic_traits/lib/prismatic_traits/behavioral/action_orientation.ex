@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Behavioral.ActionOrientation do
   @moduledoc """
   Action_orientation trait implementation representing the propensity to initiate and execute tasks proactively.
 
-  This trait reflects a tendency toward decisive action, goal-directed behavior, and influences how individuals respond to challenges, opportunities, and decision-making processes.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions boost motivation and readiness to act
-      positive: 1.3,
-      # Baseline scenario with no significant effect
-      neutral: 1.0,
-      # Negative interactions might slightly reduce action orientation
-      negative: 0.9,
-      # Conflict situations can hinder decisive actions due to stress or uncertainty
-      conflict: 0.7
-    },
-    task_urgency: %{
-      # High urgency enhances focus and quick decision-making
-      high: 1.4,
-      # Moderate urgency maintains typical levels of action orientation
-      medium: 1.1,
-      # Low urgency can result in procrastination or reduced motivation
-      low: 0.8,
-      # Non-urgent tasks may lead to significant delays or inaction
-      non_urgent: 0.6
-    },
-    resource_availability: %{
-      # Abundant resources facilitate swift and effective action
-      abundant: 1.5,
-      # Normal levels of resources maintain standard action orientation
-      sufficient: 1.0,
-      # Limited resources can cause hesitation or careful planning
-      limited: 0.85,
-      # Scarce resources may lead to inaction or prioritization of essential tasks
-      scarce: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :action_orientation,
-    base_strength: 70,
-    description: """
-    Action_orientation represents the drive to initiate and complete tasks efficiently, characterized by a focus on achieving goals and overcoming obstacles. It influences decision-making processes, time management skills, and the ability to adapt to changing circumstances.
-    """,
+  This trait reflects a tendency toward decisive action, goal-directed behavior, and influences how individuals respond to challenges, opportunities, and decision-making processes.Action_orientation represents the drive to initiate and complete tasks efficiently, characterized by a focus on achieving goals and overcoming obstacles. It influences decision-making processes, time management skills, and the ability to adapt to changing circumstances.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.StrategicThinking,
       PrismaticTraits.Emotional.Resilience,

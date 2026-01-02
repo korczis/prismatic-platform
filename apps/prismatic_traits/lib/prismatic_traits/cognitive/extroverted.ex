@@ -13,48 +13,8 @@ defmodule PrismaticTraits.Cognitive.Extroverted do
   - `enthusiasm` - Enthusiasm (0.0 to 1.0)
   - `engagement_level` - Engagement level (0.0 to 1.0)
   - `interaction_focus` - Interaction focus (0.0 to 1.0)
-  - `dynamic_adaptability` - Dynamic adaptability (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          social_energy: float(),
-          enthusiasm: float(),
-          engagement_level: float(),
-          interaction_focus: float(),
-          dynamic_adaptability: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In positive interactions, extroverts become more energized and enthusiastic, often leading to increased engagement and more dynamic behaviors.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # During negative interactions, extroverted individuals may become less engaged or withdraw temporarily.
-      negative: 0.8,
-      # In conflict situations, extroverts might experience decreased energy and enthusiasm, leading to a potential avoidance of confrontation.
-      conflict: 0.7
-    },
-    environment_type: %{
-      # Extroverts thrive in social environments, displaying heightened engagement and enjoyment.
-      social: 1.3,
-      # In solitary settings, extroverts may experience a slight decrease in typical enthusiasm.
-      solitary: 0.9,
-      # Fast-paced, dynamic environments enhance extroverts' energy levels and activity.
-      dynamic: 1.2,
-      # Static or monotonous environments can dampen extroverted tendencies.
-      static: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :extroverted,
-    # Reflects a strong baseline intensity for extroverted tendencies
-    base_strength: 70,
-    description: """
-    Extroversion is characterized by a focus on external stimuli and a preference for social interaction. It influences behaviors such as vibrant communication, enthusiasm in group settings, and an inclination to seek out dynamic experiences. Extroverted individuals often excel in roles that require public speaking, team collaboration, and networking.
-    """,
+  - `dynamic_adaptability` - Dynamic adaptability (0.0 to 1.0)Extroversion is characterized by a focus on external stimuli and a preference for social interaction. It influences behaviors such as vibrant communication, enthusiasm in group settings, and an inclination to seek out dynamic experiences. Extroverted individuals often excel in roles that require public speaking, team collaboration, and networking.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.Empathy,

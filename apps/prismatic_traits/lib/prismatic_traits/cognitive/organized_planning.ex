@@ -13,54 +13,8 @@ defmodule PrismaticTraits.Cognitive.OrganizedPlanning do
   - `task_management` - Task management (0.0 to 1.0)
   - `time_allocation` - Time allocation (0.0 to 1.0)
   - `prioritization` - Prioritization (0.0 to 1.0)
-  - `resource_optimization` - Resource optimization (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          goal_setting: float(),
-          task_management: float(),
-          time_allocation: float(),
-          prioritization: float(),
-          resource_optimization: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance organizational abilities, leading to better planning.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may disrupt focus and planning efficiency.
-      negative: 0.8,
-      # Conflict situations can hinder the ability to effectively plan and organize.
-      conflict: 0.7
-    },
-    environmental_stress: %{
-      # Low stress environments promote optimal planning and organization.
-      low: 1.3,
-      # Baseline
-      moderate: 1.0,
-      # High stress can overwhelm cognitive resources, reducing planning effectiveness.
-      high: 0.6
-    },
-    time_pressure: %{
-      # Having ample time allows for thorough planning and strategizing.
-      ample: 1.4,
-      # Baseline
-      moderate: 1.0,
-      # Urgency can lead to rushed decisions and less organized planning.
-      urgent: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :organized_planning,
-    # Reflects a strong baseline intensity for this trait
-    base_strength: 72,
-    description: """
-    The organized planning trait embodies a strategic and methodical approach to achieving goals. It influences behaviors such as detailed scheduling, prioritization of tasks, and the ability to foresee potential challenges and opportunities. Individuals with this trait often exhibit structured communication and a preference for clarity and order.
-    """,
+  - `resource_optimization` - Resource optimization (0.0 to 1.0)The organized planning trait embodies a strategic and methodical approach to achieving goals. It influences behaviors such as detailed scheduling, prioritization of tasks, and the ability to foresee potential challenges and opportunities. Individuals with this trait often exhibit structured communication and a preference for clarity and order.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.AnalyticalReasoning,

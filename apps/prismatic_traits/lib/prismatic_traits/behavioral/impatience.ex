@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Behavioral.Impatience do
   @moduledoc """
   Impatience trait implementation representing a heightened sensitivity to delays and inefficiencies.
 
-  This trait reflects a tendency toward quick decision-making and influences behaviors such as hasty judgments, brisk communication, and a preference for immediate results.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions can slightly mitigate impatience by providing reassurance and satisfaction.
-      positive: 1.2,
-      # Baseline where impatience is neither heightened nor reduced.
-      neutral: 1.0,
-      # Negative interactions can aggravate impatience, leading to frustration.
-      negative: 0.8,
-      # In conflict, impatience can peak, often resulting in abrupt actions or decisions.
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks are completed quickly, which reduces impatience.
-      simple: 1.3,
-      # Baseline where task complexity is manageable.
-      moderate: 1.0,
-      # Complex tasks can increase impatience due to perceived slow progress.
-      complex: 0.6,
-      # Ambiguity can lead to heightened impatience and a drive to eliminate uncertainty.
-      ambiguous: 0.5
-    },
-    time_pressure: %{
-      # Urgency heightens impatience, pushing for quick resolutions.
-      urgent: 1.4,
-      # Normal time pressure maintains baseline impatience levels.
-      normal: 1.0,
-      # Less time pressure slightly reduces impatience, allowing for more thoughtful actions.
-      relaxed: 0.9,
-      # Indefinite timelines increase impatience due to lack of closure.
-      indefinite: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :impatience,
-    base_strength: 70,
-    description: """
-    Impatience is characterized by a low tolerance for delays and a compulsion for rapid resolution. Individuals with this trait often exhibit a brisk communication style, tend to make quick judgments, and prefer immediate outcomes over prolonged processes.
-    """,
+  This trait reflects a tendency toward quick decision-making and influences behaviors such as hasty judgments, brisk communication, and a preference for immediate results.Impatience is characterized by a low tolerance for delays and a compulsion for rapid resolution. Individuals with this trait often exhibit a brisk communication style, tend to make quick judgments, and prefer immediate outcomes over prolonged processes.
+ """,
     compatible_traits: [
       PrismaticTraits.Behavioral.Decisiveness,
       PrismaticTraits.Cognitive.Adaptability,

@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Critical do
   - `evidence_analysis` - Evidence analysis (0.0 to 1.0)
   - `logical_communication` - Logical communication (0.0 to 1.0)
   - `decision_evaluation` - Decision evaluation (0.0 to 1.0)
-  - `problem_structuring` - Problem structuring (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          critical_thinking: float(),
-          evidence_analysis: float(),
-          logical_communication: float(),
-          decision_evaluation: float(),
-          problem_structuring: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance the trait, promoting open-minded scrutiny and constructive feedback.
-      positive: 1.2,
-      # Baseline interaction maintains stability in trait expression.
-      neutral: 1.0,
-      # Negative interactions lead to defensive skepticism, potentially narrowing focus.
-      negative: 0.8,
-      # Conflict intensifies critical evaluation, often resulting in heightened scrutiny and challenge.
-      conflict: 0.7
-    },
-    decision_making: %{
-      # Strategic decisions amplify the trait, encouraging thorough analysis and long-term consideration.
-      strategic: 1.3,
-      # Impulsive decisions suppress the trait, leading to reduced critical evaluation.
-      impulsive: 0.6,
-      # Collaborative decisions moderately enhance critical thinking through shared scrutiny.
-      collaborative: 1.1,
-      # Solitary decision-making maintains a stable level of critical evaluation.
-      solitary: 1.0
-    },
-    information_source: %{
-      # Credible sources significantly boost the trait, encouraging deeper analysis and trust.
-      credible: 1.4,
-      # Questionable sources trigger heightened skepticism and critical assessment.
-      questionable: 0.7,
-      # Diverse sources enhance the trait by promoting comprehensive evaluation.
-      diverse: 1.1,
-      # Limited sources constrain the trait, reducing the breadth of critical scrutiny.
-      limited: 0.9
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :critical,
-    base_strength: 70,
-    description: """
-    The Critical trait embodies a rigorous analytical approach, prioritizing thorough evaluation and evidence-based conclusions. It influences behaviors such as meticulous problem-solving, detailed-oriented communication, and a preference for structured, logical arguments.
-    """,
+  - `problem_structuring` - Problem structuring (0.0 to 1.0)The Critical trait embodies a rigorous analytical approach, prioritizing thorough evaluation and evidence-based conclusions. It influences behaviors such as meticulous problem-solving, detailed-oriented communication, and a preference for structured, logical arguments.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.LogicalReasoning,

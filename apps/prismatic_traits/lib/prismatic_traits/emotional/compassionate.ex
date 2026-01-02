@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Emotional.Compassionate do
   @moduledoc """
   Compassionate trait implementation representing a deep sense of empathy and concern for the well-being of others.
 
-  This trait reflects a tendency toward understanding and kindness, and influences behaviors such as offering support, emotional responsiveness, and a desire to alleviate the suffering of others.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Increases willingness to support and nurture positive relationships
-      positive: 1.3,
-      # Baseline; normal responsiveness without additional encouragement
-      neutral: 1.0,
-      # Might feel compelled to help, but less effectively
-      negative: 0.9,
-      # Struggles with disagreements, often seeks resolution
-      conflict: 0.7
-    },
-    social_setting: %{
-      # Feels energized by connecting with others collectively
-      group: 1.2,
-      # Deepens focus on individual emotional needs
-      one_on_one: 1.1,
-      # Lower expression of compassion alone, needs interaction
-      solitary: 0.8,
-      # Slight reduction in comfort, but still aims to connect
-      unfamiliar: 0.9
-    },
-    emotional_tone: %{
-      # Amplifies positive feelings and supportive actions
-      happy: 1.4,
-      # Increases empathy and desire to comfort
-      sad: 1.2,
-      # May reduce effectiveness in offering help
-      anxious: 0.9,
-      # Finds it challenging to express compassion under anger
-      angry: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :compassionate,
-    base_strength: 70,
-    description: """
-    The Compassionate trait embodies a profound empathy and concern for others' emotional well-being. It drives individuals to seek connection, offer support, and alleviate suffering through kindness and understanding. This trait influences behaviors like active listening, emotional sensitivity, and proactive assistance in times of need.
-    """,
+  This trait reflects a tendency toward understanding and kindness, and influences behaviors such as offering support, emotional responsiveness, and a desire to alleviate the suffering of others.The Compassionate trait embodies a profound empathy and concern for others' emotional well-being. It drives individuals to seek connection, offer support, and alleviate suffering through kindness and understanding. This trait influences behaviors like active listening, emotional sensitivity, and proactive assistance in times of need.
+ """,
     compatible_traits: [
       PrismaticTraits.Emotional.Empathic,
       PrismaticTraits.Social.Collaborative,

@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.StoicIndifference do
   - `logical_analysis` - Logical analysis (0.0 to 1.0)
   - `stress_management` - Stress management (0.0 to 1.0)
   - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
-  - `communication_clarity` - Communication clarity (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          emotional_control: float(),
-          logical_analysis: float(),
-          stress_management: float(),
-          conflict_resolution: float(),
-          communication_clarity: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In positive interactions, stoic individuals may increase their engagement slightly as they recognize the value of maintaining harmony.
-      positive: 1.2,
-      # Baseline - they remain unaffected by neutral interactions, maintaining their usual demeanor.
-      neutral: 1.0,
-      # In negative interactions, they might withdraw slightly, focusing on logical resolution rather than emotional reaction.
-      negative: 0.8,
-      # During conflict, they tend to further detach emotionally, prioritizing rational discourse over emotional involvement.
-      conflict: 0.7
-    },
-    environmental_stress: %{
-      # High stress environments encourage stoic individuals to further detach to cope effectively.
-      high: 0.6,
-      # Moderate stress prompts a slight increase in emotional detachment to maintain focus.
-      moderate: 0.8,
-      # Low stress environments do not significantly alter their usual stoic demeanor.
-      low: 1.0,
-      # Calm environments may allow for a slight decrease in detachment, fostering more engagement.
-      calm: 1.1
-    },
-    decision_urgency: %{
-      # Urgent decisions can heighten their stoic approach, emphasizing swift logical assessment.
-      immediate: 0.7,
-      # Slightly urgent scenarios maintain their baseline analytical stance.
-      soon: 0.9,
-      # Ample time for decision-making aligns with their normal cognitive processing.
-      considered: 1.0,
-      # Relaxed decision timelines can enhance their analytical depth and engagement.
-      relaxed: 1.2
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :stoic_indifference,
-    base_strength: 70,
-    description: """
-    Stoic Indifference reflects a calm and detached approach to life, focusing on rational thought and minimal emotional expression. It influences behaviors by prioritizing objective analysis over emotional responses, often leading to a methodical and composed communication style.
-    """,
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)Stoic Indifference reflects a calm and detached approach to life, focusing on rational thought and minimal emotional expression. It influences behaviors by prioritizing objective analysis over emotional responses, often leading to a methodical and composed communication style.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.LogicalReasoning,
       PrismaticTraits.Cognitive.AnalyticalThinking,

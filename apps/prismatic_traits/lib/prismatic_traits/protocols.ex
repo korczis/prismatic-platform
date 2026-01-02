@@ -43,14 +43,8 @@ defprotocol PrismaticTraits.Protocols.Expressible do
   ## Examples
 
       iex> PrismaticTraits.Protocols.Expressible.to_prompt(%{joy: 0.9})
-      "joy: 90%"
-  """
-  @spec to_prompt(t) :: String.t()
-  def to_prompt(entity)
-
-  @doc """
-  Converts the entity to a detailed description.
-  """
+      "joy: 90%"Converts the entity to a detailed description.
+ """
   @spec to_description(t) :: String.t()
   def to_description(entity)
 
@@ -129,14 +123,8 @@ defprotocol PrismaticTraits.Protocols.Weighted do
   ## Examples
 
       iex> PrismaticTraits.Protocols.Weighted.weight(state, %{formal: true})
-      0.75
-  """
-  @spec weight(t, map()) :: float()
-  def weight(entity, context)
-
-  @doc """
-  Returns the base weight without context modifiers.
-  """
+      0.75Returns the base weight without context modifiers.
+ """
   @spec base_weight(t) :: float()
   def base_weight(entity)
 
@@ -156,24 +144,14 @@ defprotocol PrismaticTraits.Protocols.Introspectable do
   ## Examples
 
       iex> PrismaticTraits.Protocols.Introspectable.metadata(trait)
-      %{type: :cognitive, category: :analytical, callbacks: [...]}
-  """
-
-  @doc """
-  Returns metadata about this entity.
-  """
+      %{type: :cognitive, category: :analytical, callbacks: [...]}Returns metadata about this entity.
+ """
   @spec metadata(t) :: map()
   def metadata(entity)
 
   @doc """
-  Returns the category or type of this entity.
-  """
-  @spec category(t) :: atom()
-  def category(entity)
-
-  @doc """
-  Lists available operations for this entity.
-  """
+  Returns the category or type of this entity.Lists available operations for this entity.
+ """
   @spec capabilities(t) :: [atom()]
   def capabilities(entity)
 end

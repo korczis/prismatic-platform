@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.DecisiveAction do
   - `confidence_level` - Confidence level (0.0 to 1.0)
   - `assertiveness` - Assertiveness (0.0 to 1.0)
   - `leadership_ability` - Leadership ability (0.0 to 1.0)
-  - `responsibility_handling` - Responsibility handling (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          decision_making_speed: float(),
-          confidence_level: float(),
-          assertiveness: float(),
-          leadership_ability: float(),
-          responsibility_handling: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction boosts confidence in decision-making
-      positive: 1.3,
-      # Neutral interactions maintain a steady decision-making process
-      neutral: 1.0,
-      # Negative interactions may cause slight hesitation or second-guessing
-      negative: 0.7,
-      # Conflict can lead to an increased assertiveness as a defensive mechanism
-      conflict: 0.6
-    },
-    task_complexity: %{
-      # Simple tasks enhance decisiveness due to clarity
-      low: 1.1,
-      # Baseline
-      medium: 1.0,
-      # Complex tasks may slow down decision-making due to ambiguity
-      high: 0.8,
-      # Extremely complex tasks can overwhelm and reduce decisiveness
-      extreme: 0.6
-    },
-    social_dynamics: %{
-      # Decisiveness thrives in collaborative environments
-      collaborative: 1.2,
-      # Baseline
-      competitive: 1.0,
-      # Hierarchical settings may slightly dampen decisiveness
-      hierarchical: 0.9,
-      # Isolation can lead to overthinking and reduced decisiveness
-      isolated: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :decisive_action,
-    base_strength: 72,
-    description: """
-    The Decisive Action trait embodies a strong propensity for making quick, firm decisions. It influences behaviors such as taking charge, assuming leadership roles, and confidently navigating uncertain situations. Individuals with this trait often exhibit clear communication and a proactive approach to challenges.
-    """,
+  - `responsibility_handling` - Responsibility handling (0.0 to 1.0)The Decisive Action trait embodies a strong propensity for making quick, firm decisions. It influences behaviors such as taking charge, assuming leadership roles, and confidently navigating uncertain situations. Individuals with this trait often exhibit clear communication and a proactive approach to challenges.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.StrategicThinking,
       PrismaticTraits.Cognitive.ProblemSolving,

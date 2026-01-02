@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Behavioral.Perseverance do
   @moduledoc """
   Perseverance trait implementation representing the unwavering drive to achieve goals despite challenges.
 
-  This trait reflects a tendency toward resilience, determination, and influences the ability to persist in the face of obstacles, maintain focus on long-term objectives, and sustain effort over time.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions reinforce perseverance by boosting morale and encouragement.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may temporarily dampen perseverance but often lead to a stronger resolve.
-      negative: 0.7,
-      # During conflict, perseverance can manifest as stubbornness or a refusal to back down.
-      conflict: 0.6
-    },
-    task_difficulty: %{
-      # Easier tasks provide quick wins that enhance confidence and perseverance.
-      easy: 1.1,
-      # Baseline
-      moderate: 1.0,
-      # Challenging tasks stimulate perseverance by engaging problem-solving skills.
-      challenging: 1.4,
-      # Overwhelming tasks may initially reduce perseverance but can be overcome with strategic planning.
-      overwhelming: 0.9
-    },
-    emotional_state: %{
-      # An optimistic emotional state significantly boosts perseverance.
-      optimistic: 1.5,
-      # Calmness aids in maintaining focus and perseverance.
-      calm: 1.2,
-      # Anxiety can hinder perseverance by creating doubt and distraction.
-      anxious: 0.8,
-      # Frustration may temporarily reduce perseverance but can be channeled into determination.
-      frustrated: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :perseverance,
-    base_strength: 75,
-    description: """
-    Perseverance is the relentless pursuit of goals despite difficulties or delays in success. It embodies a robust internal motivation that drives individuals to overcome setbacks and maintain effort toward long-term achievements. This trait influences persistence in tasks, goal-oriented thinking, and communicative resilience.
-    """,
+  This trait reflects a tendency toward resilience, determination, and influences the ability to persist in the face of obstacles, maintain focus on long-term objectives, and sustain effort over time.Perseverance is the relentless pursuit of goals despite difficulties or delays in success. It embodies a robust internal motivation that drives individuals to overcome setbacks and maintain effort toward long-term achievements. This trait influences persistence in tasks, goal-oriented thinking, and communicative resilience.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Resilience,
       PrismaticTraits.Emotional.SelfRegulation,

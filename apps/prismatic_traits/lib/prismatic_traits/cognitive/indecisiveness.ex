@@ -13,47 +13,8 @@ defmodule PrismaticTraits.Cognitive.Indecisiveness do
   - `problem_solving` - Problem solving (0.0 to 1.0)
   - `self_confidence` - Self confidence (0.0 to 1.0)
   - `time_management` - Time management (0.0 to 1.0)
-  - `communication_style` - Communication style (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          decision_making: float(),
-          problem_solving: float(),
-          self_confidence: float(),
-          time_management: float(),
-          communication_style: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A supportive environment helps in reducing indecisiveness by providing reassurance
-      positive: 1.2,
-      # Baseline where indecisiveness is not particularly affected
-      neutral: 1.0,
-      # Negative interactions amplify self-doubt, increasing indecisiveness
-      negative: 0.8,
-      # Conflict situations heighten stress, worsening decision paralysis
-      conflict: 0.7
-    },
-    decision_complexity: %{
-      # Simple decisions are easier, thus slightly reducing indecisiveness
-      simple: 1.1,
-      # Baseline complexity doesn't alter indecisiveness significantly
-      moderate: 1.0,
-      # Complex decisions increase indecisiveness due to overwhelming options
-      complex: 0.6,
-      # Ambiguity further complicates decision-making, severely increasing indecisiveness
-      ambiguous: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :indecisiveness,
-    base_strength: 70,
-    description: """
-    Indecisiveness manifests as a cognitive difficulty in making decisions, often leading to procrastination and anxiety. It influences thinking patterns by promoting excessive rumination and a tendency to overanalyze details, which can hinder clear communication and decisive action.
-    """,
+  - `communication_style` - Communication style (0.0 to 1.0)Indecisiveness manifests as a cognitive difficulty in making decisions, often leading to procrastination and anxiety. It influences thinking patterns by promoting excessive rumination and a tendency to overanalyze details, which can hinder clear communication and decisive action.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.Reflectiveness,

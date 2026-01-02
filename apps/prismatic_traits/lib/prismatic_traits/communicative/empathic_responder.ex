@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Communicative.EmpathicResponder do
   @moduledoc """
   Empathic_responder trait implementation representing the intrinsic ability to deeply understand and respond to others' emotions.
 
-  This trait reflects a tendency toward heightened emotional awareness, sensitivity, and responsiveness, influencing how individuals navigate social interactions and provide support.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In positive interactions, empathic responders are more engaged and nurturing.
-      positive: 1.2,
-      # Baseline level of empathy and responsiveness.
-      neutral: 1.0,
-      # Responds to negativity with attempts to understand and alleviate distress.
-      negative: 0.8,
-      # During conflict, focuses on mitigating tension and finding empathetic resolutions.
-      conflict: 0.7
-    },
-    social_setting: %{
-      # In intimate settings, the ability to connect and respond empathetically is enhanced.
-      intimate: 1.3,
-      # Responds well in group settings by balancing multiple emotional cues.
-      group: 1.1,
-      # In public settings, the trait's influence may be slightly subdued due to environmental factors.
-      public: 0.9,
-      # Online interactions may limit the depth of empathic responses.
-      online: 0.8
-    },
-    emotional_tone: %{
-      # Joyful tones amplify the empathic connection, fostering positive exchanges.
-      joyful: 1.4,
-      # Somber tones are met with compassion and understanding, albeit with reduced energy.
-      somber: 0.9,
-      # Aggressive tones challenge the empathic responder, requiring more effort to maintain composure.
-      aggressive: 0.6,
-      # Maintains a steady level of empathy and responsiveness.
-      neutral: 1.0
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :communicative,
-    category: :empathic_responder,
-    # Reflects a strong baseline intensity in empathic responses.
-    base_strength: 70,
-    description: """
-    The Empathic Responder trait encapsulates the profound capacity to intuitively and emotionally connect with others. It influences behaviors that prioritize emotional understanding, active listening, and supportive communication styles, fostering environments where individuals feel heard and valued.
-    """,
+  This trait reflects a tendency toward heightened emotional awareness, sensitivity, and responsiveness, influencing how individuals navigate social interactions and provide support.The Empathic Responder trait encapsulates the profound capacity to intuitively and emotionally connect with others. It influences behaviors that prioritize emotional understanding, active listening, and supportive communication styles, fostering environments where individuals feel heard and valued.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Social.CollaborativeTeamwork,

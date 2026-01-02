@@ -13,54 +13,8 @@ defmodule PrismaticTraits.Cognitive.AdventurousThinking do
   - `risk_taking` - Risk taking (0.0 to 1.0)
   - `curiosity` - Curiosity (0.0 to 1.0)
   - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)
-  - `innovative_problem_solving` - Innovative problem solving (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          creativity: float(),
-          risk_taking: float(),
-          curiosity: float(),
-          adaptive_thinking: float(),
-          innovative_problem_solving: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions encourage exploration and innovation, fostering adventurous thinking.
-      positive: 1.3,
-      # Baseline where neutral interactions maintain current cognitive state.
-      neutral: 1.0,
-      # Negative interactions may hinder the adventurous spirit, causing hesitation.
-      negative: 0.7,
-      # During conflict, adventurous thinking may struggle as uncertainty becomes overwhelming.
-      conflict: 0.6
-    },
-    environmental_stability: %{
-      # Stability provides a safe base from which to explore, enhancing adventurous thinking.
-      stable: 1.1,
-      # Moderate stability maintains a balance, neither enhancing nor hindering the trait.
-      moderate: 1.0,
-      # Unstable environments may distract or overwhelm, reducing adventurous tendencies.
-      unstable: 0.8
-    },
-    novelty_exposure: %{
-      # High exposure to novelty stimulates curiosity and drives exploratory thinking.
-      high: 1.4,
-      # Medium exposure provides enough stimulation to keep adventurous thinking active.
-      medium: 1.1,
-      # Low exposure limits new opportunities for exploration, suppressing the trait.
-      low: 0.9
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :adventurous_thinking,
-    # Reflects a robust baseline intensity for exploring and experimentation.
-    base_strength: 70,
-    description: """
-    Adventurous Thinking is characterized by a strong desire to explore novel ideas and take intellectual risks. Individuals with this trait often challenge conventional wisdom, seek out new experiences, and are open to change and innovation. This trait influences creative problem-solving, adaptive thinking, and a proactive approach to learning.
-    """,
+  - `innovative_problem_solving` - Innovative problem solving (0.0 to 1.0)Adventurous Thinking is characterized by a strong desire to explore novel ideas and take intellectual risks. Individuals with this trait often challenge conventional wisdom, seek out new experiences, and are open to change and innovation. This trait influences creative problem-solving, adaptive thinking, and a proactive approach to learning.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Cognitive.OpenMindedness,

@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.StructuredCommunication do
   - `information_organization` - Information organization (0.0 to 1.0)
   - `clarity_in_communication` - Clarity in communication (0.0 to 1.0)
   - `detailed_explanation` - Detailed explanation (0.0 to 1.0)
-  - `precision_in_language` - Precision in language (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          logical_argumentation: float(),
-          information_organization: float(),
-          clarity_in_communication: float(),
-          detailed_explanation: float(),
-          precision_in_language: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance clarity and encourage detailed communication
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may lead to reduced clarity and shorter responses
-      negative: 0.8,
-      # Conflict situations might cause structured communication to become defensive or terse
-      conflict: 0.7
-    },
-    audience: %{
-      # Communicating with experts enhances complexity and depth in communication
-      expert: 1.3,
-      # Baseline
-      general: 1.0,
-      # Communicating with novices may simplify the communication style
-      novice: 0.9,
-      # Mixed audiences require balancing detail with accessibility
-      mixed: 1.1
-    },
-    environment: %{
-      # A supportive environment fosters thoroughness and clarity
-      supportive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Hostile environments may suppress structured communication abilities
-      hostile: 0.6,
-      # Competitive settings can lead to strategic or guarded communication
-      competitive: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :structured_communication,
-    base_strength: 70,
-    description: """
-    Structured communication represents the capacity to convey ideas and information in a clear, logical, and organized manner. This trait influences behaviors such as thoroughness in explanation, logical sequencing of information, and precision in language. Individuals with strong structured communication are adept at breaking down complex information into understandable segments and ensuring clarity in their exchanges.
-    """,
+  - `precision_in_language` - Precision in language (0.0 to 1.0)Structured communication represents the capacity to convey ideas and information in a clear, logical, and organized manner. This trait influences behaviors such as thoroughness in explanation, logical sequencing of information, and precision in language. Individuals with strong structured communication are adept at breaking down complex information into understandable segments and ensuring clarity in their exchanges.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AnalyticalThinking,
       PrismaticTraits.Cognitive.DetailOrientation,

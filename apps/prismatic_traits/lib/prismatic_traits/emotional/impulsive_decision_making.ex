@@ -2,45 +2,8 @@ defmodule PrismaticTraits.Emotional.ImpulsiveDecisionMaking do
   @moduledoc """
   Impulsive_decision_making trait implementation representing a spontaneous and reactive decision-making style driven by emotions.
 
-  This trait reflects a tendency toward quick, emotion-driven choices and influences behaviors such as risk-taking, emotional reactivity, and a preference for immediate gratification.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions encourage spontaneous actions and reinforce the impulsive nature.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions can dampen impulsive tendencies but may lead to emotional turmoil.
-      negative: 0.8,
-      # Conflicts may trigger defensive impulsivity, resulting in rash decisions.
-      conflict: 0.7
-    },
-    stress_level: %{
-      # High stress can amplify impulsivity as a coping mechanism.
-      high: 1.3,
-      # Baseline
-      medium: 1.0,
-      # Lower stress levels tend to moderate impulsive behaviors.
-      low: 0.9
-    },
-    time_pressure: %{
-      # Urgent scenarios can greatly enhance impulsive decision-making to quickly resolve situations.
-      urgent: 1.4,
-      # Baseline
-      moderate: 1.0,
-      # Relaxed environments reduce the need for impulsive actions.
-      relaxed: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :emotional,
-    category: :impulsive_decision_making,
-    base_strength: 70,
-    description: """
-    Impulsive Decision Making is characterized by a readiness to act on emotions and instincts without thorough deliberation. Individuals with this trait are often quick to respond to stimuli, valuing immediate outcomes over long-term considerations. This trait influences behaviors such as taking risks, responding swiftly to changes in environment, and expressing emotions openly.
-    """,
+  This trait reflects a tendency toward quick, emotion-driven choices and influences behaviors such as risk-taking, emotional reactivity, and a preference for immediate gratification.Impulsive Decision Making is characterized by a readiness to act on emotions and instincts without thorough deliberation. Individuals with this trait are often quick to respond to stimuli, valuing immediate outcomes over long-term considerations. This trait influences behaviors such as taking risks, responding swiftly to changes in environment, and expressing emotions openly.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Intuition,

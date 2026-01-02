@@ -13,57 +13,8 @@ defmodule PrismaticTraits.Cognitive.Peaceful do
   - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
   - `stress_management` - Stress management (0.0 to 1.0)
   - `empathetic_communication` - Empathetic communication (0.0 to 1.0)
-  - `negotiation_skills` - Negotiation skills (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          conflict_resolution: float(),
-          emotional_regulation: float(),
-          stress_management: float(),
-          empathetic_communication: float(),
-          negotiation_skills: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance the peaceful trait, fostering a sense of calm and cooperation.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negativity slightly diminishes peacefulness, but the trait strives to maintain equanimity.
-      negative: 0.9,
-      # Conflict significantly challenges this trait, often leading to avoidance or mediation efforts.
-      conflict: 0.6
-    },
-    environment: %{
-      # A serene environment greatly enhances the peaceful trait, providing mental clarity and relaxation.
-      serene: 1.4,
-      # A chaotic environment challenges the trait, potentially leading to withdrawal or stress.
-      chaotic: 0.7,
-      # Structured settings support peacefulness, providing a sense of order and predictability.
-      structured: 1.1,
-      # Unpredictability can cause unease, reducing the peaceful trait's effectiveness.
-      unpredictable: 0.8
-    },
-    emotional_climate: %{
-      # A supportive emotional climate maximizes the peaceful trait, encouraging open and empathetic exchanges.
-      supportive: 1.5,
-      # Baseline
-      indifferent: 1.0,
-      # Hostility challenges peacefulness, often necessitating conflict resolution skills.
-      hostile: 0.7,
-      # A warm emotional climate supports peaceful interactions and enhances trait expression.
-      warm: 1.2
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :peaceful,
-    base_strength: 70,
-    description: """
-    The Peaceful trait epitomizes a mindset that favors tranquility, balance, and avoidance of conflict. Individuals with this trait are inclined towards empathetic communication and effective stress management. They often serve as mediators, seeking harmonious solutions and promoting unity in group settings.
-    """,
+  - `negotiation_skills` - Negotiation skills (0.0 to 1.0)The Peaceful trait epitomizes a mindset that favors tranquility, balance, and avoidance of conflict. Individuals with this trait are inclined towards empathetic communication and effective stress management. They often serve as mediators, seeking harmonious solutions and promoting unity in group settings.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.EmpatheticUnderstanding,
       PrismaticTraits.Cognitive.OpenMindedness,

@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Motivational.GoalOrientation do
   @moduledoc """
   Goal_orientation trait implementation representing a focused and strategic approach to achieving objectives.
 
-  This trait reflects a tendency toward determination, planning, and resilience, and influences how an individual prioritizes tasks, responds to challenges, and maintains motivation over time.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions bolster this trait, enhancing motivation and focus.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may diminish motivation, causing temporary setbacks.
-      negative: 0.7,
-      # During conflict, this trait may lead to strategic withdrawal or reassessment.
-      conflict: 0.6
-    },
-    task_complexity: %{
-      # Simple tasks may increase confidence and reinforce goal-directed behavior.
-      simple: 1.1,
-      # Baseline for tasks that are neither too simple nor too challenging.
-      moderate: 1.0,
-      # Complex tasks might require additional effort but can enhance determination.
-      complex: 0.9,
-      # Overwhelming tasks can reduce focus and require a reassessment of strategies.
-      overwhelming: 0.6
-    },
-    time_pressure: %{
-      # Relaxed time frames allow for strategic planning and careful execution.
-      relaxed: 1.2,
-      # Normal time frames are manageable and maintain baseline focus.
-      normal: 1.0,
-      # Urgent deadlines may increase stress, which could hinder goal pursuit.
-      urgent: 0.8,
-      # Critical time pressures can lead to rushed decisions and decreased effectiveness.
-      critical: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :motivational,
-    category: :goal_orientation,
-    base_strength: 70,
-    description: """
-    Goal orientation represents a person's propensity to set, pursue, and achieve objectives with determination and strategic planning. It influences behaviors such as prioritizing tasks effectively, maintaining focus amidst challenges, and adapting strategies to overcome obstacles.
-    """,
+  This trait reflects a tendency toward determination, planning, and resilience, and influences how an individual prioritizes tasks, responds to challenges, and maintains motivation over time.Goal orientation represents a person's propensity to set, pursue, and achieve objectives with determination and strategic planning. It influences behaviors such as prioritizing tasks effectively, maintaining focus amidst challenges, and adapting strategies to overcome obstacles.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.StrategicThinking,
       PrismaticTraits.Emotional.Resilience,

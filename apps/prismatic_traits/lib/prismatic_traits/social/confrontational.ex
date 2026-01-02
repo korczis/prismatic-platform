@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Social.Confrontational do
   @moduledoc """
   Confrontational trait implementation representing a propensity for direct and assertive interactions.
 
-  This trait reflects a tendency toward assertiveness, direct communication, and influences behaviors such as debating, challenging ideas, and addressing conflicts head-on.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # In a positive interaction, confrontational individuals may use their assertiveness to clarify and ensure mutual understanding.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # During negative interactions, a confrontational approach may lead to heightened tension or conflict.
-      negative: 0.8,
-      # In conflict scenarios, confrontational traits manifest strongly, often escalating the situation.
-      conflict: 0.7
-    },
-    emotional_tone: %{
-      # Remaining calm helps maintain a balanced confrontational approach without escalating unnecessarily.
-      calm: 1.0,
-      # Aggressive tones amplify confrontational behavior by increasing directness and assertiveness.
-      aggressive: 1.3,
-      # Defensive tones may slightly moderate confrontational instincts to protect oneself.
-      defensive: 0.9,
-      # Empathy can soften confrontational tendencies, leading to more constructive outcomes.
-      empathetic: 0.8
-    },
-    social_context: %{
-      # In leadership roles, confrontational traits can promote decisive and clear directives.
-      leadership: 1.5,
-      # In teamwork settings, these traits may need moderation to foster collaboration.
-      teamwork: 0.9,
-      # In negotiations, confrontational traits help in advocating one’s position strongly.
-      negotiation: 1.2,
-      # In casual settings, confrontational tendencies may be toned down to maintain harmony.
-      social_gathering: 0.85
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :social,
-    category: :confrontational,
-    # Reflects a strong baseline intensity for assertive and direct communication
-    base_strength: 70,
-    description: """
-    The confrontational trait embodies a strong preference for directness and assertiveness in communication. Individuals with this trait are often keen to engage in debates, challenge ideas, and address issues head-on. This trait influences the way people think and communicate, often leading to straightforward and candid interactions.
-    """,
+  This trait reflects a tendency toward assertiveness, direct communication, and influences behaviors such as debating, challenging ideas, and addressing conflicts head-on.The confrontational trait embodies a strong preference for directness and assertiveness in communication. Individuals with this trait are often keen to engage in debates, challenge ideas, and address issues head-on. This trait influences the way people think and communicate, often leading to straightforward and candid interactions.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AnalyticalThinking,
       PrismaticTraits.Cognitive.Decisive,

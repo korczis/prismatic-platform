@@ -2,48 +2,8 @@ defmodule PrismaticTraits.Behavioral.Independent do
   @moduledoc """
   Independent trait implementation representing a strong sense of autonomy and self-reliance.
 
-  This trait reflects a tendency toward self-direction, decision-making autonomy, and influences behaviors such as initiative-taking and personal accountability.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction reinforces the trait by affirming independent thinking.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may lead to temporary withdrawal but reinforce internal resolve.
-      negative: 0.8,
-      # During conflict, independence may manifest as a preference to distance from groupthink.
-      conflict: 0.7
-    },
-    environment_stability: %{
-      # A stable environment fosters confidence in autonomous decisions.
-      stable: 1.1,
-      # Adaptability might be challenged, slightly reducing independence.
-      changing: 0.9,
-      # In chaos, the trait might temporarily defer to group decisions for pragmatism.
-      chaotic: 0.7
-    },
-    decision_pressure: %{
-      # Baseline
-      low: 1.0,
-      # Moderate pressure can enhance focus and independent problem-solving.
-      moderate: 1.1,
-      # High pressure might necessitate collaboration, slightly reducing independence.
-      high: 0.9,
-      # In critical situations, the trait might lean towards collective input for safety.
-      critical: 0.8
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :independent,
-    # Reflecting a strong baseline intensity for independence
-    base_strength: 70,
-    description: """
-    The Independent trait embodies a strong preference for autonomy, often manifesting in self-reliant decision-making and minimal reliance on external validation. Individuals with this trait tend to prioritize personal goals and exhibit initiative in pursuing objectives without seeking approval.
-    """,
+  This trait reflects a tendency toward self-direction, decision-making autonomy, and influences behaviors such as initiative-taking and personal accountability.The Independent trait embodies a strong preference for autonomy, often manifesting in self-reliant decision-making and minimal reliance on external validation. Individuals with this trait tend to prioritize personal goals and exhibit initiative in pursuing objectives without seeking approval.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Resilience,

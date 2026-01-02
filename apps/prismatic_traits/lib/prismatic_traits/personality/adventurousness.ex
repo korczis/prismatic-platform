@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Personality.Adventurousness do
   @moduledoc """
   Adventurousness trait implementation representing a zest for exploration and a willingness to embrace new experiences.
 
-  This trait reflects a tendency toward curiosity, risk-taking, and open-mindedness and influences behaviors such as seeking novelty, embracing challenges, and showing a preference for dynamic environments.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions fuel the adventurous spirit, encouraging further exploration and risk-taking.
-      positive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may slightly dampen adventurous tendencies but not significantly.
-      negative: 0.9,
-      # During conflict, the adventurous trait may be hindered, as focus shifts to resolution rather than exploration.
-      conflict: 0.7
-    },
-    environment: %{
-      # A stable environment might stifle the need for adventure, leading to a decrease in trait intensity.
-      stable: 0.8,
-      # Dynamic environments enhance adventurous behaviors, providing more opportunities for exploration.
-      dynamic: 1.4,
-      # Uncertain environments are intriguing for adventurous individuals, often seen as opportunities rather than threats.
-      uncertain: 1.2,
-      # Restrictive settings hinder adventurous behaviors, as freedom to explore is limited.
-      restrictive: 0.6
-    },
-    task_nature: %{
-      # Routine tasks can diminish adventurousness, as they offer little novelty or challenge.
-      routine: 0.7,
-      # Challenging tasks invigorate the adventurous trait, presenting opportunities for growth and exploration.
-      challenging: 1.5,
-      # Innovative tasks align well with adventurousness, fostering creative exploration and new experiences.
-      innovative: 1.3,
-      # Monotonous tasks are detrimental to adventurousness, as they provide no new stimulation or interest.
-      monotonous: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :personality,
-    category: :adventurousness,
-    base_strength: 70,
-    description: """
-    Adventurousness represents a strong inclination towards exploring the unknown and embracing new experiences. Individuals with high adventurousness are often curious, eager to take risks, and open to trying new things. This trait influences behaviors such as seeking novel experiences, demonstrating flexibility, and maintaining an open-minded approach to life's challenges.
-    """,
+  This trait reflects a tendency toward curiosity, risk-taking, and open-mindedness and influences behaviors such as seeking novelty, embracing challenges, and showing a preference for dynamic environments.Adventurousness represents a strong inclination towards exploring the unknown and embracing new experiences. Individuals with high adventurousness are often curious, eager to take risks, and open to trying new things. This trait influences behaviors such as seeking novel experiences, demonstrating flexibility, and maintaining an open-minded approach to life's challenges.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Personality.OpenMindedness,

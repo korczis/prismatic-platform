@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Behavioral.Aggression do
   @moduledoc """
   Aggression trait implementation representing a predisposition toward assertive and confrontational behaviors.
 
-  This trait reflects a tendency toward dominance and assertiveness and influences conflict resolution, competitive drive, and emotional intensity.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance assertiveness, promoting constructive assertiveness.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions may trigger heightened aggression as a defensive mechanism.
-      negative: 0.8,
-      # During conflict, aggression can manifest as hostility or increased assertiveness.
-      conflict: 0.7
-    },
-    stress_level: %{
-      # Baseline
-      low: 1.0,
-      # Moderate stress may increase confrontational tendencies.
-      moderate: 1.1,
-      # High stress often amplifies aggressive responses.
-      high: 1.3,
-      # Overwhelming stress can lead to explosive aggression.
-      overwhelming: 1.5
-    },
-    social_familiarity: %{
-      # Less aggressive in unfamiliar settings, preferring caution.
-      unfamiliar: 0.9,
-      # Baseline
-      acquaintance: 1.0,
-      # Familiar settings may increase assertive behaviors.
-      familiar: 1.2,
-      # Intimate settings can trigger intense emotional expressions.
-      intimate: 1.4
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :aggression,
-    # An appropriate value reflecting this trait's baseline intensity
-    base_strength: 70,
-    description: """
-    The Aggression trait represents a tendency towards assertiveness and confrontation. It influences behaviors such as conflict resolution, competitive drive, and emotional intensity. Individuals with this trait may often express themselves through direct and forceful communication.
-    """,
+  This trait reflects a tendency toward dominance and assertiveness and influences conflict resolution, competitive drive, and emotional intensity.The Aggression trait represents a tendency towards assertiveness and confrontation. It influences behaviors such as conflict resolution, competitive drive, and emotional intensity. Individuals with this trait may often express themselves through direct and forceful communication.
+ """,
     compatible_traits: [
       PrismaticTraits.Behavioral.Assertiveness,
       PrismaticTraits.Emotional.Intensity,

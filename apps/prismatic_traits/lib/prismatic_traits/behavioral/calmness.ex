@@ -2,39 +2,8 @@ defmodule PrismaticTraits.Behavioral.Calmness do
   @moduledoc """
   Calmness trait implementation representing a serene and composed demeanor.
 
-  This trait reflects a tendency toward tranquility and influences an individual's ability to remain composed under stress, manage emotional responses, and maintain a peaceful environment.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions enhance the calmness trait, promoting serenity and relaxation.
-      positive: 1.2,
-      # Baseline for interactions that neither enhance nor diminish calmness.
-      neutral: 1.0,
-      # Negative interactions slightly decrease calmness, introducing mild agitation.
-      negative: 0.8,
-      # Conflicts significantly challenge calmness, requiring more effort to maintain composure.
-      conflict: 0.7
-    },
-    environment_type: %{
-      # Serene environments naturally enhance calmness, supporting a tranquil state.
-      serene: 1.3,
-      # Busy environments slightly challenge calmness, requiring focus to maintain tranquility.
-      busy: 0.9,
-      # Chaotic environments greatly challenge calmness, demanding considerable effort to remain composed.
-      chaotic: 0.6,
-      # Controlled environments support calmness, providing a stable backdrop for tranquility.
-      controlled: 1.1
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :calmness,
-    base_strength: 70,
-    description: """
-    The Calmness trait embodies a person's ability to maintain serenity and composure, even in challenging situations. It influences how one responds to stress, manages emotions, and communicates with others in a measured and thoughtful manner.
-    """,
+  This trait reflects a tendency toward tranquility and influences an individual's ability to remain composed under stress, manage emotional responses, and maintain a peaceful environment.The Calmness trait embodies a person's ability to maintain serenity and composure, even in challenging situations. It influences how one responds to stress, manages emotions, and communicates with others in a measured and thoughtful manner.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.Mindfulness,
       PrismaticTraits.Emotional.Empathy,

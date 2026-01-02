@@ -2,49 +2,8 @@ defmodule PrismaticTraits.Motivational.Initiative do
   @moduledoc """
   Initiative trait implementation representing the proactive drive to take charge and make things happen.
 
-  This trait reflects a tendency toward proactive engagement, self-starting behavior, and influences leadership, decision-making, and the ability to motivate oneself and others.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions fuel this trait, encouraging proactive and enthusiastic engagement.
-      positive: 1.2,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions might dampen initiative, causing hesitation or restraint.
-      negative: 0.8,
-      # During conflict, initiative may be suppressed as energies are diverted to resolution.
-      conflict: 0.7
-    },
-    task_complexity: %{
-      # Simple tasks are tackled eagerly, boosting confidence and forward momentum.
-      simple: 1.1,
-      # Baseline
-      moderate: 1.0,
-      # Complex tasks may slow initiative as more planning and preparation are required.
-      complex: 0.9,
-      # Overwhelming tasks can significantly hinder initiative, leading to potential avoidance.
-      overwhelming: 0.6
-    },
-    environmental_support: %{
-      # A supportive environment bolsters initiative, allowing for greater creativity and action.
-      supportive: 1.3,
-      # Baseline
-      neutral: 1.0,
-      # Lack of support can stifle initiative, causing frustration or stagnation.
-      unsupportive: 0.7,
-      # Hostile environments severely limit initiative, focusing on survival rather than progress.
-      hostile: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :motivational,
-    category: :initiative,
-    base_strength: 70,
-    description: """
-    The Initiative trait embodies the drive to take proactive actions and lead endeavors. It encourages a self-starting attitude and a preference for taking charge of situations. This trait influences leadership styles, decision-making processes, and the ability to inspire oneself and others toward achieving goals.
-    """,
+  This trait reflects a tendency toward proactive engagement, self-starting behavior, and influences leadership, decision-making, and the ability to motivate oneself and others.The Initiative trait embodies the drive to take proactive actions and lead endeavors. It encourages a self-starting attitude and a preference for taking charge of situations. This trait influences leadership styles, decision-making processes, and the ability to inspire oneself and others toward achieving goals.
+ """,
     compatible_traits: [
       PrismaticTraits.Emotional.Empathy,
       PrismaticTraits.Cognitive.StrategicThinking,

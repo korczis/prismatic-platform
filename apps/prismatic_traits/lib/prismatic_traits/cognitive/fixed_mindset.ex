@@ -12,57 +12,8 @@ defmodule PrismaticTraits.Cognitive.FixedMindset do
   - `challenge_response` - Challenge response (0.0 to 1.0)
   - `feedback_reaction` - Feedback reaction (0.0 to 1.0)
   - `adaptability` - Adaptability (0.0 to 1.0)
-  - `effort_investment` - Effort investment (0.0 to 1.0)
-  """
-  @type t :: %__MODULE__{
-          challenge_response: float(),
-          feedback_reaction: float(),
-          adaptability: float(),
-          effort_investment: float()
-        }
-
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions may slightly reinforce a fixed mindset by providing affirmation.
-      positive: 1.1,
-      # Baseline
-      neutral: 1.0,
-      # Negative interactions exacerbate the feeling of inadequacy.
-      negative: 0.7,
-      # Conflict situations lead to withdrawal and defensiveness.
-      conflict: 0.6
-    },
-    task_complexity: %{
-      # Simple tasks reinforce the confidence in fixed abilities.
-      simple: 1.2,
-      # Baseline
-      moderate: 1.0,
-      # Challenging tasks trigger avoidance due to fear of failure.
-      challenging: 0.8,
-      # Overwhelming tasks result in complete disengagement.
-      overwhelming: 0.6
-    },
-    feedback_nature: %{
-      # Positive feedback can reinforce the notion of innate talent.
-      positive: 1.1,
-      # Constructive feedback is often disregarded.
-      constructive: 0.9,
-      # Negative feedback leads to defensiveness and denial.
-      negative: 0.7,
-      # Lack of feedback maintains the status quo.
-      absent: 1.0
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :cognitive,
-    category: :fixed_mindset,
-    # Reflects a significant baseline intensity for this trait
-    base_strength: 70,
-    description: """
-    The fixed mindset represents a belief in static intelligence and abilities. Individuals with this trait tend to avoid challenges, view effort as fruitless, and feel threatened by the success of others. This mindset influences behaviors such as avoidance of difficult tasks, reluctance to ask for help, and a preference for familiar routines.
-    """,
+  - `effort_investment` - Effort investment (0.0 to 1.0)The fixed mindset represents a belief in static intelligence and abilities. Individuals with this trait tend to avoid challenges, view effort as fruitless, and feel threatened by the success of others. This mindset influences behaviors such as avoidance of difficult tasks, reluctance to ask for help, and a preference for familiar routines.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.ConcreteThinking,
       PrismaticTraits.Emotional.Resilience,

@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Behavioral.Insecure do
   @moduledoc """
   Insecure trait implementation representing a deep-seated tendency towards self-doubt and lack of confidence.
 
-  This trait reflects a tendency toward apprehension, sensitivity to criticism, and influences behaviors such as avoidance of decision-making and hesitancy in social situations.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions provide temporary reassurance, slightly boosting confidence.
-      positive: 1.1,
-      # Baseline; neutral interactions neither harm nor help insecurity.
-      neutral: 1.0,
-      # Negative interactions exacerbate self-doubt, leading to withdrawal.
-      negative: 0.7,
-      # Conflict situations heighten insecurity, often resulting in avoidance or over-apologizing.
-      conflict: 0.6
-    },
-    social_environment: %{
-      # A supportive environment temporarily bolsters confidence, reducing insecurity.
-      supportive: 1.3,
-      # Indifference maintains the status quo, not affecting insecurity levels.
-      indifferent: 1.0,
-      # Criticism heavily impacts insecurity, leading to increased self-doubt.
-      critical: 0.5,
-      # Competitiveness can lead to feelings of inadequacy, worsening insecurity.
-      competitive: 0.6
-    },
-    task_difficulty: %{
-      # Completing easy tasks boosts confidence, reducing insecurity slightly.
-      easy: 1.2,
-      # Moderate tasks maintain current levels of insecurity.
-      moderate: 1.0,
-      # Challenging tasks increase self-doubt, as success feels uncertain.
-      challenging: 0.8,
-      # Overwhelming tasks magnify feelings of inadequacy and insecurity.
-      overwhelming: 0.6
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :insecure,
-    # Reflects a moderately high baseline intensity for insecurity.
-    base_strength: 70,
-    description: """
-    The Insecure trait is characterized by a pervasive sense of self-doubt and a tendency to question one's capabilities. Individuals with this trait may exhibit behaviors such as avoidance of challenging situations, reluctance to assert themselves, and a heightened sensitivity to criticism. This trait often influences communication styles, leading to hedging language and excessive apologizing.
-    """,
+  This trait reflects a tendency toward apprehension, sensitivity to criticism, and influences behaviors such as avoidance of decision-making and hesitancy in social situations.The Insecure trait is characterized by a pervasive sense of self-doubt and a tendency to question one's capabilities. Individuals with this trait may exhibit behaviors such as avoidance of challenging situations, reluctance to assert themselves, and a heightened sensitivity to criticism. This trait often influences communication styles, leading to hedging language and excessive apologizing.
+ """,
     compatible_traits: [
       PrismaticTraits.Behavioral.Empathetic,
       PrismaticTraits.Cognitive.AnalyticalThinking,

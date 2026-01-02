@@ -295,26 +295,14 @@ defmodule PrismaticTraits.TraitBehaviour do
       ## Examples
 
           iex> #{__MODULE__}.base_strength()
-          #{@base_strength}
-      """
-      @impl true
-      def base_strength, do: @base_strength
-
-      @doc """
-      Returns list of compatible trait modules.
-      """
+          #{@base_strength}Returns list of compatible trait modules.
+ """
       @impl true
       def compatible_traits, do: @compatible_traits
 
       @doc """
-      Returns list of opposing trait modules.
-      """
-      @impl true
-      def opposing_traits, do: @opposing_traits
-
-      @doc """
-      Returns context modifiers map.
-      """
+      Returns list of opposing trait modules.Returns context modifiers map.
+ """
       @impl true
       def context_modifiers, do: @context_modifiers
 
@@ -437,26 +425,8 @@ defmodule PrismaticTraits.TraitBehaviour do
 
           iex> meta = #{__MODULE__}.__trait_info__()
           iex> meta.trait_type
-          #{inspect(@trait_type)}
-      """
-      def __trait_info__ do
-        %{
-          module: __MODULE__,
-          trait_type: @trait_type,
-          category: @category,
-          base_strength: @base_strength,
-          description: @description,
-          compatible_traits: @compatible_traits,
-          opposing_traits: @opposing_traits,
-          influence_aspects: @influence_aspects,
-          state_fields: @state_fields,
-          has_struct: @state_fields != []
-        }
-      end
-
-      @doc """
-      Validates a state struct/map.
-      """
+          #{inspect(@trait_type)}Validates a state struct/map.
+ """
       @impl true
       def validate_state(state) do
         cond do

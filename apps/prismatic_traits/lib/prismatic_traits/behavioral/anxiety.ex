@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Behavioral.Anxiety do
   @moduledoc """
   Anxiety trait implementation representing heightened sensitivity to potential threats and uncertainties.
 
-  This trait reflects a tendency toward heightened alertness, worry, and apprehension, influencing decision-making, communication styles, and social interactions.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # Positive interactions may temporarily soothe anxiety, providing reassurance.
-      positive: 1.2,
-      # Baseline level of anxiety without any specific triggers.
-      neutral: 1.0,
-      # Negative interactions can exacerbate anxious feelings, increasing vigilance.
-      negative: 0.8,
-      # Conflicts tend to heighten anxiety, as they involve potential threats or uncertainties.
-      conflict: 0.7
-    },
-    environmental_factors: %{
-      # A stable environment maintains baseline anxiety levels.
-      stable: 1.0,
-      # Unstable environments can significantly elevate anxiety due to unpredictability.
-      unstable: 0.6,
-      # Familiar settings provide comfort, slightly reducing anxiety.
-      familiar: 1.1,
-      # Unfamiliar environments can trigger anxiety due to lack of known safety.
-      unfamiliar: 0.75
-    },
-    cognitive_load: %{
-      # Low cognitive load can reduce anxiety by providing mental space.
-      low: 1.1,
-      # Normal cognitive load maintains baseline anxiety levels.
-      moderate: 1.0,
-      # High cognitive load can increase anxiety due to overwhelming stimuli.
-      high: 0.7,
-      # Extreme cognitive load may lead to anxiety spikes due to inability to cope.
-      extreme: 0.5
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :behavioral,
-    category: :anxiety,
-    # Reflects a moderate baseline intensity of anxiety.
-    base_strength: 70,
-    description: """
-    The Anxiety trait represents a predisposition to worry and heightened alertness to potential threats. Individuals with this trait may exhibit behaviors such as avoidance, hyper-vigilance, and difficulty in relaxing. Anxiety influences communication styles by prompting caution and a focus on potential risks.
-    """,
+  This trait reflects a tendency toward heightened alertness, worry, and apprehension, influencing decision-making, communication styles, and social interactions.The Anxiety trait represents a predisposition to worry and heightened alertness to potential threats. Individuals with this trait may exhibit behaviors such as avoidance, hyper-vigilance, and difficulty in relaxing. Anxiety influences communication styles by prompting caution and a focus on potential risks.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Empathy,

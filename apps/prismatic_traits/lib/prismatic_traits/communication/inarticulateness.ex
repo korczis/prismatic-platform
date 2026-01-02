@@ -2,50 +2,8 @@ defmodule PrismaticTraits.Communication.Inarticulateness do
   @moduledoc """
   Inarticulateness trait implementation representing a difficulty in expressing thoughts with clarity and precision.
 
-  This trait reflects a tendency toward vague communication and influences indirectness and frequent pauses or hesitations during conversations.
-  """
-
-  @default_context_modifiers %{
-    interaction_type: %{
-      # A positive interaction may slightly ease communication difficulties, allowing for more fluid expression.
-      positive: 1.1,
-      # Baseline
-      neutral: 1.0,
-      # In negative scenarios, this trait's effects are exacerbated, making communication more challenging.
-      negative: 0.7,
-      # During conflict, inarticulateness becomes more pronounced as stress affects verbal clarity.
-      conflict: 0.6
-    },
-    familiarity_level: %{
-      # With familiar individuals, the baseline remains as comfort levels balance the trait's effects.
-      close: 1.0,
-      # Slightly more inarticulateness due to moderate familiarity.
-      acquaintances: 0.9,
-      # Increased difficulty in communication due to unfamiliarity.
-      strangers: 0.8,
-      # High stress and pressure can further hinder clear articulation.
-      authority_figure: 0.7
-    },
-    emotional_state: %{
-      # Baseline expression when calm and collected.
-      calm: 1.0,
-      # Anxiety significantly increases verbal hesitance and reduces articulation.
-      anxious: 0.6,
-      # Excitement can lead to scattered thoughts, reducing clarity.
-      excited: 0.9,
-      # Frustration compounds the difficulty in expressing thoughts clearly.
-      frustrated: 0.7
-    }
-  }
-
-  use PrismaticTraits.TraitBehaviour,
-    trait_type: :communication,
-    category: :inarticulateness,
-    # Reflects a moderate to high baseline intensity of communication challenges.
-    base_strength: 70,
-    description: """
-    This trait represents a propensity towards unclear and indirect communication. Individuals with this trait often struggle to express their thoughts succinctly, leading to vague or ambiguous statements. They may frequently pause or hesitate, especially in high-pressure situations.
-    """,
+  This trait reflects a tendency toward vague communication and influences indirectness and frequent pauses or hesitations during conversations.This trait represents a propensity towards unclear and indirect communication. Individuals with this trait often struggle to express their thoughts succinctly, leading to vague or ambiguous statements. They may frequently pause or hesitate, especially in high-pressure situations.
+ """,
     compatible_traits: [
       PrismaticTraits.Cognitive.AbstractThinking,
       PrismaticTraits.Emotional.Sensitivity,
