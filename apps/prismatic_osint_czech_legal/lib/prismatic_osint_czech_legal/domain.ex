@@ -70,6 +70,7 @@ defmodule PrismaticOsintCzechLegal.Domain do
         flags: [:active_proceedings, :past_insolvency]
       }}
   """
+  @spec search_company_by_ico(term()) :: term()
   def search_company_by_ico(ico) when is_binary(ico) do
     Logger.info("Searching company by IČO: #{ico}")
 
@@ -102,6 +103,7 @@ defmodule PrismaticOsintCzechLegal.Domain do
         ...
       ]}
   """
+  @spec search_person(String.t()) :: term()
   def search_person(name) when is_binary(name) do
     Logger.info("Searching person: #{name}")
 
@@ -130,6 +132,7 @@ defmodule PrismaticOsintCzechLegal.Domain do
         timeline: [...]
       }}
   """
+  @spec get_company_profile(term()) :: {:ok, term()} | {:error, term()}
   def get_company_profile(ico) when is_binary(ico) do
     Logger.info("Building comprehensive profile for IČO: #{ico}")
 
@@ -179,6 +182,7 @@ defmodule PrismaticOsintCzechLegal.Domain do
         ]
       }}
   """
+  @spec calculate_risk(term()) :: number()
   def calculate_risk(ico) when is_binary(ico) do
     Logger.info("Calculating risk for IČO: #{ico}")
 
@@ -208,6 +212,7 @@ defmodule PrismaticOsintCzechLegal.Domain do
         correlated: [...]
       }}
   """
+  @spec search_all(Ecto.Query.t()) :: term()
   def search_all(query) when is_binary(query) do
     Logger.info("Searching all sources for: #{query}")
 

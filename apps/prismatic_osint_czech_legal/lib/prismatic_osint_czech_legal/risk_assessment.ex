@@ -14,6 +14,19 @@ defmodule PrismaticOsintCzechLegal.RiskAssessment do
 
   Risk score ranges from 0.0 (no risk) to 1.0 (maximum risk).
   """
+  @spec calculate(term()) :: term()
+  @doc """
+  Executes calculate.
+
+iex> PrismaticOsintCzechLegal.RiskAssessment.calculate(arg_1)
+    result
+
+iex> PrismaticOsintCzechLegal.RiskAssessment.calculate(arg_2)
+    result
+
+iex> PrismaticOsintCzechLegal.RiskAssessment.calculate(arg_3)
+    result
+  """
   def calculate(profile) when is_map(profile) do
     risk_factors = [
       assess_insolvency_risk(profile),
