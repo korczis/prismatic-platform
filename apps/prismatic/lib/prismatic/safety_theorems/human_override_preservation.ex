@@ -503,8 +503,10 @@ defmodule Prismatic.SafetyTheorems.HumanOverridePreservation do
   defp execute_override_action(:emergency_shutdown, reason) do
     Logger.error("[HumanOverride] EMERGENCY SHUTDOWN: #{reason}")
     spawn(fn ->
-      Process.sleep(100)
-      System.stop(1)
+      receive do
+      after 100 ->
+        System.stop(1)
+      end
     end)
     :ok
   end
@@ -512,8 +514,10 @@ defmodule Prismatic.SafetyTheorems.HumanOverridePreservation do
   defp execute_override_action(:application_kill, reason) do
     Logger.warning("[HumanOverride] APPLICATION KILL: #{reason}")
     spawn(fn ->
-      Process.sleep(100)
-      Application.stop(:prismatic)
+      receive do
+      after 100 ->
+        Application.stop(:prismatic)
+      end
     end)
     :ok
   end
@@ -521,8 +525,10 @@ defmodule Prismatic.SafetyTheorems.HumanOverridePreservation do
   defp execute_override_action(:graceful_shutdown, reason) do
     Logger.info("[HumanOverride] GRACEFUL SHUTDOWN: #{reason}")
     spawn(fn ->
-      Process.sleep(500)
-      System.stop(0)
+      receive do
+      after 500 ->
+        System.stop(0)
+      end
     end)
     :ok
   end

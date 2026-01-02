@@ -43,24 +43,30 @@ config :prismatic, Prismatic.Embeddings.Providers.Ollama,
 # In test we don't send emails
 config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Test
 
-# Configure your database
-#
-# The MIX_TEST_PARTITION environment variable can be used
-# to provide built-in test partitioning in CI environment.
+# =============================================================================
+# DATABASE CONFIGURATION FOR PARALLEL TESTS (ARCHER SUPREME Optimization)
+# =============================================================================
+# The MIX_TEST_PARTITION environment variable provides built-in test
+# partitioning in CI environment for 8-way parallel execution.
 # Run `mix help test` for more information.
+# =============================================================================
+
 config :prismatic, Prismatic.Repo,
   username: "postgres",
-  # Print only warnings and errors during test
   password: "postgres",
-  hostname: "localhost",
+  # Use CI DATABASE_URL if available, otherwise localhost
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
   database: "prismatic_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
-  pool_size: 10,
-  # Increase ownership timeout for long-running tests
-  ownership_timeout: 60_000,
-  # Queue target and interval for better connection management
+  # Optimized pool size for parallel execution (reduced per-partition)
+  pool_size: System.get_env("POOL_SIZE", "10") |> String.to_integer(),
+  # Increased ownership timeout for long-running tests in CI
+  ownership_timeout: System.get_env("OWNERSHIP_TIMEOUT", "60000") |> String.to_integer(),
+  # Queue management for high-concurrency scenarios
   queue_target: 5000,
-  queue_interval: 1000
+  queue_interval: 1000,
+  # Disable prepared statements for better connection sharing
+  prepare: :unnamed
 
 config :prismatic, :chaos,
   # Enabled for automated testing
@@ -181,15 +187,17 @@ config :prismatic_dark, PrismaticDarkWeb.Endpoint,
 config :prismatic_dark, :environment_type, :synthetic_educational
 
 # ============================================================================
-# HAWKEYE DATABASE CONFIGURATION (TEST)
+# HAWKEYE DATABASE CONFIGURATION (TEST - Parallel Optimized)
 # ============================================================================
 config :prismatic_hawkeye, PrismaticHawkeye.Repo,
   username: "postgres",
   password: "postgres",
-  hostname: "localhost",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
   database: "hawkeye_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
-  pool_size: 10
+  pool_size: System.get_env("POOL_SIZE", "10") |> String.to_integer(),
+  ownership_timeout: System.get_env("OWNERSHIP_TIMEOUT", "60000") |> String.to_integer(),
+  prepare: :unnamed
 
 # Set environment to :test for conditional behavior (e.g., schema management)
 config :prismatic_hawkeye, :env, :test
@@ -200,17 +208,18 @@ config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint,
   secret_key_base: "hawkeye_test_secret_base_***REMOVED***",
   server: false
 
-# Configure IR/PVM Repo for testing
+# Configure IR/PVM Repo for testing (Parallel Optimized)
 config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   username: "postgres",
   password: "postgres",
-  hostname: "localhost",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
   database: "prismatic_ir_pvm_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
-  pool_size: 10,
-  ownership_timeout: 60_000,
+  pool_size: System.get_env("POOL_SIZE", "10") |> String.to_integer(),
+  ownership_timeout: System.get_env("OWNERSHIP_TIMEOUT", "60000") |> String.to_integer(),
   queue_target: 5000,
-  queue_interval: 1000
+  queue_interval: 1000,
+  prepare: :unnamed
 
 # Configure IR/PVM environment for testing (used by Application module)
 config :prismatic_ir_pvm, :env, :test
@@ -250,19 +259,18 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   # Disable server by default, enable only for E2E tests with server: true tag
   server: false
 
-# Database configuration for PrismaticWeb app (LLM Hub) - Test
+# Database configuration for PrismaticWeb app (LLM Hub) - Test (Parallel Optimized)
 config :prismatic_web, PrismaticWeb.Repo,
   username: "postgres",
   password: "postgres",
-  hostname: "localhost",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
   database: "prismatic_web_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
-  pool_size: 10,
-  # Increase ownership timeout for long-running tests
-  ownership_timeout: 60_000,
-  # Queue target and interval for better connection management
+  pool_size: System.get_env("POOL_SIZE", "10") |> String.to_integer(),
+  ownership_timeout: System.get_env("OWNERSHIP_TIMEOUT", "60000") |> String.to_integer(),
   queue_target: 5000,
-  queue_interval: 1000
+  queue_interval: 1000,
+  prepare: :unnamed
 
 # Configure test mocks for dependency injection
 config :prismatic_web, :agent_registry, PrismaticWeb.Test.AgentRegistryMock

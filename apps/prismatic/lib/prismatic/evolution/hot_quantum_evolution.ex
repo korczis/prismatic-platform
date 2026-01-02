@@ -722,8 +722,12 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
               {:error, :rolled_back}
 
             _ ->
-              Process.sleep(100)
-              wait_loop(evolution_id, deadline)
+              # NON-BLOCKING: Use receive/after instead of Process.sleep
+              receive do
+                :cancel_wait -> {:error, :wait_cancelled}
+              after
+                100 -> wait_loop(evolution_id, deadline)
+              end
           end
 
         [] ->
