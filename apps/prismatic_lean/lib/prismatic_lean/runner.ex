@@ -12,6 +12,7 @@ defmodule PrismaticLean.Runner do
       {:ok, "theorem hello_world : 2 + 2 = 4 := rfl"}
 
   """
+  @spec run(term()) :: term()
   def run(code) do
     lean_path = Path.expand("~/.elan/bin/lean")
 

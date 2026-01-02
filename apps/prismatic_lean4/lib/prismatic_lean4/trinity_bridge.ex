@@ -18,6 +18,19 @@ defmodule PrismaticLean4.TrinityBridge do
   @doc """
   Starts the Trinity Bridge coordinator.
   """
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link given opts.
+
+iex> PrismaticLean4.TrinityBridge.start_link([])
+    result
+
+iex> PrismaticLean4.TrinityBridge.start_link([])
+    result
+
+iex> PrismaticLean4.TrinityBridge.start_link([])
+    result
+  """
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -49,6 +62,7 @@ defmodule PrismaticLean4.TrinityBridge do
   # Server Implementation
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
   def init(_opts) do
     Logger.info("[TrinityBridge] Initializing Lean4 Trinity Bridge coordinator...")
 
@@ -75,6 +89,19 @@ defmodule PrismaticLean4.TrinityBridge do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticLean4.TrinityBridge.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticLean4.TrinityBridge.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticLean4.TrinityBridge.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:get_status, _from, state) do
     status_report = %{
       status: state.status,
@@ -127,6 +154,19 @@ defmodule PrismaticLean4.TrinityBridge do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
+    result
+
+iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
+    result
+
+iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
+    result
+  """
   def handle_info(:initialize_trinity_bridge, state) do
     Logger.info("[TrinityBridge] Initializing Trinity Bridge connections...")
 

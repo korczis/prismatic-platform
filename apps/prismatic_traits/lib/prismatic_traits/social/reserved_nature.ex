@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Social.ReservedNature do
 
   @impl true
   def prompt_instructions(state) do
-    social_engagement = Map.get(state, :social_engagement, 0.5)
+    _social_engagement = Map.get(state, :social_engagement, 0.5)
     _emotional_reserve = Map.get(state, :emotional_reserve, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.6)
 

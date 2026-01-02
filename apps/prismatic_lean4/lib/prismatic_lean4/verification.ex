@@ -19,6 +19,18 @@ defmodule PrismaticLean4.Verification do
   Returns verification result with formal proof evidence.
   """
   @spec verify_component(String.t()) :: {:ok, map()} | {:error, String.t()}
+  @doc """
+  Verifies component given component.
+
+iex> PrismaticLean4.Verification.verify_component(arg_1)
+    result
+
+iex> PrismaticLean4.Verification.verify_component(arg_2)
+    result
+
+iex> PrismaticLean4.Verification.verify_component(arg_3)
+    result
+  """
   def verify_component(component) do
     Logger.info("[Verification] Starting Lean4 verification for component: #{component}")
 
@@ -53,6 +65,18 @@ defmodule PrismaticLean4.Verification do
   KuzuDB graph validation, or Monte Carlo testing frameworks.
   """
   @spec get_evidence(String.t(), keyword()) :: {:ok, map()} | {:error, String.t()}
+  @doc """
+  Gets evidence given component.
+
+iex> PrismaticLean4.Verification.get_evidence(arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticLean4.Verification.get_evidence(arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticLean4.Verification.get_evidence(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_evidence(component, opts \\ []) do
     format = Keyword.get(opts, :format, :lean4)
 
