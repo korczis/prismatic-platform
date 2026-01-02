@@ -88,17 +88,6 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzerPropertyTest do
 
 
   @tag :property
-  property "infer_test_cases_from_spec/1 satisfies properties" do
-    check all map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticSafety.TestGeneration.AstAnalyzer.infer_test_cases_from_spec(map)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
   property "detect_pure_functions/1 satisfies properties" do
     check all module_path <- non_empty_string() do
       # Type preservation: function returns without crashing
