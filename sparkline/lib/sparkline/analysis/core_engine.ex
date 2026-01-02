@@ -41,11 +41,16 @@ defmodule Sparkline.Analysis.CoreEngine do
     # Initialize epistemic safety tracking
     epistemic_chain = EpistemicSafety.init_chain()
 
+    # Safely extract input fields with defaults
+    content = Map.get(input, :content, "")
+    platform = Map.get(input, :platform, "x")
+    input_metadata = Map.get(input, :input_metadata, %{})
+
     # Build analysis context for epistemic checks (Wave 4 fix)
     analysis_context = %{
-      input_content: input.content,
-      input_metadata: input.input_metadata || %{},
-      metadata: %{"platform" => input.platform}  # Backward compatibility
+      input_content: content,
+      input_metadata: input_metadata,
+      metadata: %{"platform" => platform}  # Backward compatibility
     }
 
     # Check for insufficient signal first (with context for platform/content)
@@ -62,14 +67,32 @@ defmodule Sparkline.Analysis.CoreEngine do
   end
 
   defp analyze_with_safety(input, features, weak_signals, epistemic_chain) do
+    # Safely extract input fields with defaults
+    content = Map.get(input, :content, "")
+    input_metadata = Map.get(input, :input_metadata, %{})
+
     # Initialize deterministic random number generator with validated seed
     deterministic_seed =
       EpistemicSafety.generate_deterministic_seed(
-        input.content || "",
-        input.input_metadata || %{}
+        content,
+        input_metadata
       )
 
     :rand.seed(:exsss, {deterministic_seed, deterministic_seed, deterministic_seed})
+
+    # Create normalized input map with all required fields
+    normalized_input = Map.merge(
+      %{
+        content: content,
+        platform: Map.get(input, :platform, "x"),
+        input_metadata: input_metadata,
+        deterministic_seed: deterministic_seed,
+        target_audience: Map.get(input, :target_audience, "general"),
+        content_goal: Map.get(input, :content_goal, "engagement"),
+        simulation_iterations: Map.get(input, :simulation_iterations, 1000)
+      },
+      input
+    )
 
     # Track assumption: using parallel processing
     epistemic_chain =
@@ -82,12 +105,12 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     # Run all CORE components in parallel for performance
     tasks = [
-      Task.async(fn -> run_distribution_simulation(input, features) end),
-      Task.async(fn -> evaluate_platform_gates(input, features, weak_signals) end),
-      Task.async(fn -> generate_counterfactuals(input, features) end),
-      Task.async(fn -> model_audience_resonance(input, features) end),
-      Task.async(fn -> calculate_epistemic_split(input, features, weak_signals) end),
-      Task.async(fn -> run_trait_analysis(features, weak_signals) end)
+      Task.async(fn -> run_distribution_simulation(normalized_input, features) end),
+      Task.async(fn -> evaluate_platform_gates(normalized_input, features, weak_signals) end),
+      Task.async(fn -> generate_counterfactuals(normalized_input, features) end),
+      Task.async(fn -> model_audience_resonance(normalized_input, features) end),
+      Task.async(fn -> calculate_epistemic_split(normalized_input, features, weak_signals) end),
+      Task.async(fn -> run_trait_analysis(features, weak_signals, input_metadata) end)
     ]
 
     # Await all results with timeout
@@ -152,8 +175,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     # Detect and interpret emojis (Phase 1)
     emoji_signal =
       EmojiInterpreter.detect_and_interpret(
-        input.content || "",
-        input.platform
+        normalized_input.content,
+        normalized_input.platform
       )
 
     # Track epistemic state in result
@@ -296,18 +319,25 @@ defmodule Sparkline.Analysis.CoreEngine do
     # Extract confidence from features or epistemic evaluation
     confidence = features[:confidence_score] || features[:quality_score] || 0.5
 
+    # Safely access input fields with defaults
+    platform = Map.get(input, :platform, "x")
+    simulation_iterations = Map.get(input, :simulation_iterations, 1000)
+    target_audience = Map.get(input, :target_audience, "general")
+    content_goal = Map.get(input, :content_goal, "engagement")
+    deterministic_seed = Map.get(input, :deterministic_seed, nil)
+
     # Prepare options for simulator
     options = [
-      iterations: input.simulation_iterations || 1000,
-      target_audience: input.target_audience || "general",
-      content_goal: input.content_goal || "engagement"
+      iterations: simulation_iterations,
+      target_audience: target_audience,
+      content_goal: content_goal
     ]
 
     # Use the optimized DistributionSimulator
     DistributionSimulator.simulate(
       confidence,
-      input.platform,
-      input.deterministic_seed,
+      platform,
+      deterministic_seed,
       options
     )
   end
@@ -514,10 +544,29 @@ defmodule Sparkline.Analysis.CoreEngine do
   Runs trait-based virality analysis using PrismaticModalities integration.
   Returns nil gracefully if PrismaticModalities is not available.
   """
-  def run_trait_analysis(features, weak_signals) do
+  def run_trait_analysis(features, weak_signals, metadata \\ %{}) do
     try do
+      # Check for vision traits from metadata
+      vision_traits = Map.get(metadata, "vision_traits", %{})
+
+      # Normalize text content for trait analysis
+      text_content = normalize_text_for_traits(metadata)
+
+      # Add normalized content to features for trait analysis
+      normalized_features = Map.put(features, :content, text_content)
+
+      # Ensure weak_signals is a list before passing to TraitProfileBuilder
+      normalized_weak_signals = normalize_weak_signals_list(weak_signals)
+
       # Build trait profile from content features
-      trait_profile = TraitProfileBuilder.build(features, weak_signals)
+      base_trait_profile = TraitProfileBuilder.build(normalized_features, normalized_weak_signals)
+
+      # Merge vision traits if available
+      trait_profile = if map_size(vision_traits) > 0 do
+        merge_vision_traits(base_trait_profile, vision_traits, features)
+      else
+        base_trait_profile
+      end
 
       # Check if PrismaticModalities.Manager is available (using apply to avoid compile warning)
       if Code.ensure_loaded?(PrismaticModalities.Manager) do
@@ -537,13 +586,21 @@ defmodule Sparkline.Analysis.CoreEngine do
           status: :complete
         }
       else
-        # PrismaticModalities not available
-        Logger.debug("PrismaticModalities not available, skipping trait analysis")
+        # PrismaticModalities not available - use direct trait-to-virality scoring
+        Logger.debug("PrismaticModalities not available, using direct trait-to-virality scoring")
+
+        # Score viral potential directly from trait profile
+        virality_scores = ViralityScorer.score_from_traits(trait_profile)
+
+        # Generate insights
+        insights = ViralityScorer.generate_insights(virality_scores)
+
         %{
           trait_profile: trait_profile,
-          virality_scores: nil,
-          insights: ["Trait profile generated but modality analysis unavailable"],
-          status: :partial
+          virality_scores: virality_scores,
+          insights: insights,
+          status: :complete,
+          method: :direct_trait_scoring
         }
       end
     rescue
@@ -560,6 +617,30 @@ defmodule Sparkline.Analysis.CoreEngine do
   end
 
   # Private helper functions
+
+  # Normalize text content for trait analysis to ensure it's always a binary
+  defp normalize_text_for_traits(nil), do: ""
+  defp normalize_text_for_traits(metadata) when is_binary(metadata), do: metadata
+  defp normalize_text_for_traits(metadata) when is_map(metadata) do
+    # Try common text field names in order of preference
+    cond do
+      is_binary(Map.get(metadata, "text")) -> Map.get(metadata, "text")
+      is_binary(Map.get(metadata, "content")) -> Map.get(metadata, "content")
+      is_binary(Map.get(metadata, "extracted_text")) -> Map.get(metadata, "extracted_text")
+      is_binary(Map.get(metadata, "scene_description")) -> Map.get(metadata, "scene_description")
+      is_binary(Map.get(metadata, "vision_caption")) -> Map.get(metadata, "vision_caption")
+      true -> ""
+    end
+  end
+  defp normalize_text_for_traits(iodata) when is_list(iodata) do
+    # Handle iodata (list of binaries or integers)
+    try do
+      IO.iodata_to_binary(iodata)
+    rescue
+      _ -> ""
+    end
+  end
+  defp normalize_text_for_traits(_), do: ""
 
   # NEW: Helper functions for platform gate analysis
   defp analyze_platform_fit(platform, features, weak_signals, input) do
@@ -586,27 +667,27 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     case platform do
       "instagram" ->
-        visual_score = if length(features.hashtags || []) > 0, do: 0.3, else: 0
-        length_score = if features.word_count < 200, do: 0.3, else: 0.1
-        emoji_score = if length(features.emojis || []) > 0, do: 0.2, else: 0
+        visual_score = if length(Map.get(features, :hashtags, [])) > 0, do: 0.3, else: 0
+        length_score = if Map.get(features, :word_count, 0) < 200, do: 0.3, else: 0.1
+        emoji_score = if length(Map.get(features, :emojis, [])) > 0, do: 0.2, else: 0
         visual_score + length_score + emoji_score + 0.2
 
       "linkedin" ->
         professional_score =
           if String.match?(content, ~r/professional|business|career/i), do: 0.5, else: 0.1
 
-        length_score = if features.word_count > 100, do: 0.3, else: 0.1
+        length_score = if Map.get(features, :word_count, 0) > 100, do: 0.3, else: 0.1
         professional_score + length_score + 0.2
 
       "tiktok" ->
         trend_score = if String.match?(content, ~r/trend|viral|challenge/i), do: 0.5, else: 0.1
-        brevity_score = if features.word_count < 100, do: 0.3, else: 0.1
+        brevity_score = if Map.get(features, :word_count, 0) < 100, do: 0.3, else: 0.1
         trend_score + brevity_score + 0.2
 
       "x" ->
-        brevity_score = if features.word_count < 280, do: 0.4, else: 0.2
+        brevity_score = if Map.get(features, :word_count, 0) < 280, do: 0.4, else: 0.2
         engagement_score = if String.contains?(content, "?"), do: 0.2, else: 0.1
-        hashtag_score = if length(features.hashtags || []) > 0, do: 0.1, else: 0
+        hashtag_score = if length(Map.get(features, :hashtags, [])) > 0, do: 0.1, else: 0
         brevity_score + engagement_score + hashtag_score + 0.2
 
       "threads" ->
@@ -620,8 +701,11 @@ defmodule Sparkline.Analysis.CoreEngine do
   end
 
   defp calculate_signal_boost(platform, weak_signals) do
+    # Ensure weak_signals is always a list
+    normalized_signals = normalize_weak_signals_list(weak_signals)
+
     relevant_signals =
-      weak_signals
+      normalized_signals
       |> Enum.filter(&(&1.type == :platform and String.contains?(&1.description, platform)))
 
     if Enum.empty?(relevant_signals) do
@@ -661,7 +745,7 @@ defmodule Sparkline.Analysis.CoreEngine do
         true -> "Weak fit for #{platform}"
       end
 
-    hashtags = features.hashtags || []
+    hashtags = Map.get(features, :hashtags, [])
 
     feature_notes =
       case platform do
@@ -873,7 +957,7 @@ defmodule Sparkline.Analysis.CoreEngine do
     factors = []
 
     factors =
-      if features.engagement_triggers != [], do: factors ++ ["engagement_triggers"], else: factors
+      if Map.get(features, :engagement_triggers, []) != [], do: factors ++ ["engagement_triggers"], else: factors
 
     factors =
       if String.match?(content, ~r/story|journey|experience/i),
@@ -966,8 +1050,8 @@ defmodule Sparkline.Analysis.CoreEngine do
       processing_time_ms: 0,
       deterministic_seed:
         EpistemicSafety.generate_deterministic_seed(
-          input.content || "",
-          input.input_metadata || %{}
+          Map.get(input, :content, ""),
+          Map.get(input, :input_metadata, %{})
         ),
       timestamp: DateTime.utc_now(),
       # Minimum confidence floor
@@ -1012,13 +1096,23 @@ defmodule Sparkline.Analysis.CoreEngine do
       epistemic_metadata: %{
         epistemic_status: :insufficient_signal,
         reliability_assessment: "Insufficient data for reliable analysis"
+      },
+      # Include trait_analysis for consistent API structure
+      trait_analysis: %{
+        trait_profile: %{},
+        virality_scores: nil,
+        insights: ["Insufficient data for trait analysis"],
+        status: :failed,
+        error: "Insufficient signal"
       }
     }
   end
 
   defp detect_and_track_conflicts(epistemic_chain, weak_signals) do
+    # Ensure weak_signals is always a list
+    normalized_signals = normalize_weak_signals_list(weak_signals)
     # Group signals by type to detect conflicts
-    grouped = Enum.group_by(weak_signals, & &1.type)
+    grouped = Enum.group_by(normalized_signals, & &1.type)
 
     Enum.reduce(grouped, epistemic_chain, fn {_type, signals}, chain ->
       if length(signals) > 1 do
@@ -1104,7 +1198,9 @@ defmodule Sparkline.Analysis.CoreEngine do
   end
 
   defp format_weak_signals(weak_signals) do
-    Enum.map(weak_signals, fn signal ->
+    # Ensure weak_signals is always a list
+    normalized_signals = normalize_weak_signals_list(weak_signals)
+    Enum.map(normalized_signals, fn signal ->
       %{
         type: signal.type,
         impact: signal.impact,
@@ -1261,5 +1357,139 @@ defmodule Sparkline.Analysis.CoreEngine do
       # Insufficient signal
       true -> "insufficient_signal"
     end
+  end
+
+  defp merge_vision_traits(base_profile, vision_traits, features) do
+    # Extract visual elements from vision analysis
+    # Defensive: ensure visual_elements is always a list
+    visual_elements = case Map.get(vision_traits, "visual_elements", []) do
+      elements when is_list(elements) -> elements
+      _ -> []  # Fallback to empty list if not a list
+    end
+    detected_text = Map.get(vision_traits, "detected_text", "")
+    vision_confidence = Map.get(vision_traits, "confidence", 0.5)
+    algorithmic_signals = Map.get(vision_traits, "algorithmic_signals", %{})
+
+    # Derive traits from visual elements
+    vision_derived_traits = %{
+      # Visual creativity and aesthetic sense
+      creativity: calculate_visual_creativity(visual_elements, algorithmic_signals),
+      openness: calculate_visual_openness(visual_elements, algorithmic_signals),
+
+      # Emotional expression from visual content
+      enthusiasm: calculate_visual_enthusiasm(visual_elements, detected_text),
+      warmth: calculate_visual_warmth(visual_elements, algorithmic_signals),
+
+      # Social signals from visual content
+      social_confidence: calculate_visual_social_confidence(visual_elements, algorithmic_signals),
+
+      # Professional/achievement orientation
+      conscientiousness: calculate_visual_conscientiousness(visual_elements, detected_text)
+    }
+
+    # Weight-based merging: text analysis gets 60%, vision gets 40% for combined mode
+    # For image-only mode, vision gets 100%
+    text_weight = if features[:word_count] && features[:word_count] > 10, do: 0.6, else: 0.0
+    vision_weight = 1.0 - text_weight
+
+    merged_profile = base_profile
+    |> Map.merge(vision_derived_traits, fn _key, base_val, vision_val ->
+      # Weighted average of base and vision traits
+      base_weighted = (base_val || 0.5) * text_weight
+      vision_weighted = (vision_val || 0.5) * vision_weight * vision_confidence
+
+      Float.round(base_weighted + vision_weighted, 3)
+    end)
+
+    # Add vision-specific metadata
+    Map.put(merged_profile, :_vision_analyzed, true)
+    |> Map.put(:_vision_confidence, vision_confidence)
+    |> Map.put(:_merge_weights, %{text: text_weight, vision: vision_weight})
+  end
+
+  defp calculate_visual_creativity(visual_elements, algorithmic_signals) do
+    # High creativity: unique composition, artistic elements, unusual perspectives
+    creativity_indicators = [
+      Enum.any?(visual_elements, &String.contains?(&1, "artistic")),
+      Enum.any?(visual_elements, &String.contains?(&1, "unique")),
+      Map.get(algorithmic_signals, :visual_complexity, 0) > 0.7,
+      Map.get(algorithmic_signals, :color_diversity, 0) > 0.6
+    ]
+
+    score = Enum.count(creativity_indicators, & &1) / length(creativity_indicators)
+    Float.round(0.3 + score * 0.7, 3)  # Base 0.3, can go up to 1.0
+  end
+
+  defp calculate_visual_openness(visual_elements, algorithmic_signals) do
+    # Openness: diverse subjects, exploration themes, novelty
+    openness_indicators = [
+      length(visual_elements) > 3,  # Many different elements
+      Map.get(algorithmic_signals, :scene_diversity, 0) > 0.5,
+      Enum.any?(visual_elements, &String.contains?(&1, "nature")),
+      Enum.any?(visual_elements, &String.contains?(&1, "travel"))
+    ]
+
+    score = Enum.count(openness_indicators, & &1) / length(openness_indicators)
+    Float.round(0.4 + score * 0.6, 3)
+  end
+
+  defp calculate_visual_enthusiasm(visual_elements, detected_text) do
+    # Enthusiasm: bright colors, energetic composition, excited text
+    enthusiasm_indicators = [
+      Enum.any?(visual_elements, &String.contains?(&1, "bright")),
+      Enum.any?(visual_elements, &String.contains?(&1, "vibrant")),
+      String.contains?(detected_text, "!"),
+      Enum.any?(visual_elements, &String.contains?(&1, "celebration"))
+    ]
+
+    score = Enum.count(enthusiasm_indicators, & &1) / length(enthusiasm_indicators)
+    Float.round(0.3 + score * 0.7, 3)
+  end
+
+  defp calculate_visual_warmth(visual_elements, algorithmic_signals) do
+    # Warmth: people, smiles, warm colors, friendly scenes
+    warmth_indicators = [
+      Enum.any?(visual_elements, &String.contains?(&1, "people")),
+      Enum.any?(visual_elements, &String.contains?(&1, "smile")),
+      Map.get(algorithmic_signals, :warm_colors, 0) > 0.5,
+      Enum.any?(visual_elements, &String.contains?(&1, "family"))
+    ]
+
+    score = Enum.count(warmth_indicators, & &1) / length(warmth_indicators)
+    Float.round(0.4 + score * 0.6, 3)
+  end
+
+  defp calculate_visual_social_confidence(visual_elements, algorithmic_signals) do
+    # Social confidence: selfies, group photos, public settings
+    confidence_indicators = [
+      Enum.any?(visual_elements, &String.contains?(&1, "selfie")),
+      Enum.any?(visual_elements, &String.contains?(&1, "portrait")),
+      Map.get(algorithmic_signals, :face_prominence, 0) > 0.5,
+      Enum.any?(visual_elements, &String.contains?(&1, "crowd"))
+    ]
+
+    score = Enum.count(confidence_indicators, & &1) / length(confidence_indicators)
+    Float.round(0.35 + score * 0.65, 3)
+  end
+
+  defp calculate_visual_conscientiousness(visual_elements, detected_text) do
+    # Conscientiousness: organized, professional, achievement-oriented
+    conscientiousness_indicators = [
+      Enum.any?(visual_elements, &String.contains?(&1, "professional")),
+      Enum.any?(visual_elements, &String.contains?(&1, "organized")),
+      String.match?(detected_text, ~r/achievement|success|goal/i),
+      Enum.any?(visual_elements, &String.contains?(&1, "chart"))
+    ]
+
+    score = Enum.count(conscientiousness_indicators, & &1) / length(conscientiousness_indicators)
+    Float.round(0.4 + score * 0.6, 3)
+  end
+
+  # Type normalization helpers for robust boundary handling
+  defp normalize_weak_signals_list(nil), do: []
+  defp normalize_weak_signals_list(list) when is_list(list), do: list
+  defp normalize_weak_signals_list(other) do
+    Logger.warning("weak_signals normalization: expected list, got #{inspect(other)}")
+    []
   end
 end

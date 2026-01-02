@@ -15,44 +15,54 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
   Returns a map of trait atoms to float values (0.0-1.0).
   """
-  @spec build(map(), list(map())) :: map()
+  @spec build(map(), list(map()) | nil) :: map()
   def build(features, weak_signals) do
-    features = features || %{}
-    weak_signals = weak_signals || []
+    # Normalize inputs to ensure type safety
+    normalized_features = normalize_features(features)
+    normalized_signals = normalize_weak_signals(weak_signals)
 
     %{
       # Core personality traits
-      openness: calculate_openness(features, weak_signals),
-      conscientiousness: calculate_conscientiousness(features, weak_signals),
-      extraversion: calculate_extraversion(features, weak_signals),
-      agreeableness: calculate_agreeableness(features, weak_signals),
-      neuroticism: calculate_neuroticism(features, weak_signals),
+      openness: calculate_openness(normalized_features, normalized_signals),
+      conscientiousness: calculate_conscientiousness(normalized_features, normalized_signals),
+      extraversion: calculate_extraversion(normalized_features, normalized_signals),
+      agreeableness: calculate_agreeableness(normalized_features, normalized_signals),
+      neuroticism: calculate_neuroticism(normalized_features, normalized_signals),
 
       # Communication traits
-      assertiveness: calculate_assertiveness(features, weak_signals),
-      enthusiasm: calculate_enthusiasm(features, weak_signals),
-      warmth: calculate_warmth(features, weak_signals),
+      assertiveness: calculate_assertiveness(normalized_features, normalized_signals),
+      enthusiasm: calculate_enthusiasm(normalized_features, normalized_signals),
+      warmth: calculate_warmth(normalized_features, normalized_signals),
 
       # Cognitive traits
-      analytical_thinking: calculate_analytical_thinking(features, weak_signals),
-      creativity: calculate_creativity(features, weak_signals),
-      curiosity: calculate_curiosity(features, weak_signals),
+      analytical_thinking: calculate_analytical_thinking(normalized_features, normalized_signals),
+      creativity: calculate_creativity(normalized_features, normalized_signals),
+      curiosity: calculate_curiosity(normalized_features, normalized_signals),
 
       # Social traits
-      social_confidence: calculate_social_confidence(features, weak_signals),
-      empathy: calculate_empathy(features, weak_signals),
-      leadership: calculate_leadership(features, weak_signals),
+      social_confidence: calculate_social_confidence(normalized_features, normalized_signals),
+      empathy: calculate_empathy(normalized_features, normalized_signals),
+      leadership: calculate_leadership(normalized_features, normalized_signals),
 
       # Task traits
-      achievement_orientation: calculate_achievement_orientation(features, weak_signals),
-      persistence: calculate_persistence(features, weak_signals),
-      risk_taking: calculate_risk_taking(features, weak_signals),
+      achievement_orientation: calculate_achievement_orientation(normalized_features, normalized_signals),
+      persistence: calculate_persistence(normalized_features, normalized_signals),
+      risk_taking: calculate_risk_taking(normalized_features, normalized_signals),
 
       # Meta information
       _version: @trait_profile_version,
       _timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
     }
   end
+
+  # Normalization helpers to ensure type safety
+  defp normalize_features(nil), do: %{}
+  defp normalize_features(features) when is_map(features), do: features
+  defp normalize_features(_), do: %{}
+
+  defp normalize_weak_signals(nil), do: []
+  defp normalize_weak_signals(signals) when is_list(signals), do: signals
+  defp normalize_weak_signals(_), do: []
 
   # Openness: Creative, imaginative, open to new experiences
   defp calculate_openness(features, weak_signals) do
@@ -69,8 +79,8 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Trend signals indicate openness
     trend_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :trend))
-    |> Enum.map(&(&1.confidence * 0.1))
+    |> Enum.filter(&(Map.get(&1, :type) == :trend))
+    |> Enum.map(&(Map.get(&1, :confidence, 0.5) * 0.1))
     |> Enum.sum()
     |> min(0.15)
 
@@ -83,7 +93,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Structured content (lists, numbered points)
     format_signals = weak_signals
-    |> Enum.filter(&(&1.type == :format and String.contains?(&1.description, "list")))
+    |> Enum.filter(&(Map.get(&1, :type) == :format and String.contains?(Map.get(&1, :description, ""), "list")))
 
     structure_bonus = if Enum.any?(format_signals), do: 0.2, else: 0
 
@@ -113,8 +123,8 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Community language
     community_signals = weak_signals
-    |> Enum.filter(&(&1.type == :network))
-    |> Enum.map(&(&1.confidence * 0.1))
+    |> Enum.filter(&(Map.get(&1, :type) == :network))
+    |> Enum.map(&(Map.get(&1, :confidence, 0.5) * 0.1))
     |> Enum.sum()
     |> min(0.2)
 
@@ -131,7 +141,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Community-focused language
     community_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :network and String.contains?(&1.description, "community")))
+    |> Enum.filter(&(Map.get(&1, :type) == :network and String.contains?(Map.get(&1, :description, ""), "community")))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.2, else: 0 end)
 
@@ -148,7 +158,10 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Warmth indicators (emojis, personal stories)
     warmth_signals = weak_signals
-    |> Enum.filter(&(&1.type == :emotional and String.contains?(&1.description, "personal")))
+    |> Enum.filter(fn signal ->
+      Map.get(signal, :type) == :emotional and
+      String.contains?(Map.get(signal, :description, ""), "personal")
+    end)
     |> Enum.any?()
 
     warmth_bonus = if warmth_signals, do: 0.15, else: 0
@@ -165,15 +178,15 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Timing signals (breaking news, urgent)
     timing_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :timing))
-    |> Enum.map(&(&1.confidence * 0.15))
+    |> Enum.filter(&(Map.get(&1, :type) == :timing))
+    |> Enum.map(&(Map.get(&1, :confidence, 0.5) * 0.15))
     |> Enum.sum()
     |> min(0.2)
 
     # High emotional intensity
     emotional_intensity = weak_signals
-    |> Enum.filter(&(&1.type == :emotional and String.contains?(&1.description, "intensity")))
-    |> Enum.map(&(&1.confidence * 0.1))
+    |> Enum.filter(&(Map.get(&1, :type) == :emotional and String.contains?(Map.get(&1, :description, ""), "intensity")))
+    |> Enum.map(&(Map.get(&1, :confidence, 0.5) * 0.1))
     |> Enum.sum()
     |> min(0.15)
 
@@ -196,7 +209,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Strong opening hook
     hook_signals = weak_signals
-    |> Enum.filter(&(&1.type == :format and String.contains?(&1.description, "hook")))
+    |> Enum.filter(&(Map.get(&1, :type) == :format and String.contains?(Map.get(&1, :description, ""), "hook")))
     |> Enum.any?()
 
     hook_bonus = if hook_signals, do: 0.15, else: 0
@@ -216,8 +229,8 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Positive emotional signals
     emotional_signals = weak_signals
-    |> Enum.filter(&(&1.type == :emotional and &1.impact == :positive))
-    |> Enum.map(&(&1.confidence * 0.1))
+    |> Enum.filter(&(Map.get(&1, :type) == :emotional and Map.get(&1, :impact, :neutral) == :positive))
+    |> Enum.map(&(Map.get(&1, :confidence, 0.5) * 0.1))
     |> Enum.sum()
     |> min(0.2)
 
@@ -234,14 +247,14 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Personal narrative
     personal_signals = weak_signals
-    |> Enum.filter(&(&1.type == :emotional and String.contains?(&1.description, "personal")))
+    |> Enum.filter(&(Map.get(&1, :type) == :emotional and String.contains?(Map.get(&1, :description, ""), "personal")))
     |> Enum.any?()
 
     personal_bonus = if personal_signals, do: 0.2, else: 0
 
     # Community language
     community_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :network and String.contains?(&1.description, "community")))
+    |> Enum.filter(&(Map.get(&1, :type) == :network and String.contains?(Map.get(&1, :description, ""), "community")))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.15, else: 0 end)
 
@@ -259,7 +272,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Structured format (lists, numbers)
     structure_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :format))
+    |> Enum.filter(&(Map.get(&1, :type) == :format))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.2, else: 0 end)
 
@@ -290,7 +303,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Trend participation
     trend_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :trend))
+    |> Enum.filter(&(Map.get(&1, :type) == :trend))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.15, else: 0 end)
 
@@ -319,8 +332,8 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Network effect signals
     network_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :network))
-    |> Enum.map(&(&1.confidence * 0.1))
+    |> Enum.filter(&(Map.get(&1, :type) == :network))
+    |> Enum.map(&(Map.get(&1, :confidence, 0.5) * 0.1))
     |> Enum.sum()
     |> min(0.25)
 
@@ -333,13 +346,13 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Personal narratives suggest empathy
     personal_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :emotional and String.contains?(&1.description, "personal")))
+    |> Enum.filter(&(Map.get(&1, :type) == :emotional and String.contains?(Map.get(&1, :description, ""), "personal")))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.2, else: 0 end)
 
     # Community focus
     community_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :network and String.contains?(&1.description, "community")))
+    |> Enum.filter(&(Map.get(&1, :type) == :network and String.contains?(Map.get(&1, :description, ""), "community")))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.2, else: 0 end)
 
@@ -358,7 +371,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Thread format suggests thought leadership
     thread_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :format and String.contains?(&1.description, "thread")))
+    |> Enum.filter(&(Map.get(&1, :type) == :format and String.contains?(Map.get(&1, :description, ""), "thread")))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.2, else: 0 end)
 
@@ -377,13 +390,13 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Structured content suggests goal orientation
     structure_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :format and String.contains?(&1.description, "list")))
+    |> Enum.filter(&(Map.get(&1, :type) == :format and String.contains?(Map.get(&1, :description, ""), "list")))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.15, else: 0 end)
 
     # Platform optimization signals
     platform_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :platform and String.contains?(&1.description, "optimized")))
+    |> Enum.filter(&(Map.get(&1, :type) == :platform and String.contains?(Map.get(&1, :description, ""), "optimized")))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.15, else: 0 end)
 
@@ -405,7 +418,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Thread format shows commitment
     thread_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :format and String.contains?(&1.description, "thread")))
+    |> Enum.filter(&(Map.get(&1, :type) == :format and String.contains?(Map.get(&1, :description, ""), "thread")))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.2, else: 0 end)
 
@@ -418,21 +431,21 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
 
     # Trending content participation
     trend_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :trend))
-    |> Enum.map(&(&1.confidence * 0.2))
+    |> Enum.filter(&(Map.get(&1, :type) == :trend))
+    |> Enum.map(&(Map.get(&1, :confidence, 0.5) * 0.2))
     |> Enum.sum()
     |> min(0.3)
 
     # Breaking/urgent content
     timing_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :timing))
-    |> Enum.map(&(&1.confidence * 0.15))
+    |> Enum.filter(&(Map.get(&1, :type) == :timing))
+    |> Enum.map(&(Map.get(&1, :confidence, 0.5) * 0.15))
     |> Enum.sum()
     |> min(0.2)
 
     # Bold claims (high emotional intensity)
     emotional_bonus = weak_signals
-    |> Enum.filter(&(&1.type == :emotional and String.contains?(&1.description, "intensity")))
+    |> Enum.filter(&(Map.get(&1, :type) == :emotional and String.contains?(Map.get(&1, :description, ""), "intensity")))
     |> Enum.any?()
     |> then(fn found -> if found, do: 0.1, else: 0 end)
 

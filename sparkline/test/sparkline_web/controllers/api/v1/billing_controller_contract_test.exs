@@ -258,21 +258,26 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
       if conn.status != 204 do
         response = Jason.decode!(conn.resp_body)
 
-        if Map.has_key?(response, "data") do
-          # Validate schema if response has body
-          assert_openapi_valid!(response, BillingApi.SubscriptionResponse)
+        cond do
+          Map.has_key?(response, "data") ->
+            # Validate schema if response has body
+            assert_openapi_valid!(response, BillingApi.SubscriptionResponse)
 
-          data = response["data"]
-          # Should be cancelled or scheduled for cancellation
-          assert data["status"] in ["cancelled", "active"]
+            data = response["data"]
+            # Should be cancelled or scheduled for cancellation
+            assert data["status"] in ["cancelled", "active"]
 
-          if data["status"] == "active" do
-            assert Map.has_key?(data, "cancel_at_period_end")
-            assert data["cancel_at_period_end"] == true
-          end
-        elsif Map.has_key?(response, "message") do
-          # Success message response
-          assert response["message"] =~ "cancel"
+            if data["status"] == "active" do
+              assert Map.has_key?(data, "cancel_at_period_end")
+              assert data["cancel_at_period_end"] == true
+            end
+
+          Map.has_key?(response, "message") ->
+            # Success message response
+            assert response["message"] =~ "cancel"
+
+          true ->
+            :ok
         end
       end
     end
@@ -294,7 +299,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
       assert conn.status in [200, 400]
 
       if conn.status == 400 do
-        response = assert_error_response!(conn, 400, "already cancelled")
+        _response = assert_error_response!(conn, 400, "already cancelled")
       end
     end
 

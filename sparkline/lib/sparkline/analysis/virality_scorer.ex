@@ -86,10 +86,29 @@ defmodule Sparkline.Analysis.ViralityScorer do
   Takes the output from PrismaticModalities.Manager.from_traits/2 and
   calculates virality subscores and overall viral potential.
   """
-  @spec score(map()) :: map()
+  @spec score(map() | list() | nil) :: map()
+  def score(nil), do: default_virality_result()
+  def score(modality_expressions) when is_list(modality_expressions) do
+    # Handle legacy list format by converting to map
+    # Map.new/1 requires a list of key-value tuples
+    # Use try/rescue to handle invalid list formats safely
+    try do
+      score(Map.new(modality_expressions))
+    rescue
+      ArgumentError -> default_virality_result()
+    end
+  end
   def score(modality_expressions) when is_map(modality_expressions) do
     # Convert module keys to atom keys using our registry
-    normalized = normalize_modality_expressions(modality_expressions)
+    # Wrap normalization in try/rescue to catch any enum errors
+    normalized = try do
+      normalize_modality_expressions(modality_expressions)
+    rescue
+      ArgumentError ->
+        modality_expressions  # Fall back to original if normalization fails
+      _error ->
+        modality_expressions
+    end
 
     # Calculate subscores for each virality category
     emotional_score = calculate_category_score(normalized, :emotional_contagion)
@@ -105,12 +124,16 @@ defmodule Sparkline.Analysis.ViralityScorer do
       engagement_triggers: engagement_score
     })
 
-    # Calculate risk_score: 0.0 when no engagement modalities present (missing vs zero distinction)
-    # Risk should only be high when engagement modalities are explicitly scored high
+    # Calculate risk_score: inverse of engagement score when engagement modalities are present
+    # Note: This is an inverted metric where HIGH engagement = LOW risk score
+    # 0.0 means no risk (high engagement), 1.0 means high risk (low engagement)
+    # When no engagement modalities are measured, default to 0.5 (unknown risk)
     risk_score = if has_engagement_modalities?(normalized) do
+      # Inverted: high engagement (close to 1.0) = low risk (close to 0.0)
       Float.round(1.0 - engagement_score, 3)
     else
-      0.0
+      # No engagement modalities measured = unknown risk (neutral)
+      0.5
     end
 
     %{
@@ -142,7 +165,7 @@ defmodule Sparkline.Analysis.ViralityScorer do
         reach_score: "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
         share_score: "Content shareability score based on narrative structure and presentation quality",
         comment_score: "Emotional engagement potential - not all comments are emotionally driven",
-        risk_score: "Inverse engagement score - may not reflect actual content risk, controversy, or brand safety"
+        risk_score: "INVERTED metric: 0.0 = high engagement (low risk), 1.0 = low engagement (high risk), 0.5 = unknown (no engagement traits measured). Does NOT measure content controversy or brand safety."
       },
       version: "virality_v1",
       limitations: [
@@ -156,20 +179,82 @@ defmodule Sparkline.Analysis.ViralityScorer do
   end
 
   @doc """
+  Scores viral potential directly from trait profile, bypassing PrismaticModalities.Manager.
+
+  Takes trait profile from TraitProfileBuilder.build/2 and maps traits directly to
+  modality expressions for virality scoring.
+  """
+  @spec score_from_traits(map()) :: map()
+  def score_from_traits(trait_profile) when is_map(trait_profile) do
+    # Map traits to modality expressions directly
+    modality_expressions = %{
+      # Emotional Contagion category
+      emotional_contagion: trait_profile[:neuroticism] || 0.5,
+      emotional_authenticity: trait_profile[:openness] || 0.5,
+      joy_expression: trait_profile[:enthusiasm] || 0.5,
+      surprise_reactions: (trait_profile[:openness] || 0.5) * 0.8,
+      energy_display: trait_profile[:extraversion] || 0.5,
+
+      # Social Amplification category
+      social_initiation: trait_profile[:extraversion] || 0.5,
+      influence_tactics: trait_profile[:assertiveness] || 0.5,
+      group_contribution: trait_profile[:agreeableness] || 0.5,
+      trust_building: trait_profile[:warmth] || 0.5,
+      recognition_seeking: trait_profile[:achievement_orientation] || 0.5,
+
+      # Content Shareability category
+      storytelling: trait_profile[:creativity] || 0.5,
+      humor: (trait_profile[:openness] || 0.5) * 0.9,
+      wisdom_expression: trait_profile[:analytical_thinking] || 0.5,
+      teaching_approach: trait_profile[:leadership] || 0.5,
+      metaphor_usage: trait_profile[:creativity] || 0.5,
+
+      # Engagement Triggers category
+      question_formulation: trait_profile[:curiosity] || 0.5,
+      alternative_consideration: trait_profile[:openness] || 0.5,
+      problem_reframing: trait_profile[:analytical_thinking] || 0.5,
+      competition_engagement: trait_profile[:achievement_orientation] || 0.5,
+      creative_risk_taking: trait_profile[:risk_taking] || 0.5,
+
+      # Supporting modalities
+      confidence_expression: trait_profile[:social_confidence] || 0.5,
+      expertise_demonstration: trait_profile[:conscientiousness] || 0.5,
+      risk_assessment: (1.0 - (trait_profile[:risk_taking] || 0.5)),  # Inverse
+      stress_expression: trait_profile[:neuroticism] || 0.5,
+      resilience_display: (1.0 - (trait_profile[:neuroticism] || 0.5)),  # Inverse
+      success_celebration: trait_profile[:achievement_orientation] || 0.5,
+      original_ideas: trait_profile[:creativity] || 0.5
+    }
+
+    # Use existing score function with mapped modalities
+    # Wrap in try/rescue to prevent ArgumentError from bubbling up
+    try do
+      score(modality_expressions)
+    rescue
+      ArgumentError -> default_virality_result()
+      _ -> default_virality_result()
+    end
+  end
+
+  @doc """
   Generates virality insights based on scores.
   """
-  @spec generate_insights(map()) :: list(String.t())
-  def generate_insights(virality_result) do
+  @spec generate_insights(map() | nil) :: list(String.t())
+  def generate_insights(nil), do: ["Unable to generate virality insights"]
+  def generate_insights(virality_result) when is_map(virality_result) do
     insights = []
 
-    # Overall potential insight
-    insights = insights ++ [overall_insight(virality_result.viral_potential)]
+    # Safely access viral_potential with default
+    viral_potential = Map.get(virality_result, :viral_potential, 0.0)
+    insights = insights ++ [overall_insight(viral_potential)]
 
     # Dominant category insight
-    insights = insights ++ [category_insight(virality_result.dominant_category)]
+    dominant_category = Map.get(virality_result, :dominant_category)
+    insights = insights ++ [category_insight(dominant_category)]
 
     # Weakness insights
-    weak_categories = find_weak_categories(virality_result.subscores)
+    subscores = Map.get(virality_result, :subscores, %{})
+    weak_categories = find_weak_categories(subscores)
     insights = if length(weak_categories) > 0 do
       insights ++ [weakness_insight(weak_categories)]
     else
@@ -177,17 +262,19 @@ defmodule Sparkline.Analysis.ViralityScorer do
     end
 
     # Top modalities driving virality
-    top_modalities = virality_result.modality_scores
+    modality_scores = Map.get(virality_result, :modality_scores, %{})
+    top_modalities = modality_scores
     |> Enum.sort_by(fn {_k, v} -> v end, :desc)
     |> Enum.take(3)
     |> Enum.map(fn {k, _v} -> k end)
 
     insights ++ [modality_insight(top_modalities)]
   end
+  def generate_insights(_), do: ["Unable to generate virality insights"]
 
   # Private functions
 
-  defp normalize_modality_expressions(expressions) do
+  defp normalize_modality_expressions(expressions) when is_map(expressions) or is_list(expressions) do
     expressions
     |> Enum.reduce(%{}, fn
       # Handle atom keys with float values directly (for testing)
@@ -216,6 +303,11 @@ defmodule Sparkline.Analysis.ViralityScorer do
       _, acc ->
         acc
     end)
+  end
+
+  # Fallback for invalid input types - return empty map
+  defp normalize_modality_expressions(_invalid_input) do
+    %{}
   end
 
   defp calculate_category_score(modality_scores, category) do
@@ -441,5 +533,32 @@ defmodule Sparkline.Analysis.ViralityScorer do
     |> Enum.map(fn {k, _v} -> k end)
 
     Enum.any?(engagement_modalities, &Map.has_key?(modality_scores, &1))
+  end
+
+  defp default_virality_result do
+    %{
+      viral_potential: 0.5,
+      subscores: %{
+        emotional_contagion: 0.5,
+        social_amplification: 0.5,
+        content_shareability: 0.5,
+        engagement_triggers: 0.5
+      },
+      reach_score: 0.5,
+      share_score: 0.5,
+      comment_score: 0.5,
+      risk_score: 0.5,
+      modality_scores: %{},
+      active_modalities: 0,
+      dominant_category: :balanced,
+      weights_applied: %{},
+      confidence: 0.3,
+      semantics: %{
+        reach_score: "Proxy for social amplification capability",
+        share_score: "Content shareability score",
+        comment_score: "Emotional contagion trigger potential",
+        risk_score: "Inverted engagement metric"
+      }
+    }
   end
 end

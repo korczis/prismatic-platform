@@ -27,6 +27,8 @@ ExUnit.start(
 # Load support files
 Code.require_file("support/factory.ex", __DIR__)
 Code.require_file("support/mocks.ex", __DIR__)
+Code.require_file("support/fixtures/auth_fixtures.ex", __DIR__)
+Code.require_file("support/fixtures/workspace_fixtures.ex", __DIR__)
 
 # Configure Mox
 Application.ensure_all_started(:mox)
