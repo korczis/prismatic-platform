@@ -506,7 +506,7 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrix do
         resources: %{effort: :standard, expertise: :it_operations}
       }
     ]
-    |> Enum.filter(fn phase -> length(phase.items) > 0 end)
+    |> Enum.filter(fn phase -> match?([_ | _], phase.items) end)
   end
 
   defp calculate_total_duration(phases) do
@@ -562,8 +562,8 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrix do
     cond do
       critical > 5 -> "6+ months"
       critical > 0 or high > 10 -> "3-6 months"
-      high > 0 or length(gaps) > 20 -> "2-3 months"
-      length(gaps) > 0 -> "1-2 months"
+      high > 0 or Enum.count(gaps) > 20 -> "2-3 months"
+      match?([_ | _], gaps) -> "1-2 months"
       true -> "Compliant"
     end
   end

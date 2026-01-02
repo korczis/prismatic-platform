@@ -393,7 +393,7 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
 
             # Process deltas if available
             case result do
-              {:ok, %{deltas: deltas}} when length(deltas) > 0 ->
+              {:ok, %{deltas: [_ | _] = deltas}} ->
                 workspace_deltas = Map.get(deltas_acc, workspace_id, [])
                 new_workspace_deltas = deltas ++ workspace_deltas |> Enum.take(500)  # Keep last 500
                 new_deltas = Map.put(deltas_acc, workspace_id, new_workspace_deltas)
