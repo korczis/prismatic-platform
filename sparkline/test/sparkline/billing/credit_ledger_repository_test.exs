@@ -3,7 +3,6 @@ defmodule Sparkline.Billing.CreditLedgerRepositoryTest do
   use Sparkline.DataCase, async: false
 
   alias Sparkline.Billing.CreditLedgerRepository
-  alias Sparkline.Workspace.Workspace, as: WorkspaceSchema
 
   describe "get_balance/1" do
     test "returns zero for new workspace" do
@@ -55,7 +54,7 @@ defmodule Sparkline.Billing.CreditLedgerRepositoryTest do
 
     test "stores metadata and reference information" do
       workspace = insert(:workspace)
-      metadata = %{payment_method: "card", invoice_id: "inv_123"}
+      metadata = %{"payment_method" => "card", "invoice_id" => "inv_123"}
 
       {:ok, _} =
         CreditLedgerRepository.add_credit(
@@ -79,7 +78,7 @@ defmodule Sparkline.Billing.CreditLedgerRepositoryTest do
 
     test "handles idempotency key" do
       workspace = insert(:workspace)
-      idempotency_key = "unique_key_123"
+      idempotency_key = "unique_key_#{System.unique_integer()}"
 
       # First attempt succeeds
       assert {:ok, _} =
@@ -283,7 +282,6 @@ defmodule Sparkline.Billing.CreditLedgerRepositoryTest do
 
   # Helper functions
   defp insert(:workspace) do
-    import Sparkline.Factory, except: [insert: 1]
     Sparkline.Factory.insert(:workspace)
   end
 end

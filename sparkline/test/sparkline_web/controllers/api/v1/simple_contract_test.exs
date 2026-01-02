@@ -8,7 +8,7 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
   use SparklineWeb.ConnCase
 
   import Mox
-  import SparklineWeb.OpenApiHelpers
+  import SparklineWeb.TestOpenApiHelpers
 
   setup :verify_on_exit!
 

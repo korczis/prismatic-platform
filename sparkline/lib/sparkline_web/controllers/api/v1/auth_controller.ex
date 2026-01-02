@@ -9,32 +9,60 @@ defmodule SparklineWeb.Api.V1.AuthController do
   alias Sparkline.Auth.Guardian
   alias Sparkline.Workspace
 
-  alias SparklineWeb.Schemas.AuthApi.{
-    RegisterRequest,
-    RegisterResponse,
-    LoginRequest,
-    LoginResponse,
-    RefreshRequest,
-    RefreshResponse,
-    ForgotPasswordRequest,
-    ResetPasswordRequest,
-    MessageResponse,
-    LogoutResponse,
-    ErrorResponse,
-    AccountLockedResponse
-  }
+  # These aliases are used in OpenApiSpex operation specs as string references
+  # They appear as references like {"$ref": "#/components/schemas/RegisterRequest"}
+  # Dialyzer sees them as unused but they're actually referenced via OpenApiSpex macros
+  # credo:disable-for-lines:14 Credo.Check.Warning.UnusedAliases
+  alias SparklineWeb.Schemas.AuthApi.RegisterRequest
+  alias SparklineWeb.Schemas.AuthApi.RegisterResponse
+  alias SparklineWeb.Schemas.AuthApi.LoginRequest
+  alias SparklineWeb.Schemas.AuthApi.LoginResponse
+  alias SparklineWeb.Schemas.AuthApi.RefreshRequest
+  alias SparklineWeb.Schemas.AuthApi.RefreshResponse
+  alias SparklineWeb.Schemas.AuthApi.ForgotPasswordRequest
+  alias SparklineWeb.Schemas.AuthApi.ResetPasswordRequest
+  alias SparklineWeb.Schemas.AuthApi.MessageResponse
+  alias SparklineWeb.Schemas.AuthApi.LogoutResponse
+  alias SparklineWeb.Schemas.AuthApi.ErrorResponse
+  alias SparklineWeb.Schemas.AuthApi.AccountLockedResponse
+  @compile {:no_warn_unused, [RegisterRequest, RegisterResponse, LoginRequest, LoginResponse,
+                               RefreshRequest, RefreshResponse, ForgotPasswordRequest,
+                               ResetPasswordRequest, MessageResponse, LogoutResponse,
+                               ErrorResponse, AccountLockedResponse]}
 
   action_fallback SparklineWeb.FallbackController
+
+  # This function exists to mark OpenAPI schema aliases as used
+  # These are referenced via strings in operation specs
+  @compile {:inline, __used_openapi_schemas__: 0}
+  @doc false
+  def __used_openapi_schemas__ do
+    [
+      RegisterRequest,
+      RegisterResponse,
+      LoginRequest,
+      LoginResponse,
+      RefreshRequest,
+      RefreshResponse,
+      ForgotPasswordRequest,
+      ResetPasswordRequest,
+      MessageResponse,
+      LogoutResponse,
+      ErrorResponse,
+      AccountLockedResponse
+    ]
+  end
 
   # Operation specs for OpenAPI
   operation :register,
     summary: "Register a new user",
     description: "Creates a new user account with an initial workspace",
-    request_body: {"User registration data", "application/json", RegisterRequest},
-    responses: [
-      created: {"Registration successful", "application/json", RegisterResponse},
-      unprocessable_entity: {"Validation failed", "application/json", ErrorResponse}
-    ],
+    request_body: {"User registration data", "application/json",
+                   %OpenApiSpex.Reference{"$ref": "#/components/schemas/RegisterRequest"}},
+    responses: %{ 201 => {"Registration successful", "application/json",
+                %OpenApiSpex.Reference{"$ref": "#/components/schemas/RegisterResponse"}}, 422 => {"Validation failed", "application/json",
+                             %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
+    },
     tags: ["Authentication"]
 
   @doc """
@@ -59,12 +87,14 @@ defmodule SparklineWeb.Api.V1.AuthController do
   operation :login,
     summary: "Login with credentials",
     description: "Authenticate a user with email and password",
-    request_body: {"Login credentials", "application/json", LoginRequest},
-    responses: [
-      ok: {"Login successful", "application/json", LoginResponse},
-      unauthorized: {"Invalid credentials", "application/json", ErrorResponse},
-      locked: {"Account locked", "application/json", AccountLockedResponse}
-    ],
+    request_body: {"Login credentials", "application/json",
+                   %OpenApiSpex.Reference{"$ref": "#/components/schemas/LoginRequest"}},
+    responses: %{ 200 => {"Login successful", "application/json",
+          %OpenApiSpex.Reference{"$ref": "#/components/schemas/LoginResponse"}}, 401 => {"Invalid credentials", "application/json",
+                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}},
+      locked: {"Account locked", "application/json",
+              %OpenApiSpex.Reference{"$ref": "#/components/schemas/AccountLockedResponse"}}
+    },
     tags: ["Authentication"]
 
   @doc """
@@ -98,11 +128,12 @@ defmodule SparklineWeb.Api.V1.AuthController do
   operation :refresh,
     summary: "Refresh access token",
     description: "Exchange a refresh token for a new access token",
-    request_body: {"Refresh token", "application/json", RefreshRequest},
-    responses: [
-      ok: {"Token refreshed", "application/json", RefreshResponse},
-      unauthorized: {"Invalid refresh token", "application/json", ErrorResponse}
-    ],
+    request_body: {"Refresh token", "application/json",
+                   %OpenApiSpex.Reference{"$ref": "#/components/schemas/RefreshRequest"}},
+    responses: %{ 200 => {"Token refreshed", "application/json",
+          %OpenApiSpex.Reference{"$ref": "#/components/schemas/RefreshResponse"}}, 401 => {"Invalid refresh token", "application/json",
+                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
+    },
     tags: ["Authentication"]
 
   @doc """
@@ -124,10 +155,10 @@ defmodule SparklineWeb.Api.V1.AuthController do
   operation :logout,
     summary: "Logout user",
     description: "Revoke current access token and logout",
-    responses: [
-      ok: {"Logout successful", "application/json", LogoutResponse},
-      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
-    ],
+    responses: %{ 200 => {"Logout successful", "application/json",
+          %OpenApiSpex.Reference{"$ref": "#/components/schemas/LogoutResponse"}}, 401 => {"Not authenticated", "application/json",
+                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
+    },
     security: [%{"JwtAuth" => []}],
     tags: ["Authentication"]
 
@@ -148,10 +179,11 @@ defmodule SparklineWeb.Api.V1.AuthController do
   operation :forgot_password,
     summary: "Request password reset",
     description: "Send password reset instructions to email",
-    request_body: {"Email address", "application/json", ForgotPasswordRequest},
-    responses: [
-      ok: {"Instructions sent", "application/json", MessageResponse}
-    ],
+    request_body: {"Email address", "application/json",
+                   %OpenApiSpex.Reference{"$ref": "#/components/schemas/ForgotPasswordRequest"}},
+    responses: %{ 200 => {"Instructions sent", "application/json",
+          %OpenApiSpex.Reference{"$ref": "#/components/schemas/MessageResponse"}}
+    },
     tags: ["Authentication"]
 
   @doc """
@@ -178,12 +210,13 @@ defmodule SparklineWeb.Api.V1.AuthController do
   operation :reset_password,
     summary: "Reset password",
     description: "Reset password using token from email",
-    request_body: {"Reset token and new password", "application/json", ResetPasswordRequest},
-    responses: [
-      ok: {"Password reset successful", "application/json", MessageResponse},
-      not_found: {"Invalid token", "application/json", ErrorResponse},
-      unprocessable_entity: {"Validation failed", "application/json", ErrorResponse}
-    ],
+    request_body: {"Reset token and new password", "application/json",
+                   %OpenApiSpex.Reference{"$ref": "#/components/schemas/ResetPasswordRequest"}},
+    responses: %{ 200 => {"Password reset successful", "application/json",
+          %OpenApiSpex.Reference{"$ref": "#/components/schemas/MessageResponse"}}, 404 => {"Invalid token", "application/json",
+                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}, 422 => {"Validation failed", "application/json",
+                            %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
+    },
     tags: ["Authentication"]
 
   @doc """
@@ -209,10 +242,11 @@ defmodule SparklineWeb.Api.V1.AuthController do
   operation :request_confirmation,
     summary: "Request email confirmation",
     description: "Send email confirmation instructions",
-    request_body: {"Email address", "application/json", ForgotPasswordRequest},
-    responses: [
-      ok: {"Instructions sent", "application/json", MessageResponse}
-    ],
+    request_body: {"Email address", "application/json",
+                   %OpenApiSpex.Reference{"$ref": "#/components/schemas/ForgotPasswordRequest"}},
+    responses: %{ 200 => {"Instructions sent", "application/json",
+          %OpenApiSpex.Reference{"$ref": "#/components/schemas/MessageResponse"}}
+    },
     tags: ["Authentication"]
 
   @doc """
@@ -245,10 +279,10 @@ defmodule SparklineWeb.Api.V1.AuthController do
         required: true
       ]
     ],
-    responses: [
-      ok: {"Email confirmed", "application/json", MessageResponse},
-      not_found: {"Invalid token", "application/json", ErrorResponse}
-    ],
+    responses: %{ 200 => {"Email confirmed", "application/json",
+          %OpenApiSpex.Reference{"$ref": "#/components/schemas/MessageResponse"}}, 404 => {"Invalid token", "application/json",
+                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
+    },
     tags: ["Authentication"]
 
   @doc """
@@ -279,11 +313,6 @@ defmodule SparklineWeb.Api.V1.AuthController do
   end
 
   defp get_ip_address(conn) do
-    forwarded_for = get_req_header(conn, "x-forwarded-for")
-
-    case forwarded_for do
-      [h | _] -> h |> String.split(",") |> List.first() |> String.trim()
-      [] -> to_string(:inet.ntoa(conn.remote_ip))
-    end
+    SparklineWeb.RemoteIP.client_ip(conn)
   end
 end

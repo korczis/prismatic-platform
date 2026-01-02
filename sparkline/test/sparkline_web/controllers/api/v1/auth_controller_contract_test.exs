@@ -7,7 +7,7 @@ defmodule SparklineWeb.Api.V1.AuthControllerContractTest do
   """
   use SparklineWeb.ConnCase, async: false
 
-  import SparklineWeb.OpenApiHelpers
+  import SparklineWeb.TestOpenApiHelpers
 
   alias Sparkline.Auth
   alias Sparkline.Auth.User

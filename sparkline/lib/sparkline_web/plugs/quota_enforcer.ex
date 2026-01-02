@@ -18,6 +18,7 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
   import Phoenix.Controller
 
   alias Sparkline.Billing
+  alias Sparkline.Billing.LedgerIntegration
 
   require Logger
 
@@ -67,6 +68,60 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
   end
 
   defp check_and_enforce(conn, workspace, event_type) do
+    # For analysis events, use atomic credit consumption
+    if event_type in ["analysis", "analyze"] do
+      check_and_consume_credits(conn, workspace, event_type)
+    else
+      # For other event types, use traditional quota check
+      check_traditional_quota(conn, workspace, event_type)
+    end
+  end
+
+  defp check_and_consume_credits(conn, workspace, event_type) do
+    # Generate unique request ID for idempotent consumption
+    request_id =
+      conn.assigns[:request_id] ||
+      "req_#{System.unique_integer([:positive])}"
+
+    try do
+      # Atomically consume 1 credit for analysis
+      LedgerIntegration.consume_credits!(workspace.id, request_id,
+        description: "Analysis performed via API")
+
+      # Add credit consumption info to assigns for logging
+      conn
+      |> assign(:credits_consumed, 1)
+      |> assign(:request_id, request_id)
+      |> record_credit_consumption_async(workspace, event_type, request_id)
+
+    rescue
+      Sparkline.Billing.InsufficientCreditsException ->
+        Logger.info("Insufficient credits for workspace #{workspace.id}")
+
+        conn
+        |> put_status(:payment_required)
+        |> json(%{
+          error: "insufficient_credits",
+          message: "You don't have enough credits to perform this analysis",
+          details: %{
+            required_credits: 1,
+            event_type: event_type
+          },
+          upgrade_url: "/billing/plans"
+        })
+        |> halt()
+
+      error ->
+        Logger.error("Credit consumption failed: #{inspect(error)}")
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{error: "Credit system temporarily unavailable"})
+        |> halt()
+    end
+  end
+
+  defp check_traditional_quota(conn, workspace, event_type) do
     case Billing.check_usage_quota(workspace, event_type) do
       {:ok, :within_quota, details} ->
         # Add quota details to assigns for logging
@@ -100,6 +155,32 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
         |> json(%{error: "Failed to check quota"})
         |> halt()
     end
+  end
+
+  defp record_credit_consumption_async(conn, workspace, event_type, request_id) do
+    # Record additional audit info in background
+    Task.start(fn ->
+      metadata = %{
+        user_id: conn.assigns[:current_user] && conn.assigns[:current_user].id,
+        api_key_id: conn.assigns[:current_api_key] && conn.assigns[:current_api_key].id,
+        ip_address: get_peer_ip(conn),
+        user_agent: get_req_header(conn, "user-agent") |> List.first(),
+        request_id: request_id,
+        event_type: event_type,
+        credits_consumed: 1
+      }
+
+      # Create audit trail using existing billing audit system
+      case Billing.create_audit_log(workspace, "credit.consumed_via_api", metadata) do
+        {:ok, _} ->
+          Logger.debug("Credit consumption audit logged", workspace_id: workspace.id, request_id: request_id)
+
+        {:error, reason} ->
+          Logger.error("Failed to log credit consumption audit: #{inspect(reason)}")
+      end
+    end)
+
+    conn
   end
 
   defp record_usage_async(conn, workspace, event_type) do

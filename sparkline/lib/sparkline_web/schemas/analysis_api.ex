@@ -301,6 +301,196 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
     })
   end
 
+  defmodule AnalysisTraits do
+    @moduledoc """
+    Detailed personality and behavioral traits extracted from content.
+    Provides granular trait scores across multiple categories for understanding
+    content psychology and predicting engagement patterns.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "AnalysisTraits",
+      description: "Personality and behavioral traits analysis",
+      type: :object,
+      properties: %{
+        virality_score: %Schema{
+          type: [:number, :null],
+          nullable: true,
+          minimum: 0.0,
+          maximum: 1.0,
+          description: "Predicted viral potential based on trait analysis",
+          example: 0.75
+        },
+        personality_traits: %Schema{
+          type: :object,
+          description: "Big Five personality traits",
+          properties: %{
+            openness: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            conscientiousness: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            extraversion: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            agreeableness: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            neuroticism: %Schema{type: :number, minimum: 0.0, maximum: 1.0}
+          }
+        },
+        communication_traits: %Schema{
+          type: :object,
+          description: "Communication style indicators",
+          properties: %{
+            assertiveness: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            enthusiasm: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            warmth: %Schema{type: :number, minimum: 0.0, maximum: 1.0}
+          }
+        },
+        cognitive_traits: %Schema{
+          type: :object,
+          description: "Cognitive processing style",
+          properties: %{
+            analytical_thinking: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            creativity: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            curiosity: %Schema{type: :number, minimum: 0.0, maximum: 1.0}
+          }
+        },
+        social_traits: %Schema{
+          type: :object,
+          description: "Social interaction patterns",
+          properties: %{
+            social_confidence: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            empathy: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            leadership: %Schema{type: :number, minimum: 0.0, maximum: 1.0}
+          }
+        },
+        dominant_traits: %Schema{
+          type: :array,
+          description: "Top 3 most prominent traits",
+          items: %Schema{
+            type: :object,
+            properties: %{
+              trait: %Schema{type: :string, description: "Trait name"},
+              score: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+              category: %Schema{
+                type: :string,
+                enum: ["personality", "communication", "cognitive", "social", "task", "other"]
+              }
+            }
+          }
+        },
+        trait_confidence: %Schema{
+          type: [:number, :null],
+          nullable: true,
+          minimum: 0.0,
+          maximum: 1.0,
+          description: "Confidence in trait analysis based on consistency",
+          example: 0.82
+        }
+      }
+    })
+  end
+
+  defmodule TraitAnalysis do
+    @moduledoc """
+    Trait-based virality analysis results.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "TraitAnalysis",
+      description: "Psychological trait-based virality analysis with canonical scores",
+      type: :object,
+      properties: %{
+        viral_potential: %Schema{
+          type: :number,
+          minimum: 0.0,
+          maximum: 1.0,
+          description: "Overall viral potential score",
+          example: 0.72
+        },
+        subscores: %Schema{
+          type: :object,
+          properties: %{
+            emotional_contagion: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            social_amplification: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            content_shareability: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
+            engagement_triggers: %Schema{type: :number, minimum: 0.0, maximum: 1.0}
+          },
+          description: "Domain-specific virality subscores"
+        },
+        reach_score: %Schema{
+          type: :number,
+          minimum: 0.0,
+          maximum: 1.0,
+          description: "Canonical reach score (proxy for social amplification)",
+          example: 0.78
+        },
+        share_score: %Schema{
+          type: :number,
+          minimum: 0.0,
+          maximum: 1.0,
+          description: "Canonical share score (content shareability)",
+          example: 0.85
+        },
+        comment_score: %Schema{
+          type: :number,
+          minimum: 0.0,
+          maximum: 1.0,
+          description: "Canonical comment score (emotional engagement potential)",
+          example: 0.66
+        },
+        risk_score: %Schema{
+          type: :number,
+          minimum: 0.0,
+          maximum: 1.0,
+          description: "Canonical risk score (inverse engagement - high engagement = low numeric score)",
+          example: 0.35
+        },
+        semantics: %Schema{
+          type: :object,
+          properties: %{
+            reach_score: %Schema{type: :string},
+            share_score: %Schema{type: :string},
+            comment_score: %Schema{type: :string},
+            risk_score: %Schema{type: :string}
+          },
+          description: "Semantic documentation explaining what each canonical key represents",
+          example: %{
+            reach_score: "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
+            risk_score: "Inverse engagement score - may not reflect actual content risk, controversy, or brand safety"
+          }
+        },
+        version: %Schema{
+          type: :string,
+          description: "Scoring contract version identifier",
+          example: "virality_v1"
+        },
+        limitations: %Schema{
+          type: :array,
+          items: %Schema{type: :string},
+          description: "Documented scoring constraints and limitations",
+          example: [
+            "Canonical scores are semantic approximations mapped from domain-specific subscores",
+            "Risk score uses inverted engagement logic (high engagement = low numeric score)"
+          ]
+        },
+        confidence: %Schema{
+          type: :number,
+          minimum: 0.0,
+          maximum: 1.0,
+          description: "Confidence in trait analysis results",
+          example: 0.82
+        },
+        active_modalities: %Schema{
+          type: :integer,
+          minimum: 0,
+          description: "Number of active psychological modalities detected",
+          example: 12
+        },
+        dominant_category: %Schema{
+          type: :string,
+          description: "Dominant virality category",
+          example: "emotional_contagion"
+        }
+      }
+    })
+  end
+
   defmodule VisionAnalysis do
     @moduledoc """
     Vision analysis results for image content.
@@ -510,6 +700,20 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
             %Schema{type: :null}
           ],
           description: "Vision analysis results (when image provided)"
+        },
+        trait_analysis: %Schema{
+          anyOf: [
+            SparklineWeb.Schemas.AnalysisApi.TraitAnalysis,
+            %Schema{type: :null}
+          ],
+          description: "Psychological trait-based virality analysis (when PrismaticModalities available)"
+        },
+        analysis_traits: %Schema{
+          anyOf: [
+            SparklineWeb.Schemas.AnalysisApi.AnalysisTraits,
+            %Schema{type: :null}
+          ],
+          description: "Detailed personality and behavioral traits extracted from content"
         }
       }
     })

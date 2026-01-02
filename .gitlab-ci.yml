@@ -3,20 +3,13 @@
 # =============================================================================
 #
 # UNIFIED DEVELOPER WORKFLOW
-# This CI pipeline uses the same canonical commands as local development:
-#
 #   Local                  CI
 #   ─────                  ──
 #   just precommit    →    quality:check (mix check.precommit)
 #   just ci           →    quality:ci (mix check.ci)
 #
 # ARCHITECTURE
-# The pipeline is modular with templates in .gitlab-ci/ directory:
-#   - templates.yml  - Base templates and caches
-#   - quality.yml    - Quality gates (format, compile, credo, test)
-#   - test.yml       - Parallel test execution
-#   - deploy.yml     - Canary deployment with auto-rollback
-#   - monitoring.yml - Performance benchmarks, security audit, health verification
+# Modular pipeline with templates in .gitlab-ci/
 #
 # UNIVERSE ECHO ENHANCEMENT - Production Infrastructure Excellence (2025-12-05)
 # =============================================================================
@@ -25,15 +18,20 @@ include:
   - local: '.gitlab-ci/templates.yml'
   - local: '.gitlab-ci/quality.yml'
   - local: '.gitlab-ci/test.yml'
-  - local: '.gitlab-ci/integration.yml'  # 3NL + AIAD + GitLab + Claude Integration
+  - local: '.gitlab-ci/integration.yml'
   - local: '.gitlab-ci/deploy.yml'
   - local: '.gitlab-ci/monitoring.yml'
-  - local: '.gitlab-ci/evolution.yml'  # AIAD Evolution & Healing
-  - local: '.gitlab-ci/six-sigma.yml'  # AIAD SIX SIGMA Quality Enforcement
-  - local: '.gitlab-ci/tamper-guard.yml'  # AIAD SIX SIGMA PSYCHO MODE Tamper Protection
-  - local: '.gitlab-ci/no-verify-detector.yml'  # AIAD SIX SIGMA PSYCHO MODE --no-verify Prohibition
+  - local: '.gitlab-ci/evolution.yml'
+  - local: '.gitlab-ci/six-sigma.yml'
+  - local: '.gitlab-ci/tamper-guard.yml'
+  - local: '.gitlab-ci/no-verify-detector.yml'
+
+# =============================================================================
+# Pipeline Stages
+# =============================================================================
 
 stages:
+  - .pre
   - quality
   - test
   - build
@@ -47,17 +45,21 @@ stages:
 
 variables:
   MIX_ENV: "test"
+
   # Database
   POSTGRES_DB: "prismatic_test"
   POSTGRES_USER: "postgres"
   POSTGRES_PASSWORD: "postgres"
   DATABASE_URL: "ecto://postgres:postgres@postgres/prismatic_test"
+
   # Meilisearch
   MEILISEARCH_HOST: "http://meilisearch:7700"
   MEILISEARCH_API_KEY: "test-master-key"
+
   # Test secrets
   SECRET_KEY_BASE: "***REMOVED***"
   MCP_API_KEY: "test-mcp-token-for-automated-testing-fixed-value-48-bytes"
+
   # Disable external APIs in CI
   OPENAI_API_KEY: "test-api-key"
   ANTHROPIC_API_KEY: "test-api-key"
@@ -66,7 +68,7 @@ default:
   image: elixir:1.17-otp-27
 
 # =============================================================================
-# Cache Warmup (Scheduled)
+# Cache Warmup (Scheduled / Default Branch)
 # =============================================================================
 
 warmup:deps:
@@ -85,7 +87,7 @@ warmup:deps:
         - "apps/*/mix.exs"
 
 # =============================================================================
-# Audit Stage - Source Code Snapshots
+# Audit Stage - Source Code Snapshots (HAWKEYE)
 # =============================================================================
 
 hawkeye_snapshot:
@@ -93,15 +95,35 @@ hawkeye_snapshot:
   extends:
     - .elixir_base
     - .cache_deps
-  script:
+
+  before_script:
     - echo "🎯 HAWKEYE Snapshot Generator - CI Mode"
-    - echo "📦 Creating shareable source code snapshot..."
+    - echo "Commit: ${CI_COMMIT_SHORT_SHA}"
+    - echo "Branch: ${CI_COMMIT_REF_NAME}"
+    - echo "Pipeline: ${CI_PIPELINE_ID}"
+
+  script:
     - mix deps.get --only prod
     - mix snapshot --ci --minimal
-    - echo "✅ Snapshot generation complete"
-    - ls -la _handoff/
-    - echo "📊 Archive details:"
-    - ls -lh _handoff/*.zip
+
+  after_script:
+    - |
+      mkdir -p _handoff
+      touch _handoff/.snapshot_vars
+
+      if ls _handoff/hawkeye_source_snapshot_*.zip >/dev/null 2>&1; then
+        SNAPSHOT_FILE=$(ls _handoff/hawkeye_source_snapshot_*.zip | head -1)
+        SNAPSHOT_SIZE=$(stat -f%z "$SNAPSHOT_FILE" 2>/dev/null || stat -c%s "$SNAPSHOT_FILE")
+        SNAPSHOT_SIZE_MB=$((SNAPSHOT_SIZE / 1024 / 1024))
+
+        echo "SNAPSHOT_FILE=${SNAPSHOT_FILE}" > _handoff/.snapshot_vars
+        echo "SNAPSHOT_SIZE_MB=${SNAPSHOT_SIZE_MB}" >> _handoff/.snapshot_vars
+
+        echo "📊 Final snapshot: ${SNAPSHOT_FILE} (${SNAPSHOT_SIZE_MB}MB)"
+      else
+        echo "No snapshot archive generated"
+      fi
+
   artifacts:
     name: "hawkeye_snapshot_${CI_COMMIT_SHORT_SHA}_${CI_PIPELINE_ID}"
     paths:
@@ -111,29 +133,21 @@ hawkeye_snapshot:
     expire_in: 7 days
     reports:
       dotenv: _handoff/.snapshot_vars
-  when: manual
+
   allow_failure: true
+
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
     - if: '$CI_MERGE_REQUEST_IID'
-  before_script:
-    - echo "Starting HAWKEYE snapshot generation..."
-    - echo "Commit: ${CI_COMMIT_SHORT_SHA}"
-    - echo "Branch: ${CI_COMMIT_REF_NAME}"
-    - echo "Pipeline: ${CI_PIPELINE_ID}"
-  after_script:
-    - |
-      if [ -f _handoff/hawkeye_source_snapshot_*.zip ]; then
-        SNAPSHOT_FILE=$(ls _handoff/hawkeye_source_snapshot_*.zip | head -1)
-        SNAPSHOT_SIZE=$(stat -f%z "$SNAPSHOT_FILE" 2>/dev/null || stat -c%s "$SNAPSHOT_FILE")
-        SNAPSHOT_SIZE_MB=$((SNAPSHOT_SIZE / 1024 / 1024))
-        echo "SNAPSHOT_FILE=${SNAPSHOT_FILE}" > _handoff/.snapshot_vars
-        echo "SNAPSHOT_SIZE_MB=${SNAPSHOT_SIZE_MB}" >> _handoff/.snapshot_vars
-        echo "📊 Final snapshot: ${SNAPSHOT_FILE} (${SNAPSHOT_SIZE_MB}MB)"
-      fi
+      when: manual
+
+# =============================================================================
+# Nightly Snapshot (Scheduled, Always Runs)
+# =============================================================================
 
 hawkeye_snapshot_nightly:
   extends: hawkeye_snapshot
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-  when: always
+      when: always

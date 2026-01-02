@@ -69,7 +69,7 @@ defmodule SparklineWeb.Schemas.BillingApi do
         event_type: %Schema{
           type: :string,
           description: "Event type to check quota for",
-          enum: ["analysis", "api_calls", "storage", "uploads", "collaborators"],
+          enum: ["analysis", "image_analysis", "video_analysis"],
           example: "analysis"
         }
       }
@@ -291,6 +291,157 @@ defmodule SparklineWeb.Schemas.BillingApi do
           exp_year: 2028,
           cvc: "123"
         }
+      }
+    })
+  end
+
+  defmodule DodoWebhookRequest do
+    @moduledoc """
+    Request schema for Dodo payment provider webhook.
+
+    Handles payment events from Dodo billing provider.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "DodoWebhookRequest",
+      description: "Dodo payment webhook payload",
+      type: :object,
+      required: [:event_id, :event_type, :workspace_id],
+      properties: %{
+        event_id: %Schema{
+          type: :string,
+          description: "Unique event identifier",
+          example: "evt_1234567890"
+        },
+        event_type: %Schema{
+          type: :string,
+          enum: ["payment.succeeded", "payment.failed", "payment.refunded"],
+          description: "Type of payment event",
+          example: "payment.succeeded"
+        },
+        workspace_id: %Schema{
+          type: :string,
+          format: :uuid,
+          description: "Target workspace UUID",
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        },
+        payment_id: %Schema{
+          type: :string,
+          description: "Payment transaction identifier",
+          example: "pay_1234567890"
+        },
+        plan_id: %Schema{
+          type: :string,
+          description: "Plan identifier for the purchase",
+          example: "professional",
+          nullable: true
+        },
+        amount: %Schema{
+          type: :integer,
+          description: "Payment amount in cents",
+          example: 9900,
+          minimum: 0
+        },
+        currency: %Schema{
+          type: :string,
+          description: "ISO 4217 currency code",
+          example: "usd"
+        },
+        failure_reason: %Schema{
+          type: :string,
+          description: "Reason for payment failure",
+          example: "insufficient_funds",
+          nullable: true
+        },
+        original_payment_id: %Schema{
+          type: :string,
+          description: "Original payment ID for refunds",
+          example: "pay_original_123",
+          nullable: true
+        },
+        refund_amount: %Schema{
+          type: :integer,
+          description: "Refund amount in cents",
+          example: 4950,
+          nullable: true
+        },
+        reason: %Schema{
+          type: :string,
+          description: "Reason for refund",
+          example: "requested_by_customer",
+          nullable: true
+        },
+        metadata: %Schema{
+          type: :object,
+          description: "Additional event metadata",
+          additionalProperties: true,
+          nullable: true
+        }
+      },
+      example: %{
+        event_id: "evt_1234567890",
+        event_type: "payment.succeeded",
+        workspace_id: "550e8400-e29b-41d4-a716-446655440000",
+        payment_id: "pay_1234567890",
+        plan_id: "professional",
+        amount: 9900,
+        currency: "usd",
+        metadata: %{
+          customer_email: "user@example.com",
+          invoice_id: "inv_123"
+        }
+      }
+    })
+  end
+
+  defmodule WebhookResponse do
+    @moduledoc """
+    Response schema for webhook processing.
+
+    Confirms webhook was received and processed.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "WebhookResponse",
+      description: "Webhook processing confirmation",
+      type: :object,
+      required: [:status],
+      properties: %{
+        status: %Schema{
+          type: :string,
+          enum: ["success", "acknowledged"],
+          description: "Processing status",
+          example: "success"
+        },
+        message: %Schema{
+          type: :string,
+          description: "Status message",
+          example: "Credits successfully added to account"
+        },
+        credits_added: %Schema{
+          type: :integer,
+          description: "Number of credits added",
+          example: 100,
+          nullable: true
+        },
+        credits_refunded: %Schema{
+          type: :integer,
+          description: "Number of credits refunded",
+          example: 50,
+          nullable: true
+        },
+        new_balance: %Schema{
+          type: :integer,
+          description: "New credit balance",
+          example: 150,
+          nullable: true
+        }
+      },
+      example: %{
+        status: "success",
+        message: "Credits successfully added to account",
+        credits_added: 100,
+        new_balance: 250
       }
     })
   end
@@ -584,7 +735,7 @@ defmodule SparklineWeb.Schemas.BillingApi do
       type: :object,
       required: [:subscription],
       properties: %{
-        subscription: SubscriptionData
+        subscription: %OpenApiSpex.Reference{"$ref": "#/components/schemas/SubscriptionData"}
       }
     })
   end
@@ -731,7 +882,7 @@ defmodule SparklineWeb.Schemas.BillingApi do
         invoices: %Schema{
           type: :array,
           description: "List of invoices",
-          items: InvoiceData
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/InvoiceData"}
         }
       }
     })
@@ -840,7 +991,7 @@ defmodule SparklineWeb.Schemas.BillingApi do
         payment_methods: %Schema{
           type: :array,
           description: "List of payment methods",
-          items: SparklineWeb.Schemas.BillingApi.PaymentMethodData
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaymentMethodData"}
         }
       }
     })
@@ -870,6 +1021,31 @@ defmodule SparklineWeb.Schemas.BillingApi do
           description: "URL to redirect user for payment",
           example: "https://checkout.stripe.com/pay/cs_test_1234567890"
         }
+      }
+    })
+  end
+
+  defmodule PortalSessionRequest do
+    @moduledoc """
+    Request schema for creating customer portal session.
+
+    Creates a session for accessing billing management portal.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "PortalSessionRequest",
+      description: "Portal session creation request",
+      type: :object,
+      properties: %{
+        return_url: %Schema{
+          type: :string,
+          format: :uri,
+          description: "URL to return to after portal session",
+          example: "https://app.sparkline.ai/dashboard"
+        }
+      },
+      example: %{
+        return_url: "https://app.sparkline.ai/dashboard"
       }
     })
   end
@@ -1011,7 +1187,7 @@ defmodule SparklineWeb.Schemas.BillingApi do
         plans: %Schema{
           type: :array,
           description: "List of available plans",
-          items: PlanData
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/PlanData"}
         }
       }
     })

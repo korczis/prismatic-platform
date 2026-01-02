@@ -55,6 +55,56 @@ defmodule SparklineWeb.ApiSpec do
       ],
       paths: OpenApiSpex.Paths.from_router(Router),
       components: %OpenApiSpex.Components{
+        securitySchemes: %{
+          "BearerAuth" => %OpenApiSpex.SecurityScheme{
+            type: "http",
+            scheme: "bearer",
+            bearerFormat: "JWT",
+            description: """
+            JWT Bearer token authentication.
+
+            To authenticate:
+            1. Call POST /api/v1/auth/login with your email and password
+            2. Copy the 'access_token' from the response
+            3. Click the 'Authorize' button at the top of this page
+            4. Paste the token (without 'Bearer' prefix) and click 'Authorize'
+
+            The token will be automatically included in all subsequent requests.
+            """
+          },
+          "ApiKeyAuth" => %OpenApiSpex.SecurityScheme{
+            type: "apiKey",
+            in: "header",
+            name: "X-API-Key",
+            description: """
+            API Key authentication for programmatic access.
+
+            To use API Key:
+            1. Generate an API key from your workspace settings
+            2. Click the 'Authorize' button at the top of this page
+            3. Enter your API key in the ApiKeyAuth field
+            4. Click 'Authorize'
+
+            The API key will be automatically included as X-API-Key header.
+            """
+          },
+          "JwtAuth" => %OpenApiSpex.SecurityScheme{
+            type: "http",
+            scheme: "bearer",
+            bearerFormat: "JWT",
+            description: """
+            JWT Bearer token authentication (alias for BearerAuth).
+
+            To authenticate:
+            1. Call POST /api/v1/auth/login with your email and password
+            2. Copy the 'access_token' from the response
+            3. Click the 'Authorize' button at the top of this page
+            4. Paste the token (without 'Bearer' prefix) and click 'Authorize'
+
+            The token will be automatically included in all subsequent requests.
+            """
+          }
+        },
         schemas: %{
           # Legacy Sparkline schemas - explicitly call schema() method
           "SparklineAnalyzeRequest" => SparklineAnalyzeApi.AnalyzeRequest.schema(),
@@ -68,6 +118,7 @@ defmodule SparklineWeb.ApiSpec do
           "EpistemicAnalysis" => AnalysisApi.EpistemicAnalysis.schema(),
           "EpistemicSplit" => AnalysisApi.EpistemicSplit.schema(),
           "VisionAnalysis" => AnalysisApi.VisionAnalysis.schema(),
+          "TraitAnalysis" => AnalysisApi.TraitAnalysis.schema(),
           "AnalysisResult" => AnalysisApi.AnalysisResult.schema(),
           "AnalysisResponse" => AnalysisApi.AnalysisResponse.schema(),
           "AnalysisListResponse" => AnalysisApi.AnalysisListResponse.schema(),
@@ -99,16 +150,27 @@ defmodule SparklineWeb.ApiSpec do
           "CancelSubscriptionRequest" => BillingApi.CancelSubscriptionRequest.schema(),
           "QuotaCheckRequest" => BillingApi.QuotaCheckRequest.schema(),
           "CheckoutSessionRequest" => BillingApi.CheckoutSessionRequest.schema(),
+          "PortalSessionRequest" => BillingApi.PortalSessionRequest.schema(),
           "PaymentMethodRequest" => BillingApi.PaymentMethodRequest.schema(),
+          "DodoWebhookRequest" => BillingApi.DodoWebhookRequest.schema(),
+          "WebhookResponse" => BillingApi.WebhookResponse.schema(),
           "UsageResponse" => BillingApi.UsageResponse.schema(),
           "QuotaResponse" => BillingApi.QuotaResponse.schema(),
+          "SubscriptionData" => BillingApi.SubscriptionData.schema(),
           "SubscriptionResponse" => BillingApi.SubscriptionResponse.schema(),
+          "InvoiceData" => BillingApi.InvoiceData.schema(),
+          "PaymentMethodData" => BillingApi.PaymentMethodData.schema(),
+          "PlanData" => BillingApi.PlanData.schema(),
           "InvoicesResponse" => BillingApi.InvoicesResponse.schema(),
           "PaymentMethodsResponse" => BillingApi.PaymentMethodsResponse.schema(),
           "CheckoutSessionResponse" => BillingApi.CheckoutSessionResponse.schema(),
           "PortalSessionResponse" => BillingApi.PortalSessionResponse.schema(),
           "PlansResponse" => BillingApi.PlansResponse.schema(),
           "ReconciliationReportResponse" => BillingApi.ReconciliationReportResponse.schema(),
+          "PaymentRequiredResponse" => BillingApi.PaymentRequiredResponse.schema(),
+          "NotFoundResponse" => BillingApi.NotFoundResponse.schema(),
+          "ForbiddenResponse" => BillingApi.ForbiddenResponse.schema(),
+          "ValidationErrorResponse" => BillingApi.ValidationErrorResponse.schema(),
           "BillingErrorResponse" => BillingApi.ErrorResponse.schema(),
 
           # User API schemas
@@ -123,7 +185,30 @@ defmodule SparklineWeb.ApiSpec do
           "UserMessageResponse" => UserApi.MessageResponse.schema(),
           "UserErrorResponse" => UserApi.ErrorResponse.schema()
         }
-      }
+      },
+      security: [
+        # Default security - can be overridden per operation
+        %{"BearerAuth" => []},
+        %{"ApiKeyAuth" => []}
+      ],
+      tags: [
+        %{
+          name: "Authentication",
+          description: "User authentication and session management"
+        },
+        %{
+          name: "Billing",
+          description: "Subscription, payment, and billing operations"
+        },
+        %{
+          name: "Analysis",
+          description: "Content analysis and processing"
+        },
+        %{
+          name: "User Management",
+          description: "User profile and account management"
+        }
+      ]
     }
   end
 end

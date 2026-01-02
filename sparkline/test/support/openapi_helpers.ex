@@ -1,4 +1,4 @@
-defmodule SparklineWeb.OpenApiHelpers do
+defmodule SparklineWeb.TestOpenApiHelpers do
   @moduledoc """
   OpenAPI contract test helpers for validating API responses against schemas.
 

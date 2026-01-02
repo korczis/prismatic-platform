@@ -1,6 +1,99 @@
 {
   "components": {
     "schemas": {
+      "PlanData": {
+        "description": "Subscription plan details",
+        "properties": {
+          "amount": {
+            "description": "Price in cents",
+            "example": 9900,
+            "type": "integer"
+          },
+          "currency": {
+            "description": "ISO 4217 currency code",
+            "example": "usd",
+            "type": "string"
+          },
+          "description": {
+            "description": "Plan description",
+            "example": "Perfect for growing teams",
+            "type": "string"
+          },
+          "features": {
+            "description": "Plan features list",
+            "items": {
+              "example": "Unlimited analysis",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "description": "Plan identifier",
+            "example": "professional",
+            "type": "string"
+          },
+          "interval": {
+            "description": "Billing interval",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "example": "month",
+            "type": "string"
+          },
+          "interval_count": {
+            "description": "Number of intervals between billings",
+            "example": 1,
+            "type": "integer"
+          },
+          "limits": {
+            "description": "Plan usage limits",
+            "properties": {
+              "analysis": {
+                "description": "Monthly analysis limit",
+                "example": 1000,
+                "type": "integer"
+              },
+              "api_calls": {
+                "description": "Monthly API call limit",
+                "example": 50000,
+                "type": "integer"
+              },
+              "collaborators": {
+                "description": "Maximum collaborators",
+                "example": 10,
+                "type": "integer"
+              },
+              "storage": {
+                "description": "Storage limit in MB",
+                "example": 10240,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "name": {
+            "description": "Plan display name",
+            "example": "Professional",
+            "type": "string"
+          },
+          "trial_period_days": {
+            "description": "Free trial period in days",
+            "example": 14,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "amount",
+          "currency",
+          "interval"
+        ],
+        "title": "PlanData",
+        "type": "object"
+      },
       "QuotaCheckRequest": {
         "description": "Quota availability check request",
         "example": {
@@ -127,12 +220,110 @@
       "SubscriptionResponse": {
         "description": "Subscription response wrapper",
         "properties": {
-          "subscription": "Elixir.SparklineWeb.Schemas.BillingApi.SubscriptionData"
+          "subscription": {
+            "$ref": "#/components/schemas/SubscriptionData"
+          }
         },
         "required": [
           "subscription"
         ],
         "title": "SubscriptionResponse",
+        "type": "object"
+      },
+      "PaymentMethodData": {
+        "description": "Payment method details",
+        "properties": {
+          "bank_last4": {
+            "description": "Last 4 digits of account",
+            "example": "6789",
+            "nullable": true,
+            "pattern": "^[0-9]{4}$",
+            "type": "string"
+          },
+          "bank_name": {
+            "description": "Bank name (when type is bank_account)",
+            "example": "Chase",
+            "nullable": true,
+            "type": "string"
+          },
+          "card_brand": {
+            "description": "Card brand (when type is card)",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex",
+              "discover"
+            ],
+            "example": "visa",
+            "nullable": true,
+            "type": "string"
+          },
+          "card_exp_month": {
+            "description": "Card expiration month",
+            "example": 12,
+            "maximum": 12,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          },
+          "card_exp_year": {
+            "description": "Card expiration year",
+            "example": 2028,
+            "minimum": 2025,
+            "nullable": true,
+            "type": "integer"
+          },
+          "card_last4": {
+            "description": "Last 4 digits of card",
+            "example": "4242",
+            "nullable": true,
+            "pattern": "^[0-9]{4}$",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Method creation timestamp",
+            "example": "2025-01-01T00:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Payment method identifier",
+            "example": "pm_1234567890",
+            "type": "string"
+          },
+          "is_default": {
+            "description": "Whether this is the default payment method",
+            "example": true,
+            "type": "boolean"
+          },
+          "status": {
+            "description": "Payment method status",
+            "enum": [
+              "active",
+              "pending",
+              "failed"
+            ],
+            "example": "active",
+            "type": "string"
+          },
+          "type": {
+            "description": "Payment method type",
+            "enum": [
+              "card",
+              "bank_account"
+            ],
+            "example": "card",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "is_default",
+          "status",
+          "created_at"
+        ],
+        "title": "PaymentMethodData",
         "type": "object"
       },
       "UpdateSubscriptionRequest": {
@@ -186,9 +377,142 @@
         "title": "UpdateProfileRequest",
         "type": "object"
       },
+      "TraitAnalysis": {
+        "description": "Psychological trait-based virality analysis with canonical scores",
+        "properties": {
+          "active_modalities": {
+            "description": "Number of active psychological modalities detected",
+            "example": 12,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "comment_score": {
+            "description": "Canonical comment score (emotional engagement potential)",
+            "example": 0.66,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "confidence": {
+            "description": "Confidence in trait analysis results",
+            "example": 0.82,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "dominant_category": {
+            "description": "Dominant virality category",
+            "example": "emotional_contagion",
+            "type": "string"
+          },
+          "limitations": {
+            "description": "Documented scoring constraints and limitations",
+            "example": [
+              "Canonical scores are semantic approximations mapped from domain-specific subscores",
+              "Risk score uses inverted engagement logic (high engagement = low numeric score)"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "reach_score": {
+            "description": "Canonical reach score (proxy for social amplification)",
+            "example": 0.78,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "risk_score": {
+            "description": "Canonical risk score (inverse engagement - high engagement = low numeric score)",
+            "example": 0.35,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "semantics": {
+            "description": "Semantic documentation explaining what each canonical key represents",
+            "example": {
+              "reach_score": "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
+              "risk_score": "Inverse engagement score - may not reflect actual content risk, controversy, or brand safety"
+            },
+            "properties": {
+              "comment_score": {
+                "type": "string"
+              },
+              "reach_score": {
+                "type": "string"
+              },
+              "risk_score": {
+                "type": "string"
+              },
+              "share_score": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "share_score": {
+            "description": "Canonical share score (content shareability)",
+            "example": 0.85,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "subscores": {
+            "description": "Domain-specific virality subscores",
+            "properties": {
+              "content_shareability": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "emotional_contagion": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "engagement_triggers": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "social_amplification": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "version": {
+            "description": "Scoring contract version identifier",
+            "example": "virality_v1",
+            "type": "string"
+          },
+          "viral_potential": {
+            "description": "Overall viral potential score",
+            "example": 0.72,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          }
+        },
+        "title": "TraitAnalysis",
+        "type": "object"
+      },
       "AnalysisResult": {
         "description": "Complete analysis results",
         "properties": {
+          "analysis_traits": {
+            "anyOf": [
+              "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisTraits",
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Detailed personality and behavioral traits extracted from content"
+          },
           "categories": {
             "description": "Content categories",
             "example": [
@@ -384,6 +708,15 @@
             },
             "type": "array"
           },
+          "trait_analysis": {
+            "anyOf": [
+              "Elixir.SparklineWeb.Schemas.AnalysisApi.TraitAnalysis",
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Psychological trait-based virality analysis (when PrismaticModalities available)"
+          },
           "viral_potential": {
             "description": "Viral potential score",
             "example": 0.72,
@@ -434,6 +767,54 @@
           "error"
         ],
         "title": "UserErrorResponse",
+        "type": "object"
+      },
+      "WebhookResponse": {
+        "description": "Webhook processing confirmation",
+        "example": {
+          "credits_added": 100,
+          "message": "Credits successfully added to account",
+          "new_balance": 250,
+          "status": "success"
+        },
+        "properties": {
+          "credits_added": {
+            "description": "Number of credits added",
+            "example": 100,
+            "nullable": true,
+            "type": "integer"
+          },
+          "credits_refunded": {
+            "description": "Number of credits refunded",
+            "example": 50,
+            "nullable": true,
+            "type": "integer"
+          },
+          "message": {
+            "description": "Status message",
+            "example": "Credits successfully added to account",
+            "type": "string"
+          },
+          "new_balance": {
+            "description": "New credit balance",
+            "example": 150,
+            "nullable": true,
+            "type": "integer"
+          },
+          "status": {
+            "description": "Processing status",
+            "enum": [
+              "success",
+              "acknowledged"
+            ],
+            "example": "success",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "WebhookResponse",
         "type": "object"
       },
       "ResetPasswordRequest": {
@@ -754,12 +1135,146 @@
         "title": "UserMessageResponse",
         "type": "object"
       },
+      "SubscriptionData": {
+        "description": "Subscription details",
+        "example": {
+          "amount": 9900,
+          "cancel_at_period_end": false,
+          "canceled_at": null,
+          "created_at": "2024-12-01T00:00:00Z",
+          "currency": "usd",
+          "current_period_end": "2025-02-01T00:00:00Z",
+          "current_period_start": "2025-01-01T00:00:00Z",
+          "external_id": "stripe_sub_abc123",
+          "id": "sub_1234567890",
+          "interval": "month",
+          "interval_count": 1,
+          "plan_id": "professional",
+          "status": "active",
+          "trial_ends_at": null,
+          "updated_at": "2025-01-01T00:00:00Z"
+        },
+        "properties": {
+          "amount": {
+            "description": "Amount in cents",
+            "example": 9900,
+            "type": "integer"
+          },
+          "cancel_at_period_end": {
+            "description": "Whether subscription cancels at period end",
+            "example": false,
+            "type": "boolean"
+          },
+          "canceled_at": {
+            "description": "Cancellation timestamp",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Subscription creation timestamp",
+            "example": "2024-12-01T00:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "description": "ISO 4217 currency code",
+            "example": "usd",
+            "type": "string"
+          },
+          "current_period_end": {
+            "description": "Current billing period end",
+            "example": "2025-02-01T00:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "current_period_start": {
+            "description": "Current billing period start",
+            "example": "2025-01-01T00:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "external_id": {
+            "description": "External provider subscription ID",
+            "example": "stripe_sub_abc123",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Subscription identifier",
+            "example": "sub_1234567890",
+            "type": "string"
+          },
+          "interval": {
+            "description": "Billing interval",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "example": "month",
+            "type": "string"
+          },
+          "interval_count": {
+            "description": "Number of intervals between billings",
+            "example": 1,
+            "type": "integer"
+          },
+          "plan_id": {
+            "description": "Current plan identifier",
+            "enum": [
+              "free",
+              "starter",
+              "professional",
+              "enterprise"
+            ],
+            "example": "professional",
+            "type": "string"
+          },
+          "status": {
+            "description": "Subscription status",
+            "enum": [
+              "trialing",
+              "active",
+              "past_due",
+              "canceled",
+              "unpaid",
+              "incomplete"
+            ],
+            "example": "active",
+            "type": "string"
+          },
+          "trial_ends_at": {
+            "description": "Trial end timestamp",
+            "example": "2025-01-15T00:00:00Z",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "Last update timestamp",
+            "example": "2025-01-01T00:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plan_id",
+          "status",
+          "current_period_start",
+          "current_period_end"
+        ],
+        "title": "SubscriptionData",
+        "type": "object"
+      },
       "PlansResponse": {
         "description": "Available plans response",
         "properties": {
           "plans": {
             "description": "List of available plans",
-            "items": "Elixir.SparklineWeb.Schemas.BillingApi.PlanData",
+            "items": {
+              "$ref": "#/components/schemas/PlanData"
+            },
             "type": "array"
           }
         },
@@ -864,6 +1379,104 @@
           "platform_gates_mode"
         ],
         "title": "PlatformIntelligence",
+        "type": "object"
+      },
+      "DodoWebhookRequest": {
+        "description": "Dodo payment webhook payload",
+        "example": {
+          "amount": 9900,
+          "currency": "usd",
+          "event_id": "evt_1234567890",
+          "event_type": "payment.succeeded",
+          "metadata": {
+            "customer_email": "user@example.com",
+            "invoice_id": "inv_123"
+          },
+          "payment_id": "pay_1234567890",
+          "plan_id": "professional",
+          "workspace_id": "550e8400-e29b-41d4-a716-446655440000"
+        },
+        "properties": {
+          "amount": {
+            "description": "Payment amount in cents",
+            "example": 9900,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "currency": {
+            "description": "ISO 4217 currency code",
+            "example": "usd",
+            "type": "string"
+          },
+          "event_id": {
+            "description": "Unique event identifier",
+            "example": "evt_1234567890",
+            "type": "string"
+          },
+          "event_type": {
+            "description": "Type of payment event",
+            "enum": [
+              "payment.succeeded",
+              "payment.failed",
+              "payment.refunded"
+            ],
+            "example": "payment.succeeded",
+            "type": "string"
+          },
+          "failure_reason": {
+            "description": "Reason for payment failure",
+            "example": "insufficient_funds",
+            "nullable": true,
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "description": "Additional event metadata",
+            "nullable": true,
+            "type": "object"
+          },
+          "original_payment_id": {
+            "description": "Original payment ID for refunds",
+            "example": "pay_original_123",
+            "nullable": true,
+            "type": "string"
+          },
+          "payment_id": {
+            "description": "Payment transaction identifier",
+            "example": "pay_1234567890",
+            "type": "string"
+          },
+          "plan_id": {
+            "description": "Plan identifier for the purchase",
+            "example": "professional",
+            "nullable": true,
+            "type": "string"
+          },
+          "reason": {
+            "description": "Reason for refund",
+            "example": "requested_by_customer",
+            "nullable": true,
+            "type": "string"
+          },
+          "refund_amount": {
+            "description": "Refund amount in cents",
+            "example": 4950,
+            "nullable": true,
+            "type": "integer"
+          },
+          "workspace_id": {
+            "description": "Target workspace UUID",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "event_type",
+          "workspace_id"
+        ],
+        "title": "DodoWebhookRequest",
         "type": "object"
       },
       "LoginRequest": {
@@ -977,7 +1590,9 @@
         "properties": {
           "invoices": {
             "description": "List of invoices",
-            "items": "Elixir.SparklineWeb.Schemas.BillingApi.InvoiceData",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceData"
+            },
             "type": "array"
           }
         },
@@ -1091,6 +1706,21 @@
         "title": "ReconciliationReportResponse",
         "type": "object"
       },
+      "NotFoundResponse": {
+        "description": "Resource not found",
+        "properties": {
+          "error": {
+            "description": "Error message",
+            "example": "Resource not found",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "NotFoundResponse",
+        "type": "object"
+      },
       "LogoutResponse": {
         "description": "Successful logout response",
         "example": {
@@ -1129,6 +1759,137 @@
           "url"
         ],
         "title": "PortalSessionResponse",
+        "type": "object"
+      },
+      "InvoiceData": {
+        "description": "Invoice details",
+        "properties": {
+          "amount_due": {
+            "description": "Total amount due in cents",
+            "example": 9900,
+            "type": "integer"
+          },
+          "amount_paid": {
+            "description": "Amount already paid in cents",
+            "example": 9900,
+            "type": "integer"
+          },
+          "amount_remaining": {
+            "description": "Remaining amount in cents",
+            "example": 0,
+            "type": "integer"
+          },
+          "created_at": {
+            "description": "Invoice creation timestamp",
+            "example": "2025-01-01T00:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "description": "ISO 4217 currency code",
+            "example": "usd",
+            "type": "string"
+          },
+          "due_date": {
+            "description": "Payment due date",
+            "example": "2025-01-15",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "external_id": {
+            "description": "External provider invoice ID",
+            "example": "stripe_inv_abc123",
+            "nullable": true,
+            "type": "string"
+          },
+          "hosted_invoice_url": {
+            "description": "URL to view invoice online",
+            "example": "https://billing.sparkline.ai/invoices/inv_1234567890",
+            "format": "uri",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Invoice identifier",
+            "example": "inv_1234567890",
+            "type": "string"
+          },
+          "invoice_number": {
+            "description": "Human-readable invoice number",
+            "example": "INV-2025-001",
+            "type": "string"
+          },
+          "line_items": {
+            "description": "Invoice line items",
+            "items": {
+              "properties": {
+                "amount": {
+                  "example": 9900,
+                  "type": "integer"
+                },
+                "description": {
+                  "example": "Professional Plan - Monthly",
+                  "type": "string"
+                },
+                "quantity": {
+                  "example": 1,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "paid_at": {
+            "description": "Payment timestamp",
+            "example": "2025-01-10T15:30:00Z",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "pdf_url": {
+            "description": "URL to download invoice PDF",
+            "example": "https://billing.sparkline.ai/invoices/inv_1234567890.pdf",
+            "format": "uri",
+            "nullable": true,
+            "type": "string"
+          },
+          "period_end": {
+            "description": "Billing period end",
+            "example": "2025-02-01T00:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "period_start": {
+            "description": "Billing period start",
+            "example": "2025-01-01T00:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "description": "Invoice status",
+            "enum": [
+              "draft",
+              "open",
+              "paid",
+              "uncollectible",
+              "void"
+            ],
+            "example": "paid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "invoice_number",
+          "status",
+          "amount_due",
+          "currency",
+          "period_start",
+          "period_end"
+        ],
+        "title": "InvoiceData",
         "type": "object"
       },
       "AuthErrorResponse": {
@@ -1410,6 +2171,50 @@
         "title": "TokenData",
         "type": "object"
       },
+      "PortalSessionRequest": {
+        "description": "Portal session creation request",
+        "example": {
+          "return_url": "https://app.sparkline.ai/dashboard"
+        },
+        "properties": {
+          "return_url": {
+            "description": "URL to return to after portal session",
+            "example": "https://app.sparkline.ai/dashboard",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "title": "PortalSessionRequest",
+        "type": "object"
+      },
+      "ValidationErrorResponse": {
+        "description": "Validation error details",
+        "properties": {
+          "errors": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "Field-specific validation errors",
+            "example": {
+              "card_number": [
+                "is required"
+              ],
+              "plan_id": [
+                "is invalid"
+              ]
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "title": "ValidationErrorResponse",
+        "type": "object"
+      },
       "DecisionGatesSummary": {
         "description": "Summary of platform decision gates",
         "properties": {
@@ -1501,6 +2306,42 @@
           "refresh_token"
         ],
         "title": "RefreshRequest",
+        "type": "object"
+      },
+      "PaymentRequiredResponse": {
+        "description": "Payment required to access resource",
+        "properties": {
+          "details": {
+            "description": "Additional error details",
+            "nullable": true,
+            "type": "object"
+          },
+          "error": {
+            "description": "Error message",
+            "example": "Payment required to continue",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "quota_exceeded",
+              "payment_failed",
+              "subscription_expired"
+            ],
+            "example": "quota_exceeded",
+            "type": "string"
+          },
+          "upgrade_url": {
+            "description": "URL to upgrade plan",
+            "example": "/billing/upgrade",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "status"
+        ],
+        "title": "PaymentRequiredResponse",
         "type": "object"
       },
       "EpistemicAnalysis": {
@@ -2177,7 +3018,9 @@
         "properties": {
           "payment_methods": {
             "description": "List of payment methods",
-            "items": "Elixir.SparklineWeb.Schemas.BillingApi.PaymentMethodData",
+            "items": {
+              "$ref": "#/components/schemas/PaymentMethodData"
+            },
             "type": "array"
           }
         },
@@ -2588,6 +3431,49 @@
             "score": 85.5,
             "uncertainty": 0.15
           },
+          "analysis_traits": {
+            "cognitive_traits": {
+              "analytical_thinking": 0.7,
+              "creativity": 0.85,
+              "curiosity": 0.75
+            },
+            "communication_traits": {
+              "assertiveness": 0.85,
+              "enthusiasm": 0.9,
+              "warmth": 0.6
+            },
+            "dominant_traits": [
+              {
+                "category": "communication",
+                "score": 0.9,
+                "trait": "enthusiasm"
+              },
+              {
+                "category": "communication",
+                "score": 0.85,
+                "trait": "assertiveness"
+              },
+              {
+                "category": "cognitive",
+                "score": 0.85,
+                "trait": "creativity"
+              }
+            ],
+            "personality_traits": {
+              "agreeableness": 0.7,
+              "conscientiousness": 0.65,
+              "extraversion": 0.75,
+              "neuroticism": 0.3,
+              "openness": 0.8
+            },
+            "social_traits": {
+              "empathy": 0.65,
+              "leadership": 0.75,
+              "social_confidence": 0.8
+            },
+            "trait_confidence": 0.82,
+            "virality_score": 0.75
+          },
           "counterfactuals": [
             {
               "change": "Add specific metrics and data points",
@@ -2720,6 +3606,217 @@
               "epistemic_status"
             ],
             "type": "object"
+          },
+          "analysis_traits": {
+            "description": "Detailed trait analysis extracted from content (null if unavailable)",
+            "example": {
+              "cognitive_traits": {
+                "analytical_thinking": 0.7,
+                "creativity": 0.85,
+                "curiosity": 0.75
+              },
+              "communication_traits": {
+                "assertiveness": 0.85,
+                "enthusiasm": 0.9,
+                "warmth": 0.6
+              },
+              "dominant_traits": [
+                {
+                  "category": "communication",
+                  "score": 0.9,
+                  "trait": "enthusiasm"
+                },
+                {
+                  "category": "communication",
+                  "score": 0.85,
+                  "trait": "assertiveness"
+                },
+                {
+                  "category": "cognitive",
+                  "score": 0.85,
+                  "trait": "creativity"
+                }
+              ],
+              "personality_traits": {
+                "agreeableness": 0.7,
+                "conscientiousness": 0.65,
+                "extraversion": 0.75,
+                "neuroticism": 0.3,
+                "openness": 0.8
+              },
+              "social_traits": {
+                "empathy": 0.65,
+                "leadership": 0.75,
+                "social_confidence": 0.8
+              },
+              "trait_confidence": 0.82,
+              "virality_score": 0.75
+            },
+            "nullable": true,
+            "properties": {
+              "cognitive_traits": {
+                "description": "Cognitive style traits",
+                "properties": {
+                  "analytical_thinking": {
+                    "example": 0.7,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "creativity": {
+                    "example": 0.85,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "curiosity": {
+                    "example": 0.75,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "communication_traits": {
+                "description": "Communication style traits",
+                "properties": {
+                  "assertiveness": {
+                    "example": 0.85,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "enthusiasm": {
+                    "example": 0.9,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "warmth": {
+                    "example": 0.6,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "dominant_traits": {
+                "description": "Top 3 most prominent traits in the content",
+                "items": {
+                  "properties": {
+                    "category": {
+                      "enum": [
+                        "personality",
+                        "communication",
+                        "cognitive",
+                        "social",
+                        "task",
+                        "other"
+                      ],
+                      "example": "communication",
+                      "type": "string"
+                    },
+                    "score": {
+                      "example": 0.9,
+                      "maximum": 1.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
+                    "trait": {
+                      "description": "Trait name",
+                      "example": "enthusiasm",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "personality_traits": {
+                "description": "Big Five personality traits detected in content",
+                "properties": {
+                  "agreeableness": {
+                    "example": 0.7,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "conscientiousness": {
+                    "example": 0.65,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "extraversion": {
+                    "example": 0.75,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "neuroticism": {
+                    "example": 0.3,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "openness": {
+                    "example": 0.8,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "social_traits": {
+                "description": "Social interaction traits",
+                "properties": {
+                  "empathy": {
+                    "example": 0.65,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "leadership": {
+                    "example": 0.75,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "social_confidence": {
+                    "example": 0.8,
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "trait_confidence": {
+                "description": "Confidence in trait analysis based on consistency (0.0-1.0)",
+                "example": 0.82,
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "virality_score": {
+                "description": "Predicted viral potential based on trait analysis (0.0-1.0)",
+                "example": 0.75,
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "nullable": true,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "counterfactuals": {
             "description": "Counterfactual scenarios showing potential improvements",
@@ -3120,6 +4217,41 @@
         ],
         "title": "SparklineAnalyzeResponse",
         "type": "object"
+      },
+      "ForbiddenResponse": {
+        "description": "Access forbidden",
+        "properties": {
+          "error": {
+            "description": "Error message",
+            "example": "Access denied to this resource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ForbiddenResponse",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "description": "API Key authentication for programmatic access.\n\nTo use API Key:\n1. Generate an API key from your workspace settings\n2. Click the 'Authorize' button at the top of this page\n3. Enter your API key in the ApiKeyAuth field\n4. Click 'Authorize'\n\nThe API key will be automatically included as X-API-Key header.\n",
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      },
+      "BearerAuth": {
+        "bearerFormat": "JWT",
+        "description": "JWT Bearer token authentication.\n\nTo authenticate:\n1. Call POST /api/v1/auth/login with your email and password\n2. Copy the 'access_token' from the response\n3. Click the 'Authorize' button at the top of this page\n4. Paste the token (without 'Bearer' prefix) and click 'Authorize'\n\nThe token will be automatically included in all subsequent requests.\n",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "JwtAuth": {
+        "bearerFormat": "JWT",
+        "description": "JWT Bearer token authentication (alias for BearerAuth).\n\nTo authenticate:\n1. Call POST /api/v1/auth/login with your email and password\n2. Copy the 'access_token' from the response\n3. Click the 'Authorize' button at the top of this page\n4. Paste the token (without 'Bearer' prefix) and click 'Authorize'\n\nThe token will be automatically included in all subsequent requests.\n",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -3139,7 +4271,9 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.SparklineAnalyzeApi.AnalyzeRequest"
+              "schema": {
+                "$ref": "#/components/schemas/SparklineAnalyzeRequest"
+              }
             }
           },
           "description": "Content analysis request",
@@ -3149,7 +4283,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.SparklineAnalyzeApi.AnalyzeResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/SparklineAnalyzeResponse"
+                }
               }
             },
             "description": "Analysis completed successfully"
@@ -3157,7 +4293,9 @@
           "400": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.SparklineAnalyzeApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/SparklineErrorResponse"
+                }
               }
             },
             "description": "Invalid request"
@@ -3165,7 +4303,9 @@
           "422": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.SparklineAnalyzeApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/SparklineErrorResponse"
+                }
               }
             },
             "description": "Validation error"
@@ -3173,7 +4313,9 @@
           "500": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.SparklineAnalyzeApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/SparklineErrorResponse"
+                }
               }
             },
             "description": "Analysis failed"
@@ -3185,105 +4327,158 @@
         ]
       }
     },
-    "/api/v1/analyses": {
-      "get": {
-        "callbacks": {},
-        "description": "List all analyses for the workspace with pagination",
-        "operationId": "SparklineWeb.Api.V1.AnalysisController.index",
-        "parameters": [
-          {
-            "description": "Page number (default: 1)",
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Items per page (default: 20, max: 100)",
-            "in": "query",
-            "name": "per_page",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisListResponse"
-              }
-            },
-            "description": "Analyses list"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Not authenticated"
-          }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ],
-        "summary": "List analyses",
-        "tags": [
-          "Analysis"
-        ]
-      }
-    },
-    "/api/v1/analyses/stats": {
-      "get": {
-        "callbacks": {},
-        "description": "Retrieve workspace analysis statistics",
-        "operationId": "SparklineWeb.Api.V1.AnalysisController.stats",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisStatsResponse"
-              }
-            },
-            "description": "Statistics retrieved"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Not authenticated"
-          }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ],
-        "summary": "Get analysis statistics",
-        "tags": [
-          "Analysis"
-        ]
-      }
-    },
-    "/api/v1/analyses/{analysis_id}/retry": {
+    "/api/v1/dev/billing/generate_invoice": {
       "post": {
         "callbacks": {},
-        "description": "Retry a failed or cancelled analysis",
-        "operationId": "SparklineWeb.Api.V1.AnalysisController.retry",
+        "description": "Generates a test invoice with sample data for UI testing.\n\nCreates realistic invoice data without actual billing records.\n",
+        "operationId": "SparklineWeb.Api.V1.Dev.BillingSandboxController.generate_invoice",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "example": {
+                  "amount": 9900,
+                  "period_end": "2025-01-31T23:59:59Z",
+                  "period_start": "2025-01-01T00:00:00Z",
+                  "plan": "professional"
+                },
+                "properties": {
+                  "amount": {
+                    "description": "Amount in cents",
+                    "example": 9900,
+                    "minimum": 100,
+                    "type": "integer"
+                  },
+                  "period_end": {
+                    "example": "2025-01-31T23:59:59Z",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "period_start": {
+                    "example": "2025-01-01T00:00:00Z",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "plan": {
+                    "enum": [
+                      "starter",
+                      "professional",
+                      "enterprise"
+                    ],
+                    "example": "professional",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "description": "Invoice generation request",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "amount_due": 9900,
+                    "amount_paid": 9900,
+                    "created_at": "2025-01-01T12:00:00Z",
+                    "id": "inv_sandbox_1234567890",
+                    "number": "INV-2025-0001",
+                    "pdf_url": "https://sandbox.sparkline.ai/invoices/inv_sandbox_1234567890.pdf",
+                    "status": "paid"
+                  },
+                  "properties": {
+                    "amount_due": {
+                      "type": "integer"
+                    },
+                    "amount_paid": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "pdf_url": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Invoice generated"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Generate test invoice",
+        "tags": [
+          "Billing Sandbox"
+        ]
+      }
+    },
+    "/api/v1/auth/request_confirmation": {
+      "post": {
+        "callbacks": {},
+        "description": "Send email confirmation instructions",
+        "operationId": "SparklineWeb.Api.V1.AuthController.request_confirmation",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "description": "Email address",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": "Instructions sent"
+          }
+        },
+        "summary": "Request email confirmation",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/dev/confirmation_token": {
+      "get": {
+        "callbacks": {},
+        "description": "Retrieves the latest email confirmation token for a user.\n\n**DEV ONLY** - This endpoint is completely removed from production builds.\n\nUsed for testing email confirmation flows in Swagger UI without needing\nactual email delivery.\n",
+        "operationId": "SparklineWeb.Api.V1.DevController.get_confirmation_token",
         "parameters": [
           {
-            "description": "Analysis UUID",
-            "in": "path",
-            "name": "id",
+            "description": "Email address of the user",
+            "example": "test@example.com",
+            "in": "query",
+            "name": "email",
             "required": true,
             "schema": {
               "type": "string"
@@ -3291,21 +4486,187 @@
           }
         ],
         "responses": {
-          "202": {
+          "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/DevConfirmationTokenResponse"
+                }
               }
             },
-            "description": "Retry started"
+            "description": "Token retrieved successfully"
           },
-          "400": {
+          "404": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/DevErrorResponse"
+                }
               }
             },
-            "description": "Cannot retry"
+            "description": "User or token not found"
+          }
+        },
+        "summary": "Get confirmation token for development testing",
+        "tags": [
+          "Development"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "callbacks": {},
+        "description": "Exchange a refresh token for a new access token",
+        "operationId": "SparklineWeb.Api.V1.AuthController.refresh",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "description": "Refresh token",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshResponse"
+                }
+              }
+            },
+            "description": "Token refreshed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid refresh token"
+          }
+        },
+        "summary": "Refresh access token",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/dev/billing/test_cards": {
+      "get": {
+        "callbacks": {},
+        "description": "Returns a list of test credit card numbers for sandbox testing.\n\nThese cards will work in development/sandbox mode only.\n",
+        "operationId": "SparklineWeb.Api.V1.Dev.BillingSandboxController.test_cards",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "cards": [
+                      {
+                        "brand": "Visa",
+                        "cvc": "123",
+                        "description": "Success - Payment will be approved",
+                        "exp_month": 12,
+                        "exp_year": 2028,
+                        "number": "4242424242424242"
+                      },
+                      {
+                        "brand": "Visa",
+                        "cvc": "123",
+                        "description": "Decline - Card will be declined",
+                        "exp_month": 12,
+                        "exp_year": 2028,
+                        "number": "4000000000000002"
+                      }
+                    ],
+                    "instructions": "Use these test cards in the payment_details field when adding payment methods"
+                  },
+                  "properties": {
+                    "cards": {
+                      "items": {
+                        "properties": {
+                          "brand": {
+                            "type": "string"
+                          },
+                          "cvc": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "exp_month": {
+                            "type": "integer"
+                          },
+                          "exp_year": {
+                            "type": "integer"
+                          },
+                          "number": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Test cards list"
+          }
+        },
+        "summary": "Get test credit cards",
+        "tags": [
+          "Billing Sandbox"
+        ]
+      }
+    },
+    "/api/v1/billing/subscription": {
+      "delete": {
+        "callbacks": {},
+        "description": "Cancel the current subscription",
+        "operationId": "SparklineWeb.Api.V1.BillingController.cancel_subscription",
+        "parameters": [
+          {
+            "description": "Cancel immediately or at end of period",
+            "in": "query",
+            "name": "immediate",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Cancellation reason",
+            "in": "query",
+            "name": "reason",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.MessageResponse"
+              }
+            },
+            "description": "Subscription cancelled"
           },
           "401": {
             "content": {
@@ -3321,25 +4682,114 @@
                 "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
               }
             },
-            "description": "Analysis not found"
+            "description": "Subscription not found"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Cancel subscription",
+        "tags": [
+          "Billing"
+        ]
+      },
+      "get": {
+        "callbacks": {},
+        "description": "Retrieve the current subscription for the workspace",
+        "operationId": "SparklineWeb.Api.V1.BillingController.subscription",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionResponse"
+                }
+              }
+            },
+            "description": "Subscription details"
           },
-          "429": {
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No subscription found"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Get current subscription",
+        "tags": [
+          "Billing"
+        ]
+      },
+      "put": {
+        "callbacks": {},
+        "description": "Upgrade or downgrade subscription plan",
+        "operationId": "SparklineWeb.Api.V1.BillingController.update_subscription",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": "Elixir.SparklineWeb.Schemas.BillingApi.UpdateSubscriptionRequest"
+            }
+          },
+          "description": "Subscription update",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.SubscriptionResponse"
+              }
+            },
+            "description": "Subscription updated"
+          },
+          "401": {
             "content": {
               "application/json": {
                 "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
               }
             },
-            "description": "Quota exceeded"
+            "description": "Not authenticated"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Subscription not found"
           }
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "JwtAuth": []
           }
         ],
-        "summary": "Retry failed analysis",
+        "summary": "Update subscription plan",
         "tags": [
-          "Analysis"
+          "Billing"
         ]
       }
     },
@@ -3442,6 +4892,416 @@
         ]
       }
     },
+    "/api/v1/analyses/{analysis_id}/retry": {
+      "post": {
+        "callbacks": {},
+        "description": "Retry a failed or cancelled analysis",
+        "operationId": "SparklineWeb.Api.V1.AnalysisController.retry",
+        "parameters": [
+          {
+            "description": "Analysis UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisResponse"
+              }
+            },
+            "description": "Retry started"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Cannot retry"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Analysis not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Quota exceeded"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retry failed analysis",
+        "tags": [
+          "Analysis"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "callbacks": {},
+        "description": "Authenticate a user with email and password",
+        "operationId": "SparklineWeb.Api.V1.AuthController.login",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "description": "Login credentials",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description": "Login successful"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid credentials"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLockedResponse"
+                }
+              }
+            },
+            "description": "Account locked"
+          }
+        },
+        "summary": "Login with credentials",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/billing/payment_methods": {
+      "get": {
+        "callbacks": {},
+        "description": "Retrieve all payment methods for the workspace",
+        "operationId": "SparklineWeb.Api.V1.BillingController.payment_methods",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.PaymentMethodsResponse"
+              }
+            },
+            "description": "Payment methods list"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "List payment methods",
+        "tags": [
+          "Billing"
+        ]
+      },
+      "post": {
+        "callbacks": {},
+        "description": "Add a new payment method to the workspace",
+        "operationId": "SparklineWeb.Api.V1.BillingController.add_payment_method",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": "Elixir.SparklineWeb.Schemas.BillingApi.PaymentMethodRequest"
+            }
+          },
+          "description": "Payment method details",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.PaymentMethodData"
+              }
+            },
+            "description": "Payment method added"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.ValidationErrorResponse"
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Add payment method",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/dev/billing/simulate_payment": {
+      "post": {
+        "callbacks": {},
+        "description": "Simulates successful payment completion for a checkout session.\n\nThis endpoint bypasses actual payment processing and immediately\nactivates the subscription for testing purposes.\n",
+        "operationId": "SparklineWeb.Api.V1.Dev.BillingSandboxController.simulate_payment",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "example": {
+                  "payment_status": "succeeded",
+                  "session_id": "cs_test_a1b2c3d4"
+                },
+                "properties": {
+                  "payment_status": {
+                    "default": "succeeded",
+                    "enum": [
+                      "succeeded",
+                      "failed",
+                      "requires_action"
+                    ],
+                    "example": "succeeded",
+                    "type": "string"
+                  },
+                  "session_id": {
+                    "description": "Checkout session ID from create_checkout_session",
+                    "example": "cs_test_a1b2c3d4",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "session_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Payment simulation",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "message": "Payment simulation successful",
+                    "subscription": {
+                      "id": "sub_1234567890",
+                      "plan_id": "professional",
+                      "status": "active"
+                    }
+                  },
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "subscription": {
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "plan_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Payment simulated"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Simulate payment completion",
+        "tags": [
+          "Billing Sandbox"
+        ]
+      }
+    },
+    "/api/v1/me/password": {
+      "put": {
+        "callbacks": {},
+        "description": "Change the authenticated user's password",
+        "operationId": "SparklineWeb.Api.V1.UserController.change_password",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": "Elixir.SparklineWeb.Schemas.UserApi.ChangePasswordRequest"
+            }
+          },
+          "description": "Password change data",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.UserApi.PasswordChangedResponse"
+              }
+            },
+            "description": "Password changed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Invalid current password"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Change password",
+        "tags": [
+          "User Management"
+        ]
+      }
+    },
+    "/api/v1/billing/usage": {
+      "get": {
+        "callbacks": {},
+        "description": "Retrieve usage metrics for the workspace over a specified period",
+        "operationId": "SparklineWeb.Api.V1.BillingController.usage",
+        "parameters": [
+          {
+            "description": "Start date for usage period (ISO 8601)",
+            "in": "query",
+            "name": "start_date",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date for usage period (ISO 8601)",
+            "in": "query",
+            "name": "end_date",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            },
+            "description": "Usage data"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Get usage statistics",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
     "/api/v1/analyze": {
       "post": {
         "callbacks": {},
@@ -3501,502 +5361,6 @@
           "Analysis"
         ]
       }
-    },
-    "/api/v1/auth/confirm": {
-      "get": {
-        "callbacks": {},
-        "description": "Confirm email address using token from email",
-        "operationId": "SparklineWeb.Api.V1.AuthController.confirm_email",
-        "parameters": [
-          {
-            "description": "Email confirmation token",
-            "in": "query",
-            "name": "token",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.MessageResponse"
-              }
-            },
-            "description": "Email confirmed"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Invalid token"
-          }
-        },
-        "summary": "Confirm email address",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/forgot_password": {
-      "post": {
-        "callbacks": {},
-        "description": "Send password reset instructions to email",
-        "operationId": "SparklineWeb.Api.V1.AuthController.forgot_password",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ForgotPasswordRequest"
-            }
-          },
-          "description": "Email address",
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.MessageResponse"
-              }
-            },
-            "description": "Instructions sent"
-          }
-        },
-        "summary": "Request password reset",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/login": {
-      "post": {
-        "callbacks": {},
-        "description": "Authenticate a user with email and password",
-        "operationId": "SparklineWeb.Api.V1.AuthController.login",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.AuthApi.LoginRequest"
-            }
-          },
-          "description": "Login credentials",
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.LoginResponse"
-              }
-            },
-            "description": "Login successful"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Invalid credentials"
-          },
-          "423": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.AccountLockedResponse"
-              }
-            },
-            "description": "Account locked"
-          }
-        },
-        "summary": "Login with credentials",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/logout": {
-      "post": {
-        "callbacks": {},
-        "description": "Revoke current access token and logout",
-        "operationId": "SparklineWeb.Api.V1.AuthController.logout",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.LogoutResponse"
-              }
-            },
-            "description": "Logout successful"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Not authenticated"
-          }
-        },
-        "security": [
-          {
-            "JwtAuth": []
-          }
-        ],
-        "summary": "Logout user",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/refresh": {
-      "post": {
-        "callbacks": {},
-        "description": "Exchange a refresh token for a new access token",
-        "operationId": "SparklineWeb.Api.V1.AuthController.refresh",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.AuthApi.RefreshRequest"
-            }
-          },
-          "description": "Refresh token",
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.RefreshResponse"
-              }
-            },
-            "description": "Token refreshed"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Invalid refresh token"
-          }
-        },
-        "summary": "Refresh access token",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/register": {
-      "post": {
-        "callbacks": {},
-        "description": "Creates a new user account with an initial workspace",
-        "operationId": "SparklineWeb.Api.V1.AuthController.register",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.AuthApi.RegisterRequest"
-            }
-          },
-          "description": "User registration data",
-          "required": false
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.RegisterResponse"
-              }
-            },
-            "description": "Registration successful"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Validation failed"
-          }
-        },
-        "summary": "Register a new user",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/request_confirmation": {
-      "post": {
-        "callbacks": {},
-        "description": "Send email confirmation instructions",
-        "operationId": "SparklineWeb.Api.V1.AuthController.request_confirmation",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ForgotPasswordRequest"
-            }
-          },
-          "description": "Email address",
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.MessageResponse"
-              }
-            },
-            "description": "Instructions sent"
-          }
-        },
-        "summary": "Request email confirmation",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/reset_password": {
-      "post": {
-        "callbacks": {},
-        "description": "Reset password using token from email",
-        "operationId": "SparklineWeb.Api.V1.AuthController.reset_password",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ResetPasswordRequest"
-            }
-          },
-          "description": "Reset token and new password",
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.MessageResponse"
-              }
-            },
-            "description": "Password reset successful"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Invalid token"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Validation failed"
-          }
-        },
-        "summary": "Reset password",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/billing/checkout": {
-      "post": "ok"
-    },
-    "/api/v1/billing/invoices": {
-      "get": "ok"
-    },
-    "/api/v1/billing/invoices/{id}": {
-      "get": "ok"
-    },
-    "/api/v1/billing/payment_methods": {
-      "get": "ok",
-      "post": "ok"
-    },
-    "/api/v1/billing/payment_methods/{id}": {
-      "delete": "ok"
-    },
-    "/api/v1/billing/payment_methods/{id}/default": {
-      "put": "ok"
-    },
-    "/api/v1/billing/plans": {
-      "get": "ok"
-    },
-    "/api/v1/billing/portal": {
-      "post": "ok"
-    },
-    "/api/v1/billing/quota/{event_type}": {
-      "get": "ok"
-    },
-    "/api/v1/billing/reconciliation": {
-      "get": "ok"
-    },
-    "/api/v1/billing/subscription": {
-      "delete": {
-        "callbacks": {},
-        "description": "Cancel the current subscription",
-        "operationId": "SparklineWeb.Api.V1.BillingController.cancel_subscription",
-        "parameters": [
-          {
-            "description": "Cancel immediately or at end of period",
-            "in": "query",
-            "name": "immediate",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Cancellation reason",
-            "in": "query",
-            "name": "reason",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.MessageResponse"
-              }
-            },
-            "description": "Subscription cancelled"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Not authenticated"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Subscription not found"
-          }
-        },
-        "security": [
-          {
-            "JwtAuth": []
-          }
-        ],
-        "summary": "Cancel subscription",
-        "tags": [
-          "Billing"
-        ]
-      },
-      "get": {
-        "callbacks": {},
-        "description": "Retrieve the current subscription for the workspace",
-        "operationId": "SparklineWeb.Api.V1.BillingController.subscription",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.SubscriptionResponse"
-              }
-            },
-            "description": "Subscription details"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Not authenticated"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "No subscription found"
-          }
-        },
-        "security": [
-          {
-            "JwtAuth": []
-          }
-        ],
-        "summary": "Get current subscription",
-        "tags": [
-          "Billing"
-        ]
-      },
-      "put": {
-        "callbacks": {},
-        "description": "Upgrade or downgrade subscription plan",
-        "operationId": "SparklineWeb.Api.V1.BillingController.update_subscription",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.BillingApi.UpdateSubscriptionRequest"
-            }
-          },
-          "description": "Subscription update",
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.SubscriptionResponse"
-              }
-            },
-            "description": "Subscription updated"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Not authenticated"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Subscription not found"
-          }
-        },
-        "security": [
-          {
-            "JwtAuth": []
-          }
-        ],
-        "summary": "Update subscription plan",
-        "tags": [
-          "Billing"
-        ]
-      }
-    },
-    "/api/v1/billing/usage": {
-      "get": "ok"
     },
     "/api/v1/me": {
       "delete": {
@@ -4125,45 +5489,53 @@
         ]
       }
     },
-    "/api/v1/me/password": {
-      "put": {
+    "/api/v1/billing/checkout": {
+      "post": {
         "callbacks": {},
-        "description": "Change the authenticated user's password",
-        "operationId": "SparklineWeb.Api.V1.UserController.change_password",
+        "description": "Create a checkout session for subscription plan upgrade or downgrade",
+        "operationId": "SparklineWeb.Api.V1.BillingController.create_checkout_session",
         "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.UserApi.ChangePasswordRequest"
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutSessionRequest"
+              }
             }
           },
-          "description": "Password change data",
+          "description": "Checkout session details",
           "required": false
         },
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.UserApi.PasswordChangedResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutSessionResponse"
+                }
               }
             },
-            "description": "Password changed"
+            "description": "Checkout session created"
           },
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             },
-            "description": "Invalid current password"
+            "description": "Not authenticated"
           },
           "422": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
               }
             },
-            "description": "Validation failed"
+            "description": "Invalid plan"
           }
         },
         "security": [
@@ -4171,19 +5543,995 @@
             "JwtAuth": []
           }
         ],
-        "summary": "Change password",
+        "summary": "Create checkout session",
         "tags": [
-          "User Management"
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/billing/invoices": {
+      "get": {
+        "callbacks": {},
+        "description": "Retrieve all invoices for the workspace within a date range",
+        "operationId": "SparklineWeb.Api.V1.BillingController.invoices",
+        "parameters": [
+          {
+            "description": "Start date for invoice period",
+            "in": "query",
+            "name": "start_date",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date for invoice period",
+            "in": "query",
+            "name": "end_date",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.InvoicesResponse"
+              }
+            },
+            "description": "Invoice list"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "List invoices",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/dev/billing/reset_subscription": {
+      "post": {
+        "callbacks": {},
+        "description": "Resets the workspace subscription to initial state for testing.\n\nUseful for testing upgrade/downgrade flows repeatedly.\n",
+        "operationId": "SparklineWeb.Api.V1.Dev.BillingSandboxController.reset_subscription",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "message": "Subscription reset to free plan",
+                    "subscription": {
+                      "id": null,
+                      "plan_id": "free",
+                      "status": "trialing"
+                    }
+                  },
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "subscription": {
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Subscription reset"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Reset subscription to initial state",
+        "tags": [
+          "Billing Sandbox"
+        ]
+      }
+    },
+    "/api/v1/billing/invoices/{id}": {
+      "get": {
+        "callbacks": {},
+        "description": "Retrieve details for a specific invoice by ID",
+        "operationId": "SparklineWeb.Api.V1.BillingController.invoice",
+        "parameters": [
+          {
+            "description": "Invoice ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.InvoiceData"
+              }
+            },
+            "description": "Invoice details"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.ForbiddenResponse"
+              }
+            },
+            "description": "Access forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.NotFoundResponse"
+              }
+            },
+            "description": "Invoice not found"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Get specific invoice",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/auth/forgot_password": {
+      "post": {
+        "callbacks": {},
+        "description": "Send password reset instructions to email",
+        "operationId": "SparklineWeb.Api.V1.AuthController.forgot_password",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "description": "Email address",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": "Instructions sent"
+          }
+        },
+        "summary": "Request password reset",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/billing/payment_methods/{id}/default": {
+      "put": {
+        "callbacks": {},
+        "description": "Set a payment method as the default for the workspace",
+        "operationId": "SparklineWeb.Api.V1.BillingController.set_default_payment_method",
+        "parameters": [
+          {
+            "description": "Payment method ID to set as default",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.PaymentMethodData"
+              }
+            },
+            "description": "Default payment method updated"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.NotFoundResponse"
+              }
+            },
+            "description": "Payment method not found"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Set default payment method",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/analyses/stats": {
+      "get": {
+        "callbacks": {},
+        "description": "Retrieve workspace analysis statistics",
+        "operationId": "SparklineWeb.Api.V1.AnalysisController.stats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisStatsResponse"
+              }
+            },
+            "description": "Statistics retrieved"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get analysis statistics",
+        "tags": [
+          "Analysis"
+        ]
+      }
+    },
+    "/api/v1/billing/webhooks/dodo": {
+      "post": {
+        "callbacks": {},
+        "description": "Process webhook events from Dodo payment provider.\n\nThis endpoint handles various payment events:\n- payment.succeeded: Credit purchase successful\n- payment.failed: Payment processing failed\n- payment.refunded: Refund processed\n\n**Security Note**: This endpoint validates webhook signatures to ensure authenticity.\n",
+        "operationId": "SparklineWeb.Api.V1.BillingController.process_dodo_webhook",
+        "parameters": [
+          {
+            "description": "Webhook signature for verification",
+            "in": "header",
+            "name": "x_dodo_signature",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": "Elixir.SparklineWeb.Schemas.BillingApi.DodoWebhookRequest"
+            }
+          },
+          "description": "Webhook payload",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.WebhookResponse"
+              }
+            },
+            "description": "Webhook processed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Invalid webhook"
+          }
+        },
+        "summary": "Process Dodo payment webhook",
+        "tags": [
+          "Billing Webhooks"
+        ]
+      }
+    },
+    "/api/v1/auth/confirm": {
+      "get": {
+        "callbacks": {},
+        "description": "Confirm email address using token from email",
+        "operationId": "SparklineWeb.Api.V1.AuthController.confirm_email",
+        "parameters": [
+          {
+            "description": "Email confirmation token",
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": "Email confirmed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid token"
+          }
+        },
+        "summary": "Confirm email address",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/dev/reset_token": {
+      "get": {
+        "callbacks": {},
+        "description": "Retrieves or generates a password reset token for a user.\n\n**DEV ONLY** - This endpoint is completely removed from production builds.\n",
+        "operationId": "SparklineWeb.Api.V1.DevController.get_reset_token",
+        "parameters": [
+          {
+            "description": "Email address of the user",
+            "example": "test@example.com",
+            "in": "query",
+            "name": "email",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevResetTokenResponse"
+                }
+              }
+            },
+            "description": "Token retrieved successfully"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevErrorResponse"
+                }
+              }
+            },
+            "description": "User not found"
+          }
+        },
+        "summary": "Get password reset token for development testing",
+        "tags": [
+          "Development"
+        ]
+      }
+    },
+    "/api/v1/billing/payment_methods/{id}": {
+      "delete": {
+        "callbacks": {},
+        "description": "Remove a payment method from the workspace",
+        "operationId": "SparklineWeb.Api.V1.BillingController.remove_payment_method",
+        "parameters": [
+          {
+            "description": "Payment method ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Payment method removed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.NotFoundResponse"
+              }
+            },
+            "description": "Payment method not found"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Remove payment method",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/billing/plans": {
+      "get": {
+        "callbacks": {},
+        "description": "Retrieve all available subscription plans with features and pricing",
+        "operationId": "SparklineWeb.Api.V1.BillingController.plans",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.PlansResponse"
+              }
+            },
+            "description": "Available plans"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Get available plans",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "callbacks": {},
+        "description": "Revoke current access token and logout",
+        "operationId": "SparklineWeb.Api.V1.AuthController.logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponse"
+                }
+              }
+            },
+            "description": "Logout successful"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Logout user",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/reset_password": {
+      "post": {
+        "callbacks": {},
+        "description": "Reset password using token from email",
+        "operationId": "SparklineWeb.Api.V1.AuthController.reset_password",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "description": "Reset token and new password",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": "Password reset successful"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid token"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          }
+        },
+        "summary": "Reset password",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/billing/portal": {
+      "post": {
+        "callbacks": {},
+        "description": "Create a customer portal session for managing billing details",
+        "operationId": "SparklineWeb.Api.V1.BillingController.create_portal_session",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalSessionRequest"
+              }
+            }
+          },
+          "description": "Portal session request",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSessionResponse"
+                }
+              }
+            },
+            "description": "Portal session created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Create customer portal session",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/analyses": {
+      "get": {
+        "callbacks": {},
+        "description": "List all analyses for the workspace with pagination",
+        "operationId": "SparklineWeb.Api.V1.AnalysisController.index",
+        "parameters": [
+          {
+            "description": "Page number (default: 1)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page (default: 20, max: 100)",
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisListResponse"
+              }
+            },
+            "description": "Analyses list"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List analyses",
+        "tags": [
+          "Analysis"
+        ]
+      }
+    },
+    "/api/v1/billing/quota/{event_type}": {
+      "get": {
+        "callbacks": {},
+        "description": "Check if workspace has remaining quota for a specific resource type",
+        "operationId": "SparklineWeb.Api.V1.BillingController.check_quota",
+        "parameters": [
+          {
+            "description": "Event type to check quota for (analysis, image_analysis, video_analysis)",
+            "in": "path",
+            "name": "event_type",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaResponse"
+                }
+              }
+            },
+            "description": "Within quota"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequiredResponse"
+                }
+              }
+            },
+            "description": "Quota exceeded"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Check quota status",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "callbacks": {},
+        "description": "Creates a new user account with an initial workspace",
+        "operationId": "SparklineWeb.Api.V1.AuthController.register",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "description": "User registration data",
+          "required": false
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResponse"
+                }
+              }
+            },
+            "description": "Registration successful"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          }
+        },
+        "summary": "Register a new user",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/billing/reconciliation": {
+      "get": {
+        "callbacks": {},
+        "description": "Generate detailed billing reconciliation report for accounting",
+        "operationId": "SparklineWeb.Api.V1.BillingController.reconciliation_report",
+        "parameters": [
+          {
+            "description": "Start date for report period",
+            "in": "query",
+            "name": "start_date",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date for report period",
+            "in": "query",
+            "name": "end_date",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.ReconciliationReportResponse"
+              }
+            },
+            "description": "Reconciliation report"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "JwtAuth": []
+          }
+        ],
+        "summary": "Generate reconciliation report",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/dev/billing/simulate_usage": {
+      "post": {
+        "callbacks": {},
+        "description": "Generates simulated usage data for testing usage tracking and limits.\n",
+        "operationId": "SparklineWeb.Api.V1.Dev.BillingSandboxController.simulate_usage",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "example": {
+                  "event_type": "analysis",
+                  "quantity": 25
+                },
+                "properties": {
+                  "event_type": {
+                    "enum": [
+                      "analysis",
+                      "api_calls",
+                      "storage",
+                      "uploads"
+                    ],
+                    "example": "analysis",
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "example": 25,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "description": "Usage simulation request",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "message": "Usage simulated successfully",
+                    "usage": {
+                      "event_type": "analysis",
+                      "limit": 1000,
+                      "quantity": 25,
+                      "remaining": 975
+                    }
+                  },
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "usage": {
+                      "properties": {
+                        "event_type": {
+                          "type": "string"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "remaining": {
+                          "type": "integer"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Usage simulated"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Simulate usage data",
+        "tags": [
+          "Billing Sandbox"
         ]
       }
     }
   },
-  "security": [],
+  "security": [
+    {
+      "BearerAuth": []
+    },
+    {
+      "ApiKeyAuth": []
+    }
+  ],
   "servers": [
     {
       "url": "http://localhost:4002",
       "variables": {}
     }
   ],
-  "tags": []
+  "tags": [
+    {
+      "description": "User authentication and session management",
+      "name": "Authentication"
+    },
+    {
+      "description": "Subscription, payment, and billing operations",
+      "name": "Billing"
+    },
+    {
+      "description": "Content analysis and processing",
+      "name": "Analysis"
+    },
+    {
+      "description": "User profile and account management",
+      "name": "User Management"
+    }
+  ]
 }

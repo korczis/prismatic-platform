@@ -26,17 +26,23 @@ defmodule SparklineWeb.Plugs.RequestValidator do
   end
 
   defp validate_content_type(conn, _opts) do
-    content_type =
-      get_req_header(conn, "content-type")
-      |> List.first()
-      |> to_string()
-      |> String.split(";")
-      |> List.first()
-
-    if content_type in @allowed_content_types do
+    # Skip Content-Type validation for methods that typically don't have request bodies
+    # This is REST-compliant: GET, HEAD, DELETE, OPTIONS usually don't have bodies
+    if conn.method in ["GET", "HEAD", "DELETE", "OPTIONS"] do
       :ok
     else
-      {:error, "Unsupported content type"}
+      content_type =
+        get_req_header(conn, "content-type")
+        |> List.first()
+        |> to_string()
+        |> String.split(";")
+        |> List.first()
+
+      if content_type in @allowed_content_types do
+        :ok
+      else
+        {:error, "Unsupported content type"}
+      end
     end
   end
 
@@ -51,8 +57,17 @@ defmodule SparklineWeb.Plugs.RequestValidator do
   end
 
   defp sanitize_params(conn) do
-    sanitized_params = sanitize_map(conn.params)
-    %{conn | params: sanitized_params}
+    # Only sanitize params if they've been fetched/parsed
+    case conn.params do
+      %Plug.Conn.Unfetched{} ->
+        # Params haven't been fetched yet, nothing to sanitize
+        conn
+      params when is_map(params) ->
+        sanitized_params = sanitize_map(params)
+        %{conn | params: sanitized_params}
+      _ ->
+        conn
+    end
   end
 
   defp sanitize_map(map) when is_map(map) do
@@ -62,8 +77,8 @@ defmodule SparklineWeb.Plugs.RequestValidator do
   defp sanitize_value(value) when is_binary(value) do
     value
     |> String.trim()
-    # Strip basic HTML tags manually
-    |> String.replace(~r/<[^>]+>/, "")
+    # Strip all HTML tags - simple approach that just removes tag markers
+    |> String.replace(~r/<[^>]*>/, "")
     # Limit string length
     |> String.slice(0, 10_000)
   end

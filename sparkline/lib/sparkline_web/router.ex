@@ -116,6 +116,13 @@ defmodule SparklineWeb.Router do
     get "/health", WebhookController, :health
   end
 
+  # Billing webhook endpoints
+  scope "/api/v1/billing/webhooks", SparklineWeb.Api.V1 do
+    pipe_through :api
+
+    post "/dodo", BillingController, :process_dodo_webhook
+  end
+
   scope "/", SparklineWeb do
     pipe_through :browser
 
@@ -172,7 +179,7 @@ defmodule SparklineWeb.Router do
 
   # Authenticated endpoints with JWT
   scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
-    pipe_through [:api, :security, :jwt_auth]
+    pipe_through [:api, :api_spec, :security, :jwt_auth]
 
     # Auth endpoints requiring authentication
     post "/auth/logout", AuthController, :logout
@@ -215,7 +222,7 @@ defmodule SparklineWeb.Router do
 
   # Authenticated API endpoints
   scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
-    pipe_through [:api, :api_auth]
+    pipe_through [:api, :api_spec, :api_auth]
 
     # Main analysis endpoint
     post "/analyze", AnalysisController, :create
@@ -257,6 +264,26 @@ defmodule SparklineWeb.Router do
       post "/sparkline_console/logout", DevSparklineConsoleController, :logout
       post "/sparkline_console/grant_100", DevSparklineConsoleController, :grant_100
       post "/sparkline_console/analyze", DevSparklineConsoleController, :analyze
+    end
+
+    # Development API endpoints for Swagger UI testing
+    scope "/api/v1/dev", SparklineWeb.Api.V1 do
+      pipe_through [:api, :api_spec]
+
+      # Token retrieval endpoints for testing auth flows
+      get "/confirmation_token", DevController, :get_confirmation_token
+      get "/reset_token", DevController, :get_reset_token
+    end
+
+    # Development billing sandbox endpoints for Swagger UI testing
+    scope "/api/v1/dev/billing", SparklineWeb.Api.V1.Dev do
+      pipe_through [:api, :api_spec]
+
+      get "/test_cards", BillingSandboxController, :test_cards
+      post "/simulate_payment", BillingSandboxController, :simulate_payment
+      post "/generate_invoice", BillingSandboxController, :generate_invoice
+      post "/simulate_usage", BillingSandboxController, :simulate_usage
+      post "/reset_subscription", BillingSandboxController, :reset_subscription
     end
 
     # Mailbox Preview needs to be in separate scope without the SparklineWeb alias

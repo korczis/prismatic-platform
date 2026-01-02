@@ -20,9 +20,9 @@ defmodule Sparkline.Auth.User do
     field :locked_at, :naive_datetime
     field :failed_attempts, :integer, default: 0
     field :last_sign_in_at, :naive_datetime
-    field :last_sign_in_ip, :string
+    field :last_sign_in_ip, EctoNetwork.INET
     field :current_sign_in_at, :naive_datetime
-    field :current_sign_in_ip, :string
+    field :current_sign_in_ip, EctoNetwork.INET
     field :sign_in_count, :integer, default: 0
     field :metadata, :map, default: %{}
 
@@ -192,16 +192,29 @@ defmodule Sparkline.Auth.User do
   @doc """
   Tracks sign in information.
   """
-  @spec track_sign_in(t(), String.t() | nil) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
+  @spec track_sign_in(t(), :inet.ip_address() | nil) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def track_sign_in(%User{} = user, ip_address \\ nil) do
     now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+
+    # Convert IP tuples to EctoNetwork.INET structs
+    current_ip = case ip_address do
+      nil -> nil
+      tuple when is_tuple(tuple) -> %Postgrex.INET{address: tuple}
+      _ -> nil
+    end
+
+    last_ip = case user.current_sign_in_ip do
+      nil -> current_ip
+      %Postgrex.INET{} = ip -> ip
+      _ -> current_ip
+    end
 
     user
     |> change(%{
       last_sign_in_at: user.current_sign_in_at || now,
-      last_sign_in_ip: user.current_sign_in_ip || ip_address,
+      last_sign_in_ip: last_ip,
       current_sign_in_at: now,
-      current_sign_in_ip: ip_address,
+      current_sign_in_ip: current_ip,
       sign_in_count: user.sign_in_count + 1
     })
     |> Repo.update()
