@@ -305,10 +305,10 @@ defmodule PrismaticOsintNetwork.Tools.WhatwebTest do
   # INTEGRATION TESTS
   # =============================================================================
 
-  @tag :requires_whatweb
-  @tag :integration
-  @tag timeout: 60_000
   describe "Integration: Real WhatWeb Execution" do
+    @describetag :requires_whatweb
+    @describetag :integration
+    @describetag timeout: 60_000
     @describetag skip: !Code.ensure_loaded?(PrismaticOsintNetwork.Tools.Whatweb) or
                        !apply(PrismaticOsintNetwork.Tools.Whatweb, :available?, [])
 
